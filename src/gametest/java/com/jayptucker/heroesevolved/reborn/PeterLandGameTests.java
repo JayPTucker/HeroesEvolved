@@ -91,6 +91,16 @@ public final class PeterLandGameTests {
             Item i = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
             h.assertTrue(i != Items.AIR && PeterLand.about(new ItemStack(i), k) != null, "He knows what a " + id + " is");
         }
+        // What a thing is comes before what it is made of.
+        for (String[] of : new String[][] {{"polarite_ingot", "Polarite"}, {"dayglass_arrow", "Something to fight with"}, {"ballast_hammer", "Something to fight with"}, {"nightglass_flask", "Something to fight with"},
+                {"nightglass_panel", "Something to guard a house"}, {"alarm_beacon", "Something to guard a house"}, {"launch_pad", "Something to get about on"}, {"counterweight_boots", "Something to get about on"},
+                {"healing_syringe", "Something for when I'm hurt"}, {"ballast_core", "Something to wear"}, {"eclipse_cuirass", "Something to wear"}, {"nightglass_helmet", "Something to wear"}, {"aerolite_boots", "Something to wear"},
+                {"meteor_radar", "Something that finds things"}, {"centrifuge", "What do the machines run on?"}}) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, of[0]);
+            if (!BuiltInRegistries.ITEM.containsKey(id)) continue;
+            Topic t = PeterLand.about(new ItemStack(BuiltInRegistries.ITEM.get(id)), k);
+            h.assertTrue(t == null || t.asks().equals(of[1]), "Shown a " + of[0] + ", he talks about that: " + (t == null ? null : t.asks()));
+        }
         h.assertTrue(PeterLand.about(new ItemStack(Items.COMPASS), k) != null && PeterLand.about(new ItemStack(Items.BREAD), k) == null && PeterLand.about(ItemStack.EMPTY, k) == null, "and doesn't need bread explained");
         h.succeed();
     }

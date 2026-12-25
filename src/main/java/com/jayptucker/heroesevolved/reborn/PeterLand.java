@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 /**
  * What Peter has found out about this world in forty-one years, for anyone who asks him in his shop or on his bench (Jay, December 25,
@@ -66,7 +66,7 @@ final class PeterLand {
     }
 
     /** One thing he can be asked: under what ({@code about}, null for what only comes up when he is shown it), when, what he says, and what in their hand is a way of asking. */
-    record Topic(@Nullable About about, String asks, Predicate<Know> when, Function<Know, List<String>> says, Predicate<String> held) {}
+    record Topic(@Nullable About about, String asks, Predicate<Know> when, Function<Know, List<String>> says, ToIntFunction<String> held) {}
 
     private static final Predicate<Know> ALWAYS = k -> true;
 
@@ -89,6 +89,10 @@ final class PeterLand {
             new Topic(About.OUT, "What comes down out of the sky?", ALWAYS, k -> List.of(
                     "Things from home, one or two a year. A record. A saddle. Once a clock that was still going. I used to run out with a lamp every time. I always thought it'd be her.",
                     "What came down with you was different. Great lumps of pale stone, out past the fields. I know that stone. It's the End. Take a diamond pick with you: there's something shining in the middle of it."), held("end_stone")),
+
+            new Topic(About.OUT, "Will anybody buy what I dig up?", with("polarite_ore"), k -> List.of(
+                    "Any town will, if it hasn't got it in its own ground. Ask at the garage. No two of them pay the same, so ask in the next one before you sell.",
+                    "Don't look at me. I only sell. It's a flaw."), held()),
 
             // ---------------------------------------------------------- what they need to know
             new Topic(About.NEED, "Where do I start?", ALWAYS, k -> List.of(
@@ -136,7 +140,7 @@ final class PeterLand {
             new Topic(About.GROUND, "Dayglass", with("dayglass_ore"), k -> {
                 List<String> says = new ArrayList<>(List.of("Desert sand, right at the top. You don't mine it, you dig it, with an iron shovel. There's daylight in it. I mean it, actual daylight.",
                         "Put it in a lamp, and you can grow wheat in a cellar. Anything dead that walks up to it catches fire. And the tall ones won't come near it. If I'd a house out there, I'd have one at each corner."));
-                if (k.out()) says.add("There's more of it in the sand than there used to be. I try not to think about why.");
+                if (k.sun == Stage.LAST_DAY || k.sun == Stage.HIT) says.add("There's more of it in the sand than there used to be. I try not to think about why.");
                 return says;
             }, held("dayglass", "daylight_lamp")),
             new Topic(About.GROUND, "Nightglass", with("nightglass_ore"), k -> List.of(
@@ -144,45 +148,66 @@ final class PeterLand {
                     "Make a window of it, and you can see out and nobody can see in. I had one by the till for a week. People kept trying to pay the wall."), held("nightglass", "one_way_glass")),
             new Topic(About.GROUND, "Ballast", with("ballast_ore"), k -> List.of(
                     "That's from the other side, the Nether. You'll want a diamond pick, and a friend to help carry it. It's the heaviest thing I ever picked up, and I put it down again.",
-                    "Set a block of it down, and it pulls things out of the air. Nobody standing by it gets knocked over, either. ...I'd have hated it, once."), held("ballast", "counterweight_boots")),
+                    "Set a block of it down, and it pulls things out of the air. Nobody standing by it gets knocked over, either. ...I'd have hated it, once."), held("ballast")),
 
             // ---------------------------------------------------------- what it makes
             new Topic(About.MAKE, "Something to wear", ALWAYS, k -> {
                 List<String> says = new ArrayList<>();
                 if (has("polarite_chestplate")) {
-                    says.add("What's trying to kill you? Polarite, and arrows go round you. That's straight off a crafting table. Dayglass goes on over diamond, for anything dead. So does nightglass, and then nothing that hunts in the dark can see you.");
+                    says.add("What's trying to kill you? Polarite, and half of what's shot at you goes round. That's straight off a crafting table. Dayglass goes on over diamond, for anything dead. So does nightglass, and then nothing that hunts in the dark can see you.");
                     says.add("The heavy work goes on over netherite. Ballast, and nothing knocks you down. Aerolite, and you hardly come down at all. I know which I'd have.");
                 } else says.add("Aerolite. Take good netherite to a smithing table with a bar of it, and it weighs next to nothing. The boots, you can step off a roof in. I know what I'd have.");
                 says.add("And there's the Eclipse armor, if you've the patience. Netherite, with helixite plates pressed over it, and then you stand out in it on the day the sun goes dark. After that, it takes the blow before you do.");
+                if (has("polarite_core")) says.add("The chestplate takes a core. Any of these new stones will make one, and each does something different. Try them all. I would.");
                 return says;
-            }, worn("polarite", "dayglass", "nightglass", "ballast", "aerolite", "eclipse").or(held("helix_plate"))),
+            }, worn(List.of("polarite", "dayglass", "nightglass", "ballast", "aerolite", "eclipse"),
+                    "helix_plate", "polarite_core", "dayglass_core", "nightglass_core", "ballast_core", "inheritance_core")),
+            new Topic(About.MAKE, "Something to fight with", with("ballast_hammer"), k -> List.of(
+                    "Dayglass, in an arrow or in a bullet. It goes off like noon. Dead things hate it. The tall ones hate it more.",
+                    "Or a hammer with ballast in the head. It takes out nine stones where you'd take one, and if you bring it down on the floor, everybody near you hears about it.",
+                    "And any of these stones will go in a flask, if you've a Synthesis Station. Then you throw it. Noon, night, a great weight or a great pull. Stand well back from all four."),
+                    held("dayglass_arrow", "dayglass_rounds", "ballast_hammer", "dayglass_flask", "nightglass_flask", "ballast_flask", "polarite_flask")),
             new Topic(About.MAKE, "Something to guard a house", ALWAYS, k -> {
                 List<String> says = new ArrayList<>(List.of("There's a box that stands a wall of air round a house. Strangers stop at it. So do arrows, and worse. It takes aerolite and helixite, and more electricity than this whole street.",
                         "Start small. The coils make it bigger, one at a time. You and yours walk straight through, and whoever's inside can always leave. I asked about that first."));
-                if (k.out()) says.add("And a Sky Shield, for the sun. It's a dome you can't see, and what comes down on it stays off you. Crouch, touch it with an empty hand, and it shows you how far it reaches. If your bed's outside the bubble, fit it a Range Upgrade.");
+                if (has("nightglass_panel")) says.add(k.came ? "An Alarm Beacon by the door goes off when the tall ones come close, which is just when you'd want to know. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one."
+                        : "An Alarm Beacon by the door goes off when something worse than a zombie comes close. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one.");
+                if (k.out()) says.add("And a Sky Shield, for the sun. It's a dome you can't see, and what comes down on it stays off you. Touch it with an empty hand, and it shows you how far it reaches. If your bed's outside the bubble, fit it a Range Upgrade.");
                 return says;
-            }, held("force_field_generator", "field_coil")),
+            }, held("force_field_generator", "field_coil", "alarm_beacon", "nightglass_panel")),
             new Topic(About.MAKE, "Something that finds things", with("polarite_ore"), k -> List.of(
                     "That's a Fallfinder. It listens for what came down, and there's more of it lying about out there than I ever found with a lamp.",
                     "Range Upgrades make it hear further. Fit them by hand. After a few it's had enough, and it'll tell you so."), held("meteor_radar")),
-            new Topic(About.MAKE, "What do the machines run on?", ALWAYS, k -> List.of(
-                    "Two things. Ordinary power, from whatever makes it, and I leave that to the young. And a Corona Cell in the slot. That's helixite that's stood out in the dark of the sun. No cell, and it'll sit there and look at you."), held("centrifuge", "synthesis_station", "suit_fabricator")),
+            new Topic(About.MAKE, "Something to get about on", with("launch_pad"), k -> List.of(
+                    "Polarite pushes as well as it pulls. Lay a pad of it, step on, and you're two fields away before you've finished saying so. Put another where you'll land. I didn't, the first time.",
+                    "Or put a bar of ballast in a pair of Aerolite Boots. Light as anything, until you crouch in the air, and then you come down like a piano."), held("launch_pad", "counterweight_boots")),
+            new Topic(About.MAKE, "Something for when I'm hurt", with("healing_syringe"), k -> List.of(
+                    "There's a machine for that, a Synthesis Station. It'll fill you a syringe to mend you, or to get your breath back, or to take the heat off. I looked after people for a living, once. I'd carry one of each."), 
+                    held("empty_syringe", "saline_syringe", "healing_syringe", "stamina_syringe", "cooling_syringe", "overcharge_syringe", "practice_syringe", "last_breath_syringe", "buffered_saline")),
+            new Topic(About.MAKE, "What do the machines run on?", ALWAYS, k -> {
+                List<String> says = new ArrayList<>(List.of("Two things. Ordinary power, from whatever makes it, and I leave that to the young. And a Corona Cell in the slot. That's helixite that's stood out in the dark of the sun. No cell, and it'll sit there and look at you."));
+                if (has("healing_syringe")) says.add("Build a Centrifuge first. It gets two bars out of every lump, and you only had to dig the one.");
+                return says;
+            }, held("centrifuge", "synthesis_station", "suit_fabricator")),
 
             // ---------------------------------------------------------- only if he is shown it
-            new Topic(null, "", with("polarite_ore"), k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Crouch, and touch it with an empty hand, and you'll see how far it reaches. Range Upgrades push it out.")
-                    : List.of("That's a Sky Shield. Crouch, and touch it with an empty hand, and it shows you how far it reaches. Range Upgrades push it out. What it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
+            new Topic(null, "", with("polarite_ore"), k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Touch it with an empty hand, and you'll see how far it reaches. Range Upgrades push it out.")
+                    : List.of("That's a Sky Shield. Touch it with an empty hand, and it shows you how far it reaches. Range Upgrades push it out. What it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
             new Topic(null, "", with("polarite_ore"), k -> List.of("A Range Upgrade. It goes on by hand, on a Fallfinder, a Sky Shield or a Dampener, and it makes them reach further. After a few they've had enough."), held("dampener_range_upgrade")),
             new Topic(null, "", with("polarite_ore"), k -> List.of("That's ash. That was somebody's, on the way down. I'm sorry. ...If it was nothing you'll miss, dig it in round the beans. They don't mind where it's from."), held("ash")));
 
     private PeterLand() {}
 
-    /** What in somebody's hand is a way of asking: a part of the id of something of ours (a set of armor is {@link #worn}'s), or all of one of Minecraft's. */
-    private static Predicate<String> held(String... ids) {
+    /** What in somebody's hand is a way of asking: something of ours by its whole id (2) or a part of it (1; a piece of armor is {@link #worn}'s), or one of Minecraft's (2). */
+    private static ToIntFunction<String> held(String... ids) {
         List<String> all = List.of(ids);
-        return id -> id.startsWith("minecraft:") ? all.contains(id.substring(10)) : all.contains(id) || !PIECE.matcher(id).find() && all.stream().anyMatch(w -> w.length() > 3 && id.contains(w));
+        return id -> all.contains(id.startsWith("minecraft:") ? id.substring(10) : id) ? 2 : !id.contains(":") && !PIECE.matcher(id).find() && all.stream().anyMatch(w -> w.length() > 3 && id.contains(w)) ? 1 : 0;
     }
-    /** Any piece of these sets. */
-    private static Predicate<String> worn(String... sets) { return id -> PIECE.matcher(id).find() && Stream.of(sets).anyMatch(s -> id.startsWith(s + "_")); }
+    /** Any piece of these sets, or any of {@code ids}. */
+    private static ToIntFunction<String> worn(List<String> sets, String... ids) {
+        ToIntFunction<String> also = held(ids);
+        return id -> PIECE.matcher(id).find() && sets.stream().anyMatch(s -> id.startsWith(s + "_")) ? 2 : also.applyAsInt(id);
+    }
     /** (The Eclipse's four keep the ids they had before they were called what everybody calls them.) */
     private static final Pattern PIECE = Pattern.compile("_(helmet|chestplate|leggings|boots|helm|cuirass|greaves|sabatons)$");
     private static Predicate<Know> with(String id) { return k -> has(id); }
@@ -200,7 +225,8 @@ final class PeterLand {
         boolean ours = id.getNamespace().equals(HeroesEvolved.MOD_ID);
         if (!ours && !id.getNamespace().equals("minecraft")) return null;
         String name = ours ? id.getPath() : id.toString();
-        for (Topic t : TOPICS) if (t.held.test(name) && t.when.test(k)) return t;
+        // What names it outright, before what it is only made of: a Dayglass Arrow is something to fight with.
+        for (int how = 2; how > 0; how--) for (Topic t : TOPICS) if (t.held.applyAsInt(name) == how && t.when.test(k)) return t;
         return null;
     }
     static List<Topic> open(About about, Know k) { return TOPICS.stream().filter(t -> t.about == about && t.when.test(k)).toList(); }

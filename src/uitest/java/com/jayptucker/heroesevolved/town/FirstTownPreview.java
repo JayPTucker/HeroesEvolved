@@ -468,10 +468,12 @@ public final class FirstTownPreview {
         picks("p-peter-08-a-night", "How do I get through a night here?");
         picks("p-peter-09-the-sun", "", "", "What's wrong with the sun?");
         picks("p-peter-10-the-ground", "", "", "Something else.", "What's in the ground?");
-        picks("p-peter-11-aerolite", "Aerolite");
-        picks("p-peter-12-what-to-make", "", "", "Something else.", "What can I make here?");
+        picks("p-peter-11-polarite", "Polarite");
+        picks("p-peter-12-what-to-make", "Something else.", "What can I make here?");
         picks("p-peter-13-to-wear", "Something to wear");
-        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.holds(p, "raw_aerolite"); return true; });
+        picks("p-peter-13b-to-fight-with", "Something to fight with");
+        picks("p-peter-13c-the-hammer", "");
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.holds(p, "launch_pad"); return true; });
         SCRIPT.add(20);
         step(p -> { RebornStage.toPeter(p); return RebornStage.until(p, "What do you need"); });
         picks("p-peter-14-show-him", "Tell me about this place.");
