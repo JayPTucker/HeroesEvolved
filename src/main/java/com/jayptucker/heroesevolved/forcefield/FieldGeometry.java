@@ -81,6 +81,11 @@ public final class FieldGeometry {
             return Math.sqrt(ox * ox + oy * oy + oz * oz) + Math.min(0, Math.max(x, Math.max(y, z))) - r;
         }
         public boolean holds(Vec3 p) { return off(p) < 0; }
+        /** Whether all of {@code box} is inside it: it bulges nowhere inward, so its corners tell. */
+        public boolean holds(AABB box) {
+            for (int i = 0; i < 8; i++) if (!holds(new Vec3((i & 1) == 0 ? box.minX : box.maxX, (i & 2) == 0 ? box.minY : box.maxY, (i & 4) == 0 ? box.minZ : box.maxZ))) return false;
+            return true;
+        }
 
         /** Which way is straight out at {@code p}. */
         public Vec3 out(Vec3 p) {

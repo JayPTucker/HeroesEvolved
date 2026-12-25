@@ -1298,7 +1298,7 @@
   "jei.heroesevolved.info.alarm_beacon": "Hang it from a ceiling or bolt it to a wall, and it keeps watch by itself. It stays dark until something worth waking up for comes within 48 blocks: Endborn, monsters with powers, raiders, a boss, or Company agents after somebody. Then it turns, sounds, and gives a full redstone signal until they have been gone for ten seconds. Ordinary monsters don't set it off. Use it to go round its settings: keeping watch, off, always on.",
   "block.heroesevolved.force_field_generator": "Force Field Generator",
   "block.heroesevolved.force_field_generator.stored": "Level %s of %s · Stored: %s / %s FE",
-  "block.heroesevolved.force_field_generator.desc": "Runs on RF. Holds a round wall in the air that keeps out strangers, monsters, shots and blasts. You, your team and your pets walk straight through it. Use: its page. Use a Field Coil on it for a bigger, thicker wall. Redstone: off. Only True Blue, Aurora's and Sunborn's beam together, can break it.",
+  "block.heroesevolved.force_field_generator.desc": "Runs on RF. Holds a round wall in the air that keeps out strangers, monsters, shots, blasts, spells and drills. You, your team and your pets walk straight through it. Use: its page. Use a Field Coil on it for a bigger, thicker wall. Redstone: off. Only True Blue, Aurora's and Sunborn's beam together, can break it.",
   "item.heroesevolved.field_coil": "Field Coil",
   "item.heroesevolved.field_coil.desc": "Use it on a Force Field Generator, or fit it from the generator's page. The next levels take %s, %s, %s and %s of them.",
   "force_field.heroesevolved.somebody": "somebody else",

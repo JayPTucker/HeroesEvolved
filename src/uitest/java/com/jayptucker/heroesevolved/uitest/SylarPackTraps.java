@@ -663,8 +663,8 @@ public final class SylarPackTraps {
     // Spells and amulets
     // ------------------------------------------------------------------
 
-    private static Class<?> type(String name) throws ClassNotFoundException { return Class.forName(name, true, SylarPackTraps.class.getClassLoader()); }
-    private static Object call(Object on, String name, Object... args) throws ReflectiveOperationException {
+    public static Class<?> type(String name) throws ClassNotFoundException { return Class.forName(name, true, SylarPackTraps.class.getClassLoader()); }
+    public static Object call(Object on, String name, Object... args) throws ReflectiveOperationException {
         Class<?> type = on instanceof Class<?> c ? c : on.getClass();
         for (Method m : type.getMethods()) {
             if (!m.getName().equals(name) || m.getParameterCount() != args.length) continue;

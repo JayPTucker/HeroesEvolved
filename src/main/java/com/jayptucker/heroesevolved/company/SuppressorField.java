@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.company;
 
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
@@ -33,7 +34,8 @@ public final class SuppressorField {
         if (ACTIVE.isEmpty() || entity.level().isClientSide()) return null;
         for (CompanyAgentEntity suppressor : List.copyOf(ACTIVE)) {
             if (suppressor.isRemoved() || !suppressor.isAlive() || suppressor.outCold()) { ACTIVE.remove(suppressor); continue; }
-            if (suppressor.level() == entity.level() && suppressor.distanceToSqr(entity) <= RADIUS * RADIUS) return suppressor;
+            if (suppressor.level() == entity.level() && suppressor.distanceToSqr(entity) <= RADIUS * RADIUS
+                    && !Fields.parts(entity.level(), suppressor.position(), entity.position())) return suppressor;
         }
         return null;
     }

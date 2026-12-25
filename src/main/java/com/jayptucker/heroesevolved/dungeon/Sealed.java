@@ -16,12 +16,13 @@ import java.util.List;
 
 /**
  * Sealed ground: a dungeon's blocks, which nothing breaks and nothing is placed among (docs/relics-and-dungeons.md,
- * "Sealed ground"; docs/agents/dungeons.md). The one question every changer of blocks meets, asked in the two places all
+ * "Sealed ground"; docs/agents/dungeons.md). The one question every changer of blocks meets, asked in the places all
  * of them go through, so another mod's drill or a new power needs no branch of its own:
  * <ul>
  *   <li>{@code mixin/SealedLevelMixin}: {@code Level.setBlock} and {@code destroyBlock} refuse a change ({@link #refuses});</li>
  *   <li>{@code mixin/SealedHardnessMixin}: a sealed block's hardness reads -1, as bedrock's does ({@link #hard}), so
- *       mining makes no progress, a piston won't push it and every power that asks first leaves it alone.</li>
+ *       mining makes no progress, a piston won't push it and every power that asks first leaves it alone;</li>
+ *   <li>{@code mixin/ForceFieldSectionMixin}: nor does it change for a bomb that writes straight into the chunk.</li>
  * </ul>
  * What is sealed is exactly the cells the dungeon's blueprint draws (not its {@code _} cells): the ground round it is
  * ordinary. Both sides know it ({@link SealedPayload}), so nothing flickers on the client.
@@ -61,6 +62,9 @@ public final class Sealed {
     static void server(List<Area> areas) { server = List.copyOf(areas); }
     static void client(List<Area> areas) { client = List.copyOf(areas); }
     static List<Area> server() { return server; }
+
+    /** Whether the server has no sealed ground at all. */
+    public static boolean none() { return server.isEmpty(); }
 
     /** The dungeon whose sealed ground {@code pos} is, or null. */
     public static Area at(Level level, BlockPos pos) { return at(level, pos.getX(), pos.getY(), pos.getZ()); }

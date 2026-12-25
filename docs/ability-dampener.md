@@ -10,7 +10,7 @@ an 8-block field: a Dampener needs a real supply.
 
 A slate-grey pylon. While it has power it holds a sphere round itself in which **no power works**: abilities,
 sustained powers (flight, a held stream) and passives that follow the usual rules all stop the moment someone steps in,
-and start again when they step out. It reaches through walls, like the Company's Suppressor. It affects everyone,
+and start again when they step out. It reaches through walls, like the Company's Suppressor (but not through a [force field](force-field.md)). It affects everyone,
 including whoever built it.
 
 | | |
