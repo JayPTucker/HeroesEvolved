@@ -506,8 +506,11 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
                 com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
                 com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION,
-                com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE,
+                // The old world's two on the same kit.
+                com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
+            int top = com.jayptucker.heroesevolved.newpower.Remade.is(power) ? 20 : 30;
             // -PcheckPower=overgrowth: that one alone.
             if (!System.getProperty("heroes.check.power", path).equals(path)) continue;
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
@@ -515,15 +518,15 @@ public final class MultiplayerCheckServer {
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                         p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(power));
                 EveryPowerDrill.command(p, "heroesevolved power replace " + name + " " + path);
-                EveryPowerDrill.command(p, "heroesevolved power level " + name + " 30");
+                EveryPowerDrill.command(p, "heroesevolved power level " + name + " " + top);
                 EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
-                if (com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) != 30)
-                    fail(path + " stands at " + com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) + ", not 30");
+                if (com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) != top)
+                    fail(path + " stands at " + com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) + ", not " + top);
                 // The whole tree at once, one of each evolved pair: the point is every packet, not a build anyone could have.
                 Set<String> learned = new java.util.HashSet<>();
                 for (var node : nodes) if (node.rival() == null || node.rival().isEmpty() || !learned.contains(node.rival())) learned.add(node.id());
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty()
-                        .with(power.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(30, learned, java.util.Map.of(), 0)));
+                        .with(power.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(top, learned, java.util.Map.of(), 0)));
             });
             t += 40;
             List<String> moves = new ArrayList<>();
@@ -563,6 +566,8 @@ public final class MultiplayerCheckServer {
                 t += 100;
                 continue;
             }
+            if (power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID)) { t = asABolt(p, t + 40); continue; }
+            if (power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID)) { t = throughADoor(p, t + 40); continue; }
             // Heavyweight has no ride either: its loads, slabs and weights all went over with its moves.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT)) { at(t + 40, "heavyweight back", () -> stage(p)); t += 60; continue; }
             // Nor Mirage: its lies went over as they were told, and what is a lie goes to each client by itself.
@@ -634,6 +639,69 @@ public final class MultiplayerCheckServer {
         });
         at(t + 185, "duplication back", () -> { com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink.reset(p); stage(p); });
         return t + 210;
+    }
+
+    /** Living Lightning: the client flies it, steering by its own look, and the server only follows. */
+    private static int asABolt(ServerPlayer p, int t) {
+        String[] ride = new String[1];
+        net.minecraft.world.phys.Vec3[] stood = new net.minecraft.world.phys.Vec3[1];
+        double[] far = new double[1];
+        at(t, "electrokinesis comes apart", () -> {
+            com.jayptucker.heroesevolved.newpower.Soaring.stop(p, true);
+            com.jayptucker.heroesevolved.electro.ElectroPreviewLink.reset(p);
+            stage(p);
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+        });
+        at(t + 10, "electrokinesis holds the ride", () -> {
+            stood[0] = p.position();
+            // The key it is on.
+            ride[0] = com.jayptucker.heroesevolved.skills.Loadout.available(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID).stream()
+                    .filter(en -> en.action().definition().id().getPath().equals("electro_ride_the_lightning")).map(com.jayptucker.heroesevolved.skills.Loadout.Entry::key).findFirst().orElse("base:QUATERNARY");
+            line("MULTIPLAYER_CHECK electrokinesis held " + ride[0] + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, ride[0], false));
+        });
+        for (int i = 11; i < 60; i++) at(t + i, "electrokinesis on its way", () -> far[0] = Math.max(far[0], p.position().distanceTo(stood[0])));
+        at(t + 45, "electrokinesis lets go", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, ride[0]));
+        at(t + 70, "electrokinesis flew", () -> {
+            if (far[0] < 20) fail("electrokinesis's client only flew " + far[0] + " blocks as a bolt");
+            else if (p.isInvisible() || !p.isAlive()) fail("electrokinesis never got its body back");
+            else line("MULTIPLAYER_CHECK electrokinesis's client flew " + far[0] + " blocks as a bolt, and is somebody again");
+            stage(p);
+        });
+        return t + 90;
+    }
+
+    /** A breach the client walks its own player through: it says so, and the server must take its word and end up where it is. */
+    private static int throughADoor(ServerPlayer p, int t) {
+        int farX = STAGE + 60, farZ = STAGE, nearX = STAGE - 40, nearZ = STAGE;
+        var level = p.server.overworld();
+        double[] last = new double[1], leap = new double[1];
+        at(t, "vibe far side", () -> {
+            level.getChunk(farX >> 4, farZ >> 4);
+            p.teleportTo(level, farX + .5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, farX, farZ), farZ + .5, 0, 0);
+        });
+        at(t + 20, "vibe tunes", () -> { face(p); if (!com.jayptucker.heroesevolved.vibe.VibeFrequencies.mark(p, 0)) fail("Vibe couldn't tune the far side"); });
+        at(t + 30, "vibe near side", () -> {
+            level.getChunk(nearX >> 4, nearZ >> 4);
+            p.teleportTo(level, nearX + .5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, nearX, nearZ), nearZ + .5, 0, 0);
+        });
+        at(t + 60, "vibe opens", () -> {
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            face(p);
+            com.jayptucker.heroesevolved.vibe.VibeBreaches.pickAndHold(p, 0);
+        });
+        at(t + 110, "vibe walks", () -> {
+            if (!com.jayptucker.heroesevolved.vibe.VibeBreaches.isOpen(p)) fail("no breach to walk through");
+            last[0] = p.getX();
+            p.sendSystemMessage(Component.literal(RIDE + "vibe"));
+        });
+        for (int i = 111; i <= 210; i++) at(t + i, "vibe on its way", () -> { leap[0] = Math.max(leap[0], Math.abs(p.getX() - last[0])); last[0] = p.getX(); });
+        at(t + 215, "vibe walked", () -> {
+            if (leap[0] < 60) fail("vibe's client never came out of the far door: " + leap[0] + " blocks at once, now at " + p.position());
+            else line("MULTIPLAYER_CHECK vibe's client walked through its breach, " + leap[0] + " blocks in one step, to " + p.position());
+            com.jayptucker.heroesevolved.vibe.VibeBreaches.close(p);
+            stage(p);
+        });
+        return t + 235;
     }
 
     /** Nor has Entropy: every foe goes old and then clean again, and the ground with them, each list and each clearing over the network. */

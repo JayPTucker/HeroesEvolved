@@ -231,7 +231,7 @@ public final class MultiplayerCheckClient {
         // The server's staged Vibe breach: once its view arrives, photograph it and check its grass came out green
         // (coloured by the server, which has no colour maps, it was black). It is told from the drill's own breach,
         // which opened a minute earlier onto bare ground, by the short grass the server planted at its far end.
-        if (!wheelSeen && mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.FrequencyWheelScreen wheel) {
+        if (!wheelSeen && !"newpowers".equals(System.getProperty("heroes.check.only", "")) && mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.FrequencyWheelScreen wheel) {
             wheelSeen = true;
             var list = wheel.list();
             boolean fell = list.wayBack() && list.entries().stream()
@@ -470,7 +470,12 @@ public final class MultiplayerCheckClient {
                 com.jayptucker.heroesevolved.network.SoarPayload.of(com.jayptucker.heroesevolved.network.SoarPayload.TOGGLE));
         if (rideAge == 10) mc.options.keyUp.setDown(true);
         if (rideAge == 60) capture = "multiplayer-ride-" + ride + ".png";
-        if (rideAge == 95) { mc.options.keyUp.setDown(false); ride = null; }
+        if (rideAge == 95) {
+            mc.options.keyUp.setDown(false);
+            if (ride.equals("vibe")) PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", com.jayptucker.heroesevolved.client.BreachWalkClient.walks() > 0,
+                    "this client walked itself through " + com.jayptucker.heroesevolved.client.BreachWalkClient.walks() + " breach(es)");
+            ride = null;
+        }
     }
 
     /** The breach views this client holds (private to {@code BreachViewClient}: read for the check only). */
