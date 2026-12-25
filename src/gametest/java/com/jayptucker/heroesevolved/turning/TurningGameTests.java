@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.flare.SolarFlare;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
+import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.outpost.MeridianGuard;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -128,6 +129,10 @@ public final class TurningGameTests {
             int first = Masts.sent().size();
             h.assertTrue(Math.abs(data.charge.get(foot) - .25F) < .001F && data.masts.isEmpty(), "A quarter full: " + data.charge);
             h.assertTrue(first >= 1 && Masts.sent().stream().allMatch(g -> foot.equals(g.post())), "Guards are on their way to it: " + first);
+            h.assertTrue("flare".equals(Missions.at(p)), "With guards after them they are in the middle of a mission: " + Missions.at(p));
+            put(p, site, 90, 12.5, 20.5, 20);
+            h.assertTrue(Missions.at(p) == null, "and well away from it they aren't: " + Missions.at(p));
+            put(p, site, 20.5, 12.5, 20.5, 20);
             Masts.charge(level, foot, Masts.FULL * .1F, List.of(p));
             h.assertTrue(Masts.sent().size() == first, "Not again for every blow of it");
             Masts.charge(level, foot, Masts.FULL * .2F, List.of(p));
@@ -211,6 +216,7 @@ public final class TurningGameTests {
             crouch(b, true);
             int n = asks.getAsInt();
             h.assertTrue(n == NoonGeometry.CALL / 10 - 1 && NoonFight.now() != null, "All of them, by day, for two seconds: " + n);
+            h.assertTrue("flare".equals(Missions.at(a)), "They are in the middle of a mission: " + Missions.at(a));
             h.assertTrue(NoonFight.now().fighters().size() == 2 && NoonFight.sheltered(a) && !SolarFlare.exposed(a), "Both are under the dome, and the flare doesn't reach them there");
             put(a, site, 90, 12.5, 20.5, 20);
             h.assertTrue(!NoonFight.sheltered(a), "Outside it is outside");

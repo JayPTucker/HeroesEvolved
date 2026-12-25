@@ -51,6 +51,8 @@ public final class BarnNight {
     static final int MORNING = 2_400;
     /** How near the middle of the barn's floor everyone has to be, and how far off he comes from and goes to. */
     private static final double REACH = 11;
+    /** Anybody this near it is laying low there. */
+    static final double ROUND = 32;
     private static final int OFF = 16;
     private static final String DAWN = "barn:dawn";
     /** How long he watches what stirs in them before he says a word: nobody else is drawn while the box is up. */
@@ -68,6 +70,13 @@ public final class BarnNight {
     static boolean playing() { return doing != Doing.NOTHING; }
     /** Whether he is in at first light and watches what stirs in them. */
     static boolean stirs() { return doing == Doing.MORNING_SEES; }
+
+    /** Whether {@code p} is at the barn on the first night there ({@code mission/Missions}). */
+    public static boolean in(ServerPlayer p) {
+        if (!Reborn.at(p.server, Beat.BARN) || p.level() != NewWorld.world(p.server)) return false;
+        Barn.Spot barn = FirstTown.barn(p.serverLevel());
+        return barn != null && middle(barn).closerThan(p.position(), ROUND);
+    }
 
     private static void to(MinecraftServer server, Doing next) { doing = next; since = server.getTickCount(); }
 

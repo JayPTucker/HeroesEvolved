@@ -70,6 +70,11 @@ public final class Tour {
     private Tour() {}
 
     public static boolean going() { return doing != Doing.NOTHING; }
+    /** Whether {@code p} is walking the town with her now ({@code mission/Missions}). */
+    public static boolean in(ServerPlayer p) {
+        StoryActorEntity her = Lily.actor();
+        return going() && her != null && her.level() == p.level() && her.distanceToSqr(p) < WITH * WITH;
+    }
     /** The stop they are on the way to, or null once she has shown them everything. */
     static @Nullable Stop next(MinecraftServer server) {
         int i = RebornData.get(server).stop;
