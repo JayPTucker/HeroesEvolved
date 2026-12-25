@@ -46,6 +46,8 @@ public final class CellMachine {
 
     /** The most Range Upgrades one takes. */
     public static final int UPGRADES = 3;
+    /** How often one left showing what it covers shows it again, in ticks: a little before the last one has faded. */
+    private static final int PREVIEWS = 170;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     /** The block. */
@@ -70,7 +72,14 @@ public final class CellMachine {
         @Override
         public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> t) {
             if (level.isClientSide || t != type.get()) return null;
-            return (lvl, pos, st, be) -> ((Entity) be).serverTick((ServerLevel) lvl, pos, st);
+            return (lvl, pos, st, be) -> {
+                Entity machine = (Entity) be;
+                machine.serverTick((ServerLevel) lvl, pos, st);
+                if (machine.previewing && lvl.getGameTime() - machine.shown >= PREVIEWS) {
+                    machine.shown = lvl.getGameTime();
+                    machine.show((ServerLevel) lvl, pos);
+                }
+            };
         }
 
         @Override
@@ -131,6 +140,8 @@ public final class CellMachine {
         protected final MachinePower.Battery battery;
         private ItemStack cell = ItemStack.EMPTY;
         private int upgrades;
+        private boolean previewing;
+        private long shown = -1000;
 
         protected Entity(BlockEntityType<?> type, BlockPos pos, BlockState state, MachinePower.Spec spec) {
             super(type, pos, state);
@@ -155,10 +166,23 @@ public final class CellMachine {
         /** Fits one more Range Upgrade; false if it holds all it can. */
         public boolean fitUpgrade() {
             if (upgrades >= UPGRADES) return false;
-            upgrades++;
+            setUpgrades(upgrades + 1);
+            return true;
+        }
+
+        /** Whether it is left showing what it covers, for everyone near. */
+        public boolean previewing() { return previewing; }
+
+        public void setPreviewing(boolean on) {
+            previewing = on;
+            shown = -1000;
+            setChanged();
+        }
+
+        public void setUpgrades(int fitted) {
+            upgrades = Math.clamp(fitted, 0, UPGRADES);
             setChanged();
             if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-            return true;
         }
 
         /** How far it reaches, in blocks, with the upgrades it has. */
@@ -215,6 +239,7 @@ public final class CellMachine {
             battery.save(tag);
             if (!cell.isEmpty()) tag.put("Cell", cell.save(registries));
             if (upgrades > 0) tag.putInt("Upgrades", upgrades);
+            tag.putBoolean("Previewing", previewing);
         }
 
         /** Each client knows how far it reaches ({@link MeteorDeflector#over}). */
@@ -232,6 +257,7 @@ public final class CellMachine {
             battery.load(tag);
             cell = tag.contains("Cell") ? ItemStack.parseOptional(registries, tag.getCompound("Cell")) : ItemStack.EMPTY;
             upgrades = Math.clamp(tag.getInt("Upgrades"), 0, UPGRADES);
+            previewing = tag.getBoolean("Previewing");
         }
     }
 }

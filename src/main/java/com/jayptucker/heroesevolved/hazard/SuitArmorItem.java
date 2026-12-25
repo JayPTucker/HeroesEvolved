@@ -53,6 +53,7 @@ public class SuitArmorItem extends ArmorItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.heroesevolved.suit.radiation").withStyle(ChatFormatting.GREEN));
         if (kind == Suits.Kind.VELOCITY) tooltip.add(Component.translatable("item.heroesevolved.suit.friction").withStyle(ChatFormatting.GOLD));
+        if (kind == Suits.Kind.VELOCITY) tooltip.add(Component.translatable("item.heroesevolved.suit.weave", Math.round(WEAVE * 100)).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("item.heroesevolved.suit.set").withStyle(ChatFormatting.GRAY));
     }
 }

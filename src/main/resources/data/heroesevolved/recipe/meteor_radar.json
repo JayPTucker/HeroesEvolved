@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "pattern": [
-    "ISI",
+    "LSL",
     "KCK",
-    "IRI"
+    "GRG"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "L": {
+      "tag": "c:ingots/lead"
     },
     "S": {
       "item": "minecraft:spyglass"
@@ -21,6 +21,9 @@
     },
     "R": {
       "item": "minecraft:redstone_block"
+    },
+    "G": {
+      "item": "heroesevolved:girder"
     }
   },
   "result": {

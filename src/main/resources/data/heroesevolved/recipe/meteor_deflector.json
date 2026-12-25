@@ -4,7 +4,7 @@
   "pattern": [
     "GOG",
     "LBL",
-    "III"
+    "NIN"
   ],
   "key": {
     "G": {
@@ -21,6 +21,9 @@
     },
     "I": {
       "item": "minecraft:iron_block"
+    },
+    "N": {
+      "item": "heroesevolved:girder"
     }
   },
   "result": {
