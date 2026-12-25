@@ -8,9 +8,9 @@ Seetharaman, Alison Wahl and Bryan Pardo ("VocalSet: A Singing Voice Dataset", I
 2018), released under the Creative Commons Attribution 4.0 International licence:
 https://zenodo.org/records/1442513
 https://creativecommons.org/licenses/by/4.0/
-Changes made for Heroes Evolved: single periods of the held notes of one singer (male 3,
-a tenor) are laid down again at the pitch and pace of our own melody, joined, mixed with
-the instruments and given echo and reverb.
+Changes made for Heroes Evolved: single periods of the held notes of three singers (male 9
+and male 11, and male 11 and male 3 an octave under them) are laid down again at the pitch
+and pace of our own melody, joined, mixed with the instruments and given echo and reverb.
 
 The instruments are recorded samples from two libraries by Versilian Studios, both
 released under the CC0 1.0 Universal public domain dedication:

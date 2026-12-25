@@ -108,7 +108,10 @@ class Score:
             x = self.apart(x, voice.echoing)
         if name in ("piano_lead", "vibes"):
             x = x + self.apart(x, lambda y: P.echoes(y, 1.45, .28, 4, 1800)) * .7
-        x = x * P.db(self.fixed[name] if self.fixed else loud - sky.loudest(x))
+        gain = P.db(self.fixed[name] if self.fixed else loud - sky.loudest(x))
+        if name == "voice":                                                    # his chest goes with him, whatever he is set to
+            x = x + self.apart(P.highpass(self.load("voice_low"), 120), voice.beneath)
+        x = x * gain
         if name in self.give_way:
             x = x * P.db(-self.give_way[name] * self.calling())[:, None]
         if name in ("piano_lead", "piano_hands", "drums"):

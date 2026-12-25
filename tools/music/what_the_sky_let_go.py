@@ -439,34 +439,51 @@ def drums():
     return {"drums": out, "cymbal": metal}
 
 
-# The voices: men, no words, calling, as the voice of the series does (docs/agents/audio.md, "The wail"): up a step into a note,
-# dead still on it, off it at once, and the echo has the rest. (bar, beat he is up on it, first note, [(note, beats)], the lower men's
-# notes, how hard, how far off)
+# The voice: a man, no words, calling, as the voice of the series does (docs/agents/audio.md, "The wail"): he aches on a note outside the chord,
+# comes home a step down, into it, and stays; degrees.py checks it. (bar, beat he is up on the first long note, the short note he steps up from or
+# None, [(note, beats)], how hard, how far off)
 # He never goes over the D5 (F5 as written) that is the top of the voice in Peter's theme: any higher and a man is heard as a woman.
-CALLS = [(0, 1.5, "Bb4", [("C5", 2.2), ("Bb4", .8)], None, .45, "far"),
-         (9, 1.5, "F4", [("G4", 2.5), ("F4", 1)], None, .45, "far"),
-         (13, 1.5, "Ab4", [("Bb4", 2.4), ("Ab4", 1)], ["F4", "G4", "F4"], .6, "near"),
-         (15, 1.5, "Db5", [("Eb5", 2.6), ("Db5", 1)], ["Ab4", "Bb4", "Ab4"], .68, "near"),
-         (19, 1.5, "Db5", [("Eb5", 3), ("C5", 1.2)], ["Ab4", "Bb4", "G4"], .72, "near"),
-         (21, 1.5, "Eb5", [("F5", 3), ("Eb5", 1.2)], ["Bb4", "C5", "Ab4"], .8, "near"),
-         (23, 1.5, "Db5", [("Eb5", 3), ("F5", 3.5), ("E5", 3)], ["Ab4", "Bb4", "C5", "Bb4"], .95, "near"),
-         (27, 1.5, "Db5", [("Eb5", 2.8), ("C5", 1.2)], ["Ab4", "Bb4", "Ab4"], .85, "near"),
-         (29, 1.5, "Eb5", [("F5", 3), ("Db5", 1.2)], ["Bb4", "C5", "Bb4"], .92, "near"),
-         (31, 1.5, "Db5", [("Eb5", 3), ("F5", 3.8), ("Eb5", .6), ("C5", 2)], ["Bb4", "C5", "Db5", "Bb4", "G4"], 1, "near"),
-         (39, 2.5, "Bb4", [("C5", 2.6), ("Ab4", 1)], None, .42, "far")]
+CALLS = [(0, 1.5, "Ab4", [("Bb4", 2.2), ("Ab4", 1.6)], .45, "far"),
+         (9, .5, "C5", [("Db5", 2.4), ("C5", 1.8)], .45, "far"),                                     # he leaves the tune the note it begins on
+         (13, 1.5, "Ab4", [("Bb4", 2.9), ("Ab4", 1.6)], .6, "near"),
+         (15, 1.5, "C5", [("Eb5", 2.9), ("Db5", 1.6)], .68, "near"),
+         (19, 1.5, "C5", [("Db5", 2.8), ("C5", 1.7)], .72, "near"),
+         (21, 1.2, None, [("Eb5", 1.1), ("F5", .7), ("Eb5", 1.0), ("Db5", 2)], .8, "near"),
+         (23, 1.5, "C5", [("Eb5", 3), ("F5", 4), ("E5", 2.5)], .95, "near"),
+         (27, 1.5, "Eb5", [("F5", 2.4), ("Eb5", 1.7)], .85, "near"),
+         (29, 1.5, "Db5", [("Eb5", 2.4), ("Db5", .5), ("C5", .6), ("Bb4", 1.6)], .92, "near"),
+         (31, 1.5, "Db5", [("Eb5", 3), ("F5", 2.7), ("Eb5", .5), ("Db5", .5), ("C5", 2.4)], 1, "near"),
+         (39, 2.5, "F4", [("G4", 2.6), ("F4", 2)], .42, "far")]
+
+
+def calls():
+    import voice
+    out = []
+    for bar, beat, first, notes, height, where in CALLS:
+        line, b = [(pitch(first), voice.PICKUP)] if first else [], beat
+        for note, length in notes:
+            line.append((pitch(note), span(bar, b, length)))
+            b += length
+        out.append((at(bar, beat) - (voice.PICKUP if first else 0), line, height, where))
+    return out
+
+
+def harmony():
+    """[(when, the chord's notes)], sounding: the piano's own hands where it is alone."""
+    alone = {**{b: [q[1] for q in v] for b, v in ALONE.items()}, 0: ["F2", "C3", "Ab3"], 34: ["F2", "C3", "Ab3"], 35: [q[1] for q in ALONE[3]], 36: [q[1] for q in ALONE[4]],
+             37: ["Bb1", "F2", "Db3"], 38: ["Db2", "Ab2", "F3"]}
+    return [(at(b), [pitch(n) for n in c]) for b, c in sorted({**alone, **{b: [c[0]] + c[1] + c[2] for b, c in HELD.items()}}.items())]
+
+
+def melody():
+    tune = [(10 + b, bt, n, ln) for b, bt, n, ln, _ in TUNE] + [q for q in CLIMB] + [(26 + b, bt, n, ln) for b, bt, n, ln, _ in TUNE]
+    return [(at(b, bt), pitch(n), span(b, bt, ln)) for b, bt, n, ln in tune + [(38, 0, "Ab5", 3), (38, 3, "G5", 8)]]
 
 
 def singer():
     import voice
-    calls = []
-    for bar, beat, first, notes, low, height, where in CALLS:
-        high, b = [pitch(first)], beat
-        for note, length in notes:
-            high.append((pitch(note), span(bar, b, length)))
-            b += length
-        calls.append((at(bar, beat), high, low and [pitch(n) for n in low], height, where))
-    parts = voice.sing(calls, FRAMES, seed=60)
-    return {name: parts[name] for name in ("voice", "voice_far")}
+    parts = voice.sing(calls(), FRAMES, harmony=harmony(), seed=60)
+    return {name: parts[name] for name in ("voice", "voice_low", "voice_far", "answer")}
 
 
 PLAYED = {"piano": piano, "voice": singer, "beds": beds, "cello_song": cello_song, "violins": violins, "horns": horns, "ticking": ticking,
@@ -485,6 +502,7 @@ DESK = {
     "cello_song": (-22.5, 80, (3000, -1), .45, .14, 1.0),
     "voice": (-17.8, 130, None, .62, .34, 1.0),
     "voice_far": (-26.0, 150, None, .70, .9, 1.0),
+    "answer": (-31.0, 150, None, .5, .3, 1.0),
     "violins": (-20.6, 150, (3200, -1.5), .48, .22, 1.1),
     "horns": (-25.0, 80, (2200, -2), .55, .22, 1.1),
     "ticking": (-28.5, 150, (3500, 0), .30, .22, 1.2),
@@ -548,7 +566,10 @@ def treat(item):
     if name in ("voice", "voice_far"):                                        # the whole call comes back three beats on
         import voice
         x = voice.echoing(x, 2.86)
-    x = x * P.db(loud - loudest(x))
+    gain = P.db(loud - loudest(x))
+    if name == "voice":                                                       # his chest goes with him, whatever he is set to
+        x = x + voice.beneath(P.highpass(np.load(os.path.join(PARTS, "voice_low.npy")).astype(np.float64), 120), 2.86)
+    x = x * gain
     if name in GIVE_WAY:
         x = x * P.db(-GIVE_WAY[name] * calling())[:, None]
     if name in ("piano_lead", "piano_hands", "drums"):

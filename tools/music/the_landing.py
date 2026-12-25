@@ -6,7 +6,7 @@ It goes on from how_it_ends.py and hands over to what_the_sky_let_go.py as they 
 Writes build/music-preview/the_landing.wav and .mp3. ship.py puts it in the mod, after how_it_ends.wav, in one file.
 
 The user, December 25, 2026: "I like everything you made in the part-2 after like 1:44", which is where this begins. So it is settled:
-the notes, the singer and every gain (FIXED) are the ones they heard. They heard it as the last part of the first How It Ends, which
+the notes and every gain (FIXED) are the ones they heard, all but the singer's, who was written again with the rest of the ending's. They heard it as the last part of the first How It Ends, which
 `git show 38b9befd:tools/music/how_it_ends.py` still plays note for note; from here only the players' tiny unevenness is drawn afresh.
 
 The clock is seconds from LEAD before the fall begins. The title is the second half of What the Sky Let Go's tune on its own chords: its top
@@ -204,10 +204,21 @@ AIR = [(FALLING, LANDED, ["D4", "A4", "D5"], .55, 3, .1), (title(0) - .65, title
 CROWD = [(FALLING + 3, LANDED, ["D3", "G3", "Bb3"], "ah", .7, 4, .1), (title(4), title(6), ["D3", "G3", "Bb3"], "ah", .6, 1.4, 1.4),
          (title(6), title(7.5), ["Eb3", "G3", "Bb3"], "ah", .8, .6, 1.8), (THRONE + .5, ANSWERS, ["D3", "Eb3"], "uh", .6, 3, .4),
          (ANSWERS, ORDERED + .2, ["Db3", "D3", "Ab3"], "oh", .85, .25, .1)]
-# The men: VOLUME TWO, everyone, and CHAPTER ONE.
-CALLS = [(title(1, 1.2) + .5, ["G4", ("A4", 2.2), ("G4", .6)], None, .3, "far"),
-         (title(4, 1) + .45, ["A4", ("Bb4", 2.3), ("A4", .6)], ["F4", "G4", "F4"], .7, "near"),
-         (title(6) + .5, ["C5", ("D5", 3.0), ("C5", .6), ("A4", .8)], ["F4", "G4", "F4", "E4"], .98, "near")]
+# The man (voice.py): VOLUME TWO, everyone, and CHAPTER ONE.
+CALLS = [(title(1, 1.2) + .18, [("C5", .32), ("D5", 2.4), ("C5", 1.5)], .3, "far"),
+         (title(4, 1) + .13, [("Bb4", .32), ("C5", 2.15), ("Bb4", .65), ("A4", 1.6)], .7, "near"),
+         (title(6) + .18, [("C5", .32), ("D5", 2.5), ("C5", .55), ("Bb4", .4), ("A4", 2.0)], .98, "near")]
+# As they strike: up on it, and he leaves the piano the note its tune begins on.
+STRIKE = (LANDED - .32, [("C5", .32), ("D5", .9), ("C5", .45), ("A4", 1.1)], .8, "near")
+
+
+def harmony():
+    home = ["D3", "A3", "F3"]
+    return sorted([(q[0], [q[1]] + q[2] + q[3]) for held in HELD for q in held[0]] + [(LANDED, home), (title(0), home)], key=lambda q: q[0])
+
+
+def melody():
+    return [(title(bar, b), P.midi(note) + sky.KEY, length * BAR / 4) for bar, b, note, length, _ in sky.TUNE]
 
 
 def air():
@@ -228,8 +239,8 @@ def crowd():
 
 def singer():
     import voice
-    parts = voice.sing(CALLS, FRAMES, seed=176)
-    return {name: parts[name] for name in ("voice", "voice_far")}
+    parts = voice.sing(CALLS, FRAMES, harmony=harmony(), seed=176)
+    return {name: parts[name] for name in ("voice", "voice_low", "voice_far", "answer")}
 
 
 def drums():
@@ -270,9 +281,9 @@ def strike():
     """They hit the ground: home, from the chord the whole fall leaned on, and nobody lets go of it until the title has begun."""
     import kit
     import voice
-    parts = voice.sing([(LANDED, ["C5", ("D5", 1.3), ("C5", .4), ("A4", .8)], ["G4", "A4", "G4", "F4"], .8, "near")], FRAMES, seed=190)
+    parts = voice.sing([STRIKE], FRAMES, harmony=harmony(), seed=190)
     out = {name: blank() for name in ("bed", "basses", "sub", "violins", "horns", "piano_hands", "voices", "drums")}
-    out["voice"] = parts["voice"]
+    out.update({name: parts[name] for name in ("voice", "voice_low", "answer")})
     long = title(1) - LANDED + .2
     dies = [(0, 1), (.5, .86), (1.2, .54), (2.35, .28), (4, .16), (long, .08)]      # (small by the time the piano has the tune)
     P.Strings("basses", .15, .1, 61).play(out["basses"], LANDED - .02, "D1", long, dies, attack=.05, release=1.4)
@@ -302,14 +313,15 @@ PLAYED = {"strike": strike, "piano": piano, "singer": singer, "beds": beds, "vio
 DESK = {
     "piano_lead": (0, 80, (4000, .5), .36, .20, 1.0), "piano_hands": (0, 30, (2500, -2), .30, .10, 1.2), "bed": (0, 55, (2800, -1), .40, .12, 1.15),
     "basses": (0, 28, (900, -5), .14, .0, .9), "cello_song": (0, 60, (3000, -1), .42, .12, 1.0), "motor": (0, 70, (3000, 1), .24, .05, 1.1),
-    "voice": (0, 130, None, .62, .36, 1.0), "voice_far": (0, 150, None, .70, .9, 1.0), "violins": (0, 150, (3200, -1.5), .48, .22, 1.1),
+    "voice": (0, 130, None, .62, .36, 1.0), "voice_far": (0, 150, None, .70, .9, 1.0), "answer": (0, 150, None, .5, .3, 1.0), "violins": (0, 150, (3200, -1.5), .48, .22, 1.1),
     "horns": (0, 80, (2200, -1), .55, .22, 1.1), "ticking": (0, 150, (3500, 0), .30, .18, 1.2), "vibes": (0, 250, (4000, 0), .35, .8, 1.2),
     "air": (0, 140, (2500, 0), .25, .30, 1.2), "voices": (0, 130, (3000, 0), .40, .45, 1.25), "sub": (0, 24, None, 0, 0, 0),
     "drums": (0, 26, (1800, -1), .30, .16, .9), "cymbal": (0, 300, (6000, 0), .35, .15, 1.0),
 }
 GIVE_WAY = {"violins": 4, "cello_song": 3, "voices": 4, "horns": 3, "piano_lead": 2, "bed": 1.5, "piano_hands": 1}
 # What each was turned up by when the user heard it (dB); "calling" is how loud the voice was where everyone else had stepped right back.
-FIXED = {"calling": .0999128, "piano_lead": 4.39, "piano_hands": 3.05, "bed": -4.88, "basses": .66, "cello_song": .41, "motor": 2.26, "voice": -2.72, "voice_far": 2.74,
+# (The voice's three and "calling" are worked out again whenever he sings something new, so that he stands where he stood.)
+FIXED = {"calling": .0778458, "piano_lead": 4.39, "piano_hands": 3.05, "bed": -4.88, "basses": .66, "cello_song": .41, "motor": 2.26, "voice": -1.69, "voice_far": 3.09, "answer": 11.47,
          "violins": 1.03, "horns": -1.75, "ticking": -4.19, "vibes": 3.12, "air": -4.32, "voices": -3.82, "sub": 2.85, "drums": 3.51, "cymbal": -4.43, "master": -.81, "after": .409}
 SCORE = desk.Score("the_landing", LENGTH, PLAYED, DESK, SILENT, GIVE_WAY, FIXED)
 

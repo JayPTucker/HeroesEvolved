@@ -179,14 +179,9 @@ is Shenkar (L. Shankar), trained in Indian classical singing:
 - **Looked at and left:** ten solo aalaps on Freesound by `sankalp` (CC BY 4.0): the Carnatic singer holds nothing above G#4, the Hindustani one nothing above D#4.
 
 Two samples were sent on December 25, 2026, the same 49 s of the ending: high like the clips (`m9` and `m11`), and a fourth lower with three men (`m11`, `m3`,
-`m7`). The verdict: **"High was my favorite, lower was good, I feel like it can be mixed into high."** So a track of ours has both:
+`m7`). The verdict: **"High was my favorite, lower was good, I feel like it can be mixed into high."** The first try gave the low men notes of their own; it was turned down (below).
+What stayed from it: `voice.sing` is how every track sings, a far call is the high man alone, the slow slides behind the calls are one swelling note each (`SWELLS`), and:
 
-- **Write a call for `voice.sing`,** which every track uses: when he is up on the note he holds, the high line, the lower men's notes, how hard, near or far.
-  `HIGH` and `LOW` say who sings, `UNDER` how far the low men stand under him (-6 dB before their duller tone, about 8 dB as heard). The bus then goes through
-  `voice.echoing` (`desk.Score` does it).
-- **Give the low men their own notes of the chord,** a third to a fifth under and never closer, and only on near calls. A far call is the high man alone.
-- **Mostly steps:** pickup (.32 s, always before the time given, so the held note lands on the beat), a step up, the hold, off it in .6 s. The slow slides that stood behind
-  the calls are one swelling note each now (`SWELLS`).
 - **Clicks and beating look alike** in the level per 10 ms (two lines a fourth apart ripple by 4 to 6 dB). Look at 9 to 16 kHz in 3 ms windows instead: a click stands
   far over the 60 ms round it there, and these stay within 4 dB.
 
@@ -206,7 +201,7 @@ sound was right and the **notes** were wrong. All three cues were read again, ea
   (over a second), which is 4 5 4 3, and the F sharp is the note the strings are holding. "Nathan Says Goodbye to Peter": B over F, down to A (raised 4 to 3). Peter's theme: C over E minor, down to B (6 to 5).
   Often the chord changes just as he falls. Ours had it backwards: it held a chord note and fell off it, and five of version 3's six calls ended outside the chord.
 - **So write a call from the chord:** pick a chord note to end on, hold the note a step above it for 2 s and more, fall, and give the last note 1.2 to 2.3 s with a long fade. When the chord changes, the last note belongs to the
-  new one. Check each note against the chord **and** the tune over it (`build/voice-study/degrees.py` did: outside at the start, inside at the end, no half step with the tune for over a moment).
+  new one. Check each note against the chord **and** the tune over it (`tools/music/degrees.py`).
 - **The calls of a scene are one melody:** B, C, D, then down again in Peter's theme, minutes apart. Ours all went to the same D.
 - **His bends** (`Voice.cry`): he scoops in from two or three semitones under without passing the note (`swing=(2.6, .15)` where the first note is a long one), creeps up .3 before a jump (`lean`), lands .3 past it (`over`), and
   gives a short top note one slow swing of a quarter tone (`wave`). A long note stays straight.
@@ -214,9 +209,21 @@ sound was right and the **notes** were wrong. All three cues were read again, ea
 - **The harmony of "Kirby Plaza"** is a slow loop in A minor, about four seconds a chord: Am F C G Dm, Am F G, Am F G Em, ending on A major and then D; a string tune in long notes over it does the same thing, a leaning note on the
   chord, then a step down. Its loop is anybody's; its tune is not ours to use.
 
-A sample written this way was sent on December 25, 2026 (the same 49 s, "ache then home", version 3's singers and low octave). **No verdict yet;** the three tracks'
-scripts still have the version that was turned down (`voice.LOW` in `voice.sing`), and the OGGs in the mod the one before it. When a version is passed: put it through all three, run `ship.py`, change the
-singers named in `credits.txt`, and only then merge into main.
+The sample written this way (the same 49 s, "ache then home", version 3's singers and low octave): **"I mean this is closer, yeah. I like where it is going"** (December 25, 2026). One more
+thing was measured then, his mouth through a call, and all 35 calls of the three tracks were written again and sent the same evening ("version 6"). **No verdict yet; merging waits for it.**
+
+- **His mouth opens all through the note he aches on** (the 4th harmonic comes up by 10 to 15 dB on the first in three seconds) **and stays open as he comes home,** only softer. Ours shut on the last note.
+- **What is left between our three men and him** was one smooth curve over eight held notes (3.8 dB off on average): a little less at 600 to 1,000 Hz, more at 1,800 to 2,100 and over 4,300. `voice.MOUTH` puts back 60% of it.
+
+**How to write a call now** (`voice.sing`): `(when it starts, [(note, seconds), ...], how hard, "near" or "far")`. A short note to step up from if he needs one (`PICKUP`), the note he aches on, what he falls through, home.
+Give `harmony` (the chords), so the strings know how long they may hold his last note. The octave under him, his bends, his mouth and his loudness come by themselves. Then `py -3 -I tools/music/degrees.py`: every call has to ache
+and come home, and no note may rub against the tune for over half a second. What worked best:
+
+- **Let the chord do it:** he holds a note that belongs, the chord moves under him, and now it aches; then he falls into it (time stopping in How It Ends: D over B flat, then over F, then C).
+- **Hand the note on:** where the piano is about to begin the tune, he ends on the tune's first note, as it begins (the strike, and bar 9 of the wake-up song).
+- **The same place, the same call:** the top of the tune is under the island's last call, CHAPTER ONE and the wake-up song's bar 31, and all three are D C B flat A.
+- **Not F over a chord whose violas have E,** if another home will do: a half step between home and the strings is no home.
+- **The landing's gains are pinned,** so when he sings something new there, work out the four in `FIXED` that are his (`voice`, `voice_far`, `answer`, `calling`): -19, -29.3 and -32 LUFS over their loudest ten seconds.
 
 **The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **in the mod**, as `how_it_ends.ogg`; the verdict on the
 second version: "I like that", and "pretty solid" once the crash was filled).

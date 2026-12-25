@@ -1,6 +1,6 @@
 """Recorded men singing our own line: the high wordless call the series' music is known by.
 
-    parts = sing([(12.5, ["C5", ("D5", 2.7), ("C5", .5)], ["G4", "A4", "G4"], 1, "near"), ...], frames)     # what a song uses
+    parts = sing([(12.5, [("Bb4", .32), ("C5", 2.6), ("A4", 1.7)], 1, "near"), ...], frames, harmony=...)     # what a song uses
     x = echoing(x)                                    # the quarter-second echo he sings through, and the whole call coming back
 
 One singer alone:
@@ -392,16 +392,22 @@ class Voice:
 
 # (singer, seconds late, semitones off, dB, side, his mouth while he holds the note)
 HIGH = [("m9", 0, 0, 0, 0, "ea"), ("m9", .034, .05, -7, -.55, "e"), ("m11", .021, -.04, -4.5, .35, "eaa")]
-LOW = [("m11", 0, 0, 0, 0, "eaa"), ("m3", .03, .05, -4, -.5, "e"), ("m7", .02, -.04, -6, .45, "a")]
-UNDER = -6.0                                   # the lower men, against the high one (dB)
-PICKUP = .32                                   # seconds on the first note, before he is up on the one he holds
+BODY = [("m11", 0, -12, 0, 0, "ea"), ("m3", 0, -12, -5, 0, "ea")]       # his own line an octave down, bend for bend: heard as his chest, not as more men
+UNDER = -8.0                                   # that octave, against him (dB)
+PICKUP = .32                                   # seconds on a short first note, before he is up on the one he holds
+CRY = {"lean": .3, "over": .3, "wave": .25, "fall": .11}
+# His mouth against theirs (Hz, dB): most of what was left between them over eight held notes of the clips, and never more than a tone control does.
+MOUTH = [(440, 3.2), (600, -3.1), (800, -3.8), (1000, -2.4), (1200, -.7), (1400, 1.6), (1600, 3.1), (1800, 3.9), (2100, 3.6), (2500, .9), (3000, -.9), (3600, .6), (4300, 3.9), (5200, 5.3)]
 
 
-def tone(x, shelf, dip):
-    """More ring over 3,200 Hz and less round 1,500: what the takes lack against the voice of the series."""
+def tone(x):
+    """More ring over 3,200 Hz and less round 1,500, which is what the takes lack against the voice of the series; and then MOUTH."""
+    from scipy.signal import fftconvolve, firwin2
     x = P.highpass(x, 150)
-    x = x + (10 ** (shelf / 20) - 1) * P.highpass(x, 3200, 2)
-    return x - dip * P.highpass(P.lowpass(x, 1750, 2), 1300, 2)
+    x = x + (10 ** (10 / 20) - 1) * P.highpass(x, 3200, 2)
+    x = x - .45 * P.highpass(P.lowpass(x, 1750, 2), 1300, 2)
+    f, g = [0] + [q[0] for q in MOUTH] + [RATE / 2], [MOUTH[0][1]] + [q[1] for q in MOUTH] + [MOUTH[-1][1]]
+    return fftconvolve(x, firwin2(2047, np.array(f) / (RATE / 2), 10 ** (np.array(g) / 20))[:, None], mode="same")
 
 
 def echoing(x, back=2.5):
@@ -410,57 +416,111 @@ def echoing(x, back=2.5):
     return x + P.echoes(x, back, .42, 3, 3000, 300)
 
 
+def beneath(x, back=2.5):
+    """The octave under him has only the second echo: with the first it stands beside him as somebody else."""
+    return x + P.echoes(x, back, .3, 2, 1500, 150)
+
+
+def ache(line):
+    """Which note of a line he aches on: the longest before the last."""
+    return max(range(len(line) - 1), key=lambda k: line[k][1])
+
+
 def _one(job):
     """One man's part in one call: (where it starts, his sound)."""
-    kind, start, notes, height, man, seed = job
+    kind, start, notes, h, man, seed = job
     who, late, off, db, side, mouth = man
-    v = Voice(who, belted=1, near=1.2, steady=.6, drift=.03, sag=.12, seed=seed)
-    notes = [(P.midi(q[0]) + off,) + tuple(q[1:]) for q in notes]
+    low = off <= -12
+    v = Voice(who, belted=1, near=1.2, steady=.6, drift=.03, sag=.06 if kind == "cry" else .12, seed=seed + (3 if low else 0))
+    notes = [(P.midi(q[0]) + off, q[1]) for q in notes]
     end = sum(q[1] for q in notes)
     x = np.zeros((int((end + 5) * RATE), 2), np.float32)
     if kind == "swell":
-        v.call(x, .05 + late, notes, [(0, .1), (end * .45, height), (end, .15)], [(0, "a"), (end, "ea")], opening=[(0, .05), (end * .5, .4), (end, .05)],
+        v.call(x, .05 + late, notes, [(0, .1), (end * .45, h), (end, .15)], [(0, "a"), (end, "ea")], opening=[(0, .05), (end * .5, .4), (end, .05)],
                attack=end * .3, release=3, scoop=0, pan=side, gain=P.db(db), seed=seed)
         return start - .05, x
-    up, h = notes[0][1], height
-    # He is hardest just before he lets go of the note he holds; in a line of long ones, of the last but one.
-    top = end - notes[-1][1] if len(notes) > 3 and notes[2][1] > 1.4 else up + notes[1][1]
-    v.call(x, .05 + late, notes, [(0, .72 * h), (up + .1, .86 * h), (top - .1, h), (top + .35, .74 * h), (end, .5 * h), (end + .7, .2 * h)],
-           [(0, "e"), (up, mouth), (end + 1, mouth)], opening=[(0, .55), (up + .2, .7), (top - .1, 1), (top + .4, .6), (end + .7, .3)],
-           attack=.05, release=.75, cry={}, pan=side, gain=P.db(db), seed=seed)
+    # He grows and opens all through the note he aches on; he comes home softer, but with his mouth still open, and stays till it is gone.
+    top, dyn, mouths, t = ache(notes), [], [], 0
+    for k, (_, seconds) in enumerate(notes):
+        a, b = (.74, .27) if k == len(notes) - 1 else (.87, 1) if k == top and seconds > 1.4 else (.8, .95) if k <= top and seconds > .5 else (.7, .82) if k < top else (.88, .77)
+        o, q = (.75, .5) if k == len(notes) - 1 else (.65, 1) if k == top and seconds > 1.4 else (.7, .95) if seconds > .5 else (.55, .65) if k < top else (.85, .75)
+        dyn += [(t + .06, a * h), (t + seconds - .06, b * h)]
+        mouths += [(t + .1, o), (t + seconds - .05, q)]
+        t += seconds
+    dyn.append((end + .9, .08 * h))
+    up = notes[0][1]
+    v.call(x, .05 + late, notes, dyn, [(0, mouth if low else "e"), (min(up, .35), mouth), (end + 1, mouth)], opening=mouths, attack=.05, release=1.0,
+           cry=dict(CRY, swing=(3.0, 1.3) if up < .5 else (2.6, .15)), pan=side, gain=P.db(db), seed=seed)
+    if low:                                                                     # it comes in under the note, never with its first breath
+        t = np.arange(len(x)) / RATE - .05
+        x *= np.interp(t, [0, .2, .75, end, end + .9], [0, .12, 1, .8, 0])[:, None].astype(np.float32)
     return start - .05, x
 
 
-def sing(calls, frames, swells=(), seed=1):
-    """{"voice", "voice_far", "voice_glide"}. A call is (when he is up on the note he holds, high line, low line or None, how hard, "near" or
-    "far"); a line is [first note, (note, seconds), (note, seconds), ...], and the low men's names go under the high ones, note for note.
-    A swell is (when, note, seconds, how hard): one note from nothing and back, the other thing he does."""
+def _first(x, f):
+    """How strong one note is in a stretch of sound (dB)."""
+    w, t = np.hanning(len(x)), np.arange(len(x)) / RATE
+    return 20 * np.log10(abs(np.sum(x.mean(axis=1) * w * np.exp(-2j * np.pi * f * t))) / w.sum() + 1e-12)
+
+
+def _heard(x):
+    return 10 * np.log10(np.sum(P.measure.k_weight(x, RATE) ** 2, axis=1).mean() + 1e-12)
+
+
+def sing(calls, frames, swells=(), harmony=(), seed=1):
+    """{"voice", "voice_low", "voice_far", "voice_glide", "answer"}. A call is (when it starts, his line, how hard, "near" or "far"); a line is
+    [(note, seconds), ...]: a short note to step up from if he needs one, the note he aches on (outside the chord), what he falls through, and
+    home (in the chord), where he stays. degrees.py says whether a line does that. `harmony` is [(when, the chord's notes)]: the strings take his last
+    note from him ("answer") and hold it no longer than its chord. A swell is (when, note, seconds, how hard): one note from nothing and back."""
     jobs, where = [], []
-    for i, (arrives, high, low, height, place) in enumerate(calls):
-        lengths = [PICKUP] + [q[1] for q in high[1:]]
-        for group, men in (((high[0], *(q[0] for q in high[1:])), HIGH), (low, LOW)):
-            for k, man in enumerate(men if group else ()):
-                jobs.append(("cry", arrives - PICKUP, list(zip(group, lengths)), height, man, 10 * (seed + i) + k + (5 if men is LOW else 0)))
-                where.append(("voice" if place == "near" else "voice_far", men is LOW))
-    for i, (start, note, seconds, height) in enumerate(swells):
+    for i, (start, line, h, place) in enumerate(calls):
+        for k, man in enumerate(HIGH):
+            jobs.append(("cry", start, line, h, man, 10 * (seed + i) + k))
+            where.append("voice" if place == "near" else "voice_far")
+        for man in BODY if place == "near" else ():
+            jobs.append(("cry", start, line, h, man, 10 * (seed + i)))
+            where.append("voice_low")
+    for i, (start, note, seconds, h) in enumerate(swells):
         for side in (-1, 1):                                                    # two of him, never quite together
-            jobs.append(("swell", start + .23 * (side + 1), [(note, seconds)], height, ("m9", 0, .03 * side, 0, .45 * side, "ea"), 1000 * seed + 2 * i + side))
-            where.append(("voice_glide", False))
-    out = {}
+            jobs.append(("swell", start + .23 * (side + 1), [(note, seconds)], h, ("m9", 0, .03 * side, 0, .45 * side, "ea"), 1000 * seed + 2 * i + side))
+            where.append("voice_glide")
+    parts = {name: np.zeros((frames, 2)) for name in ("voice", "voice_low", "voice_far", "voice_glide", "answer")}
     for singer in sorted({j[4][0] for j in jobs}):                              # (found once, not by every worker)
         takes(singer)
     with ProcessPoolExecutor(6) as pool:
-        for (part, low), (start, x) in zip(where, pool.map(_one, jobs)):
-            y = out.setdefault((part, low), np.zeros((frames, 2)))
+        for part, (start, x) in zip(where, pool.map(_one, jobs)):
             i = int(start * RATE)
             x = x[max(0, -i):]
             i = max(0, i)
             n = min(len(x), frames - i)
             if n > 0:
-                y[i:i + n] += x[:n]
-    parts = {name: np.zeros((frames, 2)) for name in ("voice", "voice_far", "voice_glide")}
-    for (part, low), y in out.items():
-        parts[part] += tone(y, 4, .3) * P.db(UNDER) if low else tone(y, 10, .45)
+                parts[part][i:i + n] += x[:n]
+    for name in ("voice", "voice_far", "voice_glide"):
+        parts[name] = tone(parts[name])
+    # The octave under him, call by call: under the first harmonic of the note above it, and as far under him to the ear on every note.
+    raw, parts["voice_low"] = P.highpass(parts["voice_low"], 120), np.zeros((frames, 2))
+    violins, violas = P.Strings("violins", .4, -.2, 61), P.Strings("violas", .35, .15, 62)
+    for start, line, h, place in calls:
+        t = start + np.cumsum([0] + [q[1] for q in line])
+        if place == "near":
+            k = ache(line)
+            f = P.hz(P.midi(line[k][0]))
+            a, b = int((start - .05) * RATE), min(frames, int((t[-1] + 1.2) * RATE))
+            x = np.zeros((frames, 2))
+            x[a:b] = P.lowpass(P.lowpass(raw[a:b], .8 * f, 2), .8 * f, 2)
+            held = slice(int((t[k] + min(.3, .3 * line[k][1])) * RATE), int((t[k + 1] - .1) * RATE))
+            m = (held.start + held.stop) // 2
+            mid = slice(m - RATE // 5, m + RATE // 5)
+            up = parts["voice"]
+            parts["voice_low"] += x * P.db(.35 * (UNDER + _first(up[mid], f) - _first(x[mid], f / 2)) + .65 * (UNDER - 1.5 + _heard(up[held]) - _heard(x[held])))
+        note, seconds = line[-1]
+        stay, name = seconds + 1.5, P.midi(note) % 12
+        for when, chord in harmony:
+            if t[-2] + .3 < when < t[-2] + stay and name not in {round(P.midi(q)) % 12 for q in chord}:
+                stay = when - t[-2] + .1
+                break
+        (violins if P.midi(note) >= 67 else violas).play(parts["answer"], max(0, t[-2] - .1), note, stay, [(0, .1), (min(stay * .6, seconds * .7), .34 * h + .1), (stay, .06)],
+                                                         attack=.7, release=1.4)
     return {name: y.astype(np.float32) for name, y in parts.items()}
 
 

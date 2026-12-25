@@ -21,8 +21,8 @@ and they liked everything from the fall on, which is the tune over a steady bar 
 THE CLOCK is seconds from where the film begins, with both Peter and Claire there; G(0) = 126.65 is his last line. In the game the lengths
 change: endgame/EndingScore.java has these beats too, and finds its place by them. Move one here and it moves there.
 
-The voices are What the Sky Let Go's (voice.py: one high man, and lower men under him on the near calls), after both of the user's examples,
-measured: up a step in a fifth of a second, held dead still for two seconds and more, off it at once, far apart, through a quarter-second echo,
+The voice is What the Sky Let Go's (voice.py: one high man, his own octave under him on the near calls), after the user's three examples,
+measured: he aches on a note outside the chord for two seconds and more, comes home a step down, into it, and stays, far apart, through a quarter-second echo,
 the whole call coming back two and a half seconds later. The notes are our own; nothing from them is copied, sampled or encoded here.
 
 Recorded instruments only (players.py); the one oscillator is a sine under the basses. VocalSet 1.2, CC BY 4.0: credit it where this ships.
@@ -478,30 +478,30 @@ def crowd():
     return {"voices": out}
 
 
-# The men (voice.py): (when he is up on the note he holds, his line, the lower men's notes under it, how hard, how far off). Never over the D5 at
-# the top of the voice in the references. The first note of a line is only the step up; it comes before the time given.
+# The man (voice.py): (when it starts, his line, how hard, how far off). He aches on a note outside the chord and comes home a step down, into it, and stays
+# (docs/agents/audio.md, "The wail"; degrees.py checks it). Never over the D5 at the top of the voice in the references.
 CALLS = [
-    (A.at(2, 1) + .5, ["F4", ("G4", 2.3), ("F4", .6)], None, .34, "far"),
-    (17.5, ["C5", ("D5", 2.7), ("C5", .6)], ["G4", "A4", "G4"], .92, "near"),                    # the fire takes them
-    (22.7, ["Bb4", ("C5", 3.0), ("A4", 1.6)], ["F4", "G4", "F4"], .86, "near"),                  # time stops while he holds it, and he comes down off it alone
-    (BURST + .7, ["C5", ("D5", 2.5), ("C5", .6), ("A4", 1.0)], ["F4", "G4", "F4", "E4"], .85, "near"),  # the blade
-    (D.at(2, 2) + .5, ["D4", ("E4", 2.3), ("D4", .6)], None, .3, "far"),
-    (E.at(4, 1.2) + .45, ["G4", ("A4", 2.2), ("G4", .6)], None, .28, "far"),
-    (E.at(9, .5) + .45, ["G4", ("A4", 2.1), ("G4", .6)], None, .5, "far"),
-    (E.at(12) + .3, ["C5", ("D5", 2.9), ("C5", .6), ("A4", 1.0)], ["F4", "G4", "F4", "E4"], .92, "near"),  # it stops here
-    (F.at(1, 1) + .5, ["C4", ("D4", 2.3), ("C4", .6)], None, .28, "far"),
-    (F.at(3, 1) + .5, ["D4", ("Eb4", 2.5), ("D4", .6)], None, .28, "far"),
-    (SLIP + .8, ["C5", ("D5", 2.4), ("C5", .6)], ["G4", "A4", "G4"], .92, "near"),               # she slips
-    # From here to the end of the island as it stood in the sample the user chose (December 25, 2026).
-    (166.87, ["C5", ("D5", 2.7), ("C5", .5)], ["G4", "A4", "G4"], 1, "near"),                    # he goes after her
-    (175.42, ["G4", ("A4", 2.3), ("G4", .6)], ["D4", "E4", "D4"], .72, "near"),                  # and from here the island: far apart
-    (183.32, ["D4", ("E4", 2.2), ("D4", .6)], None, .6, "far"),
-    (187.72, ["F4", ("G4", 2.2), ("F4", .6)], ["C4", "D4", "C4"], .7, "near"),
-    (195.72, ["Bb4", ("C5", 2.8), ("Bb4", .5)], ["F4", "G4", "F4"], .88, "near"),
-    (202.67, ["C5", ("D5", 3.2), ("C5", .6), ("Bb4", .5)], ["G4", "A4", "G4", "F4"], 1, "near"),
-    (M.at(10, 2.6) + .5, ["G4", ("A4", 2.0), ("G4", .6)], None, .4, "far"),
-    (N.at(2, .4) + .5, ["F4", ("G4", 2.0), ("F4", .6)], None, .28, "far"),
-    (N.at(3, 2) + .5, ["C4", ("D4", 2.2), ("C4", .6)], None, .22, "far"),
+    (9.24, [("G4", .32), ("A4", 2.3), ("G4", 1.5)], .34, "far"),
+    (17.18, [("A4", .32), ("C5", 2.77), ("Bb4", 1.7)], .92, "near"),                                 # the fire takes them
+    (22.38, [("C5", .32), ("D5", 3.0), ("C5", 1.9)], .86, "near"),                                   # time stops while he holds it, and he comes down off it alone
+    (BURST + .38, [("Bb4", .32), ("C5", 2.6), ("Bb4", .48), ("A4", 1.9)], .85, "near"),              # the blade
+    (50.89, [("D4", .32), ("E4", 2.2), ("D4", 1.5)], .3, "far"),
+    (70.39, [("G4", .32), ("Bb4", 2.3), ("A4", 1.5)], .28, "far"),
+    (86.48, [("G4", .32), ("A4", 2.2), ("G4", 1.5)], .5, "far"),
+    (95.91, [("C5", .32), ("D5", 2.6), ("Bb4", .95), ("A4", 1.9)], .92, "near"),                     # it stops here
+    (107.79, [("G4", .32), ("A4", 2.5), ("G4", 1.5)], .28, "far"),
+    (115.81, [("F4", .32), ("G4", 2.9), ("F4", 1.6)], .28, "far"),
+    (SLIP + .48, [("A4", .32), ("C5", 2.6), ("Bb4", .35), ("A4", 1.7)], .92, "near"),                # she slips
+    # From here to the end of the island as in the sample the user said was going the right way (December 25, 2026).
+    (166.62, [("Bb4", 1.0), ("C5", .62), ("Bb4", .3), ("A4", 2.1)], 1, "near"),                      # he goes after her
+    (174.55, [("F4", .32), ("G4", 2.45), ("F4", 1.0)], .72, "near"),                                 # and from here the island: far apart
+    (182.75, [("D4", .32), ("E4", 2.2), ("D4", 1.7)], .6, "far"),
+    (187.05, [("G4", .32), ("A4", 2.3), ("G4", .85), ("F4", 1.6)], .74, "near"),
+    (194.85, [("Bb4", .32), ("C5", 2.55), ("Bb4", .75), ("A4", 1.7)], .9, "near"),
+    (202.5, [("C5", .32), ("D5", 2.7), ("C5", .6), ("Bb4", .45), ("A4", 2.3)], 1, "near"),
+    (209.42, [("G4", .32), ("Bb4", 2.1), ("A4", 1.6)], .4, "far"),
+    (219.4, [("G4", .32), ("A4", 1.9), ("G4", 1.2)], .28, "far"),
+    (225.11, [("D4", .32), ("E4", 2.0), ("D4", 1.7)], .22, "far"),
 ]
 # Behind them, one note from nothing and back, so slow that nobody hears it begin: (when, note, seconds, how hard).
 SWELLS = [(M.at(3, 1), "A4", 8.5, .5), (M.at(5, 2), "F4", 8.0, .55), (STOP - .6, "A4", 6.5, .5)]
@@ -509,7 +509,17 @@ SWELLS = [(M.at(3, 1), "A4", 8.5, .5), (M.at(5, 2), "F4", 8.0, .55), (STOP - .6,
 
 def singer():
     import voice
-    return voice.sing(CALLS, SCORE_FRAMES, SWELLS, seed=160)
+    return voice.sing(CALLS, SCORE_FRAMES, SWELLS, harmony(), seed=149)            # (so the island's six are sung as they were in that sample)
+
+
+def harmony():
+    return [(t, [c[0]] + c[1] + c[2]) for t, c in CHORDS]
+
+
+def melody():
+    """Whoever has the tune, for degrees.py: [(when, note, seconds)]."""
+    had = [(B, 0, (0, 1, 2, 3)), (C, 0, (4, 5)), (D, 0, (6, 7)), (E, 10, (4, 5, 6, 7)), (F, 0, (0, 1, 2, 3)), (I, 0, (0, 1, 2, 3, 4, 5, 6, 7)), (M, 0, (0, 1, 2, 3)), (M, 7, (4, 5, 6, 7))]
+    return [q[:3] for stretch, first, bars in had for q in tune(stretch, first, bars)] + [(SLIP - .2, 81, CLOCK - SLIP + 1.2)]
 
 
 # ----------------------------------------------------------------------
@@ -613,6 +623,7 @@ DESK = {
     "motor": (-25.0, 70, (3000, 0), .28, .06, 1.1),
     "voice": (-17.8, 130, None, .62, .36, 1.0),
     "voice_far": (-27.0, 150, None, .70, .9, 1.0),
+    "answer": (-31.0, 150, None, .5, .3, 1.0),
     "voice_glide": (-30.0, 180, (3000, -2), .5, 1.0, 1.3),
     "violins": (-19.6, 150, (3200, -1.5), .50, .24, 1.1),
     "horns": (-23.5, 80, (2200, -1), .55, .22, 1.1),
