@@ -538,8 +538,8 @@ public final class EclipseService {
         boolean fresh = sky == EclipseSky.NEW;
 
         switch (phase) {
-            case APPROACH -> say(server, sky, Component.literal(fresh ? "The moon begins to slide across the wounded sun..."
-                    : "The moon begins to slide across the sun..."));
+            case APPROACH -> say(server, sky, Component.literal(fresh ? "The moon takes its first bite out of the wounded sun..."
+                    : "The moon takes its first bite out of the sun..."));
             case TOTALITY -> {
                 say(server, sky, Component.literal("Totality. The sun is gone, and every power " + (fresh ? "under it" : "on Earth") + " falls silent.").withStyle(ChatFormatting.DARK_AQUA));
 

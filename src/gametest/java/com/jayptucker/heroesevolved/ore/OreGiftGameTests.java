@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.ore;
 
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.helix.HelixItems;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -208,6 +209,8 @@ public final class OreGiftGameTests {
         NewHero hero = new NewHero(h, NewPowers.HEAVYWEIGHT, 5);
         ServerPlayer p = hero.p;
         BlockPos block = p.blockPosition().offset(8, 0, 8);
+        // The block and what flies over it are at the arena's edge, often in the next chunk, where nothing moves unless it is held.
+        hero.check(() -> LoadedGround.hold(h, block.offset(-3, 0, -3), block.offset(5, 0, -3), block.offset(-3, 0, 5), block.offset(5, 0, 5)));
         hero.check(() -> {
             var foe = hero.foe(2, 0, true);
             hero.ok(!Weight.rooted(p) && !CommonHooks.onLivingKnockBack(p, 1, 1, 0).isCanceled(), "Anybody is knocked back");
@@ -232,7 +235,8 @@ public final class OreGiftGameTests {
             hero.add(up[0]);
             from[0] = up[0].getY();
         });
-        h.runAfterDelay(26, () -> {
+        // After 24 ticks one in a hundred was still 4 blocks down or less; after 34 the slowest of 120 was 5 down.
+        h.runAfterDelay(36, () -> {
             hero.check(() -> hero.ok(!up[0].isAlive() || from[0] - up[0].getY() > 4, "What flies over it is dragged down: " + (from[0] - up[0].getY())));
             h.getLevel().removeBlock(block, false);
             hero.clean();
