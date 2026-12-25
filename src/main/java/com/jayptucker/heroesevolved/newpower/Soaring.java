@@ -118,8 +118,8 @@ public final class Soaring {
         // A Mirage has no way of flying: they were somewhere else all along.
         if (NewPowers.wields(p, NewPowers.MIRAGE)) return com.jayptucker.heroesevolved.mirage.HereAllAlong.go(p);
         Kind kind = kind(p);
-        // No wings: one of them throws the other up instead.
-        if (kind == null) return com.jayptucker.heroesevolved.duplication.GettingAround.legUp(p);
+        // No wings: a Duplication's others throw them up, and an electrokinetic's double tap throws a line to slide along.
+        if (kind == null) return NewPowers.wields(p, NewPowers.DUPLICATION) ? com.jayptucker.heroesevolved.duplication.GettingAround.legUp(p) : com.jayptucker.heroesevolved.electro.HighWire.toggle(p);
         if (!allowed(p, kind)) return false;
         if (kind == Kind.SURF && Lodes.LODES.of(p) < BOARD_LODES) { say(p, "aurora.heroesevolved.no_board"); return false; }
         if (kind == Kind.SUN && Daylight.DAYLIGHT.of(p) < 3) { say(p, "sunborn.heroesevolved.too_dim"); return false; }

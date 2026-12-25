@@ -115,7 +115,7 @@ final class TaczLink {
             event.setCanceled(true);
             return;
         }
-        if (target.isPresent() && com.jayptucker.heroesevolved.vibe.VibeService.intercept(level, bullet, from, target.get())) {
+        if (target.isPresent() && com.jayptucker.heroesevolved.vibe.Guards.intercept(level, bullet, from, target.get())) {
             event.setCanceled(true);
             return;
         }

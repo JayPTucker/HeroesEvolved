@@ -366,6 +366,8 @@ From chat, with the name of anyone the server knows: `/heroesevolved newworld po
 
 | Row | What it does |
 | --- | --- |
+| **Lines and rungs (Electrokinesis)** | How many lines are laid and how many bodies are on them. **Selected: every rung home**, **Selected: Arc Flash ready**, **Every foe within 12 blocks on selected's line** and **Mend selected's fuse**. **Let go of every line** drops everybody's, gifted mobs' too. Also `/heroesevolved charge`. |
+| **Beats and doors (Vibe)** | How many beats are being kept and how many doors stand open. **Selected: every band on**, **Selected: Feedback ready**, **Every foe within 10 blocks comes open** and **Selected: back in tune**. **Shut every door, forget every beat** does that for the whole server. Also `/heroesevolved vibe`. |
 | **Class Supers** | Cast the selected player's class Super (no stamina or wait; Offense still needs a foe in front of them), or ready it again. **Stop their Super** ends it, and held foes are let go. Also `/heroesevolved ultimate list`, `cast [player] [mechanic]`, `stop [player]` and `reset [player]`. |
 | **Power combos** | Play a combo for the selected player with the nearest partner whose power fits, clear their cooldown, or switch their combos off or on. **Stop their combo** breaks it ([power-combos.md](power-combos.md)). |
 | **Time fields** | Every running field, whose it is and how slow. **Between Seconds** and **Still World** run one round the selected player, power or not. **End their fields** ends theirs. |

@@ -63,6 +63,8 @@ public final class SkillTreeGameTests {
                 "Every registered power must have a skill tree");
         for (String power : POWERS) {
             h.assertTrue(AbilityRegistry.ABILITIES.containsKey(id(power)), "Unregistered power in skill catalog");
+            // Those made again on the 2.0 kit have trees of their own shape (NewPowerSweepGameTests.aRemadeTreeKeepsTheOldWorldsMeasure).
+            if (com.jayptucker.heroesevolved.newpower.Remade.is(power)) continue;
             var nodes = SkillCatalog.nodes(power);
             // Eighteen core nodes and six sub-abilities; signature abilities are showpieces on top of that. Each passive
             // that became a rank reward (December 2026) left an active in its place: nine, for every power but Mimicry.
@@ -192,7 +194,7 @@ public final class SkillTreeGameTests {
         for (String power : POWERS) {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
-            if (Set.of("flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption").contains(power)) continue;
+            if (Set.of("flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {
@@ -223,7 +225,6 @@ public final class SkillTreeGameTests {
                     }
                     if (power.equals("flight") && branch != 1) h.assertTrue(p.getDeltaMovement().lengthSqr() > .5, "Flight mobility must move the player");
                     if (branch == 1 && Set.of("radiation", "telepathy").contains(power)) h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Defensive skill must grant Resistance: " + power);
-                    if (branch == 2 && power.equals("electrokinesis")) h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SPEED), "Overcharge must improve movement");
                     if (rescued != null) rescued.discard();
                     CryoService.releaseEntity(victim); victim.discard();
                 }
@@ -298,7 +299,7 @@ public final class SkillTreeGameTests {
                 h.assertTrue(victim.getDeltaMovement().z < 0, "The gravity well must pull a mob toward its anchor over time");
                 SkillActionService.forget(p);
                 victim.setDeltaMovement(Vec3.ZERO);
-                SkillActionService.tick(h.getLevel().getServer());
+                com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.tick(h.getLevel().getServer());
                 h.assertTrue(victim.getDeltaMovement().lengthSqr() == 0, "Removed field must stop altering its targets");
                 h.succeed();
             } finally { h.getLevel().setBlock(anchor, previous, 3); victim.discard(); cleanup(p); }

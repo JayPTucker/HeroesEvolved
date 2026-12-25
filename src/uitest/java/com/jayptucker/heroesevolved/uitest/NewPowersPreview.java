@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.aurora.Lodes;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
@@ -10,6 +11,7 @@ import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.electro.ElectroPreviewLink;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink;
@@ -29,6 +31,7 @@ import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.sunborn.Daylight;
+import com.jayptucker.heroesevolved.vibe.VibePreviewLink;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -77,26 +80,26 @@ import java.util.regex.Pattern;
 
 /**
  * Photographs the new world's powers, one a run (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
- * list of scenes, each staged afresh in a flat world 150 blocks from the spawn bunker, pressing the real keys on the
+ * list of scenes (the two old powers made again have theirs in {@link RemadeScenes}), each staged afresh in a flat world 150 blocks from the spawn bunker, pressing the real keys on the
  * server and shooting at set ticks after the press. To add a move, add a {@link Scene} to {@link #aurora} or
  * {@link #sunborn}, or whichever is its power's; nothing else changes. A press that is refused fails the run.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class NewPowersPreview {
     private static final boolean ON = Boolean.getBoolean("heroes.preview.newpowers");
-    private static final int STAGE = 150, SPOT = 14, SETTLE = 14, GAP = 4;
-    private static final int NOON = 6000, DUSK = 12700, NIGHT = 18000;
+    static final int STAGE = 150, SPOT = 14, SETTLE = 14, GAP = 4;
+    static final int NOON = 6000, DUSK = 12700, NIGHT = 18000;
 
     /** Where the photograph is taken from: at {@code at}, looking at {@code to}, both from the wielder's feet. */
-    private record Lens(Vec3 at, Vec3 to, boolean follows, CameraType type) {
+    record Lens(Vec3 at, Vec3 to, boolean follows, CameraType type) {
         static Lens still(double x, double y, double z, double lx, double ly, double lz) { return new Lens(new Vec3(x, y, z), new Vec3(lx, ly, lz), false, CameraType.THIRD_PERSON_BACK); }
         static Lens along(double x, double y, double z, double lx, double ly, double lz) { return new Lens(new Vec3(x, y, z), new Vec3(lx, ly, lz), true, CameraType.THIRD_PERSON_BACK); }
     }
-    private static final Lens SIDE = Lens.still(-7, 2.4, 3.4, 0, 1.1, 3.4), WIDE = Lens.still(-13, 5, 5, 0, 2, 6), FAR = Lens.still(-20, 9, 4, 0, 4, 7),
+    static final Lens SIDE = Lens.still(-7, 2.4, 3.4, 0, 1.1, 3.4), WIDE = Lens.still(-13, 5, 5, 0, 2, 6), FAR = Lens.still(-20, 9, 4, 0, 4, 7),
             FRONT = Lens.still(-4.2, 2.1, 5.2, 0, 1.1, .8), CLOSE = Lens.still(-2.6, 1.7, 2.6, 0, 1.15, 0),
             BACK = new Lens(null, null, false, CameraType.THIRD_PERSON_BACK), FIRST = new Lens(null, null, false, CameraType.FIRST_PERSON);
 
-    private static final class Scene {
+    static final class Scene {
         final String name; final Lens lens;
         int time = NOON, level = 12;
         String[] nodes = {};
@@ -106,7 +109,7 @@ public final class NewPowersPreview {
         Consumer<ServerPlayer> build = p -> {};
         final TreeMap<Integer, Consumer<ServerPlayer>> acts = new TreeMap<>();
         final List<Integer> shots = new ArrayList<>();
-        int forwardFrom = -1, forwardTo = -1, jumps = -1;
+        int forwardFrom = Integer.MAX_VALUE, forwardTo = -1, jumps = -1;
         boolean sprints;
         Scene(String name, Lens lens) { this.name = name; this.lens = lens; }
         Scene time(int t) { time = t; return this; }
@@ -126,14 +129,14 @@ public final class NewPowersPreview {
         int length() { return Math.max(shots.isEmpty() ? 0 : shots.getLast(), acts.isEmpty() ? 0 : acts.lastKey()) + GAP; }
     }
 
-    private static final List<Entity> ACTORS = new ArrayList<>();
+    static final List<Entity> ACTORS = new ArrayList<>();
     private static final boolean FLASHES = Boolean.getBoolean("heroes.newpowers.flashes");
-    private static final List<BlockPos> BLOCKS = new ArrayList<>();
+    static final List<BlockPos> BLOCKS = new ArrayList<>();
     private static List<Scene> scenes;
     private static boolean started;
     private static int startup, age, index = -1, clock, waited;
     private static String capture;
-    private static Vec3 anchor = Vec3.ZERO;
+    static Vec3 anchor = Vec3.ZERO;
 
     /**
      * Worldwalking is photographed where it is used: over the new world, on a wide lawn high above it, with a real old
@@ -222,7 +225,7 @@ public final class NewPowersPreview {
     }
 
     /** The power wakes for the first time, whatever this player has seen before. */
-    private static void awakens(ServerPlayer p) {
+    static void awakens(ServerPlayer p) {
         ResourceLocation power = power();
         com.jayptucker.heroesevolved.intro.PowerIntroService.forget(p);
         var seen = new java.util.HashSet<>(p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).seen());
@@ -1373,21 +1376,21 @@ public final class NewPowersPreview {
     private static String key(ServerPlayer p, String move) {
         return Loadout.available(p, power()).stream().filter(e -> e.action().definition().id().getPath().equals(move)).map(Loadout.Entry::key).findFirst().orElse(move);
     }
-    private static void press(ServerPlayer p, String scene, String move) {
+    static void press(ServerPlayer p, String scene, String move) {
         var result = AbilityUseService.activateAction(p, key(p, move), false);
         if (result != AbilityUseResult.SUCCESS) PreviewQuiet.report("NEW_POWERS FAIL " + scene + ": " + move + " refused: " + result);
     }
-    private static void release(ServerPlayer p, String move) { AbilityUseService.releaseAction(p, key(p, move)); }
+    static void release(ServerPlayer p, String move) { AbilityUseService.releaseAction(p, key(p, move)); }
     /** The first of the two may have nothing to do by itself, so a refusal here is no fault. */
-    private static void both(ServerPlayer p, String a, String b) { for (String k : new String[] {a, b}) AbilityUseService.activateAction(p, key(p, k), false); release(p, a); release(p, b); }
-    private static void ultimate(ServerPlayer p, String mechanic) {
+    static void both(ServerPlayer p, String a, String b) { for (String k : new String[] {a, b}) AbilityUseService.activateAction(p, key(p, k), false); release(p, a); release(p, b); }
+    static void ultimate(ServerPlayer p, String mechanic) {
         if (!Ultimates.cast(new AbilityUseContext(p, power(), 5, false), mechanic)) PreviewQuiet.report("NEW_POWERS FAIL " + mechanic + " refused");
     }
-    private static void strike(ServerPlayer p) {
+    static void strike(ServerPlayer p) {
         LivingEntity foe = (LivingEntity) ACTORS.getFirst();
         FightingStyles.strikeInput(p, foe.getId());
     }
-    private static void charge(ServerPlayer p) {
+    static void charge(ServerPlayer p) {
         if (power().equals(NewPowers.AURORA)) { Lodes.LODES.fill(p); Lodes.LODES.glow(p, 1); Lodes.LODES.sync(p, true); }
         else if (power().equals(NewPowers.SUNBORN)) { Daylight.DAYLIGHT.fill(p); Daylight.DAYLIGHT.glow(p, 1); Daylight.DAYLIGHT.sync(p, true); }
         else if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.full(p);
@@ -1396,14 +1399,16 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.streaks(p, 99);
         else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.full(p);
         else if (power().equals(NewPowers.MIRAGE)) MiragePreviewLink.hot(p);
+        else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.ready(p);
+        else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.bands(p, 9, true);
         else WorldwalkingPreviewLink.crack(p);
     }
-    private static void look(ServerPlayer p, double x, double y, double z) {
+    static void look(ServerPlayer p, double x, double y, double z) {
         Vec3 to = anchor.add(x, y, z).subtract(anchor.add(0, p.getEyeHeight(), 0));
         float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
         p.teleportTo(p.serverLevel(), anchor.x, anchor.y, anchor.z, yaw, pitch);
     }
-    private static void block(ServerPlayer p, int x, int y, int z, BlockState state) {
+    static void block(ServerPlayer p, int x, int y, int z, BlockState state) {
         BlockPos at = BlockPos.containing(anchor.add(x, y, z));
         p.serverLevel().setBlockAndUpdate(at, state);
         BLOCKS.add(at);
@@ -1553,8 +1558,8 @@ public final class NewPowersPreview {
     }
 
     /** Someone who stands there with no plans of their own, but can be thrown, pulled and lifted. */
-    private static Mob foe(ServerPlayer p, double dx, double dz, boolean armoured) { return foe(p, EntityType.PILLAGER, dx, dz, armoured); }
-    private static Mob foe(ServerPlayer p, EntityType<? extends Mob> type, double dx, double dz, boolean armoured) {
+    static Mob foe(ServerPlayer p, double dx, double dz, boolean armoured) { return foe(p, EntityType.PILLAGER, dx, dz, armoured); }
+    static Mob foe(ServerPlayer p, EntityType<? extends Mob> type, double dx, double dz, boolean armoured) {
         Mob foe = type.create(p.serverLevel());
         // A pillager wears no armour that shows; a piglin does, but thinks with its brain and turns out here.
         if (foe instanceof net.minecraft.world.entity.monster.piglin.Piglin piglin) { piglin.setImmuneToZombification(true); piglin.getBrain().removeAllBehaviors(); }
@@ -1576,7 +1581,7 @@ public final class NewPowersPreview {
         ACTORS.add(foe);
         return foe;
     }
-    private static void wolf(ServerPlayer p, double dx, double dz) {
+    static void wolf(ServerPlayer p, double dx, double dz) {
         Wolf wolf = EntityType.WOLF.create(p.serverLevel());
         wolf.moveTo(anchor.x + dx, anchor.y, anchor.z + dz, 180, 0);
         wolf.setTame(true, true); wolf.setOwnerUUID(p.getUUID()); wolf.setOrderedToSit(true); wolf.setInSittingPose(true);
@@ -1588,7 +1593,7 @@ public final class NewPowersPreview {
         arrow(p, dx, dz);
         ACTORS.getLast().setDeltaMovement(new Vec3(-dx, 0, -dz).normalize().scale(1.1));
     }
-    private static void arrow(ServerPlayer p, double dx, double dz) {
+    static void arrow(ServerPlayer p, double dx, double dz) {
         LivingEntity by = (LivingEntity) ACTORS.stream().filter(a -> a instanceof net.minecraft.world.entity.monster.Pillager).findFirst().orElse(null);
         Arrow arrow = new Arrow(p.serverLevel(), anchor.x + dx, anchor.y + 1.3, anchor.z + dz, new ItemStack(Items.ARROW), null);
         arrow.setOwner(by); arrow.setNoGravity(true);
@@ -1635,6 +1640,8 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.reset(p);
         else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.reset(p);
         else if (power().equals(NewPowers.MIRAGE)) { Mates.leave(p); MiragePreviewLink.reset(p); }
+        else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.reset(p);
+        else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
@@ -1683,6 +1690,7 @@ public final class NewPowersPreview {
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
+                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
                     : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.MIRAGE) ? mirage() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
@@ -1703,7 +1711,7 @@ public final class NewPowersPreview {
         }
         waited = 0;
         ++clock;
-        boolean walking = scene.forwardFrom >= 0 && clock >= scene.forwardFrom && clock < scene.forwardTo;
+        boolean walking = clock >= scene.forwardFrom && clock < scene.forwardTo;
         mc.options.keyUp.setDown(walking);
         mc.options.keySprint.setDown(walking && scene.sprints);
         mc.options.keyJump.setDown(scene.jumps >= 0 && clock >= scene.jumps && clock < scene.jumps + 2);
@@ -1716,6 +1724,7 @@ public final class NewPowersPreview {
         if (clock > scene.length()) {
             mc.options.keyUp.setDown(false);
             mc.options.keySprint.setDown(false);
+            if (scene.name.startsWith("walk-")) BreachWalkMeter.report(scene.name);
             if (++index >= scenes.size()) { PreviewQuiet.report("NEW_POWERS " + scenes.size() + " scenes PASS"); PreviewQuiet.quit(); return; }
             clock = -SETTLE;
             stage(mc);
@@ -1782,6 +1791,7 @@ public final class NewPowersPreview {
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {
         if (FLASHES && scenes != null && index >= 0 && index < scenes.size() && clock >= 0) flashes(Minecraft.getInstance(), scenes.get(index).name);
+        if (scenes != null && index >= 0 && index < scenes.size()) BreachWalkMeter.frame(clock >= 0 && scenes.get(index).name.startsWith("walk-"));
         if (capture == null) return;
         Minecraft mc = Minecraft.getInstance();
         Path path = mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);

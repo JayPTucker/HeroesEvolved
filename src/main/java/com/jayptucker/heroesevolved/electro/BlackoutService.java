@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -49,8 +48,9 @@ import static com.jayptucker.heroesevolved.electro.ElectroGeometry.show;
  * <p>For one second every powered thing around her (Forge Energy machines, Create machinery, redstone
  * blocks, lit lamps, live wire) throws an arc into her chest while she lifts her arms. Then the pulse:
  * a twenty-block electromagnetic field that lasts twelve seconds. Redstone dies, machines are drained and
- * stop, Create's shafts seize, enemies are shocked and plunged into darkness, and the energy she pulled out
- * becomes Charge. Drink a big enough grid and she comes out of it Overcharged.
+ * stop, Create's shafts seize, enemies are shocked and plunged into darkness, and what she pulled out brings every rung
+ * home and feeds the arc between her palms. What's left to see by is her line: everyone the pulse struck is on it, and
+ * glows by it until the field lifts or the circuit closes.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BlackoutService {
@@ -149,11 +149,13 @@ public final class BlackoutService {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
             if (target instanceof Mob mob) mob.getNavigation().stop();
             show(level, Piece.ELECTRO_ARC, chest, target.getBoundingBox().getCenter(), 1.2, null);
+            Circuit.link(player, target, 1, true);
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, FIELD_TICKS, 0, false, false));
         }
 
-        // Charge: a base surge, then whatever the grid gave her.
-        int gained = Math.min(ElectroService.MAX_CHARGE, 20 + pulse.charge() + 3 * Math.min(10, pulse.machines()));
-        ElectroService.addCharge(player, gained);
+        // Every rung home, and the arc between the palms fed by whatever the grid gave her.
+        Rungs.RUNGS.give(player, Rungs.RUNGS.capacity(player), false);
+        Rungs.RUNGS.glow(player, Math.min(1, .15 + pulse.charge() / 150.0 + .04 * Math.min(10, pulse.machines())));
 
         show(level, Piece.ELECTRO_BLACKOUT, player.position(), chest, RADIUS, null);
         CameraShakePayload.sendAround(level, chest, RADIUS * 1.5, 1.6F, 14);
@@ -167,8 +169,8 @@ public final class BlackoutService {
         List<String> parts = new ArrayList<>();
         if (pulse.machines() > 0) parts.add(pulse.machines() + (pulse.machines() == 1 ? " machine" : " machines"));
         if (pulse.items() > 0) parts.add(pulse.items() + (pulse.items() == 1 ? " charged enemy" : " charged enemies"));
-        player.displayClientMessage(Component.literal(parts.isEmpty() ? "Blackout. +" + gained + " Charge."
-                : "Blackout: " + String.join(", ", parts) + " go dark. +" + gained + " Charge.").withStyle(ChatFormatting.AQUA), true);
+        player.displayClientMessage(Component.literal(parts.isEmpty() ? "Blackout."
+                : "Blackout: " + String.join(", ", parts) + " go dark.").withStyle(ChatFormatting.AQUA), true);
         return pulse;
     }
 

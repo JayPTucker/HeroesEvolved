@@ -55,6 +55,8 @@ public final class VibeBeast {
         final long until;
         @Nullable UUID commanded;
         long commandedUntil;
+        /** When it last struck with them. */
+        long together = -1000;
 
         Beast(ServerPlayer owner, Hoglin body, long until) {
             this.owner = owner;
@@ -132,6 +134,38 @@ public final class VibeBeast {
         StyleOps.sound(level, mouth, ModSounds.VIBE_BREACH.get(), .9F, .8F);
         StyleOps.sound(level, spot, SoundEvents.HOGLIN_ANGRY, 1, .7F);
         return true;
+    }
+
+    /**
+     * It keeps its owner's beat: a blow of theirs in time is its blow too, on the same tick, from the other side. Reached for
+     * from as far as {@link #HEEL}; farther off it only turns on them.
+     */
+    static void strikesToo(ServerPlayer owner, LivingEntity target) {
+        Beast beast = BEASTS.get(owner.getUUID());
+        if (beast == null || !beast.body.isAlive() || beast.body.level() != target.level() || !valid(beast, target)) return;
+        long now = owner.serverLevel().getGameTime();
+        beast.commanded = target.getUUID();
+        beast.commandedUntil = now + COMMAND;
+        if (now - beast.together < 8 || beast.body.distanceToSqr(target) > HEEL * HEEL) return;
+        beast.together = now;
+        Vec3 through = target.position().subtract(owner.position()).multiply(1, 0, 1);
+        through = through.lengthSqr() < 1e-4 ? StyleHits.level(owner) : through.normalize();
+        Vec3 far = target.position().add(through.scale(target.getBbWidth() * .5 + 1.3));
+        ServerLevel level = owner.serverLevel();
+        if (beast.body.distanceToSqr(target) > 3 * 3 && level.noCollision(beast.body, beast.body.getDimensions(beast.body.getPose()).makeBoundingBox(far))) {
+            // In through a tear where it stands, and out on their other side.
+            Doors.quick(owner, beast.body.position().add(0, .7, 0), StyleHits.level(owner), far.add(0, .7, 0), through.reverse());
+            beast.body.teleportTo(far.x, far.y, far.z);
+            level.getChunkSource().broadcast(beast.body, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(beast.body));
+        }
+        beast.body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        level.broadcastEntityEvent(beast.body, (byte) 4);
+        StyleOps.sound(level, beast.body.position(), SoundEvents.HOGLIN_ATTACK, 1, .8F);
+        target.invulnerableTime = 0;
+        target.hurt(level.damageSources().mobAttack(beast.body), 2.5F);
+        target.invulnerableTime = 0;
+        Vec3 at = target.getBoundingBox().getCenter();
+        SetPiecePayload.send(level, Piece.VIBE_HIT, at, at.subtract(through), .9F, target);
     }
 
     /** The second press: send the beast at what the viber looks at, or back to heel if nothing. Never Shift. */
