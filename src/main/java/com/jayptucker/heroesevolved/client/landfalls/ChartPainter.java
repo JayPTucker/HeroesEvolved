@@ -201,7 +201,7 @@ public final class ChartPainter {
         int count = Math.min(Chart.MOST, chart.fallen().size());
         float[][] land = new float[count][];
         for (int i = 0; i < count; i++) land[i] = new float[]{chart.px(chart.fallen().get(i).x()), chart.pz(chart.fallen().get(i).z())};
-        float[] town = spot(chart, chart.town()), ship = spot(chart, chart.ship()), noon = spot(chart, chart.noon()), field = spot(chart, chart.field());
+        float[] town = spot(chart, chart.town()), ship = spot(chart, chart.ship()), noon = chart.noon() == null ? null : ChartLayout.toward(chart, pinned, chart.noon()), field = spot(chart, chart.field());
 
         // Everywhere one of you has been seen since: from where you struck to the town, never by the short way.
         List<float[]> seen = new ArrayList<>();
@@ -279,9 +279,14 @@ public final class ChartPainter {
             on.line(ship[0], ship[1] - 9, ship[0], ship[1] + 9, 2.4F, PENCIL, .95F);
             on.ring(ship[0], ship[1], 11, 2.2F, PENCIL, .9F);
         }
-        if (noon != null) {
+        if (noon != null && noon[2] == 0) {
             on.line(noon[0] - 14, noon[1] - 13, noon[0] + 14, noon[1] + 13, 4, PENCIL, .95F);
             on.line(noon[0] + 13, noon[1] - 14, noon[0] - 14, noon[1] + 14, 4, PENCIL, .95F);
+        } else if (noon != null) {
+            // Further than she has paper for: an arrow, that way.
+            float dx = noon[0] - W / 2F, dy = noon[1] - H / 2F, len = Math.max(1, (float) Math.hypot(dx, dy)), ux = dx / len, uy = dy / len, tx = noon[0] + ux * 16, ty = noon[1] + uy * 16;
+            on.line(tx - ux * 46, ty - uy * 46, tx, ty, 4, PENCIL, .95F);
+            for (int s = -1; s <= 1; s += 2) on.line(tx - ux * 17 - uy * 12 * s, ty - uy * 17 + ux * 12 * s, tx, ty, 4, PENCIL, .95F);
         }
         // Where each of you struck: a large red pin in a small scorched ring, and the number the book has you under.
         List<float[]> taken = new ArrayList<>();

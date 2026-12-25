@@ -1367,7 +1367,7 @@ public final class MultiplayerCheckServer {
         }
         if (companionsLanded < COMPANIONS.size()) fail("only " + companionsLanded + " of " + COMPANIONS.size() + " companions landed");
         if (!COMPANIONS.isEmpty()) {
-            // Everyone lands on their own, one to two kilometres from the nearest other.
+            // Everyone lands on their own, on their own side of the first town.
             List<ServerPlayer> all = new ArrayList<>(COMPANIONS);
             all.add(0, p);
             var data = com.jayptucker.heroesevolved.newworld.NewWorldData.get(server);
@@ -1381,7 +1381,7 @@ public final class MultiplayerCheckServer {
                     double dx = mine.landing().getX() - theirs.landing().getX(), dz = mine.landing().getZ() - theirs.landing().getZ();
                     nearest = Math.min(nearest, Math.sqrt(dx * dx + dz * dz));
                 }
-                if (nearest < com.jayptucker.heroesevolved.newworld.NewWorldGeometry.APART_LEAST - 50)
+                if (nearest < com.jayptucker.heroesevolved.newworld.NewWorldGeometry.TOWN_NEVER_NEARER - 8)
                     fail(a.getGameProfile().getName() + " landed only " + Math.round(nearest) + " blocks from another player");
                 else line("MULTIPLAYER_CHECK hole: " + a.getGameProfile().getName() + " landed alone, " + Math.round(nearest) + " blocks from the nearest other");
             }

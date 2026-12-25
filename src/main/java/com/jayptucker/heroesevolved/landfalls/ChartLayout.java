@@ -21,7 +21,7 @@ public final class ChartLayout {
     /** Everything worth finding is kept within this much of the sheet's middle, so that no photograph hides a landing. */
     static final double OPEN_X = .5, OPEN_Z = .42;
     /** Blocks to a pixel: never fewer, so that somebody alone still has country round them; and only round numbers. */
-    private static final int[] SCALES = {4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 60, 80, 120, 200, 400, 800};
+    private static final int[] SCALES = {2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 60, 80, 120, 200, 400, 800};
     private static final int ROUND = 80;
 
     /** The sheet's middle and scale for {@code places}: x, z, blocks to a pixel. */
@@ -142,6 +142,20 @@ public final class ChartLayout {
         int h = a * 374761393 + b * 668265263;
         h = (h ^ h >>> 13) * 1274126177;
         return ((h ^ h >>> 16) & 0x7FFFFFFF) / (float) 0x7FFFFFFF;
+    }
+
+    /**
+     * Where something is shown that the sheet isn't drawn wide enough for ({@code at}): its own place, or, if that is off the sheet or
+     * behind what is pinned up, as far that way from the middle as can be seen. The third number is 1 where it lies further on, else 0.
+     */
+    public static float[] toward(Chart chart, List<Pinned> pinned, BlockPos at) {
+        float mx = W / 2F, my = H / 2F, dx = chart.px(at.getX()) - mx, dy = chart.pz(at.getZ()) - my, far = Math.max(1, (float) Math.hypot(dx, dy)), seen = 0;
+        for (float d = 0; d <= far; d = d < far ? Math.min(far, d + 4) : d + 4) {
+            float x = mx + dx / far * d, y = my + dy / far * d;
+            if (x < 70 || x > W - 70 || y < 70 || y > H - 110 || pinned.stream().anyMatch(p -> Math.abs(p.x - x) < p.halfW() + 22 && Math.abs(p.y - y) < p.halfH() + 22)) break;
+            seen = d;
+        }
+        return new float[]{mx + dx / far * seen, my + dy / far * seen, seen < far ? 1 : 0};
     }
 
     /** Whether {@code at} is on the sheet at all, clear of its border. */

@@ -39,13 +39,18 @@ public final class TownAhead {
     public static void tellAll(MinecraftServer server) { server.getPlayerList().getPlayers().forEach(TownAhead::tell); }
 
     static TownAheadPayload of(ServerLevel world, ServerPlayer p) {
+        TownAheadPayload.Place town = place(world);
+        return town == null ? TownAheadPayload.NOWHERE : new TownAheadPayload(Optional.of(town), FirstTown.arrived(world, p.getUUID()));
+    }
+
+    /** The first town as every player's game knows it, or null in a world without one. */
+    public static TownAheadPayload.@Nullable Place place(ServerLevel world) {
         TownPlan plan = FirstTown.plan(world);
         Observatory.Dome dome = plan == null ? null : Observatory.in(plan);
-        if (dome == null) return TownAheadPayload.NOWHERE;
+        if (dome == null) return null;
         int[] lamp = LabGeometry.LAMP, table = LabGeometry.TABLE;
-        return new TownAheadPayload(Optional.of(new TownAheadPayload.Place(FirstTown.bell(world), dome.cell(lamp[0], lamp[1], lamp[2]), dome.cell(table[0], table[1], table[2]), !FirstTown.found(world), com.jayptucker.heroesevolved.reborn.Aftermath.dark(world.getServer()),
-                TownGround.lamps(plan).stream().limit(TownAheadPayload.Place.MOST_LIGHTS).toList())),
-                FirstTown.arrived(world, p.getUUID()));
+        return new TownAheadPayload.Place(FirstTown.bell(world), dome.cell(lamp[0], lamp[1], lamp[2]), dome.cell(table[0], table[1], table[2]), !FirstTown.found(world), com.jayptucker.heroesevolved.reborn.Aftermath.dark(world.getServer()),
+                TownGround.lamps(plan).stream().limit(TownAheadPayload.Place.MOST_LIGHTS).toList());
     }
 
     /** What {@code p} remembers of the town as they get up at {@code from}, with the way to it, or null: there is none, or they know it already. */
