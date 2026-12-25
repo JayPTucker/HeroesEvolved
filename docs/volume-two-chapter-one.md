@@ -109,8 +109,12 @@ power has woken, because it is made of the same light.
 **New: where they learned to build pods.** Some of the people Sylar killed worked for the Company. The pods look like the one you
 woke up in.
 
-**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it at the end of
-this chapter and fight it in Chapter Two.
+**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it twice in this
+chapter, in the scene as you land and under Noonday at the end, and fight it in Chapter Two.
+
+**Built December 24, 2026: the news reaches it.** The user asked for this scene and wrote both lines. As you lie in the crater, after the title, a runner reaches the First in its throne room on
+the *Halcyon Drift*. *"Sir! They... they've landed. They're here."* *"Kill them. Every single one of them before they find out..."* Nobody says what you mustn't find out, there or anywhere else yet:
+**it is an open question for the chapters after this one,** and nothing in the game may answer it by accident. By the time you reach the ship, the seat is empty.
 
 | Side | What they want done with the flare |
 | --- | --- |
@@ -131,7 +135,7 @@ this chapter and fight it in Chapter Two.
 
 | # | Beat | What happens | State |
 | --- | --- | --- | --- |
-| 1 | **The crater** | The fall, the title, coming round. Something flickers over two of you. You remember a town, that way | Built |
+| 1 | **The crater** | The fall, the title, the First hearing that you have landed, coming round. Something flickers over two of you. You remember a town, that way | Built |
 | 2 | **The door** | Under the white dome, Guynorman opens up. He's alive, he's delighted, and he doesn't know you. Lily counted you as you fell, and waits until you're all there | Built |
 | 3 | **The kitchen table** | He patches up the Space-Time player, asks what happened, and you lie. A radio for each of you | Built |
 | 4 | **Lily's tour** | The market, the post office, the notice board. At the diner she tells you all the rumours about the tall ones | Built |
