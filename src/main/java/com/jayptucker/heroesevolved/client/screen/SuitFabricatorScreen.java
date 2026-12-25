@@ -207,9 +207,11 @@ public class SuitFabricatorScreen extends MachineScreen<SuitFabricatorMenu> {
         for (int i = 0; i < pieces.size(); i++) if (over(mouseX, mouseY, pieceX(i), PIECES_Y, 20, 20)) {
             SuitPatterns.Pattern p = pieces.get(i);
             List<Component> lines = new ArrayList<>(suit().makes() ? getTooltipFromContainerItem(p.make()) : List.of(Component.translatable("suit.heroesevolved." + p.id)));
+            // What it takes, right under its name: another mod may have put its own line at the end.
+            int at = 1;
             for (SuitPatterns.Need need : p.needs()) {
                 ItemStack one = cycled(need);
-                lines.add(need.base() && !suit().makes() ? need("any." + suit().id()).copy().withStyle(ChatFormatting.GRAY)
+                lines.add(at++, need.base() && !suit().makes() ? need("any." + suit().id()).copy().withStyle(ChatFormatting.GRAY)
                         : one.isEmpty() ? need("its_material").copy().withStyle(ChatFormatting.GRAY)
                         : Component.literal(need.count() + " x ").append(one.getHoverName()).withStyle(ChatFormatting.GRAY));
             }

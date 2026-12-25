@@ -23,7 +23,8 @@ including whoever built it.
 
 - **Use** with a Corona Cell: put it in (the old cell comes back to you).
 - **Use** with a Range Upgrade: fit it (up to three).
-- **Use** (empty hand): read its charge and its cell, and step the radius.
+- **Use** (empty hand): open its screen. **-** and **+** set the radius, **ON/OFF** switches it, the cell and the upgrades have
+  slots, and it shows the field, what it costs and what it is waiting for.
 - **Sneak and use** (empty hand): switch it off or on.
 - **A redstone signal** switches it off while it lasts (wire it to a lever, a door, a daylight sensor...).
 - **A comparator** reads how full its battery is.

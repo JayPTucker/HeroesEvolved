@@ -132,8 +132,11 @@ public final class MeteorDeflector {
             return CoronaCellItem.is(cell()) && CoronaCellItem.charge(cell()) < STAR_CORONA ? "cell_spent" : !CoronaCellItem.is(cell()) ? "no_cell"
                     : battery.getEnergyStored() < STAR_RF ? "no_power" : null;
         }
-        /** On its screen: whether it is keeping the heat off, how far up it can shoot, and what it has shot down. */
-        @Override protected int own(int index) { return index == 0 ? holds ? 1 : 0 : index == 1 ? reachUp(upgrades()) : index == 2 ? Math.min(shots, Short.MAX_VALUE) : 0; }
+        /** On its screen: whether it is keeping the heat off, how far up it can shoot, and how many more it could shoot down on what it holds. */
+        @Override protected int own(int index) { return index == 0 ? holds ? 1 : 0 : index == 1 ? reachUp(upgrades()) : index == 2 ? left() : 0; }
+
+        /** The shots its battery and its cell still have in them, whichever runs out first. */
+        public int left() { return Math.min(battery.getEnergyStored() / STAR_RF, CoronaCellItem.charge(cell()) / STAR_CORONA); }
 
         @Override protected String statusKey() { return "block.heroesevolved.meteor_deflector.status"; }
 

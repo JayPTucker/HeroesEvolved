@@ -128,7 +128,10 @@ A two-block stasis pod. The bunker's pods are real Cryochambers, and players can
 - **Recipe:** iron ingots around glass (top), blue ice (middle) and one Helixite Shard (bottom).
 - **Use an open pod** to step in. The door seals and the pod becomes **your respawn point**, like a
   bed that works at any time of day. If the pod is broken, you lose the respawn, just like a bed.
-- **While sealed:** no ordinary damage, no hunger, and you heal half a heart every two seconds. You
+- **With power it is a healing pod.** Give it RF (any cable, at either half) and a charged Corona Cell (use the cell on the
+  pod): whoever steps in is whole in five seconds, for 10,000 RF and 2 Corona. It also ends poison, Radiation Sickness and
+  every other bad effect, except the Shanti strain, which only its cure ends.
+- **While sealed:** no ordinary damage, no hunger, and without power you heal half a heart every two seconds. You
   can't attack, use items or use powers. **Sneak** to step out.
 - **Cryokinesis:** a Cryokinetic who sneak-uses a pod supercharges it for five minutes. It then
   heals four times faster and clears harmful effects and fire.

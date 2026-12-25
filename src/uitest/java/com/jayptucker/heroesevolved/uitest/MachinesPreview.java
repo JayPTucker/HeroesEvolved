@@ -24,6 +24,7 @@ import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlockEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
+import com.jayptucker.heroesevolved.trailer.FilmCamera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -54,6 +55,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -111,6 +113,7 @@ public final class MachinesPreview {
             mc().setScreen(null);
             server(p -> {
                 p.teleportTo(p.serverLevel(), spot(spot).getX() + 0.5, Y, spot(spot).getZ() - 1.5, 0, 25);
+                p.closeContainer();
                 T machine = type.cast(p.level().getBlockEntity(spot(spot)));
                 set.accept(machine);
                 p.openMenu((MenuProvider) machine);
@@ -125,6 +128,14 @@ public final class MachinesPreview {
             var f = machine.getClass().getDeclaredField(field);
             f.setAccessible(true);
             f.setInt(machine, value);
+        } catch (ReflectiveOperationException e) { check("the preview can set " + field, false); }
+    }
+
+    private static void poke(Object machine, String field, double value) {
+        try {
+            var f = machine.getClass().getDeclaredField(field);
+            f.setAccessible(true);
+            f.setDouble(machine, value);
         } catch (ReflectiveOperationException e) { check("the preview can set " + field, false); }
     }
 
@@ -158,6 +169,7 @@ public final class MachinesPreview {
         BlockState pod = ModBlocks.CRYOCHAMBER.get().defaultBlockState().setValue(CryoChamberBlock.FACING, Direction.NORTH);
         level.setBlock(spot(6), pod, Block.UPDATE_ALL);
         level.setBlock(spot(6).above(), pod.setValue(CryoChamberBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+        p.setGameMode(GameType.SURVIVAL);
         // Things to work with.
         var inventory = p.getInventory();
         inventory.clearContent();
@@ -169,6 +181,7 @@ public final class MachinesPreview {
     }
 
     private static void script() {
+        boolean onlyPod = "pod".equals(System.getProperty("heroes.preview.only"));
         boolean jei = ModList.get().isLoaded("jei"), jade = ModList.get().isLoaded("jade");
         // ---- the Suit Fabricator
         open(0, SuitFabricatorBlockEntity.class, b -> bench(b, null));
@@ -181,7 +194,8 @@ public final class MachinesPreview {
         then(80, () -> {});
         shot("04-fabricator-done");
         SCENES.add(() -> { wait = 1; check("the press leaves an Eclipse Chestplate in the tray", mc().player.containerMenu.getSlot(SuitFabricatorMenu.RESULT).getItem().is(HelixItems.ECLIPSE_CUIRASS.get())); });
-        then(4, () -> server(p -> {
+        then(8, () -> server(p -> {
+            p.closeContainer();
             p.setItemSlot(EquipmentSlot.HEAD, enchanted(p.serverLevel(), Items.NETHERITE_HELMET));
             p.setItemSlot(EquipmentSlot.LEGS, enchanted(p.serverLevel(), Items.NETHERITE_LEGGINGS));
             p.setItemSlot(EquipmentSlot.FEET, enchanted(p.serverLevel(), Items.NETHERITE_BOOTS));
@@ -261,6 +275,7 @@ public final class MachinesPreview {
             mouse = null;
             mc().setScreen(null);
             server(p -> {
+                p.closeContainer();
                 ItemStack lined = enchanted(p.serverLevel(), Items.NETHERITE_CHESTPLATE);
                 lined.set(ModItems.LEAD_LINED.get(), net.minecraft.util.Unit.INSTANCE);
                 p.setItemSlot(EquipmentSlot.CHEST, lined);
@@ -273,11 +288,15 @@ public final class MachinesPreview {
         if (jei) {
             then(4, () -> { mouse = null; check("JEI's runtime is up", CompatPreviewJei.ready()); });
             String[][] pages = {{"suit_fabricator", "polarite_chestplate"}, {"suit_fabricator", "eclipse_cuirass"}, {"suit_fabricator", "lining_chestplate"}, {"suit_fabricator", "repair"},
-                    {"centrifuge", "minecraft_sand"}, {"centrifuge", "enchantments"}, {"centrifuge", "heroesevolved_blood_sample"}, {"synthesis", ""}};
+                    {"centrifuge", "minecraft_sand"}, {"centrifuge", "enchantments"}, {"centrifuge", "heroesevolved_regenerative_blood_sample"}, {"synthesis", ""}};
             for (String[] page : pages) {
                 then(14, () -> CompatPreviewJei.showRecipe(page[0], page[1]));
                 shot("30-jei-" + page[0] + "-" + page[1]);
             }
+            // From the machine's own screen, where JEI has its + to press.
+            open(0, SuitFabricatorBlockEntity.class, b -> bench(b, null));
+            then(14, () -> CompatPreviewJei.showRecipe("suit_fabricator", ""));
+            shot("31-jei-from-the-fabricator");
             then(14, () -> CompatPreviewJei.showUsesOf(Items.IRON_BOOTS));
             shot("31-jei-uses-of-iron-boots");
             then(14, () -> CompatPreviewJei.showUsesOf(ModItems.CRYOCHAMBER.get()));
@@ -291,6 +310,7 @@ public final class MachinesPreview {
             then(14, () -> check("JEI's + on the Centrifuge answers", CompatPreviewJei.transfer("centrifuge", "minecraft_sand")));
             SCENES.add(() -> { wait = 1; check("sand goes in: " + mc().player.containerMenu.getSlot(0).getItem(), mc().player.containerMenu.getSlot(0).getItem().is(Items.SAND)); });
         }
+        if (onlyPod) SCENES.clear();
         // ---- the pod
         then(30, () -> {
             mc().setScreen(null);
@@ -308,7 +328,9 @@ public final class MachinesPreview {
         shot("40-pod-jade");
         if (jade) SCENES.add(() -> { wait = 1; check("Jade on the pod: " + CompatPreviewJade.target(), CompatPreviewJade.target().contains("corona")); });
         then(45, () -> {
-            mc().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            Vec3 pod = Vec3.atBottomCenterOf(spot(6)).add(0, 1.05, 0);
+            FilmCamera.play(FilmCamera.Move.of(1, FilmCamera.Ease.NONE, new FilmCamera.Key(0, pod.add(-1.5, 0.35, -3), pod, 55, 0)));
             server(p -> {
                 p.setHealth(3);
                 p.addEffect(new MobEffectInstance(MobEffects.POISON, 6000));
@@ -325,6 +347,7 @@ public final class MachinesPreview {
             int spot = i;
             then(24, () -> {
                 mc().options.setCameraType(CameraType.FIRST_PERSON);
+                FilmCamera.stop();
                 server(p -> {
                     CryoChamberService.release(p);
                     if (spot == 0 && p.level().getBlockEntity(spot(0)) instanceof SuitFabricatorBlockEntity b) { bench(b, "eclipse_helm"); b.setItem(SuitFabricatorBlockEntity.CELL, ItemStack.EMPTY); }
@@ -361,12 +384,12 @@ public final class MachinesPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         mc.getToasts().clear();
         int t = ++worldTicks;
-        if (t == 60) server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
-        if (t == 66) {
+        if (t == 104) server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
+        if (t == 110) {
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
             server(CryoChamberService::release);
         }
-        if (t == 100) server(p -> {
+        if (t == 150) server(p -> {
             ServerLevel world = p.getServer().overworld();
             for (int cx = (X - 16) >> 4; cx <= (X + 40) >> 4; cx++) for (int cz = (Z - 16) >> 4; cz <= (Z + 16) >> 4; cz++) world.setChunkForced(cx, cz, true);
             world.setDayTime(6000);
@@ -374,17 +397,19 @@ public final class MachinesPreview {
             p.removeAllEffects();
             stage(p);
         });
-        if (t == 101) script();
+        if (t == 151) script();
         double scale = mc.getWindow().getGuiScale();
-        if (t > 100) {
+        if (t > 150) {
             double x = 2, y = 2;
             if (mouse != null && mc.screen instanceof AbstractContainerScreen<?> screen) {
                 x = (screen.getGuiLeft() + mouse[0]) * scale;
                 y = (screen.getGuiTop() + mouse[1]) * scale;
             }
-            org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);
+            // (The window's own cursor tells nobody when it is moved for them.)
+            poke(mc.mouseHandler, "xpos", x);
+            poke(mc.mouseHandler, "ypos", y);
         }
-        if (t > 170 && pending == null && --wait <= 0 && at + 1 < SCENES.size()) SCENES.get(++at).run();
+        if (t > 220 && pending == null && --wait <= 0 && at + 1 < SCENES.size()) SCENES.get(++at).run();
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
@@ -394,7 +419,7 @@ public final class MachinesPreview {
             Path out = mc.gameDirectory.toPath().resolve("screenshots").resolve(pending);
             Files.createDirectories(out.getParent());
             image.writeToFile(out);
-            System.out.println("MACHINES_CAPTURE " + pending + " " + (mc.screen == null ? "" : mc.screen.getClass().getSimpleName()));
+            System.out.println("MACHINES_CAPTURE " + pending + " hud=" + !mc.options.hideGui + " " + (mc.screen == null ? "" : mc.screen.getClass().getSimpleName()));
         } catch (Exception ex) { check("screenshot " + pending + " " + ex, false); }
         pending = null;
     }

@@ -39,16 +39,19 @@ Every machine needs **both**:
 - **RF (Forge Energy)** from another mod's cables, generators or batteries, or from an electrokinetic's lightning. The
   mod makes no power of its own.
 - **A charged Corona Cell** in its cell slot (the slot with the cell outline). A job pays its Corona when it starts, so
-  pulling the cell half way never strands it; RF is paid every tick it runs, and out of RF it waits where it is.
+  pulling the cell half way never strands it; RF is paid every tick it runs, and out of RF it waits where it is. The one
+  exception: most of what the Suit Fabricator makes takes RF alone, so armour doesn't have to wait for an Eclipse.
 
-A machine that can't run says why (no cell, cell empty, no power) on its screen and in Jade. Machines built into the
+A machine that can't run says why (no cell, cell empty, no power) on its screen and in Jade. How the screens work:
+[machines.md](machines.md#their-screens). Machines built into the
 world (the bunker's lab) come stocked with a full battery and a full cell.
 
 | Machine | RF | Corona |
 | --- | --- | --- |
-| Centrifuge | 40 RF/t for a 20 s spin of blood (16,000 RF); 4,000 RF for a raw metal, in 5 s | 5 a spin of blood; 1 a raw metal |
+| Centrifuge | 16,000 RF for blood or enchantments, in 20 s; 4,000 RF for a raw metal or eight sand, gravel or ash, in 5 s | 5 for blood or enchantments; 1 for the rest |
 | Synthesis Station | 30 RF/t for a 20 s brew (12,000 RF), or for the 5 minutes ore takes to grow (180,000 RF) | 5 a brew |
-| Suit Fabricator | 12,000 RF a piece (3 s of pressing) | 3 a piece |
+| Suit Fabricator | 12,000 RF a piece, a lining or a repair (3 s of pressing) | 3 a piece of Eclipse armour, velocity suit or radiation suit; none for the rest |
+| Cryochamber | 10,000 RF to make somebody whole, in 5 s | 2 each time |
 | Ability Dampener | its field's own upkeep (see [ability-dampener.md](ability-dampener.md)) | 1 a minute it holds |
 | Fallfinder | 20 RF/t while it sweeps | 1 every ten minutes of sweeping |
 | Sky Shield | 12,000 RF a falling-star shot, 40,000 a great-meteor shot; 250 RF/t while it keeps the sun's heat off. A bolt it catches **gives** 60,000 | 4 a star shot, 10 a great shot; 1 a minute of heat |

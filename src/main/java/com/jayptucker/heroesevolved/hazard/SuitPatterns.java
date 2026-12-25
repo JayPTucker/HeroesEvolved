@@ -303,9 +303,9 @@ public final class SuitPatterns {
     /** The number of {@code p} in {@link #all}, or -1. */
     public static int index(@Nullable Pattern p) { return p == null ? -1 : all().indexOf(p); }
 
-    /** The suit {@code p} is a piece of. */
+    /** The suit {@code p} is a piece of; null for nothing picked (a list from {@code List.of} throws when asked if it holds null). */
     public static @Nullable Suit suit(@Nullable Pattern p) {
-        for (Suit s : suits()) if (s.pieces.contains(p)) return s;
+        if (p != null) for (Suit s : suits()) if (s.pieces.contains(p)) return s;
         return null;
     }
 

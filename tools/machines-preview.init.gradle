@@ -14,6 +14,8 @@ allprojects {
                         gameDirectory = project.file('build/machines-preview')
                         programArguments.addAll('--width', '1380', '--height', '960')
                         systemProperty('heroes.preview.machines', 'true')
+                        // -Ponly=pod: just the healing pod and Jade.
+                        systemProperty('heroes.preview.only', project.findProperty('only') ?: '')
                     }
                 }
             }
