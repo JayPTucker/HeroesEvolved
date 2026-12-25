@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.gifted;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.network.SnapBodyPayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -99,9 +100,15 @@ public final class MobVibe {
     public static boolean step(GiftedMob g, Vec3 to) {
         if (!MobMoves.free(g.mob, to) || !com.jayptucker.heroesevolved.dungeon.Dungeons.mayReach(g.level(), g.mob.position(), to)) return false;
         doors(g.level(), g.mob, g.mob.position(), to, 0);
-        g.mob.teleportTo(to.x, to.y, to.z);
+        out(g.mob, to);
         g.mob.getNavigation().stop();
         return true;
+    }
+
+    /** It is on the other side of a door now, for everybody watching as well: no slide across the ground between. */
+    static void out(Mob mob, Vec3 to) {
+        mob.teleportTo(to.x, to.y, to.z);
+        SnapBodyPayload.send(mob);
     }
 
     /** Whoever still stands on the marked floor falls out of the sky; anyone a breach can't take is struck where they stand. */

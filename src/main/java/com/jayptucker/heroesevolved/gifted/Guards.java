@@ -204,6 +204,7 @@ final class Guards {
             MobMoves.sound(level, to, ModSounds.SYLAR_WATCH.get(), 1, 1.6F);
         } else if (ModAbilities.VIBE_ID.equals(power)) {
             MobVibe.doors(level, mob, from, to, 0);
+            com.jayptucker.heroesevolved.network.SnapBodyPayload.send(mob);
         } else if (ModAbilities.SUPERSPEED_ID.equals(power)) {
             AbilityEffects.send(level, Kind.SPEED_ZIP, from, to, 1);
             MobMoves.sound(level, to, SoundEvents.PLAYER_ATTACK_SWEEP, .8F, 1.8F);

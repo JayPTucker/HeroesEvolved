@@ -1140,7 +1140,7 @@ public enum Piece {
     // Electrokinesis and Vibe in the hands of a gifted mob, Peter or Sylar (gifted/MobCircuit, MobVibe): the players' own warnings at a
     // slower pace, since what they warn of takes longer to land. GIFT_STRIKE_WARN the leader stepping down to a marked spot;
     // GIFT_RIFT_ZONE Rift Fall's ring filling.
-    GIFT_STRIKE_WARN(30), GIFT_RIFT_ZONE(26);
+    GIFT_STRIKE_WARN(33), GIFT_RIFT_ZONE(29);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

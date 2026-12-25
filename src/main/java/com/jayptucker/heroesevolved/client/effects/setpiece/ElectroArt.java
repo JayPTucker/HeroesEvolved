@@ -136,7 +136,7 @@ final class ElectroArt {
                 if (k > .98F && c.glow()) c.glow(home, .35F, CORE, life);
             }
             case ELECTRO_WARN -> warning(c, at, size, t, seed);
-            case GIFT_STRIKE_WARN -> warning(c, at, size, t * ElectroGeometry.STRIKE_DELAY / a.piece().ticks, seed);
+            case GIFT_STRIKE_WARN -> warning(c, at, size, t * ElectroGeometry.STRIKE_DELAY / com.jayptucker.heroesevolved.gifted.GiftGeometry.STRIKE_FILLS, seed);
             case ELECTRO_STRIKE -> strike(c, at, end, t, size, seed);
             case ELECTRO_PULSE -> pulse(c, at, size, t, alpha, seed, false);
             case ELECTRO_BLACKOUT -> pulse(c, at, size, t, alpha, seed, true);

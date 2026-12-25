@@ -1,15 +1,27 @@
 package com.jayptucker.heroesevolved.uitest;
 
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.electro.ElectroPreviewLink;
+import com.jayptucker.heroesevolved.gifted.Gift;
+import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.gifted.MobBolt;
+import com.jayptucker.heroesevolved.gifted.MobMoves;
+import com.jayptucker.heroesevolved.gifted.Rarity;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
+import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.uitest.NewPowersPreview.Lens;
 import com.jayptucker.heroesevolved.uitest.NewPowersPreview.Scene;
 import com.jayptucker.heroesevolved.vibe.VibeMoves;
 import com.jayptucker.heroesevolved.vibe.VibePreviewLink;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -110,6 +122,7 @@ final class RemadeScenes {
         s.add(strikes("j01-style", NOON)); s.add(strikes("j02-style-night", NIGHT));
         s.add(new Scene("j03-arc-step", SIDE).with(20).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.RIGHT)).shoot(1, 3, 5, 9, 16));
         s.add(new Scene("j04-flashback", SIDE).with(20).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 3, 5, 9));
+        s.addAll(electroGifted());
         return s;
     }
 
@@ -216,6 +229,63 @@ final class RemadeScenes {
         s.add(strikes("k01-style", NOON)); s.add(strikes("k02-style-night", NIGHT));
         s.add(new Scene("k03-dodge", SIDE).with(20).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.RIGHT)).shoot(1, 3, 5, 9));
         s.add(new Scene("k04-dodge-back", SIDE).with(20).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 3, 5, 9));
+        s.addAll(vibeGifted());
+        return s;
+    }
+
+    // ------------------------------------------------------------------ in the hands of anyone who isn't a player
+
+    /** Peter, a raider or whoever with the whole of {@code power}: the first of the actors, who casts only what the scene says. */
+    private static Consumer<ServerPlayer> gifted(boolean evil, ResourceLocation power, double dx, double dz) {
+        return p -> {
+            Mob mob;
+            if (evil) mob = foe(p, EntityType.PILLAGER, dx, dz, false);
+            else {
+                PeterHome.summon(p);
+                mob = PeterHome.find(p.getServer());
+                if (mob == null) { PreviewQuiet.report("NEW_POWERS FAIL no Peter came"); return; }
+                mob.setNoAi(true);
+                mob.moveTo(anchor.x + dx, anchor.y, anchor.z + dz, 0, 0);
+                mob.setYHeadRot(0); mob.setYBodyRot(0);
+                ACTORS.add(mob);
+            }
+            // Peter keeps his own gift and is told which power to reach for; a raider has the one.
+            if (evil) { GiftedMobs.bestow(mob, power, Rarity.MYTHIC, true, Gift.Origin.ADMIN, null, null); mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400); mob.setHealth(400); }
+            GiftedMobs.of(mob).direct(true);
+        };
+    }
+    /** The {@code who}th of the actors, from 1, is what the caster aims at. */
+    private static Consumer<ServerPlayer> casts(String move, int who) {
+        return p -> GiftedMobs.of((Mob) ACTORS.getFirst()).start(MobMoves.byId(move), who == 0 ? p : (LivingEntity) ACTORS.get(who));
+    }
+    private static void golem(ServerPlayer p, double dx, double dz) { foe(p, EntityType.IRON_GOLEM, dx, dz, false); }
+
+    private static List<Scene> electroGifted() {
+        ResourceLocation power = ModAbilities.ELECTROKINESIS_ID;
+        Consumer<ServerPlayer> peter = gifted(false, power, 0, 5), raider = gifted(true, power, 0, 5);
+        Lens side = Lens.still(-9, 3.4, 8.5, 0, 1.2, 9), low = Lens.still(-6.5, 2, 6.5, .5, 1.3, 7);
+        List<Scene> s = new ArrayList<>();
+        s.add(new Scene("m01-peter-line", side).set(peter).set(p -> { foe(p, -1.5, 12, false); foe(p, 2, 13, false); foe(p, .5, 15, false); }).at(0, casts("chain_lightning", 1)).at(40, casts("thunderstrike", 1))
+                .shoot(4, 10, 13, 15, 17, 19, 30, 48, 60, 69, 71, 72, 73, 75, 80));
+        s.add(new Scene("m02-peter-short", low).time(DUSK).set(peter).set(p -> { foe(p, -3, 9, false); foe(p, 1, 10, false); foe(p, 4, 7, false); }).at(0, casts("storm_surge", 1)).shoot(2, 8, 16, 24, 26, 27, 28, 29, 31, 36));
+        s.add(new Scene("m03-peter-bolt", Lens.still(-20, 8, 8, 0, 6, 13)).set(peter).set(p -> { fill(p, -4, 4, 16, 24, 9); foe(p, 0, 10, false); })
+                .at(0, p -> MobBolt.go(GiftedMobs.of((Mob) ACTORS.getFirst()), anchor.add(0, 9, 18), 4)).shoot(2, 5, 7, 9, 10, 11, 12, 13, 14, 16, 20, 28));
+        s.add(new Scene("m04-raider-night", low).time(NIGHT).set(raider).set(p -> { golem(p, -2, 10); golem(p, 3, 9.5); }).at(0, casts("chain_lightning", 1)).at(30, casts("storm_surge", 1)).shoot(13, 16, 22, 40, 56, 58, 60));
+        s.add(new Scene("m05-raider-first", FIRST).hud().set(gifted(true, power, 0, 7)).at(0, casts("storm_surge", 0)).shoot(4, 14, 24, 27, 28, 29, 32));
+        return s;
+    }
+
+    private static List<Scene> vibeGifted() {
+        ResourceLocation power = ModAbilities.VIBE_ID;
+        Consumer<ServerPlayer> peter = gifted(false, power, 0, 5), raider = gifted(true, power, 0, 5);
+        Lens side = Lens.still(-9, 3.4, 8.5, 0, 1.2, 9);
+        List<Scene> s = new ArrayList<>();
+        s.add(new Scene("m01-peter-beats", side).set(peter).set(p -> foe(p, 0, 12, false)).at(0, casts("vibe_blast", 1)).at(24, casts("breach_step", 1)).at(50, casts("vibe_blast", 1))
+                .shoot(4, 9, 11, 12, 14, 26, 30, 34, 36, 38, 42, 60, 62, 64, 68));
+        s.add(new Scene("m02-peter-rift", Lens.still(-15, 7, 9, 0, 6, 11)).set(peter).set(p -> { foe(p, -1, 11, false); foe(p, 1.4, 12, false); foe(p, 6, 11, false); }).at(0, casts("frequency_lock", 1))
+                .shoot(2, 8, 16, 24, 27, 29, 31, 33, 35, 37, 42));
+        s.add(new Scene("m03-raider-night", side).time(NIGHT).set(raider).set(p -> golem(p, 0, 12)).at(0, casts("breach_step", 1)).at(26, casts("vibe_blast", 1)).shoot(3, 6, 9, 11, 13, 16, 30, 37, 39));
+        s.add(new Scene("m04-raider-rift-first", FIRST).hud().set(gifted(true, power, 0, 7)).at(0, casts("frequency_lock", 0)).shoot(6, 18, 25, 27, 29, 31, 33, 35, 38, 44));
         return s;
     }
 
