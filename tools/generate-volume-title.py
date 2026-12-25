@@ -22,15 +22,16 @@ OUT = ROOT / "src/main/resources/assets/heroesevolved/textures/effect"
 FONT = "C:/Windows/Fonts/COPRGTB.TTF"
 W, H = 2048, 768
 K = 2  # drawn this many times larger, then scaled down
-# Each line: its text, font size and middle.
+# Each line: its text, font size and middle. A volume's or chapter's name always stands in quotation marks (the user,
+# December 24, 2026), here and wherever else the game says it.
 TITLES = {
     "volume_two": [("VOLUME TWO", 246, 250), ("\"Powerless\"", 200, 540)],
-    "chapter_one": [("CHAPTER ONE", 224, 250), ("Reborn", 200, 540)],
-    "volume_one": [("VOLUME ONE", 246, 384)],
-    "chapter_three": [("CHAPTER THREE", 200, 256), ("103 Years Ago...", 176, 540)],
-    "chapter_four": [("CHAPTER FOUR", 200, 256), ("Fight or Flight", 176, 540)],
-    "chapter_five": [("CHAPTER FIVE", 224, 250), ("Unsealed", 200, 540)],
-    "chapter_two": [("CHAPTER TWO", 224, 250), ("Truth and Consequences", 128, 540)],
+    "chapter_one": [("CHAPTER ONE", 224, 250), ("\"Reborn\"", 200, 540)],
+    "volume_one": [("VOLUME ONE", 246, 250), ("\"Evolved\"", 200, 540)],
+    "chapter_three": [("CHAPTER THREE", 200, 256), ("\"103 Years Ago...\"", 176, 540)],
+    "chapter_four": [("CHAPTER FOUR", 200, 256), ("\"Fight or Flight\"", 176, 540)],
+    "chapter_five": [("CHAPTER FIVE", 224, 250), ("\"Unsealed\"", 200, 540)],
+    "chapter_two": [("CHAPTER TWO", 224, 250), ("\"Truth and Consequences\"", 120, 540)],
 }
 SHADOW = (9, 11, 9, 0.8)  # how far right and down, how soft, how dark
 # A wide dark haze behind the letters that hang before the sun or the Dragon, and those that lie on pale end stone: how soft

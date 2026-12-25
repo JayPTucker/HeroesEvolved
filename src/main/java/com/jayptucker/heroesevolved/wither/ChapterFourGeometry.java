@@ -19,8 +19,8 @@ import net.minecraft.world.phys.Vec3;
 public final class ChapterFourGeometry {
     private ChapterFourGeometry() {}
 
-    /** Where the lettering's middle lies from the floor's middle, and the way up it (east). Its size: ten and a half blocks across. */
-    private static final double X = -12.5, Z = -20.8;
+    /** Where the lettering's middle lies from the floor's middle, and the way up it (east): as near the pylon as VOLUME ONE's own tops clear it. Its size: ten and a half blocks across. */
+    private static final double X = -12.75, Z = -20.8;
     private static final float EAST = -90;
     public static final double SIZE = .72;
     private static final double HIGH = VolumeGeometry.UP * SIZE, OVER = 11, LOW = .95;
@@ -47,7 +47,8 @@ public final class ChapterFourGeometry {
         float yaw = (float) (Math.toDegrees(Math.atan2(rest.x - floor.x, floor.z - rest.z)) * .8);
         // (The turn up to her is slow on purpose, 45 degrees a second at its quickest: at 59 it was a swing.)
         return TitleMove.of(END).black(10)
-                .way(4, END - 10, floor.add(X - 3.1, 0, Z), floor.add(X + 3, 0, Z), floor.add(-3.2, 0, -22), rest)
+                // (It sets off this near the lettering so that both lines of it are in the picture for three seconds.)
+                .way(4, END - 10, floor.add(X - 2.6, 0, Z), floor.add(X + 3, 0, Z), floor.add(-3.2, 0, -22), rest)
                 .look(Track.of(floor.y + HIGH, new double[]{100, 104, floor.y + OVER}, new double[]{HER_TO - 14, 84, floor.y + LOW}),
                         Track.of(EAST, new double[]{94, 142, yaw}),
                         Track.of(90, new double[]{92, 140, -22.5}))

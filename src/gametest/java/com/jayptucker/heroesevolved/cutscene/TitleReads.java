@@ -7,11 +7,11 @@ import net.minecraft.world.phys.Vec3;
 public final class TitleReads {
     private TitleReads() {}
 
-    /** Ticks that the whole of VOLUME ONE is in the picture, inside the letterbox (11% top and bottom), and lit. */
+    /** Ticks that the whole of the volume's title, VOLUME ONE and "Evolved" under it, is in the picture, inside the letterbox (11% top and bottom), and lit. */
     public static int lettering(TitleMove move) {
         Vec3 up = Vec3.directionFromRotation(0, move.lettersYaw), right = Vec3.directionFromRotation(0, move.lettersYaw + 90);
         // (The letters themselves: the picture has a wide empty border for their shadow.)
-        double wide = VolumeGeometry.WIDTH * move.size * .46, high = VolumeGeometry.HEIGHT * move.size * .12;
+        double wide = VolumeGeometry.WIDTH * move.size * .46, high = VolumeGeometry.HEIGHT * move.size * .3;
         int ticks = 0;
         for (int t = 0; t <= move.end; t++) {
             boolean in = move.black(t) < .3F;
