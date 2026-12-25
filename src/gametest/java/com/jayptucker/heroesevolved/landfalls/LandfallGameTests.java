@@ -136,6 +136,15 @@ public final class LandfallGameTests {
             for (BlockPos at : places) h.assertTrue(ChartLayout.shows(chart, at), people + " people: " + at + " is on the sheet");
             List<ChartLayout.Pinned> pinned = ChartLayout.pinned(chart);
             h.assertTrue(pinned.size() == fallen.size() + (story ? 6 : 4), people + " people: everything is pinned up once, not " + pinned.size());
+            // Noonday isn't what the sheet is drawn for: near by it is marked, far off there is an arrow, and nothing hides either.
+            for (int far : new int[]{0, 300, 2500, 40000}) for (int way = 0; way < 8; way++) {
+                BlockPos noon = new BlockPos(chart.midX() + (int) (Math.cos(way * Math.PI / 4) * far), 70, chart.midZ() + (int) (Math.sin(way * Math.PI / 4) * far));
+                float[] at = ChartLayout.toward(chart, pinned, noon);
+                h.assertTrue(at[0] > 60 && at[0] < ChartLayout.W - 60 && at[1] > 60 && at[1] < ChartLayout.H - 90 && pinned.stream().noneMatch(p -> Math.abs(p.x() - at[0]) < p.halfW() + 10 && Math.abs(p.y() - at[1]) < p.halfH() + 10),
+                        people + " people, Noonday " + far + " off: " + at[0] + ", " + at[1] + " is in sight");
+                h.assertTrue(at[2] == 1 || Math.hypot(at[0] - chart.px(noon.getX()), at[1] - chart.pz(noon.getZ())) < 1, "In its own place unless an arrow says it is further");
+                h.assertTrue(far < 40000 || at[2] == 1, "And that far off it is an arrow");
+            }
             Set<Integer> faces = new HashSet<>();
             for (ChartLayout.Pinned p : pinned) {
                 if (p.kind() == ChartLayout.Kind.FACE) h.assertTrue(faces.add(p.who()), people + " people: nobody is up twice");

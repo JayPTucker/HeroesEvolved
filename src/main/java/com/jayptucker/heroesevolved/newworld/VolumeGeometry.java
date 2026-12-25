@@ -8,10 +8,11 @@ import net.minecraft.world.phys.Vec3;
  * showing 2D flat text on the ground", and "the camera will pan to the crater AFTER the title card is shown ... it will pan past the crater, then look
  * to the sky, reading: CHAPTER ONE / REBORN", with "the solar flared sun in the background"): its times, the camera's path and where the lettering lies. It opens on
  * bare ground ("start on the blank ground, then move up to the volume, then the crater"), goes slowly forward, up the
- * screen, over the volume's lettering without stopping ("just keep panning by slow"), over the crater and the player lying in it and past them. Then it rises
- * and turns, the day going down to dusk meanwhile, to the first town far off, the lamp on its dome sweeping round and the chapter's title in the sky over it (December 24, 2026: "once our
- * chapter title is shown, instead of looking at the [solar flare], point it at the town. Where we should see the lighthouse light that goes around from the lab"). In
- * a world with no first town it looks up at the sun, struck and flaring, as it did. The server's clock ({@link Landfall}) and the film
+ * screen, over the volume's lettering without stopping ("just keep panning by slow"), over the crater and the player lying in it and past them. Then it rises, looks
+ * up and flies on to the first town, over the land between, the day going down to dusk meanwhile; it comes to rest over the first roofs, the lamp on the dome sweeping round and the
+ * chapter's title in the sky (December 24, 2026: "once our chapter title is shown, instead of looking at the [solar flare], point it at the town. Where we should see the lighthouse light that goes
+ * around from the lab", and "It would be better if everyone landed near the town where the quests are and the camera panned over to it properly"). That is the world itself, never a drawing of it: {@link
+ * TitleLand} has it loaded and sent. In a world with no town by where they fell it looks up at the sun, struck and flaring, as it did. The server's clock ({@link Landfall}) and the film
  * ({@code client/newworld/VolumeTitle}) both read it. Both letterings are pictures ({@code
  * tools/generate-volume-title.py}) whose shape {@link #WIDTH} by {@link #HEIGHT} must keep.
  */
@@ -41,18 +42,23 @@ public final class VolumeGeometry {
      */
     public static final int EAST = 2280, WEST = 9720;
     /** With a town to look at: the hour it opens at, the hour it is by the time the town is in sight, and at the end. The dome's lamp ({@code town/LabGeometry}) is lit by then. */
-    public static final int DAY = 9720, DUSK = 13350, LATE = 13700;
+    public static final int DAY = 9720, DUSK = 12900, LATE = 13250;
     /** When the dome's lamp points straight at the lens; it goes round as fast as it always does. */
-    public static final int FACES = 530;
-    /** The lens goes in on the town, to between these many degrees, so that a town {@link #TOWN_WIDE} blocks across fills about half the picture; and this much wider than that as it comes to rest, still going in. */
-    public static final float TOWN_LENS_LEAST = 12.5F, TOWN_LENS_MOST = 30, TOWN_LENS_EASE = 1.12F;
-    public static final double TOWN_WIDE = 135;
-    /** Where the town's ground is on the screen, and the middle of the lettering over it: parts of the way from the middle to the edge, down. */
-    public static final double TOWN_DOWN = .46, LETTERS_UP = .3;
-    /** How much higher the lens rises to see the town over the land before it, at least and at most, in blocks, and how far over the town's own ground it is by then; it is up there well before it has turned to it. */
-    public static final double RISE_LEAST = 12, RISE_MOST = 150, RISE_OVER = 22;
-    /** Nearer than this (blocks) the town isn't far off, and it looks at the sun. */
-    public static final double TOWN_FAR = 220;
+    public static final int FACES = 545;
+    /** It leaves the crater for the town at {@code FLY_FROM} and is there {@code FLY} later, all but the last of the way ({@link #flown}). */
+    public static final int FLY_FROM = LOOK - 24, FLY = 236;
+    /** A town farther than this from where they struck isn't flown to (blocks): nobody comes down so far off now, but in older worlds they have. */
+    public static final double TOWN_SEEN = 380;
+    /** Where the lens comes to rest: this part of the way out to what the game draws from the middle of the town, but at least and at most so many blocks from it, and never more than this part of the way back to the crater. */
+    public static final double REST = .52, REST_LEAST = 50, REST_MOST = 80, REST_PART = .7;
+    /** And so high over the town's own ground, and over whatever stands under it on its way. */
+    public static final double REST_UP = 48, OVER = 9;
+    /** Where the middle of the town is on the screen by then, how high its lamp may be, and the middle of the lettering: parts of the way from the middle to the edge, down, up and up. */
+    public static final double TOWN_DOWN = .16, LAMP_UP = .13, LETTERS_UP = .47;
+    /** When the lettering in the sky over the town begins to show. */
+    public static final int READ = LOOK + 126;
+    /** How big the lettering in the sky is, beside what lies on the ground. */
+    public static final double LETTERS = .76;
 
     /** Degrees the sun stands over the middle of the screen once it looks up, and the lettering's middle under it. */
     public static final float SUN_OVER = 3.5F, LETTERS_UNDER = 6;
@@ -91,20 +97,27 @@ public final class VolumeGeometry {
         return (float) glide((t - LOOK) / TILT, .4);
     }
 
-    /** The hour, {@code t} ticks in, with a town to look at: the day goes by as the lens rises and turns to it. */
+    /** The hour, {@code t} ticks in, with a town to look at: the day goes by as the lens rises and flies there, slower as the light goes. */
     public static double hour(float t) {
-        return Mth.lerp(glide((t - (LOOK - 50)) / (TILT + 30), .4), DAY, DUSK) + (LATE - DUSK) * Mth.clamp((t - LOOK - TILT + 20) / (TITLE - LOOK - TILT + 20), 0, 1);
+        double k = 1 - Mth.clamp((t - (LOOK - 60)) / 240, 0, 1);
+        return Mth.lerp(1 - k * k, DAY, DUSK) + (LATE - DUSK) * Mth.clamp((t - LOOK - 180) / (TITLE - LOOK - 180), 0, 1);
     }
 
-    /** How much of its rise is done. */
-    public static double risen(float t) { return glide((t - (LOOK - 40)) / 120.0, .4); }
+    /** Whether a town whose middle is at {@code town} is near enough to where they struck to fly to. */
+    public static boolean seen(Vec3 at, Vec3 town) { return town.subtract(at).horizontalDistance() < TOWN_SEEN; }
 
-    /** The lens, in degrees, for a town {@code off} blocks away: at rest, and {@code t} ticks in. */
-    public static float townLens(double off) { return (float) Mth.clamp(Math.toDegrees(Math.atan(TOWN_WIDE / off)) * 1.1, TOWN_LENS_LEAST, TOWN_LENS_MOST); }
-    public static float lens(float t, double off) {
-        float rest = townLens(off);
-        return Mth.lerp((float) glide((t - LOOK - 20) / (TILT + 10), .4), LENS, rest * TOWN_LENS_EASE) - rest * (TOWN_LENS_EASE - 1) * Mth.clamp((t - LOOK - TILT) / (TITLE - LOOK - TILT), 0, 1);
+    /** How much of the way to the town is flown {@code t} ticks in: nearly all in one slow glide, and it is still going in at the end. */
+    public static double flown(float t) { return .93 * glide((t - FLY_FROM) / (double) FLY, .4) + .07 * glide((t - FLY_FROM - 90) / (double) (TITLE - FLY_FROM - 90), .3); }
+
+    /** Where it comes to rest over the town's ground, for a game that draws {@code drawn} blocks: short of its middle on the way from {@code at}, or it would have its far side in the mist. */
+    public static Vec3 rest(Vec3 at, Vec3 town, double drawn) {
+        Vec3 back = new Vec3(at.x - town.x, 0, at.z - town.z);
+        double off = back.length();
+        return town.add(back.scale(Math.min(Mth.clamp(drawn * REST, REST_LEAST, REST_MOST), off * REST_PART) / Math.max(1, off)));
     }
+
+    /** Degrees down the lens looks at a town whose middle is {@code town} degrees under the horizon and its lamp {@code lamp}: close to, the lamp stands too high for the lettering over it, and it looks up more. */
+    public static double pitch(double town, double lamp) { return Math.min(town - down(TOWN_DOWN, LENS), lamp + down(LAMP_UP, LENS)); }
 
     /** Degrees from the middle of a lens {@code lens} degrees high to {@code part} of the way to its edge. */
     public static double down(double part, float lens) { return Math.toDegrees(Math.atan(part * Math.tan(Math.toRadians(lens / 2)))); }

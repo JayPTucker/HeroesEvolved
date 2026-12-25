@@ -39,9 +39,6 @@ public final class FirstTownClient {
         return mc.level == null || mc.level.dimension() != NewWorld.WORLD ? null : known.town().orElse(null);
     }
 
-    /** Its buildings, for a drawing of it from far off; none where there is no town. */
-    public static List<TownAheadPayload.House> houses() { return town() == null ? List.of() : known.houses(); }
-
     /** Whether the tracker leads to it: they are in its world and haven't been there. */
     public static boolean ahead() { return town() != null && !known.arrived(); }
 

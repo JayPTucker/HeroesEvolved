@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.client.newworld;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.GroundLetters;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
-import com.jayptucker.heroesevolved.client.effects.setpiece.TownArt;
 import com.jayptucker.heroesevolved.client.town.FirstTownClient;
 import com.jayptucker.heroesevolved.newworld.VolumeGeometry;
 import com.jayptucker.heroesevolved.render.FlareSkyRenderer;
@@ -11,9 +10,11 @@ import com.jayptucker.heroesevolved.render.PoseBracket;
 import com.jayptucker.heroesevolved.town.LabGeometry;
 import com.jayptucker.heroesevolved.town.TownAheadPayload;
 import com.mojang.math.Axis;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -34,9 +35,10 @@ import org.jetbrains.annotations.Nullable;
  * The volume's title, once you have struck the new world (its clock is {@link LandfallClient}'s, its numbers {@link
  * VolumeGeometry}'s): the lens looks straight down on bare ground and goes slowly forward onto lettering that lies flat on it,
  * white with a soft shadow, as if painted there; it never stops, but goes on, up the screen, over you lying sprawled in
- * your crater and past you; then it rises and turns to the first town ({@link TownArt}), the day going down to dusk meanwhile,
- * the lamp on its dome sweeping round and the chapter's title hanging over it in the same letters. Where there is no first town, or it is too near, it
- * looks up at the flaring sun instead ({@code render/FlareSkyRenderer}, on a sky of the film's own hour), the title before that.
+ * your crater and past you; then it rises and flies on over the land to the first town, the day going down to dusk meanwhile, and comes to rest
+ * over its first roofs, the lamp on its dome sweeping round ({@code setpiece/LampArt}) and the chapter's title hanging in the sky in the same letters. All of that is
+ * the world ({@code newworld/TitleLand} has it sent here in time). Where there is no first town by where you struck, it
+ * looks up at the flaring sun instead ({@code render/FlareSkyRenderer}, on a sky of the film's own hour).
  *
  * <p>The lettering is laid over the land itself ({@link GroundLetters}), so it follows it and still reads true as it passes
  * under. Which way is forward is chosen once, for the most level, open ground to letter that isn't far off the way it will look. Only
@@ -58,11 +60,11 @@ public final class VolumeTitle {
     /** Where the sun stands on the film's sky, and the hour that puts it there. */
     private static Vec3 sun = new Vec3(0, 1, 0);
     private static int hour;
-    /** The first town, if it looks at that: what is known of it, its ground under the bell, and how much higher the lens rises to see it. */
+    /** The first town, if it goes there: what is known of it, its middle, and where the lens comes to rest by it. */
     private static TownAheadPayload.@Nullable Place town;
-    private static java.util.List<TownAheadPayload.House> houses = java.util.List.of();
-    private static Vec3 ground = Vec3.ZERO;
-    private static double rise;
+    private static Vec3 middle = Vec3.ZERO, rest = Vec3.ZERO;
+    /** How much higher than its plain climb it flies half way, to clear what stands there. */
+    private static double arched;
     /** The world's own time of day (and when it was that) and rain, put back after; and the hour the film last set. */
     private static long day, dayAt, set;
     private static float wet, thunder;
@@ -79,15 +81,15 @@ public final class VolumeTitle {
         com.jayptucker.heroesevolved.client.Warmup.picture(CHAPTER);
         town = FirstTownClient.town();
         if (town != null) {
-            ground = Vec3.atBottomCenterOf(town.bell());
-            if (ground.subtract(struck).horizontalDistance() < VolumeGeometry.TOWN_FAR) town = null;
+            middle = town.middle();
+            if (!VolumeGeometry.seen(struck, middle)) town = null;
         }
         double best = Double.MAX_VALUE;
         Vec3 east = FlareSkyRenderer.sunAt(VolumeGeometry.EAST), west = FlareSkyRenderer.sunAt(VolumeGeometry.WEST);
         for (int i = 0; i < WAYS; i++) {
             float way = i * 360F / WAYS;
             float turnEast = Math.abs(Mth.wrapDegrees(bearing(east) - way)), turnWest = Math.abs(Mth.wrapDegrees(bearing(west) - way));
-            float turn = town != null ? Math.abs(Mth.wrapDegrees(bearing(ground.subtract(struck)) - way)) : Math.min(turnEast, turnWest);
+            float turn = town != null ? Math.abs(Mth.wrapDegrees(bearing(middle.subtract(struck)) - way)) : Math.min(turnEast, turnWest);
             // It turns to the town, or the sun, as it looks up: a quarter turn at most, and less is better.
             double rough = rough(mc.level, struck, way) + turn * turn / 4000 + (turn > 60 ? 100 : 0);
             if (rough < best) {
@@ -114,11 +116,11 @@ public final class VolumeTitle {
         Vec3 from = place(struck, yaw, -VolumeGeometry.TO, 0);
         from = new Vec3(from.x, high, from.z);
         if (town != null) {
-            houses = java.util.List.copyOf(FirstTownClient.houses());
-            rise = rise(mc.level, from);
-            TownArt.prepare(town, houses, mc.level, from.add(0, rise, 0));
-            HeroesEvolved.LOGGER.info("The volume's title at {} {} {}, facing {}, the town {} blocks off at {}, rising {} to see it (roughness {})", Mth.floor(struck.x), Mth.floor(struck.y), Mth.floor(struck.z), yaw,
-                    Math.round(ground.subtract(struck).horizontalDistance()), Math.round(bearing(ground.subtract(struck))), Math.round(rise), Math.round(best * 10) / 10.0);
+            rest = VolumeGeometry.rest(struck, middle, mc.gameRenderer.getRenderDistance());
+            rest = new Vec3(rest.x, Math.max(middle.y + VolumeGeometry.REST_UP, high), rest.z);
+            arched = 0;
+            HeroesEvolved.LOGGER.info("The volume's title at {} {} {}, facing {}, the town {} blocks off at {}, the lens to rest {} from its middle (roughness {})", Mth.floor(struck.x), Mth.floor(struck.y), Mth.floor(struck.z), yaw,
+                    Math.round(middle.subtract(struck).horizontalDistance()), Math.round(bearing(middle.subtract(struck))), Math.round(rest.subtract(middle).horizontalDistance()), Math.round(best * 10) / 10.0);
             return;
         }
         // No cloud before the sun: its light has torn them.
@@ -131,8 +133,6 @@ public final class VolumeTitle {
         at = null;
         letters = null;
         town = null;
-        houses = java.util.List.of();
-        TownArt.end();
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         level.getLevelData().setDayTime(day + level.getGameTime() - dayAt);
@@ -174,26 +174,54 @@ public final class VolumeTitle {
     /** Whether the title is on screen. */
     public static boolean on() { return t(0) >= 0; }
 
-    /** Whether it is the first town that it looks at (and it draws that itself). */
+    /** Whether it is the first town that it goes on to. */
     public static boolean town() { return town != null && on(); }
 
-    /** Which way the dome's lamp points, {@code t} ticks in: round as ever, and at the lens at {@link VolumeGeometry#FACES}. */
-    private static double lamp(float t, Vec3 eye) {
-        Vec3 to = eye.subtract(Vec3.atCenterOf(town.lamp()));
-        return Math.atan2(to.z, to.x) + (t - VolumeGeometry.FACES) / LabGeometry.SWEEP * Math.PI * 2;
+    /**
+     * Which way the dome's lamp points (radians) as the title looks at it: round as ever, and at the lens at {@link VolumeGeometry#FACES};
+     * or null when it isn't looking at it, and the lamp turns by the world's clock.
+     */
+    public static @Nullable Double lamp(float partial) {
+        float t = t(partial);
+        if (town == null || t < 0) return null;
+        return Math.atan2(rest.z - town.lamp().getZ() - .5, rest.x - town.lamp().getX() - .5) + (t - VolumeGeometry.FACES) / LabGeometry.SWEEP * Math.PI * 2;
     }
 
-    /** How much higher the lens must be at {@code from}, where it stops, to see the town over the land before it, as far as that is known. */
-    private static double rise(ClientLevel level, Vec3 from) {
-        Vec3 way = ground.subtract(from);
-        double off = way.horizontalDistance(), need = Math.max(from.y + VolumeGeometry.RISE_LEAST, ground.y + VolumeGeometry.RISE_OVER), half = Math.atan(VolumeGeometry.TOWN_WIDE * .7 / off), at = Math.atan2(way.z, way.x);
-        for (double d = 6; d < Math.min(off * .75, 24 * 16); d += 3) for (int i = -4; i <= 4; i++) {
-            int x = Mth.floor(from.x + Math.cos(at + half * i / 4) * d), z = Mth.floor(from.z + Math.sin(at + half * i / 4) * d);
-            if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
-            double k = d / off;
-            need = Math.max(need, (GroundLetters.top(level, x, z) + 3 - ground.y * k) / (1 - k));
+    /** The lens {@code t} ticks in on its way to the town, from {@code over}, where it would be if it stayed. */
+    private static Vec3 flight(Vec3 over, float t) {
+        double k = VolumeGeometry.flown(t);
+        // It climbs early, and is level again by the time it is over the first roofs.
+        return new Vec3(Mth.lerp(k, over.x, rest.x), Mth.lerp(1 - (1 - k) * (1 - k), over.y, rest.y) + arched * 4 * k * (1 - k), Mth.lerp(k, over.z, rest.z));
+    }
+
+    /** What the game takes for its view as it picks the land to build and draw: {@code seen}, but everything under the lens and before it on its way to the town, so that is there when it looks up. */
+    public static Frustum ahead(Camera camera, Frustum seen) {
+        return town() ? LoadingFall.facing(camera, bearing(middle.subtract(at)), 45, 172) : seen;
+    }
+
+    /** How much of the sun is in the title's sky: it goes down as the lens turns to the town, or it would stand in the corner of the picture, or behind the lettering. */
+    public static float sun(float partial) {
+        float t = t(partial);
+        return town == null || t < 0 ? 1 : 1 - VolumeGeometry.soft((t - VolumeGeometry.LOOK + 30) / 60F);
+    }
+
+    /** Looks at the land it has still to fly over (more of it is here all the time) and climbs in time for whatever stands on it. */
+    private static void climb(ClientLevel level, float t) {
+        double need = 0, higher = 0;
+        for (float at = Math.max(t, VolumeGeometry.FLY_FROM); at < VolumeGeometry.TITLE; at += 8) {
+            double k = VolumeGeometry.flown(at), bend = 4 * k * (1 - k), top = Double.NEGATIVE_INFINITY;
+            Vec3 p = flight(over(at), at);
+            for (int[] by : new int[][]{{0, 0}, {5, 0}, {-5, 0}, {0, 5}, {0, -5}}) {
+                BlockPos column = BlockPos.containing(p.x + by[0], 0, p.z + by[1]);
+                if (level.hasChunkAt(column)) top = Math.max(top, GroundLetters.top(level, column.getX(), column.getZ()));
+            }
+            double lacks = top + VolumeGeometry.OVER - (p.y - arched * bend);
+            // Where it comes to rest there is no arch left to lift it over anything: it rests higher.
+            if (k > .85) higher = Math.max(higher, lacks);
+            else if (k > .02) need = Math.max(need, lacks / bend);
         }
-        return Math.min(need - from.y, VolumeGeometry.RISE_MOST);
+        rest = rest.add(0, Math.min(.3, higher), 0);
+        arched += (Math.min(60, need) - arched) * .06;
     }
 
     /** The land under the lettering, looked at again now and then: rubble still coming down lands on it. */
@@ -201,11 +229,7 @@ public final class VolumeTitle {
         Minecraft mc = Minecraft.getInstance();
         if (at == null || mc.level == null || mc.player == null) return;
         if (letters != null) letters.tick(mc.level);
-        if (town != null) {
-            TownArt.tick(houses, mc.level);
-            // By now the land about them has come.
-            if (t(0) >= VolumeGeometry.LOOK - 40 && !TownArt.laid()) TownArt.lay(houses, mc.level);
-        }
+        if (town != null) climb(mc.level, t(0));
         lie(mc.player);
     }
 
@@ -241,33 +265,35 @@ public final class VolumeTitle {
     static @Nullable TempestCamera.Shot shot(float partial) {
         float t = t(partial);
         if (t < 0) return null;
-        Vec3 over = at.add(VolumeGeometry.forward(yaw).scale(-VolumeGeometry.away(t, Math.max(1, (high - at.y) / VolumeGeometry.UP))));
+        Vec3 over = over(t);
         float up = VolumeGeometry.up(t);
         if (town != null) {
-            // Looking up, it rises and turns to the town, whose ground it keeps in the same place on the screen as it goes in on it.
-            Vec3 eye = new Vec3(over.x, high + rise * VolumeGeometry.risen(t), over.z), way = ground.subtract(eye);
-            double down = Math.toDegrees(Math.atan2(-way.y, way.horizontalDistance())) - VolumeGeometry.down(VolumeGeometry.TOWN_DOWN, lens(t));
-            return new TempestCamera.Shot(eye, yaw + Mth.wrapDegrees(bearing(way) - yaw) * up, (float) Mth.lerp(up, 90, down));
+            // Looking up, it turns to the town as it flies there.
+            Vec3 eye = flight(over, t), way = middle.subtract(eye);
+            return new TempestCamera.Shot(eye, yaw + Mth.wrapDegrees(bearing(way) - yaw) * up, Mth.lerp(up, 90, pitch(eye)));
         }
         // Looking up, it turns to the sun.
-        return new TempestCamera.Shot(new Vec3(over.x, high, over.z), yaw + Mth.wrapDegrees(bearing(sun) - yaw) * up, Mth.lerp(up, 90, VolumeGeometry.SUN_OVER - height()));
+        return new TempestCamera.Shot(over, yaw + Mth.wrapDegrees(bearing(sun) - yaw) * up, Mth.lerp(up, 90, VolumeGeometry.SUN_OVER - height()));
     }
+
+    /** How far down it looks at the town from {@code eye} (degrees), its lamp always clear of the lettering. */
+    private static float pitch(Vec3 eye) {
+        return (float) VolumeGeometry.pitch(down(middle.subtract(eye)), down(Vec3.atCenterOf(town.lamp()).subtract(eye)));
+    }
+
+    /** Where the lens is {@code t} ticks in as it goes over the lettering, the body and past. */
+    private static Vec3 over(float t) {
+        Vec3 over = at.add(VolumeGeometry.forward(yaw).scale(-VolumeGeometry.away(t, Math.max(1, (high - at.y) / VolumeGeometry.UP))));
+        return new Vec3(over.x, high, over.z);
+    }
+
+    /** How far under the horizon {@code way} goes, in degrees. */
+    private static double down(Vec3 way) { return Math.toDegrees(Math.atan2(-way.y, way.horizontalDistance())); }
 
     /** One lens for everyone: the lettering must fit the screen whatever their own field of view. */
     @SubscribeEvent public static void lens(ViewportEvent.ComputeFov event) {
-        if (event.usedConfiguredFov() && on()) event.setFOV(lens(t((float) event.getPartialTick())));
+        if (event.usedConfiguredFov() && on()) event.setFOV(VolumeGeometry.LENS);
     }
-
-    /** No mist at the edge of the land the game draws: with a town to look at, {@link TownArt}'s goes on from there. */
-    @SubscribeEvent public static void fog(ViewportEvent.RenderFog event) {
-        if (!town() || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN || event.getType() != net.minecraft.world.level.material.FogType.NONE) return;
-        float drawn = Minecraft.getInstance().gameRenderer.getRenderDistance();
-        event.setNearPlaneDistance(drawn * 1.5F);
-        event.setFarPlaneDistance(drawn * 4);
-        event.setCanceled(true);
-    }
-
-    private static float lens(float t) { return town == null ? VolumeGeometry.LENS : VolumeGeometry.lens(t, ground.subtract(at).horizontalDistance()); }
 
     // ------------------------------------------------------------------
     // The land it lies on
@@ -312,20 +338,17 @@ public final class VolumeTitle {
     @SubscribeEvent public static void chapter(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !on() || t(0) < VolumeGeometry.LOOK) return;
         double wide = VolumeGeometry.WIDTH / VolumeGeometry.UP / 2, tall = VolumeGeometry.HEIGHT / VolumeGeometry.UP / 2;
-        if (town != null) {
-            Vec3 eye = event.getCamera().getPosition(), to = ground.subtract(eye);
-            TownArt.draw(event, town, houses, lamp(t(event.getPartialTick().getGameTimeDeltaPartialTick(false)), eye));
-            // Where it hangs is where it reads best through the lens at rest; as that goes in on the town, it grows with it.
-            float rest = VolumeGeometry.townLens(ground.subtract(at).horizontalDistance()), pitch = (float) (Math.toDegrees(Math.atan2(-to.y, to.horizontalDistance()))
-                    - VolumeGeometry.down(VolumeGeometry.TOWN_DOWN, rest) - VolumeGeometry.down(VolumeGeometry.LETTERS_UP, rest)), turn = bearing(to);
-            double size = SKY * Math.tan(Math.toRadians(rest / 2)) / Math.tan(Math.toRadians(VolumeGeometry.LENS / 2));
-            Vec3 there = Vec3.directionFromRotation(pitch, turn), on = VolumeGeometry.forward(turn), across = new Vec3(-on.z, 0, on.x);
-            GroundLetters.hang(event, CHAPTER, there.scale(SKY), across.scale(wide * size), across.cross(there).scale(tall * size), 1);
-            return;
-        }
-        float way = bearing(sun);
-        Vec3 ahead = Vec3.directionFromRotation(VolumeGeometry.SUN_OVER + VolumeGeometry.LETTERS_UNDER - height(), way), f = VolumeGeometry.forward(way), right = new Vec3(-f.z, 0, f.x), up = right.cross(ahead);
-        GroundLetters.hang(event, CHAPTER, ahead.scale(SKY), right.scale(wide * SKY), up.scale(tall * SKY), 1);
+        // It hangs over the town, however near that is by now; or under the sun.
+        float t = t(event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        Vec3 eye = town == null ? Vec3.ZERO : flight(over(t), t);
+        float turn = bearing(town != null ? middle.subtract(eye) : sun), pitch = (float) (town != null
+                ? pitch(eye) - VolumeGeometry.down(VolumeGeometry.LETTERS_UP, VolumeGeometry.LENS)
+                : VolumeGeometry.SUN_OVER + VolumeGeometry.LETTERS_UNDER - height());
+        double size = town != null ? SKY * VolumeGeometry.LETTERS : SKY;
+        Vec3 ahead = Vec3.directionFromRotation(pitch, turn), f = VolumeGeometry.forward(turn), right = new Vec3(-f.z, 0, f.x), up = right.cross(ahead);
+        // Over the town it comes up as the lens gets there: before that it lay across the first roofs.
+        float seen = town == null ? 1 : VolumeGeometry.soft((t - VolumeGeometry.READ) / 34F);
+        if (seen > 0) GroundLetters.hang(event, CHAPTER, ahead.scale(SKY), right.scale(wide * size), up.scale(tall * size), seen);
     }
 
     @SubscribeEvent public static void draw(RenderLevelStageEvent event) {

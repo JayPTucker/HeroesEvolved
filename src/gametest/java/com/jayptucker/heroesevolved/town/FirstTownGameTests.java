@@ -103,28 +103,37 @@ public final class FirstTownGameTests {
         h.assertTrue(again.save().equals(p.save()) && again.complete(), what + ": saved whole");
     }
 
-    /** One, three and six come down round a town: the first near it, everyone on a side of their own, nobody on top of anybody. */
+    /** One, three, six and twelve come down close round a town: clear of its houses, everyone on a side of their own, nobody on top of anybody. */
     @GameTest(template = "rewind_empty", batch = "firsttown.landings", timeoutTicks = 1200)
     public static void everyoneComesDownRoundTheTown(GameTestHelper h) {
         ServerLevel world = world(h);
         FirstTown.Found f = FirstTown.Search.of(world, Set.of()).run(() -> false);
         h.assertTrue(f != null, "The test world has a first town");
         BlockPos bell = f.plan().bell();
-        for (int players : new int[] {1, 3, 6}) for (int time = 0; time < 4; time++) {
+        int all = 0, few = 0, near = 0, open = 0, farthest = 0;
+        for (int players : new int[] {1, 3, 6, 12}) for (int time = 0; time < 4; time++) {
             List<BlockPos> down = new ArrayList<>();
             RandomSource random = RandomSource.create(players * 31L + time);
-            for (int i = 0; i < players; i++) down.add(LandingSpots.round(world, bell, down, random));
+            for (int i = 0; i < players; i++) down.add(LandingSpots.round(world, bell, at -> by(f, at, NewWorldGeometry.TOWN_CLEAR), down, random));
             String what = players + " players, try " + time + ": " + down.stream().map(BlockPos::toShortString).toList();
-            double first = flat(bell, down.getFirst());
-            h.assertTrue(first >= NewWorldGeometry.TOWN_FIRST_LEAST - 2 && first <= NewWorldGeometry.TOWN_FIRST_MOST * 1.5, what + ", the first " + (int) first + " from the bell");
             for (int i = 0; i < players; i++) {
-                h.assertTrue(LandingSpots.land(world, down.get(i).getX(), down.get(i).getY(), down.get(i).getZ()), what + ": on land");
-                h.assertTrue(flat(bell, down.get(i)) <= NewWorldGeometry.TOWN_MOST * 1.5 + 2, what + ": in reach of the town");
-                for (int j = 0; j < i; j++) h.assertTrue(flat(down.get(i), down.get(j)) >= NewWorldGeometry.NEVER_NEARER - 2, what + ": well apart");
+                BlockPos at = down.get(i);
+                all++;
+                farthest = Math.max(farthest, (int) flat(bell, at));
+                // Twelve have no room to all be so near and so far apart; six have.
+                if (players <= 6) { few++; if (flat(bell, at) <= NewWorldGeometry.TOWN_MOST + 2) near++; }
+                if (LandingSpots.open(world, at.getX(), at.getY(), at.getZ())) open++;
+                h.assertTrue(LandingSpots.land(world, at.getX(), at.getY(), at.getZ()), what + ": on land");
+                h.assertTrue(flat(bell, at) >= NewWorldGeometry.TOWN_LEAST - 2 && flat(bell, at) <= NewWorldGeometry.TOWN_MOST * 1.5, what + ": close to the town, " + (int) flat(bell, at));
+                h.assertTrue(!by(f, at, NewWorldGeometry.TOWN_CLEAR), what + ": and clear of its houses and its barn");
+                for (int j = 0; j < i; j++) h.assertTrue(flat(at, down.get(j)) >= NewWorldGeometry.TOWN_NEVER_NEARER - 2, what + ": apart");
             }
         }
+        System.out.println("FIRST TOWN landings: " + all + ", " + open + " on open ground, the farthest " + farthest + " off; with six or fewer " + near + " of " + few + " as close as is asked");
+        h.assertTrue(near >= few * 3 / 4, "Most within " + NewWorldGeometry.TOWN_MOST + " blocks of the bell: " + near + " of " + few);
         h.succeed();
     }
+    private static boolean by(FirstTown.Found f, BlockPos at, int r) { return FirstTown.in(f.plan(), at, r) || f.barn() != null && f.barn().near(at, r); }
     private static double flat(BlockPos a, BlockPos b) { return Math.sqrt(a.atY(0).distSqr(b.atY(0))); }
 
     /**
@@ -255,17 +264,6 @@ public final class FirstTownGameTests {
             TownAheadPayload told = TownAhead.of(world, p);
             h.assertTrue(!told.arrived() && told.town().isPresent() && told.town().get().bell().equals(bell) && told.town().get().hidden(), "Their game knows where it is: " + told);
             BlockPos lamp = told.town().get().lamp();
-            // Its buildings are drawn from far off where they really stand: their own walls are there.
-            int blocks = 0, there = 0;
-            for (TownAheadPayload.House house : told.houses()) for (var cell : com.jayptucker.heroesevolved.structure.Blueprint.load(house.drawing()).cells()) {
-                var drawing = com.jayptucker.heroesevolved.structure.Blueprint.load(house.drawing());
-                BlockPos at = house.at().offset(cell.offset().offset(drawing.anchorX, drawing.anchorY, drawing.anchorZ).rotate(house.turn()));
-                if (!cell.state().isSolidRender(world, at) || !world.hasChunkAt(at)) continue;
-                blocks++;
-                if (world.getBlockState(at).is(cell.state().getBlock())) there++;
-            }
-            h.assertTrue(told.houses().size() == plan.lots().stream().filter(l -> l.design() != null).count() && told.houses().stream().anyMatch(x -> x.drawing().equals("town/" + TownPlan.LAB.id())), "Every building, the lab among them: " + told.houses().size());
-            h.assertTrue(blocks > 2000 && there > blocks * .9, "They stand where the drawing puts them: " + there + " of " + blocks + " blocks");
             // Its street lamps are where their lights are drawn from far off.
         List<BlockPos> lamps = TownGround.lamps(plan);
         List<BlockPos> dark = lamps.stream().filter(at -> !world.getBlockState(at).is(Blocks.LANTERN)).toList();
@@ -281,6 +279,16 @@ public final class FirstTownGameTests {
         h.assertTrue(FirstTown.near(world, bell, 0) && FirstTown.near(world, bell.offset(0, 0, 0), 20) && !FirstTown.near(world, bell.offset(0, 0, 3000), 60), "No build from the old world comes down on the town");
         Barn.Spot barn = FirstTown.barn(world);
         if (barn != null) h.assertTrue(FirstTown.near(world, barn.door(), 0) && FirstTown.near(world, barn.lamp(), 4), "nor on the barn");
+        // Nor any piece of the End, from wherever round it somebody struck.
+        for (int i = 0; i < 24; i++) {
+            double a = i * Math.PI / 12;
+            var struck = net.minecraft.world.phys.Vec3.atBottomCenterOf(bell).add(Math.cos(a) * 190, 0, Math.sin(a) * 190);
+            for (int n = 0; n < NewWorldGeometry.DEBRIS; n++) {
+                BlockPos piece = com.jayptucker.heroesevolved.newworld.Landfall.piece(world, struck, n);
+                h.assertTrue(piece != null && !FirstTown.near(world, piece, NewWorldGeometry.DEBRIS_CLEAR), "A piece of the End comes down at " + piece);
+                h.assertTrue(Math.hypot(piece.getX() - struck.x, piece.getZ() - struck.z) >= NewWorldGeometry.DEBRIS_NEAR - 2, "and not on them");
+            }
+        }
     }
 
     /** Nobody in town sleeps or works in the lab or the shop, the shop is locked until it is opened, and no tree stands behind the kitchen. */

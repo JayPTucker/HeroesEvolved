@@ -127,6 +127,20 @@ public final class FirstTownPreview {
         return new Vec3(x + .5, Math.max(w.getSeaLevel(), w.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) + up, z + .5);
     }
 
+    /** How much of the land the lens sees now this game has been sent: the columns in front of it, as far as is drawn. */
+    private static String sent(Minecraft mc) {
+        var camera = mc.gameRenderer.getMainCamera();
+        Vec3 eye = camera.getPosition(), look = new Vec3(camera.getLookVector().x, 0, camera.getLookVector().z).normalize();
+        int far = mc.options.getEffectiveRenderDistance(), all = 0, here = 0;
+        for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
+            double dx = x * 16, dz = z * 16, d = Math.hypot(dx, dz);
+            if (d > far * 16 - 16 || d > 24 && (dx * look.x + dz * look.z) / d < .77) continue;
+            all++;
+            if (mc.level.hasChunk(((int) Math.floor(eye.x) >> 4) + x, ((int) Math.floor(eye.z) >> 4) + z)) here++;
+        }
+        return here + " of " + all + " chunks in sight are here, the lens at " + BlockPos.containing(eye).toShortString();
+    }
+
     // ------------------------------------------------------------------
     // The script
     // ------------------------------------------------------------------
@@ -1246,6 +1260,7 @@ public final class FirstTownPreview {
         if (title >= 0 && wants("fall")) {
             if (titled < TITLED.length && title >= TITLED[titled]) {
                 take(String.format(Locale.ROOT, "a-title-%03d.png", TITLED[titled]));
+                PreviewQuiet.report("FIRST_TOWN title " + TITLED[titled] + ": " + sent(Minecraft.getInstance()));
                 if (++titled == TITLED.length) PreviewQuiet.report("FIRST_TOWN title: " + (com.jayptucker.heroesevolved.client.newworld.VolumeTitle.town() ? "at the town" : "FAIL not at the town"));
             }
             if (FRAMES > 0 && title >= FRAMES && (int) title > framed) take(String.format(Locale.ROOT, "frames/%05d.png", framed = (int) title));
