@@ -55,6 +55,7 @@ import java.util.function.Function;
  * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
  * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
+ * {@code -Ponly=shopdoor} how he and a Worldwalker find out what Hiro's hilt opens, and the door itself: turned, seen through from every side, walked through, by night and in the Nether;
  * {@code -Ponly=peter} what he says of the land, the nights, the ground and the sun, a friend coming in on it, and the box each is read in;
  * {@code -Ponly=girders} and {@code -Ponly=beam} the story's films, {@code -Ponly=nights} the Endborn's nights and the fallen
  * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage}), {@code -Ponly=noonday} the ending, {@code -Ponly=door} only the last scene of it, and with {@code ,home} what comes after ({@code reborn/NoonStage});
@@ -170,6 +171,7 @@ public final class FirstTownPreview {
         if (wants("story")) story();
         if (wants("people")) people();
         if (wants("peter")) peter();
+        if (wants("shopdoor")) shopDoor();
         if (wants("girders")) girders();
         if (wants("girdersfilm")) girdersFilm();
         if (wants("beam")) beam();
@@ -491,6 +493,177 @@ public final class FirstTownPreview {
         picks("p-peter-19-the-dark", "", "", "", "When does the sun go dark?", "");
         step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); return true; });
     }
+    /** What the hilt opens (worldwalking/ShopDoor): the lesson, then the door far from town, from outside, from inside, and walked through. */
+    private static void shopDoor() {
+        landed();
+        step(p -> { PreviewQuiet.report("FIRST_TOWN " + com.jayptucker.heroesevolved.reborn.RebornAdmin.to(p.getServer(), com.jayptucker.heroesevolved.reborn.Beat.VISITED)); RebornStage.toldPeter(p); p.getInventory().clearContent(); return true; });
+        step(p -> { RebornStage.stand(p, "shop_player", 0, marked(p.serverLevel(), "shop_counter", 0)); return RebornStage.peter() != null; });
+        SCRIPT.add(80);
+        if (!wants("nolesson")) {
+            step(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.awake(p, 1); return true; });
+            step(RebornStage::talking);
+            step(p -> { RebornStage.faces(p); return true; });
+            lesson("d-lesson-01-rattle", "Every door handle", false);
+            lesson("d-lesson-02-never-known", "I've sold a lot of handles", false);
+            lesson("d-lesson-03-over-there", "Go and stand over there", false);
+            lesson("d-lesson-04-its-you", "It's you", false);
+            lesson("d-lesson-05-show-me", "Go on, then", false);
+            step(p -> { RebornStage.pick(p, "[Cut the air open]"); return true; });
+            SCRIPT.add(24);
+            SCRIPT.add(new Shot("d-lesson-06-cut"));
+            SCRIPT.add(70);
+            SCRIPT.add(new Shot("d-lesson-07-round-it"));
+            lesson("d-lesson-08-you-make-doors", "So it's a door", false);
+            lesson("d-lesson-09-is-this-yours", "Is this yours?", true);
+            lesson("d-lesson-10-thats-a-handle", "So that's a handle", true);
+            lesson("d-lesson-11-go-outside", "Go outside", false);
+            step(p -> { RebornStage.through(p); Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });
+            SCRIPT.add(30);
+            SCRIPT.add(new Shot("d-lesson-12-told"));
+        }
+        // Far from town, on a level piece of open ground.
+        step(p -> {
+            com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.awake(p, 20);
+            com.jayptucker.heroesevolved.worldwalking.ShopDoor.teach(p, true);
+            if (!com.jayptucker.heroesevolved.worldwalking.Hilt.is(p.getMainHandItem())) { p.getInventory().clearContent(); com.jayptucker.heroesevolved.worldwalking.Hilt.hand(p); }
+            field = field(p.serverLevel());
+            PreviewQuiet.report("FIRST_TOWN the field is at " + field);
+            NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), field.x, field.y, field.z, 0, 0));
+            return true;
+        });
+        SCRIPT.add(200);
+        turned("d-door-a-side", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4), true, true, 0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 34, 37, 42, 50);
+        still("d-door-b-from-behind-them", new Vec3(-1.5, 2.1, -2.2), new Vec3(.2, 1.1, 2.4));
+        still("d-door-c-square-on", new Vec3(0, 1.62, .2), new Vec3(0, 1.35, 2));
+        still("d-door-d-threshold", new Vec3(0, 1.62, 1.5), new Vec3(0, 1.4, 4));
+        still("d-door-e-behind-it", new Vec3(1.6, 1.9, 5.2), new Vec3(0, 1.1, 1.9));
+        still("d-door-f-edge-on", new Vec3(-4.2, 1.5, 1.9), new Vec3(0, 1.1, 1.9));
+        still("d-door-g-in-the-land", new Vec3(-9, 4.6, -8), new Vec3(0, 1, 2));
+        shut("d-door-h-shut", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4));
+        turned("d-door-i-first", null, null, true, true, 0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 34, 37, 42, 60);
+        // Straight in through it, and a look back at where they were.
+        walked("d-door-j-walk", 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 30);
+        step(p -> { p.setYRot(p.getYRot() + 180); p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 4); return true; });
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("d-door-k-look-back"));
+        walked("d-door-l-back", 0, 3, 6, 9, 12, 15, 18, 22, 28);
+        // From inside the shop: the field in its doorway, and Peter.
+        inShop();
+        turned("d-door-m-inside", null, null, true, true, 5, 11, 17, 21, 25, 29, 33, 40, 60);
+        step(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.shut(p); return true; });
+        // By night, where its light falls on the grass.
+        time(18000);
+        step(p -> { NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), field.x, field.y, field.z, 0, 0)); return true; });
+        SCRIPT.add(80);
+        turned("d-door-n-night", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4), true, true, 5, 9, 13, 17, 19, 21, 23, 25, 27, 31, 40, 50);
+        still("d-door-o-night-front", new Vec3(-1.5, 2.1, -2.2), new Vec3(.2, 1.1, 2.4));
+        still("d-door-p-night-land", new Vec3(-9, 4.6, -8), new Vec3(0, 1, 2));
+        step(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.shut(p); return true; });
+        time(3000);
+        // From another world: its ground is levelled for the picture.
+        step(p -> {
+            ServerLevel nether = p.getServer().getLevel(NewWorld.NETHER);
+            BlockPos at = new BlockPos(40, 70, 40);
+            for (int x = -7; x <= 7; x++) for (int z = -7; z <= 9; z++) for (int y = -1; y < 7; y++)
+                nether.setBlock(at.offset(x, y, z), (y < 0 ? net.minecraft.world.level.block.Blocks.NETHERRACK : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+            field = Vec3.atBottomCenterOf(at);
+            NewWorld.moving(p, () -> p.teleportTo(nether, field.x, field.y, field.z, 0, 0));
+            return true;
+        });
+        SCRIPT.add(200);
+        turned("d-door-q-nether", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4), true, true, 17, 21, 25, 29, 40);
+        still("d-door-r-nether-front", new Vec3(-1.5, 2.1, -2.2), new Vec3(.2, 1.1, 2.4));
+        walked("d-door-s-nether-walk", 0, 6, 10, 14, 18, 24, 40, 60);
+        step(p -> { PreviewQuiet.check("SHOP_DOOR", p.level() == NewWorld.world(p.getServer()), "Walked out of the Nether into " + p.level().dimension().location() + " at " + p.blockPosition().toShortString()); return true; });
+    }
+    private static Vec3 field = Vec3.ZERO;
+    /** The nearest level, dry, open grass three hundred blocks from the town. */
+    private static Vec3 field(ServerLevel w) {
+        // Asked of the generator first: making every piece of land that might do took minutes.
+        Vec3 l = lamp(w);
+        var chunks = w.getChunkSource();
+        for (int far = 300; far < 900; far += 30) for (int i = 0; i < 24; i++) {
+            int x = (int) (l.x + Math.cos(i * Math.PI / 12) * far), z = (int) (l.z + Math.sin(i * Math.PI / 12) * far), first = Integer.MIN_VALUE;
+            boolean level = true;
+            for (int dx = -8; dx <= 8 && level; dx += 4) for (int dz = -8; dz <= 12 && level; dz += 4) {
+                int y = chunks.getGenerator().getBaseHeight(x + dx, z + dz, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, w, chunks.randomState());
+                if (first == Integer.MIN_VALUE) first = y;
+                level = y == first && y > w.getSeaLevel() + 1;
+            }
+            if (!level) continue;
+            for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) w.getChunk((x >> 4) + cx, (z >> 4) + cz);
+            BlockPos on = new BlockPos(x, w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            if (w.getBlockState(on.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) return Vec3.atBottomCenterOf(on);
+        }
+        PreviewQuiet.report("FIRST_TOWN FAIL no level ground for the door");
+        return l;
+    }
+    /** One of its lines, once it has typed out: over their shoulder, or ({@code close}) on what he holds. */
+    private static void lesson(String name, String line, boolean close) {
+        step(p -> {
+            boolean on = RebornStage.until(p, line);
+            StoryActorEntity him = RebornStage.peter();
+            Vec3 there = him.getEyePosition(), d = p.getEyePosition().subtract(there).multiply(1, 0, 1).normalize(), side = new Vec3(-d.z, 0, d.x);
+            Vec3 at = close ? there.add(d.scale(1.9)).add(side.scale(.9)) : p.getEyePosition().add(d.scale(1.6)).add(side.scale(1.3)).add(0, .35, 0);
+            Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); TempestCamera.fix(at, there.add(0, close ? -.35 : -.2, 0)); });
+            return on;
+        });
+        step(RebornStage::typed);
+        SCRIPT.add(new Shot(name));
+    }
+    private static void inShop() {
+        step(p -> {
+            com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.shut(p);
+            var shop = com.jayptucker.heroesevolved.reborn.OldPeter.front(p.getServer());
+            Vec3 at = Vec3.atBottomCenterOf(shop.door()).subtract(Vec3.atLowerCornerOf(shop.out().getNormal()).scale(3));
+            NewWorld.moving(p, () -> p.teleportTo(shop.world(), at.x, at.y, at.z, shop.out().toYRot(), 0));
+            return true;
+        });
+        SCRIPT.add(60);
+    }
+    private static final java.util.List<Object[]> BURST = new java.util.ArrayList<>();
+    private static int bursting;
+    /** Photographs from now on, each at its tick after this. */
+    private static void burst(String name, int... at) { BURST.clear(); for (int t : at) BURST.add(new Object[] {t, String.format(Locale.ROOT, "%s-t%02d.png", name, t)}); bursting = age; }
+    /** The hilt held out by the use key until it has gone round, seen from {@code from} ({@code null}: through their own eyes), offsets from the field with ahead as +z. */
+    private static void turned(String name, Vec3 from, Vec3 to, boolean gui, boolean waits, int... at) {
+        SCRIPT.add((Step) (mc, p) -> {
+            com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.shut(p);
+            mc.execute(() -> {
+                mc.options.hideGui = from != null;
+                mc.options.setCameraType(from == null ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                if (from == null) TempestCamera.fix(null, null); else TempestCamera.fix(field.add(from), field.add(to));
+            });
+            return true;
+        });
+        SCRIPT.add(12);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { burst(name, at); mc.options.keyUse.setDown(true); }); return true; });
+        SCRIPT.add(14);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUse.setDown(false)); return true; });
+        SCRIPT.add((Step) (mc, p) -> BURST.isEmpty());
+        step(p -> { PreviewQuiet.check("SHOP_DOOR", com.jayptucker.heroesevolved.worldwalking.ShopDoor.standing(p) != null, name + ": it stands"); return true; });
+    }
+    private static void still(String name, Vec3 from, Vec3 to) {
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { mc.options.hideGui = true; mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); TempestCamera.fix(field.add(from), field.add(to)); }); return true; });
+        SCRIPT.add(4);
+        SCRIPT.add(new Shot(name));
+    }
+    private static void shut(String name, Vec3 from, Vec3 to) {
+        still(name + "-before", from, to);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> burst(name, 1, 3, 5, 7, 9, 12, 16, 22)); com.jayptucker.heroesevolved.worldwalking.ShopDoor.turn(p); return true; });
+        SCRIPT.add((Step) (mc, p) -> BURST.isEmpty());
+    }
+    /** Forward by the key, through their own eyes. */
+    private static void walked(String name, int... at) {
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); TempestCamera.fix(null, null); }); return true; });
+        SCRIPT.add(6);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { burst(name, at); mc.options.keyUp.setDown(true); }); return true; });
+        SCRIPT.add(20);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(false)); return true; });
+        SCRIPT.add((Step) (mc, p) -> BURST.isEmpty());
+        step(p -> { PreviewQuiet.report("SHOP_DOOR " + name + ": at " + p.position() + " in " + p.level().dimension().location()); return true; });
+    }
+
     /** Picks each of these in turn ("" clicks on), and photographs what comes of the last once it has typed out. */
     private static void picks(String name, String... what) {
         step(p -> { for (String w : what) RebornStage.pick(p, w); return true; });
@@ -1380,6 +1553,7 @@ public final class FirstTownPreview {
         if (halls < HALL.length && now >= HALL[halls]) take(String.format(Locale.ROOT, "v-hall-t%03d.png", HALL[halls++]));
         now = com.jayptucker.heroesevolved.client.reborn.DoorFilm.t(partial);
         if (doors < DOOR.length && now >= DOOR[doors]) { doors++; take(String.format(Locale.ROOT, "x-door-t%04d.png", (int) now)); }
+        if (!BURST.isEmpty() && age - bursting >= (int) BURST.getFirst()[0]) take((String) BURST.removeFirst()[1]);
         if (pending == null) return;
         take(pending);
         pending = null;

@@ -138,6 +138,9 @@ the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd li
 - **Sit in on it:** use him while a friend is talking to him, and you see the same box and hear the rest of it. Whoever began it picks what to
   ask, and can hand that to you.
 
+**If you are the Worldwalker,** walk in there once your power has woken. His door handles have something to say about it, and he
+helps you find out that Hiro's hilt opens the shop's door from anywhere ([worldwalking.md](worldwalking.md#the-shop-door)).
+
 If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter. The story goes the same way without
 him: Lily tells you about the barn herself, and nobody sends you to see him.
 

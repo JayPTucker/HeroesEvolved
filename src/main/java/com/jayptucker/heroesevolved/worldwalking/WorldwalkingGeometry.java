@@ -100,6 +100,22 @@ public final class WorldwalkingGeometry {
     }
     public static float choiceTurn(int i, int n) { return (i - (n - 1) / 2F) * Math.min(27, 130F / Math.max(1, n)); }
 
+    // The door of Peter's shop ({@link ShopDoor}). The hilt held out this long is turned like a handle; a shorter use of it is the
+    // broken blade's. Then, in ticks from there: the shards leave the chest and the arm and draw the door in the air; one of
+    // them goes from the hand into the lock; the hand turns it; and the door stands, as soon as the shop can be seen.
+    public static final int KEY_HOLD = 6, KEY_DRAWS = 10, KEY_IN = 11, KEY_TURNS = 14, KEY_TURNED = 18, KEY_WAITS = 100, KEY_TICKS = KEY_TURNED + 4, KEY_PULLS = 14;
+    /** How long it stands: at Level 1, for each Level after it, and the most; how long it takes to be gone, and before another. */
+    public static final int DOOR_STANDS = 300, DOOR_GROWS = 10, DOOR_MOST = 600, DOOR_GOES = 14, DOOR_AGAIN = 60;
+    /** What it costs a tick; and how near the real one it is the real one they should use. */
+    public static final double DOOR_DRAIN = 3 / 20.0, DOOR_BY = 10;
+    /** How long it stands for somebody of {@code level}. */
+    public static int doorStands(int level) { return Math.min(DOOR_MOST, DOOR_STANDS + DOOR_GROWS * (level - 1)); }
+    /** How far open its leaf is, 0 to 1, {@code age} ticks after it stands: it swings on past square and comes back a little. */
+    public static double leaf(double age) {
+        double k = Math.clamp((age - com.jayptucker.heroesevolved.vibe.Doorway.SWINGS) / 9.0, 0, 1);
+        return k * k * (3 - 2 * k) + .06 * Math.sin(Math.PI * Math.clamp((age - com.jayptucker.heroesevolved.vibe.Doorway.SWINGS - 6) / 9.0, 0, 1));
+    }
+
     // Signatures and Supers.
     public static final int CAGE_CUTS = 22, CAGE_SLAMS = 34, OLD_SELF_TICKS = 200, SELF_EVERY = 18, SELF_HITS = 10;
     public static final double CAGE_LENGTH = 3.3, CAGE_WIDTH = .85, CAGE_LEAN = 27, CAGE_MID = 1.5, CAGE_BETWEEN = 1.2;

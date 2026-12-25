@@ -98,6 +98,23 @@ public final class OldPeter {
         signs.sort(Comparator.comparingInt(p -> -(p.getX() * right.getStepX() + p.getZ() * right.getStepZ())));
         return shop = new Shop(plan, counter, door, note, shelf, back, Tour.ground(world, front), FirstTown.marked(world, "shop_player"), FirstTown.marked(world, "shop_bench"), signs, right.getCounterClockWise());
     }
+    /**
+     * The shop's front door, for whoever comes in by it from somewhere else ({@code worldwalking/ShopDoor}): its lower half, the way out
+     * of it, and the whole building. It is there whoever keeps the shop.
+     */
+    public record Front(ServerLevel world, BlockPos door, Direction out, net.minecraft.world.level.levelgen.structure.BoundingBox building) {
+        /** Whether {@code at} is indoors: in the building, and past its door. */
+        public boolean inside(ServerLevel level, Vec3 at) {
+            return level == world && building.isInside(BlockPos.containing(at)) && at.subtract(Vec3.atCenterOf(door)).dot(Vec3.atLowerCornerOf(out.getNormal())) < .2;
+        }
+    }
+    /** Null in a world without the first town. */
+    public static @Nullable Front front(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        Shop shop = world == null ? null : shop(world);
+        var building = shop == null ? null : FirstTown.shop(world);
+        return building == null ? null : new Front(world, shop.doorway.relative(shop.out.getOpposite()), shop.out, building);
+    }
     private static @Nullable BlockPos one(ServerLevel world, String marker) { return FirstTown.marked(world, marker).stream().findFirst().orElse(null); }
 
     // ------------------------------------------------------------------
@@ -133,7 +150,7 @@ public final class OldPeter {
         ServerLevel world = NewWorld.world(server);
         Shop shop = world == null ? null : shop(world);
         double far = who == null ? NEAR : FAR;
-        if (shop == null || !world.isPositionEntityTicking(shop.counter) || world.players().stream().noneMatch(p -> p.blockPosition().closerThan(shop.counter, far))) {
+        if (shop == null || !world.isPositionEntityTicking(shop.counter) || world.players().stream().noneMatch(p -> p.blockPosition().closerThan(shop.counter, far)) && !com.jayptucker.heroesevolved.worldwalking.ShopDoor.any(server)) {
             if (!lent) leave();
             return;
         }
@@ -336,6 +353,7 @@ public final class OldPeter {
         List<Dialogue.Option> options = new ArrayList<>();
         if (!him.isPassenger()) {
             options.add(Dialogue.option("[See what he has]", then -> { ServerPlayer looks = leads(p, him); then.then(() -> server.execute(() -> PeterShop.open(looks))); }));
+            if (HiltLesson.lost(p)) options.add(Dialogue.option("I've lost the hilt.", then -> { HiltLesson.found(then, leads(p, him)); menu(then, leads(p, him), him, "What else?", asked); }));
             if (PeterShop.owed(p)) options.add(Dialogue.option("[The shelf by the window]", then -> window(then, leads(p, him), him, asked)));
         }
         // (Another of them may be asking by then: what he has for somebody is for whoever that is.)

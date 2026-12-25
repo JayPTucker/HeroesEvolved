@@ -21,7 +21,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | Where this power may put anybody down | `Footing`, the one place to ask |
 | The skipped heartbeat | `Heartbeat`, `mixin/TemporalMobAnimationMixin` |
 | The broken blade on Hiro's hilt (from Level 20) and its five keys | `BrokenBlade`, `Doors` (Worldcut, Crossroads), `Pick`, `Waymarks` |
-| What is saved: waymarks, places stood in, the Pocket | `WalkerData` |
+| The door of Peter's shop, turned with the hilt: where it stands, who passes, what it costs | `ShopDoor` on `vibe/Doorway`; drawn by `WorldwalkingDoorArt` |
+| The one hilt there is: handed back, the old one gone | `Hilt` |
+| How they find out: Peter and the rattling handles | `reborn/HiltLesson` |
+| What is saved: waymarks, places stood in, the Pocket, whether they know the shop's door and where they last opened it | `WalkerData` |
 | Who carries the shards, when it goes to sleep in them, the dawn it wakes at | `Bearer` (kept in `newworld/NewWorldData` and `WalkerData`), asked by `endgame/LastCut.burst`, `newworld/Crossing` and `PowerOwnershipEvents.login` |
 | How it wakes | `Waking`, run by `intro/PowerIntroService`; drawn by `WorldwalkingWakeArt` (`Piece.WW_WAKE`) |
 | The other skills | `WorldwalkingNodes`, `ClosingSeams`, `OldSelf` with `OldPower`, `Pocket`, `Glimpse` (Someone Stayed) |
@@ -152,6 +155,36 @@ pieces together and never joined now. Whatever comes later (the Seam, a relic, a
 - Before the last cut, the sword in the old world is Hiro's and unbroken. An admin who sends the story back to before
   that cut gets it so again: it hasn't happened yet.
 
+## The shop door
+
+The user, December 25, 2026: Worldwalking uses their power on the hilt and "can open a rift to it at any point from any
+dimension and no matter where they are in the world, as the shards in their body are connected to it. So, it'll essentially
+summon the door anywhere actually. Once you open it, you should see the shop and the other side, just like a breach would
+behave." It comes "very early on", taught by Peter, and the hilt stays in the pack for Level 20.
+
+- **It is one door in two places, not a copy of a room.** `vibe/Doorway` stands it with a breach's own parts: the view
+  (`BreachSnapshot`), the client's own walk through (`Passage`, `BreachWalkClient`), voices. What a door has that a breach
+  hasn't: it is square (`BreachViewPayload.doorway`), and each side has one way in. Three mouths do it: the near end's front and
+  back both lead in, the far end leads out from inside only, so whoever comes in off the shop's street finds the shop.
+  Another door to a real place (a ship's hatch, a lift) is another `Doorway.Rules`, never another portal.
+- **The far door's leaf is left out of the view,** and the art swings its own in the near frame. With it in, the shop's door was
+  drawn twice, a hand apart.
+- **Nothing stands before both ends are loaded.** `ShopDoor.Key` holds both with tickets from the first tick of the gesture and
+  waits, up to `KEY_WAITS`, with the arm still out (`WW_KEY_HELD`). A gesture's length can't cover a cold chunk.
+- **Whoever opens a gate across worlds is forgotten as they cross it.** `Casts.forget` runs on every change of dimension, so a door
+  must not hang on anything it clears: `Standing` is kept by `ShopDoor` itself and asks only whether its owner is alive, here
+  and still a Worldwalker.
+- **The use key does two things by how long it is held.** `KEY_HOLD` ticks turn it; let go before that and it is the blade's. The item
+  "is being used" for an hour, so the game never finishes it by itself.
+- **A wall of force is asked about the place, not the crossing** (`Fields.bars`), because a body that comes by a door never
+  meets the wall. Whoever went out by this door may come back by it (`Standing.left`).
+- **One hilt.** Each carries which one it was (`Hilt`, a number in its custom data; none is the first). Handing out another raises
+  the world's number, and every older one goes as soon as anything looks at it: a pack's tick, a chest opened, the ground.
+- **The console's own:** the row "newworld", variants 9 to 11, and `/heroesevolved newworld knowsdoor|hilt|shutdoor [player]`.
+- **Pictures:** `tools/first-town-preview.init.gradle -Ponly=shopdoor` plays the lesson in the real shop and then the door from a
+  field, the shop, by night and in the Nether; `-Ponly=shopdoor,nolesson` is the door alone. Tests: `ShopDoorGameTests` (a small shop
+  of their own, through `ShopDoor.turn(player, front)`) and `HiltLessonGameTests`.
+
 ## The blade in the hand
 
 It is held and turned exactly as Hiro's sword is (the user asked twice that it face the right way). `ShardBlade` draws in
@@ -161,7 +194,7 @@ the sword's hold changes both; never give the shards a hold of their own.
 
 ## How their body moves
 
-`WorldwalkingMotion` bends all 46 gestures; arms in `client/WorldwalkingPoses`. Four families: **the blade** (hips,
+`WorldwalkingMotion` bends all 49 gestures; arms in `client/WorldwalkingPoses`. Four families: **the blade** (hips,
 shoulders, arm, edge, each cut running on into the next), **the open hand** (the empty hand turns something heavy that
 isn't there while the blade waits), **in pieces** (thrown apart, drawn in, together again) and **the heart** (folded round the
 steel, then thrown open by it).
@@ -222,6 +255,10 @@ text and all the sounds. For the awakening: it answers every danger but only the
 night if none comes; the old bed seen through the first cut; 6.5 seconds; the splinters' reach of
 24 blocks, through walls, and who they let be (people, police, golems, pets, quiet animals, players); 18 to a boss; "No. No,
 wait!"; the music cut off with the rift; the Formula can't wake it; an admin's choice of bearer beats a Space-Time player's claim.
+
+For the shop door: taught on the first visit with the power awake, at any Level; 15 seconds, ten ticks more a Level, 30 at most;
+3 stamina a second; 3 seconds between two; the use key held, not a key of its own; monsters, villagers and shots don't pass;
+it isn't opened within 10 blocks of the shop's own; a lost hilt is free; and Peter's lines.
 
 ## Not done
 

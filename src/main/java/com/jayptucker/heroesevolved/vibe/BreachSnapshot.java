@@ -41,6 +41,15 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
         return true;
     }
 
+    /** As {@link #capture(ServerLevel, Vec3)}, with nothing at {@code unseen}: what stands in the way of the view itself (a door's own leaf). */
+    static BreachSnapshot capture(ServerLevel level, Vec3 center, java.util.Collection<BlockPos> unseen) {
+        BreachSnapshot shot = capture(level, center);
+        int air = Block.getId(Blocks.AIR.defaultBlockState());
+        for (BlockPos at : unseen) if (shot.contains(at.getX(), at.getY(), at.getZ()))
+            shot.states[index(at.getX() - shot.origin.getX(), at.getY() - shot.origin.getY(), at.getZ() - shot.origin.getZ(), shot.sizeY, shot.sizeZ)] = air;
+        return shot;
+    }
+
     public static BreachSnapshot capture(ServerLevel level, Vec3 center) {
         BlockPos base = BlockPos.containing(center);
         BlockPos origin = base.offset(-REACH, -REACH, -REACH);
