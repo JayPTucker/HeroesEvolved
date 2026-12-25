@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * The box an admin is marking round a build (builds/BuildMarking), drawn for them alone: orange at the first corner, blue
- * at the second, white all round; red where it is more than a build can be. While they mark, their empty hand breaks and
+ * at the second, white all round; red where it is more than can be copied at all. While they mark, their empty hand breaks and
  * opens nothing.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -42,8 +42,8 @@ public final class BuildBoxClient {
         var buffers = mc.renderBuffers().bufferSource();
         var lines = buffers.getBuffer(RenderType.lines());
         if (box.a() != null && box.b() != null) {
-            BlockPos min = BlockPos.min(box.a(), box.b()), max = BlockPos.max(box.a(), box.b()), size = max.subtract(min);
-            boolean big = Math.max(size.getX(), Math.max(size.getY(), size.getZ())) >= com.jayptucker.heroesevolved.builds.BuildCopy.MOST;
+            BlockPos min = BlockPos.min(box.a(), box.b()), max = BlockPos.max(box.a(), box.b());
+            boolean big = !com.jayptucker.heroesevolved.builds.BuildMarking.fits(min, max);
             AABB all = AABB.encapsulatingFullBlocks(min, max).move(-eye.x, -eye.y, -eye.z);
             LevelRenderer.renderLineBox(pose, lines, all.inflate(.02), 1, big ? .25F : 1, big ? .2F : 1, 1);
             // Its floor plan every eight blocks up, so a tall one can be judged from the ground.

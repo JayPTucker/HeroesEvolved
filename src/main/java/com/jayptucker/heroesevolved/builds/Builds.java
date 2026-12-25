@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.builds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -40,10 +41,12 @@ public final class Builds extends SavedData {
         long copied;
         String why = "";
         int blocks;
+        /** How far it reaches each way as it is seen in space, its land with it ({@link BuildLook#extent}); its box, until it has been copied. */
+        Vec3i size;
         boolean fell;
         @Nullable BlockPos at;
 
-        Build(String name, ResourceKey<Level> dimension, BlockPos min, BlockPos max) { this.name = name; this.dimension = dimension; this.min = min; this.max = max; }
+        Build(String name, ResourceKey<Level> dimension, BlockPos min, BlockPos max) { this.name = name; this.dimension = dimension; this.min = min; this.max = max; this.size = max.subtract(min).offset(1, 1, 1); }
 
         public Collection<String> owners() { return List.copyOf(owners.values()); }
         public boolean owned(UUID id) { return owners.containsKey(id); }
@@ -51,13 +54,14 @@ public final class Builds extends SavedData {
         public int blocks() { return blocks; }
         public boolean fell() { return fell; }
         public @Nullable BlockPos landed() { return at; }
+        public Vec3i size() { return size; }
         BlockPos middle() { return new BlockPos((min.getX() + max.getX()) / 2, (min.getY() + max.getY()) / 2, (min.getZ() + max.getZ()) / 2); }
 
         /** A line for the console and the list. */
         public String line() {
             long minutes = (System.currentTimeMillis() - copied) / 60_000;
             String when = copied == 0 ? "not copied yet" : "copied " + (minutes < 1 ? "just now" : minutes < 120 ? minutes + " min ago" : minutes / 60 + " h ago") + (why.isEmpty() ? "" : " (" + why + ")");
-            return name + ": " + (owners.isEmpty() ? "everyone's, so it never falls" : String.join(", ", owners.values())) + "; " + blocks + " blocks, " + when
+            return name + ": " + (owners.isEmpty() ? "everyone's, so it never falls" : String.join(", ", owners.values())) + "; " + BuildMarking.size(min, max) + ", " + blocks + " blocks, " + when
                     + (fell ? "; came down at " + (at == null ? "?" : at.toShortString()) : "");
         }
     }
@@ -104,6 +108,7 @@ public final class Builds extends SavedData {
             t.putLong("copied", b.copied);
             t.putString("why", b.why);
             t.putInt("blocks", b.blocks);
+            t.putIntArray("size", new int[]{b.size.getX(), b.size.getY(), b.size.getZ()});
             t.putBoolean("fell", b.fell);
             if (b.at != null) t.put("at", NbtUtils.writeBlockPos(b.at));
             list.add(t);
@@ -126,6 +131,7 @@ public final class Builds extends SavedData {
             b.copied = t.getLong("copied");
             b.why = t.getString("why");
             b.blocks = t.getInt("blocks");
+            if (t.getIntArray("size") instanceof int[] size && size.length == 3) b.size = new Vec3i(size[0], size[1], size[2]);
             b.fell = t.getBoolean("fell");
             b.at = NbtUtils.readBlockPos(t, "at").orElse(null);
             out.builds.put(name, b);

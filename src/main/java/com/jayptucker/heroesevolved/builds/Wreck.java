@@ -1,9 +1,14 @@
 package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongHeapPriorityQueue;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -13,6 +18,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
@@ -22,15 +28,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -39,6 +42,10 @@ import java.util.Set;
  * it), its broken end sagging; a few small pieces lie round it, every sign, banner and head on one with the wall it hung
  * on; the rest that came is strewn over the ground, further the way it was going. Every chest comes, in a piece or on its
  * own, with what was in it burned ({@link Stores}). {@link BuildFalls} sets it down.
+ * <p>
+ * A great build ({@link BuildCopy.Shape#great}) comes down on its feet, with bites out of it all over ({@link Breaking#tear}):
+ * of a town, some of every street is left. It is cracked along lines a street apart, each part sunk a little of its own, on
+ * ground of the shape it stood on ({@link Land}), its cellars under it.
  */
 public final class Wreck {
     /**
@@ -47,12 +54,17 @@ public final class Wreck {
      * is in the big piece.
      */
     public static final float SHARE = .6F, WHOLE = .75F;
-    /** The most blocks round the big piece: a bigger build keeps more of itself whole instead. */
-    static final int MOST_ROUND = 3000;
-    /** At most this many parts that never touched each other make up the big piece. */
-    static final int MOST_PARTS = 40;
-    /** At most this many small pieces are kept for the signs, banners, heads and chests that aren't in the big one (chests past it lie loose). */
-    static final int MOST_KEEPSAKES = 24;
+    /** The most blocks round the big piece, and round a great build's: a bigger build keeps more of itself whole instead. */
+    static final int MOST_ROUND = 3000, GREAT_ROUND = 12000;
+    /** At most this many parts that never touched each other make up a small build's big piece; and a great one's have at least so many blocks, unless they stand on the ground. */
+    static final int MOST_PARTS = 40, LEAST_PART = 9;
+    /** At most this many small pieces are kept for the signs, banners, heads and chests that aren't in the big one (chests past it lie loose, and a great build's signs). */
+    static final int MOST_KEEPSAKES = 24, GREAT_KEEPSAKES = 400;
+    /** How far apart a great build's cracks are, about; how far round it the ground is made to meet it; and how wide a gap in it is still its own ground, a street or a yard. */
+    static final int CRACKS = 30, SKIRT = 18, YARD = 26;
+    /** A great one is torn about as much in each part this wide as in any other: this much of the difference is made up. */
+    private static final int PART = 40;
+    private static final double EVEN = .8;
 
     /** A block of a piece: where, from the piece's middle at its foot. */
     public record Cell(BlockPos at, BlockState state, @Nullable CompoundTag data) {}
@@ -66,6 +78,8 @@ public final class Wreck {
     public final List<BlockPos> rooms = new ArrayList<>();
     public final List<Piece> small = new ArrayList<>();
     public final List<Loose> loose = new ArrayList<>();
+    /** Under a great build's big piece: the shape of the ground it stood on. Null for any other, which lies in its crater. */
+    public @Nullable Land land;
     /** What props up anything that lost its wall: the build's commonest plain block. */
     public BlockState filler = Blocks.COBBLESTONE.defaultBlockState();
     /** How far the big piece reaches from its middle, across the ground. */
@@ -84,8 +98,33 @@ public final class Wreck {
     /** @param heading which way it was going as it struck (radians, x then z) */
     public static Wreck of(BuildCopy copy, NewWorldGen.Rules rules, long seed, double heading) { return new Breaking(copy, rules, seed, heading).wreck; }
 
-    /** How far from its middle a build's wreck may lie. */
-    static int round(BuildCopy copy) { return Math.max(copy.sx, copy.sz) / 2 + 24; }
+    /** How far from its middle a build's wreck may lie, and how far along x or z: a great one's corners are much further off than its sides. */
+    static int round(BuildCopy copy) {
+        BuildCopy.Shape s = copy.shape();
+        return s.great() ? Math.max(side(copy), (int) Math.ceil(Math.hypot(s.x1() - s.x0() + 1, s.z1() - s.z0() + 1) / 2) + SKIRT + 4) : side(copy);
+    }
+    static int side(BuildCopy copy) { return copy.across() / 2 + 24 + (copy.shape().great() ? Math.min(copy.across() / 10, 40) : 0); }
+    /** The same for one that is only known by its size: the box of what stands in it. */
+    static int round(Vec3i size) {
+        int across = Math.max(size.getX(), size.getZ());
+        return Math.max(across, size.getY()) <= BuildCopy.GREAT ? across / 2 + 24 : (int) Math.ceil(Math.hypot(size.getX(), size.getZ()) / 2) + SKIRT + 8;
+    }
+
+    /**
+     * The ground under a great wreck, by column from {@code (x0, z0)} on, measured from the big piece's foot: the first free
+     * height over it where the wreck stands, or where {@code away} is more than 0, that of the nearest column where it does and
+     * how many steps off that is. {@code away} is -1 where the land stays as it is.
+     */
+    public record Land(int x0, int z0, int wide, int deep, int[] free, byte[] away, BuildCopy copy, int cx, int cy, int cz) {
+        public int column(int x, int z) { return x < x0 || z < z0 || x >= x0 + wide || z >= z0 + deep ? -1 : (x - x0) * deep + z - z0; }
+        /** What the ground at a place was made of in the old world, or null if there was none there (or only water). */
+        public @Nullable BlockState was(int x, int y, int z) {
+            if (!copy.in(x + cx, y + cy, z + cz)) return null;
+            int i = copy.index(x + cx, y + cy, z + cz);
+            BlockState s = copy.ground.get(i) ? copy.state(i) : null;
+            return s == null || s.isAir() || !s.getFluidState().isEmpty() ? null : s;
+        }
+    }
 
     // ------------------------------------------------------------------
 
@@ -97,11 +136,16 @@ public final class Wreck {
         final Salvage.Fate[] fates;
         final double heading;
         final int seed;
+        final boolean great;
         /** What could come and isn't placed yet, and what is in the big piece. */
         final BitSet left = new BitSet(), big = new BitSet();
         /** What is in every chest that came. */
         final List<CompoundTag> stores = new ArrayList<>();
         int hx, hy, hz;
+        /** Of a great one: the highest of the ground it stands on in each column, or -1. */
+        int[] tops;
+        /** The big piece's middle, of a great build. */
+        int mx, mz;
 
         Breaking(BuildCopy copy, NewWorldGen.Rules rules, long seed, double heading) {
             this.copy = copy;
@@ -110,14 +154,19 @@ public final class Wreck {
             this.heading = heading;
             this.rules = rules;
             this.fates = Salvage.fates(copy, rules);
-            for (int i = 0; i < copy.size(); i++) if (copy.built(i) && comes(i)) left.set(i);
+            this.great = copy.shape().great();
+            copy.cells.each((x, y, z, id) -> {
+                int i = copy.index(x, y, z);
+                if ((fates[id] == Salvage.Fate.MAY || fates[id] == Salvage.Fate.KEPT) && !copy.ground.get(i)) left.set(i);
+            });
             wreck.could = left.cardinality();
             if (wreck.could == 0) return;
             filler();
             heart();
             int coming = coming(copy.blocks(), wreck.could);
-            choose(Math.max(1, coming - Math.min(MOST_ROUND, Math.round(coming * (1 - WHOLE)))));
-            settle();
+            int most = Math.max(1, coming - Math.min(great ? GREAT_ROUND : MOST_ROUND, Math.round(coming * (1 - WHOLE))));
+            if (great) { tops = tops(); tear(most); } else choose(most);
+            if (great) stand(); else settle();
             int round = Math.max(0, coming - big.cardinality());
             keepsakes();
             pieces(round);
@@ -129,14 +178,16 @@ public final class Wreck {
 
         int inPieces() { return wreck.small.stream().mapToInt(p -> p.cells.size()).sum(); }
 
-        Salvage.Fate fate(int i) { return fates[copy.cells[i] & 0xFFFF]; }
-        boolean comes(int i) { Salvage.Fate f = fate(i); return f == Salvage.Fate.MAY || f == Salvage.Fate.KEPT; }
+        Salvage.Fate fate(int i) { return fates[copy.cells.get(i)]; }
 
         void filler() {
-            Map<BlockState, Integer> many = new HashMap<>();
-            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) many.merge(copy.state(i), 1, Integer::sum);
-            many.entrySet().stream().filter(e -> whole(e.getKey()) && !(e.getKey().getBlock() instanceof net.minecraft.world.level.block.FallingBlock))
-                    .max(Map.Entry.comparingByValue()).ifPresent(e -> wreck.filler = e.getKey());
+            int[] many = new int[copy.palette.size()];
+            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) many[copy.cells.get(i)]++;
+            int most = 0;
+            for (int id = 1; id < many.length; id++) {
+                BlockState s = copy.palette.get(id);
+                if (many[id] > most && whole(s) && !(s.getBlock() instanceof FallingBlock)) { most = many[id]; wreck.filler = s; }
+            }
         }
 
         static boolean whole(BlockState s) { return s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) && !s.hasBlockEntity(); }
@@ -147,8 +198,10 @@ public final class Wreck {
             for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) near[box(copy.x(i) >> 2, copy.y(i) >> 2, copy.z(i) >> 2)]++;
             double best = -1;
             boolean bed = false;
+            boolean[] beds = new boolean[copy.palette.size()];
+            for (int id = 1; id < beds.length; id++) beds[id] = copy.palette.get(id).getBlock() instanceof BedBlock;
             for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) {
-                boolean is = copy.state(i).getBlock() instanceof BedBlock;
+                boolean is = beds[copy.cells.get(i)];
                 if (bed && !is) continue;
                 int x = copy.x(i), y = copy.y(i), z = copy.z(i);
                 double score = 0;
@@ -165,8 +218,83 @@ public final class Wreck {
 
         /** How far {@code i} is from the heart, as it breaks: further up than along, ragged, so no edge is a ball's. */
         double far(int x, int y, int z) {
+            if (great) return torn(x, y, z);
             double dx = x - hx, dy = (y - hy) * (y < hy ? .6 : 1.1), dz = z - hz;
             return Math.sqrt(dx * dx + dy * dy + dz * dz) + 5 * Salvage.noise(x / 3.0, y / 3.0, z / 3.0, seed) + 1.2 * Salvage.noise(x, y, z, seed + 7);
+        }
+
+        /** How soon a great one loses what is there: bites as wide as a house and as deep as it is high, anywhere, a few more of them toward its edge; what stands high a little sooner (of a lone tower, the top first); and what is round the heart last. */
+        double torn(int x, int y, int z) {
+            BuildCopy.Shape s = copy.shape();
+            double off = Math.hypot(x - hx, z - hz), up = Math.max(0, y - Math.max(s.floor(), tops[x * copy.sz + z] + 1)), lone = Mth.clamp((double) s.tall() / Math.max(1, copy.across()) - 1, 0, 1);
+            return 50 * Salvage.noise(x / 19.0, y / 110.0, z / 19.0, seed) + 12 * Salvage.noise(x / 7.0, y / 18.0, z / 7.0, seed + 5) + 5 * Salvage.noise(x / 2.5, y / 2.5, z / 2.5, seed + 7)
+                    + 6 * off / Math.max(16, copy.across() * .5) + Mth.lerp(lone, 10 * up / (12 + up), .6 * up) + 100 - 5 * Math.max(0, 20 - Math.hypot(off, y - hy));
+        }
+
+        /**
+         * Everything that could come, what is torn first last. Left to chance alone one side of a town was all but gone and another
+         * hardly touched: so what stands in one part of it is counted against what else stands there, more than against the rest.
+         */
+        long[] evenly() {
+            long[] order = new long[wreck.could];
+            int n = 0, wide = copy.sx / PART + 2;
+            for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) order[n++] = i;
+            double[] soon = new double[n];
+            Arrays.parallelSetAll(soon, k -> { int i = (int) order[k]; return torn(copy.x(i), copy.y(i), copy.z(i)); });
+            // How soon on the whole round each corner of a grid; between them, a mean of the nearest four.
+            double[] sum = new double[wide * (copy.sz / PART + 2)], many = new double[sum.length];
+            double all = 0;
+            for (int k = 0; k < n; k++) {
+                all += soon[k];
+                for (int c = 0; c < 4; c++) { double w = near((int) order[k], c); int at = corner((int) order[k], c, wide); sum[at] += w * soon[k]; many[at] += w; }
+            }
+            double mean = all / Math.max(1, n);
+            for (int k = 0; k < sum.length; k++) sum[k] = many[k] > 0 ? sum[k] / many[k] - mean : 0;
+            Arrays.parallelSetAll(order, k -> {
+                int i = (int) order[k];
+                double here = 0;
+                for (int c = 0; c < 4; c++) here += near(i, c) * sum[corner(i, c, wide)];
+                return Math.round((soon[k] - EVEN * here) * 1000) << 32 | i;
+            });
+            Arrays.parallelSort(order);
+            return order;
+        }
+
+        /** One of the four corners round {@code i} of a grid {@link #PART} wide, and how near it is to it, 0 to 1. */
+        int corner(int i, int c, int wide) { return copy.x(i) / PART + (c & 1) + wide * (copy.z(i) / PART + (c >> 1)); }
+        double near(int i, int c) {
+            double x = copy.x(i) % PART / (double) PART, z = copy.z(i) % PART / (double) PART;
+            return ((c & 1) == 0 ? 1 - x : x) * (c >> 1 == 0 ? 1 - z : z);
+        }
+
+        /** The big piece of a great build: all of it but what is torn first, in however many parts that leaves. Crumbs in the air are no part of it. */
+        void tear(int most) {
+            long[] order = evenly();
+            BitSet stays = new BitSet();
+            for (int k = 0; k < most; k++) stays.set((int) order[k]);
+            // (Things that stand on each other come together: both halves of a door or a bed.)
+            for (int k = 0; k < most; k++) { int other = other((int) order[k]); if (other >= 0 && left.get(other)) stays.set(other); }
+            for (int k = 0; k < most; k++) {
+                int first = (int) order[k];
+                if (!stays.get(first)) continue;
+                IntArrayList part = new IntArrayList();
+                stays.clear(first);
+                part.add(first);
+                boolean holds = false;
+                for (int j = 0; j < part.size(); j++) {
+                    int at = part.getInt(j), x = copy.x(at), y = copy.y(at), z = copy.z(at);
+                    holds |= y <= tops[x * copy.sz + z] + 1 || fate(at) == Salvage.Fate.KEPT;
+                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+                        if (!copy.in(x + dx, y + dy, z + dz)) continue;
+                        int by = copy.index(x + dx, y + dy, z + dz);
+                        if (stays.get(by)) { stays.clear(by); part.add(by); }
+                    }
+                }
+                if (part.size() < LEAST_PART && !holds && !parts.isEmpty()) continue;
+                parts.add(part);
+                for (int i : part) { big.set(i); if (parts.size() > 1) of.put(i, parts.size() - 1); edge = Math.max(edge, Math.hypot(copy.x(i) - hx, copy.z(i) - hz)); }
+            }
+            left.andNot(big);
         }
 
         /**
@@ -174,12 +302,10 @@ public final class Wreck {
          * several houses in it), the next nearest comes too, as a part of its own.
          */
         void choose(int most) {
-            int[] far = new int[copy.size()];
             long[] order = new long[wreck.could];
             int n = 0;
             for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) {
-                far[i] = (int) Math.round(far(copy.x(i), copy.y(i), copy.z(i)) * 1000);
-                order[n++] = (long) far[i] << 32 | i;
+                order[n++] = key(i);
             }
             Arrays.sort(order);
             BitSet seen = new BitSet();
@@ -191,27 +317,34 @@ public final class Wreck {
                     if (k == n || parts.size() == MOST_PARTS) break;
                     next.enqueue(order[k]);
                     seen.set((int) order[k]);
-                    parts.add(new BitSet());
+                    parts.add(new IntArrayList());
                 }
-                int at = (int) next.dequeueLong(), x = copy.x(at), y = copy.y(at), z = copy.z(at);
-                parts.getLast().set(at);
-                furthest = Math.max(furthest, far[at]);
+                long nearest = next.dequeueLong();
+                int at = (int) nearest, x = copy.x(at), y = copy.y(at), z = copy.z(at);
+                put(at, parts.size() - 1);
+                furthest = Math.max(furthest, (int) (nearest >> 32));
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
                     if (!copy.in(x + dx, y + dy, z + dz)) continue;
                     int by = copy.index(x + dx, y + dy, z + dz);
                     if (!left.get(by) || seen.get(by)) continue;
                     seen.set(by);
-                    next.enqueue((long) far[by] << 32 | by);
+                    next.enqueue(key(by));
                 }
             }
             // (Things that stand on each other come together: both halves of a door or a bed.)
-            for (BitSet part : parts) for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) { int other = other(i); if (other >= 0 && left.get(other)) part.set(other); }
-            for (BitSet part : parts) big.or(part);
+            for (int k = 0; k < parts.size(); k++) for (int j = 0; j < parts.get(k).size(); j++) {
+                int other = other(parts.get(k).getInt(j));
+                if (other >= 0 && left.get(other) && !big.get(other)) put(other, k);
+            }
             left.andNot(big);
             edge = furthest / 1000.0;
         }
-        /** What the big piece is made of: one part, or several that never touched each other. */
-        final List<BitSet> parts = new ArrayList<>();
+        /** Sorts by how far it is from the heart, then by place. */
+        long key(int i) { return (long) (int) Math.round(far(copy.x(i), copy.y(i), copy.z(i)) * 1000) << 32 | i; }
+        void put(int i, int part) { parts.get(part).add(i); big.set(i); if (part > 0) of.put(i, part); }
+        /** What the big piece is made of: one part, or several that never touched each other; and which one a block is of, if it isn't the first. */
+        final List<IntArrayList> parts = new ArrayList<>();
+        final Int2IntOpenHashMap of = new Int2IntOpenHashMap();
         double edge;
 
         /** What is written on {@code i} or kept in it, to come with it: a copy of its own. */
@@ -239,14 +372,14 @@ public final class Wreck {
 
         /** The big piece as it lies: its foot on the ground, and its far end broken off, dropped and slid out by a block or two. */
         void settle() {
-            int x0 = 64, x1 = 0, z0 = 64, z1 = 0, foot = 64;
-            BitSet over = new BitSet();
+            int x0 = copy.sx, x1 = 0, z0 = copy.sz, z1 = 0;
+            boolean[] over = new boolean[copy.sx * copy.sz];
             for (int i = big.nextSetBit(0); i >= 0; i = big.nextSetBit(i + 1)) {
                 x0 = Math.min(x0, copy.x(i)); x1 = Math.max(x1, copy.x(i)); z0 = Math.min(z0, copy.z(i)); z1 = Math.max(z1, copy.z(i));
-                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (copy.in(copy.x(i) + dx, 0, copy.z(i) + dz)) over.set(copy.index(copy.x(i) + dx, 0, copy.z(i) + dz));
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (copy.in(copy.x(i) + dx, 0, copy.z(i) + dz)) over[(copy.x(i) + dx) * copy.sz + copy.z(i) + dz] = true;
             }
             int[] fell = drop();
-            for (int i = parts.getFirst().nextSetBit(0); i >= 0; i = parts.getFirst().nextSetBit(i + 1)) foot = Math.min(foot, copy.y(i));
+            int foot = foot(parts.getFirst());
             int mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
             wreck.reach = Math.max(1, Math.max(x1 - x0, z1 - z0) / 2 + 1);
             // It breaks across its longer side, at the end the heart isn't at.
@@ -263,15 +396,13 @@ public final class Wreck {
                 for (int y = 0; y < copy.sy; y++) {
                     int i = copy.index(x, y, z);
                     BlockPos at = new BlockPos(x - mx + (along ? high ? out : -out : 0), y - foot - down, z - mz + (along ? 0 : high ? out : -out));
-                    if (big.get(i)) { at = at.below(fell[part(i)]); if (taken.add(at)) wreck.big.add(new Cell(at, charred(i, big), data(i))); }
-                    else if (y > foot && y < foot + 12 && over.get(copy.index(x, 0, z)) && !copy.built(i) && !copy.ground.get(i) && far(x, y, z) < edge) wreck.rooms.add(at);
+                    if (big.get(i)) { at = at.below(fell[of.get(i)]); if (taken.add(at)) wreck.big.add(new Cell(at, charred(i, big), data(i))); }
+                    else if (y > foot && y < foot + 12 && over[x * copy.sz + z] && !copy.built(i) && !copy.ground.get(i) && far(x, y, z) < edge) wreck.rooms.add(at);
                 }
             }
             wreck.rooms.removeIf(taken::contains);
             wreck.big.sort(Comparator.comparingInt(c -> c.at.getY()));
         }
-
-        int part(int i) { for (int k = 0; k < parts.size(); k++) if (parts.get(k).get(i)) return k; return 0; }
 
         /** How far down each part comes to rest beside the first: to its foot, or onto whatever of the others is under it. */
         int[] drop() {
@@ -279,27 +410,169 @@ public final class Wreck {
             if (fell.length == 1) return fell;
             int foot = foot(parts.getFirst());
             BitSet lies = new BitSet();
-            lies.or(parts.getFirst());
+            parts.getFirst().forEach(lies::set);
             for (int k = 1; k < fell.length; k++) {
-                BitSet part = parts.get(k);
+                IntArrayList part = parts.get(k);
                 int d = Math.max(0, foot(part) - foot);
                 while (d > 0 && !clear(part, d, lies)) d--;
                 fell[k] = d;
-                for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) if (copy.y(i) >= d) lies.set(i - d);
+                for (int j = 0; j < part.size(); j++) if (copy.y(part.getInt(j)) >= d) lies.set(part.getInt(j) - d);
             }
             return fell;
         }
 
-        int foot(BitSet part) {
-            int foot = 64;
-            for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) foot = Math.min(foot, copy.y(i));
+        int foot(IntArrayList part) {
+            int foot = copy.sy;
+            for (int j = 0; j < part.size(); j++) foot = Math.min(foot, copy.y(part.getInt(j)));
             return foot;
         }
 
         /** Whether {@code part}, {@code d} lower, is clear of what lies there (a cell's index goes up by one with its height). */
-        boolean clear(BitSet part, int d, BitSet lies) {
-            for (int i = part.nextSetBit(0); i >= 0; i = part.nextSetBit(i + 1)) if (lies.get(i - d)) return false;
+        boolean clear(IntArrayList part, int d, BitSet lies) {
+            for (int j = 0; j < part.size(); j++) if (lies.get(part.getInt(j) - d)) return false;
             return true;
+        }
+
+        /**
+         * A great build as it lies: on its feet, on ground of the shape it stood on, and nothing left hanging in the air that
+         * never touched the rest of it.
+         */
+        void stand() {
+            BuildCopy.Shape shape = copy.shape();
+            int sx = copy.sx, sz = copy.sz, x0 = shape.x0(), x1 = shape.x1(), z0 = shape.z0(), z1 = shape.z1();
+            mx = (x0 + x1) / 2;
+            mz = (z0 + z1) / 2;
+            wreck.reach = Math.max(1, Math.max(x1 - x0, z1 - z0) / 2 + 1);
+            int[] tops = shape.stands() ? this.tops : none(), hung = hang(tops);
+            // Everything it stood on or walled in, whole, and a step round it; and the lowest block left of it in each column.
+            int lx = Math.max(0, x0 - 1), lz = Math.max(0, z0 - 1), wide = Math.min(sx - 1, x1 + 1) - lx + 1, deep = Math.min(sz - 1, z1 + 1) - lz + 1;
+            boolean[] in = new boolean[wide * deep];
+            int[] low = new int[wide * deep], sank = new int[wide * deep];
+            Arrays.fill(low, Integer.MAX_VALUE);
+            copy.cells.each((cx, y, cz, id) -> {
+                int i = copy.index(cx, y, cz);
+                if (copy.ground.get(i)) return;
+                int lies = big.get(i) ? y - hung[of.get(i)] : Integer.MAX_VALUE;
+                for (int x = Math.max(0, cx - 1 - lx); x <= Math.min(wide - 1, cx + 1 - lx); x++) for (int z = Math.max(0, cz - 1 - lz); z <= Math.min(deep - 1, cz + 1 - lz); z++) {
+                    in[x * deep + z] = true;
+                    low[x * deep + z] = Math.min(low[x * deep + z], lies);
+                }
+            });
+            yards(in, wide, deep);
+            enclose(in, wide, deep);
+            for (int x = 0; x < wide; x++) for (int z = 0; z < deep; z++) sank[x * deep + z] = sank(lx + x, lz + z);
+            // The ground: under it as it was, and round it on its way to whatever is there.
+            Land land = wreck.land = new Land(lx - mx - SKIRT, lz - mz - SKIRT, wide + 2 * SKIRT, deep + 2 * SKIRT, new int[(wide + 2 * SKIRT) * (deep + 2 * SKIRT)],
+                    new byte[(wide + 2 * SKIRT) * (deep + 2 * SKIRT)], copy, mx, shape.floor(), mz);
+            Arrays.fill(land.away, (byte) -1);
+            IntArrayFIFOQueue queue = new IntArrayFIFOQueue();
+            for (int x = 0; x < wide; x++) for (int z = 0; z < deep; z++) {
+                int c = x * deep + z;
+                if (!in[c]) continue;
+                int top = tops[(lx + x) * sz + lz + z], at = (x + SKIRT) * land.deep + z + SKIRT;
+                // (Over nothing, a bridge's end or a box marked without its ground, it is level.)
+                land.free[at] = (top < 0 ? Math.min(shape.floor(), low[c]) : top + 1) - shape.floor() - sank[c];
+                land.away[at] = 0;
+                queue.enqueue(at);
+                if (low[c] >= top) continue;
+                for (int y = low[c]; y < top; y++) if (copy.cells.get(lx + x, y, lz + z) == 0) wreck.rooms.add(new BlockPos(lx + x - mx, y - shape.floor() - sank[c], lz + z - mz));
+            }
+            while (!queue.isEmpty()) {
+                int at = queue.dequeueInt(), x = at / land.deep, z = at % land.deep;
+                if (land.away[at] == SKIRT) continue;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    int ax = x + d.getStepX(), az = z + d.getStepZ(), to = ax * land.deep + az;
+                    if (ax < 0 || az < 0 || ax >= land.wide || az >= land.deep || land.away[to] >= 0) continue;
+                    land.away[to] = (byte) (land.away[at] + 1);
+                    land.free[to] = land.free[at];
+                    queue.enqueue(to);
+                }
+            }
+            LongOpenHashSet taken = new LongOpenHashSet(big.cardinality());
+            for (int i = big.nextSetBit(0); i >= 0; i = big.nextSetBit(i + 1)) {
+                // (Both halves of a bed or a chest go down with the one of them that comes first.)
+                int by = other(i), with = by >= 0 && by < i && big.get(by) ? by : i;
+                BlockPos at = new BlockPos(copy.x(i) - mx, copy.y(i) - hung[of.get(i)] - shape.floor() - sank[(copy.x(with) - lx) * deep + copy.z(with) - lz], copy.z(i) - mz);
+                if (taken.add(at.asLong())) wreck.big.add(new Cell(at, charred(i, big), data(i)));
+            }
+            wreck.rooms.removeIf(p -> taken.contains(p.asLong()));
+            wreck.big.sort(Comparator.comparingInt(c -> c.at.getY()));
+        }
+
+        int[] none() { int[] tops = new int[copy.sx * copy.sz]; Arrays.fill(tops, -1); return tops; }
+
+        /** How far down each part of a great build comes: onto the ground, or whatever of the others is under it, if it hung over them. */
+        int[] hang(int[] tops) {
+            int[] over = new int[parts.size()], fell = new int[parts.size()];
+            for (int k = 0; k < over.length; k++) {
+                over[k] = Integer.MAX_VALUE;
+                for (int i : parts.get(k)) { int top = tops[copy.x(i) * copy.sz + copy.z(i)]; over[k] = Math.min(over[k], copy.y(i) - (top < 0 ? copy.shape().floor() : top + 1)); }
+            }
+            BitSet lies = new BitSet();
+            for (int k : java.util.stream.IntStream.range(0, over.length).boxed().sorted(Comparator.comparingInt(k -> over[k])).mapToInt(k -> k).toArray()) {
+                IntArrayList part = parts.get(k);
+                int d = Math.max(0, over[k]);
+                while (d > 0 && !clear(part, d, lies)) d--;
+                fell[k] = d;
+                for (int j = 0; j < part.size(); j++) lies.set(part.getInt(j) - d);
+            }
+            return fell;
+        }
+
+        /** How high the dry land is in each column, or -1. */
+        int[] tops() {
+            int[] tops = new int[copy.sx * copy.sz];
+            boolean[] wet = new boolean[copy.palette.size()];
+            for (int id = 1; id < wet.length; id++) wet[id] = !copy.palette.get(id).getFluidState().isEmpty();
+            Arrays.fill(tops, -1);
+            copy.cells.each((x, y, z, id) -> { int c = x * copy.sz + z; if (y > tops[c] && !wet[id] && copy.ground.get(c * copy.sy + y)) tops[c] = y; });
+            return tops;
+        }
+
+        /** So do its streets and yards: whatever lies between two of its parts no further than {@link #YARD} from each other. */
+        static void yards(boolean[] in, int wide, int deep) {
+            float[] far = new float[in.length];
+            for (int c = 0; c < in.length; c++) far[c] = in[c] ? 0 : 1e6F;
+            BuildLook.spread(far, wide, deep, false);
+            for (int c = 0; c < in.length; c++) far[c] = far[c] <= YARD / 2F ? 1e6F : 0;
+            BuildLook.spread(far, wide, deep, false);
+            for (int c = 0; c < in.length; c++) in[c] |= far[c] > YARD / 2F;
+        }
+
+        /** Courtyards belong to it: whatever can't be reached from outside is in it too. */
+        static void enclose(boolean[] in, int wide, int deep) {
+            boolean[] out = new boolean[in.length];
+            IntArrayFIFOQueue queue = new IntArrayFIFOQueue();
+            for (int x = 0; x < wide; x++) for (int z = 0; z < deep; z++) {
+                int c = x * deep + z;
+                if ((x == 0 || z == 0 || x == wide - 1 || z == deep - 1) && !in[c]) { out[c] = true; queue.enqueue(c); }
+            }
+            while (!queue.isEmpty()) {
+                int c = queue.dequeueInt(), x = c / deep, z = c % deep;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    int ax = x + d.getStepX(), az = z + d.getStepZ(), to = ax * deep + az;
+                    if (ax < 0 || az < 0 || ax >= wide || az >= deep || in[to] || out[to]) continue;
+                    out[to] = true;
+                    queue.enqueue(to);
+                }
+            }
+            for (int c = 0; c < in.length; c++) in[c] = !out[c];
+        }
+
+        /** How far the part of a great build that a column is in sank: none of it round the heart, more toward where it tore. */
+        int sank(int x, int z) {
+            double nearest = Double.MAX_VALUE;
+            int px = 0, pz = 0;
+            // (Each column goes with the nearest of a crooked grid of points.)
+            for (int gx = Math.floorDiv(x, CRACKS) - 1; gx <= Math.floorDiv(x, CRACKS) + 1; gx++) for (int gz = Math.floorDiv(z, CRACKS) - 1; gz <= Math.floorDiv(z, CRACKS) + 1; gz++) {
+                int ax = (int) ((gx + .15 + .7 * Salvage.noise(gx, 3, gz, seed)) * CRACKS), az = (int) ((gz + .15 + .7 * Salvage.noise(gx, 5, gz, seed)) * CRACKS);
+                double d = Math.hypot(x - ax, z - az) + 1.5 * Salvage.noise(x / 3.0, 0, z / 3.0, seed + 11);
+                if (d < nearest) { nearest = d; px = ax; pz = az; }
+            }
+            double out = Math.hypot(px - hx, pz - hz) / Math.max(1, edge);
+            if (out < .25) return 0;
+            double luck = Salvage.noise(px, 9, pz, seed + 13);
+            return (luck < .5 ? 0 : luck < .82 ? 1 : 2) + (out > .75 ? luck > .35 ? 2 : 1 : 0);
         }
 
         /** Burnt black here and there where it tore. */
@@ -330,16 +603,17 @@ public final class Wreck {
 
         /** Every sign, banner and head (and bed) that isn't in the big piece, each on a small piece with what it hung on; then the chests. */
         void keepsakes() {
+            int most = great ? Math.clamp(MOST_KEEPSAKES + wreck.could / 1000, MOST_KEEPSAKES, GREAT_KEEPSAKES) : MOST_KEEPSAKES;
             for (boolean chests : new boolean[]{false, true})
-                for (int i = left.nextSetBit(0); i >= 0 && wreck.small.size() < MOST_KEEPSAKES; i = left.nextSetBit(i + 1))
+                for (int i = left.nextSetBit(0); i >= 0 && wreck.small.size() < most; i = left.nextSetBit(i + 1))
                     if (fate(i) == Salvage.Fate.KEPT && Stores.is(copy.state(i)) == chests) piece(i, 1.5);
         }
 
-        /** The chests there was no piece for, on their own. Last, so nothing lies on them. */
+        /** The chests there was no piece for, on their own, and of a great build whatever was written on. Last, so nothing lies on them. */
         void chests() {
             for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) {
                 BlockState s = copy.state(i);
-                if (fate(i) != Salvage.Fate.KEPT || !Stores.is(s)) continue;
+                if (fate(i) != Salvage.Fate.KEPT || !Stores.is(s) && !(great && Salvage.written(s))) continue;
                 if (s.getBlock() instanceof ChestBlock) s = s.setValue(ChestBlock.TYPE, ChestType.SINGLE);
                 loose(dry(s).rotate(Rotation.getRandom(random)), data(i));
                 left.clear(i);
@@ -348,17 +622,25 @@ public final class Wreck {
 
         /** The furthest anything is thrown: no further than the ground {@link BuildFalls} looked over. */
         double most() { return round(copy) - 2; }
+        int within(double at) { int most = side(copy) - 2; return (int) Math.round(Mth.clamp(at, -most, most)); }
 
         void loose(BlockState s, @Nullable CompoundTag data) {
             double a = thrown(1.9), near = wreck.reach * .85, d = near + Math.pow(random.nextDouble(), 1.7) * Math.min(wreck.reach * 1.2 + 14, most() - near);
-            wreck.loose.add(new Loose(s, (int) Math.round(Math.cos(a) * d), (int) Math.round(Math.sin(a) * d), data));
+            wreck.loose.add(new Loose(s, within(Math.cos(a) * d), within(Math.sin(a) * d), data));
+        }
+
+        /** One that lies near where it stood in a great build, a little on the way it was going. */
+        void fell(BlockState s, int i) {
+            double a = thrown(1.6), d = 1 + 7 * random.nextDouble() * random.nextDouble() + .12 * Math.max(0, copy.y(i) - copy.shape().floor());
+            wreck.loose.add(new Loose(s, within(copy.x(i) - mx + Math.cos(a) * d), within(copy.z(i) - mz + Math.sin(a) * d), null));
         }
 
         void pieces(int most) {
             // A small house's pieces are small too, so there are still a few of them.
             int many = Math.clamp(wreck.could / 90, 3, 6) + random.nextInt(4), used = inPieces();
             double size = Mth.clamp(wreck.could / 2500.0, 0, 1);
-            for (int k = 0; k < 40 && many > 0 && (used < most * .65 || wreck.small.size() < 3) && !left.isEmpty(); k++) {
+            if (great) { many = Math.clamp(10 + wreck.could / 6000, 14, 60); size = 4; }
+            for (int k = 0; k < (great ? 400 : 40) && many > 0 && (used < most * .65 || wreck.small.size() < 3) && !left.isEmpty(); k++) {
                 int i = left.nextSetBit(random.nextInt(copy.size()));
                 if (i < 0 || !whole(copy.state(i))) continue;
                 int before = left.cardinality();
@@ -369,7 +651,7 @@ public final class Wreck {
 
         /** A piece torn out round {@code i}, {@code r} blocks either way, turned how it fell; false if it is too little to be one. */
         boolean piece(int i, double r) {
-            int x = copy.x(i), y = copy.y(i), z = copy.z(i), far = (int) Math.ceil(r), foot = 64;
+            int x = copy.x(i), y = copy.y(i), z = copy.z(i), far = (int) Math.ceil(r), foot = copy.sy;
             BitSet in = new BitSet();
             for (int dx = -far; dx <= far; dx++) for (int dy = -far; dy <= far; dy++) for (int dz = -far; dz <= far; dz++) {
                 if (dx * dx + dy * dy + dz * dz > r * r + .3 || !copy.in(x + dx, y + dy, z + dz)) continue;
@@ -389,12 +671,12 @@ public final class Wreck {
             cells.sort(Comparator.comparingInt(c -> c.at.getY()));
             left.andNot(in);
             // Clear of the big piece and of each other, as far as a few tries find.
-            int px = 0, pz = 0;
+            int px = 0, pz = 0, apart = great ? 5 + 2 * far : 6;
             for (int k = 0; k < 24; k++) {
-                double a = thrown(1.6), near = Math.min(wreck.reach * 1.25 + 3 + far, most() - 8), d = near + random.nextDouble() * Math.min(wreck.reach + 9, most() - near);
-                px = (int) Math.round(Math.cos(a) * d); pz = (int) Math.round(Math.sin(a) * d);
+                double a = thrown(1.6), near = Math.min((great ? wreck.reach + 4 : wreck.reach * 1.25) + 3 + far, most() - 8), d = near + random.nextDouble() * Math.min(wreck.reach + 9, most() - Math.min(far, 6) - near);
+                px = Mth.clamp(within(Math.cos(a) * d), far + 2 - side(copy), side(copy) - far - 2); pz = Mth.clamp(within(Math.sin(a) * d), far + 2 - side(copy), side(copy) - far - 2);
                 int fx = px, fz = pz;
-                if (wreck.small.stream().noneMatch(p -> Math.abs(p.x - fx) < 6 && Math.abs(p.z - fz) < 6)) break;
+                if (wreck.small.stream().noneMatch(p -> Math.abs(p.x - fx) < apart && Math.abs(p.z - fz) < apart)) break;
             }
             wreck.small.add(new Piece(cells, px, pz));
             return true;
@@ -403,21 +685,20 @@ public final class Wreck {
         /** Which way something is thrown: mostly on, the way it was going; {@code wide} radians either side, or now and then anywhere. */
         double thrown(double wide) { return random.nextFloat() < .25F ? random.nextDouble() * Math.PI * 2 : heading + (random.nextDouble() + random.nextDouble() - 1) * wide; }
 
-        /** Loose blocks, thickest close by. */
+        /** Loose blocks, thickest close by; most of a great build's lie about where they came off it. */
         void strew(int most) {
-            List<Integer> from = new ArrayList<>();
+            IntArrayList from = new IntArrayList();
             for (int i = left.nextSetBit(0); i >= 0; i = left.nextSetBit(i + 1)) {
                 BlockState s = copy.state(i);
                 if (whole(s) || s.getBlock() instanceof StairBlock || s.getBlock() instanceof SlabBlock) from.add(i);
             }
             for (int k = 0; k < most && !from.isEmpty(); k++) {
-                int pick = random.nextInt(from.size()), i = from.get(pick);
-                from.set(pick, from.getLast());
-                from.removeLast();
+                int pick = random.nextInt(from.size()), i = from.getInt(pick), last = from.popInt();
+                if (pick < from.size()) from.set(pick, last);
                 BlockState s = random.nextFloat() < .22F ? burnt(copy.state(i)) : dry(copy.state(i));
                 if (s.getBlock() instanceof SlabBlock) s = s.setValue(SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.BOTTOM);
                 else s = s.rotate(Rotation.getRandom(random));
-                loose(s, null);
+                if (great && random.nextFloat() < .7F) fell(s, i); else loose(s, null);
             }
         }
     }

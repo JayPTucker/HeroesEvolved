@@ -1,120 +1,179 @@
 package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.dungeon.Sealed;
+import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.network.BuildFallPayload;
-import com.jayptucker.heroesevolved.network.BuildModelPayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
-import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandingAhead;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
-import com.jayptucker.heroesevolved.village.PlayerBuilt;
-import com.jayptucker.heroesevolved.village.VillageTickets;
+import com.jayptucker.heroesevolved.radiation.NuclearShields;
+import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.village.Scars;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Builds from the old world coming down in the new one (docs/falling-builds.md). Once whoever built one is on their feet
  * there and the pieces of the End are down, it falls out of the sky some way off, on open ground nobody has touched:
  * whole and burning as it comes (drawn by {@code client/effects/setpiece/BuildArt} from this clock), then a crater, and
- * the {@link Wreck} set down in it under the dust. It comes once. A build still in the sky when the server stops, or
- * whose owner leaves before it starts, comes again later; one that has struck is finished first.
+ * the {@link Wreck} set down in it under the dust ({@link SetDown}). It comes once. A build still in the sky when the server
+ * stops, or whose owner leaves before it starts, comes again later; one that has struck is finished first.
+ * <p>
+ * However big it is: finding it ground ({@link BuildGround}), breaking it up and drawing it are done off the server's thread,
+ * and its ground is loaded, its picture sent and its blocks set down a little each tick.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BuildFalls {
-    /** How long it is in the sky, and how long clients get to build it before it starts down. */
-    public static final int FALL = 180, READY = 30;
+    /** How long one that isn't great is in the sky, and how long clients get to build it before it starts down. */
+    public static final int FALL = BuildGeometry.FALL, READY = 30;
     /** The first comes this long after its owner is up in the new world (after the End's pieces), the next as long after that. */
     static final int FIRST = 1400, NEXT = 900;
     /** How far from its owner it comes down, and how near anybody it never does. */
     static final int NEAR = 120, FAR = 260, NOBODY_WITHIN = 80;
-    /** Ticks from its strike until the crater is dug and the wreck goes in, and blocks set down in one tick. */
-    static final int DUG = 14, BUDGET = 1200;
+    /** Ticks from its strike until its crater is dug (a great one digs none) and the wreck goes in. */
+    static final int DUG = 14, DUSTY = 6;
+    /** How long in each tick its ground may be looked over, and its wreck set down, in nanoseconds; and slices of its picture sent to each player. */
+    private static final long LOOKED = 4_000_000, SET = 10_000_000;
+    private static final int SENT = 2;
+    /** Chunks whose light is sent again in a tick. */
+    private static final int LIT = 6;
+    /** How long its ground may take to load before it looks for other ground, in milliseconds. */
+    private static final long PATIENCE = 60_000;
+    /** How far round a place somebody has built on it looks no more, in blocks. */
+    private static final int SPOILT = 24;
+    /** How far into the ground a great one's floor is driven. */
+    private static final int DRIVEN = 2;
     /** How long it smokes, to be found by. */
     static final int SMOKES = 8400;
 
-    private enum Stage { LOOK, LOAD, SKY, DIG, SET, DONE }
-
-    private record Put(BlockPos at, BlockState state, @Nullable CompoundTag data) {}
+    enum Stage { READ, LOOK, LOAD, SKY, DIG, SET, LIGHT, DONE }
 
     static final class Fall {
         final ServerLevel level;
-        final BuildCopy copy;
         /** The build it is, marked as down once it is; null for a test drop, which can be done again. */
         final @Nullable Builds.Build build;
         final ServerPlayer owner;
         final int id;
-        final int near, far;
-        Stage stage = Stage.LOOK;
+        private final CompletableFuture<@Nullable BuildCopy> reading;
+        /** Its copy, once it is read; and how it looks as it comes. */
+        BuildCopy copy;
+        private CompletableFuture<BuildSky.Picture> picture;
+        private int near, far;
+        Stage stage = Stage.READ;
         @Nullable Vec3 land;
         /** Where it starts from. */
         @Nullable Vec3 from;
-        int tries, waited;
+        int tries;
+        /** Ground it was refused, for somebody had been there: it doesn't look there again. */
+        private final List<BuildGround.Taken> spoilt = new ArrayList<>();
+        private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
+        private @Nullable BuildGround.Claim claim;
+        private @Nullable HeldChunks ground;
         long start, struck;
+        /** How long it is in the sky. */
+        int ticks = FALL;
+        /** Who sees it come, and how much of its picture they have. */
+        private List<ServerPlayer> seers = List.of();
+        private int sent;
+        private @Nullable CompletableFuture<SetDown.Sorted> breaking;
         @Nullable Wreck wreck;
-        final List<Put> puts = new ArrayList<>();
-        /** What stands of it, once set down, and which of that are chests and the like: nothing else is set down over those. */
+        @Nullable SetDown setting;
+        /** Who it struck and hasn't been hurt yet, players last. */
+        private final List<LivingEntity> under = new ArrayList<>();
+        /** Who was sent a piece of its ground while it was being changed, and when all of it is lit as it should be. */
+        private final List<Sent> dark = new ArrayList<>();
+        private @Nullable CompletableFuture<Void> lit;
+        /** Since when it has waited for that, or for its claim. */
+        private long waited;
+        /** What stands of it, once set down, and which of that are chests and the like. */
         final List<BlockPos> set = new ArrayList<>();
         final Set<BlockPos> stores = new HashSet<>();
-        /** What is written on them or kept in them, put there once they all stand. */
-        final Map<BlockPos, CompoundTag> inside = new HashMap<>();
-        int next;
 
-        Fall(ServerLevel level, BuildCopy copy, @Nullable Builds.Build build, ServerPlayer owner, int near, int far) {
-            this.level = level; this.copy = copy; this.build = build; this.owner = owner; this.near = near; this.far = far; this.id = ++sequence;
+        Fall(ServerLevel level, CompletableFuture<@Nullable BuildCopy> reading, @Nullable Builds.Build build, ServerPlayer owner, int near, int far) {
+            this.level = level; this.reading = reading; this.build = build; this.owner = owner; this.near = near; this.far = far; this.id = ++sequence;
         }
 
-        String key() { return "build_fall:" + id; }
+        /** Its copy is read: how much ground it needs, and what it looks like. */
+        private void read(BuildCopy read) {
+            copy = read;
+            if (great()) { near = Math.max(near, round() + 40); far = Math.max(far, near + 140); }
+            var registries = level.registryAccess();
+            picture = CompletableFuture.supplyAsync(() -> BuildSky.Picture.of(BuildLook.falling(read, registries)), BuildWork.AWAY);
+            stage = Stage.LOOK;
+        }
+
+        boolean great() { return copy.shape().great(); }
         /** How far round its middle its wreck may lie. */
         int round() { return Wreck.round(copy); }
+        /** How near its middle nobody may be. */
+        int nobody() { return great() ? Math.max(NOBODY_WITHIN, round() + 24) : Math.min(NOBODY_WITHIN, near); }
+        /** How far from its middle it reaches as it comes down. */
+        double reach() { return copy.across() / 2.0; }
         /** How much of a great meteor's crater it digs. */
-        float strike() { return Mth.clamp(Math.max(copy.sx, copy.sz) * .3F + 2, 6, 11) / MeteorGeometry.crater(true); }
+        float strike() { return great() ? 1 : Mth.clamp(copy.across() * .3F + 2, 6, 11) / MeteorGeometry.crater(true); }
+        /** How far from its middle nobody is safe. */
+        float blast() { return great() ? (float) Math.hypot(copy.shape().x1() - copy.shape().x0() + 1, copy.shape().z1() - copy.shape().z0() + 1) / 2 + 6 : MeteorGeometry.blast(true) * strike(); }
+
+        /** Where it will come down, as soon as it is known. */
+        private @Nullable Vec3 spot() { return land != null ? land : claim != null ? Vec3.atBottomCenterOf(claim.at) : null; }
+
+        private void let() {
+            if (ground != null) ground.letAll();
+            if (claim != null) claim.let();
+            ground = null;
+            claim = null;
+        }
     }
 
+    private record Sent(ServerPlayer to, ChunkPos chunk) {}
     private record Smoke(ServerLevel level, List<BlockPos> from, long until) {}
+    /** Where one came down since the server started, a test's too. */
+    private record Landed(ServerLevel level, BuildGround.Taken on) {}
 
     private static int sequence;
     private static final List<Fall> FALLS = new ArrayList<>();
     private static final List<Smoke> SMOKING = new ArrayList<>();
+    private static final List<Landed> LANDED = new ArrayList<>();
     /** When each player's next may come. */
     private static final Map<UUID, Long> WHEN = new HashMap<>();
     private static @Nullable Fall last;
@@ -126,13 +185,17 @@ public final class BuildFalls {
     // ------------------------------------------------------------------
 
     @SubscribeEvent
-    public static void tick(ServerTickEvent.Post event) { tick(event.getServer()); }
+    public static void tick(ServerTickEvent.Post event) {
+        long from = System.nanoTime();
+        tick(event.getServer());
+        slowest = Math.max(slowest, System.nanoTime() - from);
+    }
 
     static void tick(MinecraftServer server) {
         for (Fall f : List.copyOf(FALLS)) if (f.level.getServer() == server) {
             try { step(f); }
             catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("A falling build broke off", broken); f.stage = Stage.DONE; }
-            if (f.stage == Stage.DONE) { FALLS.remove(f); VillageTickets.release(f.key()); }
+            if (f.stage == Stage.DONE) { FALLS.remove(f); f.let(); }
         }
         long now = server.overworld().getGameTime();
         if (now % 6 == 0) smoke();
@@ -152,24 +215,28 @@ public final class BuildFalls {
         if (when == null || now < when) return false;
         for (Builds.Build b : owed) {
             if (FALLS.stream().anyMatch(f -> f.build == b || f.build != null && f.owner.getUUID().equals(p.getUUID()))) continue;
-            BuildCopy copy = BuildKeeper.get(p.getServer(), b.name);
             WHEN.put(p.getUUID(), now + NEXT);
-            if (copy == null) continue;
-            FALLS.add(new Fall(world, copy, b, p, NEAR, FAR));
+            FALLS.add(new Fall(world, BuildKeeper.later(p.getServer(), b.name), b, p, NEAR, FAR));
             return true;
         }
         return false;
     }
 
-    /** The console: {@code copy} comes down not far from {@code p}, wherever they are, as often as wanted. */
-    public static void drop(ServerPlayer p, BuildCopy copy) { FALLS.add(new Fall(p.serverLevel(), copy, null, p, 70, 130)); }
+    /** The console: {@code b} comes down not far from {@code p}, wherever they are, as often as wanted. */
+    public static void drop(ServerPlayer p, Builds.Build b) { FALLS.add(new Fall(p.serverLevel(), BuildKeeper.later(p.getServer(), b.name), null, p, 70, 130)); }
+
+    /** The same with a copy that isn't kept (tests). */
+    static Fall drop(ServerPlayer p, BuildCopy copy) {
+        Fall f = new Fall(p.serverLevel(), CompletableFuture.completedFuture(copy), null, p, 70, 130);
+        FALLS.add(f);
+        return f;
+    }
 
     /** Tests, previews: {@code copy} starts down on {@code land} now, over {@code p}. */
     static Fall dropAt(ServerPlayer p, BuildCopy copy, Vec3 land) {
-        Fall f = new Fall(p.serverLevel(), copy, null, p, 0, 0);
-        f.land = land;
-        VillageTickets.hold(f.level, BlockPos.containing(land), f.key(), (f.round() >> 4) + 2);
-        FALLS.add(f);
+        Fall f = drop(p, copy);
+        f.read(copy);
+        on(f, land);
         launch(f);
         return f;
     }
@@ -180,9 +247,9 @@ public final class BuildFalls {
     public static int cancel() {
         int n = 0;
         for (Fall f : List.copyOf(FALLS)) {
-            if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f); else n++;
+            if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f); else if (f.stage != Stage.LIGHT) n++;
             if (f.stage == Stage.SKY) for (ServerPlayer p : f.level.players()) PacketDistributor.sendToPlayer(p, BuildFallPayload.gone(f.id));
-            VillageTickets.release(f.key());
+            f.let();
         }
         FALLS.clear();
         WHEN.replaceAll((id, when) -> when + NEXT);
@@ -196,200 +263,250 @@ public final class BuildFalls {
     private static void step(Fall f) {
         long now = f.level.getGameTime();
         switch (f.stage) {
+            case READ -> {
+                if (!f.reading.isDone()) return;
+                BuildCopy copy = f.reading.join();
+                if (copy == null) { HeroesEvolved.LOGGER.warn("There is no copy of {} to come down", f.build == null ? "a build (a test)" : "the build " + f.build.name); f.stage = Stage.DONE; }
+                else f.read(copy);
+            }
             case LOOK -> look(f);
-            case LOAD -> {
-                int r = f.round();
-                BlockPos at = BlockPos.containing(f.land);
-                if (!BuildCopy.loaded(f.level, at.offset(-r, 0, -r), at.offset(r, 0, r))) { if (++f.waited > 1200) f.stage = Stage.LOOK; return; }
-                f.land = new Vec3(f.land.x, surface(f.level, at.getX(), at.getZ()), f.land.z);
-                if (!free(f)) { f.stage = Stage.LOOK; return; }
-                launch(f);
-            }
+            case LOAD -> load(f);
             case SKY -> {
+                hold(f);
+                send(f);
                 if (now == f.start) f.level.playSound(null, f.owner.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 1.4F, .5F);
-                if (now >= f.start + FALL) strike(f);
+                if (now >= f.start + f.ticks) strike(f);
             }
-            case DIG -> { if (now - f.struck >= DUG) { plan(f); f.stage = Stage.SET; } }
-            case SET -> { if (set(f, BUDGET)) settled(f); }
+            // (A great one's breaking up may still be going on: the dust hides it.)
+            case DIG -> { under(f); if (now - f.struck >= (f.great() ? DUSTY : DUG) && f.breaking.isDone()) begin(f); }
+            case SET -> { under(f); if (f.setting.step(SET)) settled(f); }
+            case LIGHT -> light(f);
             default -> { }
         }
     }
 
-    /** One more place to come down on: open, dry, level ground as far off as it should be, by the generator alone. */
+    /** Somewhere for it to come down is looked for, off this thread; then its ground is held. */
     private static void look(Fall f) {
         if (f.owner.hasDisconnected()) { f.stage = Stage.DONE; return; }
-        if (++f.tries > 160) {
-            HeroesEvolved.LOGGER.warn("Found nowhere for a build to come down near {}; it will try again", f.owner.getGameProfile().getName());
+        if (f.claim != null) {
+            boolean late = Util.getMillis() - f.waited > PATIENCE;
+            if (!late && !f.claim.done()) return;
+            BlockPos at = f.claim.at;
+            boolean free = !late && f.claim.free();
+            f.claim.let();
+            f.claim = null;
+            if (!free || !free(f, at)) return;
+            on(f, Vec3.atBottomCenterOf(at));
+            f.stage = Stage.LOAD;
+            return;
+        }
+        if (f.looking == null) {
+            List<BuildGround.Taken> taken = wrecks(f.level);
+            taken.addAll(f.spoilt);
+            for (ServerPlayer p : f.level.players()) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
+            // (Those still falling have no other place yet than where they will be.)
+            if (NewWorld.WORLD.equals(f.level.dimension())) for (BlockPos p : LandingAhead.taken(f.level)) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
+            for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
+            Vec3 from = f.owner.position();
+            int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
+            long seed = f.level.random.nextLong();
+            FirstTown.Stands town = FirstTown.stands(f.level);
+            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, seed, tries), BuildWork.AWAY);
+        }
+        if (!f.looking.isDone()) return;
+        BuildGround.Found found = f.looking.join();
+        f.looking = null;
+        if (found == null) {
+            HeroesEvolved.LOGGER.warn("Found nowhere for a build {} blocks wide to come down near {}; it will try again", f.copy.across(), f.owner.getGameProfile().getName());
             WHEN.put(f.owner.getUUID(), f.level.getServer().overworld().getGameTime() + NEXT);
             f.stage = Stage.DONE;
             return;
         }
-        double a = f.level.random.nextDouble() * Math.PI * 2, d = f.near + f.level.random.nextDouble() * (f.far - f.near + f.tries * 2);
-        int x = Mth.floor(f.owner.getX() + Math.cos(a) * d), z = Mth.floor(f.owner.getZ() + Math.sin(a) * d), r = Math.max(6, Math.max(f.copy.sx, f.copy.sz) / 3);
-        int y = LandingSpots.height(f.level, x, z);
-        // Out of land after many tries (an island), anywhere will do.
-        if (f.tries < 100 && !LandingSpots.land(f.level, x, y, z)) return;
-        int low = y, high = y;
-        for (int[] o : new int[][]{{r, 0}, {-r, 0}, {0, r}, {0, -r}}) { int h = LandingSpots.height(f.level, x + o[0], z + o[1]); low = Math.min(low, h); high = Math.max(high, h); }
-        if (high - low > 3 + f.tries / 12) return;
-        f.land = new Vec3(x + .5, y, z + .5);
-        f.waited = 0;
-        VillageTickets.hold(f.level, BlockPos.containing(f.land), f.key(), (f.round() >> 4) + 2);
+        f.tries = found.tries();
+        if (!free(f, found.at())) return;
+        if (f.great()) { f.claim = new BuildGround.Claim(f.level, found.at(), f.round()); f.waited = Util.getMillis(); return; }
+        on(f, Vec3.atBottomCenterOf(found.at()));
         f.stage = Stage.LOAD;
     }
 
-    /** Whether nobody and nothing of anybody's is where {@code f} would come down (its ground is loaded). */
-    private static boolean free(Fall f) {
-        Vec3 land = f.land;
-        for (ServerPlayer p : f.level.players()) if (p.position().subtract(land).horizontalDistance() < Math.min(NOBODY_WITHIN, f.near)) return false;
-        int r = f.round();
+    /** {@code f} will come down on {@code land}: its ground is held from now on. */
+    private static void on(Fall f, Vec3 land) {
+        int r = Wreck.side(f.copy) + 1;
         BlockPos at = BlockPos.containing(land);
-        if (com.jayptucker.heroesevolved.town.FirstTown.near(f.level, at, r)) return false;
-        for (int x = at.getX() - r >> 4; x <= at.getX() + r >> 4; x++) for (int z = at.getZ() - r >> 4; z <= at.getZ() + r >> 4; z++) {
-            LevelChunk chunk = f.level.getChunk(x, z);
-            if (PlayerBuilt.touched(chunk)) return false;
-        }
-        for (int x = -r; x <= r; x += r / 2) for (int z = -r; z <= r; z += r / 2) {
-            BlockPos p = new BlockPos(at.getX() + x, ground(f.level, at.getX() + x, at.getZ() + z), at.getZ() + z);
-            if (f.level.structureManager().hasAnyStructureAt(p)) return false;
-        }
-        return f.tries >= 100 || f.level.getFluidState(at.below()).isEmpty();
+        f.land = land;
+        f.ground = new HeldChunks(f.level, at.offset(-r, 0, -r), at.offset(r, 0, r));
     }
 
-    private static int ground(ServerLevel level, int x, int z) { return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z); }
+    /** All of its ground is loaded, a little each tick, and looked over; if somebody has been there, it looks for other ground. */
+    private static void load(Fall f) {
+        for (long from = System.nanoTime(); !f.ground.over() && System.nanoTime() - from < LOOKED; ) {
+            LevelChunk chunk = f.ground.next();
+            if (chunk == null) { if (f.ground.waited() > PATIENCE) again(f); return; }
+            if (!BuildGround.untouched(f.level, chunk, f.great())) {
+                f.spoilt.add(new BuildGround.Taken(chunk.getPos().getMiddleBlockX(), chunk.getPos().getMiddleBlockZ(), SPOILT));
+                again(f);
+                return;
+            }
+        }
+        if (!f.ground.over() || !f.picture.isDone()) return;
+        BlockPos at = BlockPos.containing(f.land);
+        f.land = new Vec3(f.land.x, BuildGround.middle(f.level, at.getX(), at.getZ(), f.copy.across()), f.land.z);
+        if (!free(f, at) || f.tries < BuildGround.ANYWHERE && !f.level.getFluidState(BlockPos.containing(f.land).below()).isEmpty()) { again(f); return; }
+        launch(f);
+    }
+
+    /** Where every build that has come down in {@code level} lies: nothing shows that before its ground is loaded, and a great one takes seconds to find other ground. */
+    private static List<BuildGround.Taken> wrecks(ServerLevel level) {
+        List<BuildGround.Taken> out = new ArrayList<>();
+        for (Landed l : LANDED) if (l.level == level) out.add(l.on);
+        if (NewWorld.WORLD.equals(level.dimension())) for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.fell && b.at != null) out.add(new BuildGround.Taken(b.at.getX(), b.at.getZ(), Wreck.round(b.size)));
+        return out;
+    }
+
+    /** Whether a build lies, or is about to come down, within {@code r} blocks of {@code at}: nobody lands there. */
+    public static boolean near(ServerLevel level, BlockPos at, int r) {
+        List<BuildGround.Taken> taken = wrecks(level);
+        for (Fall f : FALLS) if (f.level == level && f.spot() != null) taken.add(new BuildGround.Taken(f.spot().x, f.spot().z, f.round()));
+        return taken.stream().anyMatch(t -> Math.hypot(at.getX() - t.x(), at.getZ() - t.z()) < t.round() + r);
+    }
+
+    private static void again(Fall f) { f.let(); f.land = null; f.stage = Stage.LOOK; }
+
+    /** The rest of its ground as it loads, for one that didn't wait for it. */
+    private static void hold(Fall f) { if (f.ground != null) while (!f.ground.over() && f.ground.next() != null); }
+
+    /** Whether nobody, no other build on its way, and nothing of the first town's is where {@code f} would come down. */
+    private static boolean free(Fall f, BlockPos at) {
+        int r = f.round(), nobody = f.nobody();
+        for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
+        for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + BuildGround.BESIDE) return false;
+        return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r);
+    }
 
     private static void launch(Fall f) {
-        f.start = f.level.getGameTime() + READY;
+        BuildSky.Picture picture = f.picture.join();
+        // (All of it sent and built before it starts down.)
+        f.start = f.level.getGameTime() + READY + (f.great() ? picture.slices().length / SENT + Math.min(200, picture.blocks() / 2500) : 0);
+        f.ticks = BuildGeometry.ticks(f.reach());
         f.stage = Stage.SKY;
         last = f;
-        f.from = BuildGeometry.from(f.owner.position(), f.land, f.level.random.nextBoolean() ? 1 : -1);
-        BuildModelPayload model = new BuildModelPayload(-f.id, 0, f.copy.look(f.level.registryAccess()));
-        BuildFallPayload fall = new BuildFallPayload(f.id, f.from, f.land, f.start, FALL, MeteorGeometry.blast(true) * f.strike());
-        for (ServerPlayer p : f.level.players()) { PacketDistributor.sendToPlayer(p, model); PacketDistributor.sendToPlayer(p, fall); }
+        f.from = BuildGeometry.from(f.owner.position(), f.land, f.level.random.nextBoolean() ? 1 : -1, f.reach());
+        f.seers = List.copyOf(f.level.players());
+        BuildFallPayload fall = new BuildFallPayload(f.id, f.from, f.land, f.start, f.ticks, f.blast(), f.great() ? picture.middle() - DRIVEN : 0, f.great());
+        for (ServerPlayer p : f.seers) PacketDistributor.sendToPlayer(p, fall);
+        send(f);
+        NewWorldGen.Rules rules = NewWorldGen.rules();
+        // (Asked once here: what is worked out from it on another thread is remembered already.)
+        Salvage.fates(f.copy, rules);
+        double heading = Math.atan2(f.land.z - f.from.z, f.land.x - f.from.x);
+        long seed = f.level.random.nextLong();
+        BlockPos foot = BlockPos.containing(f.land).below(DRIVEN);
+        f.breaking = CompletableFuture.supplyAsync(() -> SetDown.Sorted.of(Wreck.of(f.copy, rules, seed, heading), foot), BuildWork.AWAY);
         if (f.build != null) say(f.owner, Component.translatable("newworld.heroesevolved.build.coming"));
-        HeroesEvolved.LOGGER.info("{} comes down at {}", f.build == null ? "A build (a test)" : "The build " + f.build.name, BlockPos.containing(f.land).toShortString());
+        HeroesEvolved.LOGGER.info("{} comes down at {}: {} blocks, drawn in {} ({} KB, each {} blocks a side)", f.build == null ? "A build (a test)" : "The build " + f.build.name, BlockPos.containing(f.land).toShortString(),
+                f.copy.blocks(), picture.blocks(), picture.bytes() / 1024, picture.grain());
+    }
+
+    /** A little more of what it looks like to whoever will see it. */
+    private static void send(Fall f) {
+        BuildSky.Picture picture = f.picture.join();
+        for (int i = 0; i < SENT && f.sent < picture.slices().length; i++, f.sent++) for (ServerPlayer p : f.seers) if (!p.hasDisconnected()) PacketDistributor.sendToPlayer(p, picture.slice(-f.id, f.sent));
     }
 
     private static void strike(Fall f) {
         f.struck = f.level.getGameTime();
         f.stage = Stage.DIG;
-        Meteors.crash(f.level, f.land, f.strike());
-        CameraShakePayload.sendAround(f.level, f.land, 110, 1, 45);
-        f.level.playSound(null, BlockPos.containing(f.land), SoundEvents.GLASS_BREAK, SoundSource.WEATHER, 4, .6F);
-        f.level.playSound(null, BlockPos.containing(f.land), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.WEATHER, 4, .5F);
-    }
-
-    /** Where every block of the wreck goes, now that the crater is dug. */
-    private static void plan(Fall f) {
-        double heading = Math.atan2(f.land.z - f.from.z, f.land.x - f.from.x);
-        Wreck w = f.wreck = Wreck.of(f.copy, NewWorldGen.rules(), f.level.random.nextLong(), heading);
-        BlockPos at = BlockPos.containing(f.land), foot = at.below(2);
-        BlockState rubble = Blocks.COARSE_DIRT.defaultBlockState();
-        // The ground still under it, so the big piece rests on something.
-        Map<Long, Integer> lowest = new HashMap<>();
-        for (Wreck.Cell c : w.big) lowest.merge(BlockPos.asLong(c.at().getX(), 0, c.at().getZ()), c.at().getY(), Math::min);
-        lowest.forEach((column, y) -> {
-            if (y > 2) return;
-            int x = foot.getX() + BlockPos.getX(column), z = foot.getZ() + BlockPos.getZ(column);
-            for (int k = 1; k <= 7; k++) {
-                BlockPos p = new BlockPos(x, foot.getY() + y - k, z);
-                if (f.level.getBlockState(p).isCollisionShapeFullBlock(f.level, p)) break;
-                f.puts.add(new Put(p, (x * 7 + z * 13 + k) % 3 == 0 ? Blocks.GRAVEL.defaultBlockState() : rubble, null));
-            }
-        });
-        // (From the bottom, or gravel would fall.)
-        f.puts.sort(java.util.Comparator.comparingInt(p -> p.at.getY()));
-        for (BlockPos room : w.rooms) f.puts.add(new Put(foot.offset(room), Blocks.AIR.defaultBlockState(), null));
-        for (Wreck.Cell c : w.big) f.puts.add(new Put(foot.offset(c.at()), c.state(), c.data()));
-        for (Wreck.Piece p : w.small) {
-            int x = at.getX() + p.x(), z = at.getZ() + p.z(), y = surface(f.level, x, z);
-            for (Wreck.Cell c : p.cells()) f.puts.add(new Put(new BlockPos(x, y, z).offset(c.at()), c.state(), c.data()));
-        }
-        // The loose ones find the ground when their turn comes: some lie on others.
-        for (Wreck.Loose l : w.loose) f.puts.add(new Put(new BlockPos(at.getX() + l.x(), Integer.MIN_VALUE, at.getZ() + l.z()), l.state(), l.data()));
-    }
-
-    /** The first free block over the ground at a column, whatever grows there. */
-    private static int surface(ServerLevel level, int x, int z) {
-        int y = ground(level, x, z);
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
-        while (p.getY() > level.getMinBuildHeight() && (level.getBlockState(p).is(BlockTags.LOGS) || level.getBlockState(p).is(BlockTags.LEAVES) || level.getBlockState(p).canBeReplaced())) p.move(0, -1, 0);
-        return p.getY() + 1;
-    }
-
-    /** Sets down up to {@code budget} more of it; true once it is all there. */
-    private static boolean set(Fall f, int budget) {
-        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-        for (int end = Math.min(f.puts.size(), f.next + budget); f.next < end; f.next++) {
-            Put put = f.puts.get(f.next);
-            BlockPos at = put.at.getY() == Integer.MIN_VALUE ? new BlockPos(put.at.getX(), surface(f.level, put.at.getX(), put.at.getZ()), put.at.getZ()) : put.at;
-            if (!f.level.isInWorldBounds(at) || !f.level.getWorldBorder().isWithinBounds(at) || PlayerBuilt.is(f.level, at)) continue;
-            boolean holds = Stores.is(put.state);
-            if (f.stores.contains(at)) { if (!holds) continue; while (f.stores.contains(at)) at = at.above(); }
-            BlockState was = f.level.getBlockState(at);
-            if (was.getDestroySpeed(f.level, at) < 0) continue;
-            if (put.state.isAir()) { if (!was.isAir()) f.level.setBlock(at, put.state, Block.UPDATE_CLIENTS); continue; }
-            if (!f.level.setBlock(at, put.state, flags)) continue;
-            if (put.data != null) f.inside.put(at.immutable(), put.data);
-            if (holds) f.stores.add(at.immutable());
-            f.set.add(at);
-        }
-        return f.next >= f.puts.size();
-    }
-
-    /** It is all there: what lost its wall is propped up or gone, the edges join up as blocks do, and it is theirs. */
-    private static void settled(Fall f) {
-        f.stage = Stage.DONE;
-        // (Not as each is set down: Create's vaults join up as they are placed, and one filled after that came apart.)
-        f.inside.forEach((at, data) -> {
-            BlockEntity be = f.level.getBlockEntity(at);
-            if (be == null) return;
-            try { be.loadWithComponents(data, f.level.registryAccess()); }
-            catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("Couldn't put back what was in {} at {}", be.getBlockState(), at, broken); }
-            be.setChanged();
-            f.level.sendBlockUpdated(at, be.getBlockState(), be.getBlockState(), 3);
-        });
-        List<BlockPos> all = new ArrayList<>(new LinkedHashSet<>(f.set));
-        for (BlockPos p : List.copyOf(all)) {
-            BlockState s = f.level.getBlockState(p);
-            if (!Salvage.written(s) || s.canSurvive(f.level, p)) continue;
-            BlockPos prop = p.relative(hung(s));
-            if (f.level.getBlockState(prop).canBeReplaced()) { f.level.setBlock(prop, f.wreck.filler, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); all.add(prop); }
-        }
-        for (int pass = 0; pass < 2; pass++) for (BlockPos p : all) {
-            BlockState s = f.level.getBlockState(p);
-            if (s.isAir()) continue;
-            BlockState joined = Block.updateFromNeighbourShapes(s, f.level, p);
-            if (!joined.isAir() && !joined.canSurvive(f.level, p)) joined = Blocks.AIR.defaultBlockState();
-            if (joined != s) f.level.setBlock(p, joined, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
-        all.removeIf(p -> f.level.getBlockState(p).isAir());
-        for (BlockPos p : all) PlayerBuilt.mark(f.level, p);
-        f.set.clear();
-        f.set.addAll(all);
-        smoulder(f, all);
         BlockPos at = BlockPos.containing(f.land);
+        Meteors.crash(f.level, f.land, f.strike(), !f.great());
+        if (f.great()) {
+            float blast = f.blast();
+            f.under.addAll(f.level.getEntitiesOfClass(LivingEntity.class, new AABB(f.land, f.land).inflate(blast, 48, blast), e -> e.isAlive() && !e.isSpectator()));
+            f.under.sort(Comparator.comparingInt(e -> e instanceof ServerPlayer ? 1 : 0));
+            under(f);
+        }
+        CameraShakePayload.sendAround(f.level, f.land, 110 + (f.great() ? f.reach() * 1.5 : 0), 1, 45);
+        f.level.playSound(null, at, SoundEvents.GLASS_BREAK, SoundSource.WEATHER, 4, .6F);
+        f.level.playSound(null, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.WEATHER, 4, .5F);
+    }
+
+    /**
+     * Whoever a great one lands on, all over where it does (its strike's own blast reaches only its middle): hurt, and thrown out
+     * from under it. Players at once, and the beasts of the field, who may be hundreds, over the next ticks.
+     */
+    private static void under(Fall f) {
+        float blast = f.blast();
+        for (long from = System.nanoTime(); !f.under.isEmpty() && (f.under.getLast() instanceof ServerPlayer || System.nanoTime() - from < LOOKED); ) {
+            LivingEntity e = f.under.removeLast();
+            Vec3 out = e.position().subtract(f.land).multiply(1, 0, 1);
+            double d = out.length();
+            if (d > blast || !e.isAlive()) continue;
+            float harm = (float) (40 - 22 * d / blast);
+            if (e instanceof ServerPlayer) harm = NuclearShields.cover(e, f.land, harm, MeteorGeometry.COVER);
+            if (harm > 0) e.hurt(HazardDamage.source(f.level, HazardDamage.METEOR), harm);
+            if (NuclearShields.shielded(e)) continue;
+            out = d < .1 ? new Vec3(1, 0, 0) : out.scale(1 / d);
+            e.push(out.x * 2.2, 1, out.z * 2.2);
+            e.igniteForSeconds(4);
+            e.hurtMarked = true;
+        }
+    }
+
+    /** Its wreck starts to go in. */
+    private static void begin(Fall f) {
+        SetDown.Sorted sorted = f.breaking.join();
+        BlockPos at = BlockPos.containing(f.land);
+        f.wreck = sorted.wreck();
+        f.setting = f.great() ? new SetDown(f.level, sorted, at, f.set, f.stores) : new SetDown(f.level, f.wreck, at, f.set, f.stores);
+        f.stage = Stage.SET;
+    }
+
+    /**
+     * A game sent a chunk whose light hasn't caught up yet never hears of the rest of it (vanilla leaves that to the game itself,
+     * which can't know), and shows it black for good: it is remembered here, and sent its light once that is right.
+     */
+    @SubscribeEvent
+    public static void sent(ChunkWatchEvent.Sent event) {
+        for (Fall f : FALLS) if (f.level == event.getLevel() && (f.stage == Stage.DIG || f.stage == Stage.SET || f.stage == Stage.LIGHT) && f.ground.has(event.getPos())) f.dark.add(new Sent(event.getPlayer(), event.getPos()));
+    }
+
+    private static void light(Fall f) {
+        if (f.lit == null) {
+            var engine = f.level.getChunkSource().getLightEngine();
+            f.lit = CompletableFuture.allOf(f.ground.all().mapToObj(c -> engine.waitForPendingTasks(ChunkPos.getX(c), ChunkPos.getZ(c))).toArray(CompletableFuture[]::new));
+            f.waited = Util.getMillis();
+        }
+        if (!f.lit.isDone() && Util.getMillis() - f.waited < PATIENCE) return;
+        for (int i = 0; i < LIT && !f.dark.isEmpty(); i++) {
+            Sent s = f.dark.removeLast();
+            if (!s.to.hasDisconnected() && s.to.level() == f.level) s.to.connection.send(new ClientboundLightUpdatePacket(s.chunk, f.level.getChunkSource().getLightEngine(), null, null));
+        }
+        if (f.dark.isEmpty()) f.stage = Stage.DONE;
+    }
+
+    /** It is all there, and it is theirs. */
+    private static void settled(Fall f) {
+        f.stage = Stage.LIGHT;
+        for (ServerPlayer p : f.seers) if (f.great() && !p.hasDisconnected()) PacketDistributor.sendToPlayer(p, BuildFallPayload.down(f.id));
+        smoulder(f, f.set);
+        BlockPos at = BlockPos.containing(f.land);
+        LANDED.add(new Landed(f.level, new BuildGround.Taken(at.getX(), at.getZ(), f.round())));
+        if (f.great()) Scars.crater(f.level, at, Math.min(64, (int) f.blast()));
         if (f.build != null) {
             Builds.get(f.level.getServer()).fell(f.build, at);
             say(f.owner, Component.translatable("newworld.heroesevolved.build.down" + (f.wreck.inside.stacks() > 0 ? ".chests" : ""), way(f.owner.position(), f.land),
                     Math.max(10, (int) Math.round(f.owner.position().subtract(f.land).horizontalDistance() / 10) * 10)));
         }
-        HeroesEvolved.LOGGER.info("{} blocks of {} are left, of {} that could have come and {} in all, at {}; in its {} chests and the like, {} of {} stacks are ash", f.wreck.came(),
-                f.build == null ? "a build (a test)" : f.build.name, f.wreck.could, f.copy.blocks(), at.toShortString(), f.stores.size(), f.wreck.inside.ash(), f.wreck.inside.stacks());
-    }
-
-    /** Which way the block holding up {@code s} is. */
-    private static Direction hung(BlockState s) {
-        if (s.is(BlockTags.CEILING_HANGING_SIGNS)) return Direction.UP;
-        if (s.is(BlockTags.WALL_HANGING_SIGNS)) return s.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise();
-        if (s.hasProperty(BlockStateProperties.ATTACH_FACE) && s.getValue(BlockStateProperties.ATTACH_FACE) != AttachFace.WALL) return Direction.DOWN;
-        return s.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? s.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite() : Direction.DOWN;
+        HeroesEvolved.LOGGER.info("{} blocks of {} are left, of {} that could have come and {} in all, at {}; in its {} chests and the like, {} of {} stacks are ash. Set down in {} ticks, {} changes, {} ms at most in one", f.wreck.came(),
+                f.build == null ? "a build (a test)" : f.build.name, f.wreck.could, f.copy.blocks(), at.toShortString(), f.stores.size(), f.wreck.inside.ash(), f.wreck.inside.stacks(),
+                f.level.getGameTime() - f.struck, f.setting.changed, f.setting.slowest / 1_000_000);
     }
 
     /** Everything left to do of {@code f}, at once (it has struck). */
     private static void finish(Fall f) {
-        if (f.stage == Stage.DIG) { plan(f); f.stage = Stage.SET; }
-        if (f.stage == Stage.SET) { set(f, Integer.MAX_VALUE - f.next); settled(f); }
+        if (f.stage == Stage.DIG) begin(f);
+        if (f.stage == Stage.SET) { f.setting.step(Long.MAX_VALUE); settled(f); }
+        f.stage = Stage.DONE;
+        f.let();
     }
 
     /** The compass direction of {@code to} from {@code from}, in words. */
@@ -406,10 +523,13 @@ public final class BuildFalls {
     // ------------------------------------------------------------------
 
     private static void smoulder(Fall f, List<BlockPos> all) {
-        List<BlockPos> open = new ArrayList<>();
-        for (BlockPos p : all) if (f.level.canSeeSky(p.above())) open.add(p);
+        RandomSource random = f.level.random;
         List<BlockPos> from = new ArrayList<>();
-        for (int i = 0; i < 6 && !open.isEmpty(); i++) from.add(open.remove(f.level.random.nextInt(open.size())));
+        int most = Math.clamp(f.copy.across() / 12, 6, 24);
+        for (int i = 0; i < 400 && from.size() < most && !all.isEmpty(); i++) {
+            BlockPos p = all.get(random.nextInt(all.size()));
+            if (f.level.canSeeSky(p.above()) && !from.contains(p)) from.add(p);
+        }
         if (!from.isEmpty()) SMOKING.add(new Smoke(f.level, from, f.level.getGameTime() + SMOKES));
     }
 
@@ -427,9 +547,10 @@ public final class BuildFalls {
     /** Before anything is saved: one that has struck is finished; one still in the sky comes again. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void stopping(ServerStoppingEvent event) {
-        for (Fall f : List.copyOf(FALLS)) if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f);
+        for (Fall f : List.copyOf(FALLS)) if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f); else f.let();
         FALLS.clear();
         SMOKING.clear();
+        LANDED.clear();
         WHEN.clear();
         last = null;
     }
@@ -438,7 +559,9 @@ public final class BuildFalls {
     static @Nullable Fall last() { return last; }
     /** The newest on its way, whether or not it is in the sky yet (tests). */
     static Fall newest() { return FALLS.getLast(); }
-    static boolean down(Fall f) { return f.stage == Stage.DONE; }
+    /** The longest any tick of theirs took, in nanoseconds (tests). */
+    static long slowest;
+    static boolean down(Fall f) { return f.stage == Stage.LIGHT || f.stage == Stage.DONE; }
     /** Tests: {@code p}'s next may come now. */
     static void hurry(ServerPlayer p) { WHEN.put(p.getUUID(), -1000L); }
 }

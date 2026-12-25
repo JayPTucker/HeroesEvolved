@@ -83,6 +83,7 @@ public final class OutpostStructure extends Structure {
     private record Spot(int x, int z, int wide, int deep) {}
 
     @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        if (com.jayptucker.heroesevolved.builds.BuildGround.taken(context.chunkPos())) return Optional.empty();
         int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ(), sea = context.chunkGenerator().getSeaLevel();
         // The real height of the land costs over a millisecond a column, so places are weighed by a guess at it (as town/TownStructure).
         boolean guess = context.chunkGenerator() instanceof NoiseBasedChunkGenerator;

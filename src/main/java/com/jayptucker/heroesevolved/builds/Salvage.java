@@ -77,19 +77,28 @@ public final class Salvage {
         }
     }
 
+    /** What of {@code copy} would come under {@code rules}. (Counted once: a great one takes a while, and is counted before anybody waits for it.) */
     public static Count count(BuildCopy copy, NewWorldGen.Rules rules) {
+        BuildCopy.Counted had = copy.counted;
+        if (had == null || !had.rules().equals(rules)) copy.counted = had = new BuildCopy.Counted(rules, counted(copy, rules));
+        return had.count();
+    }
+
+    private static Count counted(BuildCopy copy, NewWorldGen.Rules rules) {
         Fate[] fates = fates(copy, rules);
         int[] n = new int[Fate.values().length];
-        int all = 0, stores = 0, stacks = 0;
-        for (int i = 0; i < copy.size(); i++) if (copy.built(i)) {
-            Fate fate = fates[copy.cells[i] & 0xFFFF];
-            all++;
-            n[fate.ordinal()]++;
-            if (fate != Fate.KEPT || !Stores.is(copy.state(i))) continue;
-            stores++;
-            if (copy.data.get(i) instanceof CompoundTag inside) stacks += Stores.stacks(inside, rules);
-        }
-        return new Count(all, n[Fate.LEFT_OUT.ordinal()], n[Fate.WORKS.ordinal()], n[Fate.ASH.ordinal()], n[Fate.BURNT.ordinal()], n[Fate.KEPT.ordinal()], n[Fate.MAY.ordinal()], stores, stacks);
+        boolean[] holds = new boolean[fates.length];
+        for (int i = 1; i < holds.length; i++) holds[i] = fates[i] == Fate.KEPT && Stores.is(copy.palette.get(i));
+        int[] stores = new int[2];
+        copy.cells.each((x, y, z, id) -> {
+            int i = copy.index(x, y, z);
+            if (copy.ground.get(i)) return;
+            n[fates[id].ordinal()]++;
+            if (!holds[id]) return;
+            stores[0]++;
+            if (copy.data.get(i) instanceof CompoundTag inside) stores[1] += Stores.stacks(inside, rules);
+        });
+        return new Count(copy.blocks(), n[Fate.LEFT_OUT.ordinal()], n[Fate.WORKS.ordinal()], n[Fate.ASH.ordinal()], n[Fate.BURNT.ordinal()], n[Fate.KEPT.ordinal()], n[Fate.MAY.ordinal()], stores[0], stores[1]);
     }
 
     static Fate[] fates(BuildCopy copy, NewWorldGen.Rules rules) {
