@@ -154,6 +154,33 @@ to what you hear in the YouTube videos I sent."** What that voice does, measured
 - **Everyone else steps back while it calls** (`GIVE_WAY` in the song: 1 to 4 dB). Measure how far the voice's harmonics
   stand over the rest from 400 to 6,000 Hz: -1 to +6 dB in Peter's theme, -5 to +8 here, and more only where he is all but alone.
 
+The verdict on the third version, sung by the man: **"I like that"** (December 25, 2026).
+
+**The whole ending** (`how_it_ends.py`, December 25, 2026; sent as a film and an MP3, **waiting on the user's ear, not in the mod**).
+The user asked for music "all the way to the landing and titlecard and endborn scene ... You don't have to have music
+playing the entire scene". One script on one clock, from Sylar's last hit to coming round, 5 minutes, with every beat a named
+constant (`OFF`, `STOP`, `SLIP`, `LEAP`...) that the parts read. Twelve cues (`CUES`), because the scenes' lengths change: each
+starts on its own beat, at the `MUSIC HOOK` comments in `endgame` and `newworld`. What it taught:
+
+- **Decide the silences first** (`SILENT`): stopped time (the user's rule: one sound as it stops, then nothing), Peter's "NO!", the struck
+  sun and the loading fall (its length is anybody's guess, 5 to 55 seconds), the strike, the breath after the king's order.
+  A silence is digital silence: the room is cut too.
+- **What rang before a silence must not come back after it.** A gate alone lets echoes, halls and long piano notes step back in,
+  with a click, when it opens. `put` ends every note inside the silence it runs into, and `apart` gives each stretch between two
+  silences its own echo and room.
+- **Take the pulse from the picture.** Five waves come out of him every .65 s, so the bar is 2.6 s; the hole's eight bars are the
+  time from its opening to her slipping, divided by eight. Then every blow falls on a beat with no bending.
+- **Read the beats off the film's own sound** (rises of 7 dB in 40 ms), not off pictures two seconds apart.
+- **The second reference's calls (l1-E6pZtW-4, 3:00 to 4:50), measured:** up a step, still for 2 s, down again; 12 to 25 s apart;
+  answered a fifth lower and farther off; glides several seconds long behind them; a chord that hardly moves under it, and 20 dB
+  of growing in a hundred seconds. `eaten` (the island going in) is built that way.
+- **The far voice covers a quiet section** although its bus is 10 dB down, because its hall and echoes add up: height .3 there.
+- **Kalimba notes under F4 are more thumb than note** (a click half as high as the note): play them an octave up.
+- **To judge it with the picture:** the talk between the two finished films was filmed with `ending-film.init.gradle`
+  (`-Pfrom=1000 -Pto=2560`: 78 seconds of film in nine minutes). Its sound came out silent in a live run twice
+  (`-Plive=true -Psound=true -Pwave=`, on December 25; cause not found), so that stretch has music alone. A file for the
+  project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
+
 ### Reusable patterns from the first recorded track
 
 - **Even levels on a sample's loudest stretch, not its start.** The bowed glass and vibraphone swell in slowly, so
