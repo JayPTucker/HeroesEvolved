@@ -128,12 +128,13 @@ public final class UndoneGameTests {
             float health = q.getHealth();
             String shout = line("sylar"), no = line("no"), finish = line("finish");
             boolean shouted = false, said = false, called = false;
+            // (Each is read and put away as it is heard: no server tick passes in here to do it.)
             while (u(e) < UndoneGeometry.LEAD) {
                 e.tick();
                 Dialogue.Talk talk = Dialogue.of(q);
                 String now = talk == null ? "" : talk.line();
-                if (!shouted && now.contains(shout)) { shouted = true; h.assertTrue(u(e) >= UndoneGeometry.SHOUT && talk.speaker == e.sylar, "He shouts it"); }
-                if (!said && now.equals(no)) { said = true; h.assertTrue(u(e) > UndoneGeometry.STOP && u(e) < UndoneGeometry.REWIND && talk.speaker == owner, "They say it with time stopped, at " + u(e)); }
+                if (!shouted && now.contains(shout)) { shouted = true; h.assertTrue(u(e) >= UndoneGeometry.SHOUT && talk.speaker == e.sylar, "He shouts it"); Dialogue.end(talk); }
+                if (!said && now.equals(no)) { said = true; h.assertTrue(u(e) > UndoneGeometry.STOP && u(e) < UndoneGeometry.REWIND && talk.speaker == owner, "They say it with time stopped, at " + u(e)); Dialogue.end(talk); }
                 if (!called && now.contains(finish)) { called = true; h.assertTrue(u(e) > UndoneGeometry.STABS && talk.speaker == owner, "They shout it once he is run through, at " + u(e)); }
                 h.assertTrue(q.position().distanceTo(stood) < .01 && q.getHealth() == health && q.isAlive() && r.isAlive() && owner.isAlive(), "None of it is done to anybody, at " + u(e));
                 h.assertTrue(!TimeCrack.cracked(owner.getServer()) && !BladeWounds.on(owner), "and the sword is whole through all of it");
@@ -177,6 +178,13 @@ public final class UndoneGameTests {
                     && u.getGameProfile().getProperties().get("textures").iterator().next().value().equals("a skin") && u.getItemBySlot(EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET), "their name, their skin, what they wore");
             h.assertTrue(u.getMainHandItem().is(ModItems.HIRO_SWORD.get()) && LastCut.order().contains(u.getUUID()) && e.cut.undone.scene.witness().who() == u.getId() && film(sent).stabber() == u.getId(), "with Hiro's sword, in every game's film");
             h.assertTrue(!e.party.containsKey(u.getUUID()) && !EndBattle.eligible(u) && server.getPlayerList().getPlayer(u.getUUID()) == null, "They are no fighter, and nobody playing");
+            h.assertTrue(EndBattle.status(server).contains("somebody plays SealTester") && EndBattle.status(server).contains("How it would have ended"), "The console says so: " + EndBattle.status(server));
+            // (Single player never encodes a packet: a real client must be told of them whole, before it can be shown them.)
+            var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), server.registryAccess());
+            net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.STREAM_CODEC.encode(buffer, u.introduction());
+            var told = net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.STREAM_CODEC.decode(buffer);
+            h.assertTrue(buffer.readableBytes() == 0 && told.newEntries().getFirst().profileId().equals(u.getUUID())
+                    && told.newEntries().getFirst().profile().getProperties().get("textures").iterator().next().signature().equals("a signature") && !told.newEntries().getFirst().listed(), "Every game is told who they are, and nobody new is in the list of who is playing");
             while (e.stageAge + e.before() <= LastCutGeometry.BLAST) e.tick();
             h.assertTrue(TimeCrack.cracked(server) && !u.getMainHandItem().is(ModItems.HIRO_SWORD.get()) && BladeWounds.on(u), "It bursts in their hands");
             h.assertTrue(!u.getUUID().equals(com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).bearer()), "but whoever has the shards, it is never somebody who was never there");

@@ -147,7 +147,7 @@ public final class Understudy extends FakePlayer {
         return u;
     }
 
-    private ClientboundPlayerInfoUpdatePacket introduction() {
+    ClientboundPlayerInfoUpdatePacket introduction() {
         return new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,
                 ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LATENCY), List.of(this));
     }

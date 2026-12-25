@@ -99,6 +99,7 @@ public final class EndingFilm {
         if (age == 160) server(EndingFilm::friends);
         if (age == 170 && COMPANY) server(p -> PreviewQuiet.report("ENDING_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
         if (age == 190) server(p -> ArrivalFilm.level(p.getServer()));
+        if (age == 196) server(p -> FRIENDS.forEach(EndingFilm::dressed));
         if (age == 200 && !ArrivalFilm.LIVE) ArrivalFilm.clock();
         if (age == 215 && "before".equals(System.getProperty("heroes.preview.gone"))) server(p -> lost());
         if (age == 226) mc.gui.getChat().clearMessages(true);
@@ -128,6 +129,13 @@ public final class EndingFilm {
             e.join(q);
             FRIENDS.add(q);
         }
+    }
+
+    /** What they wear and hold, shown to this game: it wasn't told of them yet as they were given it, and they never tick to say it again. */
+    private static void dressed(ServerPlayer q) {
+        List<com.mojang.datafixers.util.Pair<EquipmentSlot, ItemStack>> on = new ArrayList<>();
+        for (EquipmentSlot slot : EquipmentSlot.values()) on.add(com.mojang.datafixers.util.Pair.of(slot, q.getItemBySlot(slot).copy()));
+        q.serverLevel().getChunkSource().broadcast(q, new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(q.getId(), on));
     }
 
     /** The one with Space-Time loses their connection. */

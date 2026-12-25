@@ -72,14 +72,14 @@ final class UndoneLens {
 
         if (u < CLOSER) {
             // Round all of them, on him from every side.
-            Vec3 eye = round(him, side, f, u, 0);
+            Vec3 eye = round(him, side, f, u, 0, false);
             if (scene.down()) {
                 // (They come at him from further out than it is: from the side fewest of them pass it on.)
                 double most = -1;
                 for (int i = -8; i <= 8; i++) {
                     double near = 3 - .02 * Math.abs(i);
-                    for (float at = 2; at < CLOSER; at += 6) for (Part p : scene.parts()) near = Math.min(near, UndoneFilm.at(cut, p, at).distanceTo(round(him, side, f, at, i * .13)) - .02 * Math.abs(i));
-                    if (near > most) { most = near; eye = round(him, side, f, u, i * .13); }
+                    for (float at = 2; at <= CLOSER; at += 4) for (Part p : scene.parts()) near = Math.min(near, UndoneFilm.at(cut, p, at).distanceTo(round(him, side, f, at, i * .13, true)) - .02 * Math.abs(i));
+                    if (near > most) { most = near; eye = round(him, side, f, u, i * .13, true); }
                 }
             }
             float in = u / CLOSER;
@@ -181,12 +181,12 @@ final class UndoneLens {
         if (u < DRAWS - 2) {
             // "No...": side on, them and it, a step apart.
             float in = k(u, STILL, DRAWS);
-            return over(rest.add(off.scale(2.3 - .4 * in)).subtract(out.scale(.75)).add(0, 1.45, 0), rest.subtract(out.scale(.15)).add(0, 1.5, 0));
+            return over(rest.add(off.scale(2.3 - .4 * in)).subtract(out.scale(.75)).add(0, 1.45, 0), rest.subtract(out.scale(.5)).add(0, 1.5, 0));
         }
         if (u < BACK) {
             // The sword; and what it does.
             float in = k(u, DRAWS - 2, REWIND);
-            return clear(rest.add(0, 1.2, 0), rest.subtract(out.scale(1.7)).add(off.scale(2.9 - .3 * in)).add(0, 1.0, 0), rest.add(0, 1.2 + .1 * in, 0));
+            return clear(rest.add(0, 1.2, 0), rest.subtract(out.scale(1.7)).add(off.scale(2.9 - .3 * in)).add(0, 1.0, 0), rest.subtract(out.scale(.45)).add(0, 1.2 + .1 * in, 0));
         }
         if (u < NEARER) {
             // From where they stood: all of it going back in to him.
@@ -221,9 +221,9 @@ final class UndoneLens {
         return clear(mark.add(0, 1.2, 0), mark.add(at.scale(2.6 - .4 * in)).add(by.scale(1.0)).add(0, 1.15, 0), mark.add(0, 1.3, 0));
     }
 
-    /** On the ring the opening goes round him on, at {@code u}, turned {@code more} along it. */
-    private static Vec3 round(Vec3 him, Vec3 side, Vec3 f, float u, double more) {
-        double angle = -.75 + .8 * u / CLOSER + more, far = 6.4 - 1.7 * u / CLOSER;
+    /** On the ring the opening goes round him on, at {@code u}, turned {@code more} along it; {@code still}, only on in along it (they pass it). */
+    private static Vec3 round(Vec3 him, Vec3 side, Vec3 f, float u, double more, boolean still) {
+        double angle = (still ? -.35 + .16 * u / CLOSER : -.75 + .8 * u / CLOSER) + more, far = (still ? 7.4 : 6.4) - 1.7 * u / CLOSER;
         return him.add(side.scale(Math.cos(angle) * far)).add(f.scale(Math.sin(angle) * far));
     }
 

@@ -131,7 +131,7 @@ public final class UndonePoses {
             .to(GO + 12, Ease.SMOOTH, -.66, .2, .03, -.5, .45, .05);
 
     private static Limbs of(ArmPose pose) {
-        return switch (pose) { case END_ONSET -> ONSET; case END_HURLED -> HURLED; case END_BRACED -> BRACED; case END_WITNESS -> WITNESS; case END_STAYS -> STAYS; default -> BACKSTAB; };
+        return switch (pose) { case END_ONSET -> ONSET; case END_HURLED -> HURLED; case END_BRACED -> BRACED; case END_WITNESS -> WITNESS; case END_STAYS -> STAYS; case END_BACKSTAB -> BACKSTAB; default -> throw new IllegalArgumentException(pose.name()); };
     }
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float ageInTicks, ModelPart main, ModelPart off, float inward) {

@@ -62,12 +62,16 @@ public final class PlungeGameTests {
         }
         FakePlayer player(String name, double out, int level) {
             FakePlayer p = FrozenCityGameTests.crosser(h, name, new BlockPos(5, 3, 5), false);
-            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
+            // (The first of them can bend time: the Dragon has nothing to say to a party without, endgame/TimeNeeded.)
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(people.isEmpty() ? ModAbilities.TIME_MANIPULATION_ID : ModAbilities.PYROKINESIS_ID));
             PlayerProgressionService.setPowerLevel(p, level);
             double a = people.size() * 2.1;
             p.setPos(heart.add(Math.cos(a) * out, .3, Math.sin(a) * out));
             people.add(p);
             return p;
+        }
+        void bends(FakePlayer p, boolean time) {
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(time ? ModAbilities.TIME_MANIPULATION_ID : ModAbilities.PYROKINESIS_ID));
         }
         void frames() {
             for (BlockPos at : PortalGeometry.frames(center)) h.getLevel().setBlock(at, Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.HAS_EYE, true)
@@ -195,6 +199,8 @@ public final class PlungeGameTests {
             var a = r.player("a", 4, 16);
             var b = r.player("b", 6, 16);
             var c = r.player("c", 8, 16);
+            r.bends(a, false);
+            r.bends(c, true);
             Vec3 stood = a.position();
             Plunge.open(h.getLevel(), r.center);
             for (int i = 0; i < PlungeGeometry.swept(0, 3) + 12; i++) Plunge.tick(r.server);
@@ -210,6 +216,22 @@ public final class PlungeGameTests {
             r.until(1600, () -> EndBattle.current().stage == EndBattle.DRAGON, "And fights it");
             Plunge.tick(r.server);
             h.assertTrue(!Plunge.running(), "Nothing is left of it");
+        }
+        h.succeed();
+    }
+
+    /** With nobody among them who can bend time they still go through, and it has nothing to say to them: the fight waits for somebody who can. */
+    @GameTest(template = "rewind_empty", batch = "plunge_without_time", timeoutTicks = 200)
+    public static void withNobodyToBendTimeTheyLandAndItWaits(GameTestHelper h) {
+        try (var r = new Room(h)) {
+            EnderDragon dragon = EndBattleGameTests.nativeDragon(h);
+            var a = r.player("a", 4, 16);
+            var b = r.player("b", 6, 16);
+            r.bends(a, false);
+            Plunge.open(h.getLevel(), r.center);
+            r.until(1600, () -> !Plunge.running(), "They are down");
+            h.assertTrue(a.level() == r.end() && b.level() == r.end() && EndBattle.current() == null && EndBattle.waits(dragon), "On the island, and nothing begins: " + EndBattle.status(r.server));
+            h.assertTrue(!CutsceneGuard.watching(a) && !Plunge.crossing(a), "They are free to go about");
         }
         h.succeed();
     }
