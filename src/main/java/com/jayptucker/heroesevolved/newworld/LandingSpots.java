@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.TownStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -16,12 +17,14 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
- * Where someone comes down in the new world (docs/the-new-world.md, "Landfall"): on land, one to two kilometres from
- * whoever came down before them, so the first job is finding each other; and on open, level ground if there is any, for
+ * Where someone comes down in the new world (docs/the-new-world.md, "Landfall"): on land, close round the first town, each on
+ * their own side of it, or in a world without one a kilometre or two from whoever came down before them; and on open, level ground if there is any, for
  * the volume's title is read off it ({@link VolumeGeometry}). Asked of the world's generator (its biomes and
  * its height), never of chunks, so nothing is generated until the chosen spot is.
  */
@@ -33,7 +36,7 @@ public final class LandingSpots {
 
     /** A spot to come down on in {@code world}, the ground's height at it as its y (the generator's, before trees). */
     public static BlockPos pick(ServerLevel world, List<BlockPos> taken, RandomSource random) {
-        Best best = new Best(world);
+        Best best = new Best(world, null);
         for (int i = 0; i < NewWorldGeometry.LOOKS && !best.found; i++) {
             double tried = i / (double) NewWorldGeometry.LOOKS;
             BlockPos at = candidate(taken, random, 1 + (int) (3 * tried));
@@ -50,40 +53,47 @@ public final class LandingSpots {
     }
 
     /**
-     * A spot to come down on round the first town, whose bell is at {@code bell}: near it for the first, further out for
-     * the others, in the widest gap between those already down as the bell sees them, and still well apart from each.
+     * A spot to come down on close round the first town, whose bell is at {@code bell}: clear of its houses, in the widest gap
+     * between those already down as the bell sees them, and still apart from each.
      */
     public static BlockPos round(ServerLevel world, BlockPos bell, List<BlockPos> taken, RandomSource random) {
-        int least = taken.isEmpty() ? NewWorldGeometry.TOWN_FIRST_LEAST : NewWorldGeometry.TOWN_LEAST, most = taken.isEmpty() ? NewWorldGeometry.TOWN_FIRST_MOST : NewWorldGeometry.TOWN_MOST;
-        double[] gap = gap(bell, taken);
-        Best best = new Best(world);
+        return round(world, bell, at -> FirstTown.near(world, at, NewWorldGeometry.TOWN_CLEAR), taken, random);
+    }
+    /** The same, for a town that is {@code by} the columns it says it is. */
+    public static BlockPos round(ServerLevel world, BlockPos bell, Predicate<BlockPos> by, List<BlockPos> taken, RandomSource random) {
+        int least = NewWorldGeometry.TOWN_LEAST, most = NewWorldGeometry.TOWN_MOST;
+        // Those who came down farther off (by an older rule) are on nobody's side of it.
+        double[] gap = gap(bell, taken.stream().filter(p -> flat(p, bell) <= most * 2).toList());
+        Best best = new Best(world, bell);
         for (int i = 0; i < NewWorldGeometry.LOOKS && !best.found; i++) {
             // The middle of the gap first, then more and more of it, then anywhere; and further out once that hasn't done.
             double tried = i / (double) NewWorldGeometry.LOOKS, a = tried < .75 ? gap[0] + gap[1] * (random.nextDouble() - .5) * (.3 + tried) : random.nextDouble() * Math.PI * 2;
-            double d = least + random.nextDouble() * (most - least) * (tried < .5 ? 1 : 1.5);
-            int x = bell.getX() + (int) Math.round(Math.cos(a) * d), z = bell.getZ() + (int) Math.round(Math.sin(a) * d);
-            double nearest = nearest(taken, new BlockPos(x, 0, z));
-            if (nearest >= NewWorldGeometry.NEVER_NEARER) best.weigh(x, z, nearest >= NewWorldGeometry.APART_LEAST, Math.abs(d - (least + most) / 2.0), i);
+            double d = least + random.nextDouble() * (most - least) * (tried < .6 ? 1 : 1 + 3 * (tried - .6));
+            BlockPos at = new BlockPos(bell.getX() + (int) Math.round(Math.cos(a) * d), 0, bell.getZ() + (int) Math.round(Math.sin(a) * d));
+            double nearest = nearest(taken, at);
+            if (nearest >= NewWorldGeometry.TOWN_NEVER_NEARER && !by.test(at)) best.weigh(at.getX(), at.getZ(), nearest >= NewWorldGeometry.TOWN_APART, Math.max(0, d - most), i);
         }
-        // So many are down round it that nowhere is far enough from them all: further out, by the old rule.
+        // So many are down round it that there is no room by it at all: by the old rule.
         return best.at != null ? best.at : pick(world, taken, random);
     }
 
     /** The best spot of a search so far, and whether it is all that is asked of one. */
     private static final class Best {
         private final ServerLevel world;
+        /** The bell of the town they come down round, or null. */
+        private final @Nullable BlockPos bell;
         private double score = Double.NEGATIVE_INFINITY;
         BlockPos at;
         boolean found;
 
-        Best(ServerLevel world) { this.world = world; }
+        Best(ServerLevel world, @Nullable BlockPos bell) { this.world = world; this.bell = bell; }
 
         /** Weighs a column: {@code apart}, far enough from the others; {@code off}, how far from where it would best be; {@code look}, how many were looked at before it. */
         void weigh(int x, int z, boolean apart, double off, int look) {
             // Its height is dear to ask (over a millisecond), its biome cheap: most columns only have their biome looked at.
             if (look % NewWorldGeometry.LOOKS_EACH != 0 && !promising(world, x, z)) return;
             int y = height(world, x, z);
-            boolean land = land(world, x, y, z), clear = land && !places(world, x, z), open = land && open(world, x, y, z);
+            boolean land = land(world, x, y, z), clear = land && !places(world, x, z, bell), open = land && open(world, x, y, z);
             // The best seen: land first, then clear of the world's own places, then far enough from the others and not too far, then open ground.
             double worth = (land ? 10000 : 0) + (clear ? 5000 : 0) + (land && apart ? 2000 : 0) + (open ? 300 : 0) - off;
             found = land && apart && clear && open;
@@ -112,7 +122,7 @@ public final class LandingSpots {
     }
 
     /** Open country, level for a good few blocks round: by its biome no wood stands on it and no snow lies, and it doesn't fall away. */
-    static boolean open(ServerLevel world, int x, int y, int z) {
+    public static boolean open(ServerLevel world, int x, int y, int z) {
         Holder<Biome> biome = biome(world, x, y, z);
         if (biome.is(CLOSED) || biome.value().coldEnoughToSnow(new BlockPos(x, y, z))) return false;
         for (int[] way : new int[][]{{10, 0}, {-10, 0}, {0, 10}, {0, -10}})
@@ -121,12 +131,16 @@ public final class LandingSpots {
     }
 
     /** Whether a town, a relay station or a Noonday may stand near: whoever fell on one would take its roof, or its mast, with them. */
-    static boolean places(ServerLevel world, int x, int z) {
+    static boolean places(ServerLevel world, int x, int z) { return places(world, x, z, null); }
+    /** The same, but for the town whose bell is at {@code but} (if any): its houses are asked after one by one ({@link #round}). */
+    static boolean places(ServerLevel world, int x, int z, @Nullable BlockPos but) {
         var state = world.getChunkSource().getGeneratorState();
         for (Holder<StructureSet> set : world.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getTagOrEmpty(NewWorld.ONLY_HERE)) {
             var places = set.value().structures();
-            int clear = places.stream().anyMatch(e -> e.structure().value() instanceof TownStructure) ? NewWorldGeometry.CLEAR_OF_TOWNS : NewWorldGeometry.CLEAR_OF_OUTPOSTS;
+            boolean towns = places.stream().anyMatch(e -> e.structure().value() instanceof TownStructure);
+            int clear = towns ? NewWorldGeometry.CLEAR_OF_TOWNS : NewWorldGeometry.CLEAR_OF_OUTPOSTS;
             for (int cx = (x >> 4) - clear; cx <= (x >> 4) + clear; cx++) for (int cz = (z >> 4) - clear; cz <= (z >> 4) + clear; cz++) {
+                if (towns && but != null && Math.abs(cx - (but.getX() >> 4)) <= 3 && Math.abs(cz - (but.getZ() >> 4)) <= 3) continue;
                 if (!set.value().placement().isStructureChunk(state, cx, cz)) continue;
                 // One is tried there. It stands only if it is at home in the biome (asked as TownStructure and OutpostStructure do).
                 int mx = (cx << 4) + 8, mz = (cz << 4) + 8;
@@ -156,12 +170,10 @@ public final class LandingSpots {
 
     private static double nearest(List<BlockPos> taken, BlockPos at) {
         double best = Double.MAX_VALUE;
-        for (BlockPos p : taken) {
-            double dx = p.getX() - at.getX(), dz = p.getZ() - at.getZ();
-            best = Math.min(best, Math.sqrt(dx * dx + dz * dz));
-        }
+        for (BlockPos p : taken) best = Math.min(best, flat(p, at));
         return best;
     }
+    private static double flat(BlockPos a, BlockPos b) { return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()); }
 
     /** The ground's height at a column, from the generator (no chunk is made). */
     public static int height(ServerLevel world, int x, int z) {

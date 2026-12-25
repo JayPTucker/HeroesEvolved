@@ -12,14 +12,15 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Keys, routing, respawn, the travel bar, sleep, its End's way out, newcomers, the ender chest line | `newworld/NewWorld` |
 | Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
-| Picking a landing: round the first town (`round`), or in a world without one 1 to 2 km from the others | `newworld/LandingSpots` |
+| Picking a landing: close round the first town (`round`), or in a world without one 1 to 2 km from the others (`pick`) | `newworld/LandingSpots` |
 | The loading fall: on their back in the sky, seeing nothing clearly, while their game loads the land | `newworld/LoadingGeometry` (its clock, and when it may end), `client/newworld/LoadingFall`, `client/newworld/LoadingWord` (its picture `tools/generate-loading-word.py`), `LandBehindMixin` ([below](#the-loading-fall)) |
 | The first town, its lab and the rooms under it, Peter's shop and barn, the way there | `town/FirstTown` and the classes in [its own section](#the-first-town) |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
 | Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
 | The landing picked and its land made while the films play | `newworld/LandingAhead` |
+| The town's land made, kept and sent for the title's flight | `newworld/TitleLand` (on `story/prologue/FilmChunks`) |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
-| The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE before the flaring sun) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
+| The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE over the first town at dusk) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
 | What the fall burns (half their armor piece by piece, the rest worn down, any radio, and a share of their stacks where the server sets one) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` (0), and for a fallen build's chests `newWorldChestAshPercent` (50) |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
@@ -135,10 +136,39 @@ The user (December 21 and 22, 2026): "once the player hits the ground after the 
 down, looking at the player laying in the crater they caused. The camera would pan forward slowly, showing 2D flat text on
 the ground"; then "the camera will pan to the crater AFTER the title card is shown", "It will pan past the crater, then
 look to the sky, reading: CHAPTER ONE / REBORN", and "the chapter text should actually have the solar flared sun in the
-background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`Fall.title`; 0 with its switch off).
+background". On December 24: "once our chapter title is shown, instead of looking at the [solar flare], point it at the town.
+Where we should see the lighthouse light that goes around from the lab". So it flies on to the first town; the sun is only what it
+looks at where there is none by where they struck (`VolumeTitle.town` null: an older world's landings are up to two kilometres off). Everything after the strike waits `VolumeGeometry.TITLE` longer (`Fall.title`; 0 with its switch off).
 
+- **It is the world, never a drawing of it.** The first try kept the landings a kilometre off and drew the far town from its own buildings,
+  on likely hills with likely trees. The user, on its pictures: "those screenshots look a little worrying [to] me, are you generating a
+  city that's somewhat animated? It would be better if everyone landed near the town where the quests are and the camera panned over to it
+  properly". So everyone lands by the town (`LandingSpots.round`), the lens really flies there, and nothing is drawn but the lettering and the lamp's beam.
+- **A film's far shot is made of land that is asked for** (`newworld/TitleLand`). A server sends a player what is round *them*, ten chunks
+  if it is left as it comes, and the player lies in the crater. So the town is held loaded from before the fall
+  (`VillageTickets.hold`), and while the title plays the middle of what they are sent (`FilmChunks.watch`, the Last Day's
+  machinery) first stands between the two, then goes along with the lens, `AHEAD` ticks before it, by the same `VolumeGeometry.flown` the lens flies by. At
+  twelve chunks or more the crater never leaves it, so nothing has to come back before they wake; on a shorter view it comes back in the dark while they are out cold.
+  `NewWorldGameTests.theTownIsSeenAtDusk` walks that for views of 5 to 32 chunks. `first-town-preview -Ponly=fall -Pdistance=N` prints how many of the
+  chunks in sight had come at each photograph: all of them, at six, ten and twelve.
+- **The land being here isn't the land being drawn.** The game builds only what is in view, and the lens looks straight down until it rises: then the town came
+  together house by house, the dome in two halves. So while the title goes to the town, the land is picked for a view of everything under the lens and before
+  it (`VolumeTitle.ahead`, through the loading fall's `LandBehindMixin`; Sodium is given the same). Keep the eye where the lens is: Sodium searches outward from it. And
+  the game builds only so far round the lens, nearest first, so the town still came last, as the lens got there: what is drawn is centred further on, toward the
+  town (`VolumeTitle.drawn`, asked by `CameraSectionsMixin` and `LandBelowMixin`), and is built in the fifteen seconds spent over the ground. (Sodium builds quickly enough without.)
+- **The lamp stays under the lettering** (`VolumeGeometry.pitch`): from close to (a short view distance) the dome stood behind CHAPTER ONE. The lettering is hung by
+  where the lens looks at that moment and comes up only once it is over the town (`READ`); before that it lay across the first roofs. Come at from the dome's own side
+  the dome was half under the picture, so the lamp has a lowest place too. Look at a run from each side of the town: where they land is chance.
+- **The sun goes down as the lens turns** (`VolumeTitle.sun`): it is seen under the horizon too, from so high over so little land, and stood cut off in the corner.
+- **Where it stops is asked of what the game draws** (`VolumeGeometry.rest`): a part of the render distance short of the town's middle, or its far side
+  is in the mist. High enough to look down into the streets: from lower, the first roofs (the hotel's sign, from behind) hid the rest of the town.
+- **It clears what it flies over** (`VolumeTitle.climb`), looked at again every tick, because the land under the end of the flight comes only after the title
+  has begun: trees and hills on the way bend the flight up in the middle, what stands under its end lifts the end.
+- **The hour runs from day to dusk as the lens rises** (`VolumeGeometry.hour`), because the lamp only burns by night and the lettering
+  before it was made for day. Nearly all of the change in the light is between the hours 12,300 (`GOLD`) and 12,900: they take the whole of the lens's rise, or
+  it is noon in one shot and night a second later (a shader pack goes from gold to dusk within a hundred of them). The lamp's turning is timed so that it looks straight at the lens at `FACES` (`VolumeTitle.lamp`).
 - **Slower than feels right while building it.** At 17 seconds the user said: "Make the camera panning and the black-to-white
-  transitions a bit slower. Feels rushed". It is 27 now, opening on bare ground ("start on the blank ground, then move up
+  transitions a bit slower. Feels rushed". It is 30 now (27 before the town), opening on bare ground ("start on the blank ground, then move up
   to the volume, then the crater, etc.") in one glide that never rests on the title ("It doesnt need to stop on the volume
   name, just keep panning by slow"): fades of 1.5 seconds with a breath of black, eased at both ends (`soft`), and the tilt
   on the pan's own `glide`, whose quickest moment is far slower than a smootherstep's of the same length.
@@ -155,9 +185,9 @@ background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`F
 - **A sleeping player with no bed always lies with the head to the west,** whatever way they face:
   `getBedOrientation` says `UP`, which vanilla turns into no turn at all. Setting the body's yaw did nothing; turn the
   render (`VolumeTitle.turn`, with `PoseBracket`).
-- **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set so the sun stands half way up, east
-  or west, whichever is nearer the way the camera is going, and the rain is held off; the server's own hour and weather are
-  put back after. The way it faces is the most level, open, snowless ground within a third of a turn of that sun
+- **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set (with no town to look at, so that the sun stands half way up, east
+  or west, whichever is nearer the way the camera is going), and the rain is held off; the server's own hour and weather are
+  put back after. The way it faces is the most level, open, snowless ground within a third of a turn of the town, or that sun
   (white letters are lost on snow). The struck sun is over the whole film, from the
   eyes opening (`LandfallClient.flare`: the user saw a calm sun as they fell and said so). A
   cloud hole (`ClientCloudHoles.local`) keeps the clouds off the sun, and the sun's place comes from
@@ -566,7 +596,10 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   stood in the new world. `NewWorldGen.village` asks every tag a village is known by. Ours are towns, and stay.
 - **A landing spot is asked of the generator, so it knows only what a biome says of itself.** `heroesevolved:closed_ground`
   lists the woods, bushes and swamps where a title can't be read, a terrain mod's by name with `required: false`. The ground's
-  own places are asked too (`LandingSpots.places`): a strike beside a relay station would take its mast with it.
+  own places are asked too (`LandingSpots.places`): a strike beside a relay station would take its mast with it. The first town's own houses,
+  streets, barn and wheat are asked one by one (`FirstTown.near`), because everyone comes down close to them: `TOWN_CLEAR` for a landing,
+  `DEBRIS_CLEAR` for a piece of the End. Whatever else is put near the landings must keep clear of the whole ring, for not everyone is down yet
+  when it is placed (`Freighter.CLEAR_OF_TOWN`).
 - **A datapack dimension is not in the game-test server.** `GameTestServer` bakes its levels from the `minecraft:flat`
   world preset alone, so every dimension of ours is also listed in the tests' own override,
   `src/gametest/resources/data/minecraft/worldgen/world_preset/flat.json`. Real worlds, new or old, get them from the
@@ -611,7 +644,7 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   blanking two photographs; it now ends for good once the daze has begun (`LandfallClient.cameRound`).
 - **Test it with several players on a real server.** `-PcheckOnly=hole -PcheckPlayers=3` with two `-PcheckName`
   clients ([servers.md](servers.md)) runs the whole story for three players at once: everyone watches the cut, fights
-  the inrush, is held, crosses on their own client's word, lands alone a kilometre or more apart and comes round. With
+  the inrush, is held, crosses on their own client's word, lands on their own and comes round. With
   three clients on one machine, one of them now and then lost the reason of the server's closing kick (a bare
   "Disconnected" though the server sent the verdict), so the server now says its verdict as a message first and the
   client trusts that (`MultiplayerCheckClient.doneWord`; added after the two three-player runs and not yet run itself). Gradle runs side by side in one project can also fail a client run

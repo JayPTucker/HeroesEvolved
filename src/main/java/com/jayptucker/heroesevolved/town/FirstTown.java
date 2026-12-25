@@ -435,7 +435,7 @@ public final class FirstTown {
             BlockPos bell = plan.bell();
             int land = 0, sides = 12;
             for (int i = 0; i < sides; i++) {
-                double a = Math.PI * 2 * i / sides, d = (NewWorldGeometry.TOWN_FIRST_LEAST + NewWorldGeometry.TOWN_FIRST_MOST) / 2.0;
+                double a = Math.PI * 2 * i / sides, d = (NewWorldGeometry.TOWN_LEAST + NewWorldGeometry.TOWN_MOST) / 2.0;
                 if (dry(ground, bell.getX() + (int) (Math.cos(a) * d), bell.getZ() + (int) (Math.sin(a) * d), sea)) land++;
             }
             return land * 2 >= sides;

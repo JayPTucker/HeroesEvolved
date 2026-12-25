@@ -1,5 +1,5 @@
 // A real crossing into a real new world and its first town, photographed by town/FirstTownPreview into
-// build/first-town-preview/screenshots/. -Ponly=fall,town,lab,below,store,barn,night (or story: the tracker, Journal and console; or people: Lily, the kitchen table, the tour, Peter; girders: "NO!" and the run; beam: the barn, the call, the tracker; nights; guards: what a gifted creature does to stay alive; ship: the story at the Halcyon Drift; noonday: the hall, the run, the iron door, the title and the empty dome; door: only the iron door and the title) -Pseed=<world seed> -Pdistance=<chunks>.
+// build/first-town-preview/screenshots/. -Ponly=fall,town,lab,below,store,barn,night (or story: the tracker, Journal and console; or people: Lily, the kitchen table, the tour, Peter; girders: "NO!" and the run; beam: the barn, the call, the tracker; nights; guards: what a gifted creature does to stay alive; ship: the story at the Halcyon Drift; noonday: the hall, the run, the iron door, the title and the empty dome; door: only the iron door and the title) -Pseed=<world seed> -Pdistance=<chunks> -Psize=1280x720 -Pframes=<tick of the volume's title to photograph every tick from>.
 // Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
@@ -14,9 +14,10 @@ allprojects {
                 runs {
                     client {
                         gameDirectory = project.file('build/first-town-preview')
-                        programArguments.addAll('--width', '1600', '--height', '900')
+                        def size = (project.findProperty('size') ?: '1600x900').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.firsttown', 'true')
-                        ['only', 'seed', 'distance'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                        ['only', 'seed', 'distance', 'frames'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                     }
                 }
             }
