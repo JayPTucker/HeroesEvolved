@@ -15,6 +15,7 @@ import com.jayptucker.heroesevolved.reborn.ShipStage;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -78,7 +79,7 @@ public final class FirstTownPreview {
     private static boolean started, built, fell;
     private static int ticks, age, index, waitUntil, retries, loading, titled, framed, falling, girders, leaving, beams, colds, halls, doors;
     /** Ticks into "NO!" and into the run out of town that are photographed. */
-    private static final int[] GIRDERS = {3, 20, 60, 98, 106, 112, 119, 128, 140, 152, 164, 178, 187, 190, 197, 210, 215, 222, 230, 238, 246, 256, 266, 274, 281, 285, 288, 290, 294, 302, 314, 328, 350},
+    private static final int[] GIRDERS = {30, 100, 140, 147, 152, 158, 164, 172, 180, 188, 194, 200, 203, 206, 212, 220, 230, 240, 250, 254, 266, 280, 290, 298, 310, 322, 346, 398, 412, 440, 470, 490, 500, 530, 552, 566, 580, 588, 594, 600, 606, 612, 622, 636, 650},
             LEAVING = {8, 24, 50, 74, 94, 112, 146, 170, 188, 205, 220, 246, 262, 280, 300, 318, 364, 385, 415},
             BEAM = {4, 18, 30, 40, 46, 54, 62, 72, 80, 88, 96, 104, 107, 109, 112, 116, 124, 134, 146, 153, 160, 172, 190, 198, 203, 207, 212, 220, 230, 250};
     /** Ticks into Noonday's locked hall, and into its iron door and the title, that are photographed. */
@@ -168,6 +169,7 @@ public final class FirstTownPreview {
         if (wants("story")) story();
         if (wants("people")) people();
         if (wants("girders")) girders();
+        if (wants("girdersfilm")) girdersFilm();
         if (wants("beam")) beam();
         if (wants("nights")) nights();
         if (wants("guards")) guards();
@@ -450,25 +452,20 @@ public final class FirstTownPreview {
         SCRIPT.add(60);
         step(RebornStage::waitsForTour);
         // (After the people's part she has asked "Are you coming?" already, and the scene waits for an answer.)
-        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1)); return true; });
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.keep(); RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1)); return true; });
         SCRIPT.add(100);
         // The street and the house, before anything has happened. (It begins by itself once she and they are there.)
         see("j-girders-00-house", 80, w -> house(w, 14, 6, -13), w -> house(w, 8, 5, 4));
         see("j-girders-01-front", 10, w -> house(w, 1, 2.6, -5), w -> house(w, 9, 5.5, 3));
         step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });
-        step(p -> {
-            String[] names = {"Robin", "Ash", "Morgan"};
-            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
-            for (int i = 0; i < 3; i++) friend(p, names[i], marked(p.serverLevel(), "girders_player", 0).add(.4 * i, 0, .3), worn[i]);
-            return true;
-        });
+        friends();
         step(RebornStage::toTheGirders);
         step(RebornStage::filming);
         step(p -> RebornStage.talking(p) && !RebornStage.filming(p));
         SCRIPT.add(70);
         SCRIPT.add(new Shot("j-girders-90-after"));
         see("j-girders-91-lily", 10, before(RebornStage::lily, 2.3, .8), face(RebornStage::lily));
-        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "We have to leave"); });
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "They don't know what they saw"); });
         SCRIPT.add(60);
         see("j-girders-92-peter", 10, before(RebornStage::peter, 2.4, .9), face(RebornStage::peter));
         see("j-girders-93-iron", 10, w -> house(w, 14.5, 4, -6), w -> house(w, 8.5, 1.5, 2));
@@ -477,6 +474,10 @@ public final class FirstTownPreview {
         step(p -> !RebornStage.filming(p));
         SCRIPT.add(40);
         SCRIPT.add(new Shot("k-leaving-90-at-the-barn"));
+        see("k-leaving-90b-peter", 10, before(RebornStage::peter, 2.6, .5), face(RebornStage::peter));
+        step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return RebornStage.until(p, "You need to lay low"); });
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("k-leaving-90c-lay-low"));
         see("k-leaving-91-the-barn", 10, w -> barn(w, 14, 5, -16), w -> barn(w, 7, 3, 3));
         see("k-leaving-92-the-way-back", 10, w -> barn(w, 7.5, 3.4, -1), w -> lamp(w));
         step(p -> { Minecraft.getInstance().execute(() -> TempestCamera.fix(null, null)); return true; });
@@ -485,6 +486,52 @@ public final class FirstTownPreview {
             FRIENDS.forEach(q -> q.discard());
             p.setGameMode(GameType.SPECTATOR);
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true);
+            return true;
+        });
+    }
+    /** The same, filmed in one go as a player sees it ({@link FilmRoll}): from Lily under the load to Peter's "lay low" at the barn. */
+    private static void girdersFilm() {
+        landed();
+        SCRIPT.add(60);
+        step(RebornStage::waitsForTour);
+        step(p -> {
+            com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p);
+            RebornStage.keep();
+            RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1));
+            Minecraft.getInstance().execute(() -> {
+                var o = Minecraft.getInstance().options;
+                o.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+                o.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
+                o.guiScale().set(0);
+                Minecraft.getInstance().resizeDisplay();
+            });
+            return true;
+        });
+        SCRIPT.add(260);   // the street is built round them
+        friends();
+        step(p -> { FilmRoll.level(p.getServer()); return true; });
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::clock); return true; });
+        SCRIPT.add(30);
+        step(RebornStage::toTheGirders);
+        step(p -> { if (!RebornStage.filming(p)) return false; Minecraft.getInstance().execute(() -> FilmRoll.roll("GIRDERS")); return true; });
+        step(p -> RebornStage.talking(p) && !RebornStage.filming(p));
+        scene("street");
+        step(p -> RebornStage.filming(p) || RebornStage.reads(p, "") && RebornStage.filming(p));
+        scene("leaving");
+        step(p -> !RebornStage.filming(p));
+        scene("barn");
+        SCRIPT.add((Step) (mc, p) -> RebornStage.reads(p, "You need to lay low"));
+        SCRIPT.add(30);
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
+    }
+    private static void scene(String name) { step(p -> { Minecraft.getInstance().execute(() -> scene = name); return true; }); }
+    private static String scene = "girders";
+    /** Three who are in it with them. */
+    private static void friends() {
+        step(p -> {
+            String[] names = {"Robin", "Ash", "Morgan"};
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            for (int i = 0; i < 3; i++) friend(p, names[i], marked(p.serverLevel(), "girders_player", 0).add(.4 * i, 0, .3), worn[i]);
             return true;
         });
     }
@@ -1203,6 +1250,7 @@ public final class FirstTownPreview {
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         ++age;
+        if (FilmRoll.rolling()) FilmRoll.mark(scene);
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
         if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
@@ -1250,6 +1298,7 @@ public final class FirstTownPreview {
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
         if (!on()) return;
+        FilmRoll.frame();
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(true);
         // The loading fall and the fall go by on their own clock.
         if (LoadingFall.on() && loading < LOADING.length && LoadingFall.age(partial) >= LOADING[loading]) {

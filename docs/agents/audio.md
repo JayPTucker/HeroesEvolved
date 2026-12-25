@@ -384,6 +384,9 @@ and 08). What the player hears is in [sylar.md](../sylar.md#music).
   (`client/sound/MeteorRumble`), its loudness set as the channel's volume every tick, and anything slow (how near the
   landing is) read from a volatile and eased per sample, since the stream renders seconds ahead.
 
+- **A bang in the open is one hard edge and a long way for it to go** (`tools/generate-sun-strike-audio.py`: the bang, the blow and the ground, for the day the sun is struck). The first few milliseconds make it loud, not
+  the level: a crack over a dropping thump, then what comes back off the hills, later and duller each time. The ground's shaking is noise under 60 Hz with things rattling over it; without the rattle small speakers played nothing at all.
+
 ## Reusable patterns from the power sounds
 
 Every power got a palette of original synthesized cues in November 2026 (`sounds/PowerSounds`, `sounds/PowerCue`, made by

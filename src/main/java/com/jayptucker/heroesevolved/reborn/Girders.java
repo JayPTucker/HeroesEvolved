@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.cutscene.Rehearsal;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.events.AwakeningService;
+import com.jayptucker.heroesevolved.flare.SunStrike;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
@@ -33,6 +34,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,14 +58,15 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.reborn.GirdersGeometry.*;
 
 /**
- * "NO!" (docs/volume-two-chapter-one.md): the end of Lily's tour. She talks them past the picture house, the rope goes, and
+ * "NO!" (docs/volume-two-chapter-one.md): the end of Lily's tour. She talks them past the picture house; there is a bang, and everyone in
+ * the world looks up as the sun is struck ({@link SunStrike}, whose day this is); the ground shakes, the rope goes, and
  * the one Redshift sleeps in runs. The film is {@link GirdersGeometry}'s beats: this moves the people in it (they are really
  * there, and really run), wakes the power, brings the iron down for good ({@link PictureHouse#fall}) and then has everyone talk
  * where they stand, until {@link Leaving} takes them out of town.
  *
  * <ul>
  *   <li>It starts when everyone the story waits for is there, by day. Broken off before the iron lands (the runner's game
- *   stopped, the server did), nothing has happened: the load hangs there again, and it starts over once they are all back.</li>
+ *   stopped, the server did), nothing has happened: the load hangs there again under a whole sun, and it starts over once they are all back.</li>
  *   <li>With nobody here who has Redshift it doesn't begin ({@link Team}). Only if an admin lets them through, or starts it,
  *   whoever stands nearest runs, on their own two feet, and nothing wakes.</li>
  *   <li>With the film switched off, or skipped by everyone, all of it has happened at once.</li>
@@ -74,12 +79,17 @@ public final class Girders {
     /** The film's own voice for whoever shouts from the scaffolding. */
     private static final Component BUILDER = Component.literal("Somebody up on the scaffolding");
 
+    /** What Lily says as the sun is struck, and as she finds she is alive; and what Peter does. (The user's own words, December 24, 2026.) */
+    static final String GOD_LINE = "Oh my god..", HOW_LINE = "H- how did you?? What…", LEAVE_LINE = "We have to get out of here!";
+
     private enum Doing { NOTHING, WAITING, FILM, TALKING }
     private static Doing doing = Doing.NOTHING;
     private static @Nullable Scene scene;
     /** What is being said in the street after it. */
     private static Dialogue.@Nullable Talk talk;
     private static int since;
+    /** Whether they heard Lily and Peter in the film, or it was skipped before that. */
+    private static boolean said;
 
     private Girders() {}
 
@@ -96,10 +106,17 @@ public final class Girders {
         final boolean show;
         /** Where the runner stands, in the drawing. */
         final Vec3 from;
+        /** Peter, from when he comes running; none in a world without him. */
+        @Nullable StoryActorEntity peter;
+        /** The way he comes, over the ground there is (from where he stops back to his door), and that door while it stands open. */
+        @Nullable Course his;
+        @Nullable BlockPos door;
         final List<ServerPlayer> everyone;
         final Map<UUID, ServerPlayer> watching = new LinkedHashMap<>();
         int t = -1;
-        private boolean woke, ran, fell;
+        private boolean woke, fell;
+        /** All that is said in it has been: they aren't told it again. */
+        private boolean spoke;
 
         Scene(ServerLevel world, PictureHouse.Spot spot, StoryActorEntity lily, List<ServerPlayer> everyone, ServerPlayer runner, boolean show) {
             this.world = world;
@@ -129,6 +146,9 @@ public final class Girders {
     static boolean playing() { return doing != Doing.NOTHING; }
     /** Ticks into the film, or -1 (tests, previews, the console). */
     public static int ticks() { return scene == null ? -1 : scene.t; }
+
+    /** Whether the sun has been struck in it, and the rest is still to come ({@code flare/FlareWatch.struck}: once the iron is down the story says so). */
+    public static boolean struck() { return scene != null && scene.t >= STRUCK; }
 
     /** Whether Redshift sleeps in {@code p}. */
     static boolean asleep(ServerPlayer p) { return NewPowers.REDSHIFT.getPath().equals(AwakeningService.dormantPower(p)); }
@@ -209,6 +229,7 @@ public final class Girders {
         if (!Cutscenes.on(Cutscene.GIRDERS)) { finish(scene); played(world.getServer()); return; }
         for (ServerPlayer p : all) scene.watching.put(p.getUUID(), p);
         send(scene);
+        SunStrike.begin(world, world.getGameTime() + 1 + BANG, false);
     }
 
     private static void stand(Scene s, ServerPlayer p, int i) {
@@ -224,6 +245,7 @@ public final class Girders {
         faces.add(s.runner.getId());
         GirdersPayload film = GirdersPayload.girders(s.world.getGameTime() + 1, s.spot, s.lily.getId(), faces, s.light || s.show);
         for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, film);
+        if (s.show) SunStrike.show(s.runner, s.world.getGameTime() + 1 + BANG);
         // Whoever else is in the street sees it come down too.
         if (!s.show) for (ServerPlayer p : s.world.players()) if (!s.watching.containsKey(p.getUUID()) && p.position().distanceToSqr(s.at(UNDER)) < 96 * 96) PacketDistributor.sendToPlayer(p, film.passing());
     }
@@ -245,6 +267,7 @@ public final class Girders {
         for (ServerPlayer p : s.watching.values()) { p.fallDistance = 0; LastCut.down(p); }
         lily(s, t);
         people(s, t);
+        peter(s, t);
         if (t == ROPE) {
             loose(s);
             s.sound(WHEEL, ModSounds.REBORN_ROPE.get(), 2, 1);
@@ -256,17 +279,86 @@ public final class Girders {
 
     private static void lily(Scene s, int t) {
         int grab = grab(s.from);
-        Vec3 at = t < grab ? GirdersGeometry.lily(t) : carried(t, s.from), look = t < ROPE + 6 ? mark(0) : t < grab ? new Vec3(at.x - .4, 9, at.z) : t < OUT ? s.from : UNDER;
+        // (Up at the sky, out over the street; each screen turns her to where its own sun is: client/reborn/GirdersFilm.)
+        boolean sky = t >= BANG + 5 && t < QUAKE, up = sky || t >= ROPE + 6 && t < grab;
+        Vec3 at = (t < grab ? GirdersGeometry.lily(t) : carried(t, s.from)).add(reels(t));
+        Vec3 look = sky ? at.add(0, 0, -4) : t < ROPE + 6 ? mark(0) : t < grab ? new Vec3(at.x - .4, 9, at.z) : t < OUT || t >= REELS + 8 && t < COMES + 8 ? t < OUT ? s.from : SAFE : t >= COMES + 8 ? GirdersGeometry.peter(t) : UNDER;
         Vec3 stands = s.at(at), to = s.at(look);
-        float yaw = yaw(to.subtract(stands)), pitch = t >= ROPE + 6 && t < grab ? -50 : 0;
+        float yaw = yaw(to.subtract(stands)), pitch = up ? sky ? -38 : -50 : 0;
         s.lily.hang(stands, yaw, pitch);
-        Pose pose = t < ROPE + 2 ? Pose.TALK : t < grab ? Pose.STARTLE : t < OUT - 5 ? Pose.CARRIED : t < IRON - 2 ? Pose.IDLE : t < IRON + 26 ? Pose.STARTLE : Pose.IDLE;
+        Pose pose = t < BANG + 1 ? Pose.TALK : t < BANG + 15 ? Pose.STARTLE : t < QUAKE + 1 ? Pose.AWED : t < ROPE + 2 ? Pose.UNSTEADY : t < grab ? Pose.STARTLE : t < OUT - 5 ? Pose.CARRIED : t < IRON - 2 ? Pose.IDLE
+                : t < REELS ? Pose.STARTLE : t < HERE ? Pose.REELS : Pose.IDLE;
         if (s.lily.pose() != pose) s.lily.pose(pose);
-        if (t == 6) say(s, s.lily, "There'll be a new one every week. You sit in the dark with everybody, and nobody minds if you cry.", false);
-        if (t == 86) say(s, s.lily, (OldPeter.here(s.world.getServer()) ? "Pete" : "Dad") + " says there used to be ones with", false);
+        if (t == CRY) say(s, s.lily, "There'll be a new one every week. You sit in the dark with everybody, and nobody minds if you cry.", false);
+        if (t == ONES) say(s, s.lily, (OldPeter.here(s.world.getServer()) ? "Pete" : "Dad") + " says there used to be ones with", false);
+        if (t == BANG + 2) Speech.cut(s.watching.values());
+        if (t == SAYS) say(s, s.lily, GOD_LINE, false);
+        if (t == HOW) say(s, s.lily, HOW_LINE, false);
+    }
+
+    /** He comes out of his shop and down the footpath at a run as she finds her feet, and has something to say before anybody else does. */
+    private static void peter(Scene s, int t) {
+        if (t == THERE && s.peter == null) {
+            Vec3 from = peter(s, (float) t);
+            if (s.show) s.peter = StoryActorEntity.spawn(s.world, Role.PETER_OLD, from, 0, HeroesEvolved.MOD_ID + "_shown");
+            else if (OldPeter.here(s.world.getServer())) {
+                OldPeter.lend(true);
+                s.peter = OldPeter.bring(s.world, BlockPos.containing(from));
+                // (He may have been upstairs.)
+                if (s.peter != null) s.peter.place(from, 0);
+            }
+            if (s.peter != null) s.peter.stopRiding();
+        }
+        if (t == LEAVE) s.spoke = true;
+        if (s.peter == null || t < THERE) return;
+        if (t == COMES - 3) open(s);
+        if (t == COMES + 34) shut(s);
+        // He looks where he runs, and at the two of them once he is there.
+        Vec3 now = peter(s, (float) t), next = peter(s, t + 1F), to = t < HERE - 5 && t >= COMES ? next : s.at(SAFE.add(.7, 0, 0));
+        s.peter.hang(now, yaw(to.subtract(now)), 0);
+        if (t > COMES && t < HERE - 2 && t % 5 == 0) step(s, now, 1.4F - .8F * (t - COMES) / (HERE - COMES));
+        Pose pose = t < COMES - 2 ? Pose.STARTLE : t < HERE - 3 ? Pose.RUN : Pose.TALK;
+        if (s.peter.pose() != pose) s.peter.pose(pose);
+        if (t == LEAVE) say(s, s.peter, LEAVE_LINE, true);
+    }
+    /** Where he is at {@code t}: on the ground all the way, round whatever the town has put on the footpath. */
+    private static Vec3 peter(Scene s, float t) {
+        if (s.his == null) s.his = Course.of(s.world, u -> s.at(peterAt(PETER_RUNS - u)), u -> {
+            Vec3 way = s.at(peterAt(PETER_RUNS - u - .5)).subtract(s.at(peterAt(PETER_RUNS - u + .5))).normalize();
+            return new Vec3(-way.z, 0, way.x);
+        }, 0, PETER_RUNS, s.at(PETER_AT).y, -2.5, 2.5, 0).lane(s.world, 0, s.at(PETER_AT).y);
+        return s.his.at(PETER_RUNS - peterRan(t), -1);
+    }
+    /** His feet, on whatever is under them: loud enough to carry the length of the footpath while he is far off. */
+    private static void step(Scene s, Vec3 at, float volume) {
+        SoundEvent step = s.world.getBlockState(BlockPos.containing(at.x, at.y - .1, at.z)).getSoundType().getStepSound();
+        if (s.show) s.runner.playNotifySound(step, SoundSource.NEUTRAL, volume, 1);
+        else s.world.playSound(null, at.x, at.y, at.z, step, SoundSource.NEUTRAL, volume, 1);
+    }
+    /** He throws his door open, and everyone on the footpath hears it (a door's own sound carries 16 blocks, and they stand
+     *  further off than that); and it is shut again behind him, if it was. */
+    private static void open(Scene s) {
+        for (int up : new int[] {0, 1, -1}) {
+            BlockPos at = s.spot.cell(DOOR.getX(), DOOR.getY() + up, DOOR.getZ());
+            BlockState state = s.world.getBlockState(at);
+            if (!(state.getBlock() instanceof DoorBlock door) || state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) continue;
+            if (door.isOpen(state)) return;
+            door.setOpen(null, s.world, state, at, true);
+            s.sound(Vec3.atCenterOf(DOOR), SoundEvents.WOODEN_DOOR_OPEN, 2.5F, .8F);
+            s.door = at;
+            return;
+        }
+    }
+    private static void shut(Scene s) {
+        if (s.door == null) return;
+        BlockState state = s.world.getBlockState(s.door);
+        if (state.getBlock() instanceof DoorBlock door) door.setOpen(null, s.world, state, s.door, false);
+        s.door = null;
     }
 
     private static void people(Scene s, int t) {
+        if (t == BANG + 6) for (ServerPlayer p : s.everyone) if (s.watching.containsKey(p.getUUID())) ArmPosePayload.show(p, ArmPose.RS_LOOK_UP, QUAKE - 2 - t);
+        if (t == QUAKE) for (ServerPlayer p : s.everyone) if (s.watching.containsKey(p.getUUID())) ArmPosePayload.show(p, ArmPose.RB_QUAKE, LOOK - 9 - t);
         if (t == LOOK - 8) for (ServerPlayer p : s.everyone) if (s.watching.containsKey(p.getUUID())) ArmPosePayload.show(p, ArmPose.RS_LOOK_UP, (p == s.runner ? NO : BACK) - t);
         if (t == NO) {
             ArmPosePayload.show(s.runner, ArmPose.RS_NO, RUN - NO);
@@ -315,6 +407,7 @@ public final class Girders {
         s.sound(UNDER, ModSounds.REBORN_IRON.get(), 4, 1);
         if (s.show) { PictureHouse.show(s.runner, PictureHouse.Seen.FALLEN); return; }
         PictureHouse.fall(s.world, true);
+        SunStrike.done(s.world.getServer());
         CameraShakePayload.sendAround(s.world, s.at(UNDER), 40, 1.6F, 26);
         MinecraftServer server = s.world.getServer();
         fell(server, 0);
@@ -331,12 +424,15 @@ public final class Girders {
 
     /** All that was left of it happens now: skipped by everyone, or switched off. */
     private static void finish(Scene s) {
+        // (Nobody saw it: the light is in the sky over them as they talk. Begun, it goes on by itself.)
+        if (s.t < BANG && !s.fell) SunStrike.begin(s.world, s.world.getGameTime() + 5, false);
         if (s.wakes) wake(s);
         FirstRun.stop(s.runner);
         PowerCombos.still(s.runner);
         if (!s.fell) land(s);
         Gathering.put(s.runner, s.world, s.at(SAFE), s.at(UNDER).add(0, 1, 0));
         s.t = END;
+        shut(s);
     }
 
     /** It broke off before the iron came down: none of it has happened. */
@@ -344,6 +440,10 @@ public final class Girders {
         PictureHouse.hang(s.world, true);
         for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
         FirstRun.stop(s.runner);
+        shut(s);
+        // (Before this scene is let go of, the sky would still be told that the sun has been struck.)
+        s.t = -1;
+        SunStrike.stop(s.world.getServer());
         if (s.lily.isAlive()) { s.lily.land(); s.lily.pose(Pose.IDLE); }
         scene = null;
         doing = Doing.WAITING;
@@ -361,9 +461,23 @@ public final class Girders {
         scene = null;
         if (s == null) return;
         doing = Doing.TALKING;
+        said = s.spoke;
         s.lily.land();
         s.lily.pose(Pose.IDLE);
         s.lily.face(s.runner.position());
+        // Skipped or not, he is there: he saw it from his window, the sun and then the two of them.
+        if (OldPeter.here(server)) {
+            OldPeter.lend(true);
+            Vec3 stands = peter(s, (float) HERE);
+            StoryActorEntity peter = s.peter != null && s.peter.isAlive() ? s.peter : OldPeter.bring(s.world, BlockPos.containing(stands));
+            if (peter != null) {
+                peter.stopRiding();
+                peter.land();
+                if (peter.position().distanceToSqr(stands) > .25) peter.place(stands, 0);
+                peter.pose(Pose.IDLE);
+                peter.face(s.runner.position());
+            }
+        }
         Leaving.ready(s.world, s.spot);
         talk(s.world, s.spot, s.runner, 0);
     }
@@ -386,46 +500,36 @@ public final class Girders {
         });
     }
 
-    /** What is said there: Lily to the one who had her, and then Peter, or in a world without him nobody but her. */
+    /**
+     * What is said there. In the film she has said what she had to and Peter has come running; whoever skipped it hears that first.
+     * Then he has everyone out of the street, and she has an answer for it; in a world without him, nobody but her.
+     */
     static Dialogue.Script script(ServerLevel world, PictureHouse.Spot spot, StoryActorEntity lily, ServerPlayer lead, ServerPlayer runner) {
         Dialogue.Script s = new Dialogue.Script();
-        Component name = runner.getDisplayName();
-        s.narrate(Component.translatable("reborn.heroesevolved.girders.dust", name));
-        s.say("You were over there. You were over there, and then you were... How did you do that?", () -> { lily.pose(Pose.TALK); lily.face(runner.position()); });
-        s.ask("How did you do that?", () -> lily.pose(Pose.IDLE),
-                Dialogue.option("Please don't tell anyone.", then -> {}), Dialogue.option("Not even your dad.", then -> {}));
-        s.say("Not even Dad? He'd love it. He'd want to measure you. ...Okay. Okay! I never saw a thing.", () -> lily.pose(Pose.TALK));
+        Component name = runner.getDisplayName(), him = Component.literal("Peter").withStyle(Role.PETER_OLD.color);
+        boolean peter = OldPeter.here(world.getServer());
+        if (!said) {
+            s.narrate(Component.translatable("reborn.heroesevolved.girders.dust", name));
+            s.say(HOW_LINE, () -> { lily.pose(Pose.REELS); lily.face(runner.position()); });
+            if (peter) {
+                s.narrate(Component.translatable("reborn.heroesevolved.girders.peter"));
+                s.by(OldPeter::actor, him, 88).say(LEAVE_LINE, () -> pose(Pose.TALK, runner));
+            }
+        }
         s.then(() -> lily.pose(Pose.IDLE));
-        if (!OldPeter.here(world.getServer())) {
-            s.narrate(Component.translatable("reborn.heroesevolved.girders.shops"));
+        s.narrate(Component.translatable("reborn.heroesevolved.girders.shops", name));
+        if (!peter) {
             s.say("They're coming to look. They'll want to know how, and they'll want to hold on to you while they think about it.", () -> lily.face(at(spot, UNDER)));
             s.ask("There's a barn past the last lamp, in the wheat. Nobody goes there. Just lay low for a while. I'll say a rope went. A rope did go!", () -> { lily.pose(Pose.TALK); lily.face(runner.position()); },
                     Dialogue.option("What about you?", then -> {}), Dialogue.option("Come with us.", then -> {}));
             s.say("I live here! I'm fine. I'm all right. Go.");
             return s;
         }
-        s.then(() -> {
-            OldPeter.lend(true);
-            StoryActorEntity peter = OldPeter.bring(world, BlockPos.containing(at(spot, SAFE.add(6, 0, -.6))));
-            if (peter == null) return;
-            peter.place(at(spot, SAFE.add(6, 0, -.6)), 0);
-            peter.walkTo(at(spot, SAFE.add(-.4, 0, -1.4)), 1.35);
-        });
-        s.narrate(Component.translatable("reborn.heroesevolved.girders.peter", name));
-        s.then(() -> {
-            StoryActorEntity peter = OldPeter.actor();
-            if (peter == null) return;
-            if (!peter.arrived()) peter.place(at(spot, SAFE.add(-.4, 0, -1.4)), 0);
-            peter.face(runner.position());
-            peter.pose(Pose.REACH);
-        });
-        Component him = Component.literal("Peter").withStyle(Role.PETER_OLD.color);
-        s.by(OldPeter::actor, him, 88).say("We have to leave. Now. All of us.");
-        s.narrate(Component.translatable("reborn.heroesevolved.girders.shops"));
         s.by(OldPeter::actor, him, 88);
-        s.ask("They don't know what they saw yet. Be gone before they do. There's a barn past the last lamp, in the wheat. It's mine. Just lay low for a while.", () -> pose(Pose.TALK, runner),
-                Dialogue.option("What about Lily?", then -> {}), Dialogue.option("Come with us.", then -> {}));
-        s.say("I'll take care of Lily. Go.", () -> pose(Pose.IDLE, runner));
+        s.ask("They don't know what they saw yet, any of it. Be gone before they do. I've got a place. Stay behind me, and don't stop for anybody.", () -> pose(Pose.TALK, runner),
+                Dialogue.option("What about Lily?", then -> {}),
+                Dialogue.option("What was that, in the sky?", then -> then.say("I don't know. I don't know! Not here.", () -> pose(Pose.STARTLE, runner))));
+        s.by(lily, lily.speakerName(), lily.voice()).say("I'm fine. I'm all right. I'll tell them a rope went. A rope did go! ...Go!", () -> { pose(Pose.IDLE, runner); lily.pose(Pose.TALK); lily.face(runner.position()); });
         return s;
     }
     private static void pose(Pose pose, ServerPlayer to) {
@@ -439,6 +543,7 @@ public final class Girders {
     static void over() {
         doing = Doing.NOTHING;
         scene = null;
+        said = false;
         // The way to the barn was held for them: whoever hasn't run it by now walks it.
         if (!Leaving.playing()) Leaving.loose();
         Lily.lend(false);
@@ -476,7 +581,8 @@ public final class Girders {
             for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
             FirstRun.stop(s.runner);
             PowerCombos.still(s.runner);
-            if (!s.fell) PictureHouse.hang(s.world, true);
+            shut(s);
+            if (!s.fell) { PictureHouse.hang(s.world, true); s.t = -1; SunStrike.stop(s.world.getServer()); }
         }
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); talk = null; }
         over();
@@ -511,8 +617,12 @@ public final class Girders {
         @Override public void end(ServerPlayer p) {
             if (s == null) return;
             s.lily.discard();
+            if (s.peter != null) s.peter.discard();
+            shut(s);
             PowerCombos.still(p);
             PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
+            // Back to the sky there is: struck, or not yet.
+            SunStrike.hide(p);
             if (p.level() == s.world) PictureHouse.show(p, PictureHouse.Seen.REAL);
             s = null;
         }

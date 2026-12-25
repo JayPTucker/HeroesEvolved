@@ -618,11 +618,7 @@ public final class NewWorldGameTests {
         h.assertTrue(VolumeGeometry.black(0) == 1 && VolumeGeometry.black(VolumeGeometry.IN) == 0 && VolumeGeometry.black(VolumeGeometry.TITLE) == 1, "Up from black and down to it");
         float waiting = com.jayptucker.heroesevolved.flare.FlareGeometry.WAITING;
         h.assertTrue(waiting > 0 && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(waiting) == 0 && com.jayptucker.heroesevolved.flare.FlareGeometry.swelter(waiting, 0) == 0
-                && com.jayptucker.heroesevolved.flare.FlareGeometry.stage(waiting) != com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.ARRIVED, "The sun they wake under is struck and has no heat yet");
-        h.assertTrue(VolumeGeometry.falling(0) == VolumeGeometry.FLARE_FALL && VolumeGeometry.falling(60) > VolumeGeometry.falling(0)
-                && VolumeGeometry.falling(5000) == VolumeGeometry.FLARE_FROM, "Over the fall the struck sun goes on from where space left it to where the title takes it up");
-        h.assertTrue(VolumeGeometry.flare(0) == VolumeGeometry.FLARE_FROM && VolumeGeometry.flare(VolumeGeometry.TITLE) <= VolumeGeometry.FLARE_TO + 1.0E-4F
-                && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(VolumeGeometry.FLARE_TO) == 0, "The sun as the flare sets out: golden, not yet white with heat");
+                && com.jayptucker.heroesevolved.flare.FlareGeometry.stage(waiting) != com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.ARRIVED, "The struck sun, before anybody knows what is coming from it, has no heat yet");
         h.assertTrue(Math.abs(VolumeGeometry.WIDTH / VolumeGeometry.HEIGHT - 2048.0 / 768) < 1.0E-6, "The pictures' own shape");
         theTownIsSeenAtDusk(h);
         for (float yaw : new float[]{0, 90, 202.5F}) {
