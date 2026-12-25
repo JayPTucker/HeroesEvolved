@@ -156,30 +156,39 @@ to what you hear in the YouTube videos I sent."** What that voice does, measured
 
 The verdict on the third version, sung by the man: **"I like that"** (December 25, 2026).
 
-**The whole ending** (`how_it_ends.py`, December 25, 2026; sent as a film and an MP3, **waiting on the user's ear, not in the mod**).
+**The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **waiting on the user's ear, not in the mod**).
 The user asked for music "all the way to the landing and titlecard and endborn scene ... You don't have to have music
-playing the entire scene". One script on one clock, from Sylar's last hit to coming round, 5 minutes, with every beat a named
-constant (`OFF`, `STOP`, `SLIP`, `LEAP`...) that the parts read. Twelve cues (`CUES`), because the scenes' lengths change: each
-starts on its own beat, at the `MUSIC HOOK` comments in `endgame` and `newworld`. What it taught:
+playing the entire scene". The first version took that as leave to stop: it was cut dead in stopped time, as Sylar cracks, at Peter's
+"NO!", and from the struck sun to the end of the loading fall. The verdict: **"I like everything you made in the part-2 after like
+1:44 but everything before that is eh... the random stops and cut offs are bad. Especially with time stopping."** What they like is
+`the_landing.py` (the fall, the title, the Endborn king; its gains are pinned in `FIXED`, so it stays what they heard); everything before it was written
+again. Rules from it:
 
-- **Decide the silences first** (`SILENT`): stopped time (the user's rule: one sound as it stops, then nothing), Peter's "NO!", the struck
-  sun and the loading fall (its length is anybody's guess, 5 to 55 seconds), the strike, the breath after the king's order.
-  A silence is digital silence: the room is cut too.
-- **What rang before a silence must not come back after it.** A gate alone lets echoes, halls and long piano notes step back in,
-  with a click, when it opens. `put` ends every note inside the silence it runs into, and `apart` gives each stretch between two
-  silences its own echo and room.
-- **Take the pulse from the picture.** Five waves come out of him every .65 s, so the bar is 2.6 s; the hole's eight bars are the
-  time from its opening to her slipping, divided by eight. Then every blow falls on a beat with no bending.
+- **Music under a scene never stops for an effect.** Where the scene goes quiet the music gets small and goes on: the drums and the low
+  end have gone by then, the held chord and one voice stay, and it swells back into the next bar. Fewer players, never none.
+- **What they liked was a tune over a steady bar with its chords moving; what they didn't was scoring blow by blow** (clusters,
+  tremors, a heartbeat, a reversed tape, each new thing starting at a cut). Write one tune through all of it, and let the scene's blows be downbeats of
+  its bars: `Bars(start, end, count)` measures the bars so that they are.
+- **Measure it as well as you can hear it:** no fall over 9 dB and no jump over 11 dB inside .4 s (levels over .25 s), and nothing under
+  -48 dB, anywhere before the end. The first version fell 44 to 58 dB in five places.
+- **Keep the held chords as one unbroken list** (`CHORDS`), with one long swell over them (`SWELL`). A note two chords share stays under one bow, and every
+  change is a crossfade. That alone makes a cut impossible.
+- **Put a new part beside the part they like, in thirds of an octave:** loud with loud and quiet with quiet are within about 2 dB from 40 Hz to 6 kHz now.
+- **Look for rubs before playing:** list each melody note that lies a half step from a note of the chord under it for over .8 s. A
+  major seventh on top is the sound of this music; the same half step inside one octave is a mistake.
+- **A note that rings into a real silence** (there are two in the landing, and the user kept them) must not come back after it. `desk.Score.put` ends
+  it inside the silence, and `desk.Score.apart` gives each stretch its own echo and room.
 - **Read the beats off the film's own sound** (rises of 7 dB in 40 ms), not off pictures two seconds apart.
 - **The second reference's calls (l1-E6pZtW-4, 3:00 to 4:50), measured:** up a step, still for 2 s, down again; 12 to 25 s apart;
   answered a fifth lower and farther off; glides several seconds long behind them; a chord that hardly moves under it, and 20 dB
-  of growing in a hundred seconds. `eaten` (the island going in) is built that way.
-- **The far voice covers a quiet section** although its bus is 10 dB down, because its hall and echoes add up: height .3 there.
+  of growing in a hundred seconds. The island going in is built that way.
 - **Kalimba notes under F4 are more thumb than note** (a click half as high as the note): play them an octave up.
-- **To judge it with the picture:** the talk between the two finished films was filmed with `ending-film.init.gradle`
-  (`-Pfrom=1000 -Pto=2560`: 78 seconds of film in nine minutes). Its sound came out silent in a live run twice
-  (`-Plive=true -Psound=true -Pwave=`, on December 25; cause not found), so that stretch has music alone. A file for the
-  project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
+- **In the game it is cues** (`CUES` in both scripts), because the scenes' lengths change: each starts on its own beat, at the `MUSIC HOOK` comments in
+  `endgame` and `newworld`, a breath early and under the end of the one before. A cue must never end before the next has begun: the loading fall lasts
+  5 to 55 seconds, so its cue has to hold.
+- **To judge it with the picture:** the talk was filmed with `ending-film.init.gradle` (`-Pfrom=1000 -Pto=2560`: 78 seconds of film in nine minutes), the
+  rest with `arrival-film.init.gradle` (it gave up before the longer ending was over; it waits two minutes for the last cut now). The talk's sound came out silent in a live run twice (`-Plive=true -Psound=true -Pwave=`; cause
+  not found), so that stretch has music alone. One file sent to the project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
 
 ### Reusable patterns from the first recorded track
 
