@@ -22,7 +22,7 @@ import java.util.Set;
  * <p>The rate is the server fields' at the sound ({@link ClientTimeFlow#fieldRate}; at the listener for one without a
  * place), floored at the dragged voices' {@link TemporalVoice.Drag#FLOOR} (slower turns sound to rumble). Left alone:
  * stopped time (its sounds are held back on the server), a film's scene, the master channel (menus), slowed and stopped
- * time's own sounds ({@code heroesevolved:time_*}), and sounds right by someone moving faster than time, who keeps pace.</p>
+ * time's own sounds ({@code heroesevolved:time_*}), the ending's music (it keeps to its films), and sounds right by someone moving faster than time, who keeps pace.</p>
  */
 public final class SlowedSounds {
     /** The share of the way to its new rate a playing sound moves each tick. */
@@ -49,7 +49,7 @@ public final class SlowedSounds {
     static float target(SoundInstance sound) {
         if (!ClientTimeFlow.active() || sound.getSource() == SoundSource.MASTER) return 1;
         ResourceLocation id = sound.getLocation();
-        if (HeroesEvolved.MOD_ID.equals(id.getNamespace()) && id.getPath().startsWith("time_")) return 1;
+        if (HeroesEvolved.MOD_ID.equals(id.getNamespace()) && id.getPath().startsWith("time_") || EndingMusic.is(id)) return 1;
         Vec3 at = place(sound);
         float rate = ClientTimeFlow.fieldRate(at.x, at.y, at.z);
         if (rate >= 1 || rate <= 0 || ClientTimeFlow.moverNear(at.x, at.y, at.z, MOVER_REACH)) return 1;

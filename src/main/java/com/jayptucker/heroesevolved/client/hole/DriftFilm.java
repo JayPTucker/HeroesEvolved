@@ -55,7 +55,6 @@ public final class DriftFilm {
         back = 0;
         played = into;
         sneakHeld = 0;
-        // MUSIC HOOK (the user's own cue): adrift; PASS, the powers go by; HIT, the sun struck; OPEN, the rift.
         play(new Loop(SoundEvents.BEACON_AMBIENT, Loop.HUM));
         play(new Loop(SoundEvents.BEACON_AMBIENT, Loop.BEAM));
         play(new Loop(SoundEvents.ELYTRA_FLYING, Loop.WIND));

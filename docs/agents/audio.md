@@ -96,8 +96,8 @@ rough; the shapes, keys, band balance and width are what to design to.
 The user's verdict on the recorded tracks so far: "really poor quality". The user makes the music for **boss fights and
 the scene that saves Lily**; everything else is ours, made one song at a time and heard by the user before it goes in.
 It must sound "really similar to the Heroes soundtrack" (their two links: Peter's theme, fm7PQha9BPE, and "Nathan Says
-Goodbye to Peter"). The first is `what_the_sky_let_go.py` (the new world's first quiet, `newworld/Landfall`). **It is not
-in the mod: it waits on the user's ear.**
+Goodbye to Peter"). The first is `what_the_sky_let_go.py` (the new world's first quiet, `newworld/Landfall`). **It has been
+in the mod since that day** (`client/sound/EndingMusic`, as they come round in the crater).
 
 What was wrong was how the samples were played, not the libraries. Measured in them: neighbouring notes up to 9 dB apart
 (`kit.py` evened an instrument on one note), a wine glass 58 cents sharp, side signal jumping from .1 to 8 times the
@@ -156,7 +156,8 @@ to what you hear in the YouTube videos I sent."** What that voice does, measured
 
 The verdict on the third version, sung by the man: **"I like that"** (December 25, 2026).
 
-**The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **waiting on the user's ear, not in the mod**).
+**The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **in the mod**, as `how_it_ends.ogg`; the verdict on the
+second version: "I like that", and "pretty solid" once the crash was filled).
 The user asked for music "all the way to the landing and titlecard and endborn scene ... You don't have to have music
 playing the entire scene". The first version took that as leave to stop: it was cut dead in stopped time, as Sylar cracks, at Peter's
 "NO!", and from the struck sun to the end of the loading fall. The verdict: **"I like everything you made in the part-2 after like
@@ -188,12 +189,24 @@ again. Rules from it:
   answered a fifth lower and farther off; glides several seconds long behind them; a chord that hardly moves under it, and 20 dB
   of growing in a hundred seconds. The island going in is built that way.
 - **Kalimba notes under F4 are more thumb than note** (a click half as high as the note): play them an octave up.
-- **In the game it is cues** (`CUES` in both scripts), because the scenes' lengths change: each starts on its own beat, at the `MUSIC HOOK` comments in
-  `endgame` and `newworld`, a breath early and under the end of the one before. A cue must never end before the next has begun: the loading fall lasts
-  5 to 55 seconds, so its cue has to hold.
+- **In the game it is one file that follows the films,** not a cue for each scene. `endgame/EndingScore` says where in the recording the film on the
+  screen is, every tick, from the film's own numbers (each part counted back from what it leads to, so that falls on its beat);
+  `client/sound/FilmScore` plays it there. Where the scene is somewhere else than what is heard (Peter or Claire isn't there, the island is small, a film was
+  skipped or brought in late, the server is slow), a second player begins there under the first and they cross over in 1.6 s, or it comes in hard
+  on a great beat. With both of them there and a server on time it plays straight through. **To put music on another film, copy this:** a place function, a list of its
+  great beats, one `FilmScore`.
+- **What waits for something of unknown length goes round in whole bars:** four bars (213.9 to 230.2 s) while the new world loads, two while a big End is
+  eaten. Both ends of a round are at the same place in the bar, on the same low note, at the same level.
+- **`FilmScore` can begin anywhere in a file** (LWJGL's `STBVorbis`; the game's own reader only starts at the beginning) **and reads 20 seconds
+  ahead,** so the game standing still while it changes worlds isn't heard. The game stops every sound as the player changes worlds:
+  `mixin/CrossingMusicMixin` stops everything but the music there while the ending plays.
+- **A changed recording needs `EndingScore`'s numbers changed with it,** and `tools/music/ship.py` to encode it (`--heard FILE.wav` ships
+  the very recording the user passed). `EndingScoreGameTests` plays it through every way the ending can go. To hear what the game plays without a sound on the
+  user's PC: the live runs below write it to a file, and `uitest/MusicLog` says where the music should be and is.
 - **To judge it with the picture:** the talk was filmed with `ending-film.init.gradle` (`-Pfrom=1000 -Pto=2560`: 78 seconds of film in nine minutes), the
-  rest with `arrival-film.init.gradle` (it gave up before the longer ending was over; it waits two minutes for the last cut now). The talk's sound came out silent in a live run twice (`-Plive=true -Psound=true -Pwave=`; cause
-  not found), so that stretch has music alone. One file sent to the project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
+  rest with `arrival-film.init.gradle` (it gave up before the longer ending was over; it waits two minutes for the last cut now).
+  Live runs came out silent but for their last ten seconds (`-Plive=true -Psound=true -Pwave=`): voice chat opened the same file later and
+  wrote its silence over the game's sound. `tools/preview-result.gradle` turns it off in a run with `-Pwave`. One file sent to the project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
 
 ### Reusable patterns from the first recorded track
 
@@ -429,9 +442,9 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
 - **The End's two fights play the user's own tracks** (December 22, 2026). The Dragon has `end-dragon-fight.flac` as
   `sounds/music/end_dragon_fight.ogg`; Sylar has the way back's `sylar_wayback_fight`. `client/sound/EndBattleMusic` loops one for
   the whole of each fight and fades between them; the synthesized arrangements for each phase no longer play. Still
-  synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`), the one at Sylar's
-  death (`end_last_light`) and the record. `MUSIC HOOK` in the code marks where a cue is wanted; the reveal, the black
-  hole and the titles have none.
+  synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`) and the record. `MUSIC HOOK` in
+  the code marks where a cue is wanted; the reveal has none. From Sylar's last hit to the crater it is ours ("The whole ending" above);
+  `end_last_light` only plays when his death has no film.
 
 ## Reusable patterns from Sylar's theme
 

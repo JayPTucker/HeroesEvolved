@@ -3,7 +3,7 @@ It goes on from how_it_ends.py and hands over to what_the_sky_let_go.py as they 
 
     py -3 -I tools/music/the_landing.py            # plays every part (all at once), then mixes; --mix and --only as in how_it_ends.py
 
-Writes build/music-preview/the_landing.wav and .mp3. Not in the mod yet.
+Writes build/music-preview/the_landing.wav and .mp3. ship.py puts it in the mod, after how_it_ends.wav, in one file.
 
 The user, December 25, 2026: "I like everything you made in the part-2 after like 1:44", which is where this begins. So it is settled:
 the notes, the singer and every gain (FIXED) are the ones they heard. They heard it as the last part of the first How It Ends, which
@@ -42,7 +42,6 @@ LENGTH = WAKES + .5
 FRAMES = int(LENGTH * RATE)
 BAR = 3.78                                                                     # the title: 63 beats a minute
 SILENT = [(0, FALLING, .001), (ORDERED, LENGTH, .06)]
-CUES = [("falling", FALLING, LANDED), ("volume_two", LANDED, THRONE), ("find_out", THRONE, ORDERED)]
 
 
 def blank():

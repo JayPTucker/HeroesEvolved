@@ -114,6 +114,7 @@
     "StructureManagerAccess"
   ],
   "client": [
+    "CrossingMusicMixin",
     "SealedClientLevelMixin",
     "ForceFieldPlacedMixin",
     "UpsideDownMixin",

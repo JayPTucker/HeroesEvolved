@@ -730,7 +730,6 @@ public final class EndBattle {
             for(ServerPlayer p:live())if(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE)>0)
                 com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE,0);
             Spent.release();
-            // MUSIC HOOK (the user's own cue): the last cut (the fight's music gives way to the victory's here).
             sylar.setDeltaMovement(Vec3.ZERO);
             List<ServerPlayer> here=audience();
             // Whoever can stop time dropped out of the fight: somebody plays their part.
@@ -785,7 +784,6 @@ public final class EndBattle {
             com.jayptucker.heroesevolved.endgame.hole.HoleEater.begin(level,level.getServer().overworld().getGameTime()+com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM+Reckoning.pairing());
             if(cut!=null)cut.open();
             pulledFrom=sylar.position();
-            // MUSIC HOOK (the user's own cue): the black hole opens.
             sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false);sylar.setDeltaMovement(Vec3.ZERO);broadcast();
         }
         /** It pulls him in first, out of the air under it, faster and faster, into its heart by {@link EndGeometry#SWALLOWED}. */

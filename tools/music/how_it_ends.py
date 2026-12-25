@@ -5,7 +5,7 @@ there (the fall, the title, the Endborn king). D minor, and the tune is What the
     py -3 -I tools/music/how_it_ends.py --mix               # mixes what was last played
     py -3 -I tools/music/how_it_ends.py --only singer,drums # plays those again, then mixes
 
-Writes build/music-preview/how_it_ends.wav and .mp3. Not in the mod: it waits on the user's ear.
+Writes build/music-preview/how_it_ends.wav and .mp3. ship.py puts it in the mod.
 
 ONE PIECE, NEVER CUT. The first version stopped dead in six places (stopped time, Sylar cracking, "NO!", the struck sun and the loading
 fall) and jumped back in after each. The user, December 25, 2026: "the random stops and cut offs are bad. Especially with time stopping",
@@ -18,8 +18,8 @@ and they liked everything from the fall on, which is the tune over a steady bar 
   man's last note hanging in the air; going back is a slow swell into the next bar;
 - the top of the tune comes three times: as the blade bursts, at "It stops here", and with the last of the island.
 
-THE CLOCK is seconds from his last hit, with both Peter and Claire there; G(0) = 126.65 is his last line. In the game the lengths
-change, so it is still cut into cues (CUES), but each is started under the end of the one before and fades across it.
+THE CLOCK is seconds from where the film begins, with both Peter and Claire there; G(0) = 126.65 is his last line. In the game the lengths
+change: endgame/EndingScore.java has these beats too, and finds its place by them. Move one here and it moves there.
 
 The voice is What the Sky Let Go's (voice.py, the tenor m3), after the user's second example, l1-E6pZtW-4 from 3:00 to 4:50, measured: two-note
 sighs, held still for two seconds, down again over most of a second, far apart, answered lower and farther off, each coming back two and a
@@ -53,9 +53,6 @@ THROWN, HOLE, SLIP, CLOCK, GONE, LEAP = G(4.2), G(8.0), G(27.29), G(32.77), G(37
 SPACE, STRUCK, FALLING = G(84.0), G(91.5), G(104.4)
 LENGTH = FALLING + 9.0                                                         # its last chord dies away under the fall's first bars
 
-# The cues, for the game: (name, its first beat, its last). Each is started a breath early and left to ring over the next.
-CUES = [("undone", 0, STAB), ("last_cut", STAB, TALK), ("every_one_of_them", TALK, WORDS), ("last_words", WORDS, HOLE), ("all_of_you", HOLE, LEAP),
-        ("the_end_of_the_end", LEAP, SPACE), ("adrift", SPACE, FALLING)]
 
 
 class Bars:

@@ -6,7 +6,7 @@ third lower), about 62 beats a minute, 42 bars.
     py -3 -I tools/music/what_the_sky_let_go.py --mix       # mixes what was last played
     py -3 -I tools/music/what_the_sky_let_go.py --only piano,strings   # plays those again, then mixes
 
-Writes build/music-preview/what_the_sky_let_go.wav and .mp3. Not in the mod: it waits on the user's ear.
+Writes build/music-preview/what_the_sky_let_go.wav and .mp3. ship.py puts it in the mod.
 
 THE TUNE (notes named as written) is one gesture, a leap up of a sixth and a fall back down by steps: C, up to A flat, G, F; and each time it
 tries again it reaches higher (C to A flat, E flat to C, F to D flat). It is someone thrown out of the sky, reaching

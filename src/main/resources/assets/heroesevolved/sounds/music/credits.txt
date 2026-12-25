@@ -1,0 +1,26 @@
+Recorded instruments and the voice in the ending's music
+========================================================
+how_it_ends.ogg ("How It Ends") and what_the_sky_let_go.ogg ("What the Sky Let Go") are
+original music written for Heroes Evolved.
+
+The voice is a real singer's held notes from VocalSet 1.2, by Julia Wilkins, Prem
+Seetharaman, Alison Wahl and Bryan Pardo ("VocalSet: A Singing Voice Dataset", ISMIR
+2018), released under the Creative Commons Attribution 4.0 International licence:
+https://zenodo.org/records/1442513
+https://creativecommons.org/licenses/by/4.0/
+Changes made for Heroes Evolved: single periods of the held notes of one singer (male 3,
+a tenor) are laid down again at the pitch and pace of our own melody, joined, mixed with
+the instruments and given echo and reverb.
+
+The instruments are recorded samples from two libraries by Versilian Studios, both
+released under the CC0 1.0 Universal public domain dedication:
+https://creativecommons.org/publicdomain/zero/1.0/
+- VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE
+- Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL
+
+The choir is a crowd singing held vowels, recorded by Shane Vincent (ShangusBurger) at
+GameSoundCon 2024 and released under CC0 1.0 on Freesound:
+https://freesound.org/people/ShangusBurger/
+
+Rendered by the scripts in tools/music. No samples ship as samples; only the rendered
+music does.

@@ -102,7 +102,6 @@ public final class Landfall {
 
     private static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris, boolean show, boolean loading) {
         Fall fall = fall(p, world, landing, debris, show);
-        // MUSIC HOOK (the user's own cue): the fall into the new world.
         // The loading fall first, while their own game loads the land; a showing of the fall has it loaded already.
         fall.loading = show && loading;
         LandfallPayload.send(p, loading ? LandfallPayload.LOADING : LandfallPayload.FALLING, fall.aim);
@@ -279,7 +278,7 @@ public final class Landfall {
         stand(f);
         LandingAhead.done(f.player.getUUID());
         // Only being shown it: nothing to mark down.
-        if (f.show) { LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position()); return; }
+        if (f.show) { LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position(), LandfallPayload.WAS_SHOWN); return; }
         if (f.struck >= 0) { rest(f.player, f.world); return; }
         NewWorldData.get(f.world.getServer()).landed(f.player.getUUID(), BlockPos.containing(f.aim), f.world.getGameTime());
         LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position());
@@ -333,7 +332,6 @@ public final class Landfall {
             return;
         }
         if (f.quiet) { struck(f, at); return; }
-        // MUSIC HOOK (the user's own cue): the strike, and the new world's first quiet after it.
         // A falling star's landing, a little smaller, sparing the one who fell.
         Meteors.landing(world, at, p, NewWorldGeometry.STRIKE);
         CameraShakePayload.sendAround(world, at, 64, .9F, 40);
@@ -344,7 +342,6 @@ public final class Landfall {
         f.flat = true;
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, NewWorldGeometry.DAZED + f.title + f.throne, 1, false, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, NewWorldGeometry.WEAK + f.title + f.throne, 0, false, false, true));
-        // MUSIC HOOK (the user's own cue): the volume's title.
         LandfallPayload.send(p, f.title > 0 ? LandfallPayload.TITLED : LandfallPayload.STRUCK, at, f.throne);
         struck(f, at);
     }
@@ -546,7 +543,7 @@ public final class Landfall {
             FALLS.remove(f.player.getUUID());
             if (!f.show) NewWorldData.get(f.world.getServer()).oweNothing(f.player.getUUID());
             stand(f);
-            LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position());
+            LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position(), f.show ? LandfallPayload.WAS_SHOWN : 0);
         }
         return n == 0 ? "Nobody was falling." : n + " fall(s) struck where they were.";
     }
@@ -557,7 +554,7 @@ public final class Landfall {
         LandingAhead.done(p.getUUID());
         // (A showing takes nothing of theirs: pieces still to come for them really do.)
         if (f == null || !f.show) COMING.removeIf(c -> c.player.getUUID().equals(p.getUUID()));
-        if (f != null) { stand(f); LandfallPayload.send(p, LandfallPayload.DONE, p.position()); }
+        if (f != null) { stand(f); LandfallPayload.send(p, LandfallPayload.DONE, p.position(), f.show ? LandfallPayload.WAS_SHOWN : 0); }
     }
 
     /** Another world, or a test: forget every fall. */
