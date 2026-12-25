@@ -60,6 +60,7 @@ final class Throws {
         if (h.body instanceof LivingEntity t) { StyleMotion.push(t, velocity); tumbles(p, t, velocity); }
         Casts.start(f);
         if (lands != null) LookUp.thrown(h, p.position(), lands, ticks, 1.3 + .22 * (h.weight + weight));
+        if (lands != null && way != Way.DOWN) com.jayptucker.heroesevolved.mirage.MirageReactions.thrown(p, p.position().add(0, 2, 0), lands, ticks, 1.3 + .22 * (h.weight + weight));
         return f;
     }
     /** As high as {@code want} over the way from {@code a} to {@code b}, or as high as there is room for. */

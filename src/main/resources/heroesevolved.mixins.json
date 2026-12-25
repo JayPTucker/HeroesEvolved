@@ -45,6 +45,9 @@
     "PlantCollisionMixin",
     "PaperCollisionMixin",
     "EnchantmentMenuAccessor",
+    "LieCollisionMixin",
+    "FalseFrontPathMixin",
+    "FalseFrontSightMixin",
     "PlantClimbMixin",
     "SpeedWaterAttackMixin",
     "SpeedStairsMixin",
@@ -178,6 +181,8 @@
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",
     "PlantHangMixin",
+    "MirageSwayMixin",
+    "MirageSliceMixin",
     "OnboardingDingMixin",
     "DepthCopyMixin",
     "FilmClockMixin"

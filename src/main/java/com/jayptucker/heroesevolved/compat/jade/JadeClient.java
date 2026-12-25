@@ -121,6 +121,12 @@ final class JadeClient {
                 net.minecraft.world.level.block.state.BlockState wall = com.jayptucker.heroesevolved.client.ClientAgedBlocks.thin(at.getPosition());
                 if (wall != null) return client.blockAccessor().from(at).blockState(wall).build();
             }
+            // A Mirage's lie is what it says it is to anybody it was told to, and "a lie" to its own side; a wall that isn't there names nothing.
+            if (com.jayptucker.heroesevolved.client.ClientLies.any()) {
+                if (accessor instanceof BlockAccessor at && com.jayptucker.heroesevolved.client.ClientLies.shown(at.getPosition()) != null) return null;
+                LivingEntity lie = com.jayptucker.heroesevolved.client.ClientLies.named(eye, look, Math.sqrt(found));
+                if (lie != null) return client.entityAccessor().level(mc.level).player(viewer).hit(new EntityHitResult(lie, lie.position())).entity(lie).serverConnected(false).showDetails(false).build();
+            }
             if (!(accessor instanceof EntityAccessor entity)) return accessor;
             Entity target = entity.getEntity();
             // A player's double (your past selves on the way back, a vision's figures, the Last Day's film): a scene,
