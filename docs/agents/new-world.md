@@ -642,7 +642,8 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 
 - **Whole blocks, drawn as the game draws a chunk:** `BuildModel` bakes any number of blocks into the chunk layers off-thread
   and draws them anywhere at any angle. That changes the shader, blending, culling and depth writes, so inside a set piece's
-  pass put them back (`BuildArt.adrift`). Block entities (beds, chests, signs) aren't in those layers.
+  pass put them back (`BuildArt.adrift`). Block entities (beds, chests, signs) aren't in those layers. For one small box, `OldLandView.model`
+  (`MirageBody`).
 - **Something falling must be looked at from where the player stands.** The first way down (a meteor's, from beyond the
   landing toward them) made a house 200 blocks off the size of a thumbnail in a ball of fire. It now starts behind its owner
   and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.

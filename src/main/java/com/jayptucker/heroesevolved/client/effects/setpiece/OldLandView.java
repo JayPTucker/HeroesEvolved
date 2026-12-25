@@ -187,8 +187,17 @@ public final class OldLandView {
         for (Map<Integer, Piece> land : LANDS.values()) for (Piece piece : land.values()) upload(piece);
     }
 
+    /** Any blocks as the game draws a chunk's, lit as by day, their origin at 0, 0, 0 ({@link MirageBody}): being built, then {@link #upload}ed. */
+    static Piece model(BreachSnapshot blocks, ClientLevel level) {
+        Piece piece = new Piece(new OldLandPayload(0, 0, BlockPos.ZERO, BlockPos.ZERO, blocks));
+        piece.real = true;
+        Evening getter = new Evening(blocks, level.getLightEngine(), blocks.biome() < 0 ? null : level.registryAccess().registryOrThrow(Registries.BIOME).byId(blocks.biome()), 1);
+        piece.building = CompletableFuture.supplyAsync(() -> build(piece, getter), Util.backgroundExecutor());
+        return piece;
+    }
+
     /** Puts a piece that has been built on the graphics card (the render thread's). */
-    private static void upload(Piece piece) {
+    static void upload(Piece piece) {
         if (piece.building == null || !piece.building.isDone()) return;
         Built built;
         try { built = piece.building.join(); }
@@ -526,6 +535,9 @@ public final class OldLandView {
         mc.getMainRenderTarget().bindWrite(false);
         VertexBuffer.unbind();
     }
+
+    /** Draws a {@link #model} under {@code pose} (from the eye), {@code tint} over it, on the main target. */
+    static void model(Minecraft mc, Piece piece, Matrix4f pose, float[] tint) { if (piece.layers != null) model(mc, List.of(piece.layers), pose, tint); }
 
     /** Draws a model cut into parts, each with its own layers ({@link BuildModel}), under {@code pose} (from the eye), {@code tint} over it, on the main target. */
     static void model(Minecraft mc, List<Map<RenderType, VertexBuffer>> parts, Matrix4f pose, float[] tint) {
