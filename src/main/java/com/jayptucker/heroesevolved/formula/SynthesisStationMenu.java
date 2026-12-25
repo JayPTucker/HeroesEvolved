@@ -9,11 +9,13 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.helix.MachinePower;
+import org.jetbrains.annotations.Nullable;
 
-/** Three vials on a manifold, the reagent on top, the Corona Cell on the left (client/screen/LabScreens draws it). */
-public final class SynthesisStationMenu extends LabMenu {
+/** Three vials on a manifold with the reagent over them ({@code client/screen/LabScreens} draws it). */
+public final class SynthesisStationMenu extends MachineMenu {
+    public static final int WINDOW = 84, REAGENT_X = 101, REAGENT_Y = 24, VIAL_Y = 76;
+    public static final int[] VIAL_X = {65, 101, 137};
     private final Container container;
     private final ContainerData data;
 
@@ -22,25 +24,20 @@ public final class SynthesisStationMenu extends LabMenu {
     }
 
     public SynthesisStationMenu(int id, Inventory inventory, Container container, ContainerData data) {
-        super(ModMenus.SYNTHESIS_STATION.get(), id, 5);
+        super(ModMenus.SYNTHESIS_STATION.get(), id, 5, WINDOW);
         checkContainerSize(container, 5);
         this.container = container;
         this.data = data;
-        // The same places as tools/generate-lab-screens.py draws them.
-        int[][] bottles = {{56, 50}, {80, 50}, {104, 50}};
         for (int slot = 0; slot < 3; slot++) {
-            addSlot(new Slot(container, slot, bottles[slot][0], bottles[slot][1]) {
+            addSlot(new Slot(container, slot, VIAL_X[slot], VIAL_Y) {
                 @Override public boolean mayPlace(ItemStack stack) { return SynthesisStationBlockEntity.isBottle(stack); }
                 @Override public int getMaxStackSize() { return 1; }
             });
         }
-        addSlot(new Slot(container, SynthesisStationBlockEntity.INGREDIENT, 80, 19) {
+        addSlot(new Slot(container, SynthesisStationBlockEntity.INGREDIENT, REAGENT_X, REAGENT_Y) {
             @Override public boolean mayPlace(ItemStack stack) { return SynthesisStationBlockEntity.isIngredient(stack); }
         });
-        addSlot(new Slot(container, SynthesisStationBlockEntity.CELL, 20, 22) {
-            @Override public boolean mayPlace(ItemStack stack) { return CoronaCellItem.is(stack); }
-            @Override public int getMaxStackSize() { return 1; }
-        });
+        addCell(container, SynthesisStationBlockEntity.CELL);
         addPlayerInventory(inventory);
         addDataSlots(data);
     }
@@ -48,13 +45,19 @@ public final class SynthesisStationMenu extends LabMenu {
     /** Ticks left of the brew, and how many it takes in all (an ore takes far longer than the rest). */
     public int brewTime() { return data.get(0); }
     public int total() { return Math.max(1, data.get(4)); }
-    /** The cell's charge, 0 to {@link CoronaCellItem#MAX}. */
-    public int cell() { return data.get(1); }
-    /** The battery, 0 to 1000. */
-    public int energy() { return data.get(2); }
-    /** Why it stands idle, or null. */
-    public String waiting() { return MachinePower.reason(data.get(3)); }
+    @Override public int energy() { return data.get(2); }
+    @Override public String waiting() { return MachinePower.reason(data.get(3)); }
+
+    /** What it is short of, as a lang key's last part ("load", "reagent", "nothing", or a reason of its power), or null when it runs. */
+    public @Nullable String wants() {
+        ItemStack with = container.getItem(SynthesisStationBlockEntity.INGREDIENT);
+        boolean bottles = false, brews = false;
+        for (int slot = 0; slot < 3; slot++) {
+            bottles |= !container.getItem(slot).isEmpty();
+            brews |= !SynthesisStationBlockEntity.result(container.getItem(slot), with).isEmpty();
+        }
+        return !bottles ? "load" : with.isEmpty() ? "reagent" : !brews ? "nothing" : waiting();
+    }
 
     @Override public boolean stillValid(Player player) { return container.stillValid(player); }
-
 }

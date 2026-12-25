@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.ore;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.hazard.SuitPatterns;
 import com.jayptucker.heroesevolved.aerolite.InDimensionFilter;
 import com.jayptucker.heroesevolved.formula.CentrifugeBlockEntity;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
@@ -70,12 +71,13 @@ public final class OreGroundGameTests {
         h.succeed();
     }
 
-    /** Nothing here exists for no reason: each is dug up, or made at a table, a furnace, a smithing table or a Synthesis Station. */
+    /** Nothing here exists for no reason: each is dug up, or made at a table, a furnace, a smithing table, a Synthesis Station or a Suit Fabricator. */
     @GameTest(template = "rewind_empty", batch = "ore.ground")
     public static void everythingMadeOfThemCanBeMade(GameTestHelper h) {
         Set<Item> made = new HashSet<>();
         for (var recipe : h.getLevel().getRecipeManager().getRecipes()) made.add(result(h, recipe.value()));
         for (Brews.Brew brew : Brews.all()) made.add(brew.makes().getItem());
+        for (SuitPatterns.Pattern pattern : SuitPatterns.all()) made.add(pattern.make().getItem());
         for (Item dug : List.of(OreItems.POLARITE_ORE_ITEM.get(), OreItems.DAYGLASS_ORE_ITEM.get(), OreItems.NIGHTGLASS_ORE_ITEM.get(), OreItems.BALLAST_ORE_ITEM.get(),
                 OreItems.RAW_POLARITE.get(), OreItems.RAW_BALLAST.get(), OreItems.DAYGLASS_SHARD.get(), OreItems.NIGHTGLASS_SHARD.get())) made.add(dug);
         List<ItemLike> all = new ArrayList<>(OreItems.all());
@@ -110,7 +112,7 @@ public final class OreGroundGameTests {
             h.assertTrue(CentrifugeBlockEntity.spin(level, new ItemStack(OreItems.DAYGLASS_SHARD.get())) == null && !machine.canPlaceItem(CentrifugeBlockEntity.INPUT, new ItemStack(Items.COBBLESTONE)),
                     "It takes no glass and no stone");
             var spins = CentrifugeBlockEntity.spins(level);
-            h.assertTrue(spins.stream().anyMatch(s -> s.in().is(Items.RAW_GOLD) && s.count() == 2), "JEI's list has the vanilla metals too: " + spins.size());
+            h.assertTrue(spins.stream().anyMatch(s -> s.in().is(Items.RAW_GOLD) && s.finds().getFirst().makes().getCount() == 2), "JEI's list has the vanilla metals too: " + spins.size());
         } finally { level.removeBlock(at, false); }
         h.succeed();
     }

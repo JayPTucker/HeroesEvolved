@@ -211,6 +211,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `agreatmeteorcallsforhelpanditsvillageruns` (Starfall) had the first of those causes, the unloaded way out, and failed a
   GitHub run until December 25, 2026. Staged on fresh ground 16 times it failed once and nearly failed twice more; with the
   ground held (`LoadedGround.hold`) the target was seen within six ticks all 16 times.
+  `ballastisnotmovedandlandshard` (the ores) failed a GitHub run on December 25, 2026 with "dragged down: 0.0". Its block stood
+  two past the arena's edge, so where the arena ended on a chunk's edge (3 starts in 16) the phantom's chunk was held by nobody
+  and it never ticked, though the block beside it did. It failed again the same day with "1.38": that phantom had
+  drifted over the edge of its chunk and stopped there. **A few blocks past the arena is far enough:** a mob that never moved,
+  or stopped partway, has stopped ticking. It now holds that ground (`LoadedGround.hold`), and judges after 42 ticks, not 24, because 1 fall
+  in 48 was only 3.7 blocks down by then.
   `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
   its target 38 blocks out: it spawned the target before its forced chunk existed. It now waits for the chunk to be
   entity-ticking, spawns the target then (again if anything removes it), allows 240 ticks and says which it waited for.

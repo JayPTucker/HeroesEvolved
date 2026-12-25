@@ -12,16 +12,16 @@ of the screen that names what you are looking at). Neither is needed: install ei
 
 | Page | What it shows |
 | --- | --- |
-| **Suit Fabricator** | The eight protective suit pieces and their materials. Materials go in any of the six slots in any order; lead ingots from other mods count too. |
-| **Centrifuge** | A Regenerative Blood Sample and a redstone charge spin into an Isolated Catalyst in 20 seconds. |
-| **Synthesis Station** | The three brews of the Formula: water and bone meal make Buffered Saline, saline and a Helixite Shard make Unstable Compound, and compound and the catalyst make the Formula. Compound and a Fermented Spider Eye make the Shanti strain; saline and the catalyst make its cure. Glowstone fuels it. |
+| **Suit Fabricator** | Every piece of our armour with its materials, the four lead linings and the repair, each with its time, RF and Corona. Materials go in any of the six slots in any order; lead ingots from other mods count too. Press U on a chestplate or a worn sword to see its own lining and repair |
+| **Centrifuge** | Raw metals into two ingots, blood into a catalyst, sand, gravel and ash with the chance of each thing they can give, and pulling enchantments onto a book |
+| **Synthesis Station** | Every brew it knows: the Formula's, the Shanti strain and its cure, the flasks, the doses and growing ore |
 
-- **Click the arrow** in a Suit Fabricator, Centrifuge or Synthesis Station to open its page. On the Suit Fabricator
-  and Centrifuge pages, JEI's **+** button moves the materials in from your inventory; at the fabricator you still
-  pick the pattern yourself.
+- **From the machine's screen:** click the figure in a Suit Fabricator, the rotor of a Centrifuge or the column of a Synthesis
+  Station to open its pages. There JEI's **+** button moves the materials in from your inventory, and at the Suit Fabricator it
+  picks the piece too. If you are short of something, the **+** is orange and still picks the piece.
 - **Information pages** (JEI's "i" page; press U on the item) say where to find what can't be crafted: Helixite and
   lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword, the Haitian's necklace and the Ship's Compass (one of a kind each), where copies of *Activating Evolution* (the guide) are found, what the Eclipse Calendar shows and what
-  its comparator signal means, what a Range Upgrade does in each machine that takes one, where each of the new world's ores is and what it is for, and where the EMP grenade is made. Aerolite has
+  its comparator signal means, what a Range Upgrade does in each machine that takes one, how the Ability Dampener's screen and the healing pod work, where each of the new world's ores is and what it is for, and where the EMP grenade is made. Aerolite has
   three: its ore, the lift block and its gear ([aerolite.md](aerolite.md)).
 - **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: O opens the
   admin menu in the world while JEI keeps Ctrl+O in menus. The
@@ -53,7 +53,8 @@ And a few things worth knowing:
 | A relay station's mast, at its socket | Its Forge Energy, and what it wants next: electricity, or powers and how far its coil has come |
 | An Eclipse Calendar ([on the wall](eclipse.md#the-eclipse-calendar)) | How many days until the next Eclipse, "today, at noon", or that it is happening now |
 | A Block of Aerolite ([the lift](aerolite.md#the-lift)) | How many blocks it lifts, or that something above blocks it |
-| A Centrifuge or Synthesis Station | What is inside, and how far the spin or brew has got |
+| A Centrifuge, Synthesis Station or Suit Fabricator | What is inside, and how far the work has got |
+| Any of our machines, or a Cryochamber | The Corona left in its cell, and what it is waiting for (no cell, cell empty, no power) |
 | Sylar's clockwork, or his collar on a hostage ([the Ultimatum](sylar.md#the-ultimatum)) | How long it has left, how far you have undone it, or that it has stopped |
 | Ice from Cryokinesis | An ice icon |
 

@@ -174,8 +174,9 @@ Show the worn piece's own details, and check the icon at its real size: a small 
 - Armor values, durability and repair live in an `ArmorMaterial` (`hazard/SuitMaterials`); add the
   items to the `minecraft:{head,chest,leg,foot}_armor` and `enchantable/*` tags.
 - The rest of a new set: the items (`hazard/SuitItems`, `SuitArmorItem`), item models and icons, `en_us.json` names, and
-  a recipe (the Suit Fabricator's `SuitPatterns`, matched by tag so other mods' materials work, or a normal recipe).
-  JEI's Suit Fabricator page reads `SuitPatterns`, so a new pattern shows there by itself; anything else goes through
+  how it is made: always the Suit Fabricator, never a crafting or smithing recipe (the user, December 25, 2026: "our armor
+  should be made with that machine"). Add a line to `SuitPatterns.suits()`, materials matched by tag so other mods' work.
+  The Fabricator's tabs and JEI's page both read it, so a new piece shows in both by itself; anything else goes through
   the checklist in [compat.md](../../../docs/agents/compat.md).
 - If the set protects against something, add a `Suits.Kind` and answer through `Suits` (a quarter a piece); never add a
   special case in the hazard's own code.
