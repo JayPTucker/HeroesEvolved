@@ -472,7 +472,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     has started, and takes that one's ground (the run hangs).
     It lets go in the test's own level only. In the End, don't force ground under a running fight: the fight holds the
     island and drops the same tickets as it ends, and a chunk left on the forced list with no ticket can never be held
-    again, so a later test waits for it until it times out. Wait for the fight's own hold (`EndPartyGameTests.ground`).
+    again, so a later test waits for it until it times out. Wait for the fight's own hold (`EndPartyGameTests.ground`). Where no fight
+    runs, force it and then wait with `LoadedGround.ticking`: forcing alone wakes nothing yet, and 70 ticks were over in a tenth
+    of a second, so now and then the End's black hole passed a pig by (`HoleEatGameTests`).
   - *Measuring a foe long after the move.* Its own mind walks it off: a pulled Pillager landed 3.7 blocks out at tick 19 and
     had strolled past 5.8 by tick 40. Note where it is on the tick it lands (`AuroraGameTests.pullTearsAnArmouredFoeLooseOnItsBeat`).
   - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60

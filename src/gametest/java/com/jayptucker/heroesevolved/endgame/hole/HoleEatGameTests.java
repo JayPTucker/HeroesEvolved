@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.endgame.hole;
 
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -141,6 +142,8 @@ public final class HoleEatGameTests {
         ServerLevel end = end(h);
         end.setChunkForced(8, 0, true);
         end.setChunkForced(7, 0, true);
+        // (Until its chunk is awake a creature put there is found by nothing, and the hole would pass it by.)
+        h.assertTrue(LoadedGround.ticking(end, BlockPos.containing(CORE), new BlockPos(131, 155, 3)), "The ground it eats is loaded and ticking");
         HoleEater.only = BOX;
         List<BlockPos> blocks = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(BOX.minX(), BOX.minY(), BOX.minZ(), BOX.maxX(), BOX.maxY(), BOX.maxZ())) {
