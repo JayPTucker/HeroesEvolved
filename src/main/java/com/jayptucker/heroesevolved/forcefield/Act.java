@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -38,6 +39,8 @@ public final class Act {
     final boolean machine;
     /** The turn this one is part of. */
     final @Nullable Act outer;
+    /** How many blocks have been taken away in it. */
+    private int dug;
 
     private Act(ServerLevel level, Vec3 from, @Nullable Entity who, boolean machine, @Nullable Act outer) {
         this.level = level;
@@ -101,11 +104,13 @@ public final class Act {
     // ------------------------------------------------------------------
 
     /**
-     * A really big bomb of another mod's is over in one tick, and what it does isn't: its crater is dug over the next seconds by the
-     * mod's own clock, in nobody's turn. So where a mod's things were spent is remembered a while, and what that mod's own code goes
-     * on to do when it is nobody's turn is done from there.
+     * A really big bomb of another mod's is over in one tick, and what it does isn't: its crater is dug over the next seconds, partly
+     * by the mod's own clock, in nobody's turn. So where a mod's thing dug a great hole is remembered a while, and what that mod's
+     * own code goes on to do when it is nobody's turn is done from there.
      */
     private static final Map<String, Owed> OWED = new HashMap<>();
+    /** So many blocks gone in one turn is a bomb, not a drill. */
+    private static final int BOMB = 30;
     private static final class Owed {
         final Act act;
         /** (Five seconds from when that mod last did anything, and a minute at most: some look about them every tick for good.) */
@@ -116,13 +121,16 @@ public final class Act {
     }
     private static final StackWalker WHOSE = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
-    /** {@code spent}, a bomb or a shot, is gone. */
-    static void spent(Entity spent) {
-        String mod = BuiltInRegistries.ENTITY_TYPE.getKey(spent.getType()).getNamespace();
-        if (spent.level() instanceof ServerLevel level && !mod.equals(ResourceLocation.DEFAULT_NAMESPACE) && !mod.equals(HeroesEvolved.MOD_ID)) spent(mod, level, spent.position());
+    /** A block is taken away, or would be if there were no wall. */
+    static void digs() {
+        Act act = now;
+        while (act != null && act.who == null) act = act.outer;
+        if (act == null || act.who instanceof LivingEntity || ++act.dug != BOMB) return;
+        String mod = BuiltInRegistries.ENTITY_TYPE.getKey(act.who.getType()).getNamespace();
+        if (!mod.equals(ResourceLocation.DEFAULT_NAMESPACE) && !mod.equals(HeroesEvolved.MOD_ID) && !Fields.sheltered(act)) bomb(mod, act.level, act.from);
     }
-    static void spent(String mod, ServerLevel level, Vec3 at) { OWED.put(mod, new Owed(new Act(level, at, null, false, null))); }
-    /** (A mod's classes are in a module of the mod's name. Its code is looked for only in the seconds after one of its things was spent.) */
+    static void bomb(String mod, ServerLevel level, Vec3 at) { OWED.put(mod, new Owed(new Act(level, at, null, false, null))); }
+    /** (A mod's classes are in a module of the mod's name. Its code is looked for only in the seconds after a bomb of its.) */
     private static @Nullable Act owed() {
         if (!OWED.values().iterator().next().act.level.getServer().isSameThread()) return null;
         Owed owed = WHOSE.walk(frames -> frames.map(f -> OWED.get(f.getDeclaringClass().getModule().getName())).filter(Objects::nonNull).findFirst().orElse(null));

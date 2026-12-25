@@ -308,8 +308,8 @@ public final class FieldGameTests {
     }
 
     /**
-     * A big bomb's crater is dug over the seconds after it, by its mod's own clock, in nobody's turn. For a while after one was
-     * spent outside, what that mod's code goes on to do is done from there. (This mod stands in for it.)
+     * A big bomb's crater is dug over the seconds after it, by its mod's own clock, in nobody's turn. For a while after one went
+     * off outside, what that mod's code goes on to do is done from there. (This mod stands in for it.)
      */
     @GameTest(template = "rewind_empty", batch = "force_field.owed", timeoutTicks = 1200)
     public static void whatABombStillOwesStopsAtIt(GameTestHelper h) {
@@ -323,7 +323,7 @@ public final class FieldGameTests {
                 s.wait(3),
                 () -> {
                     for (BlockPos p : List.of(inside, outside)) s.world.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
-                    Act.spent(HeroesEvolved.MOD_ID, s.world, s.out(18));
+                    Act.bomb(HeroesEvolved.MOD_ID, s.world, s.out(18));
                     s.world.getChunkAt(inside).setBlockState(inside, Blocks.AIR.defaultBlockState(), false);
                     s.world.getChunkAt(outside).setBlockState(outside, Blocks.AIR.defaultBlockState(), false);
                     h.assertTrue(s.world.getBlockState(outside).isAir() && s.world.getBlockState(inside).is(Blocks.STONE), "It digs up to the wall and no further");

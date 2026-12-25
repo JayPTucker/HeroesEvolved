@@ -23,7 +23,8 @@ power, weapon, explosion or machine so much as marks it.
 
 Pipes, cables and redstone still work through a wall, and a machine can still set a plain block down inside. A long arm of
 [Create](https://modrinth.com/mod/create)'s may be seen to sweep through, but it touches nobody and breaks nothing in there. A storm's own
-lightning can still strike inside: the sky is nobody's.
+lightning can still strike inside: the sky is nobody's. And a nuke outside can leave the whole land radioactive, your side of the
+wall included.
 
 **Nobody is ever trapped.** Whoever is inside can always walk out, and whoever was inside when it shut may stay.
 

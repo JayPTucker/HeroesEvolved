@@ -55,16 +55,17 @@ somebody is having their turn, so the server notes whose (`Act`), one inside ano
 - **Block changes that aren't refused:** a block that only changes its state (a signal has to get in), and a plain block a machine sets down in empty
   space (a Create sail folding up would lose its blocks for good). Commands and the console (`Act.nobody`) are nobody's.
 - **Work in nobody's turn is let be,** because an insider's own tools work that way too. The exception is a bomb's: Project Explosive digs a nuke's
-  crater for seconds from its own clock. `Act.spent` remembers which mod's things were spent near a wall, and for a few seconds that mod's
-  own code (its module's name, by `StackWalker`) acts from there.
+  crater for seconds, partly from its own clock. `Act.digs` remembers where another mod's thing took thirty blocks away in one turn outside, and
+  for a few seconds that mod's own code (its module's name, by `StackWalker`) acts from there. (Remembering wherever any of its things
+  was *spent* failed: a bomblet that had drifted in and was gone made the next nuke one from inside.)
 - **A shot is asked before it flies** (`flies`), since one at five blocks a tick has done its harm by the time `things` looks. One that has somebody
   in its way on this side flies, and `things` stops it on its first tick too: a bomb that passed a bystander once went off inside.
 - **Known by the side it first lay on.** Items and experience are held to `lying` or `outside` from the moment they appear, so no magnet need be
   known. A body that is called up beside a wall is `outside` from then, or it could step in before its fifth tick and count as one that was always there.
 - **What it doesn't stop,** knowingly: another mod's machinery and a few loose things of theirs (Create's arms, a cluster bomb's bomblets) are still *seen*
   to come in, but as `foreign` they hurt, push and break nothing; work from another mod's own clock that isn't a bomb's, if it neither names an
-  attacker nor looks for anybody; anything done from another dimension; lightning out of the sky, which is nobody's; and blocks behind
-  the story's walls, which only the hands of players are kept off.
+  attacker nor looks for anybody; anything done from another dimension; lightning out of the sky, which is nobody's; a nuke's fallout, which the mod does to each
+  player in their own turn, wherever they stand on poisoned ground; and blocks behind the story's walls, which only the hands of players are kept off.
 - **To try it with real mods,** put their jars in the game-test run's `mods` folder and cast, fire or detonate each thing twice, the wall up and
   then down: what shows only with it down was stopped, and what shows neither way wasn't tried. Move the caster back into the
   same *world* each time: one of the spells sends them home, and every one after it then seemed to get through.

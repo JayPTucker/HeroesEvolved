@@ -38,6 +38,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -47,7 +48,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
@@ -210,6 +210,17 @@ public final class Fields {
             if (old.is(next.getBlock())) return false;
             if (!now.machine || !old.canBeReplaced() || next.is(BlockTags.FIRE) || !next.getFluidState().isEmpty()) return true;
         }
+        return false;
+    }
+    /** {@link #refuses}, asked when it is really about to change. */
+    public static boolean stays(LevelChunk chunk, BlockPos at, BlockState next) {
+        if (ALL.isEmpty() || !(chunk.getLevel() instanceof ServerLevel level)) return false;
+        if (next.isAir() && !chunk.getBlockState(at).canBeReplaced()) Act.digs();
+        return refuses(level, at, next);
+    }
+    /** Whether {@code act} is taken from behind some shut wall. */
+    static boolean sheltered(Act act) {
+        for (ForceField f : ALL) if (f.level == act.level && f.shut() && f.inside(act)) return true;
         return false;
     }
     /** Whether the block at {@code at} is as hard as bedrock to whoever's turn it is, so that a drill turns on it and gets nothing. */
@@ -465,13 +476,6 @@ public final class Fields {
             Entity by = e instanceof TraceableEntity made ? made.getOwner() : null;
             if (reachesInto(f, Act.now()) || by != null && by.level() == level && !f.shape().holds(by.position()) && !f.passes(by)) { event.setCanceled(true); return; }
         }
-    }
-    /** What a bomb of another mod's was spent beside a wall for may be still to come ({@link Act#spent}). */
-    @SubscribeEvent
-    public static void spent(EntityLeaveLevelEvent event) {
-        Entity e = event.getEntity();
-        if (ALL.isEmpty() || !(event.getLevel() instanceof ServerLevel level) || e instanceof LivingEntity || e.getRemovalReason() == null || !e.getRemovalReason().shouldDestroy()) return;
-        for (int i = 0; i < ALL.size(); i++) { ForceField f = ALL.get(i); if (f.level == level && f.shut() && f.shape().off(e.position()) < 160) { Act.spent(e); return; } }
     }
     /** Nobody picks up what lies on the other side, wherever it has been drawn to since. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
