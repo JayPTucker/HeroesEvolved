@@ -39,9 +39,10 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.reborn.LeavingGeometry.*;
 
 /**
- * Out of town (docs/volume-two-chapter-one.md): Peter turns to the street so that everybody looks at him, and behind him
- * everyone runs, past the last lamp and into the wheat. {@link LeavingGeometry} is its shape; this moves the people in it, brings
- * the evening on, and sets everyone down at the barn. Whoever skips it is there at once; so is everyone with it switched off.
+ * Out of town (docs/volume-two-chapter-one.md): Lily turns to the street so that everybody looks at her, and behind her
+ * everyone runs after Peter, past the last lamp and into the wheat. {@link LeavingGeometry} is its shape; this moves the people in it, brings
+ * the evening on, and sets everyone down at his barn, where he has something to say ({@link BarnNight#arrived}). Whoever skips it is there at
+ * once; so is everyone with it switched off.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Leaving {
@@ -158,35 +159,31 @@ public final class Leaving {
         return t >= END;
     }
 
-    /** Peter and Lily: before the street, and then small at the end of it. */
+    /** Lily before the street, and then small at the end of it; and Peter, who knows the way. */
     private static void two(Run r, int t) {
         int out = r.out();
-        if (t == 0) {
-            if (r.peter != null) {
-                r.peter.place(r.at(peter(out)), 0);
-                r.peter.face(r.at(peter(out).add(-4 * out, 1.6, -3)));
-                r.peter.pose(Pose.PLEAD);
+        if (r.lily != null) {
+            if (t == 0) {
+                r.lily.place(r.at(LILY), 0);
+                r.lily.face(r.at(LILY.add(-4 * out, 1.6, -3)));
+                r.lily.pose(Pose.PLEAD);
             }
-            if (r.lily != null) {
-                r.lily.place(r.at(lily(out)), 0);
-                r.lily.face(r.at(lily(out).add(-3 * out, 1.6, -2)));
-                r.lily.pose(Pose.IDLE);
+            if (t == 10) r.lily.say("I'm fine! It missed me! A rope went!", true, r.watching.values(), null);
+            if (t >= TO[LAMP] + 2) {
+                // She looks after them until there is nobody to see; and then goes home.
+                int gone = t - FROM[LOOK] - SHE_TURNS;
+                double s = SHE_STANDS - SHE_WALKS * Math.max(0, gone);
+                Vec3 ahead = r.way.ahead(s).scale(gone < 0 ? 1 : -1);
+                if (t == TO[LAMP] + 2) r.lily.pose(Pose.IDLE);
+                r.lily.hang(stood(r.world, r.way.at(s, 0), ahead), Girders.yaw(ahead), 0);
             }
         }
-        if (t == 10) {
-            StoryActorEntity who = r.peter != null ? r.peter : r.lily;
-            if (who != null) who.say(r.peter != null ? "She's all right! It missed her! Give the girl some air!" : "I'm fine! It missed me! A rope went!", true, r.watching.values(), null);
-        }
-        if (t < TO[LAMP] + 2) return;
-        double s = THEY_START - THEY_WALK * Math.max(0, t - FROM[LOOK]);
-        StoryActorEntity[] two = {r.lily, r.peter};
-        for (int i = 0; i < 2; i++) {
-            StoryActorEntity who = two[i];
-            if (who == null) continue;
-            Vec3 at = r.way.at(s, i == 0 ? APART / 2 : -APART / 2), to = stood(r.world, at, r.way.ahead(s).scale(-1));
-            if (t == TO[LAMP] + 2) who.pose(Pose.IDLE);
-            who.hang(to, Girders.yaw(r.way.ahead(s).scale(-1)), 0);
-        }
+        if (r.peter == null || t >= END - 1) return;
+        if (t == 0) { r.peter.stopRiding(); r.peter.pose(Pose.RUN); }
+        // (In the dark he is put where the next piece starts, like the rest of them.)
+        int at = Math.max(t, FROM[piece(t)]);
+        Vec3 now = LeavingGeometry.peter(r.world, r.way, r.spot, at), next = LeavingGeometry.peter(r.world, r.way, r.spot, at + 1);
+        r.peter.hang(now, Girders.yaw(piece(at + 1) == piece(at) ? next.subtract(now) : now.subtract(LeavingGeometry.peter(r.world, r.way, r.spot, at - 1))), 0);
     }
 
     /** The sun is going down as they come to the wheat: the evening is brought on for everybody, never the morning back. */
@@ -207,6 +204,7 @@ public final class Leaving {
         Lily.lend(false);
         OldPeter.lend(false);
         Reborn.go(server, Beat.BARN);
+        BarnNight.arrived(r.world, r.everyone);
     }
     private static void two(Run r) {
         for (StoryActorEntity who : new StoryActorEntity[] {r.lily, r.peter}) if (who != null && who.isAlive()) { who.land(); who.pose(Pose.IDLE); }
@@ -219,7 +217,8 @@ public final class Leaving {
         if (p.position().distanceToSqr(Vec3.atBottomCenterOf(at)) < 2) return;
         PowerCombos.still(p);
         p.setSprinting(false);
-        Gathering.put(p, r.world, Vec3.atBottomCenterOf(at), Vec3.atBottomCenterOf(door));
+        Barn.Spot barn = FirstTown.barn(r.world);
+        Gathering.put(p, r.world, Vec3.atBottomCenterOf(at), Vec3.atBottomCenterOf(barn == null ? door : BarnNight.doors(barn)));
     }
 
     /** {@code p} skipped it on their screen: they are there. */

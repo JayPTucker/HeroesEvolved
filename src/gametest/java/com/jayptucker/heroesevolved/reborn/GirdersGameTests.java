@@ -68,6 +68,16 @@ public final class GirdersGameTests {
             her = at;
         }
         h.assertTrue(Math.abs(drop(IRON) - FALLS) < 1e-6 && drop(SLOW) > .5 && drop(BACK) < 5.5 && Math.abs(tilt(IRON)) < 1.5, "It hangs over her while time does, and lies flat in the street: " + drop(BACK) + ", " + tilt(IRON));
+        // The sky comes first, all of it, and she has the time to say something about it before the ground shakes; the load stirs with the ground.
+        h.assertTrue(BANG > WALKED && STRUCK > SKY + 20 && GOD > STRUCK + 20 && SAYS < QUAKE - 20 && ROPE > QUAKE && drop(QUAKE) == 0, "The bang, the sun, her face, the ground, and only then the rope: " + BANG + " " + SKY + " " + STRUCK + " " + GOD + " " + QUAKE + " " + ROPE);
+        // Then he comes: out of the way of the iron, past nobody, and stands by them with the others before him.
+        Vec3 stood = SAFE.add(AHEAD, 0, 0).add(reels(END)), him = peter(COMES);
+        h.assertTrue(HOW < COMES && LEAVE > COMES && END > HERE + 30 && peter(HERE).distanceTo(PETER_AT) < 1e-6, "She speaks, he comes, he speaks");
+        for (int t = COMES; t <= END; t++) {
+            Vec3 at = peter(t);
+            h.assertTrue(at.distanceTo(him) < .6 && at.distanceTo(stood) > .8 && at.distanceTo(SAFE) > .8 && at.x > far + 1.5, "He runs, into nobody, and not over the iron: " + at + " at " + t);
+            him = at;
+        }
         h.assertTrue(gone(BACK) - gone(SLOW) < 12 && gone(IRON) > gone(BACK), "What is in the air all but stops too: " + (gone(BACK) - gone(SLOW)));
         h.succeed();
     }
@@ -209,12 +219,14 @@ public final class GirdersGameTests {
             Tour.rest(server);
         } catch (RuntimeException | Error broken) { clean.run(); throw broken; }
         int[] most = {0, 0};
-        boolean[] seen = new boolean[4];
+        boolean[] seen = new boolean[4], sun = new boolean[2];
         h.onEachTick(() -> {
             try {
                 if (seen[3] || most[1]++ < 0) return;
                 if (Girders.ticks() >= 0) {
                     int t = Girders.ticks();
+                    if (t == STRUCK - 1) sun[0] = !com.jayptucker.heroesevolved.flare.FlareWatch.struck(server);
+                    if (t == STRUCK + 1) sun[1] = com.jayptucker.heroesevolved.flare.FlareWatch.struck(server) && !Reborn.from(server, Beat.GIRDERS);
                     if (t > SLOW + 6 && !seen[0]) {
                         seen[0] = true;
                         h.assertTrue(NewPowers.wields(runner, NewPowers.REDSHIFT) && !NewPowers.wields(friend, NewPowers.REDSHIFT), "It wakes in the one it slept in");
@@ -231,6 +243,7 @@ public final class GirdersGameTests {
                     if (t > IRON + 2 && !seen[1]) {
                         seen[1] = true;
                         h.assertTrue(PictureHouse.fallen(world) && Reborn.at(server, Beat.GIRDERS) && data.did(Deed.GIRDERS, runner.getUUID()), "It is in the street, and it counts");
+                        h.assertTrue(sun[0] && sun[1] && com.jayptucker.heroesevolved.flare.FlareWatch.struck(server), "The sun was whole until the light went into it, and is struck from then on: " + sun[0] + ", " + sun[1]);
                         Vec3 safe = spot.at(SAFE.x, SAFE.y, SAFE.z);
                         h.assertTrue(Lily.actor().position().distanceTo(safe.add(spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)).scale(AHEAD))) < .4, "She is clear of it: " + Lily.actor().position() + ", " + safe);
                         h.assertTrue(runner.position().distanceTo(safe) < 1.6, "and so is whoever ran: " + runner.position().distanceTo(safe));
@@ -245,13 +258,15 @@ public final class GirdersGameTests {
                 }
                 if (Leaving.ticks() >= 0 && !seen[2]) {
                     seen[2] = true;
-                    h.assertTrue(most[0] >= 8 && OldPeter.actor() != null, "They talked, and Peter is there: " + most[0]);
+                    h.assertTrue(most[0] >= 4 && OldPeter.actor() != null, "They talked, and Peter is there: " + most[0]);
                 }
                 if (seen[2] && Leaving.ticks() < 0) {
                     seen[3] = true;
                     long hour = server.overworld().getDayTime() % 24_000;
                     h.assertTrue(Reborn.at(server, Beat.BARN) && hour >= Leaving.DUSK && hour < Leaving.DUSK + 400, "They are at the barn, and it is dusk: " + Reborn.beat(server) + " at " + hour);
                     for (ServerPlayer p : List.of(runner, friend)) h.assertTrue(p.blockPosition().closerThan(barn.door(), 8), "at its door: " + p.position() + ", " + barn.door());
+                    h.assertTrue(BarnNight.playing() && OldPeter.actor() != null && OldPeter.actor().blockPosition().closerThan(BarnNight.doors(barn), 3), "with Peter, who has something to say about it");
+                    BarnNight.stop();
                     clean.run();
                     h.succeed();
                 }
@@ -284,13 +299,15 @@ public final class GirdersGameTests {
         try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
             for (boolean here : new boolean[] {true, false}) try (PeterTestSupport peter = new PeterTestSupport(server, here)) {
                 List<String> said = DialogueTestSupport.lines(Girders.script(h.getLevel(), spot, lily, p, p));
-                h.assertTrue(said.size() >= 9, "They talk: " + said.size());
+                h.assertTrue(said.size() >= 6, "They talk: " + said.size());
                 for (String l : said) {
                     String low = l.toLowerCase(java.util.Locale.ROOT);
                     h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= 330, l);
                     for (String no : List.of("flare", "endborn", "noonday", "sylar", "redshift")) h.assertTrue(!low.contains(no), "Not in the street: " + l);
                 }
-                h.assertTrue(said.stream().anyMatch(l -> l.contains("past the last lamp, in the wheat")), "Whoever says it, they are told where to go");
+                h.assertTrue(said.contains(Girders.HOW_LINE) && said.contains(Girders.LEAVE_LINE) == here, "Whoever skipped the film still hears what she says, and him: " + said);
+                h.assertTrue(said.stream().anyMatch(l -> l.contains(here ? "I've got a place. Stay behind me" : "past the last lamp, in the wheat")), "They are taken there, or with nobody to take them told where to go");
+                for (String l : said) for (String no : List.of("your light", "you did", "you hit", "you brought")) h.assertTrue(!l.toLowerCase(java.util.Locale.ROOT).contains(no), "Nobody says that it was theirs: " + l);
                 h.assertTrue(said.stream().anyMatch(l -> l.contains("Peter")) == here, "Peter is only where he fell");
             }
         } finally {

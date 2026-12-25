@@ -421,21 +421,26 @@ public final class ChartPainter {
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) on.px[y * w + x] = Ink.times(color, .9F + .14F * Ink.cloud(x, y, 80, seed) + .04F * (Ink.hash(x, y, seed) - .5F) - (y > h - 26 ? .08F * (y - h + 26) / 26 : 0));
         return on;
     }
-    /** The sun as it hangs up there now: cut from one side. */
+    /** What they saw from the ship's rail before they fell, drawn on their first night: a light going into the sun, and the cut it would leave. */
     private static Ink sun() {
         Ink on = paper(224, 216, 0xFFE8CB55, 63);
-        float cx = 112, cy = 92;
+        float cx = 120, cy = 92;
         for (int i = 0; i < 14; i++) {
             double a = i * Math.PI / 7 + .1;
+            // (It comes in where there would be a ray or two.)
+            if (Math.cos(a - Math.PI * 1.22) > .86) continue;
             float len = 14 + 9 * Ink.hash(i, 4, 64);
             on.line(cx + (float) Math.cos(a) * 53, cy + (float) Math.sin(a) * 53, cx + (float) Math.cos(a) * (53 + len), cy + (float) Math.sin(a) * (53 + len), 6, BLACK, .92F);
         }
         on.disc(cx, cy, 43, BLACK, .94F);
         // The cut, and what still falls out of it.
-        float[][] cut = {{71, 62}, {98, 84}, {92, 97}, {122, 108}, {118, 122}, {150, 138}};
+        float[][] cut = {{79, 62}, {106, 84}, {100, 97}, {130, 108}, {126, 122}, {158, 138}};
         for (int i = 1; i < cut.length; i++) on.line(cut[i - 1][0], cut[i - 1][1], cut[i][0], cut[i][1], 7.5F, 0xFFE8CB55, 1);
-        for (float[] d : new float[][]{{166, 150, 6}, {180, 160, 4.5F}, {176, 143, 3.5F}, {194, 172, 4}, {190, 152, 3}, {206, 182, 3}}) on.disc(d[0], d[1], d[2], BLACK, .92F);
-        Scrawl.middle(on, "NOT LONG", 98, 178, 24, 3.8F, 0xFF8C1712, .95F, .5F);
+        for (float[] d : new float[][]{{174, 146, 6}, {187, 154, 4.5F}, {184, 139, 3.5F}, {200, 160, 4}, {197, 146, 3}, {211, 166, 3}}) on.disc(d[0], d[1], d[2], BLACK, .92F);
+        // Strand on strand of it, from off the edge of the paper, as wide as the sun is and drawn in to a point.
+        for (int i = 0; i < 6; i++) on.line(2, 2 + i * 9, 80 + 2 * (i % 2), 58 + i * 2.2F, 3.4F - .35F * Math.abs(i - 2.5F), i == 2 || i == 3 ? 0xFF8C1712 : BLACK, .88F);
+        Scrawl.middle(on, "SEEN FROM THE RAIL", 104, 169, 12.5F, 2.2F, 0xFF1D1B22, .95F, .4F);
+        Scrawl.middle(on, "NOT LONG", 104, 186, 21, 3.5F, 0xFF8C1712, .95F, .5F);
         return on;
     }
     /** A clock face with both hands up, on squared paper. */

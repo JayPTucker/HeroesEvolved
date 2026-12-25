@@ -112,7 +112,7 @@ public final class FlareWatch extends SavedData {
         return watch.struck || watch.arrives > 0 || com.jayptucker.heroesevolved.reborn.Girders.struck() || com.jayptucker.heroesevolved.reborn.Reborn.from(server, com.jayptucker.heroesevolved.reborn.Beat.GIRDERS);
     }
     /** It has been, for good. */
-    static void strike(MinecraftServer server) { FlareWatch watch = get(server); watch.struck = true; watch.setDirty(); }
+    public static void strike(MinecraftServer server) { FlareWatch watch = get(server); watch.struck = true; watch.setDirty(); }
     /** The console: it hasn't been. */
     static void whole(MinecraftServer server) { FlareWatch watch = get(server); watch.struck = false; watch.waited = 0; watch.setDirty(); }
     /** Another {@code ticks} of somebody in the new world waiting for it: true once that is long enough. */

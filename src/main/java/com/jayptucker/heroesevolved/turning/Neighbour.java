@@ -397,7 +397,7 @@ public final class Neighbour {
             }
             if (missing) { worried(s, prompt, options); return; }
             if (!data.shown.contains(p.getUUID()) && photograph(p)) options.add(Dialogue.option("[Show him the photograph]", this::picture));
-            topic(options, stage == Stage.TURNED ? "How's the sky?" : "What's wrong with the sky?", then -> sky(then, stage));
+            topic(options, stage == Stage.TURNED || stage == Stage.QUIET ? "How's the sky?" : "What's wrong with the sky?", then -> sky(then, stage));
             var own = PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked());
             topic(options, "What do you make of people with powers?", then -> own.ifPresentOrElse(e -> {
                 then.say("People with...? I'd say they were rubbish, if you hadn't just done that in front of me. Do it again. Smaller.");
@@ -482,10 +482,15 @@ public final class Neighbour {
 
         private void sky(Dialogue.Script s, Stage stage) {
             switch (stage) {
+                case QUIET -> {
+                    s.say("Nothing! That's what's so annoying about it. It tore, you know. From there to there, all purple, and things came down out of it. Then it shut, and there isn't a mark on it. I've been over every inch.");
+                    s.say("So I draw it. Every night, in case it does it again, and the sun in the mornings, to keep my hand in. That's just a circle.");
+                    s.say("I wrote to the survey people about it. Three letters. I had one back, and all it said was weather. They've masts on half the hills round here. That's a great deal of mast, for weather.");
+                }
                 case SIGNS -> {
                     s.say("Oh, now. The lights, you mean? Aren't they lovely? They shouldn't be here at all. You want to be a thousand miles north for those.");
                     s.say("The planet's got a coat on. A field, like a magnet has, you can't see it. When something hits the coat, it glows. So something's hitting it, and I don't know what.");
-                    s.say("Then there's that cut on the sun. It came the night the sky tore, and I've drawn it every day since. My compass swings at noon, my radio hisses, and all my lamps go blue. Those are four readings and I can't make them add up to one thing.");
+                    s.say("Then there's that cut on the sun. I was up at the glass. I heard the bang, and I looked up, and I saw it go in! I've drawn it every day since. My compass swings at noon, my radio hisses, and all my lamps go blue. Those are four readings and I can't make them add up to one thing.");
                     s.say("I wrote to the survey people. Three letters. I had one back, and all it said was weather.");
                     s.say("They've masts on half the hills round here, all sending what they hear to some place they won't put on a map. That's a great deal of mast, for weather. If you ever found yourself in one of their huts with nothing to do but read... well. I'd be interested. That's all I'm saying.");
                 }
@@ -525,7 +530,8 @@ public final class Neighbour {
                                 }));
                     }),
                     Dialogue.option("You wouldn't believe me.", then -> {
-                        then.say("I've a cut on the sun, a compass that dances and a photograph I haven't taken, with my own writing on it. Try me.");
+                        then.say(FlareNews.stage(server) == Stage.QUIET ? "I've a sky that tore and hasn't a mark on it, a box of rocks that fall up and a photograph I haven't taken, with my own writing on it. Try me."
+                                : "I've a cut on the sun, a compass that dances and a photograph I haven't taken, with my own writing on it. Try me.");
                         after(then);
                     }));
         }

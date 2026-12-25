@@ -25,8 +25,8 @@ import java.util.List;
 import static com.jayptucker.heroesevolved.reborn.LeavingGeometry.*;
 
 /**
- * Out of town, on the screen of whoever runs ({@link LeavingGeometry}): Peter with his arms out and everyone going behind him, the
- * long street, the last lamp, one look back at two small figures under it, and the barn over the wheat. The server moves
+ * Out of town, on the screen of whoever runs ({@link LeavingGeometry}): Lily with her arms out and everyone going after Peter behind her, the
+ * long street, the last lamp, one look back at one small figure under it, and the barn over the wheat. The server moves
  * everyone; this is the lens, and where this player's own head turns.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -92,7 +92,7 @@ public final class LeavingFilm {
             }
             case STREET -> new Vec3[] {over(lead + 6.8, 2.1 - 1.2 * in, 1.75), over(lead - 1.6, 0, 1.25)};
             case LAMP -> new Vec3[] {over(11.2, 3.5, 2.3), over(Mth.clamp(lead - 1, -8, 6.5), .6, .2)};
-            case LOOK -> new Vec3[] {over(46 - 1.3 * in, .9, 2.1), over(THEY_START - 1.5, 0, 1.35)};
+            case LOOK -> new Vec3[] {over(46 - 1.3 * in, .9, 2.1), over(SHE_STANDS - 1.5, 0, 1.35)};
             default -> new Vec3[] {over(lead - 6.2, 1.6, 3.0), over(Math.min(lead + 9, way.length()), 0, 2.4)};
         };
     }
@@ -114,7 +114,7 @@ public final class LeavingFilm {
     private static @Nullable Vec3 looks(Player who, int t) {
         if (way == null || told == null || spot == null || where == null) return null;
         int i = place(who);
-        if (back(i, t)) return over(THEY_START, 0, 1.4);
+        if (back(i, t)) return over(SHE_STANDS, 0, 1.4);
         return who.getEyePosition().add(piece(t) == 0 ? spot.at(out(), 0, 0).subtract(spot.at(0, 0, 0)) : way.ahead(along(way, i, t, stops(i))));
     }
 }

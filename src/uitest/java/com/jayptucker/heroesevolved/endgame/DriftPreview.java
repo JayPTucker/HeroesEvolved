@@ -152,17 +152,14 @@ public final class DriftPreview {
                 PreviewQuiet.check("DRIFT_BURNT", ash == 0 && left == 25 && worn == 2 && sound == 0, "of 24 stacks " + ash + " are ash, " + left + " left with the sword; " + worn + " of 4 pieces of armor still on, " + sound + " of them sound");
             });
         }
-        // The struck sun over all of it.
-        if (LandfallClient.on() && LandfallClient.falling() && !sunSeen && LandfallClient.flare(0) > .12F) {
-            sunSeen = true;
-            PreviewQuiet.check("DRIFT_FALL_SUN", true, "the sun is the flaring one as they fall");
-        }
-        if (struck >= 0 && age == struck && !sunSeen) PreviewQuiet.check("DRIFT_FALL_SUN", false, "the sun was calm all the way down");
+        // A whole sun over all of it: the hole put them down a little before it was struck.
+        if (LandfallClient.on() && LandfallClient.falling() && com.jayptucker.heroesevolved.client.FlareClient.scarred()) sunSeen = true;
+        if (struck >= 0 && age == struck) PreviewQuiet.check("DRIFT_FALL_SUN", !sunSeen, "the sun is whole all the way down");
         // The volume's title, from above.
         float title = com.jayptucker.heroesevolved.client.newworld.VolumeTitle.t(0);
         for (int at : new int[]{15, 40, 70, 100, 130, 160, 200, 235, 259, 300, 350, 390, 425, 490}) if (title == at) capture = String.format(Locale.ROOT, "4b-title-%03d.png", at);
         if (title == 259) PreviewQuiet.check("DRIFT_TITLE", LandfallClient.on() && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "the volume's title, over them lying in their crater");
-        // Coming round, and then on their feet: the sun is still the struck one, with no countdown on.
+        // Coming round, and then on their feet: the sun is whole.
         int awake = struck < 0 ? -1 : age - struck - NewWorldGeometry.AFTER - com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE;
         for (int at : new int[]{60, 100, 130, 160}) if (awake == at) capture = String.format(Locale.ROOT, "4c-awake-%03d.png", at);
         if (struck >= 0 && age - struck >= up && age - struck < up + 12) {

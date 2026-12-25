@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.landfalls;
 
+import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.reborn.Reborn;
@@ -27,6 +28,9 @@ public final class LandfallBook {
 
     static final String FIRST = "LANDFALLS\n\nHalcyon Drift, at the wheel.\n\nThe others wait for you with their hands. I wait with a chart. I said I would have every one of you by name and by place, and I have never once been late.";
     static final String PETER = "The oldest mark on the sheet isn't one of yours. Forty-one years ago, alone, into standing wheat. The newspaper called it a star.\n\nThere was nothing left in him worth taking. We let him keep his shop.";
+    /** What she saw on the way here, years ago; and then whether it has come. (Whose it was she doesn't say, because she doesn't know.) */
+    static final String SEEN = "SEEN FROM THE RAIL\n\nBefore we fell: a light as wide as a world, going into this sun.\n\nWe came down years ahead of it. I put it on the sheet our first night here. ",
+            COMES = "I have told them when.", CAME = "I was right to the hour.";
     static final String FALLING = "There is one more.\n\nI have worked the sum four times and it comes out the same. Still falling. I don't have a name, or a day.\n\nI have left a place on the wall.";
     static final String LILY = "The girl with the lamp came to us by herself and asked what we were. Nobody has ever asked.\n\nShe has seen one of you run. She won't say which. We asked her nicely.";
     static final String APART = "KEEP THESE TWO APART\n\n%s\n%s\n\nI felt it from here, the first time those two touched hands. So did the First. Nothing has ever frightened it. That did.";
@@ -65,6 +69,7 @@ public final class LandfallBook {
         boolean story = Reborn.on(server);
         out.add(FIRST);
         if (Landfalls.field(server) != null) out.add(PETER);
+        out.add(SEEN + (FlareWatch.struck(server) ? CAME : COMES));
         ServerLevel world = NewWorld.world(server);
         BlockPos town = Landfalls.town(server);
         String aurora = "", sunborn = "";

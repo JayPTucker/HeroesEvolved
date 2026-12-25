@@ -14,8 +14,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 
 /**
- * The run out of town after the girders, in ticks and blocks: Peter in front of the street with his arms out, everyone running
- * behind him; down the main street; past the last lamp; one look back; into the wheat. Read by the server that moves everyone
+ * The run out of town after the girders, in ticks and blocks: Lily in front of the street with her arms out, and behind her Peter
+ * and everyone after him; down the main street; past the last lamp; one look back; into the wheat. Read by the server that moves everyone
  * ({@link Leaving}) and by the film ({@code client/reborn/LeavingFilm}). Each of its five pieces starts in the dark, and that is
  * when they are moved to where it starts.
  */
@@ -33,8 +33,11 @@ public final class LeavingGeometry {
     private static final double SHORT = 46;
     /** Whoever looks back runs this many ticks first, and turns round in this many. */
     public static final int RUNS_ON = 24, TURNS = 12;
-    /** Where Lily and Peter are on the street as somebody looks back, how fast they walk, and how far apart. */
-    public static final double THEY_START = -9, THEY_WALK = .055, APART = .62;
+    /** Where Lily is on the street as somebody looks back; how long into that she stands looking after them, and how fast she walks home then. */
+    public static final double SHE_STANDS = -9, SHE_WALKS = .055;
+    public static final int SHE_TURNS = 56;
+    /** How far in front of the first of them Peter runs, and how far across the way. */
+    public static final double LEADS = 2.5, HIS_LANE = -.45;
 
     private LeavingGeometry() {}
 
@@ -127,10 +130,9 @@ public final class LeavingGeometry {
 
     /** Which way along its front is out of town: 1 the way its drawing's x goes, -1 the other. */
     public static int out(Way way, Vec3 east) { return way.bend.subtract(way.lamp).dot(east) >= 0 ? 1 : -1; }
-    /** In its drawing: where Peter and Lily stand with the street before them, and the {@code i}th runner behind him at {@code t}. */
-    public static Vec3 peter(int out) { return new Vec3(15.1, 1, .9); }
-    public static Vec3 lily(int out) { return new Vec3(15.1 + 1.05 * out, 1, 1.7); }
-    private static Vec3 runs(int out, int i, float t) { return new Vec3(15.1 + out * (3.2 + PACE * Math.max(0, t) - behind(i) * .8), 1, -1.6 - lane(i)); }
+    /** In its drawing: where Lily stands with the street before her, and whoever is {@code behind} the first, in {@code lane}, at {@code t}. */
+    public static final Vec3 LILY = new Vec3(15.1, 1, .9);
+    private static Vec3 runs(int out, double behind, double lane, float t) { return new Vec3(15.1 + out * (3.2 + PACE * Math.max(0, t) - behind * .8), 1, -1.6 - lane); }
 
     // ------------------------------------------------------------------ where each of them is
 
@@ -138,11 +140,18 @@ public final class LeavingGeometry {
     public static int looks(int n) { return n > 1 ? 1 : 0; }
     /** Where the {@code i}th of {@code n} is at {@code t}: before the picture house at {@code spot}, and then along the way. */
     public static Vec3 place(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, int i, int n, float t) {
-        if (piece(t) == 0) {
-            Vec3 in = runs(out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0))), i, t), at = spot.at(in.x, in.y, in.z);
-            return new Vec3(at.x, top(world, at), at.z);
-        }
+        if (piece(t) == 0) return before(world, way, spot, behind(i), lane(i), t);
         double s = along(way, i, t, i == looks(n));
         return stood(world, way.at(s, lane(i, piece(t))), way.ahead(s));
+    }
+    /** Where Peter is at {@code t}: in front of all of them, the whole way. */
+    public static Vec3 peter(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, float t) {
+        if (piece(t) == 0) return before(world, way, spot, -LEADS, HIS_LANE, t);
+        double s = along(way, 0, t, false) + LEADS;
+        return stood(world, way.at(s, HIS_LANE), way.ahead(s));
+    }
+    private static Vec3 before(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, double behind, double lane, float t) {
+        Vec3 in = runs(out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0))), behind, lane, t), at = spot.at(in.x, in.y, in.z);
+        return new Vec3(at.x, top(world, at), at.z);
     }
 }
