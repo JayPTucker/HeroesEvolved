@@ -207,6 +207,10 @@ the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a
 the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
 cell pours in; lightning fills to half, for friends only; the chestplate needs its Nether Star; a charged set lengthens the
 stamina bar and strengthens powers but not plain weapons, and only with the chestplate charged) and `helix/TotalityGameTests` (what the armour is worth; whom Totality quiets and
-what it takes; what it costs; a boss shaking it off). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
+what it takes; what it costs; a boss shaking it off).
+
+The suits as worn are drawn by `py -3 tools/generate-suit-textures.py`, their icons by `tools/generate-item-icons.py` and the
+Fabricator by `tools/generate-machines.py`.
+
 `uitest/SuitPreview` photographs both suits up close from the front, back, side and at the head, the velocity suit in
 four dyes, and pieces worn alone and mixed (`-PsuitsOnly` stops after those).

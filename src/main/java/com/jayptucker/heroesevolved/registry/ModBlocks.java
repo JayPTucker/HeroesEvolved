@@ -84,12 +84,12 @@ public final class ModBlocks {
     /** Spins Regeneration blood into the Formula's catalyst. Built with Helixite. */
     public static final DeferredBlock<LabBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
             () -> new LabBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops()
-                    .sound(SoundType.METAL).lightLevel(state -> state.getValue(LabBlock.LIT) ? 5 : 0), true));
+                    .sound(SoundType.METAL).noOcclusion().lightLevel(state -> state.getValue(LabBlock.LIT) ? 5 : 0), true));
 
     /** A brewing-stand-style bench that turns saline, Helixite and catalyst into the Formula. */
     public static final DeferredBlock<LabBlock> SYNTHESIS_STATION = BLOCKS.register("synthesis_station",
             () -> new LabBlock(BlockBehaviour.Properties.of().strength(2.5F).requiresCorrectToolForDrops()
-                    .sound(SoundType.COPPER).lightLevel(state -> state.getValue(LabBlock.LIT) ? 7 : 2), false));
+                    .sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(LabBlock.LIT) ? 7 : 2), false));
 
     /** A two-block stasis pod: the bunker's sleepers wake in these, and players can build their own. */
     public static final DeferredBlock<com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock> CRYOCHAMBER = BLOCKS.register("cryochamber",
@@ -107,7 +107,7 @@ public final class ModBlocks {
     /** A pylon that burns Forge Energy to hold a sphere in which no power answers. See docs/ability-dampener.md. */
     public static final DeferredBlock<com.jayptucker.heroesevolved.dampener.AbilityDampenerBlock> ABILITY_DAMPENER = BLOCKS.register("ability_dampener",
             () -> new com.jayptucker.heroesevolved.dampener.AbilityDampenerBlock(BlockBehaviour.Properties.of().strength(4F, 8F)
-                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()
                     .lightLevel(state -> state.getValue(com.jayptucker.heroesevolved.dampener.AbilityDampenerBlock.ACTIVE) ? 6 : 0)));
 
     /** Burns Forge Energy to hold a wall round itself that only True Blue breaks. See docs/force-field.md. */

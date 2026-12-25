@@ -149,7 +149,8 @@ darkens side faces further: paint a white detail on a side brighter than the sam
 Draw every texture with a Python script (standard library only, deterministic). Run it with
 `py -3 tools/generate-suit-textures.py` on Windows (`python3` elsewhere); it writes the worn layers to
 `assets/heroesevolved/textures/models/armor/<name>_layer_1.png` (head, chest, boots), `_layer_2.png` (leggings) and
-their `_overlay` versions, and the item icons beside the other item textures. Never edit those PNGs by hand.
+their `_overlay` versions. The two suits' item icons are in `tools/generate-item-icons.py`: draw them last, from a photograph of the
+suit worn ([item-art.md](../../../docs/agents/item-art.md)). Never edit those PNGs by hand.
 For a dyeable set, register two `ArmorMaterial.Layer`s (`""` dyeable, `"_overlay"` not), give the
 items a default `DataComponents.DYED_COLOR`, tag them `minecraft:dyeable`, register an item color
 handler for layer 0, and paint the base in light grey with the trim and under-layer in the overlay. The overlay must be

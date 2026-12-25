@@ -208,6 +208,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the run order said. Fixed in the mod (`Shouts.dropEverything`), and `aNeighbourChattingWithHimStillRuns` stages the
   chat every time. To find such a cause, log the brain each few ticks in a throwaway test (activity, WALK_TARGET and
   its speed, INTERACTION_TARGET, navigation done) rather than lengthening waits.
+  `agreatmeteorcallsforhelpanditsvillageruns` (Starfall) had the first of those causes, the unloaded way out, and failed a
+  GitHub run until December 25, 2026. Staged on fresh ground 16 times it failed once and nearly failed twice more; with the
+  ground held (`LoadedGround.hold`) the target was seen within six ticks all 16 times.
   `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
   its target 38 blocks out: it spawned the target before its forced chunk existed. It now waits for the chunk to be
   entity-ticking, spawns the target then (again if anything removes it), allows 240 ticks and says which it waited for.

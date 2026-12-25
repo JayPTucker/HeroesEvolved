@@ -172,8 +172,9 @@ Helix Coil.
   `data/heroesevolved/data/guns/dampener_gun_data.json` and `dampener_sniper_data.json` (the Longshot's built-in scope
   is its `builtin_attachments`; its reach, speed times lifetime less a tick, must match `SNIPER_RANGE`).
 - `DampenerArt` draws the field, the shot, the hit, a dampened body's collar and the gun charging.
-- Textures: `java tools/GenerateDampenerTextures.java` (block and effect icon) and
-  `java tools/GenerateWeaponTextures.java` (the gun and its round).
+- Textures: `py -3 tools/generate-machines.py` (the machine), `py -3 tools/generate-item-icons.py` (its round, the cuffs and the
+  range upgrade), `java tools/GenerateDampenerTextures.java` (the effect's icon) and `java tools/GenerateWeaponTextures.java`
+  (the guns).
 - Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown; a real scoped Longshot shot
   dampens a pig 64 blocks away where the pistol's rounds fall short) and
   `GiftedMobGameTests.aDampenedRenegadesPowerStopsAllAtOnce`. Photographs (`uitest/DampenerPreview`, saved to

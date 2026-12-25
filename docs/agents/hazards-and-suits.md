@@ -177,8 +177,8 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   - **A generator can borrow another's helpers.** `generate-eclipse-armour-textures.py` loads `generate-suit-textures.py`
     with `importlib` and points its `SUITS_JAVA` at `EclipseArmourModels.java`, so `check_layout` checks the new model
     with no copy of the code.
-- **Textures:** `py -3 tools/generate-suit-textures.py` draws lead, the bench, the materials, both suits (worn at
-  128x64, and their 16x16 icons from character masks shaded by the outline) and the ember body.
+- **Textures:** `py -3 tools/generate-suit-textures.py` draws the lead ore, leaded glass, both suits as worn (128x64) and the ember body;
+  the bench, the materials and the suits' icons are in [item-art.md](item-art.md).
 
 - **Overexertion is a bound face effect, not a spray of blood.** `OverexertionArt` follows the living eye and view
   direction in the SOFT pass, with a small nose streak, sparse drops and eased ends; it hides in the owner's first
