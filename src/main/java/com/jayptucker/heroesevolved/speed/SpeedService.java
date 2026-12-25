@@ -886,12 +886,15 @@ public final class SpeedService {
                 && com.jayptucker.heroesevolved.flight.FlightSkillService.isFriend(p, owner))) return false;
         if (!(timeCatch || SpeedMovement.accelerating(p) && com.jayptucker.heroesevolved.time.ProjectileTimeService.isInFlight(shot))
                 || !Double.isFinite(com.jayptucker.heroesevolved.time.ProjectileCatchGeometry.hitDistanceSquared(p, shot, timeCatch))) return false;
+        // A hand on a shot hanging in stopped time can do more than catch it (time/HangingShots).
+        if (timeCatch && com.jayptucker.heroesevolved.time.HangingShots.touch(p, shot)) { CAUGHT.put(p.getUUID(), now + 4); return true; }
         Vec3 eye = p.getEyePosition();
         if (!PlayerEnergyService.tryConsume(p, 2)) return false;
         CAUGHT.put(p.getUUID(), now + 4);
         net.minecraft.world.item.ItemStack prize = ProjectilePickup.recover(shot);
         Vec3 at = shot.position();
         shot.discard();
+        if (timeCatch) com.jayptucker.heroesevolved.time.HangingShots.caught(p, at);
         if (!prize.isEmpty() && !p.getInventory().add(prize)) p.drop(prize, false);
         p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         ServerLevel level = p.serverLevel();

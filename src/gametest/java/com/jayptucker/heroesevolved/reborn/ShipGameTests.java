@@ -433,6 +433,8 @@ public final class ShipGameTests {
     private static BlockPos pod(Run run, int i) { BlockPos c = podCell(i); return run.world(c.getX(), c.getY(), c.getZ()); }
     private static Vec3 mark(Run run, int i) { Vec3 at = ShipGeometry.mark(i); return run.world(at.x, at.y, at.z); }
     private static int pods(Run run) { int n = 0; for (int i = 0; i < PODS; i++) if (run.level.getBlockState(pod(run, i)).getBlock() instanceof CryoChamberBlock) n++; return n; }
+    /** Whether every chunk with a pod in it has read who was in it: until then {@link ColdRoom#keep} leaves that pod for the next second. */
+    private static boolean awake(Run run) { for (int i = 0; i < PODS; i++) if (!run.level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pod(run, i)))) return false; return true; }
     private static AABB hold(Run run) { return run.box(FreighterGeometry.AFTER).inflate(2); }
     private static int lily(Run run) { return run.level.getEntitiesOfClass(StoryActorEntity.class, hold(run), a -> a.role() == Role.LILY).size(); }
     private static int men(Run run) { return run.level.getEntitiesOfClass(CivilianEntity.class, hold(run).inflate(60, 4, 4), c -> !c.isNoAi() && c.isAlive()).size(); }
@@ -512,6 +514,8 @@ public final class ShipGameTests {
                 try {
                     if (++at[1] > 3_000) throw new net.minecraft.gametest.framework.GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + ColdRoom.describe() + ", " + ColdRoom.glass(run) + ", Tomas " + Ship.tomas() + ", "
                             + aurora.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + sunborn.position().subtract(Vec3.atLowerCornerOf(run.corner)) + ", " + (Dialogue.of(aurora) == null ? "silence" : Dialogue.of(aurora).line()));
+                    // (Nobody is put behind the glass in a chunk whose own people haven't been read yet, and a busy machine takes its time over that.)
+                    if (at[0] == 0 && !awake(run)) return;
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); h.succeed(); }
                 } catch (RuntimeException | Error broken) { close(); throw broken; }

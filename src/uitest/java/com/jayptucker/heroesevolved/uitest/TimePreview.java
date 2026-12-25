@@ -105,7 +105,7 @@ public final class TimePreview {
             case 264 -> pending = "time-2-slow-clock.png";
             case 292 -> pending = "time-2-slow-dome.png";
             case 300 -> cast(mc, AbilitySlot.SECONDARY, true);
-            // Still World: the clock, then the frozen violet dome.
+            // Freeze: the clock, then the frozen violet dome.
             case 320 -> cast(mc, AbilitySlot.TERTIARY, false);
             case 322 -> pending = "time-3-stop-clock.png";
             case 350 -> pending = "time-3-stop-dome.png";

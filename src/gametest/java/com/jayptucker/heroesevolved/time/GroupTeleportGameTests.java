@@ -72,7 +72,7 @@ public final class GroupTeleportGameTests {
      * "Group Teleport" was what the HUD called Shift + Fold Space, but the fold took one creature touching you, and a
      * player only on your scoreboard team or crouching: a friend standing beside you in an ordinary world was left behind
      * (Trello). Now Shift folds up to three of the people you'd take along with you (SpaceTimeService.takes, the same
-     * question the anchor and Still World ask), each landing where they stood beside you; monsters, and creatures not
+     * question the anchor and Freeze ask), each landing where they stood beside you; monsters, and creatures not
      * touching you, stay.
      */
     @GameTest(template = "rewind_empty", batch = "time.group_teleport", timeoutTicks = 60)

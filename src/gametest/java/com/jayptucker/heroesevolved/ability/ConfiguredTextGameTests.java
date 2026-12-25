@@ -56,9 +56,9 @@ public final class ConfiguredTextGameTests {
             config.timeFieldRadius.set(32D);
             config.timeFieldPerceptionRadius.set(40D);
             String card = read("action.heroesevolved.time_slow.desc");
-            h.assertTrue(card.startsWith("Slow time within 32 blocks of the spot where you cast it") && !card.contains("128"),
+            h.assertTrue(card.startsWith("Tap: slow time within 32 blocks of the spot where you cast it") && !card.contains("128"),
                     "Between Seconds' card names the server's 32 blocks, not 128: " + card);
-            h.assertTrue(read("action.heroesevolved.time_stop.desc").startsWith("Stop time within 32 blocks"), "Still World's too");
+            h.assertTrue(read("action.heroesevolved.time_stop.desc").startsWith("Stop time within 32 blocks"), "Freeze's too");
             h.assertTrue(read("guide.heroesevolved.trouble.5", guideKeys()).contains("32 blocks in every direction"),
                     "and the Guide's help for someone caught in one");
             h.assertTrue(read("action.heroesevolved.superspeed_perception.desc").contains("within 40 blocks of where you started it")
@@ -66,7 +66,7 @@ public final class ConfiguredTextGameTests {
                     "Perception's card and its skill node name its own size");
 
             config.timeFieldReach.set(TimeFlow.Reach.SERVER);
-            h.assertTrue(read("action.heroesevolved.time_slow.desc").startsWith("Slow time across the whole server,"),
+            h.assertTrue(read("action.heroesevolved.time_slow.desc").startsWith("Tap: slow time across the whole server,"),
                     "A server-wide reach says so instead of a size");
             h.succeed();
         } finally {
@@ -118,7 +118,7 @@ public final class ConfiguredTextGameTests {
             config.timeSecondSelfSeconds.set(90);
             config.mobLevelScalingStrength.set(0.5D);
             config.staminaCostScale.set(2D);
-            h.assertTrue(read("action.heroesevolved.time_second_self.desc").contains("for 90 seconds"), "The Other You's time");
+            h.assertTrue(read("action.heroesevolved.time_second_self.desc").contains("for 45 seconds, or 90 seconds from Level 15"), "The Other You's time, half of it until Level 15");
             String growth = read("guide.heroesevolved.growth.9", guideKeys());
             h.assertTrue(growth.contains("at Level 10 it has 25% more health and hits 12.5% harder, at Level 20 50% more health and hits 25% harder"),
                     "Mob scaling at half strength: " + growth);

@@ -18,7 +18,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * a "Time fields" row that runs the same {@link AdminEvents} lines):
  * <ul>
  *     <li>{@code timefields list}: the settings and every running field (whose, how slow, where).</li>
- *     <li>{@code timefields slow|stop [player]}: a timed Between Seconds or Still World round a player, power or not.</li>
+ *     <li>{@code timefields slow|stop [player]}: a timed Between Seconds or Freeze round a player, power or not.</li>
  *     <li>{@code timefields end [player]}: ends a player's fields; {@code timefields endall} ends every one and sets off
  *     every blast bent time was holding or pacing ({@link TimeBlasts#release}).</li>
  *     <li>{@code timefields settings|reach area|server|radius <blocks>|perception <blocks>|catches always|pvp|never|defaults}:

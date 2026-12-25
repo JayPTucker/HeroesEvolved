@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.story.sylar.FrozenCityMoves.Move;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityMoves.Want;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.time.HangingCuts;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,8 +40,10 @@ public final class FrozenCityBlade {
     /** A cut left standing in stopped time: a lane that lands by itself. */
     static final class Waiting {
         final Vec3 a, b;
+        /** Its line in the air, steel, as the sword leaves them for whoever it belongs to ({@code time/HangingCuts}). */
+        final int cut;
         int left;
-        Waiting(Vec3 a, Vec3 b, int left) { this.a = a; this.b = b; this.left = left; }
+        Waiting(Vec3 a, Vec3 b, int left, int cut) { this.a = a; this.b = b; this.left = left; this.cut = cut; }
     }
 
     // ------------------------------------------------------------------
@@ -164,7 +167,15 @@ public final class FrozenCityBlade {
     private static void hang(Fight f, ServerPlayer p, double angle, int lands) {
         Vec3 mid = floor(f, p.position()), dir = new Vec3(Math.cos(angle), 0, Math.sin(angle)).scale(SECOND_LENGTH / 2);
         Vec3 a = mid.subtract(dir), b = mid.add(dir);
-        f.waiting.add(new Waiting(a, b, lands));
+        // The edge itself, hanging over the lane it is going to land in: in low, out at the shoulder, bowed the way an arm brings it round.
+        Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize();
+        List<Vec3> inner = new ArrayList<>(), tip = new ArrayList<>();
+        for (int i = 0; i <= 12; i++) {
+            double k = i / 12.0, bow = Math.sin(k * Math.PI) * SECOND_WIDTH * 0.8;
+            Vec3 at = a.lerp(b, k).add(side.scale(bow - SECOND_WIDTH * 0.4)).add(0, 0.6 + 0.9 * k, 0);
+            inner.add(at); tip.add(at.add(side.scale(0.1)).add(0, 0.38, 0));
+        }
+        f.waiting.add(new Waiting(a, b, lands, HangingCuts.left(f.level, f.sylar, inner, tip)));
         SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST_MARK, a, b, (float) SECOND_WIDTH, f.sylar, 0, SECOND + lands);
         Telegraphs.lane(f.level, a, b, SECOND_WIDTH, lands);
     }
@@ -175,6 +186,7 @@ public final class FrozenCityBlade {
             if (--w.left > 0) continue;
             f.waiting.remove(w);
             SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_THRUST, w.a, w.b, 1, null, 0, SECOND);
+            HangingCuts.lands(f.level, w.a, f.sylar, w.cut);
             Vec3 mid = w.a.lerp(w.b, 0.5);
             for (LivingEntity foe : f.foes(mid, SECOND_LENGTH / 2 + 1))
                 if (Math.abs(foe.getY() - mid.y) < 2.5 && Duel.off(foe.position(), w.a, w.b) <= SECOND_WIDTH + foe.getBbWidth() / 2)

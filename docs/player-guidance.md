@@ -147,6 +147,8 @@ Low-stamina advice waits until you can safely read it.
 If you fight with a style or fly, a note explains the **Movement** key: hold it (Left Alt unless you rebind it) and
 press Strafe Left, Strafe Right or Back to dodge, Barrel Roll or backflip. These used to be triple and double taps.
 A Worldwalker gets two more: one with their first open seam, and one when the hilt of Hiro's sword answers them.
+A Space-Time user gets three: one with the first second they take (what it's for), one with the first cut Hiro's sword leaves hanging (put
+it away to land them), and one when the thirteenth mark lights (the two keys, and what it costs).
 A Redshift gets one with their first late images: where they stop is the aim, and what holding Dead Stop does.
 A Heavyweight gets two of their own: one with the first thing they lift (what it weighs is in every blow until they throw it), and
 one when every place is full (what pressing Take Hold and Hurl together does, and what it costs).

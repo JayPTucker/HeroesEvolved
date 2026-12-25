@@ -50,7 +50,7 @@ final class CompassLabels {
 
     private final CompassTree c;
     private final Font font;
-    private final List<Box> solid = new ArrayList<>(), bars = new ArrayList<>();
+    private final List<Box> solid = new ArrayList<>(), bars = new ArrayList<>(), lines;
     private final List<List<Spot>> spots = new ArrayList<>();
     private int[] at;
 
@@ -61,6 +61,7 @@ final class CompassLabels {
         solid.add(c.heart());
         for (Place p : places) for (Place o : places) if (p.node().id().equals(o.node().rival()) && o.index() > p.index())
             bars.add(new Box(Math.min(p.x(), o.x()) - 1, Math.min(p.y(), o.y()) - 1, Math.abs(p.x() - o.x()) + 2, Math.abs(p.y() - o.y()) + 2));
+        lines = c.lines(places);
         for (int i = 0; i < places.size(); i++) spots.add(around(places.get(i), i, places));
         for (int b = 0; b < branches.size(); b++) spots.add(ends(b, branches.get(b), longestUnder.get(b), places));
         settle();
@@ -153,6 +154,7 @@ final class CompassLabels {
             Box wide = roomy(s.box);
             for (int i = 0; i < solid.size(); i++) if (i != own) cost += hard(wide.over(solid.get(i)));
             for (Box bar : bars) cost += Math.min(3, s.box.over(bar) * .2F);
+            for (Box line : lines) if (s.box.over(line) > 0) cost += 12;
             out.add(new Spot(s.side, s.lines, s.box, cost));
         }
         // A page too small for any of them: take the first as it is, and say so.

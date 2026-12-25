@@ -152,6 +152,8 @@ final class RemadeScenes {
         s.add(new Scene("b03-beat-first", FIRST).with(20).hud().set(heard(0, 5, 2, 7)).shoot(2, 6, 10, 14, 18, 22));
         for (boolean night : new boolean[] {false, true}) s.add(new Scene(night ? "b05-opened-night" : "b04-opened", foeward).time(night ? NIGHT : NOON).with(20).set(heard(0, 5)).each(0, 90, p -> VibePreviewLink.onBeat(p, ACTORS.getFirst(), q -> VibePreviewLink.press(q, blast, Press.TAP)))
                 .each(1, 91, p -> { VibePreviewLink.release(p, blast); com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p); }).shoot(6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 80, 90));
+        // Missed Beat: a friend takes its second, and the ring rests closed until it has its time back.
+        s.add(new Scene("b06-missed-beat", foeward).with(20).set(heard(0, 5)).at(6, p -> com.jayptucker.heroesevolved.time.TimePreviewLink.held(p, (net.minecraft.world.entity.LivingEntity) ACTORS.getFirst())).shoot(4, 10, 14, 18, 22, 28, 34, 40));
         // Vibe Blast.
         s.add(vibe("c01-blast", SIDE, blast, Press.TAP, 1).set(heard(0, 7)).shoot(1, 2, 3, 5, 7, 10));
         s.add(bands(vibe("c02-stream", SIDE, blast, Press.TAP, 44).time(DUSK), 5).set(heard(0, 7)).shoot(8, 16, 28, 40, 47));

@@ -286,7 +286,7 @@ public final class ClientModsCheck {
 
     /**
      * Discord, December 2026: ragdolls ignored slowed time. Run on a superflat world by a Space-Time player
-     * (tools/modpack-check.py --ragdoll-time). A ragdoll hung nine blocks up must hang still in Still World; in Between
+     * (tools/modpack-check.py --ragdoll-time). A ragdoll hung nine blocks up must hang still in Freeze; in Between
      * Seconds (twenty times slower) it must fall with 1/400 of its free acceleration (it moves at 1/20 of its own speed
      * and its own clock runs 1/20 as fast), and once time runs again it falls freely: the control, since a ragdoll stuck
      * for any other reason passes the first two. Speeds are the torso's, from Sable; its height alone misleads while the
@@ -315,7 +315,7 @@ public final class ClientModsCheck {
         if (timedRagdoll == null) return;
         // A field that ends at once leaves the rest proving nothing: say why it ended.
         if (t == 2 && !com.jayptucker.heroesevolved.time.TimeStopService.hasActiveField(p))
-            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL Still World ended at once: wields="
+            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL Freeze ended at once: wields="
                     + com.jayptucker.heroesevolved.time.SpaceTimeService.wields(p)
                     + " totality=" + com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(p)
                     + " frozen=" + com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(p));

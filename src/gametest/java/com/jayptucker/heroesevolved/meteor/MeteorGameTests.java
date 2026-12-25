@@ -408,7 +408,7 @@ public final class MeteorGameTests {
     }
 
     /**
-     * Stopped time round its body holds it where it is. Checked within one tick: Still World ends a field whose owner is
+     * Stopped time round its body holds it where it is. Checked within one tick: Freeze ends a field whose owner is
      * not in the player list on the next server tick, and a game test's player is not.
      */
     @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.hold")

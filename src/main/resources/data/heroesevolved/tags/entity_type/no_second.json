@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:armor_stand",
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:shulker",
+    "heroesevolved:shape_decoy"
+  ]
+}

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class SlowTimeArt {
     private static final float[] AIR = Canvas.rgb(0xC9D8EE), CORE = Canvas.rgb(0xF4F8FF), HALO = Canvas.rgb(0x8FA6C8),
-            SHADE = Canvas.rgb(0x5A6478), ICE = Canvas.rgb(0xA996FF), ICE_CORE = Canvas.rgb(0xE6DCFF), ICE_HALO = Canvas.rgb(0x6A4FD8);
+            SHADE = Canvas.rgb(0x5A6478), ICE = TimeShapes.VIOLET, ICE_CORE = TimeShapes.ICE, ICE_HALO = TimeShapes.DEEP;
 
     private SlowTimeArt() {}
 

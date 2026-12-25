@@ -16,7 +16,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Stopped time as everyone in it hears it (the user's own {@code sfx_time_stop}, December 2026,
  * {@code sounds/ability/time_stop.ogg}, 83.6 s): it starts the moment time stops and plays once, for whoever holds the
  * field, whoever moves in it and whoever it freezes alike, and the whole server when time's reach is server-wide. It
- * follows {@link ClientTimeFlow#stopped}. It outlasts any Still World a full bar can pay for; if time runs again first,
+ * follows {@link ClientTimeFlow#stopped}. It outlasts any Freeze a full bar can pay for; if time runs again first,
  * it fades away under the stop cue ({@code time_slow_stop}, still played by the server as time stops and starts).
  * Slowed time has its own sounds ({@link TimeSlowLoop}).
  */

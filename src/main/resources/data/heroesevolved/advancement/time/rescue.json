@@ -4,7 +4,7 @@
       "id": "minecraft:clock"
     },
     "title": "No One Left Behind",
-    "description": "Carry someone through Fold Space or share Still World by touch.",
+    "description": "Carry someone through Fold Space or share Freeze by touch.",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,

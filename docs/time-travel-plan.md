@@ -643,7 +643,7 @@ screaming in Noah's arms, Odessa's people along the walls.
 - **They kneel at the breach.** Their stamina drains the whole time, every power they use comes out of the same bar,
   and standing up to fight costs more.
 - **A full bar holds about a minute and a half on its own;** the fighters buy the rest (each stagger gives some back).
-  It needs its own drain, slower than Still World's (which holds 8 to 19 seconds on a full bar), set in
+  It needs its own drain, slower than Freeze's (which holds 8 to 19 seconds on a full bar), set in
   `tools/balance.py`.
 - **Their grip shows in the frozen blast.** Each time it slips, the wall of dust and the fireball over ground zero
   shudder and lurch forward a little, and everything hanging in the air trembles. Late in a long fight the dust has
@@ -904,7 +904,7 @@ In the dialogue box with his portrait, each line moving on by itself or clicked 
 
 - **A thread of light** (the Last Day's guide) leads everyone back to the breach, where Peter is frozen on his knees,
   the wound through him.
-- **The holder, barely standing,** right-clicks Peter, and the stopped time's touch brings him in, as Still World
+- **The holder, barely standing,** right-clicks Peter, and the stopped time's touch brings him in, as Freeze
   brings a companion in. Once Sylar is gone the hold stops draining, but the holder walks slowly and their view swims.
 - **The dialogue box,** with Peter's worn portrait. The Space-Time owner leads and picks the replies; everyone else
   hears it. Peter met them minutes earlier in his own life (the awakening's second act, *"Did you save the guy down the
@@ -1323,7 +1323,7 @@ answers", 3.)
 | The frozen frame | The vision's first act: the Last Day film held at a fixed tick (`IntroScene.still`, `LastDayCinematic.drawn`) in `time_fracture` |
 | Rebuilding the city after a fight | `FractureCity.rebuild` |
 | Who is an ally | `team/Allies.allied` |
-| Stopping time and paying for it | `time/TimeStopService` (Still World), `energy/OverexertionService.drain` |
+| Stopping time and paying for it | `time/TimeStopService` (Freeze), `energy/OverexertionService.drain` |
 | A tap and a hold on one key | `time/TimeRewindDial` |
 | A quiet moment | `story/QuietMoment` |
 | The Vibe vision | `vibe/VibeVisions` (the out-of-body walk, the future's violet tint, a player's double) |

@@ -65,6 +65,7 @@ public final class HiroSwordItem extends SwordItem {
         lines.add(Component.translatable("item.heroesevolved.hiro_sword.lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         lines.add(Component.translatable("item.heroesevolved.hiro_sword.one").withStyle(ChatFormatting.DARK_GRAY));
         lines.add(Component.translatable("item.heroesevolved.hiro_sword.stamina", STAMINA).withStyle(ChatFormatting.LIGHT_PURPLE));
-        lines.add(Component.translatable("item.heroesevolved.hiro_sword.wayback").withStyle(ChatFormatting.LIGHT_PURPLE));
+        for (String line : new String[] {"hang", "moves", "needs", "wayback"})
+            lines.add(Component.translatable("item.heroesevolved.hiro_sword." + line).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

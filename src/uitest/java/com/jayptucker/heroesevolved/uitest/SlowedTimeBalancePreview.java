@@ -58,7 +58,7 @@ import java.util.function.Consumer;
 /**
  * Slowed time holding everything at one rate (flag {@code heroes.preview.slowbalance}): a guest wearing the clock under
  * their feet as it builds, from the side and close, a caught shooter's real TaCZ rounds crawling, the clock violet in
- * Still World, going when time runs again, and then the local player caught in another traveller's field, sprinting at
+ * Freeze, going when time runs again, and then the local player caught in another traveller's field, sprinting at
  * the field's rate on their own client. Shots go to {@code build/slowbalance-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -254,7 +254,7 @@ public final class SlowedTimeBalancePreview {
             });
             case 366 -> {
                 var clock = clock();
-                PreviewQuiet.check(TAG, clock != null && clock.stopped, "In Still World the guest's clock turns violet");
+                PreviewQuiet.check(TAG, clock != null && clock.stopped, "In Freeze the guest's clock turns violet");
                 capture = "07-still-world-clock.png";
             }
             case 370 -> camera(151.0, FLOOR + 1.5, 147.6, 151.0, FLOOR + 0.15, Z);

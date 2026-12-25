@@ -50,7 +50,7 @@ import java.util.function.Consumer;
 
 /**
  * Slowed and stopped time (flag {@code heroes.preview.slowtime}): dust and rain in Between Seconds, a time traveller's
- * blur, a lit creeper and its slow explosion, the rings shots leave in the air, Still World, time resuming, and a
+ * blur, a lit creeper and its slow explosion, the rings shots leave in the air, Freeze, time resuming, and a
  * speedster running through their own Perception. Shots go to {@code build/slowtime-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)

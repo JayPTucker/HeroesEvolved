@@ -10,11 +10,11 @@ import java.util.List;
 
 /**
  * Time fields' server settings changed in game: how far a field reaches (an area or the whole server), how big
- * Between Seconds, Still World and Perception are, and which players they catch. The admin console's "Time field
+ * Between Seconds, Freeze and Perception are, and which players they catch. The admin console's "Time field
  * settings" row and {@code /heroesevolved timefields reach|radius|perception|catches|defaults} both come here; each
  * change is written to the common config file at once, so it outlasts a restart.
  * <p>
- * Between Seconds and Still World read their size live, so a running one grows or shrinks with the setting; a running
+ * Between Seconds and Freeze read their size live, so a running one grows or shrinks with the setting; a running
  * Perception keeps the size it began with.
  */
 public final class TimeFieldSettings {
@@ -43,7 +43,7 @@ public final class TimeFieldSettings {
     /** The settings in a line, for the console's status and the commands. */
     public static String describe() {
         return "Reach: " + (TimeFlow.serverWide() ? "whole server" : "an area round where each field began")
-                + ". Between Seconds and Still World: " + Math.round(TimeFlow.radius()) + " blocks. Perception: "
+                + ". Between Seconds and Freeze: " + Math.round(TimeFlow.radius()) + " blocks. Perception: "
                 + Math.round(TimeFlow.perceptionRadius()) + " blocks" + (TimeFlow.serverWide() ? " (unused while server-wide)" : "")
                 + ". Catches players: " + label(catchesValue().get()) + ".";
     }
@@ -94,9 +94,9 @@ public final class TimeFieldSettings {
 
     public static String radius(double blocks) {
         double size = Math.clamp(blocks, 8, 256);
-        if (size == TimeFlow.radius()) return "Between Seconds and Still World are already " + Math.round(size) + " blocks.";
+        if (size == TimeFlow.radius()) return "Between Seconds and Freeze are already " + Math.round(size) + " blocks.";
         save(radiusValue(), size);
-        return "Between Seconds and Still World now reach " + Math.round(size) + " blocks, running ones too"
+        return "Between Seconds and Freeze now reach " + Math.round(size) + " blocks, running ones too"
                 + (TimeFlow.serverWide() ? " (once the reach is set back to an area)." : ".");
     }
 
