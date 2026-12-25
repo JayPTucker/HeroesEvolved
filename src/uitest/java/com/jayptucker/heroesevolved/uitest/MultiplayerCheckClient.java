@@ -257,9 +257,10 @@ public final class MultiplayerCheckClient {
         }
         // Space-Time's wheel (-PcheckOnly=time): once the stamina flags say Slowest of three is held, turn the wheel up once
         // through the game's own scroll handler; the server checks it came back as Slower.
-        if ("time".equals(System.getProperty("heroes.check.only", "")) && !timeWheeled
+        if ("time".equals(System.getProperty("heroes.check.only", "")) && !timeWheeled && mc.screen == null && mc.player != null
                 && com.jayptucker.heroesevolved.network.ClientStamina.timeSpeed() == 2 && com.jayptucker.heroesevolved.network.ClientStamina.timeSpeeds() == 3) {
             timeWheeled = true;
+            System.out.println("MULTIPLAYER_CHECK time: the client sees speed " + com.jayptucker.heroesevolved.network.ClientStamina.timeSpeed() + " of " + com.jayptucker.heroesevolved.network.ClientStamina.timeSpeeds() + " and turns the wheel");
             try {
                 var scroll = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
                 scroll.setAccessible(true);

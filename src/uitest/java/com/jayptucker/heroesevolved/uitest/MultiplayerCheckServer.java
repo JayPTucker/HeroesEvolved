@@ -458,6 +458,9 @@ public final class MultiplayerCheckServer {
                     com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false);
             if (com.jayptucker.heroesevolved.time.TimeSlowService.speed(p) != 2) fail("H at Level 15 did not start Slowest (" + result + ")");
         });
+        // The key comes up again: kept down on somebody, it would be them it held instead.
+        at(t + 13, "time slow release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p,
+                com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY)));
         // The client sees speed 2 of 3 and turns the wheel up once (MultiplayerCheckClient.timeWheel).
         at(t + 80, "time wheel", () -> {
             int speed = com.jayptucker.heroesevolved.time.TimeSlowService.speed(p);
@@ -475,12 +478,19 @@ public final class MultiplayerCheckServer {
             level.addFreshEntity(husk[0]);
             p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
         });
+        var stood = new net.minecraft.world.phys.Vec3[1];
         at(t + 100, "time trade press", () -> {
-            net.minecraft.world.phys.Vec3 stood = p.position();
+            stood[0] = p.position();
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, husk[0].getBoundingBox().getCenter());
             var result = com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
                     com.jayptucker.heroesevolved.ability.AbilitySlot.TERTIARY, false);
-            if (husk[0].position().distanceTo(stood) > .01) fail("Trade Places did not swap the player and the husk (" + result + ")");
+            if (result != com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS) fail("Trade Places was refused (" + result + ")");
+        });
+        // A tap trades as the key comes up (kept down, it is two of them who trade).
+        at(t + 103, "time trade release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p,
+                com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.TERTIARY)));
+        at(t + 108, "time traded", () -> {
+            if (husk[0].position().distanceTo(stood[0]) > .01) fail("Trade Places did not swap the player and the husk");
             else line("MULTIPLAYER_CHECK time: Trade Places swapped the player and the husk; the snap went to the client");
         });
         at(t + 130, "time done", () -> { if (husk[0] != null) husk[0].discard(); });
