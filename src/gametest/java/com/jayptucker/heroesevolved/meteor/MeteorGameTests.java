@@ -589,10 +589,16 @@ public final class MeteorGameTests {
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "meteor.great")
     public static void aGreatMeteorCallsForHelpAndItsVillageRuns(GameTestHelper helper) {
+        // They are sent 44 blocks out, past the arena's own chunks. With the way there not loaded yet the brain finds no
+        // path and drops the target before this test can see it (1 run in 16, and one full run on GitHub).
+        BlockPos middle = BlockPos.containing(floor(helper, 0, 0));
+        java.util.List<BlockPos> way = new java.util.ArrayList<>();
+        for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) way.add(middle.offset(cx * 16, 0, cz * 16));
+        com.jayptucker.heroesevolved.harness.LoadedGround.hold(helper, way.toArray(BlockPos[]::new));
         Villager v = EntityType.VILLAGER.create(helper.getLevel());
         v.moveTo(floor(helper, 2, 1));
         helper.getLevel().addFreshEntity(v);
-        Meteor m = Meteors.great(helper.getLevel(), BlockPos.containing(floor(helper, 0, 0)), 1200);
+        Meteor m = Meteors.great(helper.getLevel(), middle, 1200);
         // The run is a walk target set every five ticks, which the brain drops when it can't path: look over a window.
         boolean[] ran = new boolean[1];
         for (int t = 1; t <= 24; t++)
