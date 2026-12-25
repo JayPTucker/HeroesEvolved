@@ -14,7 +14,7 @@ Usage:
   python3 tools/rank-reward.py <spec.json>
 
 where spec.json is a list of entries:
-  [{"power": "time_manipulation", "perk": "time_manipulation_wider_seal", "move": "time_manipulation_stasis_seal",
+  [{"power": "cryokinesis", "perk": "cryokinesis_double_weave", "move": "cryokinesis_rime_loom",
     "rank": 3, "active": {"id": "...", "name": "...", "description": "...", "mechanic": "...", "energy": 22,
     "cooldown": 300, "icon": "minecraft:clock"}, "perk_description": "optional new wording"}]
 

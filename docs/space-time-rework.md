@@ -3,7 +3,8 @@
 A new design for [Space-Time Manipulation](space-time-manipulation.md), one of the old world's powers
 ([1.0-powers.md](1.0-powers.md)), and for what [Hiro's sword](relics.md#hiros-sword) does in its owner's hand. Designed
 December 24, 2026, because the user asked whether there was a lot to be done with it, "especially if they have Hiro's
-sword". **Not built.** Its moving sketches are `tools/effect-sketches/space-time-rework.html`.
+sword". The user approved it the same day, and **it is built.** This is the design it was built from; what players get, with its numbers, is
+[space-time-manipulation.md](space-time-manipulation.md). Its moving sketches are `tools/effect-sketches/space-time-rework.html`.
 
 **It belongs to the old world only,** and the story already sees to that: the black hole tears Space-Time out of its owner, and
 they wake in the new world with [Worldwalking](worldwalking.md) instead. It climbs to Level 20.
@@ -116,12 +117,15 @@ under every one of him. He learnt that from you. Two things here answer him:
 - **There's no second in a copy.** It was never alive to have one. Put your hand on each of him, and only one stops.
 - **Yours can go for his.** Send The Other You after a copy, and it keeps it busy.
 
-Nothing else about his fight changes.
+His sword does what yours does, too: in the frozen city, the three cuts he leaves standing are steel, hanging in the air until they land.
+
+**Everyone else who has Space-Time plays by the same rule.** Peter, and any gifted creature, takes your next second with a touch and spends what
+it has when it stops you. How hard Sylar's fights are doesn't change.
 
 ## The Thirteenth Hour (the overcharge)
 
-Fill the dial, take one more, and a thirteenth mark lights in the middle, where there isn't an hour. Press Between Seconds and
-Rewrite the Moment together to let it strike.
+Fill the dial, take one more, and a thirteenth mark lights in the middle, where there isn't an hour. With Hiro's sword in
+your hand, press Between Seconds and Rewrite the Moment together to let it strike.
 
 - **For 8 seconds, nothing moves unless you've stopped.** Everything within 48 blocks stands still for as long as you keep going: run,
   climb, fold, swing. **Stand still, and it all comes at you.** Whatever you did to them lands every time you do.
@@ -151,7 +155,7 @@ exactly what they do now.
 | 10 | **The Other You** | You step out of yourself, as now. Tap again to trade bodies | Feed it. Each second off your dial keeps it here five seconds more | It's already down there. It catches you | It keeps running. You don't. They go after the one that's running | A job, by what you look at, as now | It was standing there a second ago. It takes the blow, and hits back |
 
 - **The Other You opens at Level 10** and stays for half a minute. From Level 15 it stays the whole minute, as now.
-- **Rewrite the Moment opens at Level 3,** a level sooner than now, so every power's third move opens at the same time.
+- **Rewrite the Moment opens at Level 3,** so every power's third move opens at the same time.
 - **In a stopped world nobody has a second to take.** In a slowed one they have, and it's the easiest place to take it.
 
 ## Movement and fighting: A Second Early
@@ -226,7 +230,7 @@ Skills marked "now" are ones the power has today, fitted to the rule. Any earlie
 | 10 | **Singularity** | Signature | See "Signature" |
 | 14 | **Musical Chairs / Take My Place** | Evolution | See above |
 | 16 | **Later You / Night Shift** | Evolution | See above |
-| 18 | **Thousand Cuts** | Capstone | Fold Space at a sprint doesn't stop at three. It goes on for as long as there's somebody new, and they all feel it together |
+| 18 | **Thousand Cuts** | Capstone | Needs Hiro's sword. Fold Space at a sprint doesn't stop at three. It goes on for as long as there's somebody new, and they all feel it together |
 
 ### Historian (undoing, and hurrying)
 
@@ -311,22 +315,27 @@ Its three combos with friends stay as they are, and so does everything the old p
 **The old world, and nobody else.** Whoever has Space-Time today keeps it and gets this, up to Level 20. When the black hole takes it they
 wake as the Worldwalker. It's never in the new world's draw, and no quest there needs it.
 
-## Open for the user
+## What needs Hiro's sword
 
-Each has the answer I'd pick, and any of it is easy to change:
+The user asked that some of it does. Everything works without the sword except **its five cuts**, **the Thirteenth Hour**, **Thousand Cuts** and
+**Ten Paces**. Ten Past Ten works either way and is bigger with it.
 
-1. **Taking a second is the rule.** Should every touch do it, or only some moves? I'd say every touch: it's what makes this power play like
-   no other.
-2. **The sword's cuts wait until you put it away.** They hit once as you swing and once at the click. I'd keep both, so it's never worse
+## Chosen for the user
+
+Each is built as the answer given here, and any of it is easy to change:
+
+1. **Taking a second is the rule,** and every touch does it, not only some moves: it's what makes this power play like no other.
+2. **The sword's cuts wait until you put it away.** They hit once as you swing and once at the click, so it's never worse
    than an ordinary sword.
-3. **Only Space-Time's owner gets that.** Anyone else holding it has a very good sword. I'd leave it so.
-4. **Players can be robbed** of half a second where PvP is on. I'd keep it, that short.
+3. **Only Space-Time's owner gets that.** Anyone else holding it has a very good sword.
+4. **Players can be robbed** of half a second where PvP is on, and no more.
 5. **Sylar's copies have no second to take,** so touching them tells you which one is him. It makes his copies a little easier for whoever has
-   this power. I'd keep it: he stole the trick from them.
+   this power: he stole the trick from them.
 6. **The Other You at Level 10** instead of 15, for half a minute.
-7. **The names:** the dial, The Thirteenth Hour, A Second Early, Not There, and the sword's five cuts.
+7. **Which of it needs Hiro's sword:** the list above.
+8. **The names:** the dial, The Thirteenth Hour, A Second Early, Not There, and the sword's five cuts.
 
-## For agents (when building)
+## For agents (how it was meant to be built)
 
 - It isn't one of the new world's powers: `NewPowers.is` says no to it, and `newpower/Remade` (from the Electrokinesis and Vibe reworks) says
   which old powers use the kit. Add it there.

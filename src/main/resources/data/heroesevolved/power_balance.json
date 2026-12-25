@@ -1038,7 +1038,7 @@
     "base_cooldown": 1800,
     "drain": 12,
     "role": "heavy",
-    "note": "Freeze (Still World), Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
+    "note": "Freeze, Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
   },
   {
     "power": "time_manipulation",

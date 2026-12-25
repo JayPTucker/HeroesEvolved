@@ -168,6 +168,18 @@ public final class HangingCuts {
         leave(p, Kind.STAND, inner, tip);
     }
 
+    /** Somebody else's sword leaves one (Sylar's, in the frozen city): only what is seen. Whose fight it is says what it does, and when it lands. */
+    public static int left(ServerLevel level, LivingEntity by, List<Vec3> inner, List<Vec3> tip) {
+        int id = ++ids;
+        PacketDistributor.sendToPlayersNear(level, null, by.getX(), by.getY(), by.getZ(), 160,
+                new HangingCutsPayload(by.getId(), HangingCutsPayload.HANG, List.of(new HangingCutsPayload.Line(id, Kind.FOLD.ordinal(), inner, tip))));
+        return id;
+    }
+    /** That one lands ({@link #left}). */
+    public static void lands(ServerLevel level, Vec3 at, LivingEntity by, int id) {
+        PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 160,
+                new HangingCutsPayload(by.getId(), HangingCutsPayload.LAND, List.of(new HangingCutsPayload.Line(id, 0, List.of(), List.of()))));
+    }
     /** A cut at a place of its own (Ten Past Ten, which says itself what it does to whom): hangs and lands with the rest, and weighs nothing. */
     static void given(ServerPlayer p, Vec3 feet, float yaw, ArmPose pose) {
         List<Vec3> inner = new ArrayList<>(), tip = new ArrayList<>();

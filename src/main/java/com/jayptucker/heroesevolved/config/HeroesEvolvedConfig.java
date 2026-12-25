@@ -965,14 +965,14 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("slowDurationSeconds", 10, 1, 60);
 
                 timeFieldReach = builder
-                        .comment("How far slowing or stopping time reaches (Between Seconds, Still World, a speedster's Perception).",
+                        .comment("How far slowing or stopping time reaches (Between Seconds, Freeze, a speedster's Perception).",
                                 "AREA: a field of fieldRadius (perceptionRadius for Perception) round the spot where it was started,",
                                 "which stays there until the power ends. Anyone who walks into it is caught too.",
                                 "SERVER: every entity and player on the server, in every dimension.")
                         .defineEnum("fieldReach", com.jayptucker.heroesevolved.time.TimeFlow.Reach.AREA);
 
                 timeFieldRadius = builder
-                        .comment("Radius, in blocks across the ground, of Between Seconds and Still World when fieldReach is AREA.",
+                        .comment("Radius, in blocks across the ground, of Between Seconds and Freeze when fieldReach is AREA.",
                                 "A field reaches from the bottom of the world to the top.")
                         .defineInRange("fieldRadius", 128.0D, 8.0D, 256.0D);
 

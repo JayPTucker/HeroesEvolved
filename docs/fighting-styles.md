@@ -57,6 +57,19 @@ Every strike goes past: you never stand in front of a foe trading blows.
 | **Late** (any direction) | You were already up to 5 blocks away. The blow lands on your light. |
 | **Counter** | The image they hit turns teal and runs through them to you. |
 
+## A Second Early (Space-Time)
+
+The old world's quietest style: no wind-up, no follow-through, one exact movement stopped dead. You hit people who aren't there to see it.
+
+| Move | What happens |
+| --- | --- |
+| **Two Fingers** (lead) | On the breastbone, and its next second is yours: it stands still for it. |
+| **Round It** (rear) | Unhurried, round to the side of somebody standing still, and a palm put exactly where you want it. |
+| **Snap** (finisher) | You snap your fingers. Every second you're holding within 12 blocks ends, and everything that was waiting in it lands. |
+| **Behind the Knee** (low) | Two fingers, and it goes down where it stands. |
+| **Not There** (any direction) | You aren't, for a moment, and then you're 4 blocks off. With Hiro's sword it leaves a cut where you were. |
+| **Counter** | The blow you slipped is still hanging in the air. Your next hit turns it round, 8 damage at most. |
+
 ## Lodestone (Aurora)
 
 Fists and kicks with the field behind them: the hands draw foes in and the feet send them away.

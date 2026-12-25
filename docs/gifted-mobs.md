@@ -151,7 +151,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Induced Radioactivity | radiant heat, gamma lance | meltdown pulse (a long, loud charge: hit it to break it) |
 | Quake | ground pound, shockwave | fault line |
 | Superspeed | blitz (a flurry of blows), lightning throw | whirlwind |
-| Space-Time | fold behind you, slow time | still moment (you stop; it walks round and strikes) |
+| Space-Time | fold behind you (its hand takes your next second: you stand still for most of one), slow time | still moment (you stop; it walks round you with a touch from each side, and both land at once when time goes on) |
 | Sonic Resonance | scream, burst | crescendo |
 | Flight | dive, gale | skyburst (dashes through you) |
 | Telepathy | dominate (monsters turn on you; a guardian turns monsters on each other), mind spike | mind crush |

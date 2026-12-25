@@ -162,7 +162,7 @@ free. Other costs round up to at least one.
 | Telekinesis | Vector Lance | Gravity Well | Vector Step |
 | Telepathy | Psychic Silence | Shared Focus | Terror Pulse |
 | Regeneration | Cauterize | Adrenal Rush | Transfusion |
-| Space-Time Manipulation | Selective Stasis | Spatial Anchor | Second Chance |
+| Space-Time Manipulation | Stasis Seal | Spatial Anchor | Fast Forward |
 | Radiation | Gamma Lance | Lead Skin | Decontaminate |
 | Sonic Resonance | Focused Shriek | Dissonant Wave | Resonant Guard |
 | Superspeed | Reflex Focus | Momentum Strike | Slipstream Rescue |

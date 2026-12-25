@@ -21,6 +21,7 @@ from the old world's styles.
 | Shadowboxing (Shade) | you box with their shadow; the fist stops short and the head snaps round | `shade/ShadowboxingStyle` |
 | Willow style (Overgrowth) | it bends, waits, and comes back; the feet stay where they were put | `overgrowth/WillowStyle` |
 | Open Hand (Entropy) | every strike is a touch, never a fist; it steps toward the blade | `entropy/OpenHandStyle` |
+| A Second Early (Space-Time, reworked) | no wind-up and no follow-through; every strike takes a second, and the last one ends them all | `time/TimeCombat` |
 
 What they share, and a new one needs:
 

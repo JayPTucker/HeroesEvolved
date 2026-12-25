@@ -304,7 +304,7 @@ public final class NewPowerSweepGameTests {
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
                 || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")
-                || pose.name().startsWith("OG_") || pose.name().startsWith("ELECTRO_")) {
+                || pose.name().startsWith("OG_") || pose.name().startsWith("ELECTRO_") || pose.name().startsWith("TIME_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

@@ -7,7 +7,7 @@ shapes follow [SKILL.md](../SKILL.md) (wind-up, strike, hold), and the sizes com
 
 **These are 2.0's powers, and they are the standard.** The old world's powers aren't here on purpose: how they moved is
 nobody's model any more ([1.0-powers.md](../../../../docs/agents/1.0-powers.md)). One that is reworked gets a new row,
-written from nothing beside these.
+written from nothing beside these (Space-Time).
 
 **A new power's row starts as a proposal, not a decision:** show the user the row, with moving sketches of three or four of
 its moves, before building it. When they choose something different, change the row: it becomes the power's rule.
@@ -22,6 +22,7 @@ its moves, before building it. When they choose something different, change the 
 | Shade | 57 | a shadow puppeteer, and a boxer who fights from below | the **hand near the ground**: what it does, the shadow does a tick sooner | low, one knee folded, the hand palm-up by the floor → the fingers open and the waist turns under it → a small flick shuts it. The shadow gets there first and the body follows it: `ShadeOutline.take(…, ahead)` draws the shadow a tick or two further on in the gesture |
 | Overgrowth | 51 | a gardener with a tree's back | the **feet**, which stay put, then the hips, the back, the arm, and the hand last of all | loose, weight on one leg, moving a little as if there were wind. Seeds go underarm from the hip; a vine is a long lean out through the open hand, and the pull comes from the back; a dodge goes over like a branch, waits one beat and comes back faster; picking closes both hands and pulls up to the chest, head back |
 | Entropy | 56 | somebody with all the time there is; the hand always open | the **weight** coming over the arm, never the arm by itself | loose and a little stooped, palms out → the hand arrives, and stays a moment too long → lifted off, never pulled. The knock is short and from close; the lean puts everything behind straight arms; only the dodge is quick |
+| Space-Time (reworked) | 32 | somebody with all the time in the world, who spends none of it | a **half step**, the foot under the hand, the whole side turned with it | very straight, one thumb on the other wrist → one exact movement, there within two ticks, no wind-up at all → stopped dead, the arm still out, while the world does the moving. The take is two fingers with no push in them; the turn bows the head over something small being wound; the hold draws both fists in, shaking, then dead still; the sword goes hips, arm, edge, and is put away slower than it was drawn |
 | Duplication (designed) | | | | its plan: [2.0-plan.md](../../../../docs/2.0-plan.md), section 5. Propose the row before building |
 | Mirage (designed) | | | | the same |
 
@@ -40,6 +41,8 @@ Check each pair side by side in one strip. If the silhouettes match, one of them
 | Overgrowth and Entropy (both open-handed) | Overgrowth **pulls**, from the back, up to the chest; Entropy **never pulls**: it arrives, stays, is lifted off |
 | Shade and Entropy (both quiet) | Shade is **low**, eyes on the ground, one sharp flick; Entropy is **upright**, stooped, slow, eyes on its hand |
 | Heavyweight and Entropy (both lean in) | Heavyweight drives **one shoulder** from the back foot; Entropy leans on **two straight arms** with the head down |
+| Space-Time and Entropy (both a touch, both unhurried) | Space-Time is **upright**, side-on, and is there at once; Entropy leans its weight in slowly and stays too long |
+| Space-Time and Redshift (both gone before you see it) | Redshift's body is **still travelling** when the picture stops; Space-Time's never was: it is standing, finished |
 | Redshift's and Overgrowth's dodges | Redshift is **already gone**, tipped and turned; Overgrowth **bends where it stands** and comes back |
 | Aurora's and Sunborn's kicks | each has its own legs: the crescent goes low across and up and out along its own arc. A borrowed kick made two powers look the same |
 

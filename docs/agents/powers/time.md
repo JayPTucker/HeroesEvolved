@@ -1,42 +1,91 @@
 # Space-Time and bent time: notes for agents
 
-Space-Time Manipulation (`time/`, `TimeArt`), the time veil, the mob clock and slowed time as thick air (`time/TimeFlow`, `client/ClientTimeFlow`, `SlowTimeEffects`). Any power that stops, slows or rewinds anything goes through the rules here. What the player sees: [space-time-manipulation.md](../../space-time-manipulation.md).
+Space-Time Manipulation (`time/`), the time veil, the mob clock and slowed time as thick air (`time/TimeFlow`, `client/ClientTimeFlow`,
+`SlowTimeEffects`). Any power that stops, slows or rewinds anything goes through the rules here. What the player sees:
+[space-time-manipulation.md](../../space-time-manipulation.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-A rework of the whole power and of Hiro's sword is designed but not built, and waits for the user's review:
-[space-time-rework.md](../../space-time-rework.md) (its last section is for whoever builds it).
+The power and Hiro's sword were made again in December 2026, to 2.0's standard and on its kit. The next section is how it is put
+together; the design is [space-time-rework.md](../../space-time-rework.md). The sections after it are the systems it stands on, which
+kept their rules.
 
-## How the body moves (December 4, 2026, on the shared rig)
+## How it is put together (the rework, December 2026)
 
-- **`time/TimeMotion`** bends all 16 gestures. A precise conductor, in the hands, exact: the body turns slowly
-  against the gesture, one crisp movement is stopped dead, and after it the body is held exactly still while the world
-  moves. Unlike Telepathy there is no breath and no sway once it stops: the stillness is the point. Families: the wrist
-  (snap, wind, turn, recall: a watch held at the chest, the head bowed over it), the hand thrown at the world (halt,
-  plant, throw, crush, blink), the blade (draw, cut) and holding time itself (still, frame).
-- **The arms read the same constants:** every `smooth(age / n)` in `PowerArmPoses.time` and the TIME cases of
-  `FirstPersonArmGeometry` became `move(age, from, to, Ease)` on `TimeMotion`'s beats.
-- **Shared poses became its own:** `ONE_HAND` became `TIME_BLINK` (Blink, the group fold in the intro) and
-  `TIME_CRUSH` (Singularity: reached out, the fingers close on the point); `TEMPLE` became `TIME_STILL` (Still World
-  and Between Seconds: drawn in and clenched, shaking, then locked dead still) and `TIME_WIND` (Rewind). The blade's
-  draw is `TIME_DRAW` (its return, `TIME_CUT`, went with the finishers in December 2026). Stasis Seal frames its point with `TIME_FRAME`. The Other You (December 2026) tears itself
-  out with `TIME_SPLIT`: a palm pressed to the chest, shaking (`PRESSED_IN` to `SHUDDERED`), then the arm swept out
-  and the body snapped open at `TORN`, held to `TORN_HELD`, square again by `SPLIT_DONE`.
-- **`ONE_HAND` is gone from `ArmPose`:** Space-Time was the last power to show it. `ArmPosePayload.clear` now sends a
-  zero-length `TWO_HANDS`, which drops any pose just the same.
-- **The way back's hold** (December 2026) kneels with `TIME_KNEEL` (sagging, then dropped onto the knee at `DROPPED`,
-  settled by `KNELT`), holds with `TIME_KNELT` (dead still) and slips with `TIME_SLIP` (pitched forward onto the free
-  hand by `SLIPPED`, shaking until `CAUGHT`, back on the knee by `SLIP_DONE`). Players have no knees, so the kneel is a
+It is an old-world power on the new powers' kit ([new-powers.md](../new-powers.md)): `newpower/Remade` lists it, `NewPowers.is` says no.
+**One rule: touch a foe and take the next second of its life.** Every class asks the same few places:
+
+| Class (`time/`) | What it owns |
+| --- | --- |
+| `Seconds` | **The rule.** `take(p, foe)` asks who can be robbed (`could`), for how long and when again, holds them and lights a mark. `give`, `carries`, `spared` are the second on a friend. `quietly(() -> ...)` is for blows that aren't touches (a Super's, a hanging cut's, whatever took its second already). Nothing else keeps a list of who was robbed |
+| `Dial` | The marks (a `Reserve` of whole things that each go out on their own). `one(p)` spends one, `makeUp` pays for a press the stamina can't. The glow is a thirteenth second, the surge is the Thirteenth Hour |
+| `TimeMoves` | The one door for the five keys: `how(context)` reads the press, `down` catches the two keys together, `flag` syncs what is being done for as long as it lasts (`FAINT`, `GRIP`, `RAIN`...), and `later`/`after` do something in a few ticks |
+| `Folds`, `Holds`, `Rewrites`, `Trades`, `SecondSelf` | The five moves, one class each, six presses in each |
+| `HangingCuts` | Hiro's sword. A cut is geometry: the blade's own path worked out from `KatanaMotion` on the bent body, sent once (`HangingCutsPayload`), asked and drawn from the same points |
+| `HiroSword` | **Who may do what only the sword does:** `aims(p)` (in hand, unbroken), `carries(p)`, `missing(p, key)` (says so to the player). Never test for the item anywhere else |
+| `ThirteenthHour`, `HangingShots`, `TimeTricks`, `TimeCombat` | The overcharge, the ways of getting around, the hidden techniques, the fighting style |
+| `TimeNodes` | Every node's id, the ones on a key, and `holders("node")`: who has it, worked out once a second |
+| `MobSeconds` | The same rule for Sylar, Peter and gifted creatures: `take(by, target, ticks)`, `show`, `spend` |
+
+Drawing: `setpiece/TimeShapes` (the clockwork: `face`, `arc`, `marks`, `bar`, `second`, `cage`, `seam`, `slash`), `SecondArt` (seconds, the
+dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFieldArt` (the ground a field covers), `TimeWellArt`
+(Singularity). **Gold is running, violet is stopped, steel is the sword:** a new piece picks by that and by nothing else.
+
+- **A second is one hold, not a new kind of freeze.** `Seconds.take` calls `SpaceTimeSkills.holdFor`, so blows on somebody robbed are stored and
+  land through the code that was there. Anything new that stops somebody for a moment does the same.
+- **`could` answers "is there a second to take".** Sylar's copies, shape decoys and the entity tag `no_second` (golems, made things) have
+  none; whoever holds time themselves and a speedster at a run keep theirs; somebody already stopped has none left. Sylar himself is
+  `OwnClock.hold`'s to answer, asked once: asking it twice in one tick always refuses.
+- **What a press costs is worked out from the same plan it then does** (`Folds.Plan`, `Rewrites.way`), kept for that tick. The cost is asked for
+  before the press and its cooldown after it, by which time the world has changed: a second search gave another answer.
+- **A press that acts at once and may turn out to be a hold.** Fold Space and Between Seconds act on the tap and start a `Moment` that looks at the
+  key again at `Press.HOLD`. Trade Places can't take back a trade, so it waits for the key to come up. Tests press through `Press.down` and `up`.
+- **A `Reserve` whose income is time running out** (`Dial.income`): each mark has its own age, and `amount` is only how many there are. Set it
+  through `fill`, `spend` and `add`, never `pool.amount`.
+- **The field's owner standing still** is what pauses the Thirteenth Hour (`TimeStopService.keep`). The field stays, `paused`, and everything
+  that asks `TimeFlow.fields` sees it gone; so releasing and catching again go through the ordinary paths. Its first 12 ticks are always
+  running, or the strike's own pose would pause it.
+- **Putting the sword away is a change of the selected slot**, or a crouch without moving (`STILL` ticks). The stack leaving any other way
+  (dropped, moved by another mod) drops the cuts quietly. They land at `KatanaMotion.HOME`, and the art flashes on the same tick.
+- **Movement that the client owns is the client's to do.** `HangingShots` decides on the server whether the rain holds them, takes their weight off with
+  an attribute and sets a flag; `client/ClientRainWalk` reads the flag and climbs. Setting a player's motion from the server each tick
+  rubber-banded.
+- **An attribute that takes weight away is transient,** with an id of its own per use (`Holds.WEIGHTLESS`, `HangingShots.WEIGHTLESS`), and is
+  taken off in `end()` and in `forget`. A saved one leaves somebody floating.
+- **Mobs' stopped moments spend what they carry.** `GiftedMob`'s and Sylar's own code still says when they stop time; `MobSeconds.spend` says for how much
+  longer. The same body can't be robbed again for eight seconds, whoever does it, so a crowd of gifted mobs can't hold one player still.
+- **Somebody else's sword leaves its cuts through `HangingCuts.left` and `lands`,** which only draw: Sylar's Stolen Second (`story/sylar/FrozenCityBlade`)
+  hangs three over the lanes his fight already lands. Whose fight it is keeps the damage and the clock.
+- **`TimeStopService.landing()`** is true while stored blows land: they aren't touches, or letting go of a foe would rob it again.
+- **Ids stayed, names changed.** Action ids (`time_blink`, `time_slow`, `time_stop`, `time_rewind`, `time_trade_places`, `time_second_self`) and the ids of the skills that
+  stayed are the old ones. In code and old notes "Still World" is Freeze; nothing the player reads says it.
+- **The tree page** is `gui/TimeCompass`: a clock whose three hands are the branches. Its `lines()` tell `CompassLabels` where not to put a
+  name.
+- **Tests:** `SecondsGameTests` drives every press with `NewHero`; a `FakePlayer` can't be teleported or ride. `HangingCutsGameTests`
+  checks what is drawn against what is struck. Photographs: `new-powers-preview` with `-Ppower=time_manipulation` (`-Pnight`, and
+  `-Pscenes=`: `a` the dial, `b` touches, `c` folds, `d` slowing, `e` rewinding, `f` trades, `g` the other you, `h` the sword, `i` skills, `j` Supers, `k` fighting,
+  `l` the Thirteenth Hour, `n` mobs).
+- **Admin:** `/heroesevolved dial` (`DialCommands`), found by the console's Commands page on its own.
+
+### How the body moves
+
+- **`time/TimeMotion`** bends every gesture and **`client/TimePoses`** moves the arms and the first-person hands on the same beats. No wind-up and no
+  follow-through: one exact movement is there within two ticks (`ARRIVED`), stops dead, and nothing moves while the world does.
+  Four families: the take, the turn, the hold and the blade (its class comment lists which gesture is which).
+- **At rest** they stand very straight, one thumb on the back of the other wrist, as if wearing a watch.
+- **Dead still needs a wrong pose to be still in.** A held gesture that is only "arms a little up" reads as a player idling; each of these
+  stops half way through something: a half step, an arm at full length, a head bowed over the hands.
+- **The way back's hold** kneels with `TIME_KNEEL` (dropped onto the knee at `DROPPED`, settled by `KNELT`), holds with `TIME_KNELT` (dead still) and
+  slips with `TIME_SLIP` (pitched forward onto the free hand by `SLIPPED`, back on the knee by `SLIP_DONE`). Players have no knees, so the kneel is a
   long stance (`stand(2, -9.5, 2, 8)`) with the hips dropped to it; the motion strips crop at the hips, so judge the
   legs from the way-back preview's side shot (`13b-the-holder-kneels`).
-- **The last blow, stopped** (`TIME_EXECUTE`, December 2026) is the player's own body in the butterfly film, with whatever is
-  in their hand: a step in (`BLOW_STEP`), up overhead (`BLOW_RAISED`) and held there, shaking, so everyone sees what is
-  about to happen; it falls at `BLOW_FALLS`, stops dead three ticks later, and the body shrinks back from it. A film's
+- **The last blow, stopped** (`TIME_EXECUTE`) is the player's own body in the butterfly film: a step in (`BLOW_STEP`), up overhead (`BLOW_RAISED`) and
+  held there, shaking, so everyone sees what is about to happen; it falls at `BLOW_FALLS`, stops dead three ticks later, and the body shrinks back from it. A film's
   gesture is timed backwards from the beat it serves: it starts at `ButterflyGeometry.STRIKES`, not when the film does.
 - **Space-Time has no awakening gesture of its own:** its awakening is the Odessa vision (`TimeIntroService`), a
   scene, not a `Spec` pose.
 
-## Reusable patterns from the Space-Time rework
+## Reusable patterns from the tree and the core moves
 
 - **A saved place is kept per world.** Spatial Anchor once held one place, so planting one in the Nether threw away
   the Overworld's and a recall refused in any other world (Discord, December 2026). `SpaceTimeService.Anchors` maps a
@@ -115,10 +164,6 @@ A rework of the whole power and of Hiro's sword is designed but not built, and w
   in that world, moves the player with `teleportTo(level, ...)` and each companion with `Entity.teleportTo(level, ...)`,
   which makes a creature a new copy: find it again by UUID in the new world before `bringAll` sets it down. The mod's
   own worlds stay sealed (`openWorld`, the same rule as `VibeBreaches.travelWorld`).
-Space-Time Manipulation's tree (`time/SpaceTimeSkills`, numbers in `time/TimeGeometry`, art in
-`client/effects/setpiece/TimeArt`) was rebuilt in November 2026: Stillness, Wayfinder and Historian, eighteen interaction
-nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md).
-
 - **A cheap move never has a zero cooldown (December 2026).** Fold Space costs 4 stamina for a short hop, and its
   per-tier config cooldowns were 0 from tier 3. The balance table scales a cooldown by `configured / base_cooldown`,
   and zero stays zero, so from Power Level 6 folds chained as fast as the key. The defaults now run 3 s, 2 s, 1 s,
@@ -155,10 +200,10 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   Gifted Superspeed/Space-Time users keep their own clock and perception. Tests are in `TemporalSharingGameTests`;
   `tools/temporal-preview.init.gradle -Pmobtime` stages two ordinary zombies and a gifted pillager beside the shared-time guest.
 
-- **One rule for every kind of stop.** Still World, Selective Stasis, a Stasis Seal and Moment's Edge all answer one
+- **One rule for every kind of stop.** Freeze, a second taken, one foe gripped and a Stasis Seal all answer one
   question, `SpaceTimeService.holder(entity)` (who holds this creature in stopped time), and `TimeStopService.storeImpact`
   stores the holder's blows for any of them. `TimeStopService.release(server, owner, target)` lands one creature's blows;
-  Still World's end lands only those its owner no longer holds. A new freeze (a cryo cocoon that stores blows, a boss's
+  Freeze's end lands only those its owner no longer holds. A new freeze (a cryo cocoon that stores blows, a boss's
   time trap) is one more branch in `holder`, not a fourth copy of the storing code.
 - **Making a core move free for a while.** Still Point overrides Fold Space's `energyCost(context)`, `cooldownTicks(context)`
   *and* `cooldownId(context)`: during a Still World the fold uses a cooldown id of its own that never starts, so a fold
@@ -174,7 +219,7 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   beside you in an ordinary world was left behind (Trello). Test with players joined to the level
   (`GroupTeleportGameTests.joined`), or the search never finds them.
 - **Hooks at the end of a core move.** Fold Space calls `SpaceTimeSkills.folded(player, from, to, free, company)` once it
-  has moved you, and asks `SpaceTimeSkills.behind(player, reach)` for a destination before its own search. Passives that
+  has moved you, and asks `SpaceTimeSkills.behindAimed(player, reach)` for a destination before its own search. Passives that
   change a core move (Behind You, Snap Shut, Still Point) live in the tree's class; the move only asks.
 - **Bonuses before storage.** Damage bonuses (Behind You, Foreknowledge's marks) run at `EventPriority.HIGH` on
   `LivingIncomingDamageEvent`, ahead of the normal-priority handler that stores blows, so what is stored already includes
@@ -183,13 +228,13 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
 - **Read a holder's skills when the blow is stored, not when it lands.** The holder may be offline (or a test's
   `FakePlayer` outside the player list) by the time blows land, so `StoredImpact` keeps Compound Interest as a flag.
 - **Landing blows can kill, and a death lets go of more.** Death runs `SpaceTimeService.forget`, which releases whatever
-  the dead player held. Every loop that lands blows (`TimeStopService.release`, the stasis and hold expiries, Moment's
-  Edge) first takes its entries out of the map, then lands them, and the "are we landing" guard is a depth counter, so a
+  the dead player held. Every loop that lands blows (`TimeStopService.release`, the hold expiries, a run of
+  folds) first takes its entries out of the map, then lands them, and the "are we landing" guard is a depth counter, so a
   release inside a release never throws `ConcurrentModificationException` or re-stores a blow.
 - **Hurt, then pull.** A blow from a player knocks its target away from them. Snap Shut hurts first and then sets the
   pull, or the knockback cancels it.
-- **A chain of folds is a ticked sequence.** Moment's Edge holds every target for the whole sequence, then moves you behind
-  one every `EDGE_STEP` ticks (`p.teleportTo(level, x, y, z, yaw, pitch)` with the yaw and pitch from
+- **A chain of folds is a ticked sequence.** `Folds.Run` holds every target it has reached until the last, and moves you behind
+  one every `RUN_STEP` ticks (`p.teleportTo(level, x, y, z, yaw, pitch)` with the yaw and pitch from
   `TimeGeometry.facing`, so you face each one). The cuts go through the normal hurt path and are stored because the target
   is held; letting them go at the end makes "they feel every cut at once" true with no extra damage code.
 - **Everyone has a short history.** `SpaceTimeService.record` now keeps every player's last five seconds (25 samples), not
@@ -203,9 +248,9 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
 - **A held piece that stops when something unbound replaces it.** `superseded` matches unbound pieces only on equal origin
   *and* target. The seal's sphere and its throw share an origin but not a target, so `TimeArt.seal` checks
   `SetPieceClient.where(Piece.TIME_SEAL_BREAK)` for a throw at its origin instead.
-- **One clock primitive.** `TimeArt.face(c, at, axis, r, hour, minute, colour, alpha)` draws every clock: a three-layer rim,
-  twelve marks (every third longer), and two hands with pale cores. Stopped clocks read ten past ten, hurried ones race
-  forward, undone ones spin back; colour does the rest (violet and ice stopped, amber and gold hurried). The anchor's hands
+- **One clock primitive.** `TimeShapes.face(c, at, axis, r, hour, minute, hot, alpha)` draws every clock: a rim,
+  twelve marks (every third longer), and two hands. Stopped clocks read ten past ten, hurried ones race
+  forward, undone ones spin back; `hot` does the rest (gold running, violet stopped). The anchor's hands
   show the real hour, carried in the piece's scale.
 - **Someone else using this power shows its mark:** `TimeArt.mark(c, at, r, drawn, hour, minute, lit, alpha)`, the gold clock flat
   on the ground inside a violet ring that turns the other way (Sylar splitting himself in the End). Its colours are laid
@@ -251,9 +296,8 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
 - **Tests that check what a player is sent** need them in the player list, since `broadcast` and `TemporalVoiceState`
   walk it: `TimeSoundGameTests` adds a capturing connection (`send` overridden, `hasChannel` true) and puts the player
   in `PlayerList.players` and `playersByUUID` by reflection, removing them in `finally`.
-- **Photographs:** `tools/time-skills-preview.init.gradle` (`uitest/TimeSkillsPreview`) casts every skill into
-  `build/time-skills-preview/screenshots/`. It has its own flag, `heroes.preview.timeskills`: the older `TimePreview` driver
-  reads `heroes.preview.time`, and two drivers on one flag fight over the camera and the world. A back camera always hides
+- **Photographs:** the power itself is in `new-powers-preview` (above); the older `TimePreview` (flag `heroes.preview.time`) keeps the
+  systems under it. Two drivers on one flag fight over the camera and the world. A back camera always hides
   the creature you aim at behind your body; use first person or put the target close for a front shot. If the run fails
   with "Failed to locate a primary monitor", the Mac's display is asleep: `caffeinate -u -d -t 600` wakes it.
 - **Rewind puts blocks back from journals of before-images, not snapshots.** `TimeRewindBlocks` keeps one journal per
@@ -741,11 +785,9 @@ H (`time_slow`) holds three speeds and Freeze; Z (TERTIARY) became Trade Places 
   Teleport's companions still use the plain packet; copy the snap there if their slide ever reads wrong. Game-test players are not in the level's entity lists, so a look can't find one; tests trade
   with a villager.
 
-## Three actives in place of three passives (December 2026)
+## Stopped Clock, Shortcut, and them only (December 2026)
 
-Held Volley, Long Edge and Wider Era are the Rank III rewards of Stasis Seal, Moment's Edge and Fast Forward (the recipe
-is [kit-design.md](../kit-design.md), "More actives"); their slots hold three new actives, each its own class reading
-`TimeGeometry`'s `CLOCK_*`, `SHORT_*` and `BACK_*`, all routed through `SpaceTimeSkills.technique`/`followUp`:
+Each is its own class reading `TimeGeometry`'s `CLOCK_*`, `SHORT_*` and `BACK_*`:
 
 - **`time/StoppedClock`** (Stillness): out of time for `CLOCK_TICKS`. `outside(player)` is one more question in
   `PowerRules.canActHeldInTime`, and `AbilityUseService` lets any power key end it before that refusal. Damage is
@@ -755,7 +797,7 @@ is [kit-design.md](../kit-design.md), "More actives"); their slots hold three ne
   The shell is re-sent each second; `CLOCK_FIRST` added to the first sending's scale makes only that one play the build.
 - **`time/Shortcut`** (Wayfinder): three strikes through folded space, `TimeGeometry.foldSide` picks right, left, above;
   the third pulls the foe to `SHORT_PULL` in front of you unless it is a boss or held in stopped time.
-- **`time/TakeItBack`** (Historian): foes within 32 blocks of anyone who has learned it are sampled every `BACK_SAMPLE`
+- **`time/TakeItBack`** (Rewrite the Moment right after a dodge, `Rewrites.Way.THEM`): foes within 32 blocks of anyone who could use it are sampled every `BACK_SAMPLE`
   ticks (place, yaw, health, helpful effects); the cast restores the sample `BACK_TICKS` old, or the oldest kept.
   Game-test players aren't in the player list, so a test registers one with `watchFor`. A lost foe's blows are cancelled
   in `blows` and its target cleared each tick until `BACK_LOST`.

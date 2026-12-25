@@ -312,6 +312,6 @@ you recover.
 
 The top-left HUD shows the icon and current control for each bound ability. Locked abilities are
 dimmed, cooldowns count down over the icon, and an active marker appears on abilities such as
-Free Flight, Octopus Form and Still World. The controls use the current power's stamina color,
+Free Flight, Octopus Form and Freeze. The controls use the current power's stamina color,
 and power meters sit below the icons. From Level 15, when your Super opens, a small square eclipse follows
 the keys: your Super meter, with the Super key over it (see [Classes](classes.md#your-super)).

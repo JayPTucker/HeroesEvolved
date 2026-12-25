@@ -11,13 +11,13 @@ Change a number there and re-run it, not here.
 - **Practice:** a move costs 4% less for every Power Level since it unlocked, up to 30% off (eight levels
   later). A Level 1 move is at the cap by Level 9; an ultimate that opened at Level 15 is 16% off at Level 19.
   The table's numbers below are full price; the HUD and menus show what you actually pay. Rank III's 10% stacks
-  on top. Held drains (Still World's per-second cost, flying) aren't discounted.
+  on top. Held drains (Freeze's per-second cost, flying) aren't discounted.
 - **Recovery:** 3 a second at Level 1, 0.12 more each level (5.3 at Level 20), and **double** after five seconds
   without dealing or taking damage. It runs every tick, so the bar fills smoothly.
 - **The pause:** spending stamina on a move stops recovery for 1.5 seconds. A fight is paid for out of the bar; the
   quiet afterwards refills it.
 - **Held powers** drain a little every tick while they last. They don't restart the pause, so recovery works against
-  a light drain (flying, Fade, Accelerate). Still World and Between Seconds hold recovery while they run: nothing
+  a light drain (flying, Fade, Accelerate). Freeze and Between Seconds hold recovery while they run: nothing
   comes back until time moves again. Past an empty bar they don't stop: they over-exert (below).
 - **Overexertion** with a move: hold Shift to use a move you can't afford, and pay in health, Weakness and Nausea.
 - **Server config** (`energy` section): `baseEnergy`, `staminaPerPowerLevel`, `staminaRegenerationPerSecond`,
@@ -29,7 +29,7 @@ Change a number there and re-run it, not here.
 Pushing a power past an empty stamina bar costs your body instead (December 2026).
 
 - **Held powers keep going.** Anything you switch on and keep up (Flight and Tempest, Flame Flight, Between Seconds,
-  Still World, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the
+  Freeze, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the
   Meltdown Beam, the lightning stream, the palm flame, Quake's blast, the sonic channel, the cold stream, the ice ride,
   Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, a large or boss form, and an absorber's draw)
   keeps running when the bar is empty. Your body pays instead.
@@ -68,7 +68,7 @@ covering it. The ability keys stay in the top-left corner; Simple Voice Chat's g
 move down below them. If another mod draws in that corner, **Effects Settings → Ability keys** moves the keys and
 rings down (or set `hudKeysX` and `hudKeysY` in `heroesevolved-client.toml`).
 
-![The stamina bar: full, just spent, recovering, Still World held, low, refused](artwork/stamina-bar.png)
+![The stamina bar: full, just spent, recovering, Freeze held, low, refused](artwork/stamina-bar.png)
 
 Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`).
 
@@ -76,7 +76,7 @@ Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`,
 
 | Move | Cost |
 | --- | --- |
-| Still World | 20 to start (21 at Level 15 after its practice discount), then 12 a second at Level 6, 10 at
+| Freeze | 20 to start (21 at Level 15 after its practice discount), then 12 a second at Level 6, 10 at
   Level 10, 8 at Level 15. It lasts until you press the key again or your body gives out from over-exertion
   (recovery stops meanwhile); a full bar alone lasts about 8 s at Level 6, 11 at Level 10, 17 at Level 15 and 19
   at Level 20. |
@@ -590,7 +590,7 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `time_blink` | 1 | 4 + 0.3/block | 3s | 25 / 6s, Level 1 | Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15. Behind a foe, it takes its second |
 | 2 | `time_slow` | 1 | 10 + 5/s | 2s | 56 / 27s, Level 1 | Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + press from Level 6 is Freeze, the time_stop row (Trello #271) |
-| 2 | `time_stop` | 6 | 20 + 12/s | 10s | 60 / 31.5s, Level 6 | Freeze (Still World), Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you |
+| 2 | `time_stop` | 6 | 20 + 12/s | 10s | 60 / 31.5s, Level 6 | Freeze, Shift + Between Seconds: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you |
 | 3 | `time_trade_places` | 6 | 14 | 6s |  | Trade Places: swap places with a creature or player you see within 32 blocks; a foe arrives without its second and has to find you again |
 | 4 | `time_rewind` | 3 | 120 | 240s | 130 / 240s, Level 10 | Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200) |
 | 4 | `time_rewind_self` | 3 | 26 | 20s |  | Rewrite the Moment, only a part of it: the fall, the road, you (5 s), or them (4 s) |

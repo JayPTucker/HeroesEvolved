@@ -121,7 +121,7 @@ creeper or TNT is about to kill someone, **time stops** round the one in danger 
 seconds (`intro/TimeAwakening`, `TimeStopService.awaken`). The field is centred on them,
 whatever the traveller's level; everything in it hangs where it is, fuses included, and
 only the traveller can move. Blows they land on frozen things are stored and land when it
-ends, as in Still World. A traveller who was falling hangs in the air while it lasts.
+ends, as in Freeze. A traveller who was falling hangs in the air while it lasts.
 
 When time starts again, the creepers' fuses have run back to nothing, primed TNT has four
 seconds again, monsters round the ward have lost their target and fall a heartbeat behind

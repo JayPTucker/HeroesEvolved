@@ -56,7 +56,7 @@ A donation costs the donor 4 hearts, which their regeneration grows back. It als
 - below 30% health
 - frozen solid by Cryokinesis
 - held in Telekinesis Grip
-- paused by Selective Stasis or Still World
+- held in stopped time (Freeze, or Between Seconds held on them)
 - asleep
 
 A forced draw deals 6 damage and leaves the owner **Drained** for 30 seconds: Weakness II, and their

@@ -260,7 +260,7 @@ public final class AdminEvents {
                         + " Start runs a timed field round the player, power or not; change the settings in Time field settings.",
                 player ? com.jayptucker.heroesevolved.time.TimeFlow.holds(target)
                         : !com.jayptucker.heroesevolved.time.TimeFlow.fields(server).isEmpty(),
-                player && !com.jayptucker.heroesevolved.time.TimeFlow.holds(target), "Between Seconds", "Still World"));
+                player && !com.jayptucker.heroesevolved.time.TimeFlow.holds(target), "Between Seconds", "Freeze"));
         out.add(entry("otherself", "The Other You", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: this player's other self",
                 com.jayptucker.heroesevolved.time.SecondSelf.status()
@@ -284,7 +284,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.cutscene.CutsceneSettings.changed(), true,
                 com.jayptucker.heroesevolved.cutscene.CutsceneSettings.buttons()));
         out.add(new EventEntry(SETTINGS, "Time field settings", false, "Entire server; saved to the config file",
-                com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Still World"
+                com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Freeze"
                         + " change size at once; a running Perception keeps its size. Reset puts back an area of 128 blocks"
                         + " that catches everyone.",
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.changed(), true,

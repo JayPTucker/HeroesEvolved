@@ -3,7 +3,7 @@
   "start": "## The idea",
   "lead": "An old-world power, reworked, with Hiro's sword. It climbs to Level 20 and isn't part of 2.0.",
   "hero": "Put two fingers on somebody and the next second of their life is yours. Spend it, or give it to a friend. And with Hiro's sword, every cut you make waits in the air until you put the blade away.",
-  "search": "The design plan for a rework of Space-Time Manipulation and Hiro's sword in a Minecraft mod, to read and review beside its moving effect sketches: taking seconds and spending them, cuts that hang in the air until the sword is sheathed, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and seven questions. A dark page with a moving sketch of the power at the top.",
+  "search": "The design plan for a rework of Space-Time Manipulation and Hiro's sword in a Minecraft mod, to read and review beside its moving effect sketches: taking seconds and spending them, cuts that hang in the air until the sword is sheathed, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, what needs the sword, and what was chosen. A dark page with a moving sketch of the power at the top.",
   "scene": "Someone draws a sword and makes three cuts in empty air. The cuts stay there. Three monsters walk into them, the sword goes back in its sheath, and all three are hit at once.",
   "play": {
     "id": "sword",
@@ -88,9 +88,18 @@
       "who-has-it"
     ],
     [
-      "Questions",
-      "open-for-the-user"
+      "Needs the sword",
+      "what-needs-hiro-s-sword"
+    ],
+    [
+      "Choices",
+      "chosen-for-the-user"
     ]
   ],
-  "list": "old-powers.js"
+  "list": "old-powers.js",
+  "state": "You said yes to this on December 24, and it is built. What was chosen for you is near the end, and any of it is easy to change.",
+  "ask": [
+    "chosen-for-the-user",
+    "See what was chosen for you"
+  ]
 }
