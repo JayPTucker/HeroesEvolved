@@ -27,7 +27,7 @@ K = 2  # drawn this many times larger, then scaled down
 TITLES = {
     "volume_two": [("VOLUME TWO", 246, 250), ("\"Powerless\"", 200, 540)],
     "chapter_one": [("CHAPTER ONE", 224, 250), ("\"Reborn\"", 200, 540)],
-    "volume_one": [("VOLUME ONE", 246, 384)],
+    "volume_one": [("VOLUME ONE", 246, 250), ("\"Evolved\"", 200, 540)],
     "chapter_three": [("CHAPTER THREE", 200, 256), ("\"103 Years Ago...\"", 176, 540)],
     "chapter_four": [("CHAPTER FOUR", 200, 256), ("\"Fight or Flight\"", 176, 540)],
     "chapter_five": [("CHAPTER FIVE", 224, 250), ("\"Unsealed\"", 200, 540)],
