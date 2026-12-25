@@ -92,6 +92,12 @@ public final class PlayerBuilt {
         return marks != null && !marks.cells.isEmpty();
     }
 
+    /** Every place in {@code chunk} where a player has put something down (it may be gone again). */
+    public static void each(LevelChunk chunk, java.util.function.LongConsumer at) {
+        Marks marks = chunk.getExistingDataOrNull(ModDataAttachments.PLAYER_BUILT);
+        if (marks != null) marks.cells.forEach(at);
+    }
+
     /** Whether any of {@code positions} holds something a player put down. */
     public static boolean any(Level level, Collection<BlockPos> positions) {
         for (BlockPos p : positions) if (is(level, p)) return true;

@@ -1,11 +1,8 @@
 package com.jayptucker.heroesevolved.builds;
 
-import com.jayptucker.heroesevolved.network.BuildModelPayload;
 import com.jayptucker.heroesevolved.structure.Blueprint;
-import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -22,7 +19,7 @@ import java.util.List;
 
 /**
  * The builds' step in the multiplayer check ({@code -PcheckOnly=builds}, {@code uitest/MultiplayerCheckServer}): the box
- * being marked, two builds adrift (one the worst a build can be: 64 blocks a side, no two neighbours alike) and one coming
+ * being marked, two builds adrift (one as hard to send as a build can be: 64 blocks a side, no two neighbours alike) and one coming
  * down, all over a real connection. Server code only; the client looks for them in MultiplayerCheckClient.
  */
 public final class BuildsCheck {
@@ -55,11 +52,8 @@ public final class BuildsCheck {
         if (name.equals("home")) b.owners.put(p.getUUID(), p.getGameProfile().getName());
         Builds.get(p.getServer()).put(b);
         BuildKeeper.read(p.getServer(), p.serverLevel(), b, "check");
-        RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), p.registryAccess());
-        BuildModelPayload.STREAM_CODEC.encode(buf, new BuildModelPayload(0, 1, BuildKeeper.get(p.getServer(), name).look(p.registryAccess())));
-        int bytes = buf.readableBytes();
-        buf.release();
-        return name + " is " + b.blocks() + " blocks and " + bytes / 1024 + " KB";
+        BuildSky.Picture look = BuildSky.Picture.of(BuildLook.adrift(BuildKeeper.get(p.getServer(), name), p.registryAccess(), 2));
+        return name + " is " + b.blocks() + " blocks and " + look.bytes() / 1024 + " KB in " + look.slices().length + " slices";
     }
 
     public static String space(ServerPlayer p) { BuildMarking.toggle(p); return BuildAdmin.space(p); }

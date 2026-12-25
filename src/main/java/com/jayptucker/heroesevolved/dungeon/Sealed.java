@@ -72,6 +72,12 @@ public final class Sealed {
         return null;
     }
 
+    /** Whether anything sealed in {@code level} is within {@code r} blocks across the ground of {@code pos}: nothing big may come down there. */
+    public static boolean near(ServerLevel level, BlockPos pos, int r) {
+        for (Area area : server) if (area.dimension == level.dimension() && Math.hypot(area.origin.getX() - pos.getX(), area.origin.getZ() - pos.getZ()) < r + Math.hypot(area.plan().width(), area.plan().depth())) return true;
+        return false;
+    }
+
     /** Runs {@code work} as the dungeon's own hands: building it, opening a gate, putting a room back. */
     public static void working(Runnable work) {
         WORKING.set(WORKING.get() + 1);
