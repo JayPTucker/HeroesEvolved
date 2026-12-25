@@ -12,7 +12,9 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
 | One wall: up, down, burnt, who is rightly inside | `forcefield/ForceField` |
 | A player's own | `GeneratorField`, `ForceFieldGeneratorBlockEntity`, `ForceFieldGeneratorBlock`, `FieldActions` (its page's buttons), `FieldGround` (where it may not stand) |
 | The story's two | `StoryField`, and `reborn/QuestWalls` for which, when, and what is said |
-| Mixins | `ForceFieldHandsMixin` (`ServerLevel.mayInteract`), `ForceFieldFluidMixin` |
+| Whose turn it is, and where they stand | `forcefield/Act` |
+| Mixins that note a turn | `ForceFieldTurnsMixin` (entities, machines), `ForceFieldPlayerMixin`, `ForceFieldPacketMixin`, `ForceFieldPayloadMixin`, `ForceFieldBlastMixin`, `ForceFieldBlockMixin.tick`, `ForceFieldLavaMixin`; `ForceFieldLaterMixin` and `ForceFieldQueueMixin` for work put off; `IronsSpellsTurnMixin` |
+| Mixins that refuse | `ForceFieldHandsMixin` (`ServerLevel.mayInteract`), `ForceFieldFluidMixin`, `ForceFieldTurnsMixin` (`getEntities`, `destroyBlock`), `ForceFieldChunkMixin` (every block change there is), `ForceFieldBlockMixin` (hardness, drops), `CreateReachMixin` |
 | Client: being stopped by it, its page | `client/ClientFields`, `gui/screen/ForceFieldScreen` |
 | Drawing | `FieldArt`, `Radiance.skin` (`skin()` in `heroes_radiance.fsh`), `FieldTiles` under a shader pack |
 | Console | `FieldsAdmin` |
@@ -24,8 +26,8 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
 
 - **Ask `Fields`, never the geometry.** `parts(level, a, b)`: does a shut wall stand between two places. `between(p, at)`: does one keep this
   player's hands off that. `shelters`: is this as good as a town by night. `rightly(p, at)`: something that may (a scene, the console) has put
-  them there. A new way of moving, hurting or reaching needs nothing of its own as long as it moves a body, hurts through
-  `LivingIncomingDamageEvent` or breaks through `WorldMutationPolicy`; one that does none of those has to ask `parts`.
+  them there. A new way of moving, hurting, finding or breaking needs nothing of its own. One that changes a body straight away
+  without `hurt`, `addEffect` or `getEntities` (a service of ours that keeps its own list) has to ask `parts`, as `PowerWeapons.allowed` does.
 - **Where a body is decides, not how it got there.** `Fields.people` looks at every player every tick and puts back whoever is inside and may
   not be, to where they last stood outside. So no teleport, phase or breach has to know about walls, and none can be forgotten.
   Their own game stops them first, so they only ever feel a wall.
@@ -37,6 +39,35 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
   skips those, and nothing but the beam may take a wall down. Its battery extracts nothing, so nothing drains it.
 - **It stands only in the new world,** because nobody anywhere else has what breaks it, and never where it would shut others out
   (`FieldGround`). A new quest place must be in `Dungeons.places` or `QuestWalls.places`, or people can wall it off.
+
+## Whose turn it is
+
+The first version stopped harm that names its attacker, and a test in the user's whole pack found a long list of ways round that: plain `magic`, effects
+with no source, drills on a turning arm, magnets, craters dug the tick after. None of them says it came through a wall. But all of it happens while
+somebody is having their turn, so the server notes whose (`Act`), one inside another, and `Fields` asks where that turn is taken from.
+
+- **Fix a leak by noting a turn, not by naming a mod.** First find out what runs it. Nearly always it is one that is noted already, and what is
+  missing is what it reaches with: the question belongs in `Fields`, at the narrowest place in vanilla that everything goes through
+  (`LevelChunk.setBlockState`, `Level.getEntities`, `LivingIncomingDamageEvent`).
+- **Harm and effects are refused both ways, block changes and callings-up only inwards,** and those only by a generator's wall. Whoever may walk in
+  keeps their hands in there from outside, not their harm.
+- **What a story's own people do is never asked** (`story` in `across`, `harmless`, `ours`): scenes are set going from outside those walls.
+- **Block changes that aren't refused:** a block that only changes its state (a signal has to get in), and a plain block a machine sets down in empty
+  space (a Create sail folding up would lose its blocks for good). Commands and the console (`Act.nobody`) are nobody's.
+- **Work in nobody's turn is let be,** because an insider's own tools work that way too. The exception is a bomb's: Project Explosive digs a nuke's
+  crater for seconds from its own clock. `Act.spent` remembers which mod's things were spent near a wall, and for a few seconds that mod's
+  own code (its module's name, by `StackWalker`) acts from there.
+- **A shot is asked before it flies** (`flies`), since one at five blocks a tick has done its harm by the time `things` looks. One that has somebody
+  in its way on this side flies, and `things` stops it on its first tick too: a bomb that passed a bystander once went off inside.
+- **Known by the side it first lay on.** Items and experience are held to `lying` or `outside` from the moment they appear, so no magnet need be
+  known. A body that is called up beside a wall is `outside` from then, or it could step in before its fifth tick and count as one that was always there.
+- **What it doesn't stop,** knowingly: another mod's machinery and a few loose things of theirs (Create's arms, a cluster bomb's bomblets) are still *seen*
+  to come in, but as `foreign` they hurt, push and break nothing; work from another mod's own clock that isn't a bomb's, if it neither names an
+  attacker nor looks for anybody; anything done from another dimension; lightning out of the sky, which is nobody's; and blocks behind
+  the story's walls, which only the hands of players are kept off.
+- **To try it with real mods,** put their jars in the game-test run's `mods` folder and cast, fire or detonate each thing twice, the wall up and
+  then down: what shows only with it down was stopped, and what shows neither way wasn't tried. Move the caster back into the
+  same *world* each time: one of the spells sends them home, and every one after it then seemed to get through.
 
 ## A quest that needs Aurora and Sunborn
 

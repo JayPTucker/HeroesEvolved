@@ -1284,7 +1284,7 @@
   "item.heroesevolved.dampener_range_upgrade.desc": "Use it on an Ability Dampener. The first opens a %s-block field, the second %s, the third %s (%s at most), and each adds %s FE of battery. Bigger fields burn more RF and Corona.",
   "block.heroesevolved.force_field_generator": "Force Field Generator",
   "block.heroesevolved.force_field_generator.stored": "Level %s of %s · Stored: %s / %s FE",
-  "block.heroesevolved.force_field_generator.desc": "Runs on RF. Holds a round wall in the air that keeps out strangers, monsters, shots and blasts. You, your team and your pets walk straight through it. Use: its page. Use a Field Coil on it for a bigger, thicker wall. Redstone: off. Only True Blue, Aurora's and Sunborn's beam together, can break it.",
+  "block.heroesevolved.force_field_generator.desc": "Runs on RF. Holds a round wall in the air that keeps out strangers, monsters, shots, blasts, spells and drills. You, your team and your pets walk straight through it. Use: its page. Use a Field Coil on it for a bigger, thicker wall. Redstone: off. Only True Blue, Aurora's and Sunborn's beam together, can break it.",
   "item.heroesevolved.field_coil": "Field Coil",
   "item.heroesevolved.field_coil.desc": "Use it on a Force Field Generator, or fit it from the generator's page. The next levels take %s, %s, %s and %s of them.",
   "force_field.heroesevolved.somebody": "somebody else",

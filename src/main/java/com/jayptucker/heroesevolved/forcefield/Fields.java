@@ -47,6 +47,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
@@ -152,9 +153,9 @@ public final class Fields {
         }
         return false;
     }
-    /** Whether whoever's turn it is reaches into {@code f} from outside, and isn't somebody who may walk in. */
-    private static boolean reachesInto(ForceField f) {
-        for (Act act = Act.now(); act != null; act = act.outer)
+    /** Whether {@code now}, the turn being taken, reaches into {@code f} from outside, and isn't somebody's who may walk in. */
+    private static boolean reachesInto(ForceField f, @Nullable Act now) {
+        for (Act act = now; act != null; act = act.outer)
             if (act.level == f.level && !f.inside(act) && !(act.who instanceof Player p && (p.isCreative() || f.passes(p)))) return true;
         return false;
     }
@@ -172,8 +173,9 @@ public final class Fields {
      * harms, pushes, pulls or enchants asks the level who is near first, so this is where most of it ends.
      */
     public static <T extends Entity> Predicate<? super T> within(Level level, AABB area, Predicate<? super T> wanted) {
-        if (Act.now() == null || !(level instanceof ServerLevel)) return wanted;
-        for (Act act = Act.now(); act != null; act = act.outer) for (int i = 0; i < ALL.size(); i++) {
+        Act now = level instanceof ServerLevel && !ALL.isEmpty() ? Act.now() : null;
+        if (now == null) return wanted;
+        for (Act act = now; act != null; act = act.outer) for (int i = 0; i < ALL.size(); i++) {
             ForceField f = ALL.get(i);
             if (act.level != level || f.level != level || !f.shut() || !f.shape().touches(area) || f.inside(act) && f.shape().holds(area)) continue;
             return e -> wanted.test(e) && !across(level, e.position(), e, !(e instanceof Player) && !ours(e));
@@ -195,15 +197,18 @@ public final class Fields {
             ForceField f = ALL.get(i);
             if (f.level != level || !(f instanceof GeneratorField g) || !f.standing()) continue;
             if (g.at().equals(at)) {
-                if (!next.is(ModBlocks.FORCE_FIELD_GENERATOR.get())) return !(Act.now() != null && Act.now().who instanceof Player p && (p.isCreative() || g.owns(p)));
-                continue;
+                if (next.is(ModBlocks.FORCE_FIELD_GENERATOR.get())) continue;
+                Act now = Act.now();
+                return !(now != null && now.who instanceof Player p && (p.isCreative() || g.owns(p)));
             }
-            if (Act.now() == null || !f.shut()) continue;
+            if (!f.shut()) continue;
             if (middle == null) middle = Vec3.atCenterOf(at);
-            if (!f.shape().holds(middle) || !reachesInto(f)) continue;
+            if (!f.shape().holds(middle)) continue;
+            Act now = Act.now();
+            if (!reachesInto(f, now)) continue;
             BlockState old = level.getBlockState(at);
             if (old.is(next.getBlock())) return false;
-            if (!Act.now().machine || !old.canBeReplaced() || next.is(BlockTags.FIRE) || !next.getFluidState().isEmpty()) return true;
+            if (!now.machine || !old.canBeReplaced() || next.is(BlockTags.FIRE) || !next.getFluidState().isEmpty()) return true;
         }
         return false;
     }
@@ -212,7 +217,7 @@ public final class Fields {
         return !ALL.isEmpty() && level instanceof ServerLevel world && !state.isAir() && refuses(world, at, Blocks.AIR.defaultBlockState());
     }
     /** Whether nobody gets what the block at {@code at} would drop: whoever is breaking it can't. */
-    public static boolean yieldsNothing(Level level, BlockPos at, BlockState state) { return Act.now() != null && hard(level, at, state); }
+    public static boolean yieldsNothing(Level level, BlockPos at, BlockState state) { return hard(level, at, state) && Act.now() != null; }
 
     /** The generator's field of level {@code least} or higher that {@code at} is inside, or null. */
     private static @Nullable GeneratorField in(ServerLevel level, Vec3 at, int least) {
@@ -323,8 +328,8 @@ public final class Fields {
             Vec3 at = e.position(), was = new Vec3(e.xo, e.yo, e.zo);
             boolean inside = f.shape().holds(at);
             if (e instanceof Projectile shot) {
-                // (A shot is stopped going either way. One that has only just left a hand has no "before".)
-                if (e.tickCount > 1 && f.shape().holds(was) != inside) shot(f, shot, was);
+                // (A shot is stopped going either way. One that hasn't flown yet has no "before".)
+                if (e.tickCount > 0 && f.shape().holds(was) != inside) shot(f, shot, was);
                 continue;
             }
             UUID id = e.getUUID();
@@ -451,10 +456,22 @@ public final class Fields {
                 if (f.shape().off(at) < 3) (inside ? f.lying : f.outside).put(e.getUUID(), at);
                 continue;
             }
-            if (!inside || event.loadedFromDisk() || f instanceof StoryField && ours(e) || f.passes(e)) continue;
+            if (!inside) {
+                // (Known from the first as one from outside, or one that comes in at once would pass for one that was always there.)
+                if (f.shape().off(at) < 32) { if (stopped(e)) f.outside.put(e.getUUID(), at); else f.foreign.add(e.getUUID()); }
+                continue;
+            }
+            if (event.loadedFromDisk() || f instanceof StoryField && ours(e) || f.passes(e)) continue;
             Entity by = e instanceof TraceableEntity made ? made.getOwner() : null;
-            if (reachesInto(f) || by != null && by.level() == level && !f.shape().holds(by.position()) && !f.passes(by)) { event.setCanceled(true); return; }
+            if (reachesInto(f, Act.now()) || by != null && by.level() == level && !f.shape().holds(by.position()) && !f.passes(by)) { event.setCanceled(true); return; }
         }
+    }
+    /** What a bomb of another mod's was spent beside a wall for may be still to come ({@link Act#spent}). */
+    @SubscribeEvent
+    public static void spent(EntityLeaveLevelEvent event) {
+        Entity e = event.getEntity();
+        if (ALL.isEmpty() || !(event.getLevel() instanceof ServerLevel level) || e instanceof LivingEntity || e.getRemovalReason() == null || !e.getRemovalReason().shouldDestroy()) return;
+        for (int i = 0; i < ALL.size(); i++) { ForceField f = ALL.get(i); if (f.level == level && f.shut() && f.shape().off(e.position()) < 160) { Act.spent(e); return; } }
     }
     /** Nobody picks up what lies on the other side, wherever it has been drawn to since. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -533,5 +550,5 @@ public final class Fields {
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { TOLD.remove(event.getEntity().getUUID()); }
     /** (A client keeps nothing of a world it has left.) */
     @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { TOLD.remove(event.getEntity().getUUID()); }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { ALL.clear(); TOLD.clear(); SPOKEN.clear(); StoryField.stopped(); GeneratorField.stopped(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { ALL.clear(); Act.stopped(); TOLD.clear(); SPOKEN.clear(); StoryField.stopped(); GeneratorField.stopped(); }
 }

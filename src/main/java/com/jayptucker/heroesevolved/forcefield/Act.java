@@ -1,11 +1,18 @@
 package com.jayptucker.heroesevolved.forcefield;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Whose doing whatever the server is doing right now is, and where they stood when they began it.
@@ -40,7 +47,7 @@ public final class Act {
         this.outer = outer;
     }
 
-    static @Nullable Act now() { return now; }
+    static @Nullable Act now() { return now != null || OWED.isEmpty() ? now : owed(); }
 
     /** {@code work} is {@code who}'s own doing. */
     public static void by(Entity who, Runnable work) { during(who.level(), who.position(), who, false, work); }
@@ -84,5 +91,44 @@ public final class Act {
     }
     public static void ends(Entity who) { if (now != null && now.who == who && !who.level().isClientSide) now = now.outer; }
     /** Between ticks it is nobody's turn. */
-    static void over() { now = null; }
+    static void over() {
+        now = null;
+        if (!OWED.isEmpty()) OWED.values().removeIf(o -> o.act.level.getGameTime() > o.until);
+    }
+
+    // ------------------------------------------------------------------
+    // What a blast still owes
+    // ------------------------------------------------------------------
+
+    /**
+     * A really big bomb of another mod's is over in one tick, and what it does isn't: its crater is dug over the next seconds by the
+     * mod's own clock, in nobody's turn. So where a mod's things were spent is remembered a while, and what that mod's own code goes
+     * on to do when it is nobody's turn is done from there.
+     */
+    private static final Map<String, Owed> OWED = new HashMap<>();
+    private static final class Owed {
+        final Act act;
+        /** (Five seconds from when that mod last did anything, and a minute at most: some look about them every tick for good.) */
+        final long most;
+        long until;
+        Owed(Act act) { this.act = act; most = act.level.getGameTime() + 1200; renew(); }
+        void renew() { until = Math.min(most, act.level.getGameTime() + 100); }
+    }
+    private static final StackWalker WHOSE = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
+
+    /** {@code spent}, a bomb or a shot, is gone. */
+    static void spent(Entity spent) {
+        String mod = BuiltInRegistries.ENTITY_TYPE.getKey(spent.getType()).getNamespace();
+        if (spent.level() instanceof ServerLevel level && !mod.equals(ResourceLocation.DEFAULT_NAMESPACE) && !mod.equals(HeroesEvolved.MOD_ID)) spent(mod, level, spent.position());
+    }
+    static void spent(String mod, ServerLevel level, Vec3 at) { OWED.put(mod, new Owed(new Act(level, at, null, false, null))); }
+    /** (A mod's classes are in a module of the mod's name. Its code is looked for only in the seconds after one of its things was spent.) */
+    private static @Nullable Act owed() {
+        if (!OWED.values().iterator().next().act.level.getServer().isSameThread()) return null;
+        Owed owed = WHOSE.walk(frames -> frames.map(f -> OWED.get(f.getDeclaringClass().getModule().getName())).filter(Objects::nonNull).findFirst().orElse(null));
+        if (owed == null) return null;
+        owed.renew();
+        return owed.act;
+    }
+    static void stopped() { now = null; OWED.clear(); }
 }

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.forcefield;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.forcefield.FieldGeometry.Shape;
@@ -210,10 +211,10 @@ public final class FieldGameTests {
     public static void theFastestShotStopsAtIt(GameTestHelper h) {
         Ground s = new Ground(h, 2);
         s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
-        Mob behind = s.still(EntityType.HUSK, s.at(11, 0, 0)), blown = s.still(EntityType.HUSK, s.at(11, 0, 5)), before = s.still(EntityType.HUSK, s.at(18, 0, -5));
+        Mob behind = s.still(EntityType.HUSK, s.at(11, 0, 0)), blown = s.still(EntityType.HUSK, s.at(11, 0, 5)), before = s.still(EntityType.HUSK, s.at(18, 0, -5)), next = s.still(EntityType.HUSK, s.at(11, 0, -5));
         BlockPos glass = BlockPos.containing(s.at(11, 3, 5));
         float[] health = {0};
-        Entity[] shot = {null, null};
+        Entity[] shot = {null, null, null};
         s.play(List.of(
                 s::up,
                 s.wait(3),
@@ -221,7 +222,12 @@ public final class FieldGameTests {
                     s.world.setBlock(glass, Blocks.GLASS.defaultBlockState(), 2);
                     health[0] = before.getHealth();
                     shot[0] = s.arrow(s.at(20, 1, 0), 14);
-                    s.arrow(s.at(22, 1, -5), 14);
+                    // (One that goes on through whoever it hits.)
+                    shot[2] = s.arrow(s.at(22, 1, -5), 14);
+                    var tag = shot[2].saveWithoutId(new net.minecraft.nbt.CompoundTag());
+                    tag.putByte("PierceLevel", (byte) 3);
+                    shot[2].load(tag);
+                    shot[2].setDeltaMovement(-14, 0, 0);
                     var ball = s.add(EntityType.FIREBALL, s.at(20, 1, 5));
                     ball.setDeltaMovement(-14, 0, 0);
                     shot[1] = ball;
@@ -233,6 +239,7 @@ public final class FieldGameTests {
                     h.assertTrue(s.world.getBlockState(glass).is(Blocks.GLASS), "and nothing blown up");
                     h.assertTrue(!s.inside(shot[0]) && s.off(shot[0]) < 2 && shot[1].isRemoved(), "They end at the wall: " + s.off(shot[0]));
                     h.assertTrue(before.getHealth() < health[0], "Whoever stands in front of it is hit as anywhere");
+                    h.assertTrue(next.getHealth() == next.getMaxHealth() && !s.inside(shot[2]), "but not whoever stands behind both: " + s.off(shot[2]));
                     return true;
                 }));
     }
@@ -298,6 +305,38 @@ public final class FieldGameTests {
                     h.assertTrue(in.getHealth() == left, "but not their harm");
                     return true;
                 }));
+    }
+
+    /**
+     * A big bomb's crater is dug over the seconds after it, by its mod's own clock, in nobody's turn. For a while after one was
+     * spent outside, what that mod's code goes on to do is done from there. (This mod stands in for it.)
+     */
+    @GameTest(template = "rewind_empty", batch = "force_field.owed", timeoutTicks = 1200)
+    public static void whatABombStillOwesStopsAtIt(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
+        Mob in = s.still(EntityType.HUSK, s.out(11));
+        Mob[] comes = {null};
+        BlockPos inside = BlockPos.containing(s.at(8, 0, 0)), outside = BlockPos.containing(s.at(18, 0, 0));
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    for (BlockPos p : List.of(inside, outside)) s.world.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+                    Act.spent(HeroesEvolved.MOD_ID, s.world, s.out(18));
+                    s.world.getChunkAt(inside).setBlockState(inside, Blocks.AIR.defaultBlockState(), false);
+                    s.world.getChunkAt(outside).setBlockState(outside, Blocks.AIR.defaultBlockState(), false);
+                    h.assertTrue(s.world.getBlockState(outside).isAir() && s.world.getBlockState(inside).is(Blocks.STONE), "It digs up to the wall and no further");
+                    h.assertTrue(!s.world.getEntitiesOfClass(Mob.class, in.getBoundingBox()).contains(in) && !in.hurt(s.world.damageSources().magic(), 2), "and shoves and hurts nobody behind it");
+                    Act.stopped();
+                    h.assertTrue(s.world.setBlockAndUpdate(inside, Blocks.AIR.defaultBlockState()) && in.hurt(s.world.damageSources().magic(), 2), "When that is over, what is nobody's doing is let be");
+                    // Whoever steps in the moment they have come into the world is still somebody from outside.
+                    comes[0] = s.still(EntityType.HUSK, s.at(14.6, 0, 5));
+                    comes[0].setPos(s.at(11, 0, 5));
+                    return true;
+                },
+                s.wait(3),
+                () -> { h.assertTrue(!s.inside(comes[0]), "They are put back: " + s.off(comes[0])); return true; }));
     }
 
     /** Nobody's magnet draws anything through it, and nothing thrown at it goes through. */
