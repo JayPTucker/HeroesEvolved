@@ -174,7 +174,7 @@ public final class FieldPreview {
             then(p -> { generator(p).mended(); }); time(DAY); wait(60);
         }
         if (PARTS.contains("page")) {
-            then(p -> { WorldwalkingPreviewLink.alone(); other = null; generator(p).owned(p.getUUID(), p.getGameProfile().getName()); generator(p).setLevel(2); p.setGameMode(GameType.SURVIVAL); p.getInventory().add(new ItemStack(ModItems.FIELD_COIL.get(), 3)); p.teleportTo(world(p), at.getX() + .5, at.getY(), at.getZ() - 1.5, 0, 30); });
+            then(p -> { WorldwalkingPreviewLink.alone(); other = null; generator(p).owned(p.getUUID(), p.getGameProfile().getName()); generator(p).setLevel(2); generator(p).fill(12_500_000); p.setGameMode(GameType.SURVIVAL); p.getInventory().add(new ItemStack(ModItems.FIELD_COIL.get(), 3)); p.teleportTo(world(p), at.getX() + .5, at.getY(), at.getZ() - 1.5, 0, 30); });
             wait(50);
             eyes(true); then(p -> PacketDistributor.sendToPlayer(p, generator(p).screen(p, com.jayptucker.heroesevolved.network.FieldScreenPayload.OPENS))); wait(14); shot("page");
             then(p -> FieldActions.press(p, new com.jayptucker.heroesevolved.network.FieldActionPayload(at, com.jayptucker.heroesevolved.network.FieldActionPayload.What.UPGRADE, 0))); wait(12); shot("page-upgraded");
