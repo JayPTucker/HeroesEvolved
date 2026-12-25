@@ -16,8 +16,12 @@ import org.joml.Vector3d;
 /** The planes, timings and hand anchors shared by gameplay and the breach renderer. */
 public final class VibeGeometry {
     public static final double PORTAL_HEIGHT = 1.27, PORTAL_WIDTH = .96;
+    /** Wide Load: seven blocks across and tall enough for a rider; and the flag its springing open carries in its scale. */
+    public static final float WIDE = 3.64F, WIDE_TALL = 1.36F, WIDE_FLAG = 10;
     public static final float GUARD_WIDTH = 1.28F;
     public static final int BREACH_OPEN_TICKS = 8, LOCK_WARNING_TICKS = 16;
+    /** Prism Lock's patch of floor. */
+    public static final double PRISM_RADIUS = 6.8;
     /** How long a mouth's view outlasts its breach, so the tear can be seen shutting. Shots don't cross in that time. */
     public static final int VIEW_LINGER_TICKS = 10;
     public static final Vec3 UP = new Vec3(0, 1, 0);
@@ -55,9 +59,17 @@ public final class VibeGeometry {
 
     public static boolean punches(int level) { return level >= PUNCH_LEVEL; }
 
-    /** How long a punched breach takes to crack open: 8 ticks at Level 10, one fewer every two Levels, 3 at Level 20. */
+    /**
+     * From this Power Level there is nothing left to wait for (the user, December 2026: "higher level vibe players can instantly
+     * open a breach with a punch that's very fast"): the fist goes out as the key goes down, and the door is open as it lands.
+     */
+    public static final int INSTANT_LEVEL = 14;
+    /** Ticks from the key going down to an instant door standing open: as long as a jab takes, and enough to tell a hold from a tap. */
+    public static final int JAB_TICKS = 4;
+
+    /** How long a punched breach takes to crack open: 8 ticks at Level 10, 7 from Level 12, and none from {@link #INSTANT_LEVEL}. */
     public static int punchTicks(int level) {
-        return Math.max(3, 8 - (Math.max(level, PUNCH_LEVEL) - PUNCH_LEVEL) / 2);
+        return level >= INSTANT_LEVEL ? 0 : 8 - (Math.max(level, PUNCH_LEVEL) - PUNCH_LEVEL) / 2;
     }
 
     public static Vec3 side(Vec3 direction) {
@@ -217,7 +229,7 @@ public final class VibeGeometry {
     }
 
     /** Whether an offset falls inside the opening when projected onto its plane. */
-    static boolean inside(Vec3 offset, Vec3 normal, double width, double height) {
+    public static boolean inside(Vec3 offset, Vec3 normal, double width, double height) {
         Vec3 across = side(normal), up = across.cross(normal).normalize();
         double x = offset.dot(across) / width, y = offset.dot(up) / height;
         return x * x + y * y <= 1;

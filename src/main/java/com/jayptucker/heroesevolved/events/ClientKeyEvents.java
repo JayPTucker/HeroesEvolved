@@ -282,6 +282,7 @@ public final class ClientKeyEvents {
         // Key-repeat events must not activate a toggle more than once.
         // A request is sent only when the key changes from up to down.
         if (isDown && !wasDown) {
+            com.jayptucker.heroesevolved.client.ClientBeats.blow();
             PacketDistributor.sendToServer(
                     new ActionInputPayload(key, "", true, allowOverexertion)
             );

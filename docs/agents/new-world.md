@@ -21,6 +21,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The town's land made, kept and sent for the title's flight | `newworld/TitleLand` (on `story/prologue/FilmChunks`) |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
 | The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE over the first town at dusk) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
+| What the Endborn make of it, after the title: the runner and the First in the ship's throne room | `newworld/ThroneGeometry` (beats, places, lens, lines, shared), `client/newworld/ThroneFilm` (the reel, its Endborn, its sounds), `client/newworld/ThroneSet` (the room), poses `RUNS_IN` and `ENTHRONED` in `EndbornModel`; tests `newworld/ThroneGameTests` ([below](#the-throne-room-scene)) |
 | What the fall burns (half their armor piece by piece, the rest worn down, any radio, and a share of their stacks where the server sets one) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` (0), and for a fallen build's chests `newWorldChestAshPercent` (50) |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
@@ -37,7 +38,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
-| Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to coming round, two minutes), `cutscene-preview` with `-Pscenes=volume` (the title alone); the dedicated server's `-PcheckOnly=hole` |
+| Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to coming round, two minutes), `cutscene-preview` with `-Pscenes=volume` (the title alone) or `throne` (the scene after it); the dedicated server's `-PcheckOnly=hole` |
 
 ## Adrift in space
 
@@ -199,6 +200,29 @@ looks at where there is none by where they struck (`VolumeTitle.town` null: an o
   WAITING is its light only: the storm and the heat still ask for a countdown. Its wound (`FlareClient.scarred`, `render/StruckSun`) is on it
   before the readings are found too, and its cracks spread as the countdown runs. The server says which with `FlarePayload.Sun`: `QUIET` (whole: not struck yet, or `TURNED`), `SIGNS`, `NEW`.
 - **A showing digs a real crater and puts it back block for block** (`ShownCrater`), quietly: no drops, no neighbours told.
+
+## The throne room scene
+
+The user (December 24, 2026): "after the city is shown and the chapter title, it should fade to black and pan over to inside the ship with the Endborn, the camera opening at an Endborn running into the
+throne room area of the leader ... (different camera angle) ... The camera would switch to the king". The lines are the user's, word for word (`ThroneGeometry.RUNNER_LINE`, `KING_LINE`). The leader is the
+First. **What "before they find out" means is not decided: nothing may say it.**
+
+- **It is one player's own film, on their own clock,** so nobody waits for anybody. `LandfallClient` plays it when the title's last black is up (or the strike's, with the title off) and the server
+  (`Landfall`) keeps them down for `Fall.throne` longer, exactly as it does for `Fall.title`. The length goes with the strike (`LandfallPayload.throne`), so a switch changed in between can't split the two.
+  Skipping shortens it on both sides (`throneSkipped`, `FilmSkippedPayload`, `Landfall.skipped`). Leaving, dying or the console's stop end it through `LandfallClient.stop`.
+- **The set is the ship's own drawing, put up on this client alone** (`ThroneSet`): the ship may be 850 blocks off and not built yet. It reads the blueprint's cells (`Blueprint.state`) and sets them as real client
+  blocks over the crater, as high as the world goes, while the screen is black. Real blocks are lit, shaded and drawn by the game, shader packs included; the camera has the world drawn round it wherever
+  it is (`CameraSectionsMixin`). Only cells that touch something see-through are set, a dark shell closes the cut ends, and `Blocks.LIGHT` cells (`LIGHTS`) are the film's lamps.
+- **Chunks come and go under a client's own blocks.** The server sends the crater's chunks again after a view of somewhere else, and a chunk sent again has none of ours in it. `ThroneSet.stand` looks at one
+  block of each chunk every tick and puts back what is gone; the picture stays black until all of it stands (`stands`).
+- **The Endborn in it are real entities of this client's,** with ids below nothing, moved by the film's clock after the level has ticked: old place first, then the new one, or they jump. Their own tick turns
+  the body after the head, so it is set each time. They speak through `DialogueScreen.receive`, with a `STAND_INS` entry so the box finds the face.
+- **A run is drawn from how far it has come, not from time** (`runsIn` reads `ThroneGeometry.run`): the feet stay where they land, at any speed, and the steps are heard as they do.
+- **Ask the blueprint what the lens and the actors go through.** The first runner began on the far side of the gantry's rail, in the air over the hold, and the photographs didn't show it. The test walks the lens
+  and the runner through the drawing, tick by tick, and checks that each shot sees who it is of. It found it at once.
+- **A dark figure needs something light behind it.** The First, in black on a black seat before a black wall, was two eyes. The wall behind the seat became a disc of pearlescent froglight, and the seat's horns and
+  the First are cut out of it. It is the ship's wall, so the hall reads the same when they walk in.
+- **Over a shoulder, the shoulder is most of the picture.** With the lens at the height of the head, the head and an arm hid the runner. A little above it, looking down past it, shows both.
 
 ## How they come round
 

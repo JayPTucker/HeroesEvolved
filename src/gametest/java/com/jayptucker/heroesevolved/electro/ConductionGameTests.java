@@ -60,7 +60,7 @@ public final class ConductionGameTests {
     }
 
     private static void done(ServerPlayer p) {
-        ElectroService.forget(p);
+        ElectroMoves.forget(p);
         p.discard();
     }
 

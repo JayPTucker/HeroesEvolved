@@ -107,7 +107,8 @@ class StateGrid(Grid):
     with '.' for air and '_' to keep the existing block. Palette letters are assigned on write, so two
     blocks can never collide on one letter. Pass prefer={"state": "X"} to pin a readable letter."""
 
-    POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+=?^~<>/|;,{}()-αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ"
+    POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+=?^~<>/|;,{}()-αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ" \
+           "БДЖЗИЙЛПУФЦЧШЩЪЫЬЭЮЯбвгджзийклмнптфцчшщъыьэюя"
 
     def empty(self, x, y, z):
         return not (0 <= x < self.w and 0 <= y < self.h and 0 <= z < self.d) or self.get(x, y, z) in AIR or base(self.get(x, y, z)) == 'air'

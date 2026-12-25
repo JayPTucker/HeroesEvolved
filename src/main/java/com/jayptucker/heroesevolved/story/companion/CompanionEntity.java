@@ -105,7 +105,7 @@ public final class CompanionEntity extends PathfinderMob {
     public enum Order { FOLLOW, WAIT, HOME }
 
     /** Following: he walks after his leader past this, runs past {@link #RUN}, and catches up by a fold past {@link #CATCH_UP}. */
-    public static final double CLOSE = 3.5, RUN = 9, CATCH_UP = 24;
+    public static final double CLOSE = 3.5, RUN = 9, KEEP_UP = 12, CATCH_UP = 24;
     /** At home: he walks back past this, and is sent there by a fold past {@link #HOME_FOLD} (or from another world). */
     public static final double HOME_REACH = 3, HOME_FOLD = 48;
     /** He fights what is this near his leader (following) or him (waiting, at home), and no further. */
@@ -519,6 +519,7 @@ public final class CompanionEntity extends PathfinderMob {
         if (role() == Role.PETER && moves.tending()) return;
         double d = distanceTo(lead);
         if (d > CATCH_UP) { catchUp(level, lead); return; }
+        if (role() == Role.PETER && d > KEEP_UP && moves.keepsUp(lead)) return;
         if (d > CLOSE) { if (pathed >= 10 || getNavigation().isDone()) { pathed = 0; getNavigation().moveTo(lead, d > RUN ? 1.35 : 1.0); } }
         else getNavigation().stop();
     }

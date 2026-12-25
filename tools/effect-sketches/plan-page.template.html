@@ -57,7 +57,7 @@ dd{margin:2px 0 0;font-size:16px;line-height:1.45}
 <p>@@HERO@@</p>
 </div>
 </div>
-<div class="lead"><p>@@LEAD@@ Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="@@ID@@.html">Watch the effect sketches</a> · <a href="@@ID@@-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<div class="lead"><p>@@LEAD@@ @@STATE@@ <a href="@@ID@@.html">Watch the effect sketches</a> · <a href="@@ID@@-tree.html">Try the skill tree</a> · @@ASK@@<br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
 <nav aria-label="Sections">@@NAV@@</nav>
 <main>
 @@BODY@@
@@ -67,7 +67,7 @@ for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0
 </script>
 <script src="kit.js"></script>
 <script src="@@ID@@.js"></script>
-<script src="powers.js"></script>
+<script src="@@LIST@@"></script>
 <script>
 {
   // the picture at the top is one of the sketches, playing on a loop

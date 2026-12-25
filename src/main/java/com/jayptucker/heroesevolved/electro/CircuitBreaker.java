@@ -36,7 +36,7 @@ import java.util.UUID;
  * Circuit Breaker (Groundkeeper, December 2026): you close a breaker round yourself for
  * {@link ElectroGeometry#BREAKER_TICKS} ticks. The first blow or shot from an enemy that would land on you, or on a friend
  * within {@link ElectroGeometry#BREAKER_REACH} blocks of you, trips it: the blow is grounded (it does nothing, and a shot
- * that carried it falls dead), its force becomes Charge, and the current runs back into whoever dealt it, if they are
+ * that carried it falls dead), its force comes back as rungs, and the current runs back into whoever dealt it, if they are
  * within {@link ElectroGeometry#BREAKER_RETURN} blocks and in sight: {@link ElectroGeometry#breakerDamage}, Weakness II for
  * four seconds, and a mob loses its target. One blow trips it; then it is open.
  *
@@ -90,7 +90,7 @@ public final class CircuitBreaker {
         }
     }
 
-    /** The breaker trips: the blow goes to ground, its force into Charge, and the current back up the attacker's arm. */
+    /** The breaker trips: the blow goes to ground, its force into rungs, and the current back up the attacker's arm. */
     private static void trip(Breaker b, LivingEntity victim, LivingEntity attacker, Entity direct, float amount) {
         CLOSED.remove(b.owner.getUUID(), b);
         ServerPlayer owner = b.owner;
@@ -98,7 +98,7 @@ public final class CircuitBreaker {
         Vec3 struck = victim.getBoundingBox().getCenter(), back = attacker.getBoundingBox().getCenter();
         // A shot that carried the blow falls dead.
         if (direct instanceof Projectile shot && direct != attacker) shot.discard();
-        ElectroService.addCharge(owner, Math.min(ElectroGeometry.BREAKER_MOST_CHARGE, Math.round(amount * 2)));
+        Rungs.RUNGS.give(owner, Math.clamp(amount / 4, 1, ElectroGeometry.BREAKER_MOST_RUNGS), false);
         boolean reaches = attacker.isAlive() && attacker.level() == level
                 && struck.distanceToSqr(back) <= ElectroGeometry.BREAKER_RETURN * ElectroGeometry.BREAKER_RETURN
                 && ElectroService.visible(owner, struck, back);
@@ -109,6 +109,7 @@ public final class CircuitBreaker {
         level.playSound(null, victim.blockPosition(), ModSounds.ELECTRO_FRY.get(), SoundSource.PLAYERS, .9F, 1);
         if (!reaches) return;
         ElectroService.shock(owner, attacker, ElectroGeometry.breakerDamage(b.tier));
+        Circuit.link(owner, attacker, 1, true);
         attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1));
         if (attacker instanceof Mob mob) { mob.setTarget(null); mob.getNavigation().stop(); }
         level.playSound(null, attacker.blockPosition(), ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS, 1, .95F);

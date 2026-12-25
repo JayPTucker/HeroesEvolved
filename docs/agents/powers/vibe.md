@@ -4,6 +4,48 @@ Cisco Ramon's power: blasts, two-way breaches you can see through, visions, holo
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## The rework of December 24, 2026 (read this first)
+
+The power was made again on 2.0's kit: one rule (match the beat, and it opens), six presses a move, its own reserve, hidden
+techniques and a compass tree. The design and its reasons are [vibe-rework.md](../../vibe-rework.md). It is still an **old world
+power** ([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists the two that use the kit, `NewPowers.is` says no to them,
+and they climb to Level 20 with three branches. The sections after this one are older; breaches, visions, frequencies and the
+look they describe are what the rework stands on, and still hold. Vibe Lance, Fixed Point, Flashstep and Reverb as skills are gone.
+
+| What | Where |
+| --- | --- |
+| The beat of every body, and whether a blow counted | `vibe/Beats` (`strike` is the one question; nothing else keeps time) |
+| What is worn on the forearms, Feedback, Out of Tune | `vibe/Bands`, a `Reserve` that starts empty and is earned |
+| The five moves by press | `vibe/VibeMoves.press` to `Rings`, `Doors` and `VibeBreaches`, `Listening`, `Guards`, `RiftFall` |
+| Walking through a breach | `vibe/Passage` on the server, `client/BreachWalkClient` |
+| A breach under a fall | `vibe/Falls` (saves), `Doors.leap` (throws them on) |
+| Blows that come late, ground that hums, hidden techniques | `vibe/Late`, `vibe/Plates`, `vibe/Tunes` |
+| Drawing | `client/ClientBeats` (which ring, and what tick was on the screen), `setpiece/BeatArt`, `client/VibeBands`, `VibeArt` |
+| Anyone who isn't a player | `gifted/MobVibe`, `vibe/Drops` (their Rift Fall) |
+| Admin | `vibe/VibeAdmin`: the row "beats"; `/heroesevolved vibe` |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=vibe`, scenes in `uitest/RemadeScenes`; `uitest/BreachWalkMeter` measures a walk through a door frame by frame |
+
+- **Judge what they saw.** The client draws the ring from the tempo it was sent and says which tick was on the screen when the
+  key went down; the server trusts that within `Beats.TRUST` (6) ticks of its own. Judged by arrival, 150 ms of lag would miss
+  every beat.
+- **A walk through a door is the client's.** The server used to notice a crossing a network trip late and teleport them to a
+  fixed step past the far mouth, standing still: they saw themselves walk on past the door, then snap. Now the client moves its own player on the
+  frame the eye meets the opening, keeping the place across the mouth, the look, the pace and the step, and the server checks and
+  follows. What each part of it cost before it was smooth: settle the feet on the far floor and let the *eye* make up the
+  difference; hang in the air while the far land is still loading; count the player's own ticks, because the server sets the
+  world's clock back and a glide was cut short; don't draw the far mouth while they come out of it, or the land they left
+  flashes; tell everybody watching just before the body moves, or it slides across the land between the two mouths.
+- **A door that saves a life asks for nothing.** `Falls` has no cooldown and no Level past Breach's own, takes only what stamina there is,
+  and cushions the fall from the key press, so a body that reaches the ground before its door lands soft too. Looking up means
+  they want to be thrown on, not saved.
+- **A mob that goes through a door is snapped, not moved.** `teleportTo` alone is eased by every client over three ticks, so it
+  slid across the ground between its doors: `MobVibe.out` sends `SnapBodyPayload` with it. Use it for any mob that vanishes from one
+  place and is at another.
+- **A warning outlasts its fill.** `GiftGeometry.STRIKE_FILLS` and `RIFT_FILLS` are when the ring is full and the blow lands; the piece
+  itself lives a few ticks more. Pieces as long as the fill were gone before the hit on a client a tick behind.
+- **Asking about PvP with a fake player:** a game test's own fist against a player goes through the server's PvP rule, which is off on
+  the test server. Test the rule (`Beats.strike`'s answer), not the damage.
+
 ## The vibration language (the rework of December 11, 2026)
 
 Everything Vibe draws is a vibration, and nothing in it is a jagged bolt (the old art was `filament` lightning in
@@ -17,7 +59,7 @@ down** (fewer lobes again, fading). These are my defaults; the user has not conf
   `LADDER` of mode pairs, cached in `FIGURES`; a higher step is a finer figure) and `band` (a ribbon through points).
   Air bending is `Refraction.band/halo/streak`. `filament` survives only as a thin straight hair for the plan line.
 - **Lobe count is the pitch.** A gather starts on 2–3 lobes and tightens to the cast's own count (the palm blast 3,
-  the lance 2, Reverb 5); a breach's rim climbs from 3 to `VibeGeometry.LIP_LOBES` (6) as it opens; a lock's floor
+  a wide one 5); a breach's rim climbs from 3 to `VibeGeometry.LIP_LOBES` (6) as it opens; a lock's floor
   figure steps up `LADDER` each third of its warning. What rings down loses lobes again. Give a new effect a count and
   a direction (climbing or falling), never a fixed texture.
 - **A breach's rim is the same standing wave as its cutout.** `VibeGeometry.lipScale(angle, time)` is
@@ -41,7 +83,7 @@ down** (fewer lobes again, fading). These are my defaults; the user has not conf
 - **New pieces and gestures go at the end of their enums** (`VIBE_FLARE`, `VIBE_RETURN`; six gestures below), and the
   protocol string went to 207 (`VersionMismatch.NETWORK`).
 - **Photograph a cast a frame a tick:** `./gradlew runClient --init-script tools/vibe-preview.init.gradle
-  -Pkit[=blast,blastfp,lance,reverb,breach,guard,prism,rift]` shoots each named move from the side on consecutive
+  -Pkit[=blast,blastfp,breach,guard,prism,rift]` shoots each named move from the side on consecutive
   ticks (`kit-<name>-NN.png`), with real foes, and reports each cast's result. The beats of a 6-tick gather cannot be
   judged from the old one-shot-per-move run.
 
@@ -55,15 +97,14 @@ down** (fewer lobes again, fading). These are my defaults; the user has not conf
   `shiver`). The arm files read the same public helpers, so hands and body shake together.
 - **A cast's arm stays on the line from tick 0.** The gather ring sits on the casting palm (`VibeGeometry.hand` = the
   main shoulder + reach along the aim), so drawing that arm back for a wind-up pulled the hand out of its own ring.
-  The body and the off hand tell the wind-up instead: `VIBE_BLAST` winds the body behind the locked arm, `VIBE_LANCE`
-  draws the off hand straight back along the line like a bowstring and lets go at `FOUND_HEAVY`, `VIBE_REVERB` crosses
+  The body and the off hand tell the wind-up instead: `VIBE_BLAST` winds the body behind the locked arm, `VIBE_REVERB` crosses
   the wrists out in front and pulls them wide apart, `VIBE_STREAM` leans right in with the off hand gripping the wrist
   and rocks back 5 degrees on every pulse (`pulse(age)`).
 - **Six gestures added (the end of `ArmPose`):** `VIBE_BLAST` (a tapped palm blast; `VIBE_PALM` stays the fighting
   jab and the slung blast), `VIBE_REVERB` (`VIBE_CROSS` stays the rear jab), `VIBE_STREAM` (the held blast, which
   borrowed `VIBE_CHANNEL`), `VIBE_PUNCH` (the breach punch, which borrowed `VIBE_PALM`), `VIBE_RETURN` (Return Fire:
-  catches the rings at `CAUGHT`, then throws; it borrowed `VIBE_LANCE`) and `VIBE_MARK` (the marker tap and a Rift
-  Beast's command, which borrowed `VIBE_READ` and `VIBE_LANCE`). `VIBE_STREAM` and `VIBE_GUARD` are in
+  catches the rings at `CAUGHT`, then throws) and `VIBE_MARK` (the marker tap and a Rift
+  Beast's command, which borrowed `VIBE_READ`). `VIBE_STREAM` and `VIBE_GUARD` are in
   `Gestures.HELD`.
 - **Timings are the server's:** `FOUND_PALM`/`FOUND_HEAVY` are `VibeGeometry.GATHER_PALM`/`GATHER_HEAVY`, `GATHERED`
   and `PULSE` are the stream's, `CAUGHT` is `RETURN_TICKS`, a lock is thrown up at `LOCKED`
@@ -438,7 +479,7 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
 
 Backscatter, Wayfarer and Deep Read are the Rank III rewards of Breach Guard, Breach and Read the Vibe (the recipe is
 [kit-design.md](../kit-design.md), "More actives"); the code that asks `SkillTreeService.has` for them is unchanged,
-since `RankPerks` answers it. Branch 1 had no passive that only made one move bigger (World Frequency changes two and
+since `RankPerks` answered it (the rework has since folded all three into the moves themselves). Branch 1 had no passive that only made one move bigger (World Frequency changes two and
 carries Rift Beast), so Wayfarer, which only adds to crossing a Breach, was the closest fit. Deep Read also widens
 Co-Vibe, which is the same read shared. Their slots hold three actives, each its own class reading `VibeGeometry`'s
 `KICK_*`, `DOOR_*` and `TUNE_*`, all routed through `VibeSkills.action` (`canUse`, `followUp`, `activate`) and forgotten

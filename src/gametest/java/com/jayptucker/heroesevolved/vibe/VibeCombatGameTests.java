@@ -135,8 +135,9 @@ public final class VibeCombatGameTests {
                 .thenExecuteAfter(2, () -> p.setPos(near.add(aim.scale(.5)).subtract(bodyOffset)))
                 .thenExecuteAfter(2, () -> {
                     try {
-                        h.assertTrue(p.getBoundingBox().getCenter().distanceToSqr(far.add(aim.scale(1.14))) < .1,
-                                "Crossing a tilted mouth takes the traveler out the far one in midair: " + p.position());
+                        Vec3 past = p.getBoundingBox().getCenter().subtract(far);
+                        h.assertTrue(past.dot(aim) > .04 && past.dot(aim) < 1.3 && past.subtract(aim.scale(past.dot(aim))).length() < .3,
+                                "Crossing a tilted mouth takes the traveler out the same place in the far one, in midair: " + past);
                         VibeBreaches.close(p);
                         p.setPos(start);
                         p.setYRot(0);
@@ -291,8 +292,8 @@ public final class VibeCombatGameTests {
             VibeStyle.STYLE.counter(p, p.damageSources().mobAttack(attacker));
             h.assertTrue(VibeStyle.STYLE.loaded(p), "A dodged blow loads the next strike");
             h.assertTrue(VibeStyle.STYLE.strike(p) == 1, "The loaded strike is thrown");
-            h.assertTrue(Math.abs(attacker.getHealth() - (24 - (1.5F + .5F * 5))) < .01F,
-                    "It lands from behind for 1.5 + half the tier: " + attacker.getHealth());
+            h.assertTrue(Math.abs(attacker.getHealth() - (24 - (1.5F + .5F * 5) * 1.25F)) < .01F,
+                    "It lands from behind, in time, for 1.5 + half the tier and a quarter more: " + attacker.getHealth());
             h.assertTrue(attacker.getDeltaMovement().z < 0, "and throws the attacker toward the viber");
         });
     }

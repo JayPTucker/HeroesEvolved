@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.events.ElectroEvents;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
@@ -48,11 +47,11 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  * together to throw a fan of lightning across everything in front. Crouching turns the click into a Grounding Strike, a
  * palm driven into the floor that sends a ring of current out along the ground. Movement (Left Alt) with left or right is an Arc
  * Step, a flash sideways as a bolt; back (level 2) is a Flashback, a snap backward that leaves a charge of static where
- * you stood, which bursts a moment later. A blow evaded during a dodge is a Ground Out: Charge, and the next spark arcs
+ * you stood, which bursts a moment later. A blow evaded during a dodge is a Ground Out: the next spark is free, and arcs
  * through the attacker and on to the foes beside them.</p>
  *
- * <p>Every hit feeds Charge like the rest of the kit; at full Charge a Thunderclap spends it to reach half again as
- * far and hit harder. Fighting with wet hands still sends the current back through you.</p>
+ * <p>The combo is the rule of the whole power: the jab puts its foe on the line ({@link Circuit}), the cross winds a turn
+ * round it, and the clap closes the circuit. Fighting with wet hands still sends the current back through you.</p>
  */
 public final class ElectroCombat {
     public enum Strike { JAB, CROSS, CLAP, GROUND }
@@ -60,7 +59,7 @@ public final class ElectroCombat {
     /** Level from which the combo ends in a Thunderclap, crouching grounds, and a back dodge leaves a charge. */
     public static final int CLAP_LEVEL = 2;
     static final int COMBO_WINDOW = 18, JAB_GAP = 5, CLAP_RECOVERY = 12, GROUND_RECOVERY = 14;
-    static final int EVADE_TICKS = 8, CUSHION_TICKS = 30, LOADED_TICKS = 40, GROUND_OUT_CHARGE = 15;
+    static final int EVADE_TICKS = 8, CUSHION_TICKS = 30, LOADED_TICKS = 40;
 
     private static final class Fighter {
         int step;
@@ -71,6 +70,10 @@ public final class ElectroCombat {
     /** A Flashback's static, left where the dodge began, bursting at {@code due}. */
     private record Decoy(ServerPlayer owner, ServerLevel level, Vec3 at, long due, int powerLevel) {}
 
+    /** The line an Arc Step left behind, at chest height: whoever runs through it is on the circuit. */
+    private record Trip(ServerPlayer owner, ServerLevel level, Vec3 from, Vec3 to, long until, Set<UUID> caught) {}
+
+    private static final List<Trip> TRIPS = new ArrayList<>();
     private static final Map<UUID, Fighter> FIGHTERS = new HashMap<>();
     private static final List<Decoy> DECOYS = new ArrayList<>();
 
@@ -84,7 +87,7 @@ public final class ElectroCombat {
         @Override public void counter(ServerPlayer player, DamageSource source) { groundOut(player, source); }
         @Override public void tick(MinecraftServer server) { ElectroCombat.tick(server); }
         @Override public void forget(ServerPlayer player) { ElectroCombat.forget(player); }
-        @Override public void clear() { FIGHTERS.clear(); DECOYS.clear(); }
+        @Override public void clear() { FIGHTERS.clear(); DECOYS.clear(); TRIPS.clear(); }
     };
 
     private ElectroCombat() {}
@@ -179,13 +182,16 @@ public final class ElectroCombat {
         LivingEntity target = loaded == null ? null : grounded(player, loaded);
         if (target == null) target = seek(player, eye, aim, length);
         Vec3 fist = ElectroGeometry.fist(player, 1, rear);
-        float damage = .8F + .2F * level + (ElectroService.charge(player) >= ElectroService.CHARGED ? 1 : 0);
+        float damage = .8F + .2F * level;
         if (loaded != null) damage *= 1.5F;
         Vec3 end;
         if (target != null) {
             end = target.getBoundingBox().getCenter();
             ElectroService.shock(player, target, damage);
-            StyleMotion.push(target, aim.scale(.18).add(0, .05, 0).add(target.getDeltaMovement().scale(.4)));
+            // The jab leaves a line on them; the cross pulls it tight round them, a step in toward the next blow.
+            Circuit.link(player, target, 1, false);
+            Vec3 pull = rear && loaded == null && target.distanceToSqr(player) > 6 && !com.jayptucker.heroesevolved.newpower.Casts.boss(target) ? aim.scale(-.34) : aim.scale(.18);
+            StyleMotion.push(target, pull.add(0, .05, 0).add(target.getDeltaMovement().scale(.4)));
             if (loaded != null) chain(player, target, damage * .7F);
         } else {
             end = hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? hit.getLocation()
@@ -197,7 +203,6 @@ public final class ElectroCombat {
         player.swing(InteractionHand.MAIN_HAND, false);
         sound(player, ModSounds.ELECTRO_ZAP.get(), loaded != null ? .55F : .35F, loaded != null ? .95F : rear ? 1.04F : 1.1F);
         if (target != null) sound(player, SoundEvents.COPPER_BULB_TURN_ON, .4F, 1.9F);
-        ElectroService.addCharge(player, 1);
     }
 
     /** The foe Ground Out remembers, if they are still alive, near and in sight. */
@@ -250,15 +255,16 @@ public final class ElectroCombat {
         }
     }
 
-    /** Both palms slammed together: a fan of lightning thrown across everything in front. Full Charge doubles it. */
+    /** Both palms slammed together, whoever is nearest standing in the gap between them: a fan of lightning across everything in front, and the circuit closes. */
     private static void thunderclap(ServerPlayer player, int level) {
         ServerLevel world = player.serverLevel();
         Vec3 forward = ElectroGeometry.level(player.getLookAngle(), player.getYRot());
         Vec3 palms = ElectroGeometry.clap(player, 1, forward);
-        boolean overcharged = ElectroService.spendOvercharge(player);
-        double reach = ElectroGeometry.CLAP_REACH * (overcharged ? 1.5 : 1);
-        float damage = (.8F + .2F * level) * (overcharged ? 1.6F : 1);
+        boolean open = Circuit.open(player);
+        double reach = ElectroGeometry.CLAP_REACH;
+        float damage = .8F + .2F * level;
         int struck = 0;
+        LivingEntity between = null;
         for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, new AABB(palms, palms).inflate(reach + 1),
                 e -> e != player && ElectroService.hostile(player, e))) {
             AABB box = target.getBoundingBox();
@@ -270,13 +276,14 @@ public final class ElectroCombat {
             out = out.lengthSqr() < 1e-4 ? forward : out.normalize();
             StyleMotion.push(target, out.scale(.7).add(forward.scale(.15)).add(0, .3, 0));
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
+            if (between == null || target.distanceToSqr(player) < between.distanceToSqr(player)) between = target;
             if (++struck >= 8) break;
         }
+        if (open) Circuit.close(player, .8, Circuit.How.PALM, between);
         ElectroGeometry.show(world, Piece.ELECTRO_CLAP, palms, palms.add(forward.scale(reach)), reach, player);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CLAP, 12);
-        if (overcharged) sound(player, ModSounds.ELECTRO_THUNDER.get(), .8F, 1.1F);
-        sound(player, ModSounds.ELECTRO_BOLT.get(), .8F, overcharged ? 1.0F : 1.08F);
-        CameraShakePayload.sendAround(world, palms, 12, overcharged ? .3F : .14F, 5);
+        sound(player, ModSounds.ELECTRO_BOLT.get(), .8F, open ? 1.0F : 1.08F);
+        CameraShakePayload.sendAround(world, palms, 12, open ? .2F : .14F, 5);
     }
 
     /** A palm driven into the floor: a ring of current runs out along the ground and jolts everyone on it. */
@@ -352,7 +359,10 @@ public final class ElectroCombat {
         }
         ArmPosePayload.show(player, flashback ? ArmPose.ELECTRO_FLASH : ArmPose.ELECTRO_STEP, 10);
         sound(player, ModSounds.ELECTRO_ZAP.get(), .55F, 1.05F);
-        ElectroService.addCharge(player, 2);
+        Vec3 chest = new Vec3(0, 1.15, 0);
+        TRIPS.add(new Trip(player, world, from.add(chest), from.add(direction.scale(travel)).add(chest), now + ElectroGeometry.TRIP_STAYS, new HashSet<>()));
+        ElectroGeometry.show(world, Piece.ELECTRO_TRIP_LINE, from.add(chest), from.add(direction.scale(travel)).add(chest), 1, null);
+        com.jayptucker.heroesevolved.newpower.Press.dodge(player, null);
         return true;
     }
 
@@ -366,7 +376,8 @@ public final class ElectroCombat {
         fighter.step = 1;
         fighter.lastStrike = now;
         fighter.readyAt = Math.min(fighter.readyAt, now);
-        ElectroService.addCharge(player, GROUND_OUT_CHARGE);
+        com.jayptucker.heroesevolved.newpower.Press.dodge(player, source.getEntity() instanceof LivingEntity attacker && attacker != player ? attacker : null);
+        Rungs.RUNGS.give(player, 1, false);
         ElectroGeometry.show(player.serverLevel(), Piece.ELECTRO_GROUND_OUT, player.position(), player.position(), 1, player);
         sound(player, ModSounds.ELECTRO_ZAP.get(), .7F, 1.0F);
         sound(player, ModSounds.ELECTRO_POWER_UP.get(), .4F, 1.2F);
@@ -390,6 +401,8 @@ public final class ElectroCombat {
             if (!owner.isAlive() || owner.serverLevel() != decoy.level || !PowerRules.canAct(owner)) continue;
             burst(owner, decoy);
         }
+        TRIPS.removeIf(t -> now > t.until || !t.owner.isAlive() || t.owner.level() != t.level);
+        if (now % 2 == 0) for (Trip trip : List.copyOf(TRIPS)) trip(trip);
         if (now % 5 == 0) {
             for (Fighter fighter : List.copyOf(FIGHTERS.values())) {
                 if (now >= fighter.loadedUntil) continue;
@@ -398,6 +411,18 @@ public final class ElectroCombat {
                 Vec3 fist = ElectroGeometry.fist(player, 1, true);
                 ElectroGeometry.show(player.serverLevel(), Piece.ELECTRO_LOADED, fist, fist, 1, player);
             }
+        }
+    }
+
+    private static void trip(Trip trip) {
+        AABB box = new AABB(trip.from, trip.to).inflate(1.2);
+        for (LivingEntity target : trip.level.getEntitiesOfClass(LivingEntity.class, box, e -> e != trip.owner && !trip.caught.contains(e.getUUID()) && ElectroService.hostile(trip.owner, e))) {
+            AABB body = target.getBoundingBox().inflate(ElectroGeometry.TRIP_NEAR - .4);
+            if (!body.contains(trip.from) && body.clip(trip.from, trip.to).isEmpty()) continue;
+            trip.caught.add(target.getUUID());
+            ElectroService.shock(trip.owner, target, ElectroMoves.damage(trip.owner, 1.2));
+            Circuit.link(trip.owner, target, 1, false);
+            ElectroGeometry.show(trip.level, Piece.ELECTRO_PULSE, target.position(), target.position(), .7, null);
         }
     }
 
@@ -411,6 +436,7 @@ public final class ElectroCombat {
             if (target.position().subtract(at).horizontalDistance() > radius + target.getBbWidth() * .5
                     || Math.abs(target.getY() - at.y) > 2) continue;
             ElectroService.shock(owner, target, damage);
+            Circuit.link(owner, target, 1, false);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 4));
             StyleMotion.push(target, target.position().subtract(at).multiply(1, 0, 1).normalize().scale(.35).add(0, .3, 0));
         }
@@ -424,5 +450,6 @@ public final class ElectroCombat {
     public static void forget(ServerPlayer player) {
         FIGHTERS.remove(player.getUUID());
         DECOYS.removeIf(d -> d.owner == player);
+        TRIPS.removeIf(t -> t.owner == player);
     }
 }

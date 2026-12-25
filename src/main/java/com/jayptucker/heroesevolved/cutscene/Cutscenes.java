@@ -101,7 +101,7 @@ public final class Cutscenes {
             case WAKE, BUTTERFLY, THEFT -> WayBack.rehearsal(c);
             case DEATH -> new DeathRehearsal();
             case SPACE -> SolarFlare.rehearsal();
-            case LOADING, FALL, VOLUME -> Landfall.rehearsal(c);
+            case LOADING, FALL, VOLUME, THRONE -> Landfall.rehearsal(c);
             case PLUNGE -> new PlungeRehearsal();
             case GREETING -> new GreetingRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);

@@ -5,8 +5,6 @@ import com.jayptucker.heroesevolved.ability.*;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.service.*;
 import com.jayptucker.heroesevolved.cryo.*;
-import com.jayptucker.heroesevolved.electro.ElectroGeometry;
-import com.jayptucker.heroesevolved.electro.ElectroService;
 import com.jayptucker.heroesevolved.effects.*;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -20,7 +18,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.*;
 import net.neoforged.bus.api.*;
@@ -38,10 +35,6 @@ public final class ExpansionSkills {
     private static final List<Fault> FAULTS = new ArrayList<>();
     private static final class Brace { final ServerPlayer owner; final long until; float stored; Brace(ServerPlayer p, long n) { owner = p; until = n + 100; } }
     private static final Map<UUID, Brace> BRACES = new HashMap<>();
-    private record Sink(ServerPlayer owner, ServerLevel level, Vec3 center, long until, float[] charge) {}
-    private static final Map<UUID, Sink> SINKS = new HashMap<>();
-    private record Lattice(ServerPlayer owner, ServerLevel level, List<Vec3> anchors, long until, Set<UUID> struck) {}
-    private static final Map<UUID, Lattice> LATTICES = new HashMap<>();
     private ExpansionSkills() {}
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     public static boolean hostile(ServerPlayer p, LivingEntity t) {
@@ -65,8 +58,6 @@ public final class ExpansionSkills {
         if (c.player().isPassenger() || !PowerRules.canAct(c.player())) return false;
         // Signature abilities: one of each at a time.
         return switch (mechanic) {
-            case "blackout", "circuit_thread", "ground_sink", "arc_lattice" -> ElectroService.canStartCast(c.player());
-            case "opposites_attract", "circuit_breaker", "blue_jet" -> com.jayptucker.heroesevolved.electro.ElectroActives.canUse(c.player(), mechanic);
             case "singularity" -> !com.jayptucker.heroesevolved.time.SingularityService.active(c.player());
             case "shared_blink" -> com.jayptucker.heroesevolved.time.SpaceTimeSkills.canEdge(c.player());
             case "stopped_clock" -> com.jayptucker.heroesevolved.time.StoppedClock.canUse(c.player());
@@ -104,8 +95,6 @@ public final class ExpansionSkills {
 
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
-            case "blackout" -> { return com.jayptucker.heroesevolved.electro.BlackoutService.activate(c.player(), c.abilityLevel()); }
-            case "opposites_attract", "circuit_breaker", "blue_jet" -> { return com.jayptucker.heroesevolved.electro.ElectroActives.activate(c, mechanic); }
             case "singularity" -> { return com.jayptucker.heroesevolved.time.SingularityService.activate(c.player(), c.abilityLevel()); }
             case "phoenix" -> { return com.jayptucker.heroesevolved.pyro.PhoenixService.activate(c.player(), c.abilityLevel()); }
             case "absolute_zero" -> { return com.jayptucker.heroesevolved.cryo.AbsoluteZero.activate(c.player(), c.abilityLevel()); }
@@ -171,65 +160,6 @@ public final class ExpansionSkills {
                 ArmPosePayload.show(p, ArmPose.QUAKE_TOUCH, 14);
             }
             case "rime_loom", "stillheart", "brittle_constellation", "frost_wheel", "floe_step", "permafrost" -> { return CryoTechniqueService.activate(c, mechanic); }
-            case "circuit_thread" -> {
-                List<BlockPos> circuit = conductorNetwork(p.serverLevel(), target, has(p, "electrokinesis_copper_choir"));
-                if (circuit.isEmpty()) { message(p, "Aim at iron, copper, a lightning rod, or a chain. Connected conductors carry the thread."); return false; }
-                Set<UUID> struck = new HashSet<>(); Vec3 previous = ElectroGeometry.hand(p, 1, .68);
-                int link = 0;
-                for (BlockPos pos : circuit) {
-                    Vec3 point = Vec3.atCenterOf(pos), contact = point.add(0, .53, 0);
-                    // Current crawls from the palm into the first conductor, then block to block, lighting each one.
-                    ElectroGeometry.show(p.serverLevel(), link == 0 ? Piece.ELECTRO_ARC : Piece.ELECTRO_THREAD, previous, contact, .8,
-                            link == 0 ? p : null, Math.min(30, link++));
-                    previous = contact;
-                    FacilityService.technique(p, pos, "current");
-                    for (LivingEntity t : enemies(p, point, has(p, "electrokinesis_live_wire") ? 2.5 : 1.5))
-                        if (ElectroService.hostile(p, t) && struck.add(t.getUUID())) {
-                        PowerReactions.electric(p, t); t.hurt(p.damageSources().playerAttack(p), 5 + c.abilityLevel());
-                    }
-                }
-                ArmPosePayload.show(p, ArmPose.ELECTRO_TOUCH, 16);
-                p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.COPPER_BULB_TURN_ON, SoundSource.PLAYERS, .8F, 1.6F);
-            }
-            case "ground_sink" -> {
-                Sink old = SINKS.remove(p.getUUID());
-                ArmPosePayload.show(p, ArmPose.ELECTRO_GROUND, 12);
-                if (old != null) {
-                    // The rod blows: its stored charge forks out of the tip into everything nearby.
-                    Vec3 floor = old.center.subtract(0, .5, 0), tip = floor.add(0, 1.35, 0);
-                    ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_SINK_BURST, floor, floor, 1, null);
-                    int forks = 0;
-                    for (var t : enemies(p, old.center, 7)) if (ElectroService.hostile(p, t)) {
-                        t.hurt(p.damageSources().playerAttack(p), Math.min(16, old.charge[0]) * .5F + 4);
-                        if (forks < 8) ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_ARC, tip, t.getBoundingBox().getCenter(), .8, null, 2 + forks++);
-                    }
-                    p.serverLevel().playSound(null, BlockPos.containing(tip), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, .9F, 1.3F);
-                } else {
-                    if (!p.level().getBlockState(target).isFaceSturdy(p.level(), target, Direction.UP)) return false;
-                    Sink sink = new Sink(p, p.serverLevel(), Vec3.atCenterOf(target.above()), now(p) + (has(p, "electrokinesis_insulated_roots") ? 240 : 160), new float[]{0});
-                    SINKS.put(p.getUUID(), sink);
-                    // Driven down from the palm: a strike into the ground, and the rod stands where it hit.
-                    Vec3 floor = sink.center.subtract(0, .5, 0);
-                    ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_ARC, ElectroGeometry.hand(p, 1, .6), floor, 1.1, p);
-                    ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_SINK, floor, floor, 1, null, 2);
-                    p.serverLevel().playSound(null, target, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 1, .7F);
-                    message(p, "Ground established. Nearby allies shed projectile energy into it. Cast again to discharge.");
-                }
-                FacilityService.technique(p, target, "current");
-            }
-            case "arc_lattice" -> {
-                Vec3 point = Vec3.atCenterOf(target.above()); Lattice old = LATTICES.get(p.getUUID());
-                List<Vec3> anchors = old != null && old.level == p.level() && old.until > now(p) ? new ArrayList<>(old.anchors) : new ArrayList<>();
-                if (!anchors.isEmpty() && anchors.getLast().distanceToSqr(point) > 24 * 24) return false;
-                if (anchors.size() == 3) anchors.removeFirst(); anchors.add(point);
-                LATTICES.put(p.getUUID(), new Lattice(p, p.serverLevel(), List.copyOf(anchors), now(p) + (has(p, "electrokinesis_closed_circuit") ? 300 : 180), new HashSet<>()));
-                // A spark flicked from two fingers plants an anchor where it lands.
-                ArmPosePayload.show(p, ArmPose.ELECTRO_POINT, 10);
-                ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_ARC, ElectroGeometry.hand(p, 1, .72), point, .5, p);
-                ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_ANCHOR, point, point, 1, null, 2);
-                p.serverLevel().playSound(null, target, SoundEvents.COPPER_PLACE, SoundSource.PLAYERS, 1, 1.5F);
-                FacilityService.technique(p, target, "current");
-            }
             case "ember_mine", "blue_lance", "fire_shepherd" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
             case "smoke_and_mirrors", "pickpocket", "cloak_field", "blindfold", "skipping_lens", "pressure_mine" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.technique(c, mechanic); }
             case "phase_carry", "phase_lock", "phase_fall", "rockfall", "landslip", "burrowing_fang" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.technique(c, mechanic); }
@@ -243,16 +173,8 @@ public final class ExpansionSkills {
     }
     public static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
     public static boolean preserved(Entity entity) { return CryoTechniqueService.preserved(entity); }
-    /** The anchors of {@code p}'s live Arc Lattice (Counterweight can haul you to one), or none. */
-    public static List<Vec3> latticeAnchors(ServerPlayer p) {
-        Lattice l = LATTICES.get(p.getUUID());
-        return l == null || l.level != p.level() || l.until <= now(p) ? List.of() : l.anchors;
-    }
-    public static int activeFields() { return FAULTS.size() + SINKS.size() + LATTICES.size() + CryoTechniqueService.activeFields(); }
+    public static int activeFields() { return FAULTS.size() + CryoTechniqueService.activeFields(); }
     /** The conductors connected to {@code start}: {@code electro/Conduction} is the one question (Trello #233). */
-    private static List<BlockPos> conductorNetwork(ServerLevel level, BlockPos start, boolean gaps) {
-        return com.jayptucker.heroesevolved.electro.Conduction.network(level, start, gaps).blocks();
-    }
     /**
      * A Shockwave thrown while braced lets the stored force out through the palm instead: the brace ends and its stored
      * damage is returned, to be added to the blast.
@@ -304,11 +226,6 @@ public final class ExpansionSkills {
             float absorbed = e.getAmount() * (has(b.owner, "quake_counter_balance") ? .7F : .5F);
             b.stored = Math.min(16, b.stored + absorbed); e.setAmount(e.getAmount() - absorbed);
         }
-        if (e.getSource().getDirectEntity() instanceof Projectile) for (Sink sink : SINKS.values()) {
-            if (sink.level != e.getEntity().level() || !friendly(sink.owner, e.getEntity()) || sink.center.distanceToSqr(e.getEntity().position()) > 36 || !PowerRules.canAct(sink.owner)) continue;
-            float absorbed = e.getAmount() * (has(sink.owner, "electrokinesis_faraday_garden") ? .65F : .4F);
-            sink.charge[0] = Math.min(16, sink.charge[0] + absorbed); e.setAmount(e.getAmount() - absorbed); break;
-        }
     }
     @SubscribeEvent public static void pause(EntityTickEvent.Pre e) {
         if (e.getEntity() instanceof Mob && preserved(e.getEntity())) e.setCanceled(true);
@@ -344,36 +261,13 @@ public final class ExpansionSkills {
         for (Brace b : List.copyOf(BRACES.values())) if (time >= b.until || !PowerRules.canAct(b.owner)) {
             BRACES.remove(b.owner.getUUID()); if (b.stored > 0 && PowerRules.canAct(b.owner)) release(b);
         }
-        SINKS.values().removeIf(s -> time >= s.until || s.owner.level() != s.level || !PowerRules.canAct(s.owner));
-        LATTICES.values().removeIf(s -> time >= s.until || s.owner.level() != s.level || !PowerRules.canAct(s.owner));
-        if (time % 10 != 0) return;
-        // Held constructs are re-sent as short pieces that fade in and out, so the copies hand over without a seam.
-        for (Sink s : SINKS.values()) {
-            Vec3 floor = s.center.subtract(0, .5, 0);
-            ElectroGeometry.show(s.level, Piece.ELECTRO_SINK, floor, floor, 1 + Math.min(16, s.charge[0]) / 16F, null);
-        }
-        for (Lattice l : LATTICES.values()) for (Vec3 anchor : l.anchors) ElectroGeometry.show(l.level, Piece.ELECTRO_ANCHOR, anchor, anchor, 1, null);
-        for (Lattice l : LATTICES.values()) for (int i = 1; i < l.anchors.size() + (has(l.owner, "electrokinesis_storm_geometry") && l.anchors.size() == 3 ? 1 : 0); i++) {
-            Vec3 a = l.anchors.get(i - 1), b = l.anchors.get(i % l.anchors.size());
-            ElectroGeometry.show(l.level, Piece.ELECTRO_WIRE, a, b, 1, null);
-            Vec3 delta = b.subtract(a); double length = delta.lengthSqr();
-            for (var t : enemies(l.owner, a.add(b).scale(.5), Math.sqrt(length) / 2 + 2)) {
-                double fraction = length == 0 ? 0 : Math.clamp(t.position().subtract(a).dot(delta) / length, 0, 1);
-                if (!ElectroService.hostile(l.owner, t) || t.position().distanceToSqr(a.add(delta.scale(fraction))) > 2.25
-                        || !l.struck.add(t.getUUID())) continue;
-                PowerReactions.electric(l.owner, t); t.hurt(l.owner.damageSources().playerAttack(l.owner), has(l.owner, "electrokinesis_storm_geometry") ? 10 : 6);
-                FacilityService.technique(l.owner, t.blockPosition(), "current");
-                // Winchline: the wire that caught them reels them toward its anchor.
-                com.jayptucker.heroesevolved.electro.ElectroMachines.caught(l.owner, t, l.anchors);
-            }
-        }
     }
     public static void forget(ServerPlayer p) {
-        FAULTS.removeIf(f -> f.owner == p); BRACES.remove(p.getUUID()); SINKS.remove(p.getUUID()); LATTICES.remove(p.getUUID());
+        FAULTS.removeIf(f -> f.owner == p); BRACES.remove(p.getUUID());
         CryoTechniqueService.forget(p);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) forget(p); }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e) { if (e.getEntity() instanceof ServerPlayer p) forget(p); }
-    @SubscribeEvent public static void stopping(ServerStoppingEvent e) { FAULTS.clear(); BRACES.clear(); CryoTechniqueService.clear(); SINKS.clear(); LATTICES.clear(); }
+    @SubscribeEvent public static void stopping(ServerStoppingEvent e) { FAULTS.clear(); BRACES.clear(); CryoTechniqueService.clear(); }
     private static void message(ServerPlayer p, String text) { p.displayClientMessage(net.minecraft.network.chat.Component.literal(text), true); }
 }

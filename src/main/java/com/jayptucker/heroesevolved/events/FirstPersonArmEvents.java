@@ -169,6 +169,8 @@ public final class FirstPersonArmEvents {
                     event.getPartialTick());
             // A Sunborn's Daylight, in the veins of the arm.
             com.jayptucker.heroesevolved.client.SunVeins.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm, event.getPartialTick());
+            // Vibe's bands, round the wrist of it.
+            com.jayptucker.heroesevolved.client.VibeBands.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm, event.getPartialTick());
             // A Worldwalker's shards, in the skin of it.
             ShardBlade.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // Heavyweight's chalk, from the hands up.

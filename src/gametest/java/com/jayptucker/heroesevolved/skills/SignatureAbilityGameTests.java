@@ -34,9 +34,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SignatureAbilityGameTests {
-    /** Signature id, its power, and the branch Mastery it hangs under. */
+    /** Signature id, its power, and the branch Mastery it hangs under. (Blackout is a skill of the Grid now, in a tree that opens by its own rules.) */
     private static final String[][] SIGNATURES = {
-            {"electrokinesis_blackout", "electrokinesis", "electrokinesis_1_2"},
             {"time_manipulation_singularity", "time_manipulation", "time_manipulation_1_2"},
             {"pyrokinesis_phoenix", "pyrokinesis", "pyrokinesis_2_2"}};
 
@@ -74,16 +73,18 @@ public final class SignatureAbilityGameTests {
         AbilityUseContext context = new AbilityUseContext(p, ModAbilities.ELECTROKINESIS_ID, 5, false);
         h.assertTrue(node.action().canUse(context) && node.action().activate(context) == AbilityActivationResult.SUCCESS,
                 "Blackout starts through the skill pipeline");
+        ElectroService.drainCharge(p);
+        int[] had = {ElectroService.charge(p)};
         h.assertTrue(BlackoutService.winding(p) && cell.getEnergyStored() == 40_000, "It pulls for a second before the pulse");
         h.assertFalse(node.action().canUse(context), "One Blackout at a time");
         h.runAfterDelay(BlackoutService.WIND_UP + 2, () -> {
             try {
                 h.assertFalse(BlackoutService.winding(p), "The pulse has gone off");
                 h.assertTrue(cell.getEnergyStored() == 0 && GridDisruption.stalled(h.getLevel(), cellPos), "The machine is drained and dead");
-                h.assertTrue(ElectroService.charge(p) >= 20 + 40_000 / GridDisruption.FE_PER_CHARGE, "The grid became Charge: " + ElectroService.charge(p));
+                h.assertTrue(ElectroService.charge(p) > had[0], "The grid became rungs: " + ElectroService.charge(p));
                 h.assertTrue(pillager.hasEffect(MobEffects.DARKNESS) && pillager.getHealth() < pillager.getMaxHealth(), "Enemies are shocked into the dark");
                 h.succeed();
-            } finally { pillager.discard(); ElectroService.forget(p); BlackoutService.forget(p); }
+            } finally { pillager.discard(); com.jayptucker.heroesevolved.electro.ElectroMoves.forget(p); BlackoutService.forget(p); }
         });
     }
 

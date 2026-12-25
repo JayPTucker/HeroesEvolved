@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.newpower;
 
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -18,17 +19,20 @@ import java.util.Map;
  */
 public final class Techniques {
     /** Every technique by power, for the console and the tree screen. */
-    public static final Map<ResourceLocation, List<String>> ALL = Map.of(
-            NewPowers.AURORA, List.of("ore_tear", "rail_rider", "magnet_boots", "golem_strings", "compass_needle", "bullet_bend", "minecart_cannon"),
-            NewPowers.SUNBORN, List.of("glassmaker", "sun_cooking", "beacon_drinker", "mirror_shot", "signal_flare", "sundial", "burning_mirror"),
-            NewPowers.WORLDWALKING, List.of("someone_stayed", "the_long_drop", "clockwatcher", "in_tune", "short_fall", "out_of_harms_way", "pearl_through"),
-            NewPowers.REDSHIFT, List.of("full_circle", "skim", "beat_your_own_arrow", "passing_note", "hot_potato", "out_of_the_fire", "photo_finish"),
-            NewPowers.HEAVYWEIGHT, List.of("toss_the_caber", "human_tower", "moving_day", "sea_floor", "arm_wrestle", "high_striker", "chalk_cloud"),
-            NewPowers.SHADE, List.of("shadow_tag", "dead_fuse", "black_on_black", "puppet_show", "cats_eyes", "eyes_shut", "new_moon"),
-            NewPowers.OVERGROWTH, List.of("talk_to_them", "busy_bees", "born_of_fire", "scarecrow", "mistletoe", "reed", "cactus"),
-            NewPowers.ENTROPY, List.of("weathering", "gather_dust", "dud", "act_your_age", "old_bones", "seized_up", "rust_out"),
-            NewPowers.DUPLICATION, List.of("high_five", "stand_tall", "both_ends", "sleep_on_it", "second_opinion", "keep_the_beat", "good_catch"),
-            NewPowers.MIRAGE, List.of("beware_of_the_dog", "oasis", "in_the_picture", "eyes_up", "cock_crow", "two_liars", "make_yourself_at_home"));
+    public static final Map<ResourceLocation, List<String>> ALL = Map.ofEntries(
+            Map.entry(NewPowers.AURORA, List.of("ore_tear", "rail_rider", "magnet_boots", "golem_strings", "compass_needle", "bullet_bend", "minecart_cannon")),
+            Map.entry(NewPowers.SUNBORN, List.of("glassmaker", "sun_cooking", "beacon_drinker", "mirror_shot", "signal_flare", "sundial", "burning_mirror")),
+            Map.entry(NewPowers.WORLDWALKING, List.of("someone_stayed", "the_long_drop", "clockwatcher", "in_tune", "short_fall", "out_of_harms_way", "pearl_through")),
+            Map.entry(NewPowers.REDSHIFT, List.of("full_circle", "skim", "beat_your_own_arrow", "passing_note", "hot_potato", "out_of_the_fire", "photo_finish")),
+            Map.entry(NewPowers.HEAVYWEIGHT, List.of("toss_the_caber", "human_tower", "moving_day", "sea_floor", "arm_wrestle", "high_striker", "chalk_cloud")),
+            Map.entry(NewPowers.SHADE, List.of("shadow_tag", "dead_fuse", "black_on_black", "puppet_show", "cats_eyes", "eyes_shut", "new_moon")),
+            Map.entry(NewPowers.OVERGROWTH, List.of("talk_to_them", "busy_bees", "born_of_fire", "scarecrow", "mistletoe", "reed", "cactus")),
+            Map.entry(NewPowers.ENTROPY, List.of("weathering", "gather_dust", "dud", "act_your_age", "old_bones", "seized_up", "rust_out")),
+            Map.entry(NewPowers.DUPLICATION, List.of("high_five", "stand_tall", "both_ends", "sleep_on_it", "second_opinion", "keep_the_beat", "good_catch")),
+            Map.entry(NewPowers.MIRAGE, List.of("beware_of_the_dog", "oasis", "in_the_picture", "eyes_up", "cock_crow", "two_liars", "make_yourself_at_home")),
+            // The two old powers made again on this kit (Remade).
+            Map.entry(ModAbilities.ELECTROKINESIS_ID, List.of("kite_day", "carpet_shock", "bad_idea", "fulgurite", "party_line", "tightrope", "merry_go_round")),
+            Map.entry(ModAbilities.VIBE_ID, List.of("house_band", "opera", "mind_the_gap", "faster_and_faster", "long_arm", "handshake", "sleepwalk")));
 
     private Techniques() {}
 

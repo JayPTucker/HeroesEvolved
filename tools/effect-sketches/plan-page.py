@@ -4,7 +4,8 @@ Run it after changing the design page:  py -3 tools/effect-sketches/plan-page.py
 It reads <power>.plan.json for what the page needs besides the words: the opening lines, the sketch that plays at the
 top, the colours, the section links (nav: [short name, heading's id]) and which sketch shows which heading or move
 (sketch: {heading or move: scene id}). It starts at the heading named by "start" and leaves out "For agents", which is
-about building it.
+about building it. A design that is no longer waiting for the user says so with "state" and "ask", and one that belongs on
+the old powers' page names its own "list" of links (old-powers.js).
 """
 import html
 import json
@@ -17,8 +18,9 @@ ID = sys.argv[1]
 DOC = HERE.parent.parent / 'docs' / f'{ID}.md'
 PLAN = json.loads((HERE / f'{ID}.plan.json').read_text(encoding='utf-8'))
 SKETCH, NAV = PLAN['sketch'], PLAN['nav']
+ASK = PLAN.get('ask', ['open-for-the-user', 'Go to the questions for you'])
 
-TITLES = {'Open for the user': 'Questions for you'}
+TITLES = {'Open for the user': 'Questions for you', 'Chosen for the user': 'Chosen for you'}
 
 
 def slug(text):
@@ -106,7 +108,9 @@ def main():
         assert f'id="{to}"' in made, f'the design page has no heading for {name} (#{to})'
     fill = {'NAME': PLAN['name'], 'ID': ID, 'SEARCH': html.escape(PLAN['search']), 'SCENE': html.escape(PLAN['scene']),
             'HERO': inline(PLAN['hero']), 'LEAD': inline(PLAN['lead']), 'PLAY': json.dumps(PLAN['play']),
-            'COLOURS': ';'.join(f'--{k}:{v}' for k, v in PLAN['colours'].items()), 'NAV': nav, 'BODY': made}
+            'COLOURS': ';'.join(f'--{k}:{v}' for k, v in PLAN['colours'].items()), 'NAV': nav, 'BODY': made,
+            'STATE': inline(PLAN.get('state', "Nothing is built: every name, number and line is a suggestion until you've looked at it.")),
+            'ASK': f'<a href="#{ASK[0]}">{ASK[1]}</a>', 'LIST': PLAN.get('list', 'powers.js')}
     for key, value in fill.items():
         page = page.replace(f'@@{key}@@', value)
     assert '@@' not in page, 'the template has a placeholder nothing fills'

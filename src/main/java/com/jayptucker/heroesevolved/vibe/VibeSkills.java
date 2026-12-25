@@ -28,13 +28,9 @@ public final class VibeSkills {
                 })
                 .deactivate(c -> node.id().equals("vibe_rift_beast") && VibeBeast.dismiss(c.player()))
                 .activate(c -> switch (node.id()) {
-                    case "vibe_0_1" -> VibeService.blast(c, VibeService.Blast.LANCE);
-                    case "vibe_reverb" -> VibeService.blast(c, VibeService.Blast.REVERB);
                     case "vibe_1_1" -> VibeBreaches.glimpse(c.player());
                     case "vibe_rift_beast" -> VibeBeast.summon(c);
-                    case "vibe_flashstep" -> VibeBreaches.flash(c.player());
-                    case "vibe_2_1" -> VibeSight.read(c.player(), true);
-                    case "vibe_prism_lock" -> VibeService.lock(c, true);
+                    case "vibe_prism_lock" -> VibeService.lock(c.player(), c.abilityLevel());
                     case "vibe_kickback" -> Kickback.start(c);
                     case "vibe_wrong_door" -> WrongDoor.open(c.player());
                     case "vibe_same_wavelength" -> SameWavelength.tune(c);
