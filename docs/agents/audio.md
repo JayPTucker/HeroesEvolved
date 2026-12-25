@@ -156,6 +156,31 @@ to what you hear in the YouTube videos I sent."** What that voice does, measured
 
 The verdict on the third version, sung by the man: **"I like that"** (December 25, 2026).
 
+**Then, heard in the whole ending: "I still think the vocals need to be a mans vocals and in this they sound more like whining
+after eating bad food than what it does in the youtube clips"** (December 25, 2026). So both videos were measured again, all of
+them this time (the first study had only 1:53 of the 6:14 of Peter's theme). These findings **replace the ones above where they differ**; the singer
+is Shenkar (L. Shankar), trained in Indian classical singing:
+
+- **Nothing slides slowly.** He swings up into the first note from about three semitones under it, a semitone past it and back (a quarter of a
+  second in all), stands on it 0.3 s, is up a step within 0.15 to 0.2 s, holds 2 to 2.5 s dead straight, and drops a step
+  in about 0.3 s. Ours climbed over 0.35 s and slid down for 0.8 to 1.3 s: that was the whine. `call(cry={})` sings his way (`Voice.cry`).
+  His other gesture is one note swelling from nothing over 2 s, held 5 to 7 s (C5, at 0:22 and 1:25 of Peter's theme).
+- **He sings through a quarter-second echo:** the same climb comes back at 40.89, 41.14, 41.39 and 41.63 s, and 57.80, 58.05, 58.30 and
+  58.56 s, hardly quieter each time. The echo 2.5 s later comes on top. That is what makes one man sound huge.
+- **A singer must have really sung the note.** Tenor `m3` never goes above F#4 in VocalSet, so he was carried up as much as eight
+  semitones to D5: the pitch of a cry with the effort of a mumble. Only `m9` (a countertenor: a man's trained high voice) sings C5 to F5 out loud. This
+  overrules "carry a hard note up" above. Pass `near=1.2` so `pick` cares about the pitch a take was sung at.
+- **Tone, harmonics 1 to 10 against the first, in dB:** his C5 is 0, -2, -19, -4, -16, -18, -20, -25, -29, -33; his B4 is 0, -4, -20, -13, -18, -20, -20, -26, -27, -28.
+  Ours was 6 to 24 dB short from the seventh up: a cry without ring is a moan. `m9` on "ea" with tenor `m11` on "eaa" 4.5 dB under him (his ring fills the dip at 3 kHz),
+  a 10 dB shelf at 3,200 Hz and a dip at 1,500 Hz come within 6 dB of it on every harmonic of C5, in the mix.
+- **How to see a voice in a full mix:** whiten the spectrum, then score each pitch by its harmonics from 900 to 6,000 Hz less the
+  gaps between them. The line, its slides and each echo of it stand out; an octave below shows as a ghost. A pitch crossed only on the way between two notes gives the
+  echo times to a hundredth of a second.
+- **Looked at and left:** ten solo aalaps on Freesound by `sankalp` (CC BY 4.0): the Carnatic singer holds nothing above G#4, the Hindustani one nothing above D#4.
+
+Two samples were sent on December 25, 2026, the same 49 s of the ending: high like the clips (`m9` and `m11`), and a fourth lower with three men (`m11`, `m3`,
+`m7`). **No verdict yet;** `how_it_ends`, `the_landing` and `what_the_sky_let_go` still have the old voice, and going into main waits for it.
+
 **The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **in the mod**, as `how_it_ends.ogg`; the verdict on the
 second version: "I like that", and "pretty solid" once the crash was filled).
 The user asked for music "all the way to the landing and titlecard and endborn scene ... You don't have to have music
@@ -195,6 +220,8 @@ again. Rules from it:
   skipped or brought in late, the server is slow), a second player begins there under the first and they cross over in 1.6 s, or it comes in hard
   on a great beat. With both of them there and a server on time it plays straight through. **To put music on another film, copy this:** a place function, a list of its
   great beats, one `FilmScore`.
+- **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
+  is at -20.8 dB over the last cut and the game's whole mix at -18.5 dB (RMS, both sliders full). Make the next scene's music as loud as this one.
 - **What waits for something of unknown length goes round in whole bars:** four bars (213.9 to 230.2 s) while the new world loads, two while a big End is
   eaten. Both ends of a round are at the same place in the bar, on the same low note, at the same level.
 - **`FilmScore` can begin anywhere in a file** (LWJGL's `STBVorbis`; the game's own reader only starts at the beginning) **and reads 20 seconds

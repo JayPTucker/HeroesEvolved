@@ -202,19 +202,21 @@ def takes(singer, wanted=("straight", "belt", "forte"), vowels="iea"):
 
 
 class Voice:
-    def __init__(self, singer=None, sources=None, seed=5, belted=.6, shake=.02, drift=.025, sag=.1, steady=.35):
+    def __init__(self, singer=None, sources=None, seed=5, belted=.6, shake=.02, drift=.025, sag=.1, steady=.35, near=.45):
         """`belted`: how much of the loudest moment is the singer's belted take, the rest being the plain straight one.
         How still the singer stands, in semitones: `shake` (vibrato late in a long note), `drift`, `sag` (how far a long note
-        sinks); `steady`: how much of the recording's own flutter is kept. The series' voice hardly shakes at all."""
+        sinks); `steady`: how much of the recording's own flutter is kept. The series' voice hardly shakes at all. `near`: how
+        much it matters that a take was sung at the pitch it is used for."""
         self.takes = sources or takes(singer)
         self.belted, self.shake, self.drift, self.sag, self.steady = belted, shake, drift, sag, steady
+        self.near = near
         self.rng = np.random.default_rng(seed)
 
     def pick(self, note, vowel, loud):
         """The take to read: the right vowel, then how hard it was sung, then the one bent least. (A cry is hard to fake
         from a soft note, but easy to carry up half an octave: the mouth stays as it was.)"""
         def cost(t):
-            return .45 * abs(t.note - note) + 5 * (t.vowel != vowel) + 8 * abs(t.loud - loud) + (.4 if t.seconds < 1.2 else 0)
+            return self.near * abs(t.note - note) + 5 * (t.vowel != vowel) + 8 * abs(t.loud - loud) + (.4 if t.seconds < 1.2 else 0)
         return min(self.takes, key=cost)
 
     def contour(self, notes, slide=.13, scoop=2.0, seed=0):
@@ -253,16 +255,47 @@ class Voice:
             at += s
         return t, p
 
+    def cry(self, notes, swing=(3.0, 1.3), climb=.17, fall=.13, seed=0):
+        """The pitch of the series' own cry, as measured in two of its cues (MIDI, every 5 ms): he swings up into the first
+        note from below (`swing`: from how far under, and how far past it), is on it for a moment, is up on the next within
+        `climb` seconds, stands dead still, and drops off it (`fall`: two thirds of the way in that many seconds). Nothing in it slides
+        slowly: a slide of a second is a whine."""
+        rng = np.random.default_rng(seed + 11)
+        n = int(sum(q[1] for q in notes) * RATE / HOP) + 1
+        t = np.arange(n) * HOP / RATE
+        first = float(P.midi(notes[0][0]))
+        p = np.full(n, first)
+        under, past = swing
+        p += np.interp(t, [0, .085, .13, .24], [-under, past, past * .55, 0])
+        at = 0.0
+        for a, b in zip(notes, notes[1:]):
+            at += a[1]
+            step = P.midi(b[0]) - P.midi(a[0])
+            if step > 0:
+                z = np.clip((t - at + climb * .5) / climb, 0, 1)
+                p += step * z * z * (3 - 2 * z)
+            else:
+                p += step * (1 - np.exp(-np.maximum(0, t - at) / fall))
+        p = gaussian_filter1d(p, 2.5, mode="nearest")
+        drift = gaussian_filter1d(rng.normal(0, 1, n), 60)
+        p += self.drift * drift / (drift.std() + 1e-9)
+        at = 0.0
+        for q in notes:
+            if q[1] > 1.4:
+                p -= gaussian_filter1d(self.sag * np.clip((t - at - .3) / (q[1] - .3), 0, 1) * (t < at + q[1]), 10)
+            at += q[1]
+        return t, p
+
     def call(self, out, start, notes, dyn, vowels=((0, "i"),), pan=0.0, gain=1.0, attack=.16, release=.9, slide=.13, scoop=2.0,
-             seed=1, opening=None):
+             seed=1, opening=None, cry=None):
         """One breath. `notes` [(note, seconds) or (note, seconds, slide)], `dyn` [(seconds from the start, 0..1)], `vowels` [(seconds, vowel)]: the
         mouth moves from each to the next, and "eaa" is one part eh to two parts ah at once. `opening` [(seconds, 0..1)]: how open and how belted the tone is, from a closed
-        dark one to the full cry; left out, it follows the loudness."""
+        dark one to the full cry; left out, it follows the loudness. `cry`: sing it as `cry` does (a dict of its numbers)."""
         rng = np.random.default_rng(seed)
         notes = list(notes)
         total = sum(q[1] for q in notes) + release
         notes[-1] = (notes[-1][0], notes[-1][1] + release) + tuple(notes[-1][2:])
-        t, pitch = self.contour(notes, slide, scoop, seed)
+        t, pitch = self.contour(notes, slide, scoop, seed) if cry is None else self.cry(notes, seed=seed, **cry)
         n = int(total * RATE)
         y = np.zeros(n + 4096)
         weight = np.zeros(n + 4096)
