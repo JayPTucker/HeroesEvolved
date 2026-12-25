@@ -255,6 +255,7 @@ public final class Reborn {
                 : at(server, Beat.VISITED) && RebornData.get(server).flag(TOLD_PETER) ? "Peter has gone up to the lab, to talk to Lily. Stay near the town, and be indoors after dark." : lead(server, beat(server));
         if (story == null) return null;
         // (After it, not in its place: there may be something they can do before then without the others.)
+        story += QuestWalls.lead(server);
         return Team.missing(server).isEmpty() ? story : story + HELD_UP;
     }
     static final String HELD_UP = "\n\nWhat comes next takes a team of Evolved people, and not all of them are with you. If one of you has stopped playing, whoever runs this world can give what they had to somebody else.";

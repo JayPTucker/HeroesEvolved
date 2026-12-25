@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.cutscene.Cutscenes;
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.network.NoonLightPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
@@ -51,8 +51,8 @@ import java.util.UUID;
  * lamp out for the run, and how it stands once the reactor has gone up in there and the room has held. Asked every second and put right, so a restart, the console
  * or an older world's tower all come out the same; what plays in it is {@link DeepHall}, {@link LastRun} and {@link IronDoor}.
  * <ul>
- *   <li><b>Nobody gets within {@link TowerGeometry#KEEP} blocks of its fence without the people it takes</b>
- *   ({@link Team.Quest#NOONDAY}), until the door has shut. Whoever is inside that already stays.</li>
+ *   <li><b>A force field stands {@link TowerGeometry#KEEP} blocks round its fence</b> ({@link QuestWalls#NOONDAY}), which the
+ *   people it takes ({@link Team.Quest#NOONDAY}) tear, until the door has shut. Whoever is inside when it shuts stays.</li>
  *   <li>Only blocks two of its drawings differ in are touched, so nothing anyone has built elsewhere in it is put back.</li>
  *   <li>With the story switched off it is the Bureau's again: the way down open, the lamps lit, nobody in the glass.</li>
  * </ul>
@@ -68,8 +68,6 @@ public final class NoonTower {
     private static final Map<String, List<Blueprint.Cell>> DRAWN = new HashMap<>();
     private static @Nullable Map<BlockPos, BlockState> lamps;
     private static @Nullable StoryActorEntity lily;
-    /** Where each person near it last rightly stood. */
-    private static final Map<UUID, Vec3> GOOD = new HashMap<>();
     /** What each player's game was last told about its light. */
     private static final Map<UUID, NoonLightPayload> TOLD = new HashMap<>();
 
@@ -298,30 +296,12 @@ public final class NoonTower {
         if (world == null || world.players().isEmpty()) return;
         Site site = Noonday.site(server);
         if (site == null) return;
-        if (kept(server)) people(world, site); else GOOD.clear();
         if (server.getTickCount() % 20 == 11 && world.players().stream().anyMatch(p -> off(site, p.position()) < 140)) keep(world, site);
         if (server.getTickCount() % 10 == 8) tell(world, site);
     }
 
-    private static void people(ServerLevel world, Site site) {
-        for (ServerPlayer p : world.players()) {
-            double off = off(site, p.position());
-            if (off > TowerGeometry.ROUND + 16) { GOOD.remove(p.getUUID()); continue; }
-            if (p.isSpectator() || p.isCreative() || !p.isAlive()) continue;
-            Vec3 good = GOOD.get(p.getUUID());
-            // (Whoever logs in somewhere inside was there already.)
-            boolean came = off <= TowerGeometry.KEEP && (good == null ? p.tickCount >= 40 : off(site, good) > TowerGeometry.KEEP);
-            // (Nor does a scene the console shows somebody turn them out of it.)
-            if (came && !Cutscenes.showing(p) && !Team.enough(world.getServer(), round(world, site), Team.Quest.NOONDAY)) {
-                Team.refuse(p, Team.Quest.NOONDAY);
-                Vec3 to = good != null ? good : KeepOut.outside(world, box(site), p.position(), TowerGeometry.at(site, new Vec3(20.5, 0, 0)), TowerGeometry.KEEP + 2);
-                KeepOut.put(world, p, to, p.getYRot(), Vec3.ZERO);
-                GOOD.put(p.getUUID(), to);
-            } else GOOD.put(p.getUUID(), p.position());
-        }
-    }
     /** {@code p} was put at {@code at} by a scene: that is where they belong. */
-    static void rightly(ServerPlayer p, Vec3 at) { GOOD.put(p.getUUID(), at); }
+    static void rightly(ServerPlayer p, Vec3 at) { Fields.rightly(p, at); }
 
     // ------------------------------------------------------------------
     // Its light, for everybody's game
@@ -342,10 +322,10 @@ public final class NoonTower {
             PacketDistributor.sendToPlayer(p, now);
         }
     }
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { TOLD.remove(event.getEntity().getUUID()); GOOD.remove(event.getEntity().getUUID()); }
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { TOLD.remove(event.getEntity().getUUID()); }
     /** (A client keeps nothing of a world it has left.) */
-    @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { TOLD.remove(event.getEntity().getUUID()); GOOD.remove(event.getEntity().getUUID()); }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { lily = null; GOOD.clear(); TOLD.clear(); }
+    @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { TOLD.remove(event.getEntity().getUUID()); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { lily = null; TOLD.clear(); }
 
     /** The console has moved the story: what the next look at it finds is put right from there. */
     static void to(MinecraftServer server, Beat beat) {
@@ -353,6 +333,7 @@ public final class NoonTower {
         IronDoor.stop();
         LastRun.over();
         if (beat.before(Beat.RUN)) RebornData.get(server).flag(OPEN, false);
+        QuestWalls.NOONDAY.to(server, beat);
     }
 
     /** How it stands, for the console and the tests. */

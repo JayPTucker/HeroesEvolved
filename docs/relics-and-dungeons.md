@@ -111,7 +111,7 @@ wherever there is water to be had, its stern or side in the shallows and sand he
 has sunk four blocks into the ground, with earth and grass grown up its sides and a way worn down to the torn bow. Inside,
 the magnets still work.
 
-**In the town's story** she is shut until somebody opens her, it takes Aurora and Sunborn to come near her, and there is more in her last
+**In the town's story** she is shut until somebody opens her, it takes Aurora and Sunborn to tear down the [wall of force](force-field.md#the-walls-in-the-story) round her, and there is more in her last
 hold than the Navigator: [the ship the needle points at](the-new-world.md#the-ship-the-needle-points-at). In any other world, and once that chapter has moved on, she is as she is below.
 
 **Finding her.** Hold an ordinary compass anywhere in the new world and it isn't pointing home: her magnets drag the

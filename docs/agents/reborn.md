@@ -28,7 +28,8 @@ is in [new-world.md](new-world.md#the-first-town).
 | The ship: who may come near, the dark across her door, Tomas by it | `reborn/Ship`, numbers in `ShipGeometry`, drawn by `client/effects/setpiece/ShipArt` from `ShipDarkPayload` |
 | Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
 | Where Noonday is, for the tracker and the map | `reborn/Noonday` |
-| The line round a quest's place, for the ship and Noonday both | `reborn/KeepOut` |
+| The wall of force round the ship and Noonday, which only True Blue tears | `reborn/QuestWalls`, on `forcefield/StoryField` ([force-field.md](force-field.md)) |
+| Who counts as near a quest's place, and where somebody is put down outside it | `reborn/KeepOut` |
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
 | The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
@@ -121,8 +122,9 @@ is in [new-world.md](new-world.md#the-first-town).
   `ColdRoom` is off unless `Reborn.on` and the beat is before `FAR`. Past it, or with no story, she is the dungeon she was, and anyone may go in.
 - **The Navigator's chart room hints at Chapter Two** ([dungeons.md](dungeons.md#the-chart-room)): new wording there goes through `LandfallBook` or `ChartLayout`, and must
   not say what is coming, who is falling, that Peter fell, or how to get into the basement lab. The user approves its words.
-- **The keep-out is a line, not a room** (`KEEP` blocks from her sides, `ROUND` for who counts as there). Whoever is inside already is never thrown out when the other leaves,
-  and whoever logs in inside was there already (`tickCount`).
+- **She and Noonday each have a wall, not a rule of their own** (`QuestWalls`, since December 24, 2026; before that people were only put back over an unseen line). It stands `KEEP` blocks
+  out, and `ROUND` says who counts as there. Whoever is inside already is never thrown out when the other leaves, and whoever logs in inside was there already (`tickCount`). A test, a preview or a
+  jump that puts somebody near either before `FAR` or `AFTER` calls `QuestWalls.SHIP.torn(server, true)` (or `NOONDAY`) first, or puts them down through `Gathering.put`.
 - **The dark is a drawing and a rule, no block:** players and thrown things are turned round at `DARK_X`; `parted` is one time both sides read.
 - **The pods are real blocks in sealed ground** (`Sealed.working`), put there by `keep` each time the hold wakes and taken by `fold` or `to`. What happened to each is a flag
   (`pod:free:i`, `pod:gone:i`), so a restart puts back exactly what was there.

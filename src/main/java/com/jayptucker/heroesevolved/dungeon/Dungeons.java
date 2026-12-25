@@ -91,6 +91,19 @@ public final class Dungeons {
         return room >= 0 && room <= run.open() && (run.room(from) >= 0 || room == 0 || run.cleared());
     }
 
+    /** Where every dungeon of {@code level} stands, or will: nobody's force field may take one in ({@code forcefield/FieldGround}). */
+    public static List<AABB> places(ServerLevel level) {
+        List<AABB> out = new ArrayList<>();
+        for (DungeonData.Site site : DungeonData.get(level.getServer()).sites.values()) {
+            Dungeon plan = byName(site.name);
+            if (plan == null || !plan.dimension().equals(level.dimension())) continue;
+            Blueprint blue = Blueprint.load(plan.blueprint());
+            Vec3 corner = Vec3.atLowerCornerOf(site.origin.offset(-blue.anchorX, -blue.anchorY, -blue.anchorZ));
+            out.add(new AABB(corner, corner.add(blue.width(), blue.height(), blue.depth())));
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ standing
 
     @SubscribeEvent public static void started(ServerStartedEvent event) { load(event.getServer()); }
@@ -323,6 +336,7 @@ public final class Dungeons {
     public static void rightly(ServerPlayer p, Vec3 at) {
         GOOD.put(p.getUUID(), at);
         WRONG.remove(p.getUUID());
+        com.jayptucker.heroesevolved.forcefield.Fields.rightly(p, at);
     }
 
     // ------------------------------------------------------------------ what breaking a block posts before it asks

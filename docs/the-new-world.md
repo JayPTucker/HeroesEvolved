@@ -134,7 +134,9 @@ His kitchen wall has a hole in it from then on, and later a tarpaulin.
 She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeons.md](relics-and-dungeons.md#the-freighter-built)). While the story is on its way to her:
 
 - **She is shut.** Something dark hangs across the hole in her bow. Walk in and you walk out again. What you throw at it comes back.
-- **You need Aurora and Sunborn there** to come near her. Whoever is inside stays inside if the other one has to go. Once the chapter has moved on, anybody may go in, as before.
+- **A violet wall of force stands round her,** 24 blocks out, until Aurora and Sunborn are both there and tear it down with **True Blue** (**C**, and the other presses **C**: they can do it
+  here at any Power Level). After that it opens for the two of them by itself, and shuts when one goes. Whoever is inside stays, and can walk out. Nothing else breaks it, and nobody gets round, over or
+  under it ([force-field.md](force-field.md#the-walls-in-the-story)). Once the chapter has moved on, anybody may go in, as before.
 - **Somebody sits outside by day,** in a baker's coat. He is the one who came to warn you. He can open her and doesn't know it: he has forgotten who he is.
   Talk to him, and find out his name for him. He is gone from dusk until morning.
 - **One cabin has a light on:** the last on the left, before the engine room. Everyone who has fallen is on its wall, and there is a book
@@ -152,7 +154,8 @@ She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeon
 
 She is at [Noonday](meridian.md), the Bureau's building with the mirror on its tower.
 
-- **You need Aurora and Sunborn there** to come within 24 blocks of its fence, until the chapter is over.
+- **An amber wall of force stands round it,** 24 blocks from its fence and twice as thick as the ship's. Aurora and Sunborn tear it down the same way, once, and it stands until the chapter is over
+  ([force-field.md](force-field.md#the-walls-in-the-story)).
 - **The Director comes out to stop you.** His mirrors guard him: break them, and get into their shadows when he lifts the glass ([how he fights](the-director.md#the-director)).
   Go down and you are carried out through the gate; get your breath and go back in. The way down stays shut until he is beaten.
 - **The pass opens the one locked room,** at the very bottom. Go down before you go up, and all go in together: what is in there, you should all see.
@@ -176,8 +179,8 @@ a team of Evolved people for this.* It can be just them. The others are asked to
 | --- | --- |
 | The girders at the picture house | whoever Redshift sleeps in |
 | Guynorman's table, and the tracker | Aurora and Sunborn |
-| The ship | Aurora and Sunborn. Without them you can't come within 24 blocks of her |
-| Noonday, once the pass is yours | Aurora and Sunborn. Without them you can't come within 24 blocks of its fence |
+| The ship | Aurora and Sunborn. Without them [a wall of force](force-field.md#the-walls-in-the-story) keeps you 24 blocks from her |
+| Noonday, once the pass is yours | Aurora and Sunborn. Without them another keeps you 24 blocks from its fence |
 
 Everything else in the story takes no power, and waits for everyone who fell together. If one of you has stopped playing, whoever runs the
 world can give what they had to somebody else, or let you past without it (the console's Reborn row, *Let anyone past without the team*).

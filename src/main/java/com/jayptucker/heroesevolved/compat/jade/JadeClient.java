@@ -86,6 +86,7 @@ final class JadeClient {
                 com.jayptucker.heroesevolved.story.companion.CompanionEntity.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
+        HeroesJadePlugin.guard("force field", () -> registration.registerBlockComponent(JadeProviders.ForceField.INSTANCE, com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlock.class));
         HeroesJadePlugin.guard("eclipse calendar", () -> registration.registerBlockComponent(JadeProviders.Calendar.INSTANCE,
                 com.jayptucker.heroesevolved.events.EclipseCalendarBlock.class));
         HeroesJadePlugin.guard("aerolite lift", () -> registration.registerBlockComponent(JadeProviders.AeroliteLift.INSTANCE,

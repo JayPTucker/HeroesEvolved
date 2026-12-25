@@ -91,7 +91,7 @@ rest, because it needs no foe and it breaks blocks. **It takes both of you, ever
 it off, and nothing either of you does by accident will.
 
 1. **Stand together.** Both of you need Power Level 10 (or to have beaten the Navigator together in the story of the
-   [first town](the-new-world.md#the-ship-the-needle-points-at), where you learn it early), your feet on the ground, and to be within 3.5 blocks of each
+   [first town](the-new-world.md#the-ship-the-needle-points-at), where you learn it early, or to be at one of that story's two walls of force), your feet on the ground, and to be within 3.5 blocks of each
    other in plain sight, partners by the same rule as every combo.
 2. **One of you presses C** with no glowing foe under the crosshair. You hold out a hand, with your own light in the palm,
    for **8 seconds**. Press C again to take it back.
@@ -107,9 +107,10 @@ it off, and nothing either of you does by accident will.
 | --- | --- |
 | **Damage** | About 8 every fifth of a second at Power Level 10 and 13 at Level 30: 120 to 200 for a foe that stands in all of it. It drives foes back along it; a boss stands its ground. Friends in it aren't hurt |
 | **What it breaks** | Whatever is in its way, the harder the slower. Ores drop what is in them; everything else is burnt to nothing |
+| **What only it breaks** | A [force field](force-field.md). It burns through one skin after another; another player's wall, or a story's, stops the beam until the last of them goes. Your own you shoot straight through |
 | **What stops it** | Bedrock and anything else unbreakable, chests and every other block that holds something, protected and claimed ground, story places, and anything built by a player who isn't one of you or your friend |
 | **Cost** | 40 stamina each |
-| **Cooldown** | 3 minutes for both of you, on the same ring as every combo. Let go before it fires and it is 10 seconds |
+| **Cooldown** | 3 minutes for both of you, on the same ring as every combo. Let go before it fires and it is 10 seconds; spent on one of the story's walls, 15 seconds |
 
 While your hands are together you can't walk or use anything else, and what hits you does half damage. Being frozen,
 switched off, thrown or killed pulls your hands apart and ends it. **Shift + C** (combos off) means nobody can ask you.

@@ -75,13 +75,14 @@ public final class AdminEvents {
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id)
-            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id); }
+            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id) || com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
         if (DISCORD.equals(id)) return active ? "CONNECTED" : "NOT CONNECTED";
         if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
         if (com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id)) return active ? "RUNNING" : "NOT RUNNING";
+        if (com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id)) return active ? "SOME STANDING" : "NONE STANDING";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -383,6 +384,12 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.nights.NightsAdmin.status(server)
                         + " Rain and towns keep the Endborn away, and a shut door keeps them out. Which nights they come, and monsters with old powers, can be switched off here or on the Server page.",
                 com.jayptucker.heroesevolved.nights.NightsAdmin.out(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null, com.jayptucker.heroesevolved.nights.NightsAdmin.STARTS));
+        // Force fields (2.0: forcefield/Fields): players' own, and the walls round the ship and Noonday.
+        out.add(entry(com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW, "Force fields (2.0)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " for the first three / the rest: the whole world",
+                com.jayptucker.heroesevolved.forcefield.FieldsAdmin.status(server)
+                        + " Only True Blue breaks one in play. Whoever is in creative walks through any of them, and can change or pick up anybody's generator.",
+                com.jayptucker.heroesevolved.forcefield.FieldsAdmin.any(), true, com.jayptucker.heroesevolved.forcefield.FieldsAdmin.STARTS));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: everyone inside, to the door",
@@ -806,6 +813,7 @@ public final class AdminEvents {
             case com.jayptucker.heroesevolved.town.FirstTownAdmin.ROW -> com.jayptucker.heroesevolved.town.FirstTownAdmin.start(server, target, variant);
             case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> com.jayptucker.heroesevolved.reborn.RebornAdmin.start(server, target, variant);
             case com.jayptucker.heroesevolved.nights.NightsAdmin.ROW -> com.jayptucker.heroesevolved.nights.NightsAdmin.start(server, target, variant);
+            case com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW -> com.jayptucker.heroesevolved.forcefield.FieldsAdmin.start(server, target, variant);
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);

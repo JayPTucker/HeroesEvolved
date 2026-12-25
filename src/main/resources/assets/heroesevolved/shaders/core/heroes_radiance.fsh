@@ -28,6 +28,17 @@ uniform float Day;
 uniform int Cloth;
 uniform int Flat;
 uniform int Half;
+// A force field's wall (skin): its core and how far out from it, half the size of that core, how many skins, how strong, how
+// far off it is gone, whether the eye is inside; where the beam is on it and how far across the hole is; how far each skin has
+// torn; the opening in all of it; what has touched it, how long ago and how hard.
+uniform vec4 Core;
+uniform vec3 Span;
+uniform vec4 Wall;
+uniform vec4 Struck;
+uniform vec4 Torn;
+uniform vec4 Gap;
+uniform mat4 Rings;
+uniform vec4 Rung;
 
 in vec2 uv;
 in vec4 how;
@@ -630,6 +641,143 @@ vec4 iron() {
     return vec4(lit, 1.0) * tint.a;
 }
 
+// ---- a force field
+
+// The still lines of a plate that rings: where the wave in it (two of them, one swelling as the other dies) stands at nought.
+// x: how far from the nearest, in the wave's own measure; y: the wave there; z: how steep it is. `n` is the way out of the wall.
+vec3 still(vec3 q, vec3 n, float t) {
+    vec3 s = sin(q), c = cos(q);
+    float a = cos(t), b = sin(t);
+    float gyre = s.x * c.y + s.y * c.z + s.z * c.x, box = c.x + c.y + c.z;
+    vec3 way = a * vec3(c.x * c.y - s.z * s.x, c.y * c.z - s.x * s.y, c.z * c.x - s.y * s.z) - 0.8 * b * s;
+    float f = a * gyre + 0.8 * b * box;
+    way -= n * dot(way, n);
+    float steep = max(0.42, length(way));
+    return vec3(abs(f) / steep, f, steep);
+}
+// The fainter lines that run beside them, where the wave stands a little way from nought, as ripples do: how far off, in blocks.
+vec2 beside(vec3 s, float size) { return vec2(abs(abs(s.y) - 0.42), abs(abs(s.y) - 0.84)) / (s.z * size); }
+vec3 leaned(vec3 q, float by) { float c = cos(by), s = sin(by); q = vec3(q.x * c - q.z * s, q.y, q.x * s + q.z * c); return vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c); }
+// A line `d` blocks off, `w` wide, never thinner than a pixel and only as bright as is left of it then.
+float line(float d, float w, float px) { float k = max(w, px * 0.75); return exp(-d * d / (k * k)) * w / k; }
+
+// One tile of it for a shader pack (FieldTiles): it repeats every way, so each skin's wave runs a whole number of times across it.
+// uv: -1 to 1 across it. how.x: skins.
+vec4 skinFlat() {
+    float energy = 0.0, t = Clock * 0.012;
+    int skins = int(how.x + 0.5);
+    for (int i = 0; i < 5; i++) {
+        if (i >= skins) break;
+        vec2 a = vec2(3.0, 1.0);
+        if (i == 1) a = vec2(-1.0, 3.0);
+        if (i == 2) a = vec2(2.0, 3.0);
+        if (i == 3) a = vec2(4.0, -1.0);
+        if (i == 4) a = vec2(1.0, 4.0);
+        float k = float(i), size = length(a);
+        vec3 q = vec3(dot(uv, a), dot(uv, vec2(-a.y, a.x)), 0.0) * PI + vec3(0.7, 0.2, 0.0) * k;
+        q.z = 1.3 * k + t * 0.6;
+        vec3 s = still(q, vec3(0.0, 0.0, 1.0), t * (0.8 + 0.11 * k) + k * 1.3);
+        float off = s.x / size;
+        vec2 by = beside(s, size);
+        // (Thin, and next to nothing between them: a pack's bloom adds all the glow it needs, and turns more than this white.)
+        energy += (exp(-off * off * 9000.0) * 1.5 + 0.10 * exp(-off * off * 300.0) + 0.36 * exp(-by.x * by.x * 20000.0) + 0.20 * exp(-by.y * by.y * 20000.0) + 0.012 + 0.008 * s.y * s.y) / (1.0 + 0.6 * k);
+    }
+    return vec4(expose(tint.rgb, energy * 1.25), clamp(energy * 0.55, 0.0, 1.0));
+}
+
+// The wall of a force field: a pane of still air that rings, its skins one behind another, light gathered where it turns away
+// from the eye and where anything meets it.
+vec4 skin() {
+    vec3 p, n, v;
+    float px, t = Clock * 0.012;
+    if (Flat == 1) return skinFlat();
+    // Back on to its true shape, which the mesh only comes near.
+    vec3 from = here - Core.xyz, core = clamp(from, -Span, Span);
+    n = normalize(from - core);
+    p = core + n * Core.w;
+    vec3 at = p + Core.xyz;
+    float d = length(at);
+    v = at / max(d, 1e-3);
+    px = length(fwidth(here));
+    float facing = abs(dot(v, n)), wave = 6.2832 / clamp(2.6 + Core.w * 0.17, 3.6, 7.2);
+
+    // Rings going out from what touched it.
+    float ring = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (Rung[i] <= 0.0) continue;
+        float off = distance(at, Rings[i].xyz), age = Rings[i].w, reach = 0.4 + age * 0.42;
+        float fade = Rung[i] * band(34.0, 6.0, age) * band(9.0 + 9.0 * Rung[i], 0.0, off);
+        ring += fade * (exp(-pow((off - reach) * 3.2, 2.0)) + 0.5 * exp(-pow((off - reach * 0.66) * 4.0, 2.0)) + 0.25 * exp(-pow((off - reach * 0.4) * 5.0, 2.0)) + 1.2 * exp(-off * off * 5.0) * band(9.0, 0.0, age));
+    }
+    float ragged = (swell(p.xy * 0.05 + 0.1) + swell(p.zy * 0.05 + 0.4) - 1.0);
+
+    float hot = distance(at, Struck.xyz), energy = 0.0, white = 0.0, there = 0.0;
+    int skins = int(Wall.x + 0.5);
+    for (int i = 0; i < 5; i++) {
+        if (i >= skins) break;
+        float k = float(i), torn = -1.0;
+        if (i < 4) torn = Torn[i];
+        // The first one that hasn't torn is the one the beam is in.
+        float hole = -1.0, past = 9.0;
+        if (torn >= 0.0) hole = torn * (1.0 + 0.5 * ragged) + 0.01;
+        bool burns = torn < 0.0 && Struck.w > 0.0;
+        for (int j = 0; j < i; j++) if (Torn[j] < 0.0) burns = false;
+        if (burns) hole = Struck.w;
+        if (hole >= 0.0) past = hot - hole;
+        if (past < 0.0) continue;
+        // Further in, so the eye sees it through the one before: it slides as you walk.
+        vec3 q = p + v * min(0.4 * k / max(facing, 0.22), 1.6);
+        vec3 s = still(leaned(q * wave * (1.0 + 0.13 * k), 0.4 + k * 1.1) + k * 2.3, leaned(n, 0.4 + k * 1.1), t * (0.8 + 0.11 * k) + k * 1.3 + 0.4 * ring);
+        float size = wave * (1.0 + 0.13 * k), off = s.x / size, lit = line(off, 0.026, px) * 1.6 + 0.26 * line(off, 0.15, px);
+        vec2 by = beside(s, size);
+        lit += 0.42 * line(by.x, 0.013, px) + 0.26 * line(by.y, 0.011, px);
+        lit *= 0.72 + 0.28 * sin(p.y * 0.35 - Clock * 0.05 + k * 2.0);
+        // Where it is still whole the wave leaves a breath of light between the lines.
+        lit += 0.030 + 0.020 * s.y * s.y;
+        // (The nets behind are for whoever stands near it: from far off they would only be a scribble over the first.)
+        float share = 1.0 / (1.0 + (0.6 + 1.1 * smoothstep(10.0, 60.0, d)) * k);
+        energy += lit * share;
+        there += share;
+        if (hole > 0.0) {
+            // The edge of what the beam has burnt, and of a skin as it tears.
+            float edge = exp(-past * past * 5.0) + 0.35 * exp(-past * 0.9);
+            if (burns) energy += edge * 2.4;
+            else energy += edge * 1.7;
+            white += edge;
+        }
+    }
+    if (there <= 0.0) discard;
+
+    // Light gathers where the wall turns away, and where anything stands against it or in it.
+    float rim = pow(1.0 - facing, 3.0), meets = 1.0 - clear_of(0.7);
+    energy += (0.55 * rim + 0.10 * pow(1.0 - facing, 1.2)) * min(1.0, 0.7 + 0.12 * there) + meets * meets * 1.15;
+    energy += ring * (0.55 + 0.9 * min(1.0, energy));
+    white += ring * 0.4 + meets * meets * 0.25;
+    // Round where the beam is, all of it glows.
+    if (Struck.w > 0.0) { float heat = exp(-hot * 0.34); energy += heat * (0.35 + 1.3 * heat); white += heat * 0.7; }
+    // Close to, its lines are bright; from inside it never stands between you and what you look at.
+    energy *= 0.80 + 0.75 * exp(-d * 0.11);
+    energy *= 1.0 - 0.58 * Wall.w;
+
+    // The opening in it: as it shuts, as it draws aside, as it goes.
+    if (Gap.w >= 0.0) {
+        float past = distance(at, Gap.xyz) - Gap.w * (1.0 + 0.22 * ragged);
+        if (past < 0.0) discard;
+        float edge = exp(-past * past * 1.8) + 0.45 * exp(-past * 0.42);
+        energy += edge * 1.9;
+        white += edge * 0.6;
+    }
+    float fade = Wall.y * smoothstep(Wall.z, Wall.z * 0.72, d) * smoothstep(0.12, 0.9, d);
+    vec3 colour = mix(tint.rgb, vec3(0.92, 0.98, 1.0), clamp(white * 0.6, 0.0, 0.85));
+    vec4 lit = lay(colour, energy * 1.25, fade);
+    // By day it has to hold back some of what is behind it, or a line of light on a bright sky is nothing.
+    lit.a = mix(lit.a, 1.0 - pow(1.0 - min(0.96, lit.a), 1.5), Day * fade * (1.0 - 0.7 * Wall.w));
+    // (And give as much back, of its own colour: gold that only half covers a blue sky is brown.)
+    vec3 own = mix(colour, vec3(1.0), 0.22) * lit.a;
+    lit.rgb = mix(lit.rgb, max(lit.rgb, own), Day);
+    return lit;
+}
+
 void main() {
     vec4 c;
     if (Cloth == 0) c = glow();
@@ -649,7 +797,8 @@ void main() {
     else if (Cloth == 14) c = veil();
     else if (Cloth == 15) c = field();
     else if (Cloth == 16) c = iron();
-    else c = rift();
+    else if (Cloth == 17) c = rift();
+    else c = skin();
     if (Flat == 0 && max(max(c.r, c.g), max(c.b, c.a)) < 0.002) discard;
     // Baked: light in the lower half, how much it covers in the upper (Radiance.bake).
     if (Flat == 1) c = Half == 0 ? vec4(c.rgb, 1.0) : vec4(0.0, 0.0, 0.0, c.a);

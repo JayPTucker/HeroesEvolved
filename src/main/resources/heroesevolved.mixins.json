@@ -17,6 +17,8 @@
     "LevelBlockRewindMixin",
     "SealedLevelMixin",
     "SealedHardnessMixin",
+    "ForceFieldHandsMixin",
+    "ForceFieldFluidMixin",
     "VeiledChunkMixin",
     "VeiledEntityMixin",
     "VeiledUpdateMixin",

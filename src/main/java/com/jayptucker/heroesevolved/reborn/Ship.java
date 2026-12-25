@@ -62,15 +62,15 @@ import java.util.function.Consumer;
  * dark across her bow, and Tomas, who sits by it once they have the tracker and is the only one who can draw it aside. What is
  * at the other end of her is {@link ColdRoom}'s. With the story switched off, or past her, she is the dungeon she always was.
  * <ul>
- *   <li><b>Nobody gets within {@link #KEEP} blocks of her without the people she takes</b> ({@link Team.Quest#SHIP}): they are put
- *   back where they stood, and told why. Whoever is inside that already stays, whoever leaves them.</li>
+ *   <li><b>A force field stands {@link #KEEP} blocks round her</b> ({@link QuestWalls#SHIP}) until the people she takes
+ *   ({@link Team.Quest#SHIP}) have torn it, and shuts again whenever they aren't there. Whoever is inside stays, whoever leaves them.</li>
  *   <li><b>Shut</b> means shut: walk into the dark and you walk out of it again, and what is thrown at it comes back out.</li>
  *   <li>He sits there by day only, never fights, and is back the next day if somebody hits him.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Ship {
-    /** How near her hull nobody comes without the team, across the ground; and how far from it the rest of them count as there. */
+    /** How far out from her hull the wall stands; and how far from it the rest of them count as there. */
     static final double KEEP = 24, ROUND = 48;
     /** From how far off he is there to be seen; how near he is met; how near he starts to talk by himself, the first time. */
     private static final double SEEN = 72, MEETS = 14, SPEAKS = 5;
@@ -104,7 +104,7 @@ public final class Ship {
     static boolean kept(MinecraftServer server) { return Reborn.on(server) && Reborn.beat(server).before(Beat.FAR); }
 
     /** Her hull, whole blocks. */
-    private static AABB hull(Run run) { return new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(FreighterGeometry.LENGTH, 40, FreighterGeometry.WIDTH)); }
+    static AABB hull(Run run) { return new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(FreighterGeometry.LENGTH, 40, FreighterGeometry.WIDTH)); }
     /** How far {@code at} is from her hull across the ground, 0 inside it; very far for somebody high over her or deep under. */
     static double off(Run run, Vec3 at) { return KeepOut.off(hull(run), at, 30, 70); }
     /** Everybody near enough to her to be there together, whoever is aboard too. */
@@ -115,15 +115,6 @@ public final class Ship {
         MinecraftServer server = run.level.getServer();
         // (A scene the console shows somebody aboard her is not somebody walking in.)
         if (!kept(server) || com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p)) return null;
-        // (Whoever logs in somewhere inside was there already.)
-        boolean came = off(run, p.position()) <= KEEP && (good == null ? p.tickCount >= 40 : off(run, good) > KEEP);
-        if (came && !Team.enough(server, round(run), Team.Quest.SHIP)) {
-            Team.refuse(p, Team.Quest.SHIP);
-            // (From on top of her, or inside her: off her bow, where her door is.)
-            Vec3 to = good != null ? good : KeepOut.outside(run.level, hull(run), p.position(), run.world(0, 0, FreighterGeometry.WIDTH / 2.0), KEEP + 2);
-            KeepOut.put(run.level, p, to, p.getYRot(), Vec3.ZERO);
-            return to;
-        }
         if (!shut(server)) return null;
         int room = run.room(p.position());
         double x = p.getX() - run.corner.getX();
@@ -508,6 +499,7 @@ public final class Ship {
         if (beat.before(Beat.ABOARD)) { d.flag(SPOKEN, false); d.flag("tomas:named", false); }
         if (beat.before(Beat.SHIP)) d.flag(LIGHT, false);
         ColdRoom.to(server, beat);
+        QuestWalls.SHIP.to(server, beat);
     }
     private static void gone() {
         if (he != null) { he.discard(); he = null; }
