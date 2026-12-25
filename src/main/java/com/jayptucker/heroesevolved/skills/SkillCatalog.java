@@ -48,6 +48,7 @@ public final class SkillCatalog {
             if (power.equals("overgrowth")) return com.jayptucker.heroesevolved.overgrowth.OvergrowthSkills.action(this);
             if (power.equals("entropy")) return com.jayptucker.heroesevolved.entropy.EntropySkills.action(this);
             if (power.equals("duplication")) return com.jayptucker.heroesevolved.duplication.DuplicationSkills.action(this);
+            if (power.equals("mirage")) return com.jayptucker.heroesevolved.mirage.MirageSkills.action(this);
             if (power.equals("electrokinesis")) return com.jayptucker.heroesevolved.electro.ElectroSkills.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);

@@ -56,7 +56,8 @@ public final class Gestures {
             ArmPose.ENT_KNEEL, ArmPose.ENT_WAIT, ArmPose.ENT_OPEN_HAND, ArmPose.ENT_STATUE, ArmPose.ENT_CLIMB, ArmPose.ENT_AWAKEN,
             ArmPose.DUP_POINT, ArmPose.DUP_UNDER_HELD, ArmPose.DUP_LIFT, ArmPose.DUP_LOOK, ArmPose.DUP_FOLDED, ArmPose.DUP_RING,
             ArmPose.DUP_WALKING, ArmPose.DUP_SIT, ArmPose.DUP_ASLEEP, ArmPose.DUP_KEEP, ArmPose.DUP_LADDER, ArmPose.DUP_WALL,
-            ArmPose.DUP_TAKE, ArmPose.DUP_BESIDE, ArmPose.DUP_TALL, ArmPose.DUP_CHAIN, ArmPose.DUP_ARMS, ArmPose.DUP_AWAKEN);
+            ArmPose.DUP_TAKE, ArmPose.DUP_BESIDE, ArmPose.DUP_TALL, ArmPose.DUP_CHAIN, ArmPose.DUP_ARMS, ArmPose.DUP_AWAKEN,
+            ArmPose.MIRAGE_DRIVE, ArmPose.MIRAGE_LEAD, ArmPose.MIRAGE_STIR, ArmPose.MIRAGE_HOUSE, ArmPose.MIRAGE_PRESS, ArmPose.MIRAGE_FACE, ArmPose.MIRAGE_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -208,6 +209,11 @@ public final class Gestures {
                     DUP_HAND_ON, DUP_HEEL, DUP_LOW, DUP_SIDE_LEFT, DUP_SIDE_RIGHT, DUP_LEG_UP, DUP_VAULT, DUP_LADDER, DUP_WALL,
                     DUP_SHARES, DUP_TAKE, DUP_CATCH, DUP_NOW, DUP_HOUSE, DUP_BESIDE, DUP_FIVE, DUP_TALL, DUP_CHAIN, DUP_PILE,
                     DUP_ARMS, DUP_PLUS, DUP_AWAKEN -> com.jayptucker.heroesevolved.duplication.DuplicationMotion.body(pose, age);
+            case MIRAGE_SHOW, MIRAGE_DRIVE, MIRAGE_SKY, MIRAGE_HERD, MIRAGE_TALL, MIRAGE_LEAD, MIRAGE_HUSH, MIRAGE_POINT, MIRAGE_BOTH, MIRAGE_STIR,
+                    MIRAGE_FRONT, MIRAGE_HOUSE, MIRAGE_PAINT, MIRAGE_PIT, MIRAGE_TAKE, MIRAGE_CLAP, MIRAGE_CLAP_RUN, MIRAGE_PRESS,
+                    MIRAGE_JAB, MIRAGE_LOOK, MIRAGE_HAMMER, MIRAGE_LOW, MIRAGE_DODGE, MIRAGE_COUNTER, MIRAGE_IDLE,
+                    MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE,
+                    MIRAGE_AWAKEN -> com.jayptucker.heroesevolved.mirage.MirageMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

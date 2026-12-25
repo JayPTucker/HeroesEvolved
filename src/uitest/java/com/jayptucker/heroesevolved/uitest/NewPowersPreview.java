@@ -25,6 +25,7 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Soaring;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.mirage.MiragePreviewLink;
 import com.jayptucker.heroesevolved.shade.ShadePreviewLink;
 import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
@@ -1149,6 +1150,113 @@ public final class NewPowersPreview {
         s.add(new Scene("o04-bodies-night", row).time(NIGHT).with(20).set(NewPowersPreview::bodies).at(0, p -> ACTORS.forEach(e -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) e))).shoot(20));
         return s;
     }
+    private static List<Scene> mirage() {
+        String wolf = "mirage_cry_wolf", clap = "mirage_come_true", front = "mirage_false_front", coat = "mirage_turncoat", tale = "mirage_tall_tale";
+        Lens near = Lens.still(-4.1, 1.8, 1.2, 0, 1, 1.15), body = Lens.still(-2.1, 1.5, 1.9, 0, 1, .1), low = Lens.still(-7.5, 4.2, .4, 0, .3, 4.6), lies = Lens.still(-4.8, 2.2, 1.6, .3, .7, 4.8), tall = Lens.still(-19, 6, -3, 0, 4.4, 10),
+                over = Lens.still(-8, 9, -2, 0, 0, 7);
+        Consumer<ServerPlayer> crouch = p -> p.setShiftKeyDown(true), rise = p -> p.setShiftKeyDown(false), run = p -> p.setSprinting(true), up = p -> Casts.launch(p, new Vec3(0, .55, 0)),
+                dodge = p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT);
+        Consumer<ServerPlayer> crowd = p -> { foe(p, .4, 7, false); foe(p, 2.2, 8.5, false); foe(p, -1.8, 8, false); look(p, 0, 0, 4.2); };
+        List<Scene> s = new ArrayList<>();
+        // Their own slices, at every growth; what it costs; the air off them
+        s.add(new Scene("a01-body-1", body).with(1).shoot(6, 16, 26));
+        s.add(new Scene("a02-body-10", body).with(10).shoot(6, 20));
+        s.add(new Scene("a03-body-20", body).with(20).shoot(6, 20));
+        s.add(new Scene("a04-body-30", Lens.still(-3.1, 2, 2.9, 0, 1.4, .1)).with(30).shoot(6, 20, 34));
+        s.add(new Scene("a05-body-night", body).time(NIGHT).with(30).shoot(6));
+        s.add(new Scene("a06-hud", BACK).time(DUSK).hud().with(20).set(crowd).tap(wolf).shoot(10, 40));
+        s.add(new Scene("a07-first", FIRST).hud().with(20).set(crowd).shoot(6));
+        s.add(new Scene("a08-awakens", Lens.still(-3.6, 2, 3.4, 0, 1.2, .8)).at(0, MiragePreviewLink::awaken).shoot(4, 12, 24, 40, 54));
+        // Cry Wolf
+        s.add(new Scene("b01-wolf", lies).set(crowd).tap(wolf).at(20, p -> MiragePreviewLink.believed(p, 1.2)).at(40, p -> MiragePreviewLink.believed(p, 2.2)).at(60, p -> MiragePreviewLink.believed(p, 3)).tap(80, clap).shoot(2, 5, 9, 16, 34, 54, 76, 82, 85, 88, 91, 95, 100, 108));
+        s.add(new Scene("b02-wolf-first", FIRST).hud().set(crowd).tap(wolf).at(20, p -> MiragePreviewLink.believed(p, 3)).tap(44, clap).shoot(3, 7, 16, 40, 46, 50, 54, 60));
+        s.add(new Scene("b03-wolf-night", lies).time(NIGHT).set(crowd).tap(wolf).at(12, p -> MiragePreviewLink.believed(p, 2)).tap(40, clap).shoot(8, 36, 46, 52));
+        s.add(new Scene("b04-found", lies).set(crowd).tap(wolf).at(20, p -> MiragePreviewLink.believed(p, 1.5)).at(30, p -> MiragePreviewLink.touch(p, (LivingEntity) ACTORS.getFirst())).shoot(28, 32, 35, 39, 45, 52));
+        s.add(new Scene("b05-pack", lies).with(12, "mirage_wolf_pack").set(crowd).tap(wolf).at(14, p -> MiragePreviewLink.believed(p, 2)).tap(40, clap).shoot(8, 34, 46, 52));
+        s.add(new Scene("b06-big", lies).with(12, "mirage_big_bad_wolf").set(crowd).tap(wolf).at(14, p -> MiragePreviewLink.believed(p, 2.6)).tap(40, clap).shoot(8, 34, 46, 52));
+        s.add(new Scene("b07-wings", Lens.still(-14, 3.5, 5, 0, 3, 6)).set(crowd).at(-3, up).tap(wolf).shoot(4, 10, 14, 17, 20, 26, 34));
+        s.add(new Scene("b08-cattle", Lens.still(-9, 5, 10, 0, 0, 4)).set(crowd).at(0, run).run(0, 30).tap(wolf).shoot(4, 10, 18, 28, 40));
+        s.add(new Scene("b09-hiss", lies).set(crowd).at(-1, crouch).tap(wolf).at(3, rise).at(16, p -> MiragePreviewLink.believed(p, 1)).tap(26, clap).shoot(4, 12, 28, 31, 34, 38, 46));
+        s.add(new Scene("b10-snake", near).set(p -> { foe(p, 0, 2.8, false); foe(p, 2, 4, false); look(p, 0, 1, 2.8); }).at(-3, dodge).tap(wolf).at(12, p -> MiragePreviewLink.believed(p, 1.4)).tap(24, clap).shoot(4, 10, 20, 28, 32, 38));
+        // False Front
+        s.add(new Scene("c01-wall", Lens.still(-7, 3, 8.5, 0, 1.2, 4)).set(p -> { foe(p, 0, 10, false); look(p, 0, 0, 5); }).tap(front).at(20, p -> MiragePreviewLink.believed(p, 2)).tap(44, clap).shoot(2, 5, 9, 14, 40, 46, 49, 53, 58, 66));
+        s.add(new Scene("c02-wall-mine", FIRST).hud().set(p -> { foe(p, 0, 10, false); look(p, 0, 0, 5); }).tap(front).shoot(3, 8, 20));
+        s.add(new Scene("c03-long", Lens.still(-10, 7, 0, 0, .6, 5)).with(12, "mirage_long_front").set(p -> look(p, 0, 0, 5)).tap(front).shoot(8, 24));
+        s.add(new Scene("c04-hill", lies).set(p -> { foe(p, 0, 8, false); look(p, 0, 0, 5); }).at(-3, up).tap(front).shoot(4, 10, 24));
+        s.add(new Scene("c05-door", Lens.still(-6, 2.6, 0, 0, 1.2, 5)).set(p -> { house(p, 6); look(p, 0, 1, 6); }).at(0, run).tap(front).shoot(4, 10, 24));
+        s.add(new Scene("c06-pit", low).set(p -> { foe(p, 0, 5, false); foe(p, 1.2, 5.6, false); look(p, 0, 0, 5); }).at(-1, crouch).tap(front).at(3, rise).at(16, p -> MiragePreviewLink.believed(p, 2)).tap(40, clap).shoot(3, 7, 12, 30, 42, 46, 50, 60, 76, 90));
+        s.add(new Scene("c07-pit-over", over).set(p -> look(p, 0, 0, 6)).at(-1, crouch).tap(front).at(3, rise).shoot(12));
+        s.add(new Scene("c08-pit-first", FIRST).hud().set(p -> { foe(p, 0, 5, false); look(p, 0, 0, 5); }).at(-1, crouch).tap(front).at(3, rise).shoot(5, 14, 30));
+        // Turncoat
+        Consumer<ServerPlayer> two = p -> { foe(p, -1, 4.4, false); foe(p, 1.2, 4.8, false); look(p, -1, 1.2, 4.4); };
+        s.add(new Scene("d01-turncoat", Lens.still(-4.6, 2, 1.6, 0, 1, 4.4)).set(two).tap(coat).at(12, p -> MiragePreviewLink.believed(p, 2)).tap(34, clap).shoot(3, 7, 14, 28, 38, 41, 45, 52));
+        s.add(new Scene("d02-turncoat-first", FIRST).hud().set(two).tap(coat).shoot(3, 8, 16));
+        s.add(new Scene("d03-arrow", Lens.still(-6, 2.4, 1.6, 0, 1, 4.4)).set(two).at(-3, up).tap(coat).shoot(3, 6, 10, 16));
+        // Tall Tale
+        Consumer<ServerPlayer> far = p -> { foe(p, 0, 14, false); foe(p, 3, 15, false); foe(p, -3, 14, false); look(p, 0, 0, 13); };
+        s.add(new Scene("e01-tale", tall).set(far).hold(tale, 70).at(14, p -> MiragePreviewLink.believed(p, 1)).at(30, p -> MiragePreviewLink.believed(p, 2)).at(48, p -> MiragePreviewLink.believed(p, 3)).shoot(3, 10, 24, 44, 60, 74, 82, 86, 89, 92, 97, 106));
+        s.add(new Scene("e02-tale-first", FIRST).hud().set(far).hold(tale, 70).at(14, p -> MiragePreviewLink.believed(p, 1)).at(30, p -> MiragePreviewLink.believed(p, 3)).shoot(10, 24, 60, 86, 92, 100));
+        s.add(new Scene("e03-tale-night", tall).time(NIGHT).set(far).tap(tale).at(4, p -> MiragePreviewLink.believed(p, 3)).tap(40, clap).shoot(30, 50, 56));
+        s.add(new Scene("e04-long", Lens.still(-26, 8, -5, 0, 7, 12)).with(16, "mirage_long_story").set(far).tap(tale).at(4, p -> MiragePreviewLink.believed(p, 3)).shoot(30, 60));
+        s.add(new Scene("e05-short", tall).with(16, "mirage_short_story").set(far).tap(tale).shoot(4, 10, 16, 20, 24, 30));
+        s.add(new Scene("e06-hand", Lens.still(-9, 4, 2, 0, 2, 6)).set(crowd).at(-3, up).tap(tale).at(8, p -> MiragePreviewLink.believed(p, 2)).tap(26, clap).shoot(4, 12, 22, 30, 34, 38, 46));
+        s.add(new Scene("e07-boot", Lens.still(-9, 5, 0, 0, 2, 4)).set(crowd).at(-3, dodge).tap(tale).shoot(3, 7, 11, 15, 22));
+        // The tree's own, and both Signatures
+        s.add(new Scene("f01-lava", Lens.still(-12, 7, -3, 0, 0, 6)).with(12, "mirage_the_floor_is_lava").set(p -> { crowd.accept(p); house(p, 11); }).tap("mirage_the_floor_is_lava").tap(80, "mirage_the_floor_is_lava").shoot(4, 12, 30, 70, 82, 86, 90, 98, 110));
+        s.add(new Scene("f02-lava-first", FIRST).hud().with(12, "mirage_the_floor_is_lava").set(p -> { crowd.accept(p); house(p, 11); }).tap("mirage_the_floor_is_lava").shoot(8, 30));
+        s.add(new Scene("f03-lava-night", Lens.still(-12, 7, -3, 0, 0, 6)).time(NIGHT).with(12, "mirage_the_floor_is_lava").set(crowd).tap("mirage_the_floor_is_lava").shoot(30));
+        s.add(new Scene("f04-town", Lens.still(-24, 8, -8, 0, 8, 10)).with(26, "mirage_fata_morgana").set(p -> { house(p, 3); far.accept(p); }).tap("mirage_fata_morgana").at(20, p -> MiragePreviewLink.believed(p, 3)).tap(64, "mirage_fata_morgana").shoot(6, 16, 34, 60, 70, 78, 84, 88, 93, 102));
+        s.add(new Scene("f05-town-first", FIRST).hud().with(26, "mirage_fata_morgana").set(p -> { far.accept(p); look(p, 0, 5, 13); }).tap("mirage_fata_morgana").at(20, p -> MiragePreviewLink.believed(p, 3)).tap(64, "mirage_fata_morgana").shoot(16, 50, 74, 84, 92));
+        s.add(new Scene("f06-straight-face", near).with(12, "mirage_straight_face").set(p -> { foe(p, 0, 2, false); look(p, 0, 1.2, 2); }).hold("mirage_straight_face", 40).at(16, p -> p.hurt(p.damageSources().mobAttack((LivingEntity) ACTORS.getFirst()), 4)).shoot(6, 14, 17, 20, 24, 30));
+        s.add(new Scene("f07-further", near).with(12, "mirage_further_than_you_look").set(p -> foe(p, 0, 3, false)).tap("mirage_further_than_you_look").at(16, p -> p.hurt(p.damageSources().mobAttack((LivingEntity) ACTORS.getFirst()), 4)).shoot(6, 14, 18, 22, 30));
+        s.add(new Scene("f08-touch-it", lies).with(22, "mirage_go_on_touch_it").set(crowd).tap(wolf).tap(12, "mirage_go_on_touch_it").shoot(14, 18, 24, 34));
+        s.add(new Scene("f09-blame", Lens.still(-4.6, 2, 1.6, 0, 1, 4.4)).with(12, "mirage_take_the_blame").set(two).at(-3, MiragePreviewLink::struck).tap("mirage_take_the_blame").shoot(4, 10, 20));
+        s.add(new Scene("f10-vacant", Lens.still(-10, 5, -2, 0, 1, 7)).with(12, "mirage_vacant_lot").set(p -> { house(p, 5); look(p, 0, 1, 5); }).tap("mirage_vacant_lot").shoot(4, 12, 26, 44, 60));
+        s.add(new Scene("f11-image", Lens.still(-10, 5, -2, 0, 1, 7)).with(12, "mirage_spitting_image").set(p -> { house(p, 5); look(p, 0, 1, 5); }).tap("mirage_spitting_image").shoot(4, 12, 26));
+        // Footing lost: every way of it
+        s.add(new Scene("g01-stumbles", near).set(p -> { foe(p, 0, 2.4, false); }).at(0, p -> MiragePreviewLink.show(p, Piece.MIR_STUMBLE, at(0), at(0).add(0, 0, -1), 1, one(0), 20)).shoot(2, 5, 9, 14, 20));
+        s.add(new Scene("g02-flat", near).set(p -> { foe(p, 0, 2.4, false); }).at(0, p -> MiragePreviewLink.show(p, Piece.MIR_FLAT, at(0), at(0).add(0, 0, -1), 1, one(0), 30)).shoot(2, 5, 9, 14, 26, 32));
+        s.add(new Scene("g03-doubts", near).set(p -> { foe(p, -.8, 2.4, false); foe(p, 1.4, 3, false); }).at(0, p -> { MiragePreviewLink.doubts(p, one(0)); MiragePreviewLink.givesUp(p, one(1)); }).shoot(5, 14, 24, 36, 60));
+        // Heat, and Only Light
+        s.add(new Scene("h01-heat", FRONT).with(20).at(-1, MiragePreviewLink::hot).at(0, p -> both(p, wolf, clap)).shoot(3, 7, 14, 24, 40));
+        s.add(new Scene("h02-heat-lies", BACK).hud().with(20).set(crowd).at(-1, MiragePreviewLink::hot).at(0, p -> both(p, wolf, clap)).at(20, p -> CooldownService.clearAll(p)).tap(22, wolf).shoot(10, 24, 28, 32, 38));
+        s.add(new Scene("h03-only-light", FRONT).hud().with(20).at(0, MiragePreviewLink::breaks).shoot(3, 8, 16, 34));
+        s.add(new Scene("h04-light-first", FIRST).hud().with(20).set(crowd).at(0, MiragePreviewLink::breaks).shoot(4, 14, 30));
+        // Supers
+        s.add(new Scene("k01-nothing", Lens.still(-17, 9, -2, 0, 0, 8)).with(20).set(crowd).at(0, p -> ultimate(p, "mirage_nothing_under_them")).shoot(6, 16, 24, 32, 50, 80, 110, 118, 123, 127, 133, 142));
+        s.add(new Scene("k02-nothing-first", FIRST).hud().with(20).set(crowd).at(0, p -> ultimate(p, "mirage_nothing_under_them")).shoot(10, 28, 60, 100, 124, 130));
+        s.add(new Scene("k03-nothing-night", Lens.still(-17, 9, -2, 0, 0, 8)).time(NIGHT).with(20).set(crowd).at(0, p -> ultimate(p, "mirage_nothing_under_them")).shoot(50, 90));
+        s.add(new Scene("k04-safe", Lens.still(-15, 7, 9, 0, 2, 0)).with(20).set(p -> foe(p, 0, 11, false)).at(0, p -> ultimate(p, "mirage_safe_as_houses")).at(50, p -> arrow(p, 0, 10)).shoot(4, 10, 16, 22, 34, 54, 57, 60, 212, 220, 228));
+        s.add(new Scene("k05-safe-inside", FIRST).hud().with(20).set(p -> foe(p, 0, 11, false)).at(0, p -> ultimate(p, "mirage_safe_as_houses")).shoot(20, 40));
+        s.add(new Scene("k06-fine", Lens.still(-6, 2.8, 5, 0, 1.2, 1)).with(20).set(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(2, 0, 2)); foe(p, 0, 6, false); }).at(0, p -> ultimate(p, "mirage_youre_fine"))
+                .at(40, p -> p.hurt(p.damageSources().mobAttack((LivingEntity) ACTORS.getFirst()), 6)).shoot(6, 14, 26, 42, 46, 54, 198, 204, 210, 216));
+        // Misdirection
+        s.add(new Scene("l01-style", Lens.still(-4.6, 1.8, 1.5, 0, 1.1, 1.3)).set(p -> foe(p, 0, 2.4, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).at(45, NewPowersPreview::strike)
+                .shoot(1, 3, 5, 8, 10, 12, 15, 19, 21, 24, 28, 30, 33, 37, 39, 42, 46, 48, 51, 54));
+        s.add(new Scene("l02-style-first", FIRST).hud().set(p -> foe(p, 0, 2.4, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(1, 3, 5, 10, 12, 19, 22, 28, 31));
+        s.add(new Scene("l03-dodge", Lens.still(-10, 3.2, -1, 0, .8, -1)).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(2, 4, 7, 11));
+        s.add(new Scene("l04-feints", near).set(p -> { foe(p, 0, 2.4, false); look(p, 0, 1.2, 2.4); }).at(0, p -> MiragePreviewLink.feint(p, one(0), 0)).at(16, p -> MiragePreviewLink.feint(p, one(0), 1)).at(32, p -> MiragePreviewLink.feint(p, one(0), 3)).shoot(2, 4, 6, 9, 18, 21, 34, 37, 41));
+        // Walking on nothing, and finds
+        s.add(new Scene("m01-air", Lens.along(-6, 1.6, 2.4, 0, .6, .6)).with(12).set(p -> { for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++) block(p, x, y, z, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); p.teleportTo(p.serverLevel(), anchor.x, anchor.y + 3, anchor.z, 0, 0); }).walk(4, 40).shoot(4, 12, 20, 30, 38));
+        s.add(new Scene("m02-air-first", FIRST).hud().with(12).set(p -> { for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++) block(p, x, y, z, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); p.teleportTo(p.serverLevel(), anchor.x, anchor.y + 3, anchor.z, 0, 30); }).walk(4, 30).shoot(20, 28));
+        s.add(new Scene("m03-crow", Lens.still(-11, 2, -3, 4, 4.6, 0)).time(NIGHT).set(p -> { foe(p, EntityType.ZOMBIE, 5, 3, false); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.EGG)); }).tap(wolf).shoot(10, 40, 90, 150, 198));
+        s.add(new Scene("m04-reactions", near).set(p -> { foe(p, 0, 2.4, false); }).at(0, p -> { MiragePreviewLink.show(p, Piece.MIR_HAY, anchor.add(0, 0, 1.4), anchor.add(0, 1, 1.4), 1.4, null, 0); }).shoot(2, 8, 20, 44, 54, 62));
+        // What a stranger is shown: told by somebody else, who is no friend
+        for (boolean theirs : new boolean[]{true, false}) s.add(new Scene(theirs ? "n01-theirs" : "n02-mine", Lens.still(-5.5, 2.6, -1.5, .4, 1, 6)).with(12).set(p -> { if (theirs) stranger(p); }).at(2, p -> {
+            ServerPlayer by = theirs ? Mates.one(0) : p;
+            MiragePreviewLink.wolf(by, anchor.add(-1.5, 0, 4), 2); MiragePreviewLink.wolf(by, anchor.add(1.5, 0, 6), .4); MiragePreviewLink.giant(by, anchor.add(4, 0, 16), 180, 2.2);
+        }).each(-9, 60, p -> { if (theirs) shimmers(Mates.one(0)); }).shoot(20, 40));
+        s.add(new Scene("n03-theirs-true", Lens.still(-5.5, 2.6, -1.5, .4, 1, 6)).with(12).set(NewPowersPreview::stranger).at(2, p -> MiragePreviewLink.wolf(Mates.one(0), anchor.add(-1.5, 0, 4), 2)).at(20, p -> MiragePreviewLink.truth(Mates.one(0))).each(-9, 40, p -> shimmers(Mates.one(0))).shoot(16, 22, 26, 30));
+        return s;
+    }
+    private static LivingEntity one(int i) { return (LivingEntity) ACTORS.get(i); }
+    private static Vec3 at(int i) { return ACTORS.get(i).position(); }
+    /** A Mirage who is nobody's friend, a little way behind what they tell. */
+    private static void stranger(ServerPlayer p) { ServerPlayer mate = Mates.join(p, NewPowers.MIRAGE, anchor.add(2.4, 0, 9), 180, false); MiragePreviewLink.wield(mate, 20); }
+    private static void shimmers(ServerPlayer mate) {
+        int id = mate.getId();
+        Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.client.ClientReserves.update(new com.jayptucker.heroesevolved.network.ReserveStatePayload(id, "mirage", 5, 7, 2, 0, NewPowers.growth(20), 0, 0)));
+    }
     /** A foe in iron with a sword in its hand: everything there is to age. */
     private static Mob armed(ServerPlayer p, double dx, double dz) { Mob foe = foe(p, EntityType.PIGLIN, dx, dz, true); foe.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD)); return foe; }
     /** Things already broken off somebody far to one side. */
@@ -1290,6 +1398,7 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.OVERGROWTH)) OvergrowthPreviewLink.bloom(p);
         else if (power().equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.streaks(p, 99);
         else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.full(p);
+        else if (power().equals(NewPowers.MIRAGE)) MiragePreviewLink.hot(p);
         else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.ready(p);
         else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.bands(p, 9, true);
         else WorldwalkingPreviewLink.crack(p);
@@ -1418,6 +1527,9 @@ public final class NewPowersPreview {
         s.add(new Scene("t03-fashionably-late", Lens.still(-6, 3, 4, 0, 1, 6)).as(NewPowers.DUPLICATION).with(20).set(p -> { ServerPlayer r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(3, 0, 13), 0, true); RedshiftPreviewLink.ran(r, anchor.add(3, 0, -1.5), anchor.add(3, 0, 13)); DuplicationPreviewLink.post(p, anchor.add(3.2, 0, 6)); }).shoot(6, 14, 22, 34, 50));
         s.add(new Scene("t04-on-three", Lens.still(-6, 2.6, -2.6, 0, 1.4, 0)).as(NewPowers.HEAVYWEIGHT).with(20).set(p -> { ServerPlayer d = Mates.join(p, NewPowers.DUPLICATION, anchor.add(4, 0, 2), 90, true); HeavyweightPreviewLink.load(p, stone, stone, stone, stone, stone, stone); DuplicationPreviewLink.post(d, anchor.add(0, 0, 1.5)); DuplicationPreviewLink.post(d, anchor.add(0, 0, -1.5)); }).shoot(10, 20, 30, 44));
         s.add(new Scene("t05-green-fingers", Lens.still(-6, 3, 1, 1, 1, 5)).as(NewPowers.DUPLICATION).with(20).set(p -> { ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(4, 0, 1), 0, true); Mates.look(g, anchor.add(2, 0, 6)); Mates.press(p, 0, "overgrowth_tree"); Mates.release(p, 0, "overgrowth_tree"); DuplicationPreviewLink.post(p, anchor.add(.4, 0, 5)); }).shoot(16, 30, 50, 80, 110));
+        // And what isn't there is there, as soon as one of them says so: a wolf scratched behind the ears, a wall leaned on.
+        s.add(new Scene("t06-ask-anybody", Lens.still(-3.4, 2, .6, .2, .8, 3.6)).as(NewPowers.MIRAGE).with(20).set(p -> { ServerPlayer d = Mates.join(p, NewPowers.DUPLICATION, anchor.add(3, 0, 0), 0, true); foe(p, 0, 10, false); MiragePreviewLink.wolf(p, anchor.add(0, 0, 3.6), 0); DuplicationPreviewLink.post(d, anchor.add(.9, 0, 3.6)); }).shoot(4, 8, 14, 20, 28, 40));
+        s.add(new Scene("t07-ask-anybody-wall", Lens.still(-5, 2.6, 1, 0, 1.2, 5)).as(NewPowers.MIRAGE).with(20).set(p -> { ServerPlayer d = Mates.join(p, NewPowers.DUPLICATION, anchor.add(3, 0, 0), 0, true); foe(p, 0, 12, false); look(p, 0, 0, 5); DuplicationPreviewLink.post(d, anchor.add(1, 0, 3.8)); }).tap("mirage_false_front").shoot(6, 14, 22, 30, 44));
         return s;
     }
 
@@ -1527,6 +1639,7 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.OVERGROWTH)) OvergrowthPreviewLink.reset(p);
         else if (power().equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.reset(p);
         else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.reset(p);
+        else if (power().equals(NewPowers.MIRAGE)) { Mates.leave(p); MiragePreviewLink.reset(p); }
         else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.reset(p);
         else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
@@ -1578,7 +1691,7 @@ public final class NewPowersPreview {
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
                     : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
-                    : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
+                    : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.MIRAGE) ? mirage() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }

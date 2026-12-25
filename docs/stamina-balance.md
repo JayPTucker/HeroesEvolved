@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Duplication) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Duplication, Mirage) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -268,6 +268,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **entropy_handful**: 3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers. Weighted damage at unlock: 0 -> 14.2; budget 15.6 from 56 stamina. Code: `entropy/Handful#sink,close`.
 - **duplication_chain_reaction**: 2.7+.55*tier to whoever the line of seven meets, again 0.55 s later at the soonest: two and a half turns, faster as it goes. Weighted damage at unlock: 0 -> 13.1; budget 12.4 from 48 stamina. Code: `duplication/ChainReaction#sweep`.
 - **duplication_doubling**: 3.6+.55*tier every 0.35 s to whoever the tide runs over, 16 abreast at its widest (about three each). Weighted damage at unlock: 0 -> 14.3; budget 13.9 from 56 stamina. Code: `duplication/Doubling#tramples`.
+- **mirage_the_floor_is_lava**: 5 a step of belief, and 4 s alight, to whoever is still standing on it. Weighted damage at unlock: 0 -> 8.75; budget 9.03 from 48 stamina. Code: `mirage/FloorIsLava#burns`.
+- **mirage_fata_morgana**: 8.5 a step of belief, to whoever is still under it, and off balance for 2 s. Weighted damage at unlock: 0 -> 16.5; budget 13.3 from 58 stamina. Code: `mirage/FataMorgana#falls`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -296,6 +298,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **overgrowth_flytrap**: 4+.4*tier as it shuts and three times as it chews, 7+tier as it spits; 4, then 3 three times, to those near. Weighted damage at unlock: 0 -> 41.2; budget 39.5 from 88 stamina. Code: `overgrowth/OvergrowthUltimates.Flytrap`.
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **redshift_dark_star**: .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Weighted damage at unlock: 0 -> 22.9; budget 19.9 from 88 stamina. Code: `redshift/RedshiftUltimates.DarkStar`.
+- **mirage_nothing_under_them**: 5 s of falling, then 16+2.6*tier as the ground comes true. Weighted damage at unlock: 0 -> 24.6; budget 19.9 from 88 stamina. Code: `mirage/MirageUltimates.NothingUnderThem`.
 - **entropy_everything_goes**: all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. Weighted damage at unlock: 0 -> 24.2; budget 24.4 from 88 stamina. Code: `entropy/EntropyUltimates.EverythingGoes`.
 - **duplication_pile_on**: 12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near. Weighted damage at unlock: 0 -> 40; budget 39.5 from 88 stamina. Code: `duplication/DuplicationUltimates.PileOn`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
@@ -401,6 +404,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_duplication_flourish**: over its bent back with a heel 1.35+.24*tier. Weighted damage at unlock: 0 -> 1.6; budget 2 from 5 stamina. Code: `duplication/TagStyle`.
 - **style_duplication_low**: both go low 1.2+.2*tier, off its feet. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `duplication/TagStyle`.
 - **style_duplication_counter**: both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x. Weighted damage at unlock: 0 -> 2.65; budget 2.12 from 8 stamina. Code: `duplication/TagStyle`.
+- **style_mirage_lead**: a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second). Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `mirage/MisdirectionStyle`.
+- **style_mirage_rear**: a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second). Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `mirage/MisdirectionStyle`.
+- **style_mirage_flourish**: a hammer that isn't there, 1.4+.22*tier to whoever is under it. Weighted damage at unlock: 0 -> 1.62; budget 2 from 5 stamina. Code: `mirage/MisdirectionStyle`.
+- **style_mirage_low**: their feet from under them .9+.15*tier. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `mirage/MisdirectionStyle`.
+- **style_mirage_counter**: just in reach .95+.05 a Power Level, then a blow at 2x. Weighted damage at unlock: 0 -> 2.74; budget 2.12 from 8 stamina. Code: `mirage/MisdirectionStyle`.
 
 ## Core moves
 
@@ -696,6 +704,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `entropy_give_way` | 3 | 14 + 6/s | 1.3s |  | breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second) |
 | 4 | `entropy_hand_it_on` | 6 | 14 + 7/s | 3s |  | a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks |
 | 5 | `entropy_old_ground` | 10 | 18 + 7/s | 5s |  | a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks |
+
+### Mirage
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `mirage_cry_wolf` | 1 | 10 + 2.4/s | 0.8s |  | a wolf foes give ground to; true, a bite of 4 a step of belief. Also a shimmer; held, driven (2.4 a second) |
+| 2 | `mirage_come_true` | 1 | 6 + 3.2/s | 0.8s |  | one lie true for one blow; held, blow after blow at .35 (3.2 a second) |
+| 3 | `mirage_false_front` | 3 | 12 + 2.4/s | 2s |  | a wall believers go round and can't see past, 20 s; held, a house (2.4 a second). Also a shimmer |
+| 4 | `mirage_turncoat` | 6 | 16 + 2/s | 3s |  | a foe's friends set on it for 6 s; held, a brawl (2 a second). Also a shimmer |
+| 5 | `mirage_tall_tale` | 10 | 20 + 2.8/s | 5s |  | a giant foes run from; true, a stamp of 6 a step, off their feet. Held, it walks (2.8 a second). Also a shimmer |
 
 ### Duplication
 
@@ -1106,10 +1124,21 @@ power's Offense Super deals less than its Signature or any of its skills.
 | duplication | Pile On | super:offense | free | a full Super meter |
 | duplication | Arm in Arm | super:defense | free | a full Super meter |
 | duplication | Plus One | super:support | free | a full Super meter |
+| mirage | Further Than You Look | skill | 20 (was 18) | 14s |
+| mirage | Straight Face | skill | 18 (was 16) | 12s |
+| mirage | Take the Blame | skill | 21 (was 20) | 15s |
+| mirage | The Floor Is Lava | skill | 48 (was 46) | 45s |
+| mirage | Spitting Image | skill | 18 (was 16) | 10s |
+| mirage | Vacant Lot | skill | 25 (was 26) | 20s (was 30s) |
+| mirage | Go On, Touch It | skill | 20 (was 18) | 14s |
+| mirage | Fata Morgana | skill | 58 (was 60) | 45s |
+| mirage | Nothing Under Them | super:offense | free | a full Super meter |
+| mirage | Safe as Houses | super:defense | free | a full Super meter |
+| mirage | You're Fine | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 352 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
+Checked 363 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1383,6 +1412,14 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `duplication_even_shares` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Even Shares: their hearts shared out again; none are made (`duplication/DuplicationNodes`) |
 | `duplication_take_it` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take It for You: 10 s of what is meant for a friend landing on a body of theirs (`duplication/DuplicationNodes`) |
 | `duplication_everybody_now` | 5 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everybody Now: 10 s of friends' own blows landing with theirs (`duplication/DuplicationNodes`) |
+| `mirage_take_the_blame` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take the Blame: a foe's friends within 16 turn on it for 6 s (`mirage/MirageNodes`) |
+| `mirage_spitting_image` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Spitting Image: a building's picture stood up somewhere else for ten minutes (`mirage/MirageNodes`) |
+| `mirage_vacant_lot` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vacant Lot: a building nobody can see for a minute, and monsters walk by (`mirage/MirageNodes`) |
+| `mirage_further_than_you_look` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Further Than You Look: 6 s of blows from within reach falling short (`mirage/MirageNodes`) |
+| `mirage_straight_face` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Straight Face: held up to 2 s, a blow goes through and whoever struck is off balance for 1 s (`mirage/MirageNodes`) |
+| `mirage_go_on_touch_it` | 5 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Go On, Touch It: for 5 s a hand on a lie makes it true instead of finding it out (`mirage/MirageNodes`) |
+| `mirage_the_floor_is_lava` | 4 | 48 | 3 | 2.5 | 2 / 0 blocks | 8.75 / 9.03 | changed | 5 a step of belief, and 4 s alight, to whoever is still standing on it. Foes hop for as long as they have nothing to climb (8 s at most); whoever is off the ground when it's clapped takes nothing. (`mirage/FloorIsLava#burns`) |
+| `mirage_fata_morgana` | 5 | 58 | 3 | 1.5 | 2 / 0 blocks | 16.5 / 13.3 | changed | 8.5 a step of belief, to whoever is still under it, and off balance for 2 s. It has to be looked at first, its shadow is down for a second, and walking out from under it beats it. (`mirage/FataMorgana#falls`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1411,6 +1448,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `overgrowth_flytrap` | 1 | 88 | 1 | 3 | 0 / 0 blocks | 41.2 / 39.5 | changed | 4+.4*tier as it shuts and three times as it chews, 7+tier as it spits; 4, then 3 three times, to those near. Held from the snap to the spit (3 s); the splash is two bystanders at 40%, half of whom walk out of it. (`overgrowth/OvergrowthUltimates.Flytrap`) |
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
 | `redshift_dark_star` | 1 | 88 | 3 | 3 | 0 / 0 blocks | 22.9 / 19.9 | changed | .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck. (`redshift/RedshiftUltimates.DarkStar`) |
+| `mirage_nothing_under_them` | 1 | 88 | 3 | 3 | 0 / 0 blocks | 24.6 / 19.9 | changed | 5 s of falling, then 16+2.6*tier as the ground comes true. It opens under a mark a second after it is pointed at; whoever is out of its 12 blocks by then never falls. Players and bosses are held for less. (`mirage/MirageUltimates.NothingUnderThem`) |
 | `entropy_everything_goes` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.2 / 24.4 | changed | all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing. (`entropy/EntropyUltimates.EverythingGoes`) |
 | `duplication_pile_on` | 1 | 88 | 1 | 3 | 0 / 0 blocks | 40 / 39.5 | changed | 12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near. Held from the first landing to the fold. (`duplication/DuplicationUltimates.PileOn`) |
 | `redshift_too_late` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Too Late: 8 s of blows and shots at friends within 12 landing on where they were (`combat/Ultimates (Defense and Support)`) |
@@ -1431,6 +1469,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `entropy_good_as_new` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `duplication_arm_in_arm` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Arm in Arm: 8 s of a ring 4.6 across nothing walks into or shoots into; a blow that finds it is a twelfth (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `duplication_plus_one` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended, 2 of it as the other steps out and the rest as it folds in (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `mirage_safe_as_houses` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Safe as Houses: 10 s in a house blows and shots stop at; 5+tier/2 to whoever stood where it went up, and friends inside mend .5+.2*tier a second (`combat/Ultimates (Defense and Support)`) |
+| `mirage_youre_fine` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: You're Fine: 10 s of friends' blows sliding off within 16, up to 40 each; half of it is true at the end and can't kill (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1616,6 +1656,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_duplication_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`duplication/TagStyle`) |
 | `style_duplication_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`duplication/TagStyle`) |
 | `style_duplication_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.65 / 2.12 | changed | both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x. Earned by a blow slipped; its price is the dodge's. (`duplication/TagStyle`) |
+| `style_mirage_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second) (`mirage/MisdirectionStyle`) |
+| `style_mirage_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second) (`mirage/MisdirectionStyle`) |
+| `style_mirage_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.62 / 2 | changed | a hammer that isn't there, 1.4+.22*tier to whoever is under it (`mirage/MisdirectionStyle`) |
+| `style_mirage_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | their feet from under them .9+.15*tier (`mirage/MisdirectionStyle`) |
+| `style_mirage_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`mirage/MisdirectionStyle`) |
+| `style_mirage_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`mirage/MisdirectionStyle`) |
+| `style_mirage_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.74 / 2.12 | changed | just in reach .95+.05 a Power Level, then a blow at 2x. Earned by a blow slipped; its price is the dodge's. (`mirage/MisdirectionStyle`) |
 
 ## End portal offerings
 

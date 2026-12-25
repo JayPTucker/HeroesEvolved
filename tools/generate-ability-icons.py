@@ -21,6 +21,15 @@ COLUMNS = 16
 # Glyphs are drawn at Minecraft scale. Coordinates below refer to a 24-pixel square.
 # Each command is a filled polygon, stroke, disc, or elliptical arc.
 GLYPHS = {
+    # Mirage's: a wolf's head, a house with its door, a giant's boot, two hands meeting, a slice of a thing out of line, a cow, an anvil, a lit picture.
+    "wolf": ["p 2 1 8 7 15 7 21 1 21 12 17 17 14 22 9 22 6 17 2 12", "e 6 11 9 13", "e 14 11 17 13", "p 9 18 14 18 12 21 11 21"],
+    "house": ["p 0 11 11 1 23 11 20 11 20 22 3 22 3 11", "e 9 14 13 22", "e 15 13 17 15", "l 17 6 17 2 3"],
+    "boot": ["p 6 0 15 0 15 13 22 16 23 22 3 22 5 14", "e 3 19 22 19", "e 6 4 14 5"],
+    "clap": ["p 1 12 7 5 11 9 11 20 6 21", "p 22 12 16 5 12 9 12 20 17 21", "l 11 5 11 0 2", "l 5 4 2 1 2", "l 18 4 21 1 2", "e 11 9 11 20"],
+    "slices": ["p 3 1 15 1 15 5 3 5", "p 8 7 20 7 20 11 8 11", "p 1 13 14 13 14 17 1 17", "p 6 19 21 19 21 22 6 22"],
+    "cow": ["p 0 7 4 6 5 2 8 5 15 5 18 2 19 6 23 7 19 11 18 15 17 22 6 22 5 15 4 11", "e 7 10 9 12", "e 14 10 16 12", "e 8 17 9 18", "e 14 17 15 18"],
+    "anvil": ["p 0 4 22 4 22 9 16 11 15 15 19 18 19 22 4 22 4 18 8 15 8 11 0 6"],
+    "frame": ["p 1 1 22 1 22 21 1 21", "e 4 4 19 18", "p 5 18 10 10 13 14 15 12 19 18", "o 13 5 17 9"],
     # Overgrowth's: a shoot with its seed leaves, a hooked burr, a curling vine, arched canes, a tree, a trap, a fruit, a thorny stem.
     "sprout": ["l 11 22 11 9 3", "p 11 13 4 11 0 4 7 4 11 8", "p 12 11 14 4 22 1 21 8 15 11", "l 5 22 17 22 2"],
     "burr": ["o 6 6 17 17", "e 8 11 15 11", "e 11 8 11 15", "l 11 6 11 1 14 1 2", "l 17 11 22 11 22 14 2", "l 12 17 12 22 9 22 2",

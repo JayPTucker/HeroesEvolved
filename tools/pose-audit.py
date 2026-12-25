@@ -45,6 +45,7 @@ POSERS = [JAVA / "client" / name for name in
            "OvergrowthPoses.java",
            "EntropyPoses.java",
            "DuplicationPoses.java",
+           "MiragePoses.java",
            "ElectroPoses.java", "VibePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java")]
@@ -137,9 +138,10 @@ def audit():
         if name in info:
             info[name].update(arms=True, legs=True, first=True)
 
-    # Heavyweight's are scores: poses on a timeline, each begun with score(GESTURE, ...).
-    for name in re.findall(r"(?:\bscore\(|pose == )(HEAVY_[A-Z_]+)", code(JAVA / "client/HeavyweightPoses.java")):
-        info[name].update(arms=True, legs=True)
+    # Heavyweight's and Mirage's are scores: poses on a timeline, each begun with score(GESTURE, ...).
+    for poser in ("HeavyweightPoses.java", "MiragePoses.java"):
+        for name in re.findall(r"(?:\bscore\(|pose == )((?:HEAVY|MIRAGE)_[A-Z_]+)", code(JAVA / "client" / poser)):
+            info[name].update(arms=True, legs=True)
 
     # Chapter One's three at the tracker are one reach, with the other hand, or with both: told apart by ifs, not cases.
     for name in names:
@@ -240,6 +242,7 @@ POWERS = {
     "overgrowth": ("Overgrowth", ["overgrowth"]),
     "entropy": ("Entropy", ["entropy"]),
     "duplication": ("Duplication", ["duplication"]),
+    "mirage": ("Mirage", ["mirage"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
 ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}
