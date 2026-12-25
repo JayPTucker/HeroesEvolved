@@ -242,11 +242,11 @@ public final class TimePoses {
     // ------------------------------------------------------------------ First person
 
     /** Two hands at a crown right under the crosshair: the one that winds, and the one that holds the watch. */
-    private static final FirstHand WINDS = new FirstHand(.17F, -.42F, -.44F, -86, 20, -50), HOLDS = new FirstHand(.2F, -.56F, -.4F, -96, 26, 20);
+    private static final FirstHand WINDS = new FirstHand(.17F, -.42F, -.44F, -86, 20, -50), HOLDS = new FirstHand(.3F, -.44F, -.46F, -92, 24, 20);
     /** A fist at the breastbone, seen from above it. */
     private static final FirstHand FIST = new FirstHand(.22F, -.47F, -.36F, -78, 24, -20);
     /** Down at the ground in front. */
-    private static final FirstHand GROUND = new FirstHand(.26F, -.62F, -.56F, -118, 10, -30);
+    private static final FirstHand GROUND = new FirstHand(.26F, -.5F, -.58F, -112, 10, -30);
     /** Far round on its own side, about to come across. */
     private static final FirstHand ROUND = new FirstHand(.72F, -.44F, -.46F, -84, -30, 0);
 
@@ -289,7 +289,7 @@ public final class TimePoses {
             case TIME_STILL -> fist(main, age, CLENCHED, Mth.sin(age * 2.9F) * .012F * (1 - move(age, CLENCHED, LOCKED, Ease.SNAP)));
             case TIME_FAINT -> fist(main, age, 4, Mth.sin(age * 2.9F) * .003F);
             case TIME_THIRTEENTH -> fist(main, age, STRUCK - 1, Mth.sin(age * 2.9F) * .014F * (1 - move(age, STRUCK, OPENED_OUT, Ease.SNAP)))
-                    .to(FirstHand.WIDE.by(-.1, .1, 0), move(age, STRUCK, OPENED_OUT, Ease.SNAP)).to(FirstHand.LOW, move(age, 18, 24, Ease.SMOOTH));
+                    .to(FirstHand.OPEN.by(.08, .06, 0), move(age, STRUCK, OPENED_OUT, Ease.SNAP)).to(FirstHand.LOW, move(age, 18, 24, Ease.SMOOTH));
             case TIME_FRAME -> FirstHand.LOW.to(new FirstHand(.36F, -.3F, -.5F, -92, 4, main ? -80 : 80), move(age, 0, FRAMED, Ease.SNAP));
             case TIME_CRUSH -> main ? FirstHand.HIP.to(FirstHand.AHEAD, move(age, 0, REACHED, Ease.SMOOTH)).to(FirstHand.AHEAD.by(-.06, -.06, .16), move(age, CLOSING_IN, CRUSHED, Ease.SNAP)).to(FirstHand.LOW, move(age, 14, 20, Ease.SMOOTH)) : FirstHand.GONE;
             case TIME_SPLIT -> main ? FirstHand.LOW.to(FirstHand.CHEST.by(-.08 + Mth.sin(age * 3.1F) * .01 * (1 - move(age, SHUDDERED, TORN, Ease.SNAP)), .02, 0), move(age, 0, PRESSED_IN, Ease.SMOOTH))
@@ -299,10 +299,10 @@ public final class TimePoses {
             case TIME_FACE_OFF -> main ? FirstHand.LOW.to(FirstHand.RAISED.by(.06, .06, .04), move(age, 0, 8, Ease.SMOOTH)) : FirstHand.LOW;
             case TIME_SLIPPED -> FirstHand.GONE.to(FirstHand.LOW, move(age, 2, 7, Ease.SMOOTH));
             // What stops at the other end already has its thumb on its wrist.
-            case TIME_BLINK -> main ? FirstHand.HIP.to(WINDS.by(.04, -.14, 0), move(age, 0, ARRIVED + 1, Ease.SNAP)) : FirstHand.GONE.to(HOLDS.by(.02, -.12, 0), move(age, 0, ARRIVED + 1, Ease.SNAP));
-            case TIME_HANG -> FirstHand.WIDE.by(-.16 + Mth.sin(age * .137F + (main ? 0 : 1)) * .02, .12 + Mth.sin(age * .103F) * .02, 0);
+            case TIME_BLINK -> main ? FirstHand.HIP.to(WINDS.by(.04, -.14, 0), move(age, 0, ARRIVED + 1, Ease.SNAP)) : FirstHand.GONE.to(HOLDS.by(.02, -.03, 0), move(age, 0, ARRIVED + 1, Ease.SNAP));
+            case TIME_HANG -> FirstHand.OPEN.by(.03 + Mth.sin(age * .137F + (main ? 0 : 1)) * .02, -.1 + Mth.sin(age * .103F) * .02, 0);
             case TIME_BACKFALL -> FirstHand.RAISED.by(.08, .06, -.08).to(FirstHand.LOW, move(age, CARRIED - 2, CARRIED + 2, Ease.SMOOTH));
-            case TIME_BACKPEDAL -> FirstHand.WIDE.by(-.14, .2 + Mth.sin(age * Mth.PI / STRIDE) * (main ? .02 : -.02), -.06);
+            case TIME_BACKPEDAL -> FirstHand.AHEAD.by(.12, -.06 + Mth.sin(age * Mth.PI / STRIDE) * (main ? .05 : -.05), .04);
             case TIME_RIDE -> main ? FirstHand.RAISED.by(-.14, .1, -.04) : FirstHand.LOW;
             default -> FirstHand.LOW;
         };
