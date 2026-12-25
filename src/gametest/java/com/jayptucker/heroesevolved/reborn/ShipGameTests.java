@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.dungeon.NavigatorEntity;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
+import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
@@ -81,6 +82,7 @@ public final class ShipGameTests {
                 s.wait(3),
                 () -> {
                     h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "With the other in sight of her, in they go: " + s.aurora.position());
+                    h.assertTrue("ship".equals(Missions.at(s.aurora)) && Missions.at(s.sunborn) == null, "There they are in the middle of a mission, and further off they aren't: " + Missions.at(s.aurora) + ", " + Missions.at(s.sunborn));
                     s.sunborn.setPos(s.run.world(-30.5, 3, 140.5));
                     return true;
                 },
@@ -94,7 +96,13 @@ public final class ShipGameTests {
                 s.wait(3),
                 () -> { s.aurora.setPos(near); return true; },
                 s.wait(3),
-                () -> { h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "Past the ship she is the dungeon she was, for anybody"); return true; }));
+                () -> { h.assertTrue(Ship.off(s.run, s.aurora.position()) < 11, "Past the ship she is the dungeon she was, for anybody"); return true; },
+                () -> {
+                    h.assertTrue(Missions.at(s.aurora) == null, "Round her there is no mission any more: " + Missions.at(s.aurora));
+                    s.to(s.aurora, s.run.world(15.5, 3, 11.5));
+                    h.assertTrue("dungeon".equals(Missions.at(s.aurora)), "but inside her there always is: " + Missions.at(s.aurora));
+                    return true;
+                }));
     }
 
     /** Shut, the dark turns people and things round; Tomas gets his name back and draws it aside; and then it is only a way in. */

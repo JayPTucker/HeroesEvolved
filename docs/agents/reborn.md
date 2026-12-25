@@ -29,6 +29,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
 | Where Noonday is, for the tracker and the map | `reborn/Noonday` |
 | The line round a quest's place, for the ship and Noonday both | `reborn/KeepOut` |
+| Which of it is a mission, so that whoever dies in it keeps everything | `mission/Missions` ([missions.md](missions.md)): a new quest is a line there |
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
 | The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |

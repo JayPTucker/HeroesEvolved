@@ -17,7 +17,7 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **Seeing clearly** (5 s) | The land is there: you blink once, and everything is sharp. The same sky, the same arms, and in front of you the sun the powers struck, the flare spreading from both its sides (it stays so all the way down, and into the title below). You roll over, your arms out before you, and there is the land, far below. If it was night or raining there, it is the next sunny morning (unless someone else is already awake in the new world: their day is never changed). An Eclipse due that day comes the day after |
 | **The fall** | Then you see yourself from outside, about 220 blocks up, wrapped in violet light like a falling star, with a long tail behind you and shards of End stone burning off it. You tumble head over heels, arms and legs flailing, then settle belly-down and spread wide like a skydiver, the wind shaking your arms and legs, your head up to watch the land; just before the ground you snap upright, feet first, an arm across your face. The camera watches from over your shoulder as the land rushes up, then from the ground as you come in. Anyone near sees your body fall the same way. You can't move while you fall, and nothing can hurt you |
 | **The strike** | You hit the ground in a flash and a crater opens round you, and you're thrown flat in it. Your own strike never hurts you |
-| **The volume's title** (27 s) | Slowly up from black, looking straight down at bare ground. The camera glides slowly up it, never stopping, over lettering that lies flat there, white with a soft shadow, following every step of the land: **VOLUME TWO, "POWERLESS"**. It goes on to your crater, over you, sprawled on your back in the smoking crater you made, and past you; then it looks up, past the land and the horizon, to the sun. It is the sun the powers struck, swollen and golden, the solar flare spreading out from both its sides, and in front of it hangs **CHAPTER ONE, REBORN**. Slowly to black again |
+| **The volume's title** (30 s) | Slowly up from black, looking straight down at bare ground. The camera glides slowly up it, never stopping, over lettering that lies flat there, white with a soft shadow, following every step of the land: **VOLUME TWO, "POWERLESS"**. It goes on to your crater, over you, sprawled on your back in the smoking crater you made, and past you. Then it rises, looks up and flies on over the land, and the day goes down to dusk as it does, until the roofs of a town come up under it, the street lamps lit. On the white dome there a lamp turns like a lighthouse's, its beam sweeping round until it looks straight at you, and in the sky over it hangs **CHAPTER ONE, REBORN**. All of it is really there: that is the town you are going to, a short walk from where you lie. Slowly to black again. (In a world with no [first town](#the-town-with-the-white-dome) it looks up at the flaring sun instead, as it did) |
 | **Coming round** | Black, then you're lying on your back in the crater, out cold. Twice your eyes almost open on a slit of light and fall shut again; then they open slowly, blinking up at the sky over the crater's rim, everything swimming out of focus and your head lolling. After about nine seconds you get to your feet, facing the way the first piece of the End will come in. You can't move while you're down, but nothing can hurt you, and the narrator's lines show over your closed eyes. Anyone near sees you lying there. Then you're **dazed** (slowed) for 5 more seconds and **weak** for about 12 |
 | **The sun** | It is still the struck sun: every day in the new world it hangs there golden and swollen, the flare's wave spreading from both its sides. Nothing comes of it yet: no countdown, no storm, no heat |
 | **The sword in you** | Whoever Hiro's blade burst into in the last cut ([the-living-seal.md](the-living-seal.md)) has its pieces standing out of their chest and arm, and the blood, the whole way: on their own hand as they float in space, on their body as they fall and as they lie in the crater under the title. As they get up they pull out what they can reach, and a line in chat says so. The rest stays: **two of their ten hearts are steel for good** ([worldwalking.md](worldwalking.md)) |
@@ -25,24 +25,25 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again; [a new one](#a-new-power) is coming |
 | **What burns** | Falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. **Nothing else you carry burns,** except an old radio, which always turns to Ash, in a bag too. A line in chat tells you what went |
 | **What you kept** | Everything in your pack, your off hand, your baubles and a worn backpack, two worn-out pieces of armor, and your levels of experience. Your ender chest is empty here: what was in it stayed in the old world |
-| **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, faster and faster until they hit, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
+| **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, never on the town, faster and faster until they hit, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
 
 **Your old build comes too,** if an admin marked it: you see it adrift in space, and a little over a minute after you are
 up it comes over your head and crashes ahead of you, about half of it still standing ([falling-builds.md](falling-builds.md)).
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
 
-**Where you land.** Everyone comes down round the same town, the one with the white dome: the first of you 400 to 700
-blocks from it, the others farther out on different sides of it, always on land, and on open, level ground without
-snow wherever there is some, clear of any town, relay station or Noonday. You are too far apart to see each other, but you are all sent to the same dome.
+**Where you land.** Everyone comes down close round the same town, the one with the white dome: 150 to 230 blocks from its
+bell, a minute's walk, each on a different side of it (a little farther out if there is no room). Always on land, and on open, level ground without snow wherever there
+is some, at least 60 blocks from any of its houses and clear of any relay station or Noonday. A hundred blocks or more lie between you, but you are all sent to the same dome.
 
 **If you leave while held** in the hole, you cross the moment you log back in. If you leave while falling, the fall
 picks up where it was.
 
 ## The town with the white dome
 
-As you get up you remember it: *"There was a town on the way down. A white dome, off to the northeast. If the others saw it
-too, that's where they'll go. Somebody there might know a way home."* The direction is your own, from where you came down.
+You see it at the end of the volume's title: the camera leaves you in your crater and goes on to the town at dusk, the lamp on its white dome going round. Everyone
+is shown the same one, each from where they came down. (With that title switched off, a line tells you of it as you get up instead, and which
+way it is.)
 
 - **The tracker** at the side of the screen says how far it is and which way, until you walk into the town. It goes by
   itself once you are there. (Hide the tracker in the Journal and this goes with it.)
@@ -76,6 +77,23 @@ of you, and whoever helped open the End's portal. Someone who joins later comes 
 stops playing, an admin can take them off the list ([the admin console](admin-menu.md)).
 
 **What the story teaches waits for you.** Its Mastery is kept until your new power wakes, and then it is all yours at once.
+
+### If you die on a mission
+
+Die in the middle of a quest or story mission here and **you keep everything**: your items, your armor, your baubles and backpacks, each in its
+own slot, and your experience. You still wake where you always would. It doesn't matter what the server's keepInventory rule says, and it is
+never changed: dying anywhere else costs what it always does on your server. With a gravestone mod, a death on a mission leaves no grave.
+
+| Mission | Where it counts |
+| --- | --- |
+| Lily's tour | While she is showing you round, near her |
+| The first night in the barn | At the barn |
+| The Endborn's first visit | Near them, that night. The nights after it are the world's own, and don't count |
+| The *Halcyon Drift* | On her and round her, from the tracker until the story is past her. Inside her always counts, and so does the inside of any dungeon |
+| Noonday | In its yard, its tower and the hall under it, from the tracker's second call to the end of the run |
+| Turning the flare | At a relay station whose mast you are turning and with its guards after you; in Noonday's yard once all three are turned; and in any fight with the Director |
+
+The way there isn't part of a mission.
 
 **This chapter is being built.** So far it goes as far as the men behind the glass, who know where Lily is: after that the Journal tells you what there is to do there.
 

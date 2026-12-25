@@ -67,6 +67,8 @@ import java.util.UUID;
 public final class NoonFight {
     /** Set on a player for good once they have been given his Glass. */
     private static final String GLASS_FLAG = "noon_glass";
+    /** Whoever is this near its middle is there for it, under the dome or not. */
+    private static final double ROUND = 64;
 
     public enum Stage { RISING, FIGHT, DYING, PUSH, FINISH }
     /** What he is fought for: the flare; the way into Noonday, in the story; or its own sake, with the Noon Glass. */
@@ -179,6 +181,8 @@ public final class NoonFight {
         for (ServerPlayer p : guests) if (in(p) && !out.contains(p)) out.add(p);
         return out;
     }
+    /** Whether {@code p} is at the one going on now, under the dome or just outside it, whatever has become of them. */
+    static boolean near(ServerPlayer p) { return now != null && now.level == p.level() && NoonGeometry.flat(p.position(), NoonGeometry.centre(now.site)) < ROUND; }
     private boolean in(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator() && !p.isRemoved() && p.level() == level && NoonGeometry.flat(p.position(), NoonGeometry.centre(site)) <= NoonGeometry.DOME + 1
                 && Math.abs(p.getY() - NoonGeometry.centre(site).y) < 24 && carried.getOrDefault(p.getUUID(), 0L) <= level.getGameTime();
@@ -193,7 +197,7 @@ public final class NoonFight {
     private List<ServerPlayer> winners() {
         List<ServerPlayer> out = fighters();
         if (story) for (ServerPlayer p : everyone()) if (!out.contains(p) && party.contains(p.getUUID()) && p.isAlive() && !p.isSpectator() && p.level() == level
-                && NoonGeometry.flat(p.position(), NoonGeometry.centre(site)) < 64) out.add(p);
+                && NoonGeometry.flat(p.position(), NoonGeometry.centre(site)) < ROUND) out.add(p);
         return out;
     }
 

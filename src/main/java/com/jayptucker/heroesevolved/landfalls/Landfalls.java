@@ -119,7 +119,8 @@ public final class Landfalls {
         BlockPos town = town(server), ship = ship(server), noon = noon(server), field = field(server);
         List<BlockPos> places = new ArrayList<>();
         for (Lander l : landed) places.add(l.at);
-        for (BlockPos at : new BlockPos[]{town, ship, noon, field}) if (at != null) places.add(at);
+        // Not Noonday, which may be a long way off: everybody comes down close round the town, and on a sheet as wide as that they were one knot of pins.
+        for (BlockPos at : new BlockPos[]{town, ship, field}) if (at != null) places.add(at);
         int[] frame = ChartLayout.frame(places);
         LandfallData data = LandfallData.get(server);
         if (data.midX != frame[0] || data.midZ != frame[1] || data.scale != frame[2]) {

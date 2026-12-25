@@ -82,6 +82,14 @@ public final class Turning {
         calling = 0;
     }
 
+    /** Whether {@code p} is in the middle of it ({@code mission/Missions}): at a mast, in Noonday's yard once all of them are turned, or in the Director's fight. */
+    public static boolean in(ServerPlayer p) {
+        if (NoonFight.near(p) || Masts.in(p)) return true;
+        TurningData data = TurningData.get(p.server);
+        return here(p.level()) && data.plan && data.masts.size() >= Masts.NEEDED && !FlareWatch.turned(p.server)
+                && OutpostStructure.at(p.serverLevel(), p.blockPosition(), OutpostStructure.NOONDAY) != null;
+    }
+
     static boolean inRing(OutpostStructure.Site site, ServerPlayer p) {
         Vec3 c = NoonGeometry.centre(site);
         return NoonGeometry.flat(p.position(), c) <= NoonGeometry.RING + .5 && Math.abs(p.getY() - c.y) < 2;
