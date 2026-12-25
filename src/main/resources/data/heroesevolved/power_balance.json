@@ -1644,6 +1644,63 @@
     "note": "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks"
   },
   {
+    "power": "duplication",
+    "action": "duplication_step_out",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 10,
+    "base_energy": 8,
+    "base_cooldown": 10,
+    "role": "basic",
+    "note": "another body, for a share of their hearts; held, sent to a foe, a friend, a lever or a spot"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_all_together",
+    "unlock": 1,
+    "energy": 14,
+    "cooldown": 30,
+    "base_energy": 14,
+    "base_cooldown": 30,
+    "drain": 6,
+    "role": "basic",
+    "note": "7 from everyone in reach as one blow (priced as three: x2); held, the foe is up over their heads (6 a second)"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_change_places",
+    "unlock": 2,
+    "energy": 8,
+    "cooldown": 20,
+    "base_energy": 8,
+    "base_cooldown": 20,
+    "drain": 1,
+    "role": "quick",
+    "note": "they are another of them, nothing moves; held, that one's eyes (1 a second)"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_fold_in",
+    "unlock": 3,
+    "energy": 12,
+    "cooldown": 30,
+    "base_energy": 10,
+    "base_cooldown": 30,
+    "role": "quick",
+    "note": "everyone home through what is between (5 each way), and what they took goes into the next blow"
+  },
+  {
+    "power": "duplication",
+    "action": "duplication_scatter",
+    "unlock": 4,
+    "energy": 24,
+    "cooldown": 120,
+    "base_energy": 22,
+    "base_cooldown": 120,
+    "role": "heavy",
+    "note": "7 to everyone within 5 (held, 9), knocked down; that one's hearts are spent, and each foe gives one back"
+  },
+  {
     "power": "pyrokinesis",
     "action": "style_pyrokinesis_strike",
     "energy": 2,
@@ -2396,6 +2453,46 @@
   {
     "power": "entropy",
     "action": "style_entropy_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "duplication",
+    "action": "style_duplication_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "duplication",
+    "action": "style_duplication_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "duplication",
+    "action": "style_duplication_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "duplication",
+    "action": "style_duplication_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "duplication",
+    "action": "style_duplication_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

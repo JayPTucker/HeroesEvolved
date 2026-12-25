@@ -44,7 +44,8 @@ public enum PowerCue {
             "heavyweight",
             "shade",
             "overgrowth",
-            "entropy");
+            "entropy",
+            "duplication");
 
     /** Powers with a fighting style, which alone have STRIKE and DODGE cues. */
     public static final Set<String> STYLED = Set.of(
@@ -53,7 +54,8 @@ public enum PowerCue {
             "heavyweight",
             "shade",
             "overgrowth",
-            "entropy");
+            "entropy",
+            "duplication");
 
     public static boolean has(String power, PowerCue cue) {
         if (!POWERS.contains(power)) return false;
