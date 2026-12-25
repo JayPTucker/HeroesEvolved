@@ -18,7 +18,7 @@ public final class SynthesisStationMenu extends LabMenu {
     private final ContainerData data;
 
     public SynthesisStationMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(5), new SimpleContainerData(4));
+        this(id, inventory, new SimpleContainer(5), new SimpleContainerData(5));
     }
 
     public SynthesisStationMenu(int id, Inventory inventory, Container container, ContainerData data) {
@@ -45,7 +45,9 @@ public final class SynthesisStationMenu extends LabMenu {
         addDataSlots(data);
     }
 
+    /** Ticks left of the brew, and how many it takes in all (an ore takes far longer than the rest). */
     public int brewTime() { return data.get(0); }
+    public int total() { return Math.max(1, data.get(4)); }
     /** The cell's charge, 0 to {@link CoronaCellItem#MAX}. */
     public int cell() { return data.get(1); }
     /** The battery, 0 to 1000. */

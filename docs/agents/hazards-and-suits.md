@@ -162,7 +162,7 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
     (`EclipseArmour.stamina`); stronger powers is `EclipseArmour.strength` on `LivingIncomingDamageEvent`, counting a
     hit as a power's unless `BossLocks.plain` calls it a plain weapon (the same test the bosses' locks use), and only
     for a gifted player. Both scale with `EclipseArmour.share`: the charged pieces' share of the set, zero unless the
-    cuirass (which takes the Nether Star at the Fabricator) is charged, so the star can't be skipped.
+    chestplate (which takes the Nether Star at the Fabricator) is charged, so the star can't be skipped.
   - **Soak after armour, in `LivingDamageEvent.Pre` at LOW.** The blow still lands (knockback, the hurt flash); only
     health is spared. Hazards a suit answers are excluded so the armour never makes the radiation and velocity suits
     pointless.

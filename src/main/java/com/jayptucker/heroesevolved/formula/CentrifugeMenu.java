@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.helix.MachinePower;
 
-/** The sample above, the Corona Cell below it, the catalyst on the right (client/screen/LabScreens draws it). */
+/** What goes in above, the Corona Cell below it, what comes out on the right (client/screen/LabScreens draws it). */
 public final class CentrifugeMenu extends LabMenu {
     private final Container container;
     private final ContainerData data;
@@ -28,7 +28,7 @@ public final class CentrifugeMenu extends LabMenu {
         this.container = container;
         this.data = data;
         addSlot(new Slot(container, CentrifugeBlockEntity.INPUT, 26, 20) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(ModItems.BLOOD_SAMPLE.get()); }
+            @Override public boolean mayPlace(ItemStack stack) { return CentrifugeBlockEntity.spin(inventory.player.level(), stack) != null; }
         });
         addSlot(new Slot(container, CentrifugeBlockEntity.CELL, 26, 48) {
             @Override public boolean mayPlace(ItemStack stack) { return CoronaCellItem.is(stack); }

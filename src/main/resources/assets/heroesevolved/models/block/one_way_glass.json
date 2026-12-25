@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "heroesevolved:block/one_way_glass_dark",
+    "dark": "heroesevolved:block/one_way_glass_dark",
+    "clear": "heroesevolved:block/one_way_glass_clear"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#clear",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#clear",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#dark",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#clear",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#clear",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#clear",
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

@@ -14,8 +14,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.UUID;
 
 /**
- * The Helixite ladder's own machines and tools (Trello #250): the Meteor Radar hears a meteor and signals, the Meteor
- * Deflector bursts a falling star in the sky and pays for it, and nothing runs without RF and a Corona Cell. Also the
+ * The Helixite ladder's own machines and tools (Trello #250): the Fallfinder hears a meteor and signals, the Sky
+ * Shield bursts a falling star in the sky and pays for it, and nothing runs without RF and a Corona Cell. Also the
  * Trace Scanner (what and where, never whose) and the Eclipse Glasses' look at the Sun.
  */
 @GameTestHolder("heroesevolved")
@@ -85,7 +85,7 @@ public final class HelixMachinesGameTests {
         });
     }
 
-    /** Another world has the same coordinates: a radar in the new world neither hears the old one's stars nor pays for looking. */
+    /** Another world has the same coordinates: a Fallfinder in the new world never hears the old one's stars. It has its own to look for, so it does sweep. */
     @GameTest(template = "rewind_empty", batch = "helix.radar.worlds", timeoutTicks = 40)
     public static void aRadarHearsOnlyItsOwnWorldsSky(GameTestHelper h) {
         var level = h.getLevel();
@@ -101,8 +101,7 @@ public final class HelixMachinesGameTests {
             here.setLevel(level);
             there.setLevel(other);
             h.assertTrue(here.work(level, at) && CoronaCellItem.charge(here.cell()) < CoronaCellItem.MAX, "Under the star, it sweeps");
-            h.assertTrue(!there.work(other, at) && !there.heard(m) && !there.inbound() && CoronaCellItem.charge(there.cell()) == CoronaCellItem.MAX,
-                    "In the new world, at the same place, there is nothing to sweep for");
+            h.assertTrue(there.work(other, at) && !there.heard(m) && !there.inbound(), "In the new world, at the same place, it sweeps for what fell there and hears no star");
         } finally { Meteors.cancel(m); }
         h.succeed();
     }

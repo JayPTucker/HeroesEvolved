@@ -242,7 +242,8 @@ the odd stutter, and can walk round (not fly, not pass through walls) within 24 
 past that and you are put back. Nobody there sees or hears them, nothing there can hurt them or chase them, and they
 can't touch, open or pick up anything. They start on the ground a few steps from it with a clear view, from your side
 when that side is open, and otherwise from another side or closer in (inside the room, if it's indoors). When what
-they are shown is out in the open, they never start below the ground. **Shift + any power key** ends the vision and
+they are shown is out in the open, they never start below the ground, and a village about to be in trouble is seen from
+the ground by its bell. **Shift + any power key** ends the vision and
 brings them straight back. A still double of them stands where they were. Anyone who
 attacks the vision's ally is marked for half a minute, so Vibe Blast and Rift Fall hit them harder. A blow to the
 double tears the viber back at once and lands on them. Their powers don't answer during a vision, and neither do their

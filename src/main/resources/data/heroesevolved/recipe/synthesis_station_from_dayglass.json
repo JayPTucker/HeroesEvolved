@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GKG",
+    "OBO",
+    "ODO"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "K": {
+      "item": "heroesevolved:helix_coil"
+    },
+    "B": {
+      "item": "minecraft:brewing_stand"
+    },
+    "O": {
+      "item": "minecraft:copper_ingot"
+    },
+    "D": {
+      "item": "heroesevolved:dayglass_block"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:synthesis_station",
+    "count": 1
+  }
+}

@@ -356,6 +356,12 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   somewhere for the player should go through it. Testing: a game-test arena's barrier walls and lid block that line,
   so `VibeVisionGameTests.aVisionNeverPutsTheWatcherInsideTheGround` uses `skyAccess = true` and builds its hill
   inside the walls (and only clears what it built).
+- **A village the game's search finds is at height 0 (December 2026).** `findNearestMapStructure` gives a structure's
+  start with y 0. A vision of a gift about to wake took that as its place, called it "indoors" (far under the surface),
+  and stood the viber in the caves under the village; the breach it left went there too. `VibeVisions.village` stands the
+  place on the ground and moves it to the village's bell as the viber arrives. Anything else that takes a spot from
+  `VillageIncidents.find` has to load it and do the same before it uses the height. Checked in a real village by the
+  `-Pvillage` preview, and by `VibeVisionGameTests.aVillageAboutToBeInTroubleIsSeenFromItsBell...`.
 - **Who triggers a vision.** An ally (`Danger.ally`) more than `ALLY_NEAREST` (32) blocks off and under
   `DANGER_HEALTH` (three hearts) always does, unless `VibeVisions.sameFight` (one of `Danger.threats` round the ally
   targets the viber, hit them, or was hit by them in the last ten seconds): a viber fighting beside a friend was pulled

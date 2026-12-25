@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The machines the Helixite ladder unlocks against Starfall (Trello #250): the Meteor Radar and the Meteor Deflector.
+ * The machines the Helixite ladder unlocks against Starfall (Trello #250): the Fallfinder ({@link MeteorRadar}) and the Sky Shield ({@link MeteorDeflector}).
  * Both are {@link CellMachine}s: RF from any mod, a Corona Cell seated by hand, a live animation while they work.
  */
 public final class HelixMachines {

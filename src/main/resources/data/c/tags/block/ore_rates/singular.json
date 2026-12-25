@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:aerolite_ore"
+    "heroesevolved:aerolite_ore",
+    "heroesevolved:polarite_ore",
+    "heroesevolved:ballast_ore"
   ]
 }
