@@ -373,7 +373,7 @@ public final class AdminEvents {
                         + " the kitchen wall has a broken and a patched state for the story.",
                 false, com.jayptucker.heroesevolved.town.FirstTownAdmin.chosen(server), com.jayptucker.heroesevolved.town.FirstTownAdmin.STARTS));
         // Volume Two, Chapter One (2.0: reborn/Reborn).
-        out.add(entry(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW, "Volume Two: Reborn (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+        out.add(entry(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW, "Volume Two, Chapter One: \"Reborn\" (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for the buttons about a player / the rest: the whole world's one story",
                 com.jayptucker.heroesevolved.reborn.RebornAdmin.status(server)
                         + " Someone who has stopped playing can be taken off the list even while they are away: /heroesevolved reborn without <name>."

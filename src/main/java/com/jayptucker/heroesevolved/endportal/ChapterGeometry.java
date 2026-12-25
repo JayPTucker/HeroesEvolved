@@ -24,14 +24,14 @@ public final class ChapterGeometry {
     /** The lens sets off at {@code COME} and has come to rest by {@code CUT}, when it cuts to where they stand. */
     public static final int COME = 12, CUT = PlungeGeometry.LANDS + 108;
     /** It looks up, and comes down, from and over these. */
-    public static final int LOOK = 138, TILT = 128, SINK = 146, SUNK = 146;
+    public static final int LOOK = 150, TILT = 128, SINK = 158, SUNK = 146;
     /** The chapter's title comes as the dust goes out, and is gone before the cut. */
     public static final int TITLE = PlungeGeometry.LANDS + 6, SHOWN = TITLE + 16, GOES = CUT - 20, GONE = CUT - 4;
 
     /** Where it sets off, where the lettering's middle lies, and where it rests. */
     public static final double FROM = -24.5, LETTERS = -14.5, REST = 1.5;
-    /** How high over them it is on its way over the lettering (which reads true from there), and then: over a kneeling head's height, and over a crowd's. */
-    public static final double HIGH = VolumeGeometry.UP, LOW = 2.35, OVER_CROWD = 3.1;
+    /** How high over them it is on its way over the lettering (which reads true from there; high enough that both lines of it are in the picture for three seconds), and then: over a kneeling head's height, and over a crowd's. */
+    public static final double HIGH = VolumeGeometry.UP + 1.5, LOW = 2.35, OVER_CROWD = 3.1;
     /** The lens; a little down over their shoulders until it has landed, then up at it (degrees); the title's middle that far under the middle of the screen: at its feet. */
     public static final float LENS = VolumeGeometry.LENS, OVER = 3, UP = 9, LETTERS_UNDER = 11.5F;
     /** From here, over this long, it looks up at it. */
