@@ -508,6 +508,8 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   and any mod's suit burn through at the same spots; glint follows by itself, since it only draws where the armour did. Vanilla's two arms
   (and legs) share one texture: `halves` draws the left ones apart, or both sleeves burn alike. Painted at twice a small texture's size, an ember edge reads
   as an edge; at its own size it was a chequerboard. Real items are never touched. Try others with `-Pworn=trim|leather|aerolite|radiation`.
+  What another mod draws itself (the user: "Can we test with the Mekasuit from Mekanism for the seared armor?") has no texture to paint: `client/aged/BurntQuads` cuts the same
+  holes out of its quads, for the one who watches and for everyone the fire takes; see [compat.md](../../../../docs/agents/compat.md), "Armour another mod draws itself".
 - **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
   `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never
   saved, and whatever should come to it goes to the player it stands in for (`Bearer.decide` with no stabber, `BlackHole.take`). Equipment sent before

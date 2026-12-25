@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -15,6 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,7 +40,8 @@ import java.util.function.Consumer;
  * <p>Each texture of each piece is painted again with the holes in it and drawn in place of its own ({@code
  * mixin/AgedArmorMixin}), its embers over it in their own light, and soot goes on the skin the holes show ({@link AgeLayer}).
  * Where the holes are is counted in blocks on the body ({@link #HOLES}), so any armour at all burns alike, this mod's suits and
- * other mods' included; one whose model can't be read is left whole.</p>
+ * other mods' included; one that another mod draws itself, with no texture of its own, has them cut out of what it draws
+ * ({@link BurntQuads}), and where it hides the body in it, that is there again in the holes ({@link #shown}).</p>
  */
 @EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class SearedArmor {
@@ -147,18 +152,19 @@ public final class SearedArmor {
     /** How far inside a hole each pixel is, in blocks, once they are as large as they get; below 0 outside them. {@code left}: it is the left arm's or leg's. */
     private static float[] deep(BodyMap map, boolean left) {
         float[] out = new float[map.w * map.h];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = -9;
-            if (map.place[i] < 0) continue;
-            float x = left ? Math.abs(map.x[i]) : map.x[i];
-            for (float[] hole : HOLES) {
-                float dx = x - hole[0], dy = map.y[i] - hole[1], dz = map.z[i] - hole[2];
-                out[i] = Math.max(out[i], hole[3] - Mth.sqrt(dx * dx + dy * dy + dz * dz));
-            }
-            out[i] += map.wob[i] * .36F;
+        for (int i = 0; i < out.length; i++) out[i] = map.place[i] < 0 ? -9 : deep(left ? Math.abs(map.x[i]) : map.x[i], map.y[i], map.z[i], map.wob[i]);
+        return out;
+    }
+    private static float deep(float x, float y, float z) {
+        float out = -9;
+        for (float[] hole : HOLES) {
+            float dx = x - hole[0], dy = y - hole[1], dz = z - hole[2];
+            out = Math.max(out, hole[3] - Mth.sqrt(dx * dx + dy * dy + dz * dz));
         }
         return out;
     }
+    /** How much the edges wander, and the most that comes to. */
+    private static final float RAGGED = .36F, MOST = RAGGED * .23F;
 
     /** How far out the holes still have to come, {@code burnt} of the way: from nothing even warm, to nothing. */
     private static float still(float burnt) { return (.36F + HOT) * (1 - burnt); }
@@ -172,10 +178,9 @@ public final class SearedArmor {
             int base = p.base[i], px = 0, lit = 0;
             float in = p.deep[i] - still;
             if (map.place[i] >= 0 && base >>> 24 > 25 && in < 0) {
-                px = Ageing.abgr(tone(map, i, base & 0xFFFFFF, in, burnt, cold), 255);
-                // (An edge is a pixel wide whatever the texture is, and alight all the way round.)
-                if (in > -LIT) lit = Ageing.abgr(in > -LIT * .5F ? Ageing.mix(HEAT, WHITE_HOT, map.h2[i] * .7F) : Ageing.mix(EMBER, HEAT, map.h2[i] * .5F), 255);
-                else if (in > -BLACK && map.h3[i] > .93F) lit = Ageing.abgr(EMBER, 255);
+                px = Ageing.abgr(under(cover(in, burnt, cold, map.z[i], map.mottle[i], map.h2[i]), base), 255);
+                int fire = alight(in, map.h2[i], map.h3[i]);
+                if (fire != 0) lit = Ageing.abgr(fire, 255);
             }
             to.setPixelRGBA(i % map.w, i / map.w, px);
             embers.setPixelRGBA(i % map.w, i / map.w, lit);
@@ -184,48 +189,116 @@ public final class SearedArmor {
         p.embers.upload();
     }
 
-    private static int tone(BodyMap map, int i, int base, float in, float burnt, boolean cold) {
-        int coal = Ageing.mix(CHAR, CHAR_L, map.h2[i]), sooty = Ageing.mix(base, CHAR, .55F * Mth.clamp(burnt * 2, 0, 1) * Mth.clamp(.5F - map.z[i] * 2.4F, 0, 1) * Mth.clamp(map.mottle[i] * 1.7F - .3F, 0, 1));
-        if (in > -BLACK) return Ageing.mix(coal, base, .12F);
+    /** What the fire has put over a spot {@code in} from the edge of a hole: its colour, and how much of it (argb). */
+    private static int cover(float in, float burnt, boolean cold, float z, float mottle, float h2) {
+        int coal = Ageing.mix(CHAR, CHAR_L, h2);
+        if (in > -BLACK) return over(0, coal, .88F);
+        int soot = over(0, CHAR, .55F * Mth.clamp(burnt * 2, 0, 1) * Mth.clamp(.5F - z * 2.4F, 0, 1) * Mth.clamp(mottle * 1.7F - .3F, 0, 1));
         float k = Mth.clamp((in + HOT) / (HOT - BLACK), 0, 1);
         // Metal glows before it goes; and once it is cold again there is only the scorch.
-        return cold ? Ageing.mix(sooty, Ageing.mix(SCORCH, coal, k), .12F + .68F * k) : Ageing.mix(sooty, RED_HOT, .9F * k);
+        return cold ? over(soot, Ageing.mix(SCORCH, coal, k), .12F + .68F * k) : over(soot, RED_HOT, .9F * k);
+    }
+    /** An edge is a pixel wide whatever the texture is, and alight all the way round; 0 where it isn't. */
+    private static int alight(float in, float h2, float h3) {
+        if (in > -LIT) return in > -LIT * .5F ? Ageing.mix(HEAT, WHITE_HOT, h2 * .7F) : Ageing.mix(EMBER, HEAT, h2 * .5F);
+        return in > -BLACK && h3 > .93F ? EMBER : 0;
+    }
+    /** {@code k} of {@code colour} over what is there already (argb); and {@code base} under it. */
+    static int over(int there, int colour, float k) {
+        float was = (there >>> 24) / 255F, all = 1 - (1 - was) * (1 - k);
+        return all <= 0 ? 0 : Math.round(all * 255) << 24 | Ageing.mix(there & 0xFFFFFF, colour, k / all);
+    }
+    private static int under(int cover, int base) { return Ageing.mix(base & 0xFFFFFF, cover & 0xFFFFFF, (cover >>> 24) / 255F); }
+
+    // ---- Where another mod draws it
+
+    /** What {@code e} wears that has no texture to paint, burnt the same ({@link BurntQuads}). */
+    static BurntQuads.Burn burn(LivingEntity e) { return new Burnt(UndoneFilm.seared(e, partial()), UndoneFilm.cooled(e), UndoneFilm.embers(e, partial())); }
+    /** As it is left once it is cold, its edges out. */
+    static final BurntQuads.Burn LEFT = new Burnt(1, true, 0);
+
+    private record Burnt(float burnt, boolean cold, float glow) implements BurntQuads.Burn {
+        @Override public void at(BurntQuads.Spot spot, BurntQuads.Now to) {
+            float in = spot.deep - still(burnt);
+            if (in >= 0) { to.gone = true; return; }
+            to.over = cover(in, burnt, cold, spot.z, spot.mottle, spot.h2);
+            int fire = glow > .02F ? alight(in, spot.h2, spot.h3) : 0;
+            if (fire != 0) to.lit = Math.round(255 * Math.min(1, glow)) << 24 | fire;
+        }
+        @Override public int per(float x, float y, float z, float r) { return deep(x, y, z) + r + MOST - still(burnt) > -BLACK ? BurntQuads.FINE : BurntQuads.COARSE; }
+        @Override public int inside() { return burnt < .4F ? 0 : 0xFF000000 | CHAR_L; }
+    }
+    /** How far inside a hole a spot is, for good ({@code ragged}: its own {@link Ageing#ragged}). */
+    static float deep(float x, float y, float z, float ragged) { return deep(x, y, z) + ragged * RAGGED; }
+
+    /**
+     * Draws {@code model} with what another mod keeps from being drawn while its own armour is on (Mekanism's suit, which hides all of
+     * the body) there again; {@code only}: that and nothing else, and not at all where nothing is hidden.
+     */
+    static void shown(LivingEntity e, Model model, boolean only, Runnable draw) {
+        if (!(model instanceof HumanoidModel<?> m) || m.head.visible && m.body.visible && m.rightArm.visible && m.leftArm.visible && m.rightLeg.visible && m.leftLeg.visible) { if (!only) draw.run(); return; }
+        PlayerModel<?> p = model instanceof PlayerModel<?> player ? player : null;
+        ModelPart[] limbs = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+        ModelPart[] over = {m.hat, p == null ? null : p.jacket, p == null ? null : p.rightSleeve, p == null ? null : p.leftSleeve, p == null ? null : p.rightPants, p == null ? null : p.leftPants};
+        boolean[] was = new boolean[12];
+        for (int i = 0; i < 6; i++) {
+            was[i] = limbs[i].visible;
+            limbs[i].visible = !only || !was[i];
+            if (over[i] == null) continue;
+            was[6 + i] = over[i].visible;
+            over[i].visible = was[i] ? !only && was[6 + i] : !(e instanceof Player who) || who.isModelPartShown(CLOTHES[i]);
+        }
+        try { draw.run(); }
+        finally { for (int i = 0; i < 6; i++) { limbs[i].visible = was[i]; if (over[i] != null) over[i].visible = was[6 + i]; } }
+    }
+    private static final PlayerModelPart[] CLOTHES = {PlayerModelPart.HAT, PlayerModelPart.JACKET, PlayerModelPart.RIGHT_SLEEVE, PlayerModelPart.LEFT_SLEEVE, PlayerModelPart.RIGHT_PANTS_LEG, PlayerModelPart.LEFT_PANTS_LEG};
+    /** A skin where the holes in what is over it are once it is cold, and nothing anywhere else. */
+    static int[] through(BodyMap map, int[] base) {
+        float[] deep = deep(map, false);
+        int[] out = base.clone();
+        for (int i = 0; i < out.length; i++) if (deep[i] < -LIT) out[i] = 0;
+        return out;
     }
 
     /** A texture of a piece as it is left, for whoever draws the last of the one who came back ({@link BurntBodies}). */
     static int[] left(BodyMap map, int[] base, boolean left) {
         float[] deep = deep(map, left);
         int[] out = base.clone();
-        for (int i = 0; i < out.length; i++) if (map.place[i] >= 0) out[i] = deep[i] >= 0 ? 0 : base[i] & 0xFF000000 | tone(map, i, base[i] & 0xFFFFFF, deep[i], 1, true);
+        for (int i = 0; i < out.length; i++) if (map.place[i] >= 0) out[i] = deep[i] >= 0 ? 0 : base[i] & 0xFF000000 | under(cover(deep[i], 1, true, map.z[i], map.mottle[i], map.h2[i]), base[i]);
         return out;
     }
 
     // ---- What shows through it
 
-    private static final Map<Key, Paint> SOOT = new LinkedHashMap<>();
+    private static final Map<Key, Paint> SOOT = new LinkedHashMap<>(), SKIN = new LinkedHashMap<>();
 
-    /** The soot on their own skin and clothes where the armour has gone, and round it. */
+    /** The soot on their own skin and clothes where the armour has gone, and round it; and that skin itself, where whoever draws the armour left it out. */
     static void soot(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         float burnt = UndoneFilm.seared(e, partial());
-        if (burnt <= .3F || e.isInvisible()) return;
+        if (burnt <= .3F || e.isInvisible() || e.isSpectator()) return;
+        int now = Math.round(burnt * 60);
+        float still = still(burnt);
+        shown(e, model, true, () -> skin(SKIN, e, model, texture, now, pose, buffers, light, (p, i) -> p.deep[i] - still < -LIT ? 0 : Ageing.abgr(p.base[i] & 0xFFFFFF, 255)));
+        shown(e, model, false, () -> skin(SOOT, e, model, texture, now, pose, buffers, light, (p, i) -> {
+            float k = Mth.clamp(1 + (p.deep[i] - still) / .12F, 0, 1) * (.24F + .5F * Mth.clamp(p.map.mottle[i] * 1.8F - .4F, 0, 1));
+            return k < .03F ? 0 : Ageing.abgr(Ageing.mix(CHAR, SCORCH, p.map.h2[i] * .5F), Math.round(255 * k));
+        }));
+    }
+    private interface Pixel { int of(Paint p, int i); }
+    private static void skin(Map<Key, Paint> paints, LivingEntity e, Model model, ResourceLocation texture, int now, PoseStack pose, MultiBufferSource buffers, int light, Pixel pixel) {
         Key key = new Key(e.getId(), texture, false);
-        Paint p = SOOT.get(key);
+        Paint p = paints.get(key);
         if (p == null) {
             int[] base = AgedSkin.read(texture), size = AgedSkin.size(texture);
             BodyMap map = base == null || size == null ? null : BodyMap.of(model, size[0], size[1]);
             if (map == null) return;
-            SOOT.put(key, p = new Paint(map, base, false));
+            paints.put(key, p = new Paint(map, base, false));
         }
         p.used = e.level().getGameTime();
-        int now = Math.round(burnt * 60);
         if (now != p.shown) {
             NativeImage to = p.texture.getPixels();
             if (to == null) return;
-            float still = still(burnt);
-            for (int i = 0; i < p.base.length; i++) {
-                float in = p.deep[i] - still, k = p.map.place[i] < 0 || p.base[i] >>> 24 <= 25 ? 0 : Mth.clamp(1 + in / .12F, 0, 1) * (.24F + .5F * Mth.clamp(p.map.mottle[i] * 1.8F - .4F, 0, 1));
-                to.setPixelRGBA(i % p.map.w, i / p.map.w, k < .03F ? 0 : Ageing.abgr(Ageing.mix(CHAR, SCORCH, p.map.h2[i] * .5F), Math.round(255 * k)));
-            }
+            for (int i = 0; i < p.base.length; i++) to.setPixelRGBA(i % p.map.w, i / p.map.w, p.map.place[i] < 0 || p.base[i] >>> 24 <= 25 ? 0 : pixel.of(p, i));
             p.texture.upload();
             p.shown = now;
         }
@@ -235,7 +308,7 @@ public final class SearedArmor {
     // ---- Letting go of it
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) { forget(PAINTS); forget(SOOT); }
+    public static void tick(ClientTickEvent.Post event) { forget(PAINTS); forget(SOOT); forget(SKIN); BurntQuads.tick(); }
     private static void forget(Map<Key, Paint> paints) {
         if (paints.isEmpty()) return;
         var level = Minecraft.getInstance().level;

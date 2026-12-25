@@ -154,7 +154,10 @@ public final class EndingFilm {
                 stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             }
             if (worn.equals("leather")) stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0x3C6FB4, true));
-            p.setItemSlot(((net.minecraft.world.item.ArmorItem) item).getEquipmentSlot(), stack);
+            EquipmentSlot slot = ((net.minecraft.world.item.ArmorItem) item).getEquipmentSlot();
+            p.setItemSlot(slot, stack);
+            // (And on one of the others, for the fire to have all of.)
+            if (!FRIENDS.isEmpty()) FRIENDS.getFirst().setItemSlot(slot, stack.copy());
         }
         PreviewQuiet.report("ENDING_WORN " + worn + ": " + on.length);
     }
