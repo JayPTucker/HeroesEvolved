@@ -1201,7 +1201,10 @@ public enum Piece {
     SKY_BUBBLE(200), SKY_HOLDS(90),
     // A Launch Pad throwing somebody (ore/LaunchPadBlock, drawn by SkyArt): origin the pad, target a block the way it throws, scale how many
     // pads there were in the row.
-    PAD_THROW(16);
+    PAD_THROW(16),
+    // A flask breaking (ore/Flasks, drawn by FlaskArt): origin where, target its reach away, scale 1 + which of the four it was. Each holds as
+    // long as its Kind says.
+    FLASK(220);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

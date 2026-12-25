@@ -36,9 +36,9 @@ public final class Unlit {
     /** How bright it is at {@code pos}, 0 to 15: lamps, and as much of the sky as there is at this hour. */
     public static int light(Level level, BlockPos pos) { return level.getMaxLocalRawBrightness(pos); }
 
-    /** Whether the dark hides {@code body} now. */
+    /** Whether the dark hides {@code body} now: the dark there is, or the dark out of a friend's flask. */
     public static boolean hidden(LivingEntity body) {
-        return Gifts.has(body, Gift.NIGHT) && light(body.level(), BlockPos.containing(body.getEyePosition())) <= DARK
+        return (Gifts.has(body, Gift.NIGHT) && light(body.level(), BlockPos.containing(body.getEyePosition())) <= DARK || Flasks.dark(body))
                 && !body.isOnFire() && !body.hasGlowingTag() && (body.getLastHurtMob() == null || body.tickCount - body.getLastHurtMobTimestamp() > SEEN);
     }
 
