@@ -86,6 +86,9 @@ way through, and the fights are the Endborn's.
   person's skin and power as last seen (they may be offline), who has been told, and the country, which costs asking the generator.
 - **Where things are pinned is worked out, never listed** (`ChartLayout.pinned`): a ring round the sheet that makes everything smaller until no photograph
   lies over another, for nobody up to 24. A test tries every number of people. Something new to pin is a `Kind`.
+- **The sheet is drawn only as wide as the landings, the town and the ship need** (`ChartLayout.frame`). Everybody comes down within a few hundred blocks of the
+  town, so one far place in the frame makes a single knot of all their pins. What may be far is left out of it and shown by `ChartLayout.toward`: in its own
+  place where that can be seen, else an arrow that way, short of the photographs.
 - **The country is asked for, not looked at** (`LandSurvey`): the generator's biome at each square, no chunk made, 2 ms of a tick while somebody is near.
 - **`furnish` puts the board and the book right when the ship is built or rebuilt; `attend` does once a second with somebody near.** So the book can be
   taken and is there again.

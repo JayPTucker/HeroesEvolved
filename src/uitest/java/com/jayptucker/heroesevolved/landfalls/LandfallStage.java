@@ -22,7 +22,7 @@ import java.util.UUID;
 public final class LandfallStage {
     private static final String[] NAMES = {"Marlowe", "Juniper_Fox", "OttoVonSand", "Wren", "Tobias_K", "Saffron77"};
     private static final ResourceLocation[] POWERS = {NewPowers.WORLDWALKING, NewPowers.AURORA, NewPowers.REDSHIFT, NewPowers.SUNBORN, NewPowers.SHADE, null};
-    private static final int[][] AT = {{620, -240}, {-820, 410}, {260, 1180}, {-420, -960}, {1240, 860}, {-1500, -380}};
+    private static final int[][] AT = {{180, -70}, {-165, 95}, {60, 200}, {-110, -170}, {205, 105}, {-225, -40}};
     private LandfallStage() {}
 
     /** The six land round {@code run}'s ship; whoever was on the list before is off it. The ship is furnished again. */

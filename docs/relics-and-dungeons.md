@@ -116,7 +116,7 @@ hold than the Navigator: [the ship the needle points at](the-new-world.md#the-sh
 
 **Finding her.** Hold an ordinary compass anywhere in the new world and it isn't pointing home: her magnets drag the
 needle round to her, wherever you stand. (One tuned to a lodestone isn't dragged.) She lies 450 to 850 blocks from the
-first person to come down in the new world, and it stops once the Navigator is beaten.
+first person to come down in the new world, at least 430 from the first town, and it stops once the Navigator is beaten.
 
 | Room | What happens |
 | --- | --- |
@@ -140,7 +140,7 @@ The last cabin on the left of the Crew Deck. One whole wall of it is a survey sh
 - **Everyone who has landed is on it:** a photograph of each of you, in your own skin and with your own name, on a red thread to a numbered pin
   where you struck the ground. The land behind is the new world's own, with its real shores, woods and mountains, and coordinates along its edges.
 - **It keeps up.** Somebody who lands next month is on it the next time anyone comes in, and the sheet is drawn wider if they fell off its edge.
-  It has room for 24 photographs; the book has no such limit.
+  It has room for 24 photographs; the book has no such limit. Where she has marked **NOON** may be further off than the paper goes: then it is an arrow.
 - **Black thread** joins the landings, the ship, the town and everything they have been looking at. What is pinned up besides you is the Navigator's:
   clippings, notes, and a photograph with no name on it.
 - **Right-click the wall** to look at it closely: scroll to come closer, drag to move along it.

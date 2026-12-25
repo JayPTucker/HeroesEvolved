@@ -97,14 +97,18 @@ public final class LoadingFall {
      */
     public static Frustum down(Camera camera, Frustum seen) {
         asked = 20;
-        if (!LandfallClient.skyward()) return seen;
+        return LandfallClient.skyward() ? facing(camera, 0, 90, WIDE) : seen;
+    }
+
+    /** What a lens {@code wide} degrees top to bottom sees from where {@code camera} is, turned to {@code yaw} and {@code pitch}. */
+    static Frustum facing(Camera camera, float yaw, float pitch, float wide) {
         Minecraft mc = Minecraft.getInstance();
-        Matrix4f turned = new Matrix4f().rotation(new Quaternionf().rotationYXZ(Mth.PI, -Mth.HALF_PI, 0).conjugate());
-        Matrix4f lens = new Matrix4f().setPerspective((float) Math.toRadians(WIDE), Math.max(1, mc.getWindow().getWidth() / (float) Math.max(1, mc.getWindow().getHeight())), .05F, 4096);
-        Frustum down = new Frustum(turned, lens);
+        Matrix4f turned = new Matrix4f().rotation(new Quaternionf().rotationYXZ(Mth.PI - yaw * Mth.DEG_TO_RAD, -pitch * Mth.DEG_TO_RAD, 0).conjugate());
+        Matrix4f lens = new Matrix4f().setPerspective((float) Math.toRadians(wide), Math.max(1, mc.getWindow().getWidth() / (float) Math.max(1, mc.getWindow().getHeight())), .05F, 4096);
+        Frustum seen = new Frustum(turned, lens);
         Vec3 at = camera.getPosition();
-        down.prepare(at.x, at.y, at.z);
-        return down;
+        seen.prepare(at.x, at.y, at.z);
+        return seen;
     }
 
     /** The game's own loading screen, which is up for the first of it, gives way. */

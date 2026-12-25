@@ -98,7 +98,7 @@ public final class FlareSkyRenderer {
         }
 
         // The sun, in its own frame (the rotation vanilla uses).
-        float visible = 1 - rain;
+        float visible = (1 - rain) * com.jayptucker.heroesevolved.client.newworld.VolumeTitle.sun(partial);
         // With the moon in front of it only its edge is left: the glare and rays go, the fire looping off it stays.
         float dark = com.jayptucker.heroesevolved.network.ClientEclipseState.darkness(partial);
         boolean round = pack && com.jayptucker.heroesevolved.compat.iris.IrisLink.roundSun();
