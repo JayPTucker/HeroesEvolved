@@ -92,7 +92,9 @@ public final class Signatures {
             Map.entry("four_seasons", new Route(com.jayptucker.heroesevolved.overgrowth.FourSeasons::usable, com.jayptucker.heroesevolved.overgrowth.FourSeasons::activate)),
             Map.entry("wood_walks", new Route(com.jayptucker.heroesevolved.overgrowth.WoodWalks::canUse, com.jayptucker.heroesevolved.overgrowth.WoodWalks::activate)),
             Map.entry("taken_apart", new Route(com.jayptucker.heroesevolved.entropy.TakenApart::canUse, com.jayptucker.heroesevolved.entropy.TakenApart::activate)),
-            Map.entry("handful", new Route(com.jayptucker.heroesevolved.entropy.Handful::canUse, com.jayptucker.heroesevolved.entropy.Handful::activate)));
+            Map.entry("handful", new Route(com.jayptucker.heroesevolved.entropy.Handful::canUse, com.jayptucker.heroesevolved.entropy.Handful::activate)),
+            Map.entry("chain_reaction", new Route(com.jayptucker.heroesevolved.duplication.ChainReaction::canUse, com.jayptucker.heroesevolved.duplication.ChainReaction::activate)),
+            Map.entry("doubling", new Route(com.jayptucker.heroesevolved.duplication.Doubling::canUse, com.jayptucker.heroesevolved.duplication.Doubling::activate)));
 
     private record Key(String mechanic, UUID player) {}
     private static final Map<Key, Run> RUNS = new LinkedHashMap<>();

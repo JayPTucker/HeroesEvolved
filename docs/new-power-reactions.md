@@ -3,8 +3,8 @@
 **Status:** built December 22, 2026, all ten, for friends and for enemies. These are what happens when two of 2.0's five
 newest powers meet: [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
 [Overgrowth](overgrowth.md) and [Entropy](entropy.md). Every name and number here is still a suggestion: see
-[What was decided for you](#what-was-decided-for-you). Duplication and Mirage join them once their own redesigns have
-been reviewed.
+[What was decided for you](#what-was-decided-for-you). [Duplication](duplication.md#reactions) joined them on December 24,
+2026, with one reaction for each of the other eight; Mirage joins them once it is built.
 
 **The sketches they were built from:** `tools/effect-sketches/reactions.html`, one moving scene for each pair, with a
 Night button. It is also on the private page with the powers' own sketches, linked from the front.
@@ -20,7 +20,7 @@ Night button. It is also on the private page with the powers' own sketches, link
 - **Each power keeps its own colours.** What's new is what happens, never a mixed colour.
 - **There is no level for them, and nothing extra to pay.** As soon as both players have the two moves, it works.
 - **Friends means allies:** a team, or whoever your powers already spare. Enemies only counts where players can fight.
-- **You're told.** With a friend near who has another of the five, a tip says your powers can meet. The first time each
+- **You're told.** With a friend near who has another of the five, or Duplication, a tip says your powers can meet. The first time each
   one happens, a gold line in chat names it and says what it does, to both of you.
 
 ## The ten at a glance

@@ -27,8 +27,8 @@ import java.util.UUID;
  */
 public final class Draw {
     /**
-     * What an old power never leads to, by path: the new one that would feel like the same power again. Mirage and
-     * Duplication are here already; they are drawn once they are in {@link NewPowers#DRAWN}.
+     * What an old power never leads to, by path: the new one that would feel like the same power again. Mirage is
+     * here already; it is drawn once it is in {@link NewPowers#DRAWN}.
      */
     private static final Map<String, Set<String>> NEVER = Map.of(
             "superspeed", Set.of("redshift"),

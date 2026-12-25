@@ -118,7 +118,8 @@ public final class Load {
     public static int capacity(ServerPlayer p) { return HeavyweightUltimates.ManyHands.lent(p) && !NewPowers.wields(p, NewPowers.HEAVYWEIGHT) ? LENT : (int) Weights.WEIGHTS.capacity(p); }
     /** What a friend's hands hold while Many Hands lasts: any one thing. */
     private static final int LENT = 4;
-    public static int room(ServerPlayer p) { return capacity(p) * (Weights.WEIGHTS.surging(p) ? 2 : 1) - lifted(p); }
+    /** What more there is a place for; and every one of a Duplicator beside them can take an end of something. */
+    public static int room(ServerPlayer p) { return capacity(p) * (Weights.WEIGHTS.surging(p) ? 2 : 1) + com.jayptucker.heroesevolved.duplication.Reactions.hands(p) - lifted(p); }
     /** Room for one thing of {@code weight}: The Big One lets empty hands take twice what they have places for. */
     public static boolean fits(ServerPlayer p, int weight) {
         return weight <= room(p) || HeavyweightService.has(p, "the_big_one") && empty(p) && weight <= 2 * capacity(p);

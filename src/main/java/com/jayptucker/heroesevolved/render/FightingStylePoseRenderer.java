@@ -42,13 +42,13 @@ public final class FightingStylePoseRenderer {
 
     /**
      * A whole-body turn as drawn: the yaw it turns about (the body's, or a wall's), then twist, pitch and roll in degrees,
-     * the drop and the shift back along the axis in blocks, and the game tick it was drawn on.
+     * the drop, the shift back along the axis and the shift to the right of it in blocks, and the game tick it was drawn on.
      */
-    public record Turn(float axis, float twist, float pitch, float roll, float drop, float back, long at) {
+    public record Turn(float axis, float twist, float pitch, float roll, float drop, float back, float side, long at) {
         /** Turns a stack standing at the feet (before the body's own yaw) as the body is turned. */
         public void apply(PoseStack stack) {
             double yaw = Math.toRadians(axis);
-            stack.translate(Math.sin(yaw) * back, .9 - drop, -Math.cos(yaw) * back);
+            stack.translate(Math.sin(yaw) * back - Math.cos(yaw) * side, .9 - drop, -Math.cos(yaw) * back - Math.sin(yaw) * side);
             stack.mulPose(Axis.YP.rotationDegrees(-axis));
             stack.mulPose(Axis.YP.rotationDegrees(twist));
             stack.mulPose(Axis.ZP.rotationDegrees(roll));
@@ -275,11 +275,14 @@ public final class FightingStylePoseRenderer {
         }
         // Carried across every change of gesture, so a dodge cut short or a blow thrown out of a stance never snaps.
         float[] turn = BodyMotion.whole(player, posed, new float[]{twist, pitch, roll, drop, back});
-        if (turn == null || (turn[0] == 0 && turn[1] == 0 && turn[2] == 0 && turn[3] == 0 && turn[4] == 0)) {
+        // Duplication waking: they step out to one side, and whoever else they are to the other (client/effects/setpiece/DupArt).
+        float side = pose == ArmPose.DUP_AWAKEN ? handed * (float) com.jayptucker.heroesevolved.duplication.DuplicationMotion.aside(age) : 0;
+        if (turn == null && side != 0) turn = new float[5];
+        if (turn == null || (turn[0] == 0 && turn[1] == 0 && turn[2] == 0 && turn[3] == 0 && turn[4] == 0 && side == 0)) {
             LAST.remove(player.getId());
             return;
         }
-        Turn drawn = new Turn(axis, turn[0], turn[1], turn[2], turn[3], turn[4], player.level().getGameTime());
+        Turn drawn = new Turn(axis, turn[0], turn[1], turn[2], turn[3], turn[4], side, player.level().getGameTime());
         LAST.put(player.getId(), drawn);
         PoseStack stack = event.getPoseStack();
         PoseBracket.open(stack, player, PoseBracket.Kind.PLAYER);

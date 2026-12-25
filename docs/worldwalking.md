@@ -305,7 +305,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Worldwalking's element is the between. Reactions happen on their own. All of them work now but
-Mirage's and Duplication's, which arrive with those powers.
+Mirage's, which arrives with that power.
 
 | With | What happens |
 | --- | --- |
@@ -317,7 +317,7 @@ Mirage's and Duplication's, which arrive with those powers.
 | Entropy (decay) | An exiled foe comes back aged, its armour rusted |
 | Overgrowth (growth) | Vines grown into a seam come out of every other |
 | Shade (shadow) | The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
-| Duplication (copies) | One of them can walk the old land for as long as another stays out here to hold on to |
+| Duplication (copies) | **Hold My Place.** One of them close beside you is taken along into the old land unasked, and while another stays out here to hold on to, the walk doesn't end for either of you |
 
 ## The world feeds it (never switches it off)
 
