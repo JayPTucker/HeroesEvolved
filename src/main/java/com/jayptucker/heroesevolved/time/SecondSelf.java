@@ -524,7 +524,7 @@ public final class SecondSelf {
         split.level.playSound(null, split.side.x, split.side.y, split.side.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, .7F);
         com.jayptucker.heroesevolved.progression.MasteryService.markPowerUse(player,
                 com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
-        say(player, "There are two of you. Tap The Other You to swap, hold it to feed the other a second, Shift for a job.");
+        say(player, "Two of you. Tap: swap. Hold: feed it a second. Shift: give it a job.");
         if (split.how == Press.SPRINT) {
             // It keeps running, and whoever was after you goes after the one that is running.
             Vec3 way = StyleHits.level(player);

@@ -10,10 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
  * <ul>
  *   <li>every cut that hangs in the air, and the five the core moves leave ({@link HangingCuts});</li>
  *   <li>{@link ThirteenthHour The Thirteenth Hour};</li>
- *   <li>Ten Past Ten, the Offense class's Super ({@link TimeUltimates.TenPastTen});</li>
  *   <li>Thousand Cuts, the Wayfinder's capstone ({@link Folds});</li>
  *   <li>Ten Paces, a hidden technique ({@link TimeTricks}).</li>
  * </ul>
+ * Ten Past Ten, the Offense class's Super, works without it and reaches everyone in the circle with it ({@link TimeUltimates.TenPastTen}).
  * This is the only place that asks whether it is there.
  */
 public final class HiroSword {
