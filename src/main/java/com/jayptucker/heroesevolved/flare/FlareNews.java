@@ -36,7 +36,8 @@ public final class FlareNews {
                     "Fine and dry over {town}, and it means to stay fine. Get your washing out.", "This is {town}. No purple lights again last night, for anybody still sitting up for them.",
                     "If you've picked up a bit of rock that falls up, the survey people want it. They pay, too. I asked.", "{town} here. Whoever's lost a goat, we've got a goat."},
             // Signs: it is weather. Nobody says otherwise.
-            {"Did you see it? That light, right over {town} and into the sun! And now they tell us it was weather. Weather!", "That bang took every pane out of my greenhouse. Thunder, the man said. There wasn't a cloud!",                    "Lights over {town} again last night, green ones. The weather office says it's harmless.", "If your radio hisses at noon, it isn't your radio. They tell us it's weather.",
+            {"Did you see it? That light, right over {town} and into the sun! And now they tell us it was weather. Weather!", "That bang took every pane out of my greenhouse. Thunder, the man said. There wasn't a cloud!",
+                    "Lights over {town} again last night, green ones. The weather office says it's harmless.", "If your radio hisses at noon, it isn't your radio. They tell us it's weather.",
                     "Lamps went blue all down our street, then came right again. Keep a candle by the door. Nothing to worry about, they say.",
                     "Does anyone else see a mark on the sun, or do I want my eyes looked at? Don't stare at it, whatever you do.",
                     "They've put a fence round the hole where that purple light came down. Said it was a meteor. Then they asked who'd seen anybody walk away from it.",
