@@ -1,0 +1,24 @@
+// Every machine's screen, JEI's pages for them and the healing pod (uitest/MachinesPreview). Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('machinesPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/machines-preview')
+                        programArguments.addAll('--width', '1380', '--height', '960')
+                        systemProperty('heroes.preview.machines', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('machinesPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}
