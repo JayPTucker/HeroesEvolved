@@ -91,6 +91,36 @@ rough; the shapes, keys, band balance and width are what to design to.
 - **Measure every render** with `py -3 -I tools/music/measure.py ours.ogg reference.flac --sheet out.png` and look at
   the sheet.
 
+### The session players (December 25, 2026): how the next track is played
+
+The user's verdict on the recorded tracks so far: "really poor quality". The user makes the music for **boss fights and
+the scene that saves Lily**; everything else is ours, made one song at a time and heard by the user before it goes in.
+It must sound "really similar to the Heroes soundtrack" (their two links: Peter's theme, fm7PQha9BPE, and "Nathan Says
+Goodbye to Peter"). The first is `what_the_sky_let_go.py` (the new world's first quiet, `newworld/Landfall`). **It is not
+in the mod: it waits on the user's ear.**
+
+What was wrong was how the samples were played, not the libraries. Measured in them: neighbouring notes up to 9 dB apart
+(`kit.py` evened an instrument on one note), a wine glass 58 cents sharp, side signal jumping from .1 to 8 times the
+middle from one note to the next, soft attacks 0.1 to 1.8 s late, soft layers hissing 35 dB under the note. So
+`tools/music/players.py` measures **every recording** and corrects its pitch, loudness, width and start before anyone
+plays it. Use it, not `kit.load`, for a new track: `Piano`, `Struck`, `Strings` (three desks a few cents apart, one bow
+over a line), `cloud` (a recorded section held still, for pads), `reverb`, `echoes`. A track is a script of note tables with
+one function per part; the parts play in parallel processes and `--only piano,air` replays some, so a change takes under a
+minute.
+
+- **Compare thirds of an octave with the reference, section by section,** not one centroid. Peter's theme is even from 40
+  to 500 Hz (10 to 15 dB under the total each), then falls about 5 dB an octave. Ours was 6 dB too loud at 800 to 1,000 Hz
+  and 5 too quiet under 160: the tune sat too high and the basses too low in the mix. Moving the whole piece down a minor
+  third, the first statement down an octave, and the basses up 4 dB fixed what equalizing would have hidden.
+- **Lonely means the pad leaves.** A pad 8 dB under a solo piano still fills every gap between its notes. It is 12 to 14
+  under now.
+- **A melody that starts under its accompaniment is lost.** The violins entered 4 dB below the broken chords; print every
+  part's loudness per section and put the tune on top in each.
+- **Check held chords against the lines over them** for semitones: a suspension resolving F to E in the cellos rubbed
+  against violas still holding the F.
+- **A limiter that always reports the same reduction is reporting itself:** `np.convolve(..., "same")` pads with zeros, so
+  the gain halved at both ends of the file. Pad with the edge value.
+
 ### Reusable patterns from the first recorded track
 
 - **Even levels on a sample's loudest stretch, not its start.** The bowed glass and vibraphone swell in slowly, so
