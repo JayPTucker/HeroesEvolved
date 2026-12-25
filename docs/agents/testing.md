@@ -208,6 +208,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the run order said. Fixed in the mod (`Shouts.dropEverything`), and `aNeighbourChattingWithHimStillRuns` stages the
   chat every time. To find such a cause, log the brain each few ticks in a throwaway test (activity, WALK_TARGET and
   its speed, INTERACTION_TARGET, navigation done) rather than lengthening waits.
+  `agreatmeteorcallsforhelpanditsvillageruns` (Starfall) had the first of those causes, the unloaded way out, and failed a
+  GitHub run until December 25, 2026. Staged on fresh ground 16 times it failed once and nearly failed twice more; with the
+  ground held (`LoadedGround.hold`) the target was seen within six ticks all 16 times.
   `ballastisnotmovedandlandshard` (the ores) failed a GitHub run on December 25, 2026 with "dragged down: 0.0". Its block stood
   two past the arena's edge, so where the arena ended on a chunk's edge (3 starts in 16) the phantom's chunk was held by nobody
   and it never ticked, though the block beside it did. It failed again the same day with "1.38": that phantom had
