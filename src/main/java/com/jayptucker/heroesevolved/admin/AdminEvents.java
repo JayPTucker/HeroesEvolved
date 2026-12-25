@@ -353,10 +353,10 @@ public final class AdminEvents {
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Cross, End pieces, Visit, Undo, Carries, Dirt, the hilt and its door / the rest: whole world / cancel: everyone in the air",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
-                        + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
-                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
-                        + " The shards of Hiro's sword are what Worldwalking is made of: they go to whoever had Space-Time, sleep in them, and wake when their heart stops."
-                        + " The hilt opens the door of Peter's shop for a Worldwalker who knows it does; there is one hilt, so handing it to somebody ends any other.",
+                        + " Cross takes the power (kept on record) and the ender chest's contents and drops them out of the sky;"
+                        + " Visit takes nothing; Undo gives both back and returns them to the old world."
+                        + " The shards of Hiro's sword sleep in whoever had Space-Time, and wake as Worldwalking when their heart stops."
+                        + " The hilt opens Peter's shop for a Worldwalker who knows it does; handing it to somebody ends any other.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
