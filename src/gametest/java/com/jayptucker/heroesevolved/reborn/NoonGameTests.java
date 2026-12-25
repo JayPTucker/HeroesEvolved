@@ -217,28 +217,47 @@ public final class NoonGameTests {
 
     // ------------------------------------------------------------------ who comes near it
 
-    /** One of the two alone is put back outside; both of them may; whoever is inside stays; and past the door anybody may. */
+    /**
+     * Its wall stands till the two of them tear it, all four skins of it, with one True Blue; then it is open while both are there;
+     * whoever is inside stays; and past the door anybody may.
+     */
     @GameTest(template = "rewind_empty", batch = "reborn.noon.team", timeoutTicks = 12000)
     public static void nobodyComesNearItWithoutTheirTeam(GameTestHelper h) {
         Story s = new Story(h, Beat.FAR, NewPowers.REDSHIFT, NewPowers.AURORA, NewPowers.SUNBORN);
+        QuestWalls.NOONDAY.torn(s.server, false);
         Vec3 near = s.at(20.5, 17, -8), far = s.at(20.5, 17, -30);
-        for (ServerPlayer p : s.all) p.setPos(far.add(p == s.all.get(2) ? s.at(0, 0, -60).subtract(s.at(0, 0, 0)) : Vec3.ZERO));
+        ServerPlayer aurora = s.all.get(1), sunborn = s.all.get(2);
+        for (ServerPlayer p : s.all) p.setPos(far.add(p == sunborn ? s.at(0, 0, -60).subtract(s.at(0, 0, 0)) : Vec3.ZERO));
         s.play(h, List.of(
                 s.wait(4),
                 () -> { s.walk(0, near); s.walk(1, near); return true; },
                 s.wait(3),
                 () -> {
-                    for (int i = 0; i < 2; i++) h.assertTrue(s.off(i) > KEEP, "Without the second of them nobody comes near: " + s.off(i));
+                    for (int i = 0; i < 2; i++) h.assertTrue(s.off(i) > KEEP - .1, "Without the second of them nobody comes near: " + s.off(i));
                     s.walk(2, far);
                     s.walk(0, near); s.walk(1, near);
                     return true;
                 },
                 s.wait(3),
-                () -> { for (int i = 0; i < 2; i++) h.assertTrue(s.off(i) < 9, "With both of them there they all may: " + s.off(i)); s.walk(2, s.at(20.5, 17, -90)); return true; },
+                () -> {
+                    for (int i = 0; i < 2; i++) h.assertTrue(s.off(i) > KEEP - .1, "Untorn, not with both of them there either: " + s.off(i));
+                    s.walk(1, s.at(21.4, 17, -30)); s.walk(2, s.at(19.6, 17, -30));
+                    Vec3 in = s.at(20.5, 17, 0).subtract(far);
+                    for (ServerPlayer p : List.of(aurora, sunborn)) { float yaw = (float) Math.toDegrees(Math.atan2(-in.x, in.z)); p.setYRot(yaw); p.setYHeadRot(yaw); p.setXRot(0); p.setOnGround(true); }
+                    com.jayptucker.heroesevolved.combo.TrueBlue.start(new com.jayptucker.heroesevolved.combo.TrueBlue.Pair(aurora, sunborn));
+                    return true;
+                },
+                () -> QuestWalls.NOONDAY.torn(s.server),
+                s.wait(20),
+                () -> { com.jayptucker.heroesevolved.combo.TrueBlue.stop(aurora); s.walk(2, far); s.walk(0, near); s.walk(1, near); return true; },
                 s.wait(3),
+                () -> { for (int i = 0; i < 2; i++) h.assertTrue(s.off(i) < 9, "Torn, and both of them there, they all may: " + s.off(i)); s.walk(2, s.at(20.5, 17, -90)); return true; },
+                s.wait(60),
                 () -> { for (int i = 0; i < 2; i++) h.assertTrue(s.off(i) < 9, "Nobody is thrown out for being left alone in there"); s.walk(0, far); return true; },
                 s.wait(3),
-                () -> { h.assertTrue(Reborn.at(s.server, Beat.NOONDAY), "They have found it: " + Reborn.beat(s.server)); s.data.beat = Beat.AFTER; s.walk(1, far); return true; },
+                () -> { h.assertTrue(Reborn.at(s.server, Beat.NOONDAY), "They have found it: " + Reborn.beat(s.server)); s.walk(0, near); return true; },
+                s.wait(3),
+                () -> { h.assertTrue(s.off(0) > KEEP - .1, "It has shut behind whoever left: " + s.off(0)); s.data.beat = Beat.AFTER; s.walk(1, far); return true; },
                 s.wait(3),
                 () -> { s.walk(0, near); return true; },
                 s.wait(3),
@@ -737,6 +756,8 @@ public final class NoonGameTests {
                 all.add(p);
                 data.cast.put(p.getUUID(), "One" + all.size());
             }
+            // (Its wall has been torn already, but where that is what is tested.)
+            QuestWalls.NOONDAY.torn(server, true);
             server.overworld().setDayTime(40 * Days.DAY + 3_000);
             data.beat = beat;
         }
