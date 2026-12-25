@@ -53,7 +53,10 @@ public final class Gestures {
             ArmPose.SHADE_CURL, ArmPose.SHADE_AHEAD, ArmPose.SHADE_LOW_SUN, ArmPose.SHADE_AWAKEN,
             ArmPose.OG_FEED, ArmPose.OG_SPRING, ArmPose.OG_DRAW, ArmPose.OG_STOMP, ArmPose.OG_DRIFT, ArmPose.OG_WOODEN, ArmPose.OG_AWAKEN,
             ArmPose.ENT_KEEP, ArmPose.ENT_SHIELD, ArmPose.ENT_SHAKE, ArmPose.ENT_LEAN, ArmPose.ENT_WALK,
-            ArmPose.ENT_KNEEL, ArmPose.ENT_WAIT, ArmPose.ENT_OPEN_HAND, ArmPose.ENT_STATUE, ArmPose.ENT_CLIMB, ArmPose.ENT_AWAKEN);
+            ArmPose.ENT_KNEEL, ArmPose.ENT_WAIT, ArmPose.ENT_OPEN_HAND, ArmPose.ENT_STATUE, ArmPose.ENT_CLIMB, ArmPose.ENT_AWAKEN,
+            ArmPose.DUP_POINT, ArmPose.DUP_UNDER_HELD, ArmPose.DUP_LIFT, ArmPose.DUP_LOOK, ArmPose.DUP_FOLDED, ArmPose.DUP_RING,
+            ArmPose.DUP_WALKING, ArmPose.DUP_SIT, ArmPose.DUP_ASLEEP, ArmPose.DUP_KEEP, ArmPose.DUP_LADDER, ArmPose.DUP_WALL,
+            ArmPose.DUP_TAKE, ArmPose.DUP_BESIDE, ArmPose.DUP_TALL, ArmPose.DUP_CHAIN, ArmPose.DUP_ARMS, ArmPose.DUP_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -196,6 +199,13 @@ public final class Gestures {
                     ENT_WALL, ENT_POINT, ENT_HOLD_OUT, ENT_CRUMBLE, ENT_SHAKE_OUT, ENT_HEART, ENT_WAIT, ENT_ONE_FINGER,
                     ENT_OPEN_HAND, ENT_FIST, ENT_EVERYTHING, ENT_NOTHING, ENT_GOOD, ENT_GIVE, ENT_GREY, ENT_KNEES, ENT_STATUE,
                     ENT_CLIMB, ENT_AWAKEN -> com.jayptucker.heroesevolved.entropy.EntropyMotion.body(pose, age);
+            case DUP_STEP_OUT, DUP_POINT, DUP_SEND, DUP_LEAVE, DUP_LET_GO, DUP_STEP_UP, DUP_UNDER, DUP_UNDER_HELD, DUP_CHARGE,
+                    DUP_TOGETHER, DUP_TOGETHER_LATE, DUP_LIFT, DUP_THROW, DUP_HEAVE, DUP_HEELS, DUP_LINE, DUP_SWEEP, DUP_MEET,
+                    DUP_CHANGE, DUP_LOOK, DUP_TWO_WAYS, DUP_SHUFFLE, DUP_HOME, DUP_FOLDING, DUP_FOLDED, DUP_STAIR, DUP_BENT,
+                    DUP_PUSHED, DUP_SHOVE, DUP_RING, DUP_WALKING, DUP_NET, DUP_SIT, DUP_ASLEEP, DUP_KEEP, DUP_JAB, DUP_HOOK,
+                    DUP_HAND_ON, DUP_HEEL, DUP_LOW, DUP_SIDE_LEFT, DUP_SIDE_RIGHT, DUP_LEG_UP, DUP_VAULT, DUP_LADDER, DUP_WALL,
+                    DUP_SHARES, DUP_TAKE, DUP_CATCH, DUP_NOW, DUP_HOUSE, DUP_BESIDE, DUP_FIVE, DUP_TALL, DUP_CHAIN, DUP_PILE,
+                    DUP_ARMS, DUP_PLUS, DUP_AWAKEN -> com.jayptucker.heroesevolved.duplication.DuplicationMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

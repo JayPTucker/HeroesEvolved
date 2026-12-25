@@ -34,6 +34,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +64,8 @@ public final class Walk {
     private static final class Walking {
         final ServerPlayer p, land;
         final net.minecraft.server.level.ServerLevel level;
-        final long since, until;
+        final long since;
+        long until;
         int told = -100;
         /** Where they went in; and whether it is somewhere to stand, which it isn't if they went in falling into the void. */
         Vec3 from;
@@ -93,6 +95,9 @@ public final class Walk {
     }
     private static final Map<UUID, Walking> WALKING = new HashMap<>();
 
+    /** How much further off the end of a walk is put, each time, while somebody has another of them to hold on to. */
+    private static final int HELD_ON = 80;
+
     private Walk() {}
 
     public static boolean walking(Entity e) { return !WALKING.isEmpty() && WALKING.containsKey(e.getUUID()); }
@@ -113,7 +118,9 @@ public final class Walk {
             return false;
         }
         // Who is near is asked first: going in may lift the bearer onto higher ground, away from them.
-        List<ServerPlayer> near = with.stream().filter(friend -> friend.distanceToSqr(p) < 16).toList();
+        List<ServerPlayer> asked = new ArrayList<>(with);
+        for (ServerPlayer friend : com.jayptucker.heroesevolved.duplication.Reactions.comes(p)) if (!asked.contains(friend)) asked.add(friend);
+        List<ServerPlayer> near = asked.stream().filter(friend -> friend.distanceToSqr(p) < 16).toList();
         begin(p, p, at);
         for (ServerPlayer friend : near) {
             friend.stopRiding();
@@ -229,6 +236,9 @@ public final class Walk {
             ServerPlayer p = w.p;
             if (!WALKING.containsKey(p.getUUID())) continue;
             long now = Reserve.now(p);
+            // A Duplicator walks it for as long as another of them is still out here to hold on to, and so do they all.
+            if (w.until - now <= HELD_ON / 2 && com.jayptucker.heroesevolved.duplication.Reactions.holds(p, w.land))
+                for (Walking other : WALKING.values()) if (other.land == w.land) other.until = Math.max(other.until, now + HELD_ON);
             int age = (int) (now - w.since);
             if (!p.isAlive() || p.isRemoved() && !p.isAlive() || p.level() != w.land.level() || !w.land.isAlive() || now >= w.until || OldLand.snapshot(w.land, p.blockPosition()) == null || falls(w)) { stop(p); continue; }
             p.resetFallDistance();

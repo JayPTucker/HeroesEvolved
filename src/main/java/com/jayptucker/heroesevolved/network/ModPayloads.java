@@ -212,6 +212,8 @@ public final class ModPayloads {
             .playToClient(ExilePayload.TYPE, ExilePayload.STREAM_CODEC, ExilePayload::handle)
             .playToClient(AgedPayload.TYPE, AgedPayload.STREAM_CODEC, AgedPayload::handle)
             .playToClient(AgedBlocksPayload.TYPE, AgedBlocksPayload.STREAM_CODEC, AgedBlocksPayload::handle)
+            .playToClient(SelvesPayload.TYPE, SelvesPayload.STREAM_CODEC, SelvesPayload::handle)
+            .playToClient(SelvesViewPayload.TYPE, SelvesViewPayload.STREAM_CODEC, SelvesViewPayload::handle)
             .playToClient(WaymarkPayload.TYPE, WaymarkPayload.STREAM_CODEC, WaymarkPayload::handle)
             .playToClient(WorldcutPayload.TYPE, WorldcutPayload.STREAM_CODEC, WorldcutPayload::handle)
             .playToClient(com.jayptucker.heroesevolved.dungeon.SealedPayload.TYPE, com.jayptucker.heroesevolved.dungeon.SealedPayload.STREAM_CODEC, com.jayptucker.heroesevolved.dungeon.SealedPayload::handle)
