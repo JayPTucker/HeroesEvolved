@@ -368,6 +368,9 @@ public final class BlackHole {
     /** Held players whose clients have played their films to the end (network/CrossReadyPayload). */
     private static final Set<UUID> READY = new HashSet<>();
 
+    /** The longest anybody waits in the hole for the land they come down on, once they should have crossed, in ticks. */
+    private static final int LAND_BY = 20 * 60;
+
     /** {@code p}'s client has played its films out: they cross as soon as the hole has finished eating the End. */
     public static void ready(ServerPlayer p) { if (held(p)) READY.add(p.getUUID()); }
 
@@ -389,7 +392,9 @@ public final class BlackHole {
             if (p == null && PLAYERS.get(id) instanceof ServerPlayer kept && !kept.hasDisconnected()) p = kept;
             if (p == null) continue;
             long since = Math.max(e.getValue().since(), data.eats() ? data.eatDone() : e.getValue().since());
-            if (READY.contains(id) || now - since >= HoleGeometry.CROSS_AFTER) cross(p);
+            boolean over = READY.contains(id) || now - since >= HoleGeometry.CROSS_AFTER;
+            // (Their films over before the ground they come down on is made, they wait a moment longer: made as they cross, it stops the whole server.)
+            if (over && (now - since >= HoleGeometry.CROSS_AFTER + LAND_BY || com.jayptucker.heroesevolved.newworld.LandingAhead.made(p))) cross(p);
         }
     }
 

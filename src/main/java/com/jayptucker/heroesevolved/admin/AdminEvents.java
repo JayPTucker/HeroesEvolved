@@ -822,7 +822,7 @@ public final class AdminEvents {
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
                 case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
                 default -> target == null ? "Select an online player." : switch (variant) {
-                    case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.crossNow(target);
+                    case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.cross(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
                     case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
                     case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);

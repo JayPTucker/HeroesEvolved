@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
+import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.EclipseVisualSyncService;
 import com.jayptucker.heroesevolved.newpower.Sleepers;
@@ -572,6 +573,11 @@ public final class EclipseService {
         for (ServerPlayer player : witnesses(server, sky)) player.sendSystemMessage(line);
     }
 
+    /** What is said as one begins. The new world's sun is a whole one until the day it is struck, and nobody has a word to say about it before. */
+    public static String bite(MinecraftServer server, EclipseSky sky, boolean ring) {
+        return "The moon takes its first bite out of the " + (sky == EclipseSky.NEW && FlareWatch.struck(server) ? "wounded " : "") + "sun" + (ring ? ". It looks small today, too small to cover it." : "...");
+    }
+
     private static void enterPhase(MinecraftServer server, EclipseSky sky, EclipseSavedData eclipseData, Phase phase) {
         eclipseData.announce(phase);
         boolean fresh = sky == EclipseSky.NEW, ring = eclipseData.timeline().ring();
@@ -580,8 +586,7 @@ public final class EclipseService {
             eclipseData.counted(ring, HeroesEvolvedConfig.COMMON.eclipseRingEvery.get());
 
         switch (phase) {
-            case APPROACH -> say(server, sky, Component.literal("The moon takes its first bite out of the " + (fresh ? "wounded " : "") + "sun"
-                    + (ring ? ". It looks small today, too small to cover it." : "...")));
+            case APPROACH -> say(server, sky, Component.literal(bite(server, sky, ring)));
             case RING -> {
                 say(server, sky, Component.literal("A ring of fire. The sun burns all the way round the moon, and whoever stands in its light is stronger.").withStyle(ChatFormatting.GOLD));
 

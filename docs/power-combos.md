@@ -92,7 +92,8 @@ it off, and nothing either of you does by accident will.
 
 1. **Stand together.** Both of you need Power Level 10 (or to have beaten the Navigator together in the story of the
    [first town](the-new-world.md#the-ship-the-needle-points-at), where you learn it early, or to be at one of that story's two walls of force), your feet on the ground, and to be within 3.5 blocks of each
-   other in plain sight, partners by the same rule as every combo.
+   other in plain sight, partners by the same rule as every combo (at those walls and in the Navigator's hold, any two of you will do, even with
+   PvP on and no team).
 2. **One of you presses C** with no glowing foe under the crosshair. You hold out a hand, with your own light in the palm,
    for **8 seconds**. Press C again to take it back.
 3. **The other presses C** and takes it. You step in side by side with your inside hands together. Green runs down one arm

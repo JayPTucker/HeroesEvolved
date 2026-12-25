@@ -52,6 +52,8 @@ public record GuidanceData(boolean enabled, long seen) {
         public final String topic;
         Hint(int id, String topic) { this.id = id; this.topic = topic; }
         public String key() { return "guide.heroesevolved.hint." + name().toLowerCase(java.util.Locale.ROOT); }
+        /** Its words where they are read: nobody can walk to the bunker's chest from the {@code newWorld}, so the first one there says how the book is made. */
+        public String key(boolean newWorld) { return this == WELCOME && newWorld ? key() + "_new_world" : key(); }
         public static Hint byId(int id) {
             for (Hint hint : values()) if (hint.id == id) return hint;
             return null;

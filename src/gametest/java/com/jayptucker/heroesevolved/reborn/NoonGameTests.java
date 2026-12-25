@@ -11,6 +11,8 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
+import com.jayptucker.heroesevolved.outpost.Meridian;
+import com.jayptucker.heroesevolved.outpost.MeridianGuard;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.registry.NoonIronworkBlock;
@@ -217,6 +219,33 @@ public final class NoonGameTests {
 
     // ------------------------------------------------------------------ who comes near it
 
+    /** Once the Director is beaten its guards have nothing to say to anybody there until the chapter is over; before that, and anywhere else, they do. */
+    @GameTest(template = "rewind_empty", batch = "reborn.noon.quiet", timeoutTicks = 400)
+    public static void theYardIsEmptyOnceHeIsBeaten(GameTestHelper h) {
+        Story s = new Story(h, Beat.HALL, NewPowers.REDSHIFT);
+        MeridianGuard guard = com.jayptucker.heroesevolved.registry.ModEntities.MERIDIAN_GUARD.get().create(s.world);
+        guard.setNoAi(true);
+        guard.setPos(s.at(24.5, 17, 14));
+        s.world.addFreshEntity(guard);
+        s.after = guard::discard;
+        s.play(h, List.of(() -> {
+            ServerPlayer p = s.all.getFirst();
+            p.setPos(s.at(20.5, 17, 12));
+            List<Beat> after = new ArrayList<>();
+            for (Beat beat : List.of(Beat.FAR, Beat.HALL, Beat.RUN, Beat.AFTER)) {
+                s.data.beat = beat;
+                guard.setTarget(null);
+                Meridian.rouse(s.world, List.of(guard), List.of(p));
+                if (guard.getTarget() == p && Meridian.wanted(p)) after.add(beat);
+            }
+            h.assertTrue(after.equals(List.of(Beat.FAR, Beat.AFTER)), "They are after somebody in the yard at: " + after);
+            s.data.beat = Beat.HALL;
+            p.setPos(s.at(20.5, 17, -400));
+            h.assertTrue(Meridian.wanted(p), "Far from Noonday they are what they always were");
+            return true;
+        }));
+    }
+
     /**
      * Its wall stands till the two of them tear it, all four skins of it, with one True Blue; then it is open while both are there;
      * whoever is inside stays; and past the door anybody may.
@@ -225,6 +254,10 @@ public final class NoonGameTests {
     public static void nobodyComesNearItWithoutTheirTeam(GameTestHelper h) {
         Story s = new Story(h, Beat.FAR, NewPowers.REDSHIFT, NewPowers.AURORA, NewPowers.SUNBORN);
         QuestWalls.NOONDAY.torn(s.server, false);
+        // (Telling Guynorman first sends them on their way there, and tears nothing: it opened by itself for whoever did as they were asked.)
+        s.data.beat = Beat.NOONDAY;
+        h.assertTrue(!QuestWalls.NOONDAY.torn(s.server), "On the way to it, it is whole: " + QuestWalls.NOONDAY.describe(s.server));
+        s.data.beat = Beat.FAR;
         Vec3 near = s.at(20.5, 17, -8), far = s.at(20.5, 17, -30);
         ServerPlayer aurora = s.all.get(1), sunborn = s.all.get(2);
         for (ServerPlayer p : s.all) p.setPos(far.add(p == sunborn ? s.at(0, 0, -60).subtract(s.at(0, 0, 0)) : Vec3.ZERO));

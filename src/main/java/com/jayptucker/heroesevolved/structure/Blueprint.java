@@ -377,6 +377,8 @@ public final class Blueprint {
     /** Every grid cell carrying {@code marker}, relative to the anchor, unrotated, in reading order. */
     public List<BlockPos> markerOffsets(String marker) {
         List<BlockPos> found = new ArrayList<>();
+        // (Asked of every building in a town each second, and hardly any of them has it.)
+        if (!markers.containsValue(marker)) return found;
         for (int y = 0; y < layers.size(); y++)
             for (int z = 0; z < layers.get(y).size(); z++) {
                 String row = layers.get(y).get(z);

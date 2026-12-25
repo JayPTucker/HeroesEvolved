@@ -94,7 +94,8 @@ somebody is having their turn, so the server notes whose (`Act`), one inside ano
 
 ## A quest that needs Aurora and Sunborn
 
-Add a `Wall` to `QuestWalls.ALL`: its flag, its `Team.Quest`, the beat from which somebody has been inside, skins, colour, shape, `doorstep`, and two
+Add a `Wall` to `QuestWalls.ALL`: its flag, its `Team.Quest`, the beat from which somebody has been inside (one that can only begin in there: from it on the wall
+counts as torn, and Noonday's once named the walk there), skins, colour, shape, `doorstep`, and two
 lines of narration (`reborn.heroesevolved.wall.<name>.seen` and `.down`). Leave `StoryField` alone. **Don't put one round a quest that takes other
 powers:** only those two can break it, so it would shut out the people the quest is for. `KeepOut` is still what the others use.
 
@@ -103,6 +104,8 @@ powers:** only those two can break it, so it would shut out the people the quest
 - **`Team.lacks` empty is asked before `torn`:** an admin's "let anyone past" opens an untorn wall only while a power is really missing. With both
   of them there it is theirs to tear, switch or no switch.
 - **`asks` lets the pair do True Blue there at any Level,** and `StoryField.stops` cuts the cooldown to 15 seconds: there is a fight behind it.
+- **Where the story asks it of them, they need no team** (`ColdRoom.asks`, read by `TrueBlue.joined`). `PowerCombos.partners` wants allies on
+  a server with PvP on, and four strangers at the ship's wall pressed the key it told them to press and nothing happened or said why.
 - **The console's jumps set the flag** (`Wall.to`), so a story put past the ship finds her wall torn.
 
 ## Drawing it

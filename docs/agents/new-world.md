@@ -69,6 +69,19 @@ eyes, slower and from `EYES_DROP` higher, so the outside fall that follows is ex
   peach; its film version is a shade deeper (`FLARE_CORE`, `FLARE_EDGE`).
 - **Make the land before they arrive.** From 350 blocks up, land made on arrival came in under them in patches with the
   moon showing through. `LandingAhead` picks the spot as the hole takes them and holds its chunks through the film.
+  Anything else that sends somebody across asks `LandingAhead.made(p)` each tick until it is true, and only then crosses them (the console's **Cross
+  selected now**, `NewWorldAdmin.cross`, and `AdminJump`): choosing the town and making the ground in one tick stopped a server for 54 seconds, and
+  timed out all four on it (the Chapter One check, December 2026).
+- **Ask where a structure stands before land is being made, never while.** `level.getChunk(x, z, STRUCTURE_STARTS)` on the server thread goes to the
+  back of the queue, behind every chunk a ticket is making: `Finder.nearest` asked for Noonday the tick after the first town was chosen, with
+  twenty-one chunks square being made for the landings, and the server stood still for 36 seconds. So `FirstTown.chosen` asks for it first
+  (`Noonday.look`) and keeps the answer. Anything new that ticks and wants a structure's place does the same, or asks a chunk that is there.
+- **`hasChunk` doesn't mean the chunk is there.** It says yes from the tick a ticket holds it, long before it is made, and whoever then reads a block
+  there stops the server until it is. To wait for land, ask `VillageTickets.there`. The crossing (`LandingAhead.made`, which the black hole waits for too),
+  Peter's barn and the console's showings of the fall did it wrong.
+- **Whoever changes worlds stands on nothing** (`Crossing.changedWorld`). Minecraft keeps the place of the block somebody stood on
+  (`mainSupportingBlockPos`) and asks the *new* world for it before they first move, which made land at the old world's coordinates, behind everything
+  the landings were having made: a minute's stop, and four players timed out.
 - **Vanilla draws nothing more than a render distance below the camera** (`SectionOcclusionGraph.getRelativeFrom`), so from
   the top there was only sky beneath: `LandBelowMixin` lifts that while falling. Sodium has its own graph with the same
   rule (`LandBelowSodiumMixin`, on `OcclusionCuller.isWithinRenderDistance`), and a shader pack hazes over whatever is
@@ -447,6 +460,9 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   tests place towns on the server thread and never saw it; the photograph run did.
   `TownLawGameTests.nobodyThinksUpTheirTradesWhileTheWorldIsMade` guards it. When a preview hangs, read
   `jstack <pid>`: the worker inside `ServerChunkCache.getChunk` is the culprit.
+  But Minecraft doesn't save empty offers, so the drawing's are gone by the time the chunk is first read back, and a post
+  office's keeper made up a sea chart after all: 60 seconds' stop for four people on their way down. `Shops.joined` says it again
+  for every keeper whose shelves were never filled.
 - **Keepers are held at the counter by `WALK_TARGET`, set before the world ticks** (`ServerTickEvent.Pre`), so their
   brain's own idea of where to go never gets a step. It works on MCA's brains, too.
 - **A post is filled only when the whole town's entities are loaded** (`Shops.vacant`), and a day after it was found

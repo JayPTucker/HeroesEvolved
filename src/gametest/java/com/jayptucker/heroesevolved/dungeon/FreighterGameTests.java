@@ -34,6 +34,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -107,6 +108,8 @@ public final class FreighterGameTests {
     public static ServerPlayer player(ServerLevel level, Vec3 at, ResourceLocation power) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "Deckhand");
         ServerPlayer p = new FakePlayer(level, profile) { @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource s) { return false; }
+            // (Nor may a fake one ever hurt a player. With PvP off nobody may, as ever.)
+            @Override public boolean canHarmPlayer(Player other) { return true; }
             // A fake player's connection moves nobody.
             @Override public void teleportTo(ServerLevel to, double x, double y, double z, float yaw, float pitch) { moveTo(x, y, z, yaw, pitch); } };
         try {
@@ -646,6 +649,8 @@ public final class FreighterGameTests {
         then(h, 3, () -> p.setPos(run.world(104.5, 3, 11.5)));
         then(h, 10, () -> keeper(run).hurt(run.level.damageSources().genericKill(), 1));
         then(h, 14, () -> h.assertTrue(keeper(run) != null && keeper(run).act() == EndbornEntity.Act.DYING, "Her end is a scene"));
+        // (Whoever fought her has beaten her, though they were thrown back through her doorway for the last of it.)
+        then(h, 10 + NavigatorEntity.DIES_FOR - 6, () -> { h.assertTrue(keeper(run) != null, "She isn't gone yet"); p.setPos(run.world(90.5, 3, 11.5)); h.assertTrue(run.fighters(AFTER).isEmpty(), "Nobody is in with her"); });
         then(h, 10 + NavigatorEntity.DIES_FOR + 12, () -> {
             var out = run.level.getEntitiesOfClass(ItemEntity.class, run.box(AFTER), i -> i.getItem().is(ModItems.SHIPS_COMPASS.get()));
             h.assertTrue(out.size() == 1, "The compass is on the deck: " + out.size());

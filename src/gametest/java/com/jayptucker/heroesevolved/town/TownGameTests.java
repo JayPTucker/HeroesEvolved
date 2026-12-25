@@ -14,12 +14,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -149,6 +152,20 @@ public final class TownGameTests {
         h.assertTrue(server.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolderOrThrow(TownStructure.TOWN)
                 .is(net.minecraft.tags.StructureTags.VILLAGE), "A town is a village to everything that asks");
         h.assertTrue(Villages.worlds(server).equals(List.of(server.overworld(), there)), "Villages live in both worlds");
+        h.succeed();
+    }
+
+    /** A post office's keeper nobody has met is saved with nothing to sell: made up for them, their goods had a sea chart, and the server stood still while it looked for a monument. */
+    @GameTest(template = "rewind_empty", batch = "town.keeper", timeoutTicks = 100)
+    public static void aKeeperNobodyHasMetIsSavedWithNothingToSell(GameTestHelper h) {
+        Villager who = EntityType.VILLAGER.create(h.getLevel());
+        who.setPos(h.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        who.setVillagerData(who.getVillagerData().setProfession(Shops.Trade.POST.clothes).setLevel(2));
+        who.addTag(Shops.Trade.POST.tag());
+        try {
+            h.getLevel().addFreshEntity(who);
+            h.assertTrue(!who.saveWithoutId(new CompoundTag()).contains("Offers"), "Nothing is made up for them to sell");
+        } finally { who.discard(); }
         h.succeed();
     }
 

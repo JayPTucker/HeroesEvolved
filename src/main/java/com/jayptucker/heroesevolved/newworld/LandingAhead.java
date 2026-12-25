@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -43,6 +44,21 @@ public final class LandingAhead {
         TitleLand.hold(world, p.getUUID());
         return true;
     }
+
+    /**
+     * {@link #ready}, asked again and again until crossing would hold nobody up: true once {@code p}'s landing is picked and the ground at it is
+     * there. (Made in the tick somebody crosses, the town chosen first, it stopped a server for most of a minute, and everyone on it was timed out.)
+     */
+    public static boolean made(ServerPlayer p) {
+        ServerLevel world = NewWorld.world(p.getServer());
+        if (world == null) return true;
+        ready(p);
+        BlockPos at = SPOTS.get(p.getUUID());
+        return at != null && there(world, at);
+    }
+
+    /** Whether the ground at {@code at} is there, and as much round it as whoever falls on it may touch: they are never far from the next chunk. */
+    static boolean there(ServerLevel world, BlockPos at) { return VillageTickets.there(world, new ChunkPos(at), 1); }
 
     /** {@code p}'s landing: the one made ready, or one picked now. Its land stays held until {@link #done}. */
     static BlockPos take(ServerPlayer p, ServerLevel world) {

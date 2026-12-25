@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.reborn;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.dungeon.CoilEntity;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
@@ -10,6 +11,7 @@ import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.dungeon.NavigatorEntity;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
+import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -72,6 +74,10 @@ public final class ShipGameTests {
     public static void nobodyComesNearHerWithoutTheirTeam(GameTestHelper h) {
         Aboard s = new Aboard(h, Beat.TRACKER);
         QuestWalls.SHIP.torn(s.server, false);
+        // (Strangers to each other on a server with PvP on: no team, and nothing says they need one.)
+        boolean pvp = s.server.isPvpAllowed();
+        s.after = () -> s.server.setPvpAllowed(pvp);
+        s.server.setPvpAllowed(true);
         for (ServerPlayer p : s.both()) PlayerProgressionService.setPowerLevel(p, 2);
         Vec3 near = s.run.world(-10, 3, 11.5), away = s.run.world(-30.5, 3, 140.5);
         s.play(h, List.of(
@@ -92,7 +98,9 @@ public final class ShipGameTests {
                     h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) != null, "but at a wall like this they can, at any Level");
                     s.aurora.setPos(s.run.world(-30.5, 3, 10.6));
                     for (ServerPlayer p : s.both()) { p.setYRot(-90); p.setYHeadRot(-90); p.setXRot(0); p.setOnGround(true); }
-                    TrueBlue.start(new TrueBlue.Pair(s.aurora, s.sunborn));
+                    h.assertTrue(!PowerCombos.partners(s.aurora, s.sunborn), "Fixture: they are on no team, and may hurt each other");
+                    for (ServerPlayer p : s.both()) PlayerEnergyService.restore(p, 1_000);
+                    h.assertTrue(TrueBlue.press(s.aurora) && TrueBlue.press(s.sunborn) && TrueBlue.running(s.aurora), "The key does it for any two of them: " + TrueBlue.offering(s.aurora));
                     return true;
                 },
                 () -> QuestWalls.SHIP.torn(s.server),

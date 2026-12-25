@@ -321,6 +321,8 @@ public final class GirdersGameTests {
                 if (seen[1] && Dialogue.of(runner) != null) {
                     Dialogue.Talk talk = Dialogue.of(runner);
                     most[0]++;
+                    // (They stand where the film left them, eleven blocks from her: it is said to all of them.)
+                    if (!talk.passing()) h.assertTrue(talk.viewers.contains(friend), "Whoever stood back from it hears it too: " + friend.position() + ", " + talk.speaker.position());
                     String speaking = DialogueTestSupport.speaking(talk);
                     if (speaking.startsWith("Peter/")) h.assertTrue(OldPeter.actor() != null && speaking.startsWith("Peter/" + OldPeter.actor().getId() + "/"), "It is Peter's own face over Peter's name: " + speaking);
                     if (talk.asking()) Dialogue.choose(runner, 0); else Dialogue.advance(runner);

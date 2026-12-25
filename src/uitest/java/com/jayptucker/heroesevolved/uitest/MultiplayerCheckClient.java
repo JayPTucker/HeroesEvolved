@@ -120,6 +120,7 @@ public final class MultiplayerCheckClient {
         if (!on()) return;
         String text = event.getMessage().getString();
         if (text.contains(MultiplayerCheckServer.DONE)) doneWord = text;
+        if ("chapter".equals(System.getProperty("heroes.check.only", ""))) com.jayptucker.heroesevolved.reborn.ChapterCheckClient.words(event.getMessage());
     }
 
     // (After everybody else's tick: what it looks at is what is drawn. A film puts its people where it has them in a tick of its own.)
@@ -182,6 +183,7 @@ public final class MultiplayerCheckClient {
                     if (only.equals("reborn")) rebornVerdict();
                     if (only.equals("crowd")) com.jayptucker.heroesevolved.endgame.CrowdCheckClient.verdict();
                     if (only.equals("heads")) com.jayptucker.heroesevolved.reborn.HeadsCheck.verdict();
+                    if (only.equals("chapter")) com.jayptucker.heroesevolved.reborn.ChapterCheckClient.verdict();
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
                     if (only.equals("newpowers") && reserves.size() < (System.getProperty("heroes.check.power") == null ? 2 : 1)) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
@@ -353,6 +355,11 @@ public final class MultiplayerCheckClient {
             String photograph = com.jayptucker.heroesevolved.reborn.HeadsCheck.watch(mc, companion());
             if (photograph != null) capture = photograph;
         }
+        // The whole of Chapter One (-PcheckOnly=chapter): its boxes are read and answered, and its beats photographed.
+        if ("chapter".equals(System.getProperty("heroes.check.only", "")) && mc.level != null && age > 200) {
+            String photograph = com.jayptucker.heroesevolved.reborn.ChapterCheckClient.tick(mc, companion());
+            if (photograph != null) capture = photograph;
+        }
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.
         if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
@@ -376,7 +383,8 @@ public final class MultiplayerCheckClient {
         }
         // The server's conversation: photograph the box once, then press through it as a player would. Not in the story
         // step: Claire's talk is one player's, photographed by story() and ended by the server.
-        else if (!"story".equals(System.getProperty("heroes.check.only", "")) && !"hole".equals(System.getProperty("heroes.check.only", "")) && !"heads".equals(System.getProperty("heroes.check.only", "")) && age > 200
+        else if (!"story".equals(System.getProperty("heroes.check.only", "")) && !"hole".equals(System.getProperty("heroes.check.only", "")) && !"heads".equals(System.getProperty("heroes.check.only", ""))
+                && !"chapter".equals(System.getProperty("heroes.check.only", "")) && age > 200
                 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
             if (age == boxAt + 50) capture = "multiplayer-dialogue.png";
@@ -385,7 +393,7 @@ public final class MultiplayerCheckClient {
                 end("MULTIPLAYER_CHECK FAIL the dialogue box had nobody to hand the lead to");
             else if (age > boxAt + 54 && age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
-        if (age > CHECK_TIMEOUT) end("MULTIPLAYER_CHECK FAIL the server never finished the check");
+        if (age > CHECK_TIMEOUT * ("chapter".equals(System.getProperty("heroes.check.only", "")) ? 6 : 1)) end("MULTIPLAYER_CHECK FAIL the server never finished the check");
     }
 
     /** When the refusal screen first showed (-1 until it has). */

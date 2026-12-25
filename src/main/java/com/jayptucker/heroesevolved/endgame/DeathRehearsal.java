@@ -17,6 +17,7 @@ import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -79,8 +81,7 @@ public final class DeathRehearsal implements Rehearsal {
     }
 
     @Override public boolean ready(ServerPlayer p) {
-        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) if (!end.hasChunk(x, z)) return false;
-        return true;
+        return VillageTickets.there(end, new ChunkPos(0, 0), 4);
     }
 
     @Override public void begin(ServerPlayer p) {
