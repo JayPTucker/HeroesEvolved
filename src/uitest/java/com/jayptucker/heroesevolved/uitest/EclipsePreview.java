@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
+import com.jayptucker.heroesevolved.data.EclipseSavedData;
+import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.network.ClientEclipseState;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -160,7 +162,11 @@ public final class EclipsePreview {
                 mc.options.fov().set(s.fov());
                 // At noon, as every Eclipse is, where a pack's tilt keeps the horizon in the picture with the sun (its haze is another at each hour).
                 long dayTime = day(s) * EclipseCalendar.TICKS_PER_DAY + (span == 20 && s.time() == MORNING ? EclipseCalendar.PEAK_TIME_OF_DAY : s.time());
-                server.execute(() -> server.overworld().setDayTime(dayTime));
+                server.execute(() -> {
+                    // (With no first Eclipse set yet, a jump past one doesn't move the calendar, and with it the moon.)
+                    EclipseSavedData.get(server, EclipseSky.OLD).anchor(EclipseCalendar.UNANCHORED);
+                    server.overworld().setDayTime(dayTime);
+                });
                 ClientEclipseState.clear();
             }
             // The day time reaches the client a tick or two later; the Eclipse is timed from the client's own clock.

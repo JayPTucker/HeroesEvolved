@@ -30,15 +30,16 @@ final class SkyPicture {
     /** Where a corner of the drawing lies: {@code x}, {@code y} in the thing's own lengths from its middle, {@code u}, {@code v} in the picture. */
     interface Corner { void at(float x, float y, float u, float v); }
 
-    /** How long after it was last laid the picture is still kept up. */
-    private static final long KEPT_MS = 2000;
+    /** How many frames after it was last laid the picture is still kept up. */
+    private static final int KEPT = 60;
 
     private final int size;
     private final float reach, middle, share;
     private final boolean light;
     private TextureTarget picture;
     private boolean drawn;
-    private long asked = -1;
+    /** Frames since it was last laid, or -1 when there is no picture. */
+    private int idle = -1;
 
     /**
      * {@code reach}: how far out from its middle it goes; {@code middle}: how far its middle part does, which gets
@@ -54,7 +55,7 @@ final class SkyPicture {
 
     /** Lays it, {@code half} what one of its own lengths is in the sky, its colours {@code r, g, b} times what they are. False if its first picture is still to come. */
     boolean lay(Matrix4f m, float half, float r, float g, float b) {
-        asked = System.currentTimeMillis();
+        idle = 0;
         if (!drawn) return false;
         RenderSystem.setShaderTexture(0, picture.getColorTextureId());
         BufferBuilder out = plain(r, g, b);
@@ -97,14 +98,14 @@ final class SkyPicture {
 
     /** Whether it is being laid under a shader pack, so this frame's picture is wanted. If not, the picture is let go. */
     boolean wanted() {
-        if (asked < 0) return false;
-        if (System.currentTimeMillis() - asked <= KEPT_MS && IrisLink.shadersOn()) return true;
+        if (idle < 0) return false;
+        if (idle++ <= KEPT && IrisLink.shadersOn()) return true;
         drop();
         return false;
     }
 
     private void drop() {
-        asked = -1;
+        idle = -1;
         drawn = false;
         if (picture != null) picture.destroyBuffers();
         picture = null;

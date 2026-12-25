@@ -162,7 +162,9 @@ void main() {
 
     // ---- the moon: it hides the sun, and the stars once there are any; and by the light of the ground its own face
     float cover = over * smoothstep(0.45, 0.8, dark);
-    if (pack) cover = max(cover, over * (1.0 - smoothstep(1.02, 1.08, d)));
+    // Under a pack it hides that pack's sun from the first; and once the corona shows, the glow a pack lays close round its sun
+    // too, which was left as a bright rim on the moon's far side.
+    if (pack) cover = max(cover, over * max(1.0 - smoothstep(1.02, 1.08, d), smoothstep(0.0, 0.3, corona)));
     vec3 sky = Behind;
     if (pack) sky = behind(p);
     vec3 ground = sky * cover;
