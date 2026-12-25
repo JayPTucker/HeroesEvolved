@@ -1261,7 +1261,7 @@
   "heroesevolved.gun.dampener_gun.name": "Nullifier",
   "heroesevolved.gun.dampener_gun.desc": "Fires dampener rounds made from its own RF battery: whoever one hits loses their power for eight seconds, and a villager in a meltdown cools at once. Charge it, don't load it.",
   "heroesevolved.gun.dampener_sniper.name": "Longshot",
-  "heroesevolved.gun.dampener_sniper.desc": "The Nullifier as a bolt-action sniper rifle, with a built-in scope (4.5x, or 10x when you switch zoom). Its dampener rounds switch off the power of whoever they hit, from up to 160 blocks. A heavier round: its battery holds 12. Charge it, don't load it.",
+  "heroesevolved.gun.dampener_sniper.desc": "The Nullifier as a bolt-action sniper rifle, with a built-in scope (4.5x, or 10x when you switch zoom). Its dampener rounds switch off the power of whoever they hit, from about three times as far as the pistol reaches. A heavier round: its battery holds 12. Charge it, don't load it.",
   "heroesevolved.ammo.dampener_round.name": "Dampener Round",
   "heroesevolved.ammo.dampener_round.desc": "Made inside the Nullifier and the Longshot from Forge Energy. Can't be crafted: charge the gun instead.",
   "item.heroesevolved.nullifier.battery": "Battery: %s / %s rounds (%s FE)",

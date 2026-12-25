@@ -75,7 +75,8 @@ import java.util.regex.Pattern;
  * more, and brought down in the new world as the pack makes it. How long and how much memory each part took, what came through of
  * every kind of store, and what was in it: {@code builds-pack/report.txt} and {@code stores.tsv} in the game folder.
  */
-@EventBusSubscriber(modid = "heroesevolved")
+// (Both its sides run in a client's game: on a real server, which compiles this in for the multiplayer check, its class can't even be loaded.)
+@EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class BuildsPackCheck {
     private BuildsPackCheck() {}
 

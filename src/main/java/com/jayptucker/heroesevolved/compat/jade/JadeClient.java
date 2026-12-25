@@ -77,6 +77,15 @@ final class JadeClient {
             if (under > 3 && at.rect.getY() < under && at.rect.getX() < middle + 70 && at.rect.getX() + at.rect.getWidth() > middle - 70) at.rect.setY(under);
             return false;
         }));
+        // A field note stands at the top right, wide enough to reach the middle: the box moves aside, or under it where there is no room beside it.
+        HeroesJadePlugin.guard("field note", () -> registration.addBeforeRenderCallback((box, at, g, accessor) -> {
+            int left = com.jayptucker.heroesevolved.client.PlayerGuidance.cardLeft(), under = com.jayptucker.heroesevolved.client.PlayerGuidance.cardBottom();
+            if (under > at.rect.getY() && at.rect.getX() + at.rect.getWidth() > left) {
+                if (left - 3 - at.rect.getWidth() >= 2) at.rect.setX(left - 3 - at.rect.getWidth());
+                else at.rect.setY(under + 3);
+            }
+            return false;
+        }));
         HeroesJadePlugin.guard("disguises", () -> registration.addRayTraceCallback(JadeClient::seen));
         HeroesJadePlugin.guard("gifted", () -> registration.registerEntityComponent(Gifted.INSTANCE, LivingEntity.class));
         HeroesJadePlugin.guard("meltdown", () -> registration.registerEntityComponent(Meltdown.INSTANCE, Villager.class));
@@ -105,8 +114,9 @@ final class JadeClient {
     /** Jade's ray-trace callback: swaps what it found for what this client actually sees there. */
     private static Accessor<?> seen(HitResult hit, Accessor<?> accessor, Accessor<?> original) {
         if (rayBroken) return accessor;
-        // A cutscene on screen (the Last Day's ending, the drift in space after Sylar's death, the fall into the new world, the way back's): no tooltip over the film.
-        if (com.jayptucker.heroesevolved.client.effects.TempestCamera.filming()) return null;
+        // A cutscene on screen (the Last Day's ending, the drift in space after Sylar's death, the fall into the new world, the way back's),
+        // or eyes still opening in the crater after it: no tooltip over the film, nor over the eyelids.
+        if (com.jayptucker.heroesevolved.client.effects.TempestCamera.covered()) return null;
         try {
             Minecraft mc = Minecraft.getInstance();
             Player viewer = mc.player;

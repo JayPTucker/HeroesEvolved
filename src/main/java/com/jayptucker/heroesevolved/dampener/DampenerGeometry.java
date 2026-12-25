@@ -62,6 +62,7 @@ public final class DampenerGeometry {
     public static final int ROUND_TICKS = 160;
     /** A dampened body's mark is re-sent this often and lasts {@link #MARK_PIECE} ticks. */
     public static final int MARK_RESEND = 10, MARK_PIECE = 12;
+    /** How long the pistol's trace is drawn, and how near a Company agent comes to use it. The round itself flies about 90 blocks (below). */
     public static final double RANGE = 48;
 
     // ------------------------------------------------------------------
@@ -70,8 +71,9 @@ public final class DampenerGeometry {
 
     /**
      * The Longshot's round is heavier (twice a pistol round's FE), so the same 96,000 FE battery holds half as many.
-     * Its reach is TaCZ's speed times lifetime less a tick (TaCZ drops a round after {@code life - 1} ticks: 400 blocks
-     * a second for 0.45 s is 8 ticks of 20 blocks), matching {@code dampener_sniper_data.json}.
+     * Its trace is drawn for the speed in {@code dampener_sniper_data.json} times its lifetime less a tick (TaCZ drops a
+     * round after {@code life - 1} ticks: 400 blocks a second for 0.45 s is 8 ticks of 20 blocks). The round flies about
+     * twice that, 300 blocks: TaCZ doubles every bullet's speed ({@code GlobalBulletSpeedModifier}).
      */
     public static final int SNIPER_FE_PER_ROUND = 8_000, SNIPER_BATTERY_ROUNDS = 12, SNIPER_MAGAZINE = 4;
     public static final double SNIPER_RANGE = 160;

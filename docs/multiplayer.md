@@ -97,7 +97,8 @@ dusk beside it. Hills, trees and buildings pass in front of it as they should. W
 
 With Ragdoll Reactions (and Sable Player Ragdoll) installed, a fighting style's dodge, back flip, skid or lunge never
 knocks you into a ragdoll: the move, its landing and its slide to a stop are yours. Everything else the mod reacts to
-still throws you as usual: explosions you aren't dodging, heavy hits, hard landings and lightning.
+still throws you as usual: explosions you aren't dodging, heavy hits, hard landings and lightning. Being put somewhere by a
+scene or a command isn't a crash either, so nobody is thrown off the spot a scene puts them on.
 
 ## Modpacks with their own main menu (FancyMenu)
 
