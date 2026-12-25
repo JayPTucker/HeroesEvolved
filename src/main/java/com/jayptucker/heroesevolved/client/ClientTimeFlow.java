@@ -211,7 +211,7 @@ public final class ClientTimeFlow {
     /** Every guest a time traveller brought into their time and their field now holds (entity id to the traveller's). */
     public static Map<Integer, Integer> guests() { return HOSTS; }
 
-    /** Whether the field the traveller with entity id {@code host} holds is stopped (Still World) rather than slowed. */
+    /** Whether the field the traveller with entity id {@code host} holds is stopped (Freeze) rather than slowed. */
     public static boolean stoppedBy(int host) {
         for (TimeFlowPayload.Field field : fields) if (field.owner() == host && field.interval() <= 0) return true;
         return false;

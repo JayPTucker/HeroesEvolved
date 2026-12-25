@@ -202,7 +202,7 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   `VeiledShadowMixin`, which runs just after; without it a speedster gone into a door left a shadow behind.
 - **A combo's sounds are stings: check a sound's length before using it as one.** Ice Age and Elsewhen played
   `ModSounds.TIME_STOP` on their snap, but that is stopped time's 83.6 s track (`client/sound/TimeStopSound`), so it
-  played on for a minute after the combo, and the next Still World doubled it (a play-test report, December 2026). They
+  played on for a minute after the combo, and the next Freeze doubled it (a play-test report, December 2026). They
   play `TIME_SLOW_END` and `TIME_SLOW_STOP` now. `lands` in `PowerComboGameTests` listens to every sound a combo
   broadcasts (`PlayLevelSoundEvent.AtPosition`) and fails on `TIME_STOP`; add any other long or client-only track there.
 - **Two hits on one tick:** set `target.invulnerableTime = 0` between them, or hurt immunity eats most of the second

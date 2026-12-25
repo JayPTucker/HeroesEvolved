@@ -53,7 +53,7 @@ public final class SpaceTimeSkills {
     public static final String STILL_POINT = TimeNodes.id("still_point"), COMPOUND = TimeNodes.id("compound_interest"),
             BEHIND_YOU = TimeNodes.id("behind_you"), FOREKNOWLEDGE = TimeNodes.id("foreknowledge"), SHARED_HOUR = TimeNodes.id("shared_hour"),
             RETURN_TO_SENDER = TimeNodes.id("return_to_sender"), ERAS_END = TimeNodes.id("eras_end");
-    /** Free folds Still Point gives each Still World. */
+    /** Free folds Still Point gives each Freeze. */
     public static final int FREE_FOLDS = 3;
 
     private record Hold(UUID owner, long until, int ticks) {}
@@ -71,7 +71,7 @@ public final class SpaceTimeSkills {
     private static final Map<UUID, Integer> FOLDS = new HashMap<>();
     /** When Still Point last gave its folds: at most once every {@link #STILL_POINT_EVERY} ticks. */
     private static final Map<UUID, Long> FOLDS_GIVEN = new HashMap<>();
-    /** Still World's own cooldown, so a cheap Between Seconds pressed again and again can't refill the free folds. */
+    /** Freeze's own cooldown, so a cheap Between Seconds pressed again and again can't refill the free folds. */
     public static final int STILL_POINT_EVERY = 200;
     private static final Map<UUID, Seal> SEALS = new HashMap<>();
     private static final List<Homing> HOMING = new ArrayList<>();
@@ -130,8 +130,8 @@ public final class SpaceTimeSkills {
     // ------------------------------------------------------------------
 
     /**
-     * Still Point: a Still World, or Between Seconds started from its key, gives three folds that cost nothing. (Between
-     * Seconds since 1.3, so the node does something from Level 1; it used to wait for Still World at 6.)
+     * Still Point: a Freeze, or Between Seconds started from its key, gives three folds that cost nothing. (Between
+     * Seconds since 1.3, so the node does something from Level 1; it used to wait for Freeze at 6.)
      */
     public static void stillWorldStarted(ServerPlayer p) {
         if (!has(p, STILL_POINT)) return;

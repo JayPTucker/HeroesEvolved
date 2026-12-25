@@ -361,7 +361,7 @@ Each is built as the answer given here, and any of it is easy to change:
 - **Never Happened** keeps the cuts that landed for 30 seconds (the furthest Rewrite goes). `TimeRewindService` puts the foes back; this hangs the
   cuts again after it has.
 - **Freeze with the sword** still asks `WayBack.pressInPast` and the pull first. Round Cut only happens when time did.
-- **The Thirteenth Hour** is a Still World field whose interval is 0 while its owner moved in the last 2 ticks and 1 when they haven't. Use
+- **The Thirteenth Hour** is a Freeze field whose interval is 0 while its owner moved in the last 2 ticks and 1 when they haven't. Use
   `TemporalMobTime`, and send only the changes.
 - **Walk Up the Rain** is a pad under the feet of one player, on their side and the server's, only where rain could fall and time is
   stopped. No blocks are placed.

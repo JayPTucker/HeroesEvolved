@@ -26,7 +26,7 @@ public final class TimeStopService {
     private static final Map<UUID, TimeStopField> ACTIVE_FIELDS =
             new HashMap<>();
 
-    /** Whether any Still World is running (or not yet cleared away): the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    /** Whether any Freeze is running (or not yet cleared away): the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
     public static boolean anyField() { return !ACTIVE_FIELDS.isEmpty(); }
 
     // Hits landed on frozen creatures by the field's owner. Nothing moves
@@ -205,13 +205,13 @@ public final class TimeStopService {
 
     public static void start(ServerPlayer player, int powerLevel) { start(player, powerLevel, false); }
 
-    /** The id of Still World's stamina drain in {@link com.jayptucker.heroesevolved.energy.StaminaDrain}. */
+    /** The id of Freeze's stamina drain in {@link com.jayptucker.heroesevolved.energy.StaminaDrain}. */
     public static final String DRAIN = "time_stop";
-    /** A held Still World has no clock of its own; this only guards against a field that is never paid for. */
+    /** A held Freeze has no clock of its own; this only guards against a field that is never paid for. */
     private static final int HELD_TICKS = 20 * 60 * 10;
 
     /**
-     * Still World as the key starts it: time stays stopped for as long as the traveller pays for it, until the key is
+     * Freeze as the key starts it: time stays stopped for as long as the traveller pays for it, until the key is
      * pressed again or the stamina runs out. It drains {@link #drainPerSecond} and holds stamina recovery while it
      * lasts. {@link #start} keeps the old fixed-length stop for scenes and tests.
      */
@@ -278,7 +278,7 @@ public final class TimeStopService {
     /**
      * The first stop, which nobody chose: when someone near a dormant traveller is about to die, time stops
      * round <em>them</em> (the field is centred on whoever is in danger) for {@code ticks}, whatever the
-     * traveller's level. Blows the traveller lands meanwhile are stored and land when it ends, as in Still World.
+     * traveller's level. Blows the traveller lands meanwhile are stored and land when it ends, as in Freeze.
      */
     public static void awaken(ServerPlayer player, Vec3 center, int ticks) {
         TimeFlow.regather();

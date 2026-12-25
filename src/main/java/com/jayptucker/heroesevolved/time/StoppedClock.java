@@ -69,7 +69,7 @@ public final class StoppedClock {
         CLOCKS.put(p.getUUID(), clock);
         p.setDeltaMovement(Vec3.ZERO);
         p.hurtMarked = true;
-        // Drawn in and clenched, then locked dead still: Still World's own stillness, held for as long as it lasts.
+        // Drawn in and clenched, then locked dead still: Freeze's own stillness, held for as long as it lasts.
         ArmPosePayload.show(p, ArmPose.TIME_STILL, TimeGeometry.CLOCK_TICKS);
         TimeGeometry.show(clock.level, Piece.TIME_CLOCK, p.position(), p.position(), (float) TimeGeometry.CLOCK_RADIUS + TimeGeometry.CLOCK_FIRST, p);
         TimeVeil.aloud(() -> {

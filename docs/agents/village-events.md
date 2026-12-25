@@ -383,7 +383,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
   `Meteors.struck` or its body's `hurt`.
   - **The arena has a barrier roof about five blocks up.** An aimed answer's sight line (`BossLocks.seen`) stops at it:
     stage the meteor higher (`fallen` 0.8) and stand the player level with it over the roof.
-  - **Still World ends a field whose owner is not in the player list on the next server tick**, and a game test's player
+  - **Freeze ends a field whose owner is not in the player list on the next server tick**, and a game test's player
     isn't: start it, call `Meteors.tick(m)` in the same tick, and stop it.
   - **Pigs wander out of a 4-block blast:** give test animals `setNoAi(true)`.
   - **A body over far ground is slow to appear in the full suite.** A great meteor staged at `fallen` 0.8 is over

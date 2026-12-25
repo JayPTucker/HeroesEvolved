@@ -432,7 +432,7 @@ public final class WayBackGameTests {
                 .thenSucceed();
     }
 
-    /** The key Freeze is pressed on: the slow key (Freeze with Shift) or Still World's own, as the loadout has them. */
+    /** The key Freeze is pressed on: the slow key (with Shift) or its own, as the loadout has them. */
     static int freezeKey(ServerPlayer p) {
         for (int key = 1; key <= 8; key++) {
             var action = com.jayptucker.heroesevolved.skills.Loadout.onKey(p, ModAbilities.TIME_MANIPULATION_ID, key);

@@ -58,7 +58,7 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
   hangs three over the lanes his fight already lands. Whose fight it is keeps the damage and the clock.
 - **`TimeStopService.landing()`** is true while stored blows land: they aren't touches, or letting go of a foe would rob it again.
 - **Ids stayed, names changed.** Action ids (`time_blink`, `time_slow`, `time_stop`, `time_rewind`, `time_trade_places`, `time_second_self`) and the ids of the skills that
-  stayed are the old ones. In code and old notes "Still World" is Freeze; nothing the player reads says it.
+  stayed are the old ones. Older commits call Freeze by its first name, "Still World"; nothing says it now.
 - **The tree page** is `gui/TimeCompass`: a clock whose three hands are the branches. Its `lines()` tell `CompassLabels` where not to put a
   name.
 - **Tests:** `SecondsGameTests` drives every press with `NewHero`; a `FakePlayer` can't be teleported or ride. `HangingCutsGameTests`
@@ -179,7 +179,7 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
   tower stands 60 blocks up, clear of the test's own barrier walls).
 
 - **A boss driven from outside its own entity tick isn't stopped by stopping its tick.** The End's fight runs on the
-  server tick, so Still World froze the Dragon's picture while its fight went on moving and hitting. Ask
+  server tick, so Freeze froze the Dragon's picture while its fight went on moving and hitting. Ask
   `TemporalMobTime.advances(boss)` once at the top of such a fight's tick and run everything of the boss's on its own
   clock (`EndBattle.Encounter.bossTime`; the bosses skill's built-bosses has the pattern).
 
@@ -208,8 +208,8 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
   that is years long. A new freeze (a cryo cocoon that stores blows, a boss's
   time trap) is one more branch in `holder`, not a fourth copy of the storing code.
 - **Making a core move free for a while.** Still Point overrides Fold Space's `energyCost(context)`, `cooldownTicks(context)`
-  *and* `cooldownId(context)`: during a Still World the fold uses a cooldown id of its own that never starts, so a fold
-  made just before the Still World doesn't block the free ones. Count the uses where the move succeeds
+  *and* `cooldownId(context)`: during a Freeze the fold uses a cooldown id of its own that never starts, so a fold
+  made just before the Freeze doesn't block the free ones. Count the uses where the move succeeds
   (`SpaceTimeSkills.folded`), not in the cost check, which runs on failed presses too.
 - **Who comes along is one question.** Fold Space's Group Teleport (Shift, Level 3), Spatial Anchor's recall and Still
   World's Shift companion all ask `SpaceTimeService.takes(player, creature)`: friends by `StyleOps.isFriend` (so any
@@ -355,7 +355,7 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
   `TimeRewindEntities.forget` is called. `RewindContainerGameTests` holds it. Entity captures still save every entity
   in reach each sample: the largest remaining cost of an online time user.
 - **`TemporalMobTime.anyoneHeld()` comes before anything per mob.** `interval` is asked by every mob's tick
-  (`TimeSlowEvents`), `MobTimeSync` and every gifted mob; with no Still World, Between Seconds, Perception, Stasis or
+  (`TimeSlowEvents`), `MobTimeSync` and every gifted mob; with no Freeze, Between Seconds, Perception, Stasis or
   hold anywhere it answers 1 at once. A new way to hold a creature in time must add its own `isEmpty` check there, or
   creatures it holds will run at full speed. Likewise `TimeVeil.veiling()` before `TemporalMobTime.target` and `brain`.
 
@@ -387,7 +387,7 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
 [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md#bent-time) and the Perception bullets of
 [docs/superspeed.md](../../../docs/superspeed.md).
 
-- **One picture of time for the clients.** `TimeFlow.fields` gathers every field (Between Seconds, Still World,
+- **One picture of time for the clients.** `TimeFlow.fields` gathers every field (Between Seconds, Freeze,
   Perception, each service's `describe`) and `TimeFlow.style` names who moves faster than the world (field owners,
   sharing guests, speedsters at speed). `TimeFlowPayload` carries both, sent on change and once a second; fields are
   fixed where they began (see "area fields" below), so `sameAs` compares them whole and a walking caster resends
@@ -424,7 +424,7 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
   bright sky, and fades near the camera. A particle's clock starts due, or a blast in slowed time shows nothing for
   its first slowed tick.
 - **Photographs:** `tools/slowtime-preview.init.gradle` (`uitest/SlowTimePreview`, flag `heroes.preview.slowtime`)
-  shoots dust and rain, a traveller's blur, a creeper's slowed fuse and blast, shot wakes, Still World, the resume and a
+  shoots dust and rain, a traveller's blur, a creeper's slowed fuse and blast, shot wakes, Freeze, the resume and a
   speedster wading through Perception into `build/slowtime-preview/screenshots/`. It drives the real player with
   `keyUp`/`keySprint.setDown` and runs a side camera alongside with `TempestCamera.fix` each tick. Tests:
   `py -3 tools/test.py TimeFlowGameTests`.
@@ -432,7 +432,7 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
 ## Reusable patterns from area fields (December 2026)
 
 Server-wide time fields froze everyone on a server for one player's power (Trello 195). Since December 2026 Between
-Seconds, Still World and Perception fill a fixed column round the spot where they began (`fieldReach` AREA, 128
+Seconds, Freeze and Perception fill a fixed column round the spot where they began (`fieldReach` AREA, 128
 blocks; `SERVER` brings the old behaviour back). What the player sees: [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md#where-a-field-reaches).
 
 - **One reach question.** `TimeFlow.reaches(dim, center, radius, level, at)` (horizontal distance, any height; always
@@ -566,7 +566,7 @@ them the ability to join, they should have a clock under their feet." What the p
 - **Guns go through `TaczLink`** (`slowedTrigger`, `holdFuse`; see [weapons-and-dampener.md](../weapons-and-dampener.md)).
 - **The guest's clock rides the field picture.** `TimeFlowPayload.Mover` carries `host` (the traveller's entity id, -1
   for none), set by `TimeFlow.mover` only while the guest stands in that traveller's own field
-  (`TemporalSharing.host`: a touched or spared guest of Between Seconds or Still World, not a speedster's Perception
+  (`TemporalSharing.host`: a touched or spared guest of Between Seconds or Freeze, not a speedster's Perception
   guest). `client/effects/GuestClocks` keeps one clock per guest (built in over `BUILD` ticks, shrunk away over `GONE`
   where they last stood) and `TimeArt.guests` draws it as a set piece (the shared `face` primitive flat on the ground,
   plus a thin ring like the field's edge): shapes through `EffectShaders`, so it holds under a shader pack, and skipped
@@ -585,7 +585,7 @@ them the ability to join, they should have a clock under their feet." What the p
 - Tests: `SlowedMeleeGameTests` (a caught jump and swing in an area and server-wide; a firebender's and a cryokinetic's
   strikes and dodge waiting n times as long; a joiner striking at full pace), and `SlowedTimeBalanceGameTests` (bullets and arrows at both levels, the fuse, a caught sprint and sprint-jump
   driven through `aiStep`, a bow drawn over real ticks, the gun gap and a held second shot, a guest's clock gained, lost
-  on walking out and back, at the field's end and in Still World).
+  on walking out and back, at the field's end and in Freeze).
 
 ## Joining someone else's time with your own key (December 2026, 1.2)
 
@@ -605,19 +605,19 @@ such toggle existed on main (the guest's clock did: only an invitation brought a
 - **One question: which field holds this player.** `TimeFlow.holding(player)` (someone else's field reaching them whose
   owner they don't move with; stopped first, then the slowest) answers "may they join" and a runner's drag
   (`TimeFlow.drag` asked `stoppedAround`/`TimeSlowService.reaches`, which counted fields a guest moves freely in, so an
-  invited speedster was dragged at 0.4 in a Still World they were free in).
+  invited speedster was dragged at 0.4 in a Freeze they were free in).
 - **A frozen player's press must get through.** `PowerRules.canAct` refuses anyone `TimeStopService.isStopped`, so the
   join is asked in `AbilityUseService.activate` before that refusal, with `PowerRules.canActHeldInTime` (everything
   else `canAct` asks: dampened, Eclipse, cryo, downed). A new "you may press this while stopped" goes there too.
 - **Keys by id, Echoes by what they copy.** `TemporalSharing.timeKey` takes `time_slow`, `time_stop` and
   `superspeed_perception`; an Echo is read through `MimicryService.shown` (the copied definition) and `echoLock`, a
-  set's copied Perception by its own id. Shift skips the join (Shift + Still World still starts your own with a
+  set's copied Perception by its own id. Shift skips the join (Shift + Freeze still starts your own with a
   companion), and once joined only the key that joined lets go, so the other key can still cast its own field.
 - **Joined guests outlive their owner's bad moment.** Invited guests go when the owner can't act (`canAct(owner)`); a
   joiner stays while the field exists, because a field whose owner is frozen in a third field still slows whoever it
   reaches, and letting the joiner go would only catch them in it again.
 - **A borrowed field survived a stop it shouldn't have lost.** `MimicryService.isBorrowingConstructPower` asked
-  `canAct`, so an empath's borrowed Between Seconds ended the tick another traveller's Still World froze them (an
+  `canAct`, so an empath's borrowed Between Seconds ended the tick another traveller's Freeze froze them (an
   owner's, gated on `awakened`, didn't). It asks `canActHeldInTime` now. `TemporalSharing.include` asked `awakened`
   and so an empath couldn't invite anyone into a borrowed field; it asks `SpaceTimeService.wields`.
 - **Owners of game-test fields.** `TimeFlow.owner` falls back to each service's kept owner
@@ -626,7 +626,7 @@ such toggle existed on main (the guest's clock did: only an invitation brought a
 - **The note says how.** `TimeHeld.JOIN` (4) rides on the held state for a time user who `mayJoin`; `TimeHeldClient`
   adds `time.heroesevolved.held.join` to the note. Network version 189.
 - Tests: `TimeJoinGameTests` (an empath's borrowed field joined and let go, a frozen empath and speedster joining a
-  Still World, a borrowed field outlasting another's stop, two overlapping fields, two apart and walked between).
+  Freeze, a borrowed field outlasting another's stop, two overlapping fields, two apart and walked between).
 
 ## The Rewind dial and The Other You (Trello #200, December 2026)
 

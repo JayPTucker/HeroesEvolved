@@ -38,7 +38,7 @@ public final class TimeManipulationAbility implements Ability {
 
     private static final AbilityAction TIME_SLOW = new TimeSlowAction();
 
-    /** Freeze (Still World): no key of its own since Trello #271; Shift + H performs it, priced by its own row. */
+    /** Freeze: no key of its own since Trello #271; Shift + H performs it, priced by its own row. */
     private static final AbilityAction TIME_STOP = new TimeStopAction();
 
     private static final AbilityAction TRADE_PLACES = new TradePlacesAction();
@@ -223,8 +223,8 @@ public final class TimeManipulationAbility implements Ability {
     /**
      * H (Trello #271): one key for slowed and stopped time. A press slows time at the slowest speed the traveller has
      * (Slow 1/5 from Level 1, Slower 1/10 from 3, Slowest 1/20 from 5, an empath's by Set Level; the mouse wheel moves between them while it holds,
-     * {@link TimeSlowService#shift}); Shift + H from Level 6 is Freeze, Still World, always taking one companion touching
-     * you, at Still World's own price and recovery ({@link #balanceId}). Shift + H while slowed stops time outright;
+     * {@link TimeSlowService#shift}); Shift + H from Level 6 is Freeze, always taking one companion touching
+     * you, at Freeze's own price and recovery ({@link #balanceId}). Shift + H while slowed stops time outright;
      * H again lets time run on, whichever it is. The id stays {@code time_slow} so loadouts, ranks and configs match.
      */
     private static final class TimeSlowAction implements AbilityAction {
@@ -245,7 +245,7 @@ public final class TimeManipulationAbility implements Ability {
             return DEFINITION;
         }
 
-        /** Freeze is open from Still World's own tier (Level 6; an empath's Set Level 6). */
+        /** Freeze is open from its own tier (Level 6; an empath's Set Level 6). */
         private static boolean freezeOpen(AbilityUseContext context) {
             return TIME_STOP.definition().isUnlockedAt(openedTier(context));
         }
@@ -255,7 +255,7 @@ public final class TimeManipulationAbility implements Ability {
             return context.modifierHeld() && freezeOpen(context) && !TimeStopService.hasActiveField(context.player());
         }
 
-        /** A Freeze is priced as Still World always was: its row, its practice from Level 6, its rank, its recovery. */
+        /** A Freeze is priced as it always was: its row, its practice from Level 6, its rank, its recovery. */
         @Override
         public AbilityAction priced(AbilityUseContext context) {
             return freezing(context) ? TIME_STOP : this;
@@ -338,7 +338,7 @@ public final class TimeManipulationAbility implements Ability {
             com.jayptucker.heroesevolved.time.wayback.WayBack.release(context.player());
         }
 
-        /** Freeze: the slow gives way to Still World, which always takes one companion touching you. */
+        /** Freeze: the slow gives way to a stop, which always takes one companion touching you. */
         private static void freeze(ServerPlayer player, int tier) {
             TimeSlowService.stop(player);
             TimeStopService.hold(player, tier, true);

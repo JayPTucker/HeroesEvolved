@@ -319,7 +319,7 @@ public enum ArmPose {
     TELE_AWAKEN,
     /** Space-Time (time/TimeMotion): a hand reached at a point in space whose fingers close on it (Singularity); folded
      *  in for a step through space (Blink, the group fold); the blade's return across the body (the stopped finisher's
-     *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Still World, Between
+     *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Freeze, Between
      *  Seconds). */
     TIME_CRUSH, TIME_BLINK, TIME_STILL,
     /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought

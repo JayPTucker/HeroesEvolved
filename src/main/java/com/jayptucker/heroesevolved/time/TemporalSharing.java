@@ -48,7 +48,7 @@ public final class TemporalSharing {
     private static final Map<UUID, Joiner> JOINERS = new HashMap<>();
     /** A joiner, and the key they joined with (the same key lets go; their other time key does its own move). */
     private record Joiner(ServerPlayer player, String key) {}
-    /** The keys that join: Between Seconds, Still World and Perception (an Echo or a set's copy of one counts). */
+    /** The keys that join: Between Seconds, Freeze and Perception (an Echo or a set's copy of one counts). */
     private static final java.util.Set<String> TIME_KEYS = java.util.Set.of("time_slow", "time_stop",
             com.jayptucker.heroesevolved.expansion.AdvancedTechniques.PERCEPTION_ID);
 
@@ -93,7 +93,7 @@ public final class TemporalSharing {
         boolean speed = SpeedService.awakened(owner) && PlayerProgressionService.getLevel(owner) >= 4;
         boolean passive = speed && AdvancedTechniques.perceiving(owner) && player instanceof Mob mob
                 && !(mob instanceof Enemy) && mob.getTarget() == null;
-        // An empath holding a borrowed Between Seconds or Still World invites as its owner does.
+        // An empath holding a borrowed Between Seconds or Freeze invites as its owner does.
         if ((!SpaceTimeService.wields(owner) && !speed) || !active(owner) || !PowerRules.canAct(owner)
                 || !(player instanceof ServerPlayer) && !passive
                 || owner == player || !player.isAlive() || player.isSpectator() || owner.level() != player.level()
@@ -231,7 +231,7 @@ public final class TemporalSharing {
      * A press of an ability key, before anything refuses it (even a frozen player gets here): a time user's own slow or
      * stop joins the time that holds them, and, once joined, the same key lets go of it. True if the press was taken
      * for that; the key's own move then does nothing this press. With Shift ({@code shift}) a held player's key does its
-     * own move as ever (Shift + Still World still starts your own, taking a companion), and a joiner's other time key
+     * own move as ever (Shift + Freeze still starts your own, taking a companion), and a joiner's other time key
      * does its own move too. Joining costs nothing: the field's owner is paying for it.
      */
     public static boolean press(ServerPlayer player, java.util.function.Function<net.minecraft.resources.ResourceLocation,

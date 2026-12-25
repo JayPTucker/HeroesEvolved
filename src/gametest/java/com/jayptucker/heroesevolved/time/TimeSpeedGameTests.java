@@ -25,7 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 /**
  * Trello #271: Space-Time's slowed and stopped time are one key. H starts the slowest speed you have (Slow 1/5 from Level
  * 1, Slower 1/10 from 3, Slowest 1/20 from 5) and drains 3, 4 or 5 a second; the wheel moves between the speeds you have
- * and no further; Shift + H from Level 6 is Freeze (Still World), at its own price and recovery, always taking one
+ * and no further; Shift + H from Level 6 is Freeze, at its own price and recovery, always taking one
  * companion touching you; Shift + H while slowed stops time outright; H again lets time run. Z is the new Trade Places.
  */
 @GameTestHolder("heroesevolved")
@@ -131,8 +131,8 @@ public final class TimeSpeedGameTests {
             int price = AbilityUseService.chargedEnergy(p, ModAbilities.TIME_MANIPULATION_ID, key, shifted);
             var stopTuning = com.jayptucker.heroesevolved.ability.PowerBalance.tuning("time_stop");
             h.assertTrue(price == Math.round(stopTuning.energy() * com.jayptucker.heroesevolved.ability.PowerBalance.costScale()),
-                    "Freeze costs what Still World cost: " + price + " against " + stopTuning.energy());
-            // Its recovery and rank are Still World's too, decided before the press: once the field is up the press no
+                    "Freeze costs its own price: " + price + " against " + stopTuning.energy());
+            // Its recovery and rank are Freeze's too, decided before the press: once the field is up the press no
             // longer looks like a Freeze, and once took Between Seconds' two-second recovery and ranked it up instead.
             var still = key.priced(shifted);
             AbilityUseContext plain = new AbilityUseContext(p, ModAbilities.TIME_MANIPULATION_ID, PlayerProgressionService.getLevel(p), false);
@@ -140,7 +140,7 @@ public final class TimeSpeedGameTests {
             int slowRecovery = AbilityUseService.chargedCooldown(p, ModAbilities.TIME_MANIPULATION_ID, key, plain);
             int stillUses = com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, still);
             int slowUses = com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, key);
-            h.assertTrue(still != key && recovery > slowRecovery, "Still World recovers longer than Between Seconds: "
+            h.assertTrue(still != key && recovery > slowRecovery, "Freeze recovers longer than Between Seconds: "
                     + recovery + " against " + slowRecovery);
             double before = PlayerEnergyService.getStamina(p);
             h.assertTrue(press(p, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS && TimeStopService.hasActiveField(p)
@@ -148,16 +148,16 @@ public final class TimeSpeedGameTests {
             h.assertTrue(Math.abs(before - PlayerEnergyService.getStamina(p) - price) < 1e-6, "and pays Freeze's price");
             long left = CooldownService.getRemainingTicks(p, ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_stop"));
             h.assertTrue(left > slowRecovery && Math.abs(left - recovery) <= 2,
-                    "and waits Still World's recovery, " + recovery + " ticks, got " + left);
+                    "and waits Freeze's recovery, " + recovery + " ticks, got " + left);
             h.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, still) == stillUses + 1
                     && com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, key) == slowUses,
-                    "and ranks up Still World, not Between Seconds");
+                    "and ranks up Freeze, not Between Seconds");
             h.assertTrue(!TimeStopService.isStopped(villager) && TimeStopService.isStopped(husk),
                     "It always takes the one companion touching you; the husk across the room is still");
             ResourceLocation stop = ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_stop");
             ResourceLocation slow = ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_slow");
             h.assertTrue(CooldownService.isOnCooldown(p, stop) && !CooldownService.isOnCooldown(p, slow),
-                    "Freeze waits on Still World's recovery, not Between Seconds'");
+                    "Freeze waits on its own recovery, not Between Seconds'");
             h.assertTrue(press(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS && !TimeStopService.hasActiveField(p),
                     "H again lets time run on");
             h.assertTrue(press(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS && TimeSlowService.hasActiveField(p),
@@ -177,7 +177,7 @@ public final class TimeSpeedGameTests {
                     && TimeStopService.hasActiveField(p) && !TimeSlowService.hasActiveField(p), "Shift + H while slowed stops time outright");
             h.assertTrue(before - PlayerEnergyService.getStamina(p) >= 10, "and pays for the Freeze: " + (before - PlayerEnergyService.getStamina(p)));
             h.assertTrue(StaminaDrain.active(p, TimeStopService.DRAIN) && !StaminaDrain.active(p, TimeSlowService.DRAIN),
-                    "Still World's drain replaces the slow's");
+                    "Freeze's drain replaces the slow's");
             h.assertTrue(press(p, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS && !TimeStopService.hasActiveField(p),
                     "Shift + H while still lets time run on too");
             h.succeed();

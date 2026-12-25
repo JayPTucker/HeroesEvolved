@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Powers held for as long as you can pay for them. A drain takes {@code perSecond} stamina a little every
  * server tick. Past an empty bar a power over-exerts ({@link OverexertionService}): it keeps going on the body's
  * health until it is let go or the body gives out, and only then does the drain end and call {@code onEmpty}, which
- * ends the power. Upkeep started with {@code overexerts} false ends at an empty bar instead. Still World and Between
+ * ends the power. Upkeep started with {@code overexerts} false ends at an empty bar instead. Freeze and Between
  * Seconds use it: they last until the key is pressed again or the body gives out.
  *
  * <p>A drain that {@code holdsRecovery} stops stamina recovering while it runs (the world is stopped, and so

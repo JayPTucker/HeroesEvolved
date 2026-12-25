@@ -366,7 +366,7 @@ public final class AbilityUseService {
         MasteryService.awardEnergySpent(player, energySpent);
 
         int cooldownTicks = cooldownOf(player, powerId, priced, context);
-        // Using an ability is how it ranks up (the action that priced the press: a Freeze ranks Still World).
+        // Using an ability is how it ranks up (the action that priced the press: a Freeze ranks itself, not the slow).
         AbilityRanks.used(player, powerId, priced);
 
         // Zero means this action has no cooldown. Avoid storing a zero-tick

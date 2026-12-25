@@ -53,9 +53,9 @@ import java.util.function.Consumer;
 
 /**
  * Time fields kept to an area (Trello 195): Between Seconds seen from above with its edge laid over the land, its edge
- * from just inside and from outside, a small Still World watched from outside (the traveller seen as they are) and then
- * walked into (frozen on where you last saw them), a speedster's Perception, a blast held in Still World and the same
- * blast spreading slowly in Between Seconds beside a wall and two zombies, and rain hanging inside a Still World's edge
+ * from just inside and from outside, a small Freeze watched from outside (the traveller seen as they are) and then
+ * walked into (frozen on where you last saw them), a speedster's Perception, a blast held in Freeze and the same
+ * blast spreading slowly in Between Seconds beside a wall and two zombies, and rain hanging inside a Freeze's edge
  * while it falls outside (two frames compared). You have no power, so you see what everyone else sees. {@code ./gradlew runClient --init-script tools/areafield-preview.init.gradle}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -180,7 +180,7 @@ public final class AreaFieldPreview {
     /**
      * The ground under {@code dx, dz} from the centre, on the client (its chunk is loaded). Clients are sent only the
      * {@code WORLD_SURFACE} and {@code MOTION_BLOCKING} heightmaps, so this steps down from the latter through leaves,
-     * as the edge's own {@code TimeEffects.surface} does.
+     * as the edge's own {@code TimeFieldArt.surface} does.
      */
     private static Vec3 seen(Minecraft mc, double dx, double dz) {
         int x = (int) Math.floor(cx + dx), z = (int) Math.floor(cz + dz);
@@ -297,7 +297,7 @@ public final class AreaFieldPreview {
                     "outside the field, time runs as usual");
             case 14 -> { shot("3-slow-edge-from-outside"); waited = 10; }
             case 15 -> { firstPerson(); onServer(mc, p -> drop()); waited = 30; }
-            // ---- A small Still World (fieldRadius 24): from outside you watch the traveller move...
+            // ---- A small Freeze (fieldRadius 24): from outside you watch the traveller move...
             case 16 -> onServer(mc, p -> {
                 radius(24);
                 ServerLevel level = p.serverLevel();
@@ -315,7 +315,7 @@ public final class AreaFieldPreview {
             case 20 -> onServer(mc, p -> { Vec3 at = ground(p.serverLevel(), 3, 16); caster.moveTo(at.x, at.y, at.z, 0, 0); caster.setYHeadRot(0); });
             case 21 -> { waited = 30; }
             case 22 -> {
-                PreviewQuiet.check("AREA", !TimeVeilSees.frozen(mc), "outside Still World you are not held");
+                PreviewQuiet.check("AREA", !TimeVeilSees.frozen(mc), "outside Freeze you are not held");
                 PreviewQuiet.check("AREA", edgeStrokes(24) > 20, "the edge's wall stands where you can see it (" + edgeStrokes(24) + " strokes)");
             }
             case 23 -> { shot("4-stop-outsider-sees-traveller"); waited = 6; }
@@ -346,7 +346,7 @@ public final class AreaFieldPreview {
                 waited = 10;
             }
             case 37 -> { firstPerson(); onServer(mc, p -> drop()); waited = 20; }
-            // ---- A blast in a small Still World: it hangs as a fireball, a wall behind it and two husks beside it untouched.
+            // ---- A blast in a small Freeze: it hangs as a fireball, a wall behind it and two husks beside it untouched.
             case 38 -> onServer(mc, p -> {
                 radius(24);
                 ServerLevel level = p.serverLevel();
@@ -388,7 +388,7 @@ public final class AreaFieldPreview {
                 waited = 10;
             }
             case 50 -> { firstPerson(); onServer(mc, p -> { drop(); clearFoes(); }); waited = 40; }
-            // ---- Rain at the edge of a Still World, somewhere it rains: inside it hangs, outside it falls (two frames compared).
+            // ---- Rain at the edge of a Freeze, somewhere it rains: inside it hangs, outside it falls (two frames compared).
             case 51 -> onServer(mc, p -> {
                 ServerLevel level = p.serverLevel();
                 BlockPos wet = rainy(level);

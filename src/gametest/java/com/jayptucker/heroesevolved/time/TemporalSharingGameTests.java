@@ -121,7 +121,7 @@ public final class TemporalSharingGameTests {
     }
 
     /**
-     * Anyone a right-click can reach can be brought in, in Between Seconds and in Still World. The share once measured
+     * Anyone a right-click can reach can be brought in, in Between Seconds and in Freeze. The share once measured
      * feet to feet against the 3-block reach, so a click that landed on a player about three blocks off (their hitbox is
      * nearer than their feet) did nothing.
      */
@@ -139,11 +139,11 @@ public final class TemporalSharingGameTests {
                     boolean click = owner.canInteractWithEntity(guest.getBoundingBox(), 1.0);
                     var event = new PlayerInteractEvent.EntityInteract(owner, InteractionHand.MAIN_HAND, guest);
                     if (click) NeoForge.EVENT_BUS.post(event);
-                    h.assertTrue(event.isCanceled() == click, (still ? "Still World" : "Between Seconds") + ": a click at "
+                    h.assertTrue(event.isCanceled() == click, (still ? "Freeze" : "Between Seconds") + ": a click at "
                             + x + " blocks " + (click ? "reaches them, so it must bring them in" : "can't land"));
                     in |= click;
                 }
-                h.assertTrue(in && TemporalSharing.shared(guest), (still ? "Still World" : "Between Seconds") + " shares its time");
+                h.assertTrue(in && TemporalSharing.shared(guest), (still ? "Freeze" : "Between Seconds") + " shares its time");
                 h.assertTrue(still ? !TimeStopService.isStopped(guest) : PlayerTimeSlow.rate(guest) == 1,
                         "and the guest moves freely in it");
             }

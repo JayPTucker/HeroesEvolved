@@ -32,7 +32,7 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class StaminaGameTests {
-    /** A traveller at {@code tier}, in the player list (Still World looks its owner up there), on a stone floor. */
+    /** A traveller at {@code tier}, in the player list (Freeze looks its owner up there), on a stone floor. */
     private static ServerPlayer traveller(GameTestHelper h, int tier) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "stamina-test")) {
             @Override public void teleportTo(double x, double y, double z) { super.teleportTo(x, y, z); absMoveTo(x, y, z, getYRot(), getXRot()); }
@@ -86,9 +86,9 @@ public final class StaminaGameTests {
         var p = traveller(h, 5);
         try {
             spendTo(p, 60);
-            // Still World is Freeze, Shift + H, since Trello #271 (the third key is Trade Places now).
+            // Freeze is Shift + H, since Trello #271 (the third key is Trade Places now).
             var result = AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, true);
-            h.assertTrue(result == AbilityUseResult.SUCCESS && TimeStopService.hasActiveField(p), "Still World should start, got " + result);
+            h.assertTrue(result == AbilityUseResult.SUCCESS && TimeStopService.hasActiveField(p), "Freeze should start, got " + result);
             double afterStart = PlayerEnergyService.getStamina(p);
             double rate = TimeStopService.drainPerSecond(5);
             h.assertTrue(Math.abs(rate - 8) < .01, "Level 15 holds time for 8 stamina a second, got " + rate);
@@ -96,7 +96,7 @@ public final class StaminaGameTests {
             h.runAfterDelay(40, () -> {
                 try {
                     double spent = afterStart - PlayerEnergyService.getStamina(p);
-                    h.assertTrue(TimeStopService.hasActiveField(p), "Still World should still hold after two seconds");
+                    h.assertTrue(TimeStopService.hasActiveField(p), "Freeze should still hold after two seconds");
                     h.assertTrue(spent > 12 && spent < 20, "Two seconds should take about 16, took " + spent);
                 } catch (RuntimeException e) { done(p); throw e; }
             });
@@ -105,13 +105,13 @@ public final class StaminaGameTests {
                 try {
                     h.assertTrue(PlayerEnergyService.getStamina(p) < 1, "It spent the bar");
                     h.assertTrue(TimeStopService.hasActiveField(p) && OverexertionService.straining(p),
-                            "Past an empty bar Still World over-exerts rather than ending");
+                            "Past an empty bar Freeze over-exerts rather than ending");
                     OverexertionService.collapse(p);
                 } catch (RuntimeException e) { done(p); throw e; }
             });
             h.runAfterDelay(202, () -> {
                 try {
-                    h.assertTrue(!TimeStopService.hasActiveField(p), "Still World ends when the body gives out");
+                    h.assertTrue(!TimeStopService.hasActiveField(p), "Freeze ends when the body gives out");
                     h.assertTrue(!StaminaDrain.active(p, TimeStopService.DRAIN), "The drain ends with it");
                     h.succeed();
                 } finally { done(p); }
@@ -124,7 +124,7 @@ public final class StaminaGameTests {
         var p = traveller(h, 5);
         try {
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS
-                    && TimeStopService.hasActiveField(p), "Shift + H starts Still World");
+                    && TimeStopService.hasActiveField(p), "Shift + H starts Freeze");
             h.runAfterDelay(10, () -> {
                 try {
                     double before = PlayerEnergyService.getStamina(p);

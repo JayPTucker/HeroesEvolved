@@ -88,7 +88,7 @@ public final class TimeGeometry {
      * {@code SPEED_INTERVALS[i]}; the speed opens at Power Level {@code SPEED_LEVELS[i]} and drains
      * {@code SPEED_DRAINS[i]} stamina a second (before the server's cost scale; the table's {@code time_slow} drain is the
      * Slowest's, and the others scale from it). H starts at the slowest you have; the mouse wheel moves between them
-     * while the field is up. Freeze (Still World) is Shift + H from {@code time_stop}'s tier (Level 6).
+     * while the field is up. Freeze is Shift + H from {@code time_stop}'s tier (Level 6).
      */
     public static final int[] SPEED_INTERVALS = {5, 10, 20}, SPEED_LEVELS = {1, 3, 5};
 

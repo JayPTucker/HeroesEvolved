@@ -306,7 +306,7 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
   check only asks that the link loaded; `py -3 tools/modpack-check.py "<instance>" --ragdoll-time` checks the ragdolls
   themselves on a superflat world with a Space-Time player and nothing else (about two minutes, against a normal
   world's generation; the user asked for it, December 2026). It hangs a playerless ragdoll
-  (`RagdollAPI.spawnPlayerless`) nine blocks up and fails unless it holds still in Still World, falls in Between
+  (`RagdollAPI.spawnPlayerless`) nine blocks up and fails unless it holds still in Freeze, falls in Between
   Seconds with 1/interval² of its free acceleration (1/411 measured against 1/400 at 1 in 20), and falls freely after
   (`ClientModsCheck.ragdollTime`). Measure the torso's speed (`currentVelocity`, blocks a tick), not its height: the
   body turns slowly about its centre, and the torso "rose" 0.17 blocks while the ragdoll fell. Two traps from its

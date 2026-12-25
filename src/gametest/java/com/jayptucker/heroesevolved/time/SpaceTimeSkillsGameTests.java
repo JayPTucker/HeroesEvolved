@@ -77,9 +77,9 @@ public final class SpaceTimeSkillsGameTests {
         var context = new AbilityUseContext(p, ModAbilities.TIME_MANIPULATION_ID, 5, false);
         try {
             int cost = fold.energyCost(context);
-            h.assertTrue(cost > 0, "Fold Space costs stamina outside a Still World");
+            h.assertTrue(cost > 0, "Fold Space costs stamina outside a Freeze");
             TimeStopService.start(p, 5);
-            h.assertTrue(fold.energyCost(context) == 0 && fold.cooldownTicks(context) == 0, "Inside your Still World, folds are free");
+            h.assertTrue(fold.energyCost(context) == 0 && fold.cooldownTicks(context) == 0, "Inside your Freeze, folds are free");
             h.assertTrue(!fold.cooldownId(context).equals(fold.definition().id()), "Free folds keep a cooldown of their own");
             for (int i = 0; i < SpaceTimeSkills.FREE_FOLDS; i++) SpaceTimeSkills.folded(p, p.position(), p.position(), true, java.util.List.of());
             h.assertTrue(fold.energyCost(context) == cost, "Only three folds are free");

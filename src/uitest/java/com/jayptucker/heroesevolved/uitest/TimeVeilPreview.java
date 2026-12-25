@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Moving faster than time, as an ordinary player sees it: a speedster's Perception and a traveller's Still World leave
+ * Moving faster than time, as an ordinary player sees it: a speedster's Perception and a traveller's Freeze leave
  * a frozen stand-in, then the stand-in vanishes (or the caster is simply back on the spot). You have no power, so you
  * see what everyone else sees.
  */
@@ -152,7 +152,7 @@ public final class TimeVeilPreview {
             case 244 -> onServer(mc, p -> step(900, 6));
             case 250 -> onServer(mc, p -> AdvancedTechniques.endPerception(caster));
             case 253 -> shot("5-perception-home");
-            // ---- A traveller's Still World: frozen to you, and when time resumes they are elsewhere.
+            // ---- A traveller's Freeze: frozen to you, and when time resumes they are elsewhere.
             case 262 -> onServer(mc, p -> { drop(); caster = second(p, ModAbilities.TIME_MANIPULATION_ID, 900, 6, "Traveller"); });
             case 272 -> onServer(mc, p -> TimeStopService.start(caster, 5));
             case 278 -> onServer(mc, p -> step(894, 9));
