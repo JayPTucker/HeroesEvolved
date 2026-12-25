@@ -45,7 +45,8 @@ import java.util.function.Consumer;
  * first town's general store with Claire's name on its sign, so she'd know which door. He is only here in a world whose
  * Peter went into the hole ({@link PeterData#crossed}); in any other the same shop is an ordinary one with somebody else in it
  * ({@code town/Shops}). Behind his counter by day, on the bench outside at dusk (you can sit with him), and away at night.
- * What he sells is {@link PeterShop}'s; how they meet is {@link PeterScene}'s. A story actor: nothing can hurt him.
+ * What he sells is {@link PeterShop}'s; how they meet is {@link PeterScene}'s; what he knows of this world is {@link PeterLand}'s. A story
+ * actor: nothing can hurt him.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class OldPeter {
@@ -251,9 +252,20 @@ public final class OldPeter {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator() || lent || Dialogue.of(p) != null) return;
-        if (Dialogue.with(who) != null) { p.displayClientMessage(Component.literal("Peter is talking to someone else."), true); return; }
+        Dialogue.Talk talk = Dialogue.with(who);
+        if (talk != null) {
+            // Whoever fell comes in on it and hears the rest, instead of waiting for their turn behind six others.
+            if (!PeterShop.friend(p, false) || !PeterShop.friend(talk.player, false) || !Dialogue.join(talk, p)) p.displayClientMessage(Component.literal("Peter is talking to someone else."), true);
+            return;
+        }
         who.pose(who.isPassenger() ? Pose.IDLE : Pose.TALK);
         Dialogue.start(p, who, who.speakerName(), who.voice(), script(p, who), () -> { if (who.isAlive()) who.pose(Pose.IDLE); });
+    }
+
+    /** Who leads the talk he is having, if {@code p} has handed it on; {@code p} if not. */
+    static ServerPlayer leads(ServerPlayer p, StoryActorEntity him) {
+        Dialogue.Talk talk = Dialogue.with(him);
+        return talk == null ? p : talk.player;
     }
 
     static Dialogue.Script script(ServerPlayer p, StoryActorEntity him) {
@@ -279,6 +291,7 @@ public final class OldPeter {
             menu(s, p, him, him.isPassenger() ? "I've been looking at the wrong bit of sky for an hour. ...Is she home? No. Sit down a minute." : "Have you found her? ...No. What do you need for it?", new HashSet<>());
             return s;
         }
+        if (d.flag("peter:asks:" + p.getUUID(), true)) s.say("And ask me things. What's out there, what's in the ground, what you can make of it. It took me forty-one years to find out, and it'll take you ten minutes.");
         menu(s, p, him, him.isPassenger() ? "Sit down, if you like. You can see where it isn't, from here. It's just past the water tower." : "What do you need? Don't say nothing. Everybody needs string.", new HashSet<>());
         return s;
     }
@@ -301,7 +314,7 @@ public final class OldPeter {
                                 .say("I said I'd take care of her.")
                                 .say("...Wait there. I went up to the house, after he'd gone. The door was open. This was on the kitchen table.")
                                 .say("Twenty years I've known him, and every time I asked, there was no downstairs. Read that.")
-                                .say("I've been over his floor on my hands and knees. I can't find the way down. You keep it.", () -> Notebook.give(p))
+                                .say("I've been over his floor on my hands and knees. I can't find the way down. You keep it.", () -> Notebook.give(leads(p, him)))
                                 .then(() -> { if (RebornData.get(server).flag(Aftermath.TOLD, true)) server.getPlayerList().getPlayers().forEach(Reborn::tell); })))),
                 Dialogue.option("Not yet.", then -> then.say("All right. There's no hurry. I'm not going anywhere.")));
     }
@@ -322,10 +335,12 @@ public final class OldPeter {
         MinecraftServer server = p.server;
         List<Dialogue.Option> options = new ArrayList<>();
         if (!him.isPassenger()) {
-            options.add(Dialogue.option("[See what he has]", then -> then.then(() -> server.execute(() -> PeterShop.open(p)))));
-            if (PeterShop.owed(p)) options.add(Dialogue.option("[The shelf by the window]", then -> window(then, p, him, asked)));
+            options.add(Dialogue.option("[See what he has]", then -> { ServerPlayer looks = leads(p, him); then.then(() -> server.execute(() -> PeterShop.open(looks))); }));
+            if (PeterShop.owed(p)) options.add(Dialogue.option("[The shelf by the window]", then -> window(then, leads(p, him), him, asked)));
         }
-        Consumer<Dialogue.Script> back = then -> menu(then, p, him, "What else?", asked);
+        // (Another of them may be asking by then: what he has for somebody is for whoever that is.)
+        Consumer<Dialogue.Script> back = then -> menu(then, leads(p, him), him, "What else?", asked);
+        options.add(Dialogue.option("Tell me about this place.", then -> PeterLand.ask(then, p, him, back)));
         if (RebornData.get(server).flag(Reborn.TOLD_PETER) && Reborn.at(server, Beat.VISITED)) topic(options, asked, back, "What did Lily say?", then ->
                 then.say("She promised me she won't go. She looked me in the eye and promised. ...I used to look at people like that."));
         topic(options, asked, back, "Where do you think Claire is?", then -> {
@@ -333,7 +348,7 @@ public final class OldPeter {
             then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");
         });
         if (RebornData.get(server).flag(Aftermath.TOLD) && !Notebook.has(p)) topic(options, asked, back, "Can I see his notebook?", then ->
-                then.say("I've copied it out, one for each of you. Twenty years selling paper, and I've finally used some.", () -> Notebook.give(p)));
+                then.say("I've copied it out, one for each of you. Twenty years selling paper, and I've finally used some.", () -> Notebook.give(leads(p, him))));
         if (RebornData.get(server).flag(Aftermath.TOLD)) topic(options, asked, back, "What do you think is down there?", then -> {
             then.say("Whatever he wanted a drop of my blood for. I said no. I've been asked for it before, by better liars.");
             then.say("But he wrote down that he knows what to do about the sun. And he's not here to ask. So when he comes home, we ask him.");
@@ -366,7 +381,7 @@ public final class OldPeter {
         List<Dialogue.Option> options = new ArrayList<>();
         for (ItemStack stack : PeterShop.shelf(p.serverLevel())) {
             String name = stack.getHoverName().getString() + (stack.getCount() > 1 ? " x" + stack.getCount() : "");
-            options.add(Dialogue.option(name, then -> then.then(() -> PeterShop.took(p, stack.copy())).say("Good choice. I'd have picked that one. I'd have picked all of them, that's why it's a shelf.")));
+            options.add(Dialogue.option(name, then -> then.then(() -> PeterShop.took(leads(p, him), stack.copy())).say("Good choice. I'd have picked that one. I'd have picked all of them, that's why it's a shelf.")));
         }
         options.add(Dialogue.option("I'll think about it.", then -> menu(then, p, him, "It'll keep. What else?", asked)));
         s.ask("One each. What fell in the last few years, and nobody came for. Which?", null, options.toArray(Dialogue.Option[]::new));
