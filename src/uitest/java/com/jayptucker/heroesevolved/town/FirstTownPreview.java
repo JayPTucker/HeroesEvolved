@@ -473,11 +473,22 @@ public final class FirstTownPreview {
         picks("p-peter-13-to-wear", "Something to wear");
         picks("p-peter-13b-to-fight-with", "Something to fight with");
         picks("p-peter-13c-the-hammer", "");
+        picks("p-peter-13d-when-hurt", "", "", "Something for when I'm hurt");
+        picks("p-peter-13e-the-pod", "", "");
+        picks("p-peter-13f-the-machines", "", "What do the machines run on?", "");
         step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.holds(p, "launch_pad"); return true; });
         SCRIPT.add(20);
         step(p -> { RebornStage.toPeter(p); return RebornStage.until(p, "What do you need"); });
         picks("p-peter-14-show-him", "Tell me about this place.");
         picks("p-peter-15-shown", "[Show him");
+        // Everybody knows what is coming now, and somebody has Hiro's sword with them, what is left of it.
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); com.jayptucker.heroesevolved.flare.FlareWatch.found(p.getServer(), java.util.List.of(p), java.util.Set.of(), false); RebornStage.holds(p, "hiro_sword_shards"); return true; });
+        SCRIPT.add(20);
+        step(p -> { RebornStage.toPeter(p); return RebornStage.until(p, "What do you need"); });
+        picks("p-peter-16-hiros", "Tell me about this place.", "[Show him");
+        picks("p-peter-17-what-to-know-now", "", "What do I need to know?");
+        picks("p-peter-18-out-in-that-sun", "How do I go out in that sun?");
+        picks("p-peter-19-the-dark", "", "", "", "When does the sun go dark?", "");
         step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); return true; });
     }
     /** Picks each of these in turn ("" clicks on), and photographs what comes of the last once it has typed out. */
