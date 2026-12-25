@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Act;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Kind;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.gifted.MobMoves;
+import com.jayptucker.heroesevolved.newworld.ThroneGeometry;
 import com.jayptucker.heroesevolved.reborn.ShipGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
@@ -157,8 +158,11 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
 
     // ------------------------------------------------------------------ the poses
 
-    /** A pose: angles in radians, {@code drop} in pixels. Torso and head turn on x (down), y (side) and z (tilt). */
-    private static final int TX = 0, TY = 1, TZ = 2, HX = 3, HZ = 4, RX = 5, RY = 6, RZ = 7, RF = 8, LX = 9, LY = 10, LZ = 11, LF = 12, RL = 13, RK = 14, LL = 15, LK = 16, JAW = 17, DROP = 18, SPREAD = 19, SIZE = 20;
+    /**
+     * A pose: angles in radians, {@code drop} in pixels. Torso and head turn on x (down), y (side) and z (tilt). LEAN tips the
+     * whole body from its feet; KNEES turns them out, for legs held out in front (SPREAD opens legs that stand).
+     */
+    private static final int TX = 0, TY = 1, TZ = 2, HX = 3, HZ = 4, RX = 5, RY = 6, RZ = 7, RF = 8, LX = 9, LY = 10, LZ = 11, LF = 12, RL = 13, RK = 14, LL = 15, LK = 16, JAW = 17, DROP = 18, SPREAD = 19, LEAN = 20, KNEES = 21, SIZE = 22;
     private static float[] p(double... v) { float[] f = new float[SIZE]; for (int i = 0; i < v.length; i++) f[i] = (float) v[i]; return f; }
 
     // Named still poses, in the order above.
@@ -195,7 +199,19 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
             GLASS = p(.2, 0, 0, .15, 0, -1.25, .1, .1, -.45, -1.25, -.1, -.1, -.45, -.15, .2, .1, .15, 0, .6, .05),
             // Hands behind her, closed on the rim of the wheel in her back. And one of them lifted off it, pointing without looking.
             AT_WHEEL = p(.1, 0, 0, .16, 0, .78, 0, .62, -1.35, .78, 0, -.62, -1.35, .05, .04, -.05, .06, 0, .3, .04),
-            ONE_HAND = p(.06, .06, -.04, .1, .08, .78, 0, .62, -1.35, -.5, 0, -1.5, -.18, .05, .04, -.05, .06, 0, .3, .04);
+            ONE_HAND = p(.06, .06, -.04, .1, .08, .78, 0, .62, -1.35, -.5, 0, -1.5, -.18, .05, .04, -.05, .06, 0, .3, .04),
+            // Running for its life, legs apart (stride()): one arm held in against its side, the other going.
+            RUNNING = p(.1, 0, 0, -.12, 0, -.35, .1, .22, -1.5, .1, 0, -.3, -1.15, 0, 0, 0, 0, .35, 0, 0, .17),
+            // Its heels out in front of it and its arms anywhere; down on one knee, a hand on the floor; its head and that hand up; that
+            // arm flung back the way it came; and leaning in, the hand held out.
+            SKIDS = p(.38, .18, 0, -.2, 0, -.62, .45, .76, -1.21, 1.23, .09, -1.52, -1.58, -.5, .02, .15, 1, .5, 5.6, 0, -.2),
+            BENT = p(.78, .1, 0, .25, 0, -.28, 0, .1, -1.44, -.17, 0, -.86, -2.4, .12, 1.5, -1.5, 1.5, .4, 12.6),
+            SIR = p(.28, -.1, 0, -.05, 0, -.43, .14, 0, -2.11, -.6, .37, -.75, -1.75, .12, 1.5, -1.5, 1.5, 0, 12.6),
+            BACK_THERE = p(.2, -.5, 0, -.05, 0, 1.46, -.14, 1.32, -.05, -1.04, .66, -.39, -1.03, .12, 1.5, -1.5, 1.5, 0, 12.6),
+            HERE = p(.55, .12, 0, -.1, 0, -1.25, .27, 1.26, -1.03, -.38, .11, -.79, -2.14, .12, 1.5, -1.5, 1.5, 0, 12.6),
+            // In the seat (ThroneGeometry.KING; the arms lie along its arms, solved against the ship's own drawing): at rest, and leaning out of it.
+            ENTHRONED = p(-.08, 0, 0, .06, 0, -.92, -.01, .95, -.44, -.8, 0, -.95, -.64, -1.4, 1.3, -1.33, 1.02, 0, 10.9, 0, 0, .2),
+            LEANS_OUT = p(.34, .1, 0, -.05, 0, -.97, .18, 1.62, -.69, -.5, -.16, -1.55, -1.07, -1.4, 1.3, -1.33, 1.02, 0, 10.9, 0, 0, .2);
 
     /** The pose {@code t} ticks into a list of (tick, pose): eased between each. */
     private static float[] keys(float t, Object... row) {
@@ -259,9 +275,66 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
                 m[HZ] += Mth.sin(age * .03F) * .05F;
                 yield m;
             }
+            case RUNS_IN -> runsIn(t, age);
+            case ENTHRONED -> enthroned(t, age);
             case DYING -> { float[] m = keys(t, 0, REEL_A, 10, REEL_B, 24, KNEEL, 400, KNEEL); m[TZ] += Mth.sin(age * 1.7F) * .02F * Mth.clamp(t / 60, 0, 1); yield m; }
         };
     }
+
+    /** One leg through a stride, {thigh, knee}: it lands ahead at 0, is under it at .18, leaves the floor behind at .36, and folds and comes through. */
+    private static final float[][] THIGH = {{0, -.78F}, {.18F, -.18F}, {.36F, .52F}, {.52F, .3F}, {.72F, -.72F}, {.88F, -1.02F}},
+            KNEE = {{0, .3F}, {.18F, .34F}, {.36F, .42F}, {.52F, 1.45F}, {.72F, 1.55F}, {.88F, .62F}};
+    /** Smoothly round a ring of (place, value) keys, {@code u} of the way round. */
+    private static float round(float[][] ring, float u) {
+        u = Mth.positiveModulo(u, 1);
+        int n = ring.length, i = 0;
+        while (i + 1 < n && ring[i + 1][0] <= u) i++;
+        float[] a = ring[i], b = ring[(i + 1) % n], before = ring[(i + n - 1) % n], after = ring[(i + 2) % n];
+        float at = a[0], to = i + 1 < n ? b[0] : 1, from = i > 0 ? before[0] : before[0] - 1, on = after[0] + (i + 2 < n ? 0 : 1), wide = to - at, k = (u - at) / wide;
+        float in = (b[1] - before[1]) / (to - from) * wide, out = (after[1] - a[1]) / (on - at) * wide, k2 = k * k, k3 = k2 * k;
+        return (2 * k3 - 3 * k2 + 1) * a[1] + (k3 - 2 * k2 + k) * in + (3 * k2 - 2 * k3) * b[1] + (k3 - k2) * out;
+    }
+
+    /** With news for the First ({@link ThroneGeometry}, whose ticks these are): in at a dead run, heels out, down on one knee, and it gets the words out between breaths. */
+    private static float[] runsIn(float t, float age) {
+        // Its feet by how far it has come, so they stay where they land.
+        float u = (float) (ThroneGeometry.run(t) / ThroneGeometry.STRIDE), swing = Mth.cos(u * Mth.TWO_PI);
+        float[] run = RUNNING.clone();
+        run[RL] = round(THIGH, u); run[RK] = round(KNEE, u);
+        run[LL] = round(THIGH, u + .5F); run[LK] = round(KNEE, u + .5F);
+        run[DROP] = 1.3F - 1.3F * Mth.cos(Mth.TWO_PI * (2 * u - .28F));
+        run[TY] = -.2F * swing; run[TZ] = .05F * Mth.sin(u * Mth.TWO_PI);
+        run[RX] += .4F * swing; run[RF] -= .15F * swing;
+        run[LX] -= .95F * swing; run[LF] += .35F * swing;
+        float[] m = t < ThroneGeometry.BRAKES ? run : keys(t, ThroneGeometry.BRAKES, run, ThroneGeometry.BRAKES + 4, SKIDS, ThroneGeometry.STOPS - 2, SKIDS, ThroneGeometry.KNEELS, BENT,
+                ThroneGeometry.SAYS - 4, BENT, ThroneGeometry.SAYS + 1, SIR, ThroneGeometry.SAYS + 11, SIR, ThroneGeometry.SAYS + 16, BACK_THERE, ThroneGeometry.SAYS + 35, BACK_THERE,
+                ThroneGeometry.SAYS + 42, HERE, 2_000, HERE);
+        // Out of breath: quick and all of it at first, and it never quite gets it back.
+        float out = Mth.clamp((t - ThroneGeometry.STOPS) / 6, 0, 1), blown = out * Mth.clamp(1.25F - (t - ThroneGeometry.STOPS) / 110, .45F, 1), breath = Mth.sin(age * .62F);
+        m[TX] += breath * .075F * blown; m[HX] -= breath * .05F * blown;
+        m[RX] += breath * .04F * blown; m[LX] -= breath * .05F * blown;
+        m[TZ] += Mth.sin(age * .17F) * .03F * out;
+        m[JAW] = Math.max(Math.max(m[JAW], ThroneGeometry.mouth(ThroneGeometry.RUNNER_LINE, t - ThroneGeometry.SAYS)), (.22F - .16F * breath) * blown);
+        return m;
+    }
+
+    /** The First where it sits, hearing them out and then answering: nothing moves but its head, and then all of it leans out at them. */
+    private static float[] enthroned(float t, float age) {
+        float said = t - ThroneGeometry.ANSWERS;
+        // The first two words cost it nothing. It comes forward on the rest.
+        float[] m = keys(said, 9, ENTHRONED, 30, LEANS_OUT, 2_000, LEANS_OUT);
+        float still = 1 - Mth.clamp((said - 9) / 20, 0, 1);
+        m[TX] += Mth.sin(age * .055F) * .014F;
+        m[HZ] += .16F * still * smooth((t - ThroneGeometry.SHOT_B) / 30);
+        // Its head comes up as they say it, and drives each part of what it says.
+        m[HX] += .1F * still - .16F * smooth((t - ThroneGeometry.SAYS - 12) / 14) * still;
+        m[HX] += .09F * bump(said, 0, 9) + .07F * bump(said, 15, 27) + .1F * bump(said, 38, 54);
+        m[HZ] += .1F * bump(said, 14, 40);
+        m[JAW] = ThroneGeometry.mouth(ThroneGeometry.KING_LINE, said);
+        return m;
+    }
+    /** Up from 0 and back over {@code from} to {@code to}. */
+    private static float bump(float t, float from, float to) { return Mth.sin(Mth.clamp((t - from) / (to - from), 0, 1) * Mth.PI); }
 
     /** Winding up a power it was given, letting it go, or with the power gone out of it: as an illager's arms do (mixin/IllagerCastPoseMixin). */
     private static void gifted(EndbornEntity e, float[] m, float age) {
@@ -321,7 +394,7 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         float[] a = act(e, act, held, age);
         if (a != null) {
             float legs = switch (act) { case HOLD, BEARING -> 1 - amount; default -> 1; };
-            float in = act == Act.SPENT || act == Act.THROW || act == Act.HOLD ? 1 : smooth(held / 2.5F);
+            float in = act == Act.SPENT || act == Act.THROW || act == Act.HOLD || act == Act.RUNS_IN || act == Act.ENTHRONED ? 1 : smooth(held / 2.5F);
             if (act == Act.WATCH || act == Act.HANDS || act == Act.CRADLE || act == Act.PART) legs = 1 - amount;
             for (int i = 0; i < SIZE; i++) m[i] = Mth.lerp(i >= RL && i <= LK || i == DROP ? in * legs : in, m[i], a[i]);
         } else if (e.isAggressive() || e.getTarget() != null) m[JAW] += .15F;
@@ -335,9 +408,10 @@ public final class EndbornModel extends HierarchicalModel<EndbornEntity> impleme
         jaw.xRot = m[JAW] * .6F;
         rightArm.xRot = m[RX]; rightArm.yRot = m[RY]; rightArm.zRot = m[RZ]; rightFore.xRot = m[RF];
         leftArm.xRot = m[LX]; leftArm.yRot = m[LY]; leftArm.zRot = m[LZ]; leftFore.xRot = m[LF];
-        rightLeg.xRot = m[RL]; rightShin.xRot = m[RK]; rightLeg.zRot = m[SPREAD];
-        leftLeg.xRot = m[LL]; leftShin.xRot = m[LK]; leftLeg.zRot = -m[SPREAD];
+        rightLeg.xRot = m[RL]; rightShin.xRot = m[RK]; rightLeg.yRot = m[KNEES]; rightLeg.zRot = m[SPREAD];
+        leftLeg.xRot = m[LL]; leftShin.xRot = m[LK]; leftLeg.yRot = -m[KNEES]; leftLeg.zRot = -m[SPREAD];
         whole.y = 24 + m[DROP];
+        whole.xRot = m[LEAN];
         if (heavy) torso.y = hip;
         if (wheel != null) {
             float turn = switch (act) {

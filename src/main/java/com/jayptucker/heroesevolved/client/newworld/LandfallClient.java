@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * land ({@link #eyes}); then you fall out of that sky wrapped in the
  * hole's light ({@code client/effects/setpiece/LandfallArt}), filmed from over your shoulder with the land rushing up,
  * then from the ground as you come down on it; the strike's flash; the crater from where the camera stands, you sprawled
- * in it; the volume's title, from above ({@link VolumeTitle}); then black, and you come round in your own eyes, lying there ({@code client/DazeView}: out cold, two tries at
+ * in it; the volume's title, from above ({@link VolumeTitle}); the news reaching the Endborn, a long way off ({@link ThroneFilm}); then black, and you come round in your own eyes, lying there ({@code client/DazeView}: out cold, two tries at
  * opening your eyes, slow blurred blinks at the sky, then up). You are held still until then. Its clock is this client's
  * own ticks.
  */
@@ -49,6 +49,9 @@ public final class LandfallClient {
     private static @Nullable CameraType before;
     /** Whether the volume's title comes between the strike's film and the daze; and whether it is all there is (a showing of it). */
     private static boolean titled, alone;
+    /** How long the scene after it is given (0 without one): less than its whole length once it has been skipped. And whether it has begun. */
+    private static int throne;
+    private static boolean throned;
     /** Whether the daze has taken over from the film's black (it is never black again after). */
     private static boolean cameRound;
     /** The ground camera, chosen once as the camera cuts to it. */
@@ -96,13 +99,15 @@ public final class LandfallClient {
     public static float @Nullable [] arms(float partial) { return eyes(partial) < 0 ? null : new float[]{sway(partial), raised(partial)}; }
 
     /** The server's word about player {@code who}. */
-    public static void heard(int who, int what, Vec3 at) {
+    public static void heard(int who, int what, Vec3 at, int then) {
         Minecraft mc = Minecraft.getInstance();
         boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.LOADING;
         if (falls && mc.level != null) FALLERS.put(who, new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), at));
         else FALLERS.remove(who);
         if (mc.player == null || who != mc.player.getId()) return;
         if (falls) {
+            ThroneFilm.end();
+            throne = 0;
             stage = Stage.FALLING;
             aim = at;
             ticks = 0;
@@ -125,18 +130,37 @@ public final class LandfallClient {
             since = 0;
             titled = what == LandfallPayload.TITLED;
             alone = false;
+            throne(then);
             if (ground == null) ground = groundCamera(mc, at);
-        } else if (what == LandfallPayload.TITLE) {
+        } else if (what == LandfallPayload.TITLE || what == LandfallPayload.THRONE) {
             stage = Stage.STRUCK;
             struckAt = at;
             since = NewWorldGeometry.AFTER;
             ticks = 0;
             eyes = -1;
-            titled = alone = true;
+            titled = what == LandfallPayload.TITLE;
+            alone = true;
             woke = cameRound = false;
+            throne(then);
             if (before == null) before = mc.options.getCameraType();
             if (ground == null) ground = groundCamera(mc, at);
         } else stop();
+    }
+
+    /** The scene after the title is to come, {@code ticks} long, or none: its room is read ahead, so nothing waits for that when it is put up. */
+    private static void throne(int ticks) {
+        ThroneFilm.end();
+        throne = ticks;
+        throned = false;
+        if (ticks > 0) net.minecraft.Util.backgroundExecutor().execute(ThroneSet::drawing);
+    }
+
+    /** You have skipped it: you come round now ({@link ThroneFilm}). */
+    static void throneSkipped() {
+        if (stage != Stage.STRUCK || !throned) return;
+        throne = Math.min(throne, Math.max(0, since - titleOver()) + com.jayptucker.heroesevolved.newworld.ThroneGeometry.SKIPPED);
+        ThroneFilm.end();
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(com.jayptucker.heroesevolved.network.FilmSkippedPayload.INSTANCE);
     }
 
     /** Whether you are coming down now (falling, or held on the crater after). */
@@ -164,12 +188,13 @@ public final class LandfallClient {
         return com.jayptucker.heroesevolved.newworld.VolumeGeometry.falling(e >= 0 ? e : (woke ? NewWorldGeometry.EYES : 0) + ticks + partial);
     }
 
-    /** Ticks from the strike to coming round in your own eyes. */
-    private static int out() { return NewWorldGeometry.AFTER + (titled ? com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE : 0); }
+    /** Ticks from the strike to the title's last black, and to coming round in your own eyes. */
+    private static int titleOver() { return NewWorldGeometry.AFTER + (titled ? com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE : 0); }
+    private static int out() { return titleOver() + throne; }
 
     /** Ticks into the volume's title, or -1 when it isn't up. */
     static float title(float partial) {
-        if (stage != Stage.STRUCK || !titled || since < NewWorldGeometry.AFTER || !filming()) return -1;
+        if (stage != Stage.STRUCK || !titled || since < NewWorldGeometry.AFTER || !filming() || throne > 0 && since >= titleOver()) return -1;
         return Math.min(since - NewWorldGeometry.AFTER + (Minecraft.getInstance().isPaused() ? 0 : partial), com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE);
     }
 
@@ -179,7 +204,9 @@ public final class LandfallClient {
         if (cameRound && com.jayptucker.heroesevolved.client.DazeView.active()) com.jayptucker.heroesevolved.client.DazeView.clear();
         // (Or before the daze had them: this client laid the body down itself, and nothing else would ever get it up.)
         else if (stage == Stage.STRUCK && mc.player != null && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING && !com.jayptucker.heroesevolved.client.DazeView.active()) mc.player.setForcedPose(null);
-        cameRound = titled = alone = false;
+        cameRound = titled = alone = throned = false;
+        throne = 0;
+        ThroneFilm.end();
         VolumeTitle.end();
         LoadingFall.stop();
         stage = Stage.NONE;
@@ -241,12 +268,19 @@ public final class LandfallClient {
         // Down from the strike: this client works out its own player's pose, so it lays the body flat itself (the
         // server holds it flat for everyone else) until the daze takes it over.
         if (stage == Stage.STRUCK && filming()) mc.player.setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
-        if (title(0) == 0 || alone && !VolumeTitle.on()) VolumeTitle.begin(struckAt);
+        if (title(0) == 0 || alone && titled && !VolumeTitle.on()) VolumeTitle.begin(struckAt);
         if (title(0) >= 0) VolumeTitle.tick();
+        // The title's last black, and somewhere else altogether behind it.
+        if (stage == Stage.STRUCK && throne > 0 && !throned && since >= titleOver()) {
+            throned = true;
+            VolumeTitle.end();
+            ThroneFilm.begin(mc.level, struckAt);
+        }
         if (filming()) {
             if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         } else if (before != null) {
             VolumeTitle.end();
+            ThroneFilm.end();
             mc.options.setCameraType(before);
             before = null;
             // You get up looking out at the land, not at your feet (you fell looking down): the daze rises to it.
@@ -292,7 +326,8 @@ public final class LandfallClient {
     /** The lens this frame, or null when you look through your own eyes. */
     public static @Nullable TempestCamera.Shot shot(float partial) {
         Minecraft mc = Minecraft.getInstance();
-        if (!filming() || mc.player == null) return null;
+        // (The scene after the title has a lens of its own: client/effects/intro/MomentFilm.)
+        if (!filming() || mc.player == null || ThroneFilm.playing()) return null;
         Vec3 me = mc.player.getPosition(partial);
         float e = eyes(partial);
         if (e >= 0) {
@@ -451,7 +486,7 @@ public final class LandfallClient {
 
     /** The letterbox while it films; the strike's white; black as the film ends, until your shut eyes take it over. */
     @SubscribeEvent public static void bars(RenderGuiEvent.Post event) {
-        if (stage == Stage.NONE) return;
+        if (stage == Stage.NONE || ThroneFilm.playing()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         var g = event.getGuiGraphics();
         float e = eyes(partial);
@@ -471,10 +506,12 @@ public final class LandfallClient {
             // To black between the strike's film and the title, up from it and down again.
             float title = title(partial);
             if (title >= 0) black = Math.max(black, com.jayptucker.heroesevolved.newworld.VolumeGeometry.black(title));
-            float out = titled && s < NewWorldGeometry.AFTER ? NewWorldGeometry.AFTER : out();
+            float out = s < NewWorldGeometry.AFTER ? NewWorldGeometry.AFTER : s < titleOver() ? titleOver() : out();
             // Black from the end of the film until the shut eyes take over (only that long: it held black over the
             // world once they were on their feet).
-            if (!cameRound) black = Math.max(black, com.jayptucker.heroesevolved.newworld.VolumeGeometry.soft((s - (out - com.jayptucker.heroesevolved.newworld.VolumeGeometry.CLOSE)) / (com.jayptucker.heroesevolved.newworld.VolumeGeometry.CLOSE - 1F)));
+            // (And all of what is left either side of the scene after the title: that has a picture of its own.)
+            if (!cameRound && throne > 0 && since >= titleOver()) black = 1;
+            else if (!cameRound) black = Math.max(black, com.jayptucker.heroesevolved.newworld.VolumeGeometry.soft((s - (out - com.jayptucker.heroesevolved.newworld.VolumeGeometry.CLOSE)) / (com.jayptucker.heroesevolved.newworld.VolumeGeometry.CLOSE - 1F)));
         }
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * Math.min(1, black)) << 24);
         if (filming()) {

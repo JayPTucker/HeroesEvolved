@@ -217,8 +217,8 @@ public final class AdminLayout {
 
     private static final List<Chapter> NEW_STORY = List.of(
             new Chapter("GETTING THERE", List.of(
-                    after("crossing", "The fall to the new world", "The rift, the clouds, the strike, and the volume's title.",
-                            List.of(film(Cutscene.SPACE), film(Cutscene.LOADING), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)).at(
+                    after("crossing", "The fall to the new world", "The rift, the clouds, the strike, the volume's title, and the First hearing of it.",
+                            List.of(film(Cutscene.SPACE), film(Cutscene.LOADING), film(Cutscene.FALL), film(Cutscene.VOLUME), film(Cutscene.THRONE)), some("crossing", "Crossing", "newworld", 0)).at(
                             begins("The fall", "They fall out of the sky into the new world, as if for the first time: their old power stays behind, and the fall burns half the armor they wear and any radio.")))),
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),

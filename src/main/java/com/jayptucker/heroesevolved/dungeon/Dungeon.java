@@ -25,6 +25,15 @@ public abstract class Dungeon {
         boolean holds(int x, int y, int z) { return inside.isInside(x, y, z) || gate.isInside(x, y, z); }
     }
 
+    /**
+     * A place off a room with nothing to fight in it: its cells ({@code inside}), and the {@code hatch} into it, shut like a
+     * gate until room {@code after} is won. It counts as the room past that one, so nobody belongs in it any sooner.
+     * Those inside are told as it opens ({@code dungeon.heroesevolved.<id>.open}), and each who finds it what they see there ({@code .found}).
+     */
+    public record Side(String id, int after, List<BoundingBox> inside, BoundingBox hatch) {
+        boolean holds(int x, int y, int z) { return inside.stream().anyMatch(b -> b.isInside(x, y, z)); }
+    }
+
     /** What happens in one room while someone is in it, from the moment it wakes until it is won or everyone is gone. */
     public interface Fight {
         /** One server tick; true once the room is won. */
@@ -41,9 +50,10 @@ public abstract class Dungeon {
     public abstract String blueprint();
     public abstract ResourceKey<Level> dimension();
     public abstract List<Room> rooms();
+    public List<Side> sides() { return List.of(); }
     /** Wakes {@code room} for {@code run}, or null for a room with nothing to fight (it is won by walking into it). */
     public abstract Fight wake(Run run, int room);
-    /** What a shut gate is made of, by its cell. */
+    /** What a shut gate (or hatch) is made of, by its cell. */
     public abstract BlockState gate(int room, int x, int y, int z);
     /** Where someone is put who has no better place to be put back to: outside its door. */
     public abstract Vec3 doorstep();
@@ -72,6 +82,20 @@ public abstract class Dungeon {
     public final int room(int x, int y, int z) {
         List<Room> rooms = rooms();
         for (int i = 0; i < rooms.size(); i++) if (rooms.get(i).holds(x, y, z)) return i;
+        for (Side side : sides()) if (side.holds(x, y, z)) return side.after() + 1;
         return -1;
+    }
+
+    /** What lies off a room at this cell, or null. */
+    final Side side(int x, int y, int z) {
+        for (Side side : sides()) if (side.holds(x, y, z)) return side;
+        return null;
+    }
+
+    /** What opens as {@code room} is won: its own gate, and the hatches of what lies off it. */
+    final List<BoundingBox> gates(int room) {
+        List<BoundingBox> gates = new java.util.ArrayList<>(List.of(rooms().get(room).gate()));
+        for (Side side : sides()) if (side.after() == room) gates.add(side.hatch());
+        return gates;
     }
 }
