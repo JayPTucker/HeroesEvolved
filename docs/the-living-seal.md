@@ -721,8 +721,8 @@ they get up and run to the one he throws. From the blade on, his death goes as i
 seven and a half seconds later than usual.
 
 - It works though the Space-Time player was down too: that is who it is written for.
-- If nobody there has Space-Time, whoever struck him last tears loose and rushes in with the best sword anyone holds. With no sword
-  among you he cracks by himself, and you all drop when he does.
+- If nobody with Space-Time there carries a sword, whoever does and is nearest to him tears loose and rushes in with it. With no
+  sword among you he cracks by himself, and you all drop when he does.
 - Peter and Claire, if they are there, are on their knees and held with you.
 
 | Outcome | What happens | Return |
