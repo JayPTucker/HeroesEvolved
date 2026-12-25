@@ -10,6 +10,9 @@ import snownee.jade.impl.ObjectDataCenter;
 final class CompatPreviewJade {
     private CompatPreviewJade() {}
 
+    /** Where Jade's box was last drawn, in the screen's own units. */
+    static net.minecraft.client.renderer.Rect2i box() { return snownee.jade.overlay.OverlayRenderer.rect.rect; }
+
     /** "block heroesevolved:ability_dampener", "entity minecraft:cow", or "none". */
     static String target() {
         Accessor<?> accessor = ObjectDataCenter.get();

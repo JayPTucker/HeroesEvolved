@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.MorphClient;
 import com.jayptucker.heroesevolved.client.UnseenClient;
+import com.jayptucker.heroesevolved.client.PlayerGuidance;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
 import com.jayptucker.heroesevolved.dampener.DampenerGeometry;
@@ -121,14 +122,17 @@ public final class CompatPreview {
     }
 
     /**
-     * Checks Jade's tooltip is really on screen: its white name text, below the boss bar and
-     * left of the field notes. Jade keeps its
-     * target when something in front of it hides the drawing, so {@link #jadeSees} alone can't tell.
+     * Checks Jade's tooltip is really on screen: its white name text, inside its own box, which is clear of a field note.
+     * Jade keeps its target when something in front of it hides the drawing, so {@link #jadeSees} alone can't tell.
      */
     private static void jadeDrawn(String scene, com.mojang.blaze3d.platform.NativeImage image) {
         if (!jade()) return;
-        int white = 0, w = image.getWidth(), h = image.getHeight();
-        for (int x = w * 36 / 100; x < w * 46 / 100; x++) for (int y = h * 8 / 100; y < h / 4; y++) {
+        var box = CompatPreviewJade.box();
+        double gui = Minecraft.getInstance().getWindow().getGuiScale();
+        int white = 0, w = image.getWidth(), h = image.getHeight(), right = box.getX() + box.getWidth();
+        check("Jade's box is clear of the field note " + scene + " (its right edge " + right + ", its top " + box.getY() + ", the note's left " + PlayerGuidance.cardLeft()
+                + ", its foot " + PlayerGuidance.cardBottom() + ")", right <= PlayerGuidance.cardLeft() || box.getY() >= PlayerGuidance.cardBottom());
+        for (int x = Math.max(0, (int) (box.getX() * gui)); x < Math.min(w, right * gui); x++) for (int y = Math.max(0, (int) (box.getY() * gui)); y < Math.min(h, (box.getY() + box.getHeight()) * gui); y++) {
             int c = image.getPixelRGBA(x, y);
             if ((c & 0xFF) > 235 && (c >> 8 & 0xFF) > 235 && (c >> 16 & 0xFF) > 235) white++;
         }
@@ -272,8 +276,7 @@ public final class CompatPreview {
             });
             case 200 -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
-                // What this client is told about two of the subjects: one wears a cow's face, one is hidden.
-                MorphClient.update(faced.getId(), ShapeshiftForm.of(EntityType.COW), false);
+                // What this client is told about one of the subjects: it is hidden.
                 UnseenClient.update(hidden.getId(), true, false);
                 face(mc, spot(0), 2.5, 0.5);
             }
@@ -282,7 +285,11 @@ public final class CompatPreview {
             case 290 -> { shot("jade-2-centrifuge"); jadeSees("a spinning Centrifuge", "block heroesevolved:centrifuge"); }
             case 296 -> face(mc, spot(8), 2.6, 1.0);
             case 330 -> { shot("jade-3-gifted"); jadeSees("a gifted pillager", "entity minecraft:pillager"); }
-            case 336 -> face(mc, spot(12), 2.6, 0.5);
+            case 336 -> {
+                // And about the next: it wears a cow's face. (Told late: on a slow machine the server's own word on a pig it had just shown this client came after an earlier one, and undid it.)
+                MorphClient.update(faced.getId(), ShapeshiftForm.of(EntityType.COW), false);
+                face(mc, spot(12), 2.6, 0.5);
+            }
             case 370 -> {
                 shot("jade-4-borrowed-face");
                 check("the client draws the pig as a cow", MorphClient.seenAs(mc.level.getEntity(faced.getId())) instanceof net.minecraft.world.entity.animal.Cow);
@@ -391,7 +398,11 @@ public final class CompatPreview {
             case 930 -> com.jayptucker.heroesevolved.network.ClientScreenTintState.add(new com.jayptucker.heroesevolved.network.ScreenTintPayload(0x50FFFFFF, 40,
                     com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.HOLD));
             case 940 -> { shot("eclipse-6-flash"); drawn = "under a power's flash"; }
-            case 960 -> {
+            // Eyes opening in the crater: no tooltip over the eyelids, and it is back once they are open.
+            case 950 -> com.jayptucker.heroesevolved.client.DazeView.comeRound(60, 20);
+            case 985 -> { shot("eyes-opening"); if (jade()) check("Jade names nothing while the eyes open (" + CompatPreviewJade.target() + ")", CompatPreviewJade.target().equals("none")); }
+            case 1040 -> { shot("eyes-open"); drawn = "once the eyes are open"; }
+            case 1060 -> {
                 PreviewQuiet.report("COMPAT_PREVIEW_RESULT " + (failed == 0 ? "PASS" : "FAIL") + ": " + passed + " checks passed, "
                         + failed + " failed, " + photos + " photos, jei=" + jei() + " jade=" + jade());
                 PreviewQuiet.quit();

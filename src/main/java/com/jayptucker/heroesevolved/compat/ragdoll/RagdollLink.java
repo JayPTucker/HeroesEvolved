@@ -22,7 +22,8 @@ import java.util.UUID;
  * stopped dead at the end or at a wall. So a dodge threw the player on the ground (Barry, December 2026). The mod
  * already lets riptide, elytra and creative flight be, and offers {@code ReactionSuppressions.suppress(player,
  * gameTime, ticks)} for the rest; we call it for each move of ours, which also clears its motion samples, so the dash
- * is never measured.
+ * is never measured. Somebody the server puts a few blocks away in one tick (a scene, a command) looks the same to it, so
+ * every such step is held too ({@code mixin/PutSomewhereMixin}).
  * <p>
  * {@link #ownMove} also remembers the hold here, so {@link #held} answers whether a player is in one of our moves
  * whether or not the mod is installed (the game tests ask it).
@@ -32,6 +33,9 @@ public final class RagdollLink {
     private static final Map<UUID, Long> HELD = new HashMap<>();
     private static boolean linked, absent, broken;
     private static MethodHandle suppress;
+
+    /** How long reactions are held off somebody the server has just put somewhere: its samples go back three ticks, and their game answers later. */
+    public static final int PUT = 20;
 
     private RagdollLink() {}
 
