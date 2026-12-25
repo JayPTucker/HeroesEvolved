@@ -455,4 +455,26 @@ public final class SecondsGameTests {
         });
         hero.finish(9, () -> hero.ok(!TimeStopService.isStopped(foe) && !TimeStopService.isStopped(held) && near(hurt(held), 3, .1), "They snap their fingers, and every second ends: " + hurt(held)));
     }
+
+    // ---- For operators
+
+    @GameTest(template = "rewind_empty", batch = "time.seconds.commands")
+    public static void operatorsSetTheDialLightTheThirteenthAndClearTheAir(GameTestHelper h) {
+        NewHero hero = hero(h, 10);
+        var p = hero.p;
+        var commands = h.getLevel().getServer().getCommands();
+        var op = p.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+        hero.check(() -> {
+            commands.performPrefixedCommand(op, "heroesevolved dial set 3");
+            hero.ok(seconds(hero) == 3, "set: " + seconds(hero));
+            commands.performPrefixedCommand(op, "heroesevolved dial fill");
+            hero.ok(seconds(hero) == 8 && !Dial.DIAL.ready(p), "fill, and no more than there is room for: " + seconds(hero));
+            commands.performPrefixedCommand(op, "heroesevolved dial thirteenth");
+            hero.ok(Dial.DIAL.ready(p), "thirteenth");
+            commands.performPrefixedCommand(op, "heroesevolved dial clear");
+            commands.performPrefixedCommand(p.createCommandSourceStack().withPermission(0).withSuppressedOutput(), "heroesevolved dial fill");
+            hero.ok(seconds(hero) == 0, "clear, and nobody but an operator lights them again");
+        });
+        hero.finish(1, () -> {});
+    }
 }

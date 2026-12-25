@@ -87,6 +87,8 @@ public final class NewPowersPreview {
     private static final boolean ON = Boolean.getBoolean("heroes.preview.newpowers");
     private static final int STAGE = 150, SPOT = 14, SETTLE = 14, GAP = 4;
     private static final int NOON = 6000, DUSK = 12700, NIGHT = 18000;
+    /** -Pnight: every scene in the dark, whatever its own hour. */
+    private static final boolean ALL_NIGHT = Boolean.getBoolean("heroes.newpowers.night");
 
     /** Where the photograph is taken from: at {@code at}, looking at {@code to}, both from the wielder's feet. */
     private record Lens(Vec3 at, Vec3 to, boolean follows, CameraType type) {
@@ -99,7 +101,7 @@ public final class NewPowersPreview {
 
     private static final class Scene {
         final String name; final Lens lens;
-        int time = NOON, level = 12;
+        int time = ALL_NIGHT ? NIGHT : NOON, level = 12;
         String[] nodes = {};
         boolean hud;
         ResourceLocation power = NewPowers.REDSHIFT;
@@ -110,7 +112,7 @@ public final class NewPowersPreview {
         int forwardFrom = -1, forwardTo = -1, jumps = -1;
         boolean sprints;
         Scene(String name, Lens lens) { this.name = name; this.lens = lens; }
-        Scene time(int t) { time = t; return this; }
+        Scene time(int t) { if (!ALL_NIGHT) time = t; return this; }
         Scene hud() { hud = true; return this; }
         Scene with(int level, String... nodes) { this.level = level; this.nodes = nodes; return this; }
         Scene set(Consumer<ServerPlayer> b) { build = build.andThen(b); return this; }
