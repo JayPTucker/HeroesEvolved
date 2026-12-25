@@ -419,7 +419,7 @@ public final class AdminEvents {
                         + " / cancel: everything old, whole server",
                 com.jayptucker.heroesevolved.entropy.EntropyAdmin.status(), com.jayptucker.heroesevolved.entropy.EntropyAdmin.active(), player,
                 "Fill selected's arms", "Age every foe within 10 blocks of selected"));
-        out.add(entry("selves", "In several places (Duplication)", false, (player ? target.getName().getString() : "Select an online player")
+        out.add(entry("selves", "Bodies out (Duplication)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everybody folded home, whole server",
                 com.jayptucker.heroesevolved.duplication.DuplicationAdmin.status(), com.jayptucker.heroesevolved.duplication.DuplicationAdmin.active(), player,
                 "Everyone of selected steps out", "Selected: Full House ready"));
@@ -428,7 +428,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.mirage.MirageAdmin.status(server, target), com.jayptucker.heroesevolved.mirage.MirageAdmin.active(server), player,
                 "Selected: shimmers home, Heatstroke ready", "Selected: Only Light", "Selected: touched, and there again"));
         // The old world's two made again on the new powers' kit (newpower/Remade).
-        out.add(entry("circuits", "Lines and rungs (Electrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+        out.add(entry("circuits", "Lines (Electrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: every line let go, whole server",
                 com.jayptucker.heroesevolved.electro.ElectroAdmin.status(server), com.jayptucker.heroesevolved.electro.ElectroAdmin.active(), player,
                 com.jayptucker.heroesevolved.electro.ElectroAdmin.STARTS));

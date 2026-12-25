@@ -289,6 +289,9 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
 - **What triggered it:** every fighting-style dash (`combat/StyleMotion`); see
   [fighting-styles.md](fighting-styles.md). Read a jar like this with `javap -p -c` in a scratch folder: the trigger's
   checks, its config defaults and its public hooks are all in the bytecode.
+- **Being put somewhere holds it off too** (`mixin/PutSomewhereMixin`, December 2026): a scene, a command or a wall that moves a player a
+  few blocks in one tick looked like a crash to its Impact trigger, which threw them off the spot 5 times in 32. Every
+  `ServerGamePacketListenerImpl.teleport` of more than a block now calls `ownMove(player, PUT)`, so no scene has to ask.
 - **Checking it in production:** game tests can't load it (Sable is a physics engine), so the modpack check does it.
   When `RagdollLink.present()`, `uitest/ClientModsCheck.ragdollCheck` (after the menus) has the Pyrokinesis player
   dodge left, right and back, failing if Sable Player Ragdoll's `RagdollAPI.isRagdolled` turns true, then shoves them

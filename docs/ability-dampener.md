@@ -107,7 +107,7 @@ It does almost no damage (2). It is for shutting a power off, not for killing.
 | | |
 | --- | --- |
 | Magazine | 6 rounds, semi-automatic |
-| Range | about 50 blocks |
+| Range | about 90 blocks |
 | Battery | 24 rounds, 4,000 FE each (96,000 FE full) |
 
 ## The Longshot (TaCZ sniper rifle)
@@ -121,7 +121,7 @@ meltdown before you are in its reach.
 | | |
 | --- | --- |
 | Magazine | 4 rounds, bolt-action (work the bolt after each shot, as with any TaCZ bolt rifle) |
-| Range | about 160 blocks |
+| Range | about 300 blocks |
 | Damage | 4 (it is still not for killing) |
 | Battery | 12 rounds, 8,000 FE each (96,000 FE full: the same battery as the pistol, holding heavier rounds) |
 
@@ -171,13 +171,15 @@ Helix Coil.
   capability is registered on TaCZ's gun item and answers only for the Nullifier.
 - Numbers live in `dampener/DampenerGeometry`; the guns' handling in
   `data/heroesevolved/data/guns/dampener_gun_data.json` and `dampener_sniper_data.json` (the Longshot's built-in scope
-  is its `builtin_attachments`; its reach, speed times lifetime less a tick, must match `SNIPER_RANGE`).
+  is its `builtin_attachments`). TaCZ sends every bullet off at twice the speed in its gun's file (`GlobalBulletSpeedModifier` in
+  its config, 2 unless a server changes it), so rounds fly about twice as far as `RANGE` and `SNIPER_RANGE`, which are how
+  long the drawn trace is.
 - `DampenerArt` draws the field, the shot, the hit, a dampened body's collar and the gun charging.
 - Textures: `py -3 tools/generate-machines.py` (the machine), `py -3 tools/generate-item-icons.py` (its round, the cuffs and the
   range upgrade), `java tools/GenerateDampenerTextures.java` (the effect's icon) and `java tools/GenerateWeaponTextures.java`
   (the guns).
 - Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown; a real scoped Longshot shot
-  dampens a pig 64 blocks away where the pistol's rounds fall short) and
+  dampens a pig 100 blocks away where the pistol's rounds fall short) and
   `GiftedMobGameTests.aDampenedRenegadesPowerStopsAllAtOnce`. Photographs (`uitest/DampenerPreview`, saved to
   `build/dampener-preview/screenshots/`; the last three are the meltdown cooled):
 
