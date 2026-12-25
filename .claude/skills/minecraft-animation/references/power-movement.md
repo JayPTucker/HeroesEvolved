@@ -23,7 +23,7 @@ its moves, before building it. When they choose something different, change the 
 | Overgrowth | 51 | a gardener with a tree's back | the **feet**, which stay put, then the hips, the back, the arm, and the hand last of all | loose, weight on one leg, moving a little as if there were wind. Seeds go underarm from the hip; a vine is a long lean out through the open hand, and the pull comes from the back; a dodge goes over like a branch, waits one beat and comes back faster; picking closes both hands and pulls up to the chest, head back |
 | Entropy | 56 | somebody with all the time there is; the hand always open | the **weight** coming over the arm, never the arm by itself | loose and a little stooped, palms out → the hand arrives, and stays a moment too long → lifted off, never pulled. The knock is short and from close; the lean puts everything behind straight arms; only the dodge is quick |
 | Duplication | 59 | somebody always working with somebody else, who knows exactly where they are | the **shoulder** that leaves first, then the hip; the hand that is already where the other one's will be | easy, weight on one foot, the ones folded in on the other → everybody winds up on one count, big enough to be read from behind, and lands it together → hands still on somebody: pushing off them, holding on, waiting to be taken. The fold is side-on, arms in, chin down, flat before it is home |
-| Mirage (designed) | | | | its plan: [2.0-plan.md](../../../../docs/2.0-plan.md), section 5. Propose the row before building |
+| Mirage | 35 | a storyteller, or a card player: open hands, and you are watching the wrong one | the **open hand**, and the head going somewhere else | weight on one leg, hands easy → the arm goes wide and the chest follows it (the show), the head snaps to where the thing isn't (the look), or both hands close round something that isn't there and the whole back takes its weight (the mime) → a breath with the arms wide, and a clap: the only sharp thing it does. Never a fist but round the handle of a hammer nobody has |
 
 Volume Two's scenes have bodies of their own (`reborn/RebornMotion`, `client/RebornPoses`): ordinary people straining, not
 a power's style. Copy how they strain, and how a body gives and comes back under a load, from there.
@@ -40,6 +40,7 @@ Check each pair side by side in one strip. If the silhouettes match, one of them
 | Overgrowth and Entropy (both open-handed) | Overgrowth **pulls**, from the back, up to the chest; Entropy **never pulls**: it arrives, stays, is lifted off |
 | Shade and Entropy (both quiet) | Shade is **low**, eyes on the ground, one sharp flick; Entropy is **upright**, stooped, slow, eyes on its hand |
 | Heavyweight and Entropy (both lean in) | Heavyweight drives **one shoulder** from the back foot; Entropy leans on **two straight arms** with the head down |
+| Mirage and Aurora (both open their arms) | Aurora's arms **carry weight**, and she sits back from it; Mirage's **weigh nothing**, and the head looks away from the hand |
 | Redshift's and Overgrowth's dodges | Redshift is **already gone**, tipped and turned; Overgrowth **bends where it stands** and comes back |
 | Aurora's and Sunborn's kicks | each has its own legs: the crescent goes low across and up and out along its own arc. A borrowed kick made two powers look the same |
 

@@ -21,7 +21,8 @@ way through, and the fights are the Endborn's.
    through `Relics.mint`.
 4. **A relic** is an item like `ShipsCompassItem`: a `Relics.Relic` value, `stamina(player)` for the owner of its power
    (`PlayerEnergyService` asks it), one move changed at that move's own class (`LodeVolley`), one small use for anyone.
-5. The console and `/heroesevolved dungeon` find it by its name with no more work (`DungeonAdmin`), except the row's
+5. Whoever dies anywhere inside it keeps everything, with nothing to add ([missions.md](missions.md)).
+6. The console and `/heroesevolved dungeon` find it by its name with no more work (`DungeonAdmin`), except the row's
    buttons, which act on `ALL.getFirst()` until there is a second.
 
 ## How it holds
@@ -69,6 +70,14 @@ way through, and the fights are the Endborn's.
 - **The town's story runs through her** ([reborn.md](reborn.md#the-ship)): `Dungeons` asks `Ship.bars` where a player may stand, and
   `Freighter.AfterHold` holds the Navigator back (`waits`) while `ColdRoom.due`. With no story there is none of it.
 
+## The throne room
+
+- **A `Dungeon.Side` is a place off a room with nothing to fight in it.** Its hatch is shut and drawn up with the gate of the room it is `after`, and it counts as the room past that one, so `Dungeons.watch` puts back
+  whoever gets in sooner with no more code. It is not in any room's box, so nobody standing in it wakes or keeps alive a fight. Two lines by its id say that it opened and what it is (`.open`, `.found`).
+- **The hall is a film set too** ([new-world.md](new-world.md#the-throne-room-scene)): `newworld/ThroneGeometry` reads its cells. Move a pillar, the seat or the doors in `tools/draft-freighter.py` and `ThroneGameTests`
+  says what the lens or the runner now goes through; photograph `cutscene-preview -Pscenes=throne` again. The doors and the chain across them are drawn shut: the film opens them (`DOORS`, `BAR`).
+- **Photographs:** `freighter-preview` with `-Pscenes=throne`.
+
 ## The chart room
 
 - **The wall is one block of fifteen parts** (`ChartBlock`, hung whole with `hang`); the middle one carries the `Chart`: a small record of who fell where,
@@ -78,6 +87,9 @@ way through, and the fights are the Endborn's.
   person's skin and power as last seen (they may be offline), who has been told, and the country, which costs asking the generator.
 - **Where things are pinned is worked out, never listed** (`ChartLayout.pinned`): a ring round the sheet that makes everything smaller until no photograph
   lies over another, for nobody up to 24. A test tries every number of people. Something new to pin is a `Kind`.
+- **The sheet is drawn only as wide as the landings, the town and the ship need** (`ChartLayout.frame`). Everybody comes down within a few hundred blocks of the
+  town, so one far place in the frame makes a single knot of all their pins. What may be far is left out of it and shown by `ChartLayout.toward`: in its own
+  place where that can be seen, else an arrow that way, short of the photographs.
 - **The country is asked for, not looked at** (`LandSurvey`): the generator's biome at each square, no chunk made, 2 ms of a tick while somebody is near.
 - **`furnish` puts the board and the book right when the ship is built or rebuilt; `attend` does once a second with somebody near.** So the book can be
   taken and is there again.

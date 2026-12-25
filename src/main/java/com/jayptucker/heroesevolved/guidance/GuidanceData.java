@@ -26,10 +26,12 @@ public record GuidanceData(boolean enabled, long seen) {
          *  one of the tall ones in sight ({@link #HERE}). */
         LANDING(21, null), FIRST_TOWN(22, null), TALL_ONES(23, null),
         /** Duplication's: what being more than one means, the first time another of them is out ({@link #OWN}). */
-        SELVES(24, null);
+        SELVES(24, null),
+        /** A Mirage's: the first lie of theirs that is believed all the way. */
+        BELIEF(25, null);
 
         /** The new powers' own notes, in the order they are given. */
-        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, RIPE, LOAD, ONE_MORE, TOGETHER, SELVES);
+        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, TOGETHER, SELVES);
 
         /** The new world's notes, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
         private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, LANDING, FIRST_TOWN);

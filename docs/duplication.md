@@ -316,8 +316,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Duplication's element is copies. Reactions happen on their own, and it's one rule every time: whatever is done to one of
-you is done to somebody who's standing in more than one place. All of them work now but Mirage's, which arrives with that
-power. The first time each one happens, a gold line in chat tells you both what it is.
+you is done to somebody who's standing in more than one place. All of them work now. The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |
@@ -327,7 +326,7 @@ power. The first time each one happens, a gold line in chat tells you both what 
 | Redshift (speed) | **Fashionably Late.** One of you who stands on their road has late light of its own. For 3 seconds, what is aimed at it lands on that |
 | Heavyweight (strength) | **On Three.** Every one of you beside them takes an end, and there's a place for one more weight for each |
 | Shade (shadow) | **So Many Doors.** Every one of you has a real shadow, and to a Shade every shadow is a door |
-| Mirage (illusion) | One of you leans on Mirage's false wall, or scratches its false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
+| Mirage (illusion) | **Ask Anybody.** One of you leans on Mirage's false wall, or scratches its false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
 | Overgrowth (growth) | **Green Fingers.** One of you left standing within 5 blocks of the plants tends them, and they ripen in half the time |
 | Entropy (decay) | **Spread Thin.** Rot on one of you is shared out between all of you. With five of you it goes five times slower |
 
@@ -374,7 +373,7 @@ Each was built the way the design suggested. Say the word and it changes.
 2. **Their hands are yours.** They strike when you strike, and otherwise only walk and stand. Two Places at Once is there
    for whoever wants one that fights alone.
 3. **You're beaten only when the last of you falls,** if another is within 64 blocks. Someone at Home saves you too, but your
-   pack stays where you fell.
+   pack stays where you fell, unless you fell in the middle of a 2.0 mission: then you have it with you.
 4. **Nobody can tell which is you,** except by watching who moves first. It's the same between players.
 5. **Nobody holds anything different.** One pack is what makes copying items impossible.
 6. **The paper look:** real bodies, seen flat with a cut edge for the moment they open out or fold in.

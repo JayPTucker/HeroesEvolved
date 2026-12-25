@@ -505,7 +505,8 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.SHADE,
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
                 com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
-                com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION,
+                com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             // -PcheckPower=overgrowth: that one alone.
             if (!System.getProperty("heroes.check.power", path).equals(path)) continue;
@@ -564,6 +565,8 @@ public final class MultiplayerCheckServer {
             }
             // Heavyweight has no ride either: its loads, slabs and weights all went over with its moves.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT)) { at(t + 40, "heavyweight back", () -> stage(p)); t += 60; continue; }
+            // Nor Mirage: its lies went over as they were told, and what is a lie goes to each client by itself.
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) { at(t + 40, "mirage back", () -> stage(p)); t += 60; continue; }
             // Shade has no ride either: a held Go Under instead, with the client crawling and saying where it has got to.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SHADE)) {
                 boolean[] under = {false};
@@ -1364,7 +1367,7 @@ public final class MultiplayerCheckServer {
         }
         if (companionsLanded < COMPANIONS.size()) fail("only " + companionsLanded + " of " + COMPANIONS.size() + " companions landed");
         if (!COMPANIONS.isEmpty()) {
-            // Everyone lands on their own, one to two kilometres from the nearest other.
+            // Everyone lands on their own, on their own side of the first town.
             List<ServerPlayer> all = new ArrayList<>(COMPANIONS);
             all.add(0, p);
             var data = com.jayptucker.heroesevolved.newworld.NewWorldData.get(server);
@@ -1378,7 +1381,7 @@ public final class MultiplayerCheckServer {
                     double dx = mine.landing().getX() - theirs.landing().getX(), dz = mine.landing().getZ() - theirs.landing().getZ();
                     nearest = Math.min(nearest, Math.sqrt(dx * dx + dz * dz));
                 }
-                if (nearest < com.jayptucker.heroesevolved.newworld.NewWorldGeometry.APART_LEAST - 50)
+                if (nearest < com.jayptucker.heroesevolved.newworld.NewWorldGeometry.TOWN_NEVER_NEARER - 8)
                     fail(a.getGameProfile().getName() + " landed only " + Math.round(nearest) + " blocks from another player");
                 else line("MULTIPLAYER_CHECK hole: " + a.getGameProfile().getName() + " landed alone, " + Math.round(nearest) + " blocks from the nearest other");
             }

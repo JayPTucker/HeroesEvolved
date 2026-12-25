@@ -135,6 +135,10 @@ public final class AwakeningPreview {
             new Scene("entropy", Danger.SHOT, "An archer has them"),
             new Scene("entropy", Danger.BLAST, "A creeper is about to go off"),
             new Scene("entropy", Danger.DAWN, "Nothing woke it: the first dawn"),
+            new Scene("mirage", Danger.FIGHT, "Losing a fight"),
+            new Scene("mirage", Danger.SHOT, "An archer has them"),
+            new Scene("mirage", Danger.BLAST, "A creeper is about to go off"),
+            new Scene("mirage", Danger.DAWN, "Nothing woke it: the first dawn"),
             // The heart stops: only for the bearer's own life, whatever is ending it.
             new Scene("worldwalking", Danger.FIGHT, "Losing a fight: your heart stops, and so does everything"),
             new Scene("worldwalking", Danger.BLAST, "A creeper is about to go off: your heart stops first"),

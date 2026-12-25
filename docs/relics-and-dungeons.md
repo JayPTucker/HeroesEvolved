@@ -116,15 +116,22 @@ hold than the Navigator: [the ship the needle points at](the-new-world.md#the-sh
 
 **Finding her.** Hold an ordinary compass anywhere in the new world and it isn't pointing home: her magnets drag the
 needle round to her, wherever you stand. (One tuned to a lodestone isn't dragged.) She lies 450 to 850 blocks from the
-first person to come down in the new world, and it stops once the Navigator is beaten.
+first person to come down in the new world, at least 430 from the first town, and it stops once the Navigator is beaten.
 
 | Room | What happens |
 | --- | --- |
 | **The Forepeak** | The torn bow, where you walk in. Nobody is here. The first mate's log is, in a chest |
 | **Number One Hold** | Striders. The deck plates hum, their lights run up the walls, and **the hold turns over**: everything in it falls to the ceiling, and a while later falls back. Three breakers cut the gate's power. Two are up on the ceiling's gantry, so ride the turn up to them (or climb, fly, or reach them your own way). The turning itself never hurts you. While you stand on the ceiling your view turns over with you, so it is simply the floor: move, look and jump as usual. (With **Camera shake** at 0 in the settings, the view stays as it was) |
-| **The Crew Deck** | Dark cabins on a narrow passage. They wait in them. A Gifted one among them carries a power one of you lost. The last cabin on the left is lit, and has no door: [the chart room](#the-chart-room) |
+| **The Crew Deck** | Dark cabins on a narrow passage. They wait in them. A Gifted one among them carries a power one of you lost. The last cabin on the left is lit, and has no door: [the chart room](#the-chart-room). Once the deck is won, a hatch opens in a cabin on the other side, with a stair behind it: [the throne room](#the-throne-room) |
 | **The Engine Room** | Haulers, with cargo to throw, and another Gifted. Steam bursts from the pipes on marked lines |
 | **The After Hold** | The bridge has fallen in here, and the compass with it. **The Navigator** is holding it |
+
+### The throne room
+
+Up the stair, over the Crew Deck: the hall you saw as you landed ([the new world](the-new-world.md)), from a runner's end of it. The doors they ran in by are barred now, there
+is nobody along the way, and **the seat at the end is empty**. Nothing in here fights you and there is nothing to take. It is where the First sat.
+
+A ship that already stands in your world gets the room the next time she is built again, three days after her Navigator is beaten.
 
 ### The chart room
 
@@ -133,7 +140,7 @@ The last cabin on the left of the Crew Deck. One whole wall of it is a survey sh
 - **Everyone who has landed is on it:** a photograph of each of you, in your own skin and with your own name, on a red thread to a numbered pin
   where you struck the ground. The land behind is the new world's own, with its real shores, woods and mountains, and coordinates along its edges.
 - **It keeps up.** Somebody who lands next month is on it the next time anyone comes in, and the sheet is drawn wider if they fell off its edge.
-  It has room for 24 photographs; the book has no such limit.
+  It has room for 24 photographs; the book has no such limit. Where she has marked **NOON** may be further off than the paper goes: then it is an arrow.
 - **Black thread** joins the landings, the ship, the town and everything they have been looking at. What is pinned up besides you is the Navigator's:
   clippings, notes, and a photograph with no name on it.
 - **Right-click the wall** to look at it closely: scroll to come closer, drag to move along it.

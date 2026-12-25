@@ -2,7 +2,9 @@ package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.time.FixedInTime;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -126,6 +128,8 @@ public final class Run {
         rising.put(room, 0);
         site.open = room + 1;
         site.touched = level.getGameTime();
+        for (Dungeon.Side side : plan.sides()) if (side.after() == room)
+            for (ServerPlayer p : inside()) p.displayClientMessage(Component.translatable("dungeon.heroesevolved." + side.id() + ".open").withStyle(ChatFormatting.AQUA), true);
         if (cleared()) { site.clearedAt = level.getGameTime(); site.clears++; }
         DungeonData.get(level.getServer()).setDirty();
         Dungeons.sync(level.getServer());
@@ -140,23 +144,30 @@ public final class Run {
     private void tickGates() {
         if (rising.isEmpty()) return;
         for (int room : List.copyOf(rising.keySet())) {
-            BoundingBox g = plan.rooms().get(room).gate();
             int age = rising.merge(room, 1, Integer::sum), row = age / ROW_TICKS;
             if (age % ROW_TICKS != 0) continue;
-            int y = g.minY() + row - 1;
-            if (y > g.maxY()) { rising.remove(room); continue; }
-            Sealed.working(() -> {
-                for (int x = g.minX(); x <= g.maxX(); x++) for (int z = g.minZ(); z <= g.maxZ(); z++) {
-                    BlockPos at = world(x, y, z);
-                    BlockState was = level.getBlockState(at);
-                    if (was.isAir()) continue;
-                    level.levelEvent(2001, at, Block.getId(was));
-                    level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                }
-            });
-            Vec3 middle = world((g.minX() + g.maxX() + 1) / 2.0, y, (g.minZ() + g.maxZ() + 1) / 2.0);
-            level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.6F, .5F + .08F * row);
+            boolean more = false;
+            for (BoundingBox g : plan.gates(room)) more |= draw(g, row);
+            if (!more) rising.remove(room);
         }
+    }
+
+    /** Draws row {@code row} (from 1) of a gate up; false once it has none left. */
+    private boolean draw(BoundingBox g, int row) {
+        int y = g.minY() + row - 1;
+        if (y > g.maxY()) return false;
+        Sealed.working(() -> {
+            for (int x = g.minX(); x <= g.maxX(); x++) for (int z = g.minZ(); z <= g.maxZ(); z++) {
+                BlockPos at = world(x, y, z);
+                BlockState was = level.getBlockState(at);
+                if (was.isAir()) continue;
+                level.levelEvent(2001, at, Block.getId(was));
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        });
+        Vec3 middle = world((g.minX() + g.maxX() + 1) / 2.0, y, (g.minZ() + g.maxZ() + 1) / 2.0);
+        level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.6F, .5F + .08F * row);
+        return true;
     }
 
     /** Whether the gate out of {@code room} stands open all the way. */
@@ -174,8 +185,7 @@ public final class Run {
         Sealed.working(() -> {
             blue.place(level, site.origin, Rotation.NONE);
             for (int i = 0; i < plan.rooms().size(); i++) {
-                BoundingBox g = plan.rooms().get(i).gate();
-                for (int x = g.minX(); x <= g.maxX(); x++) for (int y = g.minY(); y <= g.maxY(); y++) for (int z = g.minZ(); z <= g.maxZ(); z++)
+                for (BoundingBox g : plan.gates(i)) for (int x = g.minX(); x <= g.maxX(); x++) for (int y = g.minY(); y <= g.maxY(); y++) for (int z = g.minZ(); z <= g.maxZ(); z++)
                     level.setBlock(world(x, y, z), plan.gate(i, x, y, z), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
             if (!site.built) plan.ground(level, site.origin);

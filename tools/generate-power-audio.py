@@ -1862,6 +1862,71 @@ def duplication():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def mirage():
+    """Mirage: hot air and nobody there. A shiver over a road at noon (a soft note split in two that never quite meet, with the
+    air shaking between them) for a lie being told; two bare palms, once, and then a real thing's weight arriving under them for
+    one that comes true. A lie found out goes like a breath let go. Never a chime on its own (Empathic Mimicry's), no whispering
+    (Telepathy's), no hum that holds steady (Invisibility's): these wander, and they are always a little behind themselves."""
+
+    def shiver(t, at, long, f, k=1.0, apart=.021):
+        """Heat over a road: one airy note and the same note late, both wavering, so it beats against itself and never settles."""
+        u = np.clip((t - at) / long, 0, 1)
+        gate = np.where((t >= at) & (t < at + long), np.sin(np.pi * u ** .6) ** 1.3, 0)
+        out = 0
+        for lag, g in ((0, 1), (apart, .8), (apart * 2.3, .45)):
+            wander = f * k * (1 + .02 * np.sin(2 * np.pi * 5.3 * (t - lag)) + .013 * np.sin(2 * np.pi * 8.9 * (t - lag) + 1))
+            out = out + (sweep(white(len(t)), wander, .035) * 2.2 + sweep(white(len(t)), wander * 2.99, .04) * .8 + tone(wander) * .22) * g
+        return out * gate * (.72 + .28 * np.sin(2 * np.pi * 13 * t))
+
+    def air(t, at, long, lo=300, hi=2600):
+        """The air folding: wide, soft, and it breathes in before it goes."""
+        u = np.clip((t - at) / long, 0, 1)
+        return sweep(pink(len(t)), path(t, [(0, lo), (at + long * .55, hi), (t[-1], lo)]), .8) * np.where((t >= at) & (t < at + long), np.sin(np.pi * u ** 1.5), 0)
+
+    def clap(t, at, k=1.0):
+        """Two palms, bare and dry, a little cupped: the only hard sound this power has."""
+        return (burst(t, .004, 700, 6400, at) * 1.3 + burst(t, .011, 480 * k, 2400 * k, at + .001) * 1.1 +
+                burst(t, .009, 600 * k, 3000 * k, at + .007) * .5 + ring(t, 860 * k, .012, at) * .5 + thump(t, 230 * k, 120, .025, at) * .4)
+
+    def weight(t, at, k=1.0, big=1.0):
+        """It has a shadow now: the ground takes something it wasn't holding before."""
+        return thump(t, 96 * k, 38, .2 * big, at, .05, .004, .4) * 1.3 + burst(t, .03 * big, 120, 1300, at) * .8 + lp(brown(len(t)), 240) * env(t, .008, .24 * big, at) * .7
+
+    def cast(k):
+        t = T(.8)
+        return reverb(air(t, 0, .5) * .8 + shiver(t, .05, .66, 520, k) * .95, .5, .24, 7000)
+
+    def heavy(k):
+        t = T(2.3)
+        chord = shiver(t, .05, 1.0, 294, k) + shiver(t, .12, .95, 440, k, .033) * .7 + shiver(t, .2, .85, 588, k, .017) * .5
+        return reverb(air(t, 0, .8, 160, 1700) * 1.1 + chord * .7 + clap(t, .92, k * .9) * .9 + weight(t, .97, k * .8, 2.2) * 1.4, 1.1, .3, 5200)
+
+    def charge(k):
+        t = T(1.4)
+        up = ramp(t, 0, 1.36, 1.5)
+        return reverb((shiver(t, 0, 1.4, 392, k) * 1.2 + shiver(t, .3, 1.1, 587, k, .03) * .8) * (.35 + .65 * up) + air(t, 0, 1.4, 200, 3200) * up * .7, .6, .26, 6500)
+
+    def impact(k):
+        t = T(.75)
+        return reverb(clap(t, 0, k) * .9 + weight(t, .045, k) * 1.25 + shiver(t, .08, .4, 784, k) * .25, .4, .2, 6500)
+
+    def end(k):
+        t = T(.85)
+        away = path(t, [(0, 620 * k), (.2, 470 * k), (.85, 210 * k)])
+        return reverb((sweep(pink(len(t)), away * 2.4, .7) * 1.1 + sweep(white(len(t)), away, .05) * 1.5) * env(t, .05, .24) + shiver(t, 0, .4, 392, k) * .4, .5, .26, 5600)
+
+    def strike(k):
+        t = T(.34)
+        there = shiver(t, 0, .13, 740, k) * .3 + air(t, 0, .12, 900, 3400) * .4
+        return there + thump(t, 186 * k, 82, .05, .1) * 1.1 + burst(t, .012, 380, 3000, .1) * .9
+
+    def dodge(k):
+        t = T(.5)
+        return reverb(sweep(pink(len(t)), path(t, [(0, 2600 * k), (.18, 900 * k), (.5, 2100 * k)]), .6) * swell(t, .16, .44) + shiver(t, .1, .34, 494, k, .04) * .55, .3, .16, 7000)
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1874,7 +1939,8 @@ POWERS = dict(
     shade=shade,
     overgrowth=overgrowth,
     entropy=entropy,
-    duplication=duplication)
+    duplication=duplication,
+    mirage=mirage)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1910,6 +1976,7 @@ SUBTITLES = {
     "overgrowth": ("Leaves rustle", "Wood creaks upward", "Something puts down roots", "A pod bursts", "Petals settle", "A green cane whips", "A branch bends"),
     "entropy": ("Dust sifts", "Something old gives way", "Rust creeps", "Rust flakes and falls", "Dust settles", "An open palm lands", "Dust stirs"),
     "duplication": ("Paper opens", "A crowd of one lands together", "Pages riffle", "Several hands land as one", "Paper folds shut", "A hand is laid on", "Paper slips past"),
+    "mirage": ("The air shivers", "Something that wasn't there lands", "Heat hums off the ground", "A lie comes true", "The haze clears", "A blow comes from nowhere", "The ground slides open"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 

@@ -226,4 +226,13 @@ public final class RedshiftService {
             return false;
         }
     }
+
+    /** A friend's road that passes within {@code r} of a place, for what can be set running on it ({@code mirage/MirageReactions}). */
+    public static Road roadNear(ServerPlayer by, net.minecraft.world.phys.Vec3 at, double r) {
+        for (Road road : Run.roads()) if (road.level == by.serverLevel() && !road.empty() && (road.runner == by || com.jayptucker.heroesevolved.team.Allies.allied(by, road.runner))) {
+            double[] off = {0};
+            if (road.at(road.near(at, road.tail(), off)).distanceToSqr(at) < r * r) return road;
+        }
+        return null;
+    }
 }

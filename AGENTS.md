@@ -2,7 +2,7 @@
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
 `com.jayptucker.heroesevolved`): player powers with skill trees, classes, fighting styles and combos (2.0's ten for the new
-world, nine built, and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
+world and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
 stories. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig) on both sides.
 
 ## How these notes are organised (read this first)
@@ -40,6 +40,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
 | The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Volume Two's story ("Reborn"): its beats, leads, objectives, scenes | [reborn.md](docs/agents/reborn.md), then the plan it names |
+| A new quest or story mission in the new world, and what whoever dies in one keeps (**each needs a line in `Missions.ALL`**) | [missions.md](docs/agents/missions.md) |
 | Relics and their sealed dungeons in the new world (the freighter), the map of everyone's landings aboard her, the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
@@ -66,8 +67,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 
 ### Powers
 
-**2.0's, the new world's** (shared kit: [new-powers.md](docs/agents/new-powers.md); Mirage is designed, not
-built: [mirage.md](docs/mirage.md)):
+**2.0's, the new world's** (all ten are built; shared kit: [new-powers.md](docs/agents/new-powers.md)):
 
 | Power | Agent notes | What the player sees |
 | --- | --- | --- |
@@ -80,6 +80,7 @@ built: [mirage.md](docs/mirage.md)):
 | Overgrowth | [powers/overgrowth.md](docs/agents/powers/overgrowth.md) | [overgrowth.md](docs/overgrowth.md) |
 | Entropy | [powers/entropy.md](docs/agents/powers/entropy.md) (ageing painted on anything) | [entropy.md](docs/entropy.md) |
 | Duplication | [powers/duplication.md](docs/agents/powers/duplication.md) (one health, many bodies; crowds that aren't entities) | [duplication.md](docs/duplication.md) |
+| Mirage | [powers/mirage.md](docs/agents/powers/mirage.md) (lies: no entity, no block) | [mirage.md](docs/mirage.md) |
 
 **The old world's twenty-one (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
@@ -128,14 +129,14 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 - `src/main/java/com/jayptucker/heroesevolved/`: a package per power (`pyro`, `cryo`, `electro`, `hydro`, `speed`,
   `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `aurora`, `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth` (on `newpower`),
-  `entropy`, `duplication`, `amplify` for Power
+  `entropy`, `duplication`, `mirage`, `amplify` for Power
   Amplification) and shared ones:
   `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
   `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `hazard`, `structure` (blueprints),
   `mixin`, `compat` (the optional JEI and Jade plugins). Also: `admin` (the console), `guidance` (the Guide, tips),
-  `gui`, `team`, `conjure`, `dungeon`, `landfalls` (the Navigator's map), `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
+  `gui`, `team`, `conjure`, `dungeon`, `mission`, `landfalls` (the Navigator's map), `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
   power reactions), `foretold` (Isaac's paintings), `formula`, `grid`, `events` (awakenings, the blackout), `input`
   (keys), `data` (saved data, the Eclipse's calendar).
 - `src/main/resources/data/heroesevolved/`: `blueprints/`, `power_balance.json`, `skill_trees.json`, tags, damage types.

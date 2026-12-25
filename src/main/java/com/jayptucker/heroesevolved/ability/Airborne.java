@@ -65,7 +65,9 @@ public final class Airborne {
                 // They hang where they come out of the sky for as long as their game takes to load the new world.
                 || com.jayptucker.heroesevolved.newworld.Landfall.falling(player)
                 // Flat on a ceiling, or on wings of shadow.
-                || com.jayptucker.heroesevolved.shade.ShadeService.aloft(player);
+                || com.jayptucker.heroesevolved.shade.ShadeService.aloft(player)
+                // On ground that isn't there, theirs or a friend's.
+                || com.jayptucker.heroesevolved.mirage.MirageService.aloft(player);
     }
 
     /** Server pushes are sent and cleared between ticks; look for them on both sides of the players' own ticks. */

@@ -59,7 +59,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 
 You lost everything, and you wake up as somebody else.
 
-You climb out of a crater with no power and no idea where you are, but you saw a town on the way down. Everyone
+You climb out of a crater with no power and no idea where you are, but you saw a town over the next rise, a light turning on its dome. Everyone
 who fell saw it, so everyone goes there. Under its white dome is a man you know. He's **Guynorman**, and he has never met you.
 
 He gets one piece of the sword out of your friend's chest and says the rest are there for good. He asks what happened. Sylar could be
@@ -109,8 +109,12 @@ power has woken, because it is made of the same light.
 **New: where they learned to build pods.** Some of the people Sylar killed worked for the Company. The pods look like the one you
 woke up in.
 
-**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it at the end of
-this chapter and fight it in Chapter Two.
+**New: who leads them.** The one who fell first and has been here longest. They call it **the First**. You see it twice in this
+chapter, in the scene as you land and under Noonday at the end, and fight it in Chapter Two.
+
+**Built December 24, 2026: the news reaches it.** The user asked for this scene and wrote both lines. As you lie in the crater, after the title, a runner reaches the First in its throne room on
+the *Halcyon Drift*. *"Sir! They... they've landed. They're here."* *"Kill them. Every single one of them before they find out..."* Nobody says what you mustn't find out, there or anywhere else yet:
+**it is an open question for the chapters after this one,** and nothing in the game may answer it by accident. By the time you reach the ship, the seat is empty.
 
 | Side | What they want done with the flare |
 | --- | --- |
@@ -131,7 +135,7 @@ this chapter and fight it in Chapter Two.
 
 | # | Beat | What happens | State |
 | --- | --- | --- | --- |
-| 1 | **The crater** | The fall, the title, coming round. Something flickers over two of you. You remember a town, that way | Built |
+| 1 | **The crater** | The fall, the title, which flies on to the town at dusk, the First hearing that you have landed, coming round. Something flickers over two of you | Built |
 | 2 | **The door** | Under the white dome, Guynorman opens up. He's alive, he's delighted, and he doesn't know you. Lily counted you as you fell, and waits until you're all there | Built |
 | 3 | **The kitchen table** | He patches up the Space-Time player, asks what happened, and you lie. A radio for each of you | Built |
 | 4 | **Lily's tour** | The market, the post office, the notice board. At the diner she tells you all the rumours about the tall ones | Built |
@@ -803,12 +807,13 @@ ears and LOADING at the bottom right, its O the title screen's eclipse.
 
 **Decided:** you remember a town from the fall, every one of you is guided to the same one, and it's Guynorman's. **New,** how:
 
-- **His town is chosen before anyone lands,** and you all come down round it. The first of you lands 400 to 700 blocks away. The
-  others land on different sides of it, still a kilometre or two from each other.
+- **His town is chosen before anyone lands,** and you all come down close round it, 150 to 230 blocks from its bell, each on a different
+  side of it (decided, December 24: "It would be better if everyone landed near the town where the quests are and the camera panned over to it properly").
 - **His lab is always in it.** Today only about one town in three has an observatory, and he takes the first one somebody happens
   to walk into.
-- As you get up: *"There was a town on the way down. A white dome, off to the north-east. If the others saw it too, that's where they'll
-  go. Somebody there might know a way home."* It gives your own real direction.
+- **The chapter's title hangs over it** (decided, December 24): the title's camera leaves the crater and flies to the real town at dusk, the dome's light going round,
+  and no longer looks up at the flaring sun. Nobody has to say there is a town. (Only with that title switched off: *"There was a town on the way down. A white
+  dome, off to the north-east..."*)
 - **The dome has a lamp** that sweeps the sky at night, so you can see it from a long way off.
 - The tracker on screen shows how far it is until you get there.
 

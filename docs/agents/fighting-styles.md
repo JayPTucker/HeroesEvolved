@@ -5,7 +5,7 @@ and how a style is made on it. What the player sees: [fighting-styles.md](../fig
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
-## The bar: 2.0's nine styles
+## The bar: 2.0's ten styles
 
 **A style is the power's own rule, done with the hands.** None of 2.0's is a set of punches in the power's colours; each
 could belong to nobody else, and each has one sentence that decides every move in it. Start the next one from these, never
@@ -22,6 +22,7 @@ from the old world's styles.
 | Willow style (Overgrowth) | it bends, waits, and comes back; the feet stay where they were put | `overgrowth/WillowStyle` |
 | Open Hand (Entropy) | every strike is a touch, never a fist; it steps toward the blade | `entropy/OpenHandStyle` |
 | Tag (Duplication) | every blow is handed on: nobody throws two in a row, and there is one more of them for each | `duplication/TagStyle` |
+| Misdirection (Mirage) | every blow comes with something that isn't there; the eye goes one way and the hand the other | `mirage/MisdirectionStyle` |
 
 What they share, and a new one needs:
 
@@ -29,7 +30,7 @@ What they share, and a new one needs:
   foe is (thrown off, on their back at your feet, off the ground), so the next move has something to do.
 - **The low move is another idea,** not the same strike lower.
 - **The dodge is the rule again:** Redshift was already a step away, Heavyweight goes down beneath the blow, Shade drops
-  into the shadow, Entropy steps in along the arm. It often leaves something behind (an afterimage, a burr).
+  into the shadow, Entropy steps in along the arm, Mirage had more ground there than they thought. It often leaves something behind (an afterimage, a burr).
 - **The counter answers whoever swung, out of the shape the dodge left the body in.** Willow's comes out of the bend
   still in the back.
 - **It meets the kit.** Grappler fights with the load; a finisher of Open Hand leaves a print; right after a Sway every

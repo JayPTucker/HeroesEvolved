@@ -69,7 +69,11 @@ public final class Landfall {
         boolean quiet;
         /** How long the volume's title keeps everything after the strike waiting: {@link VolumeGeometry#TITLE}, or 0 without it. */
         int title;
-        /** The console's showing of the title alone. */
+        /** How long the scene in the throne room keeps everything waiting after that: {@link ThroneGeometry#LENGTH}, 0 without it, or less once they have skipped it. */
+        int throne;
+        /** The middle of the first town, if the title goes on to look at that ({@link TitleLand}). */
+        @Nullable Vec3 town;
+        /** The console's showing of the title alone, or of the scene after it. */
         boolean alone;
         /** The console's showing of the loading fall: over once they have blinked, seen clearly and rolled over to the land. */
         boolean loading;
@@ -113,6 +117,7 @@ public final class Landfall {
         Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, lost, show || c == null || !c.before() && !"newcomer".equals(c.how()), show);
         FALLS.put(p.getUUID(), fall);
         last = fall;
+        TitleLand.hold(world, p.getUUID());
         com.jayptucker.heroesevolved.town.TownAhead.tell(p);
         return fall;
     }
@@ -152,11 +157,11 @@ public final class Landfall {
     }
 
     /**
-     * The console showing the fall, or the volume's title alone, to someone (cutscene/Cutscenes): over a landing picked for
+     * The console showing the fall, or the volume's title or the scene after it alone, to someone (cutscene/Cutscenes): over a landing picked for
      * it, and nothing left there.
      */
     public static com.jayptucker.heroesevolved.cutscene.Rehearsal rehearsal(com.jayptucker.heroesevolved.cutscene.Cutscene scene) {
-        boolean alone = scene == com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME;
+        boolean throne = scene == com.jayptucker.heroesevolved.cutscene.Cutscene.THRONE, alone = throne || scene == com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME;
         return new com.jayptucker.heroesevolved.cutscene.Rehearsal() {
             /** Ticks since they were set down where the title plays (their own game loads it in the dark), or -1. */
             private int there = -1;
@@ -177,7 +182,7 @@ public final class Landfall {
                 ServerLevel world = NewWorld.world(p.getServer());
                 BlockPos landing = LandingAhead.take(p, world);
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.sunny(p);
-                if (alone) { title(p, world, landing); return; }
+                if (alone) { alone(p, world, landing, throne); return; }
                 Crossing.drop(p, world, landing, p.gameMode.getGameModeForPlayer());
                 Landfall.begin(p, world, landing, false, true, scene == com.jayptucker.heroesevolved.cutscene.Cutscene.LOADING);
             }
@@ -193,14 +198,18 @@ public final class Landfall {
     /** Ticks given to a player's own game to load the land the title alone is shown on. */
     private static final int LOADS = 50;
 
-    /** The volume's title alone, for a showing: {@code p} lying in a crater dug for it at {@code landing}, as if just struck. */
-    private static void title(ServerPlayer p, ServerLevel world, BlockPos landing) {
+    /** The volume's title alone, for a showing, or the scene after it: {@code p} lying in a crater dug for it at {@code landing}, as if just struck. */
+    private static void alone(ServerPlayer p, ServerLevel world, BlockPos landing, boolean throne) {
         Vec3 ground = NewWorld.ground(world, landing);
         com.jayptucker.heroesevolved.cutscene.Cutscenes.place(p, world, ground, p.getYRot(), 0);
         Fall f = fall(p, world, landing, false, true);
-        LandingAhead.done(p.getUUID());
+        LandingAhead.down(p.getUUID());
         f.alone = true;
-        f.title = VolumeGeometry.TITLE;
+        if (throne) f.throne = ThroneGeometry.LENGTH;
+        else {
+            f.title = VolumeGeometry.TITLE;
+            f.town = TitleLand.town(world, ground);
+        }
         f.at = ground;
         // (Never before the world began: less than nothing means they are still falling.)
         f.struck = Math.max(0, world.getGameTime() - NewWorldGeometry.AFTER);
@@ -208,11 +217,25 @@ public final class Landfall {
         Grime.struck(p, true);
         p.setForcedPose(Pose.SLEEPING);
         f.flat = true;
-        LandfallPayload.send(p, LandfallPayload.TITLE, ground);
+        LandfallPayload.send(p, throne ? LandfallPayload.THRONE : LandfallPayload.TITLE, ground, f.throne);
     }
 
     /** Whether {@code p} is falling, or has struck within {@link NewWorldGeometry#SAFE_AFTER} (nothing hurts them). */
     public static boolean falling(ServerPlayer p) { return FALLS.containsKey(p.getUUID()); }
+
+    /** Whether the scene in the throne room is on {@code p}'s screen, or will be as soon as the title is over. */
+    public static boolean watching(ServerPlayer p) {
+        Fall f = FALLS.get(p.getUUID());
+        return f != null && f.throne > 0 && f.struck >= 0 && f.world.getGameTime() - f.struck < NewWorldGeometry.AFTER + f.title + f.throne;
+    }
+    /** {@code p} has skipped it: they come round now, and everything that waited for the rest of it waits no more. */
+    public static void skipped(ServerPlayer p) {
+        if (!watching(p)) return;
+        Fall f = FALLS.get(p.getUUID());
+        long into = f.world.getGameTime() - f.struck - NewWorldGeometry.AFTER - f.title;
+        // (Before it has begun there is nothing to skip.)
+        if (into >= 0) f.throne = (int) Math.min(f.throne, into + ThroneGeometry.SKIPPED);
+    }
 
     /** Whether {@code p} has struck the ground and is still being looked after. */
     public static boolean struck(ServerPlayer p) { Fall f = FALLS.get(p.getUUID()); return f != null && f.struck >= 0; }
@@ -233,7 +256,7 @@ public final class Landfall {
         for (Fall f : List.copyOf(FALLS.values())) {
             if (f.world.getServer() != server) continue;
             ServerPlayer p = f.player;
-            if (p.hasDisconnected()) { FALLS.remove(p.getUUID()); stand(f); continue; }   // in the sky still, they come back to it
+            if (p.hasDisconnected()) { FALLS.remove(p.getUUID()); TitleLand.done(p); stand(f); continue; }   // in the sky still, they come back to it
             if (!p.isAlive() || f.struck < 0 && p.level() != f.world) { cutShort(f); continue; }
             f.ticks++;
             p.fallDistance = 0;
@@ -288,12 +311,16 @@ public final class Landfall {
         Vec3 at = new Vec3(p.getX(), Math.min(p.getY(), Math.max(ground, world.getMinBuildHeight() + 1)), p.getZ());
         f.at = at;
         f.struck = world.getGameTime();
-        LandingAhead.done(p.getUUID());
+        LandingAhead.down(p.getUUID());
         if (f.burning != null) f.burning.strike();
         // From here on the ground they hit is all over them (for a day).
         Grime.struck(p, f.show);
         // The volume's title after it, lying in the crater: not for someone already on their feet, who dug none.
         if (!f.quiet && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME)) f.title = VolumeGeometry.TITLE;
+        // And after that, what the Endborn make of it.
+        if (!f.quiet && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.THRONE)) f.throne = ThroneGeometry.LENGTH;
+        if (f.title > 0) f.town = TitleLand.town(world, at);
+        if (f.town == null) TitleLand.done(p);
         if (f.show) {
             Meteors.landingSeen(world, at, NewWorldGeometry.STRIKE);
             f.crater = com.jayptucker.heroesevolved.meteor.ShownCrater.dig(world, at, NewWorldGeometry.STRIKE);
@@ -302,7 +329,7 @@ public final class Landfall {
             p.hurtMarked = true;
             p.setForcedPose(Pose.SLEEPING);
             f.flat = true;
-            LandfallPayload.send(p, f.title > 0 ? LandfallPayload.TITLED : LandfallPayload.STRUCK, at);
+            LandfallPayload.send(p, f.title > 0 ? LandfallPayload.TITLED : LandfallPayload.STRUCK, at, f.throne);
             return;
         }
         if (f.quiet) { struck(f, at); return; }
@@ -315,10 +342,10 @@ public final class Landfall {
         // Down: sprawled in the crater, until they come round.
         p.setForcedPose(Pose.SLEEPING);
         f.flat = true;
-        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, NewWorldGeometry.DAZED + f.title, 1, false, false, true));
-        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, NewWorldGeometry.WEAK + f.title, 0, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, NewWorldGeometry.DAZED + f.title + f.throne, 1, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, NewWorldGeometry.WEAK + f.title + f.throne, 0, false, false, true));
         // MUSIC HOOK (the user's own cue): the volume's title.
-        LandfallPayload.send(p, f.title > 0 ? LandfallPayload.TITLED : LandfallPayload.STRUCK, at);
+        LandfallPayload.send(p, f.title > 0 ? LandfallPayload.TITLED : LandfallPayload.STRUCK, at, f.throne);
         struck(f, at);
     }
 
@@ -329,22 +356,36 @@ public final class Landfall {
         NewWorldData.get(world.getServer()).landed(p.getUUID(), BlockPos.containing(at), world.getGameTime());
         // The pieces of the End that came through with them, each round them at its own bearing and distance.
         if (f.debris) for (int i = 0; i < NewWorldGeometry.DEBRIS; i++) {
-            double a = (i + world.random.nextDouble() * .6) * Math.PI * 2 / NewWorldGeometry.DEBRIS;
-            double d = NewWorldGeometry.DEBRIS_NEAR + world.random.nextDouble() * (NewWorldGeometry.DEBRIS_FAR - NewWorldGeometry.DEBRIS_NEAR);
-            int x = Mth.floor(at.x + Math.cos(a) * d), z = Mth.floor(at.z + Math.sin(a) * d);
-            f.pieces.add(new Vec3(x + .5, LandingSpots.height(world, x, z), z + .5));
+            BlockPos piece = piece(world, at, i);
+            if (piece != null) f.pieces.add(new Vec3(piece.getX() + .5, LandingSpots.height(world, piece.getX(), piece.getZ()), piece.getZ() + .5));
         }
         NewWorldData.get(world.getServer()).owe(p.getUUID(), f.pieces.stream().map(BlockPos::containing).toList());
         HeroesEvolved.LOGGER.info("{} strikes the new world at {} {} {}", p.getGameProfile().getName(), Mth.floor(at.x), Mth.floor(at.y), Mth.floor(at.z));
+    }
+
+    /** Where the {@code i}th piece of the End comes down round {@code at}: on its own side of it, and on nobody's roof or head; or null if there is no such place. */
+    public static @Nullable BlockPos piece(ServerLevel world, Vec3 at, int i) {
+        for (int tried = 0; tried < 200; tried++) {
+            // Its own side of them first, then more and more of the way round, and farther out.
+            double k = tried / 200.0, a = (i + world.random.nextDouble() * (.6 + 2.4 * k)) * Math.PI * 2 / NewWorldGeometry.DEBRIS;
+            double d = NewWorldGeometry.DEBRIS_NEAR + world.random.nextDouble() * (NewWorldGeometry.DEBRIS_FAR - NewWorldGeometry.DEBRIS_NEAR) * (1 + k);
+            BlockPos piece = BlockPos.containing(at.x + Math.cos(a) * d, 0, at.z + Math.sin(a) * d);
+            if (!com.jayptucker.heroesevolved.town.FirstTown.near(world, piece, NewWorldGeometry.DEBRIS_CLEAR) && !LandingAhead.near(world, piece, NewWorldGeometry.DEBRIS_CLEAR)) return piece;
+        }
+        return null;
     }
 
     /** {@code struck} ticks after the strike: down, the lines, the pieces of the End, and then they're on their own. */
     private static void after(Fall f, long struck) {
         ServerPlayer p = f.player;
         // Everything after the strike is timed as if the volume's title took none (before 0: it hasn't begun to matter).
-        long since = struck - f.title;
+        long since = struck - f.title - f.throne;
+        // The title goes to the town, and what their own game is sent goes with it.
+        long title = struck - NewWorldGeometry.AFTER;
+        if (f.town != null && title >= 0 && title < f.title) TitleLand.play(p, f.world, f.at, f.town, title);
+        else if (f.town != null && title == f.title) TitleLand.done(p);
         // What stirs in two of them, once round their body and out: as the title's lens goes over them, or while they lie there.
-        if (!f.show && !f.quiet && struck == (f.title > 0 ? VolumeGeometry.OVER_BODY - com.jayptucker.heroesevolved.reborn.Stirring.When.CRATER.ticks * 2 / 5 : NewWorldGeometry.AFTER + 6))
+        if (!f.show && !f.quiet && struck == (f.title > 0 ? VolumeGeometry.OVER_BODY - com.jayptucker.heroesevolved.reborn.Stirring.When.CRATER.ticks * 2 / 5 : NewWorldGeometry.AFTER + f.throne + 6))
             com.jayptucker.heroesevolved.reborn.Stirring.crater(p);
         if (f.quiet) { /* On their feet already. */ }
         else if (since < NewWorldGeometry.SAFE_AFTER) {
@@ -375,10 +416,11 @@ public final class Landfall {
         // (Hands full of ash are the radio's too.)
         if (since == NewWorldGeometry.SAID_BURNT && f.burning != null && f.burning.radio && f.burning.stacks == 0) say(p, "newworld.heroesevolved.burnt.radio");
         if (since == NewWorldGeometry.SAID_LOST) say(p, f.lost ? "newworld.heroesevolved.lost" : "newworld.heroesevolved.nothing");
+        // (Whoever's title has shown them the town isn't told of it as well.)
         Component town = since == NewWorldGeometry.SAID_WHERE || since == NewWorldGeometry.SAID_TOWN
                 ? com.jayptucker.heroesevolved.town.TownAhead.remembered(p, f.world, p.position()) : null;
         if (since == NewWorldGeometry.SAID_WHERE) say(p, "newworld.heroesevolved.where" + (town == null ? "" : ".town"));
-        if (since == NewWorldGeometry.SAID_TOWN && town != null) p.sendSystemMessage(town.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        if (since == NewWorldGeometry.SAID_TOWN && town != null && f.town == null) p.sendSystemMessage(town.copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         for (int i = 0; i < f.pieces.size(); i++) {
             if (since != NewWorldGeometry.DEBRIS_FROM + (long) i * NewWorldGeometry.DEBRIS_GAP) continue;
             Vec3 piece = f.pieces.get(i);
@@ -412,6 +454,7 @@ public final class Landfall {
 
     /** Up again, if this fall laid them down (and nothing else holds them down now). */
     private static void stand(Fall f) {
+        TitleLand.done(f.player);
         // The blade's pieces are seen in them until now, or until Guynorman's table (whoever left in the middle comes back to it with them).
         if (!f.player.hasDisconnected()) com.jayptucker.heroesevolved.endgame.BladeWounds.up(f.player);
         fill(f);
@@ -434,7 +477,7 @@ public final class Landfall {
     public static void harm(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         Fall f = FALLS.get(p.getUUID());
-        if (f != null && (f.struck < 0 || f.world.getGameTime() - f.struck <= NewWorldGeometry.SAFE_AFTER + f.title)) event.setCanceled(true);
+        if (f != null && (f.struck < 0 || f.world.getGameTime() - f.struck <= NewWorldGeometry.SAFE_AFTER + f.title + f.throne)) event.setCanceled(true);
     }
 
     /** What they throw off in the sky burns with the rest. */
@@ -518,5 +561,5 @@ public final class Landfall {
     }
 
     /** Another world, or a test: forget every fall. */
-    static void forget() { FALLS.values().forEach(Landfall::fill); FALLS.clear(); COMING.clear(); IN_THE_SKY.clear(); last = null; }
+    static void forget() { FALLS.values().forEach(f -> { fill(f); TitleLand.done(f.player); }); FALLS.clear(); COMING.clear(); IN_THE_SKY.clear(); last = null; }
 }

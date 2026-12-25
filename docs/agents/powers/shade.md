@@ -137,7 +137,8 @@ live". What is dark because of another power (a grown tree, something held overh
 `Shadows.patches`, and every move of Shade's can use it.
 
 **With Duplication** nothing had to be added: its bodies are living things, so their shadows are doors already, and `Go`
-only tells both players. **Waiting for Mirage,** which isn't built: what isn't there casts no shadow; lend one to a false one.
+only tells both players. **With Mirage** (what isn't there casts no shadow; lend one to a false one) it is
+`mirage/MirageReactions`.
 
 ## Defaults waiting for the user
 

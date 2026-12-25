@@ -58,9 +58,10 @@ public class EndbornEntity extends Monster {
      * to DYING are the Navigator's. WATCH: upright and still, looking at somebody. HANDS: both hands up, and empty (Tomas).
      * SIT: on the ground, long arms round its knees. PART: drawing folded dark aside with both hands. CRADLE: somebody small
      * lifted against its chest. HELD: the Navigator's hands behind her, on the wheel in her back; WHEEL: the same through the
-     * film of Lily being taken, to where she lets go of it (both on {@code reborn/ShipGeometry}'s ticks, as PART is).
+     * film of Lily being taken, to where she lets go of it (both on {@code reborn/ShipGeometry}'s ticks, as PART is). RUNS_IN and
+     * ENTHRONED: whoever brings the First the news, and the First in its seat (on {@code newworld/ThroneGeometry}'s).
      */
-    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS, SIT, PART, CRADLE, HELD, WHEEL }
+    public enum Act { NONE, LURK, RAKE, FOLD, REEL, LIFT, HOLD, THROW, SLAM, BEARING, DEADFALL, NORTH, SPENT, DYING, WATCH, HANDS, SIT, PART, CRADLE, HELD, WHEEL, RUNS_IN, ENTHRONED }
 
     /** Ticks into a RAKE its arms come through; into a FOLD it is gone; into a THROW the cargo leaves; into a SLAM it lands. */
     public static final int RAKE_LANDS = 10, FOLD_AT = 12, THROW_LEAVES = 10, SLAM_LANDS = 15;
@@ -142,6 +143,8 @@ public class EndbornEntity extends Monster {
     public Act act() { return Act.values()[Math.clamp(entityData.get(ACT), 0, Act.values().length - 1)]; }
     public void act(Act act) { entityData.set(ACT, (byte) act.ordinal()); actTicks = 0; }
     public float actTicks(float partial) { return actTicks + partial; }
+    /** On a film's own clock: {@code ticks} into {@code act}, whatever it was doing (a client's own Endborn, client/newworld/ThroneFilm). */
+    public void act(Act act, int ticks) { if (act() != act) act(act); actTicks = ticks; }
     /** Cargo is in its hands. */
     public boolean carrying() { Act a = act(); return a == Act.HOLD || a == Act.LIFT && actTicks >= 8 || a == Act.THROW && actTicks < THROW_LEAVES; }
     public boolean reeling() { Act a = act(); return a == Act.REEL || a == Act.SPENT; }

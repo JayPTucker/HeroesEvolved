@@ -109,7 +109,8 @@ public final class PowerIntroService {
             Map.entry("shade", new Spec(com.jayptucker.heroesevolved.shade.ShadeMotion.AWAKENED, com.jayptucker.heroesevolved.shade.ShadeWakes.RELEASES, 0x4C63C4, ArmPose.SHADE_AWAKEN, null, null)),
             Map.entry("overgrowth", new Spec(com.jayptucker.heroesevolved.overgrowth.OvergrowthMotion.AWAKENED, com.jayptucker.heroesevolved.overgrowth.OvergrowthWakes.RELEASES, 0x86B04C, ArmPose.OG_AWAKEN, null, null)),
             Map.entry("entropy", new Spec(com.jayptucker.heroesevolved.entropy.EntropyMotion.AWAKENED, com.jayptucker.heroesevolved.entropy.EntropyWakes.RELEASES, 0x93B49A, ArmPose.ENT_AWAKEN, null, null)),
-            Map.entry("duplication", new Spec(com.jayptucker.heroesevolved.duplication.DuplicationMotion.AWAKENED, com.jayptucker.heroesevolved.duplication.DuplicationWakes.RELEASES, 0xF2E3BE, ArmPose.DUP_AWAKEN, null, null)));
+            Map.entry("duplication", new Spec(com.jayptucker.heroesevolved.duplication.DuplicationMotion.AWAKENED, com.jayptucker.heroesevolved.duplication.DuplicationWakes.RELEASES, 0xF2E3BE, ArmPose.DUP_AWAKEN, null, null)),
+            Map.entry("mirage", new Spec(com.jayptucker.heroesevolved.mirage.MirageMotion.AWAKENED, com.jayptucker.heroesevolved.mirage.MirageWakes.RELEASES, 0xF0956E, ArmPose.MIRAGE_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */
@@ -425,6 +426,7 @@ public final class PowerIntroService {
             case "overgrowth" -> SoundEvents.ROOTED_DIRT_BREAK;
             case "entropy" -> SoundEvents.COPPER_BULB_TURN_OFF;
             case "duplication" -> SoundEvents.BOOK_PAGE_TURN;
+            case "mirage" -> SoundEvents.BREEZE_IDLE_GROUND;
             default -> SoundEvents.WIND_CHARGE_BURST.value();
         };
         sound(player, sound, 0.9F, 0.7F);
@@ -693,6 +695,7 @@ public final class PowerIntroService {
             case "overgrowth" -> 9;
             case "entropy" -> 5;
             case "duplication" -> 6;
+            case "mirage" -> 7;
             case "regeneration", "shapeshifting" -> 5;
             default -> 8;
         };

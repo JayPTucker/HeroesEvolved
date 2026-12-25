@@ -216,8 +216,8 @@ public final class AdminLayout {
 
     private static final List<Chapter> NEW_STORY = List.of(
             new Chapter("GETTING THERE", List.of(
-                    after("crossing", "The fall to the new world", "The rift, the clouds, the strike, and the volume's title.",
-                            List.of(film(Cutscene.SPACE), film(Cutscene.LOADING), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)).at(
+                    after("crossing", "The fall to the new world", "The rift, the clouds, the strike, the volume's title, and the First hearing of it.",
+                            List.of(film(Cutscene.SPACE), film(Cutscene.LOADING), film(Cutscene.FALL), film(Cutscene.VOLUME), film(Cutscene.THRONE)), some("crossing", "Crossing", "newworld", 0)).at(
                             begins("The fall", "They fall out of the sky into the new world, as if for the first time: their old power stays behind, and the fall burns half the armor they wear and any radio.")))),
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
@@ -328,7 +328,7 @@ public final class AdminLayout {
     private static final List<Group> NEW_POWERS = List.of(
             new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Old powers in the new world", "Nobody who has crossed can be given one of the old powers. Allow lifts that for this world, for testing; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
             new Group("FIGHTING", anywhere("new_").subList(0, 2)),
-            new Group("SINGLE POWERS", List.of(named("houses", "Carried homes", "houses"), row("shade", "shade"), row("garden", "garden"), row("entropy", "entropy"), row("selves", "selves"),
+            new Group("SINGLE POWERS", List.of(named("houses", "Carried homes", "houses"), row("shade", "shade"), row("garden", "garden"), row("entropy", "entropy"), row("selves", "selves"), row("mirage", "mirage"),
                     anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4), anywhere("new_").get(5))));
 
     private static List<Group> server(String before, String events) {
@@ -448,7 +448,7 @@ public final class AdminLayout {
             Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
             Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
-            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"),
+            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"),
             Map.entry("clouds", "Fill every hole"), Map.entry("foretold", "Forget every painting"), Map.entry("travellers", "Send every party on"), Map.entry("population", "Turn back everyone on the road"),
             Map.entry("town", "Forgive everyone"), Map.entry("mayor", "Close open thanks"));
     /** The names above, for the test that reads them. */
