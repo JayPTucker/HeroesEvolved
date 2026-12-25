@@ -90,17 +90,40 @@ public final class SecondsGameTests {
         h.succeed();
     }
 
-    /** Thirty seconds, or a minute beside a clock. */
+    /**
+     * Thirty seconds, or a minute beside something that tells the time. A bell, not a clock in the hand: that one lights every mark
+     * when the world's day comes to ten past ten, and the tests before this one decide when that is.
+     */
     @GameTest(template = "rewind_empty", batch = "time.seconds.keep", timeoutTicks = 800)
-    public static void anUnspentSecondGoesOutLaterBesideAClock(GameTestHelper h) {
-        NewHero bare = hero(h, 10), clock = hero(h, 10);
-        clock.p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.CLOCK));
-        seconds(bare, 2); seconds(clock, 2);
+    public static void anUnspentSecondGoesOutLaterBesideABell(GameTestHelper h) {
+        NewHero bare = hero(h, 10), beside = hero(h, 10);
+        beside.p.setPos(beside.at(5, 2, 13));
+        h.setBlock(new BlockPos(5, 2, 14), Blocks.BELL);
+        seconds(bare, 2); seconds(beside, 2);
+        bare.check(() -> bare.ok(Dial.beside(beside.p) && !Dial.beside(bare.p), "One of them stands by the bell"));
         bare.after(Seconds.KEEPS - 30, () -> bare.ok(seconds(bare) == 2, "Kept for half a minute"));
         bare.finish(Seconds.KEEPS + 25, () -> {
-            int kept = seconds(clock);
-            clock.clean();
-            bare.ok(seconds(bare) == 0 && kept == 2, "Then they go out; with a clock in the hand they don't: " + seconds(bare) + ", " + kept);
+            int kept = seconds(beside);
+            beside.clean();
+            h.setBlock(new BlockPos(5, 2, 14), Blocks.AIR);
+            bare.ok(seconds(bare) == 0 && kept == 2, "Then they go out; beside a bell they don't: " + seconds(bare) + ", " + kept);
+        });
+    }
+
+    /** Twice a Day: a clock in the hand at ten past ten lights every mark, and keeps a second as long as a bell does. */
+    @GameTest(template = "rewind_empty", batch = "time.seconds.twice", timeoutTicks = 80)
+    public static void aClockAtTenPastTenLightsEveryMark(GameTestHelper h) {
+        NewHero hero = hero(h, 10);
+        long was = h.getLevel().getDayTime();
+        h.getLevel().setDayTime(TimeTricks.TEN_PAST_TEN + 2000);
+        hero.p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.CLOCK));
+        seconds(hero, 2);
+        int[] seen = new int[1];
+        h.runAfterDelay(22, () -> { seen[0] = seconds(hero); h.getLevel().setDayTime(TimeTricks.TEN_PAST_TEN + 12000); });
+        h.runAfterDelay(44, () -> h.getLevel().setDayTime(was));
+        hero.finish(45, () -> {
+            hero.ok(seen[0] == 2 && Dial.beside(hero.p), "At any other hour it only keeps them: " + seen[0]);
+            hero.ok(seconds(hero) == Dial.room(10), "At ten past ten at night the dial fills: " + seconds(hero));
         });
     }
 
