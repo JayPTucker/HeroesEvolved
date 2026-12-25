@@ -158,6 +158,103 @@ public final class NewOresPreview {
         if (wants("cache")) cache();
         if (wants("icons")) icons();
         if (wants("totality")) totality();
+        if (wants("ring")) ring();
+    }
+
+    /**
+     * A ring of fire and what it leaves: the calendar that says it is coming, its light closing on somebody, Helixite soaking it up, bare
+     * eyes on the sun as this screen draws it (with a pack too), the block, the core, and the armour's own by day and by night.
+     */
+    private static void ring() {
+        stage(19);
+        hour(6000);
+        act(1, p -> {
+            var old = com.jayptucker.heroesevolved.data.EclipseSky.OLD;
+            // (A world's first is never a ring: one has been.)
+            com.jayptucker.heroesevolved.events.EclipseService.beginTotality(p.server, old);
+            com.jayptucker.heroesevolved.events.EclipseService.end(p.server, old);
+            log("next: " + com.jayptucker.heroesevolved.events.EclipseService.setNextRing(p.server, old, true));
+            for (int x = -1; x <= 1; x++) for (int y = 0; y < 3; y++) put(p, x, y, 6, Blocks.SPRUCE_PLANKS);
+            put(p, 0, 1, 5, com.jayptucker.heroesevolved.registry.ModBlocks.ECLIPSE_CALENDAR.get().defaultBlockState()
+                    .setValue(com.jayptucker.heroesevolved.events.EclipseCalendarBlock.FACING, net.minecraft.core.Direction.NORTH));
+            Block[] row = {com.jayptucker.heroesevolved.helix.HelixItems.HELIXITE_BLOCK.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSED_HELIXITE.get(), com.jayptucker.heroesevolved.helix.HelixItems.RINGFIRE_HELIXITE.get()};
+            for (int i = 0; i < 3; i++) put(p, 6 - i * 2, 0, 3, row[i]);
+            for (int i = 0; i < 3; i++) put(p, -4 - i * 2, 0, 3 + i % 2, row[0]);
+            p.teleportTo(world(p), stage.x, Y, stage.z, 0, 0);
+        });
+        look(.5, 1.7, 3.4, .5, 1.5, 5.9);
+        shoot(30, "k1-calendar");
+        look(4, 1.7, -.6, 4, .5, 3);
+        shoot(6, "k2-blocks");
+        act(1, p -> com.jayptucker.heroesevolved.events.EclipseService.beginRing(p.server, com.jayptucker.heroesevolved.data.EclipseSky.OLD));
+        look(-6, 2.2, -4, -5.5, 1.6, 3.4);
+        shoot(80, "k3-soaking");
+        look(2.6, 2, 3.4, 0, .9, 0);
+        act(20, p -> { p.removeAllEffects(); com.jayptucker.heroesevolved.events.Ringlight.light(p, 200); });
+        shoot(4, "k4-lit-a");
+        shoot(3, "k4-lit-b");
+        shoot(4, "k4-lit-c");
+        shoot(5, "k4-lit-d");
+        shoot(4, "k4-lit-e");
+        // Bare eyes on it, where this screen has it.
+        step(1, () -> {
+            var mc = Minecraft.getInstance();
+            TempestCamera.fix(null, null);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            var sun = new org.joml.Vector3f(0, 1, 0).rotateX(mc.level.getTimeOfDay(1) * net.minecraft.util.Mth.TWO_PI)
+                    .rotateZ(com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation() * net.minecraft.util.Mth.DEG_TO_RAD).rotateY(-net.minecraft.util.Mth.HALF_PI);
+            float yaw = (float) Math.toDegrees(Math.atan2(-sun.x, sun.z)), pitch = (float) -Math.toDegrees(Math.asin(sun.y));
+            mc.player.setYRot(yaw); mc.player.setXRot(pitch); mc.player.setYHeadRot(yaw);
+            log("sun at " + yaw + ", " + pitch);
+        });
+        act(6, p -> {
+            boolean hurts = com.jayptucker.heroesevolved.helix.EclipseGlasses.exposed(p);
+            log("bare eyes on the sun this screen draws " + (hurts ? "PASS" : "FAIL"));
+            if (!hurts) PreviewQuiet.report("NEW_ORES FAIL: looking straight at the sun this screen draws doesn't hurt");
+        });
+        shoot(1, "k5-staring");
+        shoot(45, "k5-blinded");
+        act(60, p -> { com.jayptucker.heroesevolved.events.EclipseService.end(p.server, com.jayptucker.heroesevolved.data.EclipseSky.OLD); p.removeAllEffects(); com.jayptucker.heroesevolved.events.Ringlight.light(p, 400); });
+        act(1, p -> {
+            p.getInventory().clearContent();
+            p.getInventory().setItem(9, new ItemStack(com.jayptucker.heroesevolved.helix.HelixItems.HELIXITE_BLOCK.get()));
+            p.getInventory().setItem(10, new ItemStack(com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSED_HELIXITE.get()));
+            p.getInventory().setItem(11, new ItemStack(com.jayptucker.heroesevolved.helix.HelixItems.RINGFIRE_HELIXITE.get()));
+            p.getInventory().setItem(12, new ItemStack(OreItems.RINGFIRE_CORE.get()));
+            p.getInventory().setItem(13, new ItemStack(OreItems.DAYGLASS_CORE.get()));
+        });
+        step(6, () -> { var mc = Minecraft.getInstance(); mc.options.hideGui = false; mc.setScreen(new InventoryScreen(mc.player)); });
+        shoot(8, "k6-icons");
+        step(1, () -> { Minecraft.getInstance().setScreen(null); Minecraft.getInstance().options.hideGui = true; });
+        for (boolean night : new boolean[] {false, true}) {
+            stage(night ? 21 : 20);
+            hour(night ? 18000 : 6000);
+            String name = night ? "kn-" : "kd-";
+            act(1, p -> {
+                for (int x = 10; x < 14; x++) for (int y = 0; y < 3; y++) put(p, x, y, -4, Blocks.STONE_BRICKS);
+                p.removeAllEffects();
+                var set = List.of(com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_HELM, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS,
+                        com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GREAVES, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_SABATONS);
+                for (int i = 0; i < 4; i++) p.setItemSlot(SLOTS[i], com.jayptucker.heroesevolved.helix.EclipseArmour.charged(set.get(i).get()));
+                p.getItemBySlot(EquipmentSlot.CHEST).set(OreItems.CORE.get(), com.jayptucker.heroesevolved.ore.Gift.RINGFIRE);
+            });
+            look(9, 13, -24, 0, 0, 1);
+            act(20, com.jayptucker.heroesevolved.helix.Totality::toggle);
+            shoot(9, name + "1-runs-out");
+            shoot(30, name + "2-whole");
+            step(1, () -> { var me = Minecraft.getInstance().player; me.yBodyRot = me.yBodyRotO = me.yHeadRot = me.yHeadRotO = 0; });
+            look(1.2, 1.9, -4.2, 0, 1.2, 2);
+            shoot(4, name + "3-behind");
+            look(-2, 1.6, 4.4, 0, 1.1, 0);
+            shoot(4, name + "4-front");
+            step(1, () -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); Minecraft.getInstance().options.hideGui = false; });
+            shoot(10, name + "5-screen");
+            step(1, () -> Minecraft.getInstance().options.hideGui = true);
+            look(3.2, 2.1, -4.6, 0, 1.2, 2);
+            act(1, com.jayptucker.heroesevolved.helix.Totality::toggle);
+            shoot(5, name + "6-ends");
+            step(30, () -> { });
+        }
     }
 
     /** Eclipse armour's Totality (helix/Totality) coming on, whole, from behind, from inside and going, with two gifted foes in it and one out. */

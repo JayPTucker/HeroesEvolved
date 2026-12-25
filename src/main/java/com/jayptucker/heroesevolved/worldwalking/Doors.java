@@ -39,7 +39,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Doors cut in the world with the whole sword (Worldcut) or for a whole team (Crossroads): one seam here and one there,
+ * Doors cut in the world with the broken blade on its hilt (Worldcut) or for a whole team (Crossroads): one seam here and one there,
  * each showing the other place in depth ({@code setpiece/OldLandView}, as a land of its own numbered {@code -1 - seam}),
  * open to anybody for as long as they last. Across dimensions a body goes by the game's own way, so everything that
  * refuses a trip (the way back to the old world among them) still does.

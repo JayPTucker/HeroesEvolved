@@ -252,6 +252,8 @@ final class PieceArt {
             case DAMPENER_FIELD, DAMPENER_SHOT, DAMPENER_HIT, DAMPENER_MARK, DAMPENER_CHARGE -> DampenerArt.draw(c, a, t);
             case HELIX_CORONA, HELIX_ECLIPSED, HELIX_BEAM, ECLIPSE_THREAD, ECLIPSE_LIT, ECLIPSE_SOAK -> HelixArt.draw(c, a, t);
             case TOTALITY, TOTALITY_ENDS -> TotalityArt.draw(c, a, t);
+            case RINGFIRE, RINGFIRE_ENDS -> TotalityArt.ringOfFire(c, a, t);
+            case RINGLIT -> RinglightArt.draw(c, a, t);
             case FLASK -> FlaskArt.draw(c, a, t);
             case SKY_BUBBLE, SKY_HOLDS, PAD_THROW -> SkyArt.draw(c, a, t);
             case LAST_LIGHT -> LastLightArt.draw(c, a, t);

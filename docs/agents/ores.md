@@ -39,6 +39,8 @@ says "flare". They say "when the sun is too strong", "when the power falters". (
 
 ## Reusable patterns
 
+- **A core that is no ore's** (`Gift.INHERITANCE`, `Gift.RINGFIRE`) has no armour set, so `Gifts.has` finds it in a chestplate only. What Ringfire does is
+  not a gift at all but another kind of Totality, so `helix/Totality.ring` asks `Gifts.core` when the key is pressed and puts the ring out if the core changes.
 - **`stepOn` never fires on a thin block.** The game looks 0.2 below the feet for the block stood on, so a pad 2 pixels high
   was never stepped on and the Launch Pad did nothing. Use `entityInside`, which fires for anything whose box is in the block's
   space (`LaunchPadBlock`).

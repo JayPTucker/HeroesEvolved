@@ -140,13 +140,15 @@ public final class Radiance {
         if (skip(c, 1, 1)) { if (crude() && c.glow()) c.ribbon(line, w, tint, a); return; }
         ribbon(c, Cloth.PLASMA, line, w, a, tint, ragged, seed, heat, false);
     }
+    /** Once round and a seventh over: a {@link #hoop} that long has no seam, for its ends lie over one another and one fades in as the other fades out. */
+    static final float ROUND = Mth.TWO_PI * 8 / 7;
     /** The same closed into a ring across {@code axis}, from {@code from} round to {@code to}. It has a body from every side. */
     static void hoop(Canvas c, Vec3 at, Vec3 axis, float r, float w, float from, float to, float[] tint, float a, float ragged, float heat, float seed) {
         if (a < .004F || r < .01F || c.solid()) return;
         int n = Math.clamp((int) (r * 10 * (to - from) / Mth.TWO_PI) + 18, 18, 72);
         Vec3[] b = AuroraShapes.across(axis), line = new Vec3[n + 1];
         float[] wide = new float[n + 1], al = new float[n + 1];
-        boolean whole = to - from > Mth.TWO_PI - .01F;
+        boolean whole = Math.abs(to - from - Mth.TWO_PI) < .01F;
         for (int i = 0; i <= n; i++) {
             float k = i / (float) n;
             line[i] = AuroraShapes.on(at, b, from + (to - from) * k, r);

@@ -34,7 +34,7 @@ import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.*;
 /**
  * What Worldwalking does, on the ticks it is drawn doing it: a cut and the seam it leaves, shards sent out, worn, cracked
  * and broken, seams that let things through, a body in pieces, an exile, ground borrowed and given back, a walk in the old
- * land, the heart, the whole sword and its doors, who carries the shards, and what other powers do to a seam.
+ * land, the heart, the broken blade and its doors, who carries the shards, and what other powers do to a seam.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -365,29 +365,29 @@ public final class WorldwalkingGameTests {
         hero.finish(6 + BEAT_HOLDS + 8, () -> hero.ok(!Heartbeat.skipping(hero.p) && !Heartbeat.frozen(near), "Then it beats again"));
     }
 
-    // ---- The whole sword
+    // ---- The broken blade
 
-    /** Their own hilt draws the whole blade from Level 20: every shard comes home for it, the five keys become its own, and it goes back. */
+    /** Their own hilt draws the pieces onto it from Level 20: every shard comes home for it, the five keys become its own, and they go back. */
     @GameTest(template = "rewind_empty", batch = "worldwalking.sword", timeoutTicks = 160)
-    public static void theWholeSwordIsDrawnFromTheHeart(GameTestHelper h) {
+    public static void theBrokenBladeIsDrawnFromTheHeart(GameTestHelper h) {
         NewHero hero = hero(h, 20), young = hero(h, 19);
         young.p.setPos(young.at(9, 2, 9));
         Pillager foe = hero.foe(0, 5, true);
         hero.check(() -> {
             for (NewHero one : List.of(hero, young)) one.p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD_SHARDS.get()));
             hang(hero, 3, 1.5, 3);
-            hero.ok(!WholeSword.use(young.p) && !WholeSword.drawn(young.p), "Level 19 can't");
-            hero.ok(WholeSword.use(hero.p), "Level 20 draws it");
+            hero.ok(!BrokenBlade.use(young.p) && !BrokenBlade.drawn(young.p), "Level 19 can't");
+            hero.ok(BrokenBlade.use(hero.p), "Level 20 draws it");
             hero.ok(hero.press(CUT) != AbilityUseResult.SUCCESS, "Not while it is coming out");
         });
         hero.after(DRAW_OUT + 3, () -> {
-            hero.ok(WholeSword.drawn(hero.p) && SHARDS.full(hero.p), "Whole, every shard in it");
+            hero.ok(BrokenBlade.drawn(hero.p) && SHARDS.full(hero.p), "On the hilt, every shard over it");
             hero.ready();
-            hero.ok(hero.press(CUT) == AbilityUseResult.SUCCESS, "Its heavy cut"); hero.release(CUT);
+            hero.ok(hero.press(CUT) == AbilityUseResult.SUCCESS, "Its long cut"); hero.release(CUT);
         });
         hero.after(DRAW_OUT + HEAVY_AT + 6, () -> hero.ok(hurt(foe) > 6, "It reaches five blocks: " + hurt(foe)));
-        hero.after(DRAW_OUT + 40, () -> { hero.ok(WholeSword.use(hero.p), "Used again"); });
-        hero.finish(DRAW_OUT + 40 + PUT_BACK + 4, () -> { hero.ok(!WholeSword.drawn(hero.p), "it goes back into them"); young.clean(); });
+        hero.after(DRAW_OUT + 40, () -> { hero.ok(BrokenBlade.use(hero.p), "Used again"); });
+        hero.finish(DRAW_OUT + 40 + PUT_BACK + 4, () -> { hero.ok(!BrokenBlade.drawn(hero.p), "it goes back into them"); young.clean(); });
     }
 
     /** A door to a waymark is walked through: whoever goes in comes out there. */

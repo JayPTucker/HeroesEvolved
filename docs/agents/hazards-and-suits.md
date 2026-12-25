@@ -151,6 +151,9 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
     knows. The dusk is measured as a ball from the feet, as the server measures it, so its rim is where powers come back.
     The black face on the ring is a plain `Canvas.disc`: `Radiance.eclipse` fades within half a block of what is behind it, so
     laid on somebody's back it wasn't there at all.
+  - **A Ringfire Core makes it another thing on the same key** (`Totality.ring`): one `Held` with a flag, never a second map or a second key.
+    `by(entity)` skips a ring, so it quiets nobody; it lights friends through `events/Ringlight.light`, the same one call the ring in the sky makes. Its first
+    plan (a core that fills itself in the sun) was dropped, because the Dayglass Core already does that.
   - **The most armor the game counts is 30, and toughness 20** (the attributes' own limits): past that a number on an item is a
     lie. The set is exactly 30.
   - **The resource is the seams.** The charge lives on each piece (`HelixItems.CORONA`, the cells' component; absent

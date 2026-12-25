@@ -17,7 +17,7 @@ public record GuidanceData(boolean enabled, long seen) {
         DISTRESS(6, null), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
         MOVEMENT(11, "combat"),
         /** Worldwalking's: what a seam is for, with the first one open; and the hilt, once it answers (from Level 20). */
-        SEAMS(12, null), WHOLE_SWORD(13, null),
+        SEAMS(12, null), BROKEN_BLADE(13, null),
         /** The new world's other powers', each when its moment first comes ({@link Context#own}): Redshift's late images, which way
          *  a Shade's shadow falls, the first thing an Entropy made old, an Overgrowth's plant in blossom, what a Heavyweight's
          *  load does, One More with every place full, and a friend near with another of these powers ({@code newpower/Together}). */
@@ -36,13 +36,15 @@ public record GuidanceData(boolean enabled, long seen) {
          *  thirteenth mark lit. */
         SECONDS(30, null), HANGING(31, null), THIRTEENTH(32, null),
         /** The first time somebody wears a whole charged set of Eclipse armour: the key it has ({@code helix/Totality}). */
-        TOTALITY(33, null);
+        TOTALITY(33, null),
+        /** The first time somebody stands in a ring of fire's light ({@code events/Ringlight}). */
+        RINGLIT(34, null);
 
         /** The new powers' own notes, in the order they are given. */
         private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, THEIR_LINE, CIRCUIT, BEAT, FELL, SECONDS, HANGING, THIRTEENTH, TOGETHER, SELVES);
 
         /** The new world's notes and the Eclipse armour's, power or no power, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
-        private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, TOTALITY, LANDING, FIRST_TOWN);
+        private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, RINGLIT, TOTALITY, LANDING, FIRST_TOWN);
 
         public final int id;
         /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the
@@ -109,7 +111,7 @@ public record GuidanceData(boolean enabled, long seen) {
         if (!c.awake) return null;
         if (!hasSeen(Hint.AWAKENED)) return Hint.AWAKENED;
         if (c.seams && !hasSeen(Hint.SEAMS)) return Hint.SEAMS;
-        if (c.sword && !hasSeen(Hint.WHOLE_SWORD)) return Hint.WHOLE_SWORD;
+        if (c.sword && !hasSeen(Hint.BROKEN_BLADE)) return Hint.BROKEN_BLADE;
         for (Hint hint : Hint.OWN) if (c.own.contains(hint) && !hasSeen(hint)) return hint;
         if (c.playmate && !hasSeen(Hint.TEAM)) return Hint.TEAM;
         if (c.classes && !hasSeen(Hint.SUPER)) return Hint.SUPER;

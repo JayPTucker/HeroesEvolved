@@ -14,6 +14,7 @@
     { "name": "ColorModulator", "type": "float", "count": 4, "values": [ 1.0, 1.0, 1.0, 1.0 ] },
     { "name": "Moon", "type": "float", "count": 4, "values": [ 0.0, 0.0, 1.08333, 0.0 ] },
     { "name": "Stage", "type": "float", "count": 4, "values": [ 0.0, 1.0, 1.0, 0.0 ] },
+    { "name": "Fire", "type": "float", "count": 1, "values": [ 0.0 ] },
     { "name": "Kind", "type": "float", "count": 4, "values": [ 1.0, 0.0, 0.0, 1.0 ] },
     { "name": "Behind", "type": "float", "count": 3, "values": [ 0.03, 0.04, 0.1 ] },
     { "name": "Ring", "type": "float", "count": 1, "values": [ 0.0 ] },

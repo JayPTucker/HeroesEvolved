@@ -43,7 +43,7 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class EclipseGameTests {
-    private static ServerPlayer player(GameTestHelper helper) {
+    static ServerPlayer player(GameTestHelper helper) {
         ServerPlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "eclipse-test")) {
             @Override public boolean isInvulnerableTo(DamageSource source) { return false; }
             @Override public void teleportTo(ServerLevel level, double x, double y, double z, float yaw, float pitch) { absMoveTo(x, y, z, yaw, pitch); }
@@ -62,7 +62,7 @@ public final class EclipseGameTests {
         return zombie;
     }
 
-    private static void remove(ServerPlayer player) {
+    static void remove(ServerPlayer player) {
         PowerOwnershipTestSupport.release(player);
         PowerIntroService.forget(player);
         AwakeningService.forget(player);

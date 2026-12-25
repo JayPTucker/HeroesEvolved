@@ -254,6 +254,7 @@ public final class ModPayloads {
                 EclipseStatePayload.STREAM_CODEC,
                 EclipseStatePayload::handle
             )
+            .playToServer(SunLeanPayload.TYPE, SunLeanPayload.STREAM_CODEC, SunLeanPayload::handle)
             .playToClient(StaminaPayload.TYPE, StaminaPayload.STREAM_CODEC, StaminaPayload::handle)
             .playToClient(ReserveStatePayload.TYPE, ReserveStatePayload.STREAM_CODEC, ReserveStatePayload::handle)
             .playToServer(SoarPayload.TYPE, SoarPayload.STREAM_CODEC, SoarPayload::handle)

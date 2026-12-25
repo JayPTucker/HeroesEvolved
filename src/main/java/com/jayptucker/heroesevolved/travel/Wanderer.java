@@ -276,19 +276,23 @@ public final class Wanderer extends Party {
 
     /** What they say about the sky: when the sun next goes dark, and what it does. */
     static List<String> sky(ServerLevel level) {
-        long days = EclipseService.daysToNext(level.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.of(level));
+        var sun = com.jayptucker.heroesevolved.data.EclipseSky.of(level);
+        long days = EclipseService.daysToNext(level.getServer(), sun);
         List<String> out = new ArrayList<>();
         if (days >= 0 && !com.jayptucker.heroesevolved.events.WorldEvent.ECLIPSE.on(level)) {
             out.add("The sun's been steady a good long while. No dark days coming, by my count.");
             return out;
         }
-        if (days < 0) out.add("You're standing under it! The sun's going dark right now. Whatever's in you will wake or it won't. Stay near your people.");
+        boolean ring = days < 0 ? EclipseService.isRing(level.getServer(), sun) : EclipseService.nextIsRing(level.getServer(), sun);
+        if (days < 0 && ring) out.add("You're standing under it! See how small the moon looks? It can't cover the sun, not this time. Stay out in the light, and keep your eyes off it.");
+        else if (days < 0) out.add("You're standing under it! The sun's going dark right now. Whatever's in you will wake or it won't. Stay near your people.");
         else if (days == 0) out.add("Today. The sun goes dark at noon, by my count. If you've never stood under one, find somewhere open and watch.");
         else if (days == 1) out.add("Tomorrow, the sun goes dark at noon. The animals know it already. Listen to them.");
         else if (days <= 3) out.add("The sun goes dark again in " + days + " days, if my count's right. Always at noon.");
         else out.add("Not for a while yet: " + days + " days till the sun goes dark again. Plenty of time to be ready.");
-        out.add("The moon thins to nothing before it happens. Always has. And at the very middle of it, when it's darkest, nobody's gift works. Not yours, not anyone's. Remember that if you've got enemies.");
-        out.add("And in the dark itself, some folk wake up different. Nobody knows who till it happens.");
+        if (ring) out.add("But it won't go dark this time, by my count. The moon's too far off to cover it, so the sun burns all the way round it: a ring of fire. Nobody's gift goes quiet under one. The other way about. Stand out in it, and you could wrestle an ox.");
+        else out.add("The moon thins to nothing before it happens. Always has. And at the very middle of it, when it's darkest, nobody's gift works. Not yours, not anyone's. Remember that if you've got enemies.");
+        out.add((ring ? "And under it" : "And in the dark itself") + ", some folk wake up different. Nobody knows who till it happens.");
         // The falling stars are the old world's, and have had nothing to do with the Eclipse since December 2026.
         if (com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(level)) out.add("Some nights the stars come down, and nobody can tell you which. Most burn out. The ones that land leave a strange stone in the crater, worth the digging.");
         return out;

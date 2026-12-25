@@ -199,6 +199,11 @@ Every client render path, checked against the facts above. "Fixed" is this chang
     `EclipseDusk` multiplies the finished scene down at `AFTER_PARTICLES`, the land evenly and the sky by how high it stands, so what is
     left is dark blue overhead and orange at the horizon. What is there then is Complementary's `colortex0`, kept at about the power 1/2.2
     of light: it takes the power 2.2 of it afterwards, so a multiply of .2 comes out at about .03.
+  - **A ring of fire is the same shader with a smaller moon** (`EclipsePass.moon`, `Fire`): the ring is what the moon leaves of the sun, so nothing marks where it goes. Flames laid on
+    a blue sky by addition alone come out pink: give fire some cover of its own (`flames` in `heroes_eclipse.fsh`). Grow them out of the rim as the ring catches; faded in whole, they were ghosts of flames.
+  - **Light over white is spread over its neighbours by a pack:** the ring at ten times white laid a brown haze on the black moon inside it. Three times is white enough.
+  - **Eyes that can't see:** the game draws no sky for somebody blind, but our own drawings of it went on (the sun burned on in the dark). Whatever is
+    drawn in the sky takes its strength times `render/Sight.ofTheSky`.
   - **A tint over the whole screen greys the light in it.** Dim the land in the world, by depth, and leave the corona alone.
   - `SkyPicture` paints one of our shaders into a picture before the frame and lays it with the glint shader: the struck sun's way,
     made general, with most of the picture given to its middle.
@@ -210,7 +215,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   operators must be scalar and numeric", reproduced with Veil 4.3.2's own `glsl-processor`).
 - **Per-pixel shapes still show their polygons in four places:** a strip that turns to the camera folds into bare triangles
   where it runs along the view (`Radiance.ribbon` fades it there); a glow that meets the ground is cut in a line
-  (`clear_of` fades it by depth); a closed ring shows a seam unless its ends overlap and cross-fade (`Look.lap`); and a
+  (`clear_of` fades it by depth); a closed ring shows a seam unless its ends overlap and cross-fade (`Look.lap`; a `Radiance.hoop` from 0 to `Radiance.ROUND`); and a
   pattern wound by `atan` shows a seam unless it repeats a whole number of times.
 - **Anything a render event changes must be safe to run twice a frame:** key per-frame state by entity and time (tick
   plus partial), put borrowed fields back in the render's own Post, and advance blends by time, never once per call.

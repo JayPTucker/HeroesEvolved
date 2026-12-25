@@ -67,6 +67,9 @@ import static org.lwjgl.opengl.GL11.GL_LEQUAL;
  *
  * <p>Over the new world the moon crosses the struck, flaring sun ({@link StruckSun}, drawn first, which leaves out what the
  * moon hides): as much bigger as that sun is, its corona that sun's own ember and gold.
+ *
+ * <p>In a ring Eclipse the moon is smaller than the sun ({@link EclipsePass#moon}): as its far edge comes inside the sun's, the sun
+ * catches all the way round it ({@link EclipsePass#fire}), and it goes out again as that edge leaves.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class EclipseSkyRenderer {
@@ -219,16 +222,17 @@ public final class EclipseSkyRenderer {
 
         // Under a pack it is drawn over a finished scene: only the depth test keeps it behind the hills and walls.
         RenderSystem.depthFunc(GL_LEQUAL);
-        // Rain hides the sun in vanilla; it hides the moon in front of it too.
-        float visibility = 1.0F - minecraft.level.getRainLevel(partialTick);
+        // Rain hides the sun in vanilla; it hides the moon in front of it too. So do eyes that can't see.
+        float sight = Sight.ofTheSky(minecraft, partialTick), visibility = (1.0F - minecraft.level.getRainLevel(partialTick)) * sight;
         PoseStack poseStack = new PoseStack();
         // The sky is drawn before vanilla turns the render system's model-view to the camera; after the sky it already
         // is, so the camera's turn is added here only at AFTER_SKY.
         if (!pack) poseStack.mulPose(event.getModelViewMatrix());
         outAtTheSky(poseStack, minecraft, pack);
-        if (total > 0) {
+        // (Under a ring of fire it is day everywhere, only thinner: no sunset stands round it.)
+        if (total > 0 && pass.fire() <= 0) {
             additive();
-            sunset(poseStack.last().pose(), total * (1 - .6F * (1 - visibility)), Mth.clamp(ClientEclipseState.through(partialTick), 0, 1), pack);
+            sunset(poseStack.last().pose(), total * (1 - .6F * minecraft.level.getRainLevel(partialTick)) * sight, Mth.clamp(ClientEclipseState.through(partialTick), 0, 1), pack);
         }
 
         if (visibility > 0.0F) {
@@ -299,8 +303,9 @@ public final class EclipseSkyRenderer {
     /** Sets our shader, its numbers and its textures. */
     private static void uniforms(Look look, boolean pack) {
         EclipsePass p = look.pass;
-        shader.safeGetUniform("Moon").set(p.x(), p.z(), EclipsePass.MOON, look.round ? 1F : 0F);
+        shader.safeGetUniform("Moon").set(p.x(), p.z(), p.moon(), look.round ? 1F : 0F);
         shader.safeGetUniform("Stage").set(p.shows(), p.dark(), p.corona(), p.blaze());
+        shader.safeGetUniform("Fire").set(p.fire());
         shader.safeGetUniform("Kind").set(look.own ? 1F : 0F, pack ? 1F : 0F, look.ember ? 1F : 0F, look.seen);
         shader.safeGetUniform("Behind").set(look.behind[0], look.behind[1], look.behind[2]);
         int ring = pack || look.ember ? RING.taken() : 0;
@@ -328,7 +333,7 @@ public final class EclipseSkyRenderer {
     private static void plain(Matrix4f m, float half, Look look) {
         RenderSystem.setShader(EffectShaders::positionColor);
         BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        float size = EclipsePass.MOON * half, x = look.pass.x() * half, z = look.pass.z() * half;
+        float size = look.pass.moon() * half, x = look.pass.x() * half, z = look.pass.z() * half;
         int steps = look.round ? 64 : 8;
         for (int i = 0; i < steps; i++) for (int k = 0; k < 3; k++) {
             float a = Mth.TWO_PI * (i + k - 1) / steps, c = Mth.cos(a), s = Mth.sin(a), far = k == 0 ? 0 : look.round ? 1 : 1 / Math.max(Math.abs(c), Math.abs(s));

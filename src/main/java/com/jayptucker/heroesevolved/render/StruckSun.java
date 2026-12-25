@@ -117,7 +117,7 @@ public final class StruckSun {
         shader.safeGetUniform("Clock").set(look.seconds);
         shader.safeGetUniform("Seen").set(seen);
         var moon = look.moon;
-        shader.safeGetUniform("Moon").set(moon.x(), moon.z(), com.jayptucker.heroesevolved.data.EclipsePass.MOON, moon.shows() < 1 ? 1F : 0F);
+        shader.safeGetUniform("Moon").set(moon.x(), moon.z(), moon.moon(), moon.shows() < 1 ? 1F : 0F);
     }
 
     /** Under a pack: its picture, while anyone is under it, before anything of the world is drawn. */

@@ -14,15 +14,15 @@ public final class WorldwalkingPreviewLink {
     public static void crack(ServerPlayer p) { Shards.SHARDS.crackAll(p); }
     /** The heart skips in {@code ticks}. */
     public static void beat(ServerPlayer p, int ticks) { Heartbeat.next(p, ticks); }
-    public static void reset(ServerPlayer p) { alone(); WholeSword.forget(p); Doors.forget(p); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); Shards.SHARDS.fill(p); OldLand.use(p); }
-    /** Its own hilt in the hand; {@code drawn} with the whole sword on it already. */
+    public static void reset(ServerPlayer p) { alone(); BrokenBlade.forget(p); Doors.forget(p); p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); Shards.SHARDS.fill(p); OldLand.use(p); }
+    /** Its own hilt in the hand; {@code drawn} with the pieces over it already. */
     public static void hilt(ServerPlayer p, boolean drawn) {
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
-        if (drawn) WholeSword.ready(p);
+        if (drawn) BrokenBlade.ready(p);
     }
     /** Hiro's own sword, to hold ours up against. */
     public static void katana(ServerPlayer p) { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get())); }
-    public static void use(ServerPlayer p) { WholeSword.use(p); }
+    public static void use(ServerPlayer p) { BrokenBlade.use(p); }
 
     public static void cage(ServerPlayer p) { if (!ClosingSeams.canUse(p) || !ClosingSeams.activate(p, 3)) com.jayptucker.heroesevolved.uitest.PreviewQuiet.report("NEW_POWERS FAIL closing seams refused"); }
     /** As one who lost {@code power} in the crossing (null for one who never had any). */

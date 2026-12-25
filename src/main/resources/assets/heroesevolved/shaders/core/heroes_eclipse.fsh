@@ -6,6 +6,9 @@
 // then the red skin of the sun, the flames standing on it and the corona, streaming away along its field, and in the
 // middle of it the moon's own face, just seen by the light of the ground below.
 //
+// A moon too far off to cover it leaves a ring of the sun all round, and the ring catches fire (Fire): white-hot against the
+// moon, red-gold at its rim, with flames running up off it.
+//
 // `at` is where the pixel lies from the sun's middle, in halves of it. Output is light already multiplied by how much it
 // covers: light laid on the sky covers nothing, and only the moon itself covers what is behind it.
 // Sampler0 is radiance.png (red granules, green cloud, blue caustics, alpha threads), Sampler1 the game's sun, Sampler2 its
@@ -20,6 +23,7 @@ uniform sampler2D Sampler4;
 uniform vec4 ColorModulator;
 uniform vec4 Moon;    // its middle (x, y) and its half-width, in halves of the sun; round (0 square, 1 round)
 uniform vec4 Stage;   // how much of the sun still shows (0 to 1), how dark the day is, the corona, the last bead's blaze
+uniform float Fire;   // how far the ring round a moon smaller than the sun has caught, 0 to 1
 uniform vec4 Kind;    // draw the sun's own face, a shader pack is on, the new world's struck sun, how much of it is seen
 uniform vec3 Behind;  // the sky's colour behind the moon
 uniform float Ring;   // which of the eight colours of the sky round the sun are known, a bit each
@@ -69,6 +73,15 @@ vec3 behind(vec2 p) {
     return sum / all;
 }
 
+// How far off the sun a point outside it is, and how brightly the ring's glare lies on the moon's face inside it: neither with a
+// crease running out from a square one's corners.
+float past(vec2 p) { return Moon.w > 0.5 ? max(0.0, length(p) - 1.0) : length(max(abs(p) - 1.0, 0.0)); }
+float shone(vec2 q, float fall) {
+    if (Moon.w > 0.5) return exp(-max(0.0, Moon.z - length(q)) * fall);
+    vec2 in_ = exp(-max(Moon.z - abs(q), 0.0) * fall);
+    return in_.x + in_.y - in_.x * in_.y;
+}
+
 // Light laid on.
 void glow(inout vec3 to, vec3 colour, float e) { to += colour * max(e, 0.0); }
 
@@ -102,7 +115,9 @@ void main() {
     if (shows > 0.0 && shows < 0.999) {
         vec2 middle = away * mix(1.0, 0.0, pow(shows, 0.6));
         float near = length(p - middle), low = 1.0 - shows;
-        glow(light, vec3(1.0, 0.86, 0.60), low * (0.34 * exp(-near * 2.6) + 0.10 * exp(-near * 0.9)) * smoothstep(0.0, 0.12, shows + 0.02) * smoothstep(4.8, 2.5, r));
+        // What is left round a small moon is a ring, and so is its glare.
+        if (Moon.z < 0.98) near = mix(near, 0.16 + past(p) - log(max(shone(q, 2.6), 0.02)) / 2.6 * over, smoothstep(0.62, 0.40, shows));
+        glow(light, vec3(1.0, 0.86, 0.60), low * (0.34 * exp(-near * 2.6) + 0.10 * exp(-near * 0.9)) * smoothstep(0.0, 0.12, shows + 0.02) * smoothstep(4.8, 2.5, r) * (1.0 - 0.9 * over * Fire));
     }
 
     // ---- the corona: it stands on the sun, not on the moon, so the moon slides over it
@@ -161,6 +176,36 @@ void main() {
         glow(hot, vec3(1.0, 0.80, 0.56), 0.10 / (near * near + 0.010) * blaze * smoothstep(1.6, 0.2, near));
     }
 
+    // ---- a ring of fire: all that is left of the sun, all the way round a moon too small for it
+    float ring = 0.0, flames = 0.0;
+    if (Fire > 0.0) {
+        ring = (1.0 - smoothstep(1.0 - 0.7 * px, 1.0 + 0.7 * px, d)) * (1.0 - over) * Fire;
+        // White where it is deepest, gold and then red toward its rim, and boiling.
+        float boil = textureLod(Sampler0, vec2(turn * 9.0, d * 0.55 - t * 0.012), 1.6).g;
+        float edge = band(0.90, 1.0, d + (boil - 0.45) * 0.10);
+        vec3 burn = mix(vec3(1.0, 0.95, 0.78), vec3(1.0, 0.56, 0.13), edge) * (1.25 + 0.75 * boil);
+        light = mix(light, burn, ring);
+        // (No hotter than this: the pack spreads what is over white, and it lay on the moon as brown.)
+        hot = mix(hot, mix(vec3(1.0, 0.74, 0.38), vec3(1.0, 0.38, 0.07), edge) * (1.3 + 1.6 * boil), ring * float(pack));
+        // Flames running up off its rim: a few long ones, many short, each torn as it goes.
+        float off = max(0.0, d - 1.0);
+        float broad = textureLod(Sampler0, vec2(turn * 5.0 + 0.2, 0.37 + t * 0.006), 3.0).g;
+        float tall = (0.20 + 0.58 * pow(smoothstep(0.30, 0.68, broad), 1.4)) * mix(0.10, 1.0, Fire);
+        float curl = (textureLod(Sampler0, vec2(turn * 4.0, off * 0.5 - t * 0.03), 2.6).g - 0.45) * 0.07 * band(0.0, 0.4, off);
+        float lick = textureLod(Sampler0, vec2((turn + curl) * 14.0, off * 0.55 - t * 0.055), 1.4).g * 0.62
+                + textureLod(Sampler0, vec2((turn + curl) * 31.0, off * 1.10 - t * 0.090), 1.0).g * 0.38;
+        float up = off / tall;
+        float flame = smoothstep(0.02, 0.42, lick * 1.55 - 0.30 - up * 0.62) * smoothstep(1.25, 0.75, up) * step(0.985, d) * smoothstep(0.0, 0.3, Fire);
+        vec3 heat = mix(vec3(1.0, 0.72, 0.26), vec3(1.0, 0.26, 0.04), band(0.05, 0.70, up));
+        glow(light, heat, flame * (1.25 - 0.40 * band(0.0, 1.0, up)) * (1.0 - over));
+        // Fire hides some of the sky behind it, or it would be pink against the blue.
+        flames = flame * 0.75 * (1.0 - over);
+        glow(hot, heat, flame * (1.0 - band(0.0, 1.0, up)) * 0.7 * (1.0 - over) * float(pack));
+        // Its glare, in the air outside it and, less, over the moon's own face.
+        glow(light, vec3(1.0, 0.50, 0.16), (0.42 * exp(-past(p) * 3.4) + 0.20 * exp(-past(p) * 1.0)) * step(1.0, d) * smoothstep(4.8, 2.2, r) * Fire);
+        glow(light, vec3(1.0, 0.36, 0.08), mix(0.30, 0.16, float(pack)) * shone(q, 9.0) * over * Fire);
+    }
+
     // ---- the moon: it hides the sun, and the stars once there are any; and by the light of the ground its own face
     float cover = over * smoothstep(0.45, 0.8, dark);
     // Under a pack it hides that pack's sun from the first; as little of that is left, softly the glow the pack lays close round
@@ -169,8 +214,12 @@ void main() {
     if (pack) cover = max(cover, over * max(1.0 - smoothstep(1.02 + 0.06 * close, 1.08 + 0.24 * close, d), smoothstep(0.0, 0.3, corona)));
     // The flare's wave comes out of the struck sun behind it, and shows its whole outline.
     if (ember > 0.5) cover = max(cover, over * smoothstep(1.0, 0.90, shows));
+    // Against a ring of fire the eye takes it for black, and so it is all but black.
+    cover = max(cover, over * Fire);
     vec3 sky = Behind;
     if (Ring > 0.5) sky = behind(p);
+    // (A pack lays its own glare over it afterwards, and it was brown.)
+    sky *= mix(1.0, mix(0.24, 0.03, float(pack)), Fire);
     // Its own face, by the light of the ground.
     float grey = 0.0;
     if (max(dark, ember) > 0.0 && over > 0.0) {
@@ -191,7 +240,7 @@ void main() {
     sky *= mix(1.0, 0.74 + 0.28 * grey, ember);
     vec3 ground = sky * cover + vec3(0.105, 0.130, 0.185) * (1.0 + 0.4 * Kind.y) * mix(vec3(1.0), vec3(1.5, 0.95, 0.62), ember) * grey * over * dark * dark;
 
-    float a = cover;
+    float a = max(max(cover, ring), flames);
     vec3 sum;
     if (pack) {
         // The pack takes our colours for light itself, not for a picture of it.
