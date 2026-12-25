@@ -26,7 +26,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | Hidden techniques | `HiddenSelves` |
 | What the game asks (blows, items, sleep, thunder) | `DuplicationEvents` |
 | What the owner's screen is told: who is who, whose eyes, their hearts | `Told` |
-| With the other eight | `Reactions` |
+| With the other nine | `Reactions` |
 | Every place and tick both sides read | `DupGeometry` |
 | The console's row | `DuplicationAdmin` |
 
@@ -102,7 +102,7 @@ knows exactly where they are. Four families: **the step out** (shoulder, then hi
 in step** (everybody winds up on one count, big enough to be read from behind), **the hand-off** (cupped hands, a bent
 back, an offered shoulder) and **the fold** (side-on, arms in, chin down, flat before it is home).
 
-## With the other eight
+## With the other nine
 
 `Reactions` holds all of it, and the rule is one: what is done to one of them is done to somebody who stands in more than
 one place. The other power asks from its own move:
@@ -117,11 +117,7 @@ one place. The other power asks from its own move:
 | Shade | So Many Doors | nothing had to be added; `shade/GoUnder` only tells them |
 | Overgrowth | Green Fingers | `Reactions.tick` asks `overgrowth/Finds.lookedAfter` |
 | Entropy | Spread Thin | `entropy/Places.pace` |
-
-## Waiting for Mirage
-
-One of them leans on Mirage's false wall, or scratches its false wolf behind the ears, and it is believed at once. It
-belongs in `Feet` (somebody posted beside a lie) and `Reactions`.
+| Mirage | Ask Anybody | `mirage/MirageReactions.leant`, four times a second, for any of them within a step of a friend's lie; `One.leans` is the pose |
 
 ## Defaults waiting for the user
 

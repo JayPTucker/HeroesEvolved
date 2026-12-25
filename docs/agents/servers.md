@@ -373,6 +373,18 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   newer one than our dev runs use (daffasarsenal needs 21.1.256), which is another reason to launch the pack's own.
 - **Required mods a pack lacks are the player's to add.** ATM10A has TaCZ, JEI and Jade but not Simple Voice Chat,
   Simple Radio or Lexiconfig; the player doc ([multiplayer.md](../multiplayer.md)) says so.
+- **What the pack's mods can do to Sylar** (`uitest/SylarPackTraps`): `py -3 tools/modpack-check.py "<instance>"
+  --sylar-traps --stages direct,items,others` uses every pack item with a use of its own on him in a real duel, with a second
+  fighter there, and fails if he is gone, seated, led, switched off, resized, sent away or stands still. `spells`, `amulets`
+  and `effects` go the same way; blocks try husks first (`--stages blocks,sylar`). `--only` and `--skip` take patterns of
+  ids; `sylar-pack-traps/now.txt` in the game folder names what was being tried when a run dies. Lessons:
+  - A second player must be a plain `ServerPlayer`, not a `FakePlayer`: Apotheosis looks a fake one up for ever.
+  - Teach Iron's Spells every spell at once and unsent. It writes the set out on the network's thread, and one learned
+    meanwhile throws the player out of the world.
+  - He leaves when the duel's six minutes are up and brings decoys in his second phase; neither is a mod's doing.
+  - The pack's copy of the jar is a hard link: never rebuild `modpackCheckJar` while the pack copy runs.
+- **The End fight as a crowd** (`endgame/CrowdCheck`): the multiplayer check with `-PcheckOnly=crowd -PcheckPlayers=4` and
+  three companions (`-PcheckName`), each a real game. It needs about 16 GB free, so run nothing beside it.
 - **How smoothly a film plays** (`cutscene/FilmPerf`): `py -3 tools/modpack-check.py "<instance>" --films
   chapterthree*4,chapterfour*4,plunge,greeting,death --label after --shaders off`, the same with `--jar <an older check jar>
   --label before`, then `py -3 tools/film-perf.py before after`. Read `moves` first: the frame rate can be 341 while the

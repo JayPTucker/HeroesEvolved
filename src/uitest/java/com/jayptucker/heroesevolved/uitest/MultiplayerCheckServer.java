@@ -185,6 +185,14 @@ public final class MultiplayerCheckServer {
             });
             return;
         }
+        if ("crowd".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            for (ServerPlayer c : COMPANIONS) at(40, "stage " + c.getGameProfile().getName(), () -> stage(c));
+            for (int i = 0; i < 14_000; i++) at(300 + i, "crowd", () -> {
+                if (!PLAN.isEmpty() && com.jayptucker.heroesevolved.endgame.CrowdCheck.tick(p, COMPANIONS, said -> line("MULTIPLAYER_CHECK crowd " + said), MultiplayerCheckServer::fail)) PLAN.clear();
+            });
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -209,7 +217,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads, crowd or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -497,7 +505,8 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.SHADE,
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
                 com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
-                com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION,
+                com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             // -PcheckPower=overgrowth: that one alone.
             if (!System.getProperty("heroes.check.power", path).equals(path)) continue;
@@ -556,6 +565,8 @@ public final class MultiplayerCheckServer {
             }
             // Heavyweight has no ride either: its loads, slabs and weights all went over with its moves.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT)) { at(t + 40, "heavyweight back", () -> stage(p)); t += 60; continue; }
+            // Nor Mirage: its lies went over as they were told, and what is a lie goes to each client by itself.
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) { at(t + 40, "mirage back", () -> stage(p)); t += 60; continue; }
             // Shade has no ride either: a held Go Under instead, with the client crawling and saying where it has got to.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SHADE)) {
                 boolean[] under = {false};

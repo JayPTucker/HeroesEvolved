@@ -12,12 +12,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 import static com.jayptucker.heroesevolved.ability.ArmPose.*;
+import static com.jayptucker.heroesevolved.client.ArmScores.*;
 import static com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.*;
 import static com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.*;
 
@@ -30,37 +29,6 @@ public final class HeavyweightPoses {
     private HeavyweightPoses() {}
 
     public static boolean owns(ArmPose pose) { return pose.name().startsWith("HEAVY_"); }
-
-    /** Both arms at one moment: raised (negative, ahead and up), turned in across the body, held off the side. */
-    private record Arms(float mx, float my, float mz, float ox, float oy, float oz) {
-        Arms to(Arms b, float k) { return new Arms(Mth.lerp(k, mx, b.mx), Mth.lerp(k, my, b.my), Mth.lerp(k, mz, b.mz), Mth.lerp(k, ox, b.ox), Mth.lerp(k, oy, b.oy), Mth.lerp(k, oz, b.oz)); }
-    }
-    private record Hands(FirstHand main, FirstHand off) {
-        Hands to(Hands b, float k) { return new Hands(main.to(b.main, k), off.to(b.off, k)); }
-    }
-    /** Where it is at {@code age}, and how it got there; with no ease it was there already. */
-    private record Key<T>(float age, T shape, Ease ease) { Key { if (ease == null) ease = Ease.SMOOTH; } }
-    /** One gesture: how much of it follows the look, and the two scores. */
-    private static final class Score {
-        final float look;
-        final List<Key<Arms>> arms = new ArrayList<>();
-        final List<Key<Hands>> hands = new ArrayList<>();
-        Score(double look) { this.look = (float) look; }
-        Score arms(double age, Arms at, Ease ease) { arms.add(new Key<>((float) age, at, ease)); return this; }
-        Score hands(double age, FirstHand main, FirstHand off, Ease ease) { hands.add(new Key<>((float) age, new Hands(main, off), ease)); return this; }
-        Arms arms(float age) {
-            Key<Arms> was = arms.get(0);
-            for (Key<Arms> k : arms) { if (k.age > age) return was == k ? k.shape : was.shape.to(k.shape, Beats.move(age, was.age, k.age, k.ease)); was = k; }
-            return was.shape;
-        }
-        Hands hands(float age) {
-            Key<Hands> was = hands.get(0);
-            for (Key<Hands> k : hands) { if (k.age > age) return was == k ? k.shape : was.shape.to(k.shape, Beats.move(age, was.age, k.age, k.ease)); was = k; }
-            return was.shape;
-        }
-    }
-    private static Arms both(double x, double in, double out) { return new Arms((float) x, (float) in, (float) out, (float) x, (float) in, (float) out); }
-    private static Arms arms(double mx, double my, double mz, double ox, double oy, double oz) { return new Arms((float) mx, (float) my, (float) mz, (float) ox, (float) oy, (float) oz); }
 
     // Where the arms rest between things.
     /** Hanging, off the sides: shoulders that are used to work. */
@@ -242,14 +210,8 @@ public final class HeavyweightPoses {
         }
         Score s = SCORES.get(pose);
         if (s == null) return;
-        Arms a = s.arms(age);
-        float up = s.look * (aimX + Mth.HALF_PI), turn = s.look * aimY;
-        // What follows the look is only an arm that is out in front; one hanging back doesn't.
-        float mk = front(a.mx), ok = front(a.ox);
-        main.setRotation(a.mx + up * mk + work, turn * mk + in * a.my, -in * a.mz);
-        off.setRotation(a.ox + up * ok - work, turn * ok - in * a.oy, in * a.oz);
+        pose(s, s.arms(age), aimX, aimY, main, off, in, work);
     }
-    private static float front(float x) { return Mth.clamp(-x / 1.2F, 0, 1); }
 
     public static void first(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float time, float age) {
         var player = Minecraft.getInstance().player;
@@ -266,7 +228,7 @@ public final class HeavyweightPoses {
             // They go round with what they are swinging: across the view as it passes, out of it while it is behind.
             double round = whirl(age);
             float ahead = (float) Math.cos(round), across = (float) Math.sin(round), in = Beats.move(age, 0, 6, Ease.SMOOTH);
-            FirstHand at = s.hands(age).main;
+            FirstHand at = s.hands(age).main();
             at.to(GONE, in * Mth.clamp(.5F - ahead * 1.1F, 0, 1)).by(side * across * .85 * in, 0, 0).turned(0, -side * across * 26 * in).apply(stack, side);
             return;
         }
@@ -277,6 +239,6 @@ public final class HeavyweightPoses {
             return;
         }
         Hands h = s.hands(age);
-        (main ? h.main : h.off).by(0, work * (main ? .3 : -.3), 0).apply(stack, side);
+        (main ? h.main() : h.off()).by(0, work * (main ? .3 : -.3), 0).apply(stack, side);
     }
 }

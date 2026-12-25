@@ -303,7 +303,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Entropy's element is decay. Reactions happen on their own. All of these work now. The five newest powers' are described in full in
+Entropy's element is decay. Reactions happen on their own. All of these work now. 
+The ones between the five from Redshift to Entropy are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
@@ -316,12 +317,12 @@ Entropy's element is decay. Reactions happen on their own. All of these work now
 | Shade (shadow) | **Moth-Eaten.** Your print on their shadow runs on into every shadow it touches. The foes' shadows go to holes, then so do they |
 | Overgrowth (growth) | **Come Up Roses.** Whatever you've made old and somebody breaks comes up as roses, and each one bursts and breaks the next old thing |
 | Duplication (copies) | **Spread Thin.** Rot on one of them is shared out between all of them. With five of them it goes five times slower |
+| Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
 
 Waiting for the other half to be built:
 
 | With | What will happen |
 | --- | --- |
-| Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
 
 ## The world feeds it (never switches it off)
 

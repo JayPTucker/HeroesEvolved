@@ -51,6 +51,8 @@ public final class EntropyService {
     private EntropyService() {}
 
     public static boolean has(ServerPlayer p, String node) { return SkillTreeService.has(p, "entropy_" + node); }
+    /** Whether any of {@code t} has been made old by an Entropy's hand: someone that worn out believes anything ({@code mirage/Belief}). */
+    public static boolean worn(net.minecraft.world.entity.LivingEntity t) { Places.Body b = Places.of(t); return b != null && b.count(Places.OLD) + b.count(Places.GONE) > 0; }
 
     static void flag(ServerPlayer p, int bit, boolean on) {
         int was = FLAGS.getOrDefault(p.getUUID(), 0), now = on ? was | 1 << bit : was & ~(1 << bit);

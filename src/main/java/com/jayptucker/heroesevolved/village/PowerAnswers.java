@@ -204,7 +204,8 @@ public final class PowerAnswers {
                  "shade",
                     "overgrowth",
                  "entropy",
-                 "duplication" -> null;
+                 "duplication",
+                 "mirage" -> null;
             case "heavyweight" -> null;
             default -> UNDECIDED;
         };

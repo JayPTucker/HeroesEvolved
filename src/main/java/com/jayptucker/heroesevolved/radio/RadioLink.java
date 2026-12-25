@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.radio;
 
 import com.codinglitch.simpleradio.ServerSimpleRadioApi;
+import com.codinglitch.simpleradio.SimpleRadioApi;
 import com.codinglitch.simpleradio.central.Frequency;
 import com.codinglitch.simpleradio.central.WorldlyPosition;
 import com.codinglitch.simpleradio.routers.Receiver;
@@ -185,6 +186,26 @@ final class RadioLink {
         } catch (Throwable t) {
             fail("frequency", t);
             return "";
+        }
+    }
+
+    private static boolean unknown;
+
+    /**
+     * Makes sure the frequency {@code stack} is tuned to exists on this side before the handset is used ({@link RadioHands}):
+     * Simple Radio's {@code TransceiverItem.begin} and {@code end} throw when it doesn't. One nobody is on is thrown away again
+     * by Simple Radio within a second. A failure here says nothing about the network calls go out on, so it leaves
+     * {@link #broken} alone.
+     */
+    static void known(ItemStack stack, boolean client) {
+        if (unknown || stack.isEmpty() || !isRadio(stack)) return;
+        try {
+            String frequency = stack.get(com.codinglitch.simpleradio.core.SimpleRadioComponents.FREQUENCY);
+            Frequency.Modulation modulation = stack.get(com.codinglitch.simpleradio.core.SimpleRadioComponents.MODULATION);
+            if (frequency != null && modulation != null) SimpleRadioApi.getInstance(client).frequencies().getOrCreate(frequency, modulation);
+        } catch (Throwable t) {
+            unknown = true;
+            HeroesEvolved.LOGGER.warn("Simple Radio's frequencies can't be looked after; a handset used the moment it is tuned may fail", t);
         }
     }
 

@@ -1644,6 +1644,66 @@
     "note": "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks"
   },
   {
+    "power": "mirage",
+    "action": "mirage_cry_wolf",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 16,
+    "base_energy": 9,
+    "base_cooldown": 16,
+    "drain": 2.4,
+    "role": "basic",
+    "note": "a wolf foes give ground to; true, a bite of 4 a step of belief. Also a shimmer; held, driven (2.4 a second)"
+  },
+  {
+    "power": "mirage",
+    "action": "mirage_come_true",
+    "unlock": 1,
+    "energy": 6,
+    "cooldown": 16,
+    "base_energy": 6,
+    "base_cooldown": 16,
+    "drain": 3.2,
+    "role": "basic",
+    "note": "one lie true for one blow; held, blow after blow at .35 (3.2 a second)"
+  },
+  {
+    "power": "mirage",
+    "action": "mirage_false_front",
+    "unlock": 2,
+    "energy": 12,
+    "cooldown": 40,
+    "base_energy": 12,
+    "base_cooldown": 40,
+    "drain": 2.4,
+    "role": "quick",
+    "note": "a wall believers go round and can't see past, 20 s; held, a house (2.4 a second). Also a shimmer"
+  },
+  {
+    "power": "mirage",
+    "action": "mirage_turncoat",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 60,
+    "base_energy": 12,
+    "base_cooldown": 40,
+    "drain": 2,
+    "role": "quick",
+    "note": "a foe's friends set on it for 6 s; held, a brawl (2 a second). Also a shimmer"
+  },
+  {
+    "power": "mirage",
+    "action": "mirage_tall_tale",
+    "unlock": 4,
+    "energy": 20,
+    "cooldown": 100,
+    "base_energy": 18,
+    "base_cooldown": 60,
+    "drain": 2.8,
+    "role": "heavy",
+    "note": "a giant foes run from; true, a stamp of 6 a step, off their feet. Held, it walks (2.8 a second). Also a shimmer"
+  },
+  {
     "power": "duplication",
     "action": "duplication_step_out",
     "unlock": 1,
@@ -2493,6 +2553,46 @@
   {
     "power": "duplication",
     "action": "style_duplication_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "mirage",
+    "action": "style_mirage_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "mirage",
+    "action": "style_mirage_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "mirage",
+    "action": "style_mirage_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "mirage",
+    "action": "style_mirage_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "mirage",
+    "action": "style_mirage_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

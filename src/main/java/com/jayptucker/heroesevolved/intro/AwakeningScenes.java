@@ -13,7 +13,8 @@ public final class AwakeningScenes {
             "shade", new com.jayptucker.heroesevolved.shade.ShadeWakes(),
             "overgrowth", new com.jayptucker.heroesevolved.overgrowth.OvergrowthWakes(),
             "entropy", new com.jayptucker.heroesevolved.entropy.EntropyWakes(),
-            "duplication", new com.jayptucker.heroesevolved.duplication.DuplicationWakes());
+            "duplication", new com.jayptucker.heroesevolved.duplication.DuplicationWakes(),
+            "mirage", new com.jayptucker.heroesevolved.mirage.MirageWakes());
 
     private AwakeningScenes() {}
 

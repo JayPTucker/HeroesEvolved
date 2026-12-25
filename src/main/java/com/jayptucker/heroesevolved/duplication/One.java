@@ -84,6 +84,12 @@ public final class One {
         PacketDistributor.sendToPlayersTrackingEntity(body, new ArmPosePayload(body.getId(), pose, ticks));
     }
     void swing() { body.swing(InteractionHand.MAIN_HAND, true); }
+    /** Beside a Mirage's lie ({@code mirage/MirageReactions}): a shoulder against a wall that isn't there, or a hand behind a wolf's ears. */
+    public void leans(Vec3 on, boolean wall) {
+        if (!job.stays() && body.getDeltaMovement().horizontalDistanceSqr() > .01) return;
+        if (wall) pose(ArmPose.DUP_WALL, 8);
+        else if (body.tickCount % 15 < 5) { face(on); pose(ArmPose.DUP_LEAVE, 16); }
+    }
 
     // ---- Its feet
 
