@@ -149,7 +149,7 @@ public final class LandfallClient {
     public static float ticks(float partial) { return ticks + partial; }
 
     /** Whether the film's own shots are up (before you come round in your own eyes). */
-    private static boolean filming() { return stage == Stage.FALLING || stage == Stage.STRUCK && (since < out() || alone); }
+    public static boolean filming() { return stage == Stage.FALLING || stage == Stage.STRUCK && (since < out() || alone); }
 
     /**
      * How far along the flare the sun looks in the film, or -1 when none is on ({@code render/FlareSkyRenderer}): the sun the
