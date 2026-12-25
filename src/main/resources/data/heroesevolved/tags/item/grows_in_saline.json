@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "heroesevolved:polarite_ingot",
+    "heroesevolved:dayglass_shard",
+    "heroesevolved:nightglass_shard",
+    "heroesevolved:ballast_ingot",
+    "heroesevolved:helixite_shard"
+  ]
+}

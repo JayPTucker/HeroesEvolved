@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.formula.CentrifugeMenu;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
 import com.jayptucker.heroesevolved.hazard.SuitPatterns;
+import com.jayptucker.heroesevolved.ore.OreGear;
 import com.jayptucker.heroesevolved.ore.OreItems;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.registry.ModMenus;
@@ -76,6 +77,16 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, OreItems.BALLAST_ORE_ITEM.get(), "ballast", OreItems.RAW_BALLAST.get(), OreItems.BALLAST_INGOT.get(), OreItems.BALLAST_BLOCK_ITEM.get());
             info(registration, OreItems.POLARITE_CORE.get(), "eclipse_cores", OreItems.DAYGLASS_CORE.get(), OreItems.NIGHTGLASS_CORE.get(), OreItems.BALLAST_CORE.get(),
                     ModItems.INHERITANCE_CORE.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
+            info(registration, OreGear.LAUNCH_PAD_ITEM.get(), "launch_pad");
+            info(registration, OreGear.DAYGLASS_ARROW.get(), "dayglass_shots", OreGear.DAYGLASS_ROUNDS.get());
+            info(registration, OreGear.NIGHTGLASS_PANEL.get(), "nightglass_panel");
+            info(registration, OreGear.BALLAST_HAMMER.get(), "ballast_hammer");
+            info(registration, OreGear.SALINE_SYRINGE.get(), "syringes", ModItems.EMPTY_SYRINGE.get(), OreGear.HEALING_SYRINGE.get(), OreGear.STAMINA_SYRINGE.get(),
+                    OreGear.COOLING_SYRINGE.get(), OreGear.OVERCHARGE_SYRINGE.get(), OreGear.PRACTICE_SYRINGE.get(), OreGear.LAST_BREATH_SYRINGE.get());
+            for (var flask : OreGear.FLASKS.values()) info(registration, flask.get(), "flasks");
+            info(registration, ModItems.SYNTHESIS_STATION.get(), "synthesis_station");
+            info(registration, ModItems.CENTRIFUGE.get(), "centrifuge");
+            info(registration, ModItems.ALARM_BEACON.get(), "alarm_beacon");
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
             info(registration, ModItems.REPAIR_TICKET.get(), "repair_ticket", ModItems.BRASS_MOVEMENT.get());
