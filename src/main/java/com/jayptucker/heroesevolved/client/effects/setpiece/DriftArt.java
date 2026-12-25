@@ -106,9 +106,9 @@ public final class DriftArt {
         for (int i = 0; i < PIECES; i++) {
             float a = (i + .8F * hash(931, i)) * TWO_PI * .381966F * 1.6F, r = 3.6F + 7 * hash(933, i), size = .13F + .3F * hash(935, i) * (.5F + hash(937, i));
             Vec3 home = new Vec3(cos(a) * r, sin(a) * r * .75 + .1 * sin(t * .03F + i), -20 + 41 * hash(939, i));
-            // Nothing hangs between them and the sun, or Earth.
+            // Nothing hangs between them and the sun, or Earth, or somebody's build.
             double away = home.length();
-            if (home.dot(SUN) > .93 * away || home.dot(EARTH) > .965 * away) continue;
+            if (home.dot(SUN) > .93 * away || home.dot(EARTH) > .965 * away || BuildArt.hidden(home, size * 2.6)) continue;
             Vec3 at = gone(home, pull, .35F + .5F * hash(941, i));
             if (at == null || at.distanceToSqr(c.camera()) < 5) continue;
             float yaw = t * (.008F + .014F * hash(943, i)) * (1 + 3 * pull) + i, tilt = t * (.006F + .012F * hash(945, i)) + i * 2, roll = i;

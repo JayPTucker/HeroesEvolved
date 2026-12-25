@@ -131,14 +131,18 @@ public final class LandingSpots {
     }
 
     /** Whether a town, a relay station or a Noonday may stand near: whoever fell on one would take its roof, or its mast, with them. */
-    static boolean places(ServerLevel world, int x, int z) { return places(world, x, z, null); }
-    /** The same, but for the town whose bell is at {@code but} (if any): its houses are asked after one by one ({@link #round}). */
-    static boolean places(ServerLevel world, int x, int z, @Nullable BlockPos but) {
+    static boolean places(ServerLevel world, int x, int z) { return places(world, x, z, 0, null); }
+    /** The same for something that takes up {@code more} chunks further each way than a person does ({@code builds/BuildGround}). Any thread may ask. */
+    public static boolean places(ServerLevel world, int x, int z, int more) { return places(world, x, z, more, null); }
+    /** The same as for a person, but for the town whose bell is at {@code but} (if any): its houses are asked after one by one ({@link #round}). */
+    static boolean places(ServerLevel world, int x, int z, @Nullable BlockPos but) { return places(world, x, z, 0, but); }
+
+    private static boolean places(ServerLevel world, int x, int z, int more, @Nullable BlockPos but) {
         var state = world.getChunkSource().getGeneratorState();
         for (Holder<StructureSet> set : world.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getTagOrEmpty(NewWorld.ONLY_HERE)) {
             var places = set.value().structures();
             boolean towns = places.stream().anyMatch(e -> e.structure().value() instanceof TownStructure);
-            int clear = towns ? NewWorldGeometry.CLEAR_OF_TOWNS : NewWorldGeometry.CLEAR_OF_OUTPOSTS;
+            int clear = (towns ? NewWorldGeometry.CLEAR_OF_TOWNS : NewWorldGeometry.CLEAR_OF_OUTPOSTS) + more;
             for (int cx = (x >> 4) - clear; cx <= (x >> 4) + clear; cx++) for (int cz = (z >> 4) - clear; cz <= (z >> 4) + clear; cz++) {
                 if (towns && but != null && Math.abs(cx - (but.getX() >> 4)) <= 3 && Math.abs(cz - (but.getZ() >> 4)) <= 3) continue;
                 if (!set.value().placement().isStructureChunk(state, cx, cz)) continue;

@@ -19,7 +19,8 @@ and the cracks fill exactly as the hit comes.
 over his hands, then its wings, then all of it, standing behind him and doing what he does a beat later.
 
 The powered stronghold portal and the Wither's containment notes lead here. Entry to the encounter requires an
-awakened ability and **Power Level 16**. Solo play is fully supported; friends can join late. No power is mandatory.
+awakened ability and **Power Level 16**. Friends can join late. **Somebody with Space-Time has to be there** for it to begin:
+only they can undo how it ends ([below](#somebody-with-space-time)). No other power is mandatory.
 
 Sylar is drawn across a fractured worldline. This is the real fight with him: before it, he only watches you and tests
 you once on open ground ([sylar.md](sylar.md)). If you defeated him in the Collection, that victory still happened.
@@ -49,6 +50,22 @@ well-timed jump clears them, including on slopes.
 The refuge is outside boss targeting and cannot be used to damage a boss. Falling below the island during a live
 attempt recalls a participant to the refuge. Leaving the encounter or a restart never takes a player's abilities.
 
+### Somebody with Space-Time
+
+**The fight begins only once somebody with Space-Time of their own is on the island.** Until then the Dragon goes round and round
+overhead: it harms nobody, nothing harms it, and everyone there is told so, in gold, every twenty seconds: "The Dragon goes round
+and round up there and won't come down for you. It is waiting for somebody who can bend time. Bring them here." It is the same with a
+second try at Sylar.
+
+- It is asked **as a fight begins**. Once it has, nothing stops because they leave.
+- **If they crash or lose their connection in the middle of it, they are still there at the end.** Somebody with their name, their skin
+  and what they had on plays their part in his death, up to where the black hole takes them. If they drop out of the film itself, that
+  somebody goes on from where they were. If they are back before his last hit, they play it themselves.
+- What is theirs stays theirs: the blade's shards go to them, there or not, and the hole comes for them when they next join.
+- An admin can let a group do without, with the switch that lets them open the portal without
+  ([end-portal.md](end-portal.md)): **Without Space-Time** in the console's End portal row. Then his death is the shorter one, straight
+  to the last cut.
+
 ### Peter and Claire
 
 You don't fight here without them. If they followed you in, they are beside you. If they didn't, whatever you last told
@@ -70,7 +87,7 @@ moment they arrive.
 
 Opening the portal drags everyone in the room through it ([end-portal.md](end-portal.md), "What takes you through"), and the
 breach throws them out on the island, about thirty blocks from the middle. The Dragon has been waiting. As the titles pass
-(VOLUME ONE on the stone behind them, then CHAPTER FIVE, *Unsealed*) it glides down out of the dark, lands in front of
+(VOLUME ONE, "EVOLVED" on the stone behind them, then CHAPTER FIVE, "UNSEALED") it glides down out of the dark, lands in front of
 them and rears up over them with its wings wide. Then it brings its head down until its eyes are level with theirs, and
 speaks, in the dialogue box, the light in its hide rising with the words:
 
@@ -527,19 +544,48 @@ Power combos hit him through his caps; he isn't held still for them.
 
 ## His death and the black hole
 
-**The last cut.** Whoever lands his last hit, his death plays as a film for everyone in the End: the screen goes to a
+**It begins at a hundredth of his health.** He is never beaten down to nothing: when a blow would take him to 1% or under it, he stays
+up, and his end begins. It is the same end if he has beaten all of you instead ([Out of lives](#out-of-lives)). It plays as a film for everyone in the End: the screen goes to a
 letterbox, the game's screen and hands are hidden, and nobody can move, cast or be hurt until the hole has them. It
 can't be skipped. Wherever the fight ended, even in the air or past the island's edge, he pulls everyone to the
 **middle of the island** as it begins, and it all happens there, on open ground beside the portal. Nobody flies or
-floats in it: flight, levitation and slow falling end as it starts. (When it is everyone's last life that was spent, he has them all in his hand first: [Out of lives](#out-of-lives).) It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
+floats in it: flight, levitation and slow falling end as it starts.
+
+### The ending that is undone
+
+What you see first is **how it would have ended**, and none of it is done to anybody: nobody is hurt or moved, and nothing is lost.
+It lasts 37 seconds.
+
+| Beat | When (from his last hit) | What players see |
+| --- | --- | --- |
+| **All of you at once** | 0 s | Everyone there, Peter and Claire with them, is on him from every side, blow after blow |
+| **He takes hold** | 3.2 s | His head comes up. Telekinesis takes every one of you off the ground and out before him, kicking |
+| **He throws you** | 5.3 s | All of you at once. **Whoever has Space-Time goes the furthest,** nearly to the island's edge, and the camera goes with them: through the air, down hard, and over and over along the ground until they stop |
+| **"NO!"** | 9.2 s | *NO! I will do EXACTLY what Ted Sprague did to that city 103 years ago!* His hands begin to burn, and then he does |
+| **It comes off him** | 12.8 s | Five waves of it, one after another, out along the ground over everyone lying there |
+| **He goes off** | 16.1 s | The size of a city's end, in slow motion: a ball of fire, its shell of pressed air, a cloud that climbs over the towers, and a wall of fire coming out along the island |
+| **It has them** | 18.5 to 22.7 s | Peter and Claire, and then the others, each with an arm up against it: their clothes and skin char and go, down to the bone, and what is left stands there a moment longer. The one with Space-Time sees all of it |
+| **It gets to them** | 22.4 to 24.4 s | The heat of it, on the one with Space-Time: **their armor glows red hot and part of it burns away,** holes with their edges alight opening in the helmet, the chest, a shoulder and the legs, and flakes of it blown off behind them. (Only what you see: the armor you wear is never touched) |
+| **They stop time** | 25.1 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it. There is the sound of time stopping, and then quiet until they go |
+| **"No…"** | 26.2 s | They look at it. Then Hiro's sword comes out, and they cut the second open |
+| **Back** | 29.6 to 32 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
+| **From behind** | 32.6 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** in what is left of that armor, its edges still smouldering, and his hold on everybody breaks |
+| **"FINISH IT!"** | 34.3 s | They look past him, at the one they were, on a knee among the others, and shout it |
+| **Never there** | 35.8 to 37 s | They come apart into gold from the feet up, their sword with them. The one it was shouted to gets up, their armor whole, and draws the same sword for the first time |
+
+Then the last cut, as below. With nobody in the End who has Space-Time (an admin let them do without), it begins with the last cut.
+
+### The last cut
+
+It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
 face to face with him, and run him through from the front with Hiro's sword, a two-handed thrust driven up into his
 chest, its point out of his back. If nobody in the End has Space-Time, whoever struck last does it, rushing in with the
 best sword they carry (Hiro's first). If nobody there carries a sword at all, he bursts and cracks on his own, a bolt of
 his energy going up from his chest at whoever carries Hiro's sword.
 
-| Beat | When (from his last hit) | What players see |
+| Beat | When (from the end of that; from his last hit without it) | What players see |
 | --- | --- | --- |
-| **He brings you all in** | 0 s | A great golden clock face runs backward across the ground and closes in on his feet, and everyone in the End is standing before him at the middle of the island, a golden seam shutting behind each of them. He drops out of the air onto his feet and staggers, facing whoever will finish him |
+| **He brings you all in** (without the ending that is undone) | 0 s | A great golden clock face runs backward across the ground and closes in on his feet, and everyone in the End is standing before him at the middle of the island, a golden seam shutting behind each of them. He drops out of the air onto his feet and staggers, facing whoever will finish him |
 | **Run through** | 0.7 to 1.1 s | The Space-Time owner folds out of where they stood and into the spot before him (anyone else rushes in, a pale streak behind them) and drives the blade in, both hands on the grip. He folds over it with a gasp, his arms flung out |
 | **He takes the blade** | 2.5 s | He looks down at it, then closes a hand on it from below. It heats from his grip outward: dull red, orange, then white, hissing and spitting sparks, as he looks up at the one holding it |
 | **It bursts, in slow motion** | 4.8 to 7.5 s | A white flash, a ring of light, and the blade bursts off the hilt. Everything slows to a fifth of its pace: its pieces go into the chest of the one who held it, with blood. They fold up round the blow, then it whips them open and throws them over backward through the air, trailing smoke and sparks, the camera beside them and then down on the ground ahead of them. Hiro's sword is left a **hilt** in their hand, and time is cracked for good ([relics.md](relics.md), [space-time-manipulation.md](space-time-manipulation.md)); any other sword is gone |
@@ -627,7 +673,7 @@ is left; then it takes them at its heart. Nothing can hurt them there. Leaving t
 
 **Inside the hole.** Once the island is gone, each player taken floats in space, in their own eyes. They look over to
 the sun as the power Sylar held goes by them in one beam and strikes it, and before they can do anything a rift breaks
-open behind them and drags them into its light. They open their eyes falling through the sunny sky of **a new world**,
+open behind them and drags them into its light. They open their eyes falling through the sunny sky of **a new world**, a little before that light reaches its sun,
 with their power torn out of them, strike the ground, and pieces of the End come down after them
 ([the-new-world.md](the-new-world.md), "Through the hole").
 
@@ -713,23 +759,17 @@ the island going away above them. Then you are **home in the Overworld**, on one
 from, with your health, **everything you carried and every life back**. The Dragon's fight starts over from the beginning when you
 go back. A player who sneaks skips the film for themselves.
 
-**Sylar has you all, and it is his end.** It counts as beating him. He has everyone on their knees before him: "On your knees,
-all of you. I could get used to this." He closes a hand, and telekinesis takes all of you off the ground at once, hanging there while
-he looks along you: "So many powers in one place. Now, who do I open first?" He never picks. **The Space-Time player is gone out of
-his grip in a fold of gold, and Hiro's sword is through him.** His hold breaks, everybody else drops back onto a knee, and
-they get up and run to the one he throws. From the blade on, his death goes as it always does ([below](#his-death-and-the-black-hole)),
-seven and a half seconds later than usual.
-
-- It works though the Space-Time player was down too: that is who it is written for.
-- If nobody with Space-Time there carries a sword, whoever does and is nearest to him tears loose and rushes in with it. With no
-  sword among you he cracks by himself, and you all drop when he does.
-- Peter and Claire, if they are there, are on their knees and held with you.
+**Sylar has you all, and it is his end.** It counts as beating him, and it is **the same end**. All of you get up off your knees and go
+at him one last time, and it goes from there as it does when you win: he throws you, he goes off, whoever has Space-Time stops it,
+goes back and runs him through from behind ([the ending that is undone](#the-ending-that-is-undone)). It works though the
+Space-Time player was down too.
 
 | Outcome | What happens | Return |
 | --- | --- | --- |
 | Full victory | The last cut leaves Hiro's sword a hilt and cracks time, his black hole takes him, saved Dragon XP is shared out, the native exit/egg/gateway finish, and participant rewards go straight into each fighter's pack. Then its inrush sweeps everyone in and it eats the End | Held until 2.0 (the console can let them go) |
 | Everyone out of lives, against the Dragon | It throws them all off the End ([above](#out-of-lives)) | Home, with everything they carried and every life; a fresh Dragon attempt |
-| Everyone out of lives, against Sylar | He lifts them all, and the blade finds him ([above](#out-of-lives)) | A win, as any other |
+| Everyone out of lives, against Sylar | The same end as if they had beaten him ([above](#out-of-lives)) | A win, as any other |
+| The Space-Time player crashes or disconnects | The fight goes on, and somebody who looks like them plays their part in his death ([above](#somebody-with-space-time)) | They are taken by the black hole when they next join |
 | Player joins late | Eligible fighters join the live attempt; the pool grows without healing its fraction | No lockout |
 | Everyone leaves the island, or is gone more than a minute, during the Dragon | The Dragon attempt resets | A fresh Dragon attempt |
 | The same after the fall | The Sylar checkpoint remains | A fresh Sylar attempt: he is waiting for you, the Dragon's light coming back to him from the altars |

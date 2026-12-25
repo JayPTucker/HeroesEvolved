@@ -108,6 +108,7 @@
     "ModMismatchScreenAccess",
     "DisconnectedScreenAccess",
     "AgedArmorMixin",
+    "BurntLayerMixin",
     "AgedClothesMixin",
     "AgedItemMixin",
     "AshPoofMixin",
@@ -187,7 +188,8 @@
     "MirageSliceMixin",
     "OnboardingDingMixin",
     "DepthCopyMixin",
-    "FilmClockMixin"
+    "FilmClockMixin",
+    "UndoneStillMixin"
   ],
   "injectors": {
     "defaultRequire": 1

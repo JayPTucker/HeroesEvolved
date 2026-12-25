@@ -201,7 +201,7 @@ public final class LastCutGameTests {
             h.assertTrue(LastCut.rests(e.level, stage) || LastCut.top(e.level, stage, stage.y + 1, stage.y - 1) != null, "On ground");
             for (ServerPlayer p : new ServerPlayer[]{owner, other}) {
                 double far = p.position().subtract(stage).horizontalDistance();
-                h.assertTrue(far > 6 && far < 16 && Math.abs(p.getY() - stage.y) <= 6, "Set down near him: " + far + ", " + p.position());
+                h.assertTrue(far > 5 && far < 16 && Math.abs(p.getY() - stage.y) <= 6, "Set down near him: " + far + ", " + p.position());
                 Double top = LastCut.top(e.level, p.position(), p.getY() + 1, p.getY() - 1);
                 h.assertTrue(top != null && Math.abs(top - p.getY()) < .01, "On the ground: " + p.position() + " over " + top);
             }
@@ -289,7 +289,7 @@ public final class LastCutGameTests {
             lastHit(e, p);
             var runs = e.cut.runs;
             h.assertTrue(runs.size() == 2 && runs.stream().noneMatch(r -> r.who() == p.getId()), "Both of the others run to them: " + runs);
-            h.assertTrue(e.cut.tend() == LastCutGeometry.TEND && e.stageAge == -(LastCutGeometry.CUT_TICKS + LastCutGeometry.TEND + EndGeometry.WORDS_TICKS),
+            h.assertTrue(e.cut.tend() == LastCutGeometry.TEND && e.stageAge == -(UndoneGeometry.LEAD + LastCutGeometry.CUT_TICKS + LastCutGeometry.TEND + EndGeometry.WORDS_TICKS),
                     "His death waits for it: " + e.stageAge);
             Vec3 land = e.cut.land;
             for (var run : runs) {

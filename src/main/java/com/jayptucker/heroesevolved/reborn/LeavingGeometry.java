@@ -14,8 +14,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 
 /**
- * The run out of town after the girders, in ticks and blocks: Peter in front of the street with his arms out, everyone running
- * behind him; down the main street; past the last lamp; one look back; into the wheat. Read by the server that moves everyone
+ * The run out of town after the girders, in ticks and blocks: Lily in front of the street with her arms out, and behind her Peter
+ * and everyone after him; down the main street; past the last lamp; one look back; into the wheat. Read by the server that moves everyone
  * ({@link Leaving}) and by the film ({@code client/reborn/LeavingFilm}). Each of its five pieces starts in the dark, and that is
  * when they are moved to where it starts.
  */
@@ -33,8 +33,11 @@ public final class LeavingGeometry {
     private static final double SHORT = 46;
     /** Whoever looks back runs this many ticks first, and turns round in this many. */
     public static final int RUNS_ON = 24, TURNS = 12;
-    /** Where Lily and Peter are on the street as somebody looks back, how fast they walk, and how far apart. */
-    public static final double THEY_START = -9, THEY_WALK = .055, APART = .62;
+    /** Where Lily is on the street as somebody looks back; how long into that she stands looking after them, and how fast she walks home then. */
+    public static final double SHE_STANDS = -5, SHE_WALKS = .055;
+    public static final int SHE_TURNS = 56;
+    /** How far in front of the first of them Peter runs, and how far across the way. */
+    public static final double LEADS = 2.5, HIS_LANE = -.45;
 
     private LeavingGeometry() {}
 
@@ -127,22 +130,93 @@ public final class LeavingGeometry {
 
     /** Which way along its front is out of town: 1 the way its drawing's x goes, -1 the other. */
     public static int out(Way way, Vec3 east) { return way.bend.subtract(way.lamp).dot(east) >= 0 ? 1 : -1; }
-    /** In its drawing: where Peter and Lily stand with the street before them, and the {@code i}th runner behind him at {@code t}. */
-    public static Vec3 peter(int out) { return new Vec3(15.1, 1, .9); }
-    public static Vec3 lily(int out) { return new Vec3(15.1 + 1.05 * out, 1, 1.7); }
-    private static Vec3 runs(int out, int i, float t) { return new Vec3(15.1 + out * (3.2 + PACE * Math.max(0, t) - behind(i) * .8), 1, -1.6 - lane(i)); }
+    /** In its drawing: where Lily stands with the street before her, and whoever is {@code behind} the first, in {@code lane}, at {@code t}. */
+    public static final Vec3 LILY = new Vec3(15.1, 1, .9);
+    /** How much closer together they run there, and how far along its front they have got at {@code t}. */
+    private static final double CLOSE = .8;
+    private static double gone(double behind, float t) { return PACE * Math.max(0, t) - behind * CLOSE; }
 
     // ------------------------------------------------------------------ where each of them is
 
+    /** How close together they run, of how far apart they would: they draw in where there is no other way past a lamp and a hole beside it. */
+    private static final double[] CLOSER = {1, .75, .55};
+
     /** Which of {@code n} looks back: the one who ran is looked at enough. */
     public static int looks(int n) { return n > 1 ? 1 : 0; }
-    /** Where the {@code i}th of {@code n} is at {@code t}: before the picture house at {@code spot}, and then along the way. */
-    public static Vec3 place(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, int i, int n, float t) {
-        if (piece(t) == 0) {
-            Vec3 in = runs(out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0))), i, t), at = spot.at(in.x, in.y, in.z);
-            return new Vec3(at.x, top(world, at), at.z);
+    /**
+     * The ground they run on, for one run of {@code n} of them: round the notice board, the well and whatever else a town has put in the way,
+     * found once for each piece ({@link Course}). The server and every screen keep their own.
+     */
+    public static final class Ground {
+        private final Level world;
+        private final Way way;
+        private final com.jayptucker.heroesevolved.town.PictureHouse.Spot spot;
+        private final int n;
+        /** For each piece, everybody's way through it, and last Peter's; and until when one that was found before all of its ground was there will do. */
+        private final Course[][] ways = new Course[FROM.length][];
+        private final long[] until = new long[FROM.length];
+
+        public Ground(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, int n) {
+            this.world = world;
+            this.way = way;
+            this.spot = spot;
+            this.n = n;
         }
-        double s = along(way, i, t, i == looks(n));
-        return stood(world, way.at(s, lane(i, piece(t))), way.ahead(s));
+
+        /** Where the {@code i}th is at {@code t}: before the picture house, and then along the way. */
+        public Vec3 place(int i, float t) {
+            int piece = piece(t);
+            return ways(piece)[i].at(piece == 0 ? gone(behind(i), t) : along(way, i, t, i == looks(n)), 1);
+        }
+        /** Where Peter is at {@code t}: in front of all of them, the whole way. */
+        public Vec3 peter(float t) {
+            int piece = piece(t);
+            return ways(piece)[n].at(piece == 0 ? gone(-LEADS, t) : along(way, 0, t, false) + LEADS, 1);
+        }
+        /** Whether nobody has to go through anything in {@code piece}. */
+        public boolean clear(int piece) { return ways(piece)[n].clear(); }
+
+        private Course[] ways(int piece) {
+            if (ways[piece] != null && world.getGameTime() < until[piece]) return ways[piece];
+            double back = 0;
+            for (int i = 0; i < n; i++) back = Math.max(back, behind(i));
+            // As far as they get before it is as good as dark: a town may end at the edge of a cliff.
+            double run = PACE * (TO[piece] - FROM[piece] - 2);
+            java.util.function.DoubleFunction<Vec3> line, across;
+            double from, to, high, left, right;
+            if (piece == 0) {
+                int out = out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)));
+                line = s -> spot.at(15.1 + out * (3.2 + s), 0, -1.6);
+                across = s -> spot.at(0, 0, -1).subtract(spot.at(0, 0, 0));
+                from = gone(back, 0) - 1;
+                to = run + LEADS * CLOSE + 1;
+                high = spot.at(0, 1, 0).y;
+                // Round things by the street, and not through the neighbours' front gardens.
+                left = -1;
+                right = 5;
+            } else {
+                line = s -> way.at(s, 0);
+                across = s -> way.at(s, 1).subtract(way.at(s, 0));
+                double start = piece == WHEAT ? way.length() - SHORT : STARTS[piece];
+                from = start - back - 1;
+                to = start + run + LEADS + 1;
+                high = top(world, line.apply(from));
+                left = -5;
+                // (Past the lamp the lens stands to the right of the way.)
+                right = piece == LOOK ? .4 : piece == LAMP ? 1 : 4;
+            }
+            Course all = null;
+            double close = 1;
+            for (double c : CLOSER) {
+                close = c;
+                all = Course.of(world, line, across, from, to, high, left, right, lane(0, piece) * c, lane(1, piece) * c, lane(2, piece) * c, HIS_LANE * c);
+                if (all.clear()) break;
+            }
+            Course[] each = new Course[n + 1];
+            for (int i = 0; i <= n; i++) each[i] = all.lane(world, (i == n ? HIS_LANE : lane(i, piece)) * close, high);
+            // (A screen that hasn't been told of all of the ground yet asks again.)
+            until[piece] = all.whole() ? Long.MAX_VALUE : world.getGameTime() + 10;
+            return ways[piece] = each;
+        }
     }
 }

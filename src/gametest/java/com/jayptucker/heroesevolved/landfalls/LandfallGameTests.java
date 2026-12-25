@@ -93,7 +93,7 @@ public final class LandfallGameTests {
 
     @GameTest(template = "rewind_empty", batch = "landfalls.book")
     public static void sheWritesWhatFitsAndNotWhatSheMayNotSay(GameTestHelper h) {
-        List<String> all = new ArrayList<>(List.of(LandfallBook.FIRST, LandfallBook.PETER, LandfallBook.FALLING, LandfallBook.LILY, LandfallBook.GLASS, LandfallBook.NOON,
+        List<String> all = new ArrayList<>(List.of(LandfallBook.FIRST, LandfallBook.PETER, LandfallBook.FALLING, LandfallBook.SEEN + LandfallBook.COMES, LandfallBook.SEEN + LandfallBook.CAME, LandfallBook.LILY, LandfallBook.GLASS, LandfallBook.NOON,
                 LandfallBook.APART.formatted("23. WWWWWWWWWWWWWWWW", "24. WWWWWWWWWWWWWWWW")));
         BlockPos far = new BlockPos(-123456, -60, -123456);
         for (String does : LandfallBook.everything()) all.add(LandfallBook.page(24, "WWWWWWWWWWWWWWWW", far, BlockPos.ZERO, Chart.Land.HIGH, does));
@@ -101,6 +101,10 @@ public final class LandfallGameTests {
             h.assertTrue(lines(page) <= 14, "Fourteen lines fit a page: " + lines(page) + " in " + page);
             for (String never : List.of("flare", "Sylar", "Claire", "mast", "Electro", "—")) h.assertTrue(!page.toLowerCase(java.util.Locale.ROOT).contains(never.toLowerCase(java.util.Locale.ROOT)), "She doesn't say \"" + never + "\": " + page);
         }
+        // They saw it from space and came down years before it. That it was the players' own, she doesn't know.
+        h.assertTrue(LandfallBook.SEEN.contains("Before we fell") && LandfallBook.SEEN.contains("years ahead of it") && !LandfallBook.SEEN.toLowerCase(java.util.Locale.ROOT).contains("your"), "What they saw from the rail");
+        String book = String.join("\n", LandfallBook.pages(h.getLevel().getServer()));
+        h.assertTrue(book.contains(com.jayptucker.heroesevolved.flare.FlareWatch.struck(h.getLevel().getServer()) ? LandfallBook.CAME : LandfallBook.COMES), "It is in the book, come or not: " + book);
         for (ResourceLocation power : NewPowers.all()) h.assertTrue(LandfallBook.knows(power), "She has seen what " + power + " does");
         h.succeed();
     }

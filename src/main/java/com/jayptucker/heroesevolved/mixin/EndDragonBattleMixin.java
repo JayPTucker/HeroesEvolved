@@ -36,9 +36,9 @@ public abstract class EndDragonBattleMixin {
     @Inject(method="checkWalls",at=@At("HEAD"),cancellable=true)
     private void heroes$terrain(AABB box,CallbackInfoReturnable<Boolean> ci){if(EndBattle.managed((EnderDragon)(Object)this))ci.setReturnValue(false);}
     @Inject(method="knockBack",at=@At("HEAD"),cancellable=true)
-    private void heroes$noSilentWing(CallbackInfo ci){if(EndBattle.managed((EnderDragon)(Object)this))ci.cancel();}
+    private void heroes$noSilentWing(CallbackInfo ci){var d=(EnderDragon)(Object)this;if(EndBattle.managed(d)||EndBattle.waits(d))ci.cancel();}
     @Inject(method="hurt(Ljava/util/List;)V",at=@At("HEAD"),cancellable=true)
-    private void heroes$noSilentBite(CallbackInfo ci){if(EndBattle.managed((EnderDragon)(Object)this))ci.cancel();}
+    private void heroes$noSilentBite(CallbackInfo ci){var d=(EnderDragon)(Object)this;if(EndBattle.managed(d)||EndBattle.waits(d))ci.cancel();}
     @Inject(method="tickDeath",at=@At("HEAD"))
     private void heroes$death(CallbackInfo ci){EndBattle.dragonDeathTick((EnderDragon)(Object)this);}
     @WrapWithCondition(method="tickDeath",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/ExperienceOrb;award(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;I)V"))

@@ -4,8 +4,6 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.hole.CastOffFilm;
-import com.jayptucker.heroesevolved.client.hole.LastCutClient;
-import com.jayptucker.heroesevolved.client.hole.LastCutFilm;
 import com.jayptucker.heroesevolved.combat.BossLives;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.mixin.EndFightAccess;
@@ -14,7 +12,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
@@ -54,9 +51,8 @@ import java.util.function.Consumer;
 
 /**
  * Out of lives in the End, in a real client (docs/the-living-seal.md, "Out of lives"): a friend going down on one knee and
- * then this player, from outside and in their own eyes; everyone down, and the Dragon throwing them all off the island; and
- * everyone down before Sylar, up to the blade. {@code -Pspent=knee,castoff,grasp,company} takes only those ({@code company} is
- * the last with Peter and Claire there); {@code -Pfriends=5} is how many others there are. Run:
+ * then this player, from outside and in their own eyes; and everyone down, and the Dragon throwing them all off the island
+ * (everyone down before Sylar is EndingFilm's, {@code -Pdown=true}). {@code -Pspent=knee,castoff} takes only those; {@code -Pfriends=5} is how many others there are. Run:
  * {@code ./gradlew runClient --init-script tools/spent-preview.init.gradle}; photographs in
  * {@code build/spent-preview/screenshots/}. The friends are stand-ins the server doesn't tick, as ReckoningPreview's are.
  */
@@ -65,8 +61,8 @@ public final class SpentPreview {
     private static final List<String> RUNS = new ArrayList<>();
     private static final TreeMap<Integer, Runnable> BEATS = new TreeMap<>();
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
-    private static final String[] NAMES = {"Hana", "Matt", "Ada", "Ben", "Cam"};
-    private static final Item[][] WORN = {{Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS}, {Items.IRON_CHESTPLATE, Items.CHAINMAIL_LEGGINGS}, {Items.DIAMOND_CHESTPLATE, Items.IRON_LEGGINGS}, {Items.GOLDEN_CHESTPLATE, Items.LEATHER_LEGGINGS}, {Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS}};
+    static final String[] NAMES = {"Hana", "Matt", "Ada", "Ben", "Cam"};
+    static final Item[][] WORN = {{Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS}, {Items.IRON_CHESTPLATE, Items.CHAINMAIL_LEGGINGS}, {Items.DIAMOND_CHESTPLATE, Items.IRON_LEGGINGS}, {Items.GOLDEN_CHESTPLATE, Items.LEATHER_LEGGINGS}, {Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS}};
     private static boolean started;
     private static int startup, age, run = -1, runAge;
     private static String capture;
@@ -84,7 +80,7 @@ public final class SpentPreview {
         var mc = Minecraft.getInstance();
         if (!started && ++startup >= 35 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
-            RUNS.addAll(List.of(System.getProperty("heroes.preview.spent.only", "knee,castoff,grasp,company").split(",")));
+            RUNS.addAll(List.of(System.getProperty("heroes.preview.spent.only", "knee,castoff").split(",")));
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(10);
             mc.options.guiScale().set(0);
@@ -109,13 +105,12 @@ public final class SpentPreview {
         if (run < 0 || run >= RUNS.size()) return;
         runAge++;
         String now = RUNS.get(run);
-        boolean sylar = now.equals("grasp") || now.equals("company");
-        if (runAge == 2) { mc.gui.getChat().clearMessages(true); server(p -> stage(p, sylar)); }
-        if (runAge == 60) server(p -> { friends(p, !now.equals("company") ? Integer.getInteger("heroes.preview.spent.friends", 5) : 3); if (now.equals("company")) PreviewQuiet.report("SPENT_COMPANY " + PeterHome.summon(p) + " " + ClaireHome.summon(p)); });
+        if (runAge == 2) { mc.gui.getChat().clearMessages(true); server(SpentPreview::stage); }
+        if (runAge == 60) server(p -> friends(p, Integer.getInteger("heroes.preview.spent.friends", 5)));
         // (The last run's Dragon was in chunks nobody had loaded when this one's began: it comes back with them.)
         if (runAge == 58) server(p -> { var e = EndBattle.current(); for (var d : List.copyOf(p.serverLevel().getEntities(EntityType.ENDER_DRAGON, d -> e == null || d != e.dragon))) d.discard(); });
         // (Peter and Claire step in by themselves, and stand in the way.)
-        if (!now.equals("company") && runAge > 62 && runAge % 5 == 0) server(p -> { for (var c : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.story.companion.CompanionEntity.class, p.getBoundingBox().inflate(90))) c.discard(); });
+        if (runAge > 62 && runAge % 5 == 0) server(p -> { for (var c : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.story.companion.CompanionEntity.class, p.getBoundingBox().inflate(90))) c.discard(); });
         if (runAge < 90) return;
         int t;
         switch (now) {
@@ -125,12 +120,7 @@ public final class SpentPreview {
                 t = CastOffFilm.playing() ? (int) CastOffFilm.t(0) : planned ? 10_000 + runAge : -1;
                 if (!planned && t >= 0) castoff();
             }
-            default -> {
-                if (runAge == 90) server(p -> down(p, List.of(p), FRIENDS));
-                t = LastCutFilm.playing() ? (int) LastCutClient.t(0) + 1000 : -1;
-                // (Not the last run's, still playing.)
-                if (!planned && t >= 0 && t < 900) grasp(now);
-            }
+            default -> throw new IllegalArgumentException("No such run: " + now);
         }
         if (!planned && runAge > 700) { PreviewQuiet.report("SPENT_" + now + " FAIL it never began"); PreviewQuiet.quit(); return; }
         while (!BEATS.isEmpty() && BEATS.firstKey() <= t) BEATS.pollFirstEntry().getValue().run();
@@ -150,8 +140,8 @@ public final class SpentPreview {
         if (run >= RUNS.size()) PreviewQuiet.quit();
     }
 
-    /** The End as it was, with its fight on: the Dragon's, or straight to Sylar. */
-    private static void stage(ServerPlayer p, boolean sylar) {
+    /** The End as it was, with the Dragon's fight on. */
+    private static void stage(ServerPlayer p) {
         var server = p.getServer();
         CryoChamberService.release(p);
         for (ServerPlayer q : FRIENDS) q.remove(Entity.RemovalReason.DISCARDED);
@@ -187,7 +177,6 @@ public final class SpentPreview {
         e.data.home(p.getUUID(), new EndData.Home(Level.OVERWORLD, new Vec3(400.5, -60, 400.5), 30, 0));
         e.still(true);
         e.holdOff(1_000_000);
-        if (sylar) { e.unmasked(new Vec3(0, 64, 0)); e.beginSylar(); e.holdOff(1_000_000); }
         p.teleportTo(l, 13.5, LastCut.top(l, new Vec3(13.5, 0, 13.5), 90, 40), 13.5, 135, 0);
     }
 
@@ -262,15 +251,6 @@ public final class SpentPreview {
         on(home, () -> { int from = runAge; for (int at : new int[]{12, 24, 34, 44, 60, 90, 130}) shot(10_000 + from + at, String.format(Locale.ROOT, "off-c-home-%03d.png", at)); lens(10_000 + from + 26, () -> by(mc().player, 2.8, 2.4, 1.3)); lens(10_000 + from + 40, () -> { mc().options.setCameraType(CameraType.FIRST_PERSON); return null; }); });
         on(home + 1, () -> server(p -> PreviewQuiet.check("SPENT_HOME", p.level().dimension() == Level.OVERWORLD && BossLives.lost(p, BossLives.Fight.FINALE) == 0 && p.getInventory().contains(s -> s.is(ModItems.HIRO_SWORD.get())),
                 "home at " + p.position() + " in " + p.level().dimension().location() + ", " + BossLives.lost(p, BossLives.Fight.FINALE) + " lives lost")));
-    }
-
-    /** Everyone down before Sylar: all of them in his hand, the blink, the blade, and the first of what follows. */
-    private static void grasp(String tag) {
-        planned = true;
-        for (int u : new int[]{6, 20, 36, 48, 54, 62, 70, 74, 79, 81, 83, 85, 88, 91, 95, 100, 106, 114, 122, 130, 136, 144, 150, 156, 161})
-            shot(1000 - GraspGeometry.GRASP + u, String.format(Locale.ROOT, "%s-a-%03d.png", tag, u));
-        for (int at : new int[]{15, 17, 19, 21, 22, 24, 26, 28, 30, 33, 37, 45, 60, 90, 100, 120, 140, 156, 170, 190, 220}) shot(1000 + at, String.format(Locale.ROOT, "%s-b-%03d.png", tag, at));
-        on(1000 + 20, () -> server(p -> PreviewQuiet.report("SPENT_CUT " + p.position() + " " + EndBattle.dragonStatus())));
     }
 
     @SubscribeEvent

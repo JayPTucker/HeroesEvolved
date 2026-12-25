@@ -181,8 +181,11 @@ public final class Meteors {
      * A build from the old world striking the new one (builds/BuildFalls): {@code strike} of a great meteor's landing, in the
      * hole's light, with nothing at the bottom of its crater but what is left of the build.
      */
-    public static void crash(ServerLevel level, Vec3 at, float strike) {
-        Impact.start(level, at, true, strike, level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING), false, Impact.Seat.NONE, null);
+    public static void crash(ServerLevel level, Vec3 at, float strike) { crash(level, at, strike, true); }
+
+    /** The same; one that brings the shape of its own ground with it digs nothing itself, and fells no trees ({@code digs} false). */
+    public static void crash(ServerLevel level, Vec3 at, float strike, boolean digs) {
+        Impact.start(level, at, true, strike, digs && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING), false, Impact.Seat.NONE, null);
         SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), MeteorGeometry.blast(true) * strike, null);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, 5, 0.5F);
         boom(level, at, true, MeteorGeometry.Boom.LANDED, strike);

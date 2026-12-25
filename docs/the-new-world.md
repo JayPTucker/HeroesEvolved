@@ -13,14 +13,14 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | --- | --- |
 | **Adrift in space** (11 s) | Black, then stars. You float weightless in your own eyes, your two hands before you, pieces of the End turning round you. You look over toward the sun: square like the game's own (round under a shader pack that draws it round), a small Earth beyond it, square or round as the sun is. The power Sylar held tears past your shoulder in one beam, twenty colours wound together, crosses the dark and **strikes the sun**. It tears a hole in its face: a burning wound ringed in black, bright cracks running out from it, blocks of the sun thrown off, and the first of the solar flare, a wave of light, spreading out on both sides toward Earth |
 | **The rift** | Before you can do anything the dark behind you cracks and breaks open on a blinding light. It drags you in backward, you are swung round to face it, and everything goes white |
-| **The loading fall** (about 5 s, or as long as it takes) | The white sinks into the dark behind your own shut eyes, and there is wind. You try to open them, lose them again, then they open: you are on your back in the sky, falling, your arms flung up in front of you, torn scraps of cloud going up past you, the sun swollen and golden, and all of it a blur, too bright and swimming. **LOADING** stands at the bottom right, its O the title screen's eclipse. This is where your game loads the new world, and it lasts exactly as long as that does: on a slow computer your lids grow heavy now and then, a minute at most. (If the server itself is still getting the new world ready, LOADING stands on the dark before it, too) |
-| **Seeing clearly** (5 s) | The land is there: you blink once, and everything is sharp. The same sky, the same arms, and in front of you the sun the powers struck, the flare spreading from both its sides (it stays so all the way down, and into the title below). You roll over, your arms out before you, and there is the land, far below. If it was night or raining there, it is the next sunny morning (unless someone else is already awake in the new world: their day is never changed). An Eclipse due that day comes the day after |
+| **The loading fall** (about 5 s, or as long as it takes) | The white sinks into the dark behind your own shut eyes, and there is wind. You try to open them, lose them again, then they open: you are on your back in the sky, falling, your arms flung up in front of you, torn scraps of cloud going up past you, a bright, ordinary sun, and all of it a blur, too bright and swimming. **LOADING** stands at the bottom right, its O the title screen's eclipse. This is where your game loads the new world, and it lasts exactly as long as that does: on a slow computer your lids grow heavy now and then, a minute at most. (If the server itself is still getting the new world ready, LOADING stands on the dark before it, too) |
+| **Seeing clearly** (5 s) | The land is there: you blink once, and everything is sharp. The same sky, the same arms, and in front of you the sun, **whole**: the hole put you down a little before the light you saw out there gets here. You roll over, your arms out before you, and there is the land, far below. If it was night or raining there, it is the next sunny morning (unless someone else is already awake in the new world: their day is never changed). An Eclipse due that day comes the day after |
 | **The fall** | Then you see yourself from outside, about 220 blocks up, wrapped in violet light like a falling star, with a long tail behind you and shards of End stone burning off it. You tumble head over heels, arms and legs flailing, then settle belly-down and spread wide like a skydiver, the wind shaking your arms and legs, your head up to watch the land; just before the ground you snap upright, feet first, an arm across your face. The camera watches from over your shoulder as the land rushes up, then from the ground as you come in. Anyone near sees your body fall the same way. You can't move while you fall, and nothing can hurt you |
 | **The strike** | You hit the ground in a flash and a crater opens round you, and you're thrown flat in it. Your own strike never hurts you |
-| **The volume's title** (30 s) | Slowly up from black, looking straight down at bare ground. The camera glides slowly up it, never stopping, over lettering that lies flat there, white with a soft shadow, following every step of the land: **VOLUME TWO, "POWERLESS"**. It goes on to your crater, over you, sprawled on your back in the smoking crater you made, and past you. Then it rises, looks up and flies on over the land, and the day goes down to dusk as it does, until the roofs of a town come up under it, the street lamps lit. On the white dome there a lamp turns like a lighthouse's, its beam sweeping round until it looks straight at you, and in the sky over it hangs **CHAPTER ONE, REBORN**. All of it is really there: that is the town you are going to, a short walk from where you lie. Slowly to black again. (In a world with no [first town](#the-town-with-the-white-dome) it looks up at the flaring sun instead, as it did) |
+| **The volume's title** (30 s) | Slowly up from black, looking straight down at bare ground. The camera glides slowly up it, never stopping, over lettering that lies flat there, white with a soft shadow, following every step of the land: **VOLUME TWO, "POWERLESS"**. It goes on to your crater, over you, sprawled on your back in the smoking crater you made, and past you. Then it rises, looks up and flies on over the land, and the day goes down to dusk as it does, until the roofs of a town come up under it, the street lamps lit. On the white dome there a lamp turns like a lighthouse's, its beam sweeping round until it looks straight at you, and in the sky over it hangs **CHAPTER ONE, "REBORN"**. All of it is really there: that is the town you are going to, a short walk from where you lie. Slowly to black again. (In a world with no [first town](#the-town-with-the-white-dome) it looks up at the sun instead) |
 | **"They're here"** (14 s) | Somewhere else, running feet on iron, before there is anything to see. Then a long hall with End stone growing through its steel, and one of the **Endborn** swinging in round the doorway and running the length of it, past the tall ones standing along the way, to whoever sits at the end: **the First**, a black shape with violet eyes against a disc of pale light. It goes down on one knee, out of breath. *"Sir! They... they've landed. They're here."* The First hears it out. *"Kill them. Every single one of them before they find out..."* And black, at once. Hold **Sneak** for a second to skip it: you come round straight away. Everyone sees it after their own fall, so nobody waits for anybody, and whoever falls later sees it then |
 | **Coming round** | Black, then you're lying on your back in the crater, out cold. Twice your eyes almost open on a slit of light and fall shut again; then they open slowly, blinking up at the sky over the crater's rim, everything swimming out of focus and your head lolling. After about nine seconds you get to your feet, facing the way the first piece of the End will come in. You can't move while you're down, but nothing can hurt you, and the narrator's lines show over your closed eyes. Anyone near sees you lying there. Then you're **dazed** (slowed) for 5 more seconds and **weak** for about 12 |
-| **The sun** | It is still the struck sun: every day in the new world it hangs there golden and swollen, the flare's wave spreading from both its sides. Nothing comes of it yet: no countdown, no storm, no heat |
+| **The sun** | It is an ordinary sun, and nobody has a word to say about it. The black hole took you back in time a little as it let you go, so the light you saw strike it is still on its way. It comes [on Lily's tour](#the-day-the-sun-is-struck) |
 | **The sword in you** | Whoever Hiro's blade burst into in the last cut ([the-living-seal.md](the-living-seal.md)) has its pieces standing out of their chest and arm, and the blood, the whole way: on their own hand as they float in space, on their body as they fall and as they lie in the crater under the title. As they get up they pull out what they can reach, and a line in chat says so. The rest stays: **two of their ten hearts are steel for good** ([worldwalking.md](worldwalking.md)) |
 | **Dirt and blood** | From the strike on you are covered in the ground you hit: brown dirt and soot over your hair, shoulders, back and feet, and cuts on your face, arms and legs, one of four sets, so two of you are rarely cut alike. Everyone sees it on you, and you see it on your own hands. It stays for **one Minecraft day** (20 minutes), whatever you do, dying or leaving included; a night slept through counts. The blood dries from red to brown, the dirt thins through the day, and the last of it goes in the day's last minute. Armor covers what is under it |
 | **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again; [a new one](#a-new-power) is coming |
@@ -66,7 +66,7 @@ with an observatory that anyone comes to.
 
 You are never sent back to the old world's story. From the moment you get up, three things tell you where you are up to:
 
-- **The Journal** (**J**). Its first chapter is now **Reborn**, "Volume Two, Chapter One". It says one thing: what to do next. Under
+- **The Journal** (**J**). Its first chapter is now **"Reborn"**, "Volume Two, Chapter One". It says one thing: what to do next. Under
   that is who fell with you, and who of them isn't in the town yet. If you joined after the others, it
   also says what you missed.
 - **The tracker** at the side of the screen has the same thing in a few words, with the way there and how far.
@@ -123,6 +123,20 @@ the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd li
   for nothing, once.** After that they are for sale.
 - **At dusk** he sits on the bench outside until late. Use the bench to sit down beside him, and use him to talk.
 - He is in for the night after that, and nobody can hurt him.
+
+**He knows this world, so ask him.** Pick **Tell me about this place.** at his counter or on his bench, as often as you like:
+
+| Ask | What he can tell you |
+| --- | --- |
+| **What's out there?** | The other towns, whether there is a way home, the masts on the hills, why the compasses lean, what comes down out of the sky |
+| **What do I need to know?** | Where to start, how to get through a night, when the sun goes dark, and more as it happens to you: getting a power back, the glowing things, the sun |
+| **What's in the ground?** | Every ore of this world: where it is, what digs it, and what it is for |
+| **What can I make here?** | What to wear, what guards a house, what finds things, and what the machines run on |
+
+- **Show him something:** ask with one of our ores, materials, machines or pieces of armor in your hand, and the first thing you can pick is to show it to him.
+- **What he says changes** with what has happened. He only knows what you have told him, what is on the radio and what he has seen for himself.
+- **Sit in on it:** use him while a friend is talking to him, and you see the same box and hear the rest of it. Whoever began it picks what to
+  ask, and can hand that to you.
 
 If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter. The story goes the same way without
 him: Lily tells you about the barn herself, and nobody sends you to see him.
@@ -299,12 +313,26 @@ with you wakes nothing, whatever you have. Use it anyway and you keep the dose, 
 
 **No power yet?** The Journal (**J**) says what you're waiting for, and when the sun next goes dark.
 
+## The day the sun is struck
+
+Lily is walking you past the half-built picture house on her tour of the town when there is a very loud bang. Everybody looks up. The light
+you saw from space comes over the roofs from behind you, as wide as the sky, runs away into the distance and goes **into the sun**. The day dims round it, the sun's upper
+corner blows out, cracks run across its face, and the wave of the flare spreads out on both sides of it. A few seconds later the ground shakes. (What happens
+under the picture house then is [the story's](volume-two-chapter-one.md#no-redshift-wakes).)
+
+- **Everyone in the new world sees and hears it,** wherever they are, not only whoever is on the tour. (By night or in the rain there is only the bang and the shaking, but the tour is
+  by day, and in the scene the sky is clear.)
+- **From then on the sun is struck,** day after day, and the signs begin: lights in the night, a hiss on the radio at noon, lamps that dip
+  ([meridian.md](meridian.md#the-signs-and-the-flare)). No countdown yet, no storm and no heat.
+- **Nobody knows that it was you.** Nobody says so, either.
+- **In a world with no story** (Volume Two's switched off, or no first town) it comes by itself, on a clear day, once somebody has been in the new world for a day.
+
 ## The Eclipse here
 
-This world's struck sun goes dark too, on a calendar of its own: first at **noon two days after the first of you lands**,
+This world's sun goes dark too, on a calendar of its own: first at **noon two days after the first of you lands**,
 then every ten days (`eclipse.intervalDays`). An Eclipse in one world is never seen in the other.
 
-- **The moon crosses the struck sun.** As it covers it the gold and the flare's wave go out from the middle, until only the
+- **The moon crosses the sun.** Once the sun is struck, the gold and the flare's wave go out from the middle as it is covered, until only the
   wave's far ends stand out past a black square.
 - **Totality gives a new power to everyone here who has none,** without fail. It's asleep, like the others: danger wakes it,
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.

@@ -58,7 +58,7 @@ public final class AdminLayout {
         POWER("Power", "give power, remove power, dormant, assignment, move power to another player, share, two players with the same power"),
         LEVEL("Level", "power level, mastery, awaken, reset progress, fresh day"),
         SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry sets, copied sets"),
-        TRAVEL("Health & travel", "heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
+        TRAVEL("Health & items", "inventory, open inventory, take items, baubles, curios, armor, heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
         BODY("Body", "formula, shanti strain, infect, cure, awakening"),
         JOURNAL("Journal", "objectives, complete all, quests, tips, civilian journal, radio, team"),
         MORE("More", "");
@@ -144,7 +144,7 @@ public final class AdminLayout {
     // ------------------------------------------------------------------
 
     private static final List<Chapter> OLD_STORY = List.of(
-            new Chapter("VOLUME ONE", List.of(
+            new Chapter("VOLUME ONE: \"EVOLVED\"", List.of(
                     line("lastday", 1, "The Last Day", "The evening before, the blast, and the pods.", List.of(film(Cutscene.LAST_DAY)),
                             row("lastday", "prologue").with(act("Jump all to pods", Action.SKIP_TO_POD, Needs.LAST_DAY, "Skip the shared Last Day to the cryopods."))).at(
                             begins("The evening before", "They are taken to Odessa, the evening before the blast. (The city takes a minute or two to build.)"),
@@ -199,7 +199,7 @@ public final class AdminLayout {
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.GRASP)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.UNDONE)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
@@ -228,7 +228,7 @@ public final class AdminLayout {
                             begins("The town", "They stand by the town's bell, met by nobody yet."),
                             stop("table", "The kitchen table", "They stand round Guynorman's table in the lab, and he comes to look at them.")),
                     line("tour", 2, "Lily's tour and Peter's shop", "Round the town with her, to PETRELLI & BENNET, and what comes down outside it.", List.of(film(Cutscene.GIRDERS), film(Cutscene.LEAVING)),
-                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9)).at(
+                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9), some("sun", "The struck sun", "meridian", 7, 8)).at(
                             begins("Lily's tour", "They stand outside the lab, by day, with Lily waiting to show them round."),
                             stop("shop", "Peter's shop", "Lily has shown them the rest: they are outside PETRELLI & BENNET."),
                             stop("girders", "\"NO!\"", "They are under the picture house as its girders give.")),

@@ -36,7 +36,7 @@ import java.util.UUID;
  * them: only the Dragon's fall gives them one life back, for Sylar.
  *
  * <p>With everyone down the fight turns, once ({@link #GRACE}): the Dragon throws them all off the End ({@link CastOff}), and
- * Sylar takes hold of them all, which is the beginning of his own end ({@link LastCut}, {@link GraspGeometry}).</p>
+ * Sylar takes hold of them all, which is the beginning of his own end ({@link LastCut}, {@link UndoneGeometry}).</p>
  *
  * <p>{@link #down} is the one question, and it is asked of the lives themselves ({@code combat/BossLives}): so a life given
  * back by the console or a rewind lifts them, and whoever leaves and comes back is still down.</p>

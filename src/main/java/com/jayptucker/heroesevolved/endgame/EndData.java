@@ -32,6 +32,8 @@ public final class EndData extends SavedData {
     public final Set<UUID> fallen=new HashSet<>();
     /** Dragons the console sent away while their ground was unloaded: each is left out as it is read back (admin/AdminStory). */
     public final Set<UUID> dismissed=new HashSet<>();
+    /** How whoever with Space-Time is in the fight looks, for if they are gone by its end (Understudy); null with nobody yet. */
+    Understudy.Look look;
     private final Map<UUID,Home> homes=new HashMap<>();
     private final Map<UUID,List<CompoundTag>> items=new HashMap<>();
     public static EndData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(EndData::new,EndData::load),NAME);}
@@ -52,7 +54,7 @@ public final class EndData extends SavedData {
         var d=new EndData();d.stage=t.getInt("stage");d.checkpoint=t.getInt("checkpoint");d.deathTick=t.getInt("deathTick");d.pendingXP=t.getInt("xp");d.expectedXP=t.getInt("expectedXP");
         d.completed=t.getBoolean("completed");d.paid=t.getBoolean("paid");if(t.hasUUID("dragon"))d.dragon=t.getUUID("dragon");
         if(t.contains("floor"))d.floor=t.getFloat("floor");if(t.contains("refuge"))d.refuge=vector(t.getCompound("refuge"));
-        vectors(t,"anchors",d.anchors);vectors(t,"crystals",d.crystals);
+        vectors(t,"anchors",d.anchors);vectors(t,"crystals",d.crystals);if(t.contains("look"))d.look=Understudy.Look.load(t.getCompound("look"),access);
         for(int tick:t.getIntArray("xpTicks"))d.xpTicks.add(tick);
         for(Tag id:t.getList("dismissed",Tag.TAG_INT_ARRAY))d.dismissed.add(NbtUtils.loadUUID(id));
         for(Tag raw:t.getList("people",Tag.TAG_COMPOUND)){var p=(CompoundTag)raw;if(p.hasUUID("id")){UUID id=p.getUUID("id");if(p.getBoolean("winner"))d.winners.add(id);if(p.getBoolean("participant"))d.participants.add(id);if(p.getBoolean("fallen"))d.fallen.add(id);}}
@@ -65,6 +67,7 @@ public final class EndData extends SavedData {
     }
     @Override public CompoundTag save(CompoundTag t,HolderLookup.Provider access){
         t.putInt("stage",stage);t.putInt("checkpoint",checkpoint);t.putInt("deathTick",deathTick);t.putInt("xp",pendingXP);t.putInt("expectedXP",expectedXP);t.putBoolean("completed",completed);t.putBoolean("paid",paid);
+        if(look!=null)t.put("look",look.save(access));
         if(dragon!=null)t.putUUID("dragon",dragon);t.putFloat("floor",floor);t.put("refuge",vector(refuge));t.put("anchors",vectors(anchors));t.put("crystals",vectors(crystals));t.putIntArray("xpTicks",xpTicks.stream().mapToInt(Integer::intValue).toArray());
         var away=new ListTag();for(UUID id:dismissed)away.add(NbtUtils.createUUID(id));t.put("dismissed",away);
         var people=new ListTag();Set<UUID> ids=new HashSet<>(winners);ids.addAll(participants);ids.addAll(fallen);for(UUID id:ids){var p=new CompoundTag();p.putUUID("id",id);p.putBoolean("winner",winners.contains(id));p.putBoolean("participant",participants.contains(id));if(fallen.contains(id))p.putBoolean("fallen",true);people.add(p);}t.put("people",people);

@@ -255,6 +255,14 @@ public final class FightingStylePoseRenderer {
                 twist = turn[2] * handed;
                 drop = turn[3];
             }
+            // The ending that is undone (endgame/UndoneMotion): thrown off him and over and over along the ground; and up off it.
+            case END_HURLED, END_BRACED, END_WITNESS -> {
+                float[] turn = com.jayptucker.heroesevolved.endgame.UndoneMotion.whole(pose, age, com.jayptucker.heroesevolved.client.hole.UndoneFilm.turns(player));
+                pitch = turn[0];
+                roll = turn[1] * handed;
+                twist = turn[2] * handed;
+                drop = turn[3];
+            }
             // (Falling through space on the way to the End, they are turned over where they are drawn: PlungeArt.)
             case END_SWEPT -> { if (!com.jayptucker.heroesevolved.client.effects.setpiece.PlungeArt.falling()) {
                 // The black hole's inrush: off the feet, tumbling over backward and rolling as it hauls them in.

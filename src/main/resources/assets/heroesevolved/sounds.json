@@ -2372,5 +2372,29 @@
         "name": "heroesevolved:reborn/door_1"
       }
     ]
+  },
+  "sun.bang": {
+    "subtitle": "subtitles.heroesevolved.sun.bang",
+    "sounds": [
+      {
+        "name": "heroesevolved:sun/bang"
+      }
+    ]
+  },
+  "sun.struck": {
+    "subtitle": "subtitles.heroesevolved.sun.struck",
+    "sounds": [
+      {
+        "name": "heroesevolved:sun/struck"
+      }
+    ]
+  },
+  "sun.quake": {
+    "subtitle": "subtitles.heroesevolved.sun.quake",
+    "sounds": [
+      {
+        "name": "heroesevolved:sun/quake"
+      }
+    ]
   }
 }

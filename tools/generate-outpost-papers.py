@@ -7,6 +7,9 @@ Every paper is also a story note (StoryDiscoveries.MERIDIAN_PAPERS lists title a
 can drop). "The Noonday Readings" is the one that starts the countdown (flare/FlareWatch), so its last reading is "today",
 whichever day that is. The papers may say flare; nobody in a town may, until the readings are found. Nobody who wrote them
 has heard of the old world: no Company, no Eclipse, no city, no Sylar.
+
+The sun is whole until the day it is struck (reborn/Girders), so nothing here may have known of it before. A chest is filled as it is
+first opened: a relay station found before that day has QUIET in it instead of the trace and the order (flare/SunStruck).
 """
 import importlib.util
 from pathlib import Path
@@ -16,10 +19,16 @@ ruins = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ruins)
 item, book, named, pool, write = ruins.item, ruins.book, ruins.named, ruins.pool, ruins.write
 
+QUIET = book('Relay Log: Nothing to Report', 'Operator 14',
+    "Day 1 at the set. They want to know if the sky means to tear again. I sit under it with a box and write down how loud it is. A quiet job. That's what they promised me.",
+    "Day 19. Nothing. Sent it to Noonday. No answer.",
+    "Day 40. Nothing. There are starlings on the mast. I've named them.",
+    "Day 52. Nothing. Lost Geoffrey. Found Geoffrey.")
 LOG = book('Relay Log: The Noon Trace', 'Operator 14',
-    "Day 1 at the set. The sun makes a noise, if you've the right box to hear it, and I write down how loud. A quiet job. That's what they promised me.",
-    "Day 19. Noon trace up again, and always from the same place: a dark line across the face of it, like a cut that won't close. Sent it to Noonday. No answer.",
-    "Day 40. Every radio for miles hisses at noon. Lamps dip. The pump ran backwards. They ask me in town what it is, and I'm to say weather.",
+    "Day 60. Nothing. Sent it to Noonday.",
+    "Day 61. A bang that put me on the floor. Then a light went over, so bright I saw the bones of my hand, and it went into the sun. Every needle in the hut went with it.",
+    "There's a dark line across the face of it now, like a cut that won't close. The trace is up, and always from the same place. Sent that to Noonday. No answer.",
+    "Day 62. Every radio for miles hisses at noon. Lamps dip. The pump ran backwards. They ask me in town what it was, and I'm to say weather.",
     "Day 63. Did the sums on the back of a ration card. It isn't a spot. It's building to a flare, and we're what it's pointed at.",
     "Sent that to Noonday. Was told to check my sums.\n\nI have checked my sums.")
 ORDER = book('Standing Order 9', 'The Director',
@@ -35,7 +44,7 @@ FOLDED = book('Folded Small, Under the Rug', 'Operator 14',
 RECOVERY = book('The Recovery Book', 'Recovery Party 2',
     "CRATER 1. Reported as a meteor, violet. No stone. Glass at the bottom, still warm, in the shape of somebody lying down.",
     "CRATER 4. No stone. Footprints that start in the middle and walk out. Whoever it was stopped at the rim, both feet together, to look at the view.",
-    "The Director says they aren't meteors and never were. They came through the tear in the sky, and the sun has been wrong since that same night. He doesn't believe in coincidences.",
+    "The Director says they aren't meteors and never were. They were people, and they came through the tear in the sky. He wants to know what sort of person walks away from that.",
     "Orders: bring one in. Unharmed, if it can be done. The rooms below are ready.\n\nWhat do you feed a person who fell out of the sky? I've put in for blankets and soup.")
 WATCH = book('Night Watch', 'Sgt. Ames',
     "GATE. One warning each. After that it's trespass. Deer don't get a warning, Hobbs, because deer aren't trespassing.",
@@ -43,16 +52,16 @@ WATCH = book('Night Watch', 'Sgt. Ames',
     "The light in the hall doesn't go out at night. I asked about that too. Same answer as the list.",
     "If you hear a ladder of an evening, over by the tanks, you did not hear a ladder.")
 READINGS = book('The Noonday Readings', 'Bureau of Meridian Survey',
-    "NOONDAY OBSERVATORY\nFor the Director only\n\nSubject: the wound on the sun, first seen the night the sky tore.",
+    "NOONDAY OBSERVATORY\nFor the Director only\n\nSubject: the wound on the sun, first seen the day it was struck. By what, nobody will sign for.",
     "It has opened wider every day since. Output is up on every instrument we have, and on three we built because we didn't believe the others.",
     "When the trace crosses the red line, the sun will flare, and this world will be in front of it. From that crossing we have weeks, not months. We've run it two hundred and eleven times.",
     "The trace crossed the red line today, at noon.\n\nIt has begun.",
     "Recommended by all staff, and signed by all staff: tell them. Tell everyone, now, while there's time to dig.\n\nReturned by the Director. One word on it.\n\nNo.")
 UNSENT = book('Not To Be Sent', 'The Director',
     "They want me to tell the towns. So I'll write down what I'd say, and then I'll put it in a drawer.",
-    "I'd say that I've known since the night of the tear. That there's no cellar deep enough, and I went and looked. That I let you have your spring.",
+    "I'd say that I've known since the day it was struck. That there's no cellar deep enough, and I went and looked. That I let you go on hanging out your washing.",
     "And I'd say this: people came down out of that tear, alive. We have the holes they made and nobody in them.",
-    "If they brought it with them, they can take it away again. I'll have them in a room under my feet before it comes. I don't need the towns to help. I need them not to watch.")
+    "Anybody who can fall that far and walk away can do something about a sun. I'll have them in a room under my feet before it comes. I don't need the towns to help. I need them not to watch.")
 QUILL = book('From the Mirror Deck', 'L. Quill, glazier',
     "I polish the big mirror, mornings, before the sun's on it. You'd think they'd tell the man who polishes it what it's for.",
     "It maps noon, they said. On a clear day you can see chimneys from up here. I count them. Nobody down there knows to look up.",
@@ -63,6 +72,9 @@ MAP = {'type': 'minecraft:item', 'name': 'minecraft:map', 'functions': [
     {'function': 'minecraft:exploration_map', 'destination': 'heroesevolved:noonday', 'decoration': 'minecraft:red_x', 'zoom': 2, 'search_radius': 10, 'skip_existing_chunks': False},
     {'function': 'minecraft:set_name', 'name': 'Dispatch Route: Noonday', 'target': 'item_name'}]}
 one = lambda entry: pool([entry])
+STRUCK = {'condition': 'heroesevolved:sun_struck'}
+after = lambda entry: pool([entry]) | {'conditions': [STRUCK]}
+before = lambda entry: pool([entry]) | {'conditions': [{'condition': 'minecraft:inverted', 'term': STRUCK}]}
 
 INSTRUMENTS = [item('minecraft:redstone', 5, 2, 6), item('minecraft:copper_ingot', 4, 2, 5), item('minecraft:paper', 4, 2, 6), item('minecraft:glass_pane', 2, 2, 4),
                item('minecraft:clock', 1), item('minecraft:compass', 1), item('minecraft:spyglass', 1), item('minecraft:iron_ingot', 3, 1, 4)]
@@ -73,8 +85,8 @@ KIT = [item('minecraft:iron_ingot', 4, 2, 5), item('minecraft:leather', 3, 1, 4)
 
 def main():
     # -------------------------------------------------------------------------------------------- the relay stations
-    write('relay_findings', [one(LOG), one(ORDER), one(MAP), pool(INSTRUMENTS, lo=2, hi=4)])
-    write('relay_findings_left', [one(LOG), one(ORDER), one(MAP), pool(INSTRUMENTS, lo=1, hi=3)])
+    write('relay_findings', [before(QUIET), after(LOG), after(ORDER), one(MAP), pool(INSTRUMENTS, lo=2, hi=4)])
+    write('relay_findings_left', [before(QUIET), after(LOG), after(ORDER), one(MAP), pool(INSTRUMENTS, lo=1, hi=3)])
     write('relay_hidden', [one(FOLDED), pool([item('minecraft:gold_ingot', 3, 2, 5), item('minecraft:emerald', 3, 2, 5), item('minecraft:ender_pearl', 1, 1, 2)], lo=1, hi=2)])
     write('relay_stores', [pool(FOOD, lo=2, hi=4), pool([item('minecraft:coal', 4, 3, 8), item('minecraft:string', 2, 1, 4), item('minecraft:torch', 4, 4, 12), item('minecraft:iron_ingot', 2, 1, 3)], lo=1, hi=3)])
     write('relay_deck', [pool([item('minecraft:spyglass', 2), item('minecraft:lightning_rod', 1), item('minecraft:copper_ingot', 3, 3, 8), item('minecraft:iron_pickaxe', 1), item('minecraft:bread', 3, 1, 2)], lo=2, hi=3)])

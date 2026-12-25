@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.endgame.hole;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.EndData;
+import com.jayptucker.heroesevolved.endgame.Understudy;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.HeldPayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -81,11 +82,11 @@ public final class BlackHole {
         long now = end.getServer().overworld().getGameTime();
         data.openAt(at, now, false);
         Set<UUID> ids = new LinkedHashSet<>();
-        for (ServerPlayer p : drawn) if (drawable(p)) { ids.add(p.getUUID()); PLAYERS.put(p.getUUID(), p); }
+        for (ServerPlayer p : drawn) if (drawable(p)) { ids.add(p.getUUID()); PLAYERS.put(p.getUUID(), p); com.jayptucker.heroesevolved.builds.BuildSky.ahead(p); }
         data.draw(ids, now);
         // Everyone who watched his death's film fights its inrush instead of being drawn round its ring.
         // With Peter or Claire there, it has them first (endgame/Reckoning).
-        Inrush.begin(com.jayptucker.heroesevolved.endgame.LastCut.scene().stream().filter(p -> ids.contains(p.getUUID())).toList(), end.random,
+        Inrush.begin(com.jayptucker.heroesevolved.endgame.LastCut.scene().stream().filter(p -> ids.contains(p.getUUID()) || p instanceof Understudy).toList(), end.random,
                 com.jayptucker.heroesevolved.endgame.LastCut.cues());
         show(end, data, now);
         end.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 6, .4F);
@@ -98,7 +99,7 @@ public final class BlackHole {
     public static boolean pulling(MinecraftServer server) { return !HoleData.get(server).drawn().isEmpty(); }
 
     /** Who a hole may take: a living player in survival or adventure. */
-    static boolean drawable(ServerPlayer p) { return p.isAlive() && !p.isSpectator() && !p.isCreative() && !HoleData.get(p.getServer()).holds(p.getUUID()); }
+    static boolean drawable(ServerPlayer p) { return !(p instanceof Understudy) && p.isAlive() && !p.isSpectator() && !p.isCreative() && !HoleData.get(p.getServer()).holds(p.getUUID()); }
 
     // ------------------------------------------------------------------
     // Taking and holding
@@ -118,6 +119,12 @@ public final class BlackHole {
         MinecraftServer server = p.getServer();
         HoleData data = HoleData.get(server);
         if (data.holds(p.getUUID())) return;
+        if (p instanceof Understudy) {
+            // Nobody to hold: they are only seen going in.
+            if (p.level() instanceof ServerLevel level) gone(level, data.open() ? data.at() : p.position(), p.position());
+            com.jayptucker.heroesevolved.endgame.LastCut.leave(p.getUUID());
+            return;
+        }
         if ("admin".equals(how) || "late".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         EndData.Home home = EndData.get(server).home(p.getUUID());
         Vec3 core = data.open() ? data.at() : p.position();
@@ -137,15 +144,18 @@ public final class BlackHole {
         if (end != null && data.open()) EndBattle.place(p, end, core, p.getYRot(), p.getXRot());
         p.setDeltaMovement(Vec3.ZERO);
         p.fallDistance = 0;
-        if (p.level() instanceof ServerLevel level) {
-            SetPiecePayload.sendSeeded(level, Piece.END_HOLE_TAKE, core, p.position(), 1, null, 0, 0);
-            level.playSound(null, core.x, core.y, core.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 3, .4F);
-        }
+        if (p.level() instanceof ServerLevel level) gone(level, core, p.position());
         boolean drifts = film && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE);
         PacketDistributor.sendToPlayer(p, new HeldPayload(true, drifts ? 0 : -1));
         // Everyone's builds are out there with them.
         if (drifts) com.jayptucker.heroesevolved.builds.BuildSky.send(p);
         HeroesEvolved.LOGGER.info("{} is held by the black hole ({})", p.getGameProfile().getName(), how);
+    }
+
+    /** What everyone sees and hears as it has somebody. */
+    private static void gone(ServerLevel level, Vec3 core, Vec3 from) {
+        SetPiecePayload.sendSeeded(level, Piece.END_HOLE_TAKE, core, from, 1, null, 0, 0);
+        level.playSound(null, core.x, core.y, core.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 3, .4F);
     }
 
     /**
@@ -271,6 +281,8 @@ public final class BlackHole {
             if (since < 0) continue;
             draw(p, core, since, data.drawnAt() + HoleGeometry.DRAW_FROM, now, data, "sylar");
         }
+        // Whoever plays the part of one who isn't here fights it with them, and is never written down.
+        if (Understudy.now() instanceof Understudy u && Inrush.in(u.getUUID())) Inrush.tick(u, end, core, (int) (now - data.drawnAt()));
         seek(server, data, server.getPlayerList().getPlayers());
         // Anyone else in the End: while it eats (or once it has eaten everything) it draws them wherever they are; otherwise
         // only those who come near.
@@ -421,7 +433,7 @@ public final class BlackHole {
     }
 
     /** Their power is theirs to be torn out again (a showing of it is over, or it let them go). */
-    static void whole(UUID id) { TORN.remove(id); }
+    public static void whole(UUID id) { TORN.remove(id); }
 
     /** Whether it has begun to tear {@code id}'s power out of them. */
     static boolean torn(UUID id) { return TORN.contains(id); }

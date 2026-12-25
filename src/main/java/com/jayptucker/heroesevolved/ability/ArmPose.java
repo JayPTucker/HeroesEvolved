@@ -581,6 +581,9 @@ public enum ArmPose {
     /** Electrokinesis's Ride the Lightning held (electro/LivingBolt): sinking and drawing in as they come apart, up onto the
      *  toes after the light; and down out of it again, feet first, one hand to the ground, then up and shaking out the hand. */
     ELECTRO_BECOME, ELECTRO_REFORM,
+    /** Volume Two, Chapter One (reborn/RebornMotion): the ground shaking under them, feet wide and both arms out for a hold on
+     *  something (held). */
+    RB_QUAKE,
     /** Space-Time (time/TimeMotion, client/TimePoses). A Second Early, its style: two fingers on the breastbone, a palm put exactly
      *  there, two fingers behind the knee, not being there, and the slipped blow taken out of the air. */
     TIME_TAKE, TIME_PALM, TIME_LOW, TIME_SLIPPED, TIME_COUNTER,
@@ -590,5 +593,9 @@ public enum ArmPose {
     TIME_GIVE, TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL, TIME_SWAP,
     TIME_REACH, TIME_FEED,
     /** Up the rain (held), hanging off a shot (held), a hand on the hilt that isn't there (held), and a friend's hurt put off. */
-    TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT
+    TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT,
+    /** The ending that is undone (endgame/UndoneMotion, client/UndonePoses), shown only by its film (client/hole/UndoneFilm). Blow after
+     *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
+     *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */
+    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB
 }

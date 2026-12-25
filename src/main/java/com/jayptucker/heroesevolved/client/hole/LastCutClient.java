@@ -104,7 +104,7 @@ public final class LastCutClient {
         Minecraft mc = Minecraft.getInstance();
         java.util.List<net.minecraft.world.entity.player.Player> out = new java.util.ArrayList<>();
         if (cut == null || mc.level == null) return out;
-        for (var p : mc.level.players()) if (!p.isSpectator() && p.position().distanceToSqr(cut.ground()) < 48 * 48) out.add(p);
+        for (var p : mc.level.players()) if (!p.isSpectator() && !(p instanceof UndoneFilm.Later) && p.position().distanceToSqr(cut.ground()) < 48 * 48) out.add(p);
         out.sort(java.util.Comparator.<net.minecraft.world.entity.player.Player, Boolean>comparing(p -> p == mc.player).thenComparing(Entity::getId));
         return out;
     }
@@ -186,9 +186,12 @@ public final class LastCutClient {
         return t >= LastCutGeometry.THRUST - 2 && t < LastCutGeometry.BLAST;
     }
 
-    /** Whether {@code stack} in {@code holder}'s hand is the blade drawn running him through (the hand's own is hidden). */
+    /**
+     * Whether {@code stack} in {@code holder}'s hand is the blade drawn running him through, or still on their back (the hand's own
+     * is hidden). Only the item is asked: what else the sword carries can have changed since the scene was sent.
+     */
     public static boolean hides(Entity holder, ItemStack stack) {
-        return holder != null && bladeDrawn(holder) && ItemStack.isSameItemSameComponents(stack, cut.blade());
+        return holder != null && cut != null && (bladeDrawn(holder) || UndoneFilm.bladeDrawn(holder) || UndoneFilm.sheathed(holder)) && ItemStack.isSameItem(stack, cut.blade());
     }
 
     /**
@@ -196,7 +199,7 @@ public final class LastCutClient {
      * and a point ahead of the first along the blade. Null for anyone else, and before and after it.
      */
     public static Vec3 @Nullable [] fists(Entity e, float partial) {
-        if (!bladeDrawn(e)) return null;
+        if (!bladeDrawn(e)) return UndoneFilm.fists(e, partial);
         Vec3 grip = LastCutGeometry.grip(cut.ground(), cut.facing(), t(partial)), lead = LastCutGeometry.fist(grip, cut.facing(), true);
         return new Vec3[]{lead, LastCutGeometry.fist(grip, cut.facing(), false), lead.add(LastCutGeometry.along(cut.facing()))};
     }

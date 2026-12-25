@@ -355,7 +355,8 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   its clock starts only when every client says its world has loaded (`FilmReadyPayload`; at most ten seconds for a friend);
   `cutscene/TitleMove` is the glide (a way, a tilt, a lens, something to look at on the way, the card), given its places by
   one geometry class beside the scene (`ChapterThreeGeometry`, `ChapterFourGeometry`); `client/effects/ChapterFilm` draws
-  any of them. A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
+  any of them. **A volume's or chapter's name is always in quotation marks** (the user, December 24, 2026): on its card, in the
+  Journal, the tracker and the console. Volume One is "Evolved" (the user, the same night), Volume Two "Powerless". A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
   four points above (`CutsceneGuard` already asks `ChapterTitles`). Its test walks the whole move: the lens in the open, past people and not through them, bare ground under
   the lettering, no jumps, for every size of party, and how long the words can be read (`TitleReads`). Chapter Five's is
   the exception: it is the first shot of the End's own film (`client/hole/ChapterTitle`), which measures land that is
@@ -411,6 +412,23 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
     REFRESH's argument and is kept per operator in `AdminService.FILTERS`), read in full only when selected. The page
     shows the saved figures, **Waiting for login** with a Cancel per edit, and after a join **Applied at their last
     login** (`OfflineEdits.applied`, kept in memory only).
+- **Opening a player's inventory (December 2026).** `admin/PlayerItemsMenu` (`OPEN_INVENTORY`), drawn by
+  `gui/screen/PlayerItemsScreen`. The slots are the player's own items, so every rule here is there to stop a stack being doubled:
+  - **It asks every tick, and before every click, whether that `ServerPlayer` is still the one in the player list.** A death or
+    the End's return makes a new one that holds the same stacks, and taking from the old one leaves them on both.
+  - **Never on oneself:** both halves would be one inventory, and `moveItemStackTo` merges a stack into itself.
+  - **An open backpack writes its contents back into its stack when it closes,** so a click on anything that doesn't stack closes
+    what the player has open first.
+  - Things leave their slot before they arrive anywhere, and are put back if there is no room.
+  - Other mods' slots come from `WornGear.places` (live, one by one) and `WornGear.kinds` (names and pictures). They change as
+    things come off, so the menu asks again each tick; its 30 worn slots are windows onto a page of that list, and what each
+    shows is synced as a data slot. The client needs no API of either mod.
+  - Both mods refuse to let go of a cursed piece through their own `extractItem`; the menu sets the slot instead.
+  - Tests: `admin/PlayerItemsGameTests` (with `-- -Pcurios` on a real Curios slot). A `FakePlayer` never opens a menu, so the real
+    opening is checked by `tools/admin-preview.init.gradle -Ponly=items`; add `-Pcurios` and a data pack that gives the player
+    slots to see baubles. Accessories was tried the same way, with its jar and owo-lib added to `localRuntime`.
+  - Not covered: backpacks equipped with Backpacked or Traveler's Backpack in their own slots (the pack's backpack mod is to be
+    replaced). `WornGear.take` and `give` know both.
 - **Moving a power and letting two have the same (December 2026).** `admin/PowerMove`: `move`, `give`, `holders`, `names`.
   Commands `power move` and `power share`; actions `MOVE_POWER` (target: whoever has it, argument: the id of whoever gets it) and
   `GIVE_POWER` / `GIVE_DORMANT_POWER` with value 1 (0 is refused if somebody has it). How a shared power is kept:

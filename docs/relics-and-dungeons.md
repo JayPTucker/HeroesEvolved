@@ -143,6 +143,8 @@ The last cabin on the left of the Crew Deck. One whole wall of it is a survey sh
   It has room for 24 photographs; the book has no such limit. Where she has marked **NOON** may be further off than the paper goes: then it is an arrow.
 - **Black thread** joins the landings, the ship, the town and everything they have been looking at. What is pinned up besides you is the Navigator's:
   clippings, notes, and a photograph with no name on it.
+- **The sun is on it, struck,** whether it has been yet or not. They saw the light go into it from the ship's rail, before they fell; they came down years ahead of it, and she
+  drew it on their first night here. Her book says whether it has come. She doesn't say whose light it was: she doesn't know.
 - **Right-click the wall** to look at it closely: scroll to come closer, drag to move along it.
 - **On the stand is her book, *Landfalls*:** a page for each of you, with your number, your exact coordinates, what you came down in, how far that is
   from the town's dome, and what she has noticed about you. Take it if you like. There is another there the next time you look.

@@ -1251,7 +1251,8 @@ public final class MultiplayerCheckServer {
         Object[] power = {null};
         int fall = t + 100, sylar = fall + com.jayptucker.heroesevolved.endgame.EndGeometry.FALL_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 20;
-        int cut = sylar + 80;
+        // How it would have ended comes before the last cut (endgame/Undone).
+        int began = sylar + 80, cut = began + com.jayptucker.heroesevolved.endgame.UndoneGeometry.LEAD;
         // Peter and Claire are in the End's fight whatever they were told (story/companion/EndArrival), and face him before
         // his last words, and go into the hole before the players (endgame/Reckoning): the beats after the cut wait for them.
         var cast = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH;
@@ -1325,7 +1326,7 @@ public final class MultiplayerCheckServer {
                 fail("the change didn't end in Sylar's fight (stage " + com.jayptucker.heroesevolved.endgame.EndgameCheck.stage() + ")");
             else line("MULTIPLAYER_CHECK hole: the Dragon changed into Sylar and his Inheritance began");
         });
-        at(cut, "hole cut", () -> {
+        at(began, "hole cut", () -> {
             line("MULTIPLAYER_CHECK hole: " + com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(p, 8));
             if (com.jayptucker.heroesevolved.endgame.EndgameCheck.stabber() != p || !com.jayptucker.heroesevolved.endgame.EndgameCheck.blinks())
                 fail("the last cut didn't choose the Space-Time owner to blink in");
@@ -1334,6 +1335,11 @@ public final class MultiplayerCheckServer {
             for (ServerPlayer c : COMPANIONS)
                 if (!com.jayptucker.heroesevolved.endgame.LastCut.watching(c)) fail(c.getGameProfile().getName() + " isn't watching the last cut");
                 else line("MULTIPLAYER_CHECK hole: " + c.getGameProfile().getName() + " watches the last cut too");
+        });
+        at(began + com.jayptucker.heroesevolved.endgame.UndoneGeometry.STOP + 10, "hole undone", () -> {
+            if (com.jayptucker.heroesevolved.time.TimeCrack.cracked(server) || !p.isAlive() || p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get()) != 1)
+                fail("how it would have ended was really done to the player");
+            else line("MULTIPLAYER_CHECK hole: how it would have ended is seen first, and nothing of it is done to anybody");
         });
         at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.THRUST + 2, "hole thrust", () -> {
             var front = com.jayptucker.heroesevolved.endgame.EndgameCheck.front();

@@ -33,8 +33,10 @@ The ring says what is missing the moment you press the key, before anything is s
 | *This side of the ring already has its offering.* | Stand on another side |
 | *You have given the ring all it will take from you.* | The other sides want somebody else |
 
-More than four can come: everyone in the room is taken when it opens. Peter and Claire don't count. **It is only asked at the
-ring.** Once the portal is open anyone can go through it, and nobody is sent back because a friend had to leave.
+More than four can come: everyone in the room is taken when it opens. Peter and Claire don't count. **How many is only asked at the
+ring.** Once the portal is open anyone can go through it, and nobody is sent back because a friend had to leave. **Somebody with
+Space-Time is asked for again on the other side**: the fight doesn't begin without one
+([the-living-seal.md](the-living-seal.md#somebody-with-space-time)).
 
 **The four who opened it are remembered,** so nobody who opened the End is left behind when Sylar dies:
 
@@ -47,7 +49,7 @@ ring.** Once the portal is open anyone can go through it, and nobody is sent bac
 They cross as everyone else did, with or without a power. It waits for anyone in creative mode, dead or in another scene. Once an
 admin lets them go, or undoes their crossing, it doesn't come again.
 
-Admins can ask for fewer (one to four), or for no Space-Time, from the admin menu's **End portal: who it takes** row (line 12 of the old world's Story) or with
+Admins can ask for fewer (one to four), or for no Space-Time (at the ring and in the End alike), from the admin menu's **End portal: who it takes** row (line 12 of the old world's Story) or with
 `/heroesevolved portal needs <1-4>` and `/heroesevolved portal spacetime <true|false>`; `portal status` says what it asks and who
 opened it, and `portal defaults` puts it back. It is saved with the world.
 
@@ -80,9 +82,9 @@ not. Bring what you need before you finish. It is one unbroken scene of a little
    ahead into the dark. Then the night tears open on an island, and it has you.
 3. **The breach.** Over the End's own island, the tear opens in the sky and throws each of you out of it, down onto the
    stone and onto one knee.
-4. **The titles.** From straight above, slowly over bare end stone, and over the words **VOLUME ONE** lying on it as if
+4. **The titles.** From straight above, slowly over bare end stone, and over the words **VOLUME ONE, "EVOLVED"** lying on it as if
    painted there. The picture comes down behind you as you get to your feet, goes on past your shoulders, and the Dragon
-   lands in front of you and rears up, with **CHAPTER FIVE**, *Unsealed*, at its feet. It is one move that never stops, in the lettering of the new world's
+   lands in front of you and rears up, with **CHAPTER FIVE, "UNSEALED"**, at its feet. It is one move that never stops, in the lettering of the new world's
    own opening, which carries on from it (VOLUME TWO, CHAPTER ONE).
 5. **The Dragon speaks.** It lowers its head to look at you, and says four things. Then it rears, roars and goes up, and the
    fight is on ([the-living-seal.md](the-living-seal.md)).

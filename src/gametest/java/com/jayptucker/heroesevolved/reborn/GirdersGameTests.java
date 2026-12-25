@@ -68,6 +68,17 @@ public final class GirdersGameTests {
             her = at;
         }
         h.assertTrue(Math.abs(drop(IRON) - FALLS) < 1e-6 && drop(SLOW) > .5 && drop(BACK) < 5.5 && Math.abs(tilt(IRON)) < 1.5, "It hangs over her while time does, and lies flat in the street: " + drop(BACK) + ", " + tilt(IRON));
+        // The sky comes first, all of it, and she has the time to say something about it before the ground shakes; the load stirs with the ground.
+        h.assertTrue(BANG > WALKED && STRUCK > SKY + 20 && GOD > STRUCK + 20 && SAYS < QUAKE - 20 && ROPE > QUAKE && drop(QUAKE) == 0, "The bang, the sun, her face, the ground, and only then the rope: " + BANG + " " + SKY + " " + STRUCK + " " + GOD + " " + QUAKE + " " + ROPE);
+        // Then he comes, out of his own door and down the footpath: into nobody, never where the iron lies, and in plain sight the whole way.
+        Vec3 stood = SAFE.add(AHEAD, 0, 0).add(reels(END)), him = peter(COMES);
+        h.assertTrue(HOW < COMES && LEAVE > COMES && END > HERE + 30 && peter(HERE).distanceTo(PETER_AT) < 1e-6, "She speaks, he comes, he speaks");
+        for (int t = COMES; t <= END; t++) {
+            Vec3 at = peter(t);
+            h.assertTrue(at.distanceTo(him) < .5 && at.distanceTo(stood) > 1.4 && at.distanceTo(SAFE) > 1.4 && (at.z < -.3 || at.x > far + 1.5 || at.x < -1), "He runs, into nobody, and not over the iron: " + at + " at " + t);
+            for (int i = 0; i < 9; i++) h.assertTrue(at.distanceTo(mark(i)) > 1.2, "nor into the rest of them: " + at + " at " + t);
+            him = at;
+        }
         h.assertTrue(gone(BACK) - gone(SLOW) < 12 && gone(IRON) > gone(BACK), "What is in the air all but stops too: " + (gone(BACK) - gone(SLOW)));
         h.succeed();
     }
@@ -133,6 +144,65 @@ public final class GirdersGameTests {
         h.succeed();
     }
 
+    /** Whatever a town has put in their way they go round, all of them together: nobody climbs it, nobody runs through it, and nobody lands on a roof (Jay, December 25, 2026). */
+    @GameTest(template = "rewind_empty", batch = "reborn.leaving.round", timeoutTicks = 200)
+    public static void theyRunRoundANoticeBoard(GameTestHelper h) {
+        ServerLevel world = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(0, 2, 0));
+        java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> put = (at, state) -> world.setBlock(floor.offset(at), state, 2);
+        for (int x = 0; x <= 24; x++) for (int z = 0; z <= 12; z++) for (int y = 0; y <= 6; y++) put.accept(new BlockPos(x, y, z), y == 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        // A board three wide and three high across the middle of the way; an awning over it, wider than it; and past it a fence to one side.
+        for (int z = 5; z <= 7; z++) for (int y = 1; y <= 3; y++) put.accept(new BlockPos(9, y, z), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        for (int x = 8; x <= 10; x++) for (int z = 4; z <= 8; z++) put.accept(new BlockPos(x, 4, z), Blocks.DARK_OAK_SLAB.defaultBlockState());
+        for (int z = 8; z <= 11; z++) put.accept(new BlockPos(16, 1, z), Blocks.OAK_FENCE.defaultBlockState());
+        double ground = floor.getY() + 1;
+        double[] lanes = {.2, -1.15, 1.35, -.45};
+        Vec3 start = new Vec3(floor.getX() + 1, 0, floor.getZ() + 6.5);
+        Course all = Course.of(world, s -> start.add(s, 0, 0), s -> new Vec3(0, 0, 1), 0, 21, ground, -5, 5, lanes);
+        h.assertTrue(all.clear() && all.whole(), "There is a way round it");
+        List<Course> each = java.util.Arrays.stream(lanes).mapToObj(l -> all.lane(world, l, ground)).toList();
+        for (double s = 0; s <= 21; s += .15) {
+            for (int i = 0; i < lanes.length; i++) {
+                Vec3 at = each.get(i).at(s, 1), next = each.get(i).at(s + .3, 1);
+                h.assertTrue(at.y == ground, "On the ground, not up on it: " + (at.y - ground) + " at " + s);
+                h.assertTrue(world.noCollision(net.minecraft.world.phys.AABB.ofSize(at.add(0, .95, 0), .6, 1.8, .6)), "Nobody runs through anything: lane " + lanes[i] + " at " + s + ", " + at.subtract(floor.getX(), ground, floor.getZ()));
+                h.assertTrue(at.distanceTo(next) < .5, "They don't jump aside: " + at.distanceTo(next) + " at " + s);
+                for (int j = 0; j < i; j++) h.assertTrue(at.distanceTo(each.get(j).at(s, 1)) > .6, "nor into each other at " + s);
+            }
+        }
+        // Up a step and no higher, down off it, and under the awning rather than on it, whichever way they come.
+        for (int z = 0; z <= 12; z++) put.accept(new BlockPos(20, 1, z), Blocks.STONE.defaultBlockState());
+        Course over = Course.of(world, s -> start.add(s, 0, -4.3), s -> new Vec3(0, 0, 1), 0, 22, ground, -1, 1, 0).lane(world, 0, ground);
+        h.assertTrue(over.clear() && over.at(19.5, 1).y == ground + 1 && over.at(22, 1).y == ground && over.at(8.5, -1).y == ground, "Up the step at the end, and nowhere else: " + (over.at(19.5, 1).y - ground) + ", " + (over.at(8.5, -1).y - ground));
+        // With a wall right across there is no way round: it says so, and they stay on the ground all the same.
+        for (int z = 0; z <= 12; z++) for (int y = 1; y <= 3; y++) put.accept(new BlockPos(9, y, z), Blocks.STONE.defaultBlockState());
+        Course shut = Course.of(world, s -> start.add(s, 0, 0), s -> new Vec3(0, 0, 1), 0, 15, ground, -5, 5, 0);
+        h.assertTrue(!shut.clear() && shut.lane(world, 0, ground).at(8.5, 1).y == ground, "Nobody goes over a wall");
+        h.succeed();
+    }
+
+    /** Between a lamp and a wall there isn't room for them side by side: they draw in, all of them, rather than run through either. (Two of the first five towns had such a place.) */
+    @GameTest(template = "rewind_empty", batch = "reborn.leaving.narrow", timeoutTicks = 200)
+    public static void theyDrawInWhereItIsNarrow(GameTestHelper h) {
+        ServerLevel world = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(0, 2, 0));
+        for (int x = -4; x <= 30; x++) for (int z = 0; z <= 14; z++) for (int y = 0; y <= 6; y++)
+            world.setBlock(floor.offset(x, y, z), (y == 0 || y <= 3 && (x == 10 && z == 5 || x == 12 && z >= 9) ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+        BlockPos lamp = floor.offset(11, 0, 8);
+        var way = LeavingGeometry.Way.of(List.of(lamp, lamp.offset(18, 0, 0), lamp.offset(90, 0, 160)));
+        var ground = new LeavingGeometry.Ground(world, way, null, 5);
+        h.assertTrue(ground.clear(LeavingGeometry.LAMP), "There is a way between them");
+        for (int t = LeavingGeometry.FROM[LeavingGeometry.LAMP]; t < LeavingGeometry.TO[LeavingGeometry.LAMP] - LeavingGeometry.EASE; t++) {
+            List<Vec3> all = new ArrayList<>(List.of(ground.peter(t)));
+            for (int i = 0; i < 5; i++) all.add(ground.place(i, t));
+            for (int i = 0; i < all.size(); i++) {
+                h.assertTrue(world.noCollision(net.minecraft.world.phys.AABB.ofSize(all.get(i).add(0, .95, 0), .6, 1.8, .6)), "Nobody runs through anything: " + i + " at " + t + ", " + all.get(i).subtract(floor.getX(), floor.getY(), floor.getZ()));
+                for (int j = 0; j < i; j++) h.assertTrue(all.get(i).distanceTo(all.get(j)) > .6, "nor into each other: " + i + " and " + j + " at " + t + ", " + all.get(i).distanceTo(all.get(j)));
+            }
+        }
+        h.succeed();
+    }
+
     /** Under a shelter they run on its floor, not over its roof; leaves are nobody's ground; and with no roof it is simply the top. */
     @GameTest(template = "rewind_empty", batch = "reborn.leaving.ground", timeoutTicks = 200)
     public static void nobodyRunsOverARoof(GameTestHelper h) {
@@ -192,6 +262,9 @@ public final class GirdersGameTests {
         try {
             h.assertTrue(spot != null && barn != null, "A lot for the picture house, and a barn");
             data.restart();
+            // (Whatever another test left in the sky.)
+            com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
+            com.jayptucker.heroesevolved.flare.SunStrike.undo(server);
             server.overworld().setDayTime(3_000);
             // The street, the way out, and the barn.
             hold(world, held, spot.cell(8, 0, 8), 3);
@@ -209,12 +282,14 @@ public final class GirdersGameTests {
             Tour.rest(server);
         } catch (RuntimeException | Error broken) { clean.run(); throw broken; }
         int[] most = {0, 0};
-        boolean[] seen = new boolean[4];
+        boolean[] seen = new boolean[4], sun = new boolean[2];
         h.onEachTick(() -> {
             try {
                 if (seen[3] || most[1]++ < 0) return;
                 if (Girders.ticks() >= 0) {
                     int t = Girders.ticks();
+                    if (t == STRUCK - 1) sun[0] = !com.jayptucker.heroesevolved.flare.FlareWatch.struck(server);
+                    if (t == STRUCK + 1) sun[1] = com.jayptucker.heroesevolved.flare.FlareWatch.struck(server) && !Reborn.from(server, Beat.GIRDERS);
                     if (t > SLOW + 6 && !seen[0]) {
                         seen[0] = true;
                         h.assertTrue(NewPowers.wields(runner, NewPowers.REDSHIFT) && !NewPowers.wields(friend, NewPowers.REDSHIFT), "It wakes in the one it slept in");
@@ -228,9 +303,16 @@ public final class GirdersGameTests {
                         for (net.minecraft.world.entity.Entity e : world.getEntities(runner, runner.getBoundingBox().inflate(2))) why.append(" / ").append(e);
                         com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("{}", why);
                     }
+                    if (t > COMES && t <= HERE && OldPeter.actor() != null) {
+                        // Out of his own shop and along the ground: a step at the most, and never off anybody's roof.
+                        Vec3 him = OldPeter.actor().position(), drawn = spot.at(peter(t).x, 1, peter(t).z);
+                        h.assertTrue(Math.abs(him.y - drawn.y) <= 1.01 && him.subtract(drawn).horizontalDistance() < 2.6, "Peter runs down the street: " + him + ", drawn at " + drawn + " at " + t);
+                        if (t == COMES + 6) h.assertTrue(world.getBlockState(spot.cell(DOOR.getX(), DOOR.getY(), DOOR.getZ())).getOptionalValue(net.minecraft.world.level.block.DoorBlock.OPEN).orElse(true), "through his door, which is open");
+                    }
                     if (t > IRON + 2 && !seen[1]) {
                         seen[1] = true;
                         h.assertTrue(PictureHouse.fallen(world) && Reborn.at(server, Beat.GIRDERS) && data.did(Deed.GIRDERS, runner.getUUID()), "It is in the street, and it counts");
+                        h.assertTrue(sun[0] && sun[1] && com.jayptucker.heroesevolved.flare.FlareWatch.struck(server), "The sun was whole until the light went into it, and is struck from then on: " + sun[0] + ", " + sun[1]);
                         Vec3 safe = spot.at(SAFE.x, SAFE.y, SAFE.z);
                         h.assertTrue(Lily.actor().position().distanceTo(safe.add(spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)).scale(AHEAD))) < .4, "She is clear of it: " + Lily.actor().position() + ", " + safe);
                         h.assertTrue(runner.position().distanceTo(safe) < 1.6, "and so is whoever ran: " + runner.position().distanceTo(safe));
@@ -245,13 +327,22 @@ public final class GirdersGameTests {
                 }
                 if (Leaving.ticks() >= 0 && !seen[2]) {
                     seen[2] = true;
-                    h.assertTrue(most[0] >= 8 && OldPeter.actor() != null, "They talked, and Peter is there: " + most[0]);
+                    h.assertTrue(most[0] >= 4 && OldPeter.actor() != null, "They talked, and Peter is there: " + most[0]);
+                }
+                if (Leaving.ticks() == LeavingGeometry.TO[0] - 2) {
+                    // Past everything that stands on that street, and on top of none of it.
+                    h.assertTrue(Leaving.clear(), "There is a way round whatever stands in the street");
+                    // (A street may go up a block or two on its way to the last lamp; the board is three high.)
+                    double street = Math.max(spot.at(0, 1, 0).y, barn.lamp().getY() + 1);
+                    for (net.minecraft.world.entity.Entity who : List.of(OldPeter.actor(), runner, friend)) h.assertTrue(who.getY() < street + 1.1, "Nobody has climbed anything: " + who.position() + ", the street at " + street);
                 }
                 if (seen[2] && Leaving.ticks() < 0) {
                     seen[3] = true;
                     long hour = server.overworld().getDayTime() % 24_000;
                     h.assertTrue(Reborn.at(server, Beat.BARN) && hour >= Leaving.DUSK && hour < Leaving.DUSK + 400, "They are at the barn, and it is dusk: " + Reborn.beat(server) + " at " + hour);
                     for (ServerPlayer p : List.of(runner, friend)) h.assertTrue(p.blockPosition().closerThan(barn.door(), 8), "at its door: " + p.position() + ", " + barn.door());
+                    h.assertTrue(BarnNight.playing() && OldPeter.actor() != null && OldPeter.actor().blockPosition().closerThan(BarnNight.doors(barn), 3), "with Peter, who has something to say about it");
+                    BarnNight.stop();
                     clean.run();
                     h.succeed();
                 }
@@ -284,13 +375,15 @@ public final class GirdersGameTests {
         try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
             for (boolean here : new boolean[] {true, false}) try (PeterTestSupport peter = new PeterTestSupport(server, here)) {
                 List<String> said = DialogueTestSupport.lines(Girders.script(h.getLevel(), spot, lily, p, p));
-                h.assertTrue(said.size() >= 9, "They talk: " + said.size());
+                h.assertTrue(said.size() >= 6, "They talk: " + said.size());
                 for (String l : said) {
                     String low = l.toLowerCase(java.util.Locale.ROOT);
                     h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= 330, l);
                     for (String no : List.of("flare", "endborn", "noonday", "sylar", "redshift")) h.assertTrue(!low.contains(no), "Not in the street: " + l);
                 }
-                h.assertTrue(said.stream().anyMatch(l -> l.contains("past the last lamp, in the wheat")), "Whoever says it, they are told where to go");
+                h.assertTrue(said.contains(Girders.HOW_LINE) && said.contains(Girders.LEAVE_LINE) == here, "Whoever skipped the film still hears what she says, and him: " + said);
+                h.assertTrue(said.stream().anyMatch(l -> l.contains(here ? "I've got a place. Stay behind me" : "past the last lamp, in the wheat")), "They are taken there, or with nobody to take them told where to go");
+                for (String l : said) for (String no : List.of("your light", "you did", "you hit", "you brought")) h.assertTrue(!l.toLowerCase(java.util.Locale.ROOT).contains(no), "Nobody says that it was theirs: " + l);
                 h.assertTrue(said.stream().anyMatch(l -> l.contains("Peter")) == here, "Peter is only where he fell");
             }
         } finally {

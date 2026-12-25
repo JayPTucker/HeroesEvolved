@@ -62,12 +62,16 @@ public final class PlungeGameTests {
         }
         FakePlayer player(String name, double out, int level) {
             FakePlayer p = FrozenCityGameTests.crosser(h, name, new BlockPos(5, 3, 5), false);
-            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
+            // (The first of them can bend time: the Dragon has nothing to say to a party without, endgame/TimeNeeded.)
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(people.isEmpty() ? ModAbilities.TIME_MANIPULATION_ID : ModAbilities.PYROKINESIS_ID));
             PlayerProgressionService.setPowerLevel(p, level);
             double a = people.size() * 2.1;
             p.setPos(heart.add(Math.cos(a) * out, .3, Math.sin(a) * out));
             people.add(p);
             return p;
+        }
+        void bends(FakePlayer p, boolean time) {
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(time ? ModAbilities.TIME_MANIPULATION_ID : ModAbilities.PYROKINESIS_ID));
         }
         void frames() {
             for (BlockPos at : PortalGeometry.frames(center)) h.getLevel().setBlock(at, Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.HAS_EYE, true)
@@ -195,6 +199,8 @@ public final class PlungeGameTests {
             var a = r.player("a", 4, 16);
             var b = r.player("b", 6, 16);
             var c = r.player("c", 8, 16);
+            r.bends(a, false);
+            r.bends(c, true);
             Vec3 stood = a.position();
             Plunge.open(h.getLevel(), r.center);
             for (int i = 0; i < PlungeGeometry.swept(0, 3) + 12; i++) Plunge.tick(r.server);
@@ -210,6 +216,22 @@ public final class PlungeGameTests {
             r.until(1600, () -> EndBattle.current().stage == EndBattle.DRAGON, "And fights it");
             Plunge.tick(r.server);
             h.assertTrue(!Plunge.running(), "Nothing is left of it");
+        }
+        h.succeed();
+    }
+
+    /** With nobody among them who can bend time they still go through, and it has nothing to say to them: the fight waits for somebody who can. */
+    @GameTest(template = "rewind_empty", batch = "plunge_without_time", timeoutTicks = 200)
+    public static void withNobodyToBendTimeTheyLandAndItWaits(GameTestHelper h) {
+        try (var r = new Room(h)) {
+            EnderDragon dragon = EndBattleGameTests.nativeDragon(h);
+            var a = r.player("a", 4, 16);
+            var b = r.player("b", 6, 16);
+            r.bends(a, false);
+            Plunge.open(h.getLevel(), r.center);
+            r.until(1600, () -> !Plunge.running(), "They are down");
+            h.assertTrue(a.level() == r.end() && b.level() == r.end() && EndBattle.current() == null && EndBattle.waits(dragon), "On the island, and nothing begins: " + EndBattle.status(r.server));
+            h.assertTrue(!CutsceneGuard.watching(a) && !Plunge.crossing(a), "They are free to go about");
         }
         h.succeed();
     }
@@ -280,6 +302,23 @@ public final class PlungeGameTests {
         h.succeed();
     }
 
+    /** Ticks that both lines on the ground are in the picture, top to bottom, inside the letterbox (11% top and bottom), and lit: {@code cutscene/TitleReads} for this one's path. */
+    private static int lettering() {
+        double high = com.jayptucker.heroesevolved.newworld.VolumeGeometry.HEIGHT * .3, half = Math.tan(Math.toRadians(ChapterGeometry.LENS / 2)) * .78;
+        int ticks = 0;
+        for (int t = 0; t <= ChapterGeometry.CUT; t++) {
+            Vec3 look = Vec3.directionFromRotation(ChapterGeometry.pitch(t), 0), top = Vec3.directionFromRotation(ChapterGeometry.pitch(t) - 90, 0);
+            Vec3 eye = new Vec3(0, net.minecraft.util.Mth.lerp(ChapterGeometry.down(t), ChapterGeometry.HIGH, ChapterGeometry.LOW), ChapterGeometry.along(t));
+            boolean in = ChapterGeometry.black(t) < .3F;
+            for (int side = -1; side <= 1 && in; side += 2) {
+                Vec3 to = new Vec3(0, 0, ChapterGeometry.LETTERS + side * high).subtract(eye);
+                in = to.dot(look) > 0 && Math.abs(to.dot(top)) < to.dot(look) * half;
+            }
+            if (in) ticks++;
+        }
+        return ticks;
+    }
+
     /** The titles' one move: never back, never quick, past everyone and through nobody, with the Dragon and its words waiting for it. */
     @GameTest(template = "rewind_empty", batch = "plunge_titles", timeoutTicks = 40)
     public static void theTitlesGoByInOneSlowMoveBeforeItSpeaks(GameTestHelper h) {
@@ -292,6 +331,8 @@ public final class PlungeGameTests {
         float over = 0;
         while (ChapterGeometry.along(over) < ChapterGeometry.LETTERS) over++;
         h.assertTrue(ChapterGeometry.pitch(over) > 80 && ChapterGeometry.down(over) < .05F && ChapterGeometry.black(over) == 0, "Over the lettering it still looks down on it: " + ChapterGeometry.pitch(over));
+        int read = lettering();
+        h.assertTrue(read >= 60, "VOLUME ONE and its name can be read for three seconds: " + read + " ticks");
         h.assertTrue(ChapterGeometry.black(0) == 1 && ChapterGeometry.black(-ChapterGeometry.CLOSE) == 0 && ChapterGeometry.CLOSE < PlungeGeometry.KNELT, "Out of black, which the landing goes to");
         h.assertTrue(ChapterGeometry.along(PlungeGeometry.LANDS) < -1.5 && ChapterGeometry.up(PlungeGeometry.LANDS) == 1, "It lands before them while they are still in the picture");
         h.assertTrue(ChapterGeometry.shown(ChapterGeometry.TITLE) == 0 && ChapterGeometry.shown(ChapterGeometry.SHOWN) == 1 && ChapterGeometry.TITLE >= PlungeGeometry.LANDS, "Its title comes once it has landed");

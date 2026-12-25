@@ -247,6 +247,9 @@ public final class BeamGameTests {
                 all.add(told);
             }
             all.add(DialogueTestSupport.lines(BarnNight.dawnScript(peter, p)));
+            List<String> place = DialogueTestSupport.lines(BarnNight.placeScript(peter, p));
+            h.assertTrue(place.stream().anyMatch(l -> l.contains("This is my place")) && place.stream().anyMatch(l -> l.contains("lay low")), "He tells them whose barn it is, and to lay low: " + place);
+            all.add(place);
             all.add(DialogueTestSupport.lines(TrackerScene.before(NewWorld.world(level.getServer()), guy, p)));
             all.add(DialogueTestSupport.lines(TrackerScene.afterScript(NewWorld.world(level.getServer()), guy, p)));
             all.add(RadioCalls.QUIET_DAYS);
@@ -286,7 +289,7 @@ public final class BeamGameTests {
             Reborn.set(s.server, Beat.BARN);
         } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
         s.play(h, List.of(
-                () -> { h.assertTrue(!BarnNight.due(s.server), "Not before dark"); s.server.overworld().setDayTime(30 * Days.DAY + 13_400); return true; },
+                () -> { h.assertTrue(!BarnNight.due(s.server), "Not before dark"); s.server.overworld().setDayTime(30 * Days.DAY + BarnNight.DARK + 100); return true; },
                 // Everybody is gone in the middle of what he says: it hasn't been said, and he comes again.
                 () -> {
                     if (Dialogue.of(s.left) == null) { s.keep(BarnNight.middle(barn)); return false; }

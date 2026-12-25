@@ -34,7 +34,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Volume Two's story: how far it is, who it waits for, what each player does next | `reborn/Reborn` ([reborn.md](reborn.md)) |
-| Builds from the old world ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (when, where, the strike), `BuildGeometry` (its way down, shared with the art), `BuildSky` (sends them for space); client `client/effects/setpiece/BuildArt`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `builds/BuildsPreview`, `-PcheckOnly=builds` |
+| Builds from the old world, of any size ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy, its blocks in `Cells`), `BuildReader` with `HeldChunks` (reads one a little each tick), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (its stages, the strike), `BuildGround` (where, the claim on it, its shape), `SetDown` (the blocks, a little each tick), `BuildGeometry` (its way down, shared with the art), `BuildLook` (what is seen of it, at a grain), `BuildSpread` (where each hangs in space), `BuildSky` (sends them); client `client/effects/setpiece/BuildArt` and `BuildModel`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `GreatBuildGameTests` (`-Dheroesevolved.build=512x200` in `_JAVA_OPTIONS` for another size), `builds/BuildsPreview`, `-PcheckOnly=builds` |
 | Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
@@ -189,19 +189,16 @@ looks at where there is none by where they struck (`VolumeTitle.town` null: an o
 - **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set (with no town to look at, so that the sun stands half way up, east
   or west, whichever is nearer the way the camera is going), and the rain is held off; the server's own hour and weather are
   put back after. The way it faces is the most level, open, snowless ground within a third of a turn of the town, or that sun
-  (white letters are lost on snow). The struck sun is over the whole film, from the
-  eyes opening (`LandfallClient.flare`: the user saw a calm sun as they fell and said so). A
+  (white letters are lost on snow). The sun is whole over the whole film, from the
+  eyes opening ([below](#the-day-the-sun-is-struck)). A
   cloud hole (`ClientCloudHoles.local`) keeps the clouds off the sun, and the sun's place comes from
   `FlareSkyRenderer.sunAt`, which knows a shader pack's tilted path.
 - **A body lying flat is a fifth of a block to the game,** so it isn't drawn past 13 to 20 blocks (less with a short render
   distance), nor once its feet are out of view: whoever lay in the crater was gone from the shot, and from anyone watching
   across a field. `LaidFlatBoundsMixin` counts a body we laid flat as its whole length.
-- **The struck sun stays.** One question says what the sky shows, `FlareClient.shown`: the film's, a flare that is on, or in
-  the new world `FlareGeometry.WAITING`, always (the user, December 22, 2026: "The sun needs to be eclipsed upon waking up in
-  2.0 - its just the countdown doesnt start yet. I noticed when we were waking up from the crater that the sun was normal").
-  Its light only: the storm and the heat still ask for a countdown. Its wound (`FlareClient.scarred`, `render/StruckSun`) is on it
-  before the readings are found too, and its cracks spread as the countdown runs. Only turning the flare calms it: the server then says
-  `FlarePayload.Sun.TURNED`, because without it no flare looks the same as a flare nobody has found yet.
+- **What the sky shows is one question,** `FlareClient.shown`: a flare that is on, or once the sun is struck `FlareGeometry.WAITING`, always, or nothing.
+  WAITING is its light only: the storm and the heat still ask for a countdown. Its wound (`FlareClient.scarred`, `render/StruckSun`) is on it
+  before the readings are found too, and its cracks spread as the countdown runs. The server says which with `FlarePayload.Sun`: `QUIET` (whole: not struck yet, or `TURNED`), `SIGNS`, `NEW`.
 - **A showing digs a real crater and puts it back block for block** (`ShownCrater`), quietly: no drops, no neighbours told.
 
 ## The throne room scene
@@ -245,6 +242,30 @@ The hole preview photographs every beat: `19` and `19a` in their own eyes, `19b`
 sees them (`DazeView.clearSight` turns off the lids, the blur and the steered lens for that one shot), `19c` on their
 feet, `20` the first piece coming down over their shoulder, then `21` and `21a` at the piece's heap (the preview walks
 them over to it, since it lands 140 to 420 blocks off, past what the client has loaded).
+
+## The day the sun is struck
+
+The user (December 24, 2026): "When we fall, we will see the sun normally. The whole premise is that the black hole took us back in time just a little bit
+when we came out ... When Lily is giving us the tour ... we hear a very loud explosion. Everyone looks to the sky and sees the sun getting hit by that energy
+wave from us as the players", and then "the earth shakes". (This takes back the struck sun over the fall, the title and the first day, which the same user had asked for on December 22.) The film
+in space stays as it was.
+
+| What | Where |
+| --- | --- |
+| Has it been struck? | `FlareWatch.struck(server)`: the story's (`Reborn.from(GIRDERS)`, or the scene past its blow), a flag of its own where there is no story, or a countdown. Everything that has a word or a light about the sun asks it: `FlareSky`, `FlareNews.Stage.QUIET`, the Navigator's book, and chests (`heroesevolved:sun_struck`, `flare/SunStruck`) |
+| The blow: when, for whom, what is left | `flare/SunStrike` (server) and `SunStrikePayload`; every tick and length in `StrikeGeometry`, counted from the bang |
+| How it looks | `render/StrikeSky` (the light going over, the dimming, the flash), `render/FlareSkyRenderer` and `StruckSun` with how far it is torn, `client/StrikeClient` (clock, sounds, shaking) |
+| The scene it is part of | `reborn/Girders`, in the first town ([reborn.md](reborn.md)); its film finds its own hour with `client/FilmSky` |
+| Its sounds | `sun.bang`, `sun.struck`, `sun.quake`: `tools/generate-sun-strike-audio.py` |
+| The console | "Strike the sun", "Make the sun whole"; `/heroesevolved meridian sun strike\|whole` |
+
+- **Nobody may know of it before it happens.** Anything new that anybody says, writes or hides in a chest about the sun goes under `struck`. A chest is filled as it is first opened, so
+  a relay station found on the first day has only a quiet log in it. `TurningGameTests.nobodySaysMoreThanTheyKnow` and `OutpostGameTests` read every line both ways.
+- **Nobody ever says that the light was the players'** (the user's answer). The Endborn saw it from space, came down years before it and have it on their chart; whose it was the Navigator doesn't know.
+- **It is a line in the sky, not a thing in the world.** The light is as far off as the sun, so it is drawn in the sky pass, in heights along one straight line past the eye: nothing in the world is ever behind it, and
+  no render distance or shader pack's fog cuts it off.
+- **In the story it hasn't happened until the iron is down.** `Girders.struck` says so while the scene plays; broken off, `SunStrike.stop` gives everybody a whole sun back, and it starts over. `SunStrike.begin(..., byItself)`
+  is only for worlds with no story, and the console.
 
 ## Relay stations, Noonday and the countdown
 
@@ -307,7 +328,7 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
 `town/TownPeople.lastDays`. Photographs: `noon-preview.init.gradle`. What the fight taught is in the bosses skill's
 [built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The Director at Noonday".
 
-- **One table says what people know.** `FlareNews.stage` (SIGNS, WEEKS, WEEK, DAYS, LAST_DAY, HIT, TURNED) is asked by the radio, the
+- **One table says what people know.** `FlareNews.stage` (QUIET, before the sun is struck; SIGNS, WEEKS, WEEK, DAYS, LAST_DAY, HIT, TURNED) is asked by the radio, the
   street, the shops, Guynorman and `LastDays`. `TurningGameTests.nobodySaysMoreThanTheyKnow` reads every line of every
   stage: no "flare" before the readings are found, and nothing of the old world ever.
 - **Aurora and Sunborn are asked for by id,** never by class: the push must work in a world without
@@ -697,31 +718,72 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 
 ## Builds from the old world: what was learned
 
-- **Whole blocks, drawn as the game draws a chunk:** `OldLandView.model(BreachSnapshot, level)` bakes any box of blocks into
-  the chunk layers off-thread, and `OldLandView.model(mc, piece, pose, tint)` draws it anywhere at any angle. It changes the
-  shader, blending, culling and depth writes, so inside a set piece's pass put them back (`BuildArt.adrift`). Block
-  entities (beds, chests, signs) aren't in those layers.
+- **Whole blocks, drawn as the game draws a chunk:** `BuildModel` bakes any number of blocks into the chunk layers off-thread
+  and draws them anywhere at any angle. That changes the shader, blending, culling and depth writes, so inside a set piece's
+  pass put them back (`BuildArt.adrift`). Block entities (beds, chests, signs) aren't in those layers. For one small box, `OldLandView.model`
+  (`MirageBody`).
 - **Something falling must be looked at from where the player stands.** The first way down (a meteor's, from beyond the
   landing toward them) made a house 200 blocks off the size of a thumbnail in a ball of fire. It now starts behind its owner
   and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.
 - **"The ground" in a forest can be a tree trunk:** `MOTION_BLOCKING_NO_LEAVES` counts logs. `BuildFalls.surface` goes down
   through them.
+- **A great model stands level while its land is built under it,** so over a bay its underside hung 30 blocks above the water in
+  plain sight. The strike's dust now hangs down to whatever was there (`BuildArt.under`, read once, when it strikes).
 - **The dust of a great strike hangs for 300 ticks** (`MeteorGeometry.GREAT_DUST_TICKS`): photograph what is under it later,
   with the tick rate turned up while waiting.
 - **A test that waits for the new world's ground needs a very long limit in ticks:** the test server runs thousands of
   ticks in the seconds a chunk takes to make.
-- **The biggest build is an 827 KB packet** (64 a side, no two neighbours alike); a house is about 2 KB.
 - **What a block holds is burned in its saved data** (`Stores`), wherever in it a compound has an item's `id` and a `count`.
   That handles any mod's chest without a class of its own, and never counts a stack twice, as item handlers do (a drawer
   controller or a vault shows its neighbours' contents). Which blocks: `Container`s, and the tag
-  `fall_brings_with_contents` for the rest. `fall_turns_to_ash` wins over both: ender chests and our own machines are there.
+  `fall_brings_with_contents` for the rest (Every Compat's copies of Functional Storage's drawers by their name: no list could
+  hold them all). `fall_turns_to_ash` wins over both: ender chests and our own machines are there. **A store that isn't in
+  the tag is lost with everything in it**, without a word, so try a new mod's: `StoresGameTests` fills every store that is
+  installed, breaks the hall and looks in each afterwards. What needed code of its own in `Stores`: a storage cell writes its
+  count as `#`, a compacting drawer writes one lot three times, a barrel writes a picture of its front, and a QIO drive
+  writes numbers only Mekanism can read (`QioDrives`). Refined Storage's disks only name a storage both worlds share.
 - **A copied block's data can point at the block it was copied from.** Create's vaults save their controller's position, so a
   landed vault opened the old one's contents, unburnt. `Stores.read` makes each a single new block that finds its
-  neighbours again. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
+  neighbours again, and takes a QIO array off its frequency. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
   loading each at once took them apart, half joined.
 - **Trying real mods without adding them to the build:** put their jars in the `mods` folder of a test run's game directory
   (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load
   too. That is how the vault fault was found: Create, Farmer's Delight, Storage Drawers, Functional Storage, Iron Chests and
   Sophisticated Storage, about 80 s.
+- **No size limit, because nothing holds a whole box or does a whole job in a tick.** `Cells` keeps only sections with blocks in
+  them; reading, looking for ground, loading it, sending, setting down and lighting each have a budget of a few
+  milliseconds a tick; breaking up, packing and drawing are off-thread. Small builds (`Shape.great()` is false: up to 64
+  blocks each way) keep the look and the crater the user approved; only great ones follow the rules below.
+- **Never wait on the main thread for a chunk's status.** Asking whether a town may stand near by (`getChunk(...,
+  STRUCTURE_STARTS)`) stopped the server for a second. `BuildGround.Claim` holds the chunks by a ticket of its own and
+  asks again each tick; what must not be built there meanwhile asks `CLAIMED`.
+- **A chunk sent while its light is still being worked out stays black on that client for good:** vanilla sends the rest
+  only to the light engine there, which can't know what is missing. So after a great change, wait for
+  `ThreadedLevelLightEngine.waitForPendingTasks` of every chunk changed, then send `ClientboundLightUpdatePacket` to
+  whoever got one meanwhile (`BuildFalls.sent` and `light`).
+- **Kept whole at one end, a town isn't a ruin but half a town.** The big piece used to be what is nearest its heart. A great
+  one is torn by a score of smooth noise (`Wreck.Breaking.torn`): bites as wide as a house, and only a little more for
+  height or distance from the heart. Noise alone isn't fair: a town is only a few bites wide, so one side kept 15% and
+  another 90%, and height took a tall keep to the ground and left the low streets whole. `evenly` takes most of the
+  difference between one 40-block part and the next out again. `GreatBuildGameTests` counts each ninth of it.
+- **The game's background threads are the ones that make the land.** Two long jobs on them (drawing a town up, looking for
+  ground) on a machine with three, and a tick waited 5.5 s for a chunk. Long work goes to threads of its own
+  (`BuildWork`), and few chunks are asked for ahead (`HeldChunks.AHEAD`), for whoever else needs one waits behind them.
+- **A torn-out town needs its underside and its ground drawn.** Flat, it was a dark plate with square corners.
+  `BuildLook.hung` makes up hanging rock under it for the sky; where it lands, its whole footprint comes as ground, in
+  patches, or forest stands between the houses.
+- **Ground somebody has built on only shows once it is loaded,** and the best ground near their owner is where the last build
+  went. A town was refused four times over, for wrecks nobody had told the search about. It is told every wreck that lies
+  there (`BuildFalls.wrecks`) and each place it was refused (`Fall.spoilt`). So is every landing, those not come down yet
+  too (`LandingAhead.taken`), a great one keeps clear of the ring round the first town where everyone lands
+  (`NewWorldGeometry.TOWN_MOST`), and a landing picked later keeps clear of the wrecks (`BuildFalls.near`). Anything else
+  that takes up ground out there needs asking after both ways.
+- **How far a square thing reaches is its corners, not half its side:** `Wreck.round` is the circle kept clear, `Wreck.side`
+  the square of ground held.
+- **Where things of very different size hang in a sky is worked out from how wide each looks, not how wide it is**
+  (`BuildSpread`): each gets the distance its size needs, then the direction with the most room. `GreatBuildGameTests` measures
+  the angles between them on made-up skies.
+- **A small and a great one take different roads through the same class:** the check that broke small ones (no land in a
+  `Wreck` that has none) only showed in `BuildGameTests`. Run both classes after any change here.
 - **Measure lag without the camera:** saving a photograph costs its own frame, and `getFps()` after six in a second read 9.
   `BuildsPreview` times frames with those left out (20 to 25 ms at worst at the strike) and prints `BUILDS_LAG`.

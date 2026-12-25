@@ -38,6 +38,7 @@ public final class Gestures {
             ArmPose.TIME_GRIP, ArmPose.TIME_HANG, ArmPose.TIME_FAINT, ArmPose.TIME_REACH, ArmPose.TIME_FEED, ArmPose.TIME_RIDE, ArmPose.TIME_FACE_OFF,
             ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT, ArmPose.END_RUSH, ArmPose.END_TEND, ArmPose.END_STEADY, ArmPose.END_STAND_BY,
             ArmPose.END_LIMP, ArmPose.END_CLING, ArmPose.END_DIG_IN, ArmPose.END_SPENT, ArmPose.END_HUNG,
+            ArmPose.END_ONSET, ArmPose.END_HURLED, ArmPose.END_BRACED, ArmPose.END_WITNESS, ArmPose.END_STAYS, ArmPose.END_BACKSTAB,
             ArmPose.AURORA_REEL, ArmPose.AURORA_AIM, ArmPose.AURORA_HOVER, ArmPose.AURORA_FIELD,
             ArmPose.AURORA_DOME, ArmPose.AURORA_GATHER, ArmPose.AURORA_SPIN, ArmPose.AURORA_GUARD,
             ArmPose.AURORA_SWING, ArmPose.AURORA_SLIDE, ArmPose.AURORA_AWAKEN, ArmPose.SUN_AIM,
@@ -46,7 +47,7 @@ public final class Gestures {
             ArmPose.BLUE_OFFER, ArmPose.BLUE_CLASP, ArmPose.BLUE_CLASP_OFF, ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
             ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN,
             ArmPose.RS_CARRY, ArmPose.RS_HANG, ArmPose.RS_AWAKEN, ArmPose.RS_LOOK_UP, ArmPose.RS_NO, ArmPose.RS_CRADLE, ArmPose.RB_TOUCH, ArmPose.RB_TOUCH_OFF, ArmPose.RB_TOUCH_BOTH,
-            ArmPose.RB_GLASS, ArmPose.RB_CATCH, ArmPose.RB_SLOW, ArmPose.RB_TOO_LATE, ArmPose.RB_DRAG, ArmPose.RB_SHIELD, ArmPose.RB_LEND, ArmPose.RB_COVER, ArmPose.RB_SCARF,
+            ArmPose.RB_GLASS, ArmPose.RB_CATCH, ArmPose.RB_SLOW, ArmPose.RB_TOO_LATE, ArmPose.RB_DRAG, ArmPose.RB_SHIELD, ArmPose.RB_LEND, ArmPose.RB_COVER, ArmPose.RB_SCARF, ArmPose.RB_QUAKE,
             ArmPose.HEAVY_CARRY_ONE, ArmPose.HEAVY_CARRY_BOTH, ArmPose.HEAVY_CARRY_OVER, ArmPose.HEAVY_SPIN, ArmPose.HEAVY_SINK, ArmPose.HEAVY_FALL,
             ArmPose.HEAVY_KNEES, ArmPose.HEAVY_PIN, ArmPose.HEAVY_BARGE, ArmPose.HEAVY_PUSH, ArmPose.HEAVY_READY, ArmPose.HEAVY_SHIELD, ArmPose.HEAVY_PLOUGH,
             ArmPose.HEAVY_ROOF, ArmPose.HEAVY_HOUSE, ArmPose.HEAVY_CLIMB, ArmPose.HEAVY_RIDE, ArmPose.HEAVY_BUCKLED, ArmPose.HEAVY_AWAKEN,
@@ -150,6 +151,7 @@ public final class Gestures {
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
             case END_SPENT, END_SPENT_UP, END_HUNG -> com.jayptucker.heroesevolved.endgame.SpentMotion.body(pose, age);
+            case END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB -> com.jayptucker.heroesevolved.endgame.UndoneMotion.body(pose, age);
             case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY,
                     END_LIMP, END_CLING, END_DIG_IN, END_HALT, END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
             case KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW,
@@ -174,7 +176,7 @@ public final class Gestures {
                     RS_STOP, RS_LEAN, RS_HANG, RS_MEET, RS_HOLD, RS_RESUME, RS_WAKE, RS_OPEN, RS_CURL, RS_LUNGE, RS_PUSH, RS_LET_GO, RS_THROW,
                     RS_CARRY, RS_SLAM, RS_STAND, RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE,
                     RS_ESCAPE, RS_PAST_RED, RS_EXPOSE, RS_AWAY, RS_RING, RS_CLAP, RS_WAVE_ON, RS_AWAKEN, RS_LOOK_UP, RS_NO, RS_CRADLE -> com.jayptucker.heroesevolved.redshift.RedshiftMotion.body(pose, age);
-            case RB_TOUCH, RB_TOUCH_OFF, RB_TOUCH_BOTH, RB_GLASS, RB_CATCH, RB_SLOW, RB_TOO_LATE, RB_DRAG, RB_SHIELD, RB_LEND, RB_COVER, RB_SCARF -> com.jayptucker.heroesevolved.reborn.RebornMotion.body(pose, age);
+            case RB_TOUCH, RB_TOUCH_OFF, RB_TOUCH_BOTH, RB_GLASS, RB_CATCH, RB_SLOW, RB_TOO_LATE, RB_DRAG, RB_SHIELD, RB_LEND, RB_COVER, RB_SCARF, RB_QUAKE -> com.jayptucker.heroesevolved.reborn.RebornMotion.body(pose, age);
             case HEAVY_GRAB, HEAVY_HEAVE, HEAVY_SNATCH, HEAVY_SCOOP, HEAVY_GENTLE, HEAVY_ARMLOCK, HEAVY_SLAB,
                     HEAVY_TWO, HEAVY_CARRY_ONE, HEAVY_CARRY_BOTH, HEAVY_CARRY_OVER, HEAVY_THROW, HEAVY_THROW_BIG,
                     HEAVY_SHOVE, HEAVY_SPIN, HEAVY_SPIN_OUT, HEAVY_SPIKE, HEAVY_ROLL_OUT, HEAVY_SET, HEAVY_HIP,
