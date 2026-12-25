@@ -303,7 +303,7 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
   `ForgeSablePrePhysicsTickEvent` by name and adds a listener with `NeoForge.EVENT_BUS.addListener(priority, false,
   Class, Consumer)` (a class we can't name at compile time), plus method handles for the sub-level container, poses,
   `RigidBodyHandle` (`getLinearVelocity`, `addLinearAndAngularVelocity`, `teleport`) and
-  `RagdollAPI.isRagdollSubLevel(UUID)`; mob ragdolls keep their parts in `MobRagdollAssembly.isRagdollPart`, asked
+  `RagdollAPI.isRagdollSubLevel` (asked with an id by older versions and with the part by 0.8.1: `RagdollTime.asks` takes either); mob ragdolls keep their parts in `MobRagdollAssembly.isRagdollPart`, asked
   separately and dropped alone if it changes. Sable posts the event before every substep (`substepsPerTick`, dt
   0.05 / n) on the server thread; the listener checks that and returns at once with no field live. The full modpack
   check only asks that the link loaded; `py -3 tools/modpack-check.py "<instance>" --ragdoll-time` checks the ragdolls

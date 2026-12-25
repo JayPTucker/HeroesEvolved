@@ -102,7 +102,7 @@ public final class HeadsCheck {
     // ------------------------------------------------------------------ on a client
 
     /** The companion's mouse is on the move from here, it holds Sneak from here, and wanders off from here. */
-    private static final int MOUSE = 60, SKIPS = 158, GOES = 182;
+    private static final int MOUSE = 60, SKIPS = GirdersGeometry.ROPE + 54, GOES = GirdersGeometry.ROPE + 78;
     /** The other one's head is looked at from here: everybody has been looking up for a while. */
     private static final int LOOKED = GirdersGeometry.LOOK + 6;
 
@@ -141,7 +141,7 @@ public final class HeadsCheck {
             worstAway = Math.max(worstAway, away);
             if (t % 10 == 0) System.out.printf("HEADS t=%d %s: head %.0f off what it looks at, up %.0f off, body %.0f from head, %.2f from its mark%n", t, other.getGameProfile().getName(), head, nod, neck, away);
         }
-        for (int at : companion ? new int[] {134, 146} : new int[] {134, 146, 170, 206, 236}) if (t == at) return "multiplayer-heads-t" + at + ".png";
+        for (int at : companion ? new int[] {30, 42} : new int[] {30, 42, 66, 102, 132}) if (t == GirdersGeometry.ROPE + at) return "multiplayer-heads-rope" + at + ".png";
         return null;
     }
 
