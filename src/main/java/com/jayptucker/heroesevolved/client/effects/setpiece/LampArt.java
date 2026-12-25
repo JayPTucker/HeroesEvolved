@@ -46,11 +46,14 @@ final class LampArt {
         double most = mc.gameRenderer.getRenderDistance() * 2.4, near = Math.min(1, most / (far + LabGeometry.BEAM));
         Vec3 at = eye.add(lamp.subtract(eye).scale(near));
         float s = (float) near, faint = lit * (float) Mth.clamp(1.15 - far / SEEN, 0, 1);
-        double turn = LabGeometry.angle(mc.level.getGameTime(), c.partial());
+        // (The volume's title has it come round to the lens in time to be seen.)
+        Double film = com.jayptucker.heroesevolved.client.newworld.VolumeTitle.lamp(c.partial());
+        double turn = film != null ? film : LabGeometry.angle(mc.level.getGameTime(), c.partial());
         Vec3 way = new Vec3(Math.cos(turn), .2, Math.sin(turn)).normalize(), to = eye.subtract(lamp).normalize();
         // Thicker the farther off it is seen from, or it would be a hair.
         float wide = (float) (1 + far / 420);
-        int n = 12;
+        // In short lengths: it widens so much along each that a dozen showed their seams, slantwise, as it came round to the eye.
+        int n = 48;
         Vec3[] line = new Vec3[n + 1];
         float[] w = new float[n + 1], a = new float[n + 1];
         for (int i = 0; i <= n; i++) {

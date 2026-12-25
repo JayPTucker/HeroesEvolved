@@ -373,7 +373,7 @@ Each was built the way the design suggested. Say the word and it changes.
 2. **Their hands are yours.** They strike when you strike, and otherwise only walk and stand. Two Places at Once is there
    for whoever wants one that fights alone.
 3. **You're beaten only when the last of you falls,** if another is within 64 blocks. Someone at Home saves you too, but your
-   pack stays where you fell.
+   pack stays where you fell, unless you fell in the middle of a 2.0 mission: then you have it with you.
 4. **Nobody can tell which is you,** except by watching who moves first. It's the same between players.
 5. **Nobody holds anything different.** One pack is what makes copying items impossible.
 6. **The paper look:** real bodies, seen flat with a cut edge for the moment they open out or fold in.

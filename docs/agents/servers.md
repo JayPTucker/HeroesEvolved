@@ -461,7 +461,7 @@ there is no address for an outside bot to ask and nowhere to keep one running.
 and `-PcheckName=HeroCheck3` (each its own game folder, `build/multiplayer-check/client-<name>`, and a 2 GB heap); the
 server waits for all three, gives the others powers of their own (Pyrokinesis, Hydrokinesis), puts them in the End
 beside the lead and follows each through the last cut, the inrush, being held, the crossing, the strike and lying in
-their crater, checks everyone landed at least a kilometre from the nearest other, and undoes every crossing. Each extra
+their crater, checks everyone landed on their own (`TOWN_NEVER_NEARER` from the nearest other), and undoes every crossing. Each extra
 client checks its own view (the cut's film with someone else holding the blade, the brace, the sweep, the film, the
 fall, the come-round). Three clients and a server fit in 16 GB. Test what a change touches |
 | `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
