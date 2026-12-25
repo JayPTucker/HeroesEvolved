@@ -81,7 +81,7 @@ public final class BlackHole {
         long now = end.getServer().overworld().getGameTime();
         data.openAt(at, now, false);
         Set<UUID> ids = new LinkedHashSet<>();
-        for (ServerPlayer p : drawn) if (drawable(p)) { ids.add(p.getUUID()); PLAYERS.put(p.getUUID(), p); }
+        for (ServerPlayer p : drawn) if (drawable(p)) { ids.add(p.getUUID()); PLAYERS.put(p.getUUID(), p); com.jayptucker.heroesevolved.builds.BuildSky.ahead(p); }
         data.draw(ids, now);
         // Everyone who watched his death's film fights its inrush instead of being drawn round its ring.
         // With Peter or Claire there, it has them first (endgame/Reckoning).

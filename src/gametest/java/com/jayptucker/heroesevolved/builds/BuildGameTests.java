@@ -141,7 +141,7 @@ public final class BuildGameTests {
         BuildCopy without = BuildCopy.load(gone);
         BlockPos c = chest.subtract(s.min);
         h.assertTrue(without != null && !without.built(without.index(c.getX(), c.getY(), c.getZ())) && without.blocks() == copy.blocks() - countOf(copy, Blocks.CHEST), "A missing mod's block isn't there any more");
-        // How long the server stops for the biggest box there can be (one is done at a time).
+        // How long the server stops for the biggest box that is read all at once.
         long[] took = new long[5];
         for (int i = 0; i < took.length; i++) { long from = System.nanoTime(); BuildCopy.take(s.level, s.min, s.min.offset(63, 63, 63)); took[i] = System.nanoTime() - from; }
         java.util.Arrays.sort(took);
@@ -360,7 +360,7 @@ public final class BuildGameTests {
         h.succeed();
     }
 
-    /** An empty hand marks corners only while marking; the box is saved for a player, for everyone, and never too big or empty. */
+    /** An empty hand marks corners only while marking; the box is saved for a player or for everyone, however big, and never empty. */
     @GameTest(template = "rewind_empty", batch = "builds_mark", timeoutTicks = 200)
     public static void anAdminMarksABuildWithAnEmptyHand(GameTestHelper h) {
         clean(h);
@@ -387,8 +387,11 @@ public final class BuildGameTests {
             BuildMarking.corner(p, s.min, false);
             BuildMarking.corner(p, s.min.offset(0, 1, 0), true);
             h.assertTrue(BuildAdmin.save(p, "books", null, false).contains("nothing but ground") && BuildKeeper.get(server, "books").blocks() == blocks, "An empty box changes nothing");
-            BuildMarking.corner(p, s.min.offset(64, 0, 0), true);
-            h.assertTrue(BuildAdmin.save(p, "books", null, false).contains("at most 64"), "Nor one too big");
+            // However far apart: only a box that can't even be counted is refused.
+            BuildMarking.corner(p, s.min.offset(900, 60, -700), true);
+            h.assertTrue(BuildMarking.wrong(BuildMarking.marks(p)) == null, "A box 900 long is a box");
+            BuildMarking.corner(p, s.min.offset(40_000, 200, 40_000), true);
+            h.assertTrue(BuildAdmin.save(p, "books", null, false).contains("can't be counted") && BuildKeeper.get(server, "books").blocks() == blocks, "Nor one as big as the world");
             h.assertTrue(BuildAdmin.save(p, "../evil", null, false).contains("letters"), "A name is a plain name");
         } finally {
             server.getPlayerList().deop(p.getGameProfile());

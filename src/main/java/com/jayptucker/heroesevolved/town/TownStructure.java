@@ -92,6 +92,7 @@ public final class TownStructure extends Structure {
         // The first town was planned before anyone came down here (FirstTown): it stands where it was put.
         TownPlan first = FirstTown.pinned(context.chunkGenerator(), chunk);
         if (first != null) return Optional.of(new GenerationStub(new BlockPos(x, first.lots().getFirst().ground(), z), pieces -> build(first, context, pieces)));
+        if (com.jayptucker.heroesevolved.builds.BuildGround.taken(chunk)) return Optional.empty();
         Ground ground = new Ground(context.chunkGenerator(), context.randomState(), context.heightAccessor());
         int sea = context.chunkGenerator().getSeaLevel();
         // Asking the generator how high its land is costs over a millisecond a column, so every place is tried on a guess

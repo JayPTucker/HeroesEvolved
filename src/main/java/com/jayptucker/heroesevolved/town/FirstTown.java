@@ -181,11 +181,13 @@ public final class FirstTown {
     public static Barn.@Nullable Spot barn(ServerLevel world) { return plan(world) == null ? null : Data.of(world).barn; }
 
     /** Whether {@code at} is within {@code r} blocks of the town, of the barn and its wheat, or of the way between them: nothing may crash down there. */
-    public static boolean near(ServerLevel world, BlockPos at, int r) {
-        TownPlan plan = plan(world);
-        if (plan == null) return false;
-        Barn.Spot barn = barn(world);
-        return in(plan, at, r) || barn != null && barn.near(at, r);
+    public static boolean near(ServerLevel world, BlockPos at, int r) { Stands stands = stands(world); return stands != null && stands.near(at, r); }
+
+    /** What there is of it that nothing may crash down on, for any thread to ask ({@code builds/BuildGround}); or null in a world without one. */
+    public static @Nullable Stands stands(ServerLevel world) { TownPlan plan = plan(world); return plan == null ? null : new Stands(plan, barn(world)); }
+    public record Stands(TownPlan plan, Barn.@Nullable Spot barn) {
+        /** Whether {@code at} is within {@code r} blocks of any of it. */
+        public boolean near(BlockPos at, int r) { return in(plan, at, r) || barn != null && barn.near(at, r); }
     }
     /** Whether {@code at} is in {@code plan}'s town: on one of its lots or streets, or within {@code r} blocks of one. */
     static boolean in(TownPlan plan, BlockPos at, int r) {

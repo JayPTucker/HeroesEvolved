@@ -121,11 +121,14 @@ public final class LandingSpots {
     }
 
     /** Whether a town, a relay station or a Noonday may stand near: whoever fell on one would take its roof, or its mast, with them. */
-    static boolean places(ServerLevel world, int x, int z) {
+    static boolean places(ServerLevel world, int x, int z) { return places(world, x, z, 0); }
+
+    /** The same for something that takes up {@code more} chunks further each way than a person does ({@code builds/BuildGround}). Any thread may ask. */
+    public static boolean places(ServerLevel world, int x, int z, int more) {
         var state = world.getChunkSource().getGeneratorState();
         for (Holder<StructureSet> set : world.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getTagOrEmpty(NewWorld.ONLY_HERE)) {
             var places = set.value().structures();
-            int clear = places.stream().anyMatch(e -> e.structure().value() instanceof TownStructure) ? NewWorldGeometry.CLEAR_OF_TOWNS : NewWorldGeometry.CLEAR_OF_OUTPOSTS;
+            int clear = places.stream().anyMatch(e -> e.structure().value() instanceof TownStructure) ? NewWorldGeometry.CLEAR_OF_TOWNS + more : NewWorldGeometry.CLEAR_OF_OUTPOSTS + more;
             for (int cx = (x >> 4) - clear; cx <= (x >> 4) + clear; cx++) for (int cz = (z >> 4) - clear; cz <= (z >> 4) + clear; cz++) {
                 if (!set.value().placement().isStructureChunk(state, cx, cz)) continue;
                 // One is tried there. It stands only if it is at home in the biome (asked as TownStructure and OutpostStructure do).

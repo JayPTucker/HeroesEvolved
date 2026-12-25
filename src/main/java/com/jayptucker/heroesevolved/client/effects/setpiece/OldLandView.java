@@ -187,17 +187,8 @@ public final class OldLandView {
         for (Map<Integer, Piece> land : LANDS.values()) for (Piece piece : land.values()) upload(piece);
     }
 
-    /** Any blocks as the game draws a chunk's, lit as by day, their origin at 0, 0, 0 ({@link BuildArt}): being built, then {@link #upload}ed. */
-    static Piece model(BreachSnapshot blocks, ClientLevel level) {
-        Piece piece = new Piece(new OldLandPayload(0, 0, BlockPos.ZERO, BlockPos.ZERO, blocks));
-        piece.real = true;
-        Evening getter = new Evening(blocks, level.getLightEngine(), blocks.biome() < 0 ? null : level.registryAccess().registryOrThrow(Registries.BIOME).byId(blocks.biome()), 1);
-        piece.building = CompletableFuture.supplyAsync(() -> build(piece, getter), Util.backgroundExecutor());
-        return piece;
-    }
-
     /** Puts a piece that has been built on the graphics card (the render thread's). */
-    static void upload(Piece piece) {
+    private static void upload(Piece piece) {
         if (piece.building == null || !piece.building.isDone()) return;
         Built built;
         try { built = piece.building.join(); }
@@ -314,7 +305,7 @@ public final class OldLandView {
         return true;
     }
 
-    private static BufferBuilder builder(Map<RenderType, BufferBuilder> layers, RenderType type, List<ByteBufferBuilder> memory) {
+    static BufferBuilder builder(Map<RenderType, BufferBuilder> layers, RenderType type, List<ByteBufferBuilder> memory) {
         return layers.computeIfAbsent(type, t -> {
             ByteBufferBuilder bytes = new ByteBufferBuilder(Math.min(t.bufferSize(), 64 * 1024));
             memory.add(bytes);
@@ -331,13 +322,13 @@ public final class OldLandView {
     }
 
     /** The game's own shade for a face turned this way. */
-    private static int shaded(int argb, float nx, float ny, float nz) {
+    static int shaded(int argb, float nx, float ny, float nz) {
         float k = ny > .5F ? 1 : ny < -.5F ? .5F : Math.abs(nz) > Math.abs(nx) ? .8F : .6F;
         return argb & 0xFF000000 | (int) ((argb >> 16 & 255) * k) << 16 | (int) ((argb >> 8 & 255) * k) << 8 | (int) ((argb & 255) * k);
     }
 
     /** Lights every face by the evening's sun as it is written, and moves what a renderer without a pose writes. */
-    private static final class Lit implements VertexConsumer {
+    static final class Lit implements VertexConsumer {
         VertexConsumer out;
         boolean real;
         float dx, dy, dz;
@@ -536,13 +527,11 @@ public final class OldLandView {
         VertexBuffer.unbind();
     }
 
-    /** Draws a {@link #model} under {@code pose} (from the eye), {@code tint} over it, on the main target. */
-    static void model(Minecraft mc, Piece piece, Matrix4f pose, float[] tint) {
-        if (piece.layers == null) return;
+    /** Draws a model cut into parts, each with its own layers ({@link BuildModel}), under {@code pose} (from the eye), {@code tint} over it, on the main target. */
+    static void model(Minecraft mc, List<Map<RenderType, VertexBuffer>> parts, Matrix4f pose, float[] tint) {
         Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose);
         for (RenderType type : RenderType.chunkBufferLayers()) {
-            VertexBuffer buffer = piece.layers.get(type);
-            if (buffer == null) continue;
+            if (parts.stream().noneMatch(p -> p.containsKey(type))) continue;
             type.setupRenderState();
             mc.getMainRenderTarget().bindWrite(false);
             RenderSystem.setShaderColor(tint[0], tint[1], tint[2], 1);
@@ -551,8 +540,12 @@ public final class OldLandView {
                 shader.setDefaultUniforms(VertexFormat.Mode.QUADS, view, RenderSystem.getProjectionMatrix(), mc.getWindow());
                 if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(0F, 0F, 0F);
                 shader.apply();
-                buffer.bind();
-                buffer.draw();
+                for (Map<RenderType, VertexBuffer> part : parts) {
+                    VertexBuffer buffer = part.get(type);
+                    if (buffer == null) continue;
+                    buffer.bind();
+                    buffer.draw();
+                }
                 shader.clear();
             }
             RenderSystem.setShaderColor(1, 1, 1, 1);
