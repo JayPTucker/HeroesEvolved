@@ -70,6 +70,14 @@ way through, and the fights are the Endborn's.
 - **The town's story runs through her** ([reborn.md](reborn.md#the-ship)): `Dungeons` asks `Ship.bars` where a player may stand, and
   `Freighter.AfterHold` holds the Navigator back (`waits`) while `ColdRoom.due`. With no story there is none of it.
 
+## The throne room
+
+- **A `Dungeon.Side` is a place off a room with nothing to fight in it.** Its hatch is shut and drawn up with the gate of the room it is `after`, and it counts as the room past that one, so `Dungeons.watch` puts back
+  whoever gets in sooner with no more code. It is not in any room's box, so nobody standing in it wakes or keeps alive a fight. Two lines by its id say that it opened and what it is (`.open`, `.found`).
+- **The hall is a film set too** ([new-world.md](new-world.md#the-throne-room-scene)): `newworld/ThroneGeometry` reads its cells. Move a pillar, the seat or the doors in `tools/draft-freighter.py` and `ThroneGameTests`
+  says what the lens or the runner now goes through; photograph `cutscene-preview -Pscenes=throne` again. The doors and the chain across them are drawn shut: the film opens them (`DOORS`, `BAR`).
+- **Photographs:** `freighter-preview` with `-Pscenes=throne`.
+
 ## The chart room
 
 - **The wall is one block of fifteen parts** (`ChartBlock`, hung whole with `hang`); the middle one carries the `Chart`: a small record of who fell where,

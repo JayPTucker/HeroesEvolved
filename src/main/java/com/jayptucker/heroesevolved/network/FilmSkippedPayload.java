@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * A client has skipped the film on its screen: Sylar stepping into the stopped second (client/effects/intro/WakeFilm), or
  * one of the first volume's chapter titles (client/effects/ChapterFilm). Once everyone has, what waits for it goes on
- * (time/wayback/WayBackWake, cutscene/ChapterTitles). It says nothing else and changes nothing by itself.
+ * (time/wayback/WayBackWake, cutscene/ChapterTitles); or, for a film that is one player's alone, they go on (newworld/Landfall). It says nothing else and changes nothing by itself.
  */
 public record FilmSkippedPayload() implements CustomPacketPayload {
     public static final FilmSkippedPayload INSTANCE = new FilmSkippedPayload();
@@ -24,7 +24,8 @@ public record FilmSkippedPayload() implements CustomPacketPayload {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer p)) return;
             // (Never both: his film begins long after the title is over.)
-            if (com.jayptucker.heroesevolved.cutscene.ChapterTitles.watching(p)) com.jayptucker.heroesevolved.cutscene.ChapterTitles.skipped(p);
+            if (com.jayptucker.heroesevolved.newworld.Landfall.watching(p)) com.jayptucker.heroesevolved.newworld.Landfall.skipped(p);
+            else if (com.jayptucker.heroesevolved.cutscene.ChapterTitles.watching(p)) com.jayptucker.heroesevolved.cutscene.ChapterTitles.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.Girders.watching(p)) com.jayptucker.heroesevolved.reborn.Girders.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.Leaving.watching(p)) com.jayptucker.heroesevolved.reborn.Leaving.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.TrackerScene.watching(p)) com.jayptucker.heroesevolved.reborn.TrackerScene.skipped(p);

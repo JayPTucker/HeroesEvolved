@@ -64,6 +64,8 @@ public final class Dungeons {
     private static final Map<UUID, Vec3> GOOD = new HashMap<>();
     private static final Map<UUID, Integer> WRONG = new HashMap<>();
     private static final Set<UUID> WELCOMED = new HashSet<>();
+    /** Who has been told what they are looking at, by the place off a room they found it in ({@link Dungeon.Side}). */
+    private static final Set<String> FOUND = new HashSet<>();
 
     private Dungeons() {}
 
@@ -112,7 +114,7 @@ public final class Dungeons {
     }
 
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
-        RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear();
+        RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear(); FOUND.clear();
         Sealed.server(List.of());
     }
 
@@ -308,6 +310,9 @@ public final class Dungeons {
             GOOD.put(p.getUUID(), p.position());
             WRONG.remove(p.getUUID());
             if (room == 0 && WELCOMED.add(p.getUUID())) p.sendSystemMessage(run.plan.welcome().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            BlockPos cell = p.blockPosition().subtract(run.corner);
+            Dungeon.Side side = room < 0 ? null : run.plan.side(cell.getX(), cell.getY(), cell.getZ());
+            if (side != null && FOUND.add(p.getUUID() + side.id())) p.sendSystemMessage(Component.translatable("dungeon.heroesevolved." + side.id() + ".found").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return true;
         }
         // A step's grace: a body passing a corner of a wall it was pushed into comes out by itself.
