@@ -202,7 +202,7 @@ final class PeterLand {
                     "Or build a Cryochamber, and get in. You go in hurt, and you come out cold, and cold's all that's wrong with you."),
                     held("cryochamber", "empty_syringe", "saline_syringe", "healing_syringe", "stamina_syringe", "cooling_syringe", "overcharge_syringe", "practice_syringe", "last_breath_syringe", "buffered_saline")),
             new Topic(About.MAKE, "What do the machines run on?", ALWAYS, k -> List.of(
-                    "Two things. Ordinary power, from whatever makes it, and I leave that to the young. And a Corona Cell in the slot. That's helixite that's stood out in the dark of the sun. No cell, and it'll sit there and look at you.",
+                    "Two things. Ordinary power, from whatever makes it, and I leave that to the young. And a Corona Cell in the slot. That's helixite that's stood out in the dark of the sun. No cell, and it'll sit there and look at you. All but the Suit Fabricator. That does most of its work on the power alone.",
                     "Build a Centrifuge first. It gets two bars out of every lump, and you only had to dig the one. Put in something enchanted and a book, and the enchantment goes in the book, and you keep the thing. It'll even go through ash and sand for you. You'd be surprised what's in ash.",
                     "Then a Synthesis Station. That's for flasks and syringes. But leave a shard in it, with a bottle of saline, and go and have your dinner, and there's two."),
                     held("centrifuge", "synthesis_station")),
