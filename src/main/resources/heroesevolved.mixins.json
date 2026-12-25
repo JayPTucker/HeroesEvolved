@@ -187,7 +187,8 @@
     "MirageSliceMixin",
     "OnboardingDingMixin",
     "DepthCopyMixin",
-    "FilmClockMixin"
+    "FilmClockMixin",
+    "UndoneStillMixin"
   ],
   "injectors": {
     "defaultRequire": 1

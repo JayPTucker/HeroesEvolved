@@ -17,7 +17,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /**
- * A long scene filmed in one go as a player sees it, frame by frame ({@code endgame/ArrivalFilm}, {@code town/FirstTownPreview}).
+ * A long scene filmed in one go as a player sees it, frame by frame ({@code endgame/ArrivalFilm}, {@code endgame/EndingFilm}, {@code town/FirstTownPreview}).
  *
  * <p>Both the game's threads read their time from {@link Util#timeSource}. While it films, that is the film's own clock: one
  * frame on ({@code -Pfps}, 30 of them a second) once the picture is taken <i>and</i> the server has done every tick due by
@@ -100,10 +100,15 @@ public final class FilmRoll {
     /** It is over: every frame is on the disk when this returns, and the game's time is its own again. */
     public static void cut() {
         done = true;
-        WRITER.shutdown();
-        try { WRITER.awaitTermination(60, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        written();
         note("end", frames);
         Util.timeSource = System::nanoTime;
+    }
+
+    /** Every frame taken is on the disk; no more can be. */
+    public static void written() {
+        WRITER.shutdown();
+        try { WRITER.awaitTermination(60, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
     private static void note(String what, int frame) {
@@ -112,11 +117,15 @@ public final class FilmRoll {
         catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
-    private static long heard() { return WAVE.isEmpty() ? 0 : Path.of(WAVE).toFile().length(); }
+    /** How many bytes of the computer's sound are written by now. */
+    public static long heard() { return WAVE.isEmpty() ? 0 : Path.of(WAVE).toFile().length(); }
 
-    private static Path folder() { return Minecraft.getInstance().gameDirectory.toPath().resolve("film"); }
+    public static Path folder() { return Minecraft.getInstance().gameDirectory.toPath().resolve("film"); }
 
-    /** The picture is taken, and the film goes on a frame once the server is up to it. */
+    /**
+     * The picture is taken, and the film goes on a frame once the server is up to it. Every driver is loaded in every run, so each
+     * calls this only in its own: two of them calling it took every picture twice, and a film of 30 a second showed 15.
+     */
     public static void frame() {
         if (done || !rolling && !clocked) return;
         var mc = Minecraft.getInstance();
@@ -143,11 +152,16 @@ public final class FilmRoll {
 
     private static void shoot(Minecraft mc) {
         int number = ++filmed;
-        Path to = folder().resolve(String.format(Locale.ROOT, "%05d.jpg", number));
+        shoot(mc, String.format(Locale.ROOT, "%05d.jpg", number), String.format(Locale.ROOT, "%05d-%s.png", number, scene.replace(' ', '-')));
+    }
+
+    /** What is on the screen, to {@code called} in the film's folder (and one in ten seconds of it as {@code audit}, a still). */
+    public static void shoot(Minecraft mc, String called, String audit) {
+        Path to = folder().resolve(called);
         var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget());
         // One still a scene for the run's own audit.
         if (frames % (FPS * 10) == 0) try {
-            Path still = mc.gameDirectory.toPath().resolve("screenshots").resolve(String.format(Locale.ROOT, "%05d-%s.png", number, scene.replace(' ', '-')));
+            Path still = mc.gameDirectory.toPath().resolve("screenshots").resolve(audit);
             Files.createDirectories(still.getParent());
             shot.writeToFile(still);
         } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
@@ -169,7 +183,7 @@ public final class FilmRoll {
                     writer.write(null, new javax.imageio.IIOImage(image, null, null), how);
                 }
                 writer.dispose();
-            } catch (Exception e) { PreviewQuiet.report(name + " FAIL frame " + number + " was not written: " + e); }
+            } catch (Exception e) { PreviewQuiet.report(name + " FAIL frame " + called + " was not written: " + e); }
             finally { WAITING.release(); }
         });
     }

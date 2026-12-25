@@ -130,8 +130,12 @@ public final class Meddling {
         return sum[0];
     }
 
-    /** Takes off him whatever another mod has put on his speed, his weight or his size. */
+    /** Takes off him whatever another mod has put on his speed, his weight or his size, and what shortens how far he sees a way to walk. */
     static void strip(SylarEntity s) {
+        var eyes = s.getAttribute(Attributes.FOLLOW_RANGE);
+        // (Another mod may hang its own on one of the game's effects, under the game's name: Apothic Attributes does on Blindness.)
+        if (eyes != null && !eyes.getModifiers().isEmpty()) for (AttributeModifier modifier : List.copyOf(eyes.getModifiers()))
+            if (!ours(modifier.id()) && modifier.amount() < 0) eyes.removeModifier(modifier.id());
         for (var attribute : FEET) strip(s, attribute, false);
         for (var attribute : BODY) strip(s, attribute, true);
     }

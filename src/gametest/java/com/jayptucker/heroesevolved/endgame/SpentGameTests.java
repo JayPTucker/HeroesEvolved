@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CastOffPayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
-import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -35,7 +34,8 @@ import static com.jayptucker.heroesevolved.endgame.EndBattleGameTests.toSylar;
 
 /**
  * Out of lives in the End's fight (endgame/Spent; docs/the-living-seal.md, "Out of lives"): down on one knee, not dead; and
- * what comes of it once everyone is: thrown home by the Dragon ({@link CastOff}), or Sylar's end ({@link Grasp}).
+ * what comes of it once everyone is: thrown home by the Dragon ({@link CastOff}), or Sylar's end, the same one as if they had
+ * beaten him ({@link Undone}).
  */
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class SpentGameTests {
@@ -191,9 +191,9 @@ public final class SpentGameTests {
         h.succeed();
     }
 
-    /** Everyone out of lives before Sylar is his end, by the hand of the one with Space-Time, though they were down too. */
-    @GameTest(template = "rewind_empty", batch = "endgame_spent5", timeoutTicks = 600)
-    public static void withEveryoneDownSylarLiftsThemAllAndTheSpaceTimeOwnerEndsHim(GameTestHelper h) {
+    /** Everyone out of lives before Sylar is his end, and the same one: they get up off their knees for it, and the one with Space-Time undoes it. */
+    @GameTest(template = "rewind_empty", batch = "endgame_spent5", timeoutTicks = 800)
+    public static void withEveryoneDownItIsTheSameEndAsIfTheyHadBeatenHim(GameTestHelper h) {
         clean(h);
         try {
             var owner = player(h, 16);
@@ -207,24 +207,15 @@ public final class SpentGameTests {
             for (var one : List.of(owner, q, r)) lastDeath(one);
             h.assertTrue(e.stage == EndBattle.SYLAR && Spent.all(e).size() == 3, "All three are down before him");
             for (int i = 0; i < Spent.GRACE + 4 && e.stage == EndBattle.SYLAR; i++) e.tick();
-            h.assertTrue(e.stage == EndBattle.VICTORY && e.cut != null && e.cut.grasp != null && e.cut.stabber() == owner && e.cut.blink, "It is his end, and the Space-Time owner's to make");
-            var grasp = e.cut.grasp;
-            h.assertTrue(grasp.held.size() == 3 && e.cut.lead() == GraspGeometry.GRASP, "He has all of them: " + grasp.held);
-            for (var one : grasp.held) for (var other : grasp.held)
-                if (one != other) h.assertTrue(one.mark().distanceTo(other.mark()) > 1.2, "nobody in anybody else");
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.cut != null && e.cut.stabber() == owner && e.cut.blink, "It is his end, and the Space-Time owner's to make");
+            h.assertTrue(e.cut.undone != null && e.cut.undone.scene.down() && e.cut.lead() == UndoneGeometry.LEAD, "how it would have ended comes first, begun from their knees");
+            h.assertTrue(e.cut.undone.scene.witness().who() == owner.getId() && List.of(owner, q, r).stream().allMatch(x -> e.cut.undone.scene.of(x.getId()) != null), "with every one of them in it");
             int from = e.stageAge + e.before();
-            h.assertTrue(from <= -GraspGeometry.GRASP + 2 && from >= -GraspGeometry.GRASP - 1, "That comes before the blade, all of it: " + from);
-            while (e.stageAge + e.before() < -GraspGeometry.GRASP + GraspGeometry.SPEAKS + 4) e.tick();
-            h.assertTrue(ArmPosePayload.playing(q) == ArmPose.END_SPENT && ArmPosePayload.playing(owner) == ArmPose.END_SPENT, "On their knees before him, all of them");
+            h.assertTrue(from <= -UndoneGeometry.LEAD + 2 && from >= -UndoneGeometry.LEAD - 1, "All of it: " + from);
             h.assertTrue(!q.hurt(e.level.damageSources().mobAttack(e.sylar), 40) && !e.sylar.isRemoved(), "Nothing hurts them in it");
-            while (e.stageAge + e.before() < -GraspGeometry.GRASP + GraspGeometry.UP + 4) e.tick();
-            h.assertTrue(ArmPosePayload.playing(q) == ArmPose.END_HUNG && ArmPosePayload.playing(owner) == ArmPose.END_HUNG && Grasp.holds(q) && LastCut.lifted(q), "Then off the ground, in his grip");
             while (e.stageAge + e.before() <= LastCutGeometry.THRUST) e.tick();
-            h.assertTrue(owner.position().distanceTo(LastCutGeometry.front(e.cut.ground, e.cut.facing)) < .4, "Until the one with Space-Time is gone out of it, and in front of him: " + owner.position());
+            h.assertTrue(owner.position().distanceTo(LastCutGeometry.front(e.cut.ground, e.cut.facing)) < .4, "Then the one with Space-Time is in front of him: " + owner.position());
             h.assertTrue(owner.getMainHandItem().is(ModItems.HIRO_SWORD.get()), "with Hiro's sword");
-            while (e.stageAge + e.before() <= grasp.drops() + GraspGeometry.FALLS + 6) e.tick();
-            h.assertTrue(ArmPosePayload.playing(q) == ArmPose.END_SPENT && ArmPosePayload.playing(r) == ArmPose.END_SPENT && !Grasp.holds(q), "Everybody else has dropped back onto a knee");
-            h.assertTrue(q.position().distanceTo(grasp.find(q.getId()).mark()) < 1, "where he had them");
             while (e.stageAge + e.before() <= LastCutGeometry.BLAST + 2) e.tick();
             h.assertTrue(BladeWounds.on(owner) && !BladeWounds.on(q), "and from there his death is the one it always was");
             for (int i = 0; i < 3000 && e.stageAge < EndGeometry.HOLE_OPEN - 5; i++) e.tick();
@@ -234,24 +225,25 @@ public final class SpentGameTests {
         h.succeed();
     }
 
-    /** With no blade among them he has to come apart by himself, and lets them fall when he does. */
+    /** Where an admin has let a group do without Space-Time, with no blade among them either, he comes apart by himself. */
     @GameTest(template = "rewind_empty", batch = "endgame_spent6", timeoutTicks = 600)
-    public static void withNoSwordAmongThemTheyDropWhenHeCracks(GameTestHelper h) {
+    public static void withNobodyToUndoItAndNoSwordHeCracksAlone(GameTestHelper h) {
         clean(h);
         try {
             var p = player(h, 16);
             var e = fight(h, p);
             var q = friend(h, e, 15.5, 3.5);
+            e.data.look = null;
             toSylar(e);
             e.holdOff(10_000);
             lastDeath(p);
             lastDeath(q);
             for (int i = 0; i < Spent.GRACE + 4 && e.stage == EndBattle.SYLAR; i++) e.tick();
-            h.assertTrue(e.cut != null && e.cut.grasp != null && e.cut.stabber() == null && e.cut.grasp.drops() == LastCutGeometry.BLAST, "Nobody to run him through: he holds them until he bursts");
-            while (e.stageAge + e.before() < LastCutGeometry.BLAST - 4) e.tick();
-            h.assertTrue(Grasp.holds(p) && Grasp.holds(q), "Still in his hand");
-            while (e.stageAge + e.before() <= LastCutGeometry.BLAST + GraspGeometry.FALLS + 6) e.tick();
-            h.assertTrue(!Grasp.holds(p) && !Grasp.holds(q) && ArmPosePayload.playing(p) == ArmPose.END_SPENT, "and then on their knees again");
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.cut != null && e.cut.stabber() == null && e.cut.undone == null && e.cut.lead() == 0, "Nobody to go back, and nobody to run him through: his last cut at once");
+            while (e.stageAge + e.before() < LastCutGeometry.BLAST - 1) e.tick();
+            h.assertTrue(!com.jayptucker.heroesevolved.time.TimeCrack.cracked(p.getServer()), "Whole until he bursts");
+            e.tick();
+            h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.cracked(p.getServer()) && Spent.all(e).isEmpty(), "and then he does, by himself; and nobody is out of lives any more");
         } finally { clean(h); }
         h.succeed();
     }
@@ -262,7 +254,7 @@ public final class SpentGameTests {
         clean(h);
         try {
             CutsceneSettings.set(Cutscene.CAST_OFF, false);
-            CutsceneSettings.set(Cutscene.GRASP, false);
+            CutsceneSettings.set(Cutscene.UNDONE, false);
             var p = player(h, 16);
             var e = fight(h, p);
             lastDeath(p);
@@ -270,13 +262,13 @@ public final class SpentGameTests {
             h.assertTrue(p.level().dimension() == Level.OVERWORLD && !EndBattle.active() && BossLives.left(p, Fight.FINALE) == BossLives.MAX, "Home at once");
             clean(h);
             p = player(h, 16);
-            p.getInventory().add(new ItemStack(Items.IRON_SWORD));
+            spaceTime(p);
             e = fight(h, p);
             toSylar(e);
             e.holdOff(10_000);
             lastDeath(p);
             for (int i = 0; i < Spent.GRACE + 4 && e.stage == EndBattle.SYLAR; i++) e.tick();
-            h.assertTrue(e.stage == EndBattle.VICTORY && e.cut != null && e.cut.grasp == null && e.cut.lead() == 0, "Straight to the last cut");
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.cut != null && e.cut.stabber() == p && e.cut.undone == null && e.cut.lead() == 0, "Straight to the last cut");
         } finally {
             CutsceneSettings.defaults();
             clean(h);
@@ -322,22 +314,9 @@ public final class SpentGameTests {
         h.succeed();
     }
 
-    /** What both the server and the films go by. */
+    /** What both the server and the film go by. */
     @GameTest(template = "rewind_empty")
-    public static void theyHangAndFallAsDrawn(GameTestHelper h) {
-        for (boolean stabbed : new boolean[]{true, false}) for (int who = 0; who < 40; who++) {
-            int drops = GraspGeometry.drops(stabbed);
-            double was = 0, most = 0;
-            for (int t = -GraspGeometry.GRASP; t < drops + GraspGeometry.FALLS + 4; t++) {
-                double up = GraspGeometry.up(who, t, drops);
-                h.assertTrue(up >= 0 && Math.abs(up - was) < .75, "Never under the ground, and never a jump: " + was + " to " + up + " at " + t);
-                if (t < GraspGeometry.HOIST - GraspGeometry.GRASP) h.assertTrue(up == 0, "On the ground until he lifts them");
-                if (t > GraspGeometry.UP - GraspGeometry.GRASP && t < drops) h.assertTrue(up > 1.2 && up < 2.3, "then clear of it: " + up);
-                most = Math.max(most, up);
-                was = up;
-            }
-            h.assertTrue(was == 0 && most > 1.4, "and back down");
-        }
+    public static void theyFallAsDrawn(GameTestHelper h) {
         // Off the rim, and never through the island on the way.
         Vec3 in = new Vec3(0, 0, -1), at = new Vec3(0, 60, 100);
         for (int count = 1; count <= 8; count++) for (int slot = 0; slot < count; slot++) for (float x = 0; x < CastOffGeometry.HOME; x++) {
@@ -346,10 +325,6 @@ public final class SpentGameTests {
         }
         Vec3 last = CastOffGeometry.thrown(at, in, 0, 1, CastOffGeometry.DARK);
         h.assertTrue(last.y < at.y - 40 && last.z > at.z + 30, "and gone, by the time it is dark: " + last);
-        // His lines are typed out before what they lead to.
-        int first = DialogueTiming.ticks(told("endgame.heroesevolved.grasp.0")), second = DialogueTiming.ticks(told("endgame.heroesevolved.grasp.1"));
-        h.assertTrue(GraspGeometry.SPEAKS + first <= GraspGeometry.RAISES + 2, "His first line is said as his hand comes up: " + first);
-        h.assertTrue(GraspGeometry.ASKS + second <= GraspGeometry.GRASP + LastCutGeometry.BLINK_OUT, "and his question asked before he is answered: " + second);
         h.succeed();
     }
 }

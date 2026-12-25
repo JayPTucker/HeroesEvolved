@@ -447,8 +447,12 @@ public final class Canvas {
      * through it. {@code top} to {@code bottom} are its angles from the top (PI for the full sphere, PI/2 for a dome).
      */
     public void shell(Vec3 at, float rx, float ry, float rz, float bottom, float[] c, float alpha, float face, Pattern pattern, float spin) {
+        shell(at, rx, ry, rz, bottom, c, alpha, face, pattern, spin, 16, 36);
+    }
+
+    /** As above in {@code rows} by {@code cols} faces: more of them for one whose edge is seen whole against the sky. */
+    public void shell(Vec3 at, float rx, float ry, float rz, float bottom, float[] c, float alpha, float face, Pattern pattern, float spin, int rows, int cols) {
         if (alpha <= 0.003F || rx <= 0) return;
-        int rows = 16, cols = 36;
         double[][] p = grid((rows + 1) * (cols + 1));
         float[] a = gridAlpha;
         for (int i = 0; i <= rows; i++) {

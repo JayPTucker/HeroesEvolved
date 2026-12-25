@@ -131,7 +131,7 @@ public final class StoryActorEntity extends PathfinderMob {
          * somebody on legs that won't hold, one hand to her head and the other out at them, and then standing there with both hands open.
          */
         AWED, UNSTEADY, REELS,
-        /** In Sylar's hand with everyone else (endgame/GraspGeometry): hung by the ribs off the ground, dragging at what isn't there. */
+        /** In Sylar's hand with everyone else (endgame/UndoneGeometry): hung by the ribs off the ground, dragging at what isn't there. */
         SNARED
     }
 

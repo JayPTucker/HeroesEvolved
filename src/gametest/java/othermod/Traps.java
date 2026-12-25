@@ -58,6 +58,12 @@ public final class Traps {
     public static void weighs(LivingEntity e) {
         e.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(new AttributeModifier(ResourceLocation.fromNamespaceAndPath("othermod", "weight"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
+    /** As Apothic Attributes does to any blinded mob: it no longer looks for a way further than its own feet. */
+    public static void blinds(LivingEntity e) {
+        e.getAttribute(Attributes.FOLLOW_RANGE).addTransientModifier(new AttributeModifier(ResourceLocation.withDefaultNamespace("effect.blindness"), -3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+    /** His way of walking finds nowhere to set out from, as in another mod's fence, or ({@code finds}) does again. */
+    public static void walks(Mob mob, boolean finds) { mob.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WALKABLE, finds ? 0 : -1); }
     public static Entity sendsAway(Entity e, ServerLevel to) {
         return e.changeDimension(new DimensionTransition(to, new Vec3(0, 100, 0), Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING));
     }

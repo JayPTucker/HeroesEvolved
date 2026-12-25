@@ -159,10 +159,10 @@ public final class ArrivalFilm {
     }
 
     @SubscribeEvent
-    public static void frame(RenderFrameEvent.Post event) { if (!done) FilmRoll.frame(); }
+    public static void frame(RenderFrameEvent.Post event) { if (!done && Boolean.getBoolean("heroes.preview.arrival")) FilmRoll.frame(); }
 
     /** The End with Sylar on his last hit by the middle of the island, and them in front of him in iron, Hiro's sword in hand. */
-    private static void stage(ServerPlayer p) {
+    static void stage(ServerPlayer p) {
         var server = p.getServer();
         CryoChamberService.release(p);
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.TIME_MANIPULATION_ID));

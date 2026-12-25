@@ -72,7 +72,7 @@ public final class SwordBackLayer extends RenderLayer<AbstractClientPlayer, Play
         ArmPose playing = ClientArmPoseState.get(player.getId());
         ArmPose move = playing != null && KatanaMotion.owns(playing) ? playing : null;
         float age = ClientArmPoseState.ageTicks(player.getId()), main = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-        boolean held = Katana.is(player.getMainHandItem()), drawn = Katana.drawn(player);
+        boolean held = Katana.is(player.getMainHandItem()), drawn = Katana.drawn(player) && !com.jayptucker.heroesevolved.client.hole.UndoneFilm.sheathed(player);
         float off = over(player);
         ItemStack sword = KatanaClient.carried(player);
 
