@@ -168,7 +168,11 @@ behave." It comes "very early on", taught by Peter, and the hilt stays in the pa
   back both lead in, the far end leads out from inside only, so whoever comes in off the shop's street finds the shop.
   Another door to a real place (a ship's hatch, a lift) is another `Doorway.Rules`, never another portal.
 - **The far door's leaf is left out of the view,** and the art swings its own in the near frame. With it in, the shop's door was
-  drawn twice, a hand apart.
+  drawn twice, a hand apart. The window over it is left out too: its edge hung in the top of the opening as a pale strip.
+- **A leaf that swings at the player needs the room to.** At 1.9 blocks it passed through their view; the door is tried at 2.3 first
+  (`AHEAD`).
+- **Nobody speaks as it opens.** Peter's "We're shut" came with the bell once, and the dialogue box hid the door swinging. It waits
+  until somebody has stepped in (`Standing.through`).
 - **Nothing stands before both ends are loaded.** `ShopDoor.Key` holds both with tickets from the first tick of the gesture and
   waits, up to `KEY_WAITS`, with the arm still out (`WW_KEY_HELD`). A gesture's length can't cover a cold chunk.
 - **Whoever opens a gate across worlds is forgotten as they cross it.** `Casts.forget` runs on every change of dimension, so a door
@@ -182,7 +186,7 @@ behave." It comes "very early on", taught by Peter, and the hilt stays in the pa
   the world's number, and every older one goes as soon as anything looks at it: a pack's tick, a chest opened, the ground.
 - **The console's own:** the row "newworld", variants 9 to 11, and `/heroesevolved newworld knowsdoor|hilt|shutdoor [player]`.
 - **Pictures:** `tools/first-town-preview.init.gradle -Ponly=shopdoor` plays the lesson in the real shop and then the door from a
-  field, the shop, by night and in the Nether; `-Ponly=shopdoor,nolesson` is the door alone. Tests: `ShopDoorGameTests` (a small shop
+  field, the shop, by night and in the Nether; `-Ponly=shopdoor,nolesson` is the door alone, and `film` with either photographs every tick, for a video. Tests: `ShopDoorGameTests` (a small shop
   of their own, through `ShopDoor.turn(player, front)`) and `HiltLessonGameTests`.
 
 ## The blade in the hand

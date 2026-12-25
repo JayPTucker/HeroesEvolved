@@ -623,8 +623,8 @@ public final class FirstTownPreview {
     }
     private static final java.util.List<Object[]> BURST = new java.util.ArrayList<>();
     private static int bursting;
-    /** Photographs from now on, each at its tick after this. */
-    private static void burst(String name, int... at) { BURST.clear(); for (int t : at) BURST.add(new Object[] {t, String.format(Locale.ROOT, "%s-t%02d.png", name, t)}); bursting = age; }
+    /** Photographs from now on, each at its tick after this ({@code -Ponly=...,film}: every tick up to the last, for a video at 20 a second). */
+    private static void burst(String name, int... at) { BURST.clear(); for (int t : wants("film") ? java.util.stream.IntStream.rangeClosed(0, at[at.length - 1]).toArray() : at) BURST.add(new Object[] {t, String.format(Locale.ROOT, "%s-t%02d.png", name, t)}); bursting = age; }
     /** The hilt held out by the use key until it has gone round, seen from {@code from} ({@code null}: through their own eyes), offsets from the field with ahead as +z. */
     private static void turned(String name, Vec3 from, Vec3 to, boolean gui, boolean waits, int... at) {
         SCRIPT.add((Step) (mc, p) -> {
