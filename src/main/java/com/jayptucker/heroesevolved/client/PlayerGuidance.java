@@ -66,7 +66,7 @@ public final class PlayerGuidance {
                 && !com.jayptucker.heroesevolved.gui.TimeIntroCaption.recent()
                 && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null
                 // A note that time holds you takes the top of the screen; a field note waits, its time with it.
-                && !TimeHeldClient.showing();
+                && !TimeHeldClient.showing() && !com.jayptucker.heroesevolved.client.SpentClient.showing();
     }
 
     /** Whether a note is on screen now (for previews). */

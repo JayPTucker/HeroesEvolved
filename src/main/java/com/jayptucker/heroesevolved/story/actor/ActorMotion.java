@@ -181,6 +181,13 @@ public final class ActorMotion {
         // Down on one knee, doubled over: the front foot planted ahead, the back leg folded under him to the knee.
         TRACKS.put(Pose.KNEEL, new Track(shape().arms(-.6F, 0, .3F, -.6F, 0, -.3F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
                 .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(20, 0, 0)).head(24, 0).drop(KNEE_DROP)));
+        // Snatched up off that knee by the ribs, and hung there: arched off whatever has hold, both hands dragging at it.
+        TRACKS.put(Pose.SNARED, new Track(shape().arms(-.6F, 0, .3F, -.6F, 0, -.3F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(20, 0, 0)).head(24, 0).drop(KNEE_DROP))
+                .to(5, shape().arms(-1.5F, 0, .7F, -1.3F, 0, -.8F).legs(-.5F, .1F, .2F, -.1F).knees(.8F, .7F)
+                        .body(BodyPose.torso(-22, 0, 0)).head(-30, 0), Ease.SNAP)
+                .to(13, shape().arms(-.82F, -.62F, 0, -.9F, .62F, 0).legs(-.12F, .07F, .16F, -.09F).knees(.35F, .55F)
+                        .body(BodyPose.torso(-8, 0, 0)).head(-12, 0), Ease.SMOOTH));
         // Ted: on both knees (each like a kneel's back leg, the shins flat on the road), arms flung out, arched back with
         // what is coming up through him. Without folded knees it read as a lunge in the film's close shot of him.
         TRACKS.put(Pose.GLOW, new Track(shape().arms(-.3F, 0, 1.25F, -.3F, 0, -1.25F).legs(KNEE_BACK, .1F, KNEE_BACK, -.1F)
@@ -736,6 +743,12 @@ public final class ActorMotion {
             }
             case CLING -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD + 1, wave(age, 61, .1));
             // Their steps, coming up through the arms: the feet swing, the head rocks.
+            case SNARED -> {
+                // Fighting it, hard at first: the legs kicking for a ground that isn't there.
+                float fights = Beats.settled(age, 7) * (1 - .55F * Beats.between(age, 30, 60));
+                s.add(RIGHT_LEG, wave(age, 15, .45) * fights).add(LEFT_LEG, -wave(age + 2, 15, .45) * fights).add(KNEES, wave(age + 4, 15, .3) * fights).add(KNEES + 1, -wave(age + 6, 15, .3) * fights)
+                        .add(RIGHT_ARM, wave(age, 11, .12) * fights).add(LEFT_ARM, -wave(age, 11, .12) * fights).add(BODY + 1, (float) Math.toRadians(wave(age, 13, 9) * fights));
+            }
             case CARRIED -> s.add(RIGHT_LEG, wave(age, 11, .06)).add(LEFT_LEG, wave(age + 2, 11, .07)).add(KNEES, wave(age, 11, .1)).add(KNEES + 1, wave(age + 3, 11, .12))
                     .add(HEAD, wave(age, 11, .04)).add(BODY, (float) Math.toRadians(breath));
             case HOVER -> {

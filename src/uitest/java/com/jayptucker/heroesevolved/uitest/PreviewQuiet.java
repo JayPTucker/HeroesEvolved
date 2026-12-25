@@ -34,6 +34,8 @@ public final class PreviewQuiet {
     private static final java.util.Set<String> KEEP_PROLOGUE = java.util.Set.of("heroes.preview.prologue", "heroes.preview.musiccard");
     /** Preview players already reported as fallen below the world (once each). */
     private static final java.util.Set<java.util.UUID> FELL = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Set while the scene being photographed is one that throws them into the void. */
+    public static volatile boolean thrownOff;
 
     /** Whether any preview driver is running (whatever its sound setting). */
     static boolean previewRun() {
@@ -80,7 +82,7 @@ public final class PreviewQuiet {
 
     /** A preview player below the world is photographing the void: that fails the run, whatever the driver checks. */
     @SubscribeEvent public static void fell(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || player.tickCount % 20 != 0 || !previewRun()) return;
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || player.tickCount % 20 != 0 || thrownOff || !previewRun()) return;
         if (player.getY() < player.level().getMinBuildHeight() && FELL.add(player.getUUID()))
             report("PREVIEW_STAGE FAIL " + player.getName().getString() + " is below the world in "
                     + player.level().dimension().location() + " at " + player.blockPosition());

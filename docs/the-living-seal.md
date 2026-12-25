@@ -531,7 +531,7 @@ Power combos hit him through his caps; he isn't held still for them.
 letterbox, the game's screen and hands are hidden, and nobody can move, cast or be hurt until the hole has them. It
 can't be skipped. Wherever the fight ended, even in the air or past the island's edge, he pulls everyone to the
 **middle of the island** as it begins, and it all happens there, on open ground beside the portal. Nobody flies or
-floats in it: flight, levitation and slow falling end as it starts. It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
+floats in it: flight, levitation and slow falling end as it starts. (When it is everyone's last life that was spent, he has them all in his hand first: [Out of lives](#out-of-lives).) It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
 face to face with him, and run him through from the front with Hiro's sword, a two-handed thrust driven up into his
 chest, its point out of his back. If nobody in the End has Space-Time, whoever struck last does it, rushing in with the
 best sword they carry (Hiro's first). If nobody there carries a sword at all, he bursts and cracks on his own, a bolt of
@@ -688,9 +688,49 @@ edge, not at your bed (your bed stays yours), a few steps from the fight. The fi
 mend and the attempt doesn't end, so a player on their own really has three lives in one attempt. To go home instead,
 crouch in the refuge's breach.
 
+### Out of lives
+
+**The third time, nobody dies.** They drop **onto one knee where they fell**, a hand on the raised knee, shoulders going, trying
+to catch their breath, and they are out of the fight.
+
+- **The chat says so, and it stays there**, in an orange of its own: "Ana is out of lives, and down on one knee. Still standing: 3."
+- They keep their own eyes, low to the ground, and can look round and talk. They can't move, strike, use a power or fire a
+  gun. **Out of lives** stands under the boss's bar, with what there is still to hope for.
+- **Nothing can hurt them and nothing goes for them,** the boss, the brood and the island's own ground going from under them included.
+  The fight stops counting them: moves for two or more players look only at who still stands.
+- **Nobody can lift them.** No healing, revival or surge gives a life back. A rewind that undoes the death does, as it
+  always did.
+- **When the Dragon falls, everyone it put down gets up again**, with one life for Sylar.
+- Leaving the End or the game and coming back to the same attempt doesn't help: they are still out of lives.
+
+What happens once **nobody is left standing** depends on whose fight it is. It waits two and a half seconds, or up to twenty
+while somebody with a life left stands about at the refuge.
+
+**The Dragon throws you all off.** The screen goes dark for a moment, and all of you are on your knees in a line near the island's
+edge. It comes down in front of you, looks along the line, and has one thing to say: "Still breathing? Then go and do it somewhere
+else." It rears up, its wings come down once, and the wind of it takes everyone off the edge, over and down into the dark with
+the island going away above them. Then you are **home in the Overworld**, on one knee for a moment where you went into the End
+from, with your health, **everything you carried and every life back**. The Dragon's fight starts over from the beginning when you
+go back. A player who sneaks skips the film for themselves.
+
+**Sylar has you all, and it is his end.** It counts as beating him. He has everyone on their knees before him: "On your knees,
+all of you. I could get used to this." He closes a hand, and telekinesis takes all of you off the ground at once, hanging there while
+he looks along you: "So many powers in one place. Now, who do I open first?" He never picks. **The Space-Time player is gone out of
+his grip in a fold of gold, and Hiro's sword is through him.** His hold breaks, everybody else drops back onto a knee, and
+they get up and run to the one he throws. From the blade on, his death goes as it always does ([below](#his-death-and-the-black-hole)),
+seven and a half seconds later than usual.
+
+- It works though the Space-Time player was down too: that is who it is written for.
+- If nobody with Space-Time there carries a sword, whoever does and is nearest to him tears loose and rushes in with it. With no
+  sword among you he cracks by himself, and you all drop when he does.
+- Peter and Claire, if they are there, are on their knees and held with you.
+
 | Outcome | What happens | Return |
 | --- | --- | --- |
 | Full victory | The last cut leaves Hiro's sword a hilt and cracks time, his black hole takes him, saved Dragon XP is shared out, the native exit/egg/gateway finish, and participant rewards go straight into each fighter's pack. Then its inrush sweeps everyone in and it eats the End | Held until 2.0 (the console can let them go) |
+| Everyone out of lives, against the Dragon | It throws them all off the End ([above](#out-of-lives)) | Home, with everything they carried and every life; a fresh Dragon attempt |
+| Everyone out of lives, against Sylar | He lifts them all, and the blade finds him ([above](#out-of-lives)) | A win, as any other |
+| Player joins late | Eligible fighters join the live attempt; the pool grows without healing its fraction | No lockout |
 | Everyone leaves the island, or is gone more than a minute, during the Dragon | The Dragon attempt resets | A fresh Dragon attempt |
 | The same after the fall | The Sylar checkpoint remains | A fresh Sylar attempt: he is waiting for you, the Dragon's light coming back to him from the altars |
 | Restart | Temporary scenery is restored, powers and belongings are preserved, checkpoint state survives | Resume the correct stage with a fresh boss attempt |
@@ -698,16 +738,16 @@ crouch in the refuge's breach.
 
 When the Dragon falls, every fighter is credited with killing the Ender Dragon, for vanilla's Free the End and for
 other mods' goals such as Apothic World Tiers' "Slay the Ender Dragon" for the Pinnacle tier, whoever landed the last blow.
-| Player joins late | Eligible fighters join the live attempt; the pool grows without healing its fraction | No lockout |
-| A fighter's third death in the finale | No death: their power goes off in the last light (15% of the boss's health, 30 s of supercharge for allies within 48 blocks) and they wake in the Asylum ([the-asylum.md](the-asylum.md)) | Home through the Asylum's eight trials, with no power and every life back |
 
-Each player has **three lives in the finale, ever**, across every attempt and apart from the Wither's; their faces show
-under the ability tiles while they fight here.
+
+Each player has **three lives in each attempt** at the finale, apart from the Wither's (which are three, ever); their faces show
+under the ability tiles while they fight here. The Dragon and Sylar share them, but for the one life the Dragon's fall gives back to
+whoever had none.
 
 Operators have an **End: The Living Seal** entry in the admin menu: live status (phase, health and party scaling, the
 knots, whether it flies, its move and stance; against Sylar, his move, his guard, his fallen stones), and controls to wake the Dragon for the selected player (bringing them to
 the main island and summoning a fresh Dragon if the last one died), advance a phase, break its locks (the Seal, or a
-feeding knot's backfire), ground it, drop the two domes, break every tower crystal, put the selected player on a linked pillar, finish the Dragon (its fall), skip to the change, skip to him draining their armor (somebody has to be wearing a charge),
+feeding knot's backfire), ground it, drop the two domes, break every tower crystal, put the selected player on a linked pillar, put them out of lives (or get them back up), put everyone out of lives, finish the Dragon (its fall), skip to the change, skip to him draining their armor (somebody has to be wearing a charge),
 skip to Sylar's fight, finish Sylar, skip the last cut and his words, skip to the hole, bring Peter and Claire in now (`/heroesevolved end allies now`; its
 status says where each of them is), or cancel the attempt (`/heroesevolved end beat fall|change|sylar|finish|strike|hole`
 does the same). Two rows below it play one move at a time: **End: the Dragon's moves** (eighteen, and its shackles) and **End: Sylar's moves**

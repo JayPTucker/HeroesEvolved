@@ -43,12 +43,16 @@ public final class DeathRehearsal implements Rehearsal {
     private static final int GIVE_UP = 1200;
 
     private static @Nullable DeathRehearsal playing;
+    /** The other way it begins: everyone out of lives, and in his hand first (GraspGeometry). */
+    private final boolean grasping;
     private @Nullable ServerLevel end;
     private @Nullable SylarEntity sylar;
     private @Nullable LastCut cut;
     /** The hole's heart once it is open, where he was then, and whether it has the one watching. */
     private @Nullable Vec3 core, pulledFrom;
     private boolean taken;
+
+    public DeathRehearsal(boolean grasping) { this.grasping = grasping; }
 
     /** Whether {@code p} is being shown his death, up to the hole having them. */
     public static boolean showing(ServerPlayer p) { return playing != null && Cutscenes.showing(p) && LastCut.watching(p); }
@@ -89,16 +93,17 @@ public final class DeathRehearsal implements Rehearsal {
         // The fight's view first: the film reads the island's floor from it.
         cut = null;
         view(p, -1);
-        cut = LastCut.show(end, sylar, p, FLOOR);
-        view(p, -cut.before());
+        cut = LastCut.show(end, sylar, p, FLOOR, grasping);
+        view(p, -cut.before() - cut.lead());
         hand(p, new ItemStack(ModItems.HIRO_SWORD.get()));
     }
 
-    @Override public boolean tick(ServerPlayer p, int t) {
+    @Override public boolean tick(ServerPlayer p, int ticks) {
+        int t = cut == null ? ticks : ticks - cut.lead();
         if (cut == null || sylar == null || taken || !LastCut.watching(p)) return true;
         Reckoning reckoning = cut.reckoning;
         int talk = cut.talk(), age = t - cut.before(), words = -EndGeometry.WORDS_TICKS;
-        if (t % 5 == 0) view(p, age);
+        if (Math.floorMod(t, 5) == 0) view(p, age);
         if (t == LastCutGeometry.BLAST) hand(p, new ItemStack(ModItems.HIRO_SWORD_SHARDS.get()));
         if (age >= words - talk && age < EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM - 2) cut.keep();
         if (age < words - talk) { cut.tick(t); return false; }

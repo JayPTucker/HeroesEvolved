@@ -193,12 +193,12 @@ public final class AdminLayout {
                     line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
                             row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)).at(
                             begins("It drags them in", "The portal opens in front of the selected player and takes everyone going into the End.")),
-                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16)).at(
+                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(film(Cutscene.CAST_OFF)), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16, 17, 18)).at(
                             begins("The Dragon", "They are on the End's main island, and the Living Seal wakes."),
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH)), some("reveal", "", "dragon", 6, 13, 7, 8, 9, 10)).at(
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.GRASP)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
