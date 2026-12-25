@@ -155,7 +155,7 @@ public final class Fields {
         return false;
     }
     /** Whether {@code now}, the turn being taken, reaches into {@code f} from outside, and isn't somebody's who may walk in. */
-    private static boolean reachesInto(ForceField f, @Nullable Act now) {
+    static boolean reachesInto(ForceField f, @Nullable Act now) {
         for (Act act = now; act != null; act = act.outer)
             if (act.level == f.level && !f.inside(act) && !(act.who instanceof Player p && (p.isCreative() || f.passes(p)))) return true;
         return false;
@@ -208,10 +208,10 @@ public final class Fields {
             if (middle == null) middle = Vec3.atCenterOf(at);
             if (!f.shape().holds(middle)) continue;
             Act now = Act.now();
-            if (!reachesInto(f, now)) continue;
+            if (!reachesInto(f, now) && !Act.setGoing(f)) continue;
             BlockState old = level.getBlockState(at);
             if (old.is(next.getBlock())) return false;
-            if (!now.machine || !old.canBeReplaced() || next.is(BlockTags.FIRE) || !next.getFluidState().isEmpty()) return true;
+            if (now == null || !now.machine || !old.canBeReplaced() || next.is(BlockTags.FIRE) || !next.getFluidState().isEmpty()) return true;
         }
         return false;
     }
@@ -443,7 +443,14 @@ public final class Fields {
         if (across(level, at, who, !(who instanceof Player) && !BossGear.unstoppable(source))) return true;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         Entity by = source.getEntity(), what = source.getDirectEntity();
+        if (from == null && by == null && what == null && setGoing(level, at)) return true;
         return from != null && parts(level, from, at) || what != null && what.level() == level && parts(level, what.position(), at) || by != null && by.level() == level && parts(level, by.position(), at);
+    }
+
+    /** Whether what is done at {@code at}, behind somebody's wall, in nobody's turn and in nobody's name, was set going outside it. */
+    private static boolean setGoing(Level level, Vec3 at) {
+        for (ForceField f : ALL) if (f instanceof GeneratorField && f.level == level && f.shut() && f.shape().holds(at) && Act.setGoing(f)) return true;
+        return false;
     }
 
     /** Nor does an effect that does somebody no good, with or without a name to it. */
@@ -453,7 +460,7 @@ public final class Fields {
         Level level = who.level();
         if (ALL.isEmpty() || level.isClientSide || event.getEffectInstance().getEffect().value().isBeneficial()) return;
         Entity by = event.getEffectSource();
-        if (across(level, who.position(), who, !(who instanceof Player)) || by != null && by != who && by.level() == level && parts(level, by.position(), who.position())) event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        if (across(level, who.position(), who, !(who instanceof Player)) || (by == null ? setGoing(level, who.position()) : by != who && by.level() == level && parts(level, by.position(), who.position()))) event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
     }
 
     /** Nothing is called up inside by somebody outside; and what lies about is known by the side it first lay on. */
@@ -477,7 +484,7 @@ public final class Fields {
             }
             if (event.loadedFromDisk() || f instanceof StoryField && ours(e) || f.passes(e)) continue;
             Entity by = e instanceof TraceableEntity made ? made.getOwner() : null;
-            if (reachesInto(f, Act.now()) || by != null && by.level() == level && !f.shape().holds(by.position()) && !f.passes(by)) { event.setCanceled(true); return; }
+            if (reachesInto(f, Act.now()) || Act.setGoing(f) || by != null && by.level() == level && !f.shape().holds(by.position()) && !f.passes(by)) { event.setCanceled(true); return; }
         }
     }
     /** Nobody picks up what lies on the other side, wherever it has been drawn to since. */

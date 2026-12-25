@@ -88,6 +88,15 @@ public final class ClientFields {
         return e -> e.getRootVehicle() != yours && wanted.test(e);
     }
 
+    /**
+     * The server has put this player somewhere, and it knows who may be where: a scene sets them down inside, from close by, and
+     * their own game must not throw them out again as if they had walked in.
+     */
+    public static void placed() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null) for (Field f : fields) OUTSIDE.put(f.id(), f.shape().off(p.position()) >= 0);
+    }
+
     @SubscribeEvent
     public static void moved(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof LocalPlayer p) || p != Minecraft.getInstance().player || fields.isEmpty()) return;

@@ -22,12 +22,15 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.PacketUtils;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Tuple;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +55,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.forcefield.FieldGeometry.*;
@@ -337,6 +341,47 @@ public final class FieldGameTests {
                 },
                 s.wait(3),
                 () -> { h.assertTrue(!s.inside(comes[0]), "They are put back: " + s.off(comes[0])); return true; }));
+    }
+
+    /** A sword swung once outside, whose mod then digs up the land for half a minute by its own clock. */
+    @GameTest(template = "rewind_empty", batch = "force_field.going", timeoutTicks = 1200)
+    public static void whatIsSetGoingOutsideStopsAtIt(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
+        ServerPlayer swings = s.one(NewPowers.SHADE, s.out(18)), guest = s.one(NewPowers.REDSHIFT, s.at(-4, 0, 0));
+        Mob in = s.still(EntityType.HUSK, s.out(11));
+        BlockPos inside = BlockPos.containing(s.at(8, 0, 0)), outside = BlockPos.containing(s.at(18, 0, 3));
+        // (In nobody's turn, and by code that is ours only because a test has no other mod's.)
+        BooleanSupplier digs = () -> {
+            for (BlockPos p : List.of(inside, outside)) s.world.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+            s.world.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
+            s.world.setBlockAndUpdate(inside, Blocks.AIR.defaultBlockState());
+            h.assertTrue(s.world.getBlockState(outside).isAir(), "Outside it digs as it likes");
+            return s.world.getBlockState(inside).isAir();
+        };
+        s.play(List.of(
+                s::up,
+                s.wait(3),
+                () -> {
+                    h.assertTrue(digs.getAsBoolean(), "What nobody has set going is let be");
+                    Act.uses(guest, HeroesEvolved.MOD_ID);
+                    h.assertTrue(digs.getAsBoolean(), "and so is what somebody inside has");
+                    for (BlockPos p : List.of(inside, outside)) s.world.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+                    Act.uses(swings, HeroesEvolved.MOD_ID);
+                    s.world.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
+                    s.world.setBlockAndUpdate(inside, Blocks.AIR.defaultBlockState());
+                    h.assertTrue(s.world.getBlockState(outside).isAir() && s.world.getBlockState(inside).is(Blocks.STONE), "What somebody outside has set going digs up to the wall and no further");
+                    h.assertTrue(!in.hurt(s.world.damageSources().magic(), 2) && !in.addEffect(new MobEffectInstance(MobEffects.POISON, 100)), "and does nobody behind it any harm");
+                    Act.stopped();
+                    h.assertTrue(digs.getAsBoolean() && in.hurt(s.world.damageSources().magic(), 2), "When that is over, so is this");
+                    // Another mod's thing, swung as a player's own game asks for it. (A made-up player's connection does nothing with what it is sent.)
+                    var gun = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("tacz:modern_kinetic_gun"));
+                    swings.setItemInHand(InteractionHand.MAIN_HAND, gun.getDefaultInstance());
+                    CompletableFuture.runAsync(() -> PacketUtils.ensureRunningOnSameThread(new ServerboundSwingPacket(InteractionHand.MAIN_HAND), swings.connection, s.world));
+                    return true;
+                },
+                () -> Act.used(swings, "tacz") && !Act.used(guest, "tacz"),
+                () -> { Act.stopped(); return true; }));
     }
 
     /** Nobody's magnet draws anything through it, and nothing thrown at it goes through. */

@@ -19,13 +19,14 @@ public abstract class ForceFieldPayloadMixin {
 
     @ModifyVariable(method = "enqueueWork(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;", at = @At("HEAD"), argsOnly = true)
     private Runnable heroesevolved$theirTurn(Runnable work) {
-        return listener instanceof ServerGamePacketListenerImpl theirs ? () -> Act.by(theirs.player, work) : work;
+        return listener instanceof ServerGamePacketListenerImpl theirs ? () -> { Act.uses(theirs.player, work); Act.by(theirs.player, work); } : work;
     }
     @ModifyVariable(method = "enqueueWork(Ljava/util/function/Supplier;)Ljava/util/concurrent/CompletableFuture;", at = @At("HEAD"), argsOnly = true)
     private Supplier<?> heroesevolved$theirTurn(Supplier<?> work) {
         if (!(listener instanceof ServerGamePacketListenerImpl theirs)) return work;
         return () -> {
             Object[] made = {null};
+            Act.uses(theirs.player, work);
             Act.by(theirs.player, () -> made[0] = work.get());
             return made[0];
         };

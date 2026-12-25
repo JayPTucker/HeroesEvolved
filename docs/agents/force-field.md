@@ -15,7 +15,7 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
 | Whose turn it is, and where they stand | `forcefield/Act` |
 | Mixins that note a turn | `ForceFieldTurnsMixin` (entities, machines), `ForceFieldPlayerMixin`, `ForceFieldPacketMixin`, `ForceFieldPayloadMixin`, `ForceFieldBlastMixin`, `ForceFieldBlockMixin.tick`, `ForceFieldLavaMixin`; `ForceFieldLaterMixin` and `ForceFieldQueueMixin` for work put off; `IronsSpellsTurnMixin` |
 | Mixins that refuse | `ForceFieldHandsMixin` (`ServerLevel.mayInteract`), `ForceFieldFluidMixin`, `ForceFieldTurnsMixin` (`getEntities`, `destroyBlock`), `ForceFieldChunkMixin` (every block change there is), `ForceFieldBlockMixin` (hardness, drops), `CreateReachMixin` |
-| Client: being stopped by it, what their own game may do to them through it, its page | `client/ClientFields`, `gui/screen/ForceFieldScreen` |
+| Client: being stopped by it, what their own game may do to them through it, its page | `client/ClientFields`, `ForceFieldPlacedMixin`, `gui/screen/ForceFieldScreen` |
 | Drawing | `FieldArt`, `Radiance.skin` (`skin()` in `heroes_radiance.fsh`), `FieldTiles` under a shader pack |
 | Console | `FieldsAdmin` |
 | Textures and models | `tools/generate-force-field.py` |
@@ -62,14 +62,20 @@ somebody is having their turn, so the server notes whose (`Act`), one inside ano
   in its way on this side flies, and `things` stops it on its first tick too: a bomb that passed a bystander once went off inside.
 - **Known by the side it first lay on.** Items and experience are held to `lying` or `outside` from the moment they appear, so no magnet need be
   known. A body that is called up beside a wall is `outside` from then, or it could step in before its fifth tick and count as one that was always there.
+- **A weapon may only set something going.** Heaven's Final Symphony is one right click, and then its mod's own clock digs up the land for 25 seconds, in
+  nobody's turn. `Act.uses` remembers for a minute whose things a player has used and where they stood (what they hold, the mod whose key it was, a
+  spell another mod has added to Iron's Spells), and `Act.setGoing` asks whether the code that is changing a block, calling something up or doing nameless harm behind a wall is
+  that mod's. What insiders have set going is let be. It isn't asked where a mod only looks for who is near: Create's clock does that for an insider's lift too.
 - **A player is moved by their own game, not by the server.** Create's fan and arm run on both, and the server only hears where the player ended up:
   a fan outside blew whoever was inside four blocks, though the server had refused it. So `Act.during` hands a client's turns to `ClientFields`, where a
   machine or a body on the other side of a wall doesn't find *this* player (nobody else is theirs to move). Ask `Act.own(level)`, never
   `isClientSide` alone, before naming a client class: other mods have made-up levels on a server that say they are a client's.
 - **Who already stands on a machine stays on it** (`CreateReachMixin`), or a train would drop its owner in their own wall.
+- **Where the server puts a player, there they are** (`ClientFields.placed`). Their own game remembers which side they were on, and threw out again whoever a scene
+  had set down inside from close by. The server puts back whoever may not be there.
 - **What it doesn't stop,** knowingly: another mod's machinery and a few loose things of theirs (Create's arms, a cluster bomb's bomblets) are still *seen*
-  to come in, but as `foreign` they hurt, push and break nothing; work from another mod's own clock that isn't a bomb's, if it neither names an
-  attacker nor looks for anybody; anything done from another dimension; lightning out of the sky, which is nobody's; a nuke's fallout, which the mod does to each
+  to come in, but as `foreign` they hurt, push and break nothing; work from another mod's own clock that isn't a bomb's and that nobody outside has set going by
+  using something of that mod's in the last minute, if it neither names an attacker nor looks for anybody; anything done from another dimension; lightning out of the sky, which is nobody's; a nuke's fallout, which the mod does to each
   player in their own turn, wherever they stand on poisoned ground; and blocks behind the story's walls, which only the hands of players are kept off.
 - **To try it with real mods,** put their jars in the game-test run's `mods` folder and cast, fire or detonate each thing twice, the wall up and
   then down: what shows only with it down was stopped, and what shows neither way wasn't tried. Move the caster back into the

@@ -114,6 +114,7 @@
   ],
   "client": [
     "SealedClientLevelMixin",
+    "ForceFieldPlacedMixin",
     "UpsideDownMixin",
     "MismatchScreenMixin",
     "SlowedLookMixin",

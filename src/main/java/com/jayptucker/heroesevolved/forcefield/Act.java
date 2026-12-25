@@ -6,16 +6,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Whose doing whatever the server is doing right now is, and where they stood when they began it.
@@ -103,6 +109,7 @@ public final class Act {
     static void over() {
         now = null;
         if (!OWED.isEmpty()) OWED.values().removeIf(o -> o.act.level.getGameTime() > o.until);
+        if (!USED.isEmpty()) USED.values().removeIf(u -> u.act.level.getGameTime() > u.until);
     }
 
     // ------------------------------------------------------------------
@@ -144,5 +151,50 @@ public final class Act {
         owed.renew();
         return owed.act;
     }
-    static void stopped() { now = null; OWED.clear(); }
+
+    // ------------------------------------------------------------------
+    // What somebody has set going
+    // ------------------------------------------------------------------
+
+    /**
+     * A weapon of another mod's may only set something going: a sword that is swung once, and then the mod's own clock digs up the
+     * land for half a minute, in nobody's turn. So whose things somebody has lately used is remembered, and where they stood; and
+     * what that mod's own code then does behind a wall, they did ({@link #setGoing}).
+     */
+    private static final Map<Use, Used> USED = new HashMap<>();
+    private record Use(String mod, UUID who) {}
+    private record Used(Act act, long until) {}
+    /** For so many ticks, and to so many blocks from the wall. */
+    private static final int LASTS = 1200, REACHES = 420;
+
+    /** {@code p} uses whatever they hold, and a thing of the mod that {@code theirs} belongs to: a spell, or what a key of its does. */
+    public static void uses(ServerPlayer p, @Nullable Object theirs) {
+        if (!Fields.any(p.serverLevel()) || !p.server.isSameThread()) return;
+        Set<String> mods = new HashSet<>();
+        for (InteractionHand hand : InteractionHand.values()) {
+            Item held = p.getItemInHand(hand).getItem();
+            mods.add(BuiltInRegistries.ITEM.getKey(held).getNamespace());
+            mods.add(module(held.getClass()));
+        }
+        if (theirs != null) mods.add(module(theirs.getClass()));
+        mods.removeAll(OURS);
+        for (String mod : mods) uses(p, mod);
+    }
+    static void uses(ServerPlayer p, String mod) { USED.put(new Use(mod, p.getUUID()), new Used(new Act(p.serverLevel(), p.position(), p, false, null), p.serverLevel().getGameTime() + LASTS)); }
+    /** The game's own things, which do what they do at once, and ours, which ask {@link Fields} themselves. */
+    private static final Set<String> OURS = Set.of("", "minecraft", "neoforge", "java.base", HeroesEvolved.MOD_ID);
+    private static String module(Class<?> of) { String name = of.getModule().getName(); return name == null ? "" : name; }
+
+    /** Whether {@code p} has lately used something of {@code mod}'s near a wall. */
+    static boolean used(ServerPlayer p, String mod) { return USED.containsKey(new Use(mod, p.getUUID())); }
+
+    /** Whether it is nobody's turn, and what is running is a mod's own code that somebody outside {@code f} has set going. */
+    static boolean setGoing(ForceField f) {
+        if (now != null || USED.isEmpty() || !f.level.getServer().isSameThread()) return false;
+        Set<String> mods = new HashSet<>();
+        USED.forEach((use, used) -> { if (Fields.reachesInto(f, used.act) && f.shape().off(used.act.from) < REACHES) mods.add(use.mod); });
+        return !mods.isEmpty() && WHOSE.walk(frames -> frames.anyMatch(frame -> mods.contains(module(frame.getDeclaringClass()))));
+    }
+
+    static void stopped() { now = null; OWED.clear(); USED.clear(); }
 }
