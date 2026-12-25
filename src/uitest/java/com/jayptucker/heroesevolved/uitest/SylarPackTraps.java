@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
@@ -95,7 +96,7 @@ import java.util.regex.Pattern;
 
 /**
  * Everything a modpack's mods can hold, freeze or catch a creature with, tried on Sylar in his duel with the pack's real mods:
- * {@code py -3 tools/modpack-check.py "<instance>" --sylar-traps} (docs/agents/previews.md).
+ * {@code py -3 tools/modpack-check.py "<instance>" --sylar-traps} (docs/agents/servers.md).
  *
  * <p>First on husks, to learn what holds a creature at all: every item of every mod used on one ({@code interactOn}), then every
  * item with a use of its own used by the real client player from beside and from afar, every spell (Iron's Spells and its
@@ -106,7 +107,8 @@ import java.util.regex.Pattern;
  *
  * <p>Results: {@code sylar-pack-traps/results.tsv} in the game folder (written as it goes, so a crash names what did it).
  * {@code heroes.check.part=1/2} does every second one (two games side by side), {@code heroes.check.only} a pattern of ids,
- * {@code heroes.check.stages} which stages to run.</p>
+ * {@code heroes.check.stages} which stages to run; with {@code direct} among them no husk is asked first: every item, spell,
+ * amulet power and effect goes straight to him.</p>
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class SylarPackTraps {
@@ -115,6 +117,7 @@ public final class SylarPackTraps {
     private static final Pattern ONLY = Pattern.compile(System.getProperty("heroes.check.only", ".*"));
     private static final Pattern SKIP = Pattern.compile(System.getProperty("heroes.check.skip", "(?!)"));
     private static final Set<String> STAGES = Set.of(System.getProperty("heroes.check.stages", "touch,blocks,effects,items,spells,amulets,plain,sylar,others").split(","));
+    private static final boolean DIRECT = STAGES.contains("direct");
     /** Always worth trying, however many of a kind there are. */
     private static final Pattern LIKELY = Pattern.compile("trap|net(?!h)|jar|gem|cage|lasso|catch|captur|bottle|seal|soul|prison|freez|froz|ice|frost|chain|root|web|stasis|time|gravit|shrink|rope|lead_|_lead|hook|whip|wand|staff|snare|glue|quicksand|seat|chair|portal|teleport|fan|magnet|vacuum|conveyor|spike|sleep|dream|hypno|stun|paraly");
     private static final Vec3 HUSKS = new Vec3(100.5, -60, 100.5), HERE = new Vec3(300.5, -60, 0.5);
@@ -129,7 +132,7 @@ public final class SylarPackTraps {
     private static volatile boolean hold, sneak, strike;
     private static volatile String capture;
     private static boolean made;
-    private static int clientTicks, settled;
+    private static int clientTicks, settled, lost;
 
     private static Path out;
     private static ServerPlayer mara;
@@ -159,7 +162,12 @@ public final class SylarPackTraps {
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
             return;
         }
-        if (mc.player == null || mc.level == null) return;
+        if (mc.player == null || mc.level == null) {
+            // Thrown out of the world (another mod's packet, say): there is nobody left to try anything with.
+            if (running && ++lost == 200) { PreviewQuiet.report("PACK_TRAPS FAIL the player was disconnected: see now.txt and latest.log"); PreviewQuiet.quit(); }
+            return;
+        }
+        lost = 0;
         if (mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen) && !(mc.screen instanceof LevelLoadingScreen) && running) mc.setScreen(null);
         if (!running) return;
         mc.getToasts().clear();
@@ -295,15 +303,16 @@ public final class SylarPackTraps {
         List<Item> items = items();
         if (STAGES.contains("touch")) STAGE.add(() -> QUEUE.add(new Touch(items, false)));
         if (STAGES.contains("blocks")) STAGE.add(() -> { QUEUE.addAll(blocks()); line("STAGE", "blocks", String.valueOf(QUEUE.size())); });
+        if (DIRECT) STAGE.add(() -> QUEUE.add(new Begin()));
         if (STAGES.contains("effects")) STAGE.add(() -> { QUEUE.addAll(effects()); line("STAGE", "effects", String.valueOf(QUEUE.size())); });
         if (STAGES.contains("items")) STAGE.add(() -> {
             List<Item> own = own(items);
-            for (int i = 0; i < own.size(); i++) if (mine(i)) QUEUE.add(new Used(new Tool(nameOf(own.get(i)), new ItemStack(own.get(i)), 20), null));
+            for (int i = 0; i < own.size(); i++) if (mine(i)) QUEUE.add(used(new Tool(nameOf(own.get(i)), new ItemStack(own.get(i)), 20)));
             line("STAGE", "items", own.size() + " with a use of their own, " + QUEUE.size() + " here");
         });
         if (STAGES.contains("spells")) STAGE.add(() -> { QUEUE.addAll(spells(p)); line("STAGE", "spells", String.valueOf(QUEUE.size())); });
         if (STAGES.contains("amulets")) STAGE.add(() -> { QUEUE.addAll(amulets(p)); line("STAGE", "amulets", String.valueOf(QUEUE.size())); });
-        if (STAGES.contains("plain") || STAGES.contains("sylar") || STAGES.contains("others")) STAGE.add(() -> QUEUE.add(new Begin()));
+        if (!DIRECT && (STAGES.contains("plain") || STAGES.contains("sylar") || STAGES.contains("others"))) STAGE.add(() -> QUEUE.add(new Begin()));
         if (STAGES.contains("plain") && mine(0)) STAGE.add(() -> { QUEUE.add(new Plain(0)); QUEUE.add(new Plain(100_000)); });
         if (STAGES.contains("touch") && (STAGES.contains("sylar") || STAGES.contains("others"))) STAGE.add(() -> QUEUE.add(new Touch(items, true)));
         if (STAGES.contains("sylar")) STAGE.add(() -> { QUEUE.addAll(HOLDS.values()); line("STAGE", "sylar", String.valueOf(QUEUE.size())); });
@@ -313,6 +322,8 @@ public final class SylarPackTraps {
     // ------------------------------------------------------------------
     // What there is to try
     // ------------------------------------------------------------------
+
+    private static Trial used(Tool tool) { return new Used(tool, DIRECT ? "sylar" : null); }
 
     private static String nameOf(Item item) { return BuiltInRegistries.ITEM.getKey(item).toString(); }
     private static boolean foreign(ResourceLocation id) { return !Set.of("minecraft", "neoforge", "heroesevolved").contains(id.getNamespace()); }
@@ -383,7 +394,8 @@ public final class SylarPackTraps {
             if (it.isRemoved()) { seen.add(it.getHealth() > 0 && it.deathTime == 0 ? "gone" : "killed"); }
             else {
                 if (it.level() != level) seen.add("other world");
-                if (it.isPassenger() && BuiltInRegistries.ENTITY_TYPE.getKey(it.getVehicle().getType()).getNamespace().equals("heroesevolved")) { it.stopRiding(); it.setNoAi(false); }
+                // (Our own way of picking a creature up, which an item with no use of its own leaves room for: no trap of a mod's.)
+                if (!(it instanceof SylarEntity) && EntityCarryService.isBeingCarried(it)) { EntityCarryService.releaseEntity(it); it.setNoAi(false); }
                 if (it.isPassenger()) seen.add("riding " + BuiltInRegistries.ENTITY_TYPE.getKey(it.getVehicle().getType()));
                 if (it.isLeashed()) seen.add("leashed");
                 if (it.isNoAi()) seen.add("switched off");
@@ -621,9 +633,10 @@ public final class SylarPackTraps {
             if (it.isLeashed()) wrong.add("he is led");
             if (it.isNoAi()) wrong.add("he is switched off");
             if (it.isNoGravity()) wrong.add("he has no weight");
-            for (String s2 : watch.seen) if (s2.equals("other world") || s2.equals("in the item") || s2.startsWith("size")) wrong.add(s2);
+            for (String s2 : watch.seen) if (s2.equals("other world") || s2.startsWith("size")) wrong.add(s2);
+            // (A swab or a filter only writes down what kind of creature it touched. In the item and gone is caught.)
             if (watch.worst > PATIENCE) wrong.add("he stood still for " + watch.worst + " ticks");
-            for (Entity e : p.getServer().overworld().getAllEntities()) if (e instanceof SylarEntity other && other != s && !other.copy()) wrong.add("another of him stands at " + e.position());
+            for (Entity e : p.getServer().overworld().getAllEntities()) if (e instanceof SylarEntity other && other != s && !other.copy() && !other.decoy()) wrong.add("another of him stands at " + e.position());
             line(wrong.isEmpty() ? "ok" : "FAIL", id(), String.join("; ", wrong), watch.words() + error, "stepped out " + (s == null ? "?" : s.unbound().outs() - outs), "still " + watch.worst);
             if (!wrong.isEmpty()) { failed++; capture = "FAIL " + tool.id; PreviewQuiet.report("PACK_TRAPS FAIL " + tool.id + ": " + String.join("; ", wrong)); }
             clear(p, SylarDuel.running() ? SylarDuel.middle() : HERE);
@@ -663,16 +676,23 @@ public final class SylarPackTraps {
                 int level = (Integer) call(spell, "getMaxLevel"), cast = (Integer) call(spell, "getEffectiveCastTime", level, p);
                 ItemStack stack = new ItemStack(scroll);
                 call(containers, "set", stack, call(containers, "createScrollContainer", spell, level, stack));
-                out.add(new Used(new Tool(id, stack, Math.min(cast, 160) + 12, player -> {
+                out.add(used(new Tool(id, stack, Math.min(cast, 160) + 12, player -> {
                     try {
                         Object data = call(magic, "getPlayerMagicData", player);
                         call(data, "resetCastingState");
                         call(data, "setMana", 100_000F);
-                        call(call(data, "getSyncedData"), "learnSpell", spell);
                         call(call(data, "getPlayerCooldowns"), "clearCooldowns");
                     } catch (ReflectiveOperationException e) { System.out.println("PACK_TRAPS " + id + ": " + e); }
-                }, null, 110), null));
+                }, null, 110)));
             }
+            // All of them learned at once and unsent: Iron's Spells writes the set out on the network's own thread, and a spell
+            // learned meanwhile throws the player out of the world.
+            Object known = call(call(magic, "getPlayerMagicData", p), "getSyncedData");
+            for (Object spell : all) call(known, "learnSpell", spell, false);
+            out.addFirst(new Trial() {
+                @Override public String id() { return "learning the spells"; }
+                @Override public boolean tick(int t) { return t < 60; }
+            });
         } catch (ReflectiveOperationException | LinkageError e) { line("ERROR", "spells", e.toString()); e.printStackTrace(); }
         return out;
     }
@@ -693,7 +713,7 @@ public final class SylarPackTraps {
                     String id = "amulet " + BuiltInRegistries.ITEM.getKey(item).getPath() + " " + (slot + 1) + (crouched ? " crouched" : "") + " " + call(origin, "ability").getClass().getSimpleName();
                     int key = slot;
                     if (!mine(n++) || !wanted(id)) continue;
-                    out.add(new Used(new Tool(id, ItemStack.EMPTY.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.STICK) : stack, 40, player -> {
+                    out.add(used(new Tool(id, ItemStack.EMPTY.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.STICK) : stack, 40, player -> {
                         player.getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(),
                                 "curios replace necklace 0 " + player.getScoreboardName() + " with " + BuiltInRegistries.ITEM.getKey(item));
                         try { call(cooldowns, "setDisabled", player, true); call(cooldowns, "clearAll", player); } catch (ReflectiveOperationException e) { System.out.println("PACK_TRAPS " + e); }
@@ -702,7 +722,7 @@ public final class SylarPackTraps {
                         try { call(amulets, "tryActivateAbility", player, key); }
                         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
                         finally { player.setShiftKeyDown(false); }
-                    }, 100), null));
+                    }, 100)));
                 }
             }
         } catch (ReflectiveOperationException | LinkageError e) { line("ERROR", "amulets", e.toString()); e.printStackTrace(); }
@@ -821,6 +841,7 @@ public final class SylarPackTraps {
     private static List<Trial> effects() {
         List<Doing> all = new ArrayList<>();
         BuiltInRegistries.MOB_EFFECT.holders().forEach(h -> { if (!h.key().location().getNamespace().equals("heroesevolved") && wanted("effect " + h.key().location())) all.add(new Effect(h, h.key().location().toString())); });
+        if (DIRECT) { List<Trial> out = new ArrayList<>(); for (int i = 0; i < all.size(); i++) if (mine(i)) out.add(all.get(i).onHim()); return out; }
         return batches(all);
     }
 
@@ -831,8 +852,11 @@ public final class SylarPackTraps {
     private static ServerPlayer player() { return Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayer(me); }
 
     /** The duel, if it isn't running: past its talk, with no moves of his own coming. */
+    private static int began;
     private static boolean duel(ServerPlayer p) {
-        if (SylarDuel.running() && SylarDuel.sylar() != null && !SylarDuel.sylar().isRemoved()) { SylarDuel.holdOff(100_000); return true; }
+        // (He leaves by himself when the duel's time is up, so it begins again well before that.)
+        if (SylarDuel.running() && SylarDuel.sylar() != null && !SylarDuel.sylar().isRemoved() && age - began < SylarDuel.TIME_LIMIT - 1600) { SylarDuel.holdOff(100_000); return true; }
+        began = age;
         stand(p, HERE, HERE.add(0, 0, 5));
         if (mara != null) stand(mara, HERE.add(4, 0, 0), HERE);
         SylarDuel.reset();
@@ -968,22 +992,14 @@ public final class SylarPackTraps {
                 call(helper, "swapRegions", from, at.getX() - 3, at.getY() - 1, at.getZ() - 3, to, 100, 100, 100, 6, 6, 6);
             } catch (ReflectiveOperationException e) { line("ERROR", "spatial", e.toString()); }
         }));
-        all.add(new Other("Mekanism's teleporter sending him away", a -> {
-            try {
-                Class<?> tile = type("mekanism.common.tile.TileEntityTeleporter");
-                ServerLevel nether = ((ServerLevel) a[0]).getServer().getLevel(Level.NETHER);
-                Method m = Arrays.stream(tile.getDeclaredMethods()).filter(x -> x.getName().equals("teleportEntityTo")).findFirst().orElseThrow();
-                m.setAccessible(true);
-                line("NOTE", "teleporter", Arrays.toString(m.getParameterTypes()));
-                Object[] args = new Object[m.getParameterCount()];
-                for (int i = 0; i < args.length; i++) { Class<?> c = m.getParameterTypes()[i]; args[i] = c.isInstance(a[2]) ? a[2] : c.isInstance(nether) ? nether : c == Vec3.class ? new Vec3(0, 80, 0) : c == BlockPos.class ? new BlockPos(0, 80, 0) : c == float.class ? 0F : c == boolean.class ? Boolean.FALSE : null; }
-                m.invoke(null, args);
-            } catch (ReflectiveOperationException | RuntimeException e) { line("ERROR", "teleporter", e.toString()); }
-        }));
+        // (What Mekanism's teleporter and every mod's portal come down to. A teleporter needs its pair and its power first.)
+        all.add(new Other("a mod's portal sending him to the Nether", a -> PackEffects.send((Entity) a[2], nether(a), new Vec3(0, 80, 0))));
+        all.add(new Other("a mod's teleport sending him to the Nether", a -> PackEffects.teleport((Entity) a[2], nether(a), new Vec3(0, 80, 0))));
         List<Trial> out = new ArrayList<>();
         for (Doing d : all) if (wanted(d.id())) out.add(new Done(d));
         return out;
     }
+    private static ServerLevel nether(Object[] a) { return ((ServerLevel) a[0]).getServer().getLevel(Level.NETHER); }
     private static void cart(ServerLevel level, Vec3 at, EntityType<?> type) {
         Entity cart = type.create(level);
         cart.moveTo(at.x + 1.6, at.y, at.z, 0, 0);
