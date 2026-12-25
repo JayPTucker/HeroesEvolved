@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minecraft:netherite_boots"
+  },
+  "addition": {
+    "item": "heroesevolved:ballast_ingot"
+  },
+  "result": {
+    "id": "heroesevolved:ballast_boots",
+    "count": 1
+  }
+}

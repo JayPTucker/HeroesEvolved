@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.GridFieldPayload;
+import com.jayptucker.heroesevolved.ore.Polarity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -66,6 +67,9 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  * </ul>
  * Lightning that lands on a machine charges it instead ({@link #charge}).
  *
+ * <p>A Block of Polarite steadies whatever stands within {@link Polarity#STEADIES} blocks of it: no field reaches that
+ * ({@link Polarity#steady}). A single machine switched off on purpose ({@link #stall}) still goes off.
+ *
  * <p>Every drained or stalled machine passes {@link WorldMutationPolicy}, so claims and spawn protection
  * hold. Fields never place, replace or break blocks, never touch inventories, and every count is bounded.
  */
@@ -87,10 +91,13 @@ public final class GridDisruption {
         long drained;
         /** A brownout (the solar flare's storm): machines stop and wake as they were, never drained. */
         boolean gentle;
+        /** The Blocks of Polarite that hold things up inside it (ore/Polarity). */
+        final List<BlockPos> steady;
         Field(ServerLevel level, BlockPos center, int radius, long until, @Nullable ServerPlayer source) {
             this.level = level; this.center = center.immutable(); this.radius = radius; this.until = until; this.source = source;
+            this.steady = Polarity.steadying(level, center, radius);
         }
-        boolean covers(BlockPos pos) { return pos.distSqr(center) <= (double) radius * radius; }
+        boolean covers(BlockPos pos) { return pos.distSqr(center) <= (double) radius * radius && !Polarity.steady(steady, pos); }
     }
 
     /** What one pulse reached. {@code shown} is a bounded sample of machine positions for visuals. */
@@ -99,7 +106,7 @@ public final class GridDisruption {
         public int charge() { return (int) Math.min(100, drained / FE_PER_CHARGE); }
     }
 
-    private record ClientField(ResourceKey<Level> dimension, BlockPos center, int radius, long until) {}
+    private record ClientField(ResourceKey<Level> dimension, BlockPos center, int radius, long until, List<BlockPos> steady) {}
 
     private static final List<Field> FIELDS = new ArrayList<>();
     /** Single machines shut down on purpose (Electrokinesis's Kill Switch), per level, until a game time. */
@@ -146,8 +153,8 @@ public final class GridDisruption {
         if (fields.isEmpty()) return false;
         long now = level.getGameTime();
         for (ClientField field : fields)
-            if (now < field.until && field.dimension == level.dimension() && pos.distSqr(field.center) <= (double) field.radius * field.radius)
-                return true;
+            if (now < field.until && field.dimension == level.dimension() && pos.distSqr(field.center) <= (double) field.radius * field.radius
+                    && !Polarity.steady(field.steady, pos)) return true;
         return false;
     }
 
@@ -227,7 +234,7 @@ public final class GridDisruption {
                 BlockPos pos = entity.getBlockPos();
                 boolean kinetic = create && isKinetic(entity);
                 List<IEnergyStorage> storages = machines ? storages(level, pos, entity.getBlockState(), entity) : List.of();
-                if (!kinetic && storages.isEmpty()) continue;
+                if (!kinetic && storages.isEmpty() || Polarity.steady(field.steady, pos)) continue;
                 if (source != null && !WorldMutationPolicy.mayUse(source, level, pos)) continue;
                 field.machines.add(pos.immutable());
                 if (kinetic) {
@@ -275,7 +282,7 @@ public final class GridDisruption {
             if (field.machines.size() >= MAX_MACHINES) break;
             BlockPos pos = entity.getBlockPos();
             boolean kinetic = create && isKinetic(entity);
-            if (!kinetic && (!machines || storages(level, pos, entity.getBlockState(), entity).isEmpty())) continue;
+            if (!kinetic && (!machines || storages(level, pos, entity.getBlockState(), entity).isEmpty()) || Polarity.steady(field.steady, pos)) continue;
             field.machines.add(pos.immutable());
             if (kinetic) {
                 field.kinetic.add(pos.immutable());
@@ -476,7 +483,7 @@ public final class GridDisruption {
         List<ClientField> next = new ArrayList<>();
         for (ClientField field : client) if (field.until > now && field.dimension == level.dimension()) next.add(field);
         if (next.size() >= MAX_FIELDS) next.removeFirst();
-        next.add(new ClientField(level.dimension(), center.immutable(), radius, now + ticks));
+        next.add(new ClientField(level.dimension(), center.immutable(), radius, now + ticks, radius <= 0 ? List.of() : Polarity.seen(level, center, radius)));
         client = List.copyOf(next);
     }
 

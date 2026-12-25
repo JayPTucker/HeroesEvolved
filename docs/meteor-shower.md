@@ -191,16 +191,19 @@ anyone can carry the villagers out. (The Guide, written before the explosion, sa
 
 Both run on RF and a charged Corona Cell ([helixite.md](helixite.md)).
 
-- **Meteor Radar.** While stars are falling it sweeps 160 blocks round it (its dish turns). The moment a meteor sets
+- **Fallfinder** (called the Meteor Radar until 2.0). While stars are falling it sweeps 160 blocks round it (its dish turns). The moment a meteor sets
   out it sounds a siren and tells everyone within 96 blocks where it will land and how long it has; it gives a full
   redstone signal while one is inbound (wire it to doors, lamps or a bell). It hears tonight's great meteor a minute
   before it appears, before anyone knows where. It calls each meteor out once, even if you walk away and come back
   while it falls, and its Corona pays for ten minutes of sweeping however often its chunk unloads.
-- **Meteor Deflector.** A falling star that would land within 48 blocks is shot with a beam of Eclipse light as it
+- **Sky Shield** (called the Meteor Deflector until 2.0). A falling star that would land within 48 blocks is shot with a beam of Eclipse light as it
   comes within 112 blocks, while still high enough to burn up: it bursts in the sky, and nothing lands (no crater, no
-  meteorite). A great meteor coming down within 96 blocks is shot every 3 seconds it is in reach and the deflector can
-  pay; each shot is one blow, capped like any other, so a deflector helps a party but never stops a great one alone.
-  A star shot costs 12,000 RF and 4 Corona, a great shot 40,000 RF and 10 Corona.
+  meteorite). A great meteor coming down within 96 blocks is shot every 3 seconds it is in reach and the shield can
+  pay; each shot is one blow, capped like any other, so a shield helps a party but never stops a great one alone.
+  A star shot costs 12,000 RF and 4 Corona, a great shot 40,000 RF and 10 Corona. Each Range Upgrade adds 16 blocks to
+  what it guards, and it shows its dome when you use it with an empty hand.
+
+What both do in the new world, where no meteor falls, is on [new-ores.md](new-ores.md).
 
 ### What each power can do about it
 

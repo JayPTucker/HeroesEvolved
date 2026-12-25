@@ -189,6 +189,20 @@ public final class LandCheck {
     private static void ores(MinecraftServer server) {
         say("ores a chunk, old world: " + ores(server.overworld(), OLD));
         say("ores a chunk, new world: " + ores(NewWorld.world(server), NEW));
+        // The ones that only some land has, looked for where they belong (docs/new-ores.md).
+        for (String only : new String[] {"has_polarite", "has_dayglass"}) {
+            ServerLevel world = NewWorld.world(server);
+            var tag = net.minecraft.tags.TagKey.create(Registries.BIOME, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, only));
+            List<int[]> spots = new ArrayList<>();
+            for (int[] from : NEW) {
+                var found = world.findClosestBiome3d(b -> b.is(tag), new BlockPos(from[0], 90, from[1]), 2400, 64, 64);
+                if (found != null) spots.add(new int[] {found.getFirst().getX(), found.getFirst().getZ()});
+                if (spots.size() >= 4) break;
+            }
+            say("ores a chunk, " + only + " (" + spots.size() + " places): " + (spots.isEmpty() ? "none found" : ores(world, spots.toArray(int[][]::new))));
+        }
+        ServerLevel under = server.getLevel(net.minecraft.resources.ResourceKey.create(Registries.DIMENSION, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "new_nether")));
+        if (under != null) say("ores a chunk, new Nether: " + ores(under, OLD));
     }
 
     private static Map<String, String> ores(ServerLevel level, int[][] spots) {

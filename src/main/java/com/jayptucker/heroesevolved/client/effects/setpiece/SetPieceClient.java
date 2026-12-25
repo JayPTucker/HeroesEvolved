@@ -177,6 +177,15 @@ public final class SetPieceClient {
             Entity dragon = level.getEntity(payload.entity());
             ACTIVE.removeIf(a -> a.entity == payload.entity() && SealArt.calledOff(a, dragon));
         }
+        // A shield shows one bubble: a wider one takes the old one's place, and the same again stands on without growing afresh.
+        if (piece == Piece.SKY_BUBBLE) {
+            boolean same = ACTIVE.stream().anyMatch(a -> a.piece == piece && a.origin.equals(payload.origin()) && a.target.equals(payload.target()));
+            ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
+            if (same) {
+                ACTIVE.add(new Active(piece, payload.origin(), payload.target(), payload.scale(), payload.entity(), payload.seed(), level.getGameTime() - SkyArt.STANDS));
+                return;
+            }
+        }
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
                 level.getGameTime() + Math.min(payload.delay(), 200)));

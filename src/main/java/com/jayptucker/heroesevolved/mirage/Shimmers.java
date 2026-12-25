@@ -70,7 +70,7 @@ public final class Shimmers extends Reserve {
     void refresh(ServerPlayer p) {
         Pool pool = pool(p);
         pool.amount = home(p); pool.away = out(p).size();
-        if (!pool.surging && !spent(p)) pool.glow = Math.clamp(Lies.believed(p) / capacity(p), 0, 1);
+        if (!pool.surging && !spent(p) && !pool.given) pool.glow = Math.clamp(Lies.believed(p) / capacity(p), 0, 1);
         sync(p, false);
     }
 

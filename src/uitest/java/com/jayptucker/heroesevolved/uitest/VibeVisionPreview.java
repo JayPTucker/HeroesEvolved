@@ -52,6 +52,7 @@ import java.util.function.Consumer;
  * someone stepping through and coming out beside the lava they died in). {@code -Pwayback} shoots only the last two.
  * {@code -Pcramped} shoots only a vision from a nook (Trello #232): what its last line says there, a hold refused, and
  * the breach turning to the open side and coming out in a cave room beside the friend.
+ * {@code -Pvillage} shoots only a vision of a gift about to wake in a real generated village ({@link #village}).
  * Flag {@code heroes.preview.vibevision}; shots in {@code build/vibe-vision-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -150,6 +151,74 @@ public final class VibeVisionPreview {
         }
     }
 
+    private static final boolean VILLAGE = Boolean.getBoolean("heroes.preview.village");
+    /** The village found, set by the server; when the vision was asked for and when it took them ({@link #age}s). */
+    private static volatile net.minecraft.core.BlockPos found;
+    private static volatile boolean there, asked, over;
+    private static int inside = -1;
+
+    /**
+     * A vision of a gift about to wake, in a normal world's own village, found by the search the incidents use (it gives
+     * height 0: the viber used to be put in the caves under it). Says where they were stood, and photographs what they see.
+     */
+    private static void village(Minecraft mc) {
+        com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
+        if (age == 104) server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
+        // The bunker's wake-up plays on for a minute after the skip, and would take them out of the vision.
+        if (age == 1400) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.hideGui = true;
+            server(mc, p -> {
+                CryoChamberService.release(p);
+                p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.VIBE_ID).unlock(ModAbilities.VIBE_ID));
+                p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.VIBE_ID));
+                PlayerProgressionService.setPowerLevel(p, 15);
+                p.setGameMode(GameType.SURVIVAL);
+                PlayerPowerSyncService.sync(p);
+                var world = p.getServer().overworld();
+                world.setDayTime(6000);
+                var at = com.jayptucker.heroesevolved.village.VillageIncidents.find(world, net.minecraft.core.BlockPos.ZERO, 3000, p.getRandom());
+                if (at == null) { PreviewQuiet.report("FAIL village: no village found"); PreviewQuiet.quit(); return; }
+                world.getChunk(at.offset(90, 0, 0));
+                var home = world.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.offset(90, 0, 0));
+                for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) world.setChunkForced((at.getX() >> 4) + cx, (at.getZ() >> 4) + cz, true);
+                p.teleportTo(world, home.getX() + .5, home.getY(), home.getZ() + .5, 90, 0);
+                found = at;
+            });
+        }
+        if (found == null || age < 1700) return;
+        if (!asked && age % 20 == 0) server(mc, p -> {
+            if (asked || !p.onGround() || !p.serverLevel().isPositionEntityTicking(p.blockPosition())) return;
+            // As a rolled incident does it: the village is held loaded, and may be seen before anything happens there.
+            com.jayptucker.heroesevolved.village.VillageIncidents.requestAt(p.serverLevel(), found, com.jayptucker.heroesevolved.village.VillageIncidents.Kind.AWAKENING);
+            asked = VibeVisions.trigger(p);
+            PreviewQuiet.report((asked ? "PASS" : "FAIL") + " village: the search gives " + found.toShortString() + ", and a vision of it comes: " + asked);
+        });
+        if (asked) server(mc, p -> there |= VibeVisions.watching(p) && p.gameMode.getGameModeForPlayer() == VibeVisions.WATCHING);
+        if (!there) return;
+        // (The vision's own look is drawn with the HUD.)
+        if (inside < 0) { inside = age; mc.options.hideGui = false; mc.gui.getChat().clearMessages(false); }
+        switch (age - inside) {
+            case 20 -> server(mc, p -> {
+                int top = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ());
+                PreviewQuiet.report((p.getY() >= top - 1 ? "PASS" : "FAIL") + " village: they are stood at " + p.blockPosition().toShortString() + ", the surface there is " + top);
+            });
+            case 60 -> capture = "102-vision-of-an-awakening.png";
+            case 100 -> { if (mc.player != null) mc.player.turn(400, 0); }
+            case 110 -> capture = "103-vision-of-an-awakening-to-the-side.png";
+            default -> { }
+        }
+        if (age - inside > 120 && age % 20 == 0) server(mc, p -> {
+            if (over || VibeVisions.watching(p)) return;
+            over = true;
+            var exit = VibeVisions.spot(p);
+            double off = exit == null ? -1 : exit.feet().distanceTo(Vec3.atBottomCenterOf(com.jayptucker.heroesevolved.village.Villages.bell(p.serverLevel(),
+                    p.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, found))));
+            PreviewQuiet.report((off >= 0 && off < 12 ? "PASS" : "FAIL") + " village: back in their body, a held Breach comes out " + off + " blocks from the bell");
+            PreviewQuiet.quit();
+        });
+    }
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!on()) return;
         var mc = Minecraft.getInstance();
@@ -164,13 +233,14 @@ public final class VibeVisionPreview {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             mc.createWorldOpenFlows().createFreshLevel("VibeVision-" + System.currentTimeMillis(),
                     new LevelSettings("Vibe Vision Preview", GameType.CREATIVE, false, Difficulty.EASY, true, rules, WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(71L, false, false),
-                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+                    new WorldOptions(71L, VILLAGE, false),
+                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(VILLAGE ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
         }
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
+        if (VILLAGE) { village(mc); return; }
         if (age == 112 && Boolean.getBoolean("heroes.preview.wayback")) age = 579;
         if (age == 112 && Boolean.getBoolean("heroes.preview.angles")) age = 799;
         if (age == 112 && Boolean.getBoolean("heroes.preview.cramped")) age = 999;

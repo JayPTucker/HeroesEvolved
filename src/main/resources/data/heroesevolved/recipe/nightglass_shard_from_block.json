@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "heroesevolved:nightglass_block"
+    }
+  ],
+  "result": {
+    "id": "heroesevolved:nightglass_shard",
+    "count": 9
+  }
+}

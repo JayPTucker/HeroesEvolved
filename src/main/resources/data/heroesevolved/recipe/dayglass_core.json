@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS",
+    "MOM",
+    "SMS"
+  ],
+  "key": {
+    "M": {
+      "item": "heroesevolved:dayglass_shard"
+    },
+    "O": {
+      "item": "heroesevolved:overcharged_coil"
+    },
+    "S": {
+      "item": "heroesevolved:helixite_shard"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:dayglass_core",
+    "count": 1
+  }
+}
