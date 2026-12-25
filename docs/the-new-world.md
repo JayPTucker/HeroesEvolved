@@ -330,10 +330,10 @@ under the picture house then is [the story's](volume-two-chapter-one.md#no-redsh
 ## The Eclipse here
 
 This world's sun goes dark too, on a calendar of its own: first at **noon two days after the first of you lands**,
-then every ten days (`eclipse.intervalDays`). An Eclipse in one world is never seen in the other.
+then every twenty days (`eclipse.daysApart`). An Eclipse in one world is never seen in the other.
 
-- **The moon crosses the sun.** Once the sun is struck, the gold and the flare's wave go out from the middle as it is covered, until only the
-  wave's far ends stand out past a black square.
+- **The moon crosses the sun** [as it does in the old world](eclipse.md#phases). Once the sun is struck its corona is gold and ember, and the flare's wave stands
+  out on both sides of the black moon. The moon hides the wave too, so here its whole outline shows from the first touch, its face as pale as the sky.
 - **Totality gives a new power to everyone here who has none,** without fail. It's asleep, like the others: danger wakes it,
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
 - **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.

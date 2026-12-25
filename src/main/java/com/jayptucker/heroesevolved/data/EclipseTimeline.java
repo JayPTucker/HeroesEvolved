@@ -48,9 +48,22 @@ public record EclipseTimeline(long startGameTime, int approachTicks, int totalit
         return switch (phase) {
             case NONE -> time < startGameTime ? -1 : 1;
             case APPROACH -> -(1 - (float) ((time - startGameTime) / approachTicks)) * (1 - TOTALITY_DRIFT) - TOTALITY_DRIFT;
-            case TOTALITY -> (float) Mth.lerp((time - totalityStart()) / totalityTicks, -TOTALITY_DRIFT, TOTALITY_DRIFT);
+            case TOTALITY -> TOTALITY_DRIFT * across((float) ((time - totalityStart()) / totalityTicks * 2 - 1));
             case DEPARTURE -> (float) ((time - totalityEnd()) / departureTicks) * (1 - TOTALITY_DRIFT) + TOTALITY_DRIFT;
         };
+    }
+
+    /**
+     * How far through its little drift the moon is in totality, both -1 to 1. It comes in at the speed it crossed the sun at
+     * and all but stops: at one steady crawl it stopped dead as it touched the sun's edge, and the last beads hung there for
+     * half a minute. It goes out the same way.
+     */
+    private float across(float through) {
+        float steady = .4F, far = Math.abs(through);
+        // How many times faster than a steady drift it is going at either end.
+        float speed = (1 - TOTALITY_DRIFT) / Math.max(1, approachTicks) * totalityTicks / (2 * TOTALITY_DRIFT);
+        double power = Math.max(1, (speed - steady) / (1 - steady));
+        return Math.signum(through) * (float) (steady * far + (1 - steady) * Math.pow(far, power));
     }
 
     /** How much of the sun is hidden, 0 (none) to 1 (totality). */
@@ -73,13 +86,6 @@ public record EclipseTimeline(long startGameTime, int approachTicks, int totalit
         double fromEdge = Math.min(time - totalityStart(), totalityEnd() - time);
         float sweep = Mth.clamp((float) (fromEdge / UMBRA_SWEEP_TICKS), 0, 1);
         return Mth.lerp(sweep * sweep * (3 - 2 * sweep), PARTIAL_SHADOW, 1);
-    }
-
-    /** 0..1 strength of the "diamond ring" flare in the first and last seconds of totality. */
-    public float diamondRing(double time) {
-        if (phaseAt(time) != Phase.TOTALITY) return 0;
-        double fromEdge = Math.min(time - totalityStart(), totalityEnd() - time);
-        return Mth.clamp(1 - (float) (fromEdge / UMBRA_SWEEP_TICKS), 0, 1);
     }
 
     /** Fraction of the moon's offset left during totality, so it visibly drifts but never uncovers. */

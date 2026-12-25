@@ -34,8 +34,8 @@ import java.util.List;
  * Coordinates Eclipse timing, dormant-power rolls, and global announcements.
  *
  * <p>An Eclipse falls on every {@link EclipseCalendar#intervalDays() Nth} day with its peak at
- * noon. The moon slides onto the sun (approach), covers it completely (totality), then slides
- * off (departure). Dormant powers are handed out at totality, and only totality suppresses
+ * noon. The moon comes onto the sun (approach), covers it completely (totality), then goes
+ * off it (departure). Dormant powers are handed out at totality, and only totality suppresses
  * powers. The first power a world ever sees is always Space-Time Manipulation, given to one
  * player chosen at random from everyone online at that totality; every later power is random.
  *
@@ -93,6 +93,11 @@ public final class EclipseService {
             HeroesEvolved.LOGGER.info("The new world's first Eclipse comes on day {}.", eclipseData.anchorDay() + 1);
         }
         EclipseCalendar.setAnchorDay(sky, eclipseData.anchorDay());
+        if (keepNext(eclipseData, EclipseCalendar.intervalDays(), day)) {
+            EclipseCalendar.setAnchorDay(sky, eclipseData.anchorDay());
+            EclipseVisualSyncService.syncToAll(server);
+            HeroesEvolved.LOGGER.info("Eclipses come every {} days now, on from the one of day {}.", EclipseCalendar.intervalDays(), eclipseData.anchorDay() + 1);
+        }
         if (seenFor == server && comes && catchUp(sky, eclipseData, seenDayTime, dayTime)) {
             EclipseCalendar.setAnchorDay(sky, eclipseData.anchorDay());
             EclipseVisualSyncService.syncToAll(server);
@@ -130,6 +135,22 @@ public final class EclipseService {
         if (sinceFirstContact >= 0 && sinceFirstContact < planned.endGameTime()) {
             begin(server, sky, configuredTimeline(gameTime - sinceFirstContact), day);
         }
+    }
+
+    /**
+     * The days between Eclipses are {@code days} now and were something else when {@code data}'s calendar was last counted (the
+     * default went from 10 to 20, or a server set its own): the Eclipse everyone is waiting for still comes on its day,
+     * and the new count runs from that one. On an Eclipse's own day, once it has begun, it runs from today's. A world whose
+     * story has yet to set its first Eclipse has nothing to keep. Returns whether it moved the calendar.
+     */
+    public static boolean keepNext(EclipseSavedData data, int days, long today) {
+        int before = data.intervalDays();
+        data.countBy(days);
+        if (before <= 0 || before == days || data.neverEclipsed()) return false;
+        long first = data.anchorDay() == EclipseCalendar.UNANCHORED ? before - 1 : data.anchorDay();
+        // (Rounded up to a whole count, and none before the first.)
+        data.anchor(data.lastEclipseDay() == today ? today : first + Math.max(0, Math.ceilDiv(today - first, before)) * before);
+        return true;
     }
 
     /**
@@ -517,8 +538,8 @@ public final class EclipseService {
         boolean fresh = sky == EclipseSky.NEW;
 
         switch (phase) {
-            case APPROACH -> say(server, sky, Component.literal(fresh ? "The moon begins to slide across the wounded sun..."
-                    : "The moon begins to slide across the sun..."));
+            case APPROACH -> say(server, sky, Component.literal(fresh ? "The moon takes its first bite out of the wounded sun..."
+                    : "The moon takes its first bite out of the sun..."));
             case TOTALITY -> {
                 say(server, sky, Component.literal("Totality. The sun is gone, and every power " + (fresh ? "under it" : "on Earth") + " falls silent.").withStyle(ChatFormatting.DARK_AQUA));
 

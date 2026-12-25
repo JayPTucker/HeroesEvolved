@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 
 /**
  * Numbers a server can change, in the text players read. A description that names a configured number (Between
- * Seconds' 128 blocks, an Eclipse every ten days) takes it as a translation argument instead of typing it out, so a
+ * Seconds' 128 blocks, an Eclipse every twenty days) takes it as a translation argument instead of typing it out, so a
  * server that sets {@code time.fieldRadius} to 32 shows 32 on the card.
  *
  * <p>Each {@link Value} is worked out on the server, from its config and the balance table exactly as the game uses

@@ -112,7 +112,7 @@ REGISTER = book('The Chapel Register', 'Pastor E. Doyle',
     "The chapel bell is gone; men in a black truck took it for the metal. We ring a pot lid now. It carries further than you'd think.")
 
 GRACE = book('When the Sun Goes Dark', 'R. Doyle',
-    "Father called it grace. Every tenth day the sun goes out at noon, and when it comes back, sometimes one of us has been given something.",
+    "Father called it grace. Every twentieth day the sun goes out at noon, and when it comes back, sometimes one of us has been given something.",
     "The Albright girl can mend a broken bowl by holding it. The miller hears the wind before it changes. Father said gifts are for giving away.",
     "The men in suits call them assets. They came for the Albright girl in the spring and her mother hid her in our crypt for a week.",
     "I am writing this down because Father is old now. If you are gifted and you are reading this in our chapel: you are welcome here. You are not an asset.")
@@ -137,7 +137,7 @@ THE_GIRL_AT_THE_RIVER = book('The Girl at the River', 'Teo',
     "If you meet her, be kind to her. I think she has been walking a long time, and I think she remembers everyone.")
 
 STARFALL = book('Starfall Night', 'J. Pell',
-    "Every tenth night the stars fall, the night before the sun goes dark. Most burn out up high. Last night one came down in the west field.",
+    "Some nights the stars fall, and nobody can say which it will be. Most burn out up high. Last night one came down in the west field.",
     "It left a hole you could lose a cow in, still hot, and a lump of glassy green rock in the bottom that hummed when I put my hand near it.",
     "The suits came at dawn with a cart and a paper that said the field was theirs now. My grandfather's field. They dug out the rock and left the hole.",
     "My boy says next time he's getting there first. He's twelve. I told him no. I am going to be there first myself.")

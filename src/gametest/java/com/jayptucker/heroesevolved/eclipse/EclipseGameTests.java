@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
+import com.jayptucker.heroesevolved.data.EclipsePass;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
@@ -88,6 +89,70 @@ public final class EclipseGameTests {
             helper.assertTrue(EclipseCalendar.firstContactTimeOfDay(3600, 4200) == 300, "Mid-totality lands at noon");
             helper.succeed();
         } finally { EclipseCalendar.setIntervalDays(previous); EclipseCalendar.setAnchorDay(previousAnchor); }
+    }
+
+    /** The user, December 25, 2026: every twenty days. A world already waiting for one still gets it on its day, and counts twenty from there. */
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
+    public static void aWorldThatChangesItsCountKeepsTheEclipseItWaitsFor(GameTestHelper helper) {
+        helper.assertTrue(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.getDefault() == 20 && EclipseCalendar.DEFAULT_INTERVAL_DAYS == 20, "Every twenty days");
+        int previous = EclipseCalendar.intervalDays();
+        long previousAnchor = EclipseCalendar.anchorDay();
+        try {
+            // Anchored on day 4 and counted by ten: 4, 14, 24, 34.
+            helper.assertTrue(kept(17, 14, 4) == 24, "Three days after one, the next is still the one due: " + kept(17, 14, 4));
+            helper.assertTrue(kept(24, 14, 4) == 24, "On its morning it still comes today: " + kept(24, 14, 4));
+            helper.assertTrue(kept(24, 24, 4) == 24, "Once today's has begun, the count runs from today: " + kept(24, 24, 4));
+            helper.assertTrue(kept(12, 9, EclipseCalendar.UNANCHORED) == 19, "A world from before the anchor, too: " + kept(12, 9, EclipseCalendar.UNANCHORED));
+            EclipseCalendar.setIntervalDays(20);
+            EclipseCalendar.setAnchorDay(kept(17, 14, 4));
+            helper.assertTrue(EclipseCalendar.nextEclipseDay(17) == 24 && EclipseCalendar.nextEclipseDay(25) == 44 && !EclipseCalendar.isEclipseDay(34), "Then every twentieth");
+            helper.assertTrue(EclipseCalendar.moonPhase(24 * EclipseCalendar.TICKS_PER_DAY) == EclipseCalendar.NEW_MOON
+                    && EclipseCalendar.moonPhase(34 * EclipseCalendar.TICKS_PER_DAY) == 0, "New on its day and full halfway to the next");
+            EclipseSavedData fresh = new EclipseSavedData();
+            fresh.anchor(4);
+            helper.assertTrue(!EclipseService.keepNext(fresh, 20, 2) && fresh.anchorDay() == 4 && fresh.intervalDays() == 20, "A first Eclipse stays where the story put it");
+            helper.assertTrue(!EclipseService.keepNext(fresh, 20, 3) && fresh.anchorDay() == 4, "And nothing moves while nothing changes");
+            helper.succeed();
+        } finally { EclipseCalendar.setIntervalDays(previous); EclipseCalendar.setAnchorDay(previousAnchor); }
+    }
+
+    /** The anchor of a world last counted by ten, first by {@code anchor} and with its last Eclipse on {@code last}, once it counts by twenty on {@code today}. */
+    private static long kept(long today, long last, long anchor) {
+        EclipseSavedData data = new EclipseSavedData();
+        data.countBy(10);
+        data.anchor(anchor);
+        data.begin(new EclipseTimeline(0, 20, 20, 20), last);
+        EclipseService.keepNext(data, 20, today);
+        return data.anchorDay();
+    }
+
+    /** What the sky draws ({@link EclipsePass}): a bite that only grows, no sun at all through totality, and nothing that jumps. */
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
+    public static void theMoonTakesTheSunAsARealOneDoes(GameTestHelper helper) {
+        EclipseTimeline timeline = new EclipseTimeline(1000, 3600, 4200, 3600);
+        for (boolean round : new boolean[] {false, true}) {
+            String sky = round ? "round: " : "square: ";
+            helper.assertTrue(EclipsePass.at(timeline, 999, round) == EclipsePass.NONE && EclipsePass.at(EclipseTimeline.NONE, 5, round) == EclipsePass.NONE, sky + "nothing before first contact");
+            EclipsePass before = EclipsePass.at(timeline, 1000, round);
+            helper.assertTrue(before.shows() > .999F && before.z() > 1.8F, sky + "it starts at the sun's western edge with all of the sun left: " + before);
+            for (int t = 1005; t < timeline.endGameTime(); t += 5) {
+                EclipsePass now = EclipsePass.at(timeline, t, round);
+                boolean total = timeline.phaseAt(t) == Phase.TOTALITY;
+                helper.assertTrue(now.z() <= before.z() + 1e-4F, sky + "it never turns back, at " + t);
+                helper.assertTrue(total == (now.shows() == 0) || !total && now.shows() < .002F, sky + "the sun is gone for totality and only then, at " + t + ": " + now);
+                helper.assertTrue(t < timeline.totalityStart() ? now.shows() <= before.shows() : t <= timeline.totalityEnd() || now.shows() >= before.shows(), sky + "the bite only grows, then only shrinks, at " + t);
+                helper.assertTrue(Math.abs(now.corona() - before.corona()) < .12F && Math.abs(now.blaze() - before.blaze()) < .3F && Math.abs(now.dark() - before.dark()) < .1F,
+                        sky + "nothing jumps, at " + t + ": " + before + " then " + now);
+                // The moon hides every part of the sun in totality, or a sliver of it would shine on.
+                if (total && round) helper.assertTrue(Math.hypot(now.x(), now.z()) + 1 <= EclipsePass.MOON + 1e-3, sky + "covered to the edge, at " + t + ": " + now);
+                if (total && !round) helper.assertTrue(Math.max(Math.abs(now.x()), Math.abs(now.z())) + 1 <= EclipsePass.MOON + 1e-3, sky + "covered to the edge, at " + t + ": " + now);
+                before = now;
+            }
+            helper.assertTrue(before.z() < -1.8F, sky + "it leaves by the eastern edge");
+            helper.assertTrue(EclipsePass.at(timeline, timeline.totalityStart() + 1, round).blaze() > .9F
+                    && EclipsePass.at(timeline, timeline.totalityStart() + 2100, round).blaze() == 0, sky + "the last bead blazes only at the ends of totality");
+        }
+        helper.succeed();
     }
 
     /** Trello #294: the Eclipse Calendar goes only on the side of a wall, and falls with it. */
@@ -246,8 +311,6 @@ public final class EclipseGameTests {
         helper.assertTrue(timeline.phaseAt(timeline.totalityStart()) == Phase.TOTALITY
                 && timeline.coverage(timeline.totalityStart()) == 1, "Totality covers the sun completely");
         helper.assertTrue(timeline.darkness(timeline.totalityStart() + totality / 2.0) == 1, "The shadow is deepest at the peak");
-        helper.assertTrue(timeline.diamondRing(timeline.totalityStart() + 1) > 0.9F
-                && timeline.diamondRing(timeline.totalityStart() + totality / 2.0) == 0, "The diamond ring only flares at the edges of totality");
         helper.assertTrue(timeline.phaseAt(timeline.totalityEnd()) == Phase.DEPARTURE
                 && timeline.phaseAt(timeline.endGameTime()) == Phase.NONE, "The moon slides off and the Eclipse ends");
         helper.assertTrue(timeline.moonTravel(1000) < -0.99F && timeline.moonTravel(timeline.endGameTime() - 1) > 0.99F,
