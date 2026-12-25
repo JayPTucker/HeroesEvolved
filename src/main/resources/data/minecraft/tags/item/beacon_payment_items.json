@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:aerolite_ingot"
+    "heroesevolved:aerolite_ingot",
+    "heroesevolved:polarite_ingot",
+    "heroesevolved:ballast_ingot",
+    "heroesevolved:dayglass_shard",
+    "heroesevolved:nightglass_shard"
   ]
 }

@@ -9,8 +9,10 @@ import com.jayptucker.heroesevolved.admin.AdminLayout.Part;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminService;
 import com.jayptucker.heroesevolved.admin.GodModeService;
+import com.jayptucker.heroesevolved.admin.PlayerItemsMenu;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
+import com.jayptucker.heroesevolved.gui.screen.PlayerItemsScreen;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
 import com.jayptucker.heroesevolved.network.ClientAdminState;
@@ -36,7 +38,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -55,12 +59,12 @@ import java.util.function.Consumer;
  * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
  * "Go to here", the search, the question in red, and what its buttons ask the server for.
  * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
- * runs some parts alone (pages, compact, story, tools, offline, moves, powers; and jump, never by itself: it takes the player to
+ * runs some parts alone (pages, compact, story, tools, offline, moves, powers, items; and jump, never by itself: it takes the player to
  * every stop of the story, or to {@code -Pjumps=reveal:cut,town,...}, in that order, from a brand new world).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AdminPreview {
-    private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "pages,compact,story,tools,offline,moves,powers").split(","));
+    private static final Set<String> ONLY = Set.of(System.getProperty("heroes.preview.only", "pages,compact,story,tools,offline,moves,powers,items").split(","));
     /** What happens, in order: something done, a wait in ticks, or something waited for. */
     private static final List<Object> SCRIPT = new ArrayList<>();
     private record Until(String what, BooleanSupplier done) {}
@@ -130,6 +134,7 @@ public final class AdminPreview {
         if (wants("offline")) offline();
         if (wants("moves")) moves();
         if (wants("powers")) powers();
+        if (wants("items")) items();
         if (wants("jump")) jumps();
         then(PreviewQuiet::quit);
     }
@@ -607,6 +612,88 @@ public final class AdminPreview {
         then(() -> click(MC, me)); pause(8);
         photo("share-4-mine");
     }
+
+    /** Somebody else's inventory, opened from their page and taken from. With {@code -Pcurios} and slots for it, their baubles too. */
+    private static void items() {
+        String her = "Mia_B";
+        scale(2);
+        server(p -> {
+            friend(p, her);
+            var q = p.getServer().getPlayerList().getPlayer(away(her));
+            var theirs = q.getInventory();
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, new ItemStack(Items.TORCH, 32));
+            Item[] pack = {Items.DIAMOND, Items.GOLDEN_APPLE, Items.ENDER_PEARL, Items.IRON_INGOT, Items.SHULKER_BOX, Items.COOKED_BEEF, Items.REDSTONE, Items.BOOK};
+            int[] many = {23, 5, 12, 64, 1, 17, 40, 1};
+            for (int i = 0; i < pack.length; i++) theirs.setItem(9 + i * 3, new ItemStack(pack[i], many[i]));
+            theirs.setItem(0, new ItemStack(Items.NETHERITE_SWORD));
+            theirs.setItem(1, new ItemStack(Items.BOW));
+            theirs.setItem(2, new ItemStack(Items.DIAMOND_PICKAXE));
+            theirs.setItem(39, new ItemStack(Items.NETHERITE_HELMET));
+            theirs.setItem(38, new ItemStack(Items.ELYTRA));
+            theirs.setItem(36, new ItemStack(Items.DIAMOND_BOOTS));
+            theirs.setItem(40, new ItemStack(Items.TOTEM_OF_UNDYING));
+            Item[] worn = {Items.GOLD_NUGGET, Items.EMERALD, Items.NETHER_STAR, Items.HEART_OF_THE_SEA};
+            var places = com.jayptucker.heroesevolved.compat.worn.WornGear.places(q);
+            for (int i = 0; i < places.size() && i / 2 < worn.length; i += 2) places.get(i).set(new ItemStack(worn[i / 2]));
+            PreviewQuiet.report("ADMIN_ITEMS baubles: " + places.size() + " slots");
+        });
+        pause(5);
+        open(() -> AdminScreen.showPart(Side.OLD, Part.TRAVEL));
+        until("the menu, with somebody else in it", () -> has(her));
+        press(her);
+        turn(() -> AdminScreen.showPart(Side.OLD, Part.TRAVEL));
+        shot("items-1-button");
+        press("Open inventory");
+        until("their inventory", () -> MC.screen instanceof PlayerItemsScreen);
+        pause(5);
+        shot("items-2-open");
+        then(() -> { if (itemsMenu().wears()) point(itemsMenu().getSlot(PlayerItemsMenu.THEIRS + 2)); });
+        shot("items-2-bauble");
+        then(() -> { if (itemsMenu().wears()) point(itemsMenu().getSlot(PlayerItemsMenu.THEIRS + 1)); });
+        shot("items-2-empty");
+        // What the first of their pack, their helmet and their first bauble are, straight to the admin.
+        then(() -> { for (int slot : new int[] {0, 36, PlayerItemsMenu.THEIRS}) if (slot < PlayerItemsMenu.THEIRS || itemsMenu().wears()) quick(slot); });
+        pause(10);
+        shot("items-3-taken");
+        asks("ADMIN_ITEMS", "off them and on the admin, and both screens agree", p -> {
+            var q = p.getServer().getPlayerList().getPlayer(away(her));
+            boolean same = true;
+            for (int i = 0; i < p.containerMenu.slots.size(); i++) same &= ItemStack.matches(p.containerMenu.getSlot(i).getItem(), MC.player.containerMenu.getSlot(i).getItem());
+            return same && q.getInventory().countItem(Items.DIAMOND) == 0 && p.getInventory().countItem(Items.DIAMOND) == 23 && q.getInventory().getItem(39).isEmpty() && p.getInventory().countItem(Items.NETHERITE_HELMET) == 1;
+        });
+        scale(3); shot("items-4-compact"); scale(2);
+        then(() -> MC.screen.onClose());
+        pause(4);
+        test("ADMIN_ITEMS", "closed, it is back at the menu, on the same player", () -> MC.screen instanceof AdminScreen s && s.children().stream()
+                .anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b && b.active && b.getMessage().getString().equals("Open inventory")));
+        asks("ADMIN_ITEMS", "and closed on the server", p -> p.containerMenu == p.inventoryMenu);
+        // She leaves while it is open.
+        turn(() -> AdminScreen.showPart(Side.OLD, Part.TRAVEL));
+        press("Open inventory");
+        until("their inventory again", () -> MC.screen instanceof PlayerItemsScreen);
+        server(p -> p.getServer().getPlayerList().getPlayer(away(her)).setHealth(0));
+        pause(10);
+        test("ADMIN_ITEMS", "it closes when they die", () -> !(MC.screen instanceof PlayerItemsScreen));
+        shot("items-5-gone");
+    }
+    /** A photograph, and nothing more until it is taken: a slow machine draws fewer frames than it ticks. */
+    private static void shot(String name) { photo(name); until("the photograph " + name, () -> pending == null); }
+    /** The pointer over a slot. (The driver parks the real one in the corner.) */
+    private static void point(net.minecraft.world.inventory.Slot slot) {
+        var screen = (PlayerItemsScreen) MC.screen;
+        double scale = MC.getWindow().getGuiScale();
+        try {
+            for (String axis : new String[] {"xpos", "ypos"}) {
+                var at = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                at.setAccessible(true);
+                at.setDouble(MC.mouseHandler, scale * (axis.equals("xpos") ? screen.getGuiLeft() + slot.x + 8 : screen.getGuiTop() + slot.y + 8));
+            }
+        } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+    }
+    private static PlayerItemsMenu itemsMenu() { return (PlayerItemsMenu) MC.player.containerMenu; }
+    private static void quick(int slot) { MC.gameMode.handleInventoryMouseClick(itemsMenu().containerId, slot, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, MC.player); }
+
     /** The power chooser turned until it shows {@code power}. */
     private static void choose(String power) {
         then(() -> {

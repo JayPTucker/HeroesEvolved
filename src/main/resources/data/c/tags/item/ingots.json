@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "#c:ingots/lead",
-    "#c:ingots/aerolite"
+    "#c:ingots/aerolite",
+    "#c:ingots/polarite",
+    "#c:ingots/ballast"
   ]
 }

@@ -135,7 +135,7 @@ public final class AdminService {
     }
 
     private static boolean usesOperator(AdminActionPayload.Action action) {
-        return action == AdminActionPayload.Action.TELEPORT_TO || action == AdminActionPayload.Action.BRING_HERE;
+        return action == AdminActionPayload.Action.TELEPORT_TO || action == AdminActionPayload.Action.BRING_HERE || action == AdminActionPayload.Action.OPEN_INVENTORY;
     }
 
     /**
@@ -277,6 +277,7 @@ public final class AdminService {
             case GIVE_POWER -> "Give " + powerName(argument) + " (awake" + (value == 1 ? ", shared)" : ")");
             case GIVE_DORMANT_POWER -> "Give " + powerName(argument) + " (dormant" + (value == 1 ? ", shared)" : ")");
             case MOVE_POWER -> "Move their power";
+            case OPEN_INVENTORY -> "Open inventory";
             case REMOVE_POWER -> "Remove power";
             case AWAKEN -> "Awaken";
             case SET_LEVEL -> "Set Level " + value;
@@ -511,6 +512,7 @@ public final class AdminService {
                 admin.teleportTo(target.serverLevel(), target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
                 yield "Teleported to " + name + ".";
             }
+            case OPEN_INVENTORY -> admin == null ? "That needs an operator in the world." : PlayerItemsMenu.open(admin, target);
             case SKIP_TO_POD -> switch (com.jayptucker.heroesevolved.story.prologue.PrologueService.toPods(server)) {
                 case JUMPED -> "The Last Day skips ahead: everyone is sealed in their cryopods.";
                 case QUEUED -> "The city is still being built: the Last Day will start at the cryopods.";

@@ -5,7 +5,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,13 +36,18 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
- * A screenless machine of ours (the Meteor Radar, the Meteor Deflector): an RF battery any mod's cable fills, one Corona
- * Cell you seat by using it on the block (the old one comes back), {@link #ACTIVE} while it works (its live
- * animation), and a status line when used with an empty hand. Its cell drops when it is broken.
+ * A screenless machine of ours (the Fallfinder, {@link MeteorRadar}; the Sky Shield, {@link MeteorDeflector}): an RF battery any
+ * mod's cable fills, one Corona Cell you seat by using it on the block (the old one comes back), up to {@link #UPGRADES}
+ * Range Upgrades fitted the same way, {@link #ACTIVE} while it works (its live animation), and a status line when used with an
+ * empty hand. Its cell and its upgrades drop when it is broken.
  */
 public final class CellMachine {
     private CellMachine() {}
 
+    /** The most Range Upgrades one takes. */
+    public static final int UPGRADES = 3;
+    /** How often one left showing what it covers shows it again, in ticks: a little before the last one has faded. */
+    private static final int PREVIEWS = 140;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     /** The block. */
@@ -65,12 +72,33 @@ public final class CellMachine {
         @Override
         public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> t) {
             if (level.isClientSide || t != type.get()) return null;
-            return (lvl, pos, st, be) -> ((Entity) be).serverTick((ServerLevel) lvl, pos, st);
+            return (lvl, pos, st, be) -> {
+                Entity machine = (Entity) be;
+                machine.serverTick((ServerLevel) lvl, pos, st);
+                if (machine.previewing && lvl.getGameTime() - machine.shown >= PREVIEWS) {
+                    machine.shown = lvl.getGameTime();
+                    machine.show((ServerLevel) lvl, pos);
+                }
+            };
         }
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                   InteractionHand hand, BlockHitResult hit) {
+            if (stack.is(ModItems.DAMPENER_RANGE_UPGRADE.get()) && level.getBlockEntity(pos) instanceof Entity machine) {
+                if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+                if (!level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
+                if (!machine.fitUpgrade()) {
+                    player.displayClientMessage(Component.translatable("block.heroesevolved.machine.upgrades_full", UPGRADES).withStyle(ChatFormatting.GRAY), true);
+                    return ItemInteractionResult.CONSUME;
+                }
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.2F);
+                player.displayClientMessage(Component.translatable("block.heroesevolved.machine.upgraded", machine.upgrades(), UPGRADES, machine.reach())
+                        .withStyle(ChatFormatting.AQUA), true);
+                machine.show((ServerLevel) level, pos);
+                return ItemInteractionResult.CONSUME;
+            }
             if (!CoronaCellItem.is(stack) || !(level.getBlockEntity(pos) instanceof Entity machine))
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
@@ -86,14 +114,20 @@ public final class CellMachine {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (!(level.getBlockEntity(pos) instanceof Entity machine)) return InteractionResult.PASS;
-            if (!level.isClientSide) player.displayClientMessage(machine.status(), true);
+            if (level instanceof ServerLevel server) {
+                player.displayClientMessage(machine.status(), true);
+                machine.show(server, pos);
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
         @Override
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-            if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof Entity machine && !machine.cell().isEmpty())
-                Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, machine.swapCell(ItemStack.EMPTY));
+            if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof Entity machine) {
+                if (!machine.cell().isEmpty()) Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, machine.swapCell(ItemStack.EMPTY));
+                if (machine.upgrades() > 0) Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5,
+                        new ItemStack(ModItems.DAMPENER_RANGE_UPGRADE.get(), machine.upgrades()));
+            }
             super.onRemove(state, level, pos, newState, moved);
         }
 
@@ -105,6 +139,9 @@ public final class CellMachine {
         protected final MachinePower.Spec spec;
         protected final MachinePower.Battery battery;
         private ItemStack cell = ItemStack.EMPTY;
+        private int upgrades;
+        private boolean previewing;
+        private long shown = -1000;
 
         protected Entity(BlockEntityType<?> type, BlockPos pos, BlockState state, MachinePower.Spec spec) {
             super(type, pos, state);
@@ -122,6 +159,37 @@ public final class CellMachine {
             setChanged();
             return old;
         }
+
+        /** Range Upgrades fitted, 0 to {@link #UPGRADES}. */
+        public int upgrades() { return upgrades; }
+
+        /** Fits one more Range Upgrade; false if it holds all it can. */
+        public boolean fitUpgrade() {
+            if (upgrades >= UPGRADES) return false;
+            setUpgrades(upgrades + 1);
+            return true;
+        }
+
+        /** Whether it is left showing what it covers, for everyone near. */
+        public boolean previewing() { return previewing; }
+
+        public void setPreviewing(boolean on) {
+            previewing = on;
+            shown = -1000;
+            setChanged();
+        }
+
+        public void setUpgrades(int fitted) {
+            upgrades = Math.clamp(fitted, 0, UPGRADES);
+            setChanged();
+            if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+
+        /** How far it reaches, in blocks, with the upgrades it has. */
+        public abstract int reach();
+
+        /** Shows everyone near how far that is, if it is a distance worth drawing. */
+        protected void show(ServerLevel level, BlockPos pos) {}
 
         @Override public void stock() {
             battery.set(battery.getMaxEnergyStored());
@@ -155,7 +223,7 @@ public final class CellMachine {
             if (state.getValue(ACTIVE) != active) level.setBlock(pos, state.setValue(ACTIVE, active), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
         }
 
-        /** "Meteor Radar: sweeping · 32,000 / 48,000 RF · Corona 80 / 100". */
+        /** "Fallfinder: sweeping 160 blocks · 32,000 / 48,000 RF · Corona 80 / 100". */
         public Component status() {
             NumberFormat n = NumberFormat.getIntegerInstance(Locale.ROOT);
             Component corona = CoronaCellItem.is(cell)
@@ -170,13 +238,26 @@ public final class CellMachine {
             super.saveAdditional(tag, registries);
             battery.save(tag);
             if (!cell.isEmpty()) tag.put("Cell", cell.save(registries));
+            if (upgrades > 0) tag.putInt("Upgrades", upgrades);
+            tag.putBoolean("Previewing", previewing);
         }
+
+        /** Each client knows how far it reaches ({@link MeteorDeflector#over}). */
+        @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+            CompoundTag tag = new CompoundTag();
+            tag.putInt("Upgrades", upgrades);
+            return tag;
+        }
+
+        @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 
         @Override
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             battery.load(tag);
             cell = tag.contains("Cell") ? ItemStack.parseOptional(registries, tag.getCompound("Cell")) : ItemStack.EMPTY;
+            upgrades = Math.clamp(tag.getInt("Upgrades"), 0, UPGRADES);
+            previewing = tag.getBoolean("Previewing");
         }
     }
 }

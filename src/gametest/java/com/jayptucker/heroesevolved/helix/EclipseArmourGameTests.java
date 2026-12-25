@@ -86,7 +86,7 @@ public final class EclipseArmourGameTests {
             menu.input().setItem(2, new ItemStack(Items.NETHER_STAR));
             ItemStack made = menu.result();
             var protection = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
-            h.assertTrue(made.is(HelixItems.ECLIPSE_CUIRASS.get()), "Four plates over a netherite chestplate: an Eclipse Cuirass (" + made + ")");
+            h.assertTrue(made.is(HelixItems.ECLIPSE_CUIRASS.get()), "Four plates over a netherite chestplate: an Eclipse Chestplate (" + made + ")");
             h.assertTrue(made.getEnchantmentLevel(protection) == 4 && made.getDamageValue() == 50,
                     "It keeps the chestplate's Protection IV and its wear: " + made.getEnchantments() + ", " + made.getDamageValue());
             h.assertTrue(EclipseArmour.charge(made) == 0, "It comes out dormant");

@@ -33,7 +33,9 @@ public final class MachinePower {
 
     /** A spin: 20 s at 40 RF/t (16,000 RF) and 5 Corona, so a full cell spins 20 samples. */
     public static final Spec CENTRIFUGE = new Spec(64_000, 2_000, 40, 5, 0);
-    /** A brew: 20 s at 30 RF/t (12,000 RF) and 5 Corona. */
+    /** A raw metal spun into two ingots: 5 s at the same 40 RF/t (4,000 RF) and 1 Corona, so a full cell does 100. */
+    public static final Spec METALS = new Spec(64_000, 2_000, 40, 1, 0);
+    /** A brew: 20 s at 30 RF/t (12,000 RF) and 5 Corona. An ore growing: 5 minutes of the same (180,000 RF). */
     public static final Spec SYNTHESIS = new Spec(48_000, 2_000, 30, 5, 0);
     /** A suit piece: 3 s of pressing at 200 RF/t (12,000 RF) and 3 Corona. */
     public static final Spec FABRICATOR = new Spec(48_000, 4_000, 200, 3, 0);

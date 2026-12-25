@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BBB",
+    "BGB",
+    " G "
+  ],
+  "key": {
+    "B": {
+      "item": "heroesevolved:ballast_ingot"
+    },
+    "G": {
+      "item": "heroesevolved:girder"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:ballast_hammer",
+    "count": 1
+  }
+}

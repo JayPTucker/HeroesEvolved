@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.town;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
+import com.jayptucker.heroesevolved.ore.OreTrade;
 import com.jayptucker.heroesevolved.reborn.OldPeter;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.structure.Blueprint;
@@ -83,7 +84,7 @@ public final class Shops {
         HARDWARE("hardware store", "tools, glass and ammunition", VillagerProfession.TOOLSMITH), PHARMACY("pharmacy", "medicine", VillagerProfession.CLERIC),
         BUTCHER("butcher's", "meat", VillagerProfession.BUTCHER), TAILOR("tailor's", "clothes and cloth", VillagerProfession.SHEPHERD),
         POST("post office", "maps, radios and paper", VillagerProfession.CARTOGRAPHER), HOTEL("hotel", "bedding and a breakfast", VillagerProfession.NITWIT),
-        DINER("diner", "a hot meal", VillagerProfession.BUTCHER), GARAGE("garage", "rails, carts and parts", VillagerProfession.WEAPONSMITH);
+        DINER("diner", "a hot meal", VillagerProfession.BUTCHER), GARAGE("garage", "rails, carts, parts and ore", VillagerProfession.WEAPONSMITH);
         public final String title, sells;
         final VillagerProfession clothes;
         Trade(String title, String sells, VillagerProfession clothes) { this.title = title; this.sells = sells; this.clothes = clothes; }
@@ -244,7 +245,10 @@ public final class Shops {
         var data = who.getPersistentData();
         if (who.isTrading() || data.contains(STOCKED) && data.getLong(STOCKED) == today) return;
         data.putLong(STOCKED, today);
-        who.setOffers(goods(level, trade, Growth.mood(level, v), level.random));
+        MerchantOffers goods = goods(level, trade, Growth.mood(level, v), level.random);
+        // The garage deals in this world's ores too: what it gives for each is this town's own price.
+        if (trade == Trade.GARAGE) goods.addAll(OreTrade.offers(level, v.bell()));
+        who.setOffers(goods);
     }
 
     /** {@code p} looks at what {@code who} has. A friend of the town pays less. */

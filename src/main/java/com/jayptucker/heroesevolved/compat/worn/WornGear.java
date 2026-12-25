@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -16,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -24,12 +27,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * What a player wears beyond vanilla's slots: Curios and Accessories ("baubles"), a Traveler's Backpack on the back, and
  * the backpacks Backpacked equips (up to its {@code maxEquipable}, kept in its own synced data, not the inventory).
  * The Company takes all of it with the rest of a captured player's gear ({@code capture/Capture}) and gives it back from
  * the same slots, and Rewind puts back what was worn at the moment it returns to ({@link #snapshot}, {@link #restore}).
+ * An admin who opens somebody's inventory sees the Curios and Accessories slots one by one ({@link #places}).
  * None of these mods is needed: each is reached by reflection, every call is caught, and a mod whose
  * API has changed is marked broken and skipped (its gear then stays on the player rather than being lost).
  */
@@ -46,6 +51,95 @@ public final class WornGear {
         if (!accessoriesBroken && ModList.get().isLoaded("accessories")) try { boxes.addAll(accessories(p)); } catch (Throwable t) { accessoriesBroken = broke("Accessories", t); }
         for (Container box : boxes) for (int i = 0; i < box.getContainerSize(); i++) if (!box.getItem(i).isEmpty()) out.add(box.getItem(i));
         return out;
+    }
+
+    /**
+     * A kind of slot one of those mods has, for whoever draws it.
+     *
+     * @param id   the mod and its own name for it, "curios:ring"
+     * @param name the translation key the mod names it by
+     * @param icon what the mod draws in it while it is empty, or null
+     */
+    public record Kind(String id, String name, @Nullable ResourceLocation icon) {}
+
+    /**
+     * One slot {@code p} has in Curios or Accessories, live: what is in it now, not a copy.
+     *
+     * @param kind  its {@link Kind#id}
+     * @param looks whether it only changes how they look (a cosmetic slot)
+     * @param fits  whether the mod lets them wear this there
+     */
+    public record Place(String kind, boolean looks, Container box, int slot, Predicate<ItemStack> fits) {
+        public ItemStack get() { return box.getItem(slot); }
+        public void set(ItemStack stack) { box.setItem(slot, stack); box.setChanged(); }
+    }
+
+    /**
+     * Every Curios and Accessories slot {@code p} has now, those only for looks last. A slot the mod itself hides is
+     * here only while something is in it. (Slots come and go with what is worn, so ask again rather than keep the list.)
+     */
+    public static List<Place> places(Player p) {
+        List<Place> out = new ArrayList<>(), looks = new ArrayList<>();
+        if (!curiosBroken && ModList.get().isLoaded("curios")) try {
+            for (var e : curioSlots(p).entrySet()) {
+                Object stacks = e.getValue();
+                boolean shown = (Boolean) stacks.getClass().getMethod("isVisible").invoke(stacks), dresses = (Boolean) stacks.getClass().getMethod("hasCosmetic").invoke(stacks);
+                add(out, "curios:" + e.getKey(), false, shown, (IItemHandlerModifiable) stacks.getClass().getMethod("getStacks").invoke(stacks));
+                add(looks, "curios:" + e.getKey(), true, shown && dresses, (IItemHandlerModifiable) stacks.getClass().getMethod("getCosmeticStacks").invoke(stacks));
+            }
+        } catch (Throwable t) { curiosBroken = broke("Curios", t); }
+        if (!accessoriesBroken && ModList.get().isLoaded("accessories")) try {
+            for (var e : accessorySlots(p).entrySet()) {
+                Object container = e.getValue();
+                for (boolean only : new boolean[] {false, true}) {
+                    if (!(container.getClass().getMethod(only ? "getCosmeticAccessories" : "getAccessories").invoke(container) instanceof Container box)) continue;
+                    for (int i = 0; i < box.getContainerSize(); i++) {
+                        int slot = i;
+                        (only ? looks : out).add(new Place("accessories:" + e.getKey(), only, box, slot, stack -> accessoryFits(container, slot, stack)));
+                    }
+                }
+            }
+        } catch (Throwable t) { accessoriesBroken = broke("Accessories", t); }
+        out.addAll(looks);
+        return out;
+    }
+
+    private static void add(List<Place> out, String kind, boolean looks, boolean shown, IItemHandlerModifiable items) {
+        for (int i = 0; i < items.getSlots(); i++) {
+            int slot = i;
+            if (shown || !items.getStackInSlot(i).isEmpty()) out.add(new Place(kind, looks, new HandlerBox(items), slot, stack -> items.isItemValid(slot, stack)));
+        }
+    }
+
+    /** Every kind of slot those mods could give {@code p}, whether or not they have one now. */
+    public static List<Kind> kinds(Player p) {
+        List<Kind> out = new ArrayList<>();
+        if (!curiosBroken && ModList.get().isLoaded("curios")) try {
+            Map<?, ?> types = Map.of();
+            try { types = (Map<?, ?>) Class.forName(CURIOS + "CuriosApi").getMethod("getPlayerSlots", Player.class).invoke(null, p); } catch (Throwable ignored) {}
+            for (Object id : curioSlots(p).keySet()) out.add(new Kind("curios:" + id, "curios.identifier." + id, icon(CURIOS + "type.ISlotType", "getIcon", types.get(id))));
+        } catch (Throwable t) { curiosBroken = broke("Curios", t); }
+        if (!accessoriesBroken && ModList.get().isLoaded("accessories")) try {
+            for (var e : accessorySlots(p).entrySet()) {
+                Object type = null;
+                try { type = Class.forName(ACCESSORIES + "AccessoriesContainer").getMethod("slotType").invoke(e.getValue()); } catch (Throwable ignored) {}
+                out.add(new Kind("accessories:" + e.getKey(), "accessories.slot." + e.getKey().replace(':', '.'), icon(ACCESSORIES + "slot.SlotType", "icon", type)));
+            }
+        } catch (Throwable t) { accessoriesBroken = broke("Accessories", t); }
+        return out;
+    }
+
+    /** A slot type's picture. Only a drawing hangs on it, so a mod that has changed it isn't marked broken for that. */
+    private static @Nullable ResourceLocation icon(String type, String getter, @Nullable Object slot) {
+        try { return slot == null ? null : (ResourceLocation) Class.forName(type).getMethod(getter).invoke(slot); }
+        catch (Throwable t) { return null; }
+    }
+
+    private static boolean accessoryFits(Object container, int slot, ItemStack stack) {
+        try {
+            Object at = Class.forName(ACCESSORIES + "AccessoriesContainer").getMethod("createReference", int.class).invoke(container, slot);
+            return (Boolean) Class.forName(ACCESSORIES + "AccessoriesAPI").getMethod("canInsertIntoSlot", ItemStack.class, Class.forName(ACCESSORIES + "slot.SlotReference")).invoke(null, stack, at);
+        } catch (Throwable t) { return false; }
     }
 
     /** Takes everything worn in other mods' slots off {@code p}, as a list to hand to {@link #give}. */
@@ -276,17 +370,23 @@ public final class WornGear {
     // Curios: CuriosApi.getCuriosInventory(entity) -> Optional<ICuriosItemHandler>; getCurios() -> Map<String, ICurioStacksHandler>
     // ------------------------------------------------------------------
 
-    private static List<Container> curios(Player p) throws Exception {
-        Class<?> api = Class.forName("top.theillusivec4.curios.api.CuriosApi");
+    private static final String CURIOS = "top.theillusivec4.curios.api.";
+
+    /** Their slots by name, in a fixed order: each an {@code ICurioStacksHandler}. */
+    private static Map<String, Object> curioSlots(Player p) throws Exception {
+        Class<?> api = Class.forName(CURIOS + "CuriosApi");
         Object opt = api.getMethod("getCuriosInventory", net.minecraft.world.entity.LivingEntity.class).invoke(null, p);
-        List<Container> out = new ArrayList<>();
-        if (!(opt instanceof Optional<?> o) || o.isEmpty()) return out;
+        if (!(opt instanceof Optional<?> o) || o.isEmpty()) return Map.of();
         Object handler = o.get();
-        Map<?, ?> slots = (Map<?, ?>) handler.getClass().getMethod("getCurios").invoke(handler);
-        for (Object stacks : new java.util.TreeMap<>(stringKeys(slots)).values()) {
+        return new java.util.TreeMap<>(stringKeys((Map<?, ?>) handler.getClass().getMethod("getCurios").invoke(handler)));
+    }
+
+    private static List<Container> curios(Player p) throws Exception {
+        List<Container> out = new ArrayList<>();
+        for (Object stacks : curioSlots(p).values()) {
             for (String getter : new String[] {"getStacks", "getCosmeticStacks"}) {
                 Object items = stacks.getClass().getMethod(getter).invoke(stacks);
-                out.add(new HandlerBox(items));
+                out.add(new HandlerBox((IItemHandlerModifiable) items));
             }
         }
         return out;
@@ -296,13 +396,18 @@ public final class WornGear {
     // Accessories: AccessoriesCapability.get(entity) -> getContainers() -> Map<String, AccessoriesContainer>
     // ------------------------------------------------------------------
 
-    private static List<Container> accessories(Player p) throws Exception {
-        Class<?> cap = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
+    private static final String ACCESSORIES = "io.wispforest.accessories.api.";
+
+    /** Their slots by name, in a fixed order: each an {@code AccessoriesContainer}. */
+    private static Map<String, Object> accessorySlots(Player p) throws Exception {
+        Class<?> cap = Class.forName(ACCESSORIES + "AccessoriesCapability");
         Object capability = cap.getMethod("get", net.minecraft.world.entity.LivingEntity.class).invoke(null, p);
+        return capability == null ? Map.of() : new java.util.TreeMap<>(stringKeys((Map<?, ?>) cap.getMethod("getContainers").invoke(capability)));
+    }
+
+    private static List<Container> accessories(Player p) throws Exception {
         List<Container> out = new ArrayList<>();
-        if (capability == null) return out;
-        Map<?, ?> containers = (Map<?, ?>) cap.getMethod("getContainers").invoke(capability);
-        for (Object container : new java.util.TreeMap<>(stringKeys(containers)).values()) {
+        for (Object container : accessorySlots(p).values()) {
             for (String getter : new String[] {"getAccessories", "getCosmeticAccessories"}) {
                 Object items = container.getClass().getMethod(getter).invoke(container);
                 if (items instanceof Container c) out.add(c);
@@ -430,24 +535,17 @@ public final class WornGear {
         return out;
     }
 
-    /** A Curios stacks handler (an {@code IItemHandlerModifiable}) as a vanilla container. */
-    private record HandlerBox(Object handler) implements Container {
-        private Object call(String name, Object... args) {
-            try {
-                for (Method m : handler.getClass().getMethods())
-                    if (m.getName().equals(name) && m.getParameterCount() == args.length) return m.invoke(handler, args);
-            } catch (Exception e) { throw new IllegalStateException(e); }
-            throw new IllegalStateException("no " + name);
-        }
-        @Override public int getContainerSize() { return (Integer) call("getSlots"); }
+    /** A Curios stacks handler as a vanilla container. */
+    private record HandlerBox(IItemHandlerModifiable handler) implements Container {
+        @Override public int getContainerSize() { return handler.getSlots(); }
         @Override public boolean isEmpty() {
             for (int i = 0; i < getContainerSize(); i++) if (!getItem(i).isEmpty()) return false;
             return true;
         }
-        @Override public ItemStack getItem(int slot) { return (ItemStack) call("getStackInSlot", slot); }
+        @Override public ItemStack getItem(int slot) { return handler.getStackInSlot(slot); }
         @Override public ItemStack removeItem(int slot, int amount) { ItemStack s = getItem(slot).copy(); setItem(slot, ItemStack.EMPTY); return s; }
         @Override public ItemStack removeItemNoUpdate(int slot) { return removeItem(slot, 64); }
-        @Override public void setItem(int slot, ItemStack stack) { call("setStackInSlot", slot, stack); }
+        @Override public void setItem(int slot, ItemStack stack) { handler.setStackInSlot(slot, stack); }
         @Override public void setChanged() {}
         @Override public boolean stillValid(Player player) { return true; }
         @Override public void clearContent() { for (int i = 0; i < getContainerSize(); i++) setItem(i, ItemStack.EMPTY); }

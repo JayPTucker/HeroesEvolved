@@ -161,7 +161,7 @@ public final class LabScreens {
             int brew = menu.brewTime();
             if (brew > 0) {
                 graphics.blit(TEXTURE, left + LIT_X, top + LIT_Y, LIT_U, LIT_V, LIT_W, LIT_H);
-                float done = 1 - brew / (float) SynthesisStationBlockEntity.BREW_TICKS;
+                float done = 1 - brew / (float) menu.total();
                 int height = Mth.clamp(Mth.ceil(COLUMN_H * done), 1, COLUMN_H);
                 int floor = top + COLUMN_Y + COLUMN_H;
                 graphics.blit(TEXTURE, left + COLUMN_X, floor - height, COLUMN_U, COLUMN_V + COLUMN_H - height, COLUMN_W, height);

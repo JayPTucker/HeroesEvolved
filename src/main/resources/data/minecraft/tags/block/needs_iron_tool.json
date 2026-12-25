@@ -9,6 +9,10 @@
     "heroesevolved:helixite_block",
     "heroesevolved:eclipsed_helixite",
     "heroesevolved:meteor_radar",
-    "heroesevolved:meteor_deflector"
+    "heroesevolved:meteor_deflector",
+    "heroesevolved:polarite_ore",
+    "heroesevolved:dayglass_ore",
+    "heroesevolved:nightglass_ore",
+    "heroesevolved:polarite_block"
   ]
 }

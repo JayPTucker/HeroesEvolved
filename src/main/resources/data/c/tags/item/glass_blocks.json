@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:leaded_glass"
+    "heroesevolved:leaded_glass",
+    "heroesevolved:one_way_glass",
+    "heroesevolved:dayglass_block",
+    "heroesevolved:nightglass_block"
   ]
 }

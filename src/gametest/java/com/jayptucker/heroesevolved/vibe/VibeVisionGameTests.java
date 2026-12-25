@@ -615,6 +615,47 @@ public final class VibeVisionGameTests {
         }, p));
     }
 
+    /**
+     * The user, December 25, 2026: "when they get visions of a power awakening for villagers, they get put underground". The
+     * game's search gives a village at height 0, far under its houses. Here that is a cave in a hill, with its bell on top.
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.village", timeoutTicks = 60, skyAccess = true)
+    public static void aVillageAboutToBeInTroubleIsSeenFromItsBellAndNeverFromTheCavesUnderIt(GameTestHelper h) {
+        VibeVisions.clear();
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = player(h, "vibe-village", 15, 5, 40);
+        List<BlockPos> hill = new ArrayList<>();
+        for (int x = 0; x <= 11; x++) for (int y = 2; y <= 6; y++) for (int z = 0; z <= 11; z++) hill.add(h.absolutePos(new BlockPos(x, y, z)));
+        // (Seven blocks from the bell toward the viber is still on the hill, short of the test's own walls.)
+        BlockPos bell = h.absolutePos(new BlockPos(5, 7, 3)), found = h.absolutePos(new BlockPos(5, 2, 5));
+        Runnable flatten = () -> {
+            level.setBlock(bell, Blocks.AIR.defaultBlockState(), 2);
+            for (BlockPos at : hill) level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+        };
+        guarded(() -> {
+            try {
+                for (BlockPos at : hill) level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+                for (int x = 1; x <= 10; x++) for (int y = 2; y <= 4; y++) for (int z = 1; z <= 10; z++)
+                    level.setBlockAndUpdate(h.absolutePos(new BlockPos(x, y, z)), Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
+                h.assertTrue(BreachGround.standable(level, found), "The place the search gives is a cave they could be stood in");
+                VibeVisions.foresee(level, found, VillageIncidents.Kind.AWAKENING);
+                h.assertTrue(VibeVisions.trigger(p) && VibeVisions.kind(p) == VibeVisions.Kind.FUTURE, "They see a gift about to wake there");
+            } catch (RuntimeException | AssertionError failure) { flatten.run(); throw failure; }
+        }, p);
+        h.runAfterDelay(VibeVisions.FLICKER + 2, () -> done(h, () -> {
+            try {
+                h.assertTrue(VibeVisions.inside(p), "The viber is shown the village");
+                h.assertTrue(p.getBlockY() == bell.getY() && BreachGround.standable(level, p.blockPosition()), "On the ground by its bell, not under it: "
+                        + p.position() + " for a bell at " + bell);
+                h.assertFalse(VibeVisions.underground(level, p.getEyePosition()), "With the sky over them");
+            } finally {
+                VibeVisions.clear();
+                flatten.run();
+            }
+        }, p));
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.vision.crash", timeoutTicks = 20)
     public static void aViberLeftInAVisionByACrashWakesInTheirBody(GameTestHelper h) {
         ServerPlayer p = player(h, "vibe-crash", 15, 5, 1);

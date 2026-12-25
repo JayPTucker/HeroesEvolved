@@ -744,7 +744,7 @@ public enum Piece {
     // Helixite and the Eclipse (helix/EclipseCharging), drawn by HelixArt. HELIX_CORONA: the corona pouring down a column
     // into a Block of Helixite under the open sky (re-sent each second while it soaks; origin the block's top, scale
     // how far it has soaked, 0 to 1). HELIX_ECLIPSED: the moment it turns, its seams snapping white-gold.
-    // HELIX_BEAM: the Meteor Deflector's shot, origin the lens, target the meteor (scale 1.5 for a great meteor).
+    // HELIX_BEAM: the Sky Shield's shot at a meteor, origin the lens, target the meteor (scale 1.5 for a great meteor).
     HELIX_CORONA(24), HELIX_ECLIPSED(30), HELIX_BEAM(14),
     // The Eclipse armour (helix/EclipseArmour), drawn by HelixArt, all bound to the wearer; the seed is the piece's slot
     // (0 helm .. 3 sabatons) plus 4 times where the light comes from (0 the eclipsed sun, 1 a Corona Cell, 2 lightning).
@@ -1195,7 +1195,16 @@ public enum Piece {
     // until TIME_WELL_SHUT, the same two places: scale how far it throws, or under 1 if it only goes out.
     TIME_WELL(com.jayptucker.heroesevolved.time.SingularityService.LIFETIME + 4), TIME_WELL_SHUT(26),
     // TIME_DIAL: the marks behind somebody who has this power and isn't a player (time/MobSeconds), scale how many, told again at each change.
-    TIME_DIAL(260);
+    TIME_DIAL(260),
+    // The Sky Shield's dome (helix/MeteorDeflector, drawn by SkyArt), origin its lens, target the lens moved out as far as the dome
+    // stands. SKY_BUBBLE: how much it covers, shown when it is set down, used or widened. SKY_HOLDS: the sun's heat running off it.
+    SKY_BUBBLE(200), SKY_HOLDS(90),
+    // A Launch Pad throwing somebody (ore/LaunchPadBlock, drawn by SkyArt): origin the pad, target a block the way it throws, scale how many
+    // pads there were in the row.
+    PAD_THROW(16),
+    // A flask breaking (ore/Flasks, drawn by FlaskArt): origin where, target its reach away, scale 1 + which of the four it was. Each holds as
+    // long as its Kind says.
+    FLASK(220);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

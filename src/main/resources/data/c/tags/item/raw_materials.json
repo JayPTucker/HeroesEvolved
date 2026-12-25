@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "#c:raw_materials/lead",
-    "#c:raw_materials/aerolite"
+    "#c:raw_materials/aerolite",
+    "#c:raw_materials/polarite",
+    "#c:raw_materials/ballast"
   ]
 }

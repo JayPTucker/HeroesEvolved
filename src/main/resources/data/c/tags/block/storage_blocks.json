@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "#c:storage_blocks/aerolite"
+    "#c:storage_blocks/aerolite",
+    "#c:storage_blocks/polarite",
+    "#c:storage_blocks/ballast",
+    "#c:storage_blocks/lead",
+    "#c:storage_blocks/dayglass",
+    "#c:storage_blocks/nightglass"
   ]
 }

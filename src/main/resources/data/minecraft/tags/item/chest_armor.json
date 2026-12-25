@@ -4,6 +4,10 @@
     "heroesevolved:radiation_coat",
     "heroesevolved:velocity_suit",
     "heroesevolved:eclipse_cuirass",
-    "heroesevolved:aerolite_chestplate"
+    "heroesevolved:aerolite_chestplate",
+    "heroesevolved:polarite_chestplate",
+    "heroesevolved:dayglass_chestplate",
+    "heroesevolved:nightglass_chestplate",
+    "heroesevolved:ballast_chestplate"
   ]
 }
