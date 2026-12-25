@@ -85,6 +85,8 @@ public final class ShipGameTests {
                     return true;
                 },
                 s.wait(3),
+                // (Seen, and whole: Peter can be asked about it.)
+                () -> QuestWalls.puzzling(s.server),
                 () -> {
                     h.assertTrue(s.off() > Ship.KEEP - .1, "Untorn, both of them are too: " + s.off());
                     h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) != null, "but at a wall like this they can, at any Level");
@@ -95,6 +97,7 @@ public final class ShipGameTests {
                 },
                 () -> QuestWalls.SHIP.torn(s.server),
                 s.wait(20),
+                () -> { h.assertTrue(!QuestWalls.puzzling(s.server), "Torn, there is nothing to ask Peter about it"); return true; },
                 () -> { h.assertTrue(TrueBlue.match(s.aurora, s.sunborn) == null, "Torn, there is nothing to teach them it"); TrueBlue.stop(s.aurora); s.aurora.setPos(near); return true; },
                 s.wait(3),
                 () -> {
