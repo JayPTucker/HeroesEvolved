@@ -132,7 +132,8 @@ cover more than `CROWDED` of the page. So a new power:
 - **says how big its art is.** Its `Look` needs a case in `extent()` (how far a node's picture reaches from its middle),
   in `clear()` (half the width of a branch's art, which names stand clear of) and, if its middle isn't round, `heart()`.
 - **never writes words itself,** and draws from `places()`, `ring(k)`, `rx` and `ry`, never from fixed distances: nodes
-  on one ring move apart for bigger names, and rings sit at `.235 + .145k`.
+  on one ring move apart for bigger names, and rings sit at `.235 + .145k`. A branch of more than six rings (six
+  different Levels) has them closer together, so art on one reads a node's own distance, `Place.radius()`, not `ring(k)`.
 - **may have three branches or four.** With three (south, east, west) the middle moves up.
 - **passes the check:** `-Pevery -Ppower=<power>` photographs the page at four window sizes and fails on any word that
   touches something ([previews.md](previews.md)). Then look at the photographs: a name can be clear of everything and

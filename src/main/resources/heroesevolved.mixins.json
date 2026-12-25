@@ -124,6 +124,7 @@
     "CreateSkyFrameMixin",
     "VoiceGroupHudMixin",
     "UltimineHudMixin",
+    "CameraViewfinderMixin",
     "SteelHeartsMixin",
     "ColorfulHeartsMaxMixin",
     "ColorfulHeartsDrawMixin",
