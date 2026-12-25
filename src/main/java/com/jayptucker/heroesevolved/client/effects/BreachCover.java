@@ -43,15 +43,18 @@ public final class BreachCover {
     private static double beganAt = -1000, meltAt = -1000;
     private static @Nullable ClientLevel left;
     private static boolean on;
+    /** Through a real door (vibe/Doorway): no breach's rings go past. */
+    private static boolean doorway;
 
     private BreachCover() {}
 
     private static double now() { return net.minecraft.Util.getMillis() / 50.0; }
 
     /** Their eye has met a door into another world. */
-    public static void begin() {
+    public static void begin(boolean door) {
         if (on || !fresh || kept == null) return;
         on = true;
+        doorway = door;
         beganAt = now(); meltAt = -1000;
         left = Minecraft.getInstance().level;
     }
@@ -109,7 +112,7 @@ public final class BreachCover {
         BufferUploader.drawWithShader(quad.buildOrThrow());
         // The door's own rings, sliding out past the eye.
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 3 && !doorway; i++) {
             double k = (age * .055 + i / 3.0) % 1;
             ring(at, w, h, (float) (.35 + k * .75), (float) (.42 * Math.sin(k * Math.PI)) * alpha, i % 2 == 0 ? 0x7FE8E0 : 0x4F7BFF, age);
         }

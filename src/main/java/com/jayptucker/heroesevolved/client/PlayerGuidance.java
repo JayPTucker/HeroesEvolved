@@ -128,7 +128,7 @@ public final class PlayerGuidance {
                 FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT),
                 walks && ClientSeams.all().stream().anyMatch(s -> s.land == mc.player.getId()),
                 walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.BrokenBlade.LEVEL
-                        && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get())),
+                        && mc.player.getInventory().contains(com.jayptucker.heroesevolved.worldwalking.Hilt::is),
                 ownNotes(mc)));
     }
 

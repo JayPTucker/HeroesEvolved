@@ -138,6 +138,9 @@ public final class BrokenBlade {
         }
     }
 
+    /** The hilt is wanted for something else: the pieces leave it for the body at once. */
+    static void home(ServerPlayer p) { if (drawn(p)) { stopMoves(p); Casts.start(new Back(p, 4)); } }
+
     /** The steel is in the body again, whatever it was doing. */
     private static void drop(ServerPlayer p) {
         if (DRAWN_NOW.remove(p.getUUID()) == null) return;

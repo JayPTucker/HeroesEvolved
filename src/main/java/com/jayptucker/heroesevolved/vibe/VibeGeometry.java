@@ -222,17 +222,25 @@ public final class VibeGeometry {
 
     /** Segment crossing against the same ellipse the viewer sees. Coordinates refer to the entity's centre. */
     public static Vec3 crossing(Vec3 from, Vec3 to, Vec3 center, Vec3 normal, double width, double height) {
+        return crossing(from, to, center, normal, width, height, false);
+    }
+
+    /** The same against a square opening, a door's ({@link Doorway}), when {@code square}. */
+    public static Vec3 crossing(Vec3 from, Vec3 to, Vec3 center, Vec3 normal, double width, double height, boolean square) {
         double start = from.subtract(center).dot(normal), end = to.subtract(center).dot(normal);
         if (start == end || start * end > 0) return null;
         Vec3 point = from.lerp(to, start / (start - end));
-        return inside(point.subtract(center), normal, width, height) ? point : null;
+        return inside(point.subtract(center), normal, width, height, square) ? point : null;
     }
 
     /** Whether an offset falls inside the opening when projected onto its plane. */
-    public static boolean inside(Vec3 offset, Vec3 normal, double width, double height) {
+    public static boolean inside(Vec3 offset, Vec3 normal, double width, double height) { return inside(offset, normal, width, height, false); }
+
+    /** The same for a square opening when {@code square}. */
+    public static boolean inside(Vec3 offset, Vec3 normal, double width, double height, boolean square) {
         Vec3 across = side(normal), up = across.cross(normal).normalize();
         double x = offset.dot(across) / width, y = offset.dot(up) / height;
-        return x * x + y * y <= 1;
+        return square ? Math.abs(x) <= 1 && Math.abs(y) <= 1 : x * x + y * y <= 1;
     }
 
     static void privatePiece(ServerPlayer player, Piece piece, Vec3 at, Vec3 to, float scale, int entity, int delay) {
