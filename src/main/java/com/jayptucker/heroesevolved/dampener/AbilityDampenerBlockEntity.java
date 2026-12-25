@@ -3,18 +3,27 @@ package com.jayptucker.heroesevolved.dampener;
 import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.GuardMachine;
+import com.jayptucker.heroesevolved.helix.GuardMenu;
 import com.jayptucker.heroesevolved.helix.MachinePower;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -40,7 +49,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * <p>The field is only live while the block entity ticks: an EMP that stalls it (or drains it) drops the field that
  * same tick, because {@link #live()} asks when it last paid.
  */
-public final class AbilityDampenerBlockEntity extends BlockEntity implements MachinePower.Stocked {
+public final class AbilityDampenerBlockEntity extends BlockEntity implements MachinePower.Stocked, GuardMachine, MenuProvider {
     private final Battery energy = new Battery();
     private int radius = DampenerGeometry.DEFAULT_RADIUS;
     private boolean enabled = true;
@@ -83,7 +92,7 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     }
 
     /** Sets how many upgrades are fitted, resizing the battery and keeping the radius one it offers. */
-    private void setUpgrades(int count) {
+    @Override public void setUpgrades(int count) {
         upgrades = DampenerGeometry.upgrades(count);
         energy.resize(capacity());
         radius = DampenerGeometry.valid(radius, upgrades);
@@ -168,6 +177,46 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         setChanged();
         return enabled;
     }
+
+    // ------------------------------------------------------------------
+    // Its screen
+    // ------------------------------------------------------------------
+
+    /** On its screen: what a tick of the field costs in hundreds of RF, Corona a minute, whether redstone holds it off, and which ring its radius is. */
+    @Override public ContainerData watched() {
+        return (GuardMenu.Reading) i -> switch (i) {
+            case GuardMenu.ENERGY -> (int) (1000L * stored() / capacity());
+            case GuardMenu.WAITING -> MachinePower.code(!enabled || coronaLeft > 0 && stored() >= DampenerGeometry.upkeep(radius) ? null
+                    : !CoronaCellItem.is(cell) ? "no_cell" : coronaLeft <= 0 && CoronaCellItem.charge(cell) < DampenerGeometry.corona(radius) ? "cell_spent"
+                    : stored() < DampenerGeometry.upkeep(radius) ? "no_power" : null);
+            case GuardMenu.WORKING -> live() ? 1 : 0;
+            case GuardMenu.REACH -> radius;
+            case GuardMenu.SWITCH -> enabled ? 1 : 0;
+            case GuardMenu.OWN -> DampenerGeometry.upkeep(radius) / 100;
+            case GuardMenu.OWN + 1 -> DampenerGeometry.corona(radius);
+            case GuardMenu.OWN + 2 -> level != null && level.hasNeighborSignal(worldPosition) ? 1 : 0;
+            case GuardMenu.OWN + 3 -> DampenerGeometry.step(radius);
+            default -> 0;
+        };
+    }
+
+    @Override public boolean pressed(Player player, int button) {
+        if (company) return false;
+        int[] radii = DampenerGeometry.radii(upgrades);
+        int at = DampenerGeometry.step(radius);
+        switch (button) {
+            case GuardMenu.TOGGLE -> toggle();
+            case GuardMenu.LESS -> radius = radii[Math.max(0, at - 1)];
+            case GuardMenu.MORE -> radius = radii[Math.min(radii.length - 1, at + 1)];
+            default -> { return false; }
+        }
+        setChanged();
+        return true;
+    }
+
+    @Override public Component getDisplayName() { return getBlockState().getBlock().getName(); }
+
+    @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new GuardMenu(ModMenus.ABILITY_DAMPENER, id, inventory, this); }
 
     // ------------------------------------------------------------------
     // Ticking (server only; an EMP's stall skips this)

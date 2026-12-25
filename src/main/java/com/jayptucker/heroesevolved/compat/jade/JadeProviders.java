@@ -7,10 +7,19 @@ import com.jayptucker.heroesevolved.forcefield.FieldGeometry;
 import com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity;
 import com.jayptucker.heroesevolved.formula.CentrifugeBlockEntity;
 import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
+import com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.GuardMachine;
+import com.jayptucker.heroesevolved.helix.GuardMenu;
+import com.jayptucker.heroesevolved.helix.MachinePower;
+import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock;
+import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.EntityAccessor;
@@ -236,7 +245,51 @@ final class JadeProviders {
         @Override public ResourceLocation getUid() { return UID; }
     }
 
-    /** The Centrifuge's spin and the Synthesis Station's brew, as Jade's progress bar. */
+    /** Any machine of ours that runs on a Corona Cell: how much is left in it, or what the machine waits for. Jade draws the RF bar itself. */
+    enum Cell implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("corona_cell");
+
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            try {
+                BlockEntity machine = accessor.getBlockEntity();
+                if (machine == null) machine = CryoChamberBlock.pod(accessor.getLevel(), accessor.getBlockState(), accessor.getPosition());
+                ItemStack cell;
+                String waiting = null;
+                switch (machine) {
+                    case SuitFabricatorBlockEntity bench -> { cell = bench.cell(); if (bench.pattern() != null) waiting = bench.waiting(); }
+                    case CentrifugeBlockEntity centrifuge -> { cell = centrifuge.getItem(CentrifugeBlockEntity.CELL); waiting = centrifuge.waiting(); }
+                    case SynthesisStationBlockEntity station -> { cell = station.getItem(SynthesisStationBlockEntity.CELL); waiting = station.waiting(); }
+                    case GuardMachine guard -> { cell = guard.cell(); waiting = MachinePower.reason(guard.watched().get(GuardMenu.WAITING)); }
+                    case CryoChamberBlockEntity pod -> {
+                        cell = pod.cell();
+                        // (Nobody has set the bunkers' own pods up for healing, so they ask for nothing.)
+                        if (!cell.isEmpty() || pod.energy().getEnergyStored() > 0) waiting = pod.waiting();
+                    }
+                    case null, default -> { return; }
+                }
+                if (CoronaCellItem.is(cell)) data.putInt("corona", CoronaCellItem.charge(cell));
+                if (waiting != null) data.putString("waiting", waiting);
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("corona cell data", t);
+            }
+        }
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            try {
+                CompoundTag data = accessor.getServerData();
+                if (data.contains("corona")) tooltip.add(Component.translatable("gui.heroesevolved.machine.corona", data.getInt("corona"), CoronaCellItem.MAX).withStyle(ChatFormatting.GRAY));
+                if (data.contains("waiting")) tooltip.add(Component.translatable("gui.heroesevolved.machine." + data.getString("waiting")).withStyle(ChatFormatting.GOLD));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("corona cell tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /** The Centrifuge's spin, the Synthesis Station's brew and the Suit Fabricator's press, as Jade's progress bar. */
     enum LabProgress implements IServerExtensionProvider<CompoundTag>, IClientExtensionProvider<CompoundTag, ProgressView> {
         INSTANCE;
 
@@ -246,7 +299,8 @@ final class JadeProviders {
             try {
                 Object target = accessor instanceof BlockAccessor block ? block.getBlockEntity() : accessor.getTarget();
                 float done = target instanceof CentrifugeBlockEntity centrifuge ? centrifuge.spun()
-                        : target instanceof SynthesisStationBlockEntity station ? station.brewed() : 0;
+                        : target instanceof SynthesisStationBlockEntity station ? station.brewed()
+                        : target instanceof SuitFabricatorBlockEntity bench ? bench.pressed() : 0;
                 return done <= 0 ? List.of() : List.of(new ViewGroup<>(List.of(ProgressView.create(done))));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("lab progress", t);
