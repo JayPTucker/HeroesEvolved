@@ -506,6 +506,7 @@ End and his Collection.
 | --- | --- |
 | **An item from another mod** (a jar, a net, a soul gem, a stasis chamber, a lead, a root, a boat) | It never takes. He sees everything as machinery, and a brass cage closes round him, comes apart in his hand, and he steps out of it to **somebody else**, and leaves whoever tried it alone for 8 seconds. Alone with him, he steps out well away from you |
 | **Walling him in** with blocks, or digging him a hole | A second or two, then the same. Your blocks stay where you put them |
+| **Blinding him** with another mod's item, or standing him in one of its fences or fluids | Blinded, he walks as well as ever. Where his feet can't set out, he steps out after a second or two |
 | **Trying it again** | He throws you. A ring closes under your feet first (0.9 s): walk off it and nothing happens. He may do it the first time too, and always does the second. The throw itself does no damage; how you land is up to you |
 | **Stopped time** (Freeze, a touch that takes a second, Between Seconds held on Sylar, a Stasis Seal) | It has him for **one second**. Then the clock round him cracks and he walks in your stopped time, straight at you. After that nothing of time's catches him for 8 seconds |
 | **Slowed time** (Between Seconds, Slow Light, a speedster's perception) | The same: one second, then he moves at his own pace in it |
