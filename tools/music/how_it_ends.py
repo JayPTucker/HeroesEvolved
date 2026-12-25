@@ -67,7 +67,7 @@ SPACE, STRUCK, FALLING = G(84.0), G(91.5), G(104.4)
 # go, faster and faster; there is one; he looks at the sword, sighs, and says his two lines.
 THROWN_BACK = [u / 20 for u in (608, 647, 678, 701, 716, 726, 733, 739, 743, 747, 751)]
 GOES = [u / 20 for u in (596, 640, 672, 696, 712, 723, 731, 737, 742, 746, 750, 754)]
-TALKING, ALL, FEWER, ONE, LOOKS, SIGHS, ONLY, DAMN = (37.8, 39.7, 41.3), 42.8, 44.6, 46.3, 47.0, 47.9, 49.0, 52.5
+TALKING, ALL, FEWER, ONE, LOOKS, SIGHS, ONLY, DAMN, REWIND = (37.8, 39.7, 41.3), 42.8, 44.6, 46.3, 47.0, 47.9, 49.0, 52.5, 54.6
 LENGTH = FALLING + 9.0                                                         # its last chord dies away under the fall's first bars
 
 
@@ -579,7 +579,7 @@ CALLS = [
     (late(225.11), [("D4", .32), ("E4", 2.0), ("D4", 1.7)], .22, "far"),
 ]
 # Behind them, one note from nothing and back, so slow that nobody hears it begin: (when, note, seconds, how hard).
-SWELLS = [(M.at(3, 1), "A4", 8.5, .5), (M.at(5, 2), "F4", 8.0, .55), (STOP - .6, "A4", 6.5, .5)]
+SWELLS = [(M.at(3, 1), "A4", 8.5, .5), (M.at(5, 2), "F4", 8.0, .55), (STOP - .6, "A4", 3.8, .5)]
 
 
 def singer():
@@ -720,7 +720,7 @@ DESK = {
     "drums": (-23.0, 26, (1800, -1), .30, .16, .9),
     "cymbal": (-29.0, 300, (6000, 0), .35, .15, 1.0),
 }
-SCORE = desk.Score("how_it_ends", LENGTH, PLAYED, DESK)
+SCORE = desk.Score("how_it_ends", LENGTH, PLAYED, DESK, wordless=[(GOES[0], REWIND)])   # (the user: "no wails during the timelapse of him going back")
 
 
 def finish(x):
