@@ -447,6 +447,37 @@ body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps
   before him and the whole throw behind; failing that, the way with the most room (the exit portal's bedrock pillar
   stopped one throw at 1.6 blocks).
 
+### Out of lives in the End, and everyone down (December 24, 2026)
+
+The user: out of lives in the End fight means down on one knee catching their breath, said in chat in a colour of its own. Everyone
+down against the Dragon: it throws them all off the End, home. Everyone down against Sylar: he lifts them all, and the Space-Time
+player's stab ends it. Player page: [the-living-seal.md](../../../../docs/the-living-seal.md), "Out of lives".
+
+- **"Is this player down?" is asked of the lives, not of a flag** (`endgame/Spent.down`: in the fight's party, on its level, during the
+  Dragon or Sylar, with no life left). So a life given back by the console, a rewind or the Dragon's fall (`secondWind`, `owed`) lifts
+  them by itself, and somebody who logs out and in is still down. `Spent.tick` only makes the world agree with that answer: it puts
+  them on their mark, sends the pose again every second, and gets them up.
+- **Down is one more reason in the questions that already exist.** `Downed` (no moving, powers, guns or hands),
+  `EndBattle.fighters()` (nobody aims at them, no shared move counts them), `LivingIncomingDamageEvent` and
+  `LivingChangeTargetEvent` at HIGHEST. No boss move had to learn about it.
+- **The fight turns on them once, from one place** (`EndBattle.tick` with `Spent.grace`): 50 ticks with nobody standing, 400 while
+  somebody with a life left is at the refuge, never while someone is on their way back from a death.
+- **Both outcomes are the films that already existed, begun differently.** The Dragon's (`CastOff`, `CastOffGeometry`,
+  `client/hole/CastOffFilm`) is its greeting run backwards on the same reel: `Plunge.stands` and `comes` for where it lands, its Gale for the
+  blow. Sylar's is a lead before the last cut: `LastCut.grasping` starts the same clock at `-GraspGeometry.GRASP`, so everything
+  from the blade on is untouched and nobody has to be put anywhere again. `u = t + GRASP` counts the lead from 0.
+- **Whoever is lifted stays where they are for the server.** `GraspGeometry.at(held, t, drops)` is the one place that says how high each one
+  hangs and when they come down; `GraspLens` draws them there, `Grasp` poses them, `LastCut.lifted` excuses them from flight checks.
+  The server's own positions never leave the ground, so nothing has to be undone when the film is skipped, cut short or someone leaves.
+- **The letterbox goes under the dialogue box.** `LastCutFilm.bars` drew at the usual priority and covered every word Sylar said (found in the first
+  photographs of the grasp, but as old as the film). A film's bars are `EventPriority.HIGH`, as `MomentFilm`'s are.
+- **A camera under someone falling falls with them.** Hung still under the island, the lens saw specks and then nothing: two blocks a tick is
+  fast. It hangs five blocks under them and goes down as they do, and the island going away is the movement.
+- **Peter and Claire kneel and hang with everyone** (`Reckoning.held`, `StoryActorEntity.Pose.SNARED`), so the ending's own cast is where the cut
+  expects it.
+- Check it: `tools/spent-preview.init.gradle` (`-Pspent=knee,castoff,grasp,company`), tests `endgame/SpentGameTests`. The console has
+  **Out of lives, or back up** and **Everyone out of lives**, and both films play by themselves on its Story page.
+
 ### "Stop time!", and nobody fights the hole alike (December 23, 2026)
 
 The user: "Peter would shout to the space-time user after his powers are taken, saying to stop time as claire begins to fly
@@ -1207,8 +1238,9 @@ sees: [sylar.md](../../../../docs/sylar.md), "What can hold him". Code: `story/s
 
 ## Lives, the last light and the Asylum: reusable patterns (December 2026, Trello #257)
 
-Each player has three lives against the Wither and three in the finale, ever (`combat/BossLives`, a `Lost` attachment
-copied on death); the third cancels the death, sets off the last light (`Piece.LAST_LIGHT`, `LastLightArt`: 15% of the
+Each player has three lives against the Wither, ever, and three in each attempt at the finale (`combat/BossLives`, a `Lost`
+attachment copied on death). In the finale the third leaves them on one knee ("Out of lives in the End", below). Against the
+Wither the third cancels the death, sets off the last light (`Piece.LAST_LIGHT`, `LastLightArt`: 15% of the
 boss, a 30 s `Amplification.lastLight` for allies) and admits them to the Asylum (`asylum/Asylum`, its own dimension:
 eight seeded trials in a wing drawn by `tools/draft-asylum.py`, home through the light with `PowerWipe.unmake`).
 Player page: [the-asylum.md](../../../../docs/the-asylum.md).

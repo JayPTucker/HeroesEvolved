@@ -124,7 +124,9 @@ public final class StoryActorEntity extends PathfinderMob {
          * him like it); CLENCH shuts it harder as he throws a line at him; STRAIN is both hands on it as it is torn open.
          * BLOWN is either of them thrown by the wave, onto their back, up on their elbows, and onto one knee, looking up.
          */
-        SEIZE, GRASP, CLENCH, STRAIN, BLOWN
+        SEIZE, GRASP, CLENCH, STRAIN, BLOWN,
+        /** In Sylar's hand with everyone else (endgame/GraspGeometry): hung by the ribs off the ground, dragging at what isn't there. */
+        SNARED
     }
 
     private Vec3 walkTarget;

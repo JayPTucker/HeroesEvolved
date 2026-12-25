@@ -527,5 +527,8 @@ public enum ArmPose {
     /** True Blue (combo/TrueBlueMotion, client/TrueBluePoses), Aurora and Sunborn together: a hand held out to the other
      *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
      *  one; and thrown apart after. */
-    BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF
+    BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF,
+    /** Out of lives in the End (endgame/SpentMotion, client/CutPoses): down on one knee, a fist on the ground, catching their
+     *  breath (held); up off it again; and hung in the air in Sylar's hold (held). */
+    END_SPENT, END_SPENT_UP, END_HUNG
 }

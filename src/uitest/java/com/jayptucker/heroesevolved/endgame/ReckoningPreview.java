@@ -206,7 +206,7 @@ public final class ReckoningPreview {
     }
 
     /** Another player in the End, as WayBackPreview makes one: listed, announced, on an embedded channel. */
-    private static ServerPlayer friend(ServerPlayer host, String name, net.minecraft.resources.ResourceLocation power) {
+    static ServerPlayer friend(ServerPlayer host, String name, net.minecraft.resources.ResourceLocation power) {
         var fake = new net.neoforged.neoforge.common.util.FakePlayer(host.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
         try {
             var channel = net.minecraft.network.Connection.class.getDeclaredField("channel");
