@@ -291,7 +291,9 @@ public final class SealGeometry {
         /** Brood Spew, cast in the air or on the ground. */
         BROOD(28, 8, true), GALE(22, 8, false), SNATCH(24, 8, true), MAELSTROM(30, 10, true),
         // The rebuild of December 22, 2026.
-        SWEEP(30, 10, false), UNDERTOW(18, 10, true);
+        SWEEP(30, 10, false), UNDERTOW(18, 10, true),
+        /** Spire Swoop: low over the top of a pillar somebody is on (SpireGeometry, December 24, 2026). */
+        SWOOP(30, 10, true);
         public final int windup, rest;
         public final boolean air;
         Move(int windup, int rest, boolean air) { this.windup = windup; this.rest = rest; this.air = air; }
@@ -299,7 +301,7 @@ public final class SealGeometry {
     }
     /** How long after its windup a move's hit lands: the mark fills over windup plus this. */
     public static int travel(Move move) {
-        return switch (move) { case RIFTDIVE -> DIVE_APPROACH; case DESCENT -> LAND_DROP; case STARFALL -> SHARD_FLIGHT; case LEAP -> LEAP_TICKS; case SNATCH -> SNATCH_APPROACH; case UNDERTOW -> UNDER_PLUNGE; case MAELSTROM -> MAEL_CIRCLE; default -> 0; };
+        return switch (move) { case RIFTDIVE -> DIVE_APPROACH; case SWOOP -> SpireGeometry.SWOOP_APPROACH; case DESCENT -> LAND_DROP; case STARFALL -> SHARD_FLIGHT; case LEAP -> LEAP_TICKS; case SNATCH -> SNATCH_APPROACH; case UNDERTOW -> UNDER_PLUNGE; case MAELSTROM -> MAEL_CIRCLE; default -> 0; };
     }
     /** How long the strike runs (the live beat), for the poses. */
     public static int strike(Move move) {
@@ -308,7 +310,7 @@ public final class SealGeometry {
             case LEAP -> LEAP_TICKS; case TAKEOFF -> 8; case RIFTDIVE -> DIVE_APPROACH + DIVE_PULLOUT; case BREATH -> RUN_TICKS;
             case STARFALL -> SHARD_FLIGHT; case HARPOON -> 4; case DESCENT -> LAND_DROP; case UNMAKING -> UNMAKING_TURN;
             case BROOD -> SPEW_TICKS; case GALE -> GALE_TICKS; case SNATCH -> SNATCH_APPROACH + SNATCH_CARRY; case MAELSTROM -> MAEL_CIRCLE;
-            case SWEEP -> SWEEP_ALL; case UNDERTOW -> UNDER_PLUNGE + UNDER_SINK + UNDER_RUN + UNDER_UP + UNDER_OUT;
+            case SWEEP -> SWEEP_ALL; case UNDERTOW -> UNDER_PLUNGE + UNDER_SINK + UNDER_RUN + UNDER_UP + UNDER_OUT; case SWOOP -> SpireGeometry.SWOOP_APPROACH + SpireGeometry.SWOOP_PULLOUT;
         };
     }
     /** The end pose: the strike held before the window opens (four ticks at least; five on the bite, a bait). */
@@ -341,7 +343,7 @@ public final class SealGeometry {
         float base = switch (move) {
             case BITE -> 14; case TAIL -> 16; case BUFFET -> 12; case SCORCH -> 13; case RUSH -> 18; case ROAR -> 7; case LEAP -> 19;
             case TAKEOFF -> 11; case RIFTDIVE -> 19; case BREATH -> 14; case STARFALL -> 11; case HARPOON -> 10; case DESCENT -> 20; case UNMAKING -> 26;
-            case BROOD -> 0; case GALE -> 5; case SNATCH -> 15; case MAELSTROM -> 18; case SWEEP -> 14; case UNDERTOW -> 17;
+            case BROOD -> 0; case GALE -> 5; case SNATCH -> 15; case MAELSTROM -> 18; case SWEEP -> 14; case UNDERTOW -> 17; case SWOOP -> 15;
         };
         return base * (1 + .2F * (Math.max(1, phase) - 1));
     }

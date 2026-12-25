@@ -44,7 +44,7 @@ public final class EndScenery {
         return y<48||y>100?64:y;
     }
     public static void build(ServerLevel level,EndData data){
-        restore(level,data);data.floor=64;data.anchors.clear();
+        restore(level,data);data.floor=64;data.anchors.clear();data.crowns.clear();
         for(Vec3 offset:EndGeometry.ALTAR_OFFSETS){
             int x=(int)offset.x,z=(int)offset.z,y=surface(level,x,z);
             BlockPos at=new BlockPos(x,y,z);place(level,data,"end_grounding_altar",at);
@@ -70,6 +70,30 @@ public final class EndScenery {
         bp.place(level,at,Rotation.NONE);
         before.forEach((pos,old)->{var after=level.getBlockState(pos);if(!after.equals(old))data.scenery.put(pos,new EndData.Change(old,after));});
         data.changed();return true;
+    }
+    /**
+     * The wide flat tops of the two linked pillars (SpireGeometry), while the Dragon fights: round vanilla's own obsidian,
+     * into empty cells only, and in place of the iron cage two of the pillars have. Every cell has its receipt, as the rest.
+     */
+    public static void crowns(ServerLevel level,EndData data){
+        data.crowns.clear();
+        var cells=Blueprint.load("end_spire_crown").statesMatching(s->true);
+        for(var spike:SpireGeometry.pair(level)){
+            BlockPos at=new BlockPos(spike.getCenterX(),spike.getHeight(),spike.getCenterZ());
+            ready(level,cells.keySet().stream().map(at::offset).toList());
+            if(!level.hasChunkAt(at)||level.getBlockState(at.below()).isAir())continue;
+            for(BlockPos pos:BlockPos.betweenClosed(at.offset(-3,0,-3),at.offset(3,4,3)))if(level.getBlockState(pos).is(Blocks.IRON_BARS))swap(level,data,pos.immutable(),Blocks.AIR.defaultBlockState());
+            for(var cell:cells.entrySet()){
+                BlockPos pos=at.offset(cell.getKey());
+                if(level.hasChunkAt(pos)&&!level.isOutsideBuildHeight(pos)&&level.getBlockState(pos).isAir())swap(level,data,pos,cell.getValue());
+            }
+            data.crowns.add(SpireGeometry.top(spike));
+        }
+        data.changed();
+    }
+    private static void swap(ServerLevel level,EndData data,BlockPos pos,net.minecraft.world.level.block.state.BlockState to){
+        var had=data.scenery.get(pos);var old=had==null?level.getBlockState(pos):had.before();
+        level.setBlock(pos,to,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);data.scenery.put(pos,new EndData.Change(old,to));
     }
     /**
      * What is left of a tower's top, stood where it fell (Inheritance, "Towerfall"): a leaning slab of obsidian, four high and

@@ -351,19 +351,23 @@ public final class DazeView {
         float scale = (float) Minecraft.getInstance().getWindow().getGuiScale();
         int w = Math.round(g.guiWidth() * scale), h = Math.round(g.guiHeight() * scale);
         feather = Math.round(feather * scale);
+        int soft = feather;
         g.pose().pushPose();
         g.pose().scale(1 / scale, 1 / scale, 1);
-        for (int x = 0; x < w; x += 4) {
-            float side = (x + 2F - w * .5F) / (w * .5F);
-            int lid = Math.round(h * .5F * (1 - open) + h * .13F * side * side * open * curve);
-            int right = Math.min(w, x + 4);
-            g.fill(x, 0, right, lid, 0xFF000000 | rgb);
-            g.fill(x, h - lid, right, h, 0xFF000000 | rgb);
-            if (feather > 0) {
-                g.fillGradient(x, lid, right, lid + feather, 0xD0000000 | rgb, rgb);
-                g.fillGradient(x, h - lid - feather, right, h - lid, rgb, 0xD0000000 | rgb);
+        // All of it in one go: each strip drawn by itself was a draw call of its own, hundreds a frame.
+        g.drawManaged(() -> {
+            for (int x = 0; x < w; x += 2) {
+                float side = (x + 1F - w * .5F) / (w * .5F);
+                int lid = Math.round(h * .5F * (1 - open) + h * .13F * side * side * open * curve);
+                int right = Math.min(w, x + 2);
+                g.fill(x, 0, right, lid, 0xFF000000 | rgb);
+                g.fill(x, h - lid, right, h, 0xFF000000 | rgb);
+                if (soft > 0) {
+                    g.fillGradient(x, lid, right, lid + soft, 0xD0000000 | rgb, rgb);
+                    g.fillGradient(x, h - lid - soft, right, h - lid, rgb, 0xD0000000 | rgb);
+                }
             }
-        }
+        });
         g.pose().popPose();
     }
 

@@ -193,7 +193,7 @@ public final class AdminLayout {
                     line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
                             row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)).at(
                             begins("It drags them in", "The portal opens in front of the selected player and takes everyone going into the End.")),
-                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4)).at(
+                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16)).at(
                             begins("The Dragon", "They are on the End's main island, and the Living Seal wakes."),
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
@@ -217,7 +217,7 @@ public final class AdminLayout {
     private static final List<Chapter> NEW_STORY = List.of(
             new Chapter("GETTING THERE", List.of(
                     after("crossing", "The fall to the new world", "The rift, the clouds, the strike, and the volume's title.",
-                            List.of(film(Cutscene.SPACE), film(Cutscene.CLOUDS), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)).at(
+                            List.of(film(Cutscene.SPACE), film(Cutscene.LOADING), film(Cutscene.FALL), film(Cutscene.VOLUME)), some("crossing", "Crossing", "newworld", 0)).at(
                             begins("The fall", "They fall out of the sky into the new world, as if for the first time: their old power stays behind, and the fall burns half the armor they wear and any radio.")))),
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
@@ -242,7 +242,7 @@ public final class AdminLayout {
                     line("call_lily", 6, "The call and the tracker", "It's Lily. Two hands meet over his table, and there is a hole in his wall.", List.of(film(Cutscene.TRACKER)), just("tracker", "", "", RebornAdmin.ROW, 13, 14, 15)).at(
                             begins("Guynorman calls", "They have a radio each, by the town's bell, and he calls for help."),
                             stop("tracker", "The tracker", "They are round his kitchen table as two hands meet over it.")),
-                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1)).at(
+                    line("ship", 7, "The ship", "The Halcyon Drift, and the one outside who won't fight.", List.of(), just("ship", "", "", RebornAdmin.ROW, 17), some("go_ship", "The freighter", "dungeon", 0, 1, 8, 9)).at(
                             begins("At her door", "They are at the ship's door, with Tomas sitting outside."),
                             stop("open", "She is open", "They are at the ship's door, and Tomas has opened it.")),
                     line("navigator", 8, "The Navigator", "The last room, and who is behind the glass.", List.of(film(Cutscene.GLASS)), just("navigator", "", "", RebornAdmin.ROW, 18), some("ship_rooms", "The ship's rooms", "dungeon", 2, 3)).at(
@@ -297,7 +297,7 @@ public final class AdminLayout {
 
     private static final List<Group> OLD_FIGHTS = List.of(
             new Group("BOSSES", List.of(row("fight_wither", "wither"), row("fight_dragon", "dragon"), row("dragon_moves", "dragon_moves"), row("inheritance", "inheritance"),
-                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"))),
+                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"), row("unbound", "sylarunbound"))),
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
             new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
@@ -443,7 +443,7 @@ public final class AdminLayout {
     private static final Map<String, String> CANCELS = Map.ofEntries(
             Map.entry("prologue", "Wake them in the bunker"), Map.entry("vision", "End the vision"), Map.entry("wayback", "Bring everyone home"), Map.entry("peter", "Send him home"), Map.entry("claire", "Send her home"),
             Map.entry("dragon", "Stop it and start the End over"), Map.entry("dragon_moves", "Stop it and start the End over"), Map.entry("inheritance", "Stop it and start the End over"), Map.entry("hole", ""),
-            Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"),
+            Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"), Map.entry("sylarunbound", "Let him go"),
             Map.entry("newworld", "End every fall"), Map.entry("builds", "Call off what is falling"), Map.entry(FirstTownAdmin.ROW, ""), Map.entry(NightsAdmin.ROW, "Send them all away"), Map.entry("dungeon", "Send everyone out"),
             Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),

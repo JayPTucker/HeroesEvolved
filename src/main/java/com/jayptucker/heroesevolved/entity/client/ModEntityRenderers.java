@@ -23,6 +23,8 @@ public final class ModEntityRenderers {
                 com.jayptucker.heroesevolved.client.block.AlarmBeaconRenderer::new);
         event.registerBlockEntityRenderer(com.jayptucker.heroesevolved.registry.ModBlocks.ECLIPSE_CALENDAR_ENTITY.get(),
                 com.jayptucker.heroesevolved.client.block.EclipseCalendarRenderer::new);
+        event.registerBlockEntityRenderer(com.jayptucker.heroesevolved.registry.ModBlocks.LANDING_CHART_ENTITY.get(),
+                com.jayptucker.heroesevolved.client.landfalls.ChartRenderer::new);
         event.registerEntityRenderer(ModEntities.END_BOLT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.RIFT_WITHER.get(), RiftWitherRenderer::new);
         event.registerEntityRenderer(ModEntities.HERO_STATUE.get(), com.jayptucker.heroesevolved.client.HeroStatueRenderer::new);
@@ -31,6 +33,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.HUNGER_HEART.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.CLAIRE_SPOOL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.ENDBORN.get(), EndbornRenderer::new);
+        event.registerEntityRenderer(ModEntities.SEALBOUND.get(), EndbornRenderer::new);
         event.registerEntityRenderer(ModEntities.NAVIGATOR.get(), EndbornRenderer::new);
         // The freighter's coils: drawn as set-piece geometry by FreighterArt.
         event.registerEntityRenderer(ModEntities.FREIGHTER_COIL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

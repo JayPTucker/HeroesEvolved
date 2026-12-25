@@ -106,6 +106,10 @@ Slowest. Turning the wheel with Shift held changes the rate for everything caugh
 Overlapping fields use the strongest rate. Someone moving in time (the one who bent it, a guest, a speedster at speed)
 is not held by it.
 
+**Sylar steps into it.** He controls time too: a field, a stasis or a seal has him for one second, then he moves in it
+at his own pace and comes for whoever made it, and nothing of time's catches him again for eight seconds. A Super does
+hold him ([What can hold him](sylar.md#what-can-hold-him)).
+
 Slowed creatures fight at their slowed pace: melee recovery, AI, gifted windups, pulses, flurries and delayed moves
 advance with their body ticks. Their client-side walking, swings, casting poses and bound ability effects use that
 same clock; stopped creatures and their bound effects freeze. Overlapping fields use the strongest rate. Your own

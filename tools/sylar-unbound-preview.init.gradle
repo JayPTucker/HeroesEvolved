@@ -1,0 +1,27 @@
+// The client photographs what holds Sylar and what does not with uitest/SylarUnboundPreview: caged in glass and stepping out
+// of it, the throw, stopped time and a Super, into build/sylar-unbound-preview/screenshots/.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('sylarUnboundPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/sylar-unbound-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.sylarunbound', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('sylarUnboundPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

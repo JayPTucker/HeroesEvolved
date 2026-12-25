@@ -212,6 +212,7 @@ public final class FrozenCityFight {
         final com.jayptucker.heroesevolved.combat.BossGear.Read gear = new com.jayptucker.heroesevolved.combat.BossGear.Read();
 
         Fight(ServerLevel level, SylarEntity sylar) { super(level, sylar); this.sylar = sylar; }
+        @Override protected List<ServerPlayer> prefers(List<ServerPlayer> fighters) { return sylar.unbound().prefers(fighters); }
 
         // The shared duel (combat/duel/Duel), on this road and with this sword.
         @Override protected void swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing swing, int windup) { sylar.swing(swing, windup); }
@@ -395,6 +396,8 @@ public final class FrozenCityFight {
             if (city.getServer() != null) WayBack.home(city.getServer(), WayBack.Ending.EARLY);
             return;
         }
+        // A Super has him where he stands (time/OwnClock): nothing of his winds up, lands or mends until it lets go.
+        if (f.beatenAt < 0 && com.jayptucker.heroesevolved.time.OwnClock.superHeld(f.sylar)) return;
         f.ticks++;
         // The breach shows the hall but lets nobody through, him included.
         Vec3 now = f.sylar.position();
@@ -513,6 +516,7 @@ public final class FrozenCityFight {
         else if (f.ticks < f.holdSwing || f.handAge >= 0) return;
         else if (f.spent > 0) { want = Swing.RECOVER; length = f.spent; }
         else if (f.recover > 0 && f.recovering > FrozenCityGeometry.CHAINED) { want = Swing.RECOVER; length = f.recover; }
+        else if (f.sylar.unbound().gesturing()) return;
         else want = Swing.GUARD;
         if (com.jayptucker.heroesevolved.story.actor.SwordMotion.swing(f.sylar.swing()) != want) f.sylar.swing(want, length);
     }
@@ -524,6 +528,22 @@ public final class FrozenCityFight {
                 && !com.jayptucker.heroesevolved.time.wayback.WayBackDust.inside(f.sylar.position(), 1)) return;
         Vec3 to = FrozenCityGeometry.anchor(f.phase);
         smokeStep(f, new Vec3(to.x, FrozenCityGeometry.stand(f.level, to.x, to.y + 2, to.z), to.z));
+    }
+
+    /** This city, for getting loose in it ({@link Unbound}); null once he is beaten. */
+    static @Nullable Unbound.Ring ring(SylarEntity sylar) {
+        Fight f = fight;
+        if (f == null || f.sylar != sylar || f.beatenAt >= 0) return null;
+        return new Unbound.Ring() {
+            @Override public List<ServerPlayer> fighters() { return f.fighters(); }
+            @Override public boolean idle() {
+                return !f.paused && f.casting == null && f.transition <= 0 && f.broken <= 0 && f.stagger <= 0 && f.spent <= 0 && f.crash <= 0 && f.recover <= 0
+                        && f.leap < 0 && f.blurLeg < 0 && f.handAge < 0 && f.dropping < 0 && f.perch == null && Double.isNaN(f.hoverY) && f.throwAge < 0 && f.reelAge < 0;
+            }
+            @Override public boolean within(Vec3 at) { return FrozenCityGeometry.within(f.phase, at, 0) && !com.jayptucker.heroesevolved.time.wayback.WayBackDust.inside(at, 1); }
+            @Override public Vec3 floor(Vec3 at) { return new Vec3(at.x, FrozenCityGeometry.stand(f.level, at.x, at.y + 0.5, at.z), at.z); }
+            @Override public Vec3 middle() { return floor(FrozenCityGeometry.anchor(f.phase).add(0, 2, 0)); }
+        };
     }
 
     /** Out of black smoke at {@code to}: smoke where he was, smoke where he steps out. */

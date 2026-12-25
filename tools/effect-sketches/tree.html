@@ -71,6 +71,7 @@ li{margin:4px 0;font-size:15px}
 <p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The same compass could hold any of 2.0's ten powers, drawn in that power's own art.</p>
 </aside>
 </main>
+<script src="tree-words.js"></script>
 <script>
 (() => {
   const TAU = Math.PI * 2;
@@ -296,37 +297,13 @@ li{margin:4px 0;font-size:15px}
     else spindle(n.x, n.y, ang, h, wd, core, a);
     if (L) spindle(n.x, n.y, ang, h * 0.7, wd * 0.45, '#ffffff', 1);
   }
+  const words = TreeWords(ctx, NODES, BRS);
   function labels() {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
-    ctx.font = F;
-    for (const n of NODES) {
-      const L = learned.has(n), w = why(n);
-      ctx.fillStyle = L ? '#eafff7' : !w ? '#9cf5cf' : lv < n.lv ? 'rgba(159,179,176,0.75)' : 'rgba(159,179,176,0.45)';
-      const sz = { Signature: 16, Capstone: 13 }[n.kind] || 11, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, above = side ? n.k % 2 === 0 : n.b === 'storm';
-      ctx.textBaseline = above ? 'bottom' : 'top';
-      ctx.fillText(n.name, n.x, above ? n.y - sz - 5 : n.y + sz + 5);
-      ctx.textBaseline = 'top';
-      const twin = twinOf(n);
-      if (twin && twin.a > n.a) {
-        ctx.fillStyle = 'rgba(159,179,176,0.7)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
-        ctx.fillText('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
-        ctx.font = F;
-      }
-    }
-    // branch names at the rim, and each branch's Levels along its edge
-    for (const b of BRS) {
-      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
-      const side = Math.abs(Math.cos(b.ang)) > 0.5;
-      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(220,150,160,0.8)' : '#eafff7';
-      ctx.fillText(b.name, xx, y - 9);
-      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(159,179,176,0.9)';
-      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
-      ctx.textAlign = 'center'; ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(159,179,176,0.55)';
-      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
-    }
+    words.draw({ W, H, cx, cy, R, lv, font: R < 260 ? 10.5 : 11.5, edge: 'rgba(4,10,14,0.85)', arm: R * 0.02, heart: R * 0.16,
+      size: n => ({ Signature: 16, Capstone: 13 }[n.kind] || 11),
+      colour: n => (learned.has(n) ? '#eafff7' : !why(n) ? '#9cf5cf' : lv < n.lv ? 'rgba(159,179,176,0.8)' : 'rgba(159,179,176,0.6)'),
+      title: b => (lv < b.opens ? 'rgba(220,150,160,0.85)' : '#eafff7'), dim: 'rgba(159,179,176,0.9)', steps: 'rgba(159,179,176,0.55)',
+      ring: (b, i) => ringR(i), learned: n => learned.has(n), only: R < 200 ? [hover, picked] : null });
   }
   function rose(t) {
     for (const b of BRS) {

@@ -312,12 +312,13 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
                 "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
-                "Bring Peter and Claire", "Drag in everyone near them", "Skip to him draining their armor"));
+                "Bring Peter and Claire", "Drag in everyone near them", "Skip to him draining their armor",
+                "Drop the two domes", "Break every tower crystal", "Put them on a linked pillar"));
         // Each of the Dragon's moves by itself, at the selected player (endgame/SealFight.OPERATOR).
         out.add(entry("dragon_moves", "End: the Dragon's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.dragonStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.dragonFights(), player,
                 "Rift Dive", "Breath run", "Starfall", "Chain harpoon", "Chain Sweep (phase 1)", "Bite", "Tail", "Wing buffet", "Scorch", "Rush", "Roar", "Leap",
-                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking", "Shackles (2+ players)"));
+                "Undertow", "Snatch", "Maelstrom", "Gale", "The Unmaking", "Spire Swoop (someone on a pillar)", "Shackles (2+ players)"));
         // Each of his moves by itself, at the selected player (endgame/InheritanceMoves).
         out.add(entry("inheritance", "End: Sylar's moves", true, near + " / each move is aimed at the selected player; cancel: ends the End fight",
                 com.jayptucker.heroesevolved.endgame.EndBattle.sylarStatus(), com.jayptucker.heroesevolved.endgame.EndBattle.sylarFights(), player,
@@ -437,6 +438,11 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
                 player && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
                 "Drain now", "Due now", "Forget record"));
+        out.add(entry("sylarunbound", "Sylar: what holds him", true, near + " / cancel: every one of him fighting now",
+                com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.status() + " Other mods' items and cages never hold him: he steps out"
+                        + " beside somebody else. Stopped or slowed time has him for a second; an Offense Super stops him for two.",
+                com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.any(), player && com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.any(),
+                com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.STARTS));
         out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
                 CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
         out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
@@ -716,6 +722,7 @@ public final class AdminEvents {
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarDrain.dueNow(target);
                 default -> { com.jayptucker.heroesevolved.story.sylar.SylarDrain.forget(target); yield "Forgot " + target.getName().getString() + "'s drain; he may come again once they pass the Level."; }
             };
+            case "sylarunbound" -> com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.start(target, variant);
             case "sylar" -> {
                 var refused = CollectionArena.operatorRefusal(target);
                 yield refused != null ? refused.getString() : CollectionArena.open(target, true) != null
@@ -956,6 +963,7 @@ public final class AdminEvents {
                 String was = com.jayptucker.heroesevolved.story.sylar.SylarDrain.cancel(server);
                 yield was == null ? "He isn't draining anyone." : "Called off " + was + "; nothing was taken.";
             }
+            case "sylarunbound" -> com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.letGo();
             case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
             case "prologue" -> {
                 if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";

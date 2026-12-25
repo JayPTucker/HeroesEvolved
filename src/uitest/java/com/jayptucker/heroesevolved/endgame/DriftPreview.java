@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.hole.DriftFilm;
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
+import com.jayptucker.heroesevolved.client.newworld.LoadingFall;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
@@ -39,22 +40,27 @@ import java.util.function.Consumer;
 /**
  * From the black hole into the new world in the player's own eyes (client/hole/DriftFilm, client/newworld/LandfallClient):
  * the console sends them into the hole at midnight, in the rain; adrift in space, the turn to
- * the sun, the powers going by and striking it, the rift bursting behind them, the pull, the light; their eyes opening on a sunny sky, the land as they roll over, and the camera
+ * the sun, the powers going by and striking it, the rift bursting behind them, the pull, the light; the loading fall
+ * (client/newworld/LoadingFall), blurred, until the land is there; a blink and a clear sky, the land as they roll over, and the camera
  * leaving them for the fall as it always was, to the strike; the volume's title over the crater; and up. Run:
  * {@code ./gradlew runClient --init-script tools/drift-preview.init.gradle}, about a minute; photographs in
- * {@code build/drift-preview/screenshots/}, numbered by their clocks. HolePreview has the whole death.
+ * {@code build/drift-preview/screenshots/}, numbered by their clocks. {@code -Pframes=1} also photographs
+ * every tick from the light to the camera leaving them into {@code frames/} there, for a clip (a slow computer needs
+ * {@code heroes.preview.tickrate} too, or it skips some). HolePreview has the whole death.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class DriftPreview {
-    private static final int[] DRIFT = {8, 40, 66, 78, 100, 110, 114, 122, 134, 141, 145, 152, 160, 170, 174, 180, 187, 193, 199, 206, 212, 221}, EYES = {2, 12, 42, 52, 64, 78, 98, 118, 128, 150};
+    private static final int[] DRIFT = {8, 40, 66, 78, 100, 110, 114, 122, 134, 141, 145, 152, 160, 170, 174, 180, 187, 193, 199, 206, 212, 221}, EYES = {66, 72, 80, 98, 118, 128, 150},
+            LOADING = {2, 8, 14, 20, 26, 34, 40, 48, 56, 66, 80, 94};
+    private static final boolean FRAMES = Integer.getInteger("heroes.preview.frames", 0) > 0;
     private static boolean started;
-    private static int startup, age, drifted, woke, out = -1, struck = -1;
+    private static int startup, age, drifted, loading, woke, out = -1, struck = -1;
     private static double height;
     /** Ticks from the strike to their being on their feet. */
     private static boolean sunSeen;
     private static int seen, whole;
     private static final int up = NewWorldGeometry.SAFE_AFTER + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE + 4;
-    private static String capture;
+    private static String capture, frame;
 
     private static void server(Consumer<ServerPlayer> task) {
         var mc = Minecraft.getInstance();
@@ -106,9 +112,11 @@ public final class DriftPreview {
         if (age == 130) server(p -> PreviewQuiet.report("DRIFT_TAKEN " + BlackHole.takeNow(p)));
         float t = DriftFilm.t(0), e = LandfallClient.eyes(0);
         if (t >= 0 && drifted < DRIFT.length && t >= DRIFT[drifted]) capture = String.format(Locale.ROOT, "1-drift-%03d.png", DRIFT[drifted++]);
+        if (LoadingFall.on() && loading < LOADING.length && LoadingFall.age(0) >= LOADING[loading]) capture = String.format(Locale.ROOT, "1b-loading-%03d.png", LOADING[loading++]);
+        if (FRAMES && (t >= DRIFT[DRIFT.length - 1] - 12 || drifted == DRIFT.length && (out < 0 || age - out < 40))) frame = String.format(Locale.ROOT, "frames/%05d.png", age);
         if (e >= 0 && mc.screen == null && woke < EYES.length && e >= EYES[woke]) {
             capture = String.format(Locale.ROOT, "2-eyes-%03d.png", EYES[woke++]);
-            if (woke == 1 || woke == 4 || woke == EYES.length) land(mc, EYES[woke - 1]);
+            if (woke == 1 || woke == 3 || woke == EYES.length) land(mc, EYES[woke - 1]);
             if (woke == 1) {
                 PreviewQuiet.check("DRIFT_SEEN", drifted == DRIFT.length, "they floated in space first (" + drifted + " photographs of " + DRIFT.length + ")");
                 server(p -> {
@@ -122,6 +130,8 @@ public final class DriftPreview {
             out = age;
             var fall = LandfallClient.faller(mc.player.getId());
             height = fall == null ? -1 : mc.player.getY() - fall.aim().y;
+            PreviewQuiet.check("DRIFT_LOADING", loading == LOADING.length && LoadingFall.frames() > 20 && LoadingFall.drawn() >= .97F,
+                    "they lay in the sky, seeing nothing clearly, until the land was there (" + LoadingFall.frames() + " frames, " + Math.round(LoadingFall.drawn() * 100) + "% of it)");
             PreviewQuiet.check("DRIFT_EYES", woke == EYES.length, "they fell in their own eyes first (" + woke + " photographs of " + EYES.length + ")");
             PreviewQuiet.check("DRIFT_HEIGHT", Math.abs(height - NewWorldGeometry.FALL_FROM) < 25, "the camera leaves them as high as the fall always began (" + Math.round(height) + " blocks)");
         }
@@ -200,15 +210,18 @@ public final class DriftPreview {
 
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Post event) {
-        if (capture == null) return;
+        if (frame != null) { shoot(frame); frame = null; }
+        if (capture != null) { shoot(capture); capture = null; }
+    }
+
+    private static void shoot(String name) {
         var mc = Minecraft.getInstance();
         try (var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            var f = mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);
+            var f = mc.gameDirectory.toPath().resolve("screenshots").resolve(name);
             Files.createDirectories(f.getParent());
             shot.writeToFile(f);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        capture = null;
     }
 }

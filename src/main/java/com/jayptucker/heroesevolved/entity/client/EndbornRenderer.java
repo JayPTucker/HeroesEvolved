@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Act;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Kind;
+import com.jayptucker.heroesevolved.endgame.SealboundEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -22,16 +23,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Draws every Endborn: which body, whose clothes, the one violet eye that glows, and a Hauler's cargo in its hands. */
+/** Draws every Endborn, and the End's Sealbound, who have a Strider's body: which body, whose clothes, the one violet eye that glows, and a Hauler's cargo in its hands. */
 public final class EndbornRenderer extends MobRenderer<EndbornEntity, EndbornModel> implements FacePortrait<EndbornEntity> {
     private static final ResourceLocation[] STRIDERS = {texture("strider_docker"), texture("strider_nurse"), texture("strider_office"), texture("strider_hiker")},
             HAULERS = {texture("hauler_stevedore"), texture("hauler_builder")};
-    private static final ResourceLocation NAVIGATOR = texture("navigator"), TOMAS = texture("tomas"), FIRST = texture("first");
+    private static final ResourceLocation NAVIGATOR = texture("navigator"), TOMAS = texture("tomas"), FIRST = texture("first"), SEALBOUND = texture("sealbound");
     private static final RenderType STRIDER_GLOW = RenderType.eyes(texture("strider_glow")), HAULER_GLOW = RenderType.eyes(texture("hauler_glow")), NAVIGATOR_GLOW = RenderType.eyes(texture("navigator_glow")), FIRST_GLOW = RenderType.eyes(texture("first_glow"));
     private static final BlockState CARGO = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, net.minecraft.core.Direction.UP);
     private static ResourceLocation texture(String name) { return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/endborn/" + name + ".png"); }
 
-    private static RenderType glow(EndbornEntity e) { return switch (e.kind()) { case STRIDER, TOMAS -> STRIDER_GLOW; case HAULER -> HAULER_GLOW; case NAVIGATOR -> NAVIGATOR_GLOW; case FIRST -> FIRST_GLOW; }; }
+    private static final RenderType SEALBOUND_GLOW = RenderType.eyes(texture("sealbound_glow"));
+    private static RenderType glow(EndbornEntity e) { return e instanceof SealboundEntity ? SEALBOUND_GLOW : switch (e.kind()) { case STRIDER, TOMAS -> STRIDER_GLOW; case HAULER -> HAULER_GLOW; case NAVIGATOR -> NAVIGATOR_GLOW; case FIRST -> FIRST_GLOW; }; }
     /** The First is taller than any of the others. */
     private static final float FIRST_TALL = 1.2F;
 
@@ -49,6 +51,7 @@ public final class EndbornRenderer extends MobRenderer<EndbornEntity, EndbornMod
     }
 
     @Override public ResourceLocation getTextureLocation(EndbornEntity e) {
+        if (e instanceof SealboundEntity) return SEALBOUND;
         int who = Math.floorMod(e.getUUID().hashCode(), 1024);
         return switch (e.kind()) { case STRIDER -> STRIDERS[who % STRIDERS.length]; case HAULER -> HAULERS[who % HAULERS.length]; case NAVIGATOR -> NAVIGATOR; case TOMAS -> TOMAS; case FIRST -> FIRST; };
     }

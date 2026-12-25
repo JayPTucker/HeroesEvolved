@@ -116,6 +116,11 @@ public final class ModBlocks {
                     .sound(SoundType.WOOL).noCollission().ignitedByLava()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
 
+    /** The Navigator's wall of photographs and string, in the freighter's last cabin (docs/relics-and-dungeons.md, "The chart room"). It has no item. */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.landfalls.ChartBlock> LANDING_CHART = BLOCKS.register("landing_chart",
+            () -> new com.jayptucker.heroesevolved.landfalls.ChartBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOD)
+                    .noCollission().noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CentrifugeBlockEntity>> CENTRIFUGE_ENTITY =
             BLOCK_ENTITIES.register("centrifuge", () -> BlockEntityType.Builder.of(CentrifugeBlockEntity::new, CENTRIFUGE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynthesisStationBlockEntity>> SYNTHESIS_STATION_ENTITY =
@@ -139,6 +144,10 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.turning.MastSocket.Entity>> MAST_SOCKET_ENTITY =
             BLOCK_ENTITIES.register("mast_socket", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.turning.MastSocket.Entity::new, MAST_SOCKET.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.landfalls.ChartBlockEntity>> LANDING_CHART_ENTITY =
+            BLOCK_ENTITIES.register("landing_chart", () -> BlockEntityType.Builder.of(
+                    com.jayptucker.heroesevolved.landfalls.ChartBlockEntity::new, LANDING_CHART.get()).build(null));
 
     private ModBlocks() {}
 

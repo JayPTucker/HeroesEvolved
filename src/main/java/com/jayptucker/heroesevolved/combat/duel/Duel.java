@@ -150,6 +150,8 @@ public abstract class Duel {
     /** How long it keeps before it mends, and how much of it comes back a tick. */
     protected int stanceKeeps() { return 70; }
     protected float stanceBack() { return 0.008F; }
+    /** Whom of {@code fighters} he would go for (Sylar: story/sylar/Unbound); never empty unless they are. */
+    protected List<ServerPlayer> prefers(List<ServerPlayer> fighters) { return fighters; }
     /** Whether nothing can wear his guard now (a scene, a change). */
     protected boolean steady() { return false; }
     /** His guard is worn through. */
@@ -377,7 +379,7 @@ public abstract class Duel {
     public @Nullable ServerPlayer nearest() {
         ServerPlayer near = null;
         double best = Double.MAX_VALUE;
-        for (ServerPlayer p : fighters()) { double d = p.distanceToSqr(body); if (d < best) { best = d; near = p; } }
+        for (ServerPlayer p : prefers(fighters())) { double d = p.distanceToSqr(body); if (d < best) { best = d; near = p; } }
         return near;
     }
 

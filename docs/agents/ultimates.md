@@ -25,6 +25,9 @@ grows with the power.
   - **Only foes pay.** `SuperMeter.foe` is the one question (not self, not an armour stand, not an ally unless
     sparring; a monster, a player, a boss, a gifted renegade or a mob hunting the player), and a foe pays at most its
     own max health in total (`PAID` in its persistent data), so a regenerating dummy can't be farmed.
+- **A boss is never held, except Sylar** (December 24, 2026). `Run.hold` calls `OwnClock.pin` for him: he and his whole fight
+  stop for `PIN` ticks, and not again for `PIN_AGAIN`. A Super that should have him longer calls `OwnClock.superHold` and
+  lets go with `superLet`.
 - **Cast with the Super key, never keys 1 to 8.** `ModKeyMappings.SUPER` (Y) sends `ActionInputPayload`
   with key `Loadout.SUPER` (9); `Loadout.onKey` returns `Loadout.superAction`. `Loadout.available`/`resolve` exclude
   class nodes, and `SkillCatalog.withoutSupersOnKeys` strips them from old saves' keys in

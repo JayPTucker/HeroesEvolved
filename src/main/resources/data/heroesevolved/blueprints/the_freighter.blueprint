@@ -29,61 +29,85 @@ palette:
   Y = blue_bed[facing=west,part=foot]
   Z = green_bed[facing=west,part=head]
   a = green_bed[facing=west,part=foot]
-  b = brown_bed[facing=west,part=head]
-  c = brown_bed[facing=west,part=foot]
-  d = ladder[facing=east]
-  e = chest[facing=south] @chest:mess
-  f = air @spawn:hold
-  g = stripped_spruce_wood
-  h = air @lurk
-  i = spruce_fence
-  j = chest[facing=south] @chest:ore
-  k = stripped_dark_oak_wood
-  l = air @spawn:hauler
-  m = red_carpet
-  n = air @spawn:gifted
-  o = air @spawn:navigator
-  p = chest[facing=north] @chest:ore
-  q = chest[facing=north] @chest:log
-  r = air @lurk:gifted
-  s = furnace[facing=north,lit=false]
-  t = coal_block
-  u = waxed_weathered_cut_copper
-  v = waxed_oxidized_cut_copper
-  w = anvil[facing=east]
-  x = brown_carpet
-  y = lantern[hanging=false]
-  z = shroomlight
-  0 = black_stained_glass
-  1 = redstone_lamp[lit=false]
-  2 = lever[face=wall,facing=north,powered=false] @breaker:0
-  3 = lantern[hanging=true]
-  4 = white_terracotta
-  5 = light_gray_terracotta
-  6 = brown_concrete
-  7 = light_gray_concrete
-  8 = lightning_rod[facing=up]
-  9 = chain[axis=y]
-  ! = yellow_terracotta
-  $ = black_concrete
-  % = polished_blackstone
-  & = verdant_froglight
-  * = waxed_exposed_copper_grate
-  + = iron_bars[east=true,west=true]
-  = = iron_bars[north=true,south=true]
-  ? = white_concrete
-  ^ = ochre_froglight
-  ~ = waxed_oxidized_copper
-  < = chain[axis=x]
-  > = light_blue_stained_glass
-  / = barrel[facing=down]
-  | = lever[face=ceiling,facing=north,powered=false] @breaker:1
-  ; = lever[face=ceiling,facing=north,powered=false] @breaker:2
-  , = cyan_terracotta
-  { = polished_deepslate_wall
-  } = orange_terracotta
-  ( = spruce_planks
-  ) = sea_lantern
+  b = barrel[facing=south]
+  c = chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=true]
+  d = chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=false,slot_4_occupied=true,slot_5_occupied=false]
+  e = chiseled_bookshelf[facing=south,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]
+  f = ladder[facing=east]
+  g = chest[facing=south] @chest:mess
+  h = cartography_table
+  i = lectern[facing=east,has_book=true] @landfalls:book
+  j = brown_carpet
+  k = air @spawn:hold
+  l = stripped_spruce_wood
+  m = air @lurk
+  n = spruce_fence
+  o = chest[facing=south] @chest:ore
+  p = stripped_dark_oak_wood
+  q = air @spawn:hauler
+  r = red_carpet
+  s = air @spawn:gifted
+  t = air @spawn:navigator
+  u = chest[facing=north] @chest:ore
+  v = chest[facing=north] @chest:log
+  w = air @lurk:gifted
+  x = brown_bed[facing=west,part=head]
+  y = brown_bed[facing=west,part=foot]
+  z = furnace[facing=north,lit=false]
+  0 = coal_block
+  1 = waxed_weathered_cut_copper
+  2 = waxed_oxidized_cut_copper
+  3 = heroesevolved:landing_chart[facing=south,part=10]
+  4 = heroesevolved:landing_chart[facing=south,part=11]
+  5 = heroesevolved:landing_chart[facing=south,part=12]
+  6 = heroesevolved:landing_chart[facing=south,part=13]
+  7 = heroesevolved:landing_chart[facing=south,part=14]
+  8 = candle[candles=3,lit=true]
+  9 = anvil[facing=east]
+  ! = candle[candles=2,lit=true]
+  $ = lantern[hanging=false]
+  % = shroomlight
+  & = black_stained_glass
+  * = heroesevolved:landing_chart[facing=south,part=5]
+  + = heroesevolved:landing_chart[facing=south,part=6]
+  = = heroesevolved:landing_chart[facing=south,part=7] @landfalls:chart
+  ? = heroesevolved:landing_chart[facing=south,part=8]
+  ^ = heroesevolved:landing_chart[facing=south,part=9]
+  ~ = redstone_lamp[lit=false]
+  < = lever[face=wall,facing=north,powered=false] @breaker:0
+  > = heroesevolved:landing_chart[facing=south,part=0]
+  / = heroesevolved:landing_chart[facing=south,part=1]
+  | = heroesevolved:landing_chart[facing=south,part=2]
+  ; = heroesevolved:landing_chart[facing=south,part=3]
+  , = heroesevolved:landing_chart[facing=south,part=4]
+  { = lantern[hanging=true]
+  } = light[level=15]
+  ( = white_terracotta
+  ) = light_gray_terracotta
+  - = brown_concrete
+  α = light_gray_concrete
+  β = lightning_rod[facing=up]
+  γ = chain[axis=y]
+  δ = yellow_terracotta
+  ε = black_concrete
+  ζ = polished_blackstone
+  η = verdant_froglight
+  θ = waxed_exposed_copper_grate
+  ι = iron_bars[east=true,west=true]
+  κ = iron_bars[north=true,south=true]
+  λ = white_concrete
+  μ = ochre_froglight
+  ν = waxed_oxidized_copper
+  ξ = chain[axis=x]
+  π = light_blue_stained_glass
+  ρ = barrel[facing=down]
+  σ = lever[face=ceiling,facing=north,powered=false] @breaker:1
+  τ = lever[face=ceiling,facing=north,powered=false] @breaker:2
+  υ = cyan_terracotta
+  φ = polished_deepslate_wall
+  χ = orange_terracotta
+  ψ = spruce_planks
+  ω = sea_lantern
 
 layer 0:
 _________________________________________________________________________________________________________________________________________
@@ -163,311 +187,311 @@ _____________AACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAA
 layer 3:
 _____________AAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAABBBBBCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_______
 _________AAAAAAAAAAJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJSJJJJSJJJJSJJJJSJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJBAAAA_____
-_______AAAAAADDDDDDJ.........................JJTU..VWXY..VWZa..VWbc..V..JJ.......................JJ...........................JDDDAAAA___
-____AAAAADDDDDDDDDDJd........................JJ.....W.....W...e.W.......JJ.......................JJ...........................JDDDDDAAA__
-____AAADDDDDDDDDDDDJ.........................JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDAA_
-______JJJJJJJJJJJJJJ..........f..............JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDDAA
-.........gV...HHH.JJ......Vg...........Vg....JJ..h..W.....W..h..W.......JJ......JJ...JJ...JJ.....JJ...........................JJJJJJJJJDA
-.........VV...HHH.JJ......gV...........gV....JJ....iW....iW....iW....i..JJ......JJ...JJ...JJ.....JJ...........................JJV.j..VJDD
-..................JJ.....................f...JJkk.WkkkW.kWWkW.WkkWk.WkkWJJ......JJ...JJ...JJ.....JJ...........................JJ......JDD
-..................JJ.............Vg..........JJ.........................JJ................l......JJ...........................JJ......JDD
-.................................gV............mmm.mm.m.m.mm.mmm..mm.mmm.................................................................
-..................................f...............m.mm.m.mm.mm.mmm.mmm.m......................n.......................o..................
-..............................Vg...............m.mmmm.mmmmmmmmmmm.mmmmm..................................................................
-..................JJ..........gV.............JJ.........................JJ................l......JJ...........................JJ......JDD
-..................JJ....................f....JJWk.Wkkkk.kkkWk.kkWkk.kkkkJJ......JJ...JJ...JJ.....JJ...........................JJ......JDD
-.........gV.......JJ.......Vg................JJ....iW....iW....iW....i..JJ......JJ...JJ...JJ.....JJ...........................JJV...p.JDD
-.........VVgqV....JJ.......gV......Vg........JJ.....W..h..W.....W..h....JJ......JJ...JJ...JJ.....JJ...........................JJJJJJJJJDA
-______JJJJJJJJJJJJJJ.........f.....gV........JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDDAA
-____BBBDDDDDDDDDDDDJ.........................JJ.....W.....W.....W..r....JJ.......................JJ...........................JDDDDDDDAA_
+_______AAAAAADDDDDDJ.........................JJTU..VWXY..VWZa..VW.bcdeb.JJ.......................JJ...........................JDDDAAAA___
+____AAAAADDDDDDDDDDJf........................JJ.....W.....W...g.W......hJJ.......................JJ...........................JDDDDDAAA__
+____AAADDDDDDDDDDDDJ.........................JJ.....W.....W.....Wi.jjj.VJJ.......................JJ...........................JDDDDDDDAA_
+______JJJJJJJJJJJJJJ..........k..............JJ.....W.....W.....W..jjj..JJ.......................JJ...........................JDDDDDDDDAA
+.........lV...HHH.JJ......Vl...........Vl....JJ..m..W.....W..m..W..jjj..JJ......JJ...JJ...JJ.....JJ...........................JJJJJJJJJDA
+.........VV...HHH.JJ......lV...........lV....JJ....nW....nW....nWV.....VJJ......JJ...JJ...JJ.....JJ...........................JJV.o..VJDD
+..................JJ.....................k...JJpp.WpppW.pWWpW.WppWp...pWJJ......JJ...JJ...JJ.....JJ...........................JJ......JDD
+..................JJ.............Vl..........JJ.........................JJ................q......JJ...........................JJ......JDD
+.................................lV............rrr.rr.r.r.rr.rrr..rr.rrr.................................................................
+..................................k...............r.rr.r.rr.rr.rrr.rrr.r......................s.......................t..................
+..............................Vl...............r.rrrr.rrrrrrrrrrr.rrrrr..................................................................
+..................JJ..........lV.............JJ.........................JJ................q......JJ...........................JJ......JDD
+..................JJ....................k....JJWp.Wpppp.pppWp.ppWpp.ppppJJ......JJ...JJ...JJ.....JJ...........................JJ......JDD
+.........lV.......JJ.......Vl................JJ....nW....nW....nW....n..JJ......JJ...JJ...JJ.....JJ...........................JJV...u.JDD
+.........VVlvV....JJ.......lV......Vl........JJ.....W..m..W.....W..m....JJ......JJ...JJ...JJ.....JJ...........................JJJJJJJJJDA
+______JJJJJJJJJJJJJJ.........k.....lV........JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDDAA
+____BBBDDDDDDDDDDDDJ.........................JJ.....W.....W.....W..w....JJ.......................JJ...........................JDDDDDDDAA_
 ____BBBBADDDDDDDDDDJ.........................JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDBAA__
-_______BAAAAADDDDDDJ.........................JJTU..VWXY..VWZa..VWbc..V..JJ.sst...................JJ...........................JDDDBBBA___
+_______BAAAAADDDDDDJ.........................JJTU..VWXY..VWZa..VWxy..V..JJ.zz0...................JJ...........................JDDDBBBA___
 _________AAAAAAAAAAJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJSJJJJSJJJJSJJJJSJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJBBBBB_____
 _____________AAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCCCBBBBBAAAAAAAAAABBBBBAAAAAAAAAABBBBBAAAAAAAAAAAAAAABBBBBBBBBBBB_______
 
 layer 4:
 _____________AAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAABBBBBCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_______
-_________AAAAAAAAAAuuJuPuJuPuJuPuJuPuJuPuJuPuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvvvvMSMvvMSMvvMSMvvMSMvvvuuJuPuuJuPuuJuPuuJuPuuJuPuuuuBAAAA_____
-_______AAAAAADDDDDDu.........................uu....VW....VW....VW....V..uv.......................vu...........................uDDDAAAA___
-______AAADDDDDDDDDDud........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDAAA__
-______ADDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
-_______uuuuuuuuuuuuu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
-.........VV....w..uu......gV...........gV....uu.....W.....W.....W.......uv......vv...vv...vv.....vu...........................uuuuuuuuuDA
-..................uu......Vg...........Vg....uu....xW....xW....xW....x..uv......vv...vv...vv.....vu...........................uu.....yuDD
-..................uu.........................uukk.WkkkW.kkkkW.kkkkk.kkkWuv......zv...zv...vv.....vu...........................uu......uDD
-..................uu.............gV..........uu.........................uv.......................vu...........................uu......uDD
-.................................Vg......................................................................................................
+_________AAAAAAAAAA11J1P1J1P1J1P1J1P1J1P1J1P111111111111111111111111111112222MSM22MSM22MSM22MSM22211J1P11J1P11J1P11J1P11J1P1111BAAAA_____
+_______AAAAAADDDDDD1.........................11....VW....VW....VW.34567.12.......................21...........................1DDDAAAA___
+______AAADDDDDDDDDD1f........................11.....W.....W.....W......812.......................21...........................1DDDDDAAA__
+______ADDDDDDDDDDDD1.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDAA_
+_______1111111111111.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDDAA
+.........VV....9..11......lV...........lV....11.....W.....W.....W.......12......22...22...22.....21...........................111111111DA
+..................11......Vl...........Vl....11....jW....jW....jW!......12......22...22...22.....21...........................11.....$1DD
+..................11.........................11pp.WpppW.ppppW.ppppp...pW12......%2...%2...22.....21...........................11......1DD
+..................11.............lV..........11.........................12.......................21...........................11......1DD
+.................................Vl......................................................................................................
 .........................................................................................................................................
 .........................................................................................................................................
-..................uu.........................uu.........................uv.......................vu...........................uu......uDD
-..................uu.........................uuWk.kkkkW.kkkWk.kWkkk.kkkkuv......zv...zv...vv.....vu...........................uu......uDD
-..................uu.......gV................uu....xW....xW....xW....x..uv......vv...vv...vv.....vu...........................uu......uDD
-.........Vg.......uu.......Vg......gV........uu.....W.....W.....W.......uv......vv...vv...vv.....vu...........................uuuuuuuuuDA
-___uuuuuuuuuuuuuuuuu...............Vg........uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
-___BBBBDDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
-____BBBBADDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDBAA__
-_______BAAAAADDDDDDu.........................uu....VW....VW....VW....V..uv.......................vu...........................uDDDBBBA___
-_________AAAAAAAAAAuuJuPuJuPuJuMMMuPuJuPuJuPuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvvvvMSMvvMSMvvMSMvvMSMvvvuuJuPuuJuPuuJuPuuJuPuuJuPuuuuBBBBB_____
+..................11.........................11.........................12.......................21...........................11......1DD
+..................11.........................11Wp.ppppW.pppWp.pWppp.pppp12......%2...%2...22.....21...........................11......1DD
+..................11.......lV................11....jW....jW....jW....j..12......22...22...22.....21...........................11......1DD
+.........Vl.......11.......Vl......lV........11.....W.....W.....W.......12......22...22...22.....21...........................111111111DA
+___11111111111111111...............Vl........11.....W.....W.....W.......12.......................21...........................1DDDDDDDDAA
+___BBBBDDDDDDDDDDDD1.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDAA_
+____BBBBADDDDDDDDDD1.........................11.....W.....W.....W.......12.......................21...........................1DDDDDBAA__
+_______BAAAAADDDDDD1.........................11....VW....VW....VW....V..12.......................21...........................1DDDBBBA___
+_________AAAAAAAAAA11J1P1J1P1J1MMM1P1J1P1J1P111111111111111111111111111112222MSM22MSM22MSM22MSM22211J1P11J1P11J1P11J1P11J1P1111BBBBB_____
 _____________AAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCCCBBBBBAAAAAAAAAABBBBBAAAAAAAAAABBBBBAAAAAAAAAAAAAAABBBBBBBBBBBB_______
 
 layer 5:
 _____________AAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAABBBBBCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_______
-_________AAAAAAAAAAuuJuuuJuuuJuuuJuuuJuuuJuuuuuuu0uuuuu0uuuuu0uuuuu0uuuuuvvvvvSvvvvSvvvvSvvvvSvvvvuuJuuuuJuuuuJuuuuJuuuuJuuuuuuBAAAA_____
-_______AAAAAADDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDAAAA___
-_______AADDDDDDDDDDud........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDAAA__
-_______DDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
-_____uuuuuuuuuuuuuuu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
-..................uu...................Vg....uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uuuuuuuuuDA
-..................uu...................gV....uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uu......uDD
-..................uu.........................uukW.kkWkk.1kkkk.kkkkk.1kkWuv......DD...DD...DD.....vu...........................uu......uDD
-..................uu.........................uu.........................uv.......................vu...........................uu......uDD
+_________AAAAAAAAAA11J111J111J111J111J111J1111111&11111&11111&1111111111122222S2222S2222S2222S222211J1111J1111J1111J1111J111111BAAAA_____
+_______AAAAAADDDDDD1.........................11.....W.....W.....W.*+=?^.12.......................21...........................1DDDAAAA___
+_______AADDDDDDDDDD1f........................11.....W.....W.....W.......12.......................21...........................1DDDDDAAA__
+_______DDDDDDDDDDDD1.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDAA_
+_____111111111111111.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDDAA
+..................11...................Vl....11.....W.....W.....W.......12......DD...DD...DD.....21...........................111111111DA
+..................11...................lV....11.....W.....W.....W.......12......DD...DD...DD.....21...........................11......1DD
+..................11.........................11pW.ppWpp.~pppp.ppppp...pW12......DD...DD...DD.....21...........................11......1DD
+..................11.........................11.........................12.......................21...........................11......1DD
 .........................................................................................................................................
 .........................................................................................................................................
 .........................................................................................................................................
-..................uu.........................uu.........................uv.......................vu...........................uu......uDD
-..................uu.........................uukW.kkWkk.1Wkkk.WWWWk.1Wkkuv......DD...DD...DD.....vu...........................uu......uDD
-..................uu.......Vg................uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uu......uDD
-..................uu.......gV................uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uuuuuuuuuDA
-_uuuuuuuuuuuuuuuuuuu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
-___BBBBDDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
-____BBBBADDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDBAA__
-_______BAAAAADDDDDDu............2............uu.....W.....W.....W.......uv.......................vu...........................uDDDBBBA___
-_________AAAAAAAAAAuuJuuuJuuuJuMMMuuuJuuuJuuuuuuu0uuuuu0uuuuu0uuuuu0uuuuuvvvvvSvvvvSvvvvSvvvvSvvvvuuJuuuuJuuuuJuuuuJuuuuJuuuuuuBBBBB_____
+..................11.........................11.........................12.......................21...........................11......1DD
+..................11.........................11pW.ppWpp.~Wppp.WWWWp.~Wpp12......DD...DD...DD.....21...........................11......1DD
+..................11.......Vl................11.....W.....W.....W.......12......DD...DD...DD.....21...........................11......1DD
+..................11.......lV................11.....W.....W.....W.......12......DD...DD...DD.....21...........................111111111DA
+_1111111111111111111.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDDAA
+___BBBBDDDDDDDDDDDD1.........................11.....W.....W.....W.......12.......................21...........................1DDDDDDDAA_
+____BBBBADDDDDDDDDD1.........................11.....W.....W.....W.......12.......................21...........................1DDDDDBAA__
+_______BAAAAADDDDDD1............<............11.....W.....W.....W.......12.......................21...........................1DDDBBBA___
+_________AAAAAAAAAA11J111J111J1MMM111J111J1111111&11111&11111&11111&1111122222S2222S2222S2222S222211J1111J1111J1111J1111J111111BBBBB_____
 _____________AAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCCCBBBBBAAAAAAAAAABBBBBAAAAAAAAAABBBBBAAAAAAAAAAAAAAABBBBBBBBBBBB_______
 
 layer 6:
 _____________AACCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAAAAAAACCCCCAAAAAAAAAACCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_______
-_________CAAAAACCCCDDJDDDJDDDJDDDJDDDJDDDJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD1DDDD1DDDD1DDDD1DDDDDDJDDDDJDDDDJDDDDJDDDDJDDDDDDAAABB_____
-_______CCCAAADDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDBBBB___
-______CCCDDDDDDDDDDDd........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDBBB__
-_____CCDDDDDDDDDDDDD.........................DD.....W...3.W.....W...3...DD.......................DD...........................DDDDDDDDBA_
+_________CAAAAACCCCDDJDDDJDDDJDDDJDDDJDDDJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD~DDDD~DDDD~DDDD~DDDDDDJDDDDJDDDDJDDDDJDDDDJDDDDDDAAABB_____
+_______CCCAAADDDDDDD.........................DD.....W.....W.....W.>/|;,.DD.......................DD...........................DDDDBBBB___
+______CCCDDDDDDDDDDDf........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDBBB__
+_____CCDDDDDDDDDDDDD.........................DD.....W...{.W.....W{..}..{DD.......................DD...........................DDDDDDDDBA_
 ___DDDDDDDDDDDDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDDDDAA
 ..................DD.........................DD.....W.....W.....W.......DD...........M...........DD...........................DDDDDDDDDDA
 ..................DD.........................DD.....W.....W.....W.......DD......JJ...JJ...J......DD...........................DD......DDD
-..................DD.........................DDkkWkkkWWWkWkkkkWkkkkkWkkkDD...........M...........DD...........................DD......DDD
+..................DD.........................DDppWpppWWWpWppppWpppppWpppDD...........M...........DD...........................DD......DDD
 ..................DD.........................DD.........................DD.......................DD...........................DD......DDD
 .........................................................................................................................................
 .........................................................................................................................................
 .........................................................................................................................................
 ..................DD.........................DD.........................DD.......................DD...........................DD......DDD
-..................DD.........................DDWkkWkkkkkkkWkkkkkkWWkkkkkDD...........M...........DD...........................DD......DDD
+..................DD.........................DDWppWpppppppWppppppWWpppppDD...........M...........DD...........................DD......DDD
 ..................DD.........................DD.....W.....W.....W.......DD......JJ...JJ...J......DD...........................DD......DDD
 ..................DD.........................DD.....W.....W.....W.......DD...........M...........DD...........................DDDDDDDDDDA
-____DDDDDDDDDDDDDDDD.........................DD...3.W.....W...3.W.......DD.......................DD...........................DDDDDDDDDAA
+____DDDDDDDDDDDDDDDD.........................DD...{.W.....W...{.W.......DD.......................DD...........................DDDDDDDDDAA
 ______ADDDDDDDDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDDDCA_
 _______AADDDDDDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDCCC__
 _______AAAAAADDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDCCCC___
-_________AAAAAAAAAADDJDDDJDDDJDMMMDDDJDDDJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD1DDDD1DDDD1DDDD1DDDDDDJDDDDJDDDDJDDDDJDDDDJDDDDDDAAACC_____
+_________AAAAAAAAAADDJDDDJDDDJDMMMDDDJDDDJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD~DDDD~DDDD~DDDD~DDDDDDJDDDDJDDDDJDDDDJDDDDJDDDDDDAAACC_____
 _____________AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAACCCCCAAAAAAAAAACCCCCAAAAAAAAAAAAAAABBBBBAAAAAAAAAACCCCCAAAAAAAAAAAAAAAAAAAAAAAAA_______
 
 layer 7:
-_____________444444455444444444444444544544444444444544444444454444454454444445444454445444444444444544446445444444444444544544444_______
-_________4444444444FFJF77J777J7FFJF77J777J7FFF444444544444444454444454454757777FFFF77777777FFF577777J77FFJF777J7757J5FF7J77777744444_____
-_______444444DDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD4444___
-_____5444DDDDDDDDDDFd........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDD444__
-__44454DDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDDDDDD44_
-__7FFFF77777577FFFF5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75...........................FDDDDDDDD44
-..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F...........................7DDDDDDDDD4
-..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF...........8...........FF...........................7DDDDDDDDDD
-........9...9.....77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7D7777FFDDD
-..................75.........................7D!DDDDDDDDDDDDDDDDDDDDDDD!DF.......................FF...........................7D777FFFDDD
-..................57.........................7D$DDDDDDDDDDDDDDDDDDDDDDD$DF.......................F7...........................5D75FFFFDDD
-..................77.........................5D!DLDDDDDLDDDDDLDDDDDLDDD!D7.......................77...........................5D5FFPF7DDD
-..................77.........................FD$DDDDDDDDDDDDDDDDDDDDDDD$D7.......................77...........................7DF5FF75DDD
-..................7F.........................FD!DDDDDDDDDDDDDDDDDDDDDDD!D7.......................77...........................7DFFF777DDD
-..................F5.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................77...........................FDFF7777DDD
-..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7...........8...........75...........................FDDDDDDDDDD
-..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDDD4
-_______57777777FFFF7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDD44
-_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F...........................5DDDDDDD44_
-_______44DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F5...........................7DDDDD544__
-_______444444DDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDD4454___
-_________444444444475J7FFJF77J577J7FFJF77J7777444444445544444444445454445F577777777FFFF77777777FFFF7J7777J7FFFJ7777J777FJFF777744444_____
-_____________444444445444454454444444444444444444444445544444444445454445444444444444444444444444444444444444454445444454444545444_______
+_____________((((((())((((((((((((((()(()((((((((((()((((((((()((((()(()(((((()(((()((()(((((((((((()((((-(()(((((((((((()(()(((((_______
+_________((((((((((FFJFααJαααJαFFJFααJαααJαFFF(((((()((((((((()((((()(()(α)ααααFFFFααααααααFFF)αααααJααFFJFαααJαα)αJ)FFαJαααααα(((((_____
+_______((((((DDDDDDF.........................)DDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)α...........................FDDD((((___
+_____)(((DDDDDDDDDDFf........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDD(((__
+__((()(DDDDDDDDDDDD).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)α...........................FDDDDDDD((_
+__αFFFFααααα)ααFFFF).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................α)...........................FDDDDDDDD((
+..................αα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)F...........................αDDDDDDDDD(
+..................αα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........β...........FF...........................αDDDDDDDDDD
+........γ...γ.....αα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDααααFFDDD
+..................α).........................αDδDDDDDDDDDDDDDDDDDDDDDDDδDF.......................FF...........................αDαααFFFDDD
+..................)α.........................αDεDDDDDDDDDDDDDDDDDDDDDDDεDF.......................Fα...........................)Dα)FFFFDDD
+..................αα.........................)DδDLDDDDDLDDDDDLDDDDDLDDDδDα.......................αα...........................)D)FFPFαDDD
+..................αα.........................FDεDDDDDDDDDDDDDDDDDDDDDDDεDα.......................αα...........................αDF)FFα)DDD
+..................αF.........................FDδDDDDDDDDDDDDDDDDDDDDDDDδDα.......................αα...........................αDFFFαααDDD
+..................F).........................)DDDDDDDDDDDDDDDDDDDDDDDDDDD).......................αα...........................FDFFααααDDD
+..................FF.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα...........β...........α)...........................FDDDDDDDDDD
+..................FF.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDDDDD(
+_______)αααααααFFFFα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................)DDDDDDDD((
+_______DDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αF...........................)DDDDDDD((_
+_______((DDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F)...........................αDDDDD)((__
+_______((((((DDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDD(()(___
+_________((((((((((α)JαFFJFααJ)ααJαFFJFααJαααα(((((((())(((((((((()()((()F)ααααααααFFFFααααααααFFFFαJααααJαFFFJααααJαααFJFFαααα(((((_____
+_____________(((((((()(((()(()(((((((((((((((((((((((())(((((((((()()((()((((((((((((((((((((((((((((((((((((()((()(((()(((()()(((_______
 
 layer 8:
-_____________$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$$$$$$DDDDD$$$$$DDDDD$$$$$$$$$$%%%%%$$$$$$$$6$%%%%%$$$$$$$$$$6$$$$$$$$$$$$$$$$$$$$$$$$_______
-_________%$$$$$%%%%FFJF&7J7&7J7&FJF&7J7&7J7&FF$$$$DDDDD$$$$$DDDDD$$$$$$$$757777F5F577777777FFF577777J77FFJF777J7757J5FF7J777777$$$DD_____
-_______%%%$$$DDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDDDDDD___
-____$%%%%DDDDDDDDDDFd........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDD__
-___$$%%DDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDD$_
-____FF577777577FFFF5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDD$$
-..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F...........................7DDDDDDDDD$
-..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDDDDDDD
-........9.9.9.9...77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDDDDDDD
-..................75.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F5...........................7DDDDDDDDDD
-..................57.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDDDDDDDDD
-..................77.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDDDD
-..................77.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................7DDDDDDDDDD
-..................7F.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................7DDDDDDDDDD
-..................FF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75...........................FDDDDDDDDDD
-..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75...........................FDDDDDDDDDD
-..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDDD$
-_______57777777FFFF7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDD$$
-______$DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F...........................5DDDDDDD%$_
-____D$$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDD%%%__
-_______$$$DDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDD%%%%___
-_________$DDDDD$$$$77J7&FJF&7J5&7J7&FJF&7J7&77$$$$%%%%%$$$$$$$$$$%%%%%$$$FF77777777FFFF77777755FFFF7J7777J75FFJ7777J777FJFF7777$$$%%_____
-_____________DD$$$$$$$$$$$$$$$$$$$$DDDDDDDDDD$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$$$$$$$$$$$_______
+_____________εεζζζζζDDDDDεεεεεεεεεεεεεεεεεεεεεεεεεDDDDDεεεεεDDDDDεεεεεεεεεεζζζζζεεεεεεεε-εζζζζζεεεεεεεεεε-εεεεεεεεεεεεεεεεεεεεεεεε_______
+_________ζεεεεεζζζζFFJFηαJαηαJαηFJFηαJαηαJαηFFεεεεDDDDDεεεεεDDDDDεεεεεεεεα)ααααF)F)ααααααααFFF)αααααJααFFJFαααJαα)αJ)FFαJααααααεεεDD_____
+_______ζζζεεεDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)α...........................FDDDDDDD___
+____εζζζζDDDDDDDDDDFf........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDDDD__
+___εεζζDDDDDDDDDDDD).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDDDDε_
+____FF)ααααα)ααFFFF).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDDDDεε
+..................αα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)F...........................αDDDDDDDDDε
+..................αα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDDDDDDDDD
+........γ.γ.γ.γ...αα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDDDDDDDDD
+..................α).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F)...........................αDDDDDDDDDD
+..................)α.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα...........................αDDDDDDDDDD
+..................αα.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................)DDDDDDDDDD
+..................αα.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................αDDDDDDDDDD
+..................αF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................αDDDDDDDDDD
+..................FF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD).......................α)...........................FDDDDDDDDDD
+..................FF.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................α)...........................FDDDDDDDDDD
+..................FF.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDDDDDε
+_______)αααααααFFFFα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................)DDDDDDDDεε
+______εDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αF...........................)DDDDDDDζε_
+____DεεεεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDDDDζζζ__
+_______εεεDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDDζζζζ___
+_________εDDDDDεεεεααJαηFJFηαJ)ηαJαηFJFηαJαηααεεεεζζζζζεεεεεεεεεεζζζζζεεεFFααααααααFFFFαααααα))FFFFαJααααJα)FFJααααJαααFJFFααααεεεζζ_____
+_____________DDεεεεεεεεεεεεεεεεεεεεDDDDDDDDDDεεεεεζζζζζεεεεεεεεεεζζζζζεεεεεεεεεεεεεεεDDDDDεεεεεεεεεεζζζζζεεεεεεεεεεεεεεεεεεεεεεεεε_______
 
 layer 9:
-_____________DDDDD$$$$6$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$6$$6$DDDDD$6$$$$$6$$%%%%%$$$$$%%%%%$$$$$$$_______
-_________$$$$DDDDD$FFJ777J777JFFFJ777J777JFFF7$$$$$$$$$$$$%%%%%DDDDD$$$$$7577FFF575777777FFFF7577777JF&FFJ7&77J7&5FJ5&77J7&77FF$$$$$_____
-_______$$$$$$DDDDDDF*************************7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD$$$$___
-____$$$$$DDDDDDDDDD7d************************7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDD$$$__
-_____$$DDDDDDDDDDDD5.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F...........................7DDDDDDD$$_
-_______DDDDDDDDDDDD5.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................77DDDDDDDD$$
-_______DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................5F...........................7DDDDDDDDD$
-_______DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................77DDDDDDDDDD
-_____DDDDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7..........................77DDDDDDDDDD
-___DDDDDDDDDDDDDDDD5.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75..........................77DDDDDDDDDD
-___DDDDDDDDDDDDDDDD7.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................77DDDDDDDDDD
-___DDDDDDPDDDDDPDDDF.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................75DDDDDDDDDD
-___DDDDDDDDDDDDDDDDF.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................7FDDDDDDDDDD
-_____DDDDDDDDDDDDDDF.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................7FDDDDDDDDDD
-_______DDDDDDDDDDDDF.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75..........................7FDDDDDDDDDD
-_______DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75...........................FDDDDDDDDDD
-______DDDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F..........................77DDDDDDDDD$
-____DDDDDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................75DDDDDDDD$$
-___$_$$DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................5DDDDDDD$$_
-____$$$$$DDDDDDDDDD7*************************7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDD$$$__
-_______$$$$$$DDDDDD7*************************7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDD$$$$___
-_________$$$$$$$$$D77JFFFJ777J577JFFFJ777J777F$$%%%%%$$$$$$$$$$$$$$$%%%%%77777777FFFF7777777755FF777J7&77JF&F7J7&77J7&FFJ7&7777%$$$$_____
-_____________$$$$$DDDDD$$6$$$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$%%%%%$$$$$$$$$$DDDDD%%%%%$$$$$DDDDDDDDDD$$$$$$$$$$%%%%%%%%%%$$_______
+_____________DDDDDεεεε-εεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεζζζζζDDDDDεεεεεεεεεεεεεεεεεεεε-εε-εDDDDDε-εεεεε-εεζζζζζεεεεεζζζζζεεεεεεε_______
+_________εεεεDDDDDεFFJαααJαααJFFFJαααJαααJFFFαεεεεεεεεεεεεζζζζζDDDDDεεεεεα)ααFFF)α)ααααααFFFFα)αααααJFηFFJαηααJαη)FJ)ηααJαηααFFεεεεε_____
+_______εεεεεεDDDDDDFθθθθθθθθθθθθθθθθθθθθθθθθθαDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)α...........................FDDDεεεε___
+____εεεεεDDDDDDDDDDαfθθθθθθθθθθθθθθθθθθθθθθθθαDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDεεε__
+_____εεDDDDDDDDDDDD).......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αF...........................αDDDDDDDεε_
+_______DDDDDDDDDDDD).......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................ααDDDDDDDDεε
+_______DDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................)F...........................αDDDDDDDDDε
+_______DDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................ααDDDDDDDDDD
+_____DDDDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα..........................ααDDDDDDDDDD
+___DDDDDDDDDDDDDDDD).......................θθFDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................α)..........................ααDDDDDDDDDD
+___DDDDDDDDDDDDDDDDα.......................θθFDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................ααDDDDDDDDDD
+___DDDDDDPDDDDDPDDDF.......................θθFDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................α)DDDDDDDDDD
+___DDDDDDDDDDDDDDDDF.......................θθFDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................αFDDDDDDDDDD
+_____DDDDDDDDDDDDDDF.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................αFDDDDDDDDDD
+_______DDDDDDDDDDDDF.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDD).......................α)..........................αFDDDDDDDDDD
+_______DDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................α)...........................FDDDDDDDDDD
+______DDDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αF..........................ααDDDDDDDDDε
+____DDDDDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................α)DDDDDDDDεε
+___ε_εεDDDDDDDDDDDDα.......................θθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................)DDDDDDDεε_
+____εεεεεDDDDDDDDDDαθθθθθθθθθθθθθθθθθθθθθθθθθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDDDDεεε__
+_______εεεεεεDDDDDDαθθθθθθθθθθθθθθθθθθθθθθθθθαDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα...........................αDDDεεεε___
+_________εεεεεεεεεDααJFFFJαααJ)ααJFFFJαααJαααFεεζζζζζεεεεεεεεεεεεεεεζζζζζααααααααFFFFαααααααα))FFαααJαηααJFηFαJαηααJαηFFJαηααααζεεεε_____
+_____________εεεεεDDDDDεε-εεεεεεεζζζζζεεεεεεεεεεζζζζζεεεεεεεεεεεεεεεζζζζζεεεεεεεεεεDDDDDζζζζζεεεεεDDDDDDDDDDεεεεεεεεεεζζζζζζζζζζεε_______
 
 layer 10:
-_____________DDDDD$$$$6$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$C$$6$DDDDD$6$$$$$C$$%%%%%$$$$$%%%%%$$$$$$$_______
-_________$$$$DDDDD$FFJ777J777JFFFJ777J777JFFF7$$$$$$$$$$$$%%%%%DDDDD$$$$$7777FFFF75777777FFFF7577777JFFFFJ7777J77FFJ5777J7777FF$$$$$_____
-_______$$$$$$DDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD$$$$___
-______$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7MJMMMMJMMMMJMMMMJMMMMJM77...........................FDDDDD$$$__
-_______DDDDDDDDDDDD5++++++++++++++++++++++...7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F...........................7DDDDDDD$$_
-_______DDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F5...........................7DDDDDDDD$$
-_____D_DDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................5F..........................?7DDDDDDDDD$
-___D_DDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................?7DDDDDDDDDD
-___DDDDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7..........................^7DDDDDDDDDD
-__DDDDDDDDDDDDDDDDD5......................=..FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?7DDDDDDDDDD
-___DDDDDDDDDDDDDDDD7......................=..FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDDDD
-____DDDDDDDDDDDDDDDF......................=..5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................^5DDDDDDDDDD
-_____D_DDDDDDDDDDDDF......................=..FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?FDDDDDDDDDD
-______DDDDDDDDDDDDDF......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDDDD
-______DDDDDDDDDDDDD5......................=..5DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75..........................^FDDDDDDDDDD
-______DDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75..........................?FDDDDDDDDDD
-_____DDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F..........................?7DDDDDDDDD$
-___$DDDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................?5DDDDDDDD$$
-__D$$$$DDDDDDDDDDDD7++++++++++++++++++++++...7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.................9.........5DDDDDDD$$_
-____$$$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF~J~~~~J~~~~J~~~~J~~~~J~FF...........................7DDDDD$$$__
-_______$$$$$$DDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDD$$$$___
-_________$$$$$$$$$D77JFFFJ777J577JFFFJ777J777F$$%%%%%$$$$$$$$$$$$$$$%%%%%77777777FFFF77777777FFFF777J7777JFFF7J7777J7FFFJ777777%$$$$_____
-_____________$$$$$DDDDD$$6$$$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$%%%%%$$$$$$$$$$DDDDD%%%%%$$$$$DDDDDDDDDD$$$$$$$$$$%%%%%%%%%%$$_______
+_____________DDDDDεεεε-εεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεζζζζζDDDDDεεεεεεεεεεεεεεεεεεεεCεε-εDDDDDε-εεεεεCεεζζζζζεεεεεζζζζζεεεεεεε_______
+_________εεεεDDDDDεFFJαααJαααJFFFJαααJαααJFFFαεεεεεεεεεεεεζζζζζDDDDDεεεεεααααFFFFα)ααααααFFFFα)αααααJFFFFJααααJααFFJ)αααJααααFFεεεεε_____
+_______εεεεεεDDDDDDF.........................)DDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)α...........................FDDDεεεε___
+______εεεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDαMJMMMMJMMMMJMMMMJMMMMJMαα...........................FDDDDDεεε__
+_______DDDDDDDDDDDD)ιιιιιιιιιιιιιιιιιιιιιι...αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)F...........................αDDDDDDDεε_
+_______DDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F)...........................αDDDDDDDDεε
+_____D_DDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................)F..........................λαDDDDDDDDDε
+___D_DDDDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................λαDDDDDDDDDD
+___DDDDDDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα..........................μαDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD)......................κ..FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................λαDDDDDDDDDD
+___DDDDDDDDDDDDDDDDα......................κ..FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................)DDDDDDDDDD
+____DDDDDDDDDDDDDDDF......................κ..)DDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................μ)DDDDDDDDDD
+_____D_DDDDDDDDDDDDF......................κ..FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................λFDDDDDDDDDD
+______DDDDDDDDDDDDDF......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDDDDDD
+______DDDDDDDDDDDDD)......................κ..)DDDDDDDDDDDDDDDDDDDDDDDDDDD).......................α)..........................μFDDDDDDDDDD
+______DDDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................α)..........................λFDDDDDDDDDD
+_____DDDDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αF..........................λαDDDDDDDDDε
+___εDDDDDDDDDDDDDDDα......................κ..αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................λ)DDDDDDDDεε
+__DεεεεDDDDDDDDDDDDαιιιιιιιιιιιιιιιιιιιιιι...αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.................γ.........)DDDDDDDεε_
+____εεεεεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDFνJννννJννννJννννJννννJνFF...........................αDDDDDεεε__
+_______εεεεεεDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα...........................αDDDεεεε___
+_________εεεεεεεεεDααJFFFJαααJ)ααJFFFJαααJαααFεεζζζζζεεεεεεεεεεεεεεεζζζζζααααααααFFFFααααααααFFFFαααJααααJFFFαJααααJαFFFJααααααζεεεε_____
+_____________εεεεεDDDDDεε-εεεεεεεζζζζζεεεεεεεεεεζζζζζεεεεεεεεεεεεεεεζζζζζεεεεεεεεεεDDDDDζζζζζεεεεεDDDDDDDDDDεεεεεεεεεεζζζζζζζζζζεε_______
 
 layer 11:
-_____________DDDDD$$$$C$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$C$$C$DDDDD$C$$$$$C$$%%%%%$$$$$%%%%%$$$$$$$_______
-_________$$$$DDDDD$FFJ777J777JFFFJ777J777JFFF7$$$$$$$$$$$$%%%%%DDDDD$$$$$7777FFFF75777777FFFF7577777JFFFFJ7777J77FFJ5777J7777FF$$$$$_____
-_______$$$$$$DDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD$$$$___
-_______$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDD$$$__
-______$DDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F.........9.................7DDDDDDD$$_
-____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF<<<<<<<<<<<<<<<<<<<<<<<F5..........................?7DDDDDDDD$$
-___DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................5F..........................>7DDDDDDDDD$
-___DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.........................?.7DDDDDDDDDD
-__DDDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7.........................?>7DDDDDDDDDD
-____DDDDDDDDDDDDDDD5.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?7DDDDDDDDDD
-______DDDDDDDDDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................>5DDDDDDDDDD
-_______DDDDDDDDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?5DDDDDDDDDD
-______DDDDDDDDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................>FDDDDDDDDDD
-______DDDDDDDDDDDDDF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77.........................??FDDDDDDDDDD
-____DDDDDDDDDDDDDDD5.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75.........................?>FDDDDDDDDDD
-____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75..........................?FDDDDDDDDDD
-__DDDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F..........................>7DDDDDDDDD$
-___$DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................?5DDDDDDDD$$
-____$$$DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.................9.........5DDDDDDD$$_
-____$_$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDD$$$__
-_______$$$$$$DDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDD$$$$___
-_________$$$$$$$$$D77JFFFJ777J577JFFFJ777J777F$$%%%%%$$$$$$$6$6$$$$$%%%%%77777777FFFF77777777FFFF777J7777JFFF7J7777J7FFFJ777777%$$$$_____
-_____________$$$$$DDDD6$$C$$$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$6$6$$$$$%%%%%$$$$$$$$$$DDDDD%%%%%$$$$$DDDDDDDDDD$$$$$$$$$$%%%%%%%%%%$$_______
+_____________DDDDDεεεεCεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεεζζζζζDDDDDεεεεεεεεεεεεεεεεεεεεCεεCεDDDDDεCεεεεεCεεζζζζζεεεεεζζζζζεεεεεεε_______
+_________εεεεDDDDDεFFJαααJαααJFFFJαααJαααJFFFαεεεεεεεεεεεεζζζζζDDDDDεεεεεααααFFFFα)ααααααFFFFα)αααααJFFFFJααααJααFFJ)αααJααααFFεεεεε_____
+_______εεεεεεDDDDDDF.........................)DDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)α...........................FDDDεεεε___
+_______εεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα...........................FDDDDDεεε__
+______εDDDDDDDDDDDD).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................)F.........γ.................αDDDDDDDεε_
+____DDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDFξξξξξξξξξξξξξξξξξξξξξξξF)..........................λαDDDDDDDDεε
+___DDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................)F..........................παDDDDDDDDDε
+___DDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.........................λ.αDDDDDDDDDD
+__DDDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα.........................λπαDDDDDDDDDD
+____DDDDDDDDDDDDDDD).........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................λαDDDDDDDDDD
+______DDDDDDDDDDDDDα.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................π)DDDDDDDDDD
+_______DDDDDDDDDDDDF.........................)DDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................λ)DDDDDDDDDD
+______DDDDDDDDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα..........................πFDDDDDDDDDD
+______DDDDDDDDDDDDDF.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αα.........................λλFDDDDDDDDDD
+____DDDDDDDDDDDDDDD).........................)DDDDDDDDDDDDDDDDDDDDDDDDDDD).......................α).........................λπFDDDDDDDDDD
+____DDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................α)..........................λFDDDDDDDDDD
+__DDDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDα.......................αF..........................παDDDDDDDDDε
+___εDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................λ)DDDDDDDDεε
+____εεεDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.................γ.........)DDDDDDDεε_
+____ε_εεεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................αDDDDDεεε__
+_______εεεεεεDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................Fα...........................αDDDεεεε___
+_________εεεεεεεεεDααJFFFJαααJ)ααJFFFJαααJαααFεεζζζζζεεεεεεε-ε-εεεεεζζζζζααααααααFFFFααααααααFFFFαααJααααJFFFαJααααJαFFFJααααααζεεεε_____
+_____________εεεεεDDDD-εεCεεεεεεεζζζζζεεεεεεεεεεζζζζζεεεεεεε-ε-εεεεεζζζζζεεεεεεεεεεDDDDDζζζζζεεεεεDDDDDDDDDDεεεεεεεεεεζζζζζζζζζζεε_______
 
 layer 12:
-_____________$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$$C$$$$$C$$$$DDDDDDDDDD$$$$$$$$$$_______
-_________$$$$$$$C$$77J7P7J7PFJFP7J7P7J7PFJFP77$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$7FJFF77J7777JFFFFJ5777J77FFFF$$$$$_____
-_______$$$$$$DDDDDD7.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDD$$$$___
-_______$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDDDD$$$__
-____$$CDDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDLDDDDDLDDDDDLDDDDDLDDDF.........9.................7DDDDDDD$$_
-___$DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD$$
-_$_DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................>7DDDDDDDDD$
-___DDDDDDDDDDDDDDDD7...........g/............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
-____DDDDDDDDDDDDDDD7.........../g............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7....................9....?>7DDDDDDDDDD
-______DDDDDDDDDDDDD5.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
-_______DDDDDDDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................?>5DDDDDDDDDD
-_______DDDDDDDDDDDDF.................g/......5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDPDDDDDPDDDDDPDDDDDPDDD7...........................5DDDDDDDDDD
-_____DDDDDDDDDDDDDDF................./g......7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................?>FDDDDDDDDDD
-____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7......9..................??FDDDDDDDDDD
-__DDDDDDDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................?>7DDDDDDDDDD
-___DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDDDD
-____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................>7DDDDDDDDD%
-_____DDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD%%
-_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDLDDDDDLDDDDDLDDDDDLDDD7.................9.........7DDDDDDD$%_
-_______$$DDDDDDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5...........................7DDDDD$$$__
-_______$$$%%%DDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7...........................7DDD$$$$___
-_________$%%%%%$$$$FFJFP7J7P7J7PFJFP7J7P7J7PFF$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDD77J77FFJF777J7777JFFF7J777777DDD$$_____
-_____________%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$$$$$$$$$$$DDDDD_______
+_____________εεεCεεεζζCζζεεεεεζζCζζDDDDDDDDDDεεεεεDDDDDεεεεεεεεεεDDDDDζζζζζDDDDDεεεεεDDDCDεCεεεεεεεCεεεεεCεεεεDDDDDDDDDDεεεεεεεεεε_______
+_________εεεεεεεCεεααJαPαJαPFJFPαJαPαJαPFJFPααεεεεDDDDDεεεεεεεεεεDDDDDζζζζζDDDDDεεεεεDDDCDεCεεεεεεαFJFFααJααααJFFFFJ)αααJααFFFFεεεεε_____
+_______εεεεεεDDDDDDα.........................)DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................αDDDεεεε___
+_______εεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................αDDDDDεεε__
+____εεCDDDDDDDDDDDD).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDLDDDDDLDDDDDLDDDDDLDDDF.........γ.................αDDDDDDDεε_
+___εDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDεε
+_ε_DDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα..........................παDDDDDDDDDε
+___DDDDDDDDDDDDDDDDα...........lρ............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλαDDDDDDDDDD
+____DDDDDDDDDDDDDDDα...........ρl............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα....................γ....λπαDDDDDDDDDD
+______DDDDDDDDDDDDD).........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλαDDDDDDDDDD
+_______DDDDDDDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λπ)DDDDDDDDDD
+_______DDDDDDDDDDDDF.................lρ......)DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDPDDDDDPDDDDDPDDDDDPDDDα...........................)DDDDDDDDDD
+_____DDDDDDDDDDDDDDF.................ρl......αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λπFDDDDDDDDDD
+____DDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα......γ..................λλFDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD).........................λπαDDDDDDDDDD
+___DDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDDD
+____DDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................παDDDDDDDDDζ
+_____DDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDζζ
+_______DDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDLDDDDDLDDDDDLDDDDDLDDDα.................γ.........αDDDDDDDεζ_
+_______εεDDDDDDDDDDα.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)...........................αDDDDDεεε__
+_______εεεζζζDDDDDDα.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα...........................αDDDεεεε___
+_________εζζζζζεεεεFFJFPαJαPαJαPFJFPαJαPαJαPFFεεεεζζζζζεεεεεCεCεεεεεεεDDDDDζζζζζεεεεεεεεεεεεεεεDDDααJααFFJFαααJααααJFFFαJααααααDDDεε_____
+_____________ζζεεεεεεεCεεCεεεεζζζζζεεεεεDDDDDεεεεεζζζζζεεεεεCεCεεεεεεεDDDDDζζζζζεεεεεεεεεεεεεεεDDDDDεεεεεεεεεεεεεεεεεεεεεεεεεDDDDD_______
 
 layer 13:
-_____________$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$$C$$$$$C$$$$DDDCDDDDDD$$$$$$$$$$_______
-_________$$$$$$$C$$77J777J7FFJF77J777J7FFJF777$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$7FJFP77J7P77JFPFFJ5P77J7PFFFF$$$$$_____
-_______$$$$$$DDDDDD7......|..................5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDD$$$$___
-____$$C$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDDDD$$$__
-__$$$$CDDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........9.................7DDDDDDD$$_
-___$DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD$$
-____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?7DDDDDDDDD$
-_____D_DDDDDDDDDDDD7.........../g............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
-______DDDDDDDDDDDDD7...........g/............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7....................9....??7DDDDDDDDDD
-_______DDDDDDDDDDDD5.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
-_______DDDDDDDDDDDDF..../g...................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?5DDDDDDDDDD
-_____DDDDDDDDDDDDDDF....g/.........../g......5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?5DDDDDDDDDD
-___DDDDDDDDDDDDDDDDF.................g/......7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??FDDDDDDDDDD
-__DDDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7......9..................??FDDDDDDDDDD
-__DDDDDDDDDDDDDDDDD5............/g...........7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................??7DDDDDDDDDD
-____DDDDDDDDDDDDDDD7............g/...........7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........................??7DDDDDDDDDD
-______DDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDDD%
-_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD%%
-_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.................9.........7DDDDDDD$%_
-_____$$$$DDDDDDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5...........................7DDDDD$$$__
-_______$$$%%%DDDDDD7..................;......FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7...........................7DDD$$$$___
-_________$%%%%%$$$$FFJF77J777J7FFJF77J777J7FFF$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDD77J7PFFJFP77J7P77JFPF7J7P7777DDD$$_____
-_____________%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$$$$$$$$$$$DDDDD_______
+_____________εεεCεεεζζCζζεεεεεζζCζζDDDDDDDDDDεεεεεDDDDDεεεεεεεεεεDDDDDζζζζζDDDDDεεεεεDDDCDεCεεεεεεεCεεεεεCεεεεDDDCDDDDDDεεεεεεεεεε_______
+_________εεεεεεεCεεααJαααJαFFJFααJαααJαFFJFαααεεεεDDDDDεεεεεεεεεεDDDDDζζζζζDDDDDεεεεεDDDCDεCεεεεεεαFJFPααJαPααJFPFFJ)PααJαPFFFFεεεεε_____
+_______εεεεεεDDDDDDα......σ..................)DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................αDDDεεεε___
+____εεCεεDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................αDDDDDεεε__
+__εεεεCDDDDDDDDDDDD).........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........γ.................αDDDDDDDεε_
+___εDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDεε
+____DDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα..........................λαDDDDDDDDDε
+_____D_DDDDDDDDDDDDα...........ρl............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλαDDDDDDDDDD
+______DDDDDDDDDDDDDα...........lρ............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα....................γ....λλαDDDDDDDDDD
+_______DDDDDDDDDDDD).........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλαDDDDDDDDDD
+_______DDDDDDDDDDDDF....ρl...................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα..........................λ)DDDDDDDDDD
+_____DDDDDDDDDDDDDDF....lρ...........ρl......)DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα..........................λ)DDDDDDDDDD
+___DDDDDDDDDDDDDDDDF.................lρ......αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλFDDDDDDDDDD
+__DDDDDDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα......γ..................λλFDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD)............ρl...........αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD).........................λλαDDDDDDDDDD
+____DDDDDDDDDDDDDDDα............lρ...........αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........................λλαDDDDDDDDDD
+______DDDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDDζ
+_______DDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDζζ
+_______DDDDDDDDDDDDα.........................αDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.................γ.........αDDDDDDDεζ_
+_____εεεεDDDDDDDDDDα.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)...........................αDDDDDεεε__
+_______εεεζζζDDDDDDα..................τ......FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα...........................αDDDεεεε___
+_________εζζζζζεεεεFFJFααJαααJαFFJFααJαααJαFFFεεεεζζζζζεεεεεCεCεεεεεεεDDDDDζζζζζεεεεεεεεεεεεεεεDDDααJαPFFJFPααJαPααJFPFαJαPααααDDDεε_____
+_____________ζζεεεεεεεCεεCεεεεζζζζζεεεεεDDDDDεεεεεζζζζζεεεεεCεCεεεεεεεDDDDDζζζζζεεεεεεεεεεεεεεεDDDDDεεεεεεεεεεεεεεεεεεεεεεεεεDDDDD_______
 
 layer 14:
-_____________$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$C$DDDDD$$C$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$$C$$$$$C$$$$DDDCDDDDDD$$$$$$$$$$_______
-_________$$$$$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$C$DDDDD$$C$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$7FJFF77J7777JFF5FJ5777J77FFFF$$$$$_____
-_______$$$$$$DDDDDDDDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDD$$$$___
-____$$C$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDDDD$$$__
-____$$CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........9.................7DDDDDDD$$_
-_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5..........................?7DDDDDDDD$$
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?7DDDDDDDDD$
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7....................9....??7DDDDDDDDDD
-______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................??7DDDDDDDDDD
-____DDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?5DDDDDDDDDD
-__DDDDDDDDDDDDDDDDDDDDDDDDDDMNMDDDDDMNMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??5DDDDDDDDDD
-_D_DDDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??FDDDDDDDDDD
-____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7......9..................??FDDDDDDDDDD
-____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................??7DDDDDDDDDD
-______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5..........................?7DDDDDDDDDD
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDDD%
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD%%
-______$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.................9.........5DDDDDDD$%_
-____$$$$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5...........................7DDDDD$$$__
-_______$$$%%%DDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7...........................7DDD$$$$___
-_________$%%%%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$C%%%C%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDD77J77FFJF577J7777JFFF7J777777DDD$$_____
-_____________%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$C%%%C%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$$$$$$$$$$CDDDDD_______
+_____________εεεCεεεζζCζζεεεεεζζCζζDDDDDDDDDDεεεCεDDDDDεεCεεεεεεεDDDDDζζζζζDDDDDεεεεεDDDCDεCεεεεεεεCεεεεεCεεεεDDDCDDDDDDεεεεεεεεεε_______
+_________εεεεεεεCεεεζζCζζεεεεεζζCζζDDDDDDDDDDεεεCεDDDDDεεCεεεεεεεDDDDDζζζζζDDDDDεεεεεDDDCDεCεεεεεεαFJFFααJααααJFF)FJ)αααJααFFFFεεεεε_____
+_______εεεεεεDDDDDDDDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................αDDDεεεε___
+____εεCεεDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................αDDDDDεεε__
+____εεCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........γ.................αDDDDDDDεε_
+_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)..........................λαDDDDDDDDεε
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα..........................λαDDDDDDDDDε
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλαDDDDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα....................γ....λλαDDDDDDDDDD
+______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD).........................λλαDDDDDDDDDD
+____DDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα..........................λ)DDDDDDDDDD
+__DDDDDDDDDDDDDDDDDDDDDDDDDDMNMDDDDDMNMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλ)DDDDDDDDDD
+_D_DDDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.........................λλFDDDDDDDDDD
+____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα......γ..................λλFDDDDDDDDDD
+____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD).........................λλαDDDDDDDDDD
+______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)..........................λαDDDDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDDζ
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................λαDDDDDDDDζζ
+______εDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα.................γ.........)DDDDDDDεζ_
+____εεεεεDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD)...........................αDDDDDεεε__
+_______εεεζζζDDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDα...........................αDDDεεεε___
+_________εζζζζζεεεεεεεCεεCεεεεζζζζζεεεεεDDDDDεεεεCζζζCζεεεεεCεCεεεεεεεDDDDDζζζζζεεεεεεεεεεεεεεεDDDααJααFFJF)ααJααααJFFFαJααααααDDDεε_____
+_____________ζζεεεεεεεCεεCεεεεζζζζζεεεεεDDDDDεεεεCζζζCζεεεεεCεCεεεεεεεDDDDDζζζζζεεεεεεεεεεεεεεεDDDDDεεεεεεεεεεεεεεεεεεεεεεεεCDDDDD_______
 
 layer 15:
-_____________$$$C$%%%%C$$$$$$$$$C$$$$$DDDDD$$$$CC$$$$$$$$C%%%%%$$$$$$$$$$DDDDD$$$$$$$$$$C$$C$$$$$$$C$$$$$C$$DDDDDC$$$$$$$$C$$C$$$$_______
-_________$$$$$$$C$%%%%C$$$$$$$$$C$$$$$DDDDD$$$$CC$$$$$$$$C%%%%%$$$$$$$$$$DDDDD$$$$$$$$$$C$$C$$$$$$$C$$$$$C$$DDDDDC$$$$$$$$C$$C$$$$$$_____
-_______$$$$$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$$%___
-____$$C$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$%%__
-______CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD%%_
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD%%
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD^DDDDDDD^DDDDDDD^DDDDDDDDDDDDDDD%
+_____________εεεCεζζζζCεεεεεεεεεCεεεεεDDDDDεεεεCCεεεεεεεεCζζζζζεεεεεεεεεεDDDDDεεεεεεεεεεCεεCεεεεεεεCεεεεεCεεDDDDDCεεεεεεεεCεεCεεεε_______
+_________εεεεεεεCεζζζζCεεεεεεεεεCεεεεεDDDDDεεεεCCεεεεεεεεCζζζζζεεεεεεεεεεDDDDDεεεεεεεεεεCεεCεεεεεεεCεεεεεCεεDDDDDCεεεεεεεεCεεCεεεεεε_____
+_______εεεεεεDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDεεεζ___
+____εεCεεDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDεζζ__
+______CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDζζ_
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDζζ
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDμDDDDDDDμDDDDDDDμDDDDDDDDDDDDDDDζ
 _____D_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ___D_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 __DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
@@ -477,138 +501,138 @@ ___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 _______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD^DDDDDDD^DDDDDDD^DDDDDDDDDDDDDDD$
-_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$
-___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$_
-____DDDD$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$$__
-_______D$$$$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$$$___
-_________$$$$$$$$$$$$$C$$C$$%%%%%%%%%%$$$$$%%%%%$C$$$C$$$$%%C%CDDDDD$$$$$$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$%C%%%$$$$_____
-_____________$$$$$$$$$C$$C$$%%%%%%%%%%$$$$$%%%%%$C$$$C$$$$%%C%CDDDDD$$$$$$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$%C%%%$$_______
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDμDDDDDDDμDDDDDDDμDDDDDDDDDDDDDDDε
+_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDεε
+___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDεε_
+____DDDDεDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDεεε__
+_______DεεεεεDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDεεεε___
+_________εεεεεεεεεεεεεCεεCεεζζζζζζζζζζεεεεεζζζζζεCεεεCεεεεζζCζCDDDDDεεεεεεεεεεεεεεεεεεεεDDDDDεεεεεεεεεεDDDDDεεεεεεεεεεεεεεεζCζζζεεεε_____
+_____________εεεεεεεεεCεεCεεζζζζζζζζζζεεεεεζζζζζεCεεεCεεεεζζCζCDDDDDεεεεεεεεεεεεεεεεεεεεDDDDDεεεεεεεεεεDDDDDεεεεεεεεεεεεεεεζCζζζεε_______
 
 layer 16:
-_____________$$$C$DDDDDDDDDDDDEEEEEDDDDDDDDDDuuuEEDDDDDEEEEEEEEuuuEEEEEEEEEDDDDDDDDDDEEEEEEEEuuuDDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEE_______
-_________$$$$$$$C$DDDDDDDDDDDDEEEEEDDDDDDDDDDuuuEEDDDDDEEEEEEEEuuuEEEEEEEEEDDDDDDDDDDEEEEEEEEuuuDDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEEEE_____
-_______$$$$$$DDDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDuuuEEDDDDDEEEEEEEEuuuEEEEEEEEEDDDDDDDDDDEEEEEEEEuuuDDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEEEEEE___
-______C$$DDDDDDDDDEEEEEEEEEuuuDDDuuuEEEuuuEEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEuuuEEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDD%__
-_______DDDDDDDDDDDEEEEEEEEEuuuDDDuuuEEEuuuEEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEuuuEEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDD%%_
-_______DDDDDDDDDDDEEEEEEEEEuuuDDDuuuEEEuuuEEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEuuuEEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDDD%%
-_____DDDDDDDDDDDDDDDEEEEuuuuuuDDDDDDDDDDDDuuuDDDuuuEEEEDDDDDDDDDDEEEEEDDDDDEEEEEDuuuDDDDDDEEEEEDDDDDDDDDDuDDEEEu?DE?EDEEDDDDDEEEEEDDDDDD%
-___DDDDDDDDDDDDDDDDDEEEEuuuuuuDDDDDDDDDDDDuuuDDDuuuEEEEDDDDDDDDDDEEEEEDDDDDEEEEEDuuuDDDDDDEEEEEDDDDDDDDDDDu?EDED?u?EDDEED?DDDEEEEEDDDDDDD
-___DDDDDDDDDDDDDDDDDEEEEuuuuuuDDDDDDDDDDDDuuuDDDuuuEEEEDDDDDDDDDDEEEEEDDDDDEEEEEDuuuDDDDDDEEEEEDDDDDDDDD?uuuEE?uuuE?EEEDD?DDDEEEEEDDDDDDD
-__DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEuuuDDEEEEEEEuuuEEEEEDuuuDDDDDDE?DDD?EDEEDDDu?EEEEEDDDDDEEEEDDD
-___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEuuuDDEEEEEEEuuuEEEEEDuuuDDDDDDEEE?EDD?E?DDuuu?EEEEDDDDDEEEEDDD
-_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEuuuDDEEEEEEEuuuEEEEEDuuuDDDDD?EEE?EEDDEEDDu??EDEEEDDDDDEEEEDDD
-_______DDDDDDDDDDDDDDDDDDDDDDDuuuDDEEEEEEEuuuDDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDDuuuEEEuuuEEEEEEEEEuuDDuu?DEEDDDuDEE?DDDuuuEEEEDDDDDDD
-_______DDDDDDDDDDDDDDDDDDDDDDDuuuDDEEEEEEEuuuDDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDDuuuEEEuuuEEEEEEEEEuuDuuuD?EEEDuuuE?DDDDuuuEEEEDDDDDDD
-_______DDDDDDDDDDDDDDDDDDDDDDDuuuDDEEEEEEEuuuDDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDDuuuEEEuuuEEEEEEEEEu?uuuuD?E?E?u?uE??DDDuuuEEEEDDDDDDD
-_____DDDDDDDDDDDDDuuuEEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDE?uuDu?uDDDD?D?uuDDDDDDDEEuuDDD
-__DDDDDDDDDDDDDDDDuuuEEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDD?EDDuD?uDDDD?DDuuDDDDDDDEEuuDD$
-_$CDDDDDDDDDDDDDDDuuuEEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDEEEuuuuuuDDDDDDuuuDDDDDDDEEuuD$$
-__CDDDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDEEEEEEEuuuDDDDDEEEEEEEEEEDDDuuuEEEEDDDDDDDDDDDuuuDEEEEEEEEuuuEEEuuuDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE$$_
-____DDDD$DDDDDDDDDDDEEEEEDDDDDDDDDDEEEEEEEuuuDDDDDEEEEEEEEEEDDDuuuEEEEDDDDDDDDDDDuuuDEEEEEEEEuuuEEEuuuDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE$__
-_______D$$$$$DDDDDDDEEEEEDDDDDDDDDDEEEEEEEuuuDDDDDEEEEEEEEEEDDDuuuEEEEDDDDDDDDDDDuuuDEEEEEEEEuuuEEEuuuDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE___
-_________$$$$$$$$$uuuDDDuuuEEEEEEuuuuuuDDDDDDEEEEEEEEEEDDDDDEEEEEDuuuDEEEEEEEEEEDDDDDEEEEEEEEEEEEEEEDDDDDuuuEEEEEEEDDDDDDDDDDDDDDDEE_____
-_____________$$$$$uuuDDDuuuEEEEEEuuuuuuDDDDDDEEEEEEEEEEDDDDDEEEEEDuuuDEEEEEEEEEEDDDDDEEEEEEEEEEEEEEEDDDDDuuuEEEEEEEDDDDDDDDDDDDDDD_______
+_____________εεεCεDDDDDDDDDDDDEEEEEDDDDDDDDDD111EEDDDDDEEEEEEEE111EEEEEEEEEDDDDDDDDDDEEEEEEEE111DDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEE_______
+_________εεεεεεεCεDDDDDDDDDDDDEEEEEDDDDDDDDDD111EEDDDDDEEEEEEEE111EEEEEEEEEDDDDDDDDDDEEEEEEEE111DDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEEEE_____
+_______εεεεεεDDDDDDDDDDDDDDDDDEEEEEDDDDDDDDDD111EEDDDDDEEEEEEEE111EEEEEEEEEDDDDDDDDDDEEEEEEEE111DDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEEEEEE___
+______CεεDDDDDDDDDEEEEEEEEE111DDD111EEE111EEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEE111EEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDDζ__
+_______DDDDDDDDDDDEEEEEEEEE111DDD111EEE111EEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEE111EEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDDζζ_
+_______DDDDDDDDDDDEEEEEEEEE111DDD111EEE111EEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEE111EEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDDDζζ
+_____DDDDDDDDDDDDDDDEEEE111111DDDDDDDDDDDD111DDD111EEEEDDDDDDDDDDEEEEEDDDDDEEEEED111DDDDDDEEEEEDDDDDDDDDD1DDEEE1λDEλEDEEDDDDDEEEEEDDDDDDζ
+___DDDDDDDDDDDDDDDDDEEEE111111DDDDDDDDDDDD111DDD111EEEEDDDDDDDDDDEEEEEDDDDDEEEEED111DDDDDDEEEEEDDDDDDDDDDD1λEDEDλ1λEDDEEDλDDDEEEEEDDDDDDD
+___DDDDDDDDDDDDDDDDDEEEE111111DDDDDDDDDDDD111DDD111EEEEDDDDDDDDDDEEEEEDDDDDEEEEED111DDDDDDEEEEEDDDDDDDDDλ111EEλ111EλEEEDDλDDDEEEEEDDDDDDD
+__DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEE111DDEEEEEEE111EEEEED111DDDDDDEλDDDλEDEEDDD1λEEEEEDDDDDEEEEDDD
+___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEE111DDEEEEEEE111EEEEED111DDDDDDEEEλEDDλEλDD111λEEEEDDDDDEEEEDDD
+_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEE111DDEEEEEEE111EEEEED111DDDDDλEEEλEEDDEEDD1λλEDEEEDDDDDEEEEDDD
+_______DDDDDDDDDDDDDDDDDDDDDDD111DDEEEEEEE111DDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDD111EEE111EEEEEEEEE11DD11λDEEDDD1DEEλDDD111EEEEDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDD111DDEEEEEEE111DDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDD111EEE111EEEEEEEEE11D111DλEEED111EλDDDD111EEEEDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDD111DDEEEEEEE111DDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDD111EEE111EEEEEEEEE1λ1111DλEλEλ1λ1EλλDDD111EEEEDDDDDDD
+_____DDDDDDDDDDDDD111EEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDEλ11D1λ1DDDDλDλ11DDDDDDDEE11DDD
+__DDDDDDDDDDDDDDDD111EEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDλEDD1Dλ1DDDDλDD11DDDDDDDEE11DDε
+_εCDDDDDDDDDDDDDDD111EEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDEEE111111DDDDDD111DDDDDDDEE11Dεε
+__CDDDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDEEEEEEE111DDDDDEEEEEEEEEEDDD111EEEEDDDDDDDDDDD111DEEEEEEEE111EEE111DDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEεε_
+____DDDDεDDDDDDDDDDDEEEEEDDDDDDDDDDEEEEEEE111DDDDDEEEEEEEEEEDDD111EEEEDDDDDDDDDDD111DEEEEEEEE111EEE111DDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEε__
+_______DεεεεεDDDDDDDEEEEEDDDDDDDDDDEEEEEEE111DDDDDEEEEEEEEEEDDD111EEEEDDDDDDDDDDD111DEEEEEEEE111EEE111DDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE___
+_________εεεεεεεεε111DDD111EEEEEE111111DDDDDDEEEEEEEEEEDDDDDEEEEED111DEEEEEEEEEEDDDDDEEEEEEEEEEEEEEEDDDDD111EEEEEEEDDDDDDDDDDDDDDDEE_____
+_____________εεεεε111DDD111EEEEEE111111DDDDDDEEEEEEEEEEDDDDDEEEEED111DEEEEEEEEEEDDDDDEEEEEEEEEEEEEEEDDDDD111EEEEEEEDDDDDDDDDDDDDDD_______
 
 layer 17:
-_____________$$$C_+++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++________
-_________$$$$$$$C__________________________________________________________________________________________________________________+_____
-_______$$$$$$DDDD___________________________________________________________________________________________________________________++___
-_______$$DDDDDDDD________________________________________________________________________________________________________________________
-_____$_DDDDDDDDDD________________________________________________________________________________________________________________________
-____DDDDDDDDDDDDD______,,,,,,,,,,,,,,,,,,,____________________________________________________________,,,,,,,,,,,,,,,,,,,,,__?5???5?C____
-__DDDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,_GG__GGGG__G_G_GG_G,__??5???C?____
-_DDDDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,___G_G_G__G_G__GGG_,__C???C?C?____
-__DDDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________CAA_____________,__GGDGG_GDGG_GDG_G_,__??5C??5?____
-____DDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,___________________________________________AAACC____________,GGG_____G_GG___G_GG,__?5?C??55____
-_______DDDDDDDDDD______,GGGGDGGGGDGGGGDGG,_____DDD_____________________DDD__________AACAACA___________,GGGGD_G___G_GGDGG_G,__???C??C?____
-_______DDDDDDDDDD______,GGGGDGGGGDGGGGDGG,_____DDD_____________________DDD__________AACACAA___________,G_GGD_GG__GGGGD__G_,__C???????____
-_______DDDDDDDDDD______,GGGGDGGGGDGGGGDGG,_____DDD_____________________DDD__________AAAACAA___________,G__GD_GGG___G_DG__G,__5?CC????____
-______DDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,___________________________________________AAACA____________,G_GGDG_GGD_GGGD___G,__C55?????____
-___D_DDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________CAA_____________,_GGGDG_G_D_G_GD____,__??C??C??____
-___DDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,GG_G_GG_G_G_GG____G,__??????5?____
-___DDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,GG__D__G__GGGGD_G_G,__?C?????C____
-___DDDDDDDDDDDDDD______,,,,,,,,,,,,,,,,,,,____________________________________________________________,,,,,,,,,,,,,,,,,,,,,__???5????____
+_____________εεεC_ιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι________
+_________εεεεεεεC__________________________________________________________________________________________________________________ι_____
+_______εεεεεεDDDD___________________________________________________________________________________________________________________ιι___
+_______εεDDDDDDDD________________________________________________________________________________________________________________________
+_____ε_DDDDDDDDDD________________________________________________________________________________________________________________________
+____DDDDDDDDDDDDD______υυυυυυυυυυυυυυυυυυυ____________________________________________________________υυυυυυυυυυυυυυυυυυυυυ__λ)λλλ)λC____
+__DDDDDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ____________________________________________________________υ_GG__GGGG__G_G_GG_Gυ__λλ)λλλCλ____
+_DDDDDDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ____________________________________________________________υ___G_G_G__G_G__GGG_υ__CλλλCλCλ____
+__DDDDDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ____________________________________________CAA_____________υ__GGDGG_GDGG_GDG_G_υ__λλ)Cλλ)λ____
+____DDDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ___________________________________________AAACC____________υGGG_____G_GG___G_GGυ__λ)λCλλ))____
+_______DDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ_____DDD_____________________DDD__________AACAACA___________υGGGGD_G___G_GGDGG_Gυ__λλλCλλCλ____
+_______DDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ_____DDD_____________________DDD__________AACACAA___________υG_GGD_GG__GGGGD__G_υ__Cλλλλλλλ____
+_______DDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ_____DDD_____________________DDD__________AAAACAA___________υG__GD_GGG___G_DG__Gυ__)λCCλλλλ____
+______DDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ___________________________________________AAACA____________υG_GGDG_GGD_GGGD___Gυ__C))λλλλλ____
+___D_DDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ____________________________________________CAA_____________υ_GGGDG_G_D_G_GD____υ__λλCλλCλλ____
+___DDDDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ____________________________________________________________υGG_G_GG_G_G_GG____Gυ__λλλλλλ)λ____
+___DDDDDDDDDDDDDD______υGGGGDGGGGDGGGGDGGυ____________________________________________________________υGG__D__G__GGGGD_G_Gυ__λCλλλλλC____
+___DDDDDDDDDDDDDD______υυυυυυυυυυυυυυυυυυυ____________________________________________________________υυυυυυυυυυυυυυυυυυυυυ__λλλ)λλλλ____
 _____DDDDDDDDDDDD________________________________________________________________________________________________________________________
-______DD$DDDDDDDD____________________________________________________________{__{________________________________________________________
-_______D$$$$$DDDD___________________________________________________________________________________________________________________++___
-_________$$$$$$$$__________________________________________________________________________________________________________________+_____
-_____________$$$$_+++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++________
+______DDεDDDDDDDD____________________________________________________________φ__φ________________________________________________________
+_______DεεεεεDDDD___________________________________________________________________________________________________________________ιι___
+_________εεεεεεεε__________________________________________________________________________________________________________________ι_____
+_____________εεεε_ιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι__ιιιιιιι________
 
 layer 18:
-_____________DD$C________________________________________________________________________________________________________________________
-_________DDDDDD$C________________________________________________________________________________________________________________________
+_____________DDεC________________________________________________________________________________________________________________________
+_________DDDDDDεC________________________________________________________________________________________________________________________
 _______DDDDDDDDDD________________________________________________________________________________________________________________________
 _____DCDDDDDDDDDD________________________________________________________________________________________________________________________
-____$DCDDDDDDDDDD________________________________________________________________________________________________________________________
-__$$DDDDDDDDDDDDD____________________________________________________________________________________________________________C?C?5??5____
-__DDDDDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
-___DDDDDDDDDDDDDD____________________________________________________________________________________________________________?______5____
-______DDDDDDDDDDD_____________________________________________________________________CAA____________________________________?______?____
-_______DDDDDDDDDD____________________________________________________________________A___A___________________________________?______?____
-_______DDDDDDDDDD___________________________________________________________________C_____A__________________________________?______5____
-_______DDDDDDDDDD_______________________________?_______________________?___________A_____C__________________________________?______?____
-____D_DDDDDDDDDDD___________________________________________________________________A_____C__________________________________C______5____
-____DDDDDDDDDDDDD____________________________________________________________________A___A___________________________________?______?____
-__DDDDDDDDDDDDDDD_____________________________________________________________________AAA____________________________________C______?____
-___DDDDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
-___DDDDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
-______DDDDDDDDDDD____________________________________________________________________________________________________________????C??C____
-_______DDDDDDDDDD___________________________________________________________}}}}}}_______________________________________________________
-______$$$DDDDDDDD___________________________________________________________}((((}_______________________________________________________
-_______$$$%%%DDDD___________________________________________________________}}}}}}_______________________________________________________
-_________$%%%%%$$________________________________________________________________________________________________________________________
-_____________%%$$________________________________________________________________________________________________________________________
+____εDCDDDDDDDDDD________________________________________________________________________________________________________________________
+__εεDDDDDDDDDDDDD____________________________________________________________________________________________________________CλCλ)λλ)____
+__DDDDDDDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+___DDDDDDDDDDDDDD____________________________________________________________________________________________________________λ______)____
+______DDDDDDDDDDD_____________________________________________________________________CAA____________________________________λ______λ____
+_______DDDDDDDDDD____________________________________________________________________A___A___________________________________λ______λ____
+_______DDDDDDDDDD___________________________________________________________________C_____A__________________________________λ______)____
+_______DDDDDDDDDD_______________________________λ_______________________λ___________A_____C__________________________________λ______λ____
+____D_DDDDDDDDDDD___________________________________________________________________A_____C__________________________________C______)____
+____DDDDDDDDDDDDD____________________________________________________________________A___A___________________________________λ______λ____
+__DDDDDDDDDDDDDDD_____________________________________________________________________AAA____________________________________C______λ____
+___DDDDDDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+___DDDDDDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+______DDDDDDDDDDD____________________________________________________________________________________________________________λλλλCλλC____
+_______DDDDDDDDDD___________________________________________________________χχχχχχ_______________________________________________________
+______εεεDDDDDDDD___________________________________________________________χψψψψχ_______________________________________________________
+_______εεεζζζDDDD___________________________________________________________χχχχχχ_______________________________________________________
+_________εζζζζζεε________________________________________________________________________________________________________________________
+_____________ζζεε________________________________________________________________________________________________________________________
 
 layer 19:
-_____________DD$C________________________________________________________________________________________________________________________
-_________DDDDDD$C________________________________________________________________________________________________________________________
+_____________DDεC________________________________________________________________________________________________________________________
+_________DDDDDDεC________________________________________________________________________________________________________________________
 _______DDDDDDDDDD________________________________________________________________________________________________________________________
-____$DCDDDDDDDDDD________________________________________________________________________________________________________________________
-__$$$DCDDDDDDDDDD________________________________________________________________________________________________________________________
-___$DDDDDDDDDDDDD____________________________________________________________________________________________________________???C???5____
-_____DDDDDDDDDDDD____________________________________________________________________________________________________________?______5____
-_____DDDDDDDDDDDD____________________________________________________________________________________________________________C______?____
-_______DDDDDDDDDD_____________________________________________________________________ACA____________________________________?______?____
-_______DDDDDDDDDD____________________________________________________________________A___C___________________________________?______?____
-_____DDDDDDDDDDDD___________________________________________________________________A_____C__________________________________?______?____
-____DDDDDDDDDDDDD_______________________________?_______________________?___________A_____A__________________________________5______?____
-___DDDDDDDDDDDDDD___________________________________________________________________A_____A__________________________________?______?____
-__DDDDDDDDDDDDDDD____________________________________________________________________A___A___________________________________C______?____
-____DDDDDDDDDDDDD_____________________________________________________________________AAA____________________________________?______?____
-_____DDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
-______DDDDDDDDDDD____________________________________________________________________________________________________________?______?____
-_______DDDDDDDDDD____________________________________________________________________________________________________________????????____
+____εDCDDDDDDDDDD________________________________________________________________________________________________________________________
+__εεεDCDDDDDDDDDD________________________________________________________________________________________________________________________
+___εDDDDDDDDDDDDD____________________________________________________________________________________________________________λλλCλλλ)____
+_____DDDDDDDDDDDD____________________________________________________________________________________________________________λ______)____
+_____DDDDDDDDDDDD____________________________________________________________________________________________________________C______λ____
+_______DDDDDDDDDD_____________________________________________________________________ACA____________________________________λ______λ____
+_______DDDDDDDDDD____________________________________________________________________A___C___________________________________λ______λ____
+_____DDDDDDDDDDDD___________________________________________________________________A_____C__________________________________λ______λ____
+____DDDDDDDDDDDDD_______________________________λ_______________________λ___________A_____A__________________________________)______λ____
+___DDDDDDDDDDDDDD___________________________________________________________________A_____A__________________________________λ______λ____
+__DDDDDDDDDDDDDDD____________________________________________________________________A___A___________________________________C______λ____
+____DDDDDDDDDDDDD_____________________________________________________________________AAA____________________________________λ______λ____
+_____DDDDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+______DDDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+_______DDDDDDDDDD____________________________________________________________________________________________________________λλλλλλλλ____
 _______DDDDDDDDDD________________________________________________________________________________________________________________________
-______$$$DDDDDDDD________________________________________________________________________________________________________________________
-_______$$$%%%DDDD________________________________________________________________________________________________________________________
-_________$%%%%%$$________________________________________________________________________________________________________________________
-_____________%%$$________________________________________________________________________________________________________________________
+______εεεDDDDDDDD________________________________________________________________________________________________________________________
+_______εεεζζζDDDD________________________________________________________________________________________________________________________
+_________εζζζζζεε________________________________________________________________________________________________________________________
+_____________ζζεε________________________________________________________________________________________________________________________
 
 layer 20:
-_____________DD$C________________________________________________________________________________________________________________________
-_________DDDDDD$C________________________________________________________________________________________________________________________
+_____________DDεC________________________________________________________________________________________________________________________
+_________DDDDDDεC________________________________________________________________________________________________________________________
 _______DDDDDDDDDD________________________________________________________________________________________________________________________
-____$DCDDDDDDDDDD________________________________________________________________________________________________________________________
+____εDCDDDDDDDDDD________________________________________________________________________________________________________________________
 _____DCDDDDDDDDDD________________________________________________________________________________________________________________________
-______DDDDDDDDDDD____________________________________________________________________________________________________________C????55?____
-_______DDDDDDDDDD____________________________________________________________________________________________________________?______?____
-______DDDDDDDDDDD____________________________________________________________________________________________________________?______?____
-______DDDDDDDDDDD_____________________________________________________________________AAC____________________________________?______?____
-_____DDDDDDDDDDDD____________________________________________________________________A___C___________________________________?______?____
+______DDDDDDDDDDD____________________________________________________________________________________________________________Cλλλλ))λ____
+_______DDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+______DDDDDDDDDDD____________________________________________________________________________________________________________λ______λ____
+______DDDDDDDDDDD_____________________________________________________________________AAC____________________________________λ______λ____
+_____DDDDDDDDDDDD____________________________________________________________________A___C___________________________________λ______λ____
 ____DDDDDDDDDDDDD___________________________________________________________________A_____A______________________________________________
-__DDDDDDDDDDDDDDD______________________________!!!_____________________!!!__________A_____C______________________________________________
-__DDDDDDDDDDDDDDD___________________________________________________________________A_____C__________________________________?______?____
-_____DDDDDDDDDDDD____________________________________________________________________C___C___________________________________?______?____
-______DDDDDDDDDDD_____________________________________________________________________AAA____________________________________?___________
-_______DDDDDDDDDD____________________________________________________________________________________________________________?___________
-_______DDDDDDDDDD____________________________________________________________________________________________________________?______C____
-_______DDDDDDDDDD____________________________________________________________________________________________________________?????__?____
-____$$$DDDDDDDDDD________________________________________________________________________________________________________________________
-____$$$$$DDDDDDDD________________________________________________________________________________________________________________________
-_______$$$%%%DDDD________________________________________________________________________________________________________________________
-_________$%%%%%$$________________________________________________________________________________________________________________________
-_____________%%$$________________________________________________________________________________________________________________________
+__DDDDDDDDDDDDDDD______________________________δδδ_____________________δδδ__________A_____C______________________________________________
+__DDDDDDDDDDDDDDD___________________________________________________________________A_____C__________________________________λ______λ____
+_____DDDDDDDDDDDD____________________________________________________________________C___C___________________________________λ______λ____
+______DDDDDDDDDDD_____________________________________________________________________AAA____________________________________λ___________
+_______DDDDDDDDDD____________________________________________________________________________________________________________λ___________
+_______DDDDDDDDDD____________________________________________________________________________________________________________λ______C____
+_______DDDDDDDDDD____________________________________________________________________________________________________________λλλλλ__λ____
+____εεεDDDDDDDDDD________________________________________________________________________________________________________________________
+____εεεεεDDDDDDDD________________________________________________________________________________________________________________________
+_______εεεζζζDDDD________________________________________________________________________________________________________________________
+_________εζζζζζεε________________________________________________________________________________________________________________________
+_____________ζζεε________________________________________________________________________________________________________________________
 
 layer 21:
 _________________________________________________________________________________________________________________________________________
@@ -616,19 +640,19 @@ ________________________________________________________________________________
 ________________D________________________________________________________________________________________________________________________
 ________________D________________________________________________________________________________________________________________________
 ________________D________________________________________________________________________________________________________________________
-________________D____________________________________________________________________________________________________________?????C5C____
-________________D___________________________________________________________________________________________________________________5____
-________________D___________________________________________________________________________________________________________________?____
-________________D_____________________________________________________________________AAA____________________________________5______5____
-__________JJJ___D____________________________________________________________________A___A___________________________________C______?____
+________________D____________________________________________________________________________________________________________λλλλλC)C____
+________________D___________________________________________________________________________________________________________________)____
+________________D___________________________________________________________________________________________________________________λ____
+________________D_____________________________________________________________________AAA____________________________________)______)____
+__________JJJ___D____________________________________________________________________A___A___________________________________C______λ____
 __________JJJ___D___________________________________________________________________C_____C______________________________________________
-__________JJJ___D____________________________$!_?_!$_________________$!_?_!$________A_____C______________________________________________
-__________JJJ___D___________________________________________________________________A_____C__________________________________?___________
-__________JJJ___D____________________________________________________________________C___A___________________________________5___________
+__________JJJ___D____________________________εδ_λ_δε_________________εδ_λ_δε________A_____C______________________________________________
+__________JJJ___D___________________________________________________________________A_____C__________________________________λ___________
+__________JJJ___D____________________________________________________________________C___A___________________________________)___________
 ________________D_____________________________________________________________________AAA________________________________________________
 ________________D________________________________________________________________________________________________________________________
-________________D____________________________________________________________________________________________________________5___________
-________________D____________________________________________________________________________________________________________????5_______
+________________D____________________________________________________________________________________________________________)___________
+________________D____________________________________________________________________________________________________________λλλλ)_______
 ________________D________________________________________________________________________________________________________________________
 ________________D________________________________________________________________________________________________________________________
 ________________D________________________________________________________________________________________________________________________
@@ -641,19 +665,19 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-_____________________________________________________________________________________________________________________________??C5????____
+_____________________________________________________________________________________________________________________________λλC)λλλλ____
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________AAA____________________________________?______?____
-_____________________________________________________________________________________C___C___________________________________?______5____
+______________________________________________________________________________________AAA____________________________________λ______λ____
+_____________________________________________________________________________________C___C___________________________________λ______)____
 ____________________________________________________________________________________A_____A______________________________________________
-___________________________________________!!___?___!!_____________!!___?___!!______A_____C______________________________________________
-____________________________________________________________________________________A_____C__________________________________?___________
-_____________________________________________________________________________________A___A___________________________________?___________
+___________________________________________δδ___λ___δδ_____________δδ___λ___δδ______A_____C______________________________________________
+____________________________________________________________________________________A_____C__________________________________λ___________
+_____________________________________________________________________________________A___A___________________________________λ___________
 ______________________________________________________________________________________CCC________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________________________________________________5?_________
+______________________________________________________________________________________________________________________________)λ_________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -666,16 +690,16 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________________________________________________??__??_____
+______________________________________________________________________________________________________________________________λλ__λλ_____
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________!!!___________________________________________?____
-_____________________________________________________________________________________!___!__________________________________________?____
-____________________________________________________________________________________!_____!______________________________________________
-_________________________________________!$_____?_____$!_________!$_____?_____$!____!_____!______________________________________________
-____________________________________________________________________________________!_____!__________________________________?___________
-_____________________________________________________________________________________!___!___________________________________?___________
-______________________________________________________________________________________!!!________________________________________________
+______________________________________________________________________________________δδδ___________________________________________λ____
+_____________________________________________________________________________________δ___δ__________________________________________λ____
+____________________________________________________________________________________δ_____δ______________________________________________
+_________________________________________δε_____λ_____εδ_________δε_____λ_____εδ____δ_____δ______________________________________________
+____________________________________________________________________________________δ_____δ__________________________________λ___________
+_____________________________________________________________________________________δ___δ___________________________________λ___________
+______________________________________________________________________________________δδδ________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -694,13 +718,13 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________!!!________________________________________________
-_____________________________________________________________________________________!___!_______________________________________________
-____________________________________________________________________________________!_____!______________________________________________
-_______________________________________$!_______!_______!$_____$!_______!_______!$__!_____!______________________________________________
-____________________________________________________________________________________!_____!______________________________________________
-_____________________________________________________________________________________!___!_______________________________________________
-______________________________________________________________________________________!!!________________________________________________
+______________________________________________________________________________________δδδ________________________________________________
+_____________________________________________________________________________________δ___δ_______________________________________________
+____________________________________________________________________________________δ_____δ______________________________________________
+_______________________________________εδ_______δ_______δε_____εδ_______δ_______δε__δ_____δ______________________________________________
+____________________________________________________________________________________δ_____δ______________________________________________
+_____________________________________________________________________________________δ___δ_______________________________________________
+______________________________________________________________________________________δδδ________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -719,13 +743,13 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________!!!________________________________________________
-_____________________________________________________________________________________!___!_______________________________________________
-____________________________________________________________________________________!_____!______________________________________________
-______________________________________!_________?_________!___!_________?_________!_!_____!______________________________________________
-____________________________________________________________________________________!_____!______________________________________________
-_____________________________________________________________________________________!___!_______________________________________________
-______________________________________________________________________________________!!!________________________________________________
+______________________________________________________________________________________δδδ________________________________________________
+_____________________________________________________________________________________δ___δ_______________________________________________
+____________________________________________________________________________________δ_____δ______________________________________________
+______________________________________δ_________λ_________δ___δ_________λ_________δ_δ_____δ______________________________________________
+____________________________________________________________________________________δ_____δ______________________________________________
+_____________________________________________________________________________________δ___δ_______________________________________________
+______________________________________________________________________________________δδδ________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -747,7 +771,7 @@ ________________________________________________________________________________
 ______________________________________________________________________________________AAA________________________________________________
 _____________________________________________________________________________________A___A_______________________________________________
 ____________________________________________________________________________________A_____A______________________________________________
-________________________________________________?_______________________?___________A_____A______________________________________________
+________________________________________________λ_______________________λ___________A_____A______________________________________________
 ____________________________________________________________________________________A_____A______________________________________________
 _____________________________________________________________________________________A___C_______________________________________________
 ______________________________________________________________________________________ACC________________________________________________
@@ -769,13 +793,13 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________$$$________________________________________________
-_____________________________________________________________________________________$___$_______________________________________________
-____________________________________________________________________________________$_____$______________________________________________
-________________________________________________?_______________________?___________$_____$______________________________________________
-____________________________________________________________________________________$_____$______________________________________________
-_____________________________________________________________________________________$___$_______________________________________________
-______________________________________________________________________________________$$$________________________________________________
+______________________________________________________________________________________εεε________________________________________________
+_____________________________________________________________________________________ε___ε_______________________________________________
+____________________________________________________________________________________ε_____ε______________________________________________
+________________________________________________λ_______________________λ___________ε_____ε______________________________________________
+____________________________________________________________________________________ε_____ε______________________________________________
+_____________________________________________________________________________________ε___ε_______________________________________________
+______________________________________________________________________________________εεε________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -794,13 +818,13 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-______________________________________________________________________________________$$$________________________________________________
-_____________________________________________________________________________________$___$_______________________________________________
-____________________________________________________________________________________$_____$______________________________________________
-________________________________________________!_______________________!___________$_____$______________________________________________
-____________________________________________________________________________________$_____$______________________________________________
-_____________________________________________________________________________________$___$_______________________________________________
-______________________________________________________________________________________$$$________________________________________________
+______________________________________________________________________________________εεε________________________________________________
+_____________________________________________________________________________________ε___ε_______________________________________________
+____________________________________________________________________________________ε_____ε______________________________________________
+________________________________________________δ_______________________δ___________ε_____ε______________________________________________
+____________________________________________________________________________________ε_____ε______________________________________________
+_____________________________________________________________________________________ε___ε_______________________________________________
+______________________________________________________________________________________εεε________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -822,7 +846,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-________________________________________________?_______________________?________________________________________________________________
+________________________________________________λ_______________________λ________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
@@ -847,7 +871,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
-________________________________________________)_______________________)________________________________________________________________
+________________________________________________ω_______________________ω________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________
 _________________________________________________________________________________________________________________________________________

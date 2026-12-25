@@ -23,6 +23,8 @@ public final class EndData extends SavedData {
     public float floor=64;
     public Vec3 refuge=new Vec3(76.5,64,.5);
     public final List<Vec3> anchors=new ArrayList<>(),crystals=new ArrayList<>();
+    /** The middle of each linked pillar's flat top, while the fight has them up (EndScenery.crowns); not saved, as each attempt puts them up again. */
+    public final List<Vec3> crowns=new ArrayList<>();
     public final Map<BlockPos,Change> scenery=new LinkedHashMap<>();
     public final Set<Integer> xpTicks=new HashSet<>();
     public final Set<UUID> participants=new LinkedHashSet<>(),winners=new HashSet<>();

@@ -33,6 +33,7 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
             "McaVillageFoundingMixin", "mca",
             "VoiceGroupHudMixin", "voicechat",
             "UltimineHudMixin", "ftbultimine",
+            "CameraViewfinderMixin", "camera",
             "ColorfulHeartsMaxMixin", "colorfulhearts",
             "ColorfulHeartsDrawMixin", "colorfulhearts");
 

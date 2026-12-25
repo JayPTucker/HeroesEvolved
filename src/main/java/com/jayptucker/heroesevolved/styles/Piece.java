@@ -975,6 +975,10 @@ public enum Piece {
     // radius, seed its windup). CLASH: steel or a dodge meeting a blow (origin where, target where it came from; seed 0 a
     // shield's sparks, 1 a dodge's ring, 2 his guard broken).
     SYLAR_THRUST_MARK(60), SYLAR_THRUST(12), SYLAR_SLAM_MARK(60), SYLAR_CLASH(14),
+    // Nothing but a power holds him (story/sylar/Unbound; SylarArt). UNBOUND: what held him, as he sees it, closes round where
+    // he stood and comes apart (origin his feet, target his eyes, scale his height). FLING_MARK: the ring under whoever did it,
+    // its parts pointing up, before they are thrown (origin the ring, target his eyes, scale its radius, seed its colour).
+    SYLAR_UNBOUND(30), SYLAR_FLING_MARK(18),
     // Aurora (aurora/*, drawn by AuroraArt). A piece's seed is said where it is sent; those that say how long they stand
     // carry their ticks in the seed and are only ever cut short by these lifetimes.
     AURORA_PULL(26), AURORA_REEL(90), AURORA_PUSH(16), AURORA_SCRAP(24), AURORA_HOME(20), AURORA_HIT(12), AURORA_STORM(24),
@@ -1084,6 +1088,9 @@ public enum Piece {
     // target. END_SEAL_CURTAIN: origin its jaws over the middle, target the ground where the curtain starts, scale 1 or 2 for
     // which way it turns, seed the windup. END_SEAL_FISSURE: a lane that opens at once, origin to target, scale its half width.
     END_SEAL_SWEEP(150), END_SEAL_UNDER(46), END_SEAL_CURTAIN(380), END_SEAL_FISSURE(80),
+    // The two linked pillars (endgame/SealSpires), drawn by SpireArt. Seed: what happened (SealSpires.FALLS and on); origin where,
+    // target the way in from there for a shot stopped at a dome.
+    END_SPIRE(44),
     // Volume Two, Chapter One (reborn/Stirring): Aurora or Sunborn stirring under the skin of whoever it sleeps in, bound to
     // them. Seed: which of the two (0 Aurora, 1 Sunborn) | when (Stirring.When) << 1.
     REBORN_STIR(com.jayptucker.heroesevolved.reborn.Stirring.LONGEST),

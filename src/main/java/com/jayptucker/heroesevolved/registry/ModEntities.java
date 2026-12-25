@@ -107,6 +107,11 @@ public final class ModEntities {
             ENTITY_TYPES.register("endborn", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.EndbornEntity>of(
                     com.jayptucker.heroesevolved.dungeon.EndbornEntity::new, MobCategory.MONSTER)
                     .sized(.6F, 2.8F).eyeHeight(2.5F).clientTrackingRange(80).updateInterval(2).build(id.toString()));
+    /** The Sealbound (endgame/SealboundEntity): the endermen that hold up the domes over the End's two linked crystals. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.SealboundEntity>> SEALBOUND =
+            ENTITY_TYPES.register("sealbound", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.SealboundEntity>of(
+                    com.jayptucker.heroesevolved.endgame.SealboundEntity::new, MobCategory.MONSTER)
+                    .sized(.6F, 2.8F).eyeHeight(2.5F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
     /** The Navigator, the freighter's keeper, and the coils that feed her. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.dungeon.NavigatorEntity>> NAVIGATOR =
             ENTITY_TYPES.register("navigator", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.NavigatorEntity>of(
@@ -247,6 +252,7 @@ public final class ModEntities {
         event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
         event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
         event.put(CLAIRE_SPOOL.get(), com.jayptucker.heroesevolved.wither.ClaireSpool.createAttributes().build());
+        event.put(SEALBOUND.get(), com.jayptucker.heroesevolved.endgame.SealboundEntity.createAttributes().build());
         event.put(ENDBORN.get(), com.jayptucker.heroesevolved.dungeon.EndbornEntity.createAttributes().build());
         event.put(NAVIGATOR.get(), com.jayptucker.heroesevolved.dungeon.NavigatorEntity.createAttributes().build());
         event.put(FREIGHTER_COIL.get(), com.jayptucker.heroesevolved.dungeon.CoilEntity.createAttributes().build());

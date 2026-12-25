@@ -178,7 +178,8 @@ public final class SlowLight extends Casts.Cast {
     /** How slow {@code e} (never a player or a shot) runs here: 1, or one tick in this many. */
     public static int interval(Entity e) {
         int slow = 1;
-        for (SlowLight s : LIVE) if (s.reaches(e.level(), e.position()) && !spares(s.p, e)) slow = Math.max(slow, s.interval);
+        for (SlowLight s : LIVE) if (s.reaches(e.level(), e.position()) && !spares(s.p, e)
+                && !com.jayptucker.heroesevolved.time.OwnClock.loose(e, s, s.p.getUUID())) slow = Math.max(slow, s.interval);
         return slow > 2 && e instanceof LivingEntity body && Casts.boss(body) ? 2 : slow;
     }
     public static boolean skips(Entity e) {
