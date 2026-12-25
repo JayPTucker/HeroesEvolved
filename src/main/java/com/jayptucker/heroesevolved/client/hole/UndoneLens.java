@@ -89,7 +89,7 @@ final class UndoneLens {
             // In among them, low, on what is left of him behind his own arms; until he looks up.
             float in = k(u, CLOSER, GRAB + 2);
             Vec3 between = gap(scene, him, side);
-            return clear(face, him.add(between.scale(3.3 - .9 * in)).add(0, .75, 0), him.add(0, 1.2 + .15 * in, 0));
+            return clear(face, him.add(between.scale(3.8 - .7 * in)).add(0, .8, 0), him.add(0, 1.2 + .15 * in, 0));
         }
         if (u < AWAY) return held(scene, him, way, across, k(u, GRAB + 2, HELD + 8), k(u, THROW - 4, AWAY));
         if (u < LYING) {

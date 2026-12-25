@@ -300,7 +300,9 @@ final class UndoneArt {
                 int id = 5000 + row * 400 + i;
                 float a = mid + (i + (row % 2) * .5F + .4F * (hash(821, id) - .5F)) * apart / Math.max(round, .2F), boil = .22F * size * sin(x * .045F + id * 2.1F);
                 float big = size * (.86F + .3F * hash(822, id)) * left;
-                Vec3 at = him.add(sin(a) * (round + boil), y, cos(a) * (round + boil));
+                // (None of them out before the front itself: close to, that is made of far finer ones.)
+                float reach = Math.min(round + boil, Math.max(0, r - 1.2F * big));
+                Vec3 at = him.add(sin(a) * reach, y, cos(a) * reach);
                 if (!seen(c, at, big, looks)) continue;
                 float hot = clamp(1.02F - .3F * y / high - .0012F * x + .3F * (hash(823, id) - .5F), .2F, 1);
                 c.cloud(at, big, big * .92F, big, id, x * .006F * (id % 2 == 0 ? 1 : -1) + id, 1, fire(hot, x, 1.6F / Math.max(1, size)));
