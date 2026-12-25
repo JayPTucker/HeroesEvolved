@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.dampener;
 
+import com.jayptucker.heroesevolved.forcefield.Fields;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.helix.MachinePower;
@@ -96,7 +97,8 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
 
     /** Whether {@code point} is inside the live field. */
     public boolean covers(Vec3 point) {
-        return live() && point.distanceToSqr(Vec3.atCenterOf(worldPosition)) <= (double) radius * radius;
+        Vec3 here = Vec3.atCenterOf(worldPosition);
+        return live() && point.distanceToSqr(here) <= (double) radius * radius && !Fields.parts(level, here, point);
     }
 
     /** Set down by a raid's field tech: on, at {@code radius}, holding {@code fe}, and the raid's (it goes when the raid does). */

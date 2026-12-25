@@ -188,7 +188,8 @@ public record AdminActionPayload(
             IPayloadContext context
     ) {
         if (context.player() instanceof ServerPlayer player) {
-            AdminService.handle(player, payload);
+            // (The console reaches through force fields: what it does is nobody's doing.)
+            com.jayptucker.heroesevolved.forcefield.Act.nobody(() -> AdminService.handle(player, payload));
         }
     }
 }

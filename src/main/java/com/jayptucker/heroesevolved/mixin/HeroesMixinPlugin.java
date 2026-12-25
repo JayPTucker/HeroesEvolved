@@ -25,17 +25,19 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
             // shader (holes in the clouds, client/sky/VanillaCloudHoles) would draw them wrong: leave vanilla's.
             "CloudShaderMixin", List.of("sodium", "embeddium"));
     /** Mixin class (simple name) -> the mod whose classes it targets: applied only when that mod is installed. */
-    private static final Map<String, String> NEEDS = Map.of(
-            "LandBelowSodiumMixin", "sodium",
-            "LandBelowIrisMixin", "iris",
-            "CreateSkyShaderMixin", "createsky",
-            "CreateSkyFrameMixin", "createsky",
-            "McaVillageFoundingMixin", "mca",
-            "VoiceGroupHudMixin", "voicechat",
-            "UltimineHudMixin", "ftbultimine",
-            "CameraViewfinderMixin", "camera",
-            "ColorfulHeartsMaxMixin", "colorfulhearts",
-            "ColorfulHeartsDrawMixin", "colorfulhearts");
+    private static final Map<String, String> NEEDS = Map.ofEntries(
+            Map.entry("LandBelowSodiumMixin", "sodium"),
+            Map.entry("LandBelowIrisMixin", "iris"),
+            Map.entry("CreateSkyShaderMixin", "createsky"),
+            Map.entry("CreateSkyFrameMixin", "createsky"),
+            Map.entry("McaVillageFoundingMixin", "mca"),
+            Map.entry("VoiceGroupHudMixin", "voicechat"),
+            Map.entry("UltimineHudMixin", "ftbultimine"),
+            Map.entry("CameraViewfinderMixin", "camera"),
+            Map.entry("ColorfulHeartsMaxMixin", "colorfulhearts"),
+            Map.entry("ColorfulHeartsDrawMixin", "colorfulhearts"),
+            Map.entry("CreateReachMixin", "create"),
+            Map.entry("IronsSpellsTurnMixin", "irons_spellbooks"));
 
     @Override
     public void onLoad(String mixinPackage) {
