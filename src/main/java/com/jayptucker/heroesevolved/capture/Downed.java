@@ -61,12 +61,14 @@ public final class Downed {
 
     /**
      * The one question: whether {@code entity} is a downed player. A traveller down on one knee in Sylar's second fight
-     * ({@code FrozenCityFight.kneeling}) is down too: no power, no gun, no hands, until a friend lifts them.
+     * ({@code FrozenCityFight.kneeling}) is down too: no power, no gun, no hands, until a friend lifts them. So is whoever
+     * is out of lives in the End ({@code endgame/Spent}), whom nobody can lift.
      */
     public static boolean downed(Entity entity) {
         if (!(entity instanceof Player p)) return false;
         if (p.level().isClientSide) return CLIENT.contains(p.getId());
-        return DOWN.containsKey(p.getUUID()) || com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.kneeling(p);
+        return DOWN.containsKey(p.getUUID()) || com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.kneeling(p)
+                || com.jayptucker.heroesevolved.endgame.Spent.down(p);
     }
 
     /** The agent who downed {@code player} (to come and cuff them), or null. */
@@ -142,6 +144,11 @@ public final class Downed {
 
     /** A friend helps {@code p} up. */
     public static void revive(ServerPlayer p, ServerPlayer friend) {
+        // Out of lives in the End: nothing a friend does has them back on their feet before the fight turns.
+        if (com.jayptucker.heroesevolved.endgame.Spent.down(p)) {
+            friend.displayClientMessage(Component.translatable("lives.heroesevolved.spent.help", p.getDisplayName()), true);
+            return;
+        }
         end(p);
         p.setHealth(REVIVED);
         p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.6F);
@@ -156,6 +163,11 @@ public final class Downed {
             // In Sylar's second fight a friend lifts them by holding use on them (each repeat of the held key counts).
             com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.help(p, friend);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+        if (com.jayptucker.heroesevolved.endgame.Spent.down(p)) {
+            if (!downed(friend)) revive(p, friend);
             event.setCanceled(true);
             return;
         }

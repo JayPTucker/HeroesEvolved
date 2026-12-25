@@ -26,7 +26,12 @@ public abstract class TornadoCameraMixin {
                                                float partialTick, CallbackInfo ci) {
         TempestCamera.Shot shot = TempestCamera.shot(partialTick);
         TempestCamera.placed(shot != null);
-        if (shot == null) return;
+        if (shot == null) {
+            // Down on one knee, out of lives (Spent): their own eyes, from there.
+            double low = !detached && entity == net.minecraft.client.Minecraft.getInstance().player ? com.jayptucker.heroesevolved.client.SpentClient.low(partialTick) : 0;
+            if (low != 0) setPosition(((Camera) (Object) this).getPosition().subtract(0, low, 0));
+            return;
+        }
         setPosition(shot.at());
         setRotation(shot.yaw(), shot.pitch());
         // Looking out of another body (Puppet, shared sight, another of yourself), your own entranced body is drawn where it stands.

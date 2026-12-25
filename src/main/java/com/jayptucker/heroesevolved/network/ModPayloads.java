@@ -49,6 +49,7 @@ public final class ModPayloads {
             .playToClient(BladeWoundsPayload.TYPE, BladeWoundsPayload.STREAM_CODEC, BladeWoundsPayload::handle)
             .playToClient(PlungePayload.TYPE, PlungePayload.STREAM_CODEC, PlungePayload::handle)
             .playToServer(PlungeSeenPayload.TYPE, PlungeSeenPayload.STREAM_CODEC, PlungeSeenPayload::handle)
+            .playToClient(CastOffPayload.TYPE, CastOffPayload.STREAM_CODEC, CastOffPayload::handle)
             .playToClient(LastCutPayload.TYPE, LastCutPayload.STREAM_CODEC, LastCutPayload::handle)
             .playToClient(GodModePayload.TYPE, GodModePayload.STREAM_CODEC, GodModePayload::handle)
             .playToClient(MobTimePayload.TYPE, MobTimePayload.STREAM_CODEC, MobTimePayload::handle)

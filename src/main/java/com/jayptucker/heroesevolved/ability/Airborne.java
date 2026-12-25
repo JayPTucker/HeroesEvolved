@@ -64,6 +64,8 @@ public final class Airborne {
                 || TimeSlowService.reaches(player)
                 // They hang where they come out of the sky for as long as their game takes to load the new world.
                 || com.jayptucker.heroesevolved.newworld.Landfall.falling(player)
+                // In Sylar's hand, off the ground with everyone else (the End's other ending).
+                || com.jayptucker.heroesevolved.endgame.LastCut.lifted(player)
                 // Flat on a ceiling, or on wings of shadow.
                 || com.jayptucker.heroesevolved.shade.ShadeService.aloft(player)
                 // On ground that isn't there, theirs or a friend's.

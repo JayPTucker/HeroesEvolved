@@ -99,7 +99,7 @@ final class GripArt {
      * another round the {@code front} of him and away behind, the thumb round the other way. From his hips to his shoulders, so his
      * face is his own.
      */
-    private static void fist(Canvas c, Vec3 him, Vec3 to, Vec3 front, float close, float squeeze, float alpha, float clock) {
+    static void fist(Canvas c, Vec3 him, Vec3 to, Vec3 front, float close, float squeeze, float alpha, float clock) {
         if (c.solid() || alpha * close <= .01F) return;
         Vec3 near = new Vec3(to.x, 0, to.z).normalize(), across = near.cross(UP).normalize(), side = across.dot(front) < 0 ? across.reverse() : across;
         double r = .56 - .08 * squeeze + .75 * (1 - close);
@@ -127,7 +127,7 @@ final class GripArt {
     }
 
     /** Strands of bent air from his palm to what it holds, bowed round each other, light running along them to it. */
-    private static void strands(Canvas c, Vec3 from, Vec3 to, Vec3 way, float clock, float alpha, float hard) {
+    static void strands(Canvas c, Vec3 from, Vec3 to, Vec3 way, float clock, float alpha, float hard) {
         if (c.solid() || way.lengthSqr() < .04) return;
         Vec3 d = way.normalize(), side = d.cross(UP).normalize(), lift = side.cross(d);
         double length = way.length();
@@ -162,7 +162,7 @@ final class GripArt {
     }
 
     /** Short flicks of force out of a hand shutting at {@code at}, {@code k} of the way gone: across the way it came ({@code along}), no two alike. */
-    private static void flung(Canvas c, Vec3 at, Vec3 along, float k) {
+    static void flung(Canvas c, Vec3 at, Vec3 along, float k) {
         Vec3 across = along.cross(UP).normalize(), up = across.cross(along).normalize();
         for (int i = 0; i < 13; i++) {
             float turn = (i + .8F * hash(121, i)) / 13 * TWO_PI, late = .25F * hash(122, i), u = clamp((k - late) / (1 - late), 0, 1);

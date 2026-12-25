@@ -36,16 +36,17 @@ public final class LastCutArt {
 
     private LastCutArt() {}
 
-    static boolean live() { return LastCutClient.cut() != null && LastCutClient.t(0) >= 0 && LastCutClient.t(0) < LastCutClient.cut().words() + LastCutClient.cut().pair() + 700; }
+    static boolean live() { return LastCutClient.cut() != null && LastCutClient.t(0) >= -LastCutClient.cut().grasp() && LastCutClient.t(0) < LastCutClient.cut().words() + LastCutClient.cut().pair() + 700; }
 
     static void drawLive(Canvas c) {
         LastCutPayload cut = LastCutClient.cut();
         if (cut == null) return;
         float t = LastCutClient.t(c.partial);
-        if (t < 0) return;
+        if (t < -cut.grasp()) return;
         Vec3 s = cut.ground(), f = cut.facing();
         float comfort = VisualComfort.reduceFlashing() ? .5F : 1;
-        if (t < GATHERED && c.glow()) gathering(c, s, t, comfort);
+        if (cut.grasp() == 0 && t < GATHERED && c.glow()) gathering(c, s, t, comfort);
+        if (cut.grasp() > 0) GraspArt.draw(c, cut, t, comfort);
         if (cut.stabber() >= 0) {
             crossing(c, cut, t, comfort);
             if (!cut.blade().isEmpty() && t >= THRUST - 2 && t < BLAST) blade(c, cut, s, f, t, comfort);
@@ -95,6 +96,8 @@ public final class LastCutArt {
     private static void crossing(Canvas c, LastCutPayload cut, float t, float comfort) {
         if (!c.glow() || t < BLINK_OUT - 1 || t > BLINK_IN + 10) return;
         Vec3 from = cut.left(), to = front(cut.ground(), cut.facing());
+        // (Out of his hand, up off the ground: the server's word of it comes a moment late.)
+        for (var held : cut.held()) if (held.who() == cut.stabber()) from = com.jayptucker.heroesevolved.endgame.GraspGeometry.at(held, BLINK_OUT, cut.drops());
         if (cut.blink()) {
             seam(c, from, t - BLINK_OUT, comfort);
             seam(c, to, t - (BLINK_IN - 1), comfort);
