@@ -1037,14 +1037,6 @@ public final class NewPowersPreview {
         s.add(new Scene("u04-arm-in-arm", Lens.still(-9, 6, -3, 0, 1, 0)).with(20).set(p -> { wolf(p, 1.2, 1); foe(p, 0, 9, false); }).at(0, p -> ultimate(p, "duplication_arm_in_arm")).at(40, p -> arrow(p, 0, 9)).shoot(3, 6, 9, 12, 16, 30, 43, 45, 48, 52, 100, 174, 178));
         s.add(new Scene("u05-arm-first", FIRST).hud().time(DUSK).with(20).set(p -> { wolf(p, 1.2, 1); foe(p, 0, 9, false); }).at(0, p -> ultimate(p, "duplication_arm_in_arm")).shoot(6, 14, 40));
         s.add(new Scene("u06-plus-one", beside).with(20).set(p -> wolf(p, 1.5, 3)).at(0, p -> ultimate(p, "duplication_plus_one")).shoot(3, 6, 10, 20, 60, 236, 241, 246));
-        // With the others
-        s.add(new Scene("r01-one-each", Lens.still(-11, 6, 2, 0, .8, 4)).with(20).set(p -> { ServerPlayer a = Mates.join(p, NewPowers.AURORA, anchor.add(1.6, 0, -.8), 0, true); Mates.look(a, anchor.add(1.6, 6, 0)); DuplicationPreviewLink.post(p, anchor.add(0, 0, 7)); DuplicationPreviewLink.post(p, anchor.add(4, 0, 9)); })
-                .at(2, p -> Mates.press(p, 0, "aurora_field")).at(60, p -> Mates.release(p, 0, "aurora_field")).shoot(10, 18, 24, 30, 44, 58, 66, 76));
-        s.add(new Scene("r02-pass-it-on", Lens.still(-10, 5, 4, 0, 1, 4)).with(20).set(p -> { ServerPlayer a = Mates.join(p, NewPowers.SUNBORN, anchor.add(1, 0, -6), 0, true); DuplicationPreviewLink.post(p, anchor.add(4, 0, 2)); DuplicationPreviewLink.post(p, anchor.add(-4, 0, 1)); foe(p, 5, 8, false); foe(p, 0, 9, false); foe(p, -5, 8, false); Mates.look(a, anchor.add(0, 1, 0)); })
-                .at(12, p -> { Mates.press(p, 0, "sunborn_sunshot"); Mates.release(p, 0, "sunborn_sunshot"); }).shoot(12, 13, 14, 15, 16, 17, 18, 20, 23, 28));
-        s.add(new Scene("r03-fashionably-late", Lens.still(-6, 3, 4, 0, 1, 6)).with(20).set(p -> { ServerPlayer r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(3, 0, 13), 0, true); RedshiftPreviewLink.ran(r, anchor.add(3, 0, -1.5), anchor.add(3, 0, 13)); DuplicationPreviewLink.post(p, anchor.add(3.2, 0, 6)); }).shoot(6, 14, 22, 34, 50));
-        s.add(new Scene("r04-on-three", Lens.still(-6, 2.6, -2.6, 0, 1.4, 0)).as(NewPowers.HEAVYWEIGHT).with(20).set(p -> { ServerPlayer d = Mates.join(p, NewPowers.DUPLICATION, anchor.add(4, 0, 2), 90, true); var stone = net.minecraft.world.level.block.Blocks.STONE; HeavyweightPreviewLink.load(p, stone, stone, stone, stone, stone, stone); DuplicationPreviewLink.post(d, anchor.add(0, 0, 1.5)); DuplicationPreviewLink.post(d, anchor.add(0, 0, -1.5)); }).shoot(10, 20, 30, 44));
-        s.add(new Scene("r05-green-fingers", Lens.still(-6, 3, 1, 1, 1, 5)).with(20).set(p -> { ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(4, 0, 1), 0, true); Mates.look(g, anchor.add(2, 0, 6)); Mates.press(p, 0, "overgrowth_tree"); Mates.release(p, 0, "overgrowth_tree"); DuplicationPreviewLink.post(p, anchor.add(.4, 0, 5)); }).shoot(16, 30, 50, 80, 110));
         return s;
     }
 
@@ -1522,6 +1514,14 @@ public final class NewPowersPreview {
         s.add(blue("k07-blue-stopped", Lens.still(-7, 3.4, 9, 0, 1.6, 15), NewPowers.AURORA).time(DUSK).set(p -> { for (int x = -4; x <= 5; x++) for (int y = 0; y < 6; y++) block(p, x, y, 17, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState()); foe(p, .6, 12, false); })
                 .shoot(56, fires + 3, fires + 8, fires + 20, fires + 40));
         s.add(blue("k08-blue-swung", Lens.still(-3, 9, -9, 3, 3, 10), NewPowers.AURORA).time(DUSK).at(fires + 8, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -40, -18)).shoot(fires + 4, fires + 12, fires + 20, fires + 40));
+        // In several places at once: what is done to one of them is done to all of them.
+        s.add(new Scene("t01-one-each", Lens.still(-11, 6, 2, 0, .8, 4)).as(NewPowers.DUPLICATION).with(20).set(p -> { ServerPlayer a = Mates.join(p, NewPowers.AURORA, anchor.add(1.6, 0, -.8), 0, true); Mates.look(a, anchor.add(1.6, 6, 0)); DuplicationPreviewLink.post(p, anchor.add(0, 0, 7)); DuplicationPreviewLink.post(p, anchor.add(4, 0, 9)); })
+                .at(2, p -> Mates.press(p, 0, "aurora_field")).at(60, p -> Mates.release(p, 0, "aurora_field")).shoot(10, 18, 24, 30, 44, 58, 66, 76));
+        s.add(new Scene("t02-pass-it-on", Lens.still(-10, 5, 4, 0, 1, 4)).as(NewPowers.DUPLICATION).with(20).set(p -> { ServerPlayer a = Mates.join(p, NewPowers.SUNBORN, anchor.add(1, 0, -6), 0, true); DuplicationPreviewLink.post(p, anchor.add(4, 0, 2)); DuplicationPreviewLink.post(p, anchor.add(-4, 0, 1)); foe(p, 5, 8, false); foe(p, 0, 9, false); foe(p, -5, 8, false); Mates.look(a, anchor.add(0, 1, 0)); })
+                .at(12, p -> { Mates.press(p, 0, "sunborn_sunshot"); Mates.release(p, 0, "sunborn_sunshot"); }).shoot(12, 13, 14, 15, 16, 17, 18, 20, 23, 28));
+        s.add(new Scene("t03-fashionably-late", Lens.still(-6, 3, 4, 0, 1, 6)).as(NewPowers.DUPLICATION).with(20).set(p -> { ServerPlayer r = Mates.join(p, NewPowers.REDSHIFT, anchor.add(3, 0, 13), 0, true); RedshiftPreviewLink.ran(r, anchor.add(3, 0, -1.5), anchor.add(3, 0, 13)); DuplicationPreviewLink.post(p, anchor.add(3.2, 0, 6)); }).shoot(6, 14, 22, 34, 50));
+        s.add(new Scene("t04-on-three", Lens.still(-6, 2.6, -2.6, 0, 1.4, 0)).as(NewPowers.HEAVYWEIGHT).with(20).set(p -> { ServerPlayer d = Mates.join(p, NewPowers.DUPLICATION, anchor.add(4, 0, 2), 90, true); HeavyweightPreviewLink.load(p, stone, stone, stone, stone, stone, stone); DuplicationPreviewLink.post(d, anchor.add(0, 0, 1.5)); DuplicationPreviewLink.post(d, anchor.add(0, 0, -1.5)); }).shoot(10, 20, 30, 44));
+        s.add(new Scene("t05-green-fingers", Lens.still(-6, 3, 1, 1, 1, 5)).as(NewPowers.DUPLICATION).with(20).set(p -> { ServerPlayer g = Mates.join(p, NewPowers.OVERGROWTH, anchor.add(4, 0, 1), 0, true); Mates.look(g, anchor.add(2, 0, 6)); Mates.press(p, 0, "overgrowth_tree"); Mates.release(p, 0, "overgrowth_tree"); DuplicationPreviewLink.post(p, anchor.add(.4, 0, 5)); }).shoot(16, 30, 50, 80, 110));
         return s;
     }
 
@@ -1690,7 +1690,7 @@ public final class NewPowersPreview {
         if (index >= scenes.size()) return;
         Scene scene = scenes.get(index);
         // A Worldwalker's old land, theirs or a friend's, is read out of another dimension: nothing starts until it is there to be seen.
-        if (clock == -2 && !scene.name.startsWith("w0") && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01") && !power().equals(NewPowers.DUPLICATION)) && (power().equals(NewPowers.WORLDWALKING)
+        if (clock == -2 && !scene.name.startsWith("w0") && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01")) && (power().equals(NewPowers.WORLDWALKING)
                 ? !com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(mc.player.getId())
                 : com.jayptucker.heroesevolved.client.ClientSeams.all().stream().noneMatch(x -> com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(x.land)))) {
             if (++waited > 900) { PreviewQuiet.report("NEW_POWERS FAIL " + scene.name + ": the old land never came; " + com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.searching() + "; seen by the client: "

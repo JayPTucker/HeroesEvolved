@@ -497,6 +497,7 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.SHADE,
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
                 com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
+                com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION,
                 com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             // -PcheckPower=overgrowth: that one alone.
@@ -580,6 +581,7 @@ public final class MultiplayerCheckServer {
                 continue;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)) { t = oldThings(p, t + 40); continue; }
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION)) { t = manyBodies(p, t + 40); continue; }
             // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
             boolean[] rode = {false};
             at(t + 40, path + " ride", () -> {
@@ -598,6 +600,32 @@ public final class MultiplayerCheckServer {
             t += 190;
         }
         at(t, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " new-power moves fired"));
+    }
+
+    /**
+     * Nor has Duplication: three more of them step out (the client is told how many there are and what each has), they
+     * become another one, and the client's own double tap of Jump is a Leg-Up. Then everybody comes home.
+     */
+    private static int manyBodies(ServerPlayer p, int t) {
+        double[] from = new double[1], most = new double[1];
+        at(t, "duplication steps out", () -> {
+            stage(p);
+            com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink.reset(p);
+            com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink.out(p, 3);
+        });
+        at(t + 40, "duplication changes places", () -> {
+            var where = p.position();
+            if (!com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink.change(p) || p.position().distanceTo(where) < .5) fail("duplication never became another of them");
+            else line("MULTIPLAYER_CHECK duplication is the one who was " + p.position().distanceTo(where) + " blocks away");
+        });
+        at(t + 80, "duplication leg-up", () -> { from[0] = most[0] = p.getY(); p.sendSystemMessage(Component.literal(RIDE + "duplication")); });
+        for (int i = 81; i <= 130; i++) at(t + i, "duplication on its way up", () -> most[0] = Math.max(most[0], p.getY()));
+        at(t + 135, "duplication came down", () -> {
+            if (most[0] - from[0] < 3) fail("duplication's client asked for a leg-up and got " + (most[0] - from[0]) + " blocks");
+            else line("MULTIPLAYER_CHECK duplication's client was thrown " + (most[0] - from[0]) + " blocks up when it asked");
+        });
+        at(t + 185, "duplication back", () -> { com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink.reset(p); stage(p); });
+        return t + 210;
     }
 
     /** Nor has Entropy: every foe goes old and then clean again, and the ground with them, each list and each clearing over the network. */

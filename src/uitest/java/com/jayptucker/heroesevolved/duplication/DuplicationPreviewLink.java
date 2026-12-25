@@ -21,6 +21,13 @@ public final class DuplicationPreviewLink {
         var ones = Selves.of(p).ones();
         if (i < ones.size()) ones.get(i).body.hurt(p.damageSources().mobAttack(by), amount);
     }
+    /** They are the first of the others now. Returns whether there was one. */
+    public static boolean change(ServerPlayer p) {
+        var ones = Selves.of(p).ones();
+        if (ones.isEmpty()) return false;
+        Selves.of(p).change(ones.getFirst());
+        return true;
+    }
     /** Their own arm, as their own client would swing it. */
     public static void swing(ServerPlayer p) { p.swing(InteractionHand.MAIN_HAND, true); }
 }
