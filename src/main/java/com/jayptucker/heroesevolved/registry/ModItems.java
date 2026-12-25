@@ -342,7 +342,11 @@ public final class ModItems {
             com.jayptucker.heroesevolved.ore.CoreItem.tell(com.jayptucker.heroesevolved.ore.Gift.INHERITANCE, lines);
         }
     });
-    public static final DeferredItem<Item> ANCHOR_OF_RETURN = ITEMS.registerSimpleItem("anchor_of_return", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> ANCHOR_OF_RETURN = ITEMS.register("anchor_of_return", () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()) {
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.heroesevolved.anchor_of_return.does").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
     /** What the Director leaves: a lens on a staff that catches the sun and throws it (turning/NoonGlassItem). One each, for good. */
     public static final DeferredItem<com.jayptucker.heroesevolved.turning.NoonGlassItem> NOON_GLASS = ITEMS.register("noon_glass",
             () -> new com.jayptucker.heroesevolved.turning.NoonGlassItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));

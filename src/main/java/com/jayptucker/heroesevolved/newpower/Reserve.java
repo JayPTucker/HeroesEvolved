@@ -36,6 +36,8 @@ public abstract class Reserve {
         public int away;
         public long surgeAt = -1000, spentUntil = -1000, spentAt = -1000;
         public boolean surging;
+        /** Its glow was given to them whole ({@code ore/DoseItem}), so it stays until they use it. */
+        public boolean given;
         /** When a capstone last started a surge for free. */
         public long freeAt = -100_000;
         private long syncedAt = -1000;
@@ -55,6 +57,21 @@ public abstract class Reserve {
     /** Puts {@code share} of whatever {@code p}'s power carries back in them ({@code ore/DoseItem}). */
     public static void refresh(ServerPlayer p, double share) {
         for (Reserve r : ALL) if (r.refills() && r.authorized(p)) { r.give(p, r.capacity(p) * share, false); r.sync(p, true); }
+    }
+
+    /** What the power awake in {@code p} runs on, or null. */
+    public static @org.jetbrains.annotations.Nullable Reserve awake(ServerPlayer p) {
+        for (Reserve r : ALL) if (r.authorized(p)) return r;
+        return null;
+    }
+
+    /** Fills the glow at once: the Overcharge is theirs to start. Nothing during one, or straight after. */
+    public void overcharge(ServerPlayer p) {
+        Pool pool = pool(p);
+        if (pool.surging || spent(p)) return;
+        pool.glow = 1;
+        pool.given = true;
+        sync(p, true);
     }
 
     public final ResourceLocation power() { return power; }
@@ -131,7 +148,7 @@ public abstract class Reserve {
     public boolean surge(ServerPlayer p, boolean free) {
         Pool pool = pool(p);
         if (pool.surging || spent(p) || !free && !ready(p)) return false;
-        pool.surging = true; pool.surgeAt = now(p); pool.glow = 1;
+        pool.surging = true; pool.surgeAt = now(p); pool.glow = 1; pool.given = false;
         if (free) pool.freeAt = now(p);
         surgeStarted(p, pool);
         sync(p, true);

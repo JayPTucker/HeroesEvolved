@@ -41,6 +41,7 @@ public final class OreClient {
 
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(OreGear.FLASK_ENTITY.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             event.registerEntityRenderer(OreGear.DAYGLASS_ARROW_ENTITY.get(), context -> new ArrowRenderer<>(context) {
                 @Override public ResourceLocation getTextureLocation(DayglassArrow arrow) { return ARROW; }
                 @Override protected int getBlockLightLevel(DayglassArrow arrow, BlockPos at) { return 15; }

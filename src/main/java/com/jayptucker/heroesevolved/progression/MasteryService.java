@@ -448,7 +448,8 @@ public final class MasteryService {
 
     private static void awardMastery(ServerPlayer player, long amount) {
         int levelBefore = PlayerProgressionService.getPowerLevel(player);
-        PlayerProgressionService.awardMastery(player, amount);
+        // A Practice Serum in them (ore/DoseItem): twice as much of whatever it is.
+        PlayerProgressionService.awardMastery(player, amount * com.jayptucker.heroesevolved.ore.DoseItem.learns(player));
         int levelAfter = PlayerProgressionService.getPowerLevel(player);
 
         if (levelAfter > levelBefore) {
