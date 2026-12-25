@@ -525,13 +525,15 @@ public final class BeamGameTests {
     }
 
     /** A new world's first town with two of them in it, Aurora asleep in one and Sunborn in the other, put back as it was afterwards. */
-    private static final class Told implements AutoCloseable {
+    static final class Told implements AutoCloseable {
         final MinecraftServer server;
         final ServerLevel world;
         final RebornData data;
         final CompoundTag before;
         final long clock;
         final ServerPlayer left, right;
+        /** What lies down in the second of them ({@link #into}). */
+        net.minecraft.resources.ResourceLocation right_ = NewPowers.SUNBORN;
         final FirstTownTestSupport town;
         final PeterTestSupport peter;
         final List<ChunkPos> held = new ArrayList<>();
@@ -566,7 +568,7 @@ public final class BeamGameTests {
             // (Crossing took whatever they had: it lies down in them afterwards.)
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
             // (Shared: a player of an earlier test may still have the claim to it.)
-            if (!PlayerAbilityService.assignShared(p, p == left ? NewPowers.AURORA : NewPowers.SUNBORN)) throw new AssertionError("Nothing lies down in " + p.getUUID());
+            if (!PlayerAbilityService.assignShared(p, p == left ? NewPowers.AURORA : right_)) throw new AssertionError("Nothing lies down in " + p.getUUID());
         }
         /** Nobody ticks a test's players: they stay where they were put. */
         void keep(Vec3 at) { for (ServerPlayer p : both()) if (p.position().distanceTo(at) > 6) p.moveTo(at.x, at.y, at.z); }
@@ -592,11 +594,14 @@ public final class BeamGameTests {
             int[] at = {0, 0};
             h.onEachTick(() -> {
                 if (closed) return;
+                // (The days a story skips bring an Eclipse with them, and under a black sun nobody has a power to be a team with.)
+                com.jayptucker.heroesevolved.events.EclipseService.end(server, com.jayptucker.heroesevolved.data.EclipseSky.NEW);
                 try {
                     Dialogue.Talk talk = Dialogue.of(left) != null ? Dialogue.of(left) : Dialogue.of(right);
                     if (talk != null && h.getTick() % 2 == 0) for (ServerPlayer p : both()) if (Dialogue.of(p) == talk) { if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p); }
                     at[1]++;
-                    h.assertTrue(at[1] < 3_000, "Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + TrackerScene.ticks() + ", " + OldPeter.actor() + ", " + why() + ", " + left.position() + ", " + Reborn.missing(server));
+                    h.assertTrue(at[1] < 3_000, "Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + TrackerScene.ticks() + ", " + OldPeter.actor() + ", " + why() + ", " + left.position() + ", " + Reborn.missing(server) + ", Claire " + ClaireBack.describe(server) + ", talks " + Dialogue.of(left) + " and " + Dialogue.of(right) + (talk == null ? "" : " with " + talk.speaker + (talk.asking() ? " asking" : ""))
+                            + ", team " + Team.enough(server, both(), Team.Quest.CRASH) + ", watching " + com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(left) + com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(right) + ", right at " + right.position());
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); EndBattleGameTests.clean(h); h.succeed(); }
                 } catch (RuntimeException | Error broken) { close(); EndBattleGameTests.clean(h); throw broken; }

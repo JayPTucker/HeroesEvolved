@@ -98,7 +98,7 @@ public final class FtbQuestsChapter {
             line(out, 3, "icon: " + item(o.icon(), 1));
             line(out, 3, "id: " + quote(id("quest/" + o.id())));
             // (FTB shows one chapter to everybody: these would tell the story before it happens.)
-            if (part == Objectives.Part.REBORN) line(out, 3, "invisible: true");
+            if (part.volumeTwo()) line(out, 3, "invisible: true");
             line(out, 3, "rewards: [{");
             line(out, 4, "command: " + quote("/heroesevolved objectives claim {p} " + o.id()));
             line(out, 4, "elevate_perms: true");

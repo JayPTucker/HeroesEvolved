@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Volume Two, Chapter One for admins (the console's row Volume Two, Chapter One: "Reborn"; {@code /heroesevolved reborn ...}): the beat it
+ * Volume Two for admins (the console's row of the same name; {@code /heroesevolved reborn ...}): the beat it
  * is on, moved on or back or straight to any one; who it waits for, and taking someone who has stopped playing off that
  * list; and the whole story on or off.
  */
@@ -42,7 +42,8 @@ public final class RebornAdmin {
             "Peter has been to the barn", "Guynorman calls for help", "They reach for the tracker, or it goes off", "Give selected Lily's tracker",
             "Let anyone past without the team, or not",
             "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
-            "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf"};
+            "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf",
+            "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
@@ -66,12 +67,19 @@ public final class RebornAdmin {
         return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
                 + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
-                + tower
+                + tower + (d.beat.from(Beat.DONE) ? " " + second(server) : "")
                 + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
                 + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
                 + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""
                         : " HELD UP: nobody here has " + Reborn.names(Team.missing(server).stream().map(power -> com.jayptucker.heroesevolved.newpower.Choices.label(power) + away(server, power)).toList())
                         + ". Player page, Move their power gives it to somebody who is here; or let anyone past.");
+    }
+    /** How Chapter Two stands. */
+    public static String second(MinecraftServer server) {
+        String holds = Smoke.holds(server);
+        if (Reborn.at(server, Beat.DONE)) return "Chapter Two: " + (holds == null ? "it hasn't begun" : holds) + ".";
+        return "Where it came down: " + CrashSite.describe(server) + "." + (Reborn.at(server, Beat.FALL) ? " The Endborn there: " + Listeners.describe(server) + "." : "")
+                + (Reborn.from(server, Beat.FALL) ? " Claire: " + ClaireBack.describe(server) + "." : "") + (Reunion.playing() ? " She is at his door." : "");
     }
     /** Who has it, and isn't here. */
     private static String away(MinecraftServer server, net.minecraft.resources.ResourceLocation power) {
@@ -132,6 +140,9 @@ public final class RebornAdmin {
             }
             case 20 -> DeepHall.skip(server);
             case 21 -> IronDoor.playing() ? IronDoor.skip(server) : LastRun.skip(server);
+            case 23 -> Smoke.skip(server);
+            case 24 -> Listeners.won(server) ? ClaireBack.skip(server) : Listeners.skip(server);
+            case 25 -> Reunion.skip(server);
             case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
             default -> {
                 d.off = !d.off;
@@ -154,6 +165,9 @@ public final class RebornAdmin {
         Leaving.stop();
         BarnNight.stop();
         TrackerScene.stop();
+        Listeners.stop();
+        Reunion.stop();
+        ClaireBack.stop();
         Ship.to(server, beat);
         Yard.to(server, beat);
         NoonTower.to(server, beat);
@@ -163,6 +177,11 @@ public final class RebornAdmin {
         RebornData.get(server).flag(Reborn.VISITED, beat.from(Beat.VISITED));
         if (!beat.from(Beat.CALL)) RebornData.get(server).flag(Reborn.TOLD_PETER, false);
         if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
+        // Chapter Two begins the morning after he is told, and that morning isn't this one for whoever goes back to before it.
+        if (beat.from(Beat.SMOKE)) RebornData.get(server).flag(Aftermath.TOLD, true);
+        else if (RebornData.get(server).flag(Aftermath.TOLD)) RebornData.get(server).toldOn = com.jayptucker.heroesevolved.village.Days.today(server.overworld());
+        RebornData.get(server).flag(Listeners.WON, beat.from(Beat.CLAIRE));
+        if (beat.before(Beat.CLAIRE)) RebornData.get(server).unflag(ClaireBack.MET);
         // And he hasn't called about the tracker moving, nor marked Noonday for them.
         if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
         // Lily hasn't shown them anything yet.
@@ -177,6 +196,7 @@ public final class RebornAdmin {
         if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }
         else Girders.fell(server, beat.before(Beat.SHOP) ? 0 : beat.before(Beat.CALL) ? RadioCalls.OPENS : RadioCalls.CALLS);
         Reborn.set(server, beat);
+        if (world != null) OldPeter.opens(world);
         // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
         DeepHall.clock(server, List.of());
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
@@ -204,7 +224,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell"};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

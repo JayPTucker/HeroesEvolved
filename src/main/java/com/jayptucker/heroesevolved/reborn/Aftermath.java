@@ -61,6 +61,15 @@ public final class Aftermath {
 
     private Aftermath() {}
 
+    /** Peter knows now, and on what day he was told: Chapter Two waits for the morning after it ({@link Smoke}). True if that is news. */
+    static boolean told(MinecraftServer server) {
+        RebornData data = RebornData.get(server);
+        if (!data.flag(TOLD, true)) return false;
+        data.toldOn = Days.today(server.overworld());
+        data.setDirty();
+        return true;
+    }
+
     /** Whether he is out looking for her: nobody is under the white dome. */
     public static boolean away(MinecraftServer server) { return Reborn.from(server, Beat.AFTER); }
 

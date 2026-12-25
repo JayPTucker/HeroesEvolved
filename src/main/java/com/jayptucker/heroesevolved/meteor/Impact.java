@@ -1,13 +1,13 @@
 package com.jayptucker.heroesevolved.meteor;
 
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
+import com.jayptucker.heroesevolved.hazard.Timber;
 import com.jayptucker.heroesevolved.radiation.NuclearFallout;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -29,7 +29,6 @@ import net.neoforged.neoforge.common.Tags;
 
 import java.util.ArrayList;
 import java.util.BitSet;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -55,10 +54,6 @@ public final class Impact {
     static final int LONGEST_TRUNK = 14;
     /** Trees this close to the crater's rim go with it: burnt away whole before it is dug, so no crown is left hanging. */
     static final int GONE = 3;
-    /** The most of one tree taken: its wood, and its leaves. */
-    static final int MOST_WOOD = 400, MOST_LEAVES = 900;
-    /** How far past a fallen tree's own wood and leaves its loose leaves are looked for. */
-    static final int LOOSE = 4;
     /** A fallen star does this much harm at the edge of its blast and at its middle; a great meteor this much. */
     static final float LEAST = 2, MOST = 12, GREAT_LEAST = 4, GREAT_MOST = 40;
 
@@ -556,85 +551,21 @@ public final class Impact {
      */
     int fell(int x, int z, Fell how) {
         if (!level.hasChunk(x >> 4, z >> 4)) return 0;
-        // Down the column from its top (or from well over the strike) to the first log that stands on soil: a branch
-        // above the trunk, or anything over it (a roof, an overhang), is looked past.
-        int top = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, center.getY() + 48);
-        int bottom = Math.max(level.getMinBuildHeight(), top - 48);
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, top, z);
-        BlockPos foot = null;
-        while (p.getY() > bottom) {
-            if (!level.getBlockState(p).is(BlockTags.LOGS)) { p.move(Direction.DOWN); continue; }
-            while (p.getY() > bottom && level.getBlockState(p.below()).is(BlockTags.LOGS)) p.move(Direction.DOWN);
-            if (level.getBlockState(p.below()).is(BlockTags.DIRT)) { foot = p.immutable(); break; }
-            p.move(Direction.DOWN);
-        }
-        if (foot == null || PlayerBuilt.is(level, foot)) return 0;
-        int height = 1;
-        while (height < 48 && level.getBlockState(foot.above(height)).is(BlockTags.LOGS)) height++;
+        // Down the column from its top (or from well over the strike).
+        BlockPos foot = Timber.foot(level, x, z, center.getY() + 48);
+        if (foot == null) return 0;
+        int height = Timber.height(level, foot);
         if (height < 3 || !wild(foot.above(height - 1))) return 0;
-        BlockState log = level.getBlockState(foot);
-
-        // Its wood: the logs joined to its trunk (and what grows on them), never a block a player put down.
-        List<BlockPos> wood = new ArrayList<>(), crown = new ArrayList<>();
-        LongOpenHashSet seen = new LongOpenHashSet();
-        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
-        seen.add(foot.asLong());
-        queue.enqueue(foot.asLong());
-        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
-        while (!queue.isEmpty() && wood.size() < MOST_WOOD) {
-            BlockPos here = BlockPos.of(queue.dequeueLong());
-            wood.add(here);
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++)
-                    for (int dz = -1; dz <= 1; dz++) {
-                        q.setWithOffset(here, dx, dy, dz);
-                        if (Math.abs(q.getX() - foot.getX()) > 8 || Math.abs(q.getZ() - foot.getZ()) > 8 || q.getY() < foot.getY()
-                                || q.getY() > foot.getY() + height + 12 || !seen.add(q.asLong())) continue;
-                        BlockState s = level.getBlockState(q);
-                        boolean grows = s.is(Blocks.VINE) || s.is(Blocks.COCOA) || s.is(Blocks.BEE_NEST);
-                        if ((s.is(BlockTags.LOGS) || grows) && !PlayerBuilt.is(level, q)) {
-                            if (grows) wood.add(q.immutable());
-                            else queue.enqueue(q.asLong());
-                        }
-                    }
-        }
-        // Its leaves: those that grew round its wood, up to five steps out (and the snow on them).
-        LongOpenHashSet near = new LongOpenHashSet();
-        LongArrayList frontier = new LongArrayList();
-        for (BlockPos w : wood) for (Direction d : Direction.values()) {
-            long n = w.relative(d).asLong();
-            if (near.add(n)) frontier.add(n);
-        }
-        BlockState leaf = null;
-        for (int step = 0; step < 5 && !frontier.isEmpty() && crown.size() < MOST_LEAVES; step++) {
-            LongArrayList further = new LongArrayList();
-            for (int i = 0; i < frontier.size() && crown.size() < MOST_LEAVES; i++) {
-                BlockPos here = BlockPos.of(frontier.getLong(i));
-                BlockState s = level.getBlockState(here);
-                if (s.is(Blocks.SNOW)) { if (!crown.isEmpty()) crown.add(here); continue; }
-                if (!grown(s)) continue;
-                if (leaf == null) leaf = s;
-                crown.add(here);
-                for (Direction d : Direction.values()) {
-                    long n = here.relative(d).asLong();
-                    if (near.add(n)) further.add(n);
-                }
-            }
-            frontier = further;
-        }
-        // Taken from the top down, its crown first.
-        Comparator<BlockPos> down = Comparator.comparingInt((BlockPos b) -> b.getY()).reversed();
-        crown.sort(down);
-        wood.sort(down);
+        Timber.Tree tree = Timber.tree(level, foot);
+        List<BlockPos> wood = tree.wood(), crown = tree.crown();
         for (BlockPos c : crown) level.setBlock(c, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         for (BlockPos w : wood) if (how == Fell.GONE || !w.equals(foot)) level.setBlock(w, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        List<BlockPos> all = new ArrayList<>(wood);
-        all.addAll(crown);
+        List<BlockPos> all = tree.all();
         BoundingBox box = BoundingBox.encapsulatingPositions(all).orElseThrow();
         fallen.add(box);
         felled++;
-        int changed = crown.size() + wood.size() + loose(all, box.inflatedBy(LOOSE));
-        if (how != Fell.GONE) changed += lay(foot, log, how == Fell.FELLED ? leaf : null, height - 1);
+        int changed = crown.size() + wood.size() + Timber.loose(level, all, box.inflatedBy(Timber.LOOSE));
+        if (how != Fell.GONE) changed += lay(foot, tree.log(), how == Fell.FELLED ? tree.leaf() : null, height - 1);
         return changed;
     }
 
@@ -642,56 +573,8 @@ public final class Impact {
     private boolean wild(BlockPos top) {
         for (BoundingBox b : fallen) if (b.inflatedBy(2).isInside(top)) return true;
         for (BlockPos p : BlockPos.betweenClosed(top.offset(-2, -1, -2), top.offset(2, 2, 2)))
-            if (grown(level.getBlockState(p))) return true;
+            if (Timber.grown(level.getBlockState(p))) return true;
         return false;
-    }
-
-    /** Leaves that grew on a tree (never ones a player put down, which are persistent). */
-    private static boolean grown(BlockState s) {
-        return s.getBlock() instanceof LeavesBlock && s.hasProperty(LeavesBlock.PERSISTENT) && !s.getValue(LeavesBlock.PERSISTENT);
-    }
-
-    /**
-     * Grown leaves next to what a fallen tree lost that now touch no log, inside {@code reach}: taken too, from the top
-     * down, so nothing is left hanging in the air. A neighbour's fall can cut the way through the leaves from a crown to
-     * its trunk, and a crown can reach further than the five steps its tree's own search takes. A group that touches a
-     * log, or runs out of {@code reach}, or is bigger than a crown, belongs to something still standing and stays.
-     * Returns how many were taken.
-     */
-    private int loose(List<BlockPos> taken, BoundingBox reach) {
-        LongOpenHashSet looked = new LongOpenHashSet(), kept = new LongOpenHashSet();
-        List<BlockPos> loose = new ArrayList<>();
-        LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
-        for (BlockPos t : taken)
-            for (Direction d : Direction.values()) {
-                BlockPos start = t.relative(d);
-                if (!reach.isInside(start) || !grown(level.getBlockState(start)) || !looked.add(start.asLong())) continue;
-                List<BlockPos> group = new ArrayList<>();
-                LongArrayList mine = new LongArrayList();
-                mine.add(start.asLong());
-                queue.clear();
-                queue.enqueue(start.asLong());
-                boolean held = false;
-                while (!queue.isEmpty() && !held) {
-                    BlockPos here = BlockPos.of(queue.dequeueLong());
-                    group.add(here);
-                    if (group.size() > MOST_LEAVES) { held = true; break; }
-                    for (Direction e : Direction.values()) {
-                        BlockPos n = here.relative(e);
-                        BlockState s = level.getBlockState(n);
-                        if (s.is(BlockTags.LOGS)) { held = true; break; }
-                        if (!grown(s)) continue;
-                        long key = n.asLong();
-                        if (kept.contains(key) || !reach.isInside(n)) { held = true; break; }
-                        if (looked.add(key)) { queue.enqueue(key); mine.add(key); }
-                    }
-                }
-                if (held) kept.addAll(mine);
-                else loose.addAll(group);
-            }
-        loose.sort(Comparator.comparingInt((BlockPos b) -> b.getY()).reversed());
-        for (BlockPos l : loose) level.setBlock(l, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        return loose.size();
     }
 
     /**

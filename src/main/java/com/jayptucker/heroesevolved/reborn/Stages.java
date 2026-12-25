@@ -45,9 +45,9 @@ public final class Stages {
     // Who it takes
     // ------------------------------------------------------------------
 
-    /** The quest line {@code n} of Chapter One comes to, or null. */
+    /** The quest line {@code n} of the story comes to, or null. */
     private static @Nullable Team.Quest quest(int n) {
-        return n <= 2 ? Team.Quest.GIRDERS : n <= 6 ? Team.Quest.TABLE : n <= 8 ? Team.Quest.SHIP : n <= 11 ? Team.Quest.NOONDAY : null;
+        return n <= 2 ? Team.Quest.GIRDERS : n <= 6 ? Team.Quest.TABLE : n <= 8 ? Team.Quest.SHIP : n <= 11 ? Team.Quest.NOONDAY : n <= 13 ? Team.Quest.CRASH : null;
     }
     /** The powers line {@code n}'s quest takes that nobody on the server has. */
     public static List<ResourceLocation> lacks(MinecraftServer server, int n) {
@@ -300,6 +300,39 @@ public final class Stages {
         if (note == null) return "There is no lab in this world's town.";
         if (Reborn.at(server, Beat.AFTER)) Aftermath.read(server, world, note);
         return Reborn.at(server, Beat.DONE) ? null : "The note isn't up yet";
+    }
+
+    // ------------------------------------------------------------------
+    // Chapter Two
+    // ------------------------------------------------------------------
+
+    /** Where the light came down is found and dug, and they are after its smoke. */
+    public static @Nullable String crash(MinecraftServer server) {
+        if (!CrashSite.dug(server)) return "the wood it came down in is still being looked for";
+        if (Reborn.at(server, Beat.SMOKE)) Smoke.skip(server);
+        return null;
+    }
+    /** Nobody is left there but whoever is behind the tree. */
+    public static @Nullable String quiet(MinecraftServer server) { return Listeners.won(server) ? null : over(Listeners.skip(server), Listeners.QUIET); }
+    /** On the ploughed ground, out of anything's hearing; or, {@code near}, before the tree. */
+    public static @Nullable String furrow(ServerLevel world, List<ServerPlayer> who, boolean near) {
+        CrashGeometry.Place place = CrashSite.place(world.getServer());
+        if (place == null) return "the wood it came down in is still being looked for";
+        List<Vec3> spots = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            double[] at = near ? CrashGeometry.STAND[i] : new double[] {CrashGeometry.LENGTH - 8 + 2 * (i / 4), (i % 4 - 1.5) * 2 };
+            world.getChunk(BlockPos.containing(place.at(at)));
+            spots.add(CrashSite.stand(world, place, at));
+        }
+        stand(world, who, spots, near ? CrashSite.stand(world, place, CrashGeometry.OUT).add(0, 1.5, 0) : Vec3.atCenterOf(place.crater()));
+        return null;
+    }
+    /** She is with them. */
+    public static @Nullable String claire(ServerLevel world, List<ServerPlayer> who) {
+        StoryActorEntity her = ClaireBack.actor();
+        if (her == null || her.level() != world) return "Claire isn't there yet";
+        look(world, who, her.position().add(0, 1.4, 0));
+        return null;
     }
 
     /** By Noonday's ring, with nothing begun. */

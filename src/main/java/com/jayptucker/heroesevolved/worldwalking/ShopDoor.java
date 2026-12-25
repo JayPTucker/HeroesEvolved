@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.reborn.HiltLesson;
 import com.jayptucker.heroesevolved.reborn.OldPeter;
+import com.jayptucker.heroesevolved.reborn.Reunion;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.town.FirstTown;
@@ -74,6 +75,9 @@ public final class ShopDoor {
     private static final double[] TURNS = {0, 22, -22, 45, -45, 70, -70}, AHEAD = {2.3, 1.9, 1.6, 1.35, 2.8};
     /** What the pieces are drawn with ({@link Piece#WW_SHOP_DOOR}'s scale): the whole door, or only the light round one that is really there. */
     public static final float WHOLE = 1, LIGHT = 2;
+
+    /** The longest a scene that plays through one holds it open past its own time, in ticks ({@code reborn/Reunion}). */
+    private static final int SCENE = 20 * 180;
 
     private static final List<Standing> STANDING = new ArrayList<>();
     private static final Map<UUID, Long> AGAIN = new HashMap<>();
@@ -266,6 +270,8 @@ public final class ShopDoor {
         final Set<UUID> left = new HashSet<>();
         Doorway door;
         int age;
+        /** Ticks it has been held for a scene: they don't count, and cost nothing. */
+        int scene;
         boolean over;
 
         Standing(Key key) {
@@ -312,6 +318,10 @@ public final class ShopDoor {
         }
 
         void tick() {
+            if (age > Doorway.SWINGS + 10 && Reunion.holds(p) && p.isAlive() && !p.hasDisconnected()) {
+                if (++scene % 10 == 0) { show(); open(shop, true); }
+                return;
+            }
             age++;
             if (p.isRemoved() && !p.isAlive() || !p.isAlive() || p.hasDisconnected() || !NewPowers.wields(p, NewPowers.WORLDWALKING) || age >= life || !PlayerEnergyService.drain(p, DOOR_DRAIN)) { door.shut(); return; }
             if (age == Doorway.SWINGS) {
@@ -339,7 +349,7 @@ public final class ShopDoor {
         Standing s = new Standing(key);
         BlockPos lower = key.shop.door();
         // The leaf isn't in the view, since it swings here; nor the glass over it, whose edge hung in the top of the opening.
-        s.door = Doorway.open(p, s.near, s.far, Set.of(lower, lower.above(), lower.above(2)), DOOR_MOST + 40, s);
+        s.door = Doorway.open(p, s.near, s.far, Set.of(lower, lower.above(), lower.above(2)), DOOR_MOST + 40 + SCENE, s);
         STANDING.add(s);
         s.show();
         noise(s.near, SoundEvents.BEACON_POWER_SELECT, .6F, 1.7F);

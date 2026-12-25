@@ -1,6 +1,7 @@
 # Volume Two, Chapter One: "Reborn"
 
-The plan for the first chapter of 2.0, from the crater to the moment Chapter Two starts.
+The plan for the first chapter of 2.0, from the crater to the moment Chapter Two starts. What comes after it:
+[Chapter Two](volume-two-chapter-two.md).
 
 The user asked for it on December 22, 2026: more plans for the first-day directions and for things to meet outside, with
 the **Endborn as part of the main overarching story**, enough to finish Chapter One and lead into Chapter Two.

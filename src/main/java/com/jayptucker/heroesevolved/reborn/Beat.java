@@ -1,8 +1,8 @@
 package com.jayptucker.heroesevolved.reborn;
 
 /**
- * Where Volume Two, Chapter One, "Reborn", has got to (docs/volume-two-chapter-one.md, "What the Journal says"): one beat for
- * the whole world, saved in {@link RebornData}, moved on by the scenes and asked for through {@link Reborn} by everything
+ * Where Volume Two has got to: Chapter One, "Reborn" (docs/volume-two-chapter-one.md, "What the Journal says"), and from
+ * {@link #SMOKE} Chapter Two, "Truth and Consequences" (docs/volume-two-chapter-two.md): one beat for the whole world, saved in {@link RebornData}, moved on by the scenes and asked for through {@link Reborn} by everything
  * else (the Journal, the tracker, the objectives, the townspeople, the nights, the console).
  * <p>
  * {@link #lead} is the Journal's one line on what to do next; {@link #track} the few words of it on screen, with the way to
@@ -31,13 +31,19 @@ public enum Beat {
     HALL("Under Noonday", "One locked room, right at the bottom. You have the pass.", "The locked room at the bottom", Spot.NONE),
     RUN("The run", "She's at the top of the tower. Go.", "The top of the tower. Go", Spot.NONE),
     AFTER("After the door", "Somebody has to tell Guynorman.", "Tell Guynorman", Spot.LAB),
-    DONE("The note on his door", "Guynorman is out looking for her. There are rooms under his lab, and his notebook doesn't say how to get down to them. Chapter One ends here.", "", Spot.NONE);
+    DONE("The note on his door", "Guynorman is out looking for her. There are rooms under his lab, and his notebook doesn't say how to get down to them. Chapter One ends here.", "", Spot.NONE),
+    /** Chapter Two, the first morning after they told Peter ({@link Smoke}). */
+    SMOKE("Peter's lamp", "Peter has the lamp lit in his window, and it's broad daylight. Go and see him.", "See Peter at his shop", Spot.SHOP),
+    FALL("Where it came down", "Something came down in the night, past the ridge. Just the one light. The trees are still smoking. Go and see what it is.", "Follow the smoke", Spot.CRASH),
+    CLAIRE("Claire", "It's Claire. Take her to Peter. The hilt opens his door from anywhere, so it will open it from the middle of a wood. Or you can walk her home.",
+            "Take Claire to Peter", Spot.SHOP),
+    HOME("Claire is home", "Claire is home. That hand needs stitches, and there's only one man in town who can do it. He isn't back yet.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = DONE;
+    public static final Beat BUILT = HOME;
 
-    /** Where the tracker points: a place in the first town, or to Lily wherever she is ({@link Tour}). */
-    public enum Spot { NONE, LAB, SHOP, BARN, LILY }
+    /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), or to where the light came down ({@link CrashSite}). */
+    public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH }
 
     /** How the console names it. */
     public final String says;
@@ -58,6 +64,8 @@ public enum Beat {
     }
     public boolean from(Beat other) { return ordinal() >= other.ordinal(); }
     public boolean before(Beat other) { return ordinal() < other.ordinal(); }
+    /** The chapter of the volume it is in: 1 or 2. */
+    public int chapter() { return before(SMOKE) ? 1 : 2; }
     /** The beat {@code by} further on, or back. */
     Beat step(int by) { return values()[Math.clamp(ordinal() + by, 0, values().length - 1)]; }
 }
