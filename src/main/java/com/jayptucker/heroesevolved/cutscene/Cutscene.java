@@ -32,7 +32,9 @@ public enum Cutscene {
     TRACKER("tracker", "The tracker", "two hands meet over Guynorman's table, and Aurora and Sunborn go off through his wall", "the hole is in the wall, and both are awake, all at once"),
     GLASS("glass", "Behind the glass", "the last door on the Halcyon Drift opens, and Lily is lifted out of a pod and folded away", "she is gone, and the Navigator is on them at once"),
     HALL("hall", "Under Noonday", "what somebody left on the table in the locked hall, whose shadow is in the sun, and the First", "every lamp in the building is out, and Lily is at the top of the tower"),
-    DOOR("door", "The door that shuts from the inside", "Lily shuts the reactor's door behind her, the tower goes up, Chapter Two's title, and then the sky over it", "the door is shut, the reactor room is gone, and one of them has her scarf");
+    DOOR("door", "The door that shuts from the inside", "Lily shuts the reactor's door behind her, the tower goes up, Chapter Two's title, and then the sky over it", "the door is shut, the reactor room is gone, and one of them has her scarf"),
+    FELT("felt", "\"One of them knows\"", "the first new power has woken: the First and its guards feel it, and they come that same night (once for the world, before Tomas)",
+            "they come that night all the same, with only Tomas before them");
 
     /** Its name in commands and the config file. */
     public final String id;

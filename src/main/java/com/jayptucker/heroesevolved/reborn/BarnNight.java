@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.reborn;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.nights.Nights;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
@@ -344,12 +345,17 @@ public final class BarnNight {
             if (!p.getInventory().add(bread)) p.drop(bread, false);
         }
         peter.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        Dialogue.Talk talk = Dialogue.group(first, Gathering.round(world, middle(barn), REACH + 3), peter, peter.speakerName(), peter.voice(), dawnScript(peter, first), null);
+        Dialogue.Talk talk = Dialogue.group(first, Gathering.round(world, middle(barn), REACH + 3), peter, peter.speakerName(), peter.voice(), dawnScript(peter, first, Nights.behind(world)), null);
         Tour.ended(server, talk, () -> leaves(server));
     }
-    static Dialogue.Script dawnScript(StoryActorEntity peter, ServerPlayer first) {
+    /** {@code came}: the Endborn have been in the night ({@code nights/Nights}). He hears that much of it now, and the rest at his shop ({@link OldPeter}). */
+    static Dialogue.Script dawnScript(StoryActorEntity peter, ServerPlayer first, boolean came) {
         Dialogue.Script s = new Dialogue.Script();
         s.say("Morning. I've brought bread. It's yesterday's, but so am I.", () -> peter.pose(Pose.IDLE));
+        if (came) {
+            s.ask("...None of you slept.", () -> peter.pose(Pose.TALK), Dialogue.option("The tall ones came.", then -> {}));
+            s.say("Out here? ...Is anybody hurt? Then sit down and eat. When the shop's open again, you'll tell me all of it.", () -> peter.pose(Pose.STARTLE));
+        }
         s.narrate(Component.translatable("reborn.heroesevolved.barn.stirs." + (Stirring.which(first) == 1 ? "sunborn" : "aurora"), first.getDisplayName()));
         s.say("...There. Did you feel that?", () -> { peter.pose(Pose.REACH); peter.face(first.position()); });
         s.say("Give it time. Mine always came when I'd stopped asking.", () -> peter.pose(Pose.TALK));

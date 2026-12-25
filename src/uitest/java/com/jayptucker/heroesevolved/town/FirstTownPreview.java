@@ -174,6 +174,7 @@ public final class FirstTownPreview {
         if (wants("shopdoor")) shopDoor();
         if (wants("girders")) girders();
         if (wants("girdersfilm")) girdersFilm();
+        if (wants("feltfilm")) feltFilm();
         if (wants("beam")) beam();
         if (wants("nights")) nights();
         if (wants("guards")) guards();
@@ -747,6 +748,59 @@ public final class FirstTownPreview {
         SCRIPT.add((Step) (mc, p) -> RebornStage.reads(p, "You need to lay low"));
         SCRIPT.add(30);
         step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
+    }
+    /** The First's two scenes, filmed the same way: the news of the landing, and then, at the barn on the night the first power has woken, the one that feels it, and Tomas after it. */
+    private static void feltFilm() {
+        landed();
+        hunted();
+        time(13_900);
+        step(p -> { ServerLevel w = NewWorld.world(p.getServer()); if (FirstTown.barn(w) == null) return false; Vec3 at = barn(w, 7.5, 1, 3); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return FirstTown.Data.of(w).barnUp; });
+        step(p -> {
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                    .replaceWithUnlockedPower(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT));
+            RebornStage.laysLow(p, false);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, barn(p.serverLevel(), 7.5, 2.2, -8));
+            Minecraft.getInstance().execute(() -> {
+                var o = Minecraft.getInstance().options;
+                o.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+                o.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
+                o.guiScale().set(0);
+                Minecraft.getInstance().resizeDisplay();
+            });
+            return true;
+        });
+        SCRIPT.add(260);   // the fields are built round them
+        step(p -> { FilmRoll.level(p.getServer()); return true; });
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::clock); return true; });
+        SCRIPT.add(30);
+        step(p -> { PreviewQuiet.report("FIRST_TOWN " + com.jayptucker.heroesevolved.cutscene.Cutscenes.play(p, List.of(com.jayptucker.heroesevolved.cutscene.Cutscene.THRONE))); scene = "king"; return true; });
+        SCRIPT.add((Step) (mc, p) -> { if (!com.jayptucker.heroesevolved.client.newworld.ThroneFilm.playing()) return false; mc.execute(() -> FilmRoll.roll("FELT")); return true; });
+        step(p -> !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p));
+        scene("barn");
+        SCRIPT.add(40);
+        step(p -> { RebornStage.laysLow(p, true); return true; });
+        step(p -> com.jayptucker.heroesevolved.nights.Felt.watching(p));
+        scene("felt");
+        step(p -> !com.jayptucker.heroesevolved.nights.Felt.watching(p));
+        scene("after");
+        step(p -> NightStage.here());
+        SCRIPT.add(10);
+        // To him, as a player would go.
+        SCRIPT.add((Step) (mc, p) -> { Vec3 him = NightStage.tomas().add(0, 2, 0); mc.execute(() -> toward = him); return true; });
+        SCRIPT.add(30);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(!NightStage.spoken(p))); return NightStage.spoken(p); });
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { mc.options.keyUp.setDown(false); toward = null; }); return true; });
+        step(p -> RebornStage.reads(p, "They know you're here."));
+        SCRIPT.add(20);
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
+    }
+    /** What this player's eyes go round to, a little each tick, or null. */
+    private static Vec3 toward;
+    private static void turn(net.minecraft.client.player.LocalPlayer me) {
+        if (toward == null) return;
+        Vec3 d = toward.subtract(me.getEyePosition());
+        me.setYRot(me.getYRot() + net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-d.x, d.z)) - me.getYRot()) * .16F);
+        me.setXRot(me.getXRot() + ((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())) - me.getXRot()) * .16F);
     }
     private static void scene(String name) { step(p -> { Minecraft.getInstance().execute(() -> scene = name); return true; }); }
     private static String scene = "girders";
@@ -1475,6 +1529,7 @@ public final class FirstTownPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         ++age;
         if (FilmRoll.rolling()) FilmRoll.mark(scene);
+        turn(mc.player);
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
         if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }

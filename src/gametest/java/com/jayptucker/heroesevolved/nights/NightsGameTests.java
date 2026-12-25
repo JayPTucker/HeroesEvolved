@@ -4,6 +4,8 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.aurora.Lodes;
+import com.jayptucker.heroesevolved.cutscene.Cutscene;
+import com.jayptucker.heroesevolved.cutscene.CutsceneSettings;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
@@ -12,10 +14,12 @@ import com.jayptucker.heroesevolved.events.WorldEventSettings;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.WokenTestSupport;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.reborn.RebornTestSupport;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
@@ -83,10 +87,12 @@ public final class NightsGameTests {
             h.assertTrue(came > nights * .25 && came < nights * .42, "About one in three: " + came + " of " + nights);
             h.assertTrue(looked > nights * .2, "On others one only looks: " + looked);
             // It is all kept with the save.
-            d.came.add("somebody"); d.woken.add("heroesevolved:flight"); d.warned = 7;
+            d.came.add("somebody"); d.woken.add("heroesevolved:flight"); d.warned = 7; d.felt = 6;
             HolderLookup.Provider r = o.server.registryAccess();
             CompoundTag one = d.save(new CompoundTag(), r);
             h.assertTrue(one.equals(Out.load(one, r).save(new CompoundTag(), r)), "Saved and read back whole");
+            one.remove("felt");
+            h.assertTrue(Out.load(one, r).felt == -1, "In a world from before there was such a scene, nothing has been felt yet");
         }
         h.succeed();
     }
@@ -164,6 +170,82 @@ public final class NightsGameTests {
                 },
                 () -> { EndbornEntity he = Tomas.he(); float health = he.getHealth(); he.hurt(o.world.damageSources().playerAttack(p), 6); h.assertTrue(he.getHealth() == health && he.leaving(), "Struck, he only goes"); return true; },
                 () -> !Tomas.here() && o.endborn().isEmpty()));
+    }
+
+    /**
+     * The first power that wakes in anybody gives them all away: once in a world, before Tomas and once nobody is in the middle of
+     * something, the First says so to everybody at once, and nothing hurts them meanwhile. Skipping it is having seen it.
+     */
+    @GameTest(template = "rewind_empty", batch = "nights.felt", timeoutTicks = 900)
+    public static void theFirstAwakeningIsFeltOnceAndTomasComesAfter(GameTestHelper h) {
+        Out o = new Out(h, 2);
+        ServerPlayer p = o.players.get(0), q = o.players.get(1);
+        o.woken = new WokenTestSupport(o.server);
+        o.night(0, Nights.TOMAS + 100);
+        o.fresh();
+        long[] over = {0};
+        int[] at = {0};
+        o.play(h, 800, () -> "felt " + o.data.felt + " at " + Felt.ticks() + ", Tomas " + Tomas.he() + ", " + p.position() + " " + q.position(), List.of(
+                () -> { h.assertTrue(Felt.told(o.world, o.data) && !Felt.playing() && o.data.felt < 0, "Nothing has woken in anybody: there is nothing to feel"); return true; },
+                () -> {
+                    o.woken.wake();
+                    h.assertTrue(Nights.due(o.world), "and now something has: tonight");
+                    CutsceneSettings.set(Cutscene.FELT, false);
+                    try { h.assertTrue(Felt.told(o.world, o.data) && !Felt.playing(), "Switched off, they come all the same"); }
+                    finally { CutsceneSettings.set(Cutscene.FELT, true); }
+                    // One of them is in the middle of something: it waits for them.
+                    Dialogue.start(q, q, net.minecraft.network.chat.Component.literal("Somebody"), 0, Tomas.script(), () -> {});
+                    h.assertTrue(!Felt.told(o.world, o.data) && !Felt.playing(), "It waits for whoever is talking");
+                    Dialogue.quit(q);
+                    h.assertTrue(!Felt.told(o.world, o.data) && Felt.watching(p) && Felt.watching(q), "Both of them see it, whoever woke");
+                    return true;
+                },
+                () -> {
+                    if (Felt.ticks() < 20) return false;
+                    float health = p.getHealth();
+                    p.hurt(p.damageSources().generic(), 5);
+                    h.assertTrue(p.getHealth() == health && com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(p), "Nothing hurts them in it");
+                    h.assertTrue(!Tomas.here() && o.data.felt < 0, "and nobody comes yet");
+                    Felt.skipped(p);
+                    h.assertTrue(!Felt.watching(p) && Felt.watching(q), "One of them skips it, and the other sees the rest");
+                    return true;
+                },
+                () -> { if (Felt.playing()) { h.assertTrue(!Tomas.here(), "Tomas waits for the one who is watching"); return false; } over[0] = o.world.getGameTime(); return true; },
+                () -> { h.assertTrue(o.data.felt == Days.today(o.world), "It is behind them: " + o.data.felt); return Tomas.here(); },
+                () -> {
+                    h.assertTrue(o.world.getGameTime() - over[0] >= Felt.AFTER, "Tomas comes a little after: " + (o.world.getGameTime() - over[0]));
+                    Tomas.forget();
+                    // The first night comes to nothing, and it is the next one: they don't see it twice.
+                    o.night(1, Nights.TOMAS + 100);
+                    o.fresh(Days.today(o.world) - 1);
+                    h.assertTrue(Felt.told(o.world, o.data) && !Felt.playing(), "Once in a world");
+                    // And left in the middle of it, it is still to come.
+                    o.fresh();
+                    Felt.told(o.world, o.data);
+                    h.assertTrue(Felt.playing() && Felt.stop() && !Felt.playing() && o.data.felt < 0, "Stopped, nobody has seen it");
+                    return true;
+                }));
+    }
+
+    /** The first visit has time for all that comes before it, or it is the next night's; and nobody is kept from their bed for one that isn't coming. */
+    @GameTest(template = "rewind_empty", batch = "nights.late", timeoutTicks = 100)
+    public static void wokenTooLateInTheNightTheyComeOnTheNext(GameTestHelper h) {
+        try (Out o = new Out(h, 1); var woken = new WokenTestSupport(o.server)) {
+            ServerPlayer p = o.players.getFirst();
+            woken.wake();
+            o.night(0, Nights.TOO_LATE + 50);
+            o.fresh();
+            o.data.hour = Nights.SOONEST;
+            Nights.look(o.world);
+            h.assertTrue(!Felt.playing() && !Tomas.here() && Nights.HUNTS.isEmpty(), "Too late for all of it tonight");
+            h.assertTrue(Nights.due(o.world) && Nights.awake(o.world, p, p.blockPosition()) == null, "so they may sleep");
+            o.night(0, Nights.TOO_LATE - 50);
+            h.assertTrue(Nights.awake(o.world, p, p.blockPosition()) != null, "and a little sooner they couldn't");
+            // One that has begun is seen through, however late.
+            o.data.warned = Days.today(o.world);
+            h.assertTrue(Nights.time(o.data, Days.today(o.world), Nights.LAST - 1), "Tomas has been: they come");
+        }
+        h.succeed();
     }
 
     /** One that only looks: it stands still, goes for nobody, and is gone when it is walked up to. */
@@ -286,6 +368,10 @@ public final class NightsGameTests {
         private final GameTestHelper h;
         private final List<ChunkPos> held = new ArrayList<>();
         private boolean closed;
+        /** Whether anything has woken in anybody, if a test decides it; put back with the rest. */
+        WokenTestSupport woken;
+        /** Whether the town's story was off before (these nights are a world's without it). */
+        private final boolean off;
 
         Out(GameTestHelper h, int people) {
             this.h = h;
@@ -294,6 +380,7 @@ public final class NightsGameTests {
             data = NightsData.get(server);
             before = data.save(new CompoundTag(), server.registryAccess());
             clock = server.overworld().getDayTime();
+            off = RebornTestSupport.off(server, true);
             Nights.stopped(null);
             if (people == 0) return;
             while (!clear(world)) FIELD = FIELD.east(512);
@@ -321,6 +408,16 @@ public final class NightsGameTests {
         void night(int n, int hour) { server.overworld().setDayTime((60L + n) * Days.DAY + hour); world.setWeatherParameters(20_000, 0, false, false); }
         /** The same, but nobody is due tonight. */
         NightsData past() { data.first = 0; data.day = Days.today(world); data.tonight = Nights.Tonight.NOTHING; return data; }
+        /** The first visit is still to come, tonight, and nobody has said anything of it; or the First felt it on the night {@code felt}. */
+        void fresh() { fresh(-1); }
+        void fresh(long felt) {
+            data.first = data.lastHunt = data.warned = -1;
+            data.felt = felt;
+            data.came.clear();
+            data.day = Days.today(world);
+            data.tonight = Nights.Tonight.NOTHING;
+            data.hour = Nights.LATEST;
+        }
         List<EndbornEntity> endborn() { return world.getEntitiesOfClass(EndbornEntity.class, new AABB(FIELD).inflate(90, 30, 90), LivingEntity::isAlive); }
         int lying(Item item) { return world.getEntitiesOfClass(ItemEntity.class, new AABB(FIELD).inflate(90, 30, 90), e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum(); }
 
@@ -355,12 +452,14 @@ public final class NightsGameTests {
         @Override public void close() {
             if (closed) return;
             closed = true;
+            if (woken != null) woken.close();
+            RebornTestSupport.off(server, off);
             Nights.stopped(null);
             for (Entity e : world.getEntitiesOfClass(Entity.class, new AABB(FIELD).inflate(120, 60, 120), e -> !(e instanceof ServerPlayer))) e.discard();
             for (BlockPos b : BlockPos.betweenClosed(FIELD.offset(-5, 1, -5), FIELD.offset(5, 6, 5))) world.removeBlock(b, false);
             held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 2, c));
             NightsData old = load(before, server.registryAccess());
-            data.day = old.day; data.tonight = old.tonight; data.hour = old.hour; data.first = old.first; data.lastHunt = old.lastHunt; data.warned = old.warned;
+            data.day = old.day; data.tonight = old.tonight; data.hour = old.hour; data.first = old.first; data.lastHunt = old.lastHunt; data.warned = old.warned; data.felt = old.felt;
             data.came.clear(); data.came.addAll(old.came); data.woken.clear(); data.woken.addAll(old.woken); data.light.clear(); data.light.putAll(old.light);
             server.overworld().setDayTime(clock);
             for (ServerPlayer p : players) { Dialogue.quit(p); NewWorldTestSupport.forget(server, p.getUUID()); }
