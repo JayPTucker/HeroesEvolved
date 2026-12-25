@@ -331,8 +331,6 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   for the ground itself (`TurningGameTests.theGlassBringsNoonDown` waited 20 ticks and now and then hit nobody).
   Placing a block loads its chunk but doesn't wake it: of 150 mobs put on such land the same moment none was found, and
   with `hold` first all 150 were (`PuppetGameTests.held`, whose mob 12 blocks ahead could stand in the next chunk).
-  The block itself still ticks there, which hides it: a Block of Ballast 8 blocks off pulled at a phantom that never moved
-  ("dragged down: 0.0", about one run in eight; `OreGiftGameTests.ballastIsNotMovedAndLandsHard`, which now holds the ground).
   To see such a failure, run the one test 40 times side by side: a throwaway class of `@GameTest` methods that call it.
 
 - **Chunks far out take as long as they take.** Ticks here run as fast as the computer can, and a chunk is made on its own time, so a step that waits for land, an
