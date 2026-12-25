@@ -532,14 +532,14 @@ public final class FirstTownPreview {
             return true;
         });
         SCRIPT.add(200);
-        turned("d-door-a-side", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4), true, true, 0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 34, 37, 42, 50);
-        still("d-door-b-from-behind-them", new Vec3(-1.5, 2.1, -2.2), new Vec3(.2, 1.1, 2.4));
-        still("d-door-c-square-on", new Vec3(0, 1.62, .2), new Vec3(0, 1.35, 2));
-        still("d-door-d-threshold", new Vec3(0, 1.62, 1.5), new Vec3(0, 1.4, 4));
-        still("d-door-e-behind-it", new Vec3(1.6, 1.9, 5.2), new Vec3(0, 1.1, 1.9));
-        still("d-door-f-edge-on", new Vec3(-4.2, 1.5, 1.9), new Vec3(0, 1.1, 1.9));
+        turned("d-door-a-side", new Vec3(-3.4, 1.9, .7), new Vec3(.1, 1.2, 1.7), true, true, 0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 34, 37, 42, 50);
+        still("d-door-b-from-behind-them", new Vec3(-1.5, 2.1, -1.9), new Vec3(.2, 1.1, 2.8));
+        still("d-door-c-square-on", new Vec3(0, 1.62, .5), new Vec3(0, 1.35, 2.4));
+        still("d-door-d-threshold", new Vec3(0, 1.62, 1.9), new Vec3(0, 1.4, 4.4));
+        still("d-door-e-behind-it", new Vec3(1.6, 1.9, 5.6), new Vec3(0, 1.1, 2.3));
+        still("d-door-f-edge-on", new Vec3(-4.2, 1.5, 2.3), new Vec3(0, 1.1, 2.3));
         still("d-door-g-in-the-land", new Vec3(-9, 4.6, -8), new Vec3(0, 1, 2));
-        shut("d-door-h-shut", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4));
+        shut("d-door-h-shut", new Vec3(-3.4, 1.9, .7), new Vec3(.1, 1.2, 1.7));
         turned("d-door-i-first", null, null, true, true, 0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 34, 37, 42, 60);
         // Straight in through it, and a look back at where they were.
         walked("d-door-j-walk", 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 30);
@@ -555,8 +555,8 @@ public final class FirstTownPreview {
         time(18000);
         step(p -> { NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), field.x, field.y, field.z, 0, 0)); return true; });
         SCRIPT.add(80);
-        turned("d-door-n-night", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4), true, true, 5, 9, 13, 17, 19, 21, 23, 25, 27, 31, 40, 50);
-        still("d-door-o-night-front", new Vec3(-1.5, 2.1, -2.2), new Vec3(.2, 1.1, 2.4));
+        turned("d-door-n-night", new Vec3(-3.4, 1.9, .7), new Vec3(.1, 1.2, 1.7), true, true, 5, 9, 13, 17, 19, 21, 23, 25, 27, 31, 40, 50);
+        still("d-door-o-night-front", new Vec3(-1.5, 2.1, -1.9), new Vec3(.2, 1.1, 2.8));
         still("d-door-p-night-land", new Vec3(-9, 4.6, -8), new Vec3(0, 1, 2));
         step(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.shut(p); return true; });
         time(3000);
@@ -571,32 +571,32 @@ public final class FirstTownPreview {
             return true;
         });
         SCRIPT.add(200);
-        turned("d-door-q-nether", new Vec3(-3.4, 1.9, .4), new Vec3(.1, 1.2, 1.4), true, true, 17, 21, 25, 29, 40);
-        still("d-door-r-nether-front", new Vec3(-1.5, 2.1, -2.2), new Vec3(.2, 1.1, 2.4));
+        turned("d-door-q-nether", new Vec3(-3.4, 1.9, .7), new Vec3(.1, 1.2, 1.7), true, true, 17, 21, 25, 29, 40);
+        still("d-door-r-nether-front", new Vec3(-1.5, 2.1, -1.9), new Vec3(.2, 1.1, 2.8));
         walked("d-door-s-nether-walk", 0, 6, 10, 14, 18, 24, 40, 60);
         step(p -> { PreviewQuiet.check("SHOP_DOOR", p.level() == NewWorld.world(p.getServer()), "Walked out of the Nether into " + p.level().dimension().location() + " at " + p.blockPosition().toShortString()); return true; });
     }
     private static Vec3 field = Vec3.ZERO;
-    /** The nearest level, dry, open grass three hundred blocks from the town. */
+    /** The most level dry ground three to five hundred blocks from the town and out of the desert, made quite level for the pictures. */
     private static Vec3 field(ServerLevel w) {
         // Asked of the generator first: making every piece of land that might do took minutes.
         Vec3 l = lamp(w);
         var chunks = w.getChunkSource();
-        for (int far = 300; far < 900; far += 30) for (int i = 0; i < 24; i++) {
-            int x = (int) (l.x + Math.cos(i * Math.PI / 12) * far), z = (int) (l.z + Math.sin(i * Math.PI / 12) * far), first = Integer.MIN_VALUE;
-            boolean level = true;
-            for (int dx = -8; dx <= 8 && level; dx += 4) for (int dz = -8; dz <= 12 && level; dz += 4) {
+        int best = Integer.MAX_VALUE, bx = 0, bz = 0;
+        for (int far = 300; far < 500; far += 40) for (int i = 0; i < 24; i++) {
+            int x = (int) (l.x + Math.cos(i * Math.PI / 12) * far), z = (int) (l.z + Math.sin(i * Math.PI / 12) * far), low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+            for (int dx = -16; dx <= 16; dx += 8) for (int dz = -16; dz <= 16; dz += 8) {
                 int y = chunks.getGenerator().getBaseHeight(x + dx, z + dz, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, w, chunks.randomState());
-                if (first == Integer.MIN_VALUE) first = y;
-                level = y == first && y > w.getSeaLevel() + 1;
+                low = Math.min(low, y); high = Math.max(high, y);
             }
-            if (!level) continue;
-            for (int cx = -1; cx <= 1; cx++) for (int cz = -1; cz <= 1; cz++) w.getChunk((x >> 4) + cx, (z >> 4) + cz);
-            BlockPos on = new BlockPos(x, w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-            if (w.getBlockState(on.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) return Vec3.atBottomCenterOf(on);
+            if (low > w.getSeaLevel() + 1 && high - low < best && w.getUncachedNoiseBiome(x >> 2, low >> 2, z >> 2).value().getBaseTemperature() < 1.5F) { best = high - low; bx = x; bz = z; }
         }
-        PreviewQuiet.report("FIRST_TOWN FAIL no level ground for the door");
-        return l;
+        for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) w.getChunk((bx >> 4) + cx, (bz >> 4) + cz);
+        BlockPos on = new BlockPos(bx, w.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz);
+        while (w.getBlockState(on.below()).is(net.minecraft.tags.BlockTags.LOGS)) on = on.below();
+        for (int dx = -11; dx <= 11; dx++) for (int dz = -11; dz <= 13; dz++) for (int dy = -3; dy <= 14; dy++)
+            w.setBlock(on.offset(dx, dy, dz), (dy >= 0 ? net.minecraft.world.level.block.Blocks.AIR : dy == -1 ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK : net.minecraft.world.level.block.Blocks.DIRT).defaultBlockState(), 2 | 16);
+        return Vec3.atBottomCenterOf(on);
     }
     /** One of its lines, once it has typed out: over their shoulder, or ({@code close}) on what he holds. */
     private static void lesson(String name, String line, boolean close) {
@@ -604,7 +604,7 @@ public final class FirstTownPreview {
             boolean on = RebornStage.until(p, line);
             StoryActorEntity him = RebornStage.peter();
             Vec3 there = him.getEyePosition(), d = p.getEyePosition().subtract(there).multiply(1, 0, 1).normalize(), side = new Vec3(-d.z, 0, d.x);
-            Vec3 at = close ? there.add(d.scale(1.9)).add(side.scale(.9)) : p.getEyePosition().add(d.scale(1.6)).add(side.scale(1.3)).add(0, .35, 0);
+            Vec3 at = close ? there.add(d.scale(2.5)).add(side.scale(1)) : p.getEyePosition().add(d.scale(1.6)).add(side.scale(1.3)).add(0, .35, 0);
             Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK); TempestCamera.fix(at, there.add(0, close ? -.35 : -.2, 0)); });
             return on;
         });

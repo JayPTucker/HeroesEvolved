@@ -70,8 +70,8 @@ import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.*;
 public final class ShopDoor {
     private static final TicketType<UUID> TICKET = TicketType.create(HeroesEvolved.MOD_ID + ":shop_door", Comparator.<UUID>naturalOrder());
     private static final int TICKET_CHUNKS = 4;
-    /** Where the door is tried: turned off the way they face, and how far ahead. */
-    private static final double[] TURNS = {0, 22, -22, 45, -45, 70, -70}, AHEAD = {1.9, 1.6, 2.3, 1.35, 2.8};
+    /** Where the door is tried: turned off the way they face, and how far ahead (its leaf swings out at them, so not too near). */
+    private static final double[] TURNS = {0, 22, -22, 45, -45, 70, -70}, AHEAD = {2.3, 1.9, 1.6, 1.35, 2.8};
     /** What the pieces are drawn with ({@link Piece#WW_SHOP_DOOR}'s scale): the whole door, or only the light round one that is really there. */
     public static final float WHOLE = 1, LIGHT = 2;
 
@@ -286,7 +286,7 @@ public final class ShopDoor {
         }
         @Override public void through(LivingEntity who, boolean in) {
             if (who instanceof ServerPlayer q) {
-                if (in) left.add(q.getUUID()); else Dungeons.rightly(q, q.position());
+                if (in) { left.add(q.getUUID()); HiltLesson.opened(q); } else Dungeons.rightly(q, q.position());
             }
             noise(far, ModSounds.REBORN_BELL.get(), .5F, 1.1F);
         }
@@ -319,7 +319,6 @@ public final class ShopDoor {
                 noise(far, ModSounds.REBORN_BELL.get(), 1, 1);
                 noise(near, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, .6F);
             }
-            if (age == Doorway.OPEN + 8) HiltLesson.opened(p, shop.world());
             if (age % 10 != 0) return;
             show();
             // The door it is, in the shop, stays open with it, whoever walked past and pulled it to.
@@ -338,7 +337,8 @@ public final class ShopDoor {
         ServerPlayer p = key.p;
         Standing s = new Standing(key);
         BlockPos lower = key.shop.door();
-        s.door = Doorway.open(p, s.near, s.far, Set.of(lower, lower.above()), DOOR_MOST + 40, s);
+        // The leaf isn't in the view, since it swings here; nor the glass over it, whose edge hung in the top of the opening.
+        s.door = Doorway.open(p, s.near, s.far, Set.of(lower, lower.above(), lower.above(2)), DOOR_MOST + 40, s);
         STANDING.add(s);
         s.show();
         noise(s.near, SoundEvents.BEACON_POWER_SELECT, .6F, 1.7F);

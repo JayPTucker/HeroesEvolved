@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.town.FirstTown;
-import com.jayptucker.heroesevolved.vibe.Doorway;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
 import net.minecraft.ChatFormatting;
@@ -171,19 +170,17 @@ public final class HiltLesson {
     static boolean lost(ServerPlayer p) { return ShopDoor.knows(p) && NewPowers.wields(p, NewPowers.WORLDWALKING) && !Hilt.has(p); }
     static void found(Dialogue.Script s, ServerPlayer p) { s.say("Is this yours? It came down in the yard last night. Landed standing up.", () -> give(p)); }
 
-    /** {@code p}'s door has just opened on the shop: the first time, he looks up from the counter. */
-    public static void opened(ServerPlayer p, ServerLevel world) {
+    /** {@code p} has come into the shop by a door that stands somewhere else: the first time anybody does, he looks up from the counter. (Not as it opens: the box would hide the door.) */
+    public static void opened(ServerPlayer p) {
         StoryActorEntity him = OldPeter.actor();
         OldPeter.Front shop = OldPeter.front(p.server);
-        List<Doorway.End> ends = ShopDoor.ends(p);
-        if (him == null || shop == null || ends == null || him.isPassenger() || !shop.inside(world, him.position()) || Dialogue.with(him) != null || !RebornData.get(p.server).flag(SEEN, true)) return;
+        if (him == null || shop == null || him.isPassenger() || !shop.inside(shop.world(), him.position()) || Dialogue.with(him) != null || !RebornData.get(p.server).flag(SEEN, true)) return;
         him.pose(Pose.STARTLE);
         him.face(Vec3.atBottomCenterOf(shop.door()));
-        STEPS.add(new Step(p.server.getTickCount() + 60, () -> { if (him.isAlive() && Dialogue.with(him) == null) him.pose(Pose.IDLE); }));
-        String line = "We're shut. ...Oh. Oh, that's clever.";
-        for (ServerPlayer q : p.server.getPlayerList().getPlayers()) {
-            if (shop.inside(q.serverLevel(), q.position())) Speech.say(q, him, him.speakerName(), him.voice(), line, false);
-            else if (q.serverLevel() == ends.getFirst().level() && q.position().closerThan(ends.getFirst().sill(), 12)) Speech.voice(q, him.speakerName(), him.voice(), Component.literal(line), false);
-        }
+        STEPS.add(new Step(p.server.getTickCount() + 12, () -> {
+            if (!him.isAlive() || Dialogue.with(him) != null) return;
+            for (ServerPlayer q : shop.world().players()) if (shop.inside(q.serverLevel(), q.position())) Speech.say(q, him, him.speakerName(), him.voice(), "We're shut. ...Oh. Oh, that's clever.", false);
+        }));
+        STEPS.add(new Step(p.server.getTickCount() + 72, () -> { if (him.isAlive() && Dialogue.with(him) == null) him.pose(Pose.IDLE); }));
     }
 }

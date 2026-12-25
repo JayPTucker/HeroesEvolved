@@ -167,7 +167,7 @@ final class WorldwalkingDoorArt {
             frame(c, f, open, clock(c));
             lamp(c, f, open);
         }
-        rim(c, f, 1, .55F + .45F * come, clock(c));
+        rim(c, f, whole, .55F + .45F * come, clock(c));
         if (come > 0) burst(c, f, age, 5);
     }
 
@@ -202,17 +202,17 @@ final class WorldwalkingDoorArt {
         c.glow(f.at(0, 1.1, .02), 1, LAMP, .16F * unit(open));
     }
 
-    /** The light it was cut with, still round its edge. */
-    private static void rim(Canvas c, Frame f, float k, float a, float now) {
+    /** The light it was cut with, still round its edge: round the frame out there, and round the opening itself in the shop, whose wall it is in. */
+    private static void rim(Canvas c, Frame f, boolean whole, float a, float now) {
         if (c.solid() || a <= .01F) return;
-        double w = Doorway.WIDTH + .22, h = 2.7 * k + .2 * (1 - k);
-        Vec3[] p = {f.at(w, 0, -.1), f.at(w, h * .5, -.1), f.at(w, h, -.1), f.at(0, h, -.1), f.at(-w, h, -.1), f.at(-w, h * .5, -.1), f.at(-w, 0, -.1)};
+        double w = whole ? Doorway.WIDTH + .22 : .47, h = whole ? 2.7 : 1.97, z = whole ? -.1 : .05;
+        Vec3[] p = {f.at(w, 0, z), f.at(w, h * .5, z), f.at(w, h, z), f.at(0, h, z), f.at(-w, h, z), f.at(-w, h * .5, z), f.at(-w, 0, z)};
         if (c.soft()) { c.ribbon(p, .05F, VIOLET_D, .6F * a, .6F * a); return; }
         float beat = .85F + .15F * sin(now * .31F);
         c.ribbon(p, .15F, VIOLET, .75F * a * beat, .75F * a * beat);
         c.ribbon(p, .03F, WHITE, .8F * a, .8F * a);
         for (int i = 0; i < p.length; i += 2) if (i != 3) c.glow(p[i], .16F, WHITE, .5F * a);
-        for (int side = -1; side <= 1; side += 2) foot(c, f.at(w * side, 0, -.1), .55F, .5F * a);
+        for (int side = -1; side <= 1; side += 2) foot(c, f.at(w * side, 0, z), .55F, .5F * a);
     }
 
     /** The pane that was across it, in pieces. */
@@ -232,7 +232,7 @@ final class WorldwalkingDoorArt {
             if (whole) frame(c, f, 1 - closing * closing, clock(c));
             // Nothing is behind it any more: the air across it is only bright.
             if (c.soft()) quad(c, f.at(.5, 0, 0), f.at(-.5, 0, 0), f.at(-.5, 2, 0), f.at(.5, 2, 0), PALE, .8F, .8F, .8F, .8F);
-            rim(c, f, 1, 1, clock(c));
+            rim(c, f, whole, 1, clock(c));
             return;
         }
         burst(c, f, gone, seed + 90);
