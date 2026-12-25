@@ -97,6 +97,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.asylum.Asylum.inside(entity)) return true;
         // Volume Two, Chapter One's reactor, at the top of Noonday's tower: its light drowns every power in the room.
         if (com.jayptucker.heroesevolved.reborn.LastRun.drowned(entity)) return true;
+        // Under the domes on the End's two linked pillars (endgame/SealSpires).
+        if (com.jayptucker.heroesevolved.endgame.SealSpires.covers(entity)) return true;
         return field(entity) != null;
     }
 
@@ -203,9 +205,9 @@ public final class Dampening {
                 if (target.level() instanceof ServerLevel level && target.tickCount % DampenerGeometry.MARK_RESEND == 0) mark(level, target);
             }
         }
-        if (FIELDS.isEmpty() && INSIDE.isEmpty()) return;
+        if (FIELDS.isEmpty() && INSIDE.isEmpty() && com.jayptucker.heroesevolved.endgame.EndBattle.current() == null) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            boolean inside = !player.isSpectator() && field(player) != null;
+            boolean inside = !player.isSpectator() && (field(player) != null || com.jayptucker.heroesevolved.endgame.SealSpires.covers(player));
             boolean was = INSIDE.contains(player.getUUID());
             if (inside == was) continue;
             if (inside) {
