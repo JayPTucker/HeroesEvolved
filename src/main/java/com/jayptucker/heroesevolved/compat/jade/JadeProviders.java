@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.compat.jade;
 import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlock;
 import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
 import com.jayptucker.heroesevolved.dampener.DampenerGeometry;
+import com.jayptucker.heroesevolved.forcefield.FieldGeometry;
+import com.jayptucker.heroesevolved.forcefield.ForceFieldGeneratorBlockEntity;
 import com.jayptucker.heroesevolved.formula.CentrifugeBlockEntity;
 import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
 import net.minecraft.ChatFormatting;
@@ -72,6 +74,44 @@ final class JadeProviders {
                         DampenerGeometry.MAX_UPGRADES, DampenerGeometry.corona(radius)).withStyle(ChatFormatting.GRAY));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("dampener tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /** A Force Field Generator: what its wall is doing, how far out it stands, whose it is and what it costs. */
+    enum ForceField implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("force_field");
+
+        @Override public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            try {
+                if (!(accessor.getBlockEntity() instanceof ForceFieldGeneratorBlockEntity generator)) return;
+                data.putString("doing", generator.doing().name().toLowerCase(java.util.Locale.ROOT));
+                data.putInt("level", generator.fieldLevel());
+                data.putInt("reach", generator.reach());
+                data.putInt("down", (int) (generator.down() / 20));
+                data.putString("owner", generator.ownerName());
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("force field data", t);
+            }
+        }
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            try {
+                CompoundTag data = accessor.getServerData();
+                if (!data.contains("doing")) return;
+                String doing = data.getString("doing");
+                int down = data.getInt("down"), reach = data.getInt("reach");
+                tooltip.add((doing.equals("broken") ? Component.translatable("jade.heroesevolved.force_field.broken", down / 60, String.format(java.util.Locale.ROOT, "%02d", down % 60))
+                        : Component.translatable("jade.heroesevolved.force_field." + doing)).withStyle(doing.equals("up") || doing.equals("shutting") ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("jade.heroesevolved.force_field.field", data.getInt("level"), FieldGeometry.radius(reach),
+                        java.text.NumberFormat.getIntegerInstance(java.util.Locale.ROOT).format(FieldGeometry.upkeep(reach))));
+                if (!data.getString("owner").isEmpty()) tooltip.add(Component.translatable("jade.heroesevolved.force_field.owner", data.getString("owner")).withStyle(ChatFormatting.GRAY));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("force field tooltip", t);
             }
         }
 

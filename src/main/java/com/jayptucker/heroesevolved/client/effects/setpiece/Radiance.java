@@ -53,7 +53,7 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class Radiance {
     /** The looks, in the shader's own numbering ({@code Cloth}). */
-    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT }
+    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT, SKIN }
     /** Drawn over the ground through a box round it, not on a shape of their own. */
     private static final Cloth[] LAID = {Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
     private static final Cloth[] SHINING = {Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE};
@@ -297,6 +297,23 @@ public final class Radiance {
         volume(c, Cloth.DRAIN, at, r, 3, tint, a, pull, dark, seed, 0, AuroraShapes.clock(c));
     }
 
+    // ---- A force field
+
+    /**
+     * A force field's wall as it stands this frame ({@link FieldArt}).
+     *
+     * @param power    how much of it is there to be seen, and {@code far} how far off nothing of it is
+     * @param within   whether the eye is inside it
+     * @param hit      where the beam is, or last was, on it; {@code burning} how far across the hole is that it has burnt there
+     * @param torn     how far each of its first four skins has torn from there
+     * @param gapAt    the middle of the opening in all of it, and {@code gap} how far that reaches (under 0: none)
+     * @param rings    four touches on it: where, and how old in ticks; {@code rung} how hard each was
+     */
+    record Skin(com.jayptucker.heroesevolved.forcefield.FieldGeometry.Shape shape, int skins, float[] tint, float power, float far, boolean within, Vec3 hit, float burning, float[] torn, Vec3 gapAt, float gap,
+                Vec3[] rings, float[] ages, float[] rung, float clock) {}
+    private static final List<Skin> SKINS = new ArrayList<>();
+    static void skin(Canvas c, Skin s) { if (!skip(c, s.power, 1)) SKINS.add(s); }
+
     // ---- Aurora
 
     /** Whether curtains are drawn pixel by pixel this frame; if not, {@link AuroraShapes#sheet} draws its plain-coloured ones. */
@@ -512,11 +529,11 @@ public final class Radiance {
             Lamp l = LAMPS.get(i);
             volume(c, Cloth.LAMP, l.at, l.r, l.r, l.tint, 1, l.power, l.shadows, l.web, l.seed, l.clock);
         }
-        boolean any = false;
+        boolean any = !SKINS.isEmpty();
         for (List<Batch> of : QUEUE) any |= !of.isEmpty();
         try {
             if (!any || crude()) return;
-            if (EffectShaders.pack()) RadianceTiles.draw(c, QUEUE);
+            if (EffectShaders.pack()) { FieldTiles.draw(c, SKINS); RadianceTiles.draw(c, QUEUE); }
             else light(c);
             framesLit++;
         } catch (RuntimeException failure) {
@@ -525,6 +542,7 @@ public final class Radiance {
         } finally {
             for (List<Batch> of : QUEUE) { SPARE.addAll(of); of.clear(); }
             LAMPS.clear();
+            SKINS.clear();
             RenderSystem.setShader(EffectShaders::positionColor);
         }
     }
@@ -561,7 +579,34 @@ public final class Radiance {
             if (changed) RenderSystem.setShaderTexture(1, SceneCopy.take());
             put(Cloth.GLASS);
         }
+        for (Skin s : SKINS) wall(c, s);
         for (Cloth cloth : SHINING) put(cloth);
+    }
+
+    /** One force field: its far side first, then the near one over it. */
+    private static void wall(Canvas c, Skin s) {
+        Vec3 core = s.shape.centre().subtract(c.camera()), hit = s.hit.subtract(c.camera()), gap = s.gapAt.subtract(c.camera());
+        shader.safeGetUniform("Cloth").set(Cloth.SKIN.ordinal());
+        shader.safeGetUniform("Clock").set(s.clock);
+        shader.safeGetUniform("Core").set((float) core.x, (float) core.y, (float) core.z, (float) s.shape.r());
+        shader.safeGetUniform("Span").set((float) s.shape.half().x, (float) s.shape.half().y, (float) s.shape.half().z);
+        shader.safeGetUniform("Wall").set(s.skins, s.power, s.far, s.within ? 1 : 0);
+        shader.safeGetUniform("Struck").set((float) hit.x, (float) hit.y, (float) hit.z, s.burning);
+        shader.safeGetUniform("Torn").set(s.torn[0], s.torn[1], s.torn[2], s.torn[3]);
+        shader.safeGetUniform("Gap").set((float) gap.x, (float) gap.y, (float) gap.z, s.gap);
+        Matrix4f rings = new Matrix4f().zero();
+        for (int i = 0; i < 4; i++) if (s.rung[i] > 0) { Vec3 at = s.rings[i].subtract(c.camera()); rings.set(i, 0, (float) at.x).set(i, 1, (float) at.y).set(i, 2, (float) at.z).set(i, 3, s.ages[i]); }
+        shader.safeGetUniform("Rings").set(rings);
+        shader.safeGetUniform("Rung").set(s.rung[0], s.rung[1], s.rung[2], s.rung[3]);
+        RenderSystem.enableCull();
+        try {
+            for (int side : new int[] {GL11.GL_FRONT, GL11.GL_BACK}) {
+                GL11.glCullFace(side);
+                BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, FORMAT);
+                FieldArt.shell(s.shape, core, (x, y, z, nx, ny, nz) -> out.addVertex(x, y, z).setUv(0, 0).setUv1(0, 0).setUv2(0, 0).setColor(s.tint[0], s.tint[1], s.tint[2], 1).setNormal(nx, ny, nz));
+                BufferUploader.drawWithShader(out.buildOrThrow());
+            }
+        } finally { GL11.glCullFace(GL11.GL_BACK); RenderSystem.disableCull(); }
     }
 
     private static boolean put(Cloth cloth) {
