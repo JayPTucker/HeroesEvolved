@@ -145,8 +145,9 @@ public final class HangingCutsGameTests {
         hero.p.getInventory().setItem(3, new ItemStack(ModItems.HIRO_SWORD.get()));
         Pillager foe = hero.foe(0, 7, false);
         foe.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
-        hero.check(() -> at(hero, foe));
         Vec3[] stood = new Vec3[1];
+        // It is free to stroll until it is stared at, so they keep their eyes on it.
+        h.onEachTick(() -> { if (stood[0] == null) at(hero, foe); });
         hero.after(75, () -> stood[0] = foe.position());
         hero.after(82, () -> {
             hero.ok(foe.position().distanceTo(stood[0]) < .2, "It stands still too: " + foe.position().distanceTo(stood[0]));
