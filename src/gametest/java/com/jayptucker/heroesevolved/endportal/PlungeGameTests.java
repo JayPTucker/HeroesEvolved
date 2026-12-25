@@ -280,6 +280,23 @@ public final class PlungeGameTests {
         h.succeed();
     }
 
+    /** Ticks that both lines on the ground are in the picture, top to bottom, inside the letterbox (11% top and bottom), and lit: {@code cutscene/TitleReads} for this one's path. */
+    private static int lettering() {
+        double high = com.jayptucker.heroesevolved.newworld.VolumeGeometry.HEIGHT * .3, half = Math.tan(Math.toRadians(ChapterGeometry.LENS / 2)) * .78;
+        int ticks = 0;
+        for (int t = 0; t <= ChapterGeometry.CUT; t++) {
+            Vec3 look = Vec3.directionFromRotation(ChapterGeometry.pitch(t), 0), top = Vec3.directionFromRotation(ChapterGeometry.pitch(t) - 90, 0);
+            Vec3 eye = new Vec3(0, net.minecraft.util.Mth.lerp(ChapterGeometry.down(t), ChapterGeometry.HIGH, ChapterGeometry.LOW), ChapterGeometry.along(t));
+            boolean in = ChapterGeometry.black(t) < .3F;
+            for (int side = -1; side <= 1 && in; side += 2) {
+                Vec3 to = new Vec3(0, 0, ChapterGeometry.LETTERS + side * high).subtract(eye);
+                in = to.dot(look) > 0 && Math.abs(to.dot(top)) < to.dot(look) * half;
+            }
+            if (in) ticks++;
+        }
+        return ticks;
+    }
+
     /** The titles' one move: never back, never quick, past everyone and through nobody, with the Dragon and its words waiting for it. */
     @GameTest(template = "rewind_empty", batch = "plunge_titles", timeoutTicks = 40)
     public static void theTitlesGoByInOneSlowMoveBeforeItSpeaks(GameTestHelper h) {
@@ -292,6 +309,8 @@ public final class PlungeGameTests {
         float over = 0;
         while (ChapterGeometry.along(over) < ChapterGeometry.LETTERS) over++;
         h.assertTrue(ChapterGeometry.pitch(over) > 80 && ChapterGeometry.down(over) < .05F && ChapterGeometry.black(over) == 0, "Over the lettering it still looks down on it: " + ChapterGeometry.pitch(over));
+        int read = lettering();
+        h.assertTrue(read >= 60, "VOLUME ONE and its name can be read for three seconds: " + read + " ticks");
         h.assertTrue(ChapterGeometry.black(0) == 1 && ChapterGeometry.black(-ChapterGeometry.CLOSE) == 0 && ChapterGeometry.CLOSE < PlungeGeometry.KNELT, "Out of black, which the landing goes to");
         h.assertTrue(ChapterGeometry.along(PlungeGeometry.LANDS) < -1.5 && ChapterGeometry.up(PlungeGeometry.LANDS) == 1, "It lands before them while they are still in the picture");
         h.assertTrue(ChapterGeometry.shown(ChapterGeometry.TITLE) == 0 && ChapterGeometry.shown(ChapterGeometry.SHOWN) == 1 && ChapterGeometry.TITLE >= PlungeGeometry.LANDS, "Its title comes once it has landed");

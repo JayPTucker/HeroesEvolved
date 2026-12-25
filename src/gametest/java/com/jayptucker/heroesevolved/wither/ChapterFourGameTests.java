@@ -215,7 +215,10 @@ public final class ChapterFourGameTests {
         Vec3 middle = ChapterFourGeometry.move(1).letters;
         // (Its up is east: it is as wide as it is along z.)
         double wide = VolumeGeometry.WIDTH * ChapterFourGeometry.SIZE / 2, high = VolumeGeometry.HEIGHT * ChapterFourGeometry.SIZE / 2;
-        for (double z = -wide + .3; z < wide - .2; z += .8) for (double x = -high * .5; x < high * .5; x += .6) {
+        for (double z = -wide * .92; z < wide * .92; z += .8) for (int i = -3; i <= 3; i++) {
+            // From the foot of the lower line to the top of the upper. (The name under VOLUME ONE is little more than half as wide.)
+            double x = high * .2 * i;
+            if (i < 0 && Math.abs(z) > wide * .6) continue;
             BlockPos on = BlockPos.containing(middle.add(x, .01, z));
             h.assertTrue(cage.getBlockState(on).getShape(cage, on).isEmpty(), "Bare floor under the lettering at " + on + ": " + cage.getBlockState(on));
             h.assertTrue(!cage.getBlockState(on.below()).isAir(), "and floor it is, at " + on.below());

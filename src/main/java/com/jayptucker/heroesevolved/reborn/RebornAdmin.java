@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Volume Two, Chapter One for admins (the console's row Volume Two: "Reborn"; {@code /heroesevolved reborn ...}): the beat it
+ * Volume Two, Chapter One for admins (the console's row Volume Two, Chapter One: "Reborn"; {@code /heroesevolved reborn ...}): the beat it
  * is on, moved on or back or straight to any one; who it waits for, and taking someone who has stopped playing off that
  * list; and the whole story on or off.
  */

@@ -64,7 +64,7 @@ shown, and is marked *settled*.
 The user, December 22, 2026: *"Give the Sylar wayback fight the title card: Volume One, Chapter Three, 103 Years Ago..."*
 
 The first time you land in the stopped second, before anything in it moves: from straight above the street behind you, over
-**VOLUME ONE** lying on the road, down between the trees behind you and on past your shoulders. The held blast stands
+**VOLUME ONE, "EVOLVED"** lying on the road, down between the trees behind you and on past your shoulders. The held blast stands
 across the far end of the street, and **CHAPTER THREE, "103 YEARS AGO..."**, hangs in the air before it. One move of
 about twenty seconds that never stops. It begins once everyone's game has loaded the past. **The moment waits for it:** Peter hasn't
 walked in, the stab hasn't come, and nobody loses any time to act. Nothing can hurt anyone watching. Hold Sneak to skip it;
