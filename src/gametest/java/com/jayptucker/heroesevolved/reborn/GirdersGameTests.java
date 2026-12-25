@@ -70,12 +70,13 @@ public final class GirdersGameTests {
         h.assertTrue(Math.abs(drop(IRON) - FALLS) < 1e-6 && drop(SLOW) > .5 && drop(BACK) < 5.5 && Math.abs(tilt(IRON)) < 1.5, "It hangs over her while time does, and lies flat in the street: " + drop(BACK) + ", " + tilt(IRON));
         // The sky comes first, all of it, and she has the time to say something about it before the ground shakes; the load stirs with the ground.
         h.assertTrue(BANG > WALKED && STRUCK > SKY + 20 && GOD > STRUCK + 20 && SAYS < QUAKE - 20 && ROPE > QUAKE && drop(QUAKE) == 0, "The bang, the sun, her face, the ground, and only then the rope: " + BANG + " " + SKY + " " + STRUCK + " " + GOD + " " + QUAKE + " " + ROPE);
-        // Then he comes: out of the way of the iron, past nobody, and stands by them with the others before him.
+        // Then he comes, out of his own door and down the footpath: into nobody, never where the iron lies, and in plain sight the whole way.
         Vec3 stood = SAFE.add(AHEAD, 0, 0).add(reels(END)), him = peter(COMES);
         h.assertTrue(HOW < COMES && LEAVE > COMES && END > HERE + 30 && peter(HERE).distanceTo(PETER_AT) < 1e-6, "She speaks, he comes, he speaks");
         for (int t = COMES; t <= END; t++) {
             Vec3 at = peter(t);
-            h.assertTrue(at.distanceTo(him) < .6 && at.distanceTo(stood) > .8 && at.distanceTo(SAFE) > .8 && at.x > far + 1.5, "He runs, into nobody, and not over the iron: " + at + " at " + t);
+            h.assertTrue(at.distanceTo(him) < .5 && at.distanceTo(stood) > 1.4 && at.distanceTo(SAFE) > 1.4 && (at.z < -.3 || at.x > far + 1.5 || at.x < -1), "He runs, into nobody, and not over the iron: " + at + " at " + t);
+            for (int i = 0; i < 9; i++) h.assertTrue(at.distanceTo(mark(i)) > 1.2, "nor into the rest of them: " + at + " at " + t);
             him = at;
         }
         h.assertTrue(gone(BACK) - gone(SLOW) < 12 && gone(IRON) > gone(BACK), "What is in the air all but stops too: " + (gone(BACK) - gone(SLOW)));
@@ -140,6 +141,43 @@ public final class GirdersGameTests {
             if (i != 1 || piece != LeavingGeometry.LOOK) h.assertTrue(Math.abs(step - LeavingGeometry.PACE) < 1e-6, "One pace: " + step);
             else if (t > LeavingGeometry.FROM[piece] + LeavingGeometry.RUNS_ON) h.assertTrue(step == 0, "Whoever looks back stands");
         }
+        h.succeed();
+    }
+
+    /** Whatever a town has put in their way they go round, all of them together: nobody climbs it, nobody runs through it, and nobody lands on a roof (Jay, December 25, 2026). */
+    @GameTest(template = "rewind_empty", batch = "reborn.leaving.round", timeoutTicks = 200)
+    public static void theyRunRoundANoticeBoard(GameTestHelper h) {
+        ServerLevel world = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(0, 2, 0));
+        java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> put = (at, state) -> world.setBlock(floor.offset(at), state, 2);
+        for (int x = 0; x <= 24; x++) for (int z = 0; z <= 12; z++) for (int y = 0; y <= 6; y++) put.accept(new BlockPos(x, y, z), y == 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        // A board three wide and three high across the middle of the way; an awning over it, wider than it; and past it a fence to one side.
+        for (int z = 5; z <= 7; z++) for (int y = 1; y <= 3; y++) put.accept(new BlockPos(9, y, z), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+        for (int x = 8; x <= 10; x++) for (int z = 4; z <= 8; z++) put.accept(new BlockPos(x, 4, z), Blocks.DARK_OAK_SLAB.defaultBlockState());
+        for (int z = 8; z <= 11; z++) put.accept(new BlockPos(16, 1, z), Blocks.OAK_FENCE.defaultBlockState());
+        double ground = floor.getY() + 1;
+        double[] lanes = {.2, -1.15, 1.35, -.45};
+        Vec3 start = new Vec3(floor.getX() + 1, 0, floor.getZ() + 6.5);
+        Course all = Course.of(world, s -> start.add(s, 0, 0), s -> new Vec3(0, 0, 1), 0, 21, ground, -5, 5, lanes);
+        h.assertTrue(all.clear() && all.whole(), "There is a way round it");
+        List<Course> each = java.util.Arrays.stream(lanes).mapToObj(l -> all.lane(world, l, ground)).toList();
+        for (double s = 0; s <= 21; s += .15) {
+            for (int i = 0; i < lanes.length; i++) {
+                Vec3 at = each.get(i).at(s, 1), next = each.get(i).at(s + .3, 1);
+                h.assertTrue(at.y == ground, "On the ground, not up on it: " + (at.y - ground) + " at " + s);
+                h.assertTrue(world.noCollision(net.minecraft.world.phys.AABB.ofSize(at.add(0, .95, 0), .6, 1.8, .6)), "Nobody runs through anything: lane " + lanes[i] + " at " + s + ", " + at.subtract(floor.getX(), ground, floor.getZ()));
+                h.assertTrue(at.distanceTo(next) < .5, "They don't jump aside: " + at.distanceTo(next) + " at " + s);
+                for (int j = 0; j < i; j++) h.assertTrue(at.distanceTo(each.get(j).at(s, 1)) > .6, "nor into each other at " + s);
+            }
+        }
+        // Up a step and no higher, down off it, and under the awning rather than on it, whichever way they come.
+        for (int z = 0; z <= 12; z++) put.accept(new BlockPos(20, 1, z), Blocks.STONE.defaultBlockState());
+        Course over = Course.of(world, s -> start.add(s, 0, -4.3), s -> new Vec3(0, 0, 1), 0, 22, ground, -1, 1, 0).lane(world, 0, ground);
+        h.assertTrue(over.clear() && over.at(19.5, 1).y == ground + 1 && over.at(22, 1).y == ground && over.at(8.5, -1).y == ground, "Up the step at the end, and nowhere else: " + (over.at(19.5, 1).y - ground) + ", " + (over.at(8.5, -1).y - ground));
+        // With a wall right across there is no way round: it says so, and they stay on the ground all the same.
+        for (int z = 0; z <= 12; z++) for (int y = 1; y <= 3; y++) put.accept(new BlockPos(9, y, z), Blocks.STONE.defaultBlockState());
+        Course shut = Course.of(world, s -> start.add(s, 0, 0), s -> new Vec3(0, 0, 1), 0, 15, ground, -5, 5, 0);
+        h.assertTrue(!shut.clear() && shut.lane(world, 0, ground).at(8.5, 1).y == ground, "Nobody goes over a wall");
         h.succeed();
     }
 
@@ -243,6 +281,12 @@ public final class GirdersGameTests {
                         for (net.minecraft.world.entity.Entity e : world.getEntities(runner, runner.getBoundingBox().inflate(2))) why.append(" / ").append(e);
                         com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("{}", why);
                     }
+                    if (t > COMES && t <= HERE && OldPeter.actor() != null) {
+                        // Out of his own shop and along the ground: a step at the most, and never off anybody's roof.
+                        Vec3 him = OldPeter.actor().position(), drawn = spot.at(peter(t).x, 1, peter(t).z);
+                        h.assertTrue(Math.abs(him.y - drawn.y) <= 1.01 && him.subtract(drawn).horizontalDistance() < 2.6, "Peter runs down the street: " + him + ", drawn at " + drawn + " at " + t);
+                        if (t == COMES + 6) h.assertTrue(world.getBlockState(spot.cell(DOOR.getX(), DOOR.getY(), DOOR.getZ())).getOptionalValue(net.minecraft.world.level.block.DoorBlock.OPEN).orElse(true), "through his door, which is open");
+                    }
                     if (t > IRON + 2 && !seen[1]) {
                         seen[1] = true;
                         h.assertTrue(PictureHouse.fallen(world) && Reborn.at(server, Beat.GIRDERS) && data.did(Deed.GIRDERS, runner.getUUID()), "It is in the street, and it counts");
@@ -262,6 +306,11 @@ public final class GirdersGameTests {
                 if (Leaving.ticks() >= 0 && !seen[2]) {
                     seen[2] = true;
                     h.assertTrue(most[0] >= 4 && OldPeter.actor() != null, "They talked, and Peter is there: " + most[0]);
+                }
+                if (Leaving.ticks() == LeavingGeometry.TO[0] - 2) {
+                    // Past everything that stands on that street, and on top of none of it.
+                    h.assertTrue(Leaving.clear(), "There is a way round whatever stands in the street");
+                    for (net.minecraft.world.entity.Entity who : List.of(OldPeter.actor(), runner, friend)) h.assertTrue(who.getY() < spot.at(0, 2.1, 0).y, "Nobody has climbed anything: " + who.position());
                 }
                 if (seen[2] && Leaving.ticks() < 0) {
                     seen[3] = true;

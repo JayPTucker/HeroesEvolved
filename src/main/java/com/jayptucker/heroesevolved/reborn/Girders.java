@@ -34,6 +34,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -105,6 +108,9 @@ public final class Girders {
         final Vec3 from;
         /** Peter, from when he comes running; none in a world without him. */
         @Nullable StoryActorEntity peter;
+        /** The way he comes, over the ground there is (from where he stops back to his door), and that door while it stands open. */
+        @Nullable Course his;
+        @Nullable BlockPos door;
         final List<ServerPlayer> everyone;
         final Map<UUID, ServerPlayer> watching = new LinkedHashMap<>();
         int t = -1;
@@ -290,29 +296,63 @@ public final class Girders {
         if (t == HOW) say(s, s.lily, HOW_LINE, false);
     }
 
-    /** He comes along the footpath at a run as she finds her feet, and has something to say before anybody else does. */
+    /** He comes out of his shop and down the footpath at a run as she finds her feet, and has something to say before anybody else does. */
     private static void peter(Scene s, int t) {
         if (t == THERE && s.peter == null) {
-            Vec3 from = grounded(s, GirdersGeometry.peter(t));
+            Vec3 from = peter(s, (float) t);
             if (s.show) s.peter = StoryActorEntity.spawn(s.world, Role.PETER_OLD, from, 0, HeroesEvolved.MOD_ID + "_shown");
             else if (OldPeter.here(s.world.getServer())) {
                 OldPeter.lend(true);
                 s.peter = OldPeter.bring(s.world, BlockPos.containing(from));
-                // (He may have been behind his counter.)
+                // (He may have been upstairs.)
                 if (s.peter != null) s.peter.place(from, 0);
             }
             if (s.peter != null) s.peter.stopRiding();
         }
         if (t == LEAVE) s.spoke = true;
         if (s.peter == null || t < THERE) return;
-        Vec3 now = GirdersGeometry.peter(t), to = t < HERE ? PETER_AT.add(-.5, 0, 0) : UNDER.add(0, 0, -.8);
-        s.peter.hang(grounded(s, now), yaw(s.at(to).subtract(s.at(now))), 0);
+        if (t == COMES - 3) open(s);
+        if (t == COMES + 34) shut(s);
+        // He looks where he runs, and at the two of them once he is there.
+        Vec3 now = peter(s, (float) t), next = peter(s, t + 1F), to = t < HERE - 5 && t >= COMES ? next : s.at(SAFE.add(.7, 0, 0));
+        s.peter.hang(now, yaw(to.subtract(now)), 0);
+        if (t > COMES && t < HERE - 2 && t % 5 == 0) step(s, now);
         Pose pose = t < COMES - 2 ? Pose.STARTLE : t < HERE - 3 ? Pose.RUN : Pose.TALK;
         if (s.peter.pose() != pose) s.peter.pose(pose);
         if (t == LEAVE) say(s, s.peter, LEAVE_LINE, true);
     }
-    /** {@code in} on whatever there is to stand on: he starts outside the picture house's own ground. */
-    private static Vec3 grounded(Scene s, Vec3 in) { Vec3 at = s.at(in); return new Vec3(at.x, in.x <= 16 ? at.y : LeavingGeometry.top(s.world, at), at.z); }
+    /** Where he is at {@code t}: on the ground all the way, round whatever the town has put on the footpath. */
+    private static Vec3 peter(Scene s, float t) {
+        if (s.his == null) s.his = Course.of(s.world, u -> s.at(peterAt(PETER_RUNS - u)), u -> {
+            Vec3 way = s.at(peterAt(PETER_RUNS - u - .5)).subtract(s.at(peterAt(PETER_RUNS - u + .5))).normalize();
+            return new Vec3(-way.z, 0, way.x);
+        }, 0, PETER_RUNS, s.at(PETER_AT).y, -2.5, 2.5, 0).lane(s.world, 0, s.at(PETER_AT).y);
+        return s.his.at(PETER_RUNS - peterRan(t), -1);
+    }
+    /** His feet, on whatever is under them. */
+    private static void step(Scene s, Vec3 at) {
+        SoundEvent step = s.world.getBlockState(BlockPos.containing(at.x, at.y - .1, at.z)).getSoundType().getStepSound();
+        if (s.show) s.runner.playNotifySound(step, SoundSource.NEUTRAL, .5F, 1);
+        else s.world.playSound(null, at.x, at.y, at.z, step, SoundSource.NEUTRAL, .5F, 1);
+    }
+    /** He throws his door open; and it is shut again behind him, if it was. */
+    private static void open(Scene s) {
+        for (int up : new int[] {0, 1, -1}) {
+            BlockPos at = s.spot.cell(DOOR.getX(), DOOR.getY() + up, DOOR.getZ());
+            BlockState state = s.world.getBlockState(at);
+            if (!(state.getBlock() instanceof DoorBlock door) || state.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) continue;
+            if (door.isOpen(state)) return;
+            door.setOpen(null, s.world, state, at, true);
+            s.door = at;
+            return;
+        }
+    }
+    private static void shut(Scene s) {
+        if (s.door == null) return;
+        BlockState state = s.world.getBlockState(s.door);
+        if (state.getBlock() instanceof DoorBlock door) door.setOpen(null, s.world, state, s.door, false);
+        s.door = null;
+    }
 
     private static void people(Scene s, int t) {
         if (t == BANG + 6) for (ServerPlayer p : s.everyone) if (s.watching.containsKey(p.getUUID())) ArmPosePayload.show(p, ArmPose.RS_LOOK_UP, QUAKE - 2 - t);
@@ -390,6 +430,7 @@ public final class Girders {
         if (!s.fell) land(s);
         Gathering.put(s.runner, s.world, s.at(SAFE), s.at(UNDER).add(0, 1, 0));
         s.t = END;
+        shut(s);
     }
 
     /** It broke off before the iron came down: none of it has happened. */
@@ -397,6 +438,7 @@ public final class Girders {
         PictureHouse.hang(s.world, true);
         for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
         FirstRun.stop(s.runner);
+        shut(s);
         // (Before this scene is let go of, the sky would still be told that the sun has been struck.)
         s.t = -1;
         SunStrike.stop(s.world.getServer());
@@ -424,7 +466,7 @@ public final class Girders {
         // Skipped or not, he is there: he saw it from his window, the sun and then the two of them.
         if (OldPeter.here(server)) {
             OldPeter.lend(true);
-            Vec3 stands = grounded(s, PETER_AT);
+            Vec3 stands = peter(s, (float) HERE);
             StoryActorEntity peter = s.peter != null && s.peter.isAlive() ? s.peter : OldPeter.bring(s.world, BlockPos.containing(stands));
             if (peter != null) {
                 peter.stopRiding();
@@ -537,6 +579,7 @@ public final class Girders {
             for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
             FirstRun.stop(s.runner);
             PowerCombos.still(s.runner);
+            shut(s);
             if (!s.fell) { PictureHouse.hang(s.world, true); s.t = -1; SunStrike.stop(s.world.getServer()); }
         }
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); talk = null; }
@@ -573,6 +616,7 @@ public final class Girders {
             if (s == null) return;
             s.lily.discard();
             if (s.peter != null) s.peter.discard();
+            shut(s);
             PowerCombos.still(p);
             PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
             // Back to the sky there is: struck, or not yet.

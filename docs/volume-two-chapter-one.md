@@ -395,7 +395,7 @@ goes to the Redshift player as they scream NO!, time slows, and they run and gra
 | 8 | They run. Their own light can't keep up: they are still standing back there, mouth open, while they're already halfway to her |
 | 9 | They have her, and they're out the other side. Time comes back all at once. The iron hits the street where she was |
 | 10 | The dust clears. She staggers back from whoever has put her down. **"H- how did you?? What..."** |
-| 11 | An old man comes running down the footpath, faster than he should be able to. **"We have to get out of here!"** |
+| 11 | The door of the shop down the street flies open. Peter comes out of it and runs down the footpath, past the others and the iron, faster than he should be able to. **"We have to get out of here!"** |
 
 > *People are coming out of the shops. Half of them are looking at the sun, and the other half at you.*
 >

@@ -34,6 +34,7 @@ public final class LeavingFilm {
     private static @Nullable GirdersPayload told;
     private static @Nullable PictureHouse.Spot spot;
     private static @Nullable Way way;
+    private static @Nullable Ground ground;
     private static @Nullable ClientLevel where;
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
@@ -49,7 +50,7 @@ public final class LeavingFilm {
         // (Whoever has skipped it, or ran into something on the way, still runs with the rest of them here.)
         @Override public @Nullable Vec3 stands(Player who, int t) {
             int i = told == null ? -1 : told.people().indexOf(who.getId());
-            return i < 0 || way == null || spot == null || where == null ? null : LeavingGeometry.place(where, way, spot, i, told.people().size(), t);
+            return i < 0 || ground == null ? null : ground.place(i, t);
         }
     };
 
@@ -61,11 +62,12 @@ public final class LeavingFilm {
         spot = p.spot();
         way = Way.of(p.way());
         where = level;
+        ground = new Ground(level, way, spot, p.people().size());
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null) mc.setScreen(null);
         MomentFilm.start(REEL, p.start());
     }
-    static void stop() { MomentFilm.stop(REEL); told = null; where = null; }
+    static void stop() { MomentFilm.stop(REEL); told = null; where = null; ground = null; }
 
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }

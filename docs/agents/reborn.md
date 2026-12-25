@@ -277,6 +277,12 @@ is in [new-world.md](new-world.md#the-first-town).
 - **A client knows two heights of the ground only:** `WORLD_SURFACE` and `MOTION_BLOCKING`. Any other heightmap reads as the bottom of the world
   there, and the run out of town was filmed from under it. A roof counts as ground to both, so somebody running through a shelter ran over it:
   `LeavingGeometry.top` looks down through whatever has room to stand under it.
+- **People who run along a line drawn beforehand need a way round what a town puts on it** (`reborn/Course`). Everyone climbed over the notice board, and
+  Peter, set on "the top of what is there", dropped off a neighbour's roof out of nowhere (Jay, December 25, 2026). `Course.of` follows the ground a step
+  at a time from a height that is known, swerves the whole group together, and gives `lane(...)` for each of them; server and film each find the same way.
+  Say how far they may go to either side: the lens stands on one of them. Test it on a street with something in it, never on a flat floor.
+- **Whoever comes into a scene comes from somewhere the player knows, and is seen coming.** Peter's shop is always `TownPlan.STEPS` from the picture house,
+  so he throws his own door open and runs down the street in one shot, before the lens is with the three of them.
 - **Awake late, or for ever asleep:** a power kept for a scene needs a day on which it stops waiting (`Holding.NIGHTS`, `LONG`), counted from
   something that has happened. A story that is off, or not for this player, holds nothing.
 - **What stirs in the crater hasn't been laid down in them yet** (`Sleepers` waits until they are on their feet): `Sleepers.sign` draws it early and

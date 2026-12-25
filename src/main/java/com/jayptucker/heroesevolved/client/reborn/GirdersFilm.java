@@ -204,22 +204,28 @@ public final class GirdersFilm {
             float shake = t < IRON ? 0 : (float) Math.exp(-(t - IRON) / 6) * .22F;
             return shot(at(17.1, 2.5 + shake * Mth.sin(t * 3.1F), -5.7 + shake * Mth.cos(t * 2.3F)), at(10.6, 2.7, 1.9));
         }
-        if (t < COMES - 2 || !comes()) {
+        if (t < SEEN || !comes()) {
             // The two of them, and her finding out that she is one of them.
             // (Between the scaffold's two posts, or one of them stands before whoever is on that side.)
-            float in = k(t, CLEAR - 12, COMES);
+            float in = k(t, CLEAR - 12, SEEN);
             return shot(at(14.65 + .15 * in, 2.4, -1.35 + .3 * in), at(15.05 + .15 * in, 2.42, 2.6));
         }
-        // Round, for whoever that is, coming up the footpath behind her; and back with him to the three of them.
-        double in = k(t, COMES + 2, HERE + 12), way = Math.toRadians(45 - 20 * in), x = 13.8, z = -2.1 + .3 * in;
-        return shot(at(x, 2.5, z), at(x + 5 * Math.sin(way), 2.38, z + 5 * Math.cos(way)));
+        if (t < JOINS) {
+            // From across the street, on his door as it flies open; and with him down the footpath, past the rest of them and the iron.
+            // (He is drawn a couple of ticks behind where the server has him.)
+            Vec3 him = GirdersGeometry.peter(t - 2.5F);
+            return shot(at(6.6, 2.35, -7.4), at(him.x, 2.05, Math.min(him.z, 1.4)));
+        }
+        // From the other end of the footpath, the whole street behind him as he comes; and round to the three of them.
+        double in = k(t, JOINS + 8, HERE + 4), way = Math.toRadians(8 + 11 * in), x = 19.7 - .5 * in, z = -.4;
+        return shot(at(x, 2.5, z), at(x - 5 * Math.cos(way), 2.36, z + 5 * Math.sin(way)));
     }
 
     /** How far in on the sun the lens has gone, 0 among them to 1. */
     private static float close(float t) { return k(t, SKY + 12, STRUCK + 3) * (1 - .3F * k(t, STRUCK + 14, GOD)); }
 
     /** Whether anybody has come running: a world whose Peter never came through has nobody to. */
-    private static boolean comes() { return !where.getEntitiesOfClass(StoryActorEntity.class, net.minecraft.world.phys.AABB.ofSize(at(PETER_AT.x + 4, 2, PETER_AT.z), 24, 8, 24), a -> a.role() == StoryActorEntity.Role.PETER_OLD).isEmpty(); }
+    private static boolean comes() { return !where.getEntitiesOfClass(StoryActorEntity.class, net.minecraft.world.phys.AABB.ofSize(at(5, 2, PETER_AT.z), 48, 10, 48), a -> a.role() == StoryActorEntity.Role.PETER_OLD).isEmpty(); }
 
     // ------------------------------------------------------------------ the sky
 
@@ -384,7 +390,7 @@ public final class GirdersFilm {
         if (!event.usedConfiguredFov()) return;
         float t = t((float) event.getPartialTick());
         if (t < 0) return;
-        event.setFOV(t < SKY ? 58 : t < GOD ? Mth.lerp(close(t), up().wide, 34) : t < QUAKE ? 40 : t < ROPE - 2 ? 70 : t < LOOK - 2 ? 46 : t < FACES ? 64 : t < SLOW ? 50 - 6 * k(t, NO - 1, NO + 3) : t < RUN ? 74 : t < OUT + 7 ? 60 : t < CLEAR - 12 ? 64 : t < COMES - 2 || !comes() ? 46 : 56);
+        event.setFOV(t < SKY ? 58 : t < GOD ? Mth.lerp(close(t), up().wide, 34) : t < QUAKE ? 40 : t < ROPE - 2 ? 70 : t < LOOK - 2 ? 46 : t < FACES ? 64 : t < SLOW ? 50 - 6 * k(t, NO - 1, NO + 3) : t < RUN ? 74 : t < OUT + 7 ? 60 : t < CLEAR - 12 ? 64 : t < SEEN || !comes() ? 46 : t < JOINS ? 42 : 52);
     }
 
     // ------------------------------------------------------------------ what they look at
@@ -400,7 +406,7 @@ public final class GirdersFilm {
         if (t >= BANG + 6 && t < QUAKE + 3) return who.getEyePosition().add(sun().scale(40));
         // (On their own feet and not much else.)
         if (t >= QUAKE + 3 && t < ROPE + 5) return at(UNDER.x, 1.4, UNDER.z);
-        if (t >= COMES + 10) return at(GirdersGeometry.peter(t).x, 2.6, GirdersGeometry.peter(t).z);
+        if (t >= COMES + 4) return at(GirdersGeometry.peter(t).x, 2.6, GirdersGeometry.peter(t).z);
         // (Along their faces they look up at something lower: from level with them, a head thrown right back is all chin.)
         Vec3 to = t >= ROPE + 5 && t < (theOne(who) ? NO - 4 : IRON + 10) ? LOAD.add(0, -drop(t) - (t >= FACES && t < SLOW ? 5.2 : 0), 0) : (t < grab(from()) ? lily(t) : carried(t, from())).add(reels(t)).add(0, 1.5, 0);
         return at(to.x, to.y, to.z);

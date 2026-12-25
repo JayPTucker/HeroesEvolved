@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.flare.StrikeGeometry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,9 +46,11 @@ public final class GirdersGeometry {
     public static final int BACK = ROPE + 178, IRON = ROPE + 185;
     /** The dust has cleared, and she is on her own feet, or nearly; what she has to say about it. */
     public static final int CLEAR = ROPE + 230, REELS = CLEAR - 10, HOW = CLEAR - 2;
-    /** An old man comes running along the footpath, and is with them; what he says; and the film is over. */
-    public static final int COMES = CLEAR + 40, HERE = COMES + 26, LEAVE = HERE - 4, END = HERE + 46;
-    /** He is out there by now, where no lens looks: a screen may take a moment to hear of him. */
+    /** An old man comes out of his shop at a run, down the footpath past all of them, and is with the two of them; what he says; and the film is over. */
+    public static final int COMES = CLEAR + 44, HERE = COMES + 68, LEAVE = HERE - 4, END = HERE + 46;
+    /** The lens is on his door before it opens, and back with the two of them as he gets to them. */
+    public static final int SEEN = COMES - 7, JOINS = COMES + 31;
+    /** He is behind his door by now, where no lens looks: a screen may take a moment to hear of him. */
     public static final int THERE = COMES - 16;
 
     /** Where she starts talking, where she is when it falls, and where she is set down. */
@@ -59,8 +62,14 @@ public final class GirdersGeometry {
     public static final double FALLS = 8;
     /** The wheel it hangs from. */
     public static final Vec3 WHEEL = new Vec3(8.5, 12.1, 2.5);
-    /** Where Peter comes running from, and where he stops: by the two of them, with all the others in front of him. */
-    public static final Vec3 PETER_FROM = SAFE.add(9.4, 0, -1.5), PETER_AT = SAFE.add(1.9, 0, -1.45);
+    /** The lower half of Peter's shop door: the shop is always the same few steps from here ({@code town/TownPlan}), a block higher or lower at most. */
+    public static final BlockPos DOOR = new BlockPos(-5, 1, 2);
+    /** Where Peter stops: on the footpath before the two of them, between the scaffold's posts. */
+    public static final Vec3 PETER_AT = new Vec3(14.4, 1, -.35);
+    /** Where he comes running from, corner by corner: from behind his door, down the footpath outside the posts, and in to them. */
+    private static final Vec3[] PETER = {new Vec3(-4.5, 1, 3.4), new Vec3(-4.5, 1, .8), new Vec3(-2.6, 1, -1.2), new Vec3(12.6, 1, -1.2), PETER_AT};
+    /** How many blocks that is. */
+    public static final double PETER_RUNS = runs();
     /** How far ahead of whoever has her she is carried, and how high off the ground. */
     static final double AHEAD = .6, LIFTED = .2;
 
@@ -118,11 +127,31 @@ public final class GirdersGeometry {
         float k = Mth.clamp((t - REELS) / 34, 0, 1), on = (float) Math.sin(Math.PI * k);
         return new Vec3(.95 * k * (2 - k) + .05 * Math.sin(k * 19), 0, on * (.26 * Math.sin(k * 11) + .1));
     }
-    /** Where Peter is at {@code t}: at a run, faster than anybody his age should be able to. */
-    public static Vec3 peter(float t) {
-        float k = Mth.clamp((t - COMES) / (HERE - COMES), 0, 1);
-        return PETER_FROM.lerp(PETER_AT, 1 - (1 - k) * (1 - .45F * k));
+    private static double runs() {
+        double all = 0;
+        for (int i = 1; i < PETER.length; i++) all += PETER[i].distanceTo(PETER[i - 1]);
+        return all;
     }
+    /** How far he has run at {@code t}, in blocks: faster than anybody his age should be able to. */
+    public static double peterRan(float t) {
+        double k = Mth.clamp((t - COMES) / (HERE - COMES), 0, 1);
+        return PETER_RUNS * (k - .035 * Math.sin(k * Math.PI * 2));
+    }
+    /** The spot {@code s} blocks along his way, its corners rounded off. */
+    public static Vec3 peterAt(double s) {
+        double round = Math.min(1, Math.min(s, PETER_RUNS - s));
+        return round <= 0 ? corner(s) : corner(s - round).add(corner(s - round / 2)).add(corner(s)).add(corner(s + round / 2)).add(corner(s + round)).scale(.2);
+    }
+    private static Vec3 corner(double s) {
+        for (int i = 1; i < PETER.length; i++) {
+            double part = PETER[i].distanceTo(PETER[i - 1]);
+            if (s <= part) return PETER[i - 1].lerp(PETER[i], Math.max(0, s / part));
+            s -= part;
+        }
+        return PETER_AT;
+    }
+    /** Where Peter is at {@code t}, with nothing in his way. */
+    public static Vec3 peter(float t) { return peterAt(peterRan(t)); }
 
     /** The way the run goes: from {@code from} to her, and through to the other side. */
     public static double length(Vec3 from) { return from.distanceTo(UNDER) + UNDER.distanceTo(SAFE); }

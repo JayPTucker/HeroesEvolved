@@ -63,6 +63,7 @@ public final class Leaving {
         final List<ServerPlayer> everyone;
         final Map<UUID, ServerPlayer> watching = new LinkedHashMap<>();
         final boolean show;
+        final Ground ground;
         int t = -1;
 
         Run(ServerLevel world, PictureHouse.Spot spot, Barn.Spot barn, @Nullable StoryActorEntity lily, @Nullable StoryActorEntity peter, List<ServerPlayer> everyone, boolean show) {
@@ -74,13 +75,14 @@ public final class Leaving {
             this.peter = peter;
             this.everyone = everyone;
             this.show = show;
+            ground = new Ground(world, way, spot, everyone.size());
             for (ServerPlayer p : everyone) watching.put(p.getUUID(), p);
         }
         int out() { return LeavingGeometry.out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0))); }
         int looks() { return LeavingGeometry.looks(everyone.size()); }
         Vec3 at(Vec3 in) { return spot.at(in.x, in.y, in.z); }
         /** Where the {@code i}th is at {@code t}. */
-        Vec3 place(int i, float t) { return LeavingGeometry.place(world, way, spot, i, everyone.size(), t); }
+        Vec3 place(int i, float t) { return ground.place(i, t); }
     }
 
     /** Whether {@code p} is watching it now ({@code cutscene/CutsceneGuard}). */
@@ -88,6 +90,8 @@ public final class Leaving {
     static boolean playing() { return run != null; }
     /** Ticks into it, or -1. */
     public static int ticks() { return run == null ? -1 : run.t; }
+    /** Whether they can get through the piece they are in without going through anything. */
+    static boolean clear() { return run == null || run.ground.clear(piece(Math.max(0, run.t))); }
 
     /** The way there and the barn are loaded from now, so that nobody runs into the edge of the world. */
     static void ready(ServerLevel world, PictureHouse.Spot spot) {
@@ -182,8 +186,8 @@ public final class Leaving {
         if (t == 0) { r.peter.stopRiding(); r.peter.pose(Pose.RUN); }
         // (In the dark he is put where the next piece starts, like the rest of them.)
         int at = Math.max(t, FROM[piece(t)]);
-        Vec3 now = LeavingGeometry.peter(r.world, r.way, r.spot, at), next = LeavingGeometry.peter(r.world, r.way, r.spot, at + 1);
-        r.peter.hang(now, Girders.yaw(piece(at + 1) == piece(at) ? next.subtract(now) : now.subtract(LeavingGeometry.peter(r.world, r.way, r.spot, at - 1))), 0);
+        Vec3 now = r.ground.peter(at), next = r.ground.peter(at + 1);
+        r.peter.hang(now, Girders.yaw(piece(at + 1) == piece(at) ? next.subtract(now) : now.subtract(r.ground.peter(at - 1))), 0);
     }
 
     /** The sun is going down as they come to the wheat: the evening is brought on for everybody, never the morning back. */
