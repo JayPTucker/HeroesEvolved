@@ -210,7 +210,7 @@ sound was right and the **notes** were wrong. All three cues were read again, ea
   chord, then a step down. Its loop is anybody's; its tune is not ours to use.
 
 The sample written this way (the same 49 s, "ache then home", version 3's singers and low octave): **"I mean this is closer, yeah. I like where it is going"** (December 25, 2026). One more
-thing was measured then, his mouth through a call, and all 35 calls of the three tracks were written again and sent the same evening ("version 6"). **No verdict yet; merging waits for it.**
+thing was measured then, his mouth through a call, and all 35 calls of the three tracks were written again and sent the same evening ("version 6"). Asked whether its vocals are right: **"Yes"** (December 25, 2026). So this is how he sings from here on; do not start again from the voice.
 
 - **His mouth opens all through the note he aches on** (the 4th harmonic comes up by 10 to 15 dB on the first in three seconds) **and stays open as he comes home,** only softer. Ours shut on the last note.
 - **What is left between our three men and him** was one smooth curve over eight held notes (3.8 dB off on average): a little less at 600 to 1,000 Hz, more at 1,800 to 2,100 and over 4,300. `voice.MOUTH` puts back 60% of it.
