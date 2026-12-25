@@ -70,7 +70,7 @@ moment they arrive.
 
 Opening the portal drags everyone in the room through it ([end-portal.md](end-portal.md), "What takes you through"), and the
 breach throws them out on the island, about thirty blocks from the middle. The Dragon has been waiting. As the titles pass
-(VOLUME ONE on the stone behind them, then CHAPTER FIVE, *Unsealed*) it glides down out of the dark, lands in front of
+(VOLUME ONE on the stone behind them, then CHAPTER FIVE, "UNSEALED") it glides down out of the dark, lands in front of
 them and rears up over them with its wings wide. Then it brings its head down until its eyes are level with theirs, and
 speaks, in the dialogue box, the light in its hide rising with the words:
 

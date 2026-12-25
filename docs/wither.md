@@ -48,7 +48,7 @@ talks, then comes home with you. Everything about her, her call and her home:
 ### The title over her fight
 
 The first time you go in after Claire, the fight opens with its chapter's title: **VOLUME ONE**, then **CHAPTER FOUR**,
-*Fight or Flight*, in the same lettering as the new world's opening. It is one slow move of about twenty-two seconds that never
+"Fight or Flight", in the same lettering as the new world's opening. It is one slow move of about twenty-two seconds that never
 stops:
 
 1. From straight above, over the Ossuary's bare floor, and over **VOLUME ONE** lying on it.

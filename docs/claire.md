@@ -75,7 +75,7 @@ air.
 
 ## Claire in the Wither's fight
 
-The first time each of you goes in, the fight opens with its chapter's title, **CHAPTER FOUR**, *Fight or Flight*, which
+The first time each of you goes in, the fight opens with its chapter's title, **CHAPTER FOUR, "FIGHT OR FLIGHT"**, which
 shows her up there before the Wither comes ([wither.md](wither.md), "The title over her fight").
 
 Claire is caged high above the Ossuary's dais, hanging from a chain that runs up into the dark. She wears what she had

@@ -355,7 +355,8 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   its clock starts only when every client says its world has loaded (`FilmReadyPayload`; at most ten seconds for a friend);
   `cutscene/TitleMove` is the glide (a way, a tilt, a lens, something to look at on the way, the card), given its places by
   one geometry class beside the scene (`ChapterThreeGeometry`, `ChapterFourGeometry`); `client/effects/ChapterFilm` draws
-  any of them. A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
+  any of them. **A volume's or chapter's name is always in quotation marks** (the user, December 24, 2026): on its card, in the
+  Journal, the tracker and the console (`Volume Two: "Reborn"`). A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
   four points above (`CutsceneGuard` already asks `ChapterTitles`). Its test walks the whole move: the lens in the open, past people and not through them, bare ground under
   the lettering, no jumps, for every size of party, and how long the words can be read (`TitleReads`). Chapter Five's is
   the exception: it is the first shot of the End's own film (`client/hole/ChapterTitle`), which measures land that is
