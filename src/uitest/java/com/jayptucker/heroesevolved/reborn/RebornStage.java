@@ -36,6 +36,19 @@ public final class RebornStage {
         PreviewQuiet.report("FIRST_TOWN FAIL nobody said \"" + start + "\"");
         return true;
     }
+    /** Reads what {@code p} is in as somebody would, a beat after each line is up, picking the first reply; true once a line that begins with {@code last} has been read, or it is over. */
+    public static boolean reads(ServerPlayer p, String last) {
+        Dialogue.Talk talk = Dialogue.of(p);
+        if (talk == null || talk.over()) { reading = ""; return true; }
+        long now = p.level().getGameTime();
+        if (!talk.line().equals(reading)) { reading = talk.line(); readFrom = now; }
+        if (now - readFrom < com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(reading) + 24) return false;
+        if (!last.isEmpty() && reading.startsWith(last)) return true;
+        if (talk.asking()) Dialogue.choose(talk.player, 0); else Dialogue.advance(talk.player);
+        return false;
+    }
+    private static String reading = "";
+    private static long readFrom;
     /** To the end of it. (Whoever leads it goes on: it needn't be this player.) */
     public static void through(ServerPlayer p) {
         Dialogue.Talk talk = Dialogue.of(p);
@@ -100,6 +113,8 @@ public final class RebornStage {
     }
     /** Lily is about, at his door. */
     public static boolean waitsForTour(ServerPlayer p) { if (!Reborn.at(p.server, Beat.TOUR)) RebornAdmin.to(p.server, Beat.TOUR); return Lily.actor() != null; }
+    /** She stays, however far off everybody is (in some towns the picture house is out of sight of his door). */
+    public static void keep() { Lily.lend(true); }
     public static int film() { return Math.max(TrackerScene.ticks(), Math.max(Girders.ticks(), Leaving.ticks())); }
     public static boolean filming(ServerPlayer p) { return Girders.watching(p) || Leaving.watching(p) || TrackerScene.watching(p); }
 

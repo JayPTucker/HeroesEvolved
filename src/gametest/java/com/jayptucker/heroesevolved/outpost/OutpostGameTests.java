@@ -232,8 +232,12 @@ public final class OutpostGameTests {
         ServerLevel level = h.getLevel();
         Set<String> titles = new HashSet<>();
         boolean map = false;
-        for (String name : DRAWINGS) for (Blueprint.Cell cell : Blueprint.load("outpost/" + name).cells()) {
+        // Before the sun is struck and after it: a chest is filled as it is first opened, and nothing in one may know of what hasn't happened.
+        com.jayptucker.heroesevolved.flare.FlareWatch.clear(level.getServer());
+        com.jayptucker.heroesevolved.flare.SunStrike.undo(level.getServer());
+        for (boolean struck : new boolean[] {false, true}) for (String name : DRAWINGS) for (Blueprint.Cell cell : Blueprint.load("outpost/" + name).cells()) {
             if (cell.marker() == null || !cell.marker().startsWith("loot:")) continue;
+            if (struck) com.jayptucker.heroesevolved.flare.FlareWatch.strike(level.getServer());
             var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "chests/" + cell.marker().substring(5))));
             List<ItemStack> items = table.getRandomItems(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, h.absoluteVec(Vec3.ZERO)).create(LootContextParamSets.CHEST), 7);
             h.assertTrue(!items.isEmpty(), cell.marker() + " has something in it");
@@ -244,11 +248,13 @@ public final class OutpostGameTests {
                 titles.add(book.title().raw());
                 String text = String.join(" ", book.pages().stream().map(p -> p.raw().getString()).toList());
                 h.assertTrue(book.author().equals(StoryDiscoveries.NOTES.get(book.title().raw())), "The Journal knows " + book.title().raw());
+                if (!struck && name.startsWith("relay")) h.assertTrue(!text.contains("sun ") && !text.contains("sun.") && !text.contains("flare"), "At a station nobody has written of a struck sun yet: " + book.title().raw());
                 for (String unheard : List.of("Company", "Sylar", "Eclipse", "Primatech", "Odessa")) h.assertTrue(!text.contains(unheard), book.title().raw() + " names " + unheard);
             }
         }
         h.assertTrue(titles.equals(new HashSet<>(StoryDiscoveries.MERIDIAN_PAPERS.stream().map(StoryDiscoveries.Note::title).toList())), "All of them, and no others: " + titles);
         h.assertTrue(map, "and a relay station's map");
+        com.jayptucker.heroesevolved.flare.SunStrike.undo(level.getServer());
         h.succeed();
     }
 

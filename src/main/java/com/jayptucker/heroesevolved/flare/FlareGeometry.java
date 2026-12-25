@@ -20,9 +20,9 @@ public final class FlareGeometry {
     public enum Stage { NONE, STORM, ARRIVED }
 
     /**
-     * How far along the new world's flare looks from the moment anyone wakes there, with no countdown started (the user:
-     * "The sun needs to be eclipsed upon waking up in 2.0 - its just the countdown doesnt start yet"): its light only, no
-     * storm and no heat. A countdown that starts there never shows less.
+     * How far along the new world's flare looks from the day its sun is struck ({@link SunStrike}), with no countdown started: its
+     * light only, no storm and no heat. A countdown that starts there never shows less. (Before that day the sun is whole.
+     * The user, December 24, 2026: "When we fall, we will see the sun normally".)
      */
     public static final float WAITING = .3F;
 

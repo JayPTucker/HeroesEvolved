@@ -14,6 +14,7 @@ import static com.jayptucker.heroesevolved.reborn.BeamGeometry.*;
  *   beats, for whoever reaches with their main hand, with the other one, or, alone, with both.</li>
  *   <li><b>The iron door</b> ({@link IronDoor}): one gesture for each thing somebody does there, on {@link TowerGeometry}'s
  *   beats. Each begins on the film's tick its constant says, and its clock is the film's from there.</li>
+ *   <li><b>The ground shaking</b> ({@link Girders}), before the rope goes.</li>
  * </ul>
  */
 public final class RebornMotion {
@@ -85,6 +86,12 @@ public final class RebornMotion {
             SCARF = Beats.from(BodyPose.torso(10, 0, 0)).to(16, BodyPose.torso(13, 0, 0).stand(.8, 0, .8, -.6).head(21, 0), Ease.SMOOTH).hold(36).to(46, BodyPose.torso(8, 0, 0).stand(.8, 0, .8, -.6).head(3, 0), Ease.SMOOTH)
                     .hold(92).to(112, BodyPose.torso(15, 0, 0).stand(.8, 0, .8, -.6).head(20, 0), Ease.SMOOTH);
 
+    /** The ground goes from under them: down over wide feet, thrown to one side and caught, thrown to the other, and riding it. */
+    private static final Beats QUAKE = Beats.from(BodyPose.torso(-6, -8, 0).hips(0, -.8).stand(1.4, -1.4, 1.4, 2))
+            .to(3, BodyPose.torso(15, 12, 8).hips(1.4, 1).stand(2.8, -2.8, 2.4, 3).head(-6, .2), Ease.SNAP)
+            .to(11, BodyPose.torso(11, -13, -8).hips(-1.5, -.6).stand(2.6, 1.6, 2.9, -2.4).head(-5, .2), Ease.SMOOTH)
+            .to(20, BodyPose.torso(18, 4, 4).hips(.6, .4).stand(3, -2.2, 2.8, 2.6).head(-9, .2), Ease.SMOOTH);
+
     /** How hard the blast leans on whoever holds it back, 0 to 1. */
     public static float strains(float since) { return Beats.settled(since, 0) * (1 - Beats.move(since, EASES - BLOWS, DROPS - BLOWS, Ease.SMOOTH)); }
 
@@ -108,6 +115,7 @@ public final class RebornMotion {
             case RB_LEND -> LEND.at(age).sway(Beats.wave(age, 3.1F, 1.4) * strains(age - LENT_BLOWS), 0, 0, 0, 0);
             case RB_COVER -> COVER.at(age).sway(Beats.wave(age, 3.3F, 1.2) * strains(age - 24), 0, 0, 0, 0);
             case RB_SCARF -> SCARF.at(age).sway(Beats.wave(age, 38, 1.1), 0, 0, 0, 0);
+            case RB_QUAKE -> QUAKE.at(age).sway(Beats.wave(age, 4.3F, 1.8), Beats.wave(age, 6.1F, 2.4), Beats.wave(age, 7.3F, 2.6), 0, 0);
             default -> BodyPose.NONE;
         };
     }

@@ -182,7 +182,7 @@ public final class FlareWatchGameTests {
             StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
             h.assertTrue(FlareWatch.knows(server, a.getUUID()), "Found while it is coming");
             FlareWatch.turn(server);
-            String said = "The Bureau has known for months";
+            String said = "The Bureau has known since the day the sun was struck";
             h.assertTrue(a.told.stream().anyMatch(s -> s.contains(said)), "Told as they found it: " + a.told);
             StoryDiscoveries.found(late, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
             h.assertTrue(late.told.stream().noneMatch(s -> s.contains(said)) && !FlareWatch.knows(server, late.getUUID()), "Found after it: no title, no countdown: " + late.told);
@@ -191,6 +191,37 @@ public final class FlareWatchGameTests {
             FlareWatch.clear(server);
             leave(a); leave(late);
         }
+    }
+
+    /** The sun is whole until it is struck, and then has its signs and no countdown; the readings can't be about a whole one. And what is drawn of the blow never jumps. */
+    @GameTest(template = "rewind_empty", batch = "flare.struck", timeoutTicks = 60)
+    public static void theSunIsWholeUntilItIsStruck(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        try {
+            FlareWatch.clear(server);
+            SunStrike.undo(server);
+            h.assertTrue(!FlareWatch.struck(server) && FlareWatch.sky(server).equals(FlareSky.NONE) && FlareNews.stage(server) == FlareNews.Stage.QUIET && FlareWatch.status(server).startsWith("The sun is whole"), "Whole: " + FlareWatch.status(server));
+            h.assertTrue(!SunStruck.INSTANCE.test(loot(h)), "nor does any chest know of it");
+            FlareWatch.strike(server);
+            h.assertTrue(FlareWatch.struck(server) && !FlareWatch.revealed(server) && FlareWatch.remaining(server) == -1 && FlareWatch.sky(server).kind() == FlareSky.Kind.SIGNS && FlareWatch.sky(server).heat() == 0 && FlareNews.stage(server) == FlareNews.Stage.SIGNS, "Struck, and nobody knows what that means yet: " + FlareWatch.status(server));
+            h.assertTrue(SunStruck.INSTANCE.test(loot(h)) && FlareWatch.load(FlareWatch.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess()).save(new CompoundTag(), server.registryAccess()).getBoolean("struck"), "and it is kept with the world");
+            FlareWatch.turn(server);
+            h.assertTrue(SunStrike.now(server).length() > 10 && FlareWatch.sky(server).equals(FlareSky.NONE), "Turned, it is a quiet sun again");
+            FlareWatch.clear(server);
+            h.assertTrue(SunStrike.undo(server).startsWith("The sun is whole") && !FlareWatch.struck(server), "The console makes it whole");
+            float front = StrikeGeometry.front(0), day = StrikeGeometry.day(0), turned = 0;
+            for (float t = 0; t <= StrikeGeometry.LENGTH + 40; t += .5F) {
+                h.assertTrue(StrikeGeometry.front(t) >= front && StrikeGeometry.tail(t) <= StrikeGeometry.front(t) + 1e-4, "It only goes on, and its end after its front: " + t);
+                h.assertTrue(Math.abs(StrikeGeometry.day(t) - day) < .05 && StrikeGeometry.turned(t) >= turned && StrikeGeometry.turned(t) - turned < .05, "The light goes, and comes back, and the sun turns: no jump at " + t);
+                h.assertTrue(t >= StrikeGeometry.HIT || StrikeGeometry.open(t) == 0 && StrikeGeometry.wave(t) == 0 && StrikeGeometry.flash(t) == 0, "Nothing is the matter with it before the blow: " + t);
+                front = StrikeGeometry.front(t); day = StrikeGeometry.day(t); turned = StrikeGeometry.turned(t);
+            }
+            h.assertTrue(StrikeGeometry.front(StrikeGeometry.HIT) >= StrikeGeometry.FAR - .01 && StrikeGeometry.open(StrikeGeometry.LENGTH) == 1 && StrikeGeometry.turned(StrikeGeometry.LENGTH) == 1 && StrikeGeometry.day(StrikeGeometry.LENGTH + 40) > .99, "It goes into the sun, and leaves it as it is from then on");
+            h.succeed();
+        } finally { FlareWatch.clear(server); SunStrike.undo(server); }
+    }
+    private static net.minecraft.world.level.storage.loot.LootContext loot(GameTestHelper h) {
+        return new net.minecraft.world.level.storage.loot.LootContext.Builder(new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel()).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY)).create(java.util.Optional.empty());
     }
 
     /** A single-player game hands the packet over as it is; across a network it is written and read. */

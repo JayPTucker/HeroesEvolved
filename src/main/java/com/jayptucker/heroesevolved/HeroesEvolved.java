@@ -44,6 +44,7 @@ public final class HeroesEvolved {
         com.jayptucker.heroesevolved.outpost.OutpostStructure.register(modEventBus);
         com.jayptucker.heroesevolved.foretold.IsaacLoot.register(modEventBus);
         com.jayptucker.heroesevolved.story.bunker.ClaireLoot.register(modEventBus);
+        com.jayptucker.heroesevolved.flare.SunStruck.register(modEventBus);
         com.jayptucker.heroesevolved.registry.ModItems.register(modEventBus);
         com.jayptucker.heroesevolved.time.PlayerTimeSlow.register(modEventBus);
         modEventBus.addListener(com.jayptucker.heroesevolved.time.TaczAmmoRecovery::setup);

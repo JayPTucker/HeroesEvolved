@@ -19,7 +19,7 @@ public final class Notebook {
             "If you're me, you've forgotten where you put something, and it's in here.\n\nIf you're not me: it's a cellar. It's for potatoes. Put this back.",
             "WHAT'S DOWN THERE, so that I stop buying it twice.\n\nOne ladder. Two rooms, and a door between. It smells of wet stone and lamp oil, and so do I now, and Lily has started asking.",
             "FIRST ROOM. One long wall of barrels and books. A desk, a lantern, three candles. No clock. I took the clock down. I only ever looked at it to find out it was three in the morning.",
-            "On the wall by the ladder: everything I know about that cut on the sun, and what I'd do about it if anybody ever asked me. It took me a year.\n\nI haven't copied it in here. It isn't a thing to leave lying about upstairs.",
+            "On the wall by the ladder: everything I know about that cut on the sun, and what I'd do about it if anybody ever asked me. I haven't slept since.\n\nI haven't copied it in here. It isn't a thing to leave lying about upstairs.",
             "Along the far end, the drawings. People who can do things. One who burns. One who throws lightning. One who flies. One who bleeds, and then doesn't.\n\nI'd never met any. I'd only what people swore they saw.",
             "SECOND ROOM. A shelf of jars, labelled.\n\nA chair. It has straps on it. It isn't what it looks like. It's for me, so that I don't fall out of it.",
             "And a dish, on the little table.\n\nLILY IS NOT TO TOUCH THE DISH.\n\nLily is not to know there is a dish.",

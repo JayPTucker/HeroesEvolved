@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.flare.SolarFlare;
+import com.jayptucker.heroesevolved.flare.SunStrike;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.outpost.MeridianGuard;
@@ -454,15 +455,19 @@ public final class TurningGameTests {
     public static void nobodySaysMoreThanTheyKnow(GameTestHelper h) {
         yard(h, 17_600, (level, site) -> {
             MinecraftServer server = level.getServer();
-            long[] left = {-1, 13 * 86_400_000L, 5 * 86_400_000L, 2 * 86_400_000L, 3_600_000L, 0};
+            FlareWatch.clear(server);
+            SunStrike.undo(server);
+            // (Whole; struck; and then what the readings say is left.)
+            long[] left = {-1, -1, 13 * 86_400_000L, 5 * 86_400_000L, 2 * 86_400_000L, 3_600_000L, 0};
             for (int s = 0; s <= left.length; s++) {
-                if (s == left.length) FlareWatch.turn(server); else if (left[s] >= 0) FlareWatch.hitsIn(server, left[s]);
+                if (s == left.length) FlareWatch.turn(server); else if (left[s] >= 0) FlareWatch.hitsIn(server, left[s]); else if (s == 1) FlareWatch.strike(server);
                 h.assertTrue(FlareNews.stage(server).ordinal() == s, "Stage " + s + ": " + FlareNews.stage(server));
                 java.util.Set<String> said = new java.util.HashSet<>(List.of(FlareNews.street(server)));
                 for (int i = 0; i < 120; i++) { said.add(FlareNews.radio(server, "Milford", level.random)); said.add(FlareNews.lamps(server, level.random)); }
                 for (String line : said) {
                     String low = line.toLowerCase(java.util.Locale.ROOT);
-                    h.assertTrue(s > 0 || !low.contains("flare"), "Before the readings nobody says so: " + line);
+                    h.assertTrue(s > 1 || !low.contains("flare"), "Before the readings nobody says so: " + line);
+                    if (s == 0) for (String no : List.of("sun ", "sun.", "sun!", "sun,", "hiss", "struck")) h.assertTrue(!low.contains(no), "There is nothing the matter with a whole sun: " + line);
                     for (String old : List.of("sylar", "odessa", "primatech", "the company", "eclipse", "suresh")) h.assertTrue(!low.contains(old), "Nobody here has heard of " + old + ": " + line);
                 }
             }

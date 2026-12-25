@@ -581,6 +581,9 @@ public enum ArmPose {
     /** Electrokinesis's Ride the Lightning held (electro/LivingBolt): sinking and drawing in as they come apart, up onto the
      *  toes after the light; and down out of it again, feet first, one hand to the ground, then up and shaking out the hand. */
     ELECTRO_BECOME, ELECTRO_REFORM,
+    /** Volume Two, Chapter One (reborn/RebornMotion): the ground shaking under them, feet wide and both arms out for a hold on
+     *  something (held). */
+    RB_QUAKE,
     /** Space-Time (time/TimeMotion, client/TimePoses). A Second Early, its style: two fingers on the breastbone, a palm put exactly
      *  there, two fingers behind the knee, not being there, and the slipped blow taken out of the air. */
     TIME_TAKE, TIME_PALM, TIME_LOW, TIME_SLIPPED, TIME_COUNTER,

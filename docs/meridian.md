@@ -1,7 +1,7 @@
 # The Bureau of Meridian Survey
 
 A dull government office in the new world that draws maps, as far as anyone in a town knows. In truth it has been watching
-the sun since the night the sky tore, and it knows what is coming. Its relay stations stand between the towns, and
+the sky since the night it tore, and the sun since the day it was struck, and it knows what is coming. Its relay stations stand between the towns, and
 everything they hear goes to one place: **Noonday**.
 
 Nobody else in the new world knows about the solar flare. Townspeople, the police and the radio only wonder about the
@@ -15,7 +15,7 @@ tidy, with everything running; others were left in a hurry.
 
 | What is there | Where |
 | --- | --- |
-| The operator's log of the sun, the Bureau's order to keep it secret, and a **map that leads to Noonday** | The chest by the desk |
+| The operator's log of the sun, the Bureau's order to keep it secret, and a **map that leads to Noonday**. (A chest you open before the sun is struck has the map, and a log with nothing in it but starlings: there is nothing yet to keep secret) | The chest by the desk |
 | Something an operator hid, with a hint about Noonday | Look down |
 | Food and supplies | The barrel by the wall |
 | A look at the land, and a barrel | Up the mast's ladder, on the deck |
@@ -71,12 +71,12 @@ Anywhere else (a world whose new world was made before the story, or one with th
 
 ## The signs, and the flare
 
-The sky has been wrong since the first of you fell out of it, long before anybody finds the readings:
+The sky is wrong from [the day the sun is struck](the-new-world.md#the-day-the-sun-is-struck), on Lily's tour, long before anybody finds the readings. (Until then there is nothing the matter with it, and nobody says there is.)
 
 | | |
 | --- | --- |
 | **By night** | Auroras, where there were never any |
-| **By day** | The sun hangs struck, a corner of it blown out and the wave of light spreading from it, from the moment you wake. Cracks spread from the hole across its whole face as the countdown runs |
+| **By day** | The sun hangs struck, a corner of it blown out and the wave of light spreading from it. Cracks spread from the hole across its whole face as the countdown runs |
 | **The radio** | Bursts of static, which the news calls harmless |
 | **Anything electric** | Machines that run on power, Create's gears, redstone and lamps falter now and then: a flicker, a dip, or a few seconds of nothing. They wake up as they were, and nothing is drained or broken. The nearer the flare, the more often |
 

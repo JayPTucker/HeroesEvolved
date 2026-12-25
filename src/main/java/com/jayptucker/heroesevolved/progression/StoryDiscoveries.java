@@ -62,6 +62,7 @@ public final class StoryDiscoveries {
 
     /** What the Bureau of Meridian Survey wrote and hid (tools/generate-outpost-papers.py): the relay stations' papers, then Noonday's. */
     public static final List<Note> MERIDIAN_PAPERS = List.of(
+            new Note("Relay Log: Nothing to Report", "Operator 14", Place.MERIDIAN),
             new Note("Relay Log: The Noon Trace", "Operator 14", Place.MERIDIAN),
             new Note("Standing Order 9", "The Director", Place.MERIDIAN),
             new Note("Folded Small, Under the Rug", "Operator 14", Place.MERIDIAN),

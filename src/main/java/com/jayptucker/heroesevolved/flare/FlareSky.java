@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
  * ({@link SolarFlare}, {@link FlareLand}, {@link HeatFatigue}). Two worlds have a sun of their own:
  * <ul>
  *   <li>the <b>old world's</b> ({@link FlareData}), which only the console starts since 2.0's part one;</li>
- *   <li>the <b>new world's</b> ({@link FlareWatch}): the signs from the first landfall, at their faintest; from the day the
+ *   <li>the <b>new world's</b> ({@link FlareWatch}): nothing before the day the sun is struck ({@link SunStrike}); its signs from then, at their faintest; from the day the
  *   readings are found, its two and a half real weeks, stretched over the same stages ({@link FlareGeometry#realTime}); then the hit;
  *   and nothing at all once it has been turned.</li>
  * </ul>
@@ -21,7 +21,7 @@ public record FlareSky(Kind kind, float progress, float swelter) {
     public enum Kind { NONE,
         /** The old world's own flare. */
         OLD,
-        /** The new world before anyone knows: auroras, static, a scar on the sun, lamps that falter. No flare seen coming. */
+        /** The new world from the day its sun is struck, before anyone knows: auroras, static, a scar on the sun, lamps that falter. No flare seen coming. */
         SIGNS,
         /** The new world's two and a half weeks, and after them. */
         COMING }

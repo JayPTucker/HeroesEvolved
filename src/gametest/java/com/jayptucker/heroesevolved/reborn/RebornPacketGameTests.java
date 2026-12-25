@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.network.GirdersPayload;
 import com.jayptucker.heroesevolved.network.NoonLightPayload;
 import com.jayptucker.heroesevolved.network.ShipDarkPayload;
 import com.jayptucker.heroesevolved.network.StoryJournalPayload;
+import com.jayptucker.heroesevolved.network.SunStrikePayload;
 import com.jayptucker.heroesevolved.story.LastSignalService;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -33,6 +34,8 @@ public final class RebornPacketGameTests {
         BlockPos at = new BlockPos(-29_999_000, -60, 14_200_858);
         List<Integer> two = List.of(7, -1 & 0x7FFFFFFF);
         there(h, GirdersPayload.STREAM_CODEC.cast(), GirdersPayload.STOP);
+        there(h, SunStrikePayload.STREAM_CODEC.cast(), SunStrikePayload.OFF);
+        there(h, SunStrikePayload.STREAM_CODEC.cast(), new SunStrikePayload(true, Long.MAX_VALUE));
         for (int film = GirdersPayload.GIRDERS; film <= GirdersPayload.DOOR; film++) {
             there(h, GirdersPayload.STREAM_CODEC.cast(), new GirdersPayload(film, Long.MAX_VALUE, at, 3, -1, 40, two, true, false, List.of(at, at.above(), at.below())));
             there(h, GirdersPayload.STREAM_CODEC.cast(), new GirdersPayload(film, 5, at, 0, 12, -1, List.of(), false, true, List.of()));
