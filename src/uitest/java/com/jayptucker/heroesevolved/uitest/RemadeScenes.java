@@ -11,7 +11,9 @@ import com.jayptucker.heroesevolved.gifted.MobMoves;
 import com.jayptucker.heroesevolved.gifted.Rarity;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
+import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
+import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.uitest.NewPowersPreview.Lens;
 import com.jayptucker.heroesevolved.uitest.NewPowersPreview.Scene;
 import com.jayptucker.heroesevolved.vibe.VibeMoves;
@@ -271,8 +273,18 @@ final class RemadeScenes {
         s.add(new Scene("m03-peter-bolt", Lens.still(-20, 8, 8, 0, 6, 13)).set(peter).set(p -> { fill(p, -4, 4, 16, 24, 9); foe(p, 0, 10, false); })
                 .at(0, p -> MobBolt.go(GiftedMobs.of((Mob) ACTORS.getFirst()), anchor.add(0, 9, 18), 4)).shoot(2, 5, 7, 9, 10, 11, 12, 13, 14, 16, 20, 28));
         s.add(new Scene("m04-raider-night", low).time(NIGHT).set(raider).set(p -> { golem(p, -2, 10); golem(p, 3, 9.5); }).at(0, casts("chain_lightning", 1)).at(30, casts("storm_surge", 1)).shoot(13, 16, 22, 40, 56, 58, 60));
+        // The End's Sylar lays this one across his hall (SylarMoves): laid like the line, and it strikes like a closing.
+        s.add(new Scene("m06-sylar-lattice", Lens.still(-7, 4, 1, 0, .8, 8)).time(NIGHT)
+                .at(0, p -> lattice(p, (a, b) -> SetPiecePayload.sendSeeded(p.serverLevel(), Piece.SYLAR_LATTICE_MARK, a, b, 1, null, 0, com.jayptucker.heroesevolved.mimicry.MimicColors.index(power.getPath()))))
+                .at(Piece.SYLAR_LATTICE_MARK.ticks, p -> lattice(p, (a, b) -> SetPiecePayload.send(p.serverLevel(), Piece.SYLAR_LATTICE, a, b, 1, null)))
+                .shoot(4, 12, 21, 25, 26, 28, 32));
         s.add(new Scene("m05-raider-first", FIRST).hud().set(gifted(true, power, 0, 7)).at(0, casts("storm_surge", 0)).shoot(4, 14, 24, 27, 28, 29, 32));
         return s;
+    }
+
+    private static void lattice(ServerPlayer p, java.util.function.BiConsumer<Vec3, Vec3> line) {
+        line.accept(anchor.add(-5, 1.6, 4), anchor.add(6, 1.6, 12));
+        line.accept(anchor.add(5, 1.6, 4), anchor.add(-6, 1.6, 12));
     }
 
     private static List<Scene> vibeGifted() {

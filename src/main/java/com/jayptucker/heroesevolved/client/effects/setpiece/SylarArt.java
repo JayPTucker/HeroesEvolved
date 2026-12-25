@@ -530,8 +530,9 @@ final class SylarArt {
         float f = fade(t, a.piece().ticks, 0.5F, 8);
         ElectroArt.bolt(c, a.origin(), a.target(), t, 0.16F, f, a.seed(), 0, 2, 4, false);
         if (c.glow()) {
-            c.glow(a.origin(), 0.9F, WHITE, f * 0.6F);
-            c.glow(a.target(), 0.9F, WHITE, f * 0.6F);
+            float[] ion = rgb(0x84D5FF);
+            c.glow(a.origin(), 0.7F, ion, f * 0.55F);
+            c.glow(a.target(), 0.7F, ion, f * 0.55F);
         }
     }
 
