@@ -279,8 +279,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Shade's element is shadow. Reactions happen on their own. All of these work now but
-Duplication's and Mirage's, which are what those pairs will do. The five newest powers' are described in full in
+Shade's element is shadow. Reactions happen on their own. All of these work now.
+The ones between the five from Redshift to Entropy are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
@@ -290,7 +290,7 @@ Duplication's and Mirage's, which are what those pairs will do. The five newest 
 | Redshift (speed) | **Hold That Pose.** Underhand on a late image goes hand to hand down the whole road, and every image's shadow hits whoever stands beside it. At night the images are the light, and it's the foes' own shadows that hit them |
 | Worldwalking (the between) | The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
 | Heavyweight (strength) | **Look Up.** Whatever is held overhead throws a great shadow, at noon too, and all of it is Shade's to use. Take it with Stay Put, and when the load is thrown the shadow lands first and holds whoever is in it |
-| Duplication (copies) | Every body casts a shadow, so every one of them is a way in |
+| Duplication (copies) | **So Many Doors.** Every one of them has a real shadow, so every one of them is a way in and a way out |
 | Overgrowth (growth) | **Pushing Up Daisies.** A grown tree is a patch of dark at noon. Pull a foe right under in it, and they stay there and feed a flower, for Overgrowth to pick |
 | Mirage (illusion) | What isn't there casts no shadow, so Shade always knows which one is real. Lend a false one a shadow, and nobody else does |
 | Entropy (decay) | **Moth-Eaten.** Entropy's hand on your shadow runs on into every shadow it touches. The foes' shadows go to holes, then so do they |

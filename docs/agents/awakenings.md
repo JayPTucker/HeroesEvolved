@@ -76,12 +76,12 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   lap, Hydrokinesis's wave, Quake's crush and Electrokinesis's chain all use it; a new "cuts down the weak" release
   must too, not a number of its own (Superspeed's 50 was the old second copy).
 - **Who a power may wake for, and what it needs, are answered in `AwakeningService.answers`.** Solo-only powers
-  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking, Redshift, Shade, Entropy) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
+  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking, Redshift, Shade, Entropy, Duplication, Mirage) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
   `Danger.nearWater` (in water or rain, or water within 48 blocks: a cached heightmap scan plus a small box below,
   `Danger.forgetWater` clears the cache), and Worldwalking `Waking.can` (a foe near for its shards, and ground). A grant far from what it needs waits in `PowerIntroService.waiting`, and
   `AwakeningService.hint` says why in the action bar. Add a new requirement in those three places.
   A power with a scene of its own says both itself (`AwakeningScene.can`, `needs`: Overgrowth's ground).
-- **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; Heavyweight, Shade, Overgrowth and Entropy do). The session,
+- **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; Heavyweight, Shade, Overgrowth, Entropy, Duplication and Mirage do). The session,
   shield, second wind, camera and music stay `PowerIntroService`'s; the scene has each tick. Prefer it to another branch in
   that class's switches: [new-powers.md](new-powers.md), "How they wake".
 - **Somebody is always standing where the camera wants to be.** An awakening in a fight has attackers all round it: the

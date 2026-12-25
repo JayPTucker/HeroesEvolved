@@ -320,6 +320,10 @@ public final class AbsorptionSkills {
             case "overgrowth" -> com.jayptucker.heroesevolved.newpower.Captives.hold(p, t, com.jayptucker.heroesevolved.newpower.Captives.How.ROOTED, 40);
             // Stiff with age for a moment.
             case "entropy" -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
+            // Another of the thief has them by the arms.
+            case "duplication" -> com.jayptucker.heroesevolved.newpower.Captives.hold(p, t, com.jayptucker.heroesevolved.newpower.Captives.How.HELD, 30);
+            // It no longer knows which of them is really there.
+            case "mirage" -> { t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1)); if (t instanceof net.minecraft.world.entity.Mob mob && !com.jayptucker.heroesevolved.newpower.Casts.boss(t)) mob.setTarget(null); }
             case "invisibility", "matter_assembly" -> t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
             default -> { }
         }

@@ -216,6 +216,15 @@ public final class ModAbilities {
     public static final ResourceLocation ENTROPY_ID = com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY;
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.EntropyAbility> ENTROPY =
             ABILITIES.register(ENTROPY_ID.getPath(), com.jayptucker.heroesevolved.ability.types.EntropyAbility::new);
+    /** Mirage (2.0): it's only real if they believe it. */
+    public static final ResourceLocation MIRAGE_ID = com.jayptucker.heroesevolved.newpower.NewPowers.MIRAGE;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.MirageAbility> MIRAGE =
+            ABILITIES.register(MIRAGE_ID.getPath(), com.jayptucker.heroesevolved.ability.types.MirageAbility::new);
+
+    /** Duplication (2.0): the next one is never a copy, it is them too, and their hearts are shared out between them. */
+    public static final ResourceLocation DUPLICATION_ID = com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.DuplicationAbility> DUPLICATION =
+            ABILITIES.register(DUPLICATION_ID.getPath(), com.jayptucker.heroesevolved.ability.types.DuplicationAbility::new);
 
     /**
      * Powers still being built (none now). Admins can give them, but nothing rolls them, and a power in here may still be

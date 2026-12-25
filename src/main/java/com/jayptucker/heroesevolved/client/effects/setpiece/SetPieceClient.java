@@ -344,6 +344,8 @@ public final class SetPieceClient {
                 && !ShadeBody.live()
                 && !OvergrowthBody.live()
                 && !EntropyBody.live()
+                && !DupBody.live()
+                && !MirageBody.live()
                 && !GirdersArt.live()
                 && !BeamArt.live() && !ShipArt.live() && !TowerArt.live()
                 && !TrueBlueArt.live()
@@ -385,6 +387,8 @@ public final class SetPieceClient {
                 float lift = com.jayptucker.heroesevolved.client.effects.EffectShaders.lift();
                 RenderSystem.setShaderColor(lift, lift, lift, 1);
                 pass(c, Canvas.Pass.SOFT);
+                // A Mirage's half-slid slices are see-through and wear real textures, so they are kept until now.
+                LieSkin.panes();
                 // Air that bends, under the light drawn next.
                 Refraction.flush();
                 // Light worked out per pixel: stars, glass, plasma, and what falls on the ground.
@@ -532,6 +536,8 @@ public final class SetPieceClient {
             ShadeBody.drawLive(c);
             OvergrowthBody.drawLive(c);
             EntropyBody.drawLive(c);
+            DupBody.drawLive(c);
+            MirageBody.drawLive(c);
             TrueBlueArt.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);

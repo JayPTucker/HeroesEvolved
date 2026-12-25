@@ -108,8 +108,16 @@ public final class FirstPersonArmGeometry {
             OvergrowthPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (MiragePoses.owns(pose)) {
+            MiragePoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (EntropyPoses.owns(pose)) {
             EntropyPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (DuplicationPoses.owns(pose)) {
+            DuplicationPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
         if (KineticPoses.owns(pose)) {

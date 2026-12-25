@@ -112,11 +112,13 @@ public final class NewAwakeningGameTests {
             } else h.assertTrue(AwakeningService.wakes(hero.p) && awake(hero, power), name + ": it wakes by itself");
         } catch (RuntimeException | AssertionError failure) { tidy.run(); throw failure; }
         Creeper bomb = creeper;
-        float[] least = {100};
+        // (What the scene itself does to them: afterwards the power fights on a moment with its own fists.)
+        float[] least = {100}, scene = {0};
         boolean[] held = {false}, moved = {false};
         Vec3 stood = hero.p.position(), there = foe == null ? stood : foe.position();
         for (int t = 1; t <= OVER; t++) h.runAfterDelay(t, () -> {
             least[0] = Math.min(least[0], hero.p.isAlive() ? hero.p.getHealth() : 0);
+            if (foe != null && PowerIntroService.isActive(hero.p)) scene[0] = NewHero.hurt(foe);
             if (foe != null && foe.isAlive()) { held[0] |= Captives.bound(foe); moved[0] |= foe.position().distanceTo(there) > 3; }
         });
         h.runAfterDelay(12, () -> { if (!PowerIntroService.isActive(hero.p)) { tidy.run(); h.fail(name + ": its scene isn't playing"); } });
@@ -129,32 +131,34 @@ public final class NewAwakeningGameTests {
                 h.assertTrue(hero.p.getY() > stood.y - 2 && hero.p.getY() < stood.y + 6, name + ": on the ground they stood on: " + hero.p.position());
                 h.assertTrue(PlayerAbilityService.getData(hero.p).assignedPower().filter(e -> e.getKey().equals(power) && e.getValue().isUnlocked()).isPresent(), name + ": with their power");
                 if (bomb != null) h.assertTrue(!bomb.isAlive() || bomb.getSwellDir() <= 0, name + ": and it never went off");
-                if (foe != null) answered(h, power.getPath(), foe, held[0], moved[0]);
+                if (foe != null) answered(h, power.getPath(), foe, held[0], moved[0], scene[0]);
             } finally { tidy.run(); }
             h.succeed();
         });
     }
 
     /** What each does about whoever swung. */
-    private static void answered(GameTestHelper h, String power, Pillager foe, boolean held, boolean moved) {
+    private static void answered(GameTestHelper h, String power, Pillager foe, boolean held, boolean moved, float scene) {
         float hurt = NewHero.hurt(foe);
         switch (power) {
             case "aurora", "sunborn", "redshift" -> { }
             case "heavyweight" -> h.assertTrue(hurt > 0, "Heavyweight puts what it caught on top of them: " + hurt);
             case "shade", "overgrowth" -> h.assertTrue(held, power + " has them by the feet");
             case "entropy" -> h.assertTrue(foe.isAlive() && hurt < 5 && moved && !foe.getMainHandItem().is(Items.IRON_SWORD), "Entropy breaks the blade and nobody dies: " + hurt + ", " + foe.getMainHandItem());
+            case "duplication" -> h.assertTrue(foe.isAlive() && hurt < 5, "Duplication lets them swing at where they were: " + hurt);
+            case "mirage" -> h.assertTrue(scene == 0 && foe.isAlive(), "A Mirage only puts a wall in the way: " + scene);
             default -> throw new AssertionError(power);
         }
     }
 
-    /** What each may wake for, and whom: a fight or a blast, never a fall, fire or water; and three of them only for their owner. */
+    /** What each may wake for, and whom: a fight or a blast, never a fall, fire or water; and four of them only for their owner. */
     @GameTest(template = "rewind_empty", batch = "new_awakening.answers")
     public static void eachAnswersOnlyWhatItsSceneCan(GameTestHelper h) {
         for (ResourceLocation power : NewPowers.DRAWN) {
             String name = power.getPath();
             for (Danger.Peril peril : Danger.Peril.values())
                 h.assertTrue(Danger.answers(name, peril) == (peril == Danger.Peril.FIGHT || peril == Danger.Peril.BLAST), name + " and " + peril);
-            h.assertTrue(Danger.soloOnly(name) == List.of("redshift", "shade", "entropy").contains(name), name + ": for whom");
+            h.assertTrue(Danger.soloOnly(name) == List.of("redshift", "shade", "entropy", "duplication").contains(name), name + ": for whom");
             h.assertTrue((AwakeningScenes.of(name) == null) == NewPowers.FIRST.contains(power), name + ": a scene of its own, unless the story wakes it");
         }
         h.succeed();
@@ -172,7 +176,7 @@ public final class NewAwakeningGameTests {
         h.succeed();
     }
 
-    /** Four of them wake for a friend going down beside their owner; the other three don't. */
+    /** Four of them wake for a friend going down beside their owner; the other four don't. */
     @GameTest(template = "rewind_empty", batch = "new_awakening.friends", skyAccess = true)
     public static void fourOfThemWakeForAFriend(GameTestHelper h) {
         for (ResourceLocation power : NewPowers.DRAWN) {

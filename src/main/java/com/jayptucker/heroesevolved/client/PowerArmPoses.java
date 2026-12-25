@@ -328,13 +328,17 @@ public final class PowerArmPoses {
         }
         if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose) || RedshiftPoses.owns(pose)
                 || ShadePoses.owns(pose)
-                || EntropyPoses.owns(pose)) {
+                || EntropyPoses.owns(pose)
+                || DuplicationPoses.owns(pose)
+                || MiragePoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (RedshiftPoses.owns(pose)) RedshiftPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ShadePoses.owns(pose)) ShadePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (MiragePoses.owns(pose)) MiragePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (EntropyPoses.owns(pose)) EntropyPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (DuplicationPoses.owns(pose)) DuplicationPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);

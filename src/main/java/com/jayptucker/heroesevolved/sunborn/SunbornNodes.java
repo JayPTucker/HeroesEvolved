@@ -292,6 +292,10 @@ public final class SunbornNodes {
         @Override protected void end() { flag(p, SHIELD, false); com.jayptucker.heroesevolved.network.ArmPosePayload.clear(p); }
     }
 
+    /** Whether their Sun Shield is up, and light it has drunk that wasn't a blow (a Mirage's lie, {@code mirage/MirageReactions}). */
+    public static boolean shielding(ServerPlayer p) { return Casts.running(p, Shield.class) != null; }
+    public static void drinks(ServerPlayer p, double light) { Shield shield = Casts.running(p, Shield.class); if (shield != null) shield.drink(light); }
+
     static ServerPlayer friend(ServerPlayer p) {
         Vec3 eye = p.getEyePosition();
         return Casts.friends(p, p.position(), SHARE_RANGE, false).stream().filter(f -> f instanceof ServerPlayer && Casts.centre(f).subtract(eye).normalize().dot(p.getLookAngle()) > .5)

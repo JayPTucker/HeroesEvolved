@@ -527,5 +527,38 @@ public enum ArmPose {
     /** True Blue (combo/TrueBlueMotion, client/TrueBluePoses), Aurora and Sunborn together: a hand held out to the other
      *  (held); their inside hands clasped from the first step in until it is spent (held), with the main hand or the off
      *  one; and thrown apart after. */
-    BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF
+    BLUE_OFFER, BLUE_CLASP, BLUE_CLASP_OFF, BLUE_PART, BLUE_PART_OFF,
+    /** Duplication (duplication/DuplicationMotion, client/DuplicationPoses). Step Out: the shoulder that leaves the other, the
+     *  finger that says where (held), a hand on their own back and off it, one left behind, the wrist let go, up off their own
+     *  shoulders; under it, and hanging there (held). All Together: come on, the blow, the blow that lands late, the lift
+     *  (held) and the drop, the shoulders to it, heels first, arms linked; the low sweep, and catching whoever fell. Change
+     *  Places: through, looking through the other's eyes (held), both ways, the shuffle. */
+    DUP_STEP_OUT, DUP_POINT, DUP_SEND, DUP_LEAVE, DUP_LET_GO, DUP_STEP_UP, DUP_UNDER, DUP_UNDER_HELD, DUP_CHARGE, DUP_TOGETHER,
+    DUP_TOGETHER_LATE, DUP_LIFT, DUP_THROW, DUP_HEAVE, DUP_HEELS, DUP_LINE, DUP_SWEEP, DUP_MEET, DUP_CHANGE, DUP_LOOK, DUP_TWO_WAYS,
+    DUP_SHUFFLE,
+    /** Fold In: arms open for them, folding shut and folded (held), up the backs of the others, bent for them, pushed, the
+     *  shove. Scatter: the ring's middle (held), walking (held), the net. Told to: sat (held), asleep (held), keeping
+     *  somebody (held). */
+    DUP_HOME, DUP_FOLDING, DUP_FOLDED, DUP_STAIR, DUP_BENT, DUP_PUSHED, DUP_SHOVE, DUP_RING, DUP_WALKING, DUP_NET, DUP_SIT, DUP_ASLEEP, DUP_KEEP,
+    /** Tag: jab, hook, the hand laid on (tag!), heel, the low one, a side step either way. Getting about: hands cupped and the
+     *  vault out of them, the ladder of themselves (held). The nodes: shoulder to shoulder (held), a hand on each side, both
+     *  arms round it (held), the catch, everybody at once. A Full House and Beside Themselves (held); a high five; stood on
+     *  their own shoulders (held). */
+    DUP_JAB, DUP_HOOK, DUP_HAND_ON, DUP_HEEL, DUP_LOW, DUP_SIDE_LEFT, DUP_SIDE_RIGHT, DUP_LEG_UP, DUP_VAULT, DUP_LADDER, DUP_WALL, DUP_SHARES,
+    DUP_TAKE, DUP_CATCH, DUP_NOW, DUP_HOUSE, DUP_BESIDE, DUP_FIVE, DUP_TALL,
+    /** The hinge of Chain Reaction (held), the leap of Pile On, elbows linked (held), Plus One's hand held out, and the
+     *  awakening (held). */
+    DUP_CHAIN, DUP_PILE, DUP_ARMS, DUP_PLUS, DUP_AWAKEN,
+    /** Mirage (mirage/MirageMotion, client/MiragePoses). The show: the arm goes wide and they are meant to watch it (the wolf, driven
+     *  (held), out of the sky, the herd, the giant, leading it (held)). The look: the head goes where the thing isn't (hush, a point
+     *  over the shoulder, both ways at once, stirring them up (held)). The mime: hands on something that isn't there (a wall put up,
+     *  a house folded round them (held), a door painted, a pit, a lie taken back). The clap: it, on the run, and kept shut (held). */
+    MIRAGE_SHOW, MIRAGE_DRIVE, MIRAGE_SKY, MIRAGE_HERD, MIRAGE_TALL, MIRAGE_LEAD, MIRAGE_HUSH, MIRAGE_POINT, MIRAGE_BOTH, MIRAGE_STIR,
+    MIRAGE_FRONT, MIRAGE_HOUSE, MIRAGE_PAINT, MIRAGE_PIT, MIRAGE_TAKE, MIRAGE_CLAP, MIRAGE_CLAP_RUN, MIRAGE_PRESS,
+    /** Misdirection: the false left, look over there, the hammer that isn't there, the foot from under them, just out of reach,
+     *  just in reach, and standing easy. */
+    MIRAGE_JAB, MIRAGE_LOOK, MIRAGE_HAMMER, MIRAGE_LOW, MIRAGE_DODGE, MIRAGE_COUNTER, MIRAGE_IDLE,
+    /** Mirage's tree and its price: come on then, a straight face (held), the heat, Only Light; the ground is lava, a town lifted
+     *  over them (held), the three Supers, and the awakening (held). */
+    MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE, MIRAGE_AWAKEN
 }

@@ -1592,6 +1592,108 @@
       "heroesevolved:power/entropy/dodge_2"
     ]
   },
+  "power.duplication.cast": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.cast",
+    "sounds": [
+      "heroesevolved:power/duplication/cast_1",
+      "heroesevolved:power/duplication/cast_2",
+      "heroesevolved:power/duplication/cast_3"
+    ]
+  },
+  "power.duplication.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.heavy",
+    "sounds": [
+      "heroesevolved:power/duplication/heavy_1",
+      "heroesevolved:power/duplication/heavy_2"
+    ]
+  },
+  "power.duplication.charge": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.charge",
+    "sounds": [
+      "heroesevolved:power/duplication/charge_1"
+    ]
+  },
+  "power.duplication.impact": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.impact",
+    "sounds": [
+      "heroesevolved:power/duplication/impact_1",
+      "heroesevolved:power/duplication/impact_2",
+      "heroesevolved:power/duplication/impact_3"
+    ]
+  },
+  "power.duplication.end": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.end",
+    "sounds": [
+      "heroesevolved:power/duplication/end_1",
+      "heroesevolved:power/duplication/end_2"
+    ]
+  },
+  "power.duplication.strike": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.strike",
+    "sounds": [
+      "heroesevolved:power/duplication/strike_1",
+      "heroesevolved:power/duplication/strike_2",
+      "heroesevolved:power/duplication/strike_3"
+    ]
+  },
+  "power.duplication.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.duplication.dodge",
+    "sounds": [
+      "heroesevolved:power/duplication/dodge_1",
+      "heroesevolved:power/duplication/dodge_2"
+    ]
+  },
+  "power.mirage.cast": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.cast",
+    "sounds": [
+      "heroesevolved:power/mirage/cast_1",
+      "heroesevolved:power/mirage/cast_2",
+      "heroesevolved:power/mirage/cast_3"
+    ]
+  },
+  "power.mirage.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.heavy",
+    "sounds": [
+      "heroesevolved:power/mirage/heavy_1",
+      "heroesevolved:power/mirage/heavy_2"
+    ]
+  },
+  "power.mirage.charge": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.charge",
+    "sounds": [
+      "heroesevolved:power/mirage/charge_1"
+    ]
+  },
+  "power.mirage.impact": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.impact",
+    "sounds": [
+      "heroesevolved:power/mirage/impact_1",
+      "heroesevolved:power/mirage/impact_2",
+      "heroesevolved:power/mirage/impact_3"
+    ]
+  },
+  "power.mirage.end": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.end",
+    "sounds": [
+      "heroesevolved:power/mirage/end_1",
+      "heroesevolved:power/mirage/end_2"
+    ]
+  },
+  "power.mirage.strike": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.strike",
+    "sounds": [
+      "heroesevolved:power/mirage/strike_1",
+      "heroesevolved:power/mirage/strike_2",
+      "heroesevolved:power/mirage/strike_3"
+    ]
+  },
+  "power.mirage.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.mirage.dodge",
+    "sounds": [
+      "heroesevolved:power/mirage/dodge_1",
+      "heroesevolved:power/mirage/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [

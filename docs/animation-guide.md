@@ -84,8 +84,8 @@ labels included.
 | Shade | ink `030409`, midnight `1D2C70`, moonlight `F4EBCF` | `ShadeShapes` |
 | Overgrowth | leaf `2F7D3C` (light `86B04C`, dark `1A5230`), bark `6D4830` (light `B48C5E`, dark `432C1F`), quince pink `F97F98` (light `FFCAD0`, dark `B03350`) | `OvergrowthShapes` |
 | Entropy | verdigris `74C2A2` going, rust `74462C` ready, ash `7F7971` done, each light and dark | `client/aged/Ageing` |
-| Duplication (designed) | citron, coral, cream | [2.0-plan.md](2.0-plan.md) |
-| Mirage (designed) | sand, rose, lilac | [2.0-plan.md](2.0-plan.md) |
+| Duplication | citron `E4F23A` going out, coral `FF7A5C` coming home, cream `FFF6E4` the join, each with a deep twin; the bodies never tinted | `DupShapes` |
+| Mirage | sand `F2AD54` a lie nobody believes (deep `75451A`), rose `ED4D70` belief (deep `70142B`), dawn lilac `CCC2F2` the nothing underneath; never the three as even stripes | `MirageShapes` |
 
 These are taken: a new set has to look different from every one of them across a field at a glance.
 

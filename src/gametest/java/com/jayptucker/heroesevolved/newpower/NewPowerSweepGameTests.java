@@ -32,7 +32,8 @@ import java.util.Map;
  * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests},
  * {@code WorldwalkingGameTests}, {@code RedshiftGameTests} and
  * {@code ShadeGameTests},
- * {@code EntropyGameTests}.
+ * {@code EntropyGameTests},
+ * {@code MirageGameTests}.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -45,13 +46,17 @@ public final class NewPowerSweepGameTests {
             NewPowers.HEAVYWEIGHT, List.of("heavyweight_take_hold", "heavyweight_hurl", "heavyweight_come_down", "heavyweight_barge", "heavyweight_got_it"),
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
             NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
-            NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"));
+            NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"),
+            NewPowers.DUPLICATION, List.of("duplication_step_out", "duplication_all_together", "duplication_change_places", "duplication_fold_in", "duplication_scatter"),
+            NewPowers.MIRAGE, List.of("mirage_cry_wolf", "mirage_come_true", "mirage_false_front", "mirage_turncoat", "mirage_tall_tale"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34,
             NewPowers.HEAVYWEIGHT, 34,
             NewPowers.SHADE, 32,
             NewPowers.OVERGROWTH, 36,
-            NewPowers.ENTROPY, 32);
+            NewPowers.ENTROPY, 32,
+            NewPowers.DUPLICATION, 33,
+            NewPowers.MIRAGE, 33);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -89,6 +94,10 @@ public final class NewPowerSweepGameTests {
         if (move.equals("shade_lights_out")) h.setBlock(8, 3, 7, net.minecraft.world.level.block.Blocks.GLOWSTONE);
         // Hooked fingers want something old, and so does what is taken back; a hand on a wall wants the wall.
         if (power.equals(NewPowers.ENTROPY)) hero.check(() -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.stage(hero, foe, move, how));
+        // And only one that is already out can be changed with, folded in, or pop.
+        if (power.equals(NewPowers.DUPLICATION)) hero.check(() -> com.jayptucker.heroesevolved.duplication.DupFixtures.stage(hero, foe, move, how));
+        // Come True wants something somebody already believes, and a doorway a real wall.
+        if (power.equals(NewPowers.MIRAGE)) hero.check(() -> com.jayptucker.heroesevolved.mirage.MirageFixtures.stage(hero, foe, move, how));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
             // Redshift: they have run here, past the foe, and their light is still behind them.
@@ -113,6 +122,7 @@ public final class NewPowerSweepGameTests {
             if (move.equals("shade_stay_put") && how == Press.SNEAK) hero.look(foe.position());
             h.assertTrue(Press.of(hero.p) == how, name + ": fixture presses " + Press.of(hero.p));
             if (power.equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyFixtures.aim(hero, foe, move, how);
+            if (power.equals(NewPowers.MIRAGE)) com.jayptucker.heroesevolved.mirage.MirageFixtures.aim(hero, foe, move, how);
             AbilityUseResult result = hero.press(move);
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
             if (!held) hero.release(move);
@@ -122,7 +132,9 @@ public final class NewPowerSweepGameTests {
         else hero.check(cast);
         if (held) hero.after(planted ? 56 : 40, () -> hero.release(move));
         hero.finish((held ? 120 : 90) + (planted ? 20 : 0), () -> {
-            h.assertTrue(hero.p.isAlive() && hero.p.getHealth() == hero.p.getMaxHealth(), name + " never hurts its own caster: " + hero.p.getHealth());
+            // Scatter is paid for in hearts: those the one that pops had, and no more.
+            float spent = move.equals("duplication_scatter") ? hero.p.getMaxHealth() / 2 : 0;
+            h.assertTrue(hero.p.isAlive() && hero.p.getHealth() >= hero.p.getMaxHealth() - spent, name + " never hurts its own caster: " + hero.p.getHealth());
             h.assertFalse(Press.held(hero.p, move), name + " knows its key is up");
         });
     }
@@ -157,7 +169,7 @@ public final class NewPowerSweepGameTests {
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
-                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") ? new NewHero(h, power, 5, true) : null;
+                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") || node.equals("duplication_take_it") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
@@ -176,7 +188,9 @@ public final class NewPowerSweepGameTests {
                 case "overgrowth_knot" -> { plant(hero, foe); hero.ready(); }
                 case "entropy_carrier", "entropy_taken_apart" -> { foe.setPos(hero.p.position().add(0, 0, 2)); hero.look(Casts.centre(foe)); }
                 case "entropy_thin_walls", "entropy_undercut" -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.post(hero, node.equals("entropy_undercut"));
-                default -> hero.look(Casts.centre(foe));
+                case "duplication_take_it" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "duplication_errand", "duplication_even_shares" -> com.jayptucker.heroesevolved.duplication.DupFixtures.node(hero, foe, node);
+                default -> { if (power.equals(NewPowers.MIRAGE)) com.jayptucker.heroesevolved.mirage.MirageFixtures.active(hero, foe, node); else hero.look(Casts.centre(foe)); }
             }
             if (node.equals("overgrowth_knot")) return;
             AbilityUseResult result = hero.press(node);
@@ -244,7 +258,7 @@ public final class NewPowerSweepGameTests {
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
                 || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")
-                || pose.name().startsWith("OG_")) {
+                || pose.name().startsWith("OG_") || pose.name().startsWith("DUP_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

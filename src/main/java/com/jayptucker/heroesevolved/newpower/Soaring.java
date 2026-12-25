@@ -115,8 +115,12 @@ public final class Soaring {
 
     public static boolean toggle(ServerPlayer p) {
         if (ride(p) != null) { stop(p, true); return true; }
+        // A Mirage has no way of flying: they were somewhere else all along.
+        if (NewPowers.wields(p, NewPowers.MIRAGE)) return com.jayptucker.heroesevolved.mirage.HereAllAlong.go(p);
         Kind kind = kind(p);
-        if (kind == null || !allowed(p, kind)) return false;
+        // No wings: one of them throws the other up instead.
+        if (kind == null) return com.jayptucker.heroesevolved.duplication.GettingAround.legUp(p);
+        if (!allowed(p, kind)) return false;
         if (kind == Kind.SURF && Lodes.LODES.of(p) < BOARD_LODES) { say(p, "aurora.heroesevolved.no_board"); return false; }
         if (kind == Kind.SUN && Daylight.DAYLIGHT.of(p) < 3) { say(p, "sunborn.heroesevolved.too_dim"); return false; }
         if (kind == Kind.RUNNER && !com.jayptucker.heroesevolved.overgrowth.Runner.started(p)) return false;

@@ -203,7 +203,9 @@ public final class PowerAnswers {
             case "quake", "vibe", "power_amplification", "power_absorption", "sunborn", "worldwalking", "redshift",
                  "shade",
                     "overgrowth",
-                 "entropy" -> null;
+                 "entropy",
+                 "duplication",
+                 "mirage" -> null;
             case "heavyweight" -> null;
             default -> UNDECIDED;
         };

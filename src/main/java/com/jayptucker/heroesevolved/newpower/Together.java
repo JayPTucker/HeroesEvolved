@@ -19,10 +19,20 @@ import java.util.List;
  */
 public final class Together {
     /** Every one of them, for the tests and the console. */
-    public static final List<String> ALL = List.of("wait_for_it", "hold_that_pose", "before_you_know_it", "stripped", "look_up", "growing_on_me", "tread_lightly", "pushing_up_daisies", "moth_eaten", "come_up_roses");
+    public static final List<String> ALL = List.of("wait_for_it", "hold_that_pose", "before_you_know_it", "stripped", "look_up", "growing_on_me", "tread_lightly", "pushing_up_daisies", "moth_eaten", "come_up_roses",
+            "one_each", "pass_it_on", "hold_my_place", "fashionably_late", "on_three", "so_many_doors", "green_fingers", "spread_thin",
+            "too_many_shadows", "drink_it_in", "not_there", "run_with_it", "borrowed_shadow", "find_the_lady", "mind_the_thorns", "too_tired_to_doubt", "ask_anybody");
 
     /** The five powers every two of which do something together, by their resource names: a client asks this too. */
     public static final List<String> POWERS = List.of("redshift", "heavyweight", "shade", "overgrowth", "entropy");
+
+    /** The two that have something with every other one. */
+    private static final java.util.Set<String> MEETS_ALL = java.util.Set.of("duplication", "mirage");
+
+    /** Whether two powers do something together: any two of the five, and Duplication or Mirage with any other of the new world's. */
+    public static boolean meet(String a, String b) {
+        return !a.equals(b) && NewPowers.is(a) && NewPowers.is(b) && (POWERS.contains(a) && POWERS.contains(b) || java.util.stream.Stream.of(a, b).anyMatch(MEETS_ALL::contains));
+    }
 
     private Together() {}
 

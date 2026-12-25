@@ -154,14 +154,16 @@ public final class VillagerMeltdownGameTests {
         // can take a few seconds to start: begin once they're both live. The neighbour runs FLEE_RANGE + 8 blocks out,
         // past the test's own forced chunks: with the way there unloaded the brain finds no path and drops the run
         // before this test can see it (one clean full run in about five, wherever the grid put the test). So the whole
-        // escape route is forced and must be ticking too.
+        // escape route is held and must be ticking too.
         Vec3 out = him.position().add(neighbour.position().subtract(him.position()).normalize().scale(VillagerMeltdown.FLEE_RANGE + 16));
         java.util.List<BlockPos> route = new java.util.ArrayList<>();
         for (int cx = (Math.min((int) Math.floor(him.getX()), (int) Math.floor(out.x)) >> 4) - 1; cx <= (Math.max((int) Math.floor(him.getX()), (int) Math.floor(out.x)) >> 4) + 1; cx++)
             for (int cz = (Math.min((int) Math.floor(him.getZ()), (int) Math.floor(out.z)) >> 4) - 1; cz <= (Math.max((int) Math.floor(him.getZ()), (int) Math.floor(out.z)) >> 4) + 1; cz++) {
-                helper.getLevel().setChunkForced(cx, cz, true);
                 route.add(new BlockPos(cx << 4, him.blockPosition().getY(), cz << 4));
             }
+        // Waited for in real time, not in ticks: a busy run got through all 150 of the ticks below in under a second, before
+        // the last chunk was made.
+        com.jayptucker.heroesevolved.harness.LoadedGround.hold(helper, route.toArray(BlockPos[]::new));
         long[] chatFrom = {-1};
         whenTicking(helper, 150, () -> {
             if (!helper.getLevel().isPositionEntityTicking(him.blockPosition()) || !helper.getLevel().isPositionEntityTicking(neighbour.blockPosition()))

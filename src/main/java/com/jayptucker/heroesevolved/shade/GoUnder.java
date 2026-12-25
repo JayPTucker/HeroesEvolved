@@ -141,7 +141,7 @@ public final class GoUnder {
             if (riding) return ride();
             if (flat) return lie();
             switch (how) {
-                case SNEAK -> { riding = true; Under.ride(p, target, false); flag(p, SINKING, false); pose(p, ArmPose.SHADE_UNDER, 40); return true; }
+                case SNEAK -> { riding = true; com.jayptucker.heroesevolved.duplication.Reactions.door(p, target); Under.ride(p, target, false); flag(p, SINKING, false); pose(p, ArmPose.SHADE_UNDER, 40); return true; }
                 case DODGE -> { return go(way, 3); }
                 case AIR -> {
                     Shadows.Fall fall = Shadows.drop(level, p.position(), 1.8, false);
@@ -227,6 +227,7 @@ public final class GoUnder {
             }
             if (!Under.rise(p, at, COME_UP) && !Under.rise(p, null, COME_UP)) { Under.up(p, null); return; }
             if (target != null) p.teleportTo(level, p.getX(), p.getY(), p.getZ(), yaw, Math.clamp(p.getXRot(), -20, 25));
+            com.jayptucker.heroesevolved.duplication.Reactions.door(p, target);
             rose = age;
             pose(p, how == Press.SPRINT ? ArmPose.SHADE_COME_UP_RUN : ArmPose.SHADE_COME_UP, COME_UP + 5);
             if (how == Press.SPRINT) StyleMotion.push(p, StyleHits.level(p).scale(.75).add(0, .12, 0));

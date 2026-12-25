@@ -132,12 +132,12 @@ within 32 blocks; every line of text and all the sounds (made by `tools/generate
 Built: Aurora (twice the Lodes from rusted iron; rust crosses a magnetized foe), Sunborn (old things crumble in light),
 Worldwalking (an exile comes back aged), and the four with Redshift, Heavyweight, Shade and Overgrowth
 ([new-powers.md](../new-powers.md), "Where the reactions between the five live"). Another power's knock on what is old goes
-through `Ruin`, which only ever breaks what the Entropy who aged it could have. **Not built, because those powers aren't:**
+through `Ruin`, which only ever breaks what the Entropy who aged it could have. With Duplication, `Places.pace`
+divides by `duplication/Reactions.shares`. Mirage's (nothing false
+ever ages; a worn-out foe believes twice as fast) is a branch of `mirage/Belief`. **Not built, because that power isn't:**
 
 | With | What it should do |
 | --- | --- |
-| Duplication | Rot on one copy is shared out between them all |
-| Mirage | Nothing false ever ages; a worn-out foe believes twice as fast |
 
 ## Not done
 

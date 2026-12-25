@@ -75,7 +75,7 @@ public final class Danger {
      * take the ally with it, and Shapeshifting's change hides only the one who changes. Worldwalking wakes when its bearer's
      * own heart stops, and nobody else's danger does that.
      */
-    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting", "worldwalking", "redshift", "shade", "entropy");
+    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting", "worldwalking", "redshift", "shade", "entropy", "duplication");
 
     /**
      * The one kill line for every awakening that cuts foes down (December 2026): anything with less health than this
@@ -109,7 +109,8 @@ public final class Danger {
             case "time_manipulation" -> 20;
             // A few steps, to get two hands up over somebody; and as far as green runs out from one.
             case "heavyweight" -> 10;
-            case "overgrowth" -> 16;
+            // As far off as a wall can be told.
+            case "overgrowth", "mirage" -> 16;
             default -> 24;
         };
     }

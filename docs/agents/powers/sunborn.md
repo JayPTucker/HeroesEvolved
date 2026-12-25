@@ -104,7 +104,7 @@ server's list, so nobody is told what they carry and a Sunborn or Aurora mate st
 
 ## Not done
 
-- The reactions with Mirage and Duplication, which aren't built.
+- Duplication's reaction is a branch of `Light.leg`, beside the seam's; Mirage's is in `mirage/MirageReactions`.
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Sunborn like any power with no answer of its
   own.
 - **Its waking is the story's** (Chapter One, not built). Until then `SunbornService.waking` begins and cuts short the drawing (`SUN_WAKE`) and `awaken` breaks it out: [new-powers.md](../new-powers.md), "How they wake".
