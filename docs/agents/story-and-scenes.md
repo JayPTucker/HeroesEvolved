@@ -1148,6 +1148,9 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
 ([time-travel-plan.md](../time-travel-plan.md), "The butterfly effect"). `FrozenCityFight` hands over at one hit left:
 `WayBackButterfly` (the server's scene) → `WayBackTheft` → `WayBackPeter`.
 
+- **A film's bars are drawn at HIGH priority, under the box of what is said** (`RenderGuiEvent.Post`: `MomentFilm.bars`,
+  `LastCutFilm.bars`). `DialogueScreen.drawPassing` is at the ordinary one, and two handlers at the same priority run in whatever
+  order the classes were found: at the black hole the lower bar covered every line but the name over it.
 - **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
   to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
   class the server reads too, so the server's lines and the client's cuts agree.

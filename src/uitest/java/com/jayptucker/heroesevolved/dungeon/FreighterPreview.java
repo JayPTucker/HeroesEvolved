@@ -43,7 +43,7 @@ import static com.jayptucker.heroesevolved.dungeon.FreighterGeometry.*;
  * The Halcyon Drift, photographed where she really lies in the new world: her outside by day and night, every room, the
  * hold turning over, each Endborn and what it does, the engine room's steam, every move of the Navigator, her coils, her
  * end, her bar and the Ship's Compass. Run with {@code ./gradlew runClient --init-script tools/freighter-preview.init.gradle}
- * ({@code "-Pscenes=(nav|hold).*"} picks scenes by name: outside, rooms, landfalls, hold, endborn, engine, nav, compass, inland); shots land
+ * ({@code "-Pscenes=(nav|hold).*"} picks scenes by name: outside, rooms, throne, landfalls, hold, endborn, engine, nav, compass, inland); shots land
  * in {@code build/freighter-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -135,6 +135,7 @@ public final class FreighterPreview {
     private static void plan() {
         scene("outside", FreighterPreview::outside);
         scene("rooms", FreighterPreview::rooms);
+        scene("throne", FreighterPreview::throne);
         scene("landfalls", FreighterPreview::landfalls);
         scene("endborn", FreighterPreview::endborn);
         scene("hold", FreighterPreview::hold);
@@ -162,6 +163,27 @@ public final class FreighterPreview {
         put(0, -20.5, 14, 11.5, -90);
         shot(80, "a6-bow-night", -30, 26, -30, 40, 6, 11);
         server(0, p -> p.getServer().overworld().setDayTime(5_000));
+    }
+
+    /** The throne room over the crew deck with nobody in it: its hatch shut, then open, up the stair, and the hall from each end. */
+    private static void throne() {
+        mode(GameType.CREATIVE);
+        to(CREW);
+        mode(GameType.SPECTATOR);
+        put(0, 60.5, 4, 16.5, 0);
+        shot(200, "t1-hatch-shut", 60.2, 4.62, 15.4, 62.6, 4, 18.5);
+        server(0, p -> { if (run.open() == CREW) run.won(); });
+        shot(60, "t2-hatch-open", 60.2, 4.62, 15.4, 62.6, 4, 18.5);
+        shot(6, "t3-the-stair", 62.9, 4.8, 19.8, 58, 7.6, 20);
+        shot(6, "t4-coming-up", 58.4, 10.4, 19.9, 62, 11, 9);
+        shot(6, "t5-from-the-doors", 48.6, 10.7, 11.5, 69.5, 11.6, 11.5);
+        shot(12, "t6-the-seat", 64.6, 11.9, 14.4, 70, 12.6, 11.2);
+        shot(6, "t7-from-the-seat", 70, 13.4, 11.5, 48, 10, 11.5);
+        shot(6, "t8-barred-doors", 53, 11, 14.4, 46, 11.4, 11);
+        shot(6, "t9-across", 50.5, 14, 3.2, 66, 9.6, 16);
+        look(0, 40, 11.6, 11.5, 46, 11.4, 11.5);
+        snap(6, "t10-from-the-hold");
+        to(CREW);
     }
 
     /** The Navigator's wall of everyone who fell, from the passage, from inside, close up, and the book beside it. */
