@@ -177,6 +177,7 @@ public final class Freighter extends Dungeon {
                 if (run.level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity chest)
                     chest.setLootTable(ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
                             ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "chests/freighter_" + table)), run.level.random.nextLong());
+        com.jayptucker.heroesevolved.landfalls.Landfalls.furnish(run);
     }
 
     // ------------------------------------------------------------------ what every room shares

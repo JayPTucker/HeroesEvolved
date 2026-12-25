@@ -43,12 +43,14 @@ import static com.jayptucker.heroesevolved.dungeon.FreighterGeometry.*;
  * The Halcyon Drift, photographed where she really lies in the new world: her outside by day and night, every room, the
  * hold turning over, each Endborn and what it does, the engine room's steam, every move of the Navigator, her coils, her
  * end, her bar and the Ship's Compass. Run with {@code ./gradlew runClient --init-script tools/freighter-preview.init.gradle}
- * ({@code "-Pscenes=(nav|hold).*"} picks scenes by name: outside, rooms, hold, endborn, engine, nav, compass, inland); shots land
+ * ({@code "-Pscenes=(nav|hold).*"} picks scenes by name: outside, rooms, landfalls, hold, endborn, engine, nav, compass, inland); shots land
  * in {@code build/freighter-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class FreighterPreview {
     private static final String TAG = "FREIGHTER_PREVIEW";
+    /** Only the chart room's photographs want the first town and its story: choosing it takes a while. */
+    private static final boolean TOWN = System.getProperty("heroes.preview.scenes", ".*").equals("landfalls");
     private record Step(int after, Runnable run) {}
     private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
     private static boolean started, planned;
@@ -133,6 +135,7 @@ public final class FreighterPreview {
     private static void plan() {
         scene("outside", FreighterPreview::outside);
         scene("rooms", FreighterPreview::rooms);
+        scene("landfalls", FreighterPreview::landfalls);
         scene("endborn", FreighterPreview::endborn);
         scene("hold", FreighterPreview::hold);
         scene("engine", FreighterPreview::engine);
@@ -159,6 +162,32 @@ public final class FreighterPreview {
         put(0, -20.5, 14, 11.5, -90);
         shot(80, "a6-bow-night", -30, 26, -30, 40, 6, 11);
         server(0, p -> p.getServer().overworld().setDayTime(5_000));
+    }
+
+    /** The Navigator's wall of everyone who fell, from the passage, from inside, close up, and the book beside it. */
+    private static void landfalls() {
+        mode(GameType.CREATIVE);
+        to(CREW);
+        server(0, p -> com.jayptucker.heroesevolved.landfalls.LandfallStage.fall(p.getServer(), run, 6));
+        mode(GameType.SPECTATOR);
+        // (Behind the wall: a spectator sees its own head as a pale box, and it cuts a hole in anything drawn as a block entity.)
+        put(0, 68.5, 3, -2.5, 180);
+        shot(300, "l1-from-the-passage", 68.5, 4.62, 12.6, 68.5, 4.8, 2);
+        shot(4, "l2-walking-past", 61.5, 4.62, 11.8, 69.5, 4.6, 3);
+        shot(4, "l3-inside", 68.5, 4.62, 7.6, 68.5, 5.1, 2);
+        shot(4, "l4-the-stand", 70.6, 5.1, 7.3, 65.6, 3.9, 2.8);
+        shot(4, "l5-close", 67.4, 5.3, 4.1, 67.3, 5.4, 2);
+        shot(4, "l6-the-table", 65.8, 5.0, 6.4, 71.3, 3.9, 3.2);
+        then(4, () -> com.jayptucker.heroesevolved.landfalls.LandfallStage.look(run));
+        snap(10, "l7-looking-at-it");
+        then(2, () -> Minecraft.getInstance().screen.mouseScrolled(420, 330, 0, 5));
+        snap(6, "l8-closer");
+        for (int i = 0; i < 14; i++) {
+            int page = i;
+            then(2, () -> com.jayptucker.heroesevolved.landfalls.LandfallStage.read(Minecraft.getInstance().getSingleplayerServer(), page));
+            snap(4, String.format("m%02d-page", i + 1));
+        }
+        then(2, () -> Minecraft.getInstance().setScreen(null));
     }
 
     /** Where there is no water near: deeper in the ground, with the land banked up her sides. Last, because she is moved. */
@@ -406,7 +435,7 @@ public final class FreighterPreview {
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
             mc.createWorldOpenFlows().createFreshLevel("Freighter-" + System.currentTimeMillis(),
                     new LevelSettings("Freighter preview", GameType.CREATIVE, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(77L, false, false),
+                    new WorldOptions(77L, TOWN, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
         }
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
@@ -428,6 +457,7 @@ public final class FreighterPreview {
                 level.setWeatherParameters(24000, 0, false, false);
                 p.teleportTo(level, .5, 160, .5, -90, 0);
                 p.getAbilities().flying = true; p.onUpdateAbilities();
+                if (TOWN) com.jayptucker.heroesevolved.town.FirstTown.await(level);
                 long from = System.nanoTime();
                 Dungeons.placeNow(level, Dungeons.ALL.getFirst(), p.position());
                 PreviewQuiet.report(TAG + " a place chosen in " + (System.nanoTime() - from) / 1_000_000 + " ms");

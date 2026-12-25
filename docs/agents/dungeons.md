@@ -3,7 +3,7 @@
 What the player sees: [relics-and-dungeons.md](../relics-and-dungeons.md) (the design of all ten; the freighter is
 built) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `dungeon/`, `item/ShipsCompassItem`,
 `client/DungeonClient`, `client/OverturnedView`, `client/NavigatorBossBar`, `client/effects/setpiece/FreighterArt`,
-`entity/client/EndbornModel` and `EndbornRenderer`.
+`entity/client/EndbornModel` and `EndbornRenderer`; the chart room is `landfalls/` and `client/landfalls/`.
 
 The user's rules (December 21, 2026): a dungeon can't be broken into, its blocks are indestructible, people fight their
 way through, and the fights are the Endborn's.
@@ -69,6 +69,21 @@ way through, and the fights are the Endborn's.
 - **The town's story runs through her** ([reborn.md](reborn.md#the-ship)): `Dungeons` asks `Ship.bars` where a player may stand, and
   `Freighter.AfterHold` holds the Navigator back (`waits`) while `ColdRoom.due`. With no story there is none of it.
 
+## The chart room
+
+- **The wall is one block of fifteen parts** (`ChartBlock`, hung whole with `hang`); the middle one carries the `Chart`: a small record of who fell where,
+  the places on the sheet and 160 by 96 squares of country. The server sends that and never a picture. `ChartPainter` paints it on the client, off the
+  render thread, once for each chart that differs (`ChartPictures`), and `ChartRenderer` and `ChartScreen` show the same painting.
+- **Nothing about it is saved that is saved already.** Who landed and where is `NewWorldData.crossed`. `LandfallData` keeps only what that lacks: each
+  person's skin and power as last seen (they may be offline), who has been told, and the country, which costs asking the generator.
+- **Where things are pinned is worked out, never listed** (`ChartLayout.pinned`): a ring round the sheet that makes everything smaller until no photograph
+  lies over another, for nobody up to 24. A test tries every number of people. Something new to pin is a `Kind`.
+- **The country is asked for, not looked at** (`LandSurvey`): the generator's biome at each square, no chunk made, 2 ms of a tick while somebody is near.
+- **`furnish` puts the board and the book right when the ship is built or rebuilt; `attend` does once a second with somebody near.** So the book can be
+  taken and is there again.
+- **Her book says only what may be known by then** ([reborn.md](reborn.md)): a test holds it to a list of words. A page is 14 lines, and the test
+  counts them with a sixteen-letter name.
+
 ## The Endborn
 
 - `EndbornEntity`: two kinds (`STRIDER`, `HAULER`), their acts (`Act`) and where each hand is at each age, shared with
@@ -94,11 +109,15 @@ way through, and the fights are the Endborn's.
 | `tools/generate-ships-compass.py` | the compass's 16 needle frames and models |
 | `tools/generate-navigator-bar.py` | her bar's frame and glow |
 
-Tests: `dungeon/FreighterGameTests`, one batch each, because a dungeon stands once in a world. Photographs:
+Tests: `dungeon/FreighterGameTests`, one batch each, because a dungeon stands once in a world, and `landfalls/LandfallGameTests`. Photographs:
 `tools/freighter-preview.init.gradle` ([previews.md](previews.md)).
 
 ## Reusable patterns
 
+- **A big picture in the world is painted at its own size, then mipmapped.** 256 pixels a block, drawn from a step away with plain sampling, made the
+  threads and lettering crawl; `ChartPictures` uploads smaller copies too and samples smoothly.
+- **A flat thing drawn as an entity is shaded by the way it faces.** The sheet came out a third darker than the room until its normal pointed up
+  (`ChartRenderer`).
 - **Protect ground where the change is made, not where it is asked for.** Listing every tool, blast and power would have
   missed the next one; two mixins at the level's own methods miss nothing.
 - **Mirror a mirrored view all the way.** Rolling the camera alone left the mouse and strafe keys backwards, and a body

@@ -33,7 +33,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the first-person hands (cancel `RenderGuiEvent.Pre` instead); zombies burn at noon (use a husk), and the first frames
   after loading can show an unrendered sky.
 - **The End's two fights, a move at a time (December 22, 2026):** `tools/seal-preview.init.gradle` (the Dragon: every move, a
-  knot breaking, each phase's body, the small Dragons, the fall and the change; `-PsealOnly=sweep,undertow`) and
+  knot breaking, the linked pillars (`spires`, `spire_dome`, `spire_guards`, `spire_swoop`, `spire_fuse` and the rest, in the
+  order they have to go), each phase's body, the small Dragons, the fall and the change; `-PsealOnly=sweep,undertow`) and
   `tools/inheritance-preview.init.gradle` (Sylar: every move with real opponents, both changes, his endings;
   `-PinheritOnly=talons,flay`). Each stages one move, holds the boss off between shots (`e.holdOff`) and photographs it from
   the side at the ticks its geometry class gives, so a changed windup moves its photographs with it. A party of four in
@@ -191,6 +192,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the angle by raycasting a ring round the target for a clear line, as street trees and lamp posts block most fixed
   angles (`ProloguePreview.view`); and hide the HUD for those shots on the client thread when the shot is scheduled
   (`ProloguePreview.BARE`), because the chat box covers the lower third of the frame.
+- **A spectator left in front of a fixed camera cuts a hole in the picture.** Its own head is drawn as a nearly clear box before block entities are, so
+  the chart room's wall and book vanished behind it. Stand the player behind the scenery (`FreighterPreview.landfalls`).
 
 ## Where a held item's axes point
 
@@ -558,7 +561,7 @@ in the road and his talk. Checks each step and fails a step that waits over 40 s
 | `projectile-preview.init.gradle` | projectile ranges | |
 | `weapons-preview.init.gradle`, `dampener-preview.init.gradle` | the TaCZ guns and EMP grenade; the Ability Dampener and Nullifier, ending with a Nullifier round cooling a villager in a meltdown (`dampener-13` to `15`; it checks he cooled) | |
 | `necklace-preview.init.gradle` | the Haitian's necklace worn on the chest (bare and over a chestplate), held, and the top-left keys greyed while it quiets the wearer, then live again (Trello #274; it checks both) | |
-| `freighter-preview.init.gradle` | The *Halcyon Drift* where she really lies in the new world (`dungeon/FreighterPreview`): outside by day and night, every room, each Endborn and what it does, the hold turning over (from outside, in first person, over the shoulder), the steam, every move of the Navigator, her coils, bar and end, the Ship's Compass, and her again inland, sunk in the ground ([dungeons.md](dungeons.md)) | `"-Pscenes=(hold\|nav)"` of outside, rooms, endborn, hold, engine, nav, compass, inland; `-Pgame=<folder>` runs two side by side, each in its own `build/<folder>/` |
+| `freighter-preview.init.gradle` | The *Halcyon Drift* where she really lies in the new world (`dungeon/FreighterPreview`): outside by day and night, every room, each Endborn and what it does, the hold turning over (from outside, in first person, over the shoulder), the steam, every move of the Navigator, her coils, bar and end, the Ship's Compass, and her again inland, sunk in the ground ([dungeons.md](dungeons.md)) | `"-Pscenes=(hold\|nav)"` of outside, rooms, endborn, hold, engine, nav, compass, inland, landfalls (the chart room, its wall close to and every page of its book, with made-up people: `landfalls/LandfallStage`); `-Pgame=<folder>` runs two side by side, each in its own `build/<folder>/` |
 | `sword-preview.init.gradle` | Hiro's sword (`uitest/HiroSwordPreview`): hanging from the hand, seen from the side; thrust on a straight arm (an `ArmPose` shown with `ArmPosePayload.show`), from both sides; from the front; first person with the hotbar; the open inventory; dropped on the ground; in an item frame straight on and from an angle; close in the hand. Checks the model baked with its quads on our own texture (`SWORD PASS/FAIL`) | An item frame on a dark wall, photographed from 1.35 blocks, is the cleanest look at an item model |
 | `katana-preview.init.gradle` | Hiro's sword worn, drawn, swung and sheathed (`uitest/KatanaPreview`): the sheath over a shirt, a chestplate, an elytra and the radiation coat, and left-handed; every move stepped through exact ages from two sides and in first person, the cuts chained; then played with the attack and number keys (`-Ponly=worn,third,first,live`). Checks which move each click gives, that the server passes them on, and that the blow still lands (`KATANA PASS/FAIL`) | `py -3 tools/katana-sheet.py` lays each camera's strips on one sheet, a row a move. `motion-preview` can't photograph these: it holds no sword |
 | `ore-preview.init.gradle` | Helixite and lead ores, stone and deepslate, set in a superflat wall among vanilla iron, coal and diamond ores (`uitest/OrePreview`): face on, at an angle, close, at night, and held with the hotbar showing | prints `ORE_PREVIEW_RESULT PASS/FAIL` |

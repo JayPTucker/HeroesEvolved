@@ -17,7 +17,7 @@ import java.util.List;
 /** The dungeons for admins: what {@link DungeonCommands} and the console's Dungeons row both run (docs/admin-menu.md). */
 public final class DungeonAdmin {
     /** The console row's buttons, in order ({@code admin/AdminEvents}). */
-    public static final String[] STARTS = {"Go to the freighter", "Build it here", "Win this room", "Start it again", "Unseal and forget it", "Strider", "Hauler", "Gifted Strider"};
+    public static final String[] STARTS = {"Go to the freighter", "Build it here", "Win this room", "Start it again", "Unseal and forget it", "Strider", "Hauler", "Gifted Strider", "See her chart", "Give its book"};
     private DungeonAdmin() {}
 
     /** Each dungeon's line. */
@@ -86,6 +86,19 @@ public final class DungeonAdmin {
         return Dungeons.remove(server, plan.name()) ? "The " + plan.name() + " is unsealed and forgotten. Its blocks stay, and can be broken now; a new one is placed when someone is in its world."
                 : "There is no " + plan.name() + " to forget.";
     }
+    /** Stands {@code p} in front of the Navigator's wall, winning each room still shut on the way to it. */
+    public static String chart(ServerPlayer p) {
+        Run run = Dungeons.run(Freighter.NAME);
+        if (run == null) return "The freighter isn't built. Go to it, or build it, first.";
+        List<BlockPos> wall = run.marked(com.jayptucker.heroesevolved.landfalls.Landfalls.WALL);
+        if (wall.isEmpty()) return "This freighter has no chart room.";
+        while (run.open() < FreighterGeometry.CREW) run.won();
+        Vec3 to = Vec3.atBottomCenterOf(wall.getFirst().offset(0, -2, 4));
+        run.level.getChunk(wall.getFirst());
+        p.teleportTo(run.level, to.x, to.y, to.z, 180, 0);
+        Dungeons.rightly(p, to);
+        return p.getGameProfile().getName() + " is in front of the Navigator's wall.";
+    }
     /** Everyone inside any of them is put outside its door, and the room they were in starts again. */
     public static String sendOut(MinecraftServer server) {
         int out = 0;
@@ -127,6 +140,8 @@ public final class DungeonAdmin {
                 case 1 -> build(target, plan);
                 case 5 -> spawn(target, EndbornEntity.Kind.STRIDER, null, null);
                 case 6 -> spawn(target, EndbornEntity.Kind.HAULER, null, null);
+                case 8 -> chart(target);
+                case 9 -> com.jayptucker.heroesevolved.landfalls.Landfalls.give(target);
                 default -> spawn(target, EndbornEntity.Kind.STRIDER, DungeonData.get(server).lost(target.getRandom()), Rarity.RARE);
             };
         };

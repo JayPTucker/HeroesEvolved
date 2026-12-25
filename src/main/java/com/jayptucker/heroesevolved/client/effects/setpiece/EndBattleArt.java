@@ -54,8 +54,9 @@ final class EndBattleArt {
         for (int i = 0; i < v.anchors().size(); i++) {
             Vec3 focus = v.anchors().get(i);
             if (v.inheritance()) altar(c, focus, clamp(v.charge() / EndTuning.CHANNEL_TICKS, 0, 1), alpha, i);
-            updraft(c, focus.add(6, -3.4, 0), alpha, i);
+            updraft(c, focus.add(6, -3.4, 0), alpha, i, 20);
         }
+        SpireArt.field(c, v, alpha);
     }
     /** An altar anyone can pour a power into: a flame standing in its cage, taller and whiter the more is in it. */
     private static void altar(Canvas c, Vec3 at, float full, float alpha, int i) {
@@ -71,13 +72,13 @@ final class EndBattleArt {
         Radiance.lamp(c, at.add(0, .3, 0), 5 + 6 * full, GOLD, (.35F + .6F * full) * alpha * (.92F + .08F * sin(time * .5F)), false, 0, i * .2F);
     }
     /** Air that goes up and takes you with it: a soft shaft with bits of the island riding it. */
-    private static void updraft(Canvas c, Vec3 at, float alpha, int n) {
+    static void updraft(Canvas c, Vec3 at, float alpha, int n, float high) {
         if (at.distanceToSqr(c.camera()) > 90 * 90) return;
-        Radiance.column(c, at, at.add(0, 20, 0), 1.5F, 1.9F, .20F * alpha, 0, AIR, 1.6F, n * .3F);
+        Radiance.column(c, at, at.add(0, high, 0), 1.5F, 1.9F, .20F * alpha, 0, AIR, 1.6F, n * .3F);
         int bits = minimal() ? 5 : 12;
         for (int i = 0; i < bits; i++) {
             float k = (c.time() * (.010F + .006F * hash(n, i)) + hash(n, i + 40)) % 1, ang = i * 2.399F + k * 9, r = .5F + 1.1F * hash(n, i + 80), s = (.05F + .09F * hash(n, i + 120)) * smooth(0, .08F, k) * (1 - smooth(.85F, 1, k));
-            Vec3 p = at.add(cos(ang) * r, .2 + k * 19, sin(ang) * r);
+            Vec3 p = at.add(cos(ang) * r, .2 + k * (high - 1), sin(ang) * r);
             if (c.solid() && s > .01F) c.block(STONE, p, s, s, s, ang * 2, k * 14, ang);
         }
         if (c.soft()) {
