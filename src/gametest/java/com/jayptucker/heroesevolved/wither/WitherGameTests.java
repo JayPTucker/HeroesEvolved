@@ -88,7 +88,7 @@ public final class WitherGameTests {
     private static RiftWitherEntity warded(GameTestHelper h,ServerPlayer p){ready(h);h.assertTrue(WitherArena.enter(p),"Eligible solo fighter enters");RiftWitherEntity b=WitherArena.boss();b.skipArrival();b.still(true);b.holdOff(10000);b.tick();return b;}
     private static void look(ServerPlayer p,Vec3 at){p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,at);}
     private static void done(GameTestHelper h){clean(h);h.succeed();}
-    @GameTest(template="rewind_empty",batch="wither_01",timeoutTicks=240)
+    @GameTest(template="rewind_empty",batch="wither_01",timeoutTicks=1200)
     public static void nativeFormationBecomesBreachWithoutExplosion(GameTestHelper h){
         clean(h);ServerLevel level=h.getLevel();BlockPos base=h.absolutePos(new BlockPos(5,2,5));
         level.setBlock(base.below(),Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
@@ -103,7 +103,12 @@ public final class WitherGameTests {
         h.assertTrue(level.getEntitiesOfClass(WitherBoss.class,new AABB(base).inflate(8)).isEmpty(),"Native forming Wither intercepted before explosion");
         Vec3 gate=WitherData.get(level.getServer()).source.at();
         h.assertTrue(gate.distanceTo(Vec3.atBottomCenterOf(base))>2&&gate.distanceTo(Vec3.atBottomCenterOf(base))<5.5,"The breach opens a few blocks behind where it formed");
-        h.runAtTickTime(175,()->{try{h.assertTrue(WitherArena.ready(),"Seven-and-a-half-second dragging sequence leaves a usable breach");h.assertTrue(level.getBlockState(base.below()).is(Blocks.DIAMOND_BLOCK),"Summoning terrain survives");h.assertTrue(WitherData.get(level.getServer()).source!=null,"Entrance persisted");}finally{clean(h);}h.succeed();});
+        // Its last ticks are eight blocks behind where it formed, which may be the next chunk over: test ticks are a millisecond long, and until
+        // that chunk is awake it hangs at the edge. Only ticks with somewhere to go count.
+        Vec3 back=gate.subtract(Vec3.atBottomCenterOf(base)).multiply(1,0,1).normalize();BlockPos end=BlockPos.containing(gate.add(back.scale(WitherGeometry.SWALLOW_DEPTH)));
+        int[] awake={0};
+        h.onEachTick(()->{if(awake[0]>=175||!level.isPositionEntityTicking(end)||++awake[0]<175)return;
+            try{h.assertTrue(WitherArena.ready(),"Seven-and-a-half-second dragging sequence leaves a usable breach");h.assertTrue(level.getBlockState(base.below()).is(Blocks.DIAMOND_BLOCK),"Summoning terrain survives");h.assertTrue(WitherData.get(level.getServer()).source!=null,"Entrance persisted");}finally{clean(h);}h.succeed();});
     }
     @GameTest(template="rewind_empty",batch="wither_02")
     public static void levelGateSoloAndExactReturn(GameTestHelper h){clean(h);try{

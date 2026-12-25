@@ -267,6 +267,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the meltdown crowd now wait for `isPositionEntityTicking` before their clock starts; the flight rescue measures the
   flyer while the ally is carried; the anchored tornado's far cow stands inside the arena's barrier walls; Sylar's tests wait
   for every corner of his hall to come alive.
+  The same goes for a mob that walks out of its arena: the forming Wither is dragged eight blocks, into the next chunk over
+  when the arena is the last of its row, and hung at that edge past the check (one run in two hundred, December 2026).
+  Test ticks are a millisecond long, so count only those in which the far end is awake (`WitherGameTests`' first test).
 - **Pocket dimensions hide players at first.** For a few seconds after an arena dimension is built, a player in a chunk
   that isn't entity-ticking yet is invisible to `getEntitiesOfClass`. Wait for every corner of the room
   (`SylarCollectionGameTests.ready`), not just the boss's chunk.
