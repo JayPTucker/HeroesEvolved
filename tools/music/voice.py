@@ -1,8 +1,8 @@
 """One recorded singer, singing our own line: the high wordless call the series' music is known by.
 
-    v = Voice("f7")                                   # one singer of VocalSet (build/vocalset, never committed)
-    v.call(out, start, [("C5", .9), ("F5", 2.6), ("Eb5", .4), ("C5", 2)], dyn=[(0, .3), (2, .7), (5, .1)],
-           vowels=[(0, "i"), (2.5, "i"), (4, "a")])
+    v = Voice("m3")                                   # one singer of VocalSet (build/vocalset, never committed)
+    v.call(out, start, [("G4", .5), ("A4", 2.6, .35), ("F4", 3.4, .8)], dyn=[(0, .3), (2.5, .7), (6.5, .1)],
+           vowels=[(0, "i"), (1.5, "ea"), (3.5, "a")])  # a third number is how many seconds the slide into the note takes
 
 Every sound in it is a person's voice: single periods of a real held note (VocalSet, twenty professional singers, CC BY
 4.0: credit it), laid down again at the pitch and pace of our line (pitch-synchronous overlap-add). The mouth's shape
@@ -177,7 +177,7 @@ LOUD = {"pp": .15, "straight": .45, "messa": .5, "vibrato": .6, "forte": .9, "be
 
 
 @functools.lru_cache(maxsize=None)
-def takes(singer, wanted=("straight", "belt"), vowels="iea"):
+def takes(singer, wanted=("straight", "belt", "forte"), vowels="iea"):
     """Every held note of one singer, in the techniques named."""
     import soundfile as sf
     out = []
@@ -202,10 +202,12 @@ def takes(singer, wanted=("straight", "belt"), vowels="iea"):
 
 
 class Voice:
-    def __init__(self, singer=None, sources=None, seed=5, belted=.6):
-        """`belted`: how much of the loudest moment is the singer's belted take, the rest being the plain straight one."""
+    def __init__(self, singer=None, sources=None, seed=5, belted=.6, shake=.02, drift=.025, sag=.1, steady=.35):
+        """`belted`: how much of the loudest moment is the singer's belted take, the rest being the plain straight one.
+        How still the singer stands, in semitones: `shake` (vibrato late in a long note), `drift`, `sag` (how far a long note
+        sinks); `steady`: how much of the recording's own flutter is kept. The series' voice hardly shakes at all."""
         self.takes = sources or takes(singer)
-        self.belted = belted
+        self.belted, self.shake, self.drift, self.sag, self.steady = belted, shake, drift, sag, steady
         self.rng = np.random.default_rng(seed)
 
     def pick(self, note, vowel, loud):
@@ -216,43 +218,50 @@ class Voice:
         return min(self.takes, key=cost)
 
     def contour(self, notes, slide=.13, scoop=2.0, seed=0):
-        """The line's pitch (MIDI, every 5 ms): scooped into, slid between, never quite still, a slow shake late in the long
-        notes."""
+        """The line's pitch (MIDI, every 5 ms). A note is (note, seconds) or (note, seconds, how long the slide into it takes).
+        A slide up is a push that lands; a slide down lets go quickly and settles slowly. A long note sinks a little."""
         rng = np.random.default_rng(seed + 11)
-        total = sum(s for _, s in notes)
+        total = sum(q[1] for q in notes)
         n = int(total * RATE / HOP) + 1
         t = np.arange(n) * HOP / RATE
         p = np.full(n, float(P.midi(notes[0][0])))
         at = 0.0
-        for (a, s), (b, s2) in zip(notes, notes[1:]):
-            at += s
-            up = P.midi(b) - P.midi(a)
-            d = slide * (1 + .08 * abs(up)) * (1.25 if up > 0 else 1)
-            z = np.clip((t - at + d * .6) / d, 0, 1)
-            p += up * z * z * (3 - 2 * z)
-            if up > 0 and s2 > .8:                                 # over the top of it, and back
-                p += .28 * np.exp(-((t - at - d * .75) / .07) ** 2)
+        for a, b in zip(notes, notes[1:]):
+            at += a[1]
+            up = P.midi(b[0]) - P.midi(a[0])
+            d = b[2] if len(b) > 2 else slide * (1 + .08 * abs(up)) * (1.25 if up > 0 else 1)
+            if up > 0 or d < .3:
+                z = np.clip((t - at + d * .6) / d, 0, 1)
+                p += up * z * z * (3 - 2 * z)
+            else:
+                z = np.clip((t - at) / d, 0, 1)
+                p += up * (1 - np.exp(-4.2 * z)) / (1 - np.exp(-4.2))
+        p = gaussian_filter1d(p, 5, mode="nearest")
         p -= scoop * np.exp(-t / .075)
         drift = gaussian_filter1d(rng.normal(0, 1, n), 60)
-        p += .07 * drift / (drift.std() + 1e-9)
+        drift /= drift.std() + 1e-9
+        p += self.drift * drift
         at = 0.0
-        for note, s in notes:
+        for q in notes:
+            s = q[1]
             if s > 1.4:
+                inside = np.clip((t - at - .3) / (s - .3), 0, 1) * (t < at + s)
+                p -= gaussian_filter1d(self.sag * inside, 25)
                 k = np.clip((t - at - .9) / 1.2, 0, 1) * (t < at + s - .12)
                 k = gaussian_filter1d(k, 12)
-                p += .17 * k * np.sin(2 * np.pi * np.cumsum((5.1 + .25 * drift) * HOP / RATE))
+                p += self.shake * k * np.sin(2 * np.pi * np.cumsum((5.1 + .25 * drift) * HOP / RATE))
             at += s
         return t, p
 
     def call(self, out, start, notes, dyn, vowels=((0, "i"),), pan=0.0, gain=1.0, attack=.16, release=.9, slide=.13, scoop=2.0,
              seed=1, opening=None):
-        """One breath. `notes` [(note, seconds)], `dyn` [(seconds from the start, 0..1)], `vowels` [(seconds, vowel)]: the
-        mouth moves from each to the next. `opening` [(seconds, 0..1)]: how open and how belted the tone is, from a closed
+        """One breath. `notes` [(note, seconds) or (note, seconds, slide)], `dyn` [(seconds from the start, 0..1)], `vowels` [(seconds, vowel)]: the
+        mouth moves from each to the next, and "eaa" is one part eh to two parts ah at once. `opening` [(seconds, 0..1)]: how open and how belted the tone is, from a closed
         dark one to the full cry; left out, it follows the loudness."""
         rng = np.random.default_rng(seed)
         notes = list(notes)
-        total = sum(s for _, s in notes) + release
-        notes[-1] = (notes[-1][0], notes[-1][1] + release)
+        total = sum(q[1] for q in notes) + release
+        notes[-1] = (notes[-1][0], notes[-1][1] + release) + tuple(notes[-1][2:])
         t, pitch = self.contour(notes, slide, scoop, seed)
         n = int(total * RATE)
         y = np.zeros(n + 4096)
@@ -261,7 +270,7 @@ class Voice:
         ot, ov = zip(*(opening or [(t, min(1, max(0, (d - .3) / .6))) for t, d in dyn]))
         names = [v for _, v in vowels]
         vt = [v[0] for v in vowels]
-        edges = np.concatenate([[0], np.cumsum([s for _, s in notes])])
+        edges = np.concatenate([[0], np.cumsum([q[1] for q in notes])])
         readers = {}
 
         def reader(note, vowel, loud):
@@ -281,7 +290,8 @@ class Voice:
                 near = [(P.midi(notes[i][0]), 1 - z), (P.midi(notes[i + 1][0]), z)]
             pos = float(np.interp(at, vt, range(len(vt))))
             v0, vz = int(pos), pos - int(pos)
-            mouth = [(names[v0], 1 - vz)] + ([(names[v0 + 1], vz)] if vz > 0 else [])
+            mouth = [(c, (1 - vz) / len(names[v0])) for c in names[v0]]
+            mouth += [(c, vz / len(names[v0 + 1])) for c in names[v0 + 1]] if vz > 0 else []
             hard = self.belted * float(np.interp(at, ot, ov))
             parts = {}
             for note, a in near:
@@ -292,7 +302,7 @@ class Voice:
                             parts[id(r)] = (r, parts.get(id(r), (r, 0))[1] + a * b * c)
             f = P.hz(m)
             main = max(parts.values(), key=lambda q: q[1])[0]
-            f *= 2 ** (main.take.wobble[int(round(main.at))] / 12)
+            f *= 2 ** (self.steady * main.take.wobble[int(round(main.at))] / 12)
             period = 1 / f
             c = at * RATE
             i0 = int(np.floor(c))
