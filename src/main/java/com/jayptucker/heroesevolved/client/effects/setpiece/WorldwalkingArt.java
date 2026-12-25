@@ -79,6 +79,7 @@ final class WorldwalkingArt {
             case WW_WARM -> warm(c, a, t);
             case WW_HAND -> hand(c, a, t);
             case WW_WAKE -> WorldwalkingWakeArt.draw(c, a, t);
+            case WW_SHOP_KEY, WW_SHOP_DOOR, WW_SHOP_SHUT -> WorldwalkingDoorArt.draw(c, a, t);
             default -> WorldwalkingGreatArt.draw(c, a, t);
         }
     }

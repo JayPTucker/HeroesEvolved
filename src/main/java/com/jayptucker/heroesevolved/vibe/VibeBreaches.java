@@ -71,11 +71,15 @@ public final class VibeBreaches {
     static final double VIEW_RANGE = 112;
     private static final TicketType<UUID> BREACH_TICKET = TicketType.create("heroesevolved_breach", Comparator.<UUID>naturalOrder());
     static final Map<UUID, Gate> GATES = new HashMap<>();
+    /** Real doors standing by the same machinery ({@link Doorway}): nobody's breach, so no viber's key or skill touches them. */
+    static final List<Gate> DOORWAYS = new ArrayList<>();
     private static final Set<UUID> CROSSING = new HashSet<>();
     private static int serial;
 
     /** A grounded or floating opening, with a special floor/ceiling pair for dropping through a surface. */
-    record Mouth(ServerLevel level, Vec3 feet, Vec3 direction, boolean flat, boolean airborne, float yaw) {
+    record Mouth(ServerLevel level, Vec3 feet, Vec3 direction, boolean flat, boolean airborne, float yaw, double rise) {
+        Mouth(ServerLevel level, Vec3 feet, Vec3 direction, boolean flat, boolean airborne, float yaw) { this(level, feet, direction, flat, airborne, yaw, VibeGeometry.PORTAL_HEIGHT); }
+
         static Mouth upright(ServerLevel level, Vec3 feet, Vec3 direction) {
             return grounded(level, feet, direction, VibeGeometry.yaw(direction));
         }
@@ -95,7 +99,7 @@ public final class VibeBreaches {
 
         Vec3 center() {
             if (airborne) return feet;
-            return feet.add(0, flat ? .04 : VibeGeometry.PORTAL_HEIGHT * direction.horizontalDistance(), 0);
+            return feet.add(0, flat ? .04 : rise * direction.horizontalDistance(), 0);
         }
 
         Vec3 arrival(LivingEntity traveler, double side) {
@@ -119,9 +123,10 @@ public final class VibeBreaches {
 
     /**
      * An aimed breach (where you look, or a marker), a breach to a frequency, a glimpse (a window you can't cross), or
-     * The Way Back (where the viber last died: a frequency that stays open longer, drawn in the colour of the past).
+     * The Way Back (where the viber last died: a frequency that stays open longer, drawn in the colour of the past). Or no
+     * breach at all but a real door of another power's, by the same way through ({@link Doorway}).
      */
-    enum Kind { AIMED, FREQUENCY, GLIMPSE, WAY_BACK }
+    enum Kind { AIMED, FREQUENCY, GLIMPSE, WAY_BACK, DOORWAY }
 
     private record Approach(ServerLevel world, Vec3 center) {}
 
@@ -185,12 +190,15 @@ public final class VibeBreaches {
         final Map<UUID, Approach> previous = new HashMap<>();
         final Map<UUID, Long> dropped = new HashMap<>();
         long opened = -1;
+        /** A real door's, which another power stands and shuts by rules of its own; null for a breach. */
+        final Doorway door;
 
         Gate(ServerPlayer owner, Mouth entry, Mouth exit, Kind kind) {
             this.owner = owner;
             this.entry = entry;
             this.exit = exit;
             this.kind = kind;
+            door = null;
             started = entry.level().getGameTime();
             lifetime = (kind == Kind.GLIMPSE ? GLIMPSE_LIFETIME : kind == Kind.FREQUENCY ? FAR_LIFETIME
                     : kind == Kind.WAY_BACK ? WayBack.LIFETIME : LIFETIME)
@@ -200,10 +208,23 @@ public final class VibeBreaches {
             views = views();
         }
 
-        List<Mouth> mouths() { return third == null ? List.of(entry, exit) : List.of(entry, exit, third); }
+        /** A door's, open from the start. */
+        Gate(ServerPlayer owner, Doorway door, int lifetime) {
+            this.owner = owner;
+            this.door = door;
+            entry = door.front;
+            exit = door.inside;
+            kind = Kind.DOORWAY;
+            started = opened = entry.level().getGameTime();
+            this.lifetime = lifetime;
+            id = ++serial & 0x1FFFFFFF;
+            views = views();
+        }
+
+        List<Mouth> mouths() { return door != null ? door.mouths() : third == null ? List.of(entry, exit) : List.of(entry, exit, third); }
 
         /** Where what goes into {@code from} comes out. */
-        Mouth next(Mouth from) { return from == entry ? exit : from == exit && third != null ? third : entry; }
+        Mouth next(Mouth from) { return door != null ? door.next(from) : from == entry ? exit : from == exit && third != null ? third : entry; }
 
         /** One window for each mouth. A mouth that still shows the same place keeps the one it has. */
         View[] views() {
@@ -219,10 +240,16 @@ public final class VibeBreaches {
 
         boolean shaken() { return shaken != null && !shaken.isRemoved() && VibeMoves.wields(shaken); }
 
-        double width() { return VibeGeometry.PORTAL_WIDTH * wide; }
-        double height() { return VibeGeometry.PORTAL_HEIGHT * (wide > 1 ? VibeGeometry.WIDE_TALL : 1); }
+        double width() { return door != null ? Doorway.WIDTH : VibeGeometry.PORTAL_WIDTH * wide; }
+        double height() { return door != null ? Doorway.HEIGHT : VibeGeometry.PORTAL_HEIGHT * (wide > 1 ? VibeGeometry.WIDE_TALL : 1); }
 
         boolean flat() { return entry.flat(); }
+
+        /** Where a body whose middle goes from {@code from} to {@code to} goes through {@code mouth}, or null. A door has a way in: from behind it is no way through. */
+        Vec3 crossing(Vec3 from, Vec3 to, Mouth mouth) {
+            if (door != null && to.subtract(from).dot(mouth.direction()) <= 0) return null;
+            return VibeGeometry.crossing(from, to, mouth.center(), mouth.direction(), width(), height(), door != null);
+        }
 
         /** Keeps both mouths' chunks loaded. Each ticket is remembered, so the ones released are exactly those added. */
         void ticket(boolean open) {
@@ -549,6 +576,12 @@ public final class VibeBreaches {
     }
 
     static boolean hasGates() { return !GATES.isEmpty(); }
+    /** Everything a body can go through now: breaches, and doors that stand by the same machinery. */
+    static List<Gate> open() {
+        List<Gate> out = new ArrayList<>(GATES.values());
+        out.addAll(DOORWAYS);
+        return out;
+    }
 
     static final float FREQUENCY_TILT = 30;
 
@@ -1249,7 +1282,7 @@ public final class VibeBreaches {
     public static boolean close(ServerPlayer player) {
         Gate gate = GATES.remove(player.getUUID());
         if (gate == null) return VibeFrequencies.cancelPending(player);
-        if (GATES.isEmpty()) BreachVoiceRoutes.clear();
+        if (GATES.isEmpty() && DOORWAYS.isEmpty()) BreachVoiceRoutes.clear();
         if (gate.opened >= 0) Doors.shut(gate);
         gate.ticket(false);
         for (View view : gate.views)
@@ -1372,7 +1405,18 @@ public final class VibeBreaches {
                 }
             }
         }
-        BreachVoiceRoutes.publish(GATES.values().stream()
+        for (Gate gate : List.copyOf(DOORWAYS)) {
+            if (gate.owner.server != server) continue;
+            long now = gate.entry.level().getGameTime();
+            if (now - gate.opened >= gate.lifetime || !gate.door.rules.stands()) {
+                gate.door.shut();
+                continue;
+            }
+            if ((now - gate.opened) % 10 == 0) share(gate, now);
+            if ((now - gate.opened) % BreachActorsPayload.UPDATE_TICKS == 0) for (View view : gate.views) shareActors(view);
+            if (now - gate.opened >= Doorway.OPEN) transit(gate, now);
+        }
+        BreachVoiceRoutes.publish(open().stream()
                 .filter(gate -> gate.owner.server == server && gate.kind != Kind.GLIMPSE && gate.opened >= 0)
                 .flatMap(gate -> gate.third == null ? java.util.stream.Stream.of(new BreachVoiceRoutes.Link(gate.entry, gate.exit))
                         : gate.mouths().stream().map(mouth -> new BreachVoiceRoutes.Link(mouth, gate.next(mouth)))).toList(), MindVoiceRoutes.voiceDistance());
@@ -1421,7 +1465,10 @@ public final class VibeBreaches {
                 if (view.sent.containsKey(viewer.getUUID()) || viewer.position().distanceToSqr(center) > VIEW_RANGE * VIEW_RANGE) continue;
                 if (view.snapshot == null) {
                     if (!BreachSnapshot.ready(view.there.level(), view.there.center())) break;
-                    view.snapshot = BreachSnapshot.capture(view.there.level(), view.there.center());
+                    // Both faces of a door look on the same place.
+                    for (View other : gate.views) if (other.there == view.there && other.snapshot != null) view.snapshot = other.snapshot;
+                    if (view.snapshot == null) view.snapshot = gate.door == null ? BreachSnapshot.capture(view.there.level(), view.there.center())
+                            : BreachSnapshot.capture(view.there.level(), view.there.center(), gate.door.leaf);
                 }
                 view.sent.put(viewer.getUUID(), viewer);
                 PacketDistributor.sendToPlayer(viewer, viewPayload(gate, view, left));
@@ -1430,11 +1477,11 @@ public final class VibeBreaches {
     }
 
     /** What a viewer is sent of one mouth: both mouths' frames, how long to show it, where shots through it go, the far side. */
-    private static BreachViewPayload viewPayload(Gate gate, View view, int ticks) {
+    static BreachViewPayload viewPayload(Gate gate, View view, int ticks) {
         int route = gate.kind == Kind.GLIMPSE ? BreachViewPayload.ROUTE_NONE
                 : view.here.level() == view.there.level() ? BreachViewPayload.ROUTE_SAME_WORLD : BreachViewPayload.ROUTE_OTHER_WORLD;
         return new BreachViewPayload(view.id, view.here.center(), view.here.yaw(), view.here.direction(), view.there.center(),
-                view.there.yaw(), view.there.direction(), ticks, route, gate.wide, view.snapshot);
+                view.there.yaw(), view.there.direction(), ticks, route, gate.wide, gate.door != null, view.snapshot);
     }
 
     /** Package-visible for tests: the view clients are sent of one of a viber's open mouths (0 near, 1 far). */
@@ -1538,6 +1585,7 @@ public final class VibeBreaches {
     }
 
     private static void arrived(Gate gate, LivingEntity traveler, Vec3 direction) {
+        if (gate.door != null) { gate.door.rules.through(traveler, traveler.level() == gate.exit.level() && traveler.position().distanceToSqr(gate.exit.feet()) < 64); return; }
         stepped(traveler, direction);
         if (traveler == gate.owner) VibeService.prime(gate.owner);
         if (SkillTreeService.has(gate.owner, "vibe_horizon")) {
@@ -1567,7 +1615,7 @@ public final class VibeBreaches {
                 if (due != null) side = due.side();
                 else {
                     if (previous == null || previous.world() != from.level() || previous.center().distanceToSqr(center) > 196) continue;
-                    if (VibeGeometry.crossing(previous.center(), center, from.center(), from.direction(), gate.width(), gate.height()) == null) continue;
+                    if (gate.crossing(previous.center(), center, from) == null) continue;
                     // Come out on the side you were heading for, turned by the angle between the mouths, so walking
                     // back through the exit lands you behind the entry instead of in front of it (and bouncing back).
                     side = center.subtract(previous.center()).dot(from.direction()) < 0 ? -1 : 1;
@@ -1599,7 +1647,7 @@ public final class VibeBreaches {
      * in; otherwise they are put back where the server has them. False if it was refused.
      */
     static boolean walked(ServerPlayer player, int view, boolean back, Vec3 at, Vec3 velocity, float yaw, float pitch) {
-        for (Gate gate : List.copyOf(GATES.values())) {
+        for (Gate gate : open()) {
             if (gate.owner.server != player.server || gate.opened < 0 || gate.kind == Kind.GLIMPSE || gate.flat()) continue;
             for (View window : gate.views) {
                 if (window.id != view) continue;
@@ -1647,12 +1695,12 @@ public final class VibeBreaches {
     }
 
     private static boolean canCross(Gate gate, LivingEntity entity) {
-        if (!entity.isAlive() || entity.isSpectator() || entity.isPassenger() || entity.isSleeping()) return false;
+        if (!entity.isAlive() || entity.isSpectator() || entity.isPassenger() || entity.isSleeping() || gate.door != null && !gate.door.rules.lets(entity)) return false;
         // An open breach is a door for anyone (Trello #284): foes and strangers cross it as friends and mobs do. Only
         // allies could before, so a foe chasing the viber hit an invisible wall where everything else walked through.
         // Someone else walking through needs only to be free to move, not to have powers that work right now.
         if (entity instanceof ServerPlayer player)
-            return (player == gate.owner ? PowerRules.canAct(player) : !PowerRules.immobilized(player))
+            return (player == gate.owner && gate.door == null ? PowerRules.canAct(player) : !PowerRules.immobilized(player))
                     && (!player.isVehicle() || EntityCarryService.isCarrying(player));
         var size = dimensions(entity);
         return !entity.isVehicle() && size.width() <= gate.width() * 2 && size.height() <= gate.height() * 2
@@ -1879,6 +1927,7 @@ public final class VibeBreaches {
         HURRIED.clear();
         MARKERS.clear();
         for (Gate gate : List.copyOf(GATES.values())) close(gate.owner);
+        for (Gate gate : List.copyOf(DOORWAYS)) gate.door.shut();
         BreachVoiceRoutes.clear();
         CROSSING.clear();
         Passage.clear();

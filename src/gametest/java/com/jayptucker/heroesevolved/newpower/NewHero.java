@@ -187,6 +187,7 @@ public final class NewHero {
         AuroraService.forget(p);
         SunbornService.forget(p);
         WorldwalkingService.forget(p);
+        com.jayptucker.heroesevolved.worldwalking.ShopDoor.shut(p);
         RedshiftService.forget(p);
         com.jayptucker.heroesevolved.heavyweight.HeavyweightService.forget(p);
         ShadeService.lost(p); ShadeService.forget(p);

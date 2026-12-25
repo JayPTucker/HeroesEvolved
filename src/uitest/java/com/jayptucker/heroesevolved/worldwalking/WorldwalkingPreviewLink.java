@@ -23,6 +23,16 @@ public final class WorldwalkingPreviewLink {
     /** Hiro's own sword, to hold ours up against. */
     public static void katana(ServerPlayer p) { p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get())); }
     public static void use(ServerPlayer p) { BrokenBlade.use(p); }
+    /** The power awake in {@code p}, at {@code level}, with every shard home and a heart that keeps still; the hilt, if any, wherever they have it. */
+    public static void awake(ServerPlayer p, int level) {
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().replaceWithUnlockedPower(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING));
+        com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, level);
+        Shards.SHARDS.fill(p);
+        Heartbeat.next(p, 1_000_000);
+        com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
+    }
+    /** Their door to the shop, if one stands: shut, and another may be opened at once. */
+    public static void shut(ServerPlayer p) { ShopDoor.shut(p); ShopDoor.rested(p); com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, 10_000); }
 
     public static void cage(ServerPlayer p) { if (!ClosingSeams.canUse(p) || !ClosingSeams.activate(p, 3)) com.jayptucker.heroesevolved.uitest.PreviewQuiet.report("NEW_POWERS FAIL closing seams refused"); }
     /** As one who lost {@code power} in the crossing (null for one who never had any). */

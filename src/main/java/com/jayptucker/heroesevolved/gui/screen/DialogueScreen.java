@@ -736,7 +736,7 @@ public final class DialogueScreen extends Screen {
     public static String showing() {
         return Minecraft.getInstance().screen instanceof DialogueScreen box ? box.text : passing != null ? passing.text : null;
     }
-    /** For previews: whether a line said in passing is up over the HUD. */
+    /** Whether a line said in passing is up over the HUD: the goals on the right make way for it. */
     public static boolean passingUp() { return passing != null; }
     /** Where the box of a line said in passing begins, down the screen; far below it with none up. What else is on the right of the screen keeps clear of it. */
     public static int passingTop() { return passing == null ? Integer.MAX_VALUE : passingTop; }

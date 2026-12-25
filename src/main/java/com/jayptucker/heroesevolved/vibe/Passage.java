@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.vibe;
 
+import com.jayptucker.heroesevolved.compat.ragdoll.RagdollLink;
 import com.jayptucker.heroesevolved.network.BreachPassPayload;
 import com.jayptucker.heroesevolved.network.BreachWalkPayload;
 import com.jayptucker.heroesevolved.vibe.VibeBreaches.Gate;
@@ -86,6 +87,8 @@ public final class Passage {
 
     /** They are already there on their own screen: the server's copy joins them, and nothing is sent back to pull at them. */
     static boolean follow(ServerPlayer p, Vec3 at, Vec3 velocity, float yaw, float pitch) {
+        // A step across the world in one tick is no crash, whatever a ragdoll mod makes of it.
+        RagdollLink.ownMove(p, RagdollLink.PUT);
         p.absMoveTo(at.x, at.y, at.z, yaw, pitch);
         p.connection.resetPosition();
         p.serverLevel().getChunkSource().move(p);
@@ -199,11 +202,12 @@ public final class Passage {
     // ---- The world ticking
 
     static void tick(MinecraftServer server) {
-        if (VibeBreaches.GATES.isEmpty()) { STEPS.clear(); WAITS.clear(); RIDDEN.clear(); return; }
+        List<Gate> all = VibeBreaches.open();
+        if (all.isEmpty()) { STEPS.clear(); WAITS.clear(); RIDDEN.clear(); return; }
         for (ServerPlayer p : server.getPlayerList().getPlayers()) step(p);
-        for (Gate gate : VibeBreaches.GATES.values()) if (gate.owner.server == server && !server.getPlayerList().getPlayers().contains(gate.owner)) step(gate.owner);
-        WAITS.values().removeIf(w -> !VibeBreaches.GATES.containsValue(w.gate));
-        List<Integer> open = VibeBreaches.GATES.values().stream().map(gate -> gate.id).toList();
+        for (Gate gate : all) if (gate.owner.server == server && !server.getPlayerList().getPlayers().contains(gate.owner)) step(gate.owner);
+        WAITS.values().removeIf(w -> !all.contains(w.gate));
+        List<Integer> open = all.stream().map(gate -> gate.id).toList();
         RIDDEN.keySet().retainAll(open);
     }
     private static void step(ServerPlayer p) {
