@@ -229,7 +229,7 @@ public final class FieldPreview {
         view(p -> new Vec3[] {ShipStage.at(-52, 14, -20), ShipStage.at(10, 8, 12)}); wait(30); shot("ship-bow");
         time(NIGHT); wait(30); shot("ship-bow-night"); view(p -> place(p, ship(p).shape(), 30, 215, 26)); wait(40); shot("ship-night"); time(DAY);
         // Aurora by herself, up against it; then both.
-        then(p -> { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); ShipStage.put(p, -25, 6, 11.5, -90); });
+        then(p -> { p.setGameMode(GameType.SURVIVAL); p.setInvulnerable(true); ShipStage.put(p, -25, 6, 11.5, -90); ShipStage.unmet(p); });
         eyes(true); wait(16); shot("ship-alone");
         then(p -> { p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, p.getBoundingBox().inflate(50)).forEach(net.minecraft.world.entity.Entity::discard);
             ShipStage.put(p, -25, 6, 11.5, -90);
