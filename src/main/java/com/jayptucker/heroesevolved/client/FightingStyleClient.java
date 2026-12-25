@@ -79,6 +79,7 @@ public final class FightingStyleClient {
         if (lastStrike != Long.MIN_VALUE && now - lastStrike < STRIKE_EVERY && now >= lastStrike) return;
         lastStrike = now;
         int target = mc.hitResult instanceof EntityHitResult hit ? hit.getEntity().getId() : -1;
+        ClientBeats.blow();
         PacketDistributor.sendToServer(new FightingStylePayload(FightingStylePayload.STRIKE, target));
     }
 

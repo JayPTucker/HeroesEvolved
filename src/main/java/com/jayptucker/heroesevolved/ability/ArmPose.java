@@ -90,7 +90,7 @@ public enum ArmPose {
      *  forming orb, then pushed out (Ball Lightning); a braced, straight-armed lance (Arc Lance); a palm laid on
      *  metal (Circuit Thread); fists clenched at the sides as current floods the body (Overcharge); a palm driven
      *  down into the ground (Ground Sink); a two-finger point that plants an anchor (Arc Lattice). */
-    ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
+    ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
     /** Superspeed's skills: a boxer's guard (Reflex Focus), arms flung low and flickering (Speed Mirage), a fist
      *  driven through (Momentum Strike), a javelin throw (Lightning Throw), an arm round someone's shoulders
      *  (Slipstream Rescue) and open hands held perfectly still (Perception). */
@@ -138,7 +138,7 @@ public enum ArmPose {
      *  (Hive Link). */
     TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE,
     TELE_MEMORY, TELE_HIVE,
-    VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP,
+    VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP,
     /** Space-Time's skills. A palm thrust out, fingers spread, that closes into a fist as the clock locks (Selective
      *  Stasis); a raised hand that snaps its fingers (the stasis released); a palm pressed down toward the ground (an
      *  anchor planted); a hand drawn to the chest and flicked open like a pocket watch (recall); a hand at the chest
@@ -174,6 +174,10 @@ public enum ArmPose {
      *  (Thunderclap); dropped to one knee with the palm driven into the floor (Grounding Strike); the body flicked
      *  sideways, both arms trailing (Arc Step); arms swept back and the body thrown backward (Flashback). */
     ELECTRO_JAB, ELECTRO_CROSS, ELECTRO_CLAP, ELECTRO_SLAM, ELECTRO_STEP, ELECTRO_FLASH,
+    /** Electrokinesis's line (electro/ElectroMotion, client/ElectroPoses): the palm flat on the floor that closes it, leaning
+     *  back against both ends of it, drinking it home hand over hand, both palms feeding a machine, the arc dragged open
+     *  between them, setting somebody's heart going, walking it, and dragging one along the floor behind. */
+    ELECTRO_SHORT, ELECTRO_KEEP, ELECTRO_DRINK, ELECTRO_FEED, ELECTRO_FLASH_ON, ELECTRO_JUMP, ELECTRO_WIRE, ELECTRO_TRAIL,
     /** Hydrokinesis's kit, all flowing arcs from the shoulder rather than straight thrusts. The main arm drawn high and
      *  back and cracked down along the aim (Water Whip); the arm flung out, then hauled back to the chest (snare); both
      *  arms swept low and heaved up and forward together (Crashing Wave); arms held out and circling slowly, palms open,
@@ -355,6 +359,16 @@ public enum ArmPose {
      *  through and stopped dead where the air cracks into a breach. Return: the palm out catching what the guard banked,
      *  rocked back, then throwing it. Mark: a flick of the lead hand at a spot. */
     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK,
+    /** Vibe's six presses (vibe/VibeMotion, client/VibePoses). The strike: a palm driven at the floor from the air (Slam), the
+     *  shoulder put through it at a run (Shoulder), both palms swept low and wide (Wide), and one laid on them point blank
+     *  (Point). The door: pulled open under their own feet (Leap), hauled apart in front of a fist (Fist), planted and left
+     *  (Plant), scooped under them as they fall (Scoop, held). The step: straight through without breaking stride (Stride), a
+     *  knock, a reach through (Reach), a fall out of the sky (Dive, held),
+     *  the step down out of a door that caught one (Land). The feel: a hand to the ear, eyes shut (Listen, held),
+     *  a hand in the wind (Wind), one trailed past somebody (Brush), and two fingers stopping a blow in the air (Hang). Rift
+     *  Fall: the ground turned over (Upturn) and doors flung down either side (Scatter). Feedback, and the silence after it. */
+    VIBE_SLAM, VIBE_SHOULDER, VIBE_WIDE, VIBE_POINT, VIBE_LEAP, VIBE_FIST, VIBE_PLANT, VIBE_SCOOP, VIBE_STRIDE, VIBE_KNOCK, VIBE_REACH,
+    VIBE_DIVE, VIBE_LISTEN, VIBE_WIND, VIBE_BRUSH, VIBE_HANG, VIBE_UPTURN, VIBE_SCATTER, VIBE_FEEDBACK, VIBE_DEAF, VIBE_LAND,
     /** Space-Time's hold in the way back (time/TimeMotion, time/wayback/WayBackHold). Kneel: Peter's hold breaks onto
      *  them, and they drop onto one knee by the breach, the sword fist drawn in to the chest and the other hand slapped
      *  onto the forward knee. Knelt: held there, dead still (held). Slip: the grip slips: pitched forward and down, the
@@ -549,6 +563,9 @@ public enum ArmPose {
     /** The hinge of Chain Reaction (held), the leap of Pile On, elbows linked (held), Plus One's hand held out, and the
      *  awakening (held). */
     DUP_CHAIN, DUP_PILE, DUP_ARMS, DUP_PLUS, DUP_AWAKEN,
+    /** Out of lives in the End (endgame/SpentMotion, client/CutPoses): down on one knee, a fist on the ground, catching their
+     *  breath (held); up off it again; and hung in the air in Sylar's hold (held). */
+    END_SPENT, END_SPENT_UP, END_HUNG,
     /** Mirage (mirage/MirageMotion, client/MiragePoses). The show: the arm goes wide and they are meant to watch it (the wolf, driven
      *  (held), out of the sky, the herd, the giant, leading it (held)). The look: the head goes where the thing isn't (hush, a point
      *  over the shoulder, both ways at once, stirring them up (held)). The mime: hands on something that isn't there (a wall put up,
@@ -561,7 +578,7 @@ public enum ArmPose {
     /** Mirage's tree and its price: come on then, a straight face (held), the heat, Only Light; the ground is lava, a town lifted
      *  over them (held), the three Supers, and the awakening (held). */
     MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE, MIRAGE_AWAKEN,
-    /** Out of lives in the End (endgame/SpentMotion, client/CutPoses): down on one knee, a fist on the ground, catching their
-     *  breath (held); up off it again; and hung in the air in Sylar's hold (held). */
-    END_SPENT, END_SPENT_UP, END_HUNG
+    /** Electrokinesis's Ride the Lightning held (electro/LivingBolt): sinking and drawing in as they come apart, up onto the
+     *  toes after the light; and down out of it again, feet first, one hand to the ground, then up and shaking out the hand. */
+    ELECTRO_BECOME, ELECTRO_REFORM
 }

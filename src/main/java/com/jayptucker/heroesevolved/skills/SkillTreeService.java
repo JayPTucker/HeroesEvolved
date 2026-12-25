@@ -17,7 +17,7 @@ public final class SkillTreeService {
     public static SkillTreeData.Build build(ServerPlayer player, ResourceLocation power) {
         SkillTreeData data = player.getData(ModDataAttachments.SKILL_TREES);
         var saved = data.build(power.toString());
-        var build = SkillCatalog.withoutSupersOnKeys(power.getPath(), SkillCatalog.withoutInnate(power.getPath(), saved));
+        var build = SkillCatalog.withoutSupersOnKeys(power.getPath(), SkillCatalog.withoutInnate(power.getPath(), SkillCatalog.withoutGone(power.getPath(), saved)));
         int highest = Math.max(build.highestLevel(), PlayerProgressionService.getPowerLevel(player));
         if (highest != build.highestLevel())
             build = new SkillTreeData.Build(highest, build.learned(), build.slots(), build.training());
@@ -330,7 +330,7 @@ public final class SkillTreeService {
         if (power.equals(ModAbilities.AMPLIFICATION_ID)) com.jayptucker.heroesevolved.amplify.AmpService.forget(player);
         if (power.equals(ModAbilities.SHAPESHIFTING_ID)) com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.forget(player);
         if (power.equals(ModAbilities.MATTER_ASSEMBLY_ID)) com.jayptucker.heroesevolved.assembly.MatterAssemblyService.forget(player);
-        if (com.jayptucker.heroesevolved.newpower.NewPowers.is(power)) com.jayptucker.heroesevolved.newpower.Casts.forget(player);
+        if (com.jayptucker.heroesevolved.newpower.Remade.kit(power.getPath())) com.jayptucker.heroesevolved.newpower.Casts.forget(player);
         if (power.equals(ModAbilities.FLIGHT_ID)) {
             com.jayptucker.heroesevolved.flight.FlightSkillService.forget(player);
             com.jayptucker.heroesevolved.flight.FlightSkillPassives.forget(player);

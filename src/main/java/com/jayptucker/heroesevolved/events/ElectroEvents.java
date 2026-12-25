@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.events;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.electro.ElectroService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,7 +11,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ElectroEvents {
@@ -21,7 +21,7 @@ public final class ElectroEvents {
     public static void onServerTick(
             net.neoforged.neoforge.event.tick.ServerTickEvent.Post event
     ) {
-        ElectroService.tick(event.getServer());
+        ElectroMoves.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -56,40 +56,28 @@ public final class ElectroEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        // Whoever can use Charge keeps it: an electrokinetic, or an empath carrying Electrokinesis (its Echoes build and
-        // spend the same Charge). It builds, fades and bleeds into water for both; a copy let go takes its Charge with it.
-        if (com.jayptucker.heroesevolved.ability.PowerResources.holds(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CHARGE)) {
-            if (!EclipseService.arePowersSuppressed(player)) ElectroService.playerTick(player);
-        } else if (ElectroService.charge(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player)) {
-            ElectroService.drainCharge(player);
-        }
-    }
-
-    @SubscribeEvent
     public static void tracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
-        if (event.getEntity() instanceof ServerPlayer watcher) ElectroService.tracking(watcher, event.getTarget());
+        if (event.getEntity() instanceof ServerPlayer watcher) com.jayptucker.heroesevolved.electro.Circuit.tracking(watcher, event.getTarget());
     }
 
     @SubscribeEvent
     public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) ElectroService.forget(player);
+        if (event.getEntity() instanceof ServerPlayer player) ElectroMoves.forget(player);
     }
 
     @SubscribeEvent
     public static void dimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) ElectroService.forget(player);
+        if (event.getEntity() instanceof ServerPlayer player) ElectroMoves.forget(player);
     }
 
     @SubscribeEvent
     public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) ElectroService.forget(player);
+        if (event.getEntity() instanceof ServerPlayer player) ElectroMoves.forget(player);
     }
 
     @SubscribeEvent
     public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
-        ElectroService.clear();
+        ElectroMoves.clear();
     }
 
     public static boolean hasAwakenedElectrokinesis(ServerPlayer player) {

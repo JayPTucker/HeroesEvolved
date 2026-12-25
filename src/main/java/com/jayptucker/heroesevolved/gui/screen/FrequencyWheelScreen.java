@@ -41,6 +41,8 @@ public final class FrequencyWheelScreen extends Screen {
      */
     private record Place(@Nullable FrequencyListPayload.Entry entry, int slot, boolean locked) {
         boolean death() { return slot == FrequencyListPayload.DEATH; }
+        /** Friends on the Dial: a teammate, wherever they are now. */
+        boolean friend() { return slot >= FrequencyListPayload.FRIENDS; }
     }
 
     private final FrequencyListPayload list;
@@ -68,6 +70,7 @@ public final class FrequencyWheelScreen extends Screen {
         if (list.slots() < list.most()) places.add(new Place(null, list.slots(), true));
         if (list.wayBack() && !glimpse()) places.add(new Place(list.entries().stream()
                 .filter(e -> e.slot() == FrequencyListPayload.DEATH).findFirst().orElse(null), FrequencyListPayload.DEATH, false));
+        for (FrequencyListPayload.Entry e : list.entries()) if (e.slot() >= FrequencyListPayload.FRIENDS) places.add(new Place(e, e.slot(), false));
     }
 
     public static void open(FrequencyListPayload list) {
@@ -133,7 +136,7 @@ public final class FrequencyWheelScreen extends Screen {
             if (filled) {
                 // An iris lip round each tuned slot, brighter under the cursor; unreachable ones stay dim.
                 int alpha = !place.entry.reachable() ? 70 : i == hover ? 235 : 140;
-                int lip = place.death() ? PAST_LIP : i == hover ? 0x90E6FF : 0x3096FF;
+                int lip = place.death() ? PAST_LIP : place.friend() ? 0x9FF2EE : i == hover ? 0x90E6FF : 0x3096FF;
                 sector(buffer, pose, cx, cy, outer + grow - 3, outer + grow, from, to, alpha << 24 | lip);
             }
             if (selected(place)) {
@@ -225,7 +228,7 @@ public final class FrequencyWheelScreen extends Screen {
                         : "Click to pick, then hold Breach", cx, top + 9, ICE);
             }
         }
-        int used = (int) places.stream().filter(p -> p.entry != null && !p.death()).count();
+        int used = (int) places.stream().filter(p -> p.entry != null && !p.death() && !p.friend()).count();
         int footer = cy + outer + 13;
         if (naming != null) {
             centred(graphics, "Enter to save · Esc to cancel", cx, footer, TEXT);
@@ -256,6 +259,12 @@ public final class FrequencyWheelScreen extends Screen {
     }
 
     private static ItemStack icon(FrequencyListPayload.Entry entry) {
+        if (entry.slot() >= FrequencyListPayload.FRIENDS) {
+            ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+            head.set(net.minecraft.core.component.DataComponents.PROFILE, new net.minecraft.world.item.component.ResolvableProfile(
+                    java.util.Optional.of(entry.name()), java.util.Optional.empty(), new com.mojang.authlib.properties.PropertyMap()));
+            return head;
+        }
         return new ItemStack(switch (entry.dimension()) {
             case "minecraft:overworld" -> Items.GRASS_BLOCK;
             case "minecraft:the_nether" -> Items.NETHERRACK;
@@ -359,7 +368,7 @@ public final class FrequencyWheelScreen extends Screen {
             double mx = minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth();
             double my = minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight();
             int index = pinned != -1 ? pinned : hovered(mx, my);
-            if (index >= 0 && places.get(index).entry != null && !places.get(index).death()) {
+            if (index >= 0 && places.get(index).entry != null && !places.get(index).death() && !places.get(index).friend()) {
                 startNaming(places.get(index).slot);
                 return true;
             }
@@ -387,6 +396,8 @@ public final class FrequencyWheelScreen extends Screen {
             onClose();
             return true;
         }
+        // A friend is where they are: nothing about them can be tuned or forgotten here.
+        if (place.friend() && (button != GLFW.GLFW_MOUSE_BUTTON_LEFT || hasShiftDown())) return true;
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             if (place.entry != null && confirm(place.slot, FrequencyChoicePayload.FORGET)) send(FrequencyChoicePayload.FORGET, place.slot, "");
             return true;

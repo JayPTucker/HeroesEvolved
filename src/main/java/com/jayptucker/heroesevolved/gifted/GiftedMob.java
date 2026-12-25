@@ -247,6 +247,8 @@ public final class GiftedMob {
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity && mob.isSleeping()) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
         if (staggered()) { standStill(); return; }
+        // It is a bolt of lightning on its way somewhere: nothing else until there is a body again.
+        if (MobBolt.riding(mob)) return;
         if (guard != null) guard.tick(now);
         if (fight == null && gift.rarity().boss() && !unbound && !directed && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
         // A courier in the air (or away over the horizon) has the post to deliver, not a fight.
@@ -541,6 +543,9 @@ public final class GiftedMob {
         int w = Math.round(move.windup() * fight.windups());
         return Math.max(w, GiftGeometry.around(move.id()) > 0 ? AREA_FLOOR : REACTION_FLOOR);
     }
+
+    /** How long to hold back a warning that takes {@code ticks} to fill, so it is full as this cast lands (a stretched windup is longer than it). */
+    int wait(int ticks) { return Math.max(0, castWindup - ticks); }
 
     /** Runs {@code move} at {@code target} from telegraph to landing in one go (tests, previews). */
     public void land(MobMoves.Move move, LivingEntity target) {

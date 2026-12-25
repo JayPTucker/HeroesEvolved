@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * One question: <b>can this player use a power's own resource</b> (Electrokinesis's Charge, Pyrokinesis's Heat and the
+ * One question: <b>can this player use a power's own resource</b> (Electrokinesis's rungs, Pyrokinesis's Heat and the
  * rest)? The server asks it to keep a resource alive (its decay, its sync, its upkeep) and the HUD asks it, through
  * {@code ClientPowerState.holds}, to show the resource's ring, so the two never disagree.
  * <p>
@@ -26,7 +26,7 @@ import java.util.Set;
 public final class PowerResources {
     /** Every per-power resource with a ring at the top left, and whether a borrowed copy holds it on the server. */
     public enum Resource {
-        /** Electrokinesis: stored Charge ({@code ElectroService}); Echoes build and spend it. */
+        /** Electrokinesis: the rungs up its back ({@code electro/Rungs}, alive while a borrowed session lasts). */
         CHARGE(ModAbilities.ELECTROKINESIS_ID, true),
         /** Pyrokinesis: Heat ({@code PyroService}); Echoes build it, and it cools for anyone. */
         HEAT(ModAbilities.PYROKINESIS_ID, true),
@@ -66,6 +66,8 @@ public final class PowerResources {
         OTHERS(ModAbilities.DUPLICATION_ID, true),
         /** Mirage: the shimmers it has left to tell lies with ({@code mirage/Shimmers}, the same). */
         SHIMMERS(ModAbilities.MIRAGE_ID, true),
+        /** Vibe: the bands of humming light round the forearms, one for every blow in time ({@code vibe/Bands}, the same). */
+        BANDS(ModAbilities.VIBE_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

@@ -153,10 +153,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Shared Burden (`telepathy_2_0`) | telepathy | 3 | Suggestion (3), where Strain starts |
 | Strings Attached (`telepathy_0_2`) | telepathy | 10 | Puppet's release (10) |
 | Foreknowledge (`time_manipulation_2_0`) | time_manipulation | 3 | Second Chance (3) or Rewrite the Moment |
-| Through the Seam (`vibe_0_0`) | vibe | 3 | Breach (3) |
-| Slingshot (`vibe_1_0`) | vibe | 3 | Breach (3) |
-| Return Address (`vibe_0_2`) | vibe | 10 | Breach Guard (10) |
-| Kickback (`vibe_kickback`) | vibe | 10 | Return Address, which waits for Breach Guard (10) |
 
 ## Damage that changed
 
@@ -189,10 +185,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **power_amplification_overdrive**: 4+tier per fork, one fork per linked body (3 alone). Weighted damage at unlock: 0 -> 8; budget 8.89 from 52 stamina. Code: `amplify/Overdrive#discharge`.
 - **power_absorption_heartstrings**: five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Weighted damage at unlock: 0 -> 13.5; budget 11.4 from 55 stamina. Code: `absorption/Heartstrings#beads,tearAll`.
 - **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
-- **electrokinesis_ground_sink**: 2+min(16,charge) -> 4+.5*min(16,charge). Weighted damage at unlock: 2 -> 4; budget 5.56 from 40 stamina. Code: `expansion/ExpansionSkills#activate`.
-- **electrokinesis_opposites_attract**: 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. Weighted damage at unlock: 0 -> 7; budget 7.07 from 24 stamina. Code: `electro/OppositesAttract#meet`.
-- **electrokinesis_circuit_breaker**: 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Weighted damage at unlock: 0 -> 8; budget 7.75 from 23 stamina. Code: `electro/CircuitBreaker#trip`.
-- **electrokinesis_blue_jet**: 4+tier within 3 of a dive spot fixed at the press and stepped down to over 6 ticks. Weighted damage at unlock: 0 -> 6; budget 5.14 from 24 stamina. Code: `electro/BlueJet#land`.
+- **electrokinesis_opposites_attract**: 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. Weighted damage at unlock: 0 -> 6; budget 6 from 24 stamina. Code: `electro/OppositesAttract#meet`.
+- **electrokinesis_circuit_breaker**: 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Weighted damage at unlock: 0 -> 7; budget 6.75 from 23 stamina. Code: `electro/CircuitBreaker#trip`.
 - **telekinesis_0_1**: Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. Weighted damage at unlock: 10 -> 6; budget 7 from 23 stamina. Code: `telekinesis/TelekinesisSkillService#land`.
 - **telekinesis_kinetic_volley**: Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Weighted damage at unlock: 10.2 -> 5.1; budget 4.42 from 24 stamina. Code: `telekinesis/TelekinesisSkillService#tickJuggle`.
 - **telekinesis_skyfall**: 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks. Weighted damage at unlock: 6.4 -> 22.4; budget 23 from 52 stamina. Code: `telekinesis/TelekinesisSkillService#tickSkyfall`.
@@ -229,6 +223,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **matter_assembly_felled_span**: 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. Weighted damage at unlock: 0 -> 5.25; budget 5.56 from 24 stamina. Code: `assembly/FelledSpan#strike`.
 - **matter_assembly_round_trip**: 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Weighted damage at unlock: 0 -> 6.75; budget 6.39 from 23 stamina. Code: `assembly/RoundTrip#cut`.
 - **matter_assembly_breakaway**: 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Weighted damage at unlock: 0 -> 3.5; budget 3.5 from 23 stamina. Code: `assembly/Breakaway#struck`.
+- **vibe_prism_lock**: 4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened. Weighted damage at unlock: 4.8 -> 7.88; budget 7.11 from 31 stamina. Code: `vibe/VibeService#ringLock`.
 - **vibe_rift_beast**: 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Weighted damage at unlock: 125 -> 21.1; budget 21 from 52 stamina. Code: `vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`.
 - **vibe_kickback**: 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. Weighted damage at unlock: 0 -> 5.1; budget 4.93 from 20 stamina. Code: `vibe/Kickback#release; vibe/VibeService#shortWave`.
 - **vibe_same_wavelength**: pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. Weighted damage at unlock: 0 -> 6; budget 6.07 from 23 stamina. Code: `vibe/SameWavelength#pluck,land`.
@@ -461,21 +456,21 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `electro_chain_lightning` | 1 | 15 | 1.25s | 18 / 1.5s, Level 1 | 4 + 1.5/tier, chaining at 75% |
-| 2 | `electro_ball_lightning` | 3 | 25 | 7.5s | 25 / 3s, Level 3 | an orb that lashes (3 + tier) and bursts (5 + tier) |
-| 3 | `electro_thunderstrike` | 6 | 27 | 8s | 39 / 8s, Level 6 | 4 + 2/tier where you marked |
-| 4 | `electro_ride_the_lightning` | 10 | 30 | 9s | 30 / 5s, Level 10 | a bolt's dash; 4 + tier to what you pass |
-| 5 | `electro_storm_surge` | 15 | 72 | 54s | 94 / 72s, Level 15 | 8 + tier + Charge to everything round you |
+| 1 | `electro_chain_lightning` | 1 | 8 + 15/s | 0.7s | 18 / 1.5s, Level 1 | a bolt of 3.6 and a turn on the line. Also a rung; held, Live Current (15 a second) |
+| 2 | `electro_ball_lightning` | 1 | 12 | 3s | 25 / 3s, Level 3 | a drifting knot: 2.4 to each foe it passes, and each is on the line. Also a rung for each |
+| 3 | `electro_storm_surge` | 3 | 12 + 6/s | 3s | 94 / 72s, Level 15 | Dead Short: the line closes, 1.2 x (2 + its turns) to everyone on it (its price is the strikes that laid it); held, 6 a second |
+| 4 | `electro_ride_the_lightning` | 6 | 18 + 10/s | 5s | 30 / 5s, Level 10 | along the line, 2.5 to what is passed; held, nothing can touch you (10 a second) |
+| 5 | `electro_thunderstrike` | 10 | 30 + 5/s | 8s | 39 / 8s, Level 6 | 7.2 where it was called, and the line closes half as hard again; held, one strike a second (5 a second) |
 
 ### Vibe
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `vibe_blast` | 1 | 4 + 9/s | 0.5s | 9 / 1.1s, Level 1 | held blast: 1.2 + 0.35/tier every 6 ticks while it drains |
-| 2 | `vibe_breach` | 3 | 20 | 6s | 20 / 6.5s, Level 3 | two-way portals |
-| 3 | `vibe_read` | 6 | 14 | 4.25s | 12 / 5s, Level 6 | replays a scene's fights |
-| 4 | `vibe_breach_guard` | 10 | 22 | 6.5s | 21 / 8.5s, Level 10 | a moving breach that swallows shots |
-| 5 | `vibe_frequency_lock` | 15 | 58 | 44s | 42 / 17s, Level 15 | Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier and a slow |
+| 1 | `vibe_blast` | 1 | 10 + 9/s | 0.6s | 9 / 1.1s, Level 1 | one ring, 4 + tier; held, 1.2 + 0.35/tier every 6 ticks while it drains |
+| 2 | `vibe_breach` | 1 | 20 | 6s | 20 / 6.5s, Level 3 | two-way portals; quick ones under your feet, ahead of you or under a blow |
+| 3 | `vibe_read` | 3 | 14 + 5/s | 4.25s | 12 / 5s, Level 6 | replays a scene's fights; held, every beat within 32 blocks (5 a second) |
+| 4 | `vibe_breach_guard` | 6 | 22 + 6/s | 6.5s | 21 / 8.5s, Level 10 | a round door that swallows shots and gives them back; held, as wide as a doorway (6 a second) |
+| 5 | `vibe_frequency_lock` | 10 | 42 | 17s | 42 / 17s, Level 15 | Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier. Warned for a second, so they can walk out of it |
 
 ### Matter Assembly
 
@@ -816,16 +811,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | cryokinesis | Glacier Fall | super:offense | free | a full Super meter |
 | cryokinesis | Winter Citadel | super:defense | free | a full Super meter |
 | cryokinesis | Hibernation | super:support | free | a full Super meter |
-| electrokinesis | Arc Lance | skill | 26 (was 28) | 5.25s (was 5s) |
-| electrokinesis | Circuit Thread | skill | 23 (was 22) | 5s |
 | electrokinesis | Opposites Attract | skill | 24 | 12s |
-| electrokinesis | Static Screen | skill | 26 (was 28) | 11s |
-| electrokinesis | Ground Sink | skill | 20 (was 18) | 4s (was 2s) |
 | electrokinesis | Circuit Breaker | skill | 23 (was 22) | 12s |
+| electrokinesis | Lightning Rod | skill | 24 | 15s |
 | electrokinesis | Blackout | skill | 47 (was 45) | 30s |
-| electrokinesis | Overcharge | skill | 24 (was 25) | 11s |
-| electrokinesis | Arc Lattice | skill | 14 (was 10) | 2.75s (was 1s) |
-| electrokinesis | Blue Jet | skill | 24 | 10s |
+| electrokinesis | Kill Switch | skill | 17 (was 14) | 10s |
+| electrokinesis | Jump Start | skill | 25 (was 26) | 20s (was 22s) |
 | electrokinesis | Thunderhead | super:offense | free | a full Super meter |
 | electrokinesis | Storm Shell | super:defense | free | a full Super meter |
 | electrokinesis | Restart | super:support | free | a full Super meter |
@@ -982,16 +973,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | matter_assembly | Grand Design | super:offense | free | a full Super meter |
 | matter_assembly | Shell of Twelve | super:defense | free | a full Super meter |
 | matter_assembly | Field Hospital | super:support | free | a full Super meter |
-| vibe | Vibe Lance | skill | 19 (was 18) | 4.25s |
 | vibe | Kickback | skill | 20 (was 18) | 8s |
-| vibe | Reverb | skill | 27 (was 29) | 7.25s |
-| vibe | Glimpse | skill | 12 (was 8) | 2.5s |
-| vibe | Wrong Door | skill | 21 (was 20) | 12s |
-| vibe | Flashstep | skill | 16 (was 13) | 4.25s |
-| vibe | Rift Beast | skill | 52 | 45s |
-| vibe | Co-Vibe | skill | 16 (was 14) | 5.25s |
-| vibe | Same Wavelength | skill | 23 (was 22) | 15s |
 | vibe | Prism Lock | skill | 31 (was 34) | 13s |
+| vibe | Wrong Door | skill | 21 (was 20) | 12s |
+| vibe | Rift Beast | skill | 52 | 45s |
+| vibe | Glimpse | skill | 14 (was 8) | 2.75s (was 2.5s) |
+| vibe | Same Wavelength | skill | 23 (was 22) | 15s |
 | vibe | Dimension Drop | super:offense | free | a full Super meter |
 | vibe | Between Worlds | super:defense | free | a full Super meter |
 | vibe | Safe Harbor | super:support | free | a full Super meter |
@@ -1151,7 +1138,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 371 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
+Checked 363 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1208,16 +1195,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `power_amplification_overdrive` | 4 | 52 | 3 | 0 | 20 / 0 blocks | 8 / 8.89 | changed | 4+tier per fork, one fork per linked body (3 alone). Eight seconds of Surge and 4 stamina a second for every linked friend is the utility. (`amplify/Overdrive#discharge`) |
 | `power_absorption_heartstrings` | 4 | 55 | 3 | 1.5 | 6 / 0 blocks | 13.5 / 11.4 | changed | five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility. (`absorption/Heartstrings#beads,tearAll`) |
 | `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do. (`cryo/AbsoluteZero#release`) |
-| `electrokinesis_0_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | 13.2 / 13 | within 30% | 8+tier on primary, two hops of 4. Two weaker hops count at +40% each: 2*4*.4. Slow is soft control, not a root. (`skills/SkillActionService#activate`) |
-| `electrokinesis_circuit_thread` | 3 | 23 | 2 | 0 | 0 / 0 blocks | 8 / 8.21 | within 30% | 5+tier, one hit per UUID across all conductors (`expansion/ExpansionSkills#activate`) |
-| `electrokinesis_ground_sink` | 3 | 40 | 3 | 0 | 20 / 0 blocks | 4 / 5.56 | changed | 2+min(16,charge) -> 4+.5*min(16,charge). Plant AND discharge each pay 20; 20 of that buys projectile absorption. Charge is absorbed incoming damage. (`expansion/ExpansionSkills#activate`) |
-| `electrokinesis_arc_lattice` | 3 | 28 | 2 | 0 | 8 / 0 blocks | 6 / 7.14 | within 30% | 6 once per UUID (10 with Storm Geometry). At least two paid anchors (14 each) are needed for a damaging wire; adding anchors resets its hit set and pays again. (`expansion/ExpansionSkills#tick`) |
-| `electrokinesis_blackout` | 4 | 47 | 3 | 0 | 20 / 0 blocks | 6.75 / 7.5 | within 30% | 5+tier; one release after windup. Machines are shut down and Charge is gathered; darkness/slow are utility, not hard control. (`electro/BlackoutService#release`) |
-| `electrokinesis_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Static Screen reflects shots (`skills/SkillActionService#activate`) |
-| `electrokinesis_2_1` | 2 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Overcharge fills Charge and grants speed/haste (`skills/SkillActionService#activate`) |
-| `electrokinesis_opposites_attract` | 4 | 24 | 2 | 1 | 0 / 0 blocks | 7 / 7.07 | changed | 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. The second charge is a free press; on a block, one foe is dragged and shocked. A boss is shocked but never moved. (`electro/OppositesAttract#meet`) |
-| `electrokinesis_circuit_breaker` | 4 | 23 | 1 | 0.5 | 6 / 0 blocks | 8 / 7.75 | changed | 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the Charge it gives, are the utility. (`electro/CircuitBreaker#trip`) |
-| `electrokinesis_blue_jet` | 4 | 24 | 3 | 0 | 0 / 10 blocks | 6 / 5.14 | changed | 4+tier within 3 of a dive spot fixed at the press and stepped down to over 6 ticks. The jet up (8 blocks) and the dive (up to 20) are the movement; the throw outward is not counted as control. (`electro/BlueJet#land`) |
+| `electrokinesis_blackout` | 4 | 47 | 3 | 0 | 20 / 0 blocks | 6.75 / 7.5 | within 30% | 5+tier; one release after windup. Machines are shut down and every rung comes home; darkness/slow are utility, not hard control. (`electro/BlackoutService#release`) |
+| `electrokinesis_kill_switch` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kill Switch stops one machine for 5 s (`electro/ElectroNodes`) |
+| `electrokinesis_lightning_rod` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lightning Rod takes every shot and bolt within 16 blocks for 8 s (`electro/ElectroNodes`) |
+| `electrokinesis_jump_start` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jump Start raises a downed friend, a blown fuse or a dead machine (`electro/ElectroNodes`) |
+| `electrokinesis_opposites_attract` | 3 | 24 | 2 | 1 | 3 / 0 blocks | 6 / 6 | changed | 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. The second charge is a free press; on a block, one foe is dragged and shocked. Both are on the line (the utility). A boss is shocked but never moved. (`electro/OppositesAttract#meet`) |
+| `electrokinesis_circuit_breaker` | 3 | 23 | 1 | 0.5 | 8 / 0 blocks | 7 / 6.75 | changed | 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the rungs it brings home, are the utility. (`electro/CircuitBreaker#trip`) |
 | `telekinesis_0_1` | 2 | 23 | 1 | 3 | 0 / 0 blocks | 6 / 7 | changed | Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. A foe that meets no wall is held 1.5 s and takes nothing; at Rank III (Pinned Together) it carries two more foes along for the same blow. (`telekinesis/TelekinesisSkillService#land`) |
 | `telekinesis_kinetic_volley` | 3 | 24 | 3 | 1.5 | 0 / 0 blocks | 5.1 / 4.42 | changed | Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Each foe spends about two seconds in the air. At Rank III (Five at Once) it takes two more foes and a pop; Spike is a separate free slam. (`telekinesis/TelekinesisSkillService#tickJuggle`) |
 | `telekinesis_skyfall` | 4 | 52 | 1 | 2 | 0 / 0 blocks | 22.4 / 23 | changed | 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks. Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area. (`telekinesis/TelekinesisSkillService#tickSkyfall`) |
@@ -1323,16 +1306,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `matter_assembly_felled_span` | 3 | 24 | 3 | 0 | 4 / 0 blocks | 5.25 / 5.56 | changed | 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. The fallen wall lies 10 s as a bridge; it spends a Matter a cell, and cells it can't lay fly home. (`assembly/FelledSpan#strike`) |
 | `matter_assembly_round_trip` | 3 | 23 | 3 | 0 | 0 / 0 blocks | 6.75 / 6.39 | changed | 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home. (`assembly/RoundTrip#cut`) |
 | `matter_assembly_breakaway` | 3 | 23 | 1 | 0 | 16 / 0 blocks | 3.5 / 3.5 | changed | 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first. (`assembly/Breakaway#struck`) |
-| `vibe_0_1` | 2 | 19 | 1 | 0 | 2 / 0 blocks | 7.5 / 8.5 | within 30% | 7+1.5*tier; travelling narrow wave (`vibe/VibeService#release`) |
-| `vibe_reverb` | 4 | 27 | 2 | 0 | 0 / 0 blocks | 9.75 / 9.64 | within 30% | 7+1.5*tier; both palms SHARE the UUID hit set (`vibe/VibeService#release`) |
-| `vibe_prism_lock` | 4 | 31 | 3 | 1 | 0 / 0 blocks | 6 / 7.11 | within 30% | 4+tier; one Rift Fall; previously Read adds 4. Prism Lock's delay/slow has a control reserve; Read bonus needs a separate cast. (`vibe/VibeService#tickLock`) |
-| `vibe_rift_beast` | 4 | 52 | 1 | 0 | 10 / 0 blocks | 21.1 / 21 | changed | 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands. (`vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`) |
-| `vibe_1_1` | 2 | 12 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Glimpse leaves the body to scout (`vibe/VibeBreaches; vibe/VibeSight`) |
-| `vibe_flashstep` | 4 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Flashstep travels through a breach (`vibe/VibeBreaches; vibe/VibeSight`) |
-| `vibe_2_1` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Co-Vibe shares a read (`vibe/VibeBreaches; vibe/VibeSight`) |
+| `vibe_prism_lock` | 4 | 31 | 3 | 1 | 0 / 0 blocks | 7.88 / 7.11 | changed | 4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened. Three warned rings 20 ticks apart, so few foes stay for all of them; opening is the reward for holding them there. (`vibe/VibeService#ringLock`) |
+| `vibe_rift_beast` | 4 | 52 | 1 | 0 | 10 / 0 blocks | 21.1 / 21 | changed | 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands. The 2.5 it lands beside a blow in time is paid by that blow. (`vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`) |
+| `vibe_1_1` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Glimpse is a window onto a saved place; nothing crosses (`vibe/VibeBreaches`) |
 | `vibe_kickback` | 3 | 20 | 2 | 0 | 0 / 12 blocks | 5.1 / 4.93 | changed | 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. The free second kick moves only; it deals nothing. Falls after either are cushioned. (`vibe/Kickback#release; vibe/VibeService#shortWave`) |
 | `vibe_wrong_door` | 3 | 21 | 1 | 2 | 0 / 0 blocks | — | utility / conditional | 0: holds a foe up to 2 s, then drops it out where you look (or 10 blocks away); slowed 1.2 s. No damage of its own: a drop, water or friends at the exit are the payoff, paid for by what is there. Bosses are only slowed. (`vibe/WrongDoor#open,send,tick`) |
-| `vibe_same_wavelength` | 3 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | changed | pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve. (`vibe/SameWavelength#pluck,land`) |
+| `vibe_same_wavelength` | 4 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | changed | pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve. (`vibe/SameWavelength#pluck,land`) |
 | `shapeshifting_0_1` | 2 | 13 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quick Change bypasses a form swap (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_shed` | 4 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shed cleanses and drops a decoy (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_1_1` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hybrid borrows form traits; Instinct's attacks pay their own cost (`shapeshift/ShapeshiftSkills`) |
@@ -1500,8 +1479,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `matter_assembly_mending_lattice` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots (`combat/Ultimates (Defense and Support)`) |
 | `cryokinesis_crystal_bastion` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends (`combat/Ultimates (Defense and Support)`) |
 | `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
-| `electrokinesis_faraday_cage` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked and jammed, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `electrokinesis_jumpstart` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina and a 12 s boost for friends within 16 (`combat/Ultimates (Defense and Support)`) |
+| `electrokinesis_faraday_cage` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `electrokinesis_jumpstart` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up (`combat/Ultimates (Defense and Support)`) |
 | `flight_gale_wall` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `flight_formation_flight` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Airlift: friends lifted out of reach, mending, shots halved (`combat/Ultimates (Defense and Support)`) |
 | `hydro_tidal_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional) (`combat/Ultimates (Defense and Support)`) |

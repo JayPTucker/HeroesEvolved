@@ -236,7 +236,8 @@ public final class MultiplayerCheckClient {
             var list = wheel.list();
             boolean fell = list.wayBack() && list.entries().stream()
                     .anyMatch(e -> e.slot() == com.jayptucker.heroesevolved.network.FrequencyListPayload.DEATH);
-            PreviewQuiet.check("MULTIPLAYER_CHECK wheel", fell && list.entries().size() >= 2,
+            // The new powers' drill opens it with no place saved: only shut it there, or it holds the client's keys.
+            if (!"newpowers".equals(System.getProperty("heroes.check.only", ""))) PreviewQuiet.check("MULTIPLAYER_CHECK wheel", fell && list.entries().size() >= 2,
                     "the Breach wheel arrived over the network with " + list.entries().size() + " places, Where You Fell "
                             + (fell ? "among them" : "missing") + ", pick " + list.selected() + ", note '" + list.deathNote() + "'");
             mc.setScreen(null);
@@ -470,7 +471,12 @@ public final class MultiplayerCheckClient {
                 com.jayptucker.heroesevolved.network.SoarPayload.of(com.jayptucker.heroesevolved.network.SoarPayload.TOGGLE));
         if (rideAge == 10) mc.options.keyUp.setDown(true);
         if (rideAge == 60) capture = "multiplayer-ride-" + ride + ".png";
-        if (rideAge == 95) { mc.options.keyUp.setDown(false); ride = null; }
+        if (rideAge == 95) {
+            mc.options.keyUp.setDown(false);
+            if (ride.equals("vibe")) PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", com.jayptucker.heroesevolved.client.BreachWalkClient.walks() > 0,
+                    "this client walked itself through " + com.jayptucker.heroesevolved.client.BreachWalkClient.walks() + " breach(es)");
+            ride = null;
+        }
     }
 
     /** The breach views this client holds (private to {@code BreachViewClient}: read for the check only). */

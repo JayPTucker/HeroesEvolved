@@ -5,7 +5,10 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.cryo.CryoCombatSkills;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.electro.ElectroService;
+import com.jayptucker.heroesevolved.electro.ElectroMoves;
+import com.jayptucker.heroesevolved.electro.Knots;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.invisibility.ForceFieldService;
 import com.jayptucker.heroesevolved.hydro.HydroService;
@@ -116,7 +119,7 @@ public final class ProjectileRangeGameTests {
         }
         @Override public void close() {
             PyroService.forget(player); CryoCombatSkills.forget(player); CryoService.stopAll(player);
-            ElectroService.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
+            ElectroMoves.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
             ForceFieldService.forget(player); RadiationService.stopAll(player);
             HydroService.forget(player);
             targets.forEach(LivingEntity::discard);
@@ -185,7 +188,7 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.ELECTROKINESIS_ID);
         lane.ready(() -> { try {
             LivingEntity target = lane.target(62);
-            ElectroService.chainLightning(lane.player, 1);
+            ElectroMoves.press(lane.player, ElectroMoves.Move.CHAIN, Press.SPRINT);
             // The leader reaches it on LEADER_TICKS; the hit lands with the return stroke.
             lane.later(com.jayptucker.heroesevolved.electro.ElectroGeometry.LEADER_TICKS + 1, () ->
                     h.assertTrue(target.getHealth() < target.getMaxHealth(), "Chain Lightning can acquire its first target at 62 blocks"));
@@ -197,10 +200,10 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.ELECTROKINESIS_ID);
         LivingEntity target = lane.target(61);
         lane.ready(() -> { try {
-            h.assertTrue(ElectroService.ballLightning(lane.player, 1), "Ball Lightning launches");
-            lane.later(122, () -> {
-                h.assertTrue(target.getHealth() < target.getMaxHealth(), "The orb reaches and hurts the distant enemy");
-                h.assertTrue(!ElectroService.hasOrb(lane.player), "The orb ends after impact or its distance budget");
+            h.assertTrue(ElectroMoves.press(lane.player, ElectroMoves.Move.BALL, Press.TAP), "Ball Lightning launches");
+            lane.later(132, () -> {
+                h.assertTrue(target.getHealth() < target.getMaxHealth(), "The knot reaches and stings the distant enemy");
+                h.assertTrue(Casts.running(lane.player, Knots.Knot.class) == null, "The knot ends with its distance budget");
             });
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
@@ -233,7 +236,7 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.VIBE_ID);
         LivingEntity target = lane.target(45);
         lane.ready(() -> { try {
-            h.assertTrue(VibeService.blast(lane.context(), VibeService.Blast.PALM), "Vibe Blast starts");
+            h.assertTrue(VibeService.ring(lane.player, 5, com.jayptucker.heroesevolved.vibe.Beats.moment(lane.player)), "Vibe Blast starts");
             lane.later(30, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The travelling palm blast reaches 45 blocks"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
@@ -248,7 +251,7 @@ public final class ProjectileRangeGameTests {
             h.assertTrue(com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(.5) == 1
                     && com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(48) == 20 && flight >= 9,
                     "A ring takes a tick at arm's length and a second at the blast's full reach");
-            h.assertTrue(VibeService.stream(lane.context()), "The held blast starts");
+            h.assertTrue(VibeService.stream(lane.player, 5), "The held blast starts");
             h.runAfterDelay(VibeService.STREAM_GATHER + flight - 3, () -> {
                 if (target.getHealth() < target.getMaxHealth()) {
                     lane.close();

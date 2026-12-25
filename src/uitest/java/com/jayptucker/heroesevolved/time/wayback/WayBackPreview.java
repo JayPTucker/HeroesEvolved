@@ -988,9 +988,36 @@ public final class WayBackPreview {
         return out;
     }
 
+    private static long leapt;
+
+    /** The short run (-PwayBackOnly=roof): Sylar goes up onto the roofs as lightning, twice, from across the avenue. */
+    private static List<Step> roofs() {
+        List<Step> out = new ArrayList<>(List.of(
+                act(() -> staged && blocker() == null, 40, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(true);
+                    String refused = WayBack.begin(p, true);
+                    check(refused == null, "the console starts the trip (" + refused + ")");
+                }), null),
+                act(() -> stage(WayBack.Stage.THERE), 30, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(false);
+                    while (!WayBack.next(p.getServer()).startsWith("The moment is already")) { }
+                }), null),
+                act(FrozenCityFight::running, 20, onServer(p -> check(FrozenCityFight.nextPhase().startsWith("Sylar goes to phase 2"), "the console takes him down the avenue")), null),
+                act(() -> FrozenCityFight.phase() == 2, 30, onServer(p -> FrozenCityFight.pause(true)), null)));
+        for (int take = 0; take < 2; take++) {
+            int side = take == 0 ? 1 : -1;
+            out.add(act(NEXT, 10, mc -> { Vec3 s = sylarAt(); clearView(mc, s.add(0, 7, 0), s.add(side * 5, 2.4, 19), s.add(side * -5, 2.4, 19), s.add(side * 5, 2.4, -19), s.add(side * -5, 2.4, -19)); }, null));
+            out.add(act(NEXT, 0, mc -> { leapt = Long.MAX_VALUE; server(mc, p -> { check(FrozenCityFight.castNow("roof").startsWith("Sylar winds up"), "the console casts the leap"); leapt = p.level().getGameTime(); }); }, null));
+            for (int t : new int[] {8, 16, 20, 23, 26, 29, 32, 36, 44}) out.add(at(() -> mc().level.getGameTime() >= leapt + t, 0, "r" + (take + 1) + "-" + String.format("%02d", t)));
+            out.add(act(NEXT, 30, onServer(p -> { FrozenCityFight.staggerNow(); FrozenCityFight.pause(true); }), null));
+        }
+        return out;
+    }
+
     private static final List<Step> STEPS = switch (System.getProperty("heroes.preview.timetrip.only", "")) {
         case "sword" -> sword();
         case "throw" -> thrown();
+        case "roof" -> roofs();
         default -> FULL;
     };
     private static final int PHOTOS = (int) STEPS.stream().filter(s -> s.shot() != null).count();
