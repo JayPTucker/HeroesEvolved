@@ -183,6 +183,7 @@ public final class Fugitive extends Party {
         if (id.contains("overgrowth")) return "I leaned on a fence post, and it put out leaves";
         if (id.contains("entropy")) return "I shook a man's hand, and his watch fell to bits on the floor";
         if (id.contains("duplication")) return "I came home from the mill, and I was already sat at the table";
+        if (id.contains("mirage")) return "they were coming up the lane, and I wished there was a wall there, and they walked round it";
         return "something woke up in me that I can't explain";
     }
 

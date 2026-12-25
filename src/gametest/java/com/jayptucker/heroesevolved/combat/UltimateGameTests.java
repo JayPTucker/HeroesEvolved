@@ -60,7 +60,8 @@ public final class UltimateGameTests {
             "shade",
             "overgrowth",
             "entropy",
-            "duplication");
+            "duplication",
+            "mirage");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");
@@ -73,7 +74,8 @@ public final class UltimateGameTests {
     private static final Set<String> SWEEPS = Set.of("aurora_iron_tide", "sunborn_sunspear",
             "heavyweight_big_swing",
             "shade_falls_first",
-            "entropy_everything_goes");
+            "entropy_everything_goes",
+            "mirage_nothing_under_them");
 
     private static final float FOE_HEALTH = 200;
 

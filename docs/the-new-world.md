@@ -245,7 +245,7 @@ Everyone lands with no power. What happens next depends on what you had.
 **Which one.** Four go out before the rest, each to somebody different: [Worldwalking](worldwalking.md) to whoever had
 Space-Time, then [Redshift](redshift.md), then [Aurora](aurora.md) and [Sunborn](sunborn.md). Which of you gets which of
 those three is chance, but they go out in that order: two of you with no Space-Time player get Redshift and Aurora. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
-[Overgrowth](overgrowth.md), [Entropy](entropy.md) and [Duplication](duplication.md), and nobody gets one somebody else has until all of them are taken.
+[Overgrowth](overgrowth.md), [Entropy](entropy.md), [Duplication](duplication.md) and [Mirage](mirage.md), and nobody gets one somebody else has until all of them are taken.
 Whoever runs the server can also [decide beforehand](admin-menu.md#who-gets-which-new-power) who gets what. By chance,
 you're never given one too close to what you had:
 
@@ -254,13 +254,14 @@ you're never given one too close to what you had:
 | Superspeed | Redshift, unless there is nobody else to have it |
 | Geokinesis | Heavyweight, Overgrowth |
 | Regeneration | Overgrowth |
-| Invisibility | Shade |
+| Invisibility | Shade, Mirage |
 | Space-Time | Duplication |
+| Telepathy, Shapeshifting | Mirage |
 
 **When it wakes.**
 
 - **In danger.** The first time you're about to lose a fight here, or a creeper or TNT is about to finish you, it wakes and
-  ends the danger its own way. [Heavyweight, Shade, Overgrowth, Entropy and Duplication](power-intros.md#the-new-worlds-powers) have a scene
+  ends the danger its own way. [Heavyweight, Shade, Overgrowth, Entropy, Duplication and Mirage](power-intros.md#the-new-worlds-powers) have a scene
   of their own each. Aurora, Sunborn, Heavyweight and Overgrowth also wake for a friend beside you.
 - **By itself.** If nothing has woken it by the first dawn after a whole night here, it wakes as the sun comes up, once
   you're standing still.

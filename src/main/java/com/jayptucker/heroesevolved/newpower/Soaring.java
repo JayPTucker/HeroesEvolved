@@ -115,6 +115,8 @@ public final class Soaring {
 
     public static boolean toggle(ServerPlayer p) {
         if (ride(p) != null) { stop(p, true); return true; }
+        // A Mirage has no way of flying: they were somewhere else all along.
+        if (NewPowers.wields(p, NewPowers.MIRAGE)) return com.jayptucker.heroesevolved.mirage.HereAllAlong.go(p);
         Kind kind = kind(p);
         // No wings: one of them throws the other up instead.
         if (kind == null) return com.jayptucker.heroesevolved.duplication.GettingAround.legUp(p);

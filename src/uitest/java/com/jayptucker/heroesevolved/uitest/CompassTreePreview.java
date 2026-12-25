@@ -45,7 +45,9 @@ public final class CompassTreePreview {
             {"entropy", 1, 3, 0, "rust_runs", 0, 0}, {"entropy", 12, 3, 9, "scrap", 45, 60}, {"entropy", 22, 3, 20, "ashfall", 30, 35}, {"entropy", 30, 3, 33, "even_gold", 0, 0},
             {"entropy", 30, 2, 33, "handful", 0, 0}, {"entropy", 30, 4, 33, "undercut", 0, 0}, {"entropy", 16, 4, 12, "taken_apart", 52, 70},
             {"duplication", 1, 3, 0, "light_work", 0, 0}, {"duplication", 12, 3, 9, "heave", 45, 60}, {"duplication", 22, 3, 20, "everybody_now", 30, 35}, {"duplication", 30, 3, 33, "all_there", 0, 0},
-            {"duplication", 30, 2, 33, "doubling", 0, 0}, {"duplication", 30, 4, 33, "fresh_legs", 0, 0}, {"duplication", 16, 4, 12, "clap", 52, 70}};
+            {"duplication", 30, 2, 33, "doubling", 0, 0}, {"duplication", 30, 4, 33, "fresh_legs", 0, 0}, {"duplication", 16, 4, 12, "clap", 52, 70},
+            {"mirage", 1, 3, 0, "first_impression", 0, 0}, {"mirage", 12, 3, 9, "wolf_pack", 45, 60}, {"mirage", 22, 3, 20, "true_to_life", 30, 35}, {"mirage", 30, 3, 33, "everybody_knows", 0, 0},
+            {"mirage", 30, 2, 33, "fata_morgana", 0, 0}, {"mirage", 30, 4, 33, "straight_face", 0, 0}, {"mirage", 16, 4, 12, "red_handed", 52, 70}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
     private static final int FRAMES = 70;
     /** {@code -Pevery}: every power's Build page, old and new, at the window sizes and GUI scales players use. */
