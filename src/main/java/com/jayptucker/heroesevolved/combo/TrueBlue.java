@@ -170,8 +170,17 @@ public final class TrueBlue {
 
     /** Whether these two could take hands now, {@code slack} further apart than it takes. */
     private static boolean could(ServerPlayer a, ServerPlayer b, double slack) {
-        return PowerCombos.partners(a, b) && a.distanceToSqr(b) <= (NEAR + slack) * (NEAR + slack) && PowerCombos.ready(a) && PowerCombos.ready(b)
+        return joined(a, b) && a.distanceToSqr(b) <= (NEAR + slack) * (NEAR + slack) && PowerCombos.ready(a) && PowerCombos.ready(b)
                 && match(a, b) != null && a.hasLineOfSight(b);
+    }
+
+    /**
+     * Whether these two may do it with each other: a combo's own rule, or the story asking it of them both. The walls and the
+     * Navigator's hold are everybody's, and only this opens them: four with PvP on and no team between them were told
+     * to press the key there, and it did nothing and said nothing (December 25, 2026).
+     */
+    private static boolean joined(ServerPlayer a, ServerPlayer b) {
+        return PowerCombos.partners(a, b) || com.jayptucker.heroesevolved.reborn.ColdRoom.asks(a) && com.jayptucker.heroesevolved.reborn.ColdRoom.asks(b);
     }
 
     /** The nearest who could take this player's hand, or null. */

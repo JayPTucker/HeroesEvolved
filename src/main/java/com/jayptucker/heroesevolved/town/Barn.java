@@ -195,8 +195,8 @@ public final class Barn {
         VillageTickets.hold(world, door.relative(d.barn.facing(), 16), KEY, 7);
         VillageTickets.hold(world, new BlockPos((int) Mth.lerp(near, lamp.getX(), door.getX()), lamp.getY(), (int) Mth.lerp(near, lamp.getZ(), door.getZ())), KEY + ":way", 5);
         BoundingBox land = land(d.barn);
-        for (int x = land.minX() >> 4; x <= land.maxX() >> 4; x++) for (int z = land.minZ() >> 4; z <= land.maxZ() >> 4; z++) if (!world.hasChunk(x, z)) return;
-        for (long c : round(d.barn)) if (!world.hasChunk(ChunkPos.getX(c), ChunkPos.getZ(c))) return;
+        for (int x = land.minX() >> 4; x <= land.maxX() >> 4; x++) for (int z = land.minZ() >> 4; z <= land.maxZ() >> 4; z++) if (!VillageTickets.there(world, x, z)) return;
+        for (long c : round(d.barn)) if (!VillageTickets.there(world, ChunkPos.getX(c), ChunkPos.getZ(c))) return;
         raise(world, d.barn);
         d.barnUp = true;
         d.setDirty();

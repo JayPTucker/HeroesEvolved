@@ -50,6 +50,8 @@ public final class Dialogue {
     public static final int CONTINUE = -1, SKIP = -2;
     /** How far apart the two can drift before the conversation breaks off. */
     static final double REACH = 10;
+    /** Somebody a scene began it with from further off than that may go this much further, and no more. */
+    static final double DRIFT = 4;
 
     private static final Map<UUID, Talk> TALKS = new LinkedHashMap<>();
     private static int nextId = 1;
@@ -223,6 +225,8 @@ public final class Dialogue {
         boolean abandoned;
         /** Ended because everybody still in it was taken out of it: logged out, died, drifted off, knocked flat, or its speaker went. */
         boolean lost;
+        /** How far from its speaker somebody can drift before they are out of it. */
+        double reach = REACH;
         /** Puts the story back so the conversation can be started again, once abandoned; false if it has moved on. */
         java.util.function.BooleanSupplier again;
         /** The last chat line about who left or ended it (tests read it). */
@@ -349,6 +353,8 @@ public final class Dialogue {
             TALKS.put(viewer.getUUID(), talk);
         }
         talk.grouped = talk.viewers.size() > 1;
+        // Whoever it begins with hears it from where they stand: a scene may leave them further off than anybody else is let drift.
+        for (ServerPlayer viewer : talk.viewers) if (viewer.level() == anchor.level()) talk.reach = Math.max(talk.reach, viewer.distanceTo(anchor) + DRIFT);
         // Who leads goes out before the first page, so the box knows from its first frame.
         sync(talk, null);
         talk.queue.addAll(script.pages);
@@ -624,7 +630,7 @@ public final class Dialogue {
             List<ServerPlayer> gone = new ArrayList<>();
             for (ServerPlayer p : talk.viewers) {
                 boolean apart = p.isRemoved() || p.hasDisconnected() || !p.isAlive()
-                        || !passing && (s.level() != p.level() || p.distanceToSqr(s) > REACH * REACH);
+                        || !passing && (s.level() != p.level() || p.distanceToSqr(s) > talk.reach * talk.reach);
                 // Knocked flat (the wave), darted, or picked up: they're out of it. (Somebody on a bench is only sitting down.)
                 boolean down = p.getForcedPose() == Pose.SLEEPING || p.isSleeping()
                         || p.getVehicle() != null && p.getVehicle() != s && !(p.getVehicle() instanceof com.jayptucker.heroesevolved.reborn.Prop.Seat);

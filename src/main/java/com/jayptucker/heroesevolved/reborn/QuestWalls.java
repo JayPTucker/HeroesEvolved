@@ -48,7 +48,7 @@ public final class QuestWalls {
         // (From on top of her, or inside her: off her bow, where her door is.)
         @Override public Vec3 doorstep(ServerPlayer p) { Run run = run(); return KeepOut.outside(run.level, Ship.hull(run), p.position(), run.world(0, 0, FreighterGeometry.WIDTH / 2.0), Ship.KEEP + 2); }
     };
-    public static final Wall NOONDAY = new Wall("wall:noonday", Team.Quest.NOONDAY, Beat.NOONDAY, FieldGeometry.NOONDAY_SKINS, 0xFFB45A) {
+    public static final Wall NOONDAY = new Wall("wall:noonday", Team.Quest.NOONDAY, Beat.HALL, FieldGeometry.NOONDAY_SKINS, 0xFFB45A) {
         @Override public @Nullable ServerLevel level(MinecraftServer server) { return NewWorld.world(server); }
         @Override public @Nullable Shape shape(MinecraftServer server) {
             if (!NoonTower.kept(server)) return null;
@@ -71,7 +71,11 @@ public final class QuestWalls {
     public abstract static class Wall implements StoryField.Place {
         private final String flag;
         private final Team.Quest quest;
-        /** From this beat on somebody has been inside it, so it has been torn whatever the flag says (a world older than the wall). */
+        /**
+         * From this beat on somebody has been inside it, so it has been torn whatever the flag says (a world older than the wall). Never a beat
+         * that begins outside it: telling Guynorman where she is begins "On the way to Noonday", and that once let everyone who did
+         * as they were asked walk in without True Blue.
+         */
         private final Beat inside;
         private final int skins, colour;
 

@@ -309,6 +309,28 @@ public final class DialogueGameTests {
         });
     }
 
+    /** A scene may begin one with somebody well back from who is speaking: they hear all of it, unless they walk off from there. */
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead", timeoutTicks = 40)
+    public static void whoeverItBeginsWithHearsItFromWhereTheyStand(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben"), c = player(h, 1.5, "Cai");
+        ServerPlayer[] all = {a, b, c};
+        Dialogue.Talk[] talk = new Dialogue.Talk[1];
+        guarded(h, s, all, () -> {
+            for (ServerPlayer p : List.of(b, c)) p.setPos(p.position().add(0, 0, Dialogue.REACH + 5));
+            talk[0] = Dialogue.group(a, List.of(b, c), s, Component.literal("Speaker"), 0, script(), null);
+        });
+        h.runAfterDelay(4, () -> guarded(h, s, all, () -> {
+            h.assertTrue(talk[0].viewers.size() == 3 && !a.heardAny(), "Nobody drops out for standing where the scene put them: " + talk[0].viewers + a.said());
+            c.setPos(c.position().add(0, 0, Dialogue.DRIFT + 3));
+        }));
+        h.runAfterDelay(8, () -> guarded(h, s, all, () -> h.assertTrue(talk[0].viewers.equals(List.of(a, b)) && !talk[0].over(), "Whoever walks off from there is out of it: " + talk[0].viewers)));
+        h.runAfterDelay(9, () -> {
+            cleanup(h, s, all);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "dialogue.lead")
     public static void aloneLeavingJustEndsIt(GameTestHelper h) {
         Entity s = speaker(h);

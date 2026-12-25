@@ -25,6 +25,7 @@ import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
 import com.jayptucker.heroesevolved.turning.TurningData;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
@@ -155,6 +156,11 @@ public final class AdminJumpGameTests {
         h.assertTrue(AdminJump.leaving(), "Nothing of the chapter begins round them before they are there");
         int[] at = {0};
         h.onEachTick(() -> {
+            // (A test's ticks don't wait for each other, so what it waits minutes for on a server, the land they come down on, is made at once.)
+            for (ServerPlayer p : four) {
+                BlockPos landing = com.jayptucker.heroesevolved.newworld.LandingAhead.spot(p.getUUID());
+                if (landing != null) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) NewWorld.world(server).getChunk((landing.getX() >> 4) + x, (landing.getZ() >> 4) + z);
+            }
             if (at[0] == 2 || AdminJump.busy()) return;
             try {
                 h.assertTrue(AdminJump.last().startsWith("There: ") && !AdminJump.leaving(), said + " " + AdminJump.last());

@@ -42,6 +42,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -249,6 +250,16 @@ public final class Shops {
         // The garage deals in this world's ores too: what it gives for each is this town's own price.
         if (trade == Trade.GARAGE) goods.addAll(OreTrade.offers(level, v.bell()));
         who.setOffers(goods);
+    }
+
+    /**
+     * A keeper whose shelves were never filled has nothing, rather than nothing said: asked for goods they haven't got, even to save them,
+     * Minecraft makes up an ordinary villager's, and for a post office's keeper that is a sea chart, which looks for a monument through a
+     * hundred regions while the server waits. (Empty shelves aren't saved, so what the drawing says of them is lost, and this says it again.)
+     */
+    @SubscribeEvent
+    public static void joined(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof Villager who && trade(who) != null && !who.getPersistentData().contains(STOCKED)) who.setOffers(new MerchantOffers());
     }
 
     /** {@code p} looks at what {@code who} has. A friend of the town pays less. */

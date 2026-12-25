@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.turning.Turning;
+import net.minecraft.Util;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,17 @@ public final class Noonday {
         none = site == null;
         return site;
     }
+
+    /** Looks for it now, the first town just chosen ({@link FirstTown#ready}): the answer is kept, so nobody waits for it later. */
+    public static void look(MinecraftServer server) {
+        forget();
+        long began = Util.getMillis();
+        site(server);
+        HeroesEvolved.LOGGER.info("The story's Noonday is {}, found in {} ms", site == null ? "nowhere near" : "at " + site.origin().toShortString(), Util.getMillis() - began);
+    }
+    /** Whether asking where it is takes no looking (tests). */
+    public static boolean known() { return site != null || none; }
+
     /** The middle of its tower, where the tracker's needle ends. */
     static @Nullable GlobalPos tower(MinecraftServer server) {
         OutpostStructure.Site s = site(server);
@@ -39,7 +51,7 @@ public final class Noonday {
     }
 
     /** For tests, and for a world that has just been changed under it. */
-    static void forget() { site = null; none = false; }
+    public static void forget() { site = null; none = false; }
     /** For tests: the story means this one. */
     static void stands(OutpostStructure.Site at) { site = at; none = false; }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { forget(); }

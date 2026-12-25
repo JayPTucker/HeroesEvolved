@@ -121,10 +121,7 @@ public final class FreighterPreview {
     }
     private static void act(int wait, EndbornEntity.Act act) { server(wait, p -> MODELS.forEach(e -> e.act(act))); }
     private static void clearModels() { server(0, p -> { MODELS.forEach(net.minecraft.world.entity.Entity::discard); MODELS.clear(); }); then(3, () -> {}); }
-    /** For the story's own photographs of her ({@code reborn/ShipStage}): everything before {@code room} won, and who keeps the last. */
-    public static void won(Run at, int room) { while (at.open() < room) at.won(); }
-    public static NavigatorEntity keeper(Run at) { return at.fight() instanceof Freighter.AfterHold a ? a.keeper : null; }
-    private static NavigatorEntity keeper() { return run.fight() instanceof Freighter.AfterHold a ? a.keeper : null; }
+    private static NavigatorEntity keeper() { return FreighterRooms.keeper(run); }
 
     // ------------------------------------------------------------------ the scenes
 

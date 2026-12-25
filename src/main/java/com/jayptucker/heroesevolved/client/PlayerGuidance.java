@@ -66,7 +66,9 @@ public final class PlayerGuidance {
                 && !com.jayptucker.heroesevolved.gui.TimeIntroCaption.recent()
                 && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null
                 // A note that time holds you takes the top of the screen; a field note waits, its time with it.
-                && !TimeHeldClient.showing() && !com.jayptucker.heroesevolved.client.SpentClient.showing();
+                && !TimeHeldClient.showing() && !com.jayptucker.heroesevolved.client.SpentClient.showing()
+                // It waits for a line said to them in passing too, which on a small screen would lie half behind it.
+                && !com.jayptucker.heroesevolved.gui.screen.DialogueScreen.passingUp();
     }
 
     /** Whether a note is on screen now (for previews). */
@@ -187,7 +189,7 @@ public final class PlayerGuidance {
         int width = Math.min(240, g.guiWidth() - 16), x = g.guiWidth() - width - 8, y = 8;
         // (Its key is nobody else's, so it is no part of the Guide's own words.)
         var lines = mc.font.split(hint == Hint.TOTALITY ? net.minecraft.network.chat.Component.translatable(hint.key(), GuideScreen.key(com.jayptucker.heroesevolved.input.ModKeyMappings.TOTALITY))
-                : GuideScreen.text(hint.key()), width - 18);
+                : GuideScreen.text(hint.key(mc.level != null && com.jayptucker.heroesevolved.newworld.NewWorld.is(mc.level))), width - 18);
         // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
         var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
         int height = 34 + (lines.size() + footer.size()) * 10;

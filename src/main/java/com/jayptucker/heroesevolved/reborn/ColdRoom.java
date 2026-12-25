@@ -263,8 +263,13 @@ public final class ColdRoom {
     public static boolean teaches(ServerPlayer p) {
         MinecraftServer server = p.server;
         if (server == null || !Reborn.on(server)) return false;
+        return asks(p) || Reborn.from(server, Beat.GLASS) && Reborn.did(p, Deed.NAVIGATOR);
+    }
+    /** Whether the story asks it of {@code p} where they stand: a wall only that tears is in the way, or she is on them in her hold. */
+    public static boolean asks(ServerPlayer p) {
+        MinecraftServer server = p.server;
+        if (server == null || !Reborn.on(server)) return false;
         if (QuestWalls.teaches(p)) return true;
-        if (Reborn.from(server, Beat.GLASS)) return Reborn.did(p, Deed.NAVIGATOR);
         if (!Reborn.at(server, Beat.ABOARD) || scene != null || !taken(server)) return false;
         Run run = Dungeons.run(Freighter.NAME);
         return run != null && run.level == p.level() && run.room(p.position()) == FreighterGeometry.AFTER;

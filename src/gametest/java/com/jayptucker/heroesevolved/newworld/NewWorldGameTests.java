@@ -33,6 +33,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -783,6 +784,50 @@ public final class NewWorldGameTests {
         h.succeed();
     }
 
+    /**
+     * The console sends somebody across once the land they come down on is there, and the server goes on meanwhile. Made as the button was
+     * pressed, it stopped a server for 54 seconds, and all four on it were timed out (the Chapter One check, December 25, 2026).
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_sent", timeoutTicks = 1400)
+    public static void theConsoleMakesTheLandBeforeItSendsAnybody(GameTestHelper h) {
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        String said = NewWorldAdmin.cross(p);
+        boolean waited = !NewWorld.crossed(p);
+        BlockPos at = LandingAhead.spot(p.getUUID());
+        h.assertTrue(waited == said.contains("as soon as"), "It says so if they have to wait: " + said);
+        h.assertTrue(!waited || at == null || !LandingAhead.there(world(h), at), "And they only wait for land that isn't there");
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(NewWorld.crossed(p), "They cross by themselves"))
+                .thenExecute(() -> {
+                    try {
+                        h.assertTrue(NewWorld.is(p.level()) && Landfall.falling(p), "And are falling into the new world: " + p.position());
+                        h.assertTrue(NewWorldAdmin.cross(p).contains("already crossed"), "Once is enough");
+                    } finally { Landfall.end(p); clean(h); EndBattleGameTests.clean(h); }
+                })
+                .thenSucceed();
+    }
+
+    /** Land somebody holds is there once it is made, not from the moment they hold it: whoever read a block of it before stopped the server. */
+    @GameTest(template = "rewind_empty", batch = "newworld_there", timeoutTicks = 1200)
+    public static void landIsThereOnlyOnceItIsMade(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO).offset(31_000, 0, 17_000);
+        int x = at.getX() >> 4, z = at.getZ() >> 4;
+        VillageTickets.hold(level, at, "test:there", VillageTickets.SPOT);
+        h.assertTrue(!VillageTickets.there(level, x, z), "Held and not made");
+        boolean[] early = {false};
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    early[0] |= level.hasChunk(x, z) && !VillageTickets.there(level, x, z);
+                    h.assertTrue(VillageTickets.there(level, at.offset(-16, 0, -16), at.offset(16, 0, 16)), "Then made");
+                })
+                .thenExecute(() -> {
+                    com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("The game said it had land that wasn't made: {}", early[0]);
+                    VillageTickets.release("test:there");
+                })
+                .thenSucceed();
+    }
+
     /** A piece of the End leaves a heap of End stone round a heart of Aerolite ore. */
     @GameTest(template = "rewind_empty", batch = "newworld_piece", timeoutTicks = 200)
     public static void aPieceOfTheEndLeavesAeroliteOre(GameTestHelper h) {
@@ -870,9 +915,18 @@ public final class NewWorldGameTests {
             h.assertTrue(BlackHole.held(p) && p.isSpectator(), "Held");
             BlackHole.tick(server);
             h.assertTrue(BlackHole.held(p), "Held while their films play");
+            // What they stood on last, a long way from anything that is made here: asked for in the new world, it stopped the server for a minute.
+            p.mainSupportingBlockPos = Optional.of(new BlockPos(20000, 64, 20000));
             BlackHole.ready(p);
             BlackHole.tick(server);
+            BlockPos landing = LandingAhead.spot(p.getUUID());
+            if (BlackHole.held(p)) {
+                h.assertTrue(landing != null && !LandingAhead.there(world(h), landing), "Their films over, only land that isn't made yet keeps them");
+                for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) world(h).getChunk((landing.getX() >> 4) + x, (landing.getZ() >> 4) + z);
+                BlackHole.tick(server);
+            }
             h.assertTrue(!BlackHole.held(p) && NewWorld.crossed(p) && NewWorld.is(p.level()), "Their films over, they cross");
+            h.assertTrue(p.mainSupportingBlockPos.isEmpty(), "And stand on nothing in it yet");
             h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Landfall.falling(p), "Falling, in the mode they had");
             h.assertTrue("admin".equals(NewWorldData.get(server).crossed(p.getUUID()).how()), "The record says how they went in");
         } finally {

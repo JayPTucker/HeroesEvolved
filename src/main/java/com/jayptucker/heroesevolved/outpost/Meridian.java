@@ -93,9 +93,9 @@ public final class Meridian {
         for (MeridianGuard g : near) if (g.getTarget() == null) g.setTarget(p);
     }
 
-    /** Whether they leave {@code p} alone: the Director wants them to himself, or the flare is turned and there is nothing left to guard. */
+    /** Whether they leave {@code p} alone: the Director wants them to himself, he has been beaten in the story, or the flare is turned and there is nothing left to guard. */
     private static boolean quiet(Player p) {
-        return com.jayptucker.heroesevolved.turning.NoonFight.truce(p) || com.jayptucker.heroesevolved.flare.FlareWatch.turned(p.getServer());
+        return com.jayptucker.heroesevolved.turning.NoonFight.truce(p) || com.jayptucker.heroesevolved.reborn.Yard.empty(p) || com.jayptucker.heroesevolved.flare.FlareWatch.turned(p.getServer());
     }
 
     /** {@code guards} are after {@code players}, with no warning and for as long as this is asked: the Director's, and whoever is sent to a mast ({@code turning}). */
