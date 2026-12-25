@@ -216,8 +216,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   two past the arena's edge, so where the arena ended on a chunk's edge (3 starts in 16) the phantom's chunk was held by nobody
   and it never ticked, though the block beside it did. It failed again the same day with "1.38": that phantom had
   drifted over the edge of its chunk and stopped there. **A few blocks past the arena is far enough:** a mob that never moved,
-  or stopped partway, has stopped ticking. It now holds that ground (`LoadedGround.hold`), and judges after 42 ticks, not 24, because 1 fall
-  in 48 was only 3.7 blocks down by then.
+  or stopped partway, has stopped ticking. It now holds that ground (`LoadedGround.hold`). It still failed 3 times in 1,320, reading
+  the height once, at the end: a pulled phantom can climb back out, and one left alone swoops 4 blocks down one time in five, so
+  that height proved little either way. It now asks for the pull itself, the most it fell in one tick. **Measure the same thing
+  without the cause, too,** before you pick a number that proves it.
   `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
   its target 38 blocks out: it spawned the target before its forced chunk existed. Waiting 240 ticks for the chunk
   instead still failed (December 2026, "loaded true"), for a test tick is a millisecond long and all 240 were over within
@@ -520,8 +522,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     and then: `atTheStabTheOwnerKneelsAndHolds...` failed one run in ten when his Throw took the kneeling holder off the
     ground ("Still for a moment, they kneel again"). Call `FrozenCityGameTests.quiet()` once his fight is on.
   - *Judging one random draw.* Where a falling town is torn is chance, and one fall in twenty leaves a corner nearly bare:
-    ask it of many draws from fixed seeds (`GreatBuildGameTests.tornAllOver`). A villager drops one in four of the walk
-    targets it is given, so wait until it runs rather than count a few tries (`aGreatMeteorCallsForHelpAndItsVillageRuns`).
+    ask it of many draws from fixed seeds (`GreatBuildGameTests.tornAllOver`).
 - **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
   every full run here passed):
   - *Two listeners on one event run in another order there.* `@EventBusSubscriber` classes of equal priority register in
