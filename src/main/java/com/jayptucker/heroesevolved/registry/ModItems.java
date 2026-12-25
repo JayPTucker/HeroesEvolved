@@ -252,6 +252,7 @@ public final class ModItems {
                         com.jayptucker.heroesevolved.helix.HelixItems.tab(output);
                         com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);
                         com.jayptucker.heroesevolved.aerolite.AeroliteItems.tab(output);
+                        com.jayptucker.heroesevolved.ore.OreItems.tab(output);
                         com.jayptucker.heroesevolved.capture.CaptureItems.tab(output);
                         output.accept(CENTRIFUGE.get());
                         output.accept(SYNTHESIS_STATION.get());
@@ -321,7 +322,11 @@ public final class ModItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(
                     net.minecraft.core.registries.Registries.JUKEBOX_SONG,
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "containment"))));
-    public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.registerSimpleItem("inheritance_core", new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.register("inheritance_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()) {
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            com.jayptucker.heroesevolved.ore.CoreItem.tell(com.jayptucker.heroesevolved.ore.Gift.INHERITANCE, lines);
+        }
+    });
     public static final DeferredItem<Item> ANCHOR_OF_RETURN = ITEMS.registerSimpleItem("anchor_of_return", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
     /** What the Director leaves: a lens on a staff that catches the sun and throws it (turning/NoonGlassItem). One each, for good. */
     public static final DeferredItem<com.jayptucker.heroesevolved.turning.NoonGlassItem> NOON_GLASS = ITEMS.register("noon_glass",
@@ -340,6 +345,7 @@ public final class ModItems {
         com.jayptucker.heroesevolved.hazard.SuitItems.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixItems.register(modEventBus);
         com.jayptucker.heroesevolved.aerolite.AeroliteItems.register(modEventBus);
+        com.jayptucker.heroesevolved.ore.OreItems.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixMachines.register(modEventBus);
         com.jayptucker.heroesevolved.capture.CaptureItems.register(modEventBus);
         TABS.register(modEventBus);

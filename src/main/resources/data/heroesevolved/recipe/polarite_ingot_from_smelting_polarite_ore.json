@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "heroesevolved:polarite_ore"
+  },
+  "result": {
+    "id": "heroesevolved:polarite_ingot"
+  },
+  "experience": 0.8,
+  "cookingtime": 200
+}

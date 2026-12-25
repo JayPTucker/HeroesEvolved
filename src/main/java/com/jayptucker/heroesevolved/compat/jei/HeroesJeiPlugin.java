@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.formula.CentrifugeMenu;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
 import com.jayptucker.heroesevolved.hazard.SuitPatterns;
+import com.jayptucker.heroesevolved.ore.OreItems;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.mojang.logging.LogUtils;
@@ -69,6 +70,12 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.AEROLITE_BLOCK.get(), "aerolite_block");
             info(registration, com.jayptucker.heroesevolved.aerolite.AeroliteItems.HELMET.get(), "aerolite_gear",
                     com.jayptucker.heroesevolved.aerolite.AeroliteItems.gear().stream().skip(1).map(item -> (ItemLike) item.get()).toArray(ItemLike[]::new));
+            info(registration, OreItems.POLARITE_ORE_ITEM.get(), "polarite", OreItems.RAW_POLARITE.get(), OreItems.POLARITE_INGOT.get(), OreItems.POLARITE_BLOCK_ITEM.get());
+            info(registration, OreItems.DAYGLASS_ORE_ITEM.get(), "dayglass", OreItems.DAYGLASS_SHARD.get(), OreItems.DAYLIGHT_LAMP_ITEM.get());
+            info(registration, OreItems.NIGHTGLASS_ORE_ITEM.get(), "nightglass", OreItems.NIGHTGLASS_SHARD.get());
+            info(registration, OreItems.BALLAST_ORE_ITEM.get(), "ballast", OreItems.RAW_BALLAST.get(), OreItems.BALLAST_INGOT.get(), OreItems.BALLAST_BLOCK_ITEM.get());
+            info(registration, OreItems.POLARITE_CORE.get(), "eclipse_cores", OreItems.DAYGLASS_CORE.get(), OreItems.NIGHTGLASS_CORE.get(), OreItems.BALLAST_CORE.get(),
+                    ModItems.INHERITANCE_CORE.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
             info(registration, ModItems.REPAIR_TICKET.get(), "repair_ticket", ModItems.BRASS_MOVEMENT.get());

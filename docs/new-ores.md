@@ -10,7 +10,7 @@ can, makes a set of armour, and makes a core for the Eclipse Chestplate. Aerolit
 | Ore | Ids | Where | Height | Tool |
 | --- | --- | --- | --- | --- |
 | **Polarite** | `polarite_ore`, `raw_polarite`, `polarite_ingot`, `polarite_block` | Inside mountains | Y 0 to 200, most round Y 90 | Iron pickaxe |
-| **Dayglass** | `dayglass_ore`, `dayglass_shard` | Desert sand, on and just under the surface. More of it forms once the flare's countdown is running | The surface | Iron shovel |
+| **Dayglass** | `dayglass_ore`, `dayglass_shard` | Desert sand, on and just under the surface. More of it forms in the flare's heat | The surface | Iron shovel |
 | **Nightglass** | `nightglass_ore`, `nightglass_shard` | The deepest caves. In any light it looks like plain deepslate: put your torch out and it shines | Y -64 to -24 | Iron pickaxe |
 | **Ballast** | `ballast_ore`, `raw_ballast`, `ballast_ingot`, `ballast_block` | The new world's Nether, in netherrack | Y 8 to 60 | Diamond pickaxe |
 

@@ -20,6 +20,13 @@
     "heroesevolved:meteor_deflector",
     "heroesevolved:aerolite_ore",
     "heroesevolved:aerolite_block",
-    "heroesevolved:girder"
+    "heroesevolved:girder",
+    "heroesevolved:polarite_ore",
+    "heroesevolved:nightglass_ore",
+    "heroesevolved:ballast_ore",
+    "heroesevolved:polarite_block",
+    "heroesevolved:ballast_block",
+    "heroesevolved:lead_block",
+    "heroesevolved:daylight_lamp"
   ]
 }

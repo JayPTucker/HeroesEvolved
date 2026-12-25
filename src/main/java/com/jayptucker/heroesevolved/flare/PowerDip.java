@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.flare;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.ore.Polarity;
 import com.jayptucker.heroesevolved.village.Shouts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -81,6 +82,9 @@ public final class PowerDip {
 
     public static boolean strike(ServerLevel level, BlockPos at, Kind kind) {
         List<BlockPos> lamps = find(level, at, FlareGeometry.BROWNOUT_RADIUS, s -> low(s) != null, LAMPS);
+        // A Block of Polarite holds its lamps up with the rest of what is round it.
+        List<BlockPos> steady = Polarity.steadying(level, at, FlareGeometry.BROWNOUT_RADIUS);
+        if (!steady.isEmpty()) lamps = lamps.stream().filter(pos -> !Polarity.steady(steady, pos)).toList();
         if (lamps.isEmpty() && !GridDisruption.powered(level, at, FlareGeometry.BROWNOUT_RADIUS)) return false;
         Dip dip = new Dip(level, at.immutable(), kind, lamps);
         DIPS.add(dip);

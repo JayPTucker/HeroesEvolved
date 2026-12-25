@@ -3,6 +3,8 @@
   "values": [
     "heroesevolved:helixite_block",
     "heroesevolved:eclipsed_helixite",
-    "heroesevolved:aerolite_block"
+    "heroesevolved:aerolite_block",
+    "heroesevolved:polarite_block",
+    "heroesevolved:ballast_block"
   ]
 }

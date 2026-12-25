@@ -121,6 +121,10 @@ final class JadeClient {
                 net.minecraft.world.level.block.state.BlockState wall = com.jayptucker.heroesevolved.client.ClientAgedBlocks.thin(at.getPosition());
                 if (wall != null) return client.blockAccessor().from(at).blockState(wall).build();
             }
+            // Nightglass with light on it is deepslate, to look at.
+            if (accessor instanceof BlockAccessor at && at.getBlock() == com.jayptucker.heroesevolved.ore.OreItems.NIGHTGLASS_ORE.get()
+                    && com.jayptucker.heroesevolved.client.ore.NightglassModel.lit(mc.level, at.getPosition(), at.getSide()))
+                return client.blockAccessor().from(at).blockState(net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState()).build();
             // A Mirage's lie is what it says it is to anybody it was told to, and "a lie" to its own side; a wall that isn't there names nothing.
             if (com.jayptucker.heroesevolved.client.ClientLies.any()) {
                 if (accessor instanceof BlockAccessor at && com.jayptucker.heroesevolved.client.ClientLies.shown(at.getPosition()) != null) return null;

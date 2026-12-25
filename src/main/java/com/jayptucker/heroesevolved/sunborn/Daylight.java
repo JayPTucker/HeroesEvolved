@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.newpower.Soaring;
 import com.jayptucker.heroesevolved.newpower.Techniques;
+import com.jayptucker.heroesevolved.ore.Sunglass;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,8 @@ public final class Daylight extends Reserve {
     public static final double FLIGHT_HOVER = .03, FLIGHT_STEP = .035;
     /** Ticks an open noon takes to fill an empty body, and how much slower the trickle anywhere is. */
     private static final double FILL = 260, TRICKLE = 2600;
+    /** How much of a clear noon a Daylight Lamp is worth to them. */
+    public static final double LAMP = .5;
 
     private record Sky(double light, boolean beacon, long at) {}
     private final Map<UUID, Sky> skies = new HashMap<>();
@@ -57,8 +60,13 @@ public final class Daylight extends Reserve {
         return sky;
     }
 
+    /** A Daylight Lamp near by is a low sun of its own (Dayglass), wherever and whenever they stand. */
     private static double read(ServerPlayer p) {
-        var level = p.serverLevel();
+        double sky = sky(p.serverLevel(), p);
+        return sky < LAMP && Sunglass.near(p.serverLevel(), p.blockPosition(), Sunglass.FEEDS) ? LAMP : sky;
+    }
+
+    private static double sky(net.minecraft.server.level.ServerLevel level, ServerPlayer p) {
         if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling() || !level.isDay()) return 0;
         BlockPos at = BlockPos.containing(p.getEyePosition());
         int seen = level.getBrightness(LightLayer.SKY, at);

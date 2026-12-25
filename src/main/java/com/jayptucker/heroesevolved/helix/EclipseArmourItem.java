@@ -1,8 +1,15 @@
 package com.jayptucker.heroesevolved.helix;
 
+import com.jayptucker.heroesevolved.ore.Gift;
+import com.jayptucker.heroesevolved.ore.Gifts;
+import com.jayptucker.heroesevolved.ore.OreItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
@@ -41,6 +48,19 @@ public class EclipseArmourItem extends ArmorItem {
                 percent(EclipseArmour.POWER_BONUS)).withStyle(ChatFormatting.GRAY));
         if (getType() == Type.CHESTPLATE)
             tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.star").withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (!Gifts.holdsCore(stack)) return;
+        Gift core = stack.get(OreItems.CORE.get());
+        if (core == null) tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.no_core").withStyle(ChatFormatting.DARK_GRAY));
+        else {
+            tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.core", core.core().getHoverName()).withStyle(s -> s.withColor(core.color)));
+            tooltip.add(Component.literal(" ").append(Component.translatable(core.key())).withStyle(charge > 0 ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    /** A core on the cursor, right-clicked on the chestplate, goes in ({@link Gifts#swap}); an empty cursor takes it out. */
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack held, Slot slot, ClickAction click, Player player, SlotAccess cursor) {
+        return click == ClickAction.SECONDARY && slot.allowModification(player) && Gifts.swap(stack, held, player, cursor);
     }
 
     private static String percent(float share) { return Math.round(share * 100) + "%"; }

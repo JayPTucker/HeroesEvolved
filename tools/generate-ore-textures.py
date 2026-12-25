@@ -1,5 +1,5 @@
 """Generate the textures of 2.0's four ores and what is made of them (docs/new-ores.md): Polarite, Dayglass, Nightglass and
-Ballast, their blocks, the Daylight Lamp, One-Way Glass, the magnet, the lining, the Counterweight Boots, the Eclipse
+Ballast, their blocks, the Daylight Lamp, One-Way Glass, the magnet, the Counterweight Boots, the Eclipse
 cores, and the Block of Lead. Standard library only.
 
 Run: py -3 tools/generate-ore-textures.py [sheet.png]   (the sheet needs Pillow: every texture enlarged, for looking at)
@@ -215,6 +215,28 @@ def one_way_glass():
     png(tex / "block/one_way_glass_clear.png", frame)
 
 
+def glass_blocks():
+    """Nine shards fused in one pane. Dayglass: warm, seen through, rays in it. Nightglass: a window on nothing, one star."""
+    rng = random.Random(36)
+    day, night = canvas(), canvas()
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            lit = (x == 0 or y == 0) and not (x == 15 or y == 15)
+            ray = max(0, 1 - abs((x - y) + 3) / 2.2) * .8 + max(0, 1 - abs((x - y) - 6) / 1.4) * .5
+            c = lerp(DAYGLASS[1], DAYGLASS[2], .35 + .3 * rng.random())
+            c = lerp(c, DAYGLASS[3], min(1, ray))
+            put(day, x, y, DAYGLASS[3 if lit else 0] if edge == 0 else DAYGLASS[2 if lit or x + y < 14 else 1] if edge == 1 else c, 255 if edge == 0 else 205 if edge == 1 else 118 + int(70 * min(1, ray)))
+            c = lerp(NIGHTGLASS[0], NIGHTGLASS[1], .2 * rng.random() + max(0, 1 - abs((x + y) - 12) / 3) * .45)
+            put(night, x, y, NIGHTGLASS[2] if edge == 0 and lit else NIGHTGLASS[0] if edge == 0 else lerp(c, (6, 4, 18), .35), 255 if edge == 0 else 214)
+    for x, y in ((10, 5), (9, 5), (11, 5), (10, 4), (10, 6)):
+        put(night, x, y, NIGHTGLASS[3 if (x, y) == (10, 5) else 2], 255)
+    for x, y in ((4, 11), (5, 3), (12, 12)):
+        put(night, x, y, NIGHTGLASS[2], 255)
+    png(tex / "block/dayglass_block.png", day)
+    png(tex / "block/nightglass_block.png", night)
+
+
 # ---------------------------------------------------------------- items
 
 def rock(path, palette, seed, poles=False):
@@ -308,25 +330,6 @@ def magnet(path, on):
     png(path, px)
 
 
-def lining():
-    """A folded cloth of it, dark as a hole, with its hem catching what light there is."""
-    px = canvas()
-    for y in range(3, 14):
-        for x in range(2, 14):
-            if (x, y) in ((2, 3), (13, 3), (2, 13), (13, 13)):
-                continue
-            fold = (x + (y // 4)) % 4
-            c = lerp(NIGHTGLASS[0], (8, 6, 20), .5) if fold else NIGHTGLASS[0]
-            if y in (3, 7, 11):
-                c = NIGHTGLASS[1]
-            if y in (4, 8, 12) and fold == 1:
-                c = NIGHTGLASS[2]
-            put(px, x, y, c)
-    for x, y in ((4, 5), (10, 9), (7, 12), (11, 5)):
-        put(px, x, y, NIGHTGLASS[3])
-    png(tex / "item/nightglass_lining.png", outline(px, (4, 3, 12)))
-
-
 def core(path, palette, seed):
     """An Eclipse core: a bead of the ore in a ring of corona gold, four prongs holding it."""
     rng = random.Random(seed)
@@ -405,7 +408,7 @@ def worn_boots():
 
 def main():
     ores()
-    polarite_block(); ballast_block(); lead_block(); daylight_lamp(); one_way_glass()
+    polarite_block(); ballast_block(); lead_block(); daylight_lamp(); one_way_glass(); glass_blocks()
     rock(tex / "item/raw_polarite.png", POLARITE, 5, True)
     rock(tex / "item/raw_ballast.png", BALLAST, 8)
     ingot(tex / "item/polarite_ingot.png", POLARITE, True)
@@ -414,8 +417,7 @@ def main():
     shard(tex / "item/nightglass_shard.png", NIGHTGLASS, 2)
     magnet(tex / "item/polarite_magnet.png", False)
     magnet(tex / "item/polarite_magnet_on.png", True)
-    lining()
-    for i, (name, palette) in enumerate((("polarite", [NORTH[0], POLARITE[1], POLARITE[2], SOUTH[2]]), ("dayglass", DAYGLASS), ("ballast", BALLAST), ("aerolite", AEROLITE))):
+    for i, (name, palette) in enumerate((("polarite", [NORTH[0], POLARITE[1], POLARITE[2], SOUTH[2]]), ("dayglass", DAYGLASS), ("ballast", BALLAST), ("nightglass", NIGHTGLASS))):
         core(tex / f"item/{name}_core.png", palette, 50 + i)
     boots(); worn_boots()
     if len(sys.argv) > 1:
