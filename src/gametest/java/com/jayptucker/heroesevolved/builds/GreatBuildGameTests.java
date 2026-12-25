@@ -214,6 +214,7 @@ public final class GreatBuildGameTests {
         Watch watch = new Watch();
         BuildCopy[] copy = new BuildCopy[1];
         BuildFalls.Fall[] fall = new BuildFalls.Fall[1];
+        BuildGround.Claim[] claim = new BuildGround.Claim[1];
         BuildFalls.Stage[] stage = new BuildFalls.Stage[1];
         long[] most = new long[1];
         int[] ticks = new int[1];
@@ -270,6 +271,10 @@ public final class GreatBuildGameTests {
             if (f.stage != stage[0]) { HeroesEvolved.LOGGER.info("BUILDS GREAT {}: {}; {} tries; {} MB held", stage[0], watch.over(), f.tries, held() - before); watch.over(); stage[0] = f.stage; }
             h.assertTrue(BuildFalls.down(f), "Coming down");
             h.assertTrue(f.wreck != null, "It found nowhere to come down");
+            // Its ground is lit again, and nothing else that might be begun there stands there.
+            h.assertTrue(f.stage == BuildFalls.Stage.DONE && BuildFalls.falling() == 0, "Its light");
+            if (claim[0] == null) claim[0] = new BuildGround.Claim(world, BlockPos.containing(f.land), f.round());
+            h.assertTrue(claim[0].done(), "Asked");
         }).thenExecute(() -> {
             BuildFalls.Fall f = fall[0];
             Wreck w = f.wreck;
@@ -296,9 +301,21 @@ public final class GreatBuildGameTests {
             h.assertTrue(held == had[0] && iron + ash == had[0] * 4 && Math.abs(ash - iron) <= 1, "Every barrel, with half of what was in them: " + held + ", " + iron + " whole and " + ash + " ash");
             h.assertTrue(signs == had[1], "Every sign: " + signs + " of " + had[1]);
             h.assertTrue(furthest <= f.round() + 2, "None of it past the ground that was looked over: " + furthest + " of " + f.round());
-            h.assertTrue(rests >= columns * .8, "It stands on the ground: " + rests + " of " + columns);
+            // Torn all over, and nowhere gone: some of every ninth of it is left.
+            int[] stood = new int[9], left = new int[9];
+            BuildCopy.Shape shape = copy[0].shape();
+            copy[0].cells.each((x, y, z, id) -> { if (copy[0].built(copy[0].index(x, y, z))) stood[ninth(shape, x - shape.x0(), z - shape.z0())]++; });
+            for (Wreck.Cell c : w.big) left[ninth(shape, c.at().getX() + (shape.x1() - shape.x0()) / 2, c.at().getZ() + (shape.z1() - shape.z0()) / 2)]++;
+            StringBuilder parts = new StringBuilder();
+            boolean some = true;
+            for (int k = 0; k < 9; k++) { parts.append(' ').append(left[k] * 100 / Math.max(1, stood[k])).append('%'); some &= left[k] >= stood[k] * .2 && left[k] < stood[k] * .97; }
+            HeroesEvolved.LOGGER.info("BUILDS GREAT of each ninth of it is left:{}", parts);
+            h.assertTrue(some, "Some of every street is left:" + parts);
+            claim[0].let();
+            // (What is over a bite still hangs on to the rest.)
+            h.assertTrue(rests >= columns * .75, "It stands on the ground: " + rests + " of " + columns);
             // Clear of the first town, of every other town, mast and Noonday, and of who it belongs to.
-            h.assertTrue(!FirstTown.near(world, land, f.round()) && BuildGround.claim(world, land, f.round()), "Nowhere near anything that stands there");
+            h.assertTrue(!FirstTown.near(world, land, f.round()) && claim[0].free(), "Nowhere near anything that stands there");
             h.assertTrue(f.land.subtract(p.position()).horizontalDistance() > f.round() + 20, "Nor on top of them");
             h.assertTrue(f.setting.slowest < 60_000_000 || SIDE > 200, "The server is never held up: " + f.setting.slowest / 1_000_000 + " ms");
             BuildFalls.cancel();
@@ -307,6 +324,8 @@ public final class GreatBuildGameTests {
             EndBattleGameTests.clean(h);
         }).thenSucceed();
     }
+
+    private static int ninth(BuildCopy.Shape s, int x, int z) { return Math.clamp(x * 3L / (s.x1() - s.x0() + 1), 0, 2) * 3 + Math.clamp(z * 3L / (s.z1() - s.z0() + 1), 0, 2); }
 
     /** How many of the box's lowest layers the copy left out. */
     private static int lowered(BuildCopy copy, ServerLevel level, BlockPos min) {

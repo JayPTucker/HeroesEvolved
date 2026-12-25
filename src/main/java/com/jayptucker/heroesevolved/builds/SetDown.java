@@ -44,9 +44,11 @@ final class SetDown {
     record Sorted(Wreck wreck, BlockPos foot, long[] chunks, Long2ObjectOpenHashMap<List<Put>> puts) {
         static Sorted of(Wreck wreck, BlockPos foot) {
             Long2ObjectOpenHashMap<List<Put>> puts = new Long2ObjectOpenHashMap<>();
+            Wreck.Land land = wreck.land;
+            // (One that isn't great has none: it needs no sorting.)
+            if (land == null) return new Sorted(wreck, foot, new long[0], puts);
             for (BlockPos room : wreck.rooms) add(puts, new Put(foot.offset(room), Blocks.AIR.defaultBlockState(), null));
             for (Wreck.Cell c : wreck.big) add(puts, new Put(foot.offset(c.at()), c.state(), c.data()));
-            Wreck.Land land = wreck.land;
             BlockPos min = foot.offset(land.x0(), 0, land.z0());
             return new Sorted(wreck, foot, HeldChunks.around(min, min.offset(land.wide() - 1, 0, land.deep() - 1)), puts);
         }
@@ -71,6 +73,8 @@ final class SetDown {
     private List<BlockPos> holders = List.of();
     /** How far through what it is at: {@code puts}, {@code set} or {@code holders}; and which chunk of a great one, and column in it. */
     private int next, chunk = -1, column = 256;
+    /** How many of {@code set} stand, as they are gone through at the end. */
+    private int stand;
     /** Blocks changed, and the longest any one step took, in nanoseconds (tests). */
     int changed;
     long slowest;
@@ -142,8 +146,11 @@ final class SetDown {
             case PROPS -> { if (next < set.size()) prop(set.get(next++)); else go(Phase.JOIN); }
             case JOIN, JOIN_AGAIN -> { if (next < set.size()) join(set.get(next++)); else go(phase == Phase.JOIN ? Phase.JOIN_AGAIN : Phase.THEIRS); }
             case THEIRS -> {
-                if (next == 0) set.removeIf(p -> level.getBlockState(p).isAir());
-                if (next < set.size()) PlayerBuilt.mark(level, set.get(next++)); else go(Phase.DONE);
+                if (next == set.size()) { set.subList(stand, next).clear(); go(Phase.DONE); return; }
+                BlockPos p = set.get(next++);
+                if (level.getBlockState(p).isAir()) return;
+                PlayerBuilt.mark(level, p);
+                set.set(stand++, p);
             }
             case DONE -> { }
         }

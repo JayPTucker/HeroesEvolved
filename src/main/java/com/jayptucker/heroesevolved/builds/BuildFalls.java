@@ -102,6 +102,7 @@ public final class BuildFalls {
         @Nullable Vec3 from;
         int tries;
         private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
+        private @Nullable BuildGround.Claim claim;
         private @Nullable HeldChunks ground;
         long start, struck;
         /** How long it is in the sky. */
@@ -117,6 +118,7 @@ public final class BuildFalls {
         /** Who was sent a piece of its ground while it was being changed, and when all of it is lit as it should be. */
         private final List<Sent> dark = new ArrayList<>();
         private @Nullable CompletableFuture<Void> lit;
+        /** Since when it has waited for that, or for its claim. */
         private long waited;
         /** What stands of it, once set down, and which of that are chests and the like. */
         final List<BlockPos> set = new ArrayList<>();
@@ -145,7 +147,15 @@ public final class BuildFalls {
         /** How far from its middle nobody is safe. */
         float blast() { return great() ? (float) Math.hypot(copy.shape().x1() - copy.shape().x0() + 1, copy.shape().z1() - copy.shape().z0() + 1) / 2 + 6 : MeteorGeometry.blast(true) * strike(); }
 
-        private void let() { if (ground != null) ground.letAll(); ground = null; }
+        /** Where it will come down, as soon as it is known. */
+        private @Nullable Vec3 spot() { return land != null ? land : claim != null ? Vec3.atBottomCenterOf(claim.at) : null; }
+
+        private void let() {
+            if (ground != null) ground.letAll();
+            if (claim != null) claim.let();
+            ground = null;
+            claim = null;
+        }
     }
 
     private record Sent(ServerPlayer to, ChunkPos chunk) {}
@@ -268,9 +278,21 @@ public final class BuildFalls {
     /** Somewhere for it to come down is looked for, off this thread; then its ground is held. */
     private static void look(Fall f) {
         if (f.owner.hasDisconnected()) { f.stage = Stage.DONE; return; }
+        if (f.claim != null) {
+            boolean late = Util.getMillis() - f.waited > PATIENCE;
+            if (!late && !f.claim.done()) return;
+            BlockPos at = f.claim.at;
+            boolean free = !late && f.claim.free();
+            f.claim.let();
+            f.claim = null;
+            if (!free || !free(f, at)) return;
+            on(f, Vec3.atBottomCenterOf(at));
+            f.stage = Stage.LOAD;
+            return;
+        }
         if (f.looking == null) {
             List<BuildGround.Taken> taken = new ArrayList<>();
-            for (Fall o : FALLS) if (o != f && o.level == f.level && o.land != null) taken.add(new BuildGround.Taken(o.land.x, o.land.z, o.round()));
+            for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
             Vec3 from = f.owner.position();
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
             long seed = f.level.random.nextLong();
@@ -287,14 +309,15 @@ public final class BuildFalls {
             return;
         }
         f.tries = found.tries();
-        if (!free(f, found.at()) || f.great() && !BuildGround.claim(f.level, found.at(), f.round())) return;
+        if (!free(f, found.at())) return;
+        if (f.great()) { f.claim = new BuildGround.Claim(f.level, found.at(), f.round()); f.waited = Util.getMillis(); return; }
         on(f, Vec3.atBottomCenterOf(found.at()));
         f.stage = Stage.LOAD;
     }
 
     /** {@code f} will come down on {@code land}: its ground is held from now on. */
     private static void on(Fall f, Vec3 land) {
-        int r = f.round() + 1;
+        int r = Wreck.side(f.copy) + 1;
         BlockPos at = BlockPos.containing(land);
         f.land = land;
         f.ground = new HeldChunks(f.level, at.offset(-r, 0, -r), at.offset(r, 0, r));
@@ -323,7 +346,7 @@ public final class BuildFalls {
     private static boolean free(Fall f, BlockPos at) {
         int r = f.round(), nobody = f.great() ? Math.max(NOBODY_WITHIN, r + 24) : Math.min(NOBODY_WITHIN, f.near);
         for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
-        for (Fall o : FALLS) if (o != f && o.level == f.level && o.land != null && Math.hypot(o.land.x - at.getX(), o.land.z - at.getZ()) < r + o.round() + 8) return false;
+        for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + 8) return false;
         return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r);
     }
 
@@ -490,7 +513,7 @@ public final class BuildFalls {
     /** Before anything is saved: one that has struck is finished; one still in the sky comes again. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void stopping(ServerStoppingEvent event) {
-        for (Fall f : List.copyOf(FALLS)) if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f);
+        for (Fall f : List.copyOf(FALLS)) if (f.stage == Stage.DIG || f.stage == Stage.SET) finish(f); else f.let();
         FALLS.clear();
         SMOKING.clear();
         WHEN.clear();

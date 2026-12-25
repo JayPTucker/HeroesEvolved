@@ -94,8 +94,12 @@ public final class Wreck {
     /** @param heading which way it was going as it struck (radians, x then z) */
     public static Wreck of(BuildCopy copy, NewWorldGen.Rules rules, long seed, double heading) { return new Breaking(copy, rules, seed, heading).wreck; }
 
-    /** How far from its middle a build's wreck may lie. */
-    static int round(BuildCopy copy) { return copy.across() / 2 + 24 + (copy.shape().great() ? Math.min(copy.across() / 10, 40) : 0); }
+    /** How far from its middle a build's wreck may lie, and how far along x or z: a great one's corners are much further off than its sides. */
+    static int round(BuildCopy copy) {
+        BuildCopy.Shape s = copy.shape();
+        return s.great() ? Math.max(side(copy), (int) Math.ceil(Math.hypot(s.x1() - s.x0() + 1, s.z1() - s.z0() + 1) / 2) + SKIRT + 4) : side(copy);
+    }
+    static int side(BuildCopy copy) { return copy.across() / 2 + 24 + (copy.shape().great() ? Math.min(copy.across() / 10, 40) : 0); }
 
     /**
      * The ground under a great wreck, by column from {@code (x0, z0)} on, measured from the big piece's foot: the first free
@@ -208,11 +212,12 @@ public final class Wreck {
             return Math.sqrt(dx * dx + dy * dy + dz * dz) + 5 * Salvage.noise(x / 3.0, y / 3.0, z / 3.0, seed) + 1.2 * Salvage.noise(x, y, z, seed + 7);
         }
 
-        /** How soon a great one loses what is there: bites as wide as a house and as deep as it is high, anywhere, a few more of them toward its edge; what stands high sooner; and what is round the heart last. */
+        /** How soon a great one loses what is there: bites as wide as a house and as deep as it is high, anywhere, a few more of them toward its edge; what stands high a little sooner (of a lone tower, the top first); and what is round the heart last. */
         double torn(int x, int y, int z) {
-            double off = Math.hypot(x - hx, z - hz), up = y - copy.shape().floor();
-            return 50 * Salvage.noise(x / 19.0, y / 46.0, z / 19.0, seed) + 14 * Salvage.noise(x / 7.0, y / 9.0, z / 7.0, seed + 5) + 5 * Salvage.noise(x / 2.5, y / 2.5, z / 2.5, seed + 7)
-                    + 18 * off / Math.max(16, copy.across() * .5) + (up > 0 ? .35 * up : 0) + 100 - 5 * Math.max(0, 20 - Math.hypot(off, y - hy));
+            BuildCopy.Shape s = copy.shape();
+            double off = Math.hypot(x - hx, z - hz), up = Math.max(0, y - s.floor()), lone = Mth.clamp((double) s.tall() / Math.max(1, copy.across()) - 1, 0, 1);
+            return 50 * Salvage.noise(x / 19.0, y / 110.0, z / 19.0, seed) + 12 * Salvage.noise(x / 7.0, y / 18.0, z / 7.0, seed + 5) + 5 * Salvage.noise(x / 2.5, y / 2.5, z / 2.5, seed + 7)
+                    + 6 * off / Math.max(16, copy.across() * .5) + Mth.lerp(lone, 22 * up / (24 + up), .6 * up) + 100 - 5 * Math.max(0, 20 - Math.hypot(off, y - hy));
         }
 
         /** The big piece of a great build: all of it but what is torn first, in however many parts that leaves. Crumbs in the air are no part of it. */
@@ -574,16 +579,17 @@ public final class Wreck {
 
         /** The furthest anything is thrown: no further than the ground {@link BuildFalls} looked over. */
         double most() { return round(copy) - 2; }
+        int within(double at) { int most = side(copy) - 2; return (int) Math.round(Mth.clamp(at, -most, most)); }
 
         void loose(BlockState s, @Nullable CompoundTag data) {
             double a = thrown(1.9), near = wreck.reach * .85, d = near + Math.pow(random.nextDouble(), 1.7) * Math.min(wreck.reach * 1.2 + 14, most() - near);
-            wreck.loose.add(new Loose(s, (int) Math.round(Math.cos(a) * d), (int) Math.round(Math.sin(a) * d), data));
+            wreck.loose.add(new Loose(s, within(Math.cos(a) * d), within(Math.sin(a) * d), data));
         }
 
         /** One that lies near where it stood in a great build, a little on the way it was going. */
         void fell(BlockState s, int i) {
             double a = thrown(1.6), d = 1 + 7 * random.nextDouble() * random.nextDouble() + .12 * Math.max(0, copy.y(i) - copy.shape().floor());
-            wreck.loose.add(new Loose(s, copy.x(i) - mx + (int) Math.round(Math.cos(a) * d), copy.z(i) - mz + (int) Math.round(Math.sin(a) * d), null));
+            wreck.loose.add(new Loose(s, within(copy.x(i) - mx + Math.cos(a) * d), within(copy.z(i) - mz + Math.sin(a) * d), null));
         }
 
         void pieces(int most) {
@@ -624,8 +630,8 @@ public final class Wreck {
             // Clear of the big piece and of each other, as far as a few tries find.
             int px = 0, pz = 0, apart = great ? 5 + 2 * far : 6;
             for (int k = 0; k < 24; k++) {
-                double a = thrown(1.6), near = Math.min((great ? wreck.reach + 4 : wreck.reach * 1.25) + 3 + far, most() - 8), d = near + random.nextDouble() * Math.min(wreck.reach + 9, most() - near);
-                px = (int) Math.round(Math.cos(a) * d); pz = (int) Math.round(Math.sin(a) * d);
+                double a = thrown(1.6), near = Math.min((great ? wreck.reach + 4 : wreck.reach * 1.25) + 3 + far, most() - 8), d = near + random.nextDouble() * Math.min(wreck.reach + 9, most() - Math.min(far, 6) - near);
+                px = Mth.clamp(within(Math.cos(a) * d), far + 2 - side(copy), side(copy) - far - 2); pz = Mth.clamp(within(Math.sin(a) * d), far + 2 - side(copy), side(copy) - far - 2);
                 int fx = px, fz = pz;
                 if (wreck.small.stream().noneMatch(p -> Math.abs(p.x - fx) < apart && Math.abs(p.z - fz) < apart)) break;
             }
