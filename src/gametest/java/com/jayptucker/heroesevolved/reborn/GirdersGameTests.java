@@ -332,7 +332,9 @@ public final class GirdersGameTests {
                 if (Leaving.ticks() == LeavingGeometry.TO[0] - 2) {
                     // Past everything that stands on that street, and on top of none of it.
                     h.assertTrue(Leaving.clear(), "There is a way round whatever stands in the street");
-                    for (net.minecraft.world.entity.Entity who : List.of(OldPeter.actor(), runner, friend)) h.assertTrue(who.getY() < spot.at(0, 2.1, 0).y, "Nobody has climbed anything: " + who.position());
+                    // (A street may go up a block or two on its way to the last lamp; the board is three high.)
+                    double street = Math.max(spot.at(0, 1, 0).y, barn.lamp().getY() + 1);
+                    for (net.minecraft.world.entity.Entity who : List.of(OldPeter.actor(), runner, friend)) h.assertTrue(who.getY() < street + 1.1, "Nobody has climbed anything: " + who.position() + ", the street at " + street);
                 }
                 if (seen[2] && Leaving.ticks() < 0) {
                     seen[3] = true;
