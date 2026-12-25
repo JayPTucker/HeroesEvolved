@@ -101,7 +101,7 @@ public final class BlueJet {
         JETS.put(p.getUUID(), new Jet(p, tier, now + ElectroGeometry.JET_WINDOW));
         CUSHIONS.put(p.getUUID(), now + ElectroGeometry.JET_WINDOW + CUSHION);
         level.playSound(null, from.x, from.y, from.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, .8F, 1.15F);
-        ScreenTintPayload.send(p, 0x405588FF, 6, ScreenTintPayload.Style.FLASH);
+        ScreenTintPayload.send(p, 0x245588FF, 5, ScreenTintPayload.Style.FLASH);
         ElectroService.flashLight(level, from.add(0, 1, 0), 4);
         return true;
     }
@@ -199,7 +199,7 @@ public final class BlueJet {
         Conduction.intoBlock(p, level, floor, at, damage);
         level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, 1, 1);
         level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_THUNDER.get(), SoundSource.PLAYERS, .5F, 1.1F);
-        ScreenTintPayload.send(p, 0x40AACCFF, 6, ScreenTintPayload.Style.FLASH);
+        ScreenTintPayload.send(p, 0x24AACCFF, 5, ScreenTintPayload.Style.FLASH);
         ElectroService.flashLight(level, at.add(0, 1, 0), 4);
     }
 

@@ -188,14 +188,28 @@ public final class BreachViewClient {
         }
         return out;
     }
+    /** Every view this client has, floors and windows too (for previews). */
+    public static List<BreachViewPayload> views() { return VIEWS.values().stream().map(view -> view.info).toList(); }
     public static @Nullable BreachViewPayload door(int id) { View view = VIEWS.get(id); return view == null ? null : view.info; }
 
     /** Just walked through this one: what it showed of the far side stands in there for whatever of the land isn't drawn yet. */
     private static @Nullable View carried;
     private static boolean carriedFront;
     private static long carriedAt;
+    /** Frames the real land has been ready for: a section is built a few frames before it is first drawn. */
+    private static int settled;
     public static void carry(int id, boolean front) {
-        carried = VIEWS.get(id); carriedFront = front; carriedAt = world == null ? 0 : world.getGameTime();
+        carried = VIEWS.get(id); carriedFront = front; settled = 0; carriedAt = world == null ? 0 : world.getGameTime();
+    }
+
+    private static boolean drawn(Minecraft mc, BlockPos at) { return mc.level.hasChunk(at.getX() >> 4, at.getZ() >> 4) && mc.levelRenderer.isSectionCompiled(at); }
+    /** The real land is there in front of them too, two chunks on: dropped any sooner, a run sees the ground end in a cliff. */
+    private static boolean ahead(Minecraft mc, BlockPos here, Vector3f look) {
+        double flat = Math.hypot(look.x, look.z);
+        if (flat < .2) return true;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
+            if ((x * look.x + z * look.z) / flat > .6 * Math.hypot(x, z) && !drawn(mc, here.offset(x * 16, -2, z * 16))) return false;
+        return true;
     }
 
     private static void drawCarried(Minecraft mc, Vec3 camera) {
@@ -203,7 +217,8 @@ public final class BreachViewClient {
         Half half = view == null ? null : carriedFront ? view.front : view.back;
         long age = mc.level.getGameTime() - carriedAt;
         BlockPos here = BlockPos.containing(camera);
-        if (half == null || age < 0 || age > 200 || age > 8 && mc.level.hasChunkAt(here) && mc.levelRenderer.isSectionCompiled(here)) {
+        // The server sets the clock back a tick or two now and then: that is no reason to drop it.
+        if (half == null || age < -40 || age > 200 || age > 8 && drawn(mc, here) && (age > 100 || ahead(mc, here, mc.gameRenderer.getMainCamera().getLookVector())) && ++settled > 12) {
             carried = null;
             return;
         }
@@ -543,7 +558,7 @@ public final class BreachViewClient {
     private static void draw(Minecraft mc, View view, Vec3 camera, long now, float partial) {
         Vec3 center = view.info.center();
         double facing = camera.subtract(center).dot(view.direction);
-        if (Math.abs(facing) < .03) return;
+        if (Math.abs(facing) < .03 || com.jayptucker.heroesevolved.client.BreachWalkClient.comingOut(center, facing)) return;
         // Looking along the mouth's facing, you see what lies ahead of the far mouth; from behind, what lies behind it.
         Half half = facing < 0 ? view.front : view.back;
         if (half == null) return;

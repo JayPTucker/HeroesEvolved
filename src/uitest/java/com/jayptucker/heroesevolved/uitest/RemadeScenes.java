@@ -103,10 +103,10 @@ final class RemadeScenes {
         s.add(node("h02-breaker", FRONT, 20, "electrokinesis_circuit_breaker").set(p -> foe(p, 0, 11, false)).at(14, p -> arrow(p, 0, 9)).shoot(4, 12, 20, 24));
         s.add(node("h03-rod", field, 20, "electrokinesis_lightning_rod").set(p -> { foe(p, -2, 7, false); foe(p, 2, 8, false); look(p, 0, 0, 6); }).shoot(4, 10, 20, 34, 50));
         s.add(node("h04-blackout", FAR, 20, "electrokinesis_blackout").time(NIGHT).set(p -> { for (int i = -2; i <= 2; i++) block(p, i * 3, 2, 9, Blocks.SEA_LANTERN.defaultBlockState()); foe(p, 1, 6, false); }).shoot(4, 14, 26, 40, 56));
-        s.add(node("h05-kill-switch", field, 20, "electrokinesis_kill_switch").set(p -> { block(p, 0, 1, 6, Blocks.IRON_BLOCK.defaultBlockState()); foe(p, 1.5, 6, false); look(p, .5, 1.5, 6); }).shoot(4, 10, 18));
-        s.add(node("h06-jump-start", SIDE, 20, "electrokinesis_jump_start").set(p -> { wolf(p, 0, 3); look(p, 0, .5, 3); }).shoot(4, 10, 16, 24));
+        s.add(node("h05-kill-switch", field, 20, "electrokinesis_kill_switch").set(p -> { block(p, 0, 0, 6, com.jayptucker.heroesevolved.registry.ModBlocks.CENTRIFUGE.get().defaultBlockState()); foe(p, 1.8, 6, false); look(p, .5, .5, 6); }).shoot(4, 10, 18));
+        s.add(node("h06-jump-start", SIDE, 20, "electrokinesis_jump_start").set(p -> { block(p, 0, 0, 3, com.jayptucker.heroesevolved.registry.ModBlocks.CENTRIFUGE.get().defaultBlockState()); look(p, .5, .5, 3); }).shoot(4, 10, 13, 18, 26));
         for (String name : new String[] {"tesla_spire", "faraday_cage", "jumpstart"}) s.add(new Scene("i-" + name, FAR).time(DUSK).with(20).set(p -> { foe(p, 0, 6, true); foe(p, 3, 9, false); foe(p, -3, 10, false); })
-                .at(0, p -> ultimate(p, "electrokinesis_" + name)).shoot(10, 28, 46, 60, 78, 96));
+                .at(0, p -> ultimate(p, name)).shoot(10, 28, 46, 60, 78, 96));
         s.add(strikes("j01-style", NOON)); s.add(strikes("j02-style-night", NIGHT));
         s.add(new Scene("j03-arc-step", SIDE).with(20).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.RIGHT)).shoot(1, 3, 5, 9, 16));
         s.add(new Scene("j04-flashback", SIDE).with(20).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 3, 5, 9));
@@ -187,7 +187,7 @@ final class RemadeScenes {
         for (boolean night : new boolean[] {false, true}) s.add(vibe(night ? "g02-fall-night" : "g01-fall", FAR, fall, Press.TAP, 1).time(night ? NIGHT : NOON).set(p -> { foe(p, 0, 7, false); foe(p, 1.8, 8.4, false); foe(p, -1.8, 8, true); look(p, 0, 0, 7.6); }).shoot(4, 12, 19, 22, 24, 27, 30, 33, 36, 40, 50));
         s.add(vibe("g03-fall-up", FAR, fall, Press.SNEAK, 1).set(p -> { foe(p, 0, 7, false); foe(p, 1.8, 8.4, false); look(p, 0, 0, 7.6); }).shoot(8, 20, 24, 28, 34, 42));
         s.add(vibe("g04-dive", FAR, fall, Press.AIR, 1).set(p -> { foe(p, 0, 7, false); look(p, 0, 0, 7); }).at(-6, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).shoot(2, 8, 16, 22, 28, 34, 44));
-        s.add(vibe("g05-run", Lens.along(-8, 4, 0, 0, 1, -1), fall, Press.SPRINT, 1).run(-8, 50).shoot(4, 14, 24, 36, 48));
+        s.add(vibe("g05-run", Lens.along(-8, 4, 0, 0, 1, -1), fall, Press.SPRINT, 1).set(p -> { foe(p, 1.8, 3, false); foe(p, -1.6, 5.5, false); foe(p, 1.7, 8, false); }).run(-8, 34).shoot(4, 12, 18, 24, 32, 40, 48));
         s.add(vibe("g06-onto", SIDE, fall, Press.DODGE, 1).set(p -> foe(p, 0, 2.8, false)).shoot(2, 6, 10, 16, 24, 32));
         s.add(vibe("g07-fall-first", FIRST, fall, Press.TAP, 1).hud().set(p -> { foe(p, 0, 7, false); look(p, 0, 0, 7); }).shoot(6, 16, 22, 28, 34));
         // Feedback, and the quiet after.
@@ -201,7 +201,16 @@ final class RemadeScenes {
         s.add(node("i04-rift-beast", FAR, 20, "vibe_rift_beast").time(DUSK).set(p -> { heard(0, 9, 3, 10).accept(p); }).shoot(6, 16, 28, 44, 60, 80));
         s.add(node("i05-glimpse", SIDE, 20, "vibe_1_1").shoot(4, 12, 24));
         s.add(vibe("i06-plate", field, blast, Press.TAP, 1).with(20, "vibe_sand_on_a_plate").set(p -> { foe(p, 0, 5, false); foe(p, 2, 6, false); foe(p, -2, 5.6, false); look(p, 0, 0, 4.6); }).shoot(3, 8, 16, 30, 50));
-        s.add(new Scene("i07-third-door", FAR).with(20, "vibe_third_door").set(p -> look(p, 6, 1, 10)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 6)).at(14, p -> press(p, "i07", breach.key)).at(26, p -> release(p, breach.key)).at(34, p -> look(p, -6, 1, 10)).at(36, p -> press(p, "i07", breach.key)).at(48, p -> release(p, breach.key)).shoot(30, 44, 54));
+        s.add(new Scene("i07-third-door", Lens.along(-13, 9, -5, 0, .5, 7)).with(20, "vibe_third_door").set(p -> look(p, 5, 0, 8)).tap(breach.key).at(12, p -> look(p, 0, 1.6, 6)).at(14, p -> press(p, "i07", breach.key)).at(26, p -> release(p, breach.key)).at(34, p -> look(p, -5, 0, 11)).at(36, p -> press(p, "i07", breach.key)).at(48, p -> release(p, breach.key)).shoot(30, 42, 45, 54));
+        // Breaches walked through, measured frame by frame (BreachWalkMeter): the picture may not jump, the pace may not drop.
+        s.add(walked("walk-01-straight", breach.key, p -> look(p, 0, 0, 12), 0, null));
+        s.add(walked("walk-02-turned", breach.key, p -> look(p, 11, 0, .5), 0, null));
+        s.add(walked("walk-03-slant", breach.key, p -> look(p, 5, 0, 10), 26, null));
+        s.add(walked("walk-04-back-to-you", breach.key, p -> look(p, 2, 0, -11), 0, null));
+        s.add(walked("walk-05-ledge", breach.key, p -> look(p, 0, 1, 13), 0, p -> { for (int x = -3; x <= 3; x++) for (int z = 10; z < 24; z++) block(p, x, 0, z, Blocks.STONE_BRICKS.defaultBlockState()); }));
+        s.add(walked("walk-06-wall-behind", breach.key, p -> look(p, 0, 1.5, 12), 0, p -> { for (int x = -4; x <= 4; x++) for (int y = 0; y < 5; y++) block(p, x, y, 12, Blocks.STONE_BRICKS.defaultBlockState()); }));
+        s.add(new Scene("walkover-nether", FIRST).with(20, "vibe_world_frequency").set(VibePreviewLink::tuneNether).run(60, 110).at(40, p -> press(p, "walkover", breach.key)).at(52, p -> release(p, breach.key)).shoot(56, 62, 64, 66, 68, 70, 72, 74, 78, 84, 92));
+        s.add(new Scene("walk-07-run-key", FIRST).with(20).run(-8, 40).tap(breach.key).shoot(4, 8, 12));
         for (String name : new String[] {"crosswave", "mirror", "sanctuary"}) s.add(new Scene("j-" + name, FAR).time(DUSK).with(20).set(p -> { foe(p, 0, 6, true); foe(p, 3, 9, false); foe(p, -3, 10, false); })
                 .at(0, p -> ultimate(p, "vibe_" + name)).shoot(10, 28, 46, 60, 78, 96));
         s.add(strikes("k01-style", NOON)); s.add(strikes("k02-style-night", NIGHT));
@@ -216,6 +225,12 @@ final class RemadeScenes {
     /** A tree's own key, with that skill learned. */
     private static Scene node(String name, Lens lens, int level, String node) { return new Scene(name, lens).with(level, node).tap(node); }
     private static void again(ServerPlayer p, String move) { com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p); press(p, "again", move); release(p, move); }
+    /** A far mouth marked, a near one opened ahead of them, then a run at it from two blocks off, {@code slant} degrees across. */
+    private static Scene walked(String name, String breach, java.util.function.Consumer<ServerPlayer> mark, float slant, java.util.function.Consumer<ServerPlayer> build) {
+        Scene s = new Scene(name, FIRST).with(20).run(34, 80).tap(breach).at(12, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 0, 0))
+                .at(14, p -> press(p, name, breach)).at(26, p -> release(p, breach)).at(30, p -> p.teleportTo(p.serverLevel(), p.getX() + Math.tan(Math.toRadians(slant)) * 2, p.getY(), p.getZ(), slant, 0)).shoot(32, 40, 44, 48, 52);
+        return s.set(p -> { if (build != null) build.accept(p); mark.accept(p); });
+    }
     private static Scene strikes(String name, int time) {
         Scene s = new Scene(name, SIDE).time(time).with(20).set(p -> foe(p, 0, 2.6, false));
         for (int i = 0; i < 6; i++) s.at(i * 10, NewPowersPreview::strike);

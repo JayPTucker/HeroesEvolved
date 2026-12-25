@@ -6,10 +6,12 @@ import com.jayptucker.heroesevolved.client.effects.BreachViewClient;
 import com.jayptucker.heroesevolved.network.BreachPassPayload;
 import com.jayptucker.heroesevolved.network.BreachViewPayload;
 import com.jayptucker.heroesevolved.network.BreachWalkPayload;
+import com.jayptucker.heroesevolved.vibe.Passage;
 import com.jayptucker.heroesevolved.vibe.VibeGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,6 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -76,15 +79,28 @@ public final class BreachWalkClient {
 
     private BreachWalkClient() {}
 
-    /** How many doors this client has carried its player through (for previews). */
+    /** How many doors this client has seen its player through (for previews). */
     public static int walks() { return walks; }
 
-    private static double now(float partial) { return world == null ? 0 : (double) world.getGameTime() + partial; }
+    /**
+     * The eye comes out a hair short of the far opening, and seen from there that opening would show the way back through it,
+     * for a frame or two: the land they had just left, flashing over the one they were stepping into. So it isn't drawn yet.
+     */
+    public static boolean comingOut(Vec3 mouth, double facing) {
+        return in != null && facing * side < 0 && in.farCenter.distanceToSqr(mouth) < .01
+                || lagFor > 0 && lagDoor != null && facing * lagSide < 0 && lagDoor.farCenter.distanceToSqr(mouth) < .01;
+    }
+
+    /** Their own ticks, not the world's: the server sets the world's clock back or on now and then, and a glide would be cut short. */
+    private static double now(float partial) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return p == null ? 0 : (double) p.tickCount + partial;
+    }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { reset(null); }
 
     private static void reset(@Nullable ClientLevel level) {
-        world = level; eye = middle = null; in = null; led = null; lagFor = 0; lagDoor = null; outAt = -1000;
+        world = level; eye = middle = null; in = null; led = null; lagFor = 0; lagDoor = null; outAt = -1000; hung = false;
     }
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Pre event) {
@@ -133,16 +149,22 @@ public final class BreachWalkClient {
         Vec3 feet = d.map(was.add(up)).subtract(up), oldFeet = d.map(old.add(up)).subtract(up);
         Vec3 at = room(p, d, way, feet);
         if (at == null) return false;
+        boolean onFoot = p.onGround() && Math.abs(d.normal.y) < .5 && Math.abs(d.farNormal.y) < .5;
+        at = Passage.settle(p, world, at, onFoot);
         Vec3 shift = at.subtract(feet);
         Vec3 heading = d.turn(p.getLookAngle());
         float dy = d.upright() || heading.horizontalDistanceSqr() < 1e-6 ? Mth.wrapDegrees(d.farYaw - d.yaw) : Mth.wrapDegrees(VibeGeometry.yaw(heading) - p.getYRot());
         float dp = d.upright() ? 0 : VibeGeometry.pitch(heading) - p.getXRot();
-        Vec3 velocity = d.turn(p.getDeltaMovement());
+        Vec3 pace = p.getDeltaMovement(), velocity = d.turn(onFoot ? pace.multiply(1, 0, 1) : pace);
+        // A door that leans a little would turn some of a runner's pace into the ground: they run on over it instead.
+        if (onFoot && velocity.horizontalDistanceSqr() > 1e-9) velocity = velocity.multiply(1, 0, 1).normalize().scale(pace.horizontalDistance());
+        if (onFoot) velocity = velocity.with(Direction.Axis.Y, pace.y);
         p.setPos(at);
         Vec3 from = oldFeet.add(shift);
         p.xo = p.xOld = from.x; p.yo = p.yOld = from.y; p.zo = p.zOld = from.z;
         turn(p, dy, dp);
         p.setDeltaMovement(velocity);
+        afoot = onFoot;
         PacketDistributor.sendToServer(new BreachWalkPayload(back ? BreachWalkPayload.BACK : BreachWalkPayload.THROUGH, d.view, at, velocity, p.getYRot(), p.getXRot()));
         if (shift.lengthSqr() > 1e-5) catchUp(d, way, shift.reverse(), Math.clamp(shift.length() * 7, 3, 8), false, dy, dp, partial);
         if (!back) { BreachViewClient.carry(d.view, way > 0); walks++; }
@@ -169,6 +191,31 @@ public final class BreachWalkClient {
             if (world.noCollision(p, box.move(at))) return at;
         }
         return null;
+    }
+
+    // ---- Land that isn't here yet
+
+    /** They hang at the height they came out at, since the far land's floor is not on this client yet. */
+    private static boolean hung;
+    /** They came out with their feet on the ground, so they go on as if they still had it under them. */
+    private static boolean afoot;
+
+    /**
+     * A door can lead past the edge of what this client has loaded. Until that land comes there is no floor to stand on: they
+     * would sink, the server would pull them back up, and that stops a run dead. So they keep their pace and don't fall.
+     */
+    @SubscribeEvent public static void beforeTick(ClientTickEvent.Pre event) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || p.level() != world) return;
+        double age = now(0) - outAt;
+        boolean bare = age > -2 && age < 60 && !world.getChunkSource().hasChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4);
+        // In the air a runner's push is a fifth of what it is on the ground, which showed as a stumble.
+        if (bare && afoot) { p.setOnGround(true); p.setDeltaMovement(p.getDeltaMovement().multiply(1, 0, 1)); }
+        if (bare == hung || bare && p.isNoGravity()) return;
+        hung = bare;
+        p.setNoGravity(bare);
+        // The floor is here: feet on it, not a hair in it or over it.
+        if (!bare) p.setPos(Passage.settle(p, world, p.position(), afoot));
     }
 
     // ---- The eye catching up
@@ -223,6 +270,7 @@ public final class BreachWalkClient {
         boolean fall = !l.door.upright() && from.y > .8;
         catchUp(l.door, way, from, fall ? 5 : Math.clamp(from.length() * 5, 3, 8), fall, Mth.wrapDegrees(p.getYRot() - l.yaw), 0, partial);
         BreachViewClient.carry(l.door.view, way > 0);
+        walks++;
     }
 
     /** Where the eye looks out from while it is still catching up. */

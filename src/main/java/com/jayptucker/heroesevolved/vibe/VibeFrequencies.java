@@ -172,7 +172,7 @@ public final class VibeFrequencies {
         return new Frequency(friend.getGameProfile().getName(), "", friend.level().dimension().location(), friend.position().add(ahead.scale(2.2)), friend.getYRot() + 180);
     }
 
-    private static void save(ServerPlayer player, Frequency[] slots) {
+    static void save(ServerPlayer player, Frequency[] slots) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         ListTag list = new ListTag();
         for (int i = 0; i < slots.length; i++) {

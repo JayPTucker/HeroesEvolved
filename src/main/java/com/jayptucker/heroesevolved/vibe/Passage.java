@@ -11,6 +11,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -121,10 +122,22 @@ public final class Passage {
         if (past < .05) out = out.add(to.direction().scale((.05 - past) * side));
         if (VibeBreaches.openCenter(t, to)) for (double on = 0; on <= 1.25; on += .125) for (double lift : new double[]{0, .125, .3, .55, 1.05}) {
             Vec3 at = out.add(to.direction().scale(on * side)).add(0, lift - half, 0);
-            if (VibeBreaches.clear(t, to.level(), VibeBreaches.dimensions(t).makeBoundingBox(at).deflate(.005))) return at;
+            if (VibeBreaches.clear(t, to.level(), VibeBreaches.dimensions(t).makeBoundingBox(at).deflate(.005))) return settle(t, to.level(), at, false);
         }
         Vec3 step = to.arrival(t, side);
         return VibeBreaches.openCenter(t, to) && VibeBreaches.safeArrival(t, to, step) ? step : null;
+    }
+
+    /**
+     * Feet exactly on the floor there, on either side. The two mouths rarely stand at the very same height over their floors: a
+     * hair above is in the air, a tick without a foothold that broke a runner's stride, and a hair below falls through the floor.
+     * Whoever {@code walks} in walks out on the floor, up to a step down.
+     */
+    public static Vec3 settle(Entity t, Level level, Vec3 at, boolean walks) {
+        double down = .01 + (walks ? t.maxUpStep() : 0);
+        Vec3 over = at.add(0, .01, 0);
+        double drop = Entity.collideBoundingBox(t, new Vec3(0, -down, 0), t.getBoundingBox().move(over.subtract(t.position())), level, List.of()).y;
+        return walks && drop < 1e-5 - down ? at : over.add(0, drop, 0);
     }
 
     // ---- Telling whoever can see

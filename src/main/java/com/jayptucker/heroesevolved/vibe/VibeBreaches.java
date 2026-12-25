@@ -1606,10 +1606,17 @@ public final class VibeBreaches {
                 Mouth from = back ? window.there : window.here, to = back ? window.here : window.there;
                 double reach = 5 + gate.width();
                 if (from.level() != to.level() || player.level() != from.level() || !canCross(gate, player)
-                        || player.position().distanceToSqr(from.feet()) > reach * reach || at.distanceToSqr(to.feet()) > reach * reach
-                        || !clear(player, to.level(), dimensions(player).makeBoundingBox(at).deflate(.01))) return false;
+                        || player.position().distanceToSqr(from.feet()) > reach * reach || at.distanceToSqr(to.feet()) > reach * reach) return false;
+                // Past the land their client has loaded it can't see the floor, and may put their feet in it: a nudge up, not a refusal.
+                double lift = 0;
+                for (double up : new double[]{0, .1, .25, .55, 1.05, -1}) {
+                    lift = up;
+                    if (up >= 0 && clear(player, to.level(), dimensions(player).makeBoundingBox(at.add(0, up, 0)).deflate(.01))) break;
+                }
+                if (lift < 0) return false;
                 Vec3 flat = velocity.length() > 4 ? velocity.normalize().scale(4) : velocity;
                 if (!EntityCarryService.travelWithCargo(player, to.level(), at, yaw, () -> Passage.follow(player, at, flat, yaw, pitch))) return false;
+                if (lift > 0) player.connection.teleport(at.x, at.y + lift, at.z, yaw, pitch, net.minecraft.world.entity.RelativeMovement.ALL);
                 Passage.seen(gate, window, player, back);
                 gate.previous.put(player.getUUID(), new Approach(to.level(), player.getBoundingBox().getCenter()));
                 if (!back) arrived(gate, player, to.direction());

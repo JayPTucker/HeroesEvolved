@@ -1505,6 +1505,7 @@ public final class NewPowersPreview {
         if (clock > scene.length()) {
             mc.options.keyUp.setDown(false);
             mc.options.keySprint.setDown(false);
+            if (scene.name.startsWith("walk-")) BreachWalkMeter.report(scene.name);
             if (++index >= scenes.size()) { PreviewQuiet.report("NEW_POWERS " + scenes.size() + " scenes PASS"); PreviewQuiet.quit(); return; }
             clock = -SETTLE;
             stage(mc);
@@ -1571,6 +1572,7 @@ public final class NewPowersPreview {
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {
         if (FLASHES && scenes != null && index >= 0 && index < scenes.size() && clock >= 0) flashes(Minecraft.getInstance(), scenes.get(index).name);
+        if (scenes != null && index >= 0 && index < scenes.size()) BreachWalkMeter.frame(clock >= 0 && scenes.get(index).name.startsWith("walk-"));
         if (capture == null) return;
         Minecraft mc = Minecraft.getInstance();
         Path path = mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);

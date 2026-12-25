@@ -38,5 +38,17 @@ public final class VibePreviewLink {
         if (move == VibeMoves.Move.BLAST) VibeService.endStream(p);
         if (move == VibeMoves.Move.BREACH) VibeBreaches.letGo(p);
     }
+    /** A floor in the Nether tuned into the first frequency and picked, so the next breach opens there. */
+    public static void tuneNether(ServerPlayer p) {
+        var nether = p.server.getLevel(net.minecraft.world.level.Level.NETHER);
+        var at = new net.minecraft.core.BlockPos(p.getBlockX() / 8, 70, p.getBlockZ() / 8);
+        nether.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
+        for (var b : net.minecraft.core.BlockPos.betweenClosed(at.offset(-7, -1, -7), at.offset(7, 6, 14)))
+            nether.setBlock(b, (b.getY() < 70 ? net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+        var all = VibeFrequencies.all(p);
+        all[0] = new VibeFrequencies.Frequency("", "", nether.dimension().location(), at.getBottomCenter(), 0);
+        VibeFrequencies.save(p, all);
+        VibeFrequencies.remember(p, 0);
+    }
     public static void stride(ServerPlayer p) { Doors.stride(p, true); }
 }
