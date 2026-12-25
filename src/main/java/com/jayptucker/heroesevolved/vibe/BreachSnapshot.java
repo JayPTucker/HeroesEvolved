@@ -95,7 +95,7 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
         return r << 16 | g << 8 | b;
     }
 
-    private static int index(int x, int y, int z, int sy, int sz) { return (x * sz + z) * sy + y; }
+    public static int index(int x, int y, int z, int sy, int sz) { return (x * sz + z) * sy + y; }
 
     public boolean contains(int x, int y, int z) {
         int dx = x - origin.getX(), dy = y - origin.getY(), dz = z - origin.getZ();

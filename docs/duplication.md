@@ -316,8 +316,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Duplication's element is copies. Reactions happen on their own, and it's one rule every time: whatever is done to one of
-you is done to somebody who's standing in more than one place. All of them work now but Mirage's, which arrives with that
-power. The first time each one happens, a gold line in chat tells you both what it is.
+you is done to somebody who's standing in more than one place. All of them work now. The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |
@@ -327,7 +326,7 @@ power. The first time each one happens, a gold line in chat tells you both what 
 | Redshift (speed) | **Fashionably Late.** One of you who stands on their road has late light of its own. For 3 seconds, what is aimed at it lands on that |
 | Heavyweight (strength) | **On Three.** Every one of you beside them takes an end, and there's a place for one more weight for each |
 | Shade (shadow) | **So Many Doors.** Every one of you has a real shadow, and to a Shade every shadow is a door |
-| Mirage (illusion) | One of you leans on Mirage's false wall, or scratches its false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
+| Mirage (illusion) | **Ask Anybody.** One of you leans on Mirage's false wall, or scratches its false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
 | Overgrowth (growth) | **Green Fingers.** One of you left standing within 5 blocks of the plants tends them, and they ripen in half the time |
 | Entropy (decay) | **Spread Thin.** Rot on one of you is shared out between all of you. With five of you it goes five times slower |
 

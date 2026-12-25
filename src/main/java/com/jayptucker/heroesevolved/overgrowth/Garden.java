@@ -238,6 +238,12 @@ public final class Garden {
         show(p, Piece.OG_MEND, from, Casts.centre(t), 1, t);
     }
 
+    /** Whose hedge or cane stands within {@code r} of a place, if they are a friend of {@code by} ({@code mirage/MirageReactions}). */
+    public static ServerPlayer hedged(ServerPlayer by, Vec3 at, double r) {
+        for (Plant g : ALL) if (!g.isGone() && g.level == by.level() && (g.kind == Kind.HEDGE || g.kind == Kind.CANE) && friend(g.p, by) && g.distance(at) < r) return g.p;
+        return null;
+    }
+
     /** Keep Off the Grass: what is ripe strikes by itself, one thorn at a time, and stays ripe. */
     private static void thorns() {
         for (Plant g : List.copyOf(ALL)) {

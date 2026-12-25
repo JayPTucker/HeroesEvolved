@@ -64,6 +64,8 @@ public final class PowerResources {
         GREY(ModAbilities.ENTROPY_ID, true),
         /** Duplication: the others, how many of them could still step out ({@code duplication/FullHouse}, the same). */
         OTHERS(ModAbilities.DUPLICATION_ID, true),
+        /** Mirage: the shimmers it has left to tell lies with ({@code mirage/Shimmers}, the same). */
+        SHIMMERS(ModAbilities.MIRAGE_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
