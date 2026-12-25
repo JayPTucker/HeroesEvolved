@@ -80,6 +80,8 @@ eyes, slower and from `EYES_DROP` higher, so the outside fall that follows is ex
 - **`hasChunk` doesn't mean the chunk is there.** It says yes from the tick a ticket holds it, long before it is made, and whoever then reads a block
   there stops the server until it is. To wait for land, ask `VillageTickets.there`. The crossing (`LandingAhead.made`, which the black hole waits for too),
   Peter's barn and the console's showings of the fall did it wrong.
+- **Whoever ends a fall early puts its player on the ground** (`Landfall.endAll`, the console's **Cancel**). It dug the crater and let them go where they
+  hung, 350 blocks up: they fell to their deaths, or were kicked for flying once `Airborne`'s five seconds were over.
 - **A trip to land nobody has seen goes through `LandFirst`.** Every "Go to" button and jump of the console put people down first and let the server
   make the ground under them: 35 seconds for the freighter's 137 blocks and 48 for the town's street, and everyone on the server was timed out.
   `LandFirst.go(player, level, from, to, action)` does the action at once if the land is made, and otherwise answers that it will and does it once it

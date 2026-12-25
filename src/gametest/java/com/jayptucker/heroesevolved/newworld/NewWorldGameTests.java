@@ -802,6 +802,11 @@ public final class NewWorldGameTests {
                     try {
                         h.assertTrue(NewWorld.is(p.level()) && Landfall.falling(p), "And are falling into the new world: " + p.position());
                         h.assertTrue(NewWorldAdmin.cross(p).contains("already crossed"), "Once is enough");
+                        // Its Cancel: they were left where they hung, hundreds of blocks up, and fell to their deaths.
+                        double up = p.getY();
+                        Landfall.endAll();
+                        double ground = NewWorld.ground(world(h), p.blockPosition()).y;
+                        h.assertTrue(!Landfall.falling(p) && up > ground + 50 && Math.abs(p.getY() - ground) < 1, "Called off, the fall puts them on the ground: " + p.getY() + " over " + ground + ", from " + up);
                     } finally { Landfall.end(p); clean(h); EndBattleGameTests.clean(h); }
                 })
                 .thenSucceed();

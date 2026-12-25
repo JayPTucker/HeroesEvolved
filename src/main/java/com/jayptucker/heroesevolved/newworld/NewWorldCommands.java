@@ -46,7 +46,7 @@ import java.util.function.Function;
  *     <li>{@code newworld power set <player> <power>}, {@code mark|unmark|clear <player>}, {@code clearall}: who gets which,
  *     before they cross or until theirs has woken, for players who aren't here too ({@code newpower/Choices}).</li>
  *     <li>{@code newworld grime [player]}: the fall's dirt and blood on a player as if just landed, or off them again.</li>
- *     <li>{@code newworld land}: every fall still in the sky strikes where it is now.</li>
+ *     <li>{@code newworld land}: every fall still in the sky strikes now, right below where it is.</li>
  *     <li>{@code newworld generation}: what {@code config/heroesevolved-new-world.toml} does: each level's terrain, the seed,
  *     and each mod and thing its generation leaves out (an unknown id is flagged).</li>
  * </ul>
