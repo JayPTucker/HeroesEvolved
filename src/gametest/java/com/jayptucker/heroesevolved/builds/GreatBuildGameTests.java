@@ -303,16 +303,8 @@ public final class GreatBuildGameTests {
             h.assertTrue(held == had[0] && iron + ash == had[0] * 4 && Math.abs(ash - iron) <= 1, "Every barrel, with half of what was in them: " + held + ", " + iron + " whole and " + ash + " ash");
             h.assertTrue(signs == had[1], "Every sign: " + signs + " of " + had[1]);
             h.assertTrue(furthest <= f.round() + 2, "None of it past the ground that was looked over: " + furthest + " of " + f.round());
-            // Torn all over, and nowhere gone: some of every ninth of it is left.
-            int[] stood = new int[9], left = new int[9];
-            BuildCopy.Shape shape = copy[0].shape();
-            copy[0].cells.each((x, y, z, id) -> { if (copy[0].built(copy[0].index(x, y, z))) stood[ninth(shape, x - shape.x0(), z - shape.z0())]++; });
-            for (Wreck.Cell c : w.big) left[ninth(shape, c.at().getX() + (shape.x1() - shape.x0()) / 2, c.at().getZ() + (shape.z1() - shape.z0()) / 2)]++;
-            StringBuilder parts = new StringBuilder();
-            boolean some = true;
-            for (int k = 0; k < 9; k++) { parts.append(' ').append(left[k] * 100 / Math.max(1, stood[k])).append('%'); some &= left[k] >= stood[k] * .2 && left[k] < stood[k] * .97; }
-            HeroesEvolved.LOGGER.info("BUILDS GREAT of each ninth of it is left:{}", parts);
-            h.assertTrue(some, "Some of every street is left:" + parts);
+            HeroesEvolved.LOGGER.info("BUILDS GREAT of each ninth of it is left: {}", left(copy[0], w));
+            tornAllOver(h, copy[0]);
             claim[0].let();
             // (What is over a bite still hangs on to the rest.)
             h.assertTrue(rests >= columns * .75, "It stands on the ground: " + rests + " of " + columns);
@@ -327,6 +319,34 @@ public final class GreatBuildGameTests {
             NewWorldGameTests.clean(h);
             EndBattleGameTests.clean(h);
         }).thenSucceed();
+    }
+
+    /**
+     * Torn all over, and nowhere gone: some of every ninth of it is left. Where the bites fall is chance, and about one fall in
+     * twenty leaves less than a fifth of one ninth. So it is asked of twenty falls, always the same ones, and not of the one
+     * that has just come down.
+     */
+    private static void tornAllOver(GameTestHelper h, BuildCopy copy) {
+        int falls = 20, bare = 0;
+        double[] mean = new double[9];
+        for (int seed = 1; seed <= falls; seed++) {
+            List<Integer> left = left(copy, Wreck.of(copy, NewWorldGen.rules(), seed, 1));
+            for (int k = 0; k < 9; k++) mean[k] += (double) left.get(k) / falls;
+            if (left.stream().anyMatch(n -> n < 20)) bare++;
+            h.assertTrue(left.stream().allMatch(n -> n > 0 && n < 97), "Fall " + seed + " takes some of every part of it, and all of none: " + left);
+        }
+        String said = bare + " of " + falls + " falls leave a ninth of it nearly bare; what is left of each on the whole: " + java.util.Arrays.stream(mean).mapToObj(m -> Math.round(m) + "%").toList();
+        HeroesEvolved.LOGGER.info("BUILDS GREAT {}", said);
+        h.assertTrue(bare <= 3 && java.util.Arrays.stream(mean).allMatch(m -> m > 35 && m < 75), "Some of every street is left: " + said);
+    }
+
+    /** How much of each ninth of {@code copy} is left standing in {@code w}, in percent. */
+    private static List<Integer> left(BuildCopy copy, Wreck w) {
+        int[] stood = new int[9], left = new int[9];
+        BuildCopy.Shape shape = copy.shape();
+        copy.cells.each((x, y, z, id) -> { if (copy.built(copy.index(x, y, z))) stood[ninth(shape, x - shape.x0(), z - shape.z0())]++; });
+        for (Wreck.Cell c : w.big) left[ninth(shape, c.at().getX() + (shape.x1() - shape.x0()) / 2, c.at().getZ() + (shape.z1() - shape.z0()) / 2)]++;
+        return java.util.stream.IntStream.range(0, 9).mapToObj(k -> left[k] * 100 / Math.max(1, stood[k])).toList();
     }
 
     private static int ninth(BuildCopy.Shape s, int x, int z) { return Math.clamp(x * 3L / (s.x1() - s.x0() + 1), 0, 2) * 3 + Math.clamp(z * 3L / (s.z1() - s.z0() + 1), 0, 2); }

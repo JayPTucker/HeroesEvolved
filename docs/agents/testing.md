@@ -509,6 +509,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *A boss choosing for himself.* Sylar picks his moves at random, so a test of something else in his fight fails now
     and then: `atTheStabTheOwnerKneelsAndHolds...` failed one run in ten when his Throw took the kneeling holder off the
     ground ("Still for a moment, they kneel again"). Call `FrozenCityGameTests.quiet()` once his fight is on.
+  - *Judging one random draw.* Where a falling town is torn is chance, and one fall in twenty leaves a corner nearly bare:
+    ask it of many draws from fixed seeds (`GreatBuildGameTests.tornAllOver`). A villager drops one in four of the walk
+    targets it is given, so wait until it runs rather than count a few tries (`aGreatMeteorCallsForHelpAndItsVillageRuns`).
 - **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
   every full run here passed):
   - *Two listeners on one event run in another order there.* `@EventBusSubscriber` classes of equal priority register in

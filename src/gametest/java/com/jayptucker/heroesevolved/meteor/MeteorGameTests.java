@@ -587,18 +587,20 @@ public final class MeteorGameTests {
         } finally { cleanup(m, mover, pyro, reader, clock); }
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "meteor.great")
+    @GameTest(template = "rewind_empty", timeoutTicks = 130, batch = "meteor.great")
     public static void aGreatMeteorCallsForHelpAndItsVillageRuns(GameTestHelper helper) {
         Villager v = EntityType.VILLAGER.create(helper.getLevel());
         v.moveTo(floor(helper, 2, 1));
         helper.getLevel().addFreshEntity(v);
         Meteor m = Meteors.great(helper.getLevel(), BlockPos.containing(floor(helper, 0, 0)), 1200);
-        // The run is a walk target set every five ticks, which the brain drops when it can't path: look over a window.
-        boolean[] ran = new boolean[1];
-        for (int t = 1; t <= 24; t++)
-            helper.runAfterDelay(t, () -> v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET)
-                    .ifPresent(w -> { if (w.getSpeedModifier() >= 0.9F) ran[0] = true; }));
-        helper.runAfterDelay(26, () -> {
+        // The run is a walk target set every five ticks, and about one time in four the brain drops it at once and waits for the
+        // next. So look until they run, for a hundred ticks at most: the few tries in twenty-four ticks now and then all missed.
+        boolean[] ran = new boolean[1], done = new boolean[1];
+        helper.onEachTick(() -> {
+            v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET)
+                    .ifPresent(w -> { if (w.getSpeedModifier() >= 0.9F) ran[0] = true; });
+            if (done[0] || helper.getTick() < 26 || !ran[0] && helper.getTick() < 100) return;
+            done[0] = true;
             try {
                 helper.assertTrue(m.great() && EmergencyBand.live(m.call()) && m.call().trouble() == EmergencyBand.Trouble.METEOR,
                         "It calls for help, with a meteor's flare");
