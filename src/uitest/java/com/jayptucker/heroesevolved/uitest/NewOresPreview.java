@@ -157,6 +157,62 @@ public final class NewOresPreview {
         if (wants("flasks")) flasks();
         if (wants("cache")) cache();
         if (wants("icons")) icons();
+        if (wants("totality")) totality();
+    }
+
+    /** Eclipse armour's Totality (helix/Totality) coming on, whole, from behind, from inside and going, with two gifted foes in it and one out. */
+    private static void totality() {
+        for (boolean night : new boolean[] {false, true}) {
+            stage(night ? 18 : 17);
+            hour(night ? 18000 : 6000);
+            String name = night ? "jn-" : "jd-";
+            act(1, p -> {
+                for (int[] at : new int[][] {{7, 6}, {-9, 3}, {-6, -9}}) {
+                    for (int y = 0; y < 4; y++) put(p, at[0], y, at[1], Blocks.OAK_LOG);
+                    for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 3; y < 6; y++)
+                        if (Math.abs(x) + Math.abs(z) + (y - 3) < 5 && (x != 0 || z != 0 || y > 3)) put(p, at[0] + x, y, at[1] + z, Blocks.OAK_LEAVES);
+                }
+                for (int x = 10; x < 14; x++) for (int y = 0; y < 3; y++) put(p, x, y, -4, Blocks.STONE_BRICKS);
+                for (int i = 0; i < 3; i++) {
+                    Mob mob = foe(p, i == 1 ? EntityType.VINDICATOR : EntityType.PILLAGER, i == 0 ? 4 : i == 1 ? -4 : 0, 0, i == 2 ? 21 : 6);
+                    com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(mob, i == 1 ? com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID
+                            : com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID, com.jayptucker.heroesevolved.gifted.Rarity.RARE, true, com.jayptucker.heroesevolved.gifted.Gift.Origin.WILD, null, null);
+                    mob.setNoAi(true);
+                }
+                p.teleportTo(world(p), stage.x, Y, stage.z, 0, 0);
+                var set = List.of(com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_HELM, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS,
+                        com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GREAVES, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_SABATONS);
+                for (int i = 0; i < 4; i++) p.setItemSlot(SLOTS[i], com.jayptucker.heroesevolved.helix.EclipseArmour.charged(set.get(i).get()));
+            });
+            look(9, 13, -24, 0, 0, 1);
+            act(20, com.jayptucker.heroesevolved.helix.Totality::toggle);
+            shoot(2, name + "1-runs-out");
+            shoot(34, name + "2-whole");
+            step(1, () -> { var me = Minecraft.getInstance().player; me.yBodyRot = me.yBodyRotO = me.yHeadRot = me.yHeadRotO = 0; });
+            look(1.2, 1.9, -4.2, 0, 1.2, 2);
+            shoot(4, name + "3-behind");
+            look(1.6, 1.7, -2.2, 0, 1.3, 0);
+            shoot(4, name + "4-ring");
+            look(-2, 1.6, 4.4, 0, 1.1, 0);
+            shoot(4, name + "5-front");
+            look(3, 1.9, 19.5, 0, .8, 10);
+            shoot(4, name + "6-rim");
+            step(1, () -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); });
+            shoot(6, name + "7-own-eyes");
+            // The ring at the top left, and the note that says which key it is.
+            step(1, () -> Minecraft.getInstance().options.hideGui = false);
+            shoot(40, name + "7-screen");
+            step(1, () -> Minecraft.getInstance().options.hideGui = true);
+            act(1, p -> {
+                int held = com.jayptucker.heroesevolved.helix.Totality.holding(p);
+                log("holds " + held + " " + (held == 2 ? "PASS" : "FAIL"));
+                if (held != 2) PreviewQuiet.report("NEW_ORES FAIL: Totality holds " + held + " of the two in it");
+            });
+            look(3.2, 2.1, -4.6, 0, 1.2, 2);
+            act(1, com.jayptucker.heroesevolved.helix.Totality::toggle);
+            shoot(4, name + "8-ends");
+            step(30, () -> { });
+        }
     }
 
     /** Each ore in the rock it is found in, nine wide, and the blocks made of them along the foot. */

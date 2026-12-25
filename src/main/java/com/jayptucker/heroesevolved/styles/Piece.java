@@ -1204,7 +1204,10 @@ public enum Piece {
     PAD_THROW(16),
     // A flask breaking (ore/Flasks, drawn by FlaskArt): origin where, target its reach away, scale 1 + which of the four it was. Each holds as
     // long as its Kind says.
-    FLASK(220);
+    FLASK(220),
+    // Eclipse armour's Totality (helix/Totality, drawn by TotalityArt), bound to whoever wears it, scale how far it reaches. TOTALITY is told
+    // again while it is on, until TOTALITY_ENDS.
+    TOTALITY(90), TOTALITY_ENDS(26);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

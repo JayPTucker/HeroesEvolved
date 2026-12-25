@@ -68,6 +68,12 @@ public final class ClientKeyEvents {
             }
         }
 
+        while (ModKeyMappings.TOTALITY.consumeClick()) {
+            // Only in the armour; the server says what is missing.
+            if (minecraft.player != null && minecraft.screen == null && com.jayptucker.heroesevolved.helix.EclipseArmour.wearing(minecraft.player))
+                PacketDistributor.sendToServer(com.jayptucker.heroesevolved.network.TotalityPayload.INSTANCE);
+        }
+
         while (ModKeyMappings.OPEN_ADMIN.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null
                     && minecraft.player.hasPermissions(2)) {

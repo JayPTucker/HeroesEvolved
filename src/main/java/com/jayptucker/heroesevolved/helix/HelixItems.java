@@ -91,16 +91,17 @@ public final class HelixItems {
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
     /**
-     * The Eclipse armour's material (Trello #247): netherite's protection, toughness and weight, because it is a
-     * netherite piece under the plates. Until it is charged it is no more than that; its Corona is {@link EclipseArmour}.
+     * The Eclipse armour's material (Trello #247): netherite under Helix Plates, and it guards better than either (the user,
+     * December 25, 2026: "+12 would be better" for the chestplate). A set comes to 30, the most armor the game counts, charged
+     * or not; what its Corona adds is {@link EclipseArmour}, and its own Eclipse {@link Totality}.
      */
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ECLIPSE = MATERIALS.register("eclipse", () -> new ArmorMaterial(
             Util.make(new EnumMap<>(ArmorItem.Type.class), m -> {
-                m.put(ArmorItem.Type.BOOTS, 3); m.put(ArmorItem.Type.LEGGINGS, 6);
-                m.put(ArmorItem.Type.CHESTPLATE, 8); m.put(ArmorItem.Type.HELMET, 3); m.put(ArmorItem.Type.BODY, 11);
+                m.put(ArmorItem.Type.BOOTS, 4); m.put(ArmorItem.Type.LEGGINGS, 9);
+                m.put(ArmorItem.Type.CHESTPLATE, 12); m.put(ArmorItem.Type.HELMET, 5); m.put(ArmorItem.Type.BODY, 14);
             }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(HELIX_PLATE.get()),
             List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "eclipse"))),
-            3F, 0.1F));
+            4F, 0.15F));
 
     public static final DeferredItem<EclipseArmourItem> ECLIPSE_HELM = eclipse("eclipse_helm", ArmorItem.Type.HELMET);
     public static final DeferredItem<EclipseArmourItem> ECLIPSE_CUIRASS = eclipse("eclipse_cuirass", ArmorItem.Type.CHESTPLATE);
