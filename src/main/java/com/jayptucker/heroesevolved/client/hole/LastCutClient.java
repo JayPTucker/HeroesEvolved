@@ -186,9 +186,12 @@ public final class LastCutClient {
         return t >= LastCutGeometry.THRUST - 2 && t < LastCutGeometry.BLAST;
     }
 
-    /** Whether {@code stack} in {@code holder}'s hand is the blade drawn running him through (the hand's own is hidden). */
+    /**
+     * Whether {@code stack} in {@code holder}'s hand is the blade drawn running him through, or still on their back (the hand's own
+     * is hidden). Only the item is asked: what else the sword carries can have changed since the scene was sent.
+     */
     public static boolean hides(Entity holder, ItemStack stack) {
-        return holder != null && cut != null && (bladeDrawn(holder) || UndoneFilm.bladeDrawn(holder) || UndoneFilm.sheathed(holder)) && ItemStack.isSameItemSameComponents(stack, cut.blade());
+        return holder != null && cut != null && (bladeDrawn(holder) || UndoneFilm.bladeDrawn(holder) || UndoneFilm.sheathed(holder)) && ItemStack.isSameItem(stack, cut.blade());
     }
 
     /**
