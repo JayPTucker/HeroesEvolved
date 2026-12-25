@@ -187,6 +187,7 @@ telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests` 
 the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a netherite piece keeps its enchantments;
 the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
 cell pours in; lightning fills to half, for friends only; the cuirass needs its Nether Star; a charged set lengthens the
-stamina bar and strengthens powers but not plain weapons, and only with the cuirass charged). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
+stamina bar and strengthens powers but not plain weapons, and only with the cuirass charged). The suits as worn are drawn by `py -3 tools/generate-suit-textures.py`,
+the icons by `tools/generate-item-icons.py` and the Fabricator by `tools/generate-machines.py`.
 `uitest/SuitPreview` photographs both suits up close from the front, back, side and at the head, the velocity suit in
 four dyes, and pieces worn alone and mixed (`-PsuitsOnly` stops after those).

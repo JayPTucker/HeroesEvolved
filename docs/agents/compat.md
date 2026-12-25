@@ -21,6 +21,7 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
 - [ ] In the creative tab (`ModItems.TAB`, or the area's `tab(...)` like `SuitItems.tab`), unless it can't be had.
 - [ ] Can't be had (a tab icon, an admin-only or story-only item)? Add it to
   `data/c/tags/item/hidden_from_recipe_viewers.json`. A block with no item needs nothing: no viewer can list it.
+- [ ] A picture that sits with the others: [item-art.md](item-art.md) has the look, the generators and the preview.
 - [ ] Found rather than crafted (an ore, a boss drop, something a power or a scene gives)? Add an info page in
   `HeroesJeiPlugin.registerRecipes` (`info(...)`) and its `jei.heroesevolved.info.*` line.
 - [ ] A new ore? Draw only the lumps (`tools/ore_overlay.py`: lit top-left, shadowed bottom-right, a crevice grey

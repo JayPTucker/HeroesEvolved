@@ -249,5 +249,6 @@ Section `shanti`:
 
 ## Not yet included
 
-Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`, and the two lab
+Regenerate the items' icons with `py -3 tools/generate-item-icons.py`, the two machines with
+`py -3 tools/generate-machines.py`, the effect textures with `py -3 tools/generate-formula-textures.py`, and the two lab
 screens with `py -3 tools/generate-lab-screens.py`.

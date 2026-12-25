@@ -188,9 +188,8 @@ Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charg
   the intake (the centrifuge test failed this way): use `Battery.set(...)`.
 - **Structures stock their machines:** `MachinePower.Stocked`; `structure/Blueprint` calls `stock()` on every placed
   one, so the bunker's lab works the first time.
-- **Live animations are animated textures** (a strip PNG plus `.mcmeta`) on an `ACTIVE`/`LIT` block state, drawn by the
-  generators (`generate-formula-textures.py`, `GenerateDampenerTextures.java`, `generate-suit-textures.py`,
-  `generate-helix-textures.py`). The state flips only while the machine really works.
+- **Live animations are animated textures** (a strip PNG plus `.mcmeta`) on an `ACTIVE`/`LIT` block state, drawn by
+  `tools/generate-machines.py` with the model that carries them ([item-art.md](item-art.md)). The state flips only while the machine really works.
 - **A menu built from `ContainerLevelAccess.evaluate` must not return null from the lambda:** `evaluate` wraps the
   answer in `Optional.of` and throws. Return an `Optional` and `flatMap` (`SuitFabricatorMenu`).
 - **The Fabricator's patterns sit in rows of `BUTTONS_A_ROW`** (`SuitFabricatorMenu.buttonX/buttonY`): the suits on the
