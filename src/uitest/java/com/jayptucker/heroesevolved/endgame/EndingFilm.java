@@ -173,7 +173,8 @@ public final class EndingFilm {
         }
         if (GONE && !FRIENDS.isEmpty() && !"before".equals(System.getProperty("heroes.preview.gone")) && u >= Float.parseFloat(System.getProperty("heroes.preview.gone")) && !left) { left = true; server(p -> lost()); }
         if (ArrivalFilm.LIVE) {
-            if (u >= FROM && MARKS.isEmpty()) mark(u);
+            // (Often: at the game's own speed the film can fall behind its sound, and is put right from these.)
+            if (u >= FROM && u >= marked + 8) { marked = u; mark(u); }
             if (System.nanoTime() - looked > 500_000_000L && u >= FROM) { looked = System.nanoTime(); ArrivalFilm.shoot(mc, String.format(Locale.ROOT, "live-%04d.jpg", Math.round(u)), "live.png"); }
         } else if (!AT.isEmpty()) {
             if (u >= AT.first()) { float at = AT.pollFirst(); while (!AT.isEmpty() && u >= AT.first()) AT.pollFirst(); ArrivalFilm.shoot(mc, String.format(Locale.ROOT, "u%06.1f.jpg", at), "still.png"); }
@@ -185,6 +186,8 @@ public final class EndingFilm {
         }
         if (u > TO) end(mc, u);
     }
+
+    private static float marked = -1000;
 
     /** How far into the film, at which frame, and how much sound there was by then. */
     private static void mark(float u) { MARKS.append(String.format(Locale.ROOT, "%.3f\t%d\t%d%n", u, filmed + 1, ArrivalFilm.heard())); }
