@@ -570,7 +570,7 @@ public final class AdminScreen extends Screen {
         down = power(p, state, down);
         down = level(p, state, part(Part.LEVEL, down, "PROGRESSION"));
         down = skills(p, part(Part.SKILLS, down, "CLASS & SKILLS"));
-        down = travel(p, part(Part.TRAVEL, down, "HEALTH & TRAVEL"));
+        down = travel(p, part(Part.TRAVEL, down, "HEALTH, TRAVEL & ITEMS"));
         down = body(p, part(Part.BODY, down, "BODY"));
         down = journal(p, part(Part.JOURNAL, down, "JOURNAL & TEAM"));
         anchors.put("part:" + Part.MORE.name(), down);
@@ -850,9 +850,10 @@ public final class AdminScreen extends Screen {
 
     private int travel(PlayerEntry p, int at) {
         at = row(at, spec("Refill stamina", Action.REFILL_ENERGY, true, "Fill stamina."), spec("Full heal", Action.FULL_HEAL, true, "Restore health and food; clear effects and fire."), spec("Reset cooldowns", Action.RESET_COOLDOWNS, true, "Clear all ability cooldowns."));
+        at = row(at, spec("God: " + (p.godMode() ? "ON" : "OFF"), Action.TOGGLE_GOD_MODE, "", p.godMode() ? 2 : 1, true, "Prevent all damage and death. Gold outline while enabled."),
+                spec("Free stamina: " + (p.unlimitedEnergy() ? "ON" : "OFF"), Action.TOGGLE_UNLIMITED_ENERGY, "", p.unlimitedEnergy() ? 2 : 1, true, "Toggle unlimited stamina."));
         boolean other = minecraft != null && minecraft.player != null && !minecraft.player.getUUID().equals(p.id());
-        return row(at, spec("God: " + (p.godMode() ? "ON" : "OFF"), Action.TOGGLE_GOD_MODE, "", p.godMode() ? 2 : 1, true, "Prevent all damage and death. Gold outline while enabled."),
-                spec("Free stamina: " + (p.unlimitedEnergy() ? "ON" : "OFF"), Action.TOGGLE_UNLIMITED_ENERGY, "", p.unlimitedEnergy() ? 2 : 1, true, "Toggle unlimited stamina."),
+        return row(at, spec("Open inventory", Action.OPEN_INVENTORY, other, "See what they carry and wear, armor and baubles too, and take any of it. They aren't told; the server's log keeps what you took."),
                 spec("Go to player", Action.TELEPORT_TO, other, "Teleport yourself to this player and dimension."), spec("Bring here", Action.BRING_HERE, other, "Teleport them to your position and dimension.")) + 7;
     }
 
@@ -1118,7 +1119,8 @@ public final class AdminScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float dt) {}
     @Override public boolean isPauseScreen() { return false; }
 
-    private static final class ConsoleButton extends Button {
+    /** (The player's items, {@link PlayerItemsScreen}, has the same buttons.) */
+    static final class ConsoleButton extends Button {
         private final boolean selected;
         private final int colour;
         /** Not null: a line of a list, its name on the left and this after it, as much as there is room for. */
