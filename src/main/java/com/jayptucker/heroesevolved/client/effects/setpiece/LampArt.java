@@ -52,7 +52,8 @@ final class LampArt {
         Vec3 way = new Vec3(Math.cos(turn), .2, Math.sin(turn)).normalize(), to = eye.subtract(lamp).normalize();
         // Thicker the farther off it is seen from, or it would be a hair.
         float wide = (float) (1 + far / 420);
-        int n = 12;
+        // In short lengths: it widens so much along each that a dozen showed their seams, slantwise, as it came round to the eye.
+        int n = 48;
         Vec3[] line = new Vec3[n + 1];
         float[] w = new float[n + 1], a = new float[n + 1];
         for (int i = 0; i <= n; i++) {
