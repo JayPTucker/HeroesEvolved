@@ -138,6 +138,9 @@ public final class LeavingGeometry {
 
     // ------------------------------------------------------------------ where each of them is
 
+    /** How close together they run, of how far apart they would: they draw in where there is no other way past a lamp and a hole beside it. */
+    private static final double[] CLOSER = {1, .75, .55};
+
     /** Which of {@code n} looks back: the one who ran is looked at enough. */
     public static int looks(int n) { return n > 1 ? 1 : 0; }
     /**
@@ -149,8 +152,9 @@ public final class LeavingGeometry {
         private final Way way;
         private final com.jayptucker.heroesevolved.town.PictureHouse.Spot spot;
         private final int n;
-        /** For each piece, everybody's way through it, and last Peter's. */
+        /** For each piece, everybody's way through it, and last Peter's; and until when one that was found before all of its ground was there will do. */
         private final Course[][] ways = new Course[FROM.length][];
+        private final long[] until = new long[FROM.length];
 
         public Ground(Level world, Way way, com.jayptucker.heroesevolved.town.PictureHouse.Spot spot, int n) {
             this.world = world;
@@ -173,35 +177,46 @@ public final class LeavingGeometry {
         public boolean clear(int piece) { return ways(piece)[n].clear(); }
 
         private Course[] ways(int piece) {
-            if (ways[piece] != null) return ways[piece];
+            if (ways[piece] != null && world.getGameTime() < until[piece]) return ways[piece];
             double back = 0;
             for (int i = 0; i < n; i++) back = Math.max(back, behind(i));
-            double run = PACE * (TO[piece] - FROM[piece]) + 2;
-            double[] lanes = {lane(0, piece), lane(1, piece), lane(2, piece), HIS_LANE};
-            Course all;
+            // As far as they get before it is as good as dark: a town may end at the edge of a cliff.
+            double run = PACE * (TO[piece] - FROM[piece] - 2);
             java.util.function.DoubleFunction<Vec3> line, across;
-            double from, high;
+            double from, to, high, left, right;
             if (piece == 0) {
                 int out = out(way, spot.at(1, 0, 0).subtract(spot.at(0, 0, 0)));
                 line = s -> spot.at(15.1 + out * (3.2 + s), 0, -1.6);
                 across = s -> spot.at(0, 0, -1).subtract(spot.at(0, 0, 0));
                 from = gone(back, 0) - 1;
+                to = run + LEADS * CLOSE + 1;
                 high = spot.at(0, 1, 0).y;
                 // Round things by the street, and not through the neighbours' front gardens.
-                all = Course.of(world, line, across, from, run + LEADS, high, -1, 5, lanes);
+                left = -1;
+                right = 5;
             } else {
                 line = s -> way.at(s, 0);
                 across = s -> way.at(s, 1).subtract(way.at(s, 0));
                 double start = piece == WHEAT ? way.length() - SHORT : STARTS[piece];
                 from = start - back - 1;
+                to = start + run + LEADS + 1;
                 high = top(world, line.apply(from));
+                left = -5;
                 // (Past the lamp the lens stands to the right of the way.)
-                all = Course.of(world, line, across, from, start + run + LEADS, high, -5, piece == LAMP || piece == LOOK ? .4 : 4, lanes);
+                right = piece == LOOK ? .4 : piece == LAMP ? 1 : 4;
+            }
+            Course all = null;
+            double close = 1;
+            for (double c : CLOSER) {
+                close = c;
+                all = Course.of(world, line, across, from, to, high, left, right, lane(0, piece) * c, lane(1, piece) * c, lane(2, piece) * c, HIS_LANE * c);
+                if (all.clear()) break;
             }
             Course[] each = new Course[n + 1];
-            for (int i = 0; i <= n; i++) each[i] = all.lane(world, i == n ? HIS_LANE : lane(i, piece), high);
+            for (int i = 0; i <= n; i++) each[i] = all.lane(world, (i == n ? HIS_LANE : lane(i, piece)) * close, high);
             // (A screen that hasn't been told of all of the ground yet asks again.)
-            return all.whole() ? ways[piece] = each : each;
+            until[piece] = all.whole() ? Long.MAX_VALUE : world.getGameTime() + 10;
+            return ways[piece] = each;
         }
     }
 }

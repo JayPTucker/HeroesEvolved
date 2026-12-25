@@ -181,6 +181,28 @@ public final class GirdersGameTests {
         h.succeed();
     }
 
+    /** Between a lamp and a wall there isn't room for them side by side: they draw in, all of them, rather than run through either. (Two of the first five towns had such a place.) */
+    @GameTest(template = "rewind_empty", batch = "reborn.leaving.narrow", timeoutTicks = 200)
+    public static void theyDrawInWhereItIsNarrow(GameTestHelper h) {
+        ServerLevel world = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(0, 2, 0));
+        for (int x = -4; x <= 30; x++) for (int z = 0; z <= 14; z++) for (int y = 0; y <= 6; y++)
+            world.setBlock(floor.offset(x, y, z), (y == 0 || y <= 3 && (x == 10 && z == 5 || x == 12 && z >= 9) ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+        BlockPos lamp = floor.offset(11, 0, 8);
+        var way = LeavingGeometry.Way.of(List.of(lamp, lamp.offset(18, 0, 0), lamp.offset(90, 0, 160)));
+        var ground = new LeavingGeometry.Ground(world, way, null, 5);
+        h.assertTrue(ground.clear(LeavingGeometry.LAMP), "There is a way between them");
+        for (int t = LeavingGeometry.FROM[LeavingGeometry.LAMP]; t < LeavingGeometry.TO[LeavingGeometry.LAMP] - LeavingGeometry.EASE; t++) {
+            List<Vec3> all = new ArrayList<>(List.of(ground.peter(t)));
+            for (int i = 0; i < 5; i++) all.add(ground.place(i, t));
+            for (int i = 0; i < all.size(); i++) {
+                h.assertTrue(world.noCollision(net.minecraft.world.phys.AABB.ofSize(all.get(i).add(0, .95, 0), .6, 1.8, .6)), "Nobody runs through anything: " + i + " at " + t + ", " + all.get(i).subtract(floor.getX(), floor.getY(), floor.getZ()));
+                for (int j = 0; j < i; j++) h.assertTrue(all.get(i).distanceTo(all.get(j)) > .6, "nor into each other: " + i + " and " + j + " at " + t + ", " + all.get(i).distanceTo(all.get(j)));
+            }
+        }
+        h.succeed();
+    }
+
     /** Under a shelter they run on its floor, not over its roof; leaves are nobody's ground; and with no roof it is simply the top. */
     @GameTest(template = "rewind_empty", batch = "reborn.leaving.ground", timeoutTicks = 200)
     public static void nobodyRunsOverARoof(GameTestHelper h) {

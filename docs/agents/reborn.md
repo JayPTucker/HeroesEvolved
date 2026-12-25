@@ -283,6 +283,9 @@ is in [new-world.md](new-world.md#the-first-town).
   Peter, set on "the top of what is there", dropped off a neighbour's roof out of nowhere (Jay, December 25, 2026). `Course.of` follows the ground a step
   at a time from a height that is known, swerves the whole group together, and gives `lane(...)` for each of them; server and film each find the same way.
   Say how far they may go to either side: the lens stands on one of them. Test it on a street with something in it, never on a flat floor.
+  **One town is not every town:** it was clear in the town it was filmed in, and in 2 of the other 4 a lamp, a hole or a cliff edge was in the way. Now they
+  draw in where it is narrow (`LeavingGeometry.CLOSER`) and look no further than they get before the dark. To see several towns in one test, make a new
+  `FirstTownTestSupport` after loading the last one's land; the full run gets a different town from a run of this class alone.
 - **Whoever comes into a scene comes from somewhere the player knows, and is seen coming.** Peter's shop is always `TownPlan.STEPS` from the picture house,
   so he throws his own door open and runs down the street in one shot, before the lens is with the three of them.
 - **Awake late, or for ever asleep:** a power kept for a scene needs a day on which it stops waiting (`Holding.NIGHTS`, `LONG`), counted from
