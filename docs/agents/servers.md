@@ -400,8 +400,8 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   old powers and the story is played from the landing to its end: the games read and answer every box themselves, one is left
   behind at each scene (and must be asked along), one dies in a mission, walls are torn, the Navigator and the Director fought.
   A beat that lasts over 9,000 ticks fails with what the story was waiting for, and the run goes on from the next one. Run it after
-  changing any beat, objective or film of the chapter. `-PcheckFrom=<beat>` (`barn`, `ship`), given to the
-  server run, plays on from one beat in the world the last run left: nothing is staged then, and the people come back where they were.
+  changing any beat, objective or film of the chapter. `-PcheckFrom=<beat>` (`barn`, `ship`), on every
+  run, plays on from one beat in the world the last run left: nothing is staged then, and the people come back where they were.
 - **How smoothly a film plays** (`cutscene/FilmPerf`): `py -3 tools/modpack-check.py "<instance>" --films
   chapterthree*4,chapterfour*4,plunge,greeting,death --label after --shaders off`, the same with `--jar <an older check jar>
   --label before`, then `py -3 tools/film-perf.py before after`. Read `moves` first: the frame rate can be 341 while the

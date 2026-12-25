@@ -126,6 +126,6 @@ public final class ChapterCheckClient {
     }
 
     public static void verdict() {
-        PreviewQuiet.check("MULTIPLAYER_CHECK chapter", films >= 6, films + " films played on this screen, " + LINES.size() + " lines on the tracker, " + BAD.size() + " lines without their words");
+        PreviewQuiet.check("MULTIPLAYER_CHECK chapter", films >= (ChapterCheck.FROM.isEmpty() ? 6 : 1), films + " films played on this screen, " + LINES.size() + " lines on the tracker, " + BAD.size() + " lines without their words");
     }
 }
