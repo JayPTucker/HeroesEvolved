@@ -505,7 +505,7 @@ public final class AdminEvents {
                         : " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team.")
                         + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
                 com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,
-                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down", "Start the countdown"));
+                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down", "Start the countdown", "Strike the sun", "Make the sun whole"));
         out.add(entry("turning", "Turning the flare", true, (player ? target.getName().getString() : "Select a player") + " / cancel: masts, the Director and the push (whole server)",
                 com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
@@ -872,6 +872,8 @@ public final class AdminEvents {
                 case 3 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 24 * 3_600_000L);
                 case 4 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60_000);
                 case 6 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, com.jayptucker.heroesevolved.flare.FlareWatch.LENGTH);
+                case 7 -> com.jayptucker.heroesevolved.flare.SunStrike.now(server);
+                case 8 -> com.jayptucker.heroesevolved.flare.SunStrike.undo(server);
                 default -> com.jayptucker.heroesevolved.outpost.OutpostCommands.standDown(server);
             };
             case "turning" -> switch (variant) {

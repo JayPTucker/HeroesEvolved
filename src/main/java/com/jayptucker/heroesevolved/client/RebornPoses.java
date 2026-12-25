@@ -101,6 +101,12 @@ public final class RebornPoses {
                 set(main, -on * (.92F + .16F * up) + breath, in * .5F * on, 0);
                 set(off, -on * (.84F + .16F * up) + breath, -in * .54F * on, 0);
             }
+            case RB_QUAKE -> {
+                // Out to both sides for something that isn't there, one going up as the other comes down.
+                float out = move(age, 0, 3, Ease.SNAP), rock = Mth.cos((age - 3) * Mth.PI / 8) * (1 - .6F * move(age, 14, 24, Ease.SMOOTH)), shake = Mth.sin(time * 1.5F) * .06F;
+                set(main, (-.55F - .15F * rock) * out, 0, in * (.95F + .28F * rock + shake) * out);
+                set(off, (-.55F + .15F * rock) * out, 0, -in * (.95F - .28F * rock + shake) * out);
+            }
             default -> { }
         }
     }
@@ -134,6 +140,7 @@ public final class RebornPoses {
                 case RB_SHIELD -> FirstHand.LOW.to(FirstHand.AHEAD.by(shake, .06, -.04), move(age, 0, 5, Ease.SNAP)).to(FirstHand.GONE, move(age, DROPS, DROPS + 14, Ease.SMOOTH));
                 case RB_LEND -> main ? FirstHand.LOW.to(FirstHand.AHEAD.by(shake, 0, -.06), move(age, 0, LENT, Ease.SMOOTH)) : FirstHand.GONE;
                 case RB_COVER -> FirstHand.LOW.to(FirstHand.UP.by(-.12, 0, .04), move(age, 0, 10, Ease.SMOOTH));
+                case RB_QUAKE -> FirstHand.LOW.to(FirstHand.OPEN.by(shake, .05 * Math.cos((age - 3) * Math.PI / 8) * (main ? 1 : -1), 0), move(age, 0, 3, Ease.SNAP));
                 default -> FirstHand.LOW.to(FirstHand.CHEST, move(age, 0, 14, Ease.SMOOTH));
             }).apply(stack, side);
             return;

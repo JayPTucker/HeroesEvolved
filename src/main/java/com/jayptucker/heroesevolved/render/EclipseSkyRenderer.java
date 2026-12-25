@@ -97,7 +97,7 @@ public final class EclipseSkyRenderer {
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         // The fall into the new world and its title have a sky of their own.
-        double now = com.jayptucker.heroesevolved.client.newworld.LandfallClient.flare(partialTick) >= 0 ? -1 : ClientEclipseState.now(partialTick);
+        double now = com.jayptucker.heroesevolved.client.newworld.LandfallClient.filming() ? -1 : ClientEclipseState.now(partialTick);
         EclipseTimeline timeline = ClientEclipseState.timeline();
         Phase phase = now < 0 ? Phase.NONE : timeline.phaseAt(now);
         // Rain hides the sun in vanilla; it hides the moon in front of it too.

@@ -6,8 +6,9 @@ the end of the Inheritance ([the-living-seal.md](the-living-seal.md)), he is pul
 it all of it lets go at once. It crosses space in one beam and strikes a sun. **The sun is torn open, and a solar flare
 starts toward an Earth.**
 
-**In the new world the sun hangs struck from the moment you wake there**, its wave spread out on both sides, day after
-day; the countdown has not started, and there is no storm and no heat ([the-new-world.md](the-new-world.md)). Its face boils.
+**In the new world you see it happen a second time, from the ground.** The hole puts you down a little before the beam gets there, so the sun is whole
+as you fall and wake; it is struck [on Lily's tour](the-new-world.md#the-day-the-sun-is-struck). From then on it hangs struck, its wave spread out on both sides, day after
+day; the countdown has not started, and there is no storm and no heat. Its face boils.
 Its upper corner is blown out down to the white heat inside, the crust round the hole is broken into dark plates with fire
 showing between them, and pieces of it drift off. As the countdown runs, cracks spread from the hole until the whole face is
 broken. Turn the flare back and the wound closes.

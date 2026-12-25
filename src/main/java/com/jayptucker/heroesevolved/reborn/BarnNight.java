@@ -33,7 +33,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Laying low (docs/volume-two-chapter-one.md, "The barn"). After dark Peter comes to the barn with a lamp and an armful of
+ * Laying low (docs/volume-two-chapter-one.md, "The barn"). Peter has run them out here: at its door he says whose it is and what they are
+ * to do in it, and goes back for Lily. After dark he comes again with a lamp and an armful of
  * blankets, says what has to be said, and leaves them its key; at first light he is back with bread, and sees what stirs in
  * the ones Aurora and Sunborn sleep in ({@link Stirring}). In a world without him the first night passes in one line.
  * <ul>
@@ -44,8 +45,8 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BarnNight {
-    /** From this hour he comes, and this long after they got there he comes by day too (in days). */
-    static final int DARK = 13_200;
+    /** From this hour he comes, and this long after they got there he comes by day too (in days). He has to have been to town and back first. */
+    static final int DARK = 13_700, THERE_AND_BACK = 20 * 40;
     static final float MISSED = .45F;
     /** At first light he is back until this hour. */
     static final int MORNING = 2_400;
@@ -58,9 +59,11 @@ public final class BarnNight {
     /** How long he watches what stirs in them before he says a word: nobody else is drawn while the box is up. */
     private static final int SEES = 74;
 
-    private enum Doing { NOTHING, WAITING, COMING, TALKING, MORNING_IN, MORNING_SEES, MORNING_LOOKS, GOING }
+    private enum Doing { NOTHING, SHOWING, WAITING, COMING, TALKING, MORNING_IN, MORNING_SEES, MORNING_LOOKS, GOING }
     private static Doing doing = Doing.NOTHING;
     private static int since;
+    /** When he went back for her, by the server's clock. */
+    private static int went = -THERE_AND_BACK;
 
     /** Where the light of his lamp is while he carries it: a held one lights nothing, and the barn has no other. */
     private static @Nullable BlockPos lit;
@@ -93,7 +96,7 @@ public final class BarnNight {
         switch (doing) {
             case NOTHING -> {
                 if (Girders.playing() || Leaving.playing()) return;
-                if (due(server)) { if (OldPeter.here(server)) to(server, Doing.WAITING); else alone(world, barn); }
+                if (due(server) && server.getTickCount() - went >= THERE_AND_BACK) { if (OldPeter.here(server)) to(server, Doing.WAITING); else alone(world, barn); }
                 else if (dawn(server) && OldPeter.here(server) && OldPeter.actor() == null) morning(world, barn);
             }
             case WAITING -> {
@@ -153,6 +156,8 @@ public final class BarnNight {
     // Where
     // ------------------------------------------------------------------
 
+    /** Just outside its doors, with everybody who has run there in front of him. */
+    static BlockPos doors(Barn.Spot barn) { return barn.cell(8, 1, 3); }
     static Vec3 middle(Barn.Spot barn) { return Vec3.atBottomCenterOf(barn.cell(7, 1, 9)); }
     private static Vec3 stands(ServerLevel world, Barn.Spot barn) { return Vec3.atBottomCenterOf(FirstTown.marked(world, "barn_peter").stream().findFirst().orElse(barn.cell(7, 1, 6))); }
     private static Vec3 outside(ServerLevel world, Barn.Spot barn) { return Vec3.atBottomCenterOf(Tour.ground(world, barn.door().relative(barn.facing(), OFF))); }
@@ -183,7 +188,54 @@ public final class BarnNight {
     private static void leaves(MinecraftServer server) {
         StoryActorEntity peter = OldPeter.actor();
         if (peter != null) peter.pose(Pose.IDLE);
+        went = server.getTickCount();
         to(server, Doing.GOING);
+    }
+
+    // ------------------------------------------------------------------
+    // Getting there
+    // ------------------------------------------------------------------
+
+    /** They have run all the way after him ({@link Leaving}): he tells {@code who} where they are, and goes back for Lily. */
+    static void arrived(ServerLevel world, List<ServerPlayer> who) {
+        MinecraftServer server = world.getServer();
+        Barn.Spot barn = FirstTown.barn(world);
+        if (barn == null || playing() || !OldPeter.here(server)) return;
+        OldPeter.lend(true);
+        Vec3 stands = Vec3.atBottomCenterOf(doors(barn));
+        StoryActorEntity peter = OldPeter.bring(world, BlockPos.containing(stands));
+        if (peter == null) { OldPeter.lend(false); return; }
+        peter.stopRiding();
+        peter.land();
+        peter.place(stands, 0);
+        peter.pose(Pose.IDLE);
+        to(server, Doing.SHOWING);
+        shows(world, barn, peter, 0);
+    }
+    private static void shows(ServerLevel world, Barn.Spot barn, StoryActorEntity peter, int tries) {
+        MinecraftServer server = world.getServer();
+        List<ServerPlayer> round = Gathering.round(world, Vec3.atBottomCenterOf(barn.door()), REACH);
+        // (Nobody to say it to, or nobody who will listen: they will find it out at night.)
+        if (round.isEmpty() || tries > 2) { leaves(server); return; }
+        ServerPlayer lead = round.stream().filter(p -> NewPowers.wields(p, NewPowers.REDSHIFT)).findFirst().orElse(round.getFirst());
+        peter.face(lead.position());
+        Dialogue.Talk talk = Dialogue.group(lead, round, peter, peter.speakerName(), peter.voice(), placeScript(peter, lead), null);
+        talk.again(() -> doing == Doing.SHOWING);
+        Tour.ended(server, talk, () -> {
+            if (doing != Doing.SHOWING) return;
+            if (talk.broken() && peter.isAlive()) shows(world, barn, peter, tries + 1);
+            else leaves(server);
+        });
+    }
+    /** Whose it is, and what they are to do in it. */
+    static Dialogue.Script placeScript(StoryActorEntity peter, ServerPlayer lead) {
+        Dialogue.Script s = new Dialogue.Script();
+        s.say("...Here. This is my place. Nobody comes out here but me.", () -> { peter.pose(Pose.TALK); peter.face(lead.position()); });
+        s.ask("You need to lay low for a while. All of you. Stay inside, and stay off that road.", () -> peter.pose(Pose.TALK),
+                Dialogue.option("What hit the sun?", then -> then.say("I don't know. I've seen things come out of a sky before. I never saw one go in.", () -> peter.pose(Pose.IDLE))),
+                Dialogue.option("How long is a while?", then -> then.say("Until they've got something else to talk about. After today, that might not be long.", () -> peter.pose(Pose.IDLE))));
+        s.say("I'm going back for Lily. I'll see her home, and then I'll come and tell you she's all right. After dark. ...Go on. Get in.", () -> peter.pose(Pose.TALK));
+        return s;
     }
 
     // ------------------------------------------------------------------
@@ -319,6 +371,7 @@ public final class BarnNight {
         if (barn == null) return "This world has no barn.";
         if (!Reborn.at(server, Beat.BARN)) return "It isn't the first night: go to \"" + Beat.BARN.says + "\" first.";
         stop();
+        went = -THERE_AND_BACK;
         if (world.isLoaded(barn.door())) lay(world, barn, null);
         Reborn.go(server, Beat.LOW);
         return "Peter has been: the barn is theirs, and they are laying low.";
@@ -332,5 +385,5 @@ public final class BarnNight {
 
     /** The world is about to be saved for the last time: his lamp's light isn't part of it. */
     @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) { if (lit != null) over(); }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { doing = Doing.NOTHING; lit = null; }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { doing = Doing.NOTHING; lit = null; went = -THERE_AND_BACK; }
 }

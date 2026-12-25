@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.outpost;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.flare.SunStrike;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -30,6 +31,9 @@ public final class OutpostCommands {
                 .then(Commands.literal("meridian")
                         .then(Commands.literal("status").executes(c -> reply(c.getSource(), FlareWatch.status(c.getSource().getServer()))))
                         .then(Commands.literal("standdown").executes(c -> reply(c.getSource(), standDown(c.getSource().getServer()))))
+                        .then(Commands.literal("sun")
+                                .then(Commands.literal("strike").executes(c -> reply(c.getSource(), SunStrike.now(c.getSource().getServer()))))
+                                .then(Commands.literal("whole").executes(c -> reply(c.getSource(), SunStrike.undo(c.getSource().getServer())))))
                         .then(Commands.literal("goto")
                                 .then(Commands.literal("relay").executes(c -> reply(c.getSource(), go(c.getSource().getPlayerOrException(), OutpostStructure.RELAY))))
                                 .then(Commands.literal("noonday").executes(c -> reply(c.getSource(), go(c.getSource().getPlayerOrException(), OutpostStructure.NOONDAY)))))
