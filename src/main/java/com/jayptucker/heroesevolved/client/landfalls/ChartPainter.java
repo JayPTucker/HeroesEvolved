@@ -439,8 +439,8 @@ public final class ChartPainter {
         for (float[] d : new float[][]{{174, 146, 6}, {187, 154, 4.5F}, {184, 139, 3.5F}, {200, 160, 4}, {197, 146, 3}, {211, 166, 3}}) on.disc(d[0], d[1], d[2], BLACK, .92F);
         // Strand on strand of it, from off the edge of the paper, as wide as the sun is and drawn in to a point.
         for (int i = 0; i < 6; i++) on.line(2, 2 + i * 9, 80 + 2 * (i % 2), 58 + i * 2.2F, 3.4F - .35F * Math.abs(i - 2.5F), i == 2 || i == 3 ? 0xFF8C1712 : BLACK, .88F);
-        Scrawl.middle(on, "SEEN FROM THE RAIL", 104, 169, 12.5F, 2.2F, 0xFF1D1B22, .95F, .4F);
-        Scrawl.middle(on, "NOT LONG", 104, 186, 21, 3.5F, 0xFF8C1712, .95F, .5F);
+        Scrawl.middle(on, "SEEN FROM THE RAIL", 112, 168, 10.5F, 2F, 0xFF1D1B22, .95F, .4F);
+        Scrawl.middle(on, "NOT LONG", 112, 186, 21, 3.5F, 0xFF8C1712, .95F, .5F);
         return on;
     }
     /** A clock face with both hands up, on squared paper. */

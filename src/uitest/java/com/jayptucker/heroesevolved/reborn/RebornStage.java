@@ -113,6 +113,8 @@ public final class RebornStage {
     }
     /** Lily is about, at his door. */
     public static boolean waitsForTour(ServerPlayer p) { if (!Reborn.at(p.server, Beat.TOUR)) RebornAdmin.to(p.server, Beat.TOUR); return Lily.actor() != null; }
+    /** She stays, however far off everybody is (in some towns the picture house is out of sight of his door). */
+    public static void keep() { Lily.lend(true); }
     public static int film() { return Math.max(TrackerScene.ticks(), Math.max(Girders.ticks(), Leaving.ticks())); }
     public static boolean filming(ServerPlayer p) { return Girders.watching(p) || Leaving.watching(p) || TrackerScene.watching(p); }
 

@@ -294,7 +294,13 @@ public final class GirdersFilm {
     @SubscribeEvent public static void frame(RenderFrameEvent.Pre event) {
         if (t(event.getPartialTick().getGameTimeDeltaPartialTick(false)) >= 0 && spot != null) {
             int hour = up().hour;
-            if (!sky) { sky = true; FilmSky.begin(); }
+            if (!sky) {
+                sky = true;
+                FilmSky.begin();
+                // No cloud is to drift before the sun just then.
+                Vec3 eye = up().from, way = FlareSkyRenderer.sunAt(hour);
+                com.jayptucker.heroesevolved.client.sky.ClientCloudHoles.local(eye.add(way.scale(20)), eye.add(way.scale(900)), 40, 60, 1, END + 40, false);
+            }
             FilmSky.hour(hour);
         } else if (sky) { sky = false; FilmSky.end(); }
     }

@@ -326,7 +326,8 @@ What it paid to learn:
   too. `uitest/FilmRoll` sets it to a clock of its own and moves it on one frame when the picture is taken *and* the server
   has done every tick due by then. Three minutes at 30 a second came out with no tick skipped or repeated on a machine that
   draws four frames a second, with no tick rate to guess. Two things first: let the server off its backlog
-  (`nextTickTimeNanos`), or it races through the opening, and hand `ClientArmPoseState.clock` the same time. Any driver can
+  (`nextTickTimeNanos`), or it races through the opening, and hand `ClientArmPoseState.clock` the same time. And let the clock run on inside a server tick: it unloads land
+  "while it has time", and with the clock stopped the film hung there for good. Any driver can
   film with it (`endgame/ArrivalFilm`, and `town/FirstTownPreview`'s `girdersfilm`): `level`, `clock`, `roll`, `mark`, `frame`, `cut`.
 - **Film slowed, blend to 24 fps.** `FilmRecorder` captures every rendered frame while the game runs at 1.5 ticks a
   second, stamps it with `FilmCamera.now()` (client ticks plus the partial tick) and averages the captures inside each

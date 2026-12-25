@@ -59,7 +59,7 @@ public final class DriftPreview {
     /** Ticks from the strike to their being on their feet. */
     private static boolean sunSeen;
     private static int seen, whole;
-    private static final int up = NewWorldGeometry.SAFE_AFTER + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE + 4;
+    private static final int up = NewWorldGeometry.SAFE_AFTER + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE + com.jayptucker.heroesevolved.newworld.ThroneGeometry.LENGTH + 4;
     private static String capture, frame;
 
     private static void server(Consumer<ServerPlayer> task) {
@@ -160,7 +160,7 @@ public final class DriftPreview {
         for (int at : new int[]{15, 40, 70, 100, 130, 160, 200, 235, 259, 300, 350, 390, 425, 490}) if (title == at) capture = String.format(Locale.ROOT, "4b-title-%03d.png", at);
         if (title == 259) PreviewQuiet.check("DRIFT_TITLE", LandfallClient.on() && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "the volume's title, over them lying in their crater");
         // Coming round, and then on their feet: the sun is whole.
-        int awake = struck < 0 ? -1 : age - struck - NewWorldGeometry.AFTER - com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE;
+        int awake = struck < 0 ? -1 : age - struck - NewWorldGeometry.AFTER - com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE - com.jayptucker.heroesevolved.newworld.ThroneGeometry.LENGTH;
         for (int at : new int[]{60, 100, 130, 160}) if (awake == at) capture = String.format(Locale.ROOT, "4c-awake-%03d.png", at);
         if (struck >= 0 && age - struck >= up && age - struck < up + 12) {
             var sun = com.jayptucker.heroesevolved.render.FlareSkyRenderer.sunAt(mc.level.getDayTime());
@@ -170,8 +170,8 @@ public final class DriftPreview {
         if (struck >= 0 && age - struck == up + 10) {
             capture = "4d-the-sun-after.png";
             float shown = com.jayptucker.heroesevolved.client.FlareClient.shown(0);
-            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown >= .3F && !com.jayptucker.heroesevolved.client.FlareClient.counting() && !com.jayptucker.heroesevolved.client.FlareWatchClient.active(),
-                    "on their feet, the sun is still the struck one (" + shown + ") and no countdown is on");
+            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown < 0 && !com.jayptucker.heroesevolved.client.FlareClient.counting() && !com.jayptucker.heroesevolved.client.FlareWatchClient.active(),
+                    "on their feet, the sun is whole (" + shown + ") and no countdown is on");
         }
         // The blade's pieces and the blood, in every one of these scenes and gone once they are up (endgame/BladeWounds).
         boolean filmed = t >= 0 || LandfallClient.on();

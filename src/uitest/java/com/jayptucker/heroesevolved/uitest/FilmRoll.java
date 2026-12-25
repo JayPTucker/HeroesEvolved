@@ -4,6 +4,8 @@ import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
@@ -42,6 +44,9 @@ public final class FilmRoll {
     /** The film's clock, in nanoseconds: the game's time while it rolls. */
     private static volatile long film;
     private static long rolledAt, looked;
+    /** The server's thread, and when the tick it is in began by the computer's clock (0 between them). */
+    private static volatile Thread server;
+    private static volatile long served;
     private static String name = "FILM", scene = "";
     private static final StringBuilder MARKS = new StringBuilder();
     private static final ExecutorService WRITER = Executors.newFixedThreadPool(2, r -> { var t = new Thread(r, "film writer"); t.setDaemon(true); return t; });
@@ -54,7 +59,11 @@ public final class FilmRoll {
         if (LIVE) return;
         clocked = true;
         film = Util.getNanos();
-        Util.timeSource = () -> film;
+        // (Inside a tick the server's own time runs on: it goes on unloading land for as long as it "has time", which with a
+        // clock that stands still is for ever.)
+        Util.timeSource = () -> { long from = served; return from != 0 && Thread.currentThread() == server ? film + System.nanoTime() - from : film; };
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class, e -> { server = Thread.currentThread(); served = System.nanoTime(); });
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> served = 0);
         ClientArmPoseState.clock(() -> film / 1_000_000);
     }
 
