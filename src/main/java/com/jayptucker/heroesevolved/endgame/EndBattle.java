@@ -164,6 +164,8 @@ public final class EndBattle {
         }
         return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);
     }
+    /** Whose power {@code body}'s is: in the last fight his copies, and the places he flickers through, are all him. */
+    public static SylarEntity himself(SylarEntity body){return current!=null&&current.duel!=null&&current.level==body.level()?current.duel.sylar:body;}
     /** The copy of him that stands in {@code body} (InheritanceCopies), or null for him himself. */
     static InheritanceCopies.Copy copy(SylarEntity body){return current==null||current.duel==null||!body.copy()?null:InheritanceCopies.of(current.duel,body);}
     public static boolean interference(ServerPlayer p){return current!=null&&current.level==p.level()&&current.suppressed.getOrDefault(p.getUUID(),-1000)>current.clock;}

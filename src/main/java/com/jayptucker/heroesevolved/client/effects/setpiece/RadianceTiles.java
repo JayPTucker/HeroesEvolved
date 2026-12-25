@@ -133,11 +133,11 @@ final class RadianceTiles {
     /** The frame's shapes with their tiles, in {@link Radiance}'s order. Whatever is new this frame is drawn from the next. */
     static void draw(Canvas c, List<Batch>[] queue) {
         float day = .12F + .8F * SunbornShapes.under(c), lift = EffectShaders.lift();
-        for (Cloth cloth : new Cloth[] {Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.STAR, Cloth.GLASS, Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE}) {
+        for (Cloth cloth : new Cloth[] {Cloth.DUSK, Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.STAR, Cloth.GLASS, Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE}) {
             List<Batch> of = queue[cloth.ordinal()];
             if (of.isEmpty()) continue;
             if (cloth == Cloth.GLASS) { glass(c, of); continue; }
-            boolean laid = cloth == Cloth.DRAIN || cloth == Cloth.SCAR || cloth == Cloth.RIFT || cloth == Cloth.FIELD || cloth == Cloth.CAUSTIC;
+            boolean laid = cloth == Cloth.DUSK || cloth == Cloth.DRAIN || cloth == Cloth.SCAR || cloth == Cloth.RIFT || cloth == Cloth.FIELD || cloth == Cloth.CAUSTIC;
             boolean covers = laid || cloth == Cloth.STAR || cloth == Cloth.ECLIPSE;
             Map<Key, java.util.ArrayList<int[]>> groups = new LinkedHashMap<>();
             for (int b = 0; b < of.size(); b++) {
@@ -200,6 +200,7 @@ final class RadianceTiles {
             case CAUSTIC -> new float[] {step(a, 5), 1, .3F, d};
             case SCAR -> new float[] {step(a, 5), 1, .3F, 0};
             case DRAIN -> new float[] {step(a, 2), step(b, 4), .3F, 0};
+            case DUSK -> new float[] {step(a, 5), step(b, 3), .3F, 0};
             // A lane is baked lying along its tile, as wide for its length as it is.
             case FIELD -> new float[] {step(a, 10), b <= 0 ? 0 : 4 * Math.max(1, Math.round(12 * b / v[i + 3])) / 12F, .3F, 0};
             // The same; and a slice is baked pointing along it.

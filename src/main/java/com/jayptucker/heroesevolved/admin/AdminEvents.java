@@ -106,8 +106,9 @@ public final class AdminEvents {
         out.add(entry("eclipse_armour", "Eclipse armour (Corona)", false, near + " / cancel: drains the selected player's set",
                 (player ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.status(target) + " " : "")
                         + "Fill and Half set every worn piece's Corona; it soaks blows before health. It fills by itself under"
-                        + " open sky at totality, from a Corona Cell used while wearing it, and to half from an electrokinetic's lightning.",
-                player && com.jayptucker.heroesevolved.helix.EclipseArmour.charge(target) > 0, player, "Fill", "Half"));
+                        + " open sky at totality, from a Corona Cell used while wearing it, and to half from an electrokinetic's lightning."
+                        + " Totality on or off is the wearer's own key: no power within " + Math.round(com.jayptucker.heroesevolved.helix.Totality.REACH) + " blocks of them answers but theirs.",
+                player && com.jayptucker.heroesevolved.helix.EclipseArmour.charge(target) > 0, player, "Fill", "Half", "Totality on or off"));
         out.add(entry("blackout", "Blackout (totality)", false, near + " / cancel: server", com.jayptucker.heroesevolved.events.Blackout.describe()
                 + " Waves come by themselves only at totality; Send a wave works any time. Cancel unmakes the dark's things"
                 + " and stops this totality's waves.",
@@ -590,6 +591,7 @@ public final class AdminEvents {
                     : variant == END_ALLIES ? com.jayptucker.heroesevolved.story.companion.EndArrival.now(server)
                     : com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
             case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
+                    : variant == 2 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.totality(target)
                     : com.jayptucker.heroesevolved.helix.EclipseArmourCommands.half(target);
             case "eclipse" -> (variant == 0 ? EclipseService.start(server) : EclipseService.beginTotality(server))
                     ? "Started " + entry.starts().get(variant) + "." : "The Eclipse is already in that phase.";

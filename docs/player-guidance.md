@@ -59,6 +59,8 @@ finding out is the point. Three tips come up once each, power or no power: on yo
 (how to ask the way, trade and stay out of trouble), and with one of the tall ones in sight (water). A Formula used there on anyone says it does nothing, and keeps its dose; its tooltip says so
 in place of its odds, and a gifted healer's blood is refused with the reason.
 
+In either world, the first time you stand in a whole charged set of Eclipse armour a tip gives you the key its Totality is on.
+
 ## The Gifts
 
 The book's second part has a chapter for each of the twenty-one powers, in Chandra's own voice: how the gift first
