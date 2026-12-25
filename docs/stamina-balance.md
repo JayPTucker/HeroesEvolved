@@ -710,16 +710,6 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 4 | `entropy_hand_it_on` | 6 | 14 + 7/s | 3s |  | a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks |
 | 5 | `entropy_old_ground` | 10 | 18 + 7/s | 5s |  | a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks |
 
-### Duplication
-
-| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `duplication_step_out` | 1 | 8 | 0.5s |  | another body, for a share of their hearts; held, sent to a foe, a friend, a lever or a spot |
-| 2 | `duplication_all_together` | 1 | 14 + 6/s | 1.5s |  | 7 from everyone in reach as one blow (priced as three: x2); held, the foe is up over their heads (6 a second) |
-| 3 | `duplication_change_places` | 3 | 8 + 1/s | 1s |  | they are another of them, nothing moves; held, that one's eyes (1 a second) |
-| 4 | `duplication_fold_in` | 6 | 12 | 1.5s |  | everyone home through what is between (5 each way), and what they took goes into the next blow |
-| 5 | `duplication_scatter` | 10 | 24 | 6s |  | 7 to everyone within 5 (held, 9), knocked down; that one's hearts are spent, and each foe gives one back |
-
 ### Mirage
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
@@ -729,6 +719,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `mirage_false_front` | 3 | 12 + 2.4/s | 2s |  | a wall believers go round and can't see past, 20 s; held, a house (2.4 a second). Also a shimmer |
 | 4 | `mirage_turncoat` | 6 | 16 + 2/s | 3s |  | a foe's friends set on it for 6 s; held, a brawl (2 a second). Also a shimmer |
 | 5 | `mirage_tall_tale` | 10 | 20 + 2.8/s | 5s |  | a giant foes run from; true, a stamp of 6 a step, off their feet. Held, it walks (2.8 a second). Also a shimmer |
+
+### Duplication
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `duplication_step_out` | 1 | 8 | 0.5s |  | another body, for a share of their hearts; held, sent to a foe, a friend, a lever or a spot |
+| 2 | `duplication_all_together` | 1 | 14 + 6/s | 1.5s |  | 7 from everyone in reach as one blow (priced as three: x2); held, the foe is up over their heads (6 a second) |
+| 3 | `duplication_change_places` | 3 | 8 + 1/s | 1s |  | they are another of them, nothing moves; held, that one's eyes (1 a second) |
+| 4 | `duplication_fold_in` | 6 | 12 | 1.5s |  | everyone home through what is between (5 each way), and what they took goes into the next blow |
+| 5 | `duplication_scatter` | 10 | 24 | 6s |  | 7 to everyone within 5 (held, 9), knocked down; that one's hearts are spent, and each foe gives one back |
 
 ## Fighting styles
 
@@ -1151,8 +1151,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 360 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
-Checked 361 tree actives, signatures and Ultimates, and 140 fighting-style moves across all 20 powers.
+Checked 371 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow

@@ -68,7 +68,7 @@ public final class SleepersGameTests {
     @GameTest(template = "rewind_empty", batch = "sleepers.draw")
     public static void theMainOnesGoOutFirstAndNobodyGetsTheirOldPowerAgain(GameTestHelper h) {
         ResourceLocation fire = ModAbilities.PYROKINESIS_ID, speed = ModAbilities.SUPERSPEED_ID, earth = ModAbilities.PHASING_ID, heals = ModAbilities.REGENERATION_ID, hides = ModAbilities.INVISIBILITY_ID;
-        h.assertTrue(NewPowers.DRAWN.size() == 8 && !NewPowers.DRAWN.contains(NewPowers.WORLDWALKING), "Eight are drawn; Worldwalking has its own way: " + NewPowers.DRAWN);
+        h.assertTrue(NewPowers.DRAWN.size() == 9 && !NewPowers.DRAWN.contains(NewPowers.WORLDWALKING), "Nine are drawn; Worldwalking has its own way: " + NewPowers.DRAWN);
         Set<ResourceLocation> alone = new HashSet<>(), third = new HashSet<>();
         for (int seed = 0; seed < 300; seed++) {
             alone.addAll(draw(seed, NewPowers.DRAWN, fire).values());
@@ -96,7 +96,7 @@ public final class SleepersGameTests {
         h.assertTrue(draw(1, left, fire).containsValue(NewPowers.SHADE), "The last one free");
         h.assertTrue(!draw(1, left, hides).containsValue(NewPowers.SHADE), "but never to someone it isn't for: they share another");
         h.assertTrue(!Draw.allowed(hides, id("mirage")) && !Draw.allowed(ModAbilities.TIME_MANIPULATION_ID, id("duplication")) && !Draw.allowed(ModAbilities.TELEPATHY_ID, id("mirage"))
-                && !Draw.allowed(ModAbilities.SHAPESHIFTING_ID, id("mirage")) && Draw.allowed(fire, id("mirage")), "Mirage's and Duplication's rules are waiting for them");
+                && !Draw.allowed(ModAbilities.SHAPESHIFTING_ID, id("mirage")) && Draw.allowed(fire, id("mirage")), "Mirage and Duplication never go to whoever lost a power that feels like them");
         h.succeed();
     }
     private static boolean allowed(Map<UUID, ResourceLocation> drawn, ResourceLocation... old) {
