@@ -180,6 +180,7 @@ public final class MultiplayerCheckClient {
                     if (only.equals("titles")) titleVerdict();
                     if (only.equals("hole")) holeVerdict();
                     if (only.equals("reborn")) rebornVerdict();
+                    if (only.equals("crowd")) com.jayptucker.heroesevolved.endgame.CrowdCheckClient.verdict();
                     if (only.equals("heads")) com.jayptucker.heroesevolved.reborn.HeadsCheck.verdict();
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
@@ -328,6 +329,8 @@ public final class MultiplayerCheckClient {
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         if ("titles".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) titles(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
+        String crowd = com.jayptucker.heroesevolved.endgame.CrowdCheckClient.tick(mc);
+        if (crowd != null) capture = crowd;
         if ("reborn".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) {
             String photograph = com.jayptucker.heroesevolved.reborn.RebornCheck.seen();
             if (photograph != null) capture = photograph;
