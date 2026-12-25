@@ -45,11 +45,11 @@ public final class BreachWalkClient {
     static final double NEAR = .12;
 
     /** Both mouths of the door they are in: into {@code center}, out of {@code farCenter}. */
-    private record Door(int view, Vec3 center, Vec3 normal, float yaw, Vec3 farCenter, Vec3 farNormal, float farYaw, double width, double height) {
+    private record Door(int view, Vec3 center, Vec3 normal, float yaw, Vec3 farCenter, Vec3 farNormal, float farYaw, double width, double height, boolean doorway) {
         static Door of(BreachViewPayload v) {
-            return new Door(v.id(), v.center(), v.normal(), v.yaw(), v.farCenter(), v.farNormal(), v.farYaw(), v.width(), v.height());
+            return new Door(v.id(), v.center(), v.normal(), v.yaw(), v.farCenter(), v.farNormal(), v.farYaw(), v.width(), v.height(), v.doorway());
         }
-        Door back() { return new Door(view, farCenter, farNormal, farYaw, center, normal, yaw, width, height); }
+        Door back() { return new Door(view, farCenter, farNormal, farYaw, center, normal, yaw, width, height, doorway); }
         boolean upright() { return Math.abs(normal.y) < 1e-3 && Math.abs(farNormal.y) < 1e-3; }
         Vec3 turn(Vec3 v) { return VibeGeometry.rotate(v, normal, yaw, farNormal, farYaw); }
         Vec3 map(Vec3 at) { return farCenter.add(turn(at.subtract(center))); }
@@ -129,18 +129,20 @@ public final class BreachWalkClient {
         if (in == null) for (BreachViewPayload view : BreachViewClient.doors()) {
             Door d = Door.of(view);
             double was = eye.subtract(d.center).dot(d.normal), is = now.subtract(d.center).dot(d.normal), way = is >= was ? 1 : -1;
+            // A real door has one way in from each side (vibe/Doorway): the other way there is only what was always there.
+            if (d.doorway && way < 0) continue;
             boolean met = was * way < -NEAR && is * way >= -NEAR && inside(d, now);
             // Ducking, jumping or slanting through with the body in the opening and the eye over its rim still counts.
-            if (!met) met = !inside(d, now) && VibeGeometry.crossing(middle, body, d.center, d.normal, d.width, d.height) != null;
+            if (!met) met = !inside(d, now) && VibeGeometry.crossing(middle, body, d.center, d.normal, d.width, d.height, d.doorway) != null;
             if (!met) continue;
-            if (view.route() == BreachViewPayload.ROUTE_OTHER_WORLD) { BreachCover.begin(); break; }
+            if (view.route() == BreachViewPayload.ROUTE_OTHER_WORLD) { BreachCover.begin(d.doorway); break; }
             if (carry(p, d, way, false, partial)) break;
         }
         eye = p.getEyePosition(partial);
         middle = eye.add(0, p.getBbHeight() * .5 - p.getEyeHeight(), 0);
     }
 
-    private static boolean inside(Door d, Vec3 at) { return VibeGeometry.inside(at.subtract(d.center), d.normal, d.width, d.height); }
+    private static boolean inside(Door d, Vec3 at) { return VibeGeometry.inside(at.subtract(d.center), d.normal, d.width, d.height, d.doorway); }
 
     /** Through they go. False if there is nowhere for a body on the other side. */
     private static boolean carry(LocalPlayer p, Door d, double way, boolean back, float partial) {

@@ -1211,7 +1211,11 @@ public enum Piece {
     // The same with a Ringfire Core in the chestplate: a ring of fire carried instead of the dark (TotalityArt too).
     RINGFIRE(90), RINGFIRE_ENDS(26),
     // Somebody taking a ring of fire's light (events/Ringlight; RinglightArt), bound to them, origin their feet: the ring closes round them.
-    RINGLIT(34);
+    RINGLIT(34),
+    // The door of Peter's shop (worldwalking/ShopDoor; WorldwalkingDoorArt): origin the middle of its sill, target a block the way in, scale
+    // ShopDoor.WHOLE or LIGHT (round the one that is really there). KEY: drawn in the air by the shards of whoever turns it (seed their
+    // id), as long as it takes. DOOR: standing, told again while it does (seed for how many ticks it has). SHUT: gone.
+    WW_SHOP_KEY(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_TURNED + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_WAITS + 20), WW_SHOP_DOOR(16), WW_SHOP_SHUT(24);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

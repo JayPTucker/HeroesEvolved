@@ -46,6 +46,8 @@ import java.util.function.Function;
  *     <li>{@code newworld power set <player> <power>}, {@code mark|unmark|clear <player>}, {@code clearall}: who gets which,
  *     before they cross or until theirs has woken, for players who aren't here too ({@code newpower/Choices}).</li>
  *     <li>{@code newworld grime [player]}: the fall's dirt and blood on a player as if just landed, or off them again.</li>
+ *     <li>{@code newworld knowsdoor [player]}: whether a Worldwalker knows what Hiro's hilt opens; {@code hilt [player]}: the one hilt,
+ *     to them; {@code shutdoor [player]}: their door to Peter's shop, shut ({@code worldwalking/ShopDoor}).</li>
  *     <li>{@code newworld land}: every fall still in the sky strikes now, right below where it is.</li>
  *     <li>{@code newworld generation}: what {@code config/heroesevolved-new-world.toml} does: each level's terrain, the seed,
  *     and each mod and thing its generation leaves out (an unknown id is flagged).</li>
@@ -65,7 +67,7 @@ public final class NewWorldCommands {
                             return 1;
                         }))
                         .then(player("cross", 0)).then(player("debris", 1)).then(player("visit", 2)).then(player("undo", 5))
-                        .then(player("bearer", 6)).then(player("grime", 8))
+                        .then(player("bearer", 6)).then(player("grime", 8)).then(player("knowsdoor", 9)).then(player("hilt", 10)).then(player("shutdoor", 11))
                         .then(Commands.literal("nobearer").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, "newworld", 7))))
                         .then(Commands.literal("oldpowers")
                                 .then(Commands.literal("allow").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, "newworld", 3))))

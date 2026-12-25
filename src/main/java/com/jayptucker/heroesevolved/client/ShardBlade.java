@@ -111,6 +111,8 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         final Blend blend = new Blend();
         final Quaternionf turn = new Quaternionf(), left = new Quaternionf();
         float together;
+        /** The last thing in this hand was the bare hilt, as a key: no pieces of it are left to fall apart. */
+        boolean key;
         long at = -1;
     }
     private static final Map<Integer, Grip> GRIPS = new HashMap<>();
@@ -161,7 +163,10 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         long now = ClientArmPoseState.now(body.getId());
         float passed = grip.at < 0 || now < grip.at || now - grip.at > 2000 ? 0 : now - grip.at;
         grip.at = now;
-        grip.together = Math.clamp(grip.together + (holds(body) ? passed / GATHER : -passed / LEAVE), 0, 1);
+        boolean holds = holds(body);
+        if (holds) { ArmPose pose = ClientArmPoseState.get(body.getId()); grip.key = pose != null && WorldwalkingMotion.key(pose); }
+        grip.together = Math.clamp(grip.together + (holds ? passed / GATHER : -passed / LEAVE), 0, 1);
+        if (grip.key) grip.together = holds ? 1 : 0;
         return grip;
     }
 
@@ -314,9 +319,19 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
 
     /** The blade in {@code pose}'s space, the sword model's own; {@code k} how much of it has come together. */
     private static void blade(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity body, ClientReserves.Held held, float k, float partial) {
-        if (held.flag(WorldwalkingService.ON_HILT)) onHilt(pose, buffers, light, body, held, Math.round(held.away), ClientArmPoseState.get(body.getId()), ClientArmPoseState.ageTicks(body.getId()), partial);
+        ArmPose playing = ClientArmPoseState.get(body.getId());
+        if (playing != null && WorldwalkingMotion.key(playing)) key(pose, buffers, light, body, playing, ClientArmPoseState.ageTicks(body.getId()));
+        else if (held.flag(WorldwalkingService.ON_HILT)) onHilt(pose, buffers, light, body, held, Math.round(held.away), playing, ClientArmPoseState.ageTicks(body.getId()), partial);
         else blade(pose, buffers, light, held, Math.round(held.away), k, partial);
     }
+    /** The hilt alone, and the light in the broken end of it while it is in the lock. */
+    private static void key(PoseStack pose, MultiBufferSource buffers, int light, LivingEntity body, ArmPose playing, float age) {
+        KatanaClient.draw(body, shards(), pose, buffers, light);
+        float in = playing == ArmPose.WW_KEY_HELD ? 1 : playing == ArmPose.WW_KEY_PULL ? 1 - Beats.move(age, 0, 8, Beats.Ease.SMOOTH) : Beats.move(age, 0, WorldwalkingGeometry.KEY_IN, Beats.Ease.SMOOTH);
+        Pen pen = new Pen(pose, buffers, bright(light));
+        pen.glow(new Vector3f(8, 8.6F, 8), 4.2F, VIOLET, .7F * in); pen.glow(new Vector3f(8, 9, 8), 1.5F, BRIGHT, .85F * in);
+    }
+
     /**
      * The blade in the hand of another of {@code body} ({@link SelfFigure}), every shard in it and none cracked, with the
      * path its edge has left: {@code pose} is the model's own space, and {@code model} is posed at {@code age} of {@code cut}.
@@ -511,7 +526,8 @@ public final class ShardBlade extends RenderLayer<AbstractClientPlayer, PlayerMo
         boolean sword = pose != null && WorldwalkingMotion.sword(pose);
         float age = ClientArmPoseState.ageTicks(id), side = WorldwalkingPoses.side(player), partial = event.getPartialTick();
         long now = ClientArmPoseState.now(id);
-        Matrix4f idle = KatanaMotion.eyeSword(waiting(player.tickCount + partial), side);
+        // The hilt by itself goes back to where the game holds it.
+        Matrix4f idle = sword && WorldwalkingMotion.key(pose) ? KatanaMotion.idle(side, 0) : KatanaMotion.eyeSword(waiting(player.tickCount + partial), side);
         long source = sword ? ClientArmPoseState.key(id) : -7;
         if (source != key) {
             key = source;

@@ -17,6 +17,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Guynorman's kitchen table, his radios | `reborn/KitchenTable`, `reborn/Radios` (096.30: the radio mod wants three figures and two, and clears any other as it is carried; `Radios.call` is how he talks to them from here on), `turning/Neighbour` |
 | Lily, and her tour | `reborn/Lily`, `reborn/Tour`; the way through any town on foot is `town/TownWay` |
 | Old Peter: the scene, where he is, what he sells | `reborn/PeterScene`, `reborn/OldPeter`, `reborn/PeterShop` |
+| What Hiro's hilt opens, worked out with a Worldwalker; the hilt handed back | `reborn/HiltLesson`, `OldPeter.Front` (the shop's front door), then `worldwalking/ShopDoor` |
 | What he tells anyone who asks about the land, the nights, the ores and what they make | `reborn/PeterLand`; `Dialogue.join` lets a friend sit in on it |
 | "NO!": the sun struck, the girders, the film of it, who runs | `reborn/Girders` (the blow itself is [new-world.md](new-world.md#the-day-the-sun-is-struck)'s), numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
 | The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
