@@ -115,18 +115,28 @@ public final class RuinStoryGameTests {
         h.succeed();
     }
 
+    /** Where the Nullifier would go in the bunker as it stands: the first of its places that holds things. */
+    private static BlockPos keeps(net.minecraft.server.level.ServerLevel level, BunkerData data) {
+        for (String marker : BunkerNullifier.PLACES) for (BlockPos cell : data.layout().marker(marker)) {
+            BlockPos pos = data.origin.offset(cell);
+            level.getChunkAt(pos);
+            if (level.getBlockEntity(pos) instanceof Container) return pos;
+        }
+        return null;
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "ruins.nullifier")
     public static void noahsNullifierWaitsInTheBunkerOnce(GameTestHelper h) {
         var server = h.getLevel().getServer();
         BunkerData data = BunkerService.ensureBuilt(server);
         var level = server.overworld();
-        BlockPos place = null;
-        for (String marker : BunkerNullifier.PLACES) {
-            for (BlockPos cell : data.layout().marker(marker)) {
-                BlockPos pos = data.origin.offset(cell);
-                level.getChunkAt(pos);
-                if (place == null && level.getBlockEntity(pos) instanceof Container) place = pos;
-            }
+        BlockPos place = keeps(level, data);
+        if (place == null) {
+            // (Every test in the run shares this one bunker, and some of them blow things up: once in a while its locker
+            // is gone by now. What is asked is whether one as it is built has somewhere.)
+            data.origin = BunkerBuilder.build(level);
+            data.powered = false;
+            place = keeps(level, data);
         }
         h.assertTrue(place != null, "The bunker has somewhere to keep it");
         h.assertTrue(!data.layout().marker("gun:nullifier").isEmpty() || data.layout().marker("log:bennet4r").isEmpty(),

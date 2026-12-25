@@ -706,6 +706,8 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.
 - **"The ground" in a forest can be a tree trunk:** `MOTION_BLOCKING_NO_LEAVES` counts logs. `BuildFalls.surface` goes down
   through them.
+- **A great model stands level while its land is built under it,** so over a bay its underside hung 30 blocks above the water in
+  plain sight. The strike's dust now hangs down to whatever was there (`BuildArt.under`, read once, when it strikes).
 - **The dust of a great strike hangs for 300 ticks** (`MeteorGeometry.GREAT_DUST_TICKS`): photograph what is under it later,
   with the tick rate turned up while waiting.
 - **A test that waits for the new world's ground needs a very long limit in ticks:** the test server runs thousands of

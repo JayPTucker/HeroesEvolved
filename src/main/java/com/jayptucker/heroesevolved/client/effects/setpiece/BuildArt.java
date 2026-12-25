@@ -66,6 +66,8 @@ public final class BuildArt {
     private static final Map<Integer, BuildFallPayload> FALLS = new HashMap<>();
     /** When a great one's wreck stood. */
     private static final Map<Integer, Long> DOWN = new HashMap<>();
+    /** How far under a great one's foot the ground lay when it struck, at each puff of its dust: over a bay, its underside hangs high above the water. */
+    private static final Map<Integer, float[]> UNDER = new HashMap<>();
 
     private BuildArt() {}
 
@@ -91,6 +93,7 @@ public final class BuildArt {
     private static void over(int id) {
         FALLS.remove(id);
         DOWN.remove(id);
+        UNDER.remove(id);
         BuildModel m = MODELS.remove(-id);
         if (m != null) m.close();
     }
@@ -102,7 +105,7 @@ public final class BuildArt {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (MODELS.isEmpty() && FALLS.isEmpty()) return;
         var level = Minecraft.getInstance().level;
-        if (level == null) { FALLS.clear(); DOWN.clear(); return; }
+        if (level == null) { FALLS.clear(); DOWN.clear(); UNDER.clear(); return; }
         long until = System.nanoTime() + GIVEN;
         for (BuildModel m : MODELS.values()) {
             m.upload(level, until);
@@ -127,6 +130,7 @@ public final class BuildArt {
         MODELS.clear();
         FALLS.clear();
         DOWN.clear();
+        UNDER.clear();
         spots = List.of();
         sizes = List.of();
     }
@@ -419,17 +423,29 @@ public final class BuildArt {
     private static void dust(Canvas c, BuildFallPayload f, BuildModel m, float t, float since) {
         if (!c.soft()) return;
         int seed = f.id() * 977, n = few() ? 26 : 72;
+        boolean first = !UNDER.containsKey(f.id());
+        float[] under = UNDER.computeIfAbsent(f.id(), id -> new float[n * 2]);
         float left = since < 0 ? 1 : 1 - smooth(DUST * .25F, DUST, since), out = 1 - (float) Math.exp(-t / 16), high = Math.min(m.size, m.reach * 2);
-        for (int i = 0; i < n; i++) {
-            float a = (i + hash(seed, i + 700)) * TWO_PI * 2.618F, q = Mth.sqrt((i + .5F) / n), r = m.reach * (.25F + 1.05F * q) * (.55F + .5F * out);
+        for (int i = 0; i < n * 2; i++) {
+            float a = (i + hash(seed, i + 700)) * TWO_PI * 2.618F, q = Mth.sqrt((i % n + .5F) / n), far = m.reach * (.25F + 1.05F * q), r = far * (.55F + .5F * out);
+            // (As it was: the land it is given rises under it while it hangs there.)
+            if (first) under[i] = under(c, f.land().add(Mth.cos(a) * far, 0, Mth.sin(a) * far));
+            // Where there is a gap under it, as much dust again hangs down to whatever is there.
+            if (i >= n && under[i] > -6) continue;
             float s = m.reach * (.2F + .16F * hash(seed, i + 720)) * (.45F + .6F * out) * (1.15F - .3F * q), rise = high * (.06F + .3F * hash(seed, i + 740) * (1.2F - q)) * out + .004F * t * s;
-            Vec3 at = f.land().add(Mth.cos(a) * r, rise, Mth.sin(a) * r);
+            Vec3 at = f.land().add(Mth.cos(a) * r, i < n ? rise : under[i] * (.35F + .65F * hash(seed, i % n + 750)), Mth.sin(a) * r);
             float alpha = left * smooth(0, 7, t) * (.5F + .3F * hash(seed, i + 760));
             // (Never in their eyes.)
             alpha *= smooth(s * .7F, s * 1.7F, (float) at.distanceTo(c.camera()));
             if (alpha < .01F) continue;
             c.cloud(at, s, s * .7F, s, i % 7, a + c.time() * .004F, alpha, Shades.smoke(c, mix(SMOKE, ASH, .35F + .5F * hash(seed, i + 780)), .5F * (float) Math.exp(-t / 30)));
         }
+    }
+
+    /** How far below {@code at} the ground or the water is: 0 or less. */
+    private static float under(Canvas c, Vec3 at) {
+        BlockPos p = BlockPos.containing(at);
+        return c.level.hasChunkAt(p) ? Mth.clamp(c.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) - (float) at.y, -80, 0) : 0;
     }
 
     /** It comes apart as its wreck takes its place: lumps of it drop from all over it. */
