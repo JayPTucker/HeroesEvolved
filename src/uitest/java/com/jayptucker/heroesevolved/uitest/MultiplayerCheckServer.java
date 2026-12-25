@@ -496,24 +496,29 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT,
                 com.jayptucker.heroesevolved.newpower.NewPowers.SHADE,
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
-                com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY,
+                com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
+            // One of the old world's made again (newpower/Remade) stops at Level 20.
+            int highest = com.jayptucker.heroesevolved.newpower.NewPowers.is(power) ? 30 : 20;
+            boolean time = power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
             // -PcheckPower=overgrowth: that one alone.
             if (!System.getProperty("heroes.check.power", path).equals(path)) continue;
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                         p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+                if (time) p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
                 EveryPowerDrill.command(p, "heroesevolved power replace " + name + " " + path);
-                EveryPowerDrill.command(p, "heroesevolved power level " + name + " 30");
+                EveryPowerDrill.command(p, "heroesevolved power level " + name + " " + highest);
                 EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
-                if (com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) != 30)
-                    fail(path + " stands at " + com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) + ", not 30");
+                if (com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) != highest)
+                    fail(path + " stands at " + com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) + ", not " + highest);
                 // The whole tree at once, one of each evolved pair: the point is every packet, not a build anyone could have.
                 Set<String> learned = new java.util.HashSet<>();
                 for (var node : nodes) if (node.rival() == null || node.rival().isEmpty() || !learned.contains(node.rival())) learned.add(node.id());
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty()
-                        .with(power.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(30, learned, java.util.Map.of(), 0)));
+                        .with(power.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(highest, learned, java.util.Map.of(), 0)));
             });
             t += 40;
             List<String> moves = new ArrayList<>();
@@ -524,13 +529,16 @@ public final class MultiplayerCheckServer {
                 at(t, path + " " + move, () -> {
                     EveryPowerDrill.foes(p, FOES);
                     com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                    // Nothing of the last move's still stopped, seconds to spend, and Hiro's sword for those that need it.
+                    if (time) { com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p); com.jayptucker.heroesevolved.time.TimePreviewLink.sword(p); com.jayptucker.heroesevolved.time.TimePreviewLink.seconds(p, 6); }
                     fired++;
                     line("MULTIPLAYER_CHECK " + path + " " + move + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, move, false));
                 });
                 at(t + 20, path + " " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
-                t += 32;
+                t += time ? 70 : 32;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            if (time) { t = seconds(p, t + 40); continue; }
             // A Redshift has no ride either: its passes moved the real client, which laid the road behind it.
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT)) {
                 net.minecraft.world.phys.Vec3[] stood = new net.minecraft.world.phys.Vec3[1];
@@ -595,6 +603,48 @@ public final class MultiplayerCheckServer {
             t += 190;
         }
         at(t, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " new-power moves fired"));
+    }
+
+    /**
+     * Space-Time has no ride: three cuts of Hiro's sword left hanging and put away with the sword, a foe's second taken, the
+     * Thirteenth Hour, and then the client walks up stopped rain for longer than a server lets anybody float
+     * ({@code allow-flight=false} kicks after four seconds).
+     */
+    private static int seconds(ServerPlayer p, int t) {
+        at(t, "time cuts", () -> {
+            com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p); stage(p);
+            // A cut stays in the air if there is a second to pay for it.
+            com.jayptucker.heroesevolved.time.TimePreviewLink.sword(p); com.jayptucker.heroesevolved.time.TimePreviewLink.seconds(p, 6);
+        });
+        int cut = 0;
+        for (var pose : List.of(com.jayptucker.heroesevolved.ability.ArmPose.KATANA_KESA, com.jayptucker.heroesevolved.ability.ArmPose.KATANA_KIRIAGE, com.jayptucker.heroesevolved.ability.ArmPose.KATANA_KESA))
+            at(t + 10 + 10 * cut++, "time cut", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.cut(p, pose));
+        at(t + 45, "time sheathes", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.away(p));
+        at(t + 80, "time takes a second", () -> {
+            stage(p); com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p);
+            if (!com.jayptucker.heroesevolved.time.TimePreviewLink.take(p, FOES.getFirst())) fail("time never took the zombie's second");
+        });
+        at(t + 110, "time thirteenth", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.hour(p));
+        at(t + 150, "time owes", () -> com.jayptucker.heroesevolved.time.TimePreviewLink.owe(p));
+        double[] y = new double[2];
+        at(t + 200, "time rain", () -> {
+            com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p); stage(p);
+            p.serverLevel().setWeatherParameters(0, 6000, true, false);
+            y[0] = p.getY();
+        });
+        at(t + 330, "time rain stops", () -> { com.jayptucker.heroesevolved.time.TimePreviewLink.freeze(p); p.sendSystemMessage(Component.literal(RIDE + "time_manipulation")); });
+        int[] up = new int[1];
+        for (int i = 340; i <= 480; i++) at(t + i, "time climbs", () -> { y[1] = Math.max(y[1], p.getY() - y[0]); if (!p.onGround()) up[0]++; });
+        at(t + 481, "time climbed", () -> {
+            if (y[1] < 6 || up[0] < 100) fail("time's client never walked up the rain: " + y[1] + " blocks, off the ground for " + up[0] + " ticks"
+                    + (p.serverLevel().isRaining() ? "" : ", and it isn't raining"));
+            else line("MULTIPLAYER_CHECK time walked " + y[1] + " blocks up the stopped rain, off the ground for " + up[0] + " ticks, and was not kicked");
+            com.jayptucker.heroesevolved.time.TimePreviewLink.reset(p);
+            p.serverLevel().setWeatherParameters(6000, 0, false, false);
+            p.getInventory().clearContent();
+            stage(p);
+        });
+        return t + 520;
     }
 
     /** Nor has Entropy: every foe goes old and then clean again, and the ground with them, each list and each clearing over the network. */

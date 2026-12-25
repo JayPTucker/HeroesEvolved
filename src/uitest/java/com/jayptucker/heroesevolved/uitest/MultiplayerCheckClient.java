@@ -184,6 +184,9 @@ public final class MultiplayerCheckClient {
                     if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
                             new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
                     if (only.equals("newpowers") && reserves.size() < (System.getProperty("heroes.check.power") == null ? 2 : 1)) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
+                    // Hiro's sword: every cut left hanging came here, and was told to land.
+                    if (only.equals("newpowers") && System.getProperty("heroes.check.power", "time_manipulation").equals("time_manipulation"))
+                        PreviewQuiet.check("MULTIPLAYER_CHECK newpowers", landed.size() >= 3, cuts.size() + " hanging cuts reached this client, " + landed.size() + " of them landed");
                     // Overgrowth's garden: every sort of plant its moves put in the ground has to have arrived here whole.
                     if (only.equals("newpowers") && System.getProperty("heroes.check.power", "overgrowth").equals("overgrowth")) {
                         System.out.println("MULTIPLAYER_CHECK newpowers saw plants " + plants);
@@ -432,6 +435,8 @@ public final class MultiplayerCheckClient {
     }
 
     private static final java.util.Set<String> reserves = new java.util.TreeSet<>(), plants = new java.util.TreeSet<>();
+    /** Hiro's sword's cuts this client was told of, and those it was told had landed. */
+    private static final java.util.Set<Integer> cuts = new java.util.HashSet<>(), landed = new java.util.HashSet<>();
     private static String ride;
     private static int rideAge;
 
@@ -445,8 +450,16 @@ public final class MultiplayerCheckClient {
         if (held != null && held.capacity > 1 && reserves.add(held.power))
             System.out.println("MULTIPLAYER_CHECK newpowers heard of " + held.power + ": " + held.amount + " of " + held.capacity);
         for (var plant : com.jayptucker.heroesevolved.client.ClientPlants.all()) plants.add(plant.kind().name());
+        for (var cut : com.jayptucker.heroesevolved.client.ClientCuts.all()) { cuts.add(cut.id); if (cut.landed >= 0) landed.add(cut.id); }
         if (ride == null) return;
         rideAge++;
+        // Space-Time has no ride: up the stopped rain on foot, for longer than a server lets anybody float.
+        if (ride.equals("time_manipulation")) {
+            if (rideAge > 5 && mc.player != null) { mc.player.setXRot(-75); mc.options.keyUp.setDown(true); }
+            if (rideAge == 90) capture = "multiplayer-rain.png";
+            if (rideAge == 150) { mc.options.keyUp.setDown(false); ride = null; }
+            return;
+        }
         if (rideAge == 5) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 com.jayptucker.heroesevolved.network.SoarPayload.of(com.jayptucker.heroesevolved.network.SoarPayload.TOGGLE));
         if (rideAge == 10) mc.options.keyUp.setDown(true);
