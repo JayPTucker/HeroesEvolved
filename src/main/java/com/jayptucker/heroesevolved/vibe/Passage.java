@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.vibe;
 
+import com.jayptucker.heroesevolved.compat.ragdoll.RagdollLink;
 import com.jayptucker.heroesevolved.network.BreachPassPayload;
 import com.jayptucker.heroesevolved.network.BreachWalkPayload;
 import com.jayptucker.heroesevolved.vibe.VibeBreaches.Gate;
@@ -86,6 +87,8 @@ public final class Passage {
 
     /** They are already there on their own screen: the server's copy joins them, and nothing is sent back to pull at them. */
     static boolean follow(ServerPlayer p, Vec3 at, Vec3 velocity, float yaw, float pitch) {
+        // A step across the world in one tick is no crash, whatever a ragdoll mod makes of it.
+        RagdollLink.ownMove(p, RagdollLink.PUT);
         p.absMoveTo(at.x, at.y, at.z, yaw, pitch);
         p.connection.resetPosition();
         p.serverLevel().getChunkSource().move(p);
