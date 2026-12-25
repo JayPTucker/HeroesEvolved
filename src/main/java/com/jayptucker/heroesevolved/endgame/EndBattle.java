@@ -431,7 +431,7 @@ public final class EndBattle {
         }
         /**
          * Everyone is out of lives (Spent). The Dragon throws them all off the End, back to the Overworld, and the fight is
-         * lost (CastOff). Sylar takes hold of them all, and doesn't see who isn't in his hand: the fight is won (LastCut).
+         * lost (CastOff). Sylar has them where he wants them, and it ends as it does when he is beaten: they undo it (LastCut).
          */
         void allDown(){
             if(stage==SYLAR){startVictory(true);return;}
@@ -652,7 +652,8 @@ public final class EndBattle {
             float amount=damage.amount(boss,source,incoming,now(),bonus,bypass,Crowd.hitCap(EndGeometry.HIT_CAP,fighters().size()),Crowd.secondCap(EndGeometry.SECOND_CAP,fighters().size()));
             if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
             if(amount<=0){jolt(boss,source,heavy);return false;}
-            boolean lethal=amount>=boss.getHealth();float actual=Math.min(amount,Math.max(0,boss.getHealth()-1));
+            // At the last of his strength he doesn't fall: his end begins (LastCut).
+            float last=boss.getMaxHealth()*EndGeometry.LAST_STRENGTH;boolean lethal=boss.getHealth()-amount<=last;float actual=Math.min(amount,Math.max(0,boss.getHealth()-Math.max(1,last)));
             boolean landed=actual<=0||((SylarEntity)boss).inheritanceDamage(source,actual);
             if(!landed){jolt(boss,source,heavy);return false;}
             if(!bypass)damage.paid(now(),amount);lastHurt=now();
@@ -709,7 +710,7 @@ public final class EndBattle {
          * hole.
          */
         void startVictory(){startVictory(false);}
-        /** {@code spent}: nobody beat him. They are all out of lives, and he has them all in his hand first (GraspGeometry). */
+        /** {@code spent}: nobody beat him. They are all out of lives, and get up off their knees for one last try at him (UndoneGeometry). */
         void startVictory(boolean spent){
             if(stage==VICTORY||stage==COMPLETE)return;
             // Peter and Claire, still on their way or mending, are here for it.
@@ -721,8 +722,7 @@ public final class EndBattle {
             Spent.release();
             // MUSIC HOOK (the user's own cue): the last cut (the fight's music gives way to the victory's here).
             sylar.setDeltaMovement(Vec3.ZERO);
-            cut=spent&&com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.GRASP)&&com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)
-                ?LastCut.grasping(level,sylar,audience(),data.floor):LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor);
+            cut=LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor,spent);
             stageAge=-before()-cut.lead();
             // Its film is off: what the cut does is done at once, and he opens the hole.
             if(!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)){cut.finish();stageAge=EndGeometry.HOLE_OPEN-1;}

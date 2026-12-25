@@ -9,7 +9,7 @@ import net.minecraft.util.Mth;
 /**
  * How a body moves out of lives in the End ({@link Spent}): the knee going from under them, a fist on the ground and the
  * other arm over the raised knee, breathing so hard that all of them moves with it; getting up off it again; and hung in
- * the air in Sylar's hold, with everybody else ({@link GraspGeometry}). The arms are in {@code client/CutPoses}.
+ * the air in Sylar's hold, with everybody else ({@link UndoneGeometry}). The arms are in {@code client/CutPoses}.
  */
 public final class SpentMotion {
     private SpentMotion() {}

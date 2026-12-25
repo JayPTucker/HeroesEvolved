@@ -36,17 +36,17 @@ public final class LastCutArt {
 
     private LastCutArt() {}
 
-    static boolean live() { return LastCutClient.cut() != null && LastCutClient.t(0) >= -LastCutClient.cut().grasp() && LastCutClient.t(0) < LastCutClient.cut().words() + LastCutClient.cut().pair() + 700; }
+    static boolean live() { return LastCutClient.cut() != null && LastCutClient.t(0) >= -LastCutClient.cut().lead() && LastCutClient.t(0) < LastCutClient.cut().words() + LastCutClient.cut().pair() + 700; }
 
     static void drawLive(Canvas c) {
         LastCutPayload cut = LastCutClient.cut();
         if (cut == null) return;
         float t = LastCutClient.t(c.partial);
-        if (t < -cut.grasp()) return;
+        if (t < -cut.lead()) return;
         Vec3 s = cut.ground(), f = cut.facing();
         float comfort = VisualComfort.reduceFlashing() ? .5F : 1;
-        if (cut.grasp() == 0 && t < GATHERED && c.glow()) gathering(c, s, t, comfort);
-        if (cut.grasp() > 0) GraspArt.draw(c, cut, t, comfort);
+        if (cut.lead() == 0 && t < GATHERED && c.glow()) gathering(c, s, t, comfort);
+        if (cut.lead() > 0 && t < BLINK_OUT) UndoneArt.draw(c, cut, t + cut.lead(), comfort);
         if (cut.stabber() >= 0) {
             crossing(c, cut, t, comfort);
             if (!cut.blade().isEmpty() && t >= THRUST - 2 && t < BLAST) blade(c, cut, s, f, t, comfort);
@@ -96,8 +96,6 @@ public final class LastCutArt {
     private static void crossing(Canvas c, LastCutPayload cut, float t, float comfort) {
         if (!c.glow() || t < BLINK_OUT - 1 || t > BLINK_IN + 10) return;
         Vec3 from = cut.left(), to = front(cut.ground(), cut.facing());
-        // (Out of his hand, up off the ground: the server's word of it comes a moment late.)
-        for (var held : cut.held()) if (held.who() == cut.stabber()) from = com.jayptucker.heroesevolved.endgame.GraspGeometry.at(held, BLINK_OUT, cut.drops());
         if (cut.blink()) {
             seam(c, from, t - BLINK_OUT, comfort);
             seam(c, to, t - (BLINK_IN - 1), comfort);
@@ -114,8 +112,8 @@ public final class LastCutArt {
     }
 
     /** A seam of gold the height of a body that splits open and shuts, a clock-face ring on the ground under it. */
-    private static void seam(Canvas c, Vec3 at, float age, float comfort) {
-        if (age < 0 || age > 10) return;
+    static void seam(Canvas c, Vec3 at, float age, float comfort) {
+        if (!c.glow() || age < 0 || age > 10) return;
         float open = sin(clamp(age / 10, 0, 1) * PI);
         c.line(at.add(0, .05, 0), at.add(0, 2.05, 0), .04F + .38F * open, GOLD, .9F * open * comfort, .9F * open * comfort);
         c.line(at.add(0, .3, 0), at.add(0, 1.8, 0), .02F + .12F * open, WHITE, open * comfort, open * comfort);
@@ -133,20 +131,7 @@ public final class LastCutArt {
         Vec3 along = along(f);
         // (Their fists are put on it wherever it is: BodyMotion, by LastCutClient.fists.)
         Vec3 grip = grip(s, f, t);
-        if (c.solid()) {
-            boolean hiro = cut.blade().is(ModItems.HIRO_SWORD.get());
-            // Up its own length is along the blade, and its broad side to the lens, whichever way they stand.
-            Vec3 across = f.cross(UP).normalize(), edge = across.cross(along);
-            Quaternionf turn = new Quaternionf().setFromNormalized(new org.joml.Matrix3f(across.toVector3f(), along.toVector3f(), edge.toVector3f()));
-            if (hiro) {
-                // Its own model with its grip in the fists, as held (client/effects/intro/LastDayCinematic.sword), edge down.
-                c.item(cut.blade(), grip, turn, .9F * .9375F, new Vector3f(0, .5F - 3 / 16F, 0), ItemDisplayContext.NONE, false);
-            } else {
-                // A flat sword's blade runs corner to corner across its picture: turned so that line is the blade.
-                turn.rotateY(PI / 2).rotateZ(PI / 4);
-                c.item(cut.blade(), grip, turn, .85F, new Vector3f(.5F - 3.5F / 16, .5F - 3.5F / 16, 0), ItemDisplayContext.NONE, false);
-            }
-        }
+        steel(c, cut, s, f, t);
         if (!c.glow()) return;
         Vec3 tip = grip.add(along.scale(BLADE));
         // The point out of his back as it goes in.
@@ -175,6 +160,24 @@ public final class LastCutArt {
                 Vec3 dir = new Vec3(Canvas.hash(i, tick) - .5, .3 + Canvas.hash(i + 9, tick), Canvas.hash(i + 3, tick) - .5).normalize();
                 c.line(on.add(dir.scale(.05 + life * .3)), on.add(dir.scale(.2 + life * .5)), .025F, ORANGE, heat * comfort, 0);
             }
+        }
+    }
+
+    /** The blade itself in him, for him standing at {@code s} and whoever holds it out along {@code f}. */
+    static void steel(Canvas c, LastCutPayload cut, Vec3 s, Vec3 f, float t) {
+        if (!c.solid() || cut.blade().isEmpty()) return;
+        Vec3 along = along(f), grip = grip(s, f, t);
+        boolean hiro = cut.blade().is(ModItems.HIRO_SWORD.get());
+        // Up its own length is along the blade, and its broad side to the lens, whichever way they stand.
+        Vec3 across = f.cross(UP).normalize(), edge = across.cross(along);
+        Quaternionf turn = new Quaternionf().setFromNormalized(new org.joml.Matrix3f(across.toVector3f(), along.toVector3f(), edge.toVector3f()));
+        if (hiro) {
+            // Its own model with its grip in the fists, as held (client/effects/intro/LastDayCinematic.sword), edge down.
+            c.item(cut.blade(), grip, turn, .9F * .9375F, new Vector3f(0, .5F - 3 / 16F, 0), ItemDisplayContext.NONE, false);
+        } else {
+            // A flat sword's blade runs corner to corner across its picture: turned so that line is the blade.
+            turn.rotateY(PI / 2).rotateZ(PI / 4);
+            c.item(cut.blade(), grip, turn, .85F, new Vector3f(.5F - 3.5F / 16, .5F - 3.5F / 16, 0), ItemDisplayContext.NONE, false);
         }
     }
 

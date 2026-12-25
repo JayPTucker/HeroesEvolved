@@ -86,6 +86,8 @@ public final class EndGeometry {
     public static final double ARENA_RADIUS=120,FLIGHT_HEIGHT=96,FALLOFF_FULL=96,FALLOFF_NONE=160;
     /** Sylar's Inheritance (the Living Seal's own numbers are in SealGeometry). */
     public static final float SYLAR_HEALTH=1000,HIT_CAP=.06F,SECOND_CAP=.04F;
+    /** Down to this much of his health, he doesn't fall: his end begins there (LastCut). */
+    public static final float LAST_STRENGTH=.01F;
     /** The Dragon's forward direction for a yaw, as vanilla flies it. */
     public static Vec3 forward(float yaw){double r=Math.toRadians(yaw);return new Vec3(Math.sin(r),0,-Math.cos(r));}
     public static float yaw(Vec3 direction){return (float)Math.toDegrees(Math.atan2(direction.x,-direction.z));}

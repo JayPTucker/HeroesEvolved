@@ -563,5 +563,9 @@ public enum ArmPose {
     MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE, MIRAGE_AWAKEN,
     /** Out of lives in the End (endgame/SpentMotion, client/CutPoses): down on one knee, a fist on the ground, catching their
      *  breath (held); up off it again; and hung in the air in Sylar's hold (held). */
-    END_SPENT, END_SPENT_UP, END_HUNG
+    END_SPENT, END_SPENT_UP, END_HUNG,
+    /** The ending that is undone (endgame/UndoneMotion, client/UndonePoses), shown only by its film (client/hole/UndoneFilm). Blow after
+     *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
+     *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */
+    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB
 }

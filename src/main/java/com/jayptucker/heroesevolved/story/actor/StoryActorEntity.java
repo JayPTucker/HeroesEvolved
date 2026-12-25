@@ -125,7 +125,7 @@ public final class StoryActorEntity extends PathfinderMob {
          * BLOWN is either of them thrown by the wave, onto their back, up on their elbows, and onto one knee, looking up.
          */
         SEIZE, GRASP, CLENCH, STRAIN, BLOWN,
-        /** In Sylar's hand with everyone else (endgame/GraspGeometry): hung by the ribs off the ground, dragging at what isn't there. */
+        /** In Sylar's hand with everyone else (endgame/UndoneGeometry): hung by the ribs off the ground, dragging at what isn't there. */
         SNARED
     }
 

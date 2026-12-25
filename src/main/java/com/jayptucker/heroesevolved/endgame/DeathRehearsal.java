@@ -43,8 +43,8 @@ public final class DeathRehearsal implements Rehearsal {
     private static final int GIVE_UP = 1200;
 
     private static @Nullable DeathRehearsal playing;
-    /** The other way it begins: everyone out of lives, and in his hand first (GraspGeometry). */
-    private final boolean grasping;
+    /** With how it would have ended first (UndoneGeometry), or from the last cut on. */
+    private final boolean undone;
     private @Nullable ServerLevel end;
     private @Nullable SylarEntity sylar;
     private @Nullable LastCut cut;
@@ -52,7 +52,7 @@ public final class DeathRehearsal implements Rehearsal {
     private @Nullable Vec3 core, pulledFrom;
     private boolean taken;
 
-    public DeathRehearsal(boolean grasping) { this.grasping = grasping; }
+    public DeathRehearsal(boolean undone) { this.undone = undone; }
 
     /** Whether {@code p} is being shown his death, up to the hole having them. */
     public static boolean showing(ServerPlayer p) { return playing != null && Cutscenes.showing(p) && LastCut.watching(p); }
@@ -93,9 +93,8 @@ public final class DeathRehearsal implements Rehearsal {
         // The fight's view first: the film reads the island's floor from it.
         cut = null;
         view(p, -1);
-        cut = LastCut.show(end, sylar, p, FLOOR, grasping);
+        cut = LastCut.show(end, sylar, p, FLOOR, undone);
         view(p, -cut.before() - cut.lead());
-        hand(p, new ItemStack(ModItems.HIRO_SWORD.get()));
     }
 
     @Override public boolean tick(ServerPlayer p, int ticks) {

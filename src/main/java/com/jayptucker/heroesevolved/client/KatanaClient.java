@@ -133,6 +133,8 @@ public final class KatanaClient {
             last = null;
             lastAt = clicked = drawnAt = -1000;
         }
+        // (In Sylar's death's film the sword comes and goes as that has it: client/hole/UndoneFilm.)
+        if (com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()) held = holds;
         if (holds != held && !mc.isPaused()) {
             held = holds;
             ArmPose playing = ClientArmPoseState.get(player.getId());
