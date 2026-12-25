@@ -68,7 +68,7 @@ public final class SleepersGameTests {
     @GameTest(template = "rewind_empty", batch = "sleepers.draw")
     public static void theMainOnesGoOutFirstAndNobodyGetsTheirOldPowerAgain(GameTestHelper h) {
         ResourceLocation fire = ModAbilities.PYROKINESIS_ID, speed = ModAbilities.SUPERSPEED_ID, earth = ModAbilities.PHASING_ID, heals = ModAbilities.REGENERATION_ID, hides = ModAbilities.INVISIBILITY_ID;
-        h.assertTrue(NewPowers.DRAWN.size() == 7 && !NewPowers.DRAWN.contains(NewPowers.WORLDWALKING), "Seven are drawn; Worldwalking has its own way: " + NewPowers.DRAWN);
+        h.assertTrue(NewPowers.DRAWN.size() == 8 && !NewPowers.DRAWN.contains(NewPowers.WORLDWALKING), "Eight are drawn; Worldwalking has its own way: " + NewPowers.DRAWN);
         Set<ResourceLocation> alone = new HashSet<>(), third = new HashSet<>();
         for (int seed = 0; seed < 300; seed++) {
             alone.addAll(draw(seed, NewPowers.DRAWN, fire).values());
@@ -78,16 +78,16 @@ public final class SleepersGameTests {
             h.assertTrue(three.size() == 3 && new HashSet<>(three.values()).size() == 3 && three.values().containsAll(NewPowers.FIRST), "Three: the first three, none twice: " + three);
             draw(seed, NewPowers.DRAWN, fire, speed, earth, fire).values().stream().filter(p -> !NewPowers.FIRST.contains(p)).forEach(third::add);
             h.assertTrue(allowed(three, fire, speed, earth), "Never the old one again: " + three);
-            // As tight as it gets: seven people for seven, and every rule there is.
-            ResourceLocation[] all = {speed, earth, heals, hides, earth, null, fire};
-            var seven = draw(seed, NewPowers.DRAWN, all);
-            h.assertTrue(new HashSet<>(seven.values()).size() == 7 && allowed(seven, all), "Seven for seven, each allowed: " + seven);
+            // As tight as it gets: as many people as sets, and every rule there is.
+            ResourceLocation[] all = {speed, earth, heals, hides, earth, null, fire, fire};
+            var each = draw(seed, NewPowers.DRAWN, all);
+            h.assertTrue(new HashSet<>(each.values()).size() == all.length && allowed(each, all), "One each, each allowed: " + each);
             // More people than sets: shared, evenly, and still allowed.
             ResourceLocation[] many = {speed, earth, heals, hides, earth, null, fire, fire, speed, earth, hides, heals};
             var twelve = draw(seed, NewPowers.DRAWN, many);
             Map<ResourceLocation, Integer> counts = new HashMap<>();
             twelve.values().forEach(p -> counts.merge(p, 1, Integer::sum));
-            h.assertTrue(twelve.size() == 12 && counts.size() == 7 && allowed(twelve, many) && counts.values().stream().allMatch(n -> n <= 3), "Everybody gets one: " + counts);
+            h.assertTrue(twelve.size() == 12 && counts.size() == NewPowers.DRAWN.size() && allowed(twelve, many) && counts.values().stream().allMatch(n -> n <= 3), "Everybody gets one: " + counts);
         }
         h.assertTrue(alone.equals(Set.of(NewPowers.REDSHIFT)), "One alone gets Redshift, which somebody must have: " + alone);
         h.assertTrue(third.size() >= 4, "The rest are random: " + third);

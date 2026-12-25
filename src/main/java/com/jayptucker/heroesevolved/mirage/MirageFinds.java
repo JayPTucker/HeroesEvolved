@@ -151,6 +151,7 @@ final class MirageFinds {
             super(p, NewPowers.MIRAGE); at = p.position();
             pose(p, ArmPose.MIRAGE_SKY, 24);
             stands(Piece.MIR_DAWN, at, DAWN);
+            show(p, Piece.MIR_DAWN, at, at.add(1, 0, 0), 1, null);
             sound(p, at, SoundEvents.CHICKEN_AMBIENT, 2, .6F); sound(p, at, SoundEvents.GOAT_SCREAMING_AMBIENT, .7F, 1.8F);
         }
         @Override protected boolean loose() { return true; }

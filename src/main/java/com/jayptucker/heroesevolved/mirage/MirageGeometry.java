@@ -107,6 +107,9 @@ public final class MirageGeometry {
         return at.add(ahead.scale(9 * k)).add(right.scale(4 * k));
     }
 
+    /** How high its open hand hangs over them: down out of the sky, and lower the surer they are. Nobody on the ground can reach it. */
+    public static double hangs(double belief, double age) { return 5.5 - 2.2 * Math.clamp(belief / STEPS, 0, 1) + 5 * (1 - out(age / 14)); }
+
     // ---- The other shapes
 
     /** A wall: across, up; and with Long Front. */

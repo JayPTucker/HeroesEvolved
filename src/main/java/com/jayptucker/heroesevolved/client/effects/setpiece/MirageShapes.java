@@ -226,9 +226,11 @@ final class MirageShapes {
                         fan(c, poly, n, s, lit, solid ? 1 : s.alpha);
                     } else fan(c, poly, n, s, s.glow > .004F ? ROSE : s.tint, Math.max(s.glow, .06F * s.share));
                 }
-                if (s.cap > 0 && !c.soft()) {
-                    if (i > i0) { int n = section(a0); fan(c, SECTION, n, s, solid ? s.tint : s.tint, solid ? 1 : s.cap); }
-                    if (i < i1) { int n = section(a1 - 1e-4); fan(c, SECTION, n, s, s.tint, solid ? 1 : s.cap); }
+                // Something see-through shows every one of its cut edges at once, so there they are colour more than light.
+                if (s.cap > 0 && (glass || !c.soft())) {
+                    float a = solid ? 1 : !glass ? s.cap : c.soft() ? s.cap * .62F : s.cap * .1F;
+                    if (i > i0) { int n = section(a0); fan(c, SECTION, n, s, s.tint, a); }
+                    if (i < i1) { int n = section(a1 - 1e-4); fan(c, SECTION, n, s, s.tint, a); }
                 }
             }
         }
@@ -348,11 +350,19 @@ final class MirageShapes {
         }
     }
 
+    private static final float[] LENS = {0, .72F, 1, .72F, 0}, LENS_LIT = {0, .95F, 1, .95F, 0};
+    /** A thin flat lens between {@code m - s} and {@code m + s}, sharp at both ends: a slice seen edge on. Dark enough in the soft pass to be seen at noon. */
+    static void lens(Canvas c, Vec3 m, Vec3 s, double thick, float[] col, float a) {
+        if (c.solid() || a <= .004F) return;
+        boolean soft = c.soft();
+        float[] w = new float[5], al = new float[5];
+        for (int i = 0; i < 5; i++) { w[i] = (float) thick * 1.15F * LENS[i] + .004F; al[i] = (soft ? 1 : .42F) * a * LENS_LIT[i]; }
+        c.ribbon(new Vec3[]{m.subtract(s), m.subtract(s.scale(.55)), m, m.add(s.scale(.55)), m.add(s)}, w, soft ? new float[]{col[0] * .86F, col[1] * .84F, col[2] * .84F} : col, al);
+    }
     /** One level slit of light, always lying flat across the view: how a lie on its way, or a look, is drawn. */
     static void slit(Canvas c, Vec3 at, double wide, double thick, float[] col, float a) {
         if (c.solid() || a <= .004F) return;
-        Vec3 s = side(c, at).scale(wide);
-        c.ribbon(new Vec3[]{at.subtract(s), at, at.add(s)}, new float[]{.01F, (float) thick * 2, .01F}, col, new float[]{0, a, 0});
+        lens(c, at, side(c, at).scale(wide * 1.45), thick, col, a);
     }
 
     /** Belief leaving a lie as it lands: flat level plates of rose thrown out along {@code dir}, each at its own height, turning to sand. */
@@ -410,11 +420,11 @@ final class MirageShapes {
     static void struck(Canvas c, Vec3 at, Vec3 dir, float e, float[] col, float k) {
         if (c.solid() || e < 0 || e > 11) return;
         Vec3 d = norm(new Vec3(dir.x, 0, dir.z)), s = right(d);
-        float u = easeOut(e / 11), a = (c.soft() ? .85F : .7F) * (1 - smooth(3, 11, e));
+        float u = easeOut(e / 11), a = 1 - smooth(3, 11, e);
         for (int i = 0; i < 4; i++) {
             double y = (i - 1.5) * .13 * k, w = (.2 + .12 * Math.sin(Math.PI * (i + .5) / 4)) * k * (.6 + .8 * u);
             Vec3 m = at.add(s.scale((i % 2 == 0 ? -1 : 1) * .3 * k * u)).add(d.scale(.14 * u * k)).add(0, y, 0);
-            c.ribbon(new Vec3[]{m.subtract(s.scale(w)), m, m.add(s.scale(w))}, new float[]{.01F, .09F * k * (1 - .5F * u), .01F}, c.soft() ? mix(col, SAND_D, .25F) : col, new float[]{0, a, 0});
+            lens(c, m, s.scale(w * 1.35), .062 * k * (1 - .4F * u), col, a);
         }
     }
 
@@ -427,7 +437,7 @@ final class MirageShapes {
             float go = easeOut(e / 9) * (.5F + .5F * hash(7, i)), al = (c.soft() ? .8F : .65F) * (1 - smooth(4, 13, e));
             Vec3 m = at.add(f.scale(.1 + go)).add(0, (i - 2) * .12 * (1 + .6 * go), 0);
             double w = (.16 + .1 * hash(8, i)) * (1 + go);
-            c.ribbon(new Vec3[]{m.subtract(s.scale(w)).subtract(f.scale(.12 * w)), m, m.add(s.scale(w)).subtract(f.scale(.12 * w))}, new float[]{.01F, .1F * (1 - .6F * e / 13), .01F}, c.soft() ? ROSE_D : ROSE, new float[]{0, al, 0});
+            lens(c, m, s.scale(w * 1.3), .065 * (1 - .5F * e / 13), ROSE, al);
         }
     }
 

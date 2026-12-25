@@ -191,7 +191,7 @@ final class Truths {
     }
 
     /** Whoever runs at a painted door finds the wall it is painted on. */
-    static void bumps(Lie l, Mob t) {
+    static void bumps(Lie l, LivingEntity t) {
         if (l.ended()) return;
         ServerPlayer p = l.p;
         double worth = damage(p, l.shape.blow) * Math.max(1, l.steps());

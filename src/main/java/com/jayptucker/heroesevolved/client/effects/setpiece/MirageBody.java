@@ -362,7 +362,7 @@ public final class MirageBody {
     private static void hand(Canvas c, Told l, float t) {
         float tr = l.trueFor(c.partial), age = l.age(c.partial), gone = l.gone(c.partial), b = sure(c, l);
         Vec3 at = l.at(c.partial);
-        double k = l.is(LONG) ? 11 : 8.5, up = tr < 0 ? 5.5 - 2.2 * b + .12 * Math.sin(t * .09) + 5 * (1 - easeOut(age / 14)) : (5.5 - 2.2) * (1 - easeIn(tr / SHADOW));
+        double k = l.is(LONG) ? 11 : 8.5, up = tr < 0 ? hangs(b * STEPS, age) + .12 * Math.sin(t * .09) : (5.5 - 2.2) * (1 - easeIn(tr / SHADOW));
         under(c, l, at, 2.2, 2.2, l.yaw(c.partial), 2.6, t);
         // Where it isn't true yet, the way out is still drawn: it only presses on the ground it will come down on.
         if (tr < 0 && gone < 0 && !c.solid()) c.ring(at.add(0, .05, 0), 2.6F, .14F, l.ours() ? said(b) : DAWN, (c.soft() ? .4F : .22F) * smooth(4, 12, age));
@@ -634,6 +634,7 @@ public final class MirageBody {
         BlockPos mid = BlockPos.containing(l.at(1).add(l.way));
         int far = (int) TOWN_WIDE, size = far * 2 + 1, air = Block.getId(Blocks.AIR.defaultBlockState());
         for (int i = 0; i < SLICES; i++) {
+            // Its blocks are read where they are, and kept from the slice's own corner, which is where it is hung by.
             BlockPos corner = mid.offset(-far, -2 + i * DEEP, -far);
             int[] states = new int[size * DEEP * size];
             byte[] light = new byte[states.length];
@@ -649,7 +650,7 @@ public final class MirageBody {
                 light[at] = (byte) (Math.max(s.canOcclude() ? 0 : level.getBrightness(LightLayer.SKY, p), 0) << 4 | level.getBrightness(LightLayer.BLOCK, p));
             }
             if (!any) continue;
-            BreachSnapshot snapshot = new BreachSnapshot(corner, size, DEEP, size, states, light, sky(level.getSkyColor(Vec3.atCenterOf(mid), 1)), level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getId(level.getBiome(mid).value()), 0x3F76E4);
+            BreachSnapshot snapshot = new BreachSnapshot(BlockPos.ZERO, size, DEEP, size, states, light, sky(level.getSkyColor(Vec3.atCenterOf(mid), 1)), level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME).getId(level.getBiome(mid).value()), 0x3F76E4);
             town.slices[i] = OldLandView.model(snapshot, level);
             town.slices[i].real = true;
             town.high = Math.max(town.high, (i + 1) * DEEP);

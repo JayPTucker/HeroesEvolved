@@ -95,6 +95,7 @@ public final class Lie extends Casts.Cast {
         if (on != null) return Casts.centre(on);
         if (shape == Shape.WINGS) return swoop(at, yaw, age);
         if (shape == Shape.GIANT) return at.add(0, Math.min(1.4, high() * .5), 0);
+        if (shape == Shape.HAND) return at.add(0, hangs(belief, age) + .4, 0);
         return at.add(0, shape == Shape.PIT || shape == Shape.GROUND || shape == Shape.LAVA ? .1 : high() * .5, 0);
     }
     /** How far off it is noticed. */
@@ -110,6 +111,7 @@ public final class Lie extends Casts.Cast {
         double k = is(BIG) ? 1.9 : 1;
         switch (shape) {
             case WINGS -> { Vec3 h = heart(); out.add(new AABB(h, h).inflate(1.2, .5, 1.2)); }
+            case HAND -> out.add(AABB.ofSize(at.add(0, hangs(belief, age) + .5, 0), 3.2, 1, 3.2));
             case CATTLE -> { for (int i = 0; i < HERD; i++) out.add(AABB.ofSize(at.add(herd(i, yaw)).add(0, .7, 0), .9, 1.4, .9)); }
             case GIANT -> {
                 double s = tall(state) / 40;
@@ -185,7 +187,7 @@ public final class Lie extends Casts.Cast {
         List<AABB> body = body();
         if (body.isEmpty()) return false;
         for (LivingEntity t : watchersNear()) {
-            for (AABB box : body) if (box.intersects(t.getBoundingBox().deflate(.05))) { hand(t); break; }
+            for (AABB box : body) if (box.intersects(t.getBoundingBox().deflate(.05))) { if (shape == Shape.DOOR) Truths.bumps(this, t); else hand(t); break; }
             if (ended) return true;
         }
         return ended;

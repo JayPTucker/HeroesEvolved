@@ -269,18 +269,38 @@ public final class MirageArt {
         pool(c, m, (high.z - low.z) * .56, (high.x - low.x) * .56, .55F * fade(t, lasts, 8, 16), clock, col == ROSE ? 1 : 0, -90);
     }
 
-    /** Somebody was sure there would be hay. */
+    /** Somebody was sure there would be hay: two layers of the game's own bales, cut in slices, that give as they are landed in. */
     private static void hay(Canvas c, Vec3 at, float s, float t, float clock) {
         if (t > 68) return;
-        List<Box> boxes = new ArrayList<>();
         float[] straw = rgb(0xC9A23A), dark = rgb(0xA6812B);
-        double squash = 1 - .32 * Math.exp(-.12 * t) * Math.cos(t * .5);
-        for (int i = 0; i < 6; i++) { double r = s * (1 - i * .14); MirageThings.add(boxes, at.add(.05 * waver(i, 3), (.1 + i * .2) * squash, .05 * waver(i, 9)), r * .8, .1 * squash, r * .8, rotY(i * .7), i % 2 == 0 ? straw : dark); }
+        double give = 1 - .3 * Math.exp(-.12 * t) * Math.cos(t * .5);
         Stand o = new Stand();
-        o.high = 1.3; o.slice = .1; o.side = side(c, at); o.belief = .8F; o.made = t < 10 ? t + 4 : -1; o.gone = t > 40 ? t - 40 : -1;
-        cut(c, boxes, at.y, o.slice, stand(o, clock), EntropyShapes.light(c, at.add(0, .6, 0)), false, null);
+        o.high = 1; o.slice = .1; o.side = side(c, at); o.belief = .8F; o.made = t < 10 ? t + 4 : -1; o.gone = t > 40 ? t - 40 : -1;
+        MirageShapes.Cut[] cuts = stand(o, clock);
+        List<Box> boxes = new ArrayList<>();
+        boxes.add(new Box(at.x, at.y + .25 * give, at.z, s, .25 * give, s, null, straw));
+        boxes.add(new Box(at.x, at.y + .7 * give, at.z, s * .66, .2 * give, s * .66, rotY(.6), dark));
+        edges(c, boxes, at.y, o.slice, cuts, EntropyShapes.light(c, at.add(0, .6, 0)));
         pool(c, at, s * 1.15, s * 1.15, .85F * (1 - smooth(46, 66, t)), clock, .8F, 0);
-        if (c.solid() && t < 24) for (int i = 0; i < 16; i++) { double q = hash(77, i) * 6.283; EntropyShapes.falls(c, at.add(0, .5, 0), new Vec3(Math.cos(q) * .07, .1 + .07 * hash(78, i), Math.sin(q) * .07), t, .05, .01, at.y, i % 2 == 0 ? straw : dark, EntropyShapes.light(c, at.add(0, .6, 0)), i); }
+        if (!c.solid()) return;
+        if (t < 24) for (int i = 0; i < 16; i++) { double q = hash(77, i) * 6.283; EntropyShapes.falls(c, at.add(0, .5, 0), new Vec3(Math.cos(q) * .07, .1 + .07 * hash(78, i), Math.sin(q) * .07), t, .05, .01, at.y, i % 2 == 0 ? straw : dark, EntropyShapes.light(c, at.add(0, .6, 0)), i); }
+        BlockPos mid = BlockPos.containing(at.x, at.y + .01, at.z);
+        Map<BlockPos, BlockState> bales = new HashMap<>();
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) bales.put(mid.offset(x, 0, z), net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HayBlock.AXIS, (x + z) % 2 == 0 ? Direction.Axis.X : Direction.Axis.Z));
+        LieSkin.Shown shown = new LieSkin.Shown(c.level, bales);
+        BodyCopies.figure((pose, buffers) -> {
+            for (int layer = 0; layer < 2; layer++) {
+                float wide = s * (layer == 0 ? 1 : .66F) / 1.5F;
+                pose.pushPose();
+                pose.translate(at.x - c.cx, at.y - c.cy + layer * .5 * give, at.z - c.cz);
+                if (layer == 1) pose.mulPose(Axis.YP.rotation(.6F));
+                pose.scale(wide, (float) ((layer == 0 ? .5 : .4) * give), wide);
+                pose.translate(c.cx - mid.getX() - .5, c.cy - mid.getY(), c.cz - mid.getZ() - .5);
+                LieSkin.blocks(c, shown, cuts, o.slice, 0, null, pose, buffers);
+                pose.popPose();
+            }
+        });
     }
 
     /** Two more of what was thrown, that never were: each a block of the ground, sliced, with a pool where it will come down. */
