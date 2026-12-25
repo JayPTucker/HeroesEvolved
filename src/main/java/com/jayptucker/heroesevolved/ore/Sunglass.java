@@ -138,6 +138,24 @@ public final class Sunglass {
             scorch(foe, from, BURST_HURT, 5);
             caught++;
         }
+        // Noon shows what was standing in the dark.
+        for (LivingEntity shown : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SHOWS), e -> e.isAlive() && e instanceof net.minecraft.world.entity.monster.Enemy))
+            shown.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, SHOWN));
         return caught;
+    }
+    /** How far round a burst whatever is hostile shows through walls, and for how long. */
+    public static final double SHOWS = 10;
+    public static final int SHOWN = 100;
+
+    /** What a Dayglass Round adds to a bullet, on something sunlight hurts: this much, and it burns. */
+    public static final float SPARK_HURT = 4;
+
+    /** A grain of Dayglass breaking in a bullet: {@code struck}, if sunlight hurts it, burns. Whether it did. */
+    static boolean spark(ServerLevel level, Vec3 at, @org.jetbrains.annotations.Nullable Entity by, Entity shot, @org.jetbrains.annotations.Nullable LivingEntity struck) {
+        level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, .05, .05, .05, .08);
+        if (struck == null || !struck.isAlive() || !dark(struck)) return false;
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, .5F, 1.9F);
+        scorch(struck, by == null ? shot : by, SPARK_HURT, 3);
+        return true;
     }
 }

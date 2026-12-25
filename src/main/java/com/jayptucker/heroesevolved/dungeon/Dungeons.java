@@ -194,7 +194,7 @@ public final class Dungeons {
         return site == null ? null : GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2));
     }
     /** What drags at every compass in the new world: the freighter's, until it is out of her. */
-    static java.util.Optional<GlobalPos> pull(MinecraftServer server) {
+    public static java.util.Optional<GlobalPos> pull(MinecraftServer server) {
         return com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS) ? java.util.Optional.ofNullable(freighter(server)) : java.util.Optional.empty();
     }
 

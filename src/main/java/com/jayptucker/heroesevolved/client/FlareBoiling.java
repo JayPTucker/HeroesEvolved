@@ -43,7 +43,8 @@ public final class FlareBoiling {
         for (int i = 0; i < LOOKS; i++) {
             int x = Mth.floor(eye.x + (random.nextDouble() * 2 - 1) * REACH), z = Mth.floor(eye.z + (random.nextDouble() * 2 - 1) * REACH);
             BlockPos water = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
-            if (!level.getFluidState(water).is(FluidTags.WATER) || !level.canSeeSky(water.above())) continue;
+            if (!level.getFluidState(water).is(FluidTags.WATER) || !level.canSeeSky(water.above())
+                    || com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(level, water)) continue;
             double px = x + random.nextDouble(), pz = z + random.nextDouble();
             double top = water.getY() + level.getFluidState(water).getHeight(level, water);
             level.addParticle(ParticleTypes.BUBBLE_POP, px, top + .02, pz, (random.nextDouble() - .5) * .04, .03, (random.nextDouble() - .5) * .04);

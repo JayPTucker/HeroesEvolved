@@ -132,8 +132,10 @@ final class TaczLink {
     private static void hurt(EntityHurtByGunEvent.Post event) {
         if (broken || event.getLogicalSide() != LogicalSide.SERVER) return;
         try {
-            if (event.getHurtEntity() instanceof LivingEntity target)
+            if (event.getHurtEntity() instanceof LivingEntity target) {
                 PowerWeapons.hit(event.getAttacker(), target, event.getGunId(), event.getBullet().position());
+                com.jayptucker.heroesevolved.ore.DayglassRounds.landed(event.getBullet(), target.getBoundingBox().getCenter(), target);
+            }
         } catch (Throwable t) {
             fail("hurt", t);
         }
@@ -187,6 +189,7 @@ final class TaczLink {
             var ammo = event.getAmmo();
             if (!coldInRange(ammo, event.getHitResult().getLocation())) return;
             PowerWeapons.hitBlock(level, event.getHitResult(), ammo.getOwner(), ammo.getGunId());
+            com.jayptucker.heroesevolved.ore.DayglassRounds.landed(ammo, event.getHitResult().getLocation(), null);
         } catch (Throwable t) {
             fail("block", t);
         }

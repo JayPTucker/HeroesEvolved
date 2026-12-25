@@ -103,9 +103,23 @@ public final class ModItems {
     public static final DeferredItem<?> HELIXITE_METEORITE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_METEORITE);
     public static final DeferredItem<?> GIRDER = ITEMS.registerSimpleBlockItem(ModBlocks.GIRDER);
 
-    /** What a stack that burned on the way into the new world leaves (newworld/Burning). */
+    /** What a stack that burned on the way into the new world leaves (newworld/Burning). It feeds the ground: half as well as bone meal. */
     public static final DeferredItem<Item> ASH = ITEMS.register("ash", () -> new Item(new Item.Properties().fireResistant()) {
+        @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+            net.minecraft.world.level.Level level = context.getLevel();
+            net.minecraft.core.BlockPos pos = context.getClickedPos();
+            if (!(level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock plant)
+                    || !plant.isValidBonemealTarget(level, pos, level.getBlockState(pos))) return net.minecraft.world.InteractionResult.PASS;
+            if (!level.isClientSide) {
+                if (level.getRandom().nextBoolean() && net.minecraft.world.item.BoneMealItem.applyBonemeal(context.getItemInHand(), level, pos, context.getPlayer())) level.levelEvent(1505, pos, 15);
+                else context.getItemInHand().consume(1, context.getPlayer());
+                level.playSound(null, pos, net.minecraft.sounds.SoundEvents.SAND_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, .7F, 1.3F);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.heroesevolved.ash.does").withStyle(net.minecraft.ChatFormatting.GRAY));
             lines.add(Component.translatable("item.heroesevolved.ash.lore").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
         }
     });
@@ -253,6 +267,7 @@ public final class ModItems {
                         com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);
                         com.jayptucker.heroesevolved.aerolite.AeroliteItems.tab(output);
                         com.jayptucker.heroesevolved.ore.OreItems.tab(output);
+                        com.jayptucker.heroesevolved.ore.OreGear.all().forEach(output::accept);
                         com.jayptucker.heroesevolved.capture.CaptureItems.tab(output);
                         output.accept(CENTRIFUGE.get());
                         output.accept(SYNTHESIS_STATION.get());
@@ -346,6 +361,7 @@ public final class ModItems {
         com.jayptucker.heroesevolved.helix.HelixItems.register(modEventBus);
         com.jayptucker.heroesevolved.aerolite.AeroliteItems.register(modEventBus);
         com.jayptucker.heroesevolved.ore.OreItems.register(modEventBus);
+        com.jayptucker.heroesevolved.ore.OreGear.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixMachines.register(modEventBus);
         com.jayptucker.heroesevolved.capture.CaptureItems.register(modEventBus);
         TABS.register(modEventBus);

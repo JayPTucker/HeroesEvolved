@@ -74,7 +74,7 @@ final class HelixArt {
     }
 
     /**
-     * The Meteor Deflector's shot: a white-gold core thread from the lens to the rock with two strands winding round it,
+     * The Sky Shield's shot: a white-gold core thread from the lens to the rock with two strands winding round it,
      * a flare on the lens, and a ring opening where it strikes (the meteor's own hit flash answers it too).
      */
     private static void beam(Canvas c, Active a, float t) {

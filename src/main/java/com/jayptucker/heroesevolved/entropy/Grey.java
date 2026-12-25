@@ -29,6 +29,7 @@ public final class Grey extends Reserve {
 
     private Grey() { super(NewPowers.ENTROPY); }
 
+    @Override protected boolean refills() { return true; }
     @Override public double capacity(ServerPlayer p) { return streaks(EntropyService.level(p)); }
     @Override protected double income(ServerPlayer p, Pool pool) { return Places.worn(p) || now(p) < tired.getOrDefault(p.getUUID(), 0L) ? 0 : 1 / 100.0; }
     @Override protected int safeTicks(ServerPlayer p) { return GREY_SAFE; }

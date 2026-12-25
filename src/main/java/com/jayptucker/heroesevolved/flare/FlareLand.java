@@ -37,7 +37,7 @@ import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
  *   <li>about a day after the hit, open water boils by day ({@link FlareGeometry#boiling}): each client draws its
  *   bubbles and steam round itself ({@code client/FlareBoiling}), and {@link SolarFlare} scalds what is in it.</li>
  * </ul>
- * Nothing under a roof or a tree (the sky must be in full view, {@code canSeeSky}), in rain, past the world border or
+ * Nothing under a Sky Shield that is running ({@code helix/MeteorDeflector}), under a roof or a tree (the sky must be in full view, {@code canSeeSky}), in rain, past the world border or
  * where a chunk isn't loaded. The land changes only where {@code mobGriefing} allows (as Starfall's craters and an
  * overload's scorch do), fires only where {@code doFireTick} does. Nothing posts a break event: no player breaks these.
  */
@@ -61,7 +61,7 @@ public final class FlareLand {
         if (!level.hasChunkAt(column) || !level.getWorldBorder().isWithinBounds(column)) return Change.NONE;
         // The top: the first block that stops movement or holds water (leaves, a roof, the ground, the sea), and above it.
         BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column).below(), above = surface.above();
-        if (!level.canSeeSky(above) || level.isRainingAt(above)) return Change.NONE;
+        if (!level.canSeeSky(above) || level.isRainingAt(above) || com.jayptucker.heroesevolved.helix.MeteorDeflector.sheltered(level, surface)) return Change.NONE;
         BlockState plant = level.getBlockState(above), ground = level.getBlockState(surface);
         float after = afterHit(swelter);
         // Open water: boiling once the land has gone far enough (drawn by each client; nothing to change here).

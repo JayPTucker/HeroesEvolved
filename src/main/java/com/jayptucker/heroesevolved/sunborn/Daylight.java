@@ -45,6 +45,7 @@ public final class Daylight extends Reserve {
     private Daylight() { super(NewPowers.SUNBORN); }
 
     /** 40 at Level 1, 100 by Level 30. */
+    @Override protected boolean refills() { return true; }
     @Override public double capacity(ServerPlayer p) { return 40 + Math.floor((NewPowers.level(p, NewPowers.SUNBORN) - 1) * 60 / 29.0 + 1e-6); }
 
     /** How much sun is on them: 1 a clear noon, some in shade, 0 with none; read twice a second. */
