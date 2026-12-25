@@ -1,0 +1,27 @@
+// The whole way from the black hole into the new world filmed in one go, frame by frame (endgame/ArrivalFilm). Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('arrivalFilm') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/arrival-film')
+                        def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.arrival', 'true')
+                        ['fps', 'every', 'live', 'view', 'settle', 'seed', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('arrivalFilmClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

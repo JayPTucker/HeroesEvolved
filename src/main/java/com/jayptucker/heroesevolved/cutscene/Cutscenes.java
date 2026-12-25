@@ -102,7 +102,7 @@ public final class Cutscenes {
             case DEATH -> new DeathRehearsal(false);
             case GRASP -> new DeathRehearsal(true);
             case SPACE -> SolarFlare.rehearsal();
-            case LOADING, FALL, VOLUME -> Landfall.rehearsal(c);
+            case LOADING, FALL, VOLUME, THRONE -> Landfall.rehearsal(c);
             case PLUNGE -> new PlungeRehearsal();
             case GREETING -> new GreetingRehearsal();
             case CAST_OFF -> new com.jayptucker.heroesevolved.endgame.CastOffRehearsal();

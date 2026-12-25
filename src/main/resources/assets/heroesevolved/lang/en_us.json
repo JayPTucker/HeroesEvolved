@@ -867,6 +867,8 @@
   "dungeon.heroesevolved.freighter.breaker": "A breaker is cut.",
   "dungeon.heroesevolved.freighter.breakers_done": "The magnets go quiet. Finish what is left in here.",
   "dungeon.heroesevolved.freighter.crew": "Something is breathing in the cabins. It knows your voices.",
+  "dungeon.heroesevolved.throne.open": "A hatch slides up in one of the cabins, starboard side. There is a stair behind it.",
+  "dungeon.heroesevolved.throne.found": "A long hall over the crew deck, and a seat at the end of it. Somebody sat here for years. The seat is empty now.",
   "dungeon.heroesevolved.freighter.engine": "Steam is building in the pipes. Watch the deck.",
   "block.heroesevolved.landing_chart": "The Navigator's Chart",
   "landfalls.heroesevolved.look": "Scroll: closer    Drag: move    Esc: step back",

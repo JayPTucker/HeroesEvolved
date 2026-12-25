@@ -249,6 +249,8 @@ for i, cx in enumerate(cabins):
             continue
         dx = cx + 2
         box(dx, 3, door, dx, 5, door, ".")              # a doorway with its door gone
+        if i == 2 and side > 0:                         # half of this one is the companionway up to the throne room (below)
+            continue
         far = lo if side < 0 else hi
         near = hi if side < 0 else lo
         # A bunk, a locker, a porthole; whatever was on the table is on the floor.
@@ -289,6 +291,161 @@ for x in (65, 71):
     put(x, 6, 4, "lantern[hanging=true]")
 put(68, 6, 4, "light[level=15]")                        # the lamps' light, gathered on the wall she reads by
 box(67, 3, 4, 69, 3, 6, "brown_carpet")
+
+# ------------------------------------------------------------------------------------------------ 2b the throne room
+# Between the crew deck's ceiling and the weather deck: her saloon once, and the End has grown down through it from the
+# stern end, where the one who leads them sits (newworld/ThroneGeometry; the film as people land shows this very drawing,
+# client/newworld/ThroneFilm). People find it with the seat empty, up a stair that is shut until the crew deck is won.
+HX0, HY0, HZ0, HX1, HY1, HZ1 = 47, 9, 2, 71, 15, 20
+SEAT = 69                                               # the seat; it faces the doors, down her length
+RIBS = (51, 56, 61)
+
+
+def grown(x, z, wide=1.0):
+    """How far up a wall the End has come at x: over the ceiling behind the throne, a lip along the floor by the doors."""
+    k = (x - HX0) / (HX1 - HX0)
+    return HY0 - 2.2 + 10.5 * k ** 1.7 * wide + 1.1 * math.sin(x * .9 + z * 1.7) + .8 * math.sin(x * .37 + z)
+
+
+def saloon(x, y, z):
+    """Her own plate where the End hasn't reached it, and what it is made of where it has."""
+    reach = grown(x, z)
+    if y < reach - 1.2:
+        return "end_stone" if h(x // 2, y // 2, z // 2, 11) < 64 else "end_stone_bricks"
+    if y < reach:
+        return "purpur_block" if h(x, y, z, 12) < 55 else "end_stone"
+    if y <= HY0:
+        return "polished_blackstone"
+    if y == HY0 + 1:
+        return "waxed_weathered_cut_copper"
+    return "gray_concrete" if h(x // 3, y // 3, z, 13) < 62 else "cyan_terracotta"
+
+
+def saloon_floor(x, z):
+    if abs(z - MID) <= 1:
+        return "obsidian"
+    if abs(z - MID) == 2:
+        return "crying_obsidian"
+    if h(x, z, 14) < (x - 50) * 3.4 - 12:
+        return "end_stone" if h(x, z, 15) < 60 else "end_stone_bricks"
+    return "polished_deepslate" if h(x // 2, z // 2, 16) < 58 else "deepslate_tiles"
+
+
+box(HX0, HY0, HZ0, HX1, HY1, HZ1, ".")
+for x in range(HX0, HX1 + 1):
+    for z in range(HZ0, HZ1 + 1):
+        put(x, HY0 - 1, z, saloon_floor(x, z))
+    for y in range(HY0, HY1 + 1):
+        for z in (HZ0 - 1, HZ1 + 1):
+            put(x, y, z, saloon(x, y, z))
+for z in range(HZ0, HZ1 + 1):
+    for y in range(HY0, HY1 + 1):
+        put(HX0 - 1, y, z, saloon(HX0, y, z))
+        put(HX1 + 1, y, z, saloon(HX1, y, z))
+# Ribs: her frames stand out of the walls and cross the ceiling, and a pillar on either side of the way up to the seat.
+for x in RIBS + (66,):
+    for z in (HZ0, HZ1):
+        for y in range(HY0, HY1):
+            put(x, y, z, "purpur_pillar" if y < grown(x, z) else "polished_deepslate")
+    for z in range(HZ0, HZ1 + 1):
+        put(x, HY1, z, "polished_deepslate" if x < 60 or h(x, z, 17) < 45 else "obsidian")
+for x in RIBS:
+    for z, way in ((6, "south"), (16, "north")):
+        put(x, HY0, z, "polished_blackstone_bricks")
+        for y in range(HY0 + 1, HY1):
+            put(x, y, z, "purpur_pillar" if y < grown(x, z, 1.5) + 1 else "polished_deepslate")
+        put(x, HY1 - 1, z, "chiseled_polished_blackstone")
+        put(x, HY0 + 3, z + (1 if way == "south" else -1), f"end_rod[facing={way}]")
+        for dx, dz, facing in ((-1, 0, "east"), (1, 0, "west"), (0, -1, "south"), (0, 1, "north")):
+            put(x + dx, HY0, z + dz, f"polished_blackstone_brick_stairs[facing={facing}]")
+# Lamps of its own hung down the sides, on her own chain.
+for x in (53, 58):
+    for z in (4, 18):
+        put(x, HY1, z, "chain[axis=y]")
+        put(x, HY1 - 1, z, "chain[axis=y]")
+        put(x, HY1 - 2, z, "pearlescent_froglight")
+        put(x, HY1 - 3, z, "purpur_slab[type=top]")
+# What it is raised on: two steps the whole width of the aisle, then two more.
+for x in range(65, HX1 + 1):
+    for z in range(4, 19):
+        put(x, HY0, z, "end_stone_bricks" if h(x, z, 18) < 70 else "end_stone")
+for z in range(5, 18):
+    put(64, HY0, z, "end_stone_brick_stairs[facing=east]")
+for x in range(68, HX1 + 1):
+    for z in range(7, 16):
+        put(x, HY0 + 1, z, "obsidian" if abs(z - MID) <= 1 else "purpur_block")
+for z in range(7, 16):
+    put(67, HY0 + 1, z, "purpur_stairs[facing=east]")
+# The light it sits against: a disc in the wall at its back, so whoever is in the seat is a shape with eyes in it.
+for z in range(HZ0, HZ1 + 1):
+    for y in range(HY0, HY1 + 1):
+        d = math.hypot(z - MID, y - 13)
+        if d < 3.3 and (abs(z - MID) < 3 or y > 12):         # (never a corner of it low down, showing past the horns)
+            put(HX1 + 1, y, z, "pearlescent_froglight")
+        elif d < 4.4:
+            put(HX1 + 1, y, z, "crying_obsidian" if h(y, z, 19) < 45 else "obsidian")
+        elif d < 5.3:
+            put(HX1 + 1, y, z, "purpur_block")
+# The seat, and the horns that stand up on either side of whoever is in it: her own black plate, bent.
+put(SEAT, HY0 + 2, MID, "obsidian")
+for s in (-1, 1):
+    put(SEAT, HY0 + 2, MID + s, "polished_deepslate")
+    put(SEAT - 1, HY0 + 2, MID + s, "polished_deepslate_stairs[facing=east,half=top]")
+    for x in (SEAT - 1, SEAT):
+        put(x, HY0 + 3, MID + s, "polished_deepslate_slab")
+for dz, top in ((0, 12), (1, 12), (2, 13), (3, 15)):
+    for s in (-1, 1):
+        for y in range(HY0 + 2, top + 1):
+            if dz == 3 and y < 13:
+                continue
+            put(SEAT + 1, y, MID + dz * s, "obsidian" if y < top else "polished_blackstone_bricks")
+for s in (-1, 1):
+    put(SEAT + 1, 12, MID + 3 * s, f"polished_blackstone_brick_stairs[facing={'north' if s > 0 else 'south'},half=top]")
+# What came through with them, never quite down: pieces of the End on chain either side of it.
+for x, z, n, s in ((65, 4, 2, "end_stone"), (68, 18, 1, "end_stone"), (63, 18, 1, "obsidian"), (70, 4, 2, "obsidian")):
+    for y in range(n):
+        put(x, HY1 - y, z, "chain[axis=y]")
+    put(x, HY1 - n, z, s)
+    put(x, HY1 - n - 1, z, "amethyst_cluster[facing=down]")
+# The doors the runner comes in by: onto the first hold's gantry, and barred on this side ever since.
+for y in range(HY0 + 1, HY0 + 5):
+    for z in range(MID - 1, MID + 2):
+        put(46, y, z, "waxed_oxidized_cut_copper" if y in (HY0 + 1, HY0 + 4) else "waxed_oxidized_copper")
+        put(45, y, z, "iron_block" if y in (HY0 + 2, HY0 + 3) else "waxed_oxidized_cut_copper")
+for x in (45, 46):
+    for z in (MID - 2, MID + 2):
+        for y in range(HY0, HY0 + 6):
+            put(x, y, z, "yellow_terracotta" if y % 2 else "black_concrete")
+    for z in range(MID - 1, MID + 2):
+        put(x, HY0 + 5, z, "yellow_terracotta" if z % 2 else "black_concrete")
+        put(x, HY0, z, "polished_blackstone_bricks")
+for z in range(MID - 1, MID + 2):                       # a step down from the gantry's height, and the bar across them
+    put(47, HY0, z, "polished_blackstone_brick_stairs[facing=west]")
+    put(47, HY0 + 2, z, "chain[axis=z]")
+# The companionway: up from the crew deck through the cabin on the starboard side with nobody in it.
+box(58, 3, 19, 63, 6, 20, ".")
+for x, top in ((61, 7), (60, 8), (59, 9), (58, 10)):    # (headroom over each step, and no more of the floor above than that)
+    box(x, 7, 19, x, top, 20, ".")
+box(59, 3, 18, 63, 6, 18, wall)
+box(62, 3, 18, 63, 5, 18, ".")
+box(58, 3, 19, 58, 6, 20, wall)
+for i, x in enumerate((62, 61, 60, 59, 58)):
+    for z in (19, 20):
+        for y in range(3, 3 + i):
+            put(x, y, z, "gray_concrete" if i < 3 else "end_stone")
+        put(x, 3 + i, z, ("waxed_exposed_cut_copper_stairs" if i < 2 else "end_stone_brick_stairs") + "[facing=west]")
+put(61, 5, 21, "pearlescent_froglight")
+for x in range(58, 62):                                 # a rail round the well
+    put(x, HY0, 18, "polished_blackstone_wall")
+put(61, HY0, 19, "polished_blackstone_wall")
+# The cabin that is left: a bunk, and a table with nothing on it.
+put(59, 3, 17, "green_bed[facing=west,part=head]")
+put(60, 3, 17, "green_bed[facing=west,part=foot]")
+put(59, 3, 15, "barrel[facing=up]")
+put(59, 4, 15, "barrel[facing=up]")
+put(63, 3, 15, "spruce_fence")
+put(63, 4, 15, "brown_carpet")
+put(62, 6, 16, "lantern[hanging=true]")
 
 # ------------------------------------------------------------------------------------------------ 3 the engine room
 X0, Y0, Z0, X1, Y1, Z1 = ROOMS["engine"]
