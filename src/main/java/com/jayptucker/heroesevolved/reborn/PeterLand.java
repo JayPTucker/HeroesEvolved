@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.builds.Builds;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
@@ -32,8 +33,9 @@ import java.util.regex.Pattern;
  * all of it that changes. He never names what is coming to the sun, nor the tall ones by their own name; before the readings are out he
  * has no idea why anybody would want a Sky Shield. Unlike his other questions these are never used up: people forget.
  * <p>
- * <b>A new ore, material, machine or armor of ours gets a topic here,</b> or joins one ({@link Topic#held}): {@code PeterLandGameTests}
- * asks him about every one a new world has.
+ * <b>Whatever is new in this world and he would know about gets a topic here,</b> or joins one ({@link Topic#held}), in the change that adds it (Jay,
+ * December 25, 2026: "Be sure peters dialogue is updated with any new stuff we add that he would logically know about."). {@code PeterLandGameTests}
+ * shows him every item of ours, and fails for one he has nothing to say about.
  */
 final class PeterLand {
     /** The four things he can be asked about, and what he says to each before they say which part of it. */
@@ -51,13 +53,15 @@ final class PeterLand {
     /**
      * Everything that changes what he says. {@code came}: they have told him about the night the tall ones came. {@code woke}: he has seen
      * a new power wake. {@code lit}: old powers are about in monsters. {@code ship}: the story is past the ship; {@code free}: nothing drags
-     * at the compasses. {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
+     * at the compasses. {@code wall}: they have come up against a wall of force and not torn it. {@code houses}: something they built has
+     * come down after them. {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
      */
-    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, Stage sun) {
+    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, Stage sun) {
         static Know of(MinecraftServer server) {
             boolean story = Reborn.on(server);
             return new Know(RebornData.get(server).flag(Reborn.TOLD_PETER) || Reborn.from(server, Beat.CALL), !story || Reborn.from(server, Beat.GIRDERS),
-                    !story || Reborn.from(server, Beat.TRACKER), Reborn.from(server, Beat.FAR), Dungeons.pull(server).isEmpty(), FlareNews.stage(server));
+                    !story || Reborn.from(server, Beat.TRACKER), Reborn.from(server, Beat.FAR), Dungeons.pull(server).isEmpty(),
+                    QuestWalls.puzzling(server), Builds.get(server).all().stream().anyMatch(Builds.Build::fell), FlareNews.stage(server));
         }
         /** The sun has been struck, and nobody has mended it. */
         boolean struck() { return sun != Stage.QUIET && sun != Stage.TURNED; }
@@ -69,6 +73,9 @@ final class PeterLand {
     record Topic(@Nullable About about, String asks, Predicate<Know> when, Function<Know, List<String>> says, ToIntFunction<String> held) {}
 
     private static final Predicate<Know> ALWAYS = k -> true;
+    /** The two suits lead goes into, and what they are made of. */
+    private static final String[] SUITS = {"radiation_hood", "radiation_coat", "radiation_trousers", "radiation_boots", "velocity_cowl", "velocity_suit", "velocity_leggings", "velocity_boots",
+            "respirator_filter", "aramid_fiber", "unfired_ceramic_plate", "ceramic_plate"};
 
     static final List<Topic> TOPICS = List.of(
             // ---------------------------------------------------------- what's out there
@@ -86,11 +93,17 @@ final class PeterLand {
                     "I tell everyone who buys one: that isn't north. Every needle in the drawer leans the same way. Something out there's pulling them, and I'd think twice before I went to see what.")
                     : k.ship ? List.of("They've let go. I opened the drawer, and they were all pointing where they should. It was that ship, wasn't it? All those years I'd a drawer full of needles pointing at it.", "...And I sold one to Lily.")
                     : List.of("They don't, now. I opened the drawer the other morning, and they'd all let go. Whatever was pulling them, somebody's stopped it."), held("compass")),
-            new Topic(About.OUT, "What comes down out of the sky?", ALWAYS, k -> List.of(
-                    "Things from home, one or two a year. A record. A saddle. Once a clock that was still going. I used to run out with a lamp every time. I always thought it'd be her.",
-                    "What came down with you was different. Great lumps of pale stone, out past the fields. I know that stone. It's the End. Take a diamond pick with you: there's something shining in the middle of it."), held("end_stone")),
+            new Topic(About.OUT, "What comes down out of the sky?", ALWAYS, k -> {
+                List<String> says = new ArrayList<>(List.of("Things from home, one or two a year. A record. A saddle. Once a clock that was still going. I used to run out with a lamp every time. I always thought it'd be her.",
+                        "What came down with you was different. Great lumps of pale stone, out past the fields. I know that stone. It's the End. Take a diamond pick with you: there's something shining in the middle of it."));
+                if (k.houses) says.add("And now it's houses. Forty-one years of saddles, and then somebody's whole front room goes over. If one of them's yours, go through the cupboards. Not everything burns.");
+                return says;
+            }, held("end_stone")),
+            new Topic(About.OUT, "There's a wall out there we can't get through.", k -> k.wall, k -> List.of(
+                    "Thin as breath, and it hums? That's a wall of force. You can build one yourself, for a house. Somebody's put that one there on purpose, and nothing you throw at it will mark it. I don't care how hard you throw.",
+                    "It's light, holding on to light. So I'd want light to pull it apart. Green and gold, the two of them stood together, and meaning it. Haven't you got one of each?"), held()),
 
-            new Topic(About.OUT, "Will anybody buy what I dig up?", with("polarite_ore"), k -> List.of(
+            new Topic(About.OUT, "Will anybody buy what I dig up?", ALWAYS, k -> List.of(
                     "Any town will, if it hasn't got it in its own ground. Ask at the garage. No two of them pay the same, so ask in the next one before you sell.",
                     "Don't look at me. I only sell. It's a flaw."), held()),
 
@@ -108,7 +121,8 @@ final class PeterLand {
                     "And if there's nothing in you at all, wait for the day the sun goes dark. Be out in it. It's how it started for us at home, too. ...I've stood out in every one of them. It's never once looked at me."), held()),
             new Topic(About.NEED, "When does the sun go dark?", ALWAYS, k -> List.of(
                     "In its own time, always at noon, same as at home. The moon gets thinner and thinner first. Hang up a calendar, paper round a clock with a drop of ink, and it'll count the days for you.",
-                    "And don't stare at it. There are glasses for that."), held("eclipse_calendar", "eclipse_glasses")),
+                    "There's a bite out of it, and then there's a sliver. Then it's a ring with one bright bead on it, like something you'd propose with, and then it's night, with a sunset all the way round you. Don't stare at it. There are glasses for that.",
+                    "And don't miss it. Whatever you want to fill in the dark, you've that one noon to do it, and it's a long wait for the next."), held("eclipse_calendar", "eclipse_glasses")),
             new Topic(About.NEED, "What was that glowing thing out there?", k -> k.lit, k -> List.of(
                     "Lit up, was it? Red, or blue, or green? That's ours. That's what got torn out of us, and it's found something to live in. Put it down, and it drops a bit of it. Use that, and whatever's awake in you fills right to the top.",
                     "Don't hoard them, though. Too many of those between you, and the tall ones come any dry night."), held("fallen_light")),
@@ -119,6 +133,10 @@ final class PeterLand {
                         "And put a Sky Shield on your house before the day, not on it. What comes down on it stays off you.");
                 default -> List.of("I don't know. I don't look at it, and nor should you. Lamps dip, the radio hisses at noon, and anything with a motor in it stops for a think. It all comes back.", "They say it's weather. I've seen weather.");
             }, held()),
+            new Topic(About.NEED, "How do I go out in that sun?", Know::out, k -> List.of(
+                    "In the yellow suit. Lead and rubber, all four pieces, and nothing gets in. You'll look like a pot of mustard. Look like one.",
+                    "Or have a Suit Fabricator stitch lead into whatever you've got on. It does the same, and nobody laughs.",
+                    "And there's a syringe that takes the heat off for a few minutes. Watch the clock, if it's that."), held(SUITS)),
             new Topic(About.NEED, "How's the sun?", k -> k.sun == Stage.TURNED, k -> List.of(
                     "It's only the sun. I stood out in it for an hour, the day after, and I burnt my nose. I've never been so pleased with a nose."), held()),
 
@@ -132,37 +150,33 @@ final class PeterLand {
             new Topic(About.GROUND, "Aerolite", ALWAYS, k -> List.of(
                     "Pale, and it falls up. Let go of a bit, and it hangs there and waits for you. It's in the hearts of those lumps of End that came down with you, and under the top of this world's own End. Take a diamond pick.",
                     "Stack the blocks, stand over them, and up you go. Crouch, and you come down again. I stood over one a whole afternoon. It's the nearest I've been to flying in forty-one years."), held("aerolite")),
-            new Topic(About.GROUND, "Polarite", with("polarite_ore"), k -> {
+            new Topic(About.GROUND, "Polarite", ALWAYS, k -> {
                 List<String> says = new ArrayList<>(List.of("Inside the mountains, about half way up. An iron pick will do. It's what a compass needle wants to be when it grows up. Make a magnet of it, and whatever's lying about comes to you."));
                 if (k.struck()) says.add("And you've seen the lamps dip. Put a block of polarite near your machines, and they go on as if nothing had happened. It's the only thing I know that does that.");
                 return says;
             }, held("polarite")),
-            new Topic(About.GROUND, "Dayglass", with("dayglass_ore"), k -> {
+            new Topic(About.GROUND, "Dayglass", ALWAYS, k -> {
                 List<String> says = new ArrayList<>(List.of("Desert sand, right at the top. You don't mine it, you dig it, with an iron shovel. There's daylight in it. I mean it, actual daylight.",
                         "Put it in a lamp, and you can grow wheat in a cellar. Anything dead that walks up to it catches fire. And the tall ones won't come near it. If I'd a house out there, I'd have one at each corner."));
                 if (k.sun == Stage.LAST_DAY || k.sun == Stage.HIT) says.add("There's more of it in the sand than there used to be. I try not to think about why.");
                 return says;
             }, held("dayglass", "daylight_lamp")),
-            new Topic(About.GROUND, "Nightglass", with("nightglass_ore"), k -> List.of(
+            new Topic(About.GROUND, "Nightglass", ALWAYS, k -> List.of(
                     "The bottom of the deepest caves, and you'll walk straight past it with a torch. It looks like any other stone. Put the torch out, and wait. It only shines in the dark.",
                     "Make a window of it, and you can see out and nobody can see in. I had one by the till for a week. People kept trying to pay the wall."), held("nightglass", "one_way_glass")),
-            new Topic(About.GROUND, "Ballast", with("ballast_ore"), k -> List.of(
+            new Topic(About.GROUND, "Ballast", ALWAYS, k -> List.of(
                     "That's from the other side, the Nether. You'll want a diamond pick, and a friend to help carry it. It's the heaviest thing I ever picked up, and I put it down again.",
                     "Set a block of it down, and it pulls things out of the air. Nobody standing by it gets knocked over, either. ...I'd have hated it, once."), held("ballast")),
 
             // ---------------------------------------------------------- what it makes
-            new Topic(About.MAKE, "Something to wear", ALWAYS, k -> {
-                List<String> says = new ArrayList<>();
-                if (has("polarite_chestplate")) {
-                    says.add("What's trying to kill you? Polarite, and half of what's shot at you goes round. That's straight off a crafting table. Dayglass goes on over diamond, for anything dead. So does nightglass, and then nothing that hunts in the dark can see you.");
-                    says.add("The heavy work goes on over netherite. Ballast, and nothing knocks you down. Aerolite, and you hardly come down at all. I know which I'd have.");
-                } else says.add("Aerolite. Take good netherite to a smithing table with a bar of it, and it weighs next to nothing. The boots, you can step off a roof in. I know what I'd have.");
-                says.add("And there's the Eclipse armor, if you've the patience. Netherite, with helixite plates pressed over it, and then you stand out in it on the day the sun goes dark. After that, it takes the blow before you do.");
-                if (has("polarite_core")) says.add("The chestplate takes a core. Any of these new stones will make one, and each does something different. Try them all. I would.");
-                return says;
-            }, worn(List.of("polarite", "dayglass", "nightglass", "ballast", "aerolite", "eclipse"),
-                    "helix_plate", "polarite_core", "dayglass_core", "nightglass_core", "ballast_core", "inheritance_core")),
-            new Topic(About.MAKE, "Something to fight with", with("ballast_hammer"), k -> List.of(
+            new Topic(About.MAKE, "Something to wear", ALWAYS, k -> List.of(
+                    "Get yourself a Suit Fabricator. It makes the lot, out of whatever you've dug up, and it'll mend a piece for one bar of what it's made of. Have it stitch lead into your own things, too. " + (k.out() ? "That keeps the sun out." : "That keeps out the heat you can't see."),
+                    "So what's trying to kill you? Polarite, and half of what's shot at you goes round. Dayglass, for anything dead. Nightglass, and nothing that hunts in the dark can see you. Ballast, and nothing knocks you down. Aerolite, and you hardly come down at all. I know which I'd have.",
+                    "And there's the Eclipse armor, if you've the patience. Netherite, with helixite plates pressed over it, and then you stand out in it on the day the sun goes dark. After that, it takes the blow before you do.",
+                    "The chestplate takes a core. Any of these new stones will make one, and each does something different. Try them all. I would."),
+                    worn(List.of("polarite", "dayglass", "nightglass", "ballast", "aerolite", "eclipse"),
+                    "suit_fabricator", "helix_plate", "polarite_core", "dayglass_core", "nightglass_core", "ballast_core", "inheritance_core")),
+            new Topic(About.MAKE, "Something to fight with", ALWAYS, k -> List.of(
                     "Dayglass, in an arrow or in a bullet. It goes off like noon. Dead things hate it. The tall ones hate it more.",
                     "Or a hammer with ballast in the head. It takes out nine stones where you'd take one, and if you bring it down on the floor, everybody near you hears about it.",
                     "And any of these stones will go in a flask, if you've a Synthesis Station. Then you throw it. Noon, night, a great weight or a great pull. Stand well back from all four."),
@@ -170,31 +184,52 @@ final class PeterLand {
             new Topic(About.MAKE, "Something to guard a house", ALWAYS, k -> {
                 List<String> says = new ArrayList<>(List.of("There's a box that stands a wall of air round a house. Strangers stop at it. So do arrows, and worse. It takes aerolite and helixite, and more electricity than this whole street.",
                         "Start small. The coils make it bigger, one at a time. You and yours walk straight through, and whoever's inside can always leave. I asked about that first."));
-                if (has("nightglass_panel")) says.add(k.came ? "An Alarm Beacon by the door goes off when the tall ones come close, which is just when you'd want to know. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one."
+                says.add(k.came ? "An Alarm Beacon by the door goes off when the tall ones come close, which is just when you'd want to know. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one."
                         : "An Alarm Beacon by the door goes off when something worse than a zombie comes close. And hang a panel of nightglass over your chest, and it's a wall. Remember which wall. I'm still looking for one.");
                 if (k.out()) says.add("And a Sky Shield, for the sun. It's a dome you can't see, and what comes down on it stays off you. Touch it with an empty hand, and it shows you how far it reaches. If your bed's outside the bubble, fit it a Range Upgrade.");
                 return says;
             }, held("force_field_generator", "field_coil", "alarm_beacon", "nightglass_panel")),
-            new Topic(About.MAKE, "Something that finds things", with("polarite_ore"), k -> List.of(
+            new Topic(About.MAKE, "Something that finds things", ALWAYS, k -> List.of(
                     "That's a Fallfinder. It listens for what came down, and there's more of it lying about out there than I ever found with a lamp.",
                     "Range Upgrades make it hear further. Fit them by hand. After a few it's had enough, and it'll tell you so."), held("meteor_radar")),
-            new Topic(About.MAKE, "Something to get about on", with("launch_pad"), k -> List.of(
-                    "Polarite pushes as well as it pulls. Lay a pad of it, step on, and you're two fields away before you've finished saying so. Put another where you'll land. I didn't, the first time.",
+            new Topic(About.MAKE, "Something to get about on", ALWAYS, k -> List.of(
+                    "Polarite pushes as well as it pulls. Lay a pad of it and step on, and off you go, the way it points. Lay four in a row, and you're over the barn. It doesn't hurt when you come down. I checked. Twice.",
                     "Or put a bar of ballast in a pair of Aerolite Boots. Light as anything, until you crouch in the air, and then you come down like a piano."), held("launch_pad", "counterweight_boots")),
-            new Topic(About.MAKE, "Something for when I'm hurt", with("healing_syringe"), k -> List.of(
-                    "There's a machine for that, a Synthesis Station. It'll fill you a syringe to mend you, or to get your breath back, or to take the heat off. I looked after people for a living, once. I'd carry one of each."), 
-                    held("empty_syringe", "saline_syringe", "healing_syringe", "stamina_syringe", "cooling_syringe", "overcharge_syringe", "practice_syringe", "last_breath_syringe", "buffered_saline")),
-            new Topic(About.MAKE, "What do the machines run on?", ALWAYS, k -> {
-                List<String> says = new ArrayList<>(List.of("Two things. Ordinary power, from whatever makes it, and I leave that to the young. And a Corona Cell in the slot. That's helixite that's stood out in the dark of the sun. No cell, and it'll sit there and look at you."));
-                if (has("healing_syringe")) says.add("Build a Centrifuge first. It gets two bars out of every lump, and you only had to dig the one.");
-                return says;
-            }, held("centrifuge", "synthesis_station", "suit_fabricator")),
+            new Topic(About.MAKE, "Something for when I'm hurt", ALWAYS, k -> List.of(
+                    "There's a machine for that, a Synthesis Station. It'll fill you a syringe to mend you, or to get your breath back, or to take the heat off. I looked after people for a living, once. I'd carry one of each.",
+                    "There's stronger. One wakes up whatever's in you, all at once. One makes it learn quicker. And one gets you up again when you ought to be dead. That's the one I'd have given a lot for.",
+                    "Or build a Cryochamber, and get in. You go in hurt, and you come out cold, and cold's all that's wrong with you."),
+                    held("cryochamber", "empty_syringe", "saline_syringe", "healing_syringe", "stamina_syringe", "cooling_syringe", "overcharge_syringe", "practice_syringe", "last_breath_syringe", "buffered_saline")),
+            new Topic(About.MAKE, "What do the machines run on?", ALWAYS, k -> List.of(
+                    "Two things. Ordinary power, from whatever makes it, and I leave that to the young. And a Corona Cell in the slot. That's helixite that's stood out in the dark of the sun. No cell, and it'll sit there and look at you.",
+                    "Build a Centrifuge first. It gets two bars out of every lump, and you only had to dig the one. Put in something enchanted and a book, and the enchantment goes in the book, and you keep the thing. It'll even go through ash and sand for you. You'd be surprised what's in ash.",
+                    "Then a Synthesis Station. That's for flasks and syringes. But leave a shard in it, with a bottle of saline, and go and have your dinner, and there's two."),
+                    held("centrifuge", "synthesis_station")),
 
             // ---------------------------------------------------------- only if he is shown it
-            new Topic(null, "", with("polarite_ore"), k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Touch it with an empty hand, and you'll see how far it reaches. Range Upgrades push it out.")
-                    : List.of("That's a Sky Shield. Touch it with an empty hand, and it shows you how far it reaches. Range Upgrades push it out. What it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
-            new Topic(null, "", with("polarite_ore"), k -> List.of("A Range Upgrade. It goes on by hand, on a Fallfinder, a Sky Shield or a Dampener, and it makes them reach further. After a few they've had enough."), held("dampener_range_upgrade")),
-            new Topic(null, "", with("polarite_ore"), k -> List.of("That's ash. That was somebody's, on the way down. I'm sorry. ...If it was nothing you'll miss, dig it in round the beans. They don't mind where it's from."), held("ash")));
+            new Topic(null, "", ALWAYS, k -> k.out() ? List.of("That's a Sky Shield. Get it on your roof, and get it running. Touch it with an empty hand, and you'll see how far it reaches. Range Upgrades push it out.")
+                    : List.of("That's a Sky Shield. It catches lightning, and runs off what it's caught. Touch it with an empty hand, and it shows you how far it reaches. Range Upgrades push it out. What else it's meant to keep off, I couldn't tell you."), held("meteor_deflector")),
+            new Topic(null, "", ALWAYS, k -> List.of("A Range Upgrade. It goes on by hand, on a Fallfinder, a Sky Shield or a Dampener, and it makes them reach further. After a few they've had enough."), held("dampener_range_upgrade")),
+            new Topic(null, "", ALWAYS, k -> List.of("That's ash. That was somebody's, on the way down. I'm sorry. ...If it was nothing you'll miss, dig it in round the beans. They don't mind where it's from."), held("ash")),
+            new Topic(null, "", ALWAYS, k -> List.of("That's for the kind of heat you can't see. One of us gives it off, on a bad day. All four pieces, or don't bother. The yellow one's lead and rubber. The other's a runner's, with lead in it as well, and you can dye that."), held(SUITS)),
+            new Topic(null, "", ALWAYS, k -> {
+                List<String> says = new ArrayList<>(List.of("An Ability Dampener. It switches our sort off, as far as it reaches. Everybody's. Yours as well. It wants a Corona Cell, and more electricity than you've got."));
+                if (k.lit) says.add("But if one of those lit-up things walks into it, it's only a zombie again. Think about that.");
+                return says;
+            }, held("ability_dampener")),
+            new Topic(null, "", ALWAYS, k -> List.of("That's Company, that. There's no Company here. It's the best thing about the place.", "Put it away before somebody asks me what it is."), held("stun_gun")),
+            new Topic(null, "", ALWAYS, k -> List.of("Cuffs. They shut a power off as well as a pair of hands. I'd sooner you didn't wave them about. If somebody gets a pair on you, keep pulling. They give, in the end. If it's a friend in them, crouch down and undo them with your hands empty."), held("dampener_cuffs")),
+            new Topic(null, "", ALWAYS, k -> List.of("Those look like Noah's. ...Go on, put them on. No. Take them off.", "He'd have hated it here. He'd have been running it in a week."), held("horn_rimmed_glasses")),
+            new Topic(null, "", ALWAYS, k -> List.of("Use a power hard, and it leaves something behind. That hears it. What sort, how far off, how long ago. Never whose. It wants a Corona Cell in your pocket."), held("trace_scanner")),
+            new Topic(null, "", ALWAYS, k -> List.of("Throw that, and everything with a wire in it goes dead. Theirs and yours. Keep it away from my till."), held("emp_grenade")),
+            new Topic(null, "", ALWAYS, k -> List.of("I know whose that was. He could say more with that round his neck than most people can with their mouths open.", "While you've got it on, nobody near you has a power. That's you as well. And nobody can look inside your head."), held("haitian_necklace")),
+            new Topic(null, "", ALWAYS, k -> List.of("That's Hiro's. ...He'd tell you it isn't the sword that makes the hero. And then he'd have cried for a week if you'd scratched it."), held("hiro_sword")),
+            new Topic(null, "", ALWAYS, k -> List.of("That's Hiro's. What's left of it. ...He'd tell you it isn't the sword that makes the hero. Keep hold of it anyway."), held("hiro_sword_shards")),
+            new Topic(null, "", ALWAYS, k -> List.of("I know whose wrist that came off. ...Wind it back, and you're where you were a moment ago. It'll do that for you once, and not again till it's too late to matter.", "Take it off my counter. Please."), held("sylars_watch")),
+            new Topic(null, "", ALWAYS, k -> List.of("I read that till the back came off. He'd got more of it right than he ever got to find out. Keep it dry."), held("activating_evolution")),
+            new Topic(null, "", ALWAYS, k -> List.of("I know what that is. People got hurt over it, and I knew some of them. It won't do anything here. It was made to wake what we had at home, and there's none of that left to wake. ...Good."), held("formula_vial", "formula_syringe", "regenerative_blood_sample", "isolated_catalyst", "unstable_compound")),
+            new Topic(null, "", ALWAYS, k -> List.of("Put that down. Gently. It's a sickness, and it eats our sort's powers till there's nothing left to eat. The cure looks a lot like it. I'd want that one in my other hand before I opened this one."), held("shanti_strain")),
+            new Topic(null, "", ALWAYS, k -> List.of("That's the cure. Drink it, or give it to whoever's coughing. Don't wait till they feel better. They won't."), held("shanti_cure")));
 
     private PeterLand() {}
 
@@ -210,9 +245,6 @@ final class PeterLand {
     }
     /** (The Eclipse's four keep the ids they had before they were called what everybody calls them.) */
     private static final Pattern PIECE = Pattern.compile("_(helmet|chestplate|leggings|boots|helm|cuirass|greaves|sabatons)$");
-    private static Predicate<Know> with(String id) { return k -> has(id); }
-    /** Whether the game has {@code id} of ours. */
-    private static boolean has(String id) { return BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id)); }
 
     // ------------------------------------------------------------------
     // Asking

@@ -128,12 +128,12 @@ the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd li
 
 | Ask | What he can tell you |
 | --- | --- |
-| **What's out there?** | The other towns, whether there is a way home, the masts on the hills, why the compasses lean, what comes down out of the sky |
-| **What do I need to know?** | Where to start, how to get through a night, when the sun goes dark, and more as it happens to you: getting a power back, the glowing things, the sun |
+| **What's out there?** | The other towns, who buys what you dig up, whether there is a way home, the masts on the hills, why the compasses lean, what comes down out of the sky, and the walls of force, once you have walked into one |
+| **What do I need to know?** | Where to start, how to get through a night, when the sun goes dark, and more as it happens to you: getting a power back, the glowing things, the sun and how to go out in it |
 | **What's in the ground?** | Every ore of this world: where it is, what digs it, and what it is for |
-| **What can I make here?** | What to wear, what guards a house, what finds things, and what the machines run on |
+| **What can I make here?** | What to wear, what to fight with, what guards a house, what finds things, what to get about on, what to do when you're hurt, and what the machines run on |
 
-- **Show him something:** ask with one of our ores, materials, machines or pieces of armor in your hand, and the first thing you can pick is to show it to him.
+- **Show him something:** ask with one of our ores, materials, machines or pieces of armor in your hand, and the first thing you can pick is to show it to him. He knows some old things from home, too.
 - **What he says changes** with what has happened. He only knows what you have told him, what is on the radio and what he has seen for himself.
 - **Sit in on it:** use him while a friend is talking to him, and you see the same box and hear the rest of it. Whoever began it picks what to
   ask, and can hand that to you.

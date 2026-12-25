@@ -145,6 +145,8 @@ public final class QuestWalls {
     }
 
     public static void tick(MinecraftServer server) { for (Wall wall : ALL) wall.seen(server); }
+    /** Whether they have come up against one of them, and it still stands whole. */
+    static boolean puzzling(MinecraftServer server) { return ALL.stream().anyMatch(w -> w.lead(server) != null); }
 
     /** Where the quest places of {@code level} are: nobody's own force field may stand near one ({@code forcefield/FieldGround}). (The ship is a dungeon, and asked for as one.) */
     public static List<net.minecraft.world.phys.AABB> places(ServerLevel level) {

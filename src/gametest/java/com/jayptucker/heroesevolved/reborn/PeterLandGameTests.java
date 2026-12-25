@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /** What Peter tells anyone who asks him about the land ({@link PeterLand}): that he has an answer for all of it, that he never says more than he knows, and that friends can sit in on it. */
@@ -39,10 +40,22 @@ public final class PeterLandGameTests {
     /** The longest line the box holds at the smallest size it is drawn. */
     private static final int LONGEST = 330;
 
+    /**
+     * What he has nothing to say about, and why. <b>Something new goes here only if he couldn't know about it, or if a scene of its own has him speak
+     * of it:</b> anything else gets a line in {@code reborn/PeterLand} (Jay, December 25, 2026).
+     */
+    private static final Map<String, String> NOT_HIS = Map.ofEntries(
+            Map.entry("lily_scarf", "the story's: it is her father's to be given"), Map.entry("lilys_tracker", "the story's: Guynorman's own"), Map.entry("survey_pass", "the story's: Wendell's"),
+            Map.entry("drift_button", "the story's: OldPeter.told"), Map.entry("noon_glass", "the Director's, and nobody in a town has seen it"),
+            Map.entry("fractured_star", "the old End's, after he had gone"), Map.entry("breach_seed", "the old End's, after he had gone"), Map.entry("anchor_of_return", "the old End's, after he had gone"),
+            Map.entry("worldline_sigil", "the old End's, after he had gone"), Map.entry("brass_movement", "from the Collection, which he never saw"), Map.entry("repair_ticket", "from the Collection, which he never saw"),
+            Map.entry("music_disc_the_collection", "a record"), Map.entry("music_disc_containment", "a record"), Map.entry("music_disc_inheritance", "a record"),
+            Map.entry("eclipse_emblem", "a picture for the creative menu"), Map.entry("girder", "it holds a roof up"));
+
     /** Every way things can stand in the world. */
     private static List<Know> ways() {
         List<Know> out = new ArrayList<>();
-        for (int bits = 0; bits < 32; bits++) for (Stage sun : Stage.values()) out.add(new Know((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, sun));
+        for (int bits = 0; bits < 128; bits++) for (Stage sun : Stage.values()) out.add(new Know((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0, (bits & 64) != 0, sun));
         return out;
     }
     private static StoryActorEntity peter(GameTestHelper h) {
@@ -75,10 +88,10 @@ public final class PeterLandGameTests {
         h.succeed();
     }
 
-    /** <b>A new ore of ours fails this until he has something to say about it</b> ({@code reborn/PeterLand}). */
+    /** <b>Anything new of ours fails this until he has something to say about it</b> ({@code reborn/PeterLand}), an ore by its own name. */
     @GameTest(template = "rewind_empty", batch = "reborn.peter.land", timeoutTicks = 100)
-    public static void heKnowsWhatEveryOreIsFor(GameTestHelper h) {
-        Know k = new Know(true, true, true, true, true, Stage.WEEKS);
+    public static void heKnowsWhatEverythingIsFor(GameTestHelper h) {
+        Know k = new Know(true, true, true, true, true, true, true, Stage.WEEKS);
         List<String> none = new ArrayList<>();
         for (Item i : ours()) {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(i);
@@ -87,6 +100,16 @@ public final class PeterLandGameTests {
             if (t != null && id.getPath().endsWith("_ore")) h.assertTrue(t.about() == About.GROUND && id.getPath().contains(t.asks().toLowerCase(Locale.ROOT)), id + " is asked about by its own name: " + t.asks());
         }
         h.assertTrue(none.isEmpty(), "Peter has nothing to say about " + none);
+        // Everything else of ours: he knows it, or there is a reason he doesn't.
+        List<String> strange = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        for (Item i : ours()) {
+            String id = BuiltInRegistries.ITEM.getKey(i).getPath();
+            ids.add(id);
+            if (NOT_HIS.containsKey(id) == (PeterLand.about(new ItemStack(i), k) != null)) strange.add(id);
+        }
+        h.assertTrue(strange.isEmpty(), "Give Peter a line on it in reborn/PeterLand, or say in NOT_HIS why he couldn't know: " + strange);
+        h.assertTrue(ids.containsAll(NOT_HIS.keySet()), "What he can't know is still in the game: " + NOT_HIS.keySet().stream().filter(id -> !ids.contains(id)).toList());
         for (String id : List.of("helixite_shard", "corona_cell", "force_field_generator", "aerolite_boots", "helix_plate", "eclipse_calendar", "fallen_light")) {
             Item i = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
             h.assertTrue(i != Items.AIR && PeterLand.about(new ItemStack(i), k) != null, "He knows what a " + id + " is");
@@ -95,11 +118,11 @@ public final class PeterLandGameTests {
         for (String[] of : new String[][] {{"polarite_ingot", "Polarite"}, {"dayglass_arrow", "Something to fight with"}, {"ballast_hammer", "Something to fight with"}, {"nightglass_flask", "Something to fight with"},
                 {"nightglass_panel", "Something to guard a house"}, {"alarm_beacon", "Something to guard a house"}, {"launch_pad", "Something to get about on"}, {"counterweight_boots", "Something to get about on"},
                 {"healing_syringe", "Something for when I'm hurt"}, {"ballast_core", "Something to wear"}, {"eclipse_cuirass", "Something to wear"}, {"nightglass_helmet", "Something to wear"}, {"aerolite_boots", "Something to wear"},
-                {"meteor_radar", "Something that finds things"}, {"centrifuge", "What do the machines run on?"}}) {
+                {"meteor_radar", "Something that finds things"}, {"centrifuge", "What do the machines run on?"}, {"suit_fabricator", "Something to wear"}, {"cryochamber", "Something for when I'm hurt"},
+                {"radiation_hood", "How do I go out in that sun?"}, {"hiro_sword_shards", ""}, {"sylars_watch", ""}}) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, of[0]);
-            if (!BuiltInRegistries.ITEM.containsKey(id)) continue;
             Topic t = PeterLand.about(new ItemStack(BuiltInRegistries.ITEM.get(id)), k);
-            h.assertTrue(t == null || t.asks().equals(of[1]), "Shown a " + of[0] + ", he talks about that: " + (t == null ? null : t.asks()));
+            h.assertTrue(t != null && t.asks().equals(of[1]), "Shown a " + of[0] + ", he talks about that: " + (t == null ? null : t.asks()));
         }
         h.assertTrue(PeterLand.about(new ItemStack(Items.COMPASS), k) != null && PeterLand.about(new ItemStack(Items.BREAD), k) == null && PeterLand.about(ItemStack.EMPTY, k) == null, "and doesn't need bread explained");
         h.succeed();
