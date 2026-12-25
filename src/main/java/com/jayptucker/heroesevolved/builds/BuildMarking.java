@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,8 +43,8 @@ public final class BuildMarking {
         Marks m = MARKS.computeIfAbsent(p.getUUID(), id -> new Marks());
         m.on = !m.on;
         show(p, m);
-        return m.on ? "Marking is on: with an empty hand, left click a block for the first corner and right click one for the second (at most " + BuildCopy.MOST
-                + " blocks along each side; take in some of the ground under it). Then: /heroesevolved builds save <name> <player>, or everyone. Run mark again when you're done."
+        return m.on ? "Marking is on: with an empty hand, left click a block for the first corner and right click one for the second, however far apart they are"
+                + " (take in some of the ground under it). Then: /heroesevolved builds save <name> <player>, or everyone. Run mark again when you're done."
                 : "Marking is off.";
     }
 
@@ -58,7 +59,8 @@ public final class BuildMarking {
         if (wrong != null) return said + (m.a == null || m.b == null ? "" : " " + wrong);
         BlockPos min = min(m), max = max(m);
         said += " " + size(min, max);
-        if (!BuildCopy.loaded(p.serverLevel(), min, max)) return said + ".";
+        // (Counting a great one would stop the server for a moment at every click: saving it says how much of it would come.)
+        if (!small(min, max) || !loaded(p.serverLevel(), min, max)) return said + ".";
         return said + ": " + Salvage.count(BuildCopy.take(p.serverLevel(), min, max), NewWorldGen.rules()).words();
     }
 
@@ -69,9 +71,18 @@ public final class BuildMarking {
     /** Why {@code m} isn't a box that can be saved, or null if it is one. */
     static @Nullable String wrong(@Nullable Marks m) {
         if (m == null || m.a == null || m.b == null) return "Mark both corners first (/heroesevolved builds mark, or pos1 and pos2).";
-        BlockPos size = max(m).subtract(min(m));
-        return Math.max(size.getX(), Math.max(size.getY(), size.getZ())) >= BuildCopy.MOST
-                ? "That box is " + size(min(m), max(m)) + ": a build can be at most " + BuildCopy.MOST + " blocks along each side. Mark its best part." : null;
+        return fits(min(m), max(m)) ? null : "That box is " + size(min(m), max(m)) + ": more than two thousand million blocks can't be counted, let alone copied. Mark a smaller one.";
+    }
+
+    /** Whether so big a box can be copied at all. Only something like all of a world can't. */
+    public static boolean fits(BlockPos min, BlockPos max) { return Cells.fits((long) max.getX() - min.getX() + 1, (long) max.getY() - min.getY() + 1, (long) max.getZ() - min.getZ() + 1); }
+
+    /** Whether it is small enough to be read all at once. */
+    static boolean small(BlockPos min, BlockPos max) { BlockPos size = max.subtract(min); return Math.max(size.getX(), Math.max(size.getY(), size.getZ())) < BuildCopy.GREAT; }
+
+    private static boolean loaded(ServerLevel level, BlockPos min, BlockPos max) {
+        for (int x = min.getX() >> 4; x <= max.getX() >> 4; x++) for (int z = min.getZ() >> 4; z <= max.getZ() >> 4; z++) if (!level.hasChunk(x, z)) return false;
+        return true;
     }
 
     private static void show(ServerPlayer p, Marks m) {
@@ -91,7 +102,7 @@ public final class BuildMarking {
         return m != null && m.on && p.getMainHandItem().isEmpty() && p.hasPermissions(2);
     }
 
-    private static void say(ServerPlayer p, String line) { p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY)); }
+    static void say(ServerPlayer p, String line) { p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY)); }
 
     @SubscribeEvent
     public static void left(PlayerInteractEvent.LeftClickBlock event) {

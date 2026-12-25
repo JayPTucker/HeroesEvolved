@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.newworld;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.GroundLetters;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.client.effects.intro.FilmSky;
 import com.jayptucker.heroesevolved.client.town.FirstTownClient;
 import com.jayptucker.heroesevolved.newworld.VolumeGeometry;
 import com.jayptucker.heroesevolved.render.FlareSkyRenderer;
@@ -38,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
  * your crater and past you; then it rises and flies on over the land to the first town, the day going down to dusk meanwhile, and comes to rest
  * over its first roofs, the lamp on its dome sweeping round ({@code setpiece/LampArt}) and the chapter's title hanging in the sky in the same letters. All of that is
  * the world ({@code newworld/TitleLand} has it sent here in time). Where there is no first town by where you struck, it
- * looks up at the flaring sun instead ({@code render/FlareSkyRenderer}, on a sky of the film's own hour).
+ * looks up at the sun instead, on a sky of the film's own hour ({@link FilmSky}).
  *
  * <p>The lettering is laid over the land itself ({@link GroundLetters}), so it follows it and still reads true as it passes
  * under. Which way is forward is chosen once, for the most level, open ground to letter that isn't far off the way it will look. Only
@@ -65,9 +66,6 @@ public final class VolumeTitle {
     private static Vec3 middle = Vec3.ZERO, rest = Vec3.ZERO;
     /** How much higher than its plain climb it flies half way, to clear what stands there. */
     private static double arched;
-    /** The world's own time of day (and when it was that) and rain, put back after; and the hour the film last set. */
-    private static long day, dayAt, set;
-    private static float wet, thunder;
     /** The lettering on the land ({@link GroundLetters}). */
     private static @Nullable GroundLetters letters;
 
@@ -99,11 +97,7 @@ public final class VolumeTitle {
                 sun = turnEast < turnWest ? east : west;
             }
         }
-        day = mc.level.getDayTime();
-        dayAt = mc.level.getGameTime();
-        wet = mc.level.getRainLevel(1);
-        thunder = mc.level.getThunderLevel(1);
-        set = day;
+        FilmSky.begin();
         sky(0);
         // Over whatever stands in sight of it.
         high = struck.y + VolumeGeometry.UP;
@@ -123,7 +117,7 @@ public final class VolumeTitle {
                     Math.round(middle.subtract(struck).horizontalDistance()), Math.round(bearing(middle.subtract(struck))), Math.round(rest.subtract(middle).horizontalDistance()), Math.round(best * 10) / 10.0);
             return;
         }
-        // No cloud before the sun: its light has torn them.
+        // No cloud before the sun: it is what they look up at.
         com.jayptucker.heroesevolved.client.sky.ClientCloudHoles.local(from.add(sun.scale(20)), from.add(sun.scale(900)), 96, 100, 1, VolumeGeometry.TITLE * 3, false);
         HeroesEvolved.LOGGER.info("The volume's title at {} {} {}, facing {}, the sun at {} {} up (roughness {})", Mth.floor(struck.x), Mth.floor(struck.y), Mth.floor(struck.z), yaw, Math.round(bearing(sun)), Math.round(height()), Math.round(best * 10) / 10.0);
     }
@@ -133,11 +127,7 @@ public final class VolumeTitle {
         at = null;
         letters = null;
         town = null;
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
-        level.getLevelData().setDayTime(day + level.getGameTime() - dayAt);
-        level.setRainLevel(wet);
-        level.setThunderLevel(thunder);
+        FilmSky.end();
     }
 
     private static float bearing(Vec3 way) { return (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG); }
@@ -145,28 +135,11 @@ public final class VolumeTitle {
     /** How high the sun stands, in degrees. */
     private static float height() { return (float) Math.toDegrees(Math.asin(Mth.clamp(sun.y, -1, 1))); }
 
-    /** The film's own sky: its hour, and dry. What the server says of either meanwhile is kept for after. */
-    private static void sky(float t) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
-        long now = level.getDayTime();
-        // The clock runs on by itself a tick at a time from where the film set it; anything else is the server's word.
-        if (Math.abs(now - set) > 40) { day = now; dayAt = level.getGameTime(); }
-        set = day - Math.floorMod(day, 24000L) + (town == null ? hour : Math.round(VolumeGeometry.hour(t)));
-        level.getLevelData().setDayTime(set);
-        if (level.getRainLevel(1) > 0) { wet = level.getRainLevel(1); level.setRainLevel(0); }
-        if (level.getThunderLevel(1) > 0) { thunder = level.getThunderLevel(1); level.setThunderLevel(0); }
-    }
+    /** The film's own sky. */
+    private static void sky(float t) { FilmSky.hour(town == null ? hour : (int) Math.round(VolumeGeometry.hour(t))); }
 
     /** Every frame, after the server's words are read and before anything is drawn. */
     @SubscribeEvent public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) { if (on()) sky(t(event.getPartialTick().getGameTimeDeltaPartialTick(false))); }
-
-    /** How far along the flare the title's sun shows is, or -1 with no title up ({@link LandfallClient#flare}, for the sky). */
-    public static float flare(float partial) {
-        float t = t(partial);
-        // It is the town they are to look at, not that.
-        return t < 0 ? -1 : town != null ? VolumeGeometry.FLARE_FROM : VolumeGeometry.flare(t);
-    }
 
     /** Ticks into the title, or -1 when it isn't up. */
     public static float t(float partial) { return at == null ? -1 : LandfallClient.title(partial); }

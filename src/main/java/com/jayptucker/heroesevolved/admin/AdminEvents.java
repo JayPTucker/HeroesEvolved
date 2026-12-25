@@ -343,7 +343,7 @@ public final class AdminEvents {
                         + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
                 com.jayptucker.heroesevolved.builds.BuildAdmin.status(server)
                         + " Mark lets the selected admin's empty hand set a box's corners (left click, right click); save it with"
-                        + " /heroesevolved builds save <name> <player>. Every build is copied again whenever anyone goes to the End."
+                        + " /heroesevolved builds save <name> <player>. Any size will do; a big one is copied over some seconds. Every build is copied again whenever anyone goes to the End."
                         + " Drop is a test: a real crater and a real wreck near them.",
                 com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
@@ -373,7 +373,7 @@ public final class AdminEvents {
                         + " the kitchen wall has a broken and a patched state for the story.",
                 false, com.jayptucker.heroesevolved.town.FirstTownAdmin.chosen(server), com.jayptucker.heroesevolved.town.FirstTownAdmin.STARTS));
         // Volume Two, Chapter One (2.0: reborn/Reborn).
-        out.add(entry(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW, "Volume Two: Reborn (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+        out.add(entry(com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW, "Volume Two, Chapter One: \"Reborn\" (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for the buttons about a player / the rest: the whole world's one story",
                 com.jayptucker.heroesevolved.reborn.RebornAdmin.status(server)
                         + " Someone who has stopped playing can be taken off the list even while they are away: /heroesevolved reborn without <name>."
@@ -505,7 +505,7 @@ public final class AdminEvents {
                         : " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team.")
                         + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
                 com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,
-                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down", "Start the countdown"));
+                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down", "Start the countdown", "Strike the sun", "Make the sun whole"));
         out.add(entry("turning", "Turning the flare", true, (player ? target.getName().getString() : "Select a player") + " / cancel: masts, the Director and the push (whole server)",
                 com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
@@ -872,6 +872,8 @@ public final class AdminEvents {
                 case 3 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 24 * 3_600_000L);
                 case 4 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60_000);
                 case 6 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, com.jayptucker.heroesevolved.flare.FlareWatch.LENGTH);
+                case 7 -> com.jayptucker.heroesevolved.flare.SunStrike.now(server);
+                case 8 -> com.jayptucker.heroesevolved.flare.SunStrike.undo(server);
                 default -> com.jayptucker.heroesevolved.outpost.OutpostCommands.standDown(server);
             };
             case "turning" -> switch (variant) {

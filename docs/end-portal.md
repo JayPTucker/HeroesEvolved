@@ -82,9 +82,9 @@ not. Bring what you need before you finish. It is one unbroken scene of a little
    ahead into the dark. Then the night tears open on an island, and it has you.
 3. **The breach.** Over the End's own island, the tear opens in the sky and throws each of you out of it, down onto the
    stone and onto one knee.
-4. **The titles.** From straight above, slowly over bare end stone, and over the words **VOLUME ONE** lying on it as if
+4. **The titles.** From straight above, slowly over bare end stone, and over the words **VOLUME ONE, "EVOLVED"** lying on it as if
    painted there. The picture comes down behind you as you get to your feet, goes on past your shoulders, and the Dragon
-   lands in front of you and rears up, with **CHAPTER FIVE**, *Unsealed*, at its feet. It is one move that never stops, in the lettering of the new world's
+   lands in front of you and rears up, with **CHAPTER FIVE, "UNSEALED"**, at its feet. It is one move that never stops, in the lettering of the new world's
    own opening, which carries on from it (VOLUME TWO, CHAPTER ONE).
 5. **The Dragon speaks.** It lowers its head to look at you, and says four things. Then it rears, roars and goes up, and the
    fight is on ([the-living-seal.md](the-living-seal.md)).

@@ -52,6 +52,9 @@ public final class StruckSun {
 
     /** Where it was struck, and how far the hole reaches, in halves of the sun: upper left as it rises, nearer the middle on a round one. */
     private static final float[] SQUARE_WOUND = {-.60F, .58F, .46F}, ROUND_WOUND = {-.50F, .47F, .42F};
+    /** Where it was struck: {x, y} and how far the hole reaches, in halves of it. */
+    static float[] wound(boolean round) { return round ? ROUND_WOUND : SQUARE_WOUND; }
+
     /** How far out the drawing goes, in halves of the sun, and how far its middle part does, which gets most of the picture. */
     private static final float REACH = 3.6F, MIDDLE = 1.75F, SHARE = .8F;
     private static final int PICTURE = 1024;

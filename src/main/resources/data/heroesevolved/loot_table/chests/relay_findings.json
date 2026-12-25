@@ -11,6 +11,42 @@
           "functions": [
             {
               "function": "minecraft:set_book_cover",
+              "title": "Relay Log: Nothing to Report",
+              "author": "Operator 14",
+              "generation": 3
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                "Day 1 at the set. They want to know if the sky means to tear again. I sit under it with a box and write down how loud it is. A quiet job. That's what they promised me.",
+                "Day 19. Nothing. Sent it to Noonday. No answer.",
+                "Day 40. Nothing. There are starlings on the mast. I've named them.",
+                "Day 52. Nothing. Lost Geoffrey. Found Geoffrey."
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "heroesevolved:sun_struck"
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
               "title": "Relay Log: The Noon Trace",
               "author": "Operator 14",
               "generation": 3
@@ -18,15 +54,21 @@
             {
               "function": "minecraft:set_written_book_pages",
               "pages": [
-                "Day 1 at the set. The sun makes a noise, if you've the right box to hear it, and I write down how loud. A quiet job. That's what they promised me.",
-                "Day 19. Noon trace up again, and always from the same place: a dark line across the face of it, like a cut that won't close. Sent it to Noonday. No answer.",
-                "Day 40. Every radio for miles hisses at noon. Lamps dip. The pump ran backwards. They ask me in town what it is, and I'm to say weather.",
+                "Day 60. Nothing. Sent it to Noonday.",
+                "Day 61. A bang that put me on the floor. Then a light went over, so bright I saw the bones of my hand, and it went into the sun. Every needle in the hut went with it.",
+                "There's a dark line across the face of it now, like a cut that won't close. The trace is up, and always from the same place. Sent that to Noonday. No answer.",
+                "Day 62. Every radio for miles hisses at noon. Lamps dip. The pump ran backwards. They ask me in town what it was, and I'm to say weather.",
                 "Day 63. Did the sums on the back of a ration card. It isn't a spot. It's building to a flare, and we're what it's pointed at.",
                 "Sent that to Noonday. Was told to check my sums.\n\nI have checked my sums."
               ],
               "mode": "replace_all"
             }
           ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "heroesevolved:sun_struck"
         }
       ]
     },
@@ -55,6 +97,11 @@
               "mode": "replace_all"
             }
           ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "heroesevolved:sun_struck"
         }
       ]
     },

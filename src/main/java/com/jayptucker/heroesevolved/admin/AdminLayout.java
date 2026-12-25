@@ -144,7 +144,7 @@ public final class AdminLayout {
     // ------------------------------------------------------------------
 
     private static final List<Chapter> OLD_STORY = List.of(
-            new Chapter("VOLUME ONE", List.of(
+            new Chapter("VOLUME ONE: \"EVOLVED\"", List.of(
                     line("lastday", 1, "The Last Day", "The evening before, the blast, and the pods.", List.of(film(Cutscene.LAST_DAY)),
                             row("lastday", "prologue").with(act("Jump all to pods", Action.SKIP_TO_POD, Needs.LAST_DAY, "Skip the shared Last Day to the cryopods."))).at(
                             begins("The evening before", "They are taken to Odessa, the evening before the blast. (The city takes a minute or two to build.)"),
@@ -228,7 +228,7 @@ public final class AdminLayout {
                             begins("The town", "They stand by the town's bell, met by nobody yet."),
                             stop("table", "The kitchen table", "They stand round Guynorman's table in the lab, and he comes to look at them.")),
                     line("tour", 2, "Lily's tour and Peter's shop", "Round the town with her, to PETRELLI & BENNET, and what comes down outside it.", List.of(film(Cutscene.GIRDERS), film(Cutscene.LEAVING)),
-                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9)).at(
+                            just("tour", "", "", RebornAdmin.ROW, 8, 10, 11), some("store", "The general store", FirstTownAdmin.ROW, 8, 9), some("sun", "The struck sun", "meridian", 7, 8)).at(
                             begins("Lily's tour", "They stand outside the lab, by day, with Lily waiting to show them round."),
                             stop("shop", "Peter's shop", "Lily has shown them the rest: they are outside PETRELLI & BENNET."),
                             stop("girders", "\"NO!\"", "They are under the picture house as its girders give.")),

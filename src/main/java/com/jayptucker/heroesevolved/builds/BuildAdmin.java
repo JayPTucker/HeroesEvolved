@@ -23,8 +23,9 @@ public final class BuildAdmin {
         Collection<Builds.Build> all = Builds.get(server).all();
         if (all.isEmpty()) return "No builds are marked.";
         long down = all.stream().filter(Builds.Build::fell).count(), nobody = all.stream().filter(b -> b.owners().isEmpty()).count();
+        String doing = BuildKeeper.doing();
         StringBuilder s = new StringBuilder().append(all.size()).append(" marked, ").append(down).append(" down in the new world, ").append(nobody).append(" everyone's (seen, never falls)")
-                .append(BuildKeeper.busy() ? "; copying now" : "").append(BuildFalls.falling() > 0 ? "; " + BuildFalls.falling() + " coming down now" : "").append(".");
+                .append(doing.isEmpty() ? "" : "; " + doing).append(BuildFalls.falling() > 0 ? "; " + BuildFalls.falling() + " coming down now" : "").append(".");
         for (Builds.Build b : all) s.append(" ").append(b.line()).append(".");
         return s.toString();
     }
@@ -51,15 +52,33 @@ public final class BuildAdmin {
         else if (was != null && !everyone) b.owners.putAll(was.owners);
         // One a player already has come down stays down.
         if (was != null) { b.fell = was.fell; b.at = was.at; }
-        BlockPos min = b.min, max = b.max;
-        for (int x = min.getX() >> 4; x <= max.getX() >> 4; x++) for (int z = min.getZ() >> 4; z <= max.getZ() >> 4; z++) level.getChunk(x, z);
-        if (BuildCopy.take(level, min, max).blocks() == 0) return "There is nothing but ground in that box" + (was == null ? "." : "; " + name + " is as it was.");
-        BuildKeeper.read(p.getServer(), level, b, "marked by " + p.getGameProfile().getName());
+        String why = "marked by " + p.getGameProfile().getName();
+        if (BuildMarking.small(b.min, b.max)) {
+            BuildCopy copy = BuildCopy.take(level, b.min, b.max);
+            if (copy.blocks() == 0) return nothing(name, was);
+            BuildKeeper.keep(p.getServer(), b, copy, why);
+            return saved(p.getServer(), b);
+        }
+        // (A great one is read over the next seconds, and only then is it a build.)
+        BuildKeeper.copy(b, why, came -> BuildMarking.say(p, switch (came) {
+            case KEPT -> saved(p.getServer(), b);
+            case NOTHING -> nothing(name, builds.get(name));
+            case BROKEN -> name + " wasn't saved: its ground never loaded, or it was marked again meanwhile. Save it once more.";
+        }));
+        return "Copying " + name + ", " + BuildMarking.size(b.min, b.max) + ". It goes on a little at a time, wherever you go: you're told when it is saved.";
+    }
+
+    private static String nothing(String name, @Nullable Builds.Build was) { return "There is nothing but ground in that box" + (was == null ? "." : "; " + name + " is as it was."); }
+
+    /** {@code b}, just copied, is one of the builds from now on; what an admin is told of it. */
+    private static String saved(MinecraftServer server, Builds.Build b) {
+        Builds builds = Builds.get(server);
         builds.put(b);
+        BlockPos min = b.min, max = b.max;
         StringBuilder over = new StringBuilder();
         for (Builds.Build o : builds.all()) if (o != b && o.dimension.equals(b.dimension) && BoundingBox.fromCorners(o.min, o.max).intersects(BoundingBox.fromCorners(min, max))) over.append(over.isEmpty() ? "" : ", ").append(o.name);
-        return "Saved " + name + " for " + (b.owners.isEmpty() ? "everyone (it is seen in space, and never falls)" : String.join(", ", b.owners.values())) + ": "
-                + BuildMarking.size(min, max) + ", " + Salvage.count(BuildKeeper.get(p.getServer(), name), NewWorldGen.rules()).words()
+        return "Saved " + b.name + " for " + (b.owners.isEmpty() ? "everyone (it is seen in space, and never falls)" : String.join(", ", b.owners.values())) + ": "
+                + BuildMarking.size(min, max) + ", " + Salvage.count(BuildKeeper.get(server, b.name), NewWorldGen.rules()).words()
                 + " It is copied again whenever anyone goes to the End."
                 + (over.isEmpty() ? "" : " It overlaps " + over + ": what is in both boxes, chests too, comes down twice.");
     }
@@ -113,9 +132,8 @@ public final class BuildAdmin {
         Builds builds = Builds.get(p.getServer());
         Builds.Build b = name != null ? builds.get(name) : builds.all().stream().min(java.util.Comparator.comparingInt(x -> x.owned(p.getUUID()) ? 0 : 1)).orElse(null);
         if (b == null) return name == null ? "No builds are marked." : none(name);
-        BuildCopy copy = BuildKeeper.get(p.getServer(), b.name);
-        if (copy == null) return "There is no copy of " + b.name + " that can be read. Save it again.";
-        BuildFalls.drop(p, copy);
+        if (b.copied() == 0) return "There is no copy of " + b.name + " yet. Save it again.";
+        BuildFalls.drop(p, b);
         return b.name + " is coming down near " + p.getGameProfile().getName() + " (a test: it leaves a real crater and a real wreck, and doesn't count as having come down).";
     }
 

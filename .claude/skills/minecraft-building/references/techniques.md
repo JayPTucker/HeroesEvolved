@@ -107,6 +107,42 @@ Every dressed room needs: a reason to exist (the props say what it was for), hea
 second way out for any large space, and no dark floor where mobs could spawn (except where darkness is the point, and
 then lit by something that grew there: see the bunker stair).
 
+## A build has to work for someone walking through it
+
+From a player who built one of our houses block for block (December 2026) and had to patch each of these by hand. Pictures
+taken from room corners hid every one of them.
+
+- **Stairs need floor at both ends**: one clear cell, two high, in line with the bottom step and past the top one. A stair
+  that ends against a wall can't be climbed.
+- **Every pane joins something on both sides.** At an inner corner a bay window's side pane often has nothing behind it and
+  leaves a gap to the outside. Panes don't join doors: put a post between. Make a bay as wide as the wall it grows from.
+- **Look at every door open**, not only shut, and see where the leaf ends up.
+- **No leftover pockets**: a one-wide gap behind built-in shelves or under two meeting roofs. Push the furniture against the wall,
+  close the space off, or make it a cupboard. Look along every wall from both ends, lofts first.
+- **A ladder needs two free cells above its top**, and a machine to be clicked needs a way to reach it.
+- **Check the way out as well as the way in.** A rail that lets you aboard can be too high to leave by.
+- **Walk it on paper.** A search from the front door over cells a player can stand in (step up 1, drop 3, two cells of headroom)
+  finds rooms nobody can reach and places nobody can leave. Check it from every entrance.
+
+## Places made for a gun fight
+
+From a 100-block arena for TaCZ (December 2026), with TaCZ's rules read in its config, tags and code, and
+the map checked on paper. No match has been played in it yet.
+
+- **No glass and nothing that burns.** Bullets break glass blocks and panes (`DestroyGlass`) and some ammo lights fires
+  (`IgniteBlock`). Launchers and grenades break blocks unless `ExplosiveAmmoDestroysBlock = false` in the server's
+  `tacz-common.toml`.
+- **Cover is a block with a slab on it, 1.5 high**: crouch and you are hidden, stand and you can shoot over. A wall block
+  (`cobblestone_wall`) has an invisible half block on top that stops bullets, so it cheats both sides.
+- Bullets fly through iron bars, fences, fence gates and leaves (TaCZ's `tacz:bullet_ignore` block tag). Use those as
+  railings, never as cover.
+- **Fair sides**: draw one half and turn it 180 degrees, so both teams have the same map. Nobody at one base should see the
+  other: close the last lines with a wall or a billboard, and bases want three or more ways out.
+- **Measure the lines of sight** from random standing places at eye height. In ours two people see each other 7% of the time, the
+  middle distance is 18 blocks and the longest 74. Break any roof-to-roof line across the whole map with something tall.
+- **Give every strong place a second way in.** Roofs and towers with one ladder become the only place worth holding.
+- Light every floor, ledges and arches too, or monsters join in. Keep spectators behind barriers above the wall.
+
 ## Landscaping
 
 - Every build meets the land with a transition: a footing that follows the ground down, then a ring of mixed ground

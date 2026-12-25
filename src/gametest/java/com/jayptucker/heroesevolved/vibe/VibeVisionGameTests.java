@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.network.FrequencyChoicePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
@@ -386,6 +387,8 @@ public final class VibeVisionGameTests {
         var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
         zombie.setNoAi(true);
         zombie.moveTo(ally.getX() + 2, ally.getY(), ally.getZ(), 0, 0);
+        // (Some plots end a chunk short of it, and in a chunk still asleep it is found by nothing.)
+        LoadedGround.hold(h, ally.blockPosition(), zombie.blockPosition());
         h.getLevel().addFreshEntity(zombie);
         try {
             done(h, () -> {

@@ -80,7 +80,7 @@ front of you.**
 You find her once more, on the day you find out what is coming. You run the whole height of a building to reach her, and you do reach
 her. You even get her out. But there's a door that has to be shut, and it only shuts from the inside.
 
-Then smoke, and the title: **CHAPTER TWO: TRUTH AND CONSEQUENCES**. And over the tower, a long way off, the sky breaks open, and somebody falls out of it.
+Then smoke, and the title: **CHAPTER TWO: "TRUTH AND CONSEQUENCES"**. And over the tower, a long way off, the sky breaks open, and somebody falls out of it.
 
 ## The big story: what the Endborn want
 
@@ -100,7 +100,7 @@ surprised how fast a name stops being a person." The Endborn are that list.
 
 **New: why they keep anyone alive.** The flare is the same light that made them. They believe that when it lands, it will do to
 the people in the pods what the hole did to them, and everyone behind glass will wake up as an Endborn. They have to know, so
-they try it once first. **They try it on Lily.** They couldn't have tried it sooner: the sun was only struck the night you fell. They
+they try it once first. **They try it on Lily.** They couldn't have tried it sooner: the sun was only struck on the day of the tour. They
 have known the day was coming since their own fall, because they saw the light leave.
 
 **New: what the pods run on.** Fallen light. So they gather it, they guard the relics, and they come for you once your new
@@ -377,46 +377,42 @@ silver watch, and a canvas shop apron with a pencil in the pocket.
 
 ### "NO!": Redshift wakes
 
-**Decided:** something falls, everyone looks up, the camera goes to the Redshift player as they scream NO!, time slows, and they run and
-grab Lily in time. She promises to keep it secret. Then Peter comes up to the Redshift player and says you all have to leave, now, and lay low for a
-while. He'll take care of Lily. You all run out of town. **New,** the details:
+**Decided** (the user, December 24, 2026): "When Lily is giving us the tour, while she's walking under the construction equipment, that's when we hear a very loud
+explosion. Everyone looks to the sky and sees the sun getting hit by that energy wave from us as the players. She says 'Oh my god..' and then the earth shakes, that's
+when the equipment cable snaps and falls on her, then Redshift speeds over and saves her. She staggers 'H- how did you?? What...' then Peter runs over, telling us
+we have to get out of here." And after it: "Peter takes us to the barn and tells us it's his place and to lay low." From before, and kept: the camera
+goes to the Redshift player as they scream NO!, time slows, and they run and grab her in time. **New,** the details:
 
 | | What you see |
 | --- | --- |
-| 1 | Lily is walking backwards under the scaffolding, talking to you all. High up, a rope goes. Somebody shouts |
-| 2 | Every one of you looks up. A load of girders is coming down, straight at her and at you |
-| 3 | The camera goes along your faces and stops on one of you. **"NO!"** |
-| 4 | The sound drops to a hum. The girders hang almost still, with the brick dust round them. Everything goes red at the edges |
-| 5 | They run. Their own light can't keep up: they are still standing back there, mouth open, while they're already halfway to her |
-| 6 | They have her, and they're out the other side |
-| 7 | Time comes back all at once. The iron hits the street where she was |
-| 8 | The dust clears. She looks at the hole, and at where they were standing, and at them |
+| 1 | Lily is walking backwards under the scaffolding, talking to you all, when there is a **very loud bang**. She breaks off in the middle of a word |
+| 2 | Everyone looks up, and so does the camera. The light you saw from space comes over the roofs from behind you, as wide as the sky, and runs away into the distance and **into the sun**. The day goes dim round it. The sun's corner blows out, cracks run across it, and a wave spreads from both its sides |
+| 3 | Lily's face, looking up at it. **"Oh my god.."** |
+| 4 | **The earth shakes.** Nobody stands steady. Over the footpath the load of girders swings, and its rope snaps |
+| 5 | Somebody shouts. Every one of you looks up again. The iron is coming down, straight at her |
+| 6 | The camera goes along your faces and stops on one of you. **"NO!"** |
+| 7 | The sound drops to a hum. The girders hang almost still, with the brick dust round them. Everything goes red at the edges |
+| 8 | They run. Their own light can't keep up: they are still standing back there, mouth open, while they're already halfway to her |
+| 9 | They have her, and they're out the other side. Time comes back all at once. The iron hits the street where she was |
+| 10 | The dust clears. She staggers back from whoever has put her down. **"H- how did you?? What..."** |
+| 11 | The door of the shop down the street flies open. Peter comes out of it and runs down the footpath, past the others and the iron, faster than he should be able to. **"We have to get out of here!"** |
 
-> "You were over *there.* You were over there, and then you were... How did you *do* that?"
+> *People are coming out of the shops. Half of them are looking at the sun, and the other half at you.*
 >
-> *You choose:* **"Please don't tell anyone."** / **"Not even your dad."**
+> **Peter:** "They don't know what they saw yet, any of it. Be gone before they do. I've got a place. Stay behind me, and don't stop for anybody."
 >
-> "Not even *Dad?* He'd love it. He'd want to measure you. ...Okay. Okay! I never saw a thing."
-
-Then an old man is beside them, faster than he should be able to move. He has the Redshift player by the arm, and he keeps his voice down:
-
-> "We have to leave. *Now.* All of us."
+> *You choose:* **"What about Lily?"** / **"What was that, in the sky?"** (*"I don't know. I don't know! Not here."*)
 >
-> *People are coming out of the shops.*
->
-> "They don't know what they saw yet. Be gone before they do. There's a barn past the last lamp, in the wheat. It's mine. Just lay low for a while."
->
-> *You choose:* **"What about Lily?"**
->
-> "I'll take care of Lily. *Go.*"
+> **Lily:** "I'm fine. I'm all right. I'll tell them a rope went. A rope did go! ...Go!"
 
 | | What you see |
 | --- | --- |
-| 9 | He puts his coat round her and turns to the street with his arms out, so everybody looks at him. *"She's all right! It missed her! Give the girl some air!"* |
-| 10 | Behind him, all of you run. Round the corner, down the long street, past the last houses |
-| 11 | Past the last lamp, and into the wheat |
-| 12 | One of you looks back. The lamps are coming on in the town, and two small figures are walking slowly toward the dome. **It's the last time you see Lily there** |
+| 12 | She turns to the street with her arms out, so everybody looks at her. *"I'm fine! It missed me! A rope went!"* |
+| 13 | Behind her, all of you run after Peter. Down the long street, past the last houses |
+| 14 | Past the last lamp, and into the wheat, Peter still in front |
+| 15 | One of you looks back. The lamps are coming on in the town, and one small figure stands looking after you, then walks slowly home toward the dome. **It's the last time you see Lily there** |
 
+- **Nobody says that the light was yours.** Nobody in the town could know, and those of you who do aren't asked.
 - **The street saw something,** and nobody is sure what. By the next day most of them say a rope went and she was lucky. Only Lily was close
   enough to know.
 - **Redshift is one of the main four** (decided), with Worldwalking, Aurora and Sunborn. There are always at least four of you, so somebody always has it.
@@ -431,10 +427,21 @@ Then an old man is beside them, faster than he should be able to move. He has th
 
 ### The barn
 
-**Decided:** you lay low for a while. **New,** where: the barn stands a few minutes' walk out of town, in the field where Peter came down. He bought
+**Decided:** Peter takes you there, tells you that it's his place, and to lay low. **New,** where: the barn stands a few minutes' walk out of town, in the field where Peter came down. He bought
 it so that nobody would build on it. The walls inside are covered in drawings of Claire, nine years of them.
 
-The cutscene ends with you at its door, at dusk. After dark he comes, with a lamp and an armful of blankets:
+The run ends with you all at its doors, at dusk, and Peter with you:
+
+> "...Here. This is my place. Nobody comes out here but me."
+>
+> "You need to lay low for a while. All of you. Stay inside, and stay off that road."
+>
+> *You choose:* **"What hit the sun?"** (*"I don't know. I've seen things come out of a sky before. I never saw one go in."*) / **"How long is a while?"** (*"Until they've got something else to talk
+> about. After today, that might not be long."*)
+>
+> "I'm going back for Lily. I'll see her home, and then I'll come and tell you she's all right. After dark. ...Go on. Get in."
+
+He goes. After dark he comes back, with a lamp and an armful of blankets:
 
 > "She's home. She's had a cup of tea, and she isn't saying a word. I told her father a rope went."
 >
@@ -577,7 +584,7 @@ the three survey men. The rest have been taken to wherever the Endborn live, and
 again from a long way off. One of the men looks at it. *"That's Noonday. That's where we work. What do they want with a girl at Noonday?"* He gives you his pass. *"There's one room
 there with a lock on it, right at the bottom. If I had something to hide, that's where."*
 
-They were put behind the glass in the spring, before the sun was struck, so they don't know what is coming either.
+They were put behind the glass in the spring, long before the sun was struck, so they don't know what is coming either.
 
 **The chart room** (you asked for the wall and the book on December 24, 2026; **New,** who made it and every hint on it). The last cabin before the engine room is
 the Navigator's. She says your names at the wheel because she has you all on her wall: a photograph of each of you, threaded to where you fell
@@ -737,7 +744,7 @@ explode if she ever left the pod** (decided, December 23). That is the only reas
 | 20 | The leak comes down on the force field, and nearly breaks it. **That's how bad it would have been with the door open.** You're inside, watching it |
 | 21 | It burns out. Dark, and not a sound. The force field closes. **The door is still standing, still shut, and still glowing** |
 | 22 | Whoever ran looks at the scarf in their hand. Then **the door, seen from straight in front, with all of you standing in front of it.** The two who held the light step apart, and whoever ran walks up between them. Very quietly: **"Lily..."** (decided, December 23) |
-| 23 | The camera goes slowly up from the door. On the wall over it: **CHAPTER TWO: TRUTH AND CONSEQUENCES** (decided, December 23) |
+| 23 | The camera goes slowly up from the door. On the wall over it: **CHAPTER TWO: "TRUTH AND CONSEQUENCES"** (decided, December 23) |
 | 24 | **It never stops on it** (decided, December 23): it goes on up past the title and off the top of the tower, until there is only sky |
 | 25 | **A long way off, the sky breaks.** It cracks like glass, twice, and then it tears open from top to bottom, on the dark that all of you fell through. Pieces of the sky come down out of it |
 | 26 | **Somebody falls out of it, the way your houses fell and the way you fell** (decided, December 23): on fire, with smoke and burning blocks left behind them, down across the whole sky at forty-five degrees, far away from you; thrown out head over heels, then spread out on the wind, then bracing. The sky shuts behind them |
@@ -812,7 +819,7 @@ ears and LOADING at the bottom right, its O the title screen's eclipse.
 - **His lab is always in it.** Today only about one town in three has an observatory, and he takes the first one somebody happens
   to walk into.
 - **The chapter's title hangs over it** (decided, December 24): the title's camera leaves the crater and flies to the real town at dusk, the dome's light going round,
-  and no longer looks up at the flaring sun. Nobody has to say there is a town. (Only with that title switched off: *"There was a town on the way down. A white
+  and no longer looks up at the sun. Nobody has to say there is a town. (Only with that title switched off: *"There was a town on the way down. A white
   dome, off to the north-east..."*)
 - **The dome has a lamp** that sweeps the sky at night, so you can see it from a long way off.
 - The tracker on screen shows how far it is until you get there.

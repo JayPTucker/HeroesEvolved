@@ -19,9 +19,9 @@
               "function": "minecraft:set_written_book_pages",
               "pages": [
                 "They want me to tell the towns. So I'll write down what I'd say, and then I'll put it in a drawer.",
-                "I'd say that I've known since the night of the tear. That there's no cellar deep enough, and I went and looked. That I let you have your spring.",
+                "I'd say that I've known since the day it was struck. That there's no cellar deep enough, and I went and looked. That I let you go on hanging out your washing.",
                 "And I'd say this: people came down out of that tear, alive. We have the holes they made and nobody in them.",
-                "If they brought it with them, they can take it away again. I'll have them in a room under my feet before it comes. I don't need the towns to help. I need them not to watch."
+                "Anybody who can fall that far and walk away can do something about a sun. I'll have them in a room under my feet before it comes. I don't need the towns to help. I need them not to watch."
               ],
               "mode": "replace_all"
             }

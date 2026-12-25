@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,8 @@ import java.util.UUID;
 public final class LandingAhead {
     /** How much land is made round it, in chunks each way. */
     static final int REACH = 10;
+    /** How far from an old build's wreck they come down at least: a strike throws the ground forty blocks. */
+    private static final int BY_A_WRECK = 40;
     private static final Map<UUID, BlockPos> SPOTS = new HashMap<>();
 
     private LandingAhead() {}
@@ -65,17 +68,18 @@ public final class LandingAhead {
     static boolean near(ServerLevel world, BlockPos at, int r) {
         return taken(world).stream().anyMatch(p -> Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < r);
     }
-    private static List<BlockPos> taken(ServerLevel world) {
+    /** Everywhere somebody has come down, or is about to. */
+    public static List<BlockPos> taken(ServerLevel world) {
         List<BlockPos> taken = new ArrayList<>(NewWorldData.get(world.getServer()).landings());
         taken.addAll(SPOTS.values());
         return taken;
     }
 
-    /** Away from everyone who has come down and everyone about to. */
+    /** Away from everyone who has come down and everyone about to, and by the town from every build that has. */
     private static BlockPos pick(ServerLevel world) {
         List<BlockPos> taken = taken(world);
         BlockPos bell = FirstTown.bell(world);
-        return bell == null ? LandingSpots.pick(world, taken, world.random) : LandingSpots.round(world, bell, taken, world.random);
+        return bell == null ? LandingSpots.pick(world, taken, world.random) : LandingSpots.round(world, bell, at -> FirstTown.near(world, at, NewWorldGeometry.TOWN_CLEAR) || BuildFalls.near(world, at, BY_A_WRECK), taken, world.random);
     }
 
     static String key(UUID id) { return "landing:" + id; }

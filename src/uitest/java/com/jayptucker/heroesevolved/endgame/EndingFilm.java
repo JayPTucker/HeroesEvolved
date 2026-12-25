@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
@@ -48,7 +49,7 @@ import java.util.function.Consumer;
  * (stand-ins the server doesn't tick, as ReckoningPreview's are), {@code -Pcast=both|none}, {@code -Pdown=true} has everyone out of lives
  * instead of him beaten, and {@code -Pseen=friend} has one of the others be who can stop time; {@code -Pgone=before}, and they lose their
  * connection before it begins, {@code -Pgone=150} that far into it (endgame/Understudy plays the rest of their part). {@code -Plive=true -Psound=true -Pwave=<file>} records its
- * sound, as ArrivalFilm's does. The frames are in {@code build/ending-film/film/}.
+ * sound, as {@link FilmRoll} says. The frames are in {@code build/ending-film/film/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class EndingFilm {
@@ -79,7 +80,7 @@ public final class EndingFilm {
             mc.options.guiScale().set(0);
             mc.options.fov().set(70);
             mc.resizeDisplay();
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(ArrivalFilm.LIVE ? 1D : 0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
@@ -98,9 +99,9 @@ public final class EndingFilm {
         if (age == 110) server(ArrivalFilm::stage);
         if (age == 160) server(EndingFilm::friends);
         if (age == 170 && COMPANY) server(p -> PreviewQuiet.report("ENDING_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
-        if (age == 190) server(p -> ArrivalFilm.level(p.getServer()));
+        if (age == 190) server(p -> FilmRoll.level(p.getServer()));
         if (age == 196) server(p -> FRIENDS.forEach(EndingFilm::dressed));
-        if (age == 200 && !ArrivalFilm.LIVE) ArrivalFilm.clock();
+        if (age == 200 && !FilmRoll.LIVE) FilmRoll.clock();
         if (age == 215 && "before".equals(System.getProperty("heroes.preview.gone"))) server(p -> lost());
         if (age == 226) mc.gui.getChat().clearMessages(true);
         if (age == 230) server(EndingFilm::begin);
@@ -158,7 +159,10 @@ public final class EndingFilm {
         PreviewQuiet.report("ENDING_BEGINS " + (DOWN ? "everyone is down" : EndBattle.operatorStart(p, 8)));
     }
 
-    /** (Before ArrivalFilm's own, which moves the clock on.) */
+    /** The film goes on a frame once the picture below is taken. */
+    @SubscribeEvent
+    public static void on(RenderFrameEvent.Post event) { if (!done && Boolean.getBoolean("heroes.preview.ending")) FilmRoll.frame(); }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void frame(RenderFrameEvent.Post event) {
         if (!started || done || !Boolean.getBoolean("heroes.preview.ending")) return;
@@ -172,17 +176,17 @@ public final class EndingFilm {
             PreviewQuiet.check("ENDING_UNDONE", UndoneFilm.on(), "it begins with how it would have ended");
         }
         if (GONE && !FRIENDS.isEmpty() && !"before".equals(System.getProperty("heroes.preview.gone")) && u >= Float.parseFloat(System.getProperty("heroes.preview.gone")) && !left) { left = true; server(p -> lost()); }
-        if (ArrivalFilm.LIVE) {
+        if (FilmRoll.LIVE) {
             // (Often: at the game's own speed the film can fall behind its sound, and is put right from these.)
             if (u >= FROM && u >= marked + 8) { marked = u; mark(u); }
-            if (System.nanoTime() - looked > 500_000_000L && u >= FROM) { looked = System.nanoTime(); ArrivalFilm.shoot(mc, String.format(Locale.ROOT, "live-%04d.jpg", Math.round(u)), "live.png"); }
+            if (System.nanoTime() - looked > 500_000_000L && u >= FROM) { looked = System.nanoTime(); FilmRoll.shoot(mc, String.format(Locale.ROOT, "live-%04d.jpg", Math.round(u)), "live.png"); }
         } else if (!AT.isEmpty()) {
-            if (u >= AT.first()) { float at = AT.pollFirst(); while (!AT.isEmpty() && u >= AT.first()) AT.pollFirst(); ArrivalFilm.shoot(mc, String.format(Locale.ROOT, "u%06.1f.jpg", at), "still.png"); }
+            if (u >= AT.first()) { float at = AT.pollFirst(); while (!AT.isEmpty() && u >= AT.first()) AT.pollFirst(); FilmRoll.shoot(mc, String.format(Locale.ROOT, "u%06.1f.jpg", at), "still.png"); }
             if (AT.isEmpty()) end(mc, u);
             return;
         } else if (u >= FROM && u <= TO) {
             if (filmed == 0) mark(u);
-            ArrivalFilm.shoot(mc, String.format(Locale.ROOT, "%05d.jpg", ++filmed), String.format(Locale.ROOT, "%05d.png", filmed));
+            FilmRoll.shoot(mc, String.format(Locale.ROOT, "%05d.jpg", ++filmed), String.format(Locale.ROOT, "%05d.png", filmed));
         }
         if (u > TO) end(mc, u);
     }
@@ -190,13 +194,13 @@ public final class EndingFilm {
     private static float marked = -1000;
 
     /** How far into the film, at which frame, and how much sound there was by then. */
-    private static void mark(float u) { MARKS.append(String.format(Locale.ROOT, "%.3f\t%d\t%d%n", u, filmed + 1, ArrivalFilm.heard())); }
+    private static void mark(float u) { MARKS.append(String.format(Locale.ROOT, "%.3f\t%d\t%d%n", u, filmed + 1, FilmRoll.heard())); }
 
     private static void end(Minecraft mc, float u) {
         done = true;
         mark(u);
-        ArrivalFilm.written();
-        try { Files.createDirectories(ArrivalFilm.folder()); Files.writeString(ArrivalFilm.folder().resolve("marks.txt"), MARKS); }
+        FilmRoll.written();
+        try { Files.createDirectories(FilmRoll.folder()); Files.writeString(FilmRoll.folder().resolve("marks.txt"), MARKS); }
         catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
         // (The run's own audit wants a photograph.)
         try (var shot = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

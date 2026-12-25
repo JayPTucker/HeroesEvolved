@@ -57,7 +57,7 @@ public final class FlareSkyRenderer {
     /** The horizon's fog warms with the sky (client/FlareClient.sky). */
     @SubscribeEvent
     public static void fog(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
-        if (!FlareClient.overhead() || event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        if (!FlareClient.overhead() && !com.jayptucker.heroesevolved.client.StrikeClient.on() || event.getCamera().getFluidInCamera() != FogType.NONE) return;
         float[] c = FlareClient.fog(event.getRed(), event.getGreen(), event.getBlue(), (float) event.getPartialTick());
         event.setRed(c[0]);
         event.setGreen(c[1]);
@@ -70,9 +70,9 @@ public final class FlareSkyRenderer {
         boolean pack = com.jayptucker.heroesevolved.client.effects.EffectShaders.pack();
         RenderLevelStageEvent.Stage stage = pack ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_SKY;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        // The new world is under the struck sun, countdown or none, and so are the fall into it and its title.
-        float progress = FlareClient.shown(partial);
-        if (event.getStage() != stage || mc.level == null || progress < 0
+        // The new world is under the struck sun from the day it is struck, countdown or none; and that day the light that does it is here too.
+        float progress = FlareClient.shown(partial), strike = com.jayptucker.heroesevolved.client.StrikeClient.t(partial);
+        if (event.getStage() != stage || mc.level == null || progress < 0 && !com.jayptucker.heroesevolved.flare.StrikeGeometry.flies(strike)
                 || event.getCamera().getFluidInCamera() != FogType.NONE) return;
         // Round again every hour: past that a float no longer holds a frame's share of a second.
         float seconds = (mc.level.getGameTime() % 72000 + partial) / 20F;
@@ -122,10 +122,22 @@ public final class FlareSkyRenderer {
             // Under a pack, light brighter than white: laid on at its plain colours it came out duller than the sky behind
             // it, a mustard cloth; brighter, the pack's own glow and grade make light of it.
             if (pack) RenderSystem.setShaderColor(PACK_LIGHT[0], PACK_LIGHT[1], PACK_LIGHT[2], 1);
-            wave(sun.last().pose(), progress, seconds, visible * (1 - thrown), level[1]);
+            wave(sun.last().pose(), progress, com.jayptucker.heroesevolved.client.StrikeClient.wave(partial), seconds, visible * (1 - thrown), level[1]);
             sun.popPose();
             RenderSystem.setShaderColor(1, 1, 1, 1);
-            sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, 1 - .82F * dark, FlareClient.scarred() ? 1 - thrown : 0);
+            boolean struck = FlareClient.scarred() || com.jayptucker.heroesevolved.client.StrikeClient.on();
+            // (Still whole, it is the game's own that is up there.)
+            if (progress >= 0) sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack, 1 - .82F * dark, struck ? (1 - thrown) * com.jayptucker.heroesevolved.client.StrikeClient.open(partial) : 0);
+            if (com.jayptucker.heroesevolved.flare.StrikeGeometry.flies(strike)) {
+                float[] in = StruckSun.wound(round);
+                float half = SUN_HALF * FlareGeometry.sunScale(progress);
+                sun.pushPose();
+                sun.mulPose(Axis.YP.rotation(-level[0]));
+                float c = Mth.cos(level[0]), s = Mth.sin(level[0]), x = in[0] * half, z = in[1] * half;
+                if (pack) RenderSystem.setShaderColor(PACK_LIGHT[2], PACK_LIGHT[2], PACK_LIGHT[2], 1);
+                StrikeSky.draw(sun.last().pose(), strike, x * c + z * s, z * c - x * s, level[1], visible, pack);
+                sun.popPose();
+            }
             RenderSystem.setShaderColor(1, 1, 1, 1);
         }
 
@@ -245,16 +257,17 @@ public final class FlareSkyRenderer {
      * gone as it hits (it has reached us). The same with a round or a square sun. {@code up} says which way the top of the sky
      * lies ({@link #level}); round the zenith the two ways are crossfaded, so the crest always stands toward it.
      */
-    private static void wave(Matrix4f m, float progress, float seconds, float visible, float up) {
-        if (progress < 0 || progress >= 1) return;
+    private static void wave(Matrix4f m, float progress, float grown, float seconds, float visible, float up) {
+        if (progress < 0 || progress >= 1 || grown <= .02F) return;
         float strength = (.55F + .45F * progress) * visible * Mth.clamp((1 - progress) / .012F, 0, 1);
         if (strength <= .01F) return;
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         Ink ink = (x, y, z, r, g, b, a) -> buf.addVertex(m, x, y, z).setColor(r, g, b, a);
         float plus = (1 + up) / 2;
-        if (plus > .01F) wave(ink, FlareGeometry.front(progress), seconds, strength * plus, 1);
-        if (plus < .99F) wave(ink, FlareGeometry.front(progress), seconds, strength * (1 - plus), -1);
+        float size = FlareGeometry.front(progress) * grown;
+        if (plus > .01F) wave(ink, size, seconds, strength * plus, 1);
+        if (plus < .99F) wave(ink, size, seconds, strength * (1 - plus), -1);
         BufferUploader.drawWithShader(buf.buildOrThrow());
     }
 
@@ -428,7 +441,7 @@ public final class FlareSkyRenderer {
 
     // ------------------------------------------------------------------
 
-    private static void additive() {
+    static void additive() {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
     }
 }

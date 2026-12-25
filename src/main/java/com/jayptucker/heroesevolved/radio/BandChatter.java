@@ -227,7 +227,7 @@ public final class BandChatter {
         // The new world's sky: harmless, everyone is told, until someone finds what Noonday kept; then little else (flare/FlareNews).
         if (com.jayptucker.heroesevolved.newworld.NewWorld.is(level))
             for (VillageMemory.Village v : standing) add(all, v, com.jayptucker.heroesevolved.flare.FlareNews.radio(level.getServer(), v.name(), r),
-                    3 + 2 * com.jayptucker.heroesevolved.flare.FlareNews.stage(level.getServer()).ordinal());
+                    com.jayptucker.heroesevolved.flare.FlareNews.weight(level.getServer()));
         for (VillageMemory.Village v : standing) {
             // Their own history, while it's fresh; and their neighbours' heroes.
             for (VillageMemory.Entry e : v.history()) {
