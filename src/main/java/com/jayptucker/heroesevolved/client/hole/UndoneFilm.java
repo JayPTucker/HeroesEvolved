@@ -262,6 +262,9 @@ public final class UndoneFilm {
         return p == null ? 0 : UndoneGeometry.burnt(cut.undone(), p, cut.ground(), UndoneGeometry.scene(u));
     }
 
+    /** How much of {@code e} was never there now, 0 to 1: only ever the one who came back ({@link Later}). */
+    public static float never(Entity e, float partial) { return e == later && later != null ? 1 - there(u(partial)) : 0; }
+
     /** Whether nothing of {@code e} is to be seen: he is inside the light, the fire has them, or they have left this whole time behind. */
     static boolean hidden(Entity e, float partial) {
         LastCutPayload cut = LastCutClient.cut();

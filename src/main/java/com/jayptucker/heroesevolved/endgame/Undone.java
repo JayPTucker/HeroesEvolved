@@ -119,7 +119,9 @@ final class Undone {
         for (float x = 1; x < air; x += .5F) {
             Vec3 at = UndoneGeometry.at(alone, p, him, UndoneGeometry.THROW + x);
             double low = x > air - 4 ? 1 : .3;
-            if (!level.hasChunkAt(net.minecraft.core.BlockPos.containing(at)) || !level.noCollision(new AABB(at.x - .4, at.y + low, at.z - .4, at.x + .4, at.y + 1.8, at.z + .4))) return null;
+            // (And room for the lens beside whoever goes the furthest.)
+            double wide = slide < 2 || x < 2 ? .4 : 2.4;
+            if (!level.hasChunkAt(net.minecraft.core.BlockPos.containing(at)) || !level.noCollision(new AABB(at.x - wide, at.y + low, at.z - wide, at.x + wide, at.y + 1.8, at.z + wide))) return null;
         }
         return new Vec3[]{land, rest};
     }

@@ -55,6 +55,8 @@ public final class BurntBodies {
 
     /** How far gone whoever is being drawn is: 0 nobody, 1 to the bone, 2 when there is nothing left (UndoneGeometry.burnt). */
     private static float drawing;
+    /** Not burning, but coming apart into their own light: whoever came back, once none of that ever happened (UndoneFilm.never). */
+    private static boolean golden;
 
     static boolean busy() { return drawing > 0; }
 
@@ -63,6 +65,7 @@ public final class BurntBodies {
         @Override public VertexConsumer getBuffer(RenderType type) {
             if (AgedSkin.ours(type) || type == RenderType.entityCutoutNoCull(BONES)) return inner.getBuffer(type);
             boolean held = type == Sheets.cutoutBlockSheet() || type == Sheets.solidBlockSheet() || type == Sheets.translucentCullBlockSheet() || type == Sheets.translucentItemSheet();
+            if (golden) return held && drawing < .4F ? inner.getBuffer(type) : AshBodies.NONE;
             float left = 1 - Mth.clamp(drawing * 2.2F, 0, 1);
             return held && drawing < .75F ? new Charred(inner.getBuffer(type), .06F + .94F * left) : AshBodies.NONE;
         }
@@ -81,22 +84,23 @@ public final class BurntBodies {
     public static void render(RenderLivingEvent.Pre<?, ?> event) {
         if (busy()) return;
         LivingEntity e = event.getEntity();
-        float burnt = UndoneFilm.burnt(e, event.getPartialTick());
+        float never = UndoneFilm.never(e, event.getPartialTick()), burnt = never > 0 ? never : UndoneFilm.burnt(e, event.getPartialTick());
         if (burnt <= 0) return;
         event.setCanceled(true);
         if (burnt >= 2) return;
         drawing = burnt;
+        golden = never > 0;
         try {
             float partial = event.getPartialTick();
             // In the light of it, more and more.
-            int light = event.getPackedLight(), lit = LightTexture.pack(Math.max(LightTexture.block(light), Math.round(15 * Math.min(1, burnt * 4))), LightTexture.sky(light));
+            int was = event.getPackedLight(), lit = LightTexture.pack(Math.max(LightTexture.block(was), Math.round(15 * Math.min(1, burnt * 4))), LightTexture.sky(was));
             ((LivingEntityRenderer) event.getRenderer()).render(e, Mth.rotLerp(partial, e.yRotO, e.getYRot()), partial, event.getPoseStack(), new Only(event.getMultiBufferSource()), lit);
-        } finally { drawing = 0; }
+        } finally { drawing = 0; golden = false; }
     }
 
     /** Its own skin, and the bones in it (from {@link AgeLayer}, on every body there is). */
     static void body(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (model instanceof HumanoidModel<?> body && drawing > .22F) bones(body, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)));
+        if (!golden && model instanceof HumanoidModel<?> body && drawing > .22F) bones(body, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(BONES)));
         worn(e, model, texture, pose, buffers, light, false);
     }
 
@@ -152,6 +156,8 @@ public final class BurntBodies {
 
     private static final int CHAR = 0x17110F, CHAR_L = 0x2E2420, SCORCH = 0x6B3A1E, EMBER = 0xE8420C, HEAT = 0xFFA23A, WHITE_HOT = 0xFFF1CF;
 
+    private static final int GOLD = 0xFFC44A, PALE = 0xFFF0B8;
+
     private static void paint(Paint p, float burnt) {
         NativeImage to = p.texture.getPixels();
         if (to == null) return;
@@ -159,6 +165,13 @@ public final class BurntBodies {
         for (int i = 0; i < map.w * map.h; i++) {
             int base = p.base[i], px = 0;
             if (map.place[i] >= 0 && base >>> 24 > 25) {
+                if (golden) {
+                    // From the feet up, a pixel at a time, each of them gold as it goes.
+                    float left = .1F + .74F * Mth.clamp((map.y[i] - map.foot) / map.tall, 0, 1) + .16F * map.h1[i] - burnt;
+                    if (left > 0) px = Ageing.abgr(left < .035F ? PALE : left < .13F ? Ageing.mix(GOLD, base & 0xFFFFFF, (left - .035F) / .095F) : base & 0xFFFFFF, 255);
+                    to.setPixelRGBA(i % map.w, i / map.w, px);
+                    continue;
+                }
                 // The side of it that faces the fire goes first (they are turned to it), in patches, from their edges in.
                 float side = Mth.clamp(.5F + .5F * map.z[i] / Math.max(.05F, map.deep), 0, 1), order = .34F * side + .48F * map.mottle[i] + .18F * map.h1[i];
                 float x = burnt * 1.62F - order * .95F;

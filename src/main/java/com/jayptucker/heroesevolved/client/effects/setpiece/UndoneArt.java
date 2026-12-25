@@ -30,8 +30,8 @@ final class UndoneArt {
     private UndoneArt() {}
 
     private static final Vec3 SKY = new Vec3(0, 1, 0);
-    private static final float[] ASH = Canvas.rgb(0xCFC79A), CHIP = Canvas.rgb(0xDBD79C), SOOT = Canvas.rgb(0x3A2C26), DUST = Canvas.rgb(0xB79A72),
-            EMBER = Canvas.rgb(0xFF4A0C), HEAT = Canvas.rgb(0xFF9330), WHITE_HOT = Canvas.rgb(0xFFF2D2), HIDE = Canvas.rgb(0x2A2230);
+    private static final float[] ASH = Canvas.rgb(0xCFC79A), CHIP = Canvas.rgb(0xDBD79C), DUST = Canvas.rgb(0xB79A72),
+            BLACK = Canvas.rgb(0x1C1614), EMBER = Canvas.rgb(0xFF4A0C), HEAT = Canvas.rgb(0xFF9330), WHITE_HOT = Canvas.rgb(0xFFF2D2), HIDE = Canvas.rgb(0x2A2230);
 
     /** Every pass, {@code u} on the film's own clock. */
     static void draw(Canvas c, LastCutPayload cut, float u, float comfort) {
@@ -45,7 +45,8 @@ final class UndoneArt {
         if (!again && s > THROW - 5) thrown(c, scene, him, s, comfort);
         if (!again && s > GLOW - 2 && s < BLAST + 6) burning(c, him, s, comfort);
         if (!again && s >= WAVE && s < BLAST + 10) for (int i = 0; i < WAVES; i++) wave(c, him, UndoneGeometry.wave(i, s), i, comfort);
-        if (!again && s > BLAST) blast(c, him, s, far, way(scene, him, cut.facing()), comfort);
+        if (!again && s > GLOW) reached(c, scene, him, s, far, way(scene, him, cut.facing()));
+        if (!again && s > BLAST) blast(c, him, s, far, scene.witness().rest().y, way(scene, him, cut.facing()), comfort);
         time(c, cut, u, comfort);
     }
 
@@ -158,7 +159,7 @@ final class UndoneArt {
             way = way.horizontalDistanceSqr() < .01 ? LastCutGeometry.facing(him, p.land(), SKY) : way.normalize();
             float hard = one ? 1.5F : .8F;
             InheritanceArt.dust(c, p.land(), .2F, 1.7F * hard, since, 26, one ? 14 : 8, .45F * hard, .5F, ASH, p.who() + 11);
-            InheritanceArt.chips(c, p.land().add(0, .1, 0), way.add(0, .8, 0), since, 26, one ? 18 : 6, .3F * hard, .09F * hard, CHIP, p.who() + 17);
+            bits(c, p.land().add(0, .1, 0), way.add(0, .8, 0), since, one ? 18 : 6, .3F * hard, .09F * hard, p.who() + 17);
             // Off the ground again and again, and all the way along it.
             int puffs = one ? 13 : 4;
             for (int i = 1; i <= puffs; i++) {
@@ -167,6 +168,16 @@ final class UndoneArt {
                 Vec3 on = p.land().lerp(p.rest(), 1 - Math.pow(1 - at / roll, 2.1));
                 InheritanceArt.dust(c, on, .15F, (one ? 1.3F : .8F) * (1 - .5F * at / roll), old, 20, 5, .34F * hard, .42F, ASH, p.who() + 40 + i);
             }
+        }
+    }
+
+    /** Bits of the ground, thrown up and down again. */
+    private static void bits(Canvas c, Vec3 at, Vec3 way, float t, int n, float fast, float size, int seed) {
+        if (!c.solid() || t >= 26) return;
+        for (int i = 0; i < n; i++) {
+            Vec3 v = way.normalize().add(1.2 * (hash(seed, i * 5) - .5), .9 * hash(seed, i * 5 + 1), 1.2 * (hash(seed, i * 5 + 2) - .5)).scale(fast * (.5 + .8 * hash(seed, i * 5 + 3)));
+            float s = size * (.6F + .9F * hash(seed, i * 5 + 4)) * (1 - smooth(16, 26, t)), spin = t * (.25F + .35F * hash(seed, i));
+            c.box(at.add(v.x * t, Math.max(-.05, v.y * t - .022 * t * t), v.z * t), s, s * .5F, s * .8F, spin, spin * 1.3F, spin * .4F, CHIP, 1);
         }
     }
 
@@ -206,8 +217,8 @@ final class UndoneArt {
 
     /** One of them, {@code r} out: a shell of it, its bright foot on the ground, and the ground's own dust thrown up by it. */
     private static void wave(Canvas c, Vec3 him, float r, int i, float comfort) {
-        if (r < 0 || r > 92) return;
-        float thin = (1 - smooth(34, 92, r)) * (.65F + .1F * i), high = Math.min(r * .8F, 7 + r * .12F);
+        if (r < 0 || r > 104) return;
+        float thin = (1 - .62F * smooth(34, 70, r)) * (1 - smooth(82, 104, r)) * (.65F + .1F * i), high = Math.min(r * .8F, 7 + r * .12F);
         if (c.glow()) {
             c.shell(him.add(0, .1, 0), r, high, r, HALF_PI, HEAT, .34F * thin * comfort, .06F, Canvas.PLAIN, 0);
             Radiance.hoop(c, him.add(0, .3, 0), SKY, r, .55F + .02F * r, 0, TWO_PI, WHITE_HOT, thin, .55F, .9F, .2F + i * .17F);
@@ -229,22 +240,23 @@ final class UndoneArt {
     // ------------------------------------------------------------------ the whole of it
 
     /** Going up over everyone's heads: how high the middle of it is and how far across half of it is, {@code x} ticks after he goes. */
-    private static float rises(float x) { return 7 + 36 * (1 - (float) Math.exp(-x / 26)) + .16F * x; }
-    private static float swells(float x) { return 24 * (1 - (float) Math.exp(-x / 13)) + .1F * x; }
+    private static float rises(float x) { return 9 + 60 * (1 - (float) Math.exp(-x / 26)) + .12F * x; }
+    private static float swells(float x) { return 40 * (1 - (float) Math.exp(-x / 13)) + .1F * x; }
 
-    private static void blast(Canvas c, Vec3 him, float s, double far, Vec3 out, float comfort) {
+    private static void blast(Canvas c, Vec3 him, float s, double far, double low, Vec3 out, float comfort) {
         float x = s - BLAST, r = front(s, far);
-        dome(c, him, r, x, out, far);
-        cap(c, him, r, x);
+        Vec3 looks = new Vec3(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector());
+        dome(c, him, r, x, out, far, him.y - low, looks);
+        cap(c, him, r, x, looks);
         float y = rises(x), wide = swells(x);
         if (c.glow()) {
             // The light it all stands in.
-            Radiance.glow(c, him.add(0, y, 0), wide * 3.2F, HEAT, .55F * comfort, .3F, .3F, .4F);
+            Radiance.glow(c, him.add(0, y, 0), wide * 3.4F, HEAT, .8F * comfort, .25F, .25F, .4F);
             Radiance.hoop(c, him.add(0, .35, 0), SKY, r + .25F, .5F + .012F * r, 0, TWO_PI, WHITE_HOT, 1, .8F, 1, .2F);
             Radiance.hoop(c, him.add(0, 1.1, 0), SKY, r + .1F, 1.5F + .02F * r, 0, TWO_PI, HEAT, .7F * comfort, .9F, .8F, .7F);
             // The air shoved out ahead of it, up and away over the island.
-            float w = 5 + x * 1.5F, gone = 1 - smooth(20, 74, x);
-            if (gone > 0) c.shell(him.add(0, y * .4, 0), w, w, w, PI, WHITE_HOT, .16F * gone * comfort, .04F, Canvas.PLAIN, 0);
+            float w = 5 + x * 1.9F, gone = 1 - smooth(12, 60, x);
+            if (gone > 0) c.shell(him.add(0, y * .4, 0), w, w, w, PI, WHITE_HOT, .13F * gone * comfort, .02F, Canvas.PLAIN, 0, 40, 96);
             // Its embers, ahead of it.
             for (int i = 0; i < 90; i++) {
                 float a = atan(out) + (hash(801, i) - .5F) * (i < 60 ? 28 / Math.max(5, r) : TWO_PI), lead = .4F + 3.4F * hash(802, i) * hash(803, i), up = .2F + 4.5F * hash(804, i) * hash(805, i);
@@ -254,69 +266,162 @@ final class UndoneArt {
             }
         }
         Radiance.lamp(c, him.add(0, Math.min(y, 9 + r * .3F), 0), 26 + 1.1F * r, WHITE_HOT, 3.2F, false, 0, .4F);
+        // All of the island, from over it.
+        Radiance.lamp(c, him.add(0, y * .8F, 0), 40 + 2.4F * wide, HEAT, 1.7F * smooth(0, 10, x), false, 0, .2F);
         // On whoever it is about to have.
         Radiance.lamp(c, him.add(out.scale(Math.max(1, r - 1))).add(0, 2.4, 0), 15, HEAT, 2.6F, true, 0, .7F);
     }
     private static float atan(Vec3 way) { return (float) Math.atan2(way.x, way.z); }
 
-    /** Along the ground: billows of fire on a dome, burning at the foot of it and in its hollows, smoke where it has burnt out. */
-    private static void dome(Canvas c, Vec3 him, float r, float x, Vec3 out, double far) {
+    /** Whether a billow of it is worth drawing: not round the lens, nor behind it. */
+    private static boolean seen(Canvas c, Vec3 at, float size, Vec3 looks) {
+        Vec3 from = at.subtract(c.camera());
+        double far = from.length();
+        return far > size * 1.25 && (far < size * 2.5 || from.dot(looks) > far * .3 - size);
+    }
+
+    /** The largest a billow of the wall gets, and how far to either side of the way it is going there are any. */
+    private static final float BILLOW = 5, SIDES = 66;
+
+    /** Along the ground: a wall of fire on a dome, billow over billow, burning at the foot of it and in its hollows, soot where it has burnt out. */
+    private static void dome(Canvas c, Vec3 him, float r, float x, Vec3 out, double far, double falls, Vec3 looks) {
         if (!c.solid()) return;
+        // (The island falls away toward its edge, and it keeps to the ground.)
+        him = him.subtract(0, falls * smooth(.3F, .9F, (float) (r / far)), 0);
         // (A ball at first; then the ground has it, and it spreads out wider than it is high.)
-        float high = r < 9 ? r : 9 + (r - 9) * .3F;
-        int[] round = {34, 28, 20, 11, 1};
-        float[] lift = {.05F, .34F, .66F, 1.02F, HALF_PI}, over = {0, .1F, .5F, .2F, 0};
-        for (int row = 0; row < round.length; row++) for (int i = 0; i < round[row]; i++) {
-            int id = row * 40 + i;
-            float a = (i + over[row] + .5F * hash(821, id)) * TWO_PI / round[row], up = lift[row], boil = .06F * sin(x * .045F + id * 2.1F), size = r * (.185F + .06F * hash(822, id)) * (row == 0 ? .85F : 1.1F);
-            float reach = (r - size * .8F) * cos(up) * (1 + boil);
-            Vec3 at = him.add(sin(a) * reach, sin(up) * high * .92 + (row == 0 ? size * .15 : 0), cos(a) * reach);
-            if (at.distanceToSqr(c.camera()) < size * size * 1.4) continue;
-            float hot = clamp((row == 0 ? 1.0F : row == 1 ? .78F : .55F) + .3F * (hash(823, id) - .5F) - .0022F * x, .12F, 1);
-            c.cloud(at, size, size * .9F, size, id, x * .006F * (i % 2 == 0 ? 1 : -1) + id, 1, fire(c, hot));
+        float high = r < 9 ? r : 9 + (r - 9) * .3F, mid = atan(out);
+        float size = Math.min(BILLOW, r * .21F), apart = size * 1.16F, slack = size * 1.12F;
+        for (int row = 0; ; row++) {
+            float y = size * (.42F + .92F * row), left = smooth(0, size, high - y + size * .5F);
+            if (left <= 0) break;
+            float round = Math.max(0, r - slack) * sqrt(Math.max(0, 1 - y * y / ((high + size) * (high + size))));
+            int n = (int) (Math.min(PI * Math.max(round, .01F), SIDES) / apart);
+            for (int i = -n; i <= n; i++) {
+                int id = 5000 + row * 400 + i;
+                float a = mid + (i + (row % 2) * .5F + .4F * (hash(821, id) - .5F)) * apart / Math.max(round, .2F), boil = .22F * size * sin(x * .045F + id * 2.1F);
+                float big = size * (.86F + .3F * hash(822, id)) * left;
+                Vec3 at = him.add(sin(a) * (round + boil), y, cos(a) * (round + boil));
+                if (!seen(c, at, big, looks)) continue;
+                float hot = clamp(1.02F - .3F * y / high - .0012F * x + .3F * (hash(823, id) - .5F), .2F, 1);
+                c.cloud(at, big, big * .92F, big, id, x * .006F * (id % 2 == 0 ? 1 : -1) + id, 1, fire(hot, x, 1.6F / Math.max(1, size)));
+            }
         }
         // Close to, it is made of far more than that: before the lens and whoever it is coming for, in the size a body can be measured by.
         if (r < 6) return;
         float grown = smooth(6, 12, r), across = 1.7F;
         Vec3 side = SKY.cross(out), lens = c.camera().subtract(him);
-        double looks = lens.dot(side), ahead = lens.dot(out);
         // (By where the lens is round it, for the ones it has first; and by the way they were thrown, for the one it stops short of.)
-        double angle = r > far * .4 ? 0 : Math.atan2(looks, ahead);
+        double angle = r > far * .4 ? 0 : Math.atan2(lens.dot(side), lens.dot(out));
         int step = Math.round((float) (angle * r / across));
-        for (int row = 0; row < 5; row++) for (int i = -11; i <= 11; i++) {
-            int id = i + step + 400 + row * 37;
-            float a = atan(out) + (i + step + (row % 2) * .5F + .4F * (hash(831, id) - .5F)) * across / r, size = (.85F + .7F * hash(832, id)) * grown * (1 + .16F * row);
-            float back = r - size * .75F - row * row * .17F + .22F * sin(x * .05F + id), y = .35F + row * 1.35F + .3F * hash(833, id);
-            if (y > high * .8F) continue;
+        for (int row = 0; row < 9; row++) for (int i = -14; i <= 14; i++) {
+            int id = i + step + 400 + row * 137;
+            float y = .3F + row * 1.22F + .05F * row * row + .3F * hash(833, id);
+            if (y > high * .85F) continue;
+            float a = mid + (i + step + (row % 2) * .5F + .4F * (hash(831, id) - .5F)) * across / r, big = (.8F + .65F * hash(832, id)) * grown * (1 + .1F * row);
+            float back = (r - big) * sqrt(Math.max(0, 1 - y * y / (high * high))) + .22F * sin(x * .05F + id);
             Vec3 at = him.add(sin(a) * back, y, cos(a) * back);
-            if (at.distanceToSqr(c.camera()) < size * size * 1.6) continue;
-            c.cloud(at, size, size * .92F, size, id, x * .009F * (id % 2 == 0 ? 1 : -1) + id, 1, fire(c, clamp(1.02F - .13F * row + .35F * (hash(834, id) - .5F), .2F, 1)));
+            if (!seen(c, at, big, looks)) continue;
+            c.cloud(at, big, big * .92F, big, id, x * .009F * (id % 2 == 0 ? 1 : -1) + id, 1, fire(clamp(1.04F - .07F * row + .4F * (hash(834, id) - .5F), .22F, 1), x, 1.5F));
         }
     }
 
     /** The rest of it, over all of that: a ball of fire going up on its own stalk, and rolling over. */
-    private static void cap(Canvas c, Vec3 him, float r, float x) {
+    private static void cap(Canvas c, Vec3 him, float r, float x, Vec3 looks) {
         if (!c.solid()) return;
         float y = rises(x), wide = swells(x), turns = smooth(18, 100, x);
-        int n = 34;
+        int n = 72;
         for (int i = 0; i < n; i++) {
-            float k = (i + .5F) / n, phi = (float) Math.acos(1 - 2 * k), theta = i * 2.39996F, ring = i * TWO_PI / n, roll = hash(841, i) * TWO_PI - x * .02F;
-            float major = wide * .72F, minor = wide * .4F, rr = major + minor * .8F * cos(roll);
-            Vec3 ball = new Vec3(sin(phi) * cos(theta), cos(phi) * .85, sin(phi) * sin(theta)).scale(wide * .62), torus = new Vec3(cos(ring) * rr, minor * .75F * sin(roll), sin(ring) * rr);
-            float size = wide * lerp(turns, .44F, .36F) * (.85F + .3F * hash(842, i)), hot = clamp(1 - .0035F * x - turns * .3F * (.5F + .5F * cos(roll)) + .2F * (hash(843, i) - .5F), .1F, 1);
-            c.cloud(him.add(0, y, 0).add(ball.lerp(torus, turns)), size, size * .9F, size, 200 + i, x * .004F + i, 1, fire(c, hot));
+            float k = (i + .5F) / n, phi = (float) Math.acos(1 - 2 * k), theta = i * 2.39996F, ring = i * TWO_PI * .618034F, roll = hash(841, i) * TWO_PI - x * .02F;
+            float major = wide * .74F, minor = wide * .4F, rr = major + minor * .8F * cos(roll);
+            Vec3 ball = new Vec3(sin(phi) * cos(theta), cos(phi) * .85, sin(phi) * sin(theta)).scale(wide * .7), torus = new Vec3(cos(ring) * rr, minor * .8F * sin(roll), sin(ring) * rr);
+            float size = wide * (.27F + .1F * hash(842, i));
+            Vec3 at = him.add(0, y, 0).add(ball.lerp(torus, turns));
+            if (!seen(c, at, size, looks)) continue;
+            // (Under it, and where it rolls in on itself, it still burns.)
+            float hot = clamp(.98F - .0028F * x - .3F * turns * (.5F + .5F * (float) (at.y - him.y - y) / Math.max(1, minor)) + .24F * (hash(843, i) - .5F), .16F, 1);
+            c.cloud(at, size, size * .9F, size, 200 + i, x * .004F + i, 1, fire(hot, x, .2F));
         }
-        // The stalk, out of the dome.
-        float top = y - wide * .3F, foot = (r < 9 ? r : 9 + (r - 9) * .3F) * .8F;
-        if (top > foot) for (int i = 0; i < 12; i++) {
-            float k = (i + .5F) / 12, size = (2.4F + .16F * wide) * (1.35F - .6F * sin(k * PI)) * smooth(0, 6, x);
-            Vec3 at = him.add(1.1 * sin(i * 1.9F + x * .02F), lerp(k, foot, top), 1.1 * cos(i * 2.3F + x * .017F));
-            c.cloud(at, size, size * 1.4F, size, 260 + i, x * .012F * (i % 2 == 0 ? 1 : -1), 1, fire(c, clamp(.82F - .002F * x + .25F * (hash(844, i) - .5F), .1F, 1)));
+        // The stalk, out of the dome (and no wider there than it).
+        float foot = (r < 9 ? r : 9 + (r - 9) * .3F) * .55F, top = y - wide * .25F;
+        if (top > foot) for (int i = 0; i < 22; i++) {
+            float k = i / 21F, thick = 2 + .15F * wide, size = lerp(smooth(0, .3F, k), Math.min(thick, r * .9F), thick * (1.05F + .35F * k * k));
+            Vec3 at = him.add(.3 * size * sin(i * 1.9F + x * .02F), lerp(k, foot, top), .3 * size * cos(i * 2.3F + x * .017F));
+            if (seen(c, at, size, looks)) c.cloud(at, size, size * 1.15F, size, 260 + i, x * .012F * (i % 2 == 0 ? 1 : -1), 1, fire(clamp(.9F - .25F * k - .002F * x + .3F * (hash(844, i) - .5F), .14F, 1), x, .5F));
         }
     }
 
-    /** Fire that has soot in it: by its own heat, white where it is deepest in and dark at its edges. */
-    private static CloudMesh.Shade fire(Canvas c, float hot) { return Shades.smoke(c, SOOT, hot); }
+    /**
+     * Fire with soot in it, lit by nothing but itself: {@code hot} (0 to 1) is how much of it still burns, and what does shows
+     * through what doesn't in seams and hollows, {@code fine} of them to a block, that crawl as it turns over.
+     */
+    private static CloudMesh.Shade fire(float hot, float x, float fine) {
+        float f = fine * 1.9F, g = fine * 4.3F, up = x * .035F;
+        return (nx, ny, nz, bump, wx, wy, wz, rgb) -> {
+            float n = sin(wx * f + 1.7F * sin(wz * f * .7F)) * sin((wy - up) * f * 1.1F + 1.3F * sin(wx * f * .6F)) * sin(wz * f + 1.5F * sin(wy * f * .8F)), m = sin(wx * g + wy * g * .7F) * sin(wz * g - wy * g * .6F + up);
+            float h = clamp(hot * (.74F + .34F * Math.max(0, -ny) + bump * 1.5F) + (.34F * n + .13F * m) * (1.15F - .5F * hot), 0, 1);
+            // Black, deep red, orange, gold, white.
+            if (h < .3F) mix(rgb, h / .3F, .055F, .035F, .035F, .42F, .075F, .015F);
+            else if (h < .52F) mix(rgb, (h - .3F) / .22F, .42F, .075F, .015F, 1, .33F, .045F);
+            else if (h < .76F) mix(rgb, (h - .52F) / .24F, 1, .33F, .045F, 1, .72F, .24F);
+            else mix(rgb, (h - .76F) / .24F, 1, .72F, .24F, 1, .97F, .84F);
+        };
+    }
+    private static void mix(float[] rgb, float k, float r0, float g0, float b0, float r1, float g1, float b1) {
+        rgb[0] = r0 + (r1 - r0) * k; rgb[1] = g0 + (g1 - g0) * k; rgb[2] = b0 + (b1 - b0) * k;
+    }
+
+    // ------------------------------------------------------------------ on them
+
+    /** What there is of it where the one who watches is, all the way out there: its light on them and what the wind of it brings; and what comes off everyone it has. */
+    private static void reached(Canvas c, Scene scene, Vec3 him, float s, double far, Vec3 out) {
+        Vec3 rest = scene.witness().rest(), lamp = rest.subtract(out.scale(8)).add(0, 4.5, 0);
+        float x = s - BLAST, pass = 0;
+        for (int i = 0; i < WAVES; i++) { float w = UndoneGeometry.wave(i, s); if (w > 0) pass = Math.max(pass, 1 - Math.min(1, Math.abs(w - (float) far) / 9)); }
+        float light = x < 0 ? .75F * glow(s) + 1.1F * pass : 1.5F + 1.7F * smooth(0, 5, x) * (1 - smooth(5, 30, x)) + 1.6F * smooth(40, STOP - BLAST, x);
+        Radiance.lamp(c, lamp, 21, x < 0 ? HEAT : WHITE_HOT, light, true, 0, .8F);
+        // Ash and sparks going by them, with it.
+        float blown = moved(s) - WAVE;
+        if (blown > 0 && (c.solid() || c.glow())) {
+            Vec3 side = SKY.cross(out);
+            float on = smooth(0, 40, blown);
+            for (int i = 0; i < 70; i++) {
+                float fast = .28F + .5F * hash(852, i), along = positiveModulo(blown * fast + 17 * hash(851, i), 17) - 11, fade = smooth(-11, -7, along) * (1 - smooth(3, 6, along)) * on;
+                double wide = 7 * (hash(853, i) - .5) + .3 * Math.sin(blown * .1 + i), up = .15 + 3.2 * hash(854, i) + .2 * Math.sin(blown * .13 + 2 * i);
+                Vec3 at = rest.add(out.scale(along)).add(side.scale(wide)).add(0, up, 0);
+                if (i % 3 == 0) {
+                    if (c.solid()) { float size = (.02F + .035F * hash(855, i)) * fade; c.box(at, size, size * .5F, size, blown * .2F + i, blown * .13F, i, CHIP, 1); }
+                } else if (c.glow()) {
+                    float size = (.012F + .022F * hash(856, i)) * fade;
+                    c.ribbon(new Vec3[]{at.subtract(out.scale(.12 + .5 * fast)), at}, new float[]{0, size}, i % 2 == 0 ? HEAT : EMBER, new float[]{0, .95F * fade});
+                }
+            }
+        }
+        // Everyone else, going to ash: off the side of them away from it, as each bit of them goes.
+        if (x > 0) for (Part p : scene.parts()) if (p != scene.witness() && burnt(scene, p, him, s) > .05F) ashes(c, scene, p, him, s);
+    }
+
+    private static void ashes(Canvas c, Scene scene, Part p, Vec3 him, float s) {
+        if (!c.solid() && !c.glow()) return;
+        Vec3 way = LastCutGeometry.facing(him, p.rest(), SKY), side = SKY.cross(way);
+        // How far gone they were, going back from now, a tick and a half of the scene at a time.
+        float[] was = new float[30];
+        for (int k = 0; k < was.length; k++) was[k] = burnt(scene, p, him, s - 1.5F * k);
+        for (int i = 0; i < 110; i++) {
+            // (Off the skin first, and then off the bones.)
+            float at = i < 80 ? .12F + .85F * hash(861 + p.who(), i) : 1 + .95F * hash(861 + p.who(), i);
+            if (was[0] < at || was[was.length - 1] >= at) continue;
+            int k = 0;
+            while (was[k + 1] >= at) k++;
+            float age = 1.5F * (k + (was[k] - at) / Math.max(1e-4F, was[k] - was[k + 1])), life = age / 42, h = .15F + 1.65F * hash(862 + p.who(), i);
+            if (life >= 1) continue;
+            Vec3 on = p.rest().add(side.scale((hash(863 + p.who(), i) - .5) * (h > .75 && h < 1.4 ? .9 : .45))).add(0, h, 0);
+            Vec3 now = on.add(way.scale(.1 + age * (.022 + .03 * hash(864, i)))).add(0, .25 * Math.sin(life * 3 + i) * life + .4 * life * hash(865, i), 0).add(side.scale(.22 * Math.sin(age * .12 + i) * life));
+            float size = (.028F + .045F * hash(866, i)) * (1 - life * life);
+            boolean lit = age < 9 + 9 * hash(867, i);
+            if (c.solid()) c.box(now, size, size * .45F, size, age * .11F + i, age * .07F, i * 1.7F, lit ? EMBER : BLACK, 1);
+            else if (lit && i % 2 == 0) c.glow(now, size * 3, HEAT, .6F * (1 - age / 18));
+        }
+    }
 
     // ------------------------------------------------------------------ theirs
 
@@ -326,9 +431,9 @@ final class UndoneArt {
         Vec3 him = cut.ground(), rest = scene.witness().rest();
         // It stops: a ring of it out of their two hands, over the face of the fire.
         float stopped = u - STOP;
-        if (stopped > -2 && stopped < REWIND - STOP + 6) {
+        if (stopped > -2 && stopped < 28) {
             Vec3 back = LastCutGeometry.facing(rest, him, cut.facing().reverse()), hands = rest.add(back.scale(.75)).add(0, 1.35, 0);
-            float open = 1 - (float) Math.pow(1 - clamp((stopped + 2) / 10, 0, 1), 3), fade = 1 - smooth(REWIND - STOP - 4, REWIND - STOP + 4, stopped), shown = (.35F + .65F * (1 - smooth(4, 26, stopped))) * fade;
+            float open = 1 - (float) Math.pow(1 - clamp((stopped + 2) / 10, 0, 1), 3), shown = 1 - smooth(4, 13, stopped);
             face(c, hands.add(back.scale(.5)), back, 2.3F * open, 0, shown * comfort);
             if (stopped < 14) Radiance.glow(c, hands, 1.6F, LastCutArt.GOLD, (1 - stopped / 14) * comfort, .7F, .4F, .3F);
             if (c.glow() && stopped < 26) c.ring(rest.add(0, .06, 0), SKY, .4F + 9 * smooth(0, 26, stopped), .1F, 0, TWO_PI, LastCutArt.GOLD, .8F * (1 - stopped / 26));
@@ -338,11 +443,11 @@ final class UndoneArt {
             float k = clamp((u - REWIND) / (RETURN - REWIND), 0, 1), fade = smooth(REWIND - 4, REWIND + 5, u) * (1 - smooth(RETURN - 4, RETURN + 6, u)), radius = lerp(k * k * (3 - 2 * k), (float) far(scene, him) * .8F, 7);
             if (c.glow()) {
                 Vec3 floor = him.add(0, .25, 0);
-                c.ring(floor, SKY, radius, .014F * radius, 0, TWO_PI, LastCutArt.GOLD, .95F * fade);
+                c.ring(floor, SKY, radius, .008F * radius, 0, TWO_PI, LastCutArt.GOLD, .95F * fade);
                 c.ring(floor, SKY, radius * .86F, .006F * radius, 0, TWO_PI, LastCutArt.AMBER, .8F * fade);
-                for (int i = 0; i < 12; i++) c.spoke(floor, SKY, i * TWO_PI / 12, radius * .88F, radius * .98F, (i % 3 == 0 ? .016F : .008F) * radius, LastCutArt.PALE, .9F * fade);
-                c.spoke(floor, SKY, -k * TWO_PI * 5, .5F, radius * .8F, .008F * radius, LastCutArt.PALE, fade);
-                c.spoke(floor, SKY, -k * TWO_PI * .42F, .5F, radius * .55F, .013F * radius, LastCutArt.GOLD, fade);
+                for (int i = 0; i < 12; i++) c.spoke(floor, SKY, i * TWO_PI / 12, radius * .88F, radius * .98F, (i % 3 == 0 ? .008F : .004F) * radius, LastCutArt.PALE, .9F * fade);
+                c.spoke(floor, SKY, -k * TWO_PI * 5, .5F, radius * .8F, .004F * radius, LastCutArt.PALE, fade);
+                c.spoke(floor, SKY, -k * TWO_PI * .42F, .5F, radius * .55F, .006F * radius, LastCutArt.GOLD, fade);
             }
         }
         // The cut they go by; and the one they come by.

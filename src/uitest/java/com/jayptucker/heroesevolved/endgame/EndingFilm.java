@@ -41,7 +41,7 @@ import java.util.function.Consumer;
 /**
  * Sylar's end from the blow that brings him down to the last of his strength, filmed in the real game (endgame/UndoneGeometry,
  * then endgame/LastCutGeometry), on the film's own clock as {@link ArrivalFilm} is. Beats are named on the opening's own
- * clock, {@code u}: 0 is where it begins, 704 where the last cut's begins.
+ * clock, {@code u}: 0 is where it begins, UndoneGeometry.LEAD (728) where the last cut's begins.
  *
  * <p>Run: {@code ./gradlew runClient --init-script tools/ending-film.init.gradle}. {@code -Pat=64,110,330} takes only those moments
  * (named by {@code u}), {@code -Pfrom=0 -Pto=900} every frame between, {@code -Pfps=30}. {@code -Pfriends=3} is how many others there are
