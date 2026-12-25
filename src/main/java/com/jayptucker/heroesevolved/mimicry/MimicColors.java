@@ -15,6 +15,7 @@ public final class MimicColors {
             "shade",
             "overgrowth",
             "entropy",
+            "duplication",
             "mirage");
     private static final int[] COLORS = {0xB1E9FA, 0xF6F4EC, 0x60B5FF, 0xBC86F5, 0xA070FF, 0xBFEFFF, 0xFF781C,
             0xE5CB78, 0xFFBE45, 0xFFD89B, 0xFF8A2A, 0x9CC8FF, 0x9FE3D6, 0xE8C27A, 0xE7B771, 0x9A7CFF, 0x46BDFF, 0x8FCFC6, 0x3CC2D6, 0xE0263A, 0xB0305A, 0x4CFFA0, 0xFFD36B, 0xC9B4FF, 0xFF33A8,
@@ -22,6 +23,7 @@ public final class MimicColors {
             0x4C63C4,
             0x86B04C,
             0x93B49A,
+            0xE4F23A,
             0xF0956E};
 
     private MimicColors() {}

@@ -334,6 +334,15 @@ act("mirage_false_front", "mirage", 2, "quick", "a wall believers go round and c
 act("mirage_turncoat", "mirage", 3, "quick", "a foe's friends set on it for 6 s; held, a brawl (2 a second). Also a shimmer", fixed=16, cd=3, drain=2)
 act("mirage_tall_tale", "mirage", 4, "heavy", "a giant foes run from; true, a stamp of 6 a step, off their feet. Held, it walks (2.8 a second). Also a shimmer", dmg=6 * 2 * .6, n=3, cd=5, drain=2.8, fixed=20)
 
+# --- Duplication (2.0, December 2026). A body costs hearts, not stamina, and stays until it is struck out or folded home, so
+# Step Out is cheap. All Together is worth more with more of them, and every one of them is a body that can be hit; it is
+# priced as three landing it together (1 + .5 + .5 of a blow).
+act("duplication_step_out", "duplication", 1, "basic", "another body, for a share of their hearts; held, sent to a foe, a friend, a lever or a spot", fixed=8, cd=.5)
+act("duplication_all_together", "duplication", 1, "basic", "7 from everyone in reach as one blow (priced as three: x2); held, the foe is up over their heads (6 a second)", dmg=7, cd=1.5, drain=6)
+act("duplication_change_places", "duplication", 2, "quick", "they are another of them, nothing moves; held, that one's eyes (1 a second)", fixed=8, cd=1, drain=1)
+act("duplication_fold_in", "duplication", 3, "quick", "everyone home through what is between (5 each way), and what they took goes into the next blow", fixed=12, cd=1.5)
+act("duplication_scatter", "duplication", 4, "heavy", "7 to everyone within 5 (held, 9), knocked down; that one's hearts are spent, and each foe gives one back", fixed=24, cd=6)
+
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
                 "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
@@ -342,6 +351,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "shade",
                 "overgrowth",
                 "entropy",
+                "duplication",
                 "mirage"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
@@ -808,6 +818,16 @@ reviewed("entropy_taken_apart", "entropy/TakenApart#tick", "2 as the palm lands,
          note="Only what the foe tries breaks: one that stands quite still loses nothing.")
 reviewed("entropy_handful", "entropy/Handful#sink,close", "3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers", 0, 5 + 26 * .9, n=3, factor=.5,
          note="Telegraphed for 1.7 s as it fills; between the fingers is safe.")
+# Duplication (2.0). Base damage, before NewPowers.grown.
+reviewed("duplication_chain_reaction", "duplication/ChainReaction#sweep", "2.7+.55*tier to whoever the line of seven meets, again 0.55 s later at the soonest: two and a half turns, faster as it goes", 0, 3 * 5.45, n=3, factor=.8, ctrl=.6,
+         note="It starts slowly, turns one way only, and its reach never changes; the inside of it is as bad as the end.")
+reviewed("duplication_doubling", "duplication/Doubling#tramples", "3.6+.55*tier every 0.35 s to whoever the tide runs over, 16 abreast at its widest (about three each)", 0, 3 * 6.35, n=3, factor=.75, ctrl=.7, util=2,
+         note="A walk for 1.8 s before it runs, dead straight: off to the side is out of it.")
+reviewed("duplication_shield_wall", "duplication/DuplicationNodes#Wall", "6 s of nothing getting past from the front, at a walk", 0, 0, util=16, ctrl=2.7)
+utility_reviews("duplication/DuplicationNodes", [("duplication_errand", "Errand: a chest opened from up to 64 blocks off, once one of them has walked there"),
+    ("duplication_even_shares", "Even Shares: their hearts shared out again; none are made"),
+    ("duplication_take_it", "Take It for You: 10 s of what is meant for a friend landing on a body of theirs"),
+    ("duplication_everybody_now", "Everybody Now: 10 s of friends' own blows landing with theirs")])
 # Mirage (2.0). Base damage, before NewPowers.grown; what a lie does when it is true is Shape.blow a step of belief (three steps at most).
 utility_reviews("mirage/MirageNodes", [("mirage_take_the_blame", "Take the Blame: a foe's friends within 16 turn on it for 6 s"),
     ("mirage_spitting_image", "Spitting Image: a building's picture stood up somewhere else for ten minutes"),
@@ -869,6 +889,8 @@ reviewed("mirage_nothing_under_them", "mirage/MirageUltimates.NothingUnderThem",
          note="It opens under a mark a second after it is pointed at; whoever is out of its 12 blocks by then never falls. Players and bosses are held for less.")
 reviewed("entropy_everything_goes", "entropy/EntropyUltimates.EverythingGoes", "all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier", 0, 26 * .7 + 6, n=3,
          note="It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing.")
+reviewed("duplication_pile_on", "duplication/DuplicationUltimates.PileOn", "12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near", 0, 12 * 1 + 20, factor=1, extra=8 * 2 * .5, old_extra=0, ctrl=3,
+         note="Held from the first landing to the fold.")
 utility_reviews("combat/Ultimates (Defense and Support)", [
     ("redshift_too_late", "Too Late: 8 s of blows and shots at friends within 12 landing on where they were"),
     ("redshift_everybody_run", "Everybody Run: 12 s of friends within 24 running, mending and leaving late light, which comes home together"),
@@ -886,6 +908,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("overgrowth_harvest_home", "Harvest Home: friends within 24 healed 10+tier, cleansed, all their stamina back, the downed raised"),
     ("entropy_nothing_lands", "Nothing Lands: 10 s, within 12, of shots rotting, bombs coughing and blows of up to 30 folding on a sleeve; the blade that struck breaks (conditional)"),
     ("entropy_good_as_new", "Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional)"),
+    ("duplication_arm_in_arm", "Arm in Arm: 8 s of a ring 4.6 across nothing walks into or shoots into; a blow that finds it is a twelfth (conditional)"),
+    ("duplication_plus_one", "Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended, 2 of it as the other steps out and the rest as it folds in (conditional)"),
     ("mirage_safe_as_houses", "Safe as Houses: 10 s in a house blows and shots stop at; 5+tier/2 to whoever stood where it went up, and friends inside mend .5+.2*tier a second"),
     ("mirage_youre_fine", "You're Fine: 10 s of friends' blows sliding off within 16, up to 40 each; half of it is true at the end and can't kill"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
@@ -944,6 +968,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "shade":"shade/ShadowboxingStyle",
                "overgrowth":"overgrowth/WillowStyle",
                "entropy":"entropy/OpenHandStyle",
+               "duplication":"duplication/TagStyle",
                "mirage":"mirage/MisdirectionStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
@@ -1078,6 +1103,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "the bend comes out of the back: a cane at 2x that throws")),
     ("entropy", .83, 1.4, 1, 1.4, 1, 1 + .83 * 2, ("open hand .7+.1*tier (heel) or .75+.12*tier (back of it)", "both palms 1.2+.2*tier, and a free print",
         "palm to the knee 1.2+.2*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
+    ("duplication", .86, 1.6, 1, 1.4, 1, 1.1 + .86 * 1.8, ("jab .75+.11*tier, and the next one's hook .8+.13*tier (each of them in reach adds half again)", "over its bent back with a heel 1.35+.24*tier",
+        "both go low 1.2+.2*tier, off its feet", "both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x")),
     ("mirage", .87, 1.62, 1, 1.05, 3, 1 + .87 * 2, ("a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second)", "a hammer that isn't there, 1.4+.22*tier to whoever is under it",
         "their feet from under them .9+.15*tier", "just in reach .95+.05 a Power Level, then a blow at 2x")),
 ]:
@@ -1225,7 +1252,7 @@ POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "heavyweight",
               "shade",
-              "overgrowth", "entropy", "mirage")
+              "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1708,7 +1735,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Mirage) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy, Duplication, Mirage) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")

@@ -63,9 +63,23 @@ public final class Light {
         // A Redshift's wake: whatever is fired into it goes the way they ran, and lands at their speed.
         com.jayptucker.heroesevolved.redshift.Reactions.Ride wake = met.contains("wake") ? null : com.jayptucker.heroesevolved.redshift.Reactions.carries(p, from, end);
         if (wake != null && wake.at().distanceTo(from) > Math.min(toPrism, seam == null ? 1e9 : seam.at().distanceTo(from))) wake = null;
+        // A Duplicator's hands: whoever takes it passes it on, and it leaves from all of them at once.
+        com.jayptucker.heroesevolved.duplication.Reactions.Hands hands = met.contains("hands") ? null : com.jayptucker.heroesevolved.duplication.Reactions.passes(p, from, end);
+        if (hands != null && hands.at().distanceTo(from) > Math.min(toPrism, Math.min(seam == null ? 1e9 : seam.at().distanceTo(from), wake == null ? 1e9 : wake.at().distanceTo(from)))) hands = null;
         List<Runnable> after = new ArrayList<>();
         int next = legs + 1;
-        if (wake != null) {
+        if (hands != null) {
+            end = hands.at();
+            met.add("hands");
+            var round = hands;
+            after.add(() -> {
+                com.jayptucker.heroesevolved.duplication.Reactions.passed(p, round);
+                for (Vec3 out : round.out()) {
+                    LivingEntity foe = nearest(p, out, 20, false);
+                    leg(p, out, foe != null ? Casts.centre(foe).subtract(out).normalize() : way, shot.times(split(round.out().size())), Math.max(left * .6, 16), next, new HashSet<>(met), foe, 4);
+                }
+            });
+        } else if (wake != null) {
             end = wake.at();
             met.add("wake");
             List<Vec3> line = wake.line();

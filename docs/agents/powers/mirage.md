@@ -96,8 +96,19 @@ Built as the design suggested, and listed in the player's page under "Still to d
 Haystack at Level 1 and Out of Nowhere at Level 3 (the design had them the other way round, before there was a front to
 strike from); every line of text; and all the sounds (made by `tools/generate-power-audio.py mirage`, not listened to).
 
-## Waiting for other powers
+## With the other nine
 
-Built: Aurora and Shade (a lie with a shadow), Sunborn (its beam passes through, its shield drinks one), Worldwalking (a
-seam shows none), Redshift (a wolf runs a road), Heavyweight (two false throws), Overgrowth (a real hedge behind a false
-one) and Entropy (the worn out believe twice as fast). Waiting: Duplication, whose body beside a lie proves it.
+`MirageReactions` holds all of it. Four times a second it looks at what stands near each lie; the rest is asked from the
+other power's own move. The first time, both are told by name (`Together.found`).
+
+| With | Name | Where |
+| --- | --- | --- |
+| Aurora | Too Many Shadows | `lit`: her Curtain or her Storm over a lie gives it a shadow (`aurora/AuroraNodes.lights`) |
+| Shade | Borrowed Shadow | `lit`: a friend's Shade within 7 blocks does the same |
+| Sunborn | Drink It In | `drunk`: a foe's Sun Shield ends it and is fed. Beams are no projectiles, so they pass |
+| Worldwalking | Not There | nothing to do: a seam draws the place without it. `seams` only tells them |
+| Redshift | Run With It | `road`: a wolf told on a friend's road runs to its end and is believed there |
+| Heavyweight | Find the Lady | `thrown`, asked by `heavyweight/Throws` |
+| Overgrowth | Mind the Thorns | `fooled`: whoever walked through a false front meets the hedge behind it (`overgrowth/Garden.hedged`) |
+| Entropy | Too Tired to Doubt | a branch of `Belief.rate` (`entropy/EntropyService.worn`) |
+| Duplication | Ask Anybody | `leant`: one of a friend's within a step of a lie (`duplication/Selves.whose`), and it is believed at once |

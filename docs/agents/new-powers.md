@@ -4,7 +4,8 @@ The ten power sets of 2.0 ([2.0-plan.md](../2.0-plan.md), section 5) share one k
 user and Sunborn and Worldwalking after it (December 2026). Building the next means one subclass or one class of each
 thing below, never a second system. The powers' own notes: [aurora.md](powers/aurora.md), [sunborn.md](powers/sunborn.md),
 [worldwalking.md](powers/worldwalking.md), [redshift.md](powers/redshift.md), [heavyweight.md](powers/heavyweight.md),
-[shade.md](powers/shade.md), [overgrowth.md](powers/overgrowth.md), [entropy.md](powers/entropy.md), [mirage.md](powers/mirage.md).
+[shade.md](powers/shade.md), [overgrowth.md](powers/overgrowth.md), [entropy.md](powers/entropy.md),
+[duplication.md](powers/duplication.md), [mirage.md](powers/mirage.md).
 
 **Designing** one (the plan, its moving sketches and its tree, which the user reviews before any Java) has its own guide:
 [tools/effect-sketches/README.md](../../tools/effect-sketches/README.md).
@@ -19,13 +20,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   level past 20 makes 33 in all, against about 54 for the whole tree. The stage from 25 is **Ascendant**.
 - **They are a pool of their own.** `ModAbilities.rollable` says no to every one of them, so nothing of the old world's
   (its Eclipse, the Formula, gifted villagers, retired-power swaps) can hand one out, and nothing of the new world's hands
-  out an old one (`NewWorld.barred`). The new world draws from `NewPowers.DRAWN`: the seven, without Worldwalking, which
+  out an old one (`NewWorld.barred`). The new world draws from `NewPowers.DRAWN`: the other nine, without Worldwalking, which
   only ever goes to its bearer ([worldwalking.md](powers/worldwalking.md), "How it wakes"). `IN_DEVELOPMENT` is empty.
 - The Guide's Gifts pages leave them out: its writer never knew the new world.
 
 ## How they wake
 
-The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five classes in `newpower/`, and a scene for each of four:
+The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five classes in `newpower/`, and a scene for each of five:
 
 | Class | What it answers |
 | --- | --- |
@@ -34,7 +35,7 @@ The player's page is [the-new-world.md](../the-new-world.md#a-new-power). Five c
 | `SleeperData` | What was drawn for each player, when it was put in them, whether it has woken. Saved with the world |
 | `Sleepers` | The one place that asks: who is `owed` one (crossed with a power, whenever that was), who is `without` (an Eclipse's), when it wakes by itself, and the console's sleep, wake and forget |
 | `NewPowerWokeEvent` | Posted once for each player ever, when their first new power's scene is over. **Anything that should follow someone's first waking listens to this** and asks nothing else |
-| `intro/AwakeningScene` | A power's own waking (Heavyweight, Shade, Overgrowth, Entropy, Mirage), on the ordinary session: `begin`, `charge`, `release`, `after`, `over`, its shots, and `can`/`needs`. `Who.danger()` is false when nothing was wrong |
+| `intro/AwakeningScene` | A power's own waking (Heavyweight, Shade, Overgrowth, Entropy, Duplication, Mirage), on the ordinary session: `begin`, `charge`, `release`, `after`, `over`, its shots, and `can`/`needs`. `Who.danger()` is false when nothing was wrong |
 
 **Redshift, Aurora and Sunborn have no scene here, on purpose.** They had one each for a day; the user scrapped them (December 22,
 2026) because Chapter One's story wakes those three: Redshift at the girders, Aurora and Sunborn together at the tracker. Don't
@@ -43,7 +44,7 @@ build them another. For whoever the story doesn't wait for they wake by the same
 asked in two places: `AwakeningService.answers` (every danger asks it) and the top of `Sleepers.wake` (the dawn). It lets go by itself
 after some nights ([reborn.md](reborn.md)).
 
-**Adding another (Duplication is left):** one line in `NewPowers.DRAWN`, one in `intro/AwakeningScenes`, an intro
+**Adding another** (all ten are in): one line in `NewPowers.DRAWN`, one in `intro/AwakeningScenes`, an intro
 `Spec`, and `Danger.SOLO_ONLY` or its reach (`Danger.reach`) for whom it answers. The rules about who never draws them are already in `Draw.NEVER`. The tests that go round the powers
 pick them up from `DRAWN`.
 
@@ -109,7 +110,12 @@ and is **called from that power's own moves**: nothing looks for them on a timer
 | Moth-Eaten | `entropy/MothEaten` | `entropy/Handprint`; `Marks.HOLED` tells clients whose shadow has holes |
 | Come Up Roses | `overgrowth/ComeUpRoses` | whatever breaks an old thing (`entropy/Places`, `Surfaces`); a rose knocks through `entropy/Ruin` |
 
-A sixth power joins by adding its class beside these, its id to `Together.ALL` and its power to `Together.POWERS` (which
+**Duplication and Mirage meet every other one.** Duplication keeps its side in one class, `duplication/Reactions`, which the
+others ask from their own moves ([duplication.md](powers/duplication.md), "With the other nine"); Mirage keeps its own in
+`mirage/MirageReactions`, which mostly looks at what stands near a lie ([mirage.md](powers/mirage.md), "With the other
+nine"). `Together.meet(a, b)` says which pairs do anything.
+
+Another power joins by adding its class beside these, its id to `Together.ALL` and its power to `Together.POWERS` (which
 the field note asks).
 
 Evolutions are a pair of nodes with `rival` naming each other; learning one locks the other until a respec. A node with
@@ -182,7 +188,7 @@ cover more than `CROWDED` of the page. So a new power:
 
 - `py -3 tools/test.py NewAwakeningGameTests SleepersGameTests NewWorldEclipseGameTests` for how they wake: every scene with a sword, a creeper
   and nobody. `tools/awakening-preview.init.gradle -Pphotos -Ponly=shade -Pdanger=fight,dawn` photographs one as a strip.
-- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade overgrowth entropy mirage` (a few minutes). `NewPowerSweepGameTests` presses every move of every
+- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade overgrowth entropy duplication mirage` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;
   `"-Pscenes=(b03|c0).*"` picks scenes. Two powers can be shot at once: each has its own game folder.

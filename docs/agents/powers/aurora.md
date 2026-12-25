@@ -83,7 +83,7 @@ aside).
 
 ## Not done
 
-- The reaction with Duplication, which isn't built. Mirage's is in [mirage.md](mirage.md), and Shade's is in [shade.md](shade.md): an Aurora's own glow throws everybody's shadow away from her by night.
+- Duplication's reaction is `Fields.covering`: `Fields.over` first, then whoever else they are. Mirage's is in `mirage/MirageReactions`. Shade's is in [shade.md](shade.md): an Aurora's own glow throws everybody's shadow away from her by night.
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Aurora like any power with no answer of its
   own.
 - **Its waking is the story's** (Chapter One, not built). Until then `AuroraService.waking` begins and cuts short the drawing (`AURORA_WAKE`) and `awaken` breaks it out: [new-powers.md](../new-powers.md), "How they wake".

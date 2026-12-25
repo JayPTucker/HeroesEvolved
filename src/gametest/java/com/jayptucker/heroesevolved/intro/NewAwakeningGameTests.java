@@ -145,19 +145,20 @@ public final class NewAwakeningGameTests {
             case "heavyweight" -> h.assertTrue(hurt > 0, "Heavyweight puts what it caught on top of them: " + hurt);
             case "shade", "overgrowth" -> h.assertTrue(held, power + " has them by the feet");
             case "entropy" -> h.assertTrue(foe.isAlive() && hurt < 5 && moved && !foe.getMainHandItem().is(Items.IRON_SWORD), "Entropy breaks the blade and nobody dies: " + hurt + ", " + foe.getMainHandItem());
+            case "duplication" -> h.assertTrue(foe.isAlive() && hurt < 5, "Duplication lets them swing at where they were: " + hurt);
             case "mirage" -> h.assertTrue(scene == 0 && foe.isAlive(), "A Mirage only puts a wall in the way: " + scene);
             default -> throw new AssertionError(power);
         }
     }
 
-    /** What each may wake for, and whom: a fight or a blast, never a fall, fire or water; and three of them only for their owner. */
+    /** What each may wake for, and whom: a fight or a blast, never a fall, fire or water; and four of them only for their owner. */
     @GameTest(template = "rewind_empty", batch = "new_awakening.answers")
     public static void eachAnswersOnlyWhatItsSceneCan(GameTestHelper h) {
         for (ResourceLocation power : NewPowers.DRAWN) {
             String name = power.getPath();
             for (Danger.Peril peril : Danger.Peril.values())
                 h.assertTrue(Danger.answers(name, peril) == (peril == Danger.Peril.FIGHT || peril == Danger.Peril.BLAST), name + " and " + peril);
-            h.assertTrue(Danger.soloOnly(name) == List.of("redshift", "shade", "entropy").contains(name), name + ": for whom");
+            h.assertTrue(Danger.soloOnly(name) == List.of("redshift", "shade", "entropy", "duplication").contains(name), name + ": for whom");
             h.assertTrue((AwakeningScenes.of(name) == null) == NewPowers.FIRST.contains(power), name + ": a scene of its own, unless the story wakes it");
         }
         h.succeed();
@@ -175,7 +176,7 @@ public final class NewAwakeningGameTests {
         h.succeed();
     }
 
-    /** Four of them wake for a friend going down beside their owner; the other three don't. */
+    /** Four of them wake for a friend going down beside their owner; the other four don't. */
     @GameTest(template = "rewind_empty", batch = "new_awakening.friends", skyAccess = true)
     public static void fourOfThemWakeForAFriend(GameTestHelper h) {
         for (ResourceLocation power : NewPowers.DRAWN) {

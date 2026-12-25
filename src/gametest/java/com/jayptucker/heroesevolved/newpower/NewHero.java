@@ -189,6 +189,7 @@ public final class NewHero {
         ShadeService.lost(p); ShadeService.forget(p);
         com.jayptucker.heroesevolved.overgrowth.OvergrowthService.forget(p);
         com.jayptucker.heroesevolved.entropy.EntropyService.forget(p);
+        com.jayptucker.heroesevolved.duplication.DuplicationService.forget(p);
         com.jayptucker.heroesevolved.mirage.MirageService.forget(p); com.jayptucker.heroesevolved.mirage.MirageService.lost(p);
         for (Entity e : added) { if (e instanceof LivingEntity t) Captives.free(t); e.discard(); }
         added.clear();

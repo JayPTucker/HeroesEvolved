@@ -60,6 +60,7 @@ public final class UltimateGameTests {
             "shade",
             "overgrowth",
             "entropy",
+            "duplication",
             "mirage");
 
     /** Defenses that answer a killing blow, not every blow. */

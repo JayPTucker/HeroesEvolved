@@ -133,7 +133,7 @@ public final class Belief {
             if (lie.told(t) || !open(t, lie)) continue;
             double one = Casts.boss(t) ? 3 : 1;
             // Worn out, it will believe anything.
-            if (com.jayptucker.heroesevolved.entropy.EntropyService.worn(t)) one *= 2;
+            if (com.jayptucker.heroesevolved.entropy.EntropyService.worn(t)) { one *= 2; MirageReactions.tired(lie, t); }
             worth += worth == 0 ? one : one * .5;
         }
         if (worth == 0) return 0;

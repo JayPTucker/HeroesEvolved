@@ -305,19 +305,19 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Mirage's element is light that lies. Reactions happen on their own, and nobody presses
-anything. All of these work now but Duplication's, which arrives with that power.
+anything. All of these work now.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | Her lights throw shadows every way at once. Until they fade, nobody can tell which thing has none of its own |
-| Sunborn (light) | Your lies are made of light: Sunborn's beam passes straight through them, and Sun Shield drinks them |
-| Worldwalking (the between) | Seams show what is real: a lie seen through one isn't there |
-| Redshift (speed) | A wolf set on Redshift's road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
-| Shade (shadow) | What isn't there casts no shadow, so Shade always knows what's real. Shade can lend a lie a shadow, and then nobody else knows |
-| Duplication (copies) | One of their bodies leans on your false wall, or scratches your false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
-| Heavyweight (strength) | A thrown thing leaves with two false ones beside it, and nobody can tell which has the weight |
-| Overgrowth (growth) | A false hedge with a real one hidden in it. Foes who've learned to walk through walk into thorns |
-| Entropy (decay) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe worn out by Entropy believes twice as fast |
+| Aurora (iron) | **Too Many Shadows.** Her lights throw shadows every way at once. Until they fade, nobody can tell which thing has none of its own |
+| Sunborn (light) | **Drink It In.** Your lies are made of light: Sunborn's beam passes straight through them, and Sun Shield drinks them |
+| Worldwalking (the between) | **Not There.** Seams show what is real: a lie seen through one isn't there |
+| Redshift (speed) | **Run With It.** A wolf set on Redshift's road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
+| Shade (shadow) | **Borrowed Shadow.** What isn't there casts no shadow, so Shade always knows what's real. Shade can lend a lie a shadow, and then nobody else knows |
+| Duplication (copies) | **Ask Anybody.** One of their bodies leans on your false wall, or scratches your false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
+| Heavyweight (strength) | **Find the Lady.** A thrown thing leaves with two false ones beside it, and nobody can tell which has the weight |
+| Overgrowth (growth) | **Mind the Thorns.** A false hedge with a real one hidden in it. Foes who've learned to walk through walk into thorns |
+| Entropy (decay) | **Too Tired to Doubt.** Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe worn out by Entropy believes twice as fast |
 
 ## The world feeds it (never switches it off)
 

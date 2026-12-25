@@ -62,6 +62,8 @@ public final class PowerResources {
         BARK(ModAbilities.OVERGROWTH_ID, true),
         /** Entropy: the Grey, streaks of age on the arms ({@code entropy/Grey}, the same). */
         GREY(ModAbilities.ENTROPY_ID, true),
+        /** Duplication: the others, how many of them could still step out ({@code duplication/FullHouse}, the same). */
+        OTHERS(ModAbilities.DUPLICATION_ID, true),
         /** Mirage: the shimmers it has left to tell lies with ({@code mirage/Shimmers}, the same). */
         SHIMMERS(ModAbilities.MIRAGE_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */

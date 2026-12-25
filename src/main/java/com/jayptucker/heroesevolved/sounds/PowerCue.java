@@ -45,6 +45,7 @@ public enum PowerCue {
             "shade",
             "overgrowth",
             "entropy",
+            "duplication",
             "mirage");
 
     /** Powers with a fighting style, which alone have STRIKE and DODGE cues. */
@@ -55,6 +56,7 @@ public enum PowerCue {
             "shade",
             "overgrowth",
             "entropy",
+            "duplication",
             "mirage");
 
     public static boolean has(String power, PowerCue cue) {

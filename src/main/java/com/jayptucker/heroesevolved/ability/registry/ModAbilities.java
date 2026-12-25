@@ -221,6 +221,11 @@ public final class ModAbilities {
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.MirageAbility> MIRAGE =
             ABILITIES.register(MIRAGE_ID.getPath(), com.jayptucker.heroesevolved.ability.types.MirageAbility::new);
 
+    /** Duplication (2.0): the next one is never a copy, it is them too, and their hearts are shared out between them. */
+    public static final ResourceLocation DUPLICATION_ID = com.jayptucker.heroesevolved.newpower.NewPowers.DUPLICATION;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.DuplicationAbility> DUPLICATION =
+            ABILITIES.register(DUPLICATION_ID.getPath(), com.jayptucker.heroesevolved.ability.types.DuplicationAbility::new);
+
     /**
      * Powers still being built (none now). Admins can give them, but nothing rolls them, and a power in here may still be
      * without its tree and classes. Take one out when players can come by it in play.

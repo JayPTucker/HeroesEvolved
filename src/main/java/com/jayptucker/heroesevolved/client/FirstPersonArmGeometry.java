@@ -116,6 +116,10 @@ public final class FirstPersonArmGeometry {
             EntropyPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (DuplicationPoses.owns(pose)) {
+            DuplicationPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (KineticPoses.owns(pose)) {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;

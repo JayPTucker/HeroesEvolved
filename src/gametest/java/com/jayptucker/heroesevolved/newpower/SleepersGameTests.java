@@ -79,7 +79,7 @@ public final class SleepersGameTests {
             draw(seed, NewPowers.DRAWN, fire, speed, earth, fire).values().stream().filter(p -> !NewPowers.FIRST.contains(p)).forEach(third::add);
             h.assertTrue(allowed(three, fire, speed, earth), "Never the old one again: " + three);
             // As tight as it gets: as many people as sets, and every rule there is.
-            ResourceLocation[] all = {speed, earth, heals, hides, earth, null, fire, fire};
+            ResourceLocation[] all = {speed, earth, heals, hides, earth, null, fire, fire, ModAbilities.TIME_MANIPULATION_ID};
             var each = draw(seed, NewPowers.DRAWN, all);
             h.assertTrue(new HashSet<>(each.values()).size() == all.length && allowed(each, all), "One each, each allowed: " + each);
             // More people than sets: shared, evenly, and still allowed.

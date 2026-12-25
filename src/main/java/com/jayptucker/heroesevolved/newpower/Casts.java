@@ -200,6 +200,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.shade.ShadeService.tick(event.getServer());
         com.jayptucker.heroesevolved.overgrowth.OvergrowthService.tick(event.getServer());
         com.jayptucker.heroesevolved.entropy.EntropyService.tick(event.getServer());
+        com.jayptucker.heroesevolved.duplication.DuplicationService.tick(event.getServer());
         com.jayptucker.heroesevolved.mirage.MirageService.tick(event.getServer());
         Soaring.tick(event.getServer());
     }
@@ -218,6 +219,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.shade.ShadeService.forget(p);
         com.jayptucker.heroesevolved.overgrowth.OvergrowthService.forget(p);
         com.jayptucker.heroesevolved.entropy.EntropyService.forget(p);
+        com.jayptucker.heroesevolved.duplication.DuplicationService.forget(p);
         com.jayptucker.heroesevolved.mirage.MirageService.forget(p);
     }
 
@@ -234,6 +236,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.shade.ShadeService.clear();
         com.jayptucker.heroesevolved.overgrowth.OvergrowthService.clear();
         com.jayptucker.heroesevolved.entropy.EntropyService.clear();
+        com.jayptucker.heroesevolved.duplication.DuplicationService.clear();
         com.jayptucker.heroesevolved.mirage.MirageService.clear();
     }
 }

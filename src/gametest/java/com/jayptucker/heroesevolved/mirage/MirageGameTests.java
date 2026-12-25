@@ -831,9 +831,40 @@ public final class MirageGameTests {
         Pillager foe = plain(hero, 3.9, 8);
         shade.p.setPos(hero.at(2, 2, 6));
         hero.check(() -> { hero.ally(shade); wolf(hero, hero.at(4, 2, 6), 0); });
-        hero.after(8, () -> hero.ok(only(hero, Shape.WOLF).is(SHADED), "It has a shadow now"));
+        hero.after(8, () -> hero.ok(only(hero, Shape.WOLF).is(SHADED) && com.jayptucker.heroesevolved.duplication.DupFixtures.knows(shade, NewPowers.SHADE, "borrowed_shadow"), "It has a shadow now, and they know whose"));
         hero.after(10, () -> MirageReactions.thrown(hero.p, hero.at(5, 3, 2), hero.at(5, 2, 8), 12, 1.5));
         hero.finish(18, () -> { hero.ok(Captives.is(foe, Captives.How.HELD) && hurt(foe) == 0, "It has thrown itself out of the way of nothing"); shade.clean(); });
+    }
+
+    /** One of a friend's Duplicator beside a lie is all the proof anybody needs; one across the room is none. */
+    @GameTest(template = "rewind_empty", batch = "together.ask_anybody", timeoutTicks = 100)
+    public static void somebodyIsLeaningOnIt(GameTestHelper h) {
+        NewHero hero = hero(h, 12, true), many = new NewHero(h, NewPowers.DUPLICATION, 10, true);
+        hero.p.setPos(hero.at(1, 2, 1));
+        many.p.setPos(hero.at(10, 2, 1));
+        hero.check(() -> {
+            hero.ally(many);
+            wolf(hero, hero.at(3, 2, 8), 0);
+            com.jayptucker.heroesevolved.duplication.DupFixtures.posted(many, hero.at(9, 2, 8));
+        });
+        hero.after(12, () -> {
+            hero.ok(only(hero, Shape.WOLF).steps() == 0, "Nobody has vouched for it yet: " + only(hero, Shape.WOLF).belief);
+            com.jayptucker.heroesevolved.duplication.DupFixtures.posted(many, hero.at(3.9, 2, 8));
+        });
+        hero.finish(24, () -> {
+            hero.ok(only(hero, Shape.WOLF).steps() == STEPS, "Scratched behind the ears, it's believed at once: " + only(hero, Shape.WOLF).belief);
+            hero.ok(com.jayptucker.heroesevolved.duplication.DupFixtures.knows(hero, NewPowers.MIRAGE, "ask_anybody") && com.jayptucker.heroesevolved.duplication.DupFixtures.knows(many, NewPowers.DUPLICATION, "ask_anybody"), "and both are told so");
+            many.clean();
+        });
+    }
+
+    /** Every two of the new powers that do something together say so, in words. */
+    @GameTest(template = "rewind_empty", batch = "together.words")
+    public static void everyMeetingHasItsWords(GameTestHelper h) {
+        for (var other : NewPowers.all()) h.assertTrue(other.equals(NewPowers.MIRAGE) != com.jayptucker.heroesevolved.newpower.Together.meet("mirage", other.getPath()), "Mirage and " + other);
+        var words = net.minecraft.locale.Language.getInstance();
+        for (String id : com.jayptucker.heroesevolved.newpower.Together.ALL) h.assertTrue(words.has("together.heroesevolved." + id) && words.has("together.heroesevolved." + id + ".desc"), "Words for " + id);
+        h.succeed();
     }
 
     /** Over with them: everything they told goes when they do. */

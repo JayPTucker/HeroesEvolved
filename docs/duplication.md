@@ -1,9 +1,18 @@
-# Duplication (design draft)
+# Duplication
 
-**Status:** designed December 22, 2026; **not built.** One of 2.0's ten new power sets
-([2.0-plan.md](2.0-plan.md), section 5), on the kit Aurora, Sunborn and [Worldwalking](worldwalking.md) share. Its
-moving effect sketches and its skill tree are drawn (see "For agents"). It waits for the user's review; every name,
-number and line of text here is a suggestion.
+One of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), built December 24, 2026 on the kit
+[Aurora](aurora.md), [Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. It wakes in its owner in [the new
+world](the-new-world.md#a-new-power): how is under [How it wakes](#how-it-wakes). The names, numbers and lines are first
+choices, waiting for the user ("Still to decide").
+
+## How it wakes
+
+The first time its owner is about to lose a fight or be caught in a blast (never for a friend); or by itself, at the first
+dawn after a whole night.
+
+A blow is coming, and there's a way out to the left and a way out to the right, and no time to choose. They take both. It
+lands on the ground between two people, who look at each other. Neither of them is the copy. Whoever swung looks from one to
+the other, and backs away. With nobody there, it is only the choosing: they can't, and so they don't.
 
 ## The idea: there's one of you, in more than one body
 
@@ -168,8 +177,7 @@ Each changes with how you press it. All of them work with nobody out: one of you
 
 ## Movement and fighting: Tag style
 
-Duplication fights on the shared fighting-style engine, to the bar 2.0's eight built styles set
-([agents/fighting-styles.md](agents/fighting-styles.md)). **Every blow is handed on.** You never throw two in a row:
+Duplication fights on the shared fighting-style engine ([fighting-styles.md](fighting-styles.md#tag-duplication)). **Every blow is handed on.** You never throw two in a row:
 another of you is already throwing the next.
 
 - **Three blows, three of you:** you jab; one of you steps out through your shoulder with a hook; you go over its bent
@@ -307,20 +315,20 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Duplication's element is copies. Reactions happen on their own. Redshift's page already promised its own; the others
-arrive with the powers they need.
+Duplication's element is copies. Reactions happen on their own, and it's one rule every time: whatever is done to one of
+you is done to somebody who's standing in more than one place. All of them work now. The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | A field round one of you is round all of you: each carries a smaller one |
-| Sunborn (light) | A Sunshot thrown to one of you is passed hand to hand, and leaves from every hand at once |
-| Worldwalking (the between) | One of you can walk the old land for as long as another stays out here to hold on to |
-| Redshift (speed) | A copy on their road has late light of its own |
-| Heavyweight (strength) | Each of you that takes an end of something adds its strength, so together you lift more |
-| Shade (shadow) | Every one of you has a real shadow. That's a lot of doors |
-| Mirage (illusion) | One of you leans on Mirage's false wall, or scratches its false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
-| Overgrowth (growth) | One of you left standing beside the plants tends them, and they ripen in half the time |
-| Entropy (decay) | Rot put on one of you is shared out, so thin on each that it hardly shows |
+| Aurora (iron) | **One Each.** A dome round one of you is round all of you, wherever you stand: each carries a smaller one |
+| Sunborn (light) | **Pass It On.** A Sunborn's shot that comes to one of you is passed hand to hand, and leaves from every hand at once, each at the foe nearest to it |
+| Worldwalking (the between) | **Hold My Place.** Stand close when they go into the old land and you go too. While another of you stays out here to hold on to, the walk doesn't end for either of you |
+| Redshift (speed) | **Fashionably Late.** One of you who stands on their road has late light of its own. For 3 seconds, what is aimed at it lands on that |
+| Heavyweight (strength) | **On Three.** Every one of you beside them takes an end, and there's a place for one more weight for each |
+| Shade (shadow) | **So Many Doors.** Every one of you has a real shadow, and to a Shade every shadow is a door |
+| Mirage (illusion) | **Ask Anybody.** One of you leans on Mirage's false wall, or scratches its false wolf behind the ears. That's all the proof anybody needs: it's believed at once |
+| Overgrowth (growth) | **Green Fingers.** One of you left standing within 5 blocks of the plants tends them, and they ripen in half the time |
+| Entropy (decay) | **Spread Thin.** Rot on one of you is shared out between all of you. With five of you it goes five times slower |
 
 ## The world feeds it (never switches it off)
 
@@ -345,89 +353,31 @@ arrive with the powers they need.
 
 ## The story
 
-These wait for the crossing and the story of 2.0.
+- **Who gets it:** it's one of the sets handed out at random, but never to someone who had Space-Time: they had The Other
+  You, and nobody gets something close to what they had.
+- **Awakening:** built ([How it wakes](#how-it-wakes)).
 
-- **Who gets it:** it's one of the sets handed out at random, but never to someone who had Space-Time. The plan says
-  nobody gets something close to what they had, and they had The Other You.
-- **Awakening:** a blow is coming, and there's a way out to the left and a way out to the right, and no time to choose.
-  They take both. The blow lands between two people who look at each other.
+These wait for the story of 2.0:
+
 - **What the scientist says:** he weighs you, then all of you, and both times the needle stops in the same place, so
   there's only one of you (right). He thinks one of you is the first and the rest came after, and keeps asking which
   (wrong). He says that if you ever lose count, you should stop and eat something (right, and nobody knows why).
 - **At the turning** (suggested): the array has twelve levers, and they have to go down in the same second.
 
-## Open for the user
+## Still to decide
 
-1. **The rule.** Your hearts are shared out between your bodies, so being five of you is dangerous. Is that the power
-   you want, or should the others have hearts of their own? *Suggested: shared. It's what makes it you, and not a pack of
-   wolves.*
-2. **Their hands are yours.** They strike when you strike, and otherwise only walk and stand. It keeps you busy, and a
-   server happy. *Suggested: keep it. Two Places at Once is there for players who want one that fights alone.*
-3. **Dying.** You're beaten only when the last of you falls, so one of you hidden away is a second chance. *Suggested:
-   keep it, up to 64 blocks. Someone at Home saves you too, but your pack stays where you fell.*
-4. **Nobody can tell which is you,** except by watching who moves first. *Suggested: the same in PvP.*
-5. **Should one of you be able to hold something different,** a shield while you hold a bow? *Suggested: not at first. One
-   pack is what makes copying items impossible.*
-6. **The paper look.** The bodies are always real, but you see them flat, with a cut edge, for the moment they open out
-   or fold in. It's the one picture everybody knows for "more of the same person", and nothing else in the mod has it. Is
-   it right for you?
-7. **Space-Time's old player.** *Suggested: they never draw this one.*
-8. **The names:** Step Out, All Together, Change Places, Fold In, Scatter; Full House, Beside Yourself; Tag style.
-9. Anything to cut, or any move you want that isn't here.
+Each was built the way the design suggested. Say the word and it changes.
 
-## For agents (when building)
-
-- Read [new-powers.md](agents/new-powers.md) first, then [worldwalking.md](agents/powers/worldwalking.md) (the closest
-  model), [superspeed.md](agents/powers/superspeed.md), "Between Heartbeats", [time.md](agents/powers/time.md), "The Other
-  You", [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md) and the animation skill. The
-  power id is `duplication`.
-- **Don't write a second "copy of the player" entity.** `ShapeDecoy` has the profile, the owner, Jade's answer, the
-  dressed renderer (`client/effects/Likeness`) and a self mode with real health (`setupSelf`). A body of this power is a
-  fourth mode of it, driven by one `Selves` per player.
-- **What it takes from the shared kit:** `Press`, `Casts`, `Reserve` (bodies still folded in; Full House is its surge),
-  `Captives` (All Together held), `Techniques`, the compass tree's `Theme`.
-- **What it takes from Peter's ally AI** ([story-and-scenes.md](agents/story-and-scenes.md), "Peter and Claire as
-  companions"): only the feet. Circling to a free side of a boss, stepping off a landing spot, following through doors,
-  and never standing and waiting. No choosing of targets and no moves of its own.
-- **One tick for every blow.** The player's own blow is the event; each body in reach lands on that tick, and the server
-  deals **one sum per foe** (1 + half for each one past the first), or the hurt timer eats all but the first. The drawing
-  opens one share of the fan for each body the server counted.
-- **Hearts are one number.** `Selves` owns the split: the sum over the bodies is the player's health, always. Splitting,
-  folding, healing and Even Shares move it between bodies and never make any. Test that sum after every move.
-  Max health doesn't change, so other mods' hearts and armour keep working.
-- **Dying** uses The Other You's handler (`LivingDeathEvent` at `HIGH`, skipping `BYPASSES_INVULNERABILITY`), so the
-  death rewind and `BossLives` stay below it. If both powers are ever on one player, this one answers first.
-- **No item ever leaves the pack.** A body has no inventory: its hands are drawn from the owner, its arrows and blocks
-  are taken from the owner's stack through the owner's own use, and what it picks up is `Inventory.add` on the owner.
-  Test with a full pack, an empty stack, a falling body, a logout and a change of world.
-- **What a server can bear.** A body costs about what one zombie does without its target search: a path every 10 ticks
-  and no goals. The most out at once is a server setting (48 to begin with), shared fairly: past it, everyone's limit
-  comes down to three, then two, never to one. The crowds (Full House past your own five, Doubling, Pile On, Arm in Arm,
-  Scatter's ring) aren't entities. The server keeps one shape that moves and hits on a schedule, and each client draws
-  the bodies from the same numbers, fewer of them on low particle settings.
-- **Changing places moves no body.** Swap the two bodies' positions, health, effects and motion on one tick. The
-  view folds shut from both sides like a paper screen for 2 ticks and opens in 3 on the other pair of eyes, so the
-  camera never flies through a wall. Move it at the end of `Camera.setup` (`TempestCamera`'s way), never with
-  `setCameraEntity`, for the held look too.
-- **Someone at Home is a record, not an entity,** until its chunk is loaded: place, yaw, pose, hearts. Hold no chunks for
-  it.
-- **Bosses' locks** (`BossLocks.key`): a lock that wants several things at the same moment is this power's.
-- **Its colours have near neighbours.** Keep the citron yellower than Radioactivity's sickness green (`C4F23C`), and the
-  coral flat and matte beside Redshift's ember. **Never stripe coral with white:** a disc of red and white rays is a
-  flag, so a fan is one colour, lit and shaded, with cream only on its cut edge.
-- **Effect sketches** (December 22, 2026): `tools/effect-sketches/duplication.html` (`duplication.js`, on the same
-  `kit.js` and `app.js`), the themed tree `duplication-tree.html`, and this page as `duplication-plan.html` (made from this
-  file by `plan-page.py duplication`: change this file and run it again), on the same private page as the others
-  (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its five rules are the power's look:
-  1. **Every one of them is you:** real skin, armour and held item, never tinted. The colour is only in the joins.
-  2. **Citron goes out, coral comes home, cream is the join.** No other colours.
-  3. **Splitting unfolds and folding shuts.** A row of flat you's, hand in hand, opens like cut paper; the last fills out.
-     Nothing fades.
-  4. **Footprints first.** Wherever one of you is about to stand or land, its feet are on the ground before it is.
-  5. **A blow is a paper fan,** and each of you opens a share of it. A full circle is everyone.
-- **Drawing it in the game is easy.** A flat you is `Likeness` drawn with the pose stack scaled to a twentieth along the
-  way it faces, and again a little larger with its faces turned inside out, in plain cream, for the cut edge. The fans and
-  strips are solid, lit quads. Only their soft edge and faint light are in the other two passes.
-- **Bodies hide what they surround.** Five of you round one foe is a wall of backs. In the sketches it took a higher
-  camera, a fan cupped open like a collar round the foe, and holding it up overhead. The game's own camera needs the same:
-  bodies between the camera and the foe you look at thin to their cut edges.
+1. **Your hearts are shared out** between your bodies, so being five of you is dangerous. That's what makes it you, and not
+   a pack of wolves.
+2. **Their hands are yours.** They strike when you strike, and otherwise only walk and stand. Two Places at Once is there
+   for whoever wants one that fights alone.
+3. **You're beaten only when the last of you falls,** if another is within 64 blocks. Someone at Home saves you too, but your
+   pack stays where you fell.
+4. **Nobody can tell which is you,** except by watching who moves first. It's the same between players.
+5. **Nobody holds anything different.** One pack is what makes copying items impossible.
+6. **The paper look:** real bodies, seen flat with a cut edge for the moment they open out or fold in.
+7. **Space-Time's old player never draws this one.**
+8. **The names:** Step Out, All Together, Change Places, Fold In, Scatter; Full House, Beside Yourself; Tag style; and the
+   eight above under "Reactions".
+9. **Nothing was cut.**

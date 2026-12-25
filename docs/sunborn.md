@@ -226,8 +226,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Sunborn's element is light. Reactions happen on their own. All of them work now but
-Duplication's, which arrives with that power.
+Sunborn's element is light. Reactions happen on their own. All of them work now.
 
 | With | What happens |
 | --- | --- |
@@ -238,7 +237,7 @@ Duplication's, which arrives with that power.
 | Mirage (illusion) | Mirage's lies are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
 | Redshift (speed) | A Sunshot fired into a Redshift's wake is carried along it, and leaves the end of it a third harder |
 | Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
-| Duplication (copies) | A Sunshot thrown to one of them is passed hand to hand, and leaves from every hand at once |
+| Duplication (copies) | **Pass It On.** A shot of yours that comes to one of them is passed hand to hand, and leaves from every hand at once, each at the foe nearest to it |
 
 **Aurora isn't one of them.** Your light goes through an Aurora's Lens and Curtain as if they weren't there, and nothing
 either of you does sets anything off in the other, unless you both choose it: then you take hands and fire

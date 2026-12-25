@@ -44,6 +44,7 @@ POSERS = [JAVA / "client" / name for name in
            "ShadePoses.java",
            "OvergrowthPoses.java",
            "EntropyPoses.java",
+           "DuplicationPoses.java",
            "MiragePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java")]
@@ -239,6 +240,7 @@ POWERS = {
     "shade": ("Shade", ["shade"]),
     "overgrowth": ("Overgrowth", ["overgrowth"]),
     "entropy": ("Entropy", ["entropy"]),
+    "duplication": ("Duplication", ["duplication"]),
     "mirage": ("Mirage", ["mirage"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.

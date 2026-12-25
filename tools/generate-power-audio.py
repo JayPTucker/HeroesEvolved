@@ -1797,6 +1797,71 @@ def entropy():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def duplication():
+    """Duplication: paper, and more than one pair of hands. Everything is a sheet: the flick of an edge let go, a page
+    drawn over a page, and a deck of cards run off a thumb, a leaf for each of them (each a hair apart in time and in
+    pitch, because they are nearly together and never quite). A blow is several palms arriving as one. Dry, close and
+    light; the only low thing in it is all their feet at once. Never wings (Flight's), no leaves (Overgrowth's), no
+    dust (Entropy's): a sheet has an edge, and it snaps flat."""
+
+    def sheet(t, at, long, k, up=True):
+        """One page over another: a rush that opens (up) or shuts, with the stiffness of the paper in it."""
+        path_ = [(0, 900 * k), (at, 900 * k), (at + long, 5200 * k)] if up else [(0, 5200 * k), (at, 5200 * k), (at + long, 1100 * k)]
+        rush = sweep(white(len(t)), path(t, path_), .55) * swell(t, at + long * (.6 if up else .3), at + long)
+        stiff = bp(white(len(t)), 700 * k, 2600 * k) * flutter(t, 61, .8) * np.where((t >= at) & (t < at + long), np.sin(np.pi * np.clip((t - at) / long, 0, 1)), 0)
+        return rush * .8 + stiff * .35
+
+    def flick(t, at, k, g=1.0):
+        """The edge of a sheet let go: a tick, and the flat of it slapping home."""
+        return (burst(t, .0016, 1500 * k, 9000, at) * 1.1 + burst(t, .007, 420 * k, 2600 * k, at + .003) * .8 + ring(t, 540 * k, .012, at) * .25) * g
+
+    def riffle(t, at, long, first, last, k=1.0, g=1.0):
+        """A deck off a thumb: from first to last a second, each a little higher than the one before."""
+        out, now, u = 0 * t, at, 0
+        while now < at + long:
+            u = (now - at) / long
+            out = out + flick(t, now, k * (.85 + .35 * u), g * (.5 + .5 * u))
+            now += rng.uniform(.85, 1.15) / (first * (last / first) ** u)
+        return out
+
+    def palms(t, at, n, k, apart=.011, weight=1.0):
+        """That many hands on one thing, as near together as they can be."""
+        return sum(thump(t, 150 * k * f, 82, .05, at + i * apart * rng.uniform(.7, 1.3), .03, .008, .2) * weight + burst(t, .006, 380 * f, 2300 * f, at + i * apart) * .55
+                   for i, f in enumerate((1, 1.12, .91, 1.21, .84, 1.06, .96, 1.16)[:n])) / n ** .55
+
+    def cast(k):
+        t = T(.75)
+        return reverb(sheet(t, 0, .2, k) * .8 + flick(t, .19, k, 1.1) + flick(t, .235, k * 1.12, .7) + sheet(t, .24, .3, k * 1.2, False) * .3, .25, .14, 7000)
+
+    def heavy(k):
+        t = T(2.1)
+        feet = sum(thump(t, 92 * k * f, 46, .12, .5 + d) * g for d, f, g in ((0, 1, 1), (.021, 1.1, .8), (.046, .92, .8), (.07, 1.05, .6)))
+        return reverb(riffle(t, 0, .5, 14, 90, k * .8) * .8 + sheet(t, .2, .3, k * .7) + feet + palms(t, .505, 8, k * .8, .014, 1.2) * 1.3 +
+                      riffle(t, .62, 1.0, 60, 9, k * 1.1, .5) + sheet(t, .55, .9, k * .8, False) * .4, .8, .26, 6000)
+
+    def charge(k):
+        t = T(1.3)
+        return reverb(riffle(t, 0, 1.26, 7, 72, k, .9) + sheet(t, .2, 1.05, k * .7) * .4, .35, .16, 7000)
+
+    def impact(k):
+        t = T(.6)
+        return reverb(palms(t, 0, 4, k) * 1.5 + riffle(t, .02, .16, 60, 45, k * 1.1, .7) + sheet(t, .02, .25, k, False) * .35, .25, .15, 6500)
+
+    def end(k):
+        t = T(.95)
+        return reverb(riffle(t, 0, .42, 40, 16, k * .9, .6) + sheet(t, .04, .42, k, False) * .8 + flick(t, .5, k * .7, 1.2) + thump(t, 130 * k, 80, .05, .5) * .4, .35, .18, 6000)
+
+    def strike(k):
+        t = T(.3)
+        return palms(t, .03, 2, k * 1.1, .02) * 1.2 + flick(t, .062, k * 1.15, .55) + sweep(pink(len(t)), path(t, [(0, 900 * k), (.04, 2600 * k), (.3, 700 * k)]), .6) * swell(t, .035, .14) * .4
+
+    def dodge(k):
+        t = T(.45)
+        return sheet(t, 0, .17, k * 1.1) * .8 + sheet(t, .035, .2, k * .85) * .7 + flick(t, .24, k, .8) + flick(t, .262, k * 1.1, .6)
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 def mirage():
     """Mirage: hot air and nobody there. A shiver over a road at noon (a soft note split in two that never quite meet, with the
     air shaking between them) for a lie being told; two bare palms, once, and then a real thing's weight arriving under them for
@@ -1874,6 +1939,7 @@ POWERS = dict(
     shade=shade,
     overgrowth=overgrowth,
     entropy=entropy,
+    duplication=duplication,
     mirage=mirage)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
@@ -1909,6 +1975,7 @@ SUBTITLES = {
     "shade": ("A shadow slides", "Something closes in the dark", "The light dims", "A shadow strikes", "The light comes back", "A shadow snaps", "Someone drops into the ground"),
     "overgrowth": ("Leaves rustle", "Wood creaks upward", "Something puts down roots", "A pod bursts", "Petals settle", "A green cane whips", "A branch bends"),
     "entropy": ("Dust sifts", "Something old gives way", "Rust creeps", "Rust flakes and falls", "Dust settles", "An open palm lands", "Dust stirs"),
+    "duplication": ("Paper opens", "A crowd of one lands together", "Pages riffle", "Several hands land as one", "Paper folds shut", "A hand is laid on", "Paper slips past"),
     "mirage": ("The air shivers", "Something that wasn't there lands", "Heat hums off the ground", "A lie comes true", "The haze clears", "A blow comes from nowhere", "The ground slides open"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")

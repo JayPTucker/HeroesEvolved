@@ -34,7 +34,7 @@ Evolved), and **RESPEC** still refunds everything.
 
 **The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md),
 [Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
-[Overgrowth](overgrowth.md), [Entropy](entropy.md) and [Mirage](mirage.md) keep going after Evolving:
+[Overgrowth](overgrowth.md), [Entropy](entropy.md), [Duplication](duplication.md) and [Mirage](mirage.md) keep going after Evolving:
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
 
@@ -210,6 +210,7 @@ Level 20 needs the Mastery **and** a feat:
 | Power | Trial |
 | --- | --- |
 | Aurora | Turn 40 hostile projectiles aside with your field |
+| Duplication | Hit 60 foes with two or more of yourselves at once |
 | Electrokinesis | Unleash 25 Overcharged powers |
 | Entropy | Break 60 things you have made old: what foes hold, wear or stand on |
 | Geokinesis | Move 2,000 blocks of earth ([what counts](geokinesis.md)) |
