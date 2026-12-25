@@ -560,5 +560,8 @@ public enum ArmPose {
     MIRAGE_JAB, MIRAGE_LOOK, MIRAGE_HAMMER, MIRAGE_LOW, MIRAGE_DODGE, MIRAGE_COUNTER, MIRAGE_IDLE,
     /** Mirage's tree and its price: come on then, a straight face (held), the heat, Only Light; the ground is lava, a town lifted
      *  over them (held), the three Supers, and the awakening (held). */
-    MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE, MIRAGE_AWAKEN
+    MIRAGE_DARE, MIRAGE_FACE, MIRAGE_HEAT, MIRAGE_LIGHT, MIRAGE_LAVA, MIRAGE_FATA, MIRAGE_NOTHING, MIRAGE_SAFE, MIRAGE_FINE, MIRAGE_AWAKEN,
+    /** Volume Two, Chapter One (reborn/RebornMotion): the ground shaking under them, feet wide and both arms out for a hold on
+     *  something (held). */
+    RB_QUAKE
 }

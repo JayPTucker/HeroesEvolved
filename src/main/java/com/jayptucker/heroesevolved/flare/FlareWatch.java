@@ -44,7 +44,7 @@ import java.util.function.LongSupplier;
  * readings, or join a team that has. Until then nobody in the towns or on the radio may say a flare is coming: ask
  * {@link #revealed} before any line that does.
  * <p>What it does on the way and when it arrives is the old world's storm, heat and land ({@link SolarFlare}), asked through
- * {@link #sky}: its signs from the first landfall, its stages over the two and a half weeks, its heat on its last real day, then the
+ * {@link #sky}: nothing before the day the sun is {@link #struck}, its signs from then, its stages over the two and a half weeks, its heat on its last real day, then the
  * hit, which gets worse for three of the world's days, counted only while someone is in the new world. {@link #turned}
  * ends it for good, before or after the hit ({@code turning/}).
  * <p><b>Where Volume Two's story runs, they find the date together</b> (the user, December 23, 2026: "The flare countdown should
@@ -71,6 +71,9 @@ public final class FlareWatch extends SavedData {
     private long arrives;
     /** The readings are out, whether or not the countdown has begun. */
     private boolean out;
+    /** The sun was struck with no story to say so ({@link SunStrike}); and how long somebody has been in the new world waiting for that, in ticks. */
+    private boolean struck;
+    private int waited;
     /** Everyone who has found the readings, or was on the team of someone who did. */
     private final Set<UUID> knows = new HashSet<>();
     /** Ticks since it hit, counted while anyone is in the new world: how far the land under it has gone. */
@@ -99,8 +102,27 @@ public final class FlareWatch extends SavedData {
     // The questions
     // ------------------------------------------------------------------
 
+    /**
+     * Whether the sun has been struck: before that it is only the sun, with no lights at night, no hiss and no lamp dipping, and nobody has a
+     * word to say about it. In the story that is Lily's tour; without it, {@link SunStrike}'s own day.
+     */
+    public static boolean struck(@Nullable MinecraftServer server) {
+        if (server == null) return false;
+        FlareWatch watch = get(server);
+        return watch.struck || watch.arrives > 0 || com.jayptucker.heroesevolved.reborn.Girders.struck() || com.jayptucker.heroesevolved.reborn.Reborn.from(server, com.jayptucker.heroesevolved.reborn.Beat.GIRDERS);
+    }
+    /** It has been, for good. */
+    static void strike(MinecraftServer server) { FlareWatch watch = get(server); watch.struck = true; watch.setDirty(); }
+    /** The console: it hasn't been. */
+    static void whole(MinecraftServer server) { FlareWatch watch = get(server); watch.struck = false; watch.waited = 0; watch.setDirty(); }
+    /** Another {@code ticks} of somebody in the new world waiting for it: true once that is long enough. */
+    boolean waited(int ticks) {
+        if (waited < SunStrike.ALONE) { waited += ticks; setDirty(); }
+        return waited >= SunStrike.ALONE;
+    }
+
     /** Whether the readings are out: from then on the people of the new world know what is coming, with a countdown to it or without. */
-    public static boolean revealed(@Nullable MinecraftServer server) { return server != null && (get(server).arrives > 0 || get(server).out); }
+    public static boolean revealed(@Nullable MinecraftServer server) { return server != null && (get(server).arrives > 0 || get(server).out && struck(server)); }
     /** Whether the countdown runs. */
     public static boolean counting(@Nullable MinecraftServer server) { return server != null && get(server).arrives > 0; }
     /** Whether finding the readings starts no countdown here: the story hasn't brought them all to the page with the date on it yet. */
@@ -126,7 +148,7 @@ public final class FlareWatch extends SavedData {
     /** What hangs over the new world now ({@link FlareSky#over}). */
     static FlareSky sky(MinecraftServer server) {
         FlareWatch watch = get(server);
-        if (watch.turned >= 0) return FlareSky.NONE;
+        if (watch.turned >= 0 || !struck(server)) return FlareSky.NONE;
         if (watch.arrives == 0) return new FlareSky(FlareSky.Kind.SIGNS, 0, 0);
         float progress = FlareGeometry.realTime(remaining(server), LENGTH);
         return new FlareSky(FlareSky.Kind.COMING, progress, FlareGeometry.swelter(progress, watch.after / 24000.0));
@@ -176,6 +198,9 @@ public final class FlareWatch extends SavedData {
         if (!first && watch.knows.containsAll(others) && there.stream().allMatch(p -> watch.knows.contains(p.getUUID()))) return;
         watch.out = true;
         if (first) {
+            // (Read before anything had struck it: then that is now. It can't be coming from a whole sun.)
+            ServerLevel world = struck(server) ? null : NewWorld.world(server);
+            if (world != null && !SunStrike.on()) SunStrike.begin(world, world.getGameTime() + 10, true);
             watch.arrives = clock.getAsLong() + LENGTH;
             HeroesEvolved.LOGGER.info("The new world's flare countdown has begun: it hits at {}", java.time.Instant.ofEpochMilli(watch.arrives));
         }
@@ -321,6 +346,7 @@ public final class FlareWatch extends SavedData {
         long left = remaining(server);
         if (turned(server)) return "The flare was turned aside on day " + (get(server).turned + 1) + ". The sun is quiet.";
         if (left < 0 && revealed(server)) return "The readings are out (" + get(server).knows.size() + " player(s) know), and the countdown starts once they have all read the date in Noonday's locked room. Start the countdown, or Hits in a day, starts it now.";
+        if (!struck(server)) return "The sun is whole: nothing has struck it yet. " + (com.jayptucker.heroesevolved.reborn.Reborn.on(server) ? "That is on Lily's tour, as she passes the picture house." : "With no story here that comes by itself, by day, once somebody has been here for a day.");
         if (left < 0) return "Nobody has found the readings: no countdown, and nobody in the new world says a flare is coming. The signs show (auroras, static, the scar, lamps that falter).";
         if (left == 0) return String.format(java.util.Locale.ROOT, "The flare has hit: %.1f of the world's days ago (counted while someone is in the new world), the land %d%% gone. %d player(s) know.",
                 get(server).after / 24000.0, Math.round(100 * sky(server).swelter()), get(server).knows.size());
@@ -393,6 +419,8 @@ public final class FlareWatch extends SavedData {
         w.held = tag.getBoolean("held");
         w.loose = tag.getBoolean("loose");
         w.turned = tag.contains("turned") ? tag.getLong("turned") : -1;
+        w.struck = tag.getBoolean("struck");
+        w.waited = tag.getInt("waited");
         for (Tag t : tag.getList("knows", Tag.TAG_INT_ARRAY)) w.knows.add(NbtUtils.loadUUID(t));
         return w;
     }
@@ -405,6 +433,8 @@ public final class FlareWatch extends SavedData {
         tag.putBoolean("held", held);
         tag.putBoolean("loose", loose);
         tag.putLong("turned", turned);
+        tag.putBoolean("struck", struck);
+        tag.putInt("waited", waited);
         ListTag list = new ListTag();
         for (UUID id : knows) list.add(NbtUtils.createUUID(id));
         tag.put("knows", list);

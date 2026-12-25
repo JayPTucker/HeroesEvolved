@@ -1,11 +1,13 @@
 package com.jayptucker.heroesevolved.reborn;
 
+import com.jayptucker.heroesevolved.flare.StrikeGeometry;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * "NO!" (docs/volume-two-chapter-one.md): a load of girders comes down over the footpath by the half-built picture house, and
- * one of them runs. Its beats in ticks and its places in the picture house's own drawing (x along the front, y up from the
+ * "NO!" (docs/volume-two-chapter-one.md): on Lily's tour, under the half-built picture house, there is a bang, everyone looks up, and the
+ * light they saw from space goes into the sun ({@link StrikeGeometry}); the ground shakes, the load of girders over the footpath
+ * comes down, and one of them runs. Its beats in ticks and its places in the picture house's own drawing (x along the front, y up from the
  * footpath's paving at 1, z in from the street; {@code town/PictureHouse.Spot.at} puts them in the world), read by the server
  * that moves everyone ({@link Girders}), the film ({@code client/reborn/GirdersFilm}) and what falls
  * ({@code client/effects/setpiece/GirdersArt}). The drawing has the same cells ({@code tools/generate-town-buildings.py},
@@ -14,27 +16,35 @@ import net.minecraft.world.phys.Vec3;
 public final class GirdersGeometry {
     /** She has walked backwards under the load by here, talking. */
     public static final int WALKED = 96;
+    /** The bang, half way through what she is saying: everything of the strike is counted from it ({@link StrikeGeometry}). */
+    public static final int BANG = 104;
+    /** The lens goes up to the sky with them; the light goes into the sun; it comes down again to her face, and she has something to say. */
+    public static final int SKY = BANG + 16, STRUCK = BANG + StrikeGeometry.HIT, GOD = BANG + 106, SAYS = GOD + 7;
+    /** The ground shakes. */
+    public static final int QUAKE = BANG + StrikeGeometry.QUAKE;
     /** The rope goes, and the load drops half a block and hangs by one strand. */
-    public static final int ROPE = 104;
+    public static final int ROPE = QUAKE + 28;
     /** Everyone has looked up. */
-    public static final int LOOK = 118;
+    public static final int LOOK = ROPE + 14;
     /** The lens starts along their faces. */
-    public static final int FACES = 138;
+    public static final int FACES = ROPE + 34;
     /** The last strand. */
-    public static final int GOES = 182;
+    public static final int GOES = ROPE + 78;
     /** The lens has stopped on one of them. */
-    public static final int NO = 188;
+    public static final int NO = ROPE + 84;
     /** Time all but stops. */
-    public static final int SLOW = 192;
+    public static final int SLOW = ROPE + 88;
     /** They run; they have her; they are out the other side. */
-    public static final int RUN = 214, OUT = 272;
+    public static final int RUN = ROPE + 110, OUT = ROPE + 168;
     /** How far from her their arms go out for her, and have her; and the tick the lens goes round to see it. */
     public static final float REACHES = 1.15F, HAS = .3F;
-    public static final int HELD = 249;
+    public static final int HELD = ROPE + 145;
     /** Time comes back, and the iron is in the street. */
-    public static final int BACK = 282, IRON = 289;
-    /** The dust has cleared, and the film is over. */
-    public static final int CLEAR = 334, END = 356;
+    public static final int BACK = ROPE + 178, IRON = ROPE + 185;
+    /** The dust has cleared, and she is on her own feet, or nearly; what she has to say about it. */
+    public static final int CLEAR = ROPE + 230, REELS = CLEAR - 10, HOW = CLEAR - 2;
+    /** An old man comes running along the footpath, and is with them; what he says; and the film is over. */
+    public static final int COMES = CLEAR + 40, HERE = COMES + 26, LEAVE = HERE - 4, END = HERE + 46;
 
     /** Where she starts talking, where she is when it falls, and where she is set down. */
     public static final Vec3 STARTS = new Vec3(4.9, 1, 2.5), UNDER = new Vec3(8.5, 1, 2.5), SAFE = new Vec3(14.5, 1, 2.6);
@@ -45,6 +55,8 @@ public final class GirdersGeometry {
     public static final double FALLS = 8;
     /** The wheel it hangs from. */
     public static final Vec3 WHEEL = new Vec3(8.5, 12.1, 2.5);
+    /** Where Peter comes running from, and where he stops: by the two of them, with all the others in front of him. */
+    public static final Vec3 PETER_FROM = SAFE.add(9.4, 0, -1.5), PETER_AT = SAFE.add(1.9, 0, -1.45);
     /** How far ahead of whoever has her she is carried, and how high off the ground. */
     static final double AHEAD = .6, LIFTED = .2;
 
@@ -95,6 +107,17 @@ public final class GirdersGeometry {
     public static Vec3 lily(float t) {
         float k = Mth.clamp(t / WALKED, 0, 1);
         return STARTS.lerp(UNDER, k * (1 + .5F * k * (1 - k)));
+    }
+
+    /** How far she has reeled back from whoever put her down, by {@code t}: two steps and a half, none of them straight. */
+    public static Vec3 reels(float t) {
+        float k = Mth.clamp((t - REELS) / 34, 0, 1), on = (float) Math.sin(Math.PI * k);
+        return new Vec3(.95 * k * (2 - k) + .05 * Math.sin(k * 19), 0, on * (.26 * Math.sin(k * 11) + .1));
+    }
+    /** Where Peter is at {@code t}: at a run, faster than anybody his age should be able to. */
+    public static Vec3 peter(float t) {
+        float k = Mth.clamp((t - COMES) / (HERE - COMES), 0, 1);
+        return PETER_FROM.lerp(PETER_AT, 1 - (1 - k) * (1 - .45F * k));
     }
 
     /** The way the run goes: from {@code from} to her, and through to the other side. */

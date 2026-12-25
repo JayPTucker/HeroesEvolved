@@ -235,6 +235,8 @@ public final class ModSounds {
             REBORN_BEEP = story("reborn.beep"), REBORN_STIR = story("reborn.stir"), REBORN_HUM = story("reborn.hum"), REBORN_BEAM = story("reborn.beam"),
             /** The reactor's door home in its frame, with the wheel run round behind it. */
             REBORN_DOOR = story("reborn.door");
+    /** The day the new world's sun is struck (tools/generate-sun-strike-audio.py, client/StrikeClient): the bang, the blow, the ground. */
+    public static final Supplier<SoundEvent> SUN_BANG = story("sun.bang"), SUN_STRUCK = story("sun.struck"), SUN_QUAKE = story("sun.quake");
 
     private static Supplier<SoundEvent> story(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name)));

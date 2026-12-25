@@ -3674,8 +3674,8 @@
   "reborn.heroesevolved.peter.hug": "Then he comes round the counter, and tries to hug all of you at once.",
   "reborn.heroesevolved.peter.claire": "Nobody says anything. He looks past you, at the door, and then he stops.",
   "reborn.heroesevolved.girders.dust": "The dust comes down. %1$s still has hold of her. She looks at the iron, and at where %1$s was standing, and at %1$s.",
-  "reborn.heroesevolved.girders.peter": "There's a hand on %1$s's arm. It's Peter, and nobody saw him come. He keeps his voice down.",
-  "reborn.heroesevolved.girders.shops": "People are coming out of the shops.",
+  "reborn.heroesevolved.girders.peter": "Somebody is running up the footpath, faster than a man his age should. It's Peter.",
+  "reborn.heroesevolved.girders.shops": "People are coming out of the shops. Half of them are looking at the sky, and the other half at %1$s.",
   "reborn.heroesevolved.barn.lamp": "He holds the lamp up to %1$s and has a good look.",
   "reborn.heroesevolved.barn.key": "The Barn's Key",
   "reborn.heroesevolved.barn.key.lore": "Lift the door, he says. It sticks.",
@@ -5098,5 +5098,8 @@
   "subtitles.heroesevolved.reborn.stir": "Something stirs",
   "subtitles.heroesevolved.reborn.hum": "Two powers hum",
   "subtitles.heroesevolved.reborn.beam": "Light tears through a wall",
-  "subtitles.heroesevolved.reborn.door": "An iron door shuts"
+  "subtitles.heroesevolved.reborn.door": "An iron door shuts",
+  "subtitles.heroesevolved.sun.bang": "An explosion over the town",
+  "subtitles.heroesevolved.sun.struck": "Something hits the sun",
+  "subtitles.heroesevolved.sun.quake": "The ground shakes"
 }

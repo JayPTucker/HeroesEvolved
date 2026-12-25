@@ -124,7 +124,13 @@ public final class StoryActorEntity extends PathfinderMob {
          * him like it); CLENCH shuts it harder as he throws a line at him; STRAIN is both hands on it as it is torn open.
          * BLOWN is either of them thrown by the wave, onto their back, up on their elbows, and onto one knee, looking up.
          */
-        SEIZE, GRASP, CLENCH, STRAIN, BLOWN
+        SEIZE, GRASP, CLENCH, STRAIN, BLOWN,
+        /**
+         * The day the sun is struck (reborn/Girders): AWED is the hands coming down out of a flinch and forgotten, one of them on
+         * its way to her mouth, face to the sky; UNSTEADY is the ground going from under both feet; REELS is backing off from
+         * somebody on legs that won't hold, one hand to her head and the other out at them, and then standing there with both hands open.
+         */
+        AWED, UNSTEADY, REELS
     }
 
     private Vec3 walkTarget;

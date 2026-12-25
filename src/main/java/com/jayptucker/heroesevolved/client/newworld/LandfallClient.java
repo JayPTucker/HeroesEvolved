@@ -151,19 +151,6 @@ public final class LandfallClient {
     /** Whether the film's own shots are up (before you come round in your own eyes). */
     public static boolean filming() { return stage == Stage.FALLING || stage == Stage.STRUCK && (since < out() || alone); }
 
-    /**
-     * How far along the flare the sun looks in the film, or -1 when none is on ({@code render/FlareSkyRenderer}): the sun the
-     * powers struck hangs over all of it, from the moment your eyes open to the black before you come round.
-     */
-    public static float flare(float partial) {
-        if (!filming()) return -1;
-        float title = VolumeTitle.flare(partial);
-        if (title >= 0) return title;
-        if (stage == Stage.STRUCK) return com.jayptucker.heroesevolved.newworld.VolumeGeometry.FLARE_FROM;
-        float e = eyes(partial);
-        return com.jayptucker.heroesevolved.newworld.VolumeGeometry.falling(e >= 0 ? e : (woke ? NewWorldGeometry.EYES : 0) + ticks + partial);
-    }
-
     /** Ticks from the strike to coming round in your own eyes. */
     private static int out() { return NewWorldGeometry.AFTER + (titled ? com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE : 0); }
 

@@ -6,13 +6,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The volume's title (docs/the-new-world.md; the user, December 2026: "a camera that faces down ... pan forward slowly,
  * showing 2D flat text on the ground", and "the camera will pan to the crater AFTER the title card is shown ... it will pan past the crater, then look
- * to the sky, reading: CHAPTER ONE / REBORN", with "the solar flared sun in the background"): its times, the camera's path and where the lettering lies. It opens on
+ * to the sky, reading: CHAPTER ONE / REBORN"): its times, the camera's path and where the lettering lies. It opens on
  * bare ground ("start on the blank ground, then move up to the volume, then the crater"), goes slowly forward, up the
  * screen, over the volume's lettering without stopping ("just keep panning by slow"), over the crater and the player lying in it and past them. Then it rises, looks
  * up and flies on to the first town, over the land between, the day going down to dusk meanwhile; it comes to rest over the first roofs, the lamp on the dome sweeping round and the
  * chapter's title in the sky (December 24, 2026: "once our chapter title is shown, instead of looking at the [solar flare], point it at the town. Where we should see the lighthouse light that goes
  * around from the lab", and "It would be better if everyone landed near the town where the quests are and the camera panned over to it properly"). That is the world itself, never a drawing of it: {@link
- * TitleLand} has it loaded and sent. In a world with no town by where they fell it looks up at the sun, struck and flaring, as it did. The server's clock ({@link Landfall}) and the film
+ * TitleLand} has it loaded and sent. In a world with no town by where they fell it looks up at the sun: whole, like every sun over the fall and the title since the
+ * hole put them down before it was struck ({@code flare/SunStrike}; the user, December 24, 2026: "When we fall, we will see the sun normally"). The server's clock ({@link Landfall}) and the film
  * ({@code client/newworld/VolumeTitle}) both read it. Both letterings are pictures ({@code
  * tools/generate-volume-title.py}) whose shape {@link #WIDTH} by {@link #HEIGHT} must keep.
  */
@@ -62,13 +63,6 @@ public final class VolumeGeometry {
 
     /** Degrees the sun stands over the middle of the screen once it looks up, and the lettering's middle under it. */
     public static final float SUN_OVER = 3.5F, LETTERS_UNDER = 6;
-    /** How far along the flare looks as the sun comes into sight and at the end ({@code flare/FlareGeometry}: its wave swells as they read). */
-    public static final float FLARE_FROM = com.jayptucker.heroesevolved.flare.FlareGeometry.WAITING, FLARE_TO = .62F;
-    /**
-     * And over the fall before it (the user: "When the player is falling, the sun you see in the cutscene isn't solar
-     * flared"): as far along as space left it ({@code DriftSunArt}'s wave), then this much further a tick up to the title's.
-     */
-    public static final float FLARE_FALL = .1F, FLARE_A_TICK = .001F;
 
     /** The camera's height over the ground you struck, and how far short of you it opens, is over the lettering (which reads true from there), and stops (less than 0: past you), in blocks. */
     public static final double UP = 13, START = 18, FROM = 8.4, TO = -8;
@@ -126,15 +120,6 @@ public final class VolumeGeometry {
         double k = Mth.clamp(at, 0, 1), full = 1 / (1 - ease);
         return k < ease ? full * k * k / (2 * ease) : k > 1 - ease ? 1 - full * (1 - k) * (1 - k) / (2 * ease) : full * (k - ease / 2);
     }
-
-    /** How far along the flare looks, {@code t} ticks in. */
-    public static float flare(float t) {
-        float k = Mth.clamp((t - LOOK - TILT / 2F) / (TITLE - LOOK - TILT / 2F), 0, 1);
-        return FLARE_FROM + (FLARE_TO - FLARE_FROM) * k * (2 - k);
-    }
-
-    /** How far along the flare looks {@code ticks} into the fall, from the moment they open their eyes. */
-    public static float falling(float ticks) { return Math.min(FLARE_FROM, FLARE_FALL + FLARE_A_TICK * Math.max(0, ticks)); }
 
     /** How black the screen is, {@code t} ticks in. */
     public static float black(float t) {

@@ -41,10 +41,10 @@ public final class FlareClient {
     /** Whether the old world's countdown is on (the new world's has a clock of its own, {@link FlareWatchClient}). */
     public static boolean counting() { return active() && sun == Sun.OLD; }
 
-    /** Whether this is the new world before anyone knows: the sun hangs struck and there are lights in the sky, but nobody has said what it means. */
+    /** Whether this is the new world with its sun struck and nobody knowing what it means yet: it hangs there torn and there are lights in the sky, but nobody has said what it means. */
     public static boolean signs() { return active() && sun == Sun.SIGNS; }
 
-    /** Whether the sun carries the scar the wave left (the new world's, until the flare is turned). */
+    /** Whether the sun carries the scar the wave left (the new world's, from the day it struck until the flare is turned). */
     public static boolean scarred() { return active() && (sun == Sun.SIGNS || sun == Sun.NEW); }
 
     /** How strong the auroras are, 0 to 1: the storm's, and in the new world, never less than the signs on this night. */
@@ -81,7 +81,7 @@ public final class FlareClient {
         var level = Minecraft.getInstance().level;
         if (level == null) return 0;
         double age = level.getGameTime() - flashAt + partial;
-        return age < 0 || age > 200 ? 0 : (float) (1 - age / 200);
+        return Math.max(StrikeClient.flash(partial), age < 0 || age > 200 ? 0 : (float) (1 - age / 200));
     }
 
     /** Whether its sky shows where this client stands: under the sun it comes from. */
@@ -91,16 +91,14 @@ public final class FlareClient {
     }
 
     /**
-     * How far along the flare the sun over this client looks, or -1 for a calm one ({@code render/FlareSkyRenderer}): the fall
-     * into the new world and its title have their own; a flare that is on, its own; and the new world's sun hangs struck from
-     * then on, countdown or none, until it is turned.
+     * How far along the flare the sun over this client looks, or -1 for a calm one ({@code render/FlareSkyRenderer}): a flare that is
+     * on, its own; the new world's sun hangs struck from the day it is ({@code flare/SunStrike}), countdown or none, until it is
+     * turned; and before that day it is whole, over the fall and the volume's title like anywhere else.
      */
     public static float shown(float partial) {
-        float film = com.jayptucker.heroesevolved.client.newworld.LandfallClient.flare(partial);
-        if (film >= 0) return film;
         float on = overhead() ? progress(partial) : -1;
-        var level = Minecraft.getInstance().level;
-        return level != null && level.dimension() == NewWorld.WORLD && sun != Sun.TURNED ? Math.max(FlareGeometry.WAITING, on) : on;
+        if (StrikeClient.on()) return StrikeClient.shown(on, partial);
+        return scarred() && overhead() ? Math.max(FlareGeometry.WAITING, on) : on;
     }
 
     /**
@@ -114,6 +112,7 @@ public final class FlareClient {
 
     /** The sky by day, paled and warmed as its heat builds. */
     public static Vec3 sky(Vec3 vanilla, float partial) {
+        vanilla = StrikeClient.sky(vanilla, partial);
         if (!overhead()) return vanilla;
         float h = hit(progress(partial), flash(partial));
         if (h <= 0) return vanilla;

@@ -504,6 +504,40 @@ public final class ActorMotion {
     }
 
     static {
+        // The day the sun is struck (reborn/Girders) -----------------------------------------------------------------------
+
+        // Out of the flinch the hands forget what they were doing and sink; the weight goes back on the heels with the face to
+        // the sky; and by the time it has gone into the sun one hand has got as far as her collar, and stays there.
+        TRACKS.put(Pose.AWED, new Track(shape().arms(-.95F, -.3F, .32F, -.85F, .32F, -.34F)
+                .body(BodyPose.torso(-6, -6, 0).hips(0, -1).stand(1.3, -1.2, 1.3, 1.6)).head(-4, 0))
+                .to(16, shape().arms(-.28F, -.1F, .2F, -.2F, .08F, -.22F)
+                        .body(BodyPose.torso(-10, -4, 0).hips(0, -1.4).stand(1.3, -1, 1.3, 1.8)).head(-6, 0), Ease.SMOOTH)
+                .to(38, shape().arms(-.3F, -.1F, .16F, -.14F, .06F, -.18F)
+                        .body(BodyPose.torso(-9, -2, 0).hips(0, -1.2).stand(1.3, -1, 1.3, 1.8)).head(-5, 0), Ease.SMOOTH)
+                .to(52, shape().arms(-1.72F, -.62F, .02F, -.1F, .04F, -.14F)
+                        .body(BodyPose.torso(-5, -8, 0).hips(0, -.8).stand(1.2, -.8, 1.2, 1.4)).head(-2, 0), Ease.SMOOTH));
+        // Thrown one way and then the other: knees apart and giving, arms wide for anything to hold.
+        TRACKS.put(Pose.UNSTEADY, new Track(shape().arms(-.7F, -.1F, .5F, -.6F, .1F, -.6F)
+                .body(BodyPose.torso(-6, 0, 0).stand(1.4, -1, 1.4, 1)).head(0, 0))
+                .to(3, shape().arms(-.75F, 0, 1.15F, -.3F, 0, -.75F)
+                        .body(BodyPose.torso(13, 10, 9).hips(1.6, 1).stand(2.6, -2.4, 2.2, 2.6)).head(-8, 6), Ease.SNAP)
+                .to(11, shape().arms(-.35F, 0, .7F, -.8F, 0, -1.2F)
+                        .body(BodyPose.torso(9, -12, -9).hips(-1.6, -.6).stand(2.4, 2.2, 2.6, -2.2)).head(-6, -8), Ease.SMOOTH)
+                .to(20, shape().arms(-.7F, 0, .95F, -.55F, 0, -.85F)
+                        .body(BodyPose.torso(15, 5, 5).hips(.8, .4).stand(2.6, -1.8, 2.5, 2.2)).head(-10, 3), Ease.SMOOTH));
+        // Set down, and she backs away from the one who had her: a hand to the side of her head, the other out between them; two
+        // steps and a half; then it all stops, and there are only two open hands and no words to put in them.
+        TRACKS.put(Pose.REELS, new Track(shape().arms(-.5F, -.2F, .3F, -.5F, .2F, -.3F)
+                .body(BodyPose.torso(8, 0, 0)).head(4, 0))
+                .to(5, shape().arms(-1.0F, -.05F, .5F, -2.35F, .5F, .1F)
+                        .body(BodyPose.torso(-9, 12, 6).hips(.8, -1.6).stand(1.6, 1.4, 1.6, -2)).head(6, -6), Ease.SNAP)
+                .to(30, shape().arms(-1.15F, -.1F, .3F, -2.2F, .55F, .12F)
+                        .body(BodyPose.torso(-6, 6, 2).hips(0, -1).stand(1.5, .6, 1.5, -1.4)).head(4, 0), Ease.SMOOTH)
+                .to(44, shape().arms(-.85F, .22F, .2F, -.8F, -.2F, -.22F)
+                        .body(BodyPose.torso(-3, 0, 0).hips(0, -.8).stand(1.3, -.4, 1.3, .6)).head(2, 0), Ease.SMOOTH));
+    }
+
+    static {
         // The butterfly effect (time/wayback/WayBackButterfly) -------------------------------------------------------------
 
         // The arm that was thrown out at him comes back, and both hands turn over in front of the face: they can see through
@@ -631,7 +665,7 @@ public final class ActorMotion {
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
             case PINNED, DEAD, CRATER, CRY, LIMP, DEFY -> 8;
             case STAB, IMPALED, BLOWN -> 1.5F;
-            case CLENCH -> 2;
+            case CLENCH, UNSTEADY -> 2;
             case IDLE, CARRIED -> 6;
             default -> 4;
         };
@@ -663,6 +697,16 @@ public final class ActorMotion {
                         .add(BODY + 1, wave(age, 41, .05));
             }
             case STARTLE -> s.add(RIGHT_ARM, wave(age, 3.1F, .03)).add(LEFT_ARM, -wave(age, 3.1F, .03)).add(HEAD + 1, wave(age, 29, .25));
+            // She has stopped breathing; and the hand at her collar isn't steady.
+            case AWED -> s.add(BODY, (float) Math.toRadians(breath * .4)).add(RIGHT_ARM, Beats.settled(age, 50) * wave(age, 3.3F, .02)).add(HEAD + 1, wave(age, 67, .03));
+            case UNSTEADY -> s.add(RIGHT_ARM + 2, wave(age, 5.1F, .1)).add(LEFT_ARM + 2, wave(age + 2, 5.7F, .1)).add(BODY + 2, (float) Math.toRadians(wave(age, 7.3F, 3))).add(BODY, (float) Math.toRadians(wave(age, 4.3F, 2))).add(HEAD, wave(age, 4.1F, .03));
+            case REELS -> {
+                // Two steps and a half back, each a lurch of its own; and after them she only breathes hard.
+                float on = 1 - Beats.move(age, 26, 36, Ease.SMOOTH), step = wave(age + 2, 15, .5) * on, hard = Beats.settled(age, 30);
+                s.v[LEGS] = Math.max(s.v[LEGS], on);
+                s.add(RIGHT_LEG, step).add(LEFT_LEG, -step).add(BODY + 2, (float) Math.toRadians(wave(age, 15, 5) * on)).add(BODY + 1, (float) Math.toRadians(wave(age + 5, 15, 6) * on))
+                        .add(RIGHT_ARM + 2, wave(age, 11, .1) * on).add(BODY, hard * (float) Math.toRadians(wave(age, 19, 2))).add(HEAD, hard * wave(age, 19, .03)).add(HEAD + 1, hard * wave(age, 31, .09));
+            }
             case PLEAD -> {
                 float sob = Math.max(0, wave(age, 14, 1));
                 s.add(RIGHT_ARM, wave(age, 2.9F, .05)).add(LEFT_ARM, -wave(age, 2.9F, .05)).add(BODY, sob * .07F).add(HEAD, sob * .08F);
