@@ -521,12 +521,14 @@ final class SylarArt {
             to = new Vec3(to.x, SylarGeometry.floorY(), to.z);
         }
         assembleLine(c, from, to, reach, k, colour(a.seed()), fade(t, life, 1, 1));
+        // The line itself, strung and waiting where it will strike (Electrokinesis's: an open circuit).
+        if (a.piece() == Piece.SYLAR_LATTICE_MARK) CircuitArt.strung(c, from, to, Mth.floor(from.x * 31 + to.z * 17), t, life);
     }
 
-    /** The lattice strikes: forked lightning between two cases, flashing at each end. */
+    /** The lattice strikes: Electrokinesis's own stroke from one case to the other, struck again twice, flashing at each end. */
     private static void lattice(Canvas c, Active a, float t) {
         float f = fade(t, a.piece().ticks, 0.5F, 8);
-        StoryArt.forked(c, a.origin(), a.target(), a.seed() + (int) (t / 2), 0.08F, f, 4);
+        ElectroArt.bolt(c, a.origin(), a.target(), t, 0.16F, f, a.seed(), 0, 2, 4, false);
         if (c.glow()) {
             c.glow(a.origin(), 0.9F, WHITE, f * 0.6F);
             c.glow(a.target(), 0.9F, WHITE, f * 0.6F);

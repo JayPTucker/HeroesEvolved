@@ -487,6 +487,7 @@ public final class VibeService {
         VibeMoves.tick(server);
         VibeBreaches.tick(server);
         RiftFall.tick(server);
+        Drops.tick(server);
         VibeBeast.tick(server);
         VibeSight.tick(server);
         VibeVisions.tick(server);

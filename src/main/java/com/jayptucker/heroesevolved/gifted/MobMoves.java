@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.gifted;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
+import com.jayptucker.heroesevolved.electro.ElectroGeometry;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -117,38 +118,55 @@ public final class MobMoves {
                         });
                     }),
 
-            // ---- Electrokinesis: lightning that seeks bodies, and strikes from a clear sky ----
+            // ---- Electrokinesis: bolts that join bodies on one line, and what closes it on all of them (MobCircuit) ----
             m("chain_lightning", ELECTRO, 12, 110, 2, 18, true, Pose.POINT,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.BEACON_ACTIVATE, .5F, 2),
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.ELECTRIC_TELEGRAPH, hand(g.mob), hand(g.mob).add(0, 1, 0), 1),
+                    (g, l, t, p) -> sound(l, g.mob.position(), ModSounds.ELECTRO_POWER_UP.get(), .8F, 1.4F),
+                    (g, l, t, p) -> ElectroGeometry.show(l, Piece.ELECTRO_DRAW, hand(g.mob), hand(g.mob), 1, null),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.ELECTRIC_ARC, hand(g.mob), chest(t), 1.2);
-                        hurt(g, t, 6 * p);
-                        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2));
-                        LivingEntity last = t;
-                        int leaps = 0;
-                        for (LivingEntity next : foes(g, t.position(), 5)) {
-                            if (next == t || ++leaps > 2) continue;
-                            AbilityEffects.send(l, Kind.ELECTRIC_ARC, chest(last), chest(next), .9);
-                            hurt(g, next, 4 * p);
-                            last = next;
+                        // The hand's bolt, then a hop to each body near: every one lands as it is seen to.
+                        SetPiecePayload.sendSeeded(l, Piece.ELECTRO_BOLT, hand(g.mob), chest(t), 1.1F, null, 0, g.mob.getRandom().nextInt() << 1);
+                        sound(l, g.mob.position(), ModSounds.ELECTRO_BOLT.get(), .8F, 1.1F);
+                        List<LivingEntity> way = new ArrayList<>(List.of(t));
+                        for (LivingEntity next : foes(g, t.position(), 5)) if (next != t && way.size() < 3) way.add(next);
+                        for (int i = 0; i < way.size(); i++) {
+                            LivingEntity from = i == 0 ? null : way.get(i - 1), to = way.get(i);
+                            int hop = i, lands = ElectroGeometry.hopLands(i);
+                            if (from != null) g.later(lands - ElectroGeometry.HOP_GAP, () -> ElectroGeometry.seeded(l, Piece.ELECTRO_HOP, chest(from), chest(to), 1, null, hop));
+                            g.later(lands, () -> {
+                                if (!to.isAlive() || !hurt(g, to, (hop == 0 ? 6 : 4) * p)) return;
+                                to.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2));
+                                MobCircuit.link(g, to);
+                            });
                         }
-                        sound(l, t.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, .6F, 1.6F);
                     }),
             m("thunderstrike", ELECTRO, 30, 240, 4, 24, true, Pose.CAST,
-                    (g, l, t, p) -> { g.mark(t.position()); sound(l, t.position(), SoundEvents.BEACON_POWER_SELECT, .6F, 1.8F); },
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.ELECTRIC_TELEGRAPH, g.mark(), g.mark().add(0, 1, 0), 2.5),
-                    // It lands where you stood when the hand went up: step out of the mark.
-                    (g, l, t, p) -> strike(g, l, g.mark(), 9 * p)),
-            sig("storm_surge", ELECTRO, 26, 380, 3, 24, true, Pose.CAST,
-                    (g, l, t, p) -> { g.mark(t.position()); sound(l, t.position(), SoundEvents.BEACON_ACTIVATE, .8F, 1.4F); },
-                    (g, l, t, p) -> { for (Vec3 at : surge(g)) AbilityEffects.send(l, Kind.ELECTRIC_TELEGRAPH, at, at.add(0, 1, 0), 2.2); },
                     (g, l, t, p) -> {
-                        List<Vec3> points = surge(g);
-                        for (int i = 0; i < points.size(); i++) {
-                            Vec3 at = points.get(i);
-                            g.later(i * 6, () -> strike(g, l, at, 8 * p));
-                        }
+                        g.mark(t.position());
+                        SetPiecePayload.send(l, Piece.GIFT_STRIKE_WARN, g.mark(), g.mark(), (float) GiftGeometry.STRIKE, null, g.wait(Piece.GIFT_STRIKE_WARN.ticks));
+                        sound(l, t.position(), ModSounds.ELECTRO_POWER_UP.get(), 1, 1.1F);
+                    },
+                    NOTHING,
+                    // It lands where you stood when the hand went up: step out of the mark. And the sky closes the line.
+                    (g, l, t, p) -> MobCircuit.close(g, 3 * p, strike(g, l, g.mark(), 9 * p))),
+            sig("storm_surge", ELECTRO, 26, 380, 0, GiftGeometry.DEAD_SHORT, true, Pose.CAST,
+                    (g, l, t, p) -> {
+                        // Dead Short: everyone near is on the line at once. Its palm meets the floor when the ring is full.
+                        List<LivingEntity> near = new ArrayList<>(foes(g, g.mob.position(), GiftGeometry.DEAD_SHORT));
+                        near.removeIf(e -> !g.mob.hasLineOfSight(e));
+                        near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(g.mob)));
+                        for (LivingEntity e : near.subList(0, Math.min(MobCircuit.MOST, near.size()))) MobCircuit.link(g, e);
+                        sound(l, g.mob.position(), ModSounds.ELECTRO_POWER_UP.get(), 1.1F, .8F);
+                    },
+                    (g, l, t, p) -> {
+                        MobCircuit.within(g, GiftGeometry.DEAD_SHORT);
+                        ElectroGeometry.show(l, Piece.ELECTRO_DRAW, hand(g.mob), hand(g.mob), 1.4, null);
+                    },
+                    (g, l, t, p) -> {
+                        MobCircuit.within(g, GiftGeometry.DEAD_SHORT);
+                        com.jayptucker.heroesevolved.story.companion.PeterMoves.gesture(g.mob, com.jayptucker.heroesevolved.ability.ArmPose.ELECTRO_SHORT, 16);
+                        ElectroGeometry.show(l, Piece.ELECTRO_PULSE, g.mob.position(), g.mob.position(), 2.4, null);
+                        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(l, g.mob.position(), 14, .6F, 8);
+                        MobCircuit.close(g, 8 * p, java.util.Set.of());
                     }),
 
             // ---- Cryokinesis: lances, a cold snap, a whiteout ----
@@ -765,44 +783,37 @@ public final class MobMoves {
                         sound(l, g.mob.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1, 1.5F);
                     }),
 
-            // ---- Vibe: a blast, a step through a breach, a frequency lock that switches powers off ----
+            // ---- Vibe: a ring that tunes you, a door behind you, and the floor gone from under you (MobVibe) ----
             m("vibe_blast", VIBE, 10, 120, 2, 18, true, Pose.POINT,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6F),
-                    NOTHING,
                     (g, l, t, p) -> {
-                        SetPiecePayload.send(l, Piece.VIBE_WAVE, hand(g.mob), chest(t), 1, null);
-                        hurt(g, t, 6 * p);
-                        push(t, flat(t.position().subtract(g.mob.position())).scale(1.1).add(0, .3, 0));
-                        sound(l, t.position(), SoundEvents.WARDEN_SONIC_BOOM, .5F, 1.8F);
-                    }),
+                        SetPiecePayload.send(l, Piece.VIBE_GATHER, hand(g.mob), chest(t), g.castWindup, g.mob);
+                        sound(l, g.mob.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.6F);
+                    },
+                    NOTHING,
+                    (g, l, t, p) -> MobVibe.blast(g, t, 6 * p)),
             m("breach_step", VIBE, 12, 220, 4, 20, true, Pose.NONE,
-                    (g, l, t, p) -> SetPiecePayload.send(l, Piece.VIBE_HIT, chest(g.mob), chest(g.mob).add(0, 1, 0), .9F, null),
+                    (g, l, t, p) -> {
+                        // Both doors are there to see before it is through: the far one opens behind you, and stays where it opened.
+                        Vec3 behind = t.position().subtract(flat(t.getLookAngle()).scale(1.6));
+                        g.mark(free(g.mob, behind) ? behind : t.position().subtract(flat(t.position().subtract(g.mob.position())).scale(1.6)));
+                        MobVibe.doors(l, g.mob, g.mob.position(), g.mark(), g.wait(MobVibe.DOOR));
+                    },
                     NOTHING,
                     (g, l, t, p) -> {
-                        Vec3 behind = t.position().subtract(flat(t.getLookAngle()).scale(1.6));
-                        if (!free(g.mob, behind)) return;
-                        SetPiecePayload.send(l, Piece.VIBE_HIT, chest(g.mob), chest(g.mob).add(flat(behind.subtract(g.mob.position()))), .9F, null);
-                        g.mob.teleportTo(behind.x, behind.y, behind.z);
-                        SetPiecePayload.send(l, Piece.VIBE_HIT, behind.add(0, 1, 0), chest(t), .9F, null);
-                        hurt(g, t, 5 * p);
-                        sound(l, behind, SoundEvents.ENDERMAN_TELEPORT, .8F, 1.4F);
+                        Vec3 out = g.mark();
+                        if (!free(g.mob, out) || !com.jayptucker.heroesevolved.dungeon.Dungeons.mayReach(l, g.mob.position(), out)) return;
+                        g.mob.teleportTo(out.x, out.y, out.z);
+                        g.face(t);
+                        sound(l, out, ModSounds.VIBE_SHUT.get(), .8F, 1.2F);
+                        if (t.distanceToSqr(g.mob) > MobVibe.REACH * MobVibe.REACH) return;
+                        SetPiecePayload.send(l, Piece.VIBE_HIT, chest(t), chest(t).add(flat(t.position().subtract(out))), .9F, t);
+                        MobVibe.strike(g, t, 5 * p, flat(t.position().subtract(out)));
                     }),
-            sig("frequency_lock", VIBE, 30, 420, 2, 18, true, Pose.CAST,
-                    (g, l, t, p) -> { g.mark(t.position()); SetPiecePayload.send(l, Piece.VIBE_LOCK_WARN, g.mark(), g.mark(), 2.5F, null); },
-                    (g, l, t, p) -> { if (g.castTicks % 12 == 0) SetPiecePayload.send(l, Piece.VIBE_LOCK_WARN, g.mark(), g.mark(), 2.5F, null); },
-                    (g, l, t, p) -> {
-                        Vec3 at = g.mark();
-                        SetPiecePayload.send(l, Piece.VIBE_LOCK, at, at, 2.5F, null);
-                        // Whoever is still in the ring is out of tune: their power goes quiet for five seconds.
-                        for (LivingEntity e : foes(g, at, 2.5)) {
-                            e.addEffect(new MobEffectInstance(ModItems.DAMPENED, 100, 0));
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1));
-                            hurt(g, e, 4 * p);
-                            if (e instanceof ServerPlayer player)
-                                player.displayClientMessage(Component.literal("Your power goes quiet: you're out of tune.").withStyle(ChatFormatting.AQUA), true);
-                        }
-                        sound(l, at, SoundEvents.BEACON_DEACTIVATE, 1, 1.4F);
-                    }),
+            sig("frequency_lock", VIBE, 26, 420, 2, 18, true, Pose.CAST,
+                    // Rift Fall: the floor you stood on when its hands went up opens when the ring is full, and lets out of the sky.
+                    (g, l, t, p) -> { g.mark(t.position()); com.jayptucker.heroesevolved.vibe.Drops.warn(l, g.mob, g.mark(), GiftGeometry.RIFT, g.castWindup); },
+                    NOTHING,
+                    (g, l, t, p) -> MobVibe.rift(g, g.mark(), GiftGeometry.RIFT, 8 * p)),
 
             // ---- Shapeshifting: a beast's lunge, a terrifying face, Apex Form ----
             m("beast_lunge", SHIFT, 8, 110, 2, 10, true, Pose.NONE,
@@ -1008,17 +1019,17 @@ public final class MobMoves {
         return out;
     }
 
-    /** Thunderstrike's bolt, from a clear sky onto a marked spot. */
-    private static void strike(GiftedMob g, ServerLevel l, Vec3 at, float damage) {
-        AbilityEffects.send(l, Kind.ELECTRIC_SKY_BOLT, at, at.add(0, 28, 0), 1);
-        for (LivingEntity e : foes(g, at, 2.5)) hurt(g, e, damage);
-        sound(l, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 1, 1.2F);
-    }
-
-    /** Storm Surge's three marks: the target's spot and one each side, across the line from the caster. */
-    private static List<Vec3> surge(GiftedMob g) {
-        Vec3 at = g.mark(), across = flat(at.subtract(g.mob.position())).cross(new Vec3(0, 1, 0)).scale(3);
-        return List.of(at, at.add(across), at.subtract(across));
+    /** Thunderstrike's bolt, out of the sky or off the ceiling onto a marked spot. Whom it struck. */
+    private static java.util.Set<LivingEntity> strike(GiftedMob g, ServerLevel l, Vec3 at, float damage) {
+        Vec3 floor = at.add(0, .085, 0), sky = l.clip(new net.minecraft.world.level.ClipContext(floor, floor.add(0, 28, 0),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, g.mob)).getLocation();
+        ElectroGeometry.show(l, Piece.ELECTRO_STRIKE, floor, sky, .85, null);
+        java.util.Set<LivingEntity> struck = new java.util.HashSet<>();
+        for (LivingEntity e : foes(g, at, GiftGeometry.STRIKE)) if (hurt(g, e, damage)) struck.add(e);
+        sound(l, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.4F, 1);
+        sound(l, at, ModSounds.ELECTRO_BOLT.get(), 1.2F, .9F);
+        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(l, at, 16, .7F, 8);
+        return struck;
     }
 
     private static final ResourceLocation APEX = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "gifted_apex");

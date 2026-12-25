@@ -185,7 +185,7 @@ public final class RiftFall {
     static double mouth() { return 1.6 + RADIUS * .3; }
 
     /** Clear air over the zone, up to {@code most}: a breach in a cave or a hall opens just under the ceiling. */
-    private static double headroom(ServerLevel level, Vec3 center, double most) {
+    static double headroom(ServerLevel level, Vec3 center, double most) {
         for (double up = 2; up <= most; up += 1) {
             BlockPos cell = BlockPos.containing(center.add(0, up, 0));
             if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty()) return Math.max(3.2, up - 2.4);
@@ -446,7 +446,7 @@ public final class RiftFall {
     public static boolean sentAway(net.minecraft.world.entity.Entity t) { return t.getPersistentData().getBoolean(ELSEWHERE); }
 
     /** Moves a falling body, and tells every client at once (a mob's position otherwise goes out every few ticks). */
-    private static void move(ServerLevel level, LivingEntity foe, Vec3 at) {
+    static void move(ServerLevel level, LivingEntity foe, Vec3 at) {
         if (foe instanceof ServerPlayer player) {
             player.teleportTo(level, at.x, at.y, at.z, player.getYRot(), player.getXRot());
             player.absMoveTo(at.x, at.y, at.z);

@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.dampener.Dampening;
+import com.jayptucker.heroesevolved.gifted.MobBolt;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.speed.SpeedService;
@@ -390,12 +391,15 @@ final class FrozenCityMoves {
                 f.sound(feet(f), SoundEvents.WARDEN_SONIC_CHARGE, 0.7F, 1.6F);
                 return true;
             },
-            NOTHING,
+            f -> { if (f.castWindup - f.castAge == MobBolt.APART && !Dampening.dampened(f.sylar)) MobBolt.apart(f.sylar, f.mark.subtract(feet(f))); },
             f -> {
                 f.leapFrom = feet(f);
                 f.leapTo = f.mark;
                 f.leap = 0;
                 f.sylar.setNoGravity(true);
+                // As lightning, with the power he took from the man in the first case; with his gifts dampened, on his legs.
+                f.bolt = !Dampening.dampened(f.sylar);
+                if (f.bolt) { MobBolt.bolt(f.sylar); return; }
                 SetPiecePayload.send(f.level, Piece.SYLAR_SHOVE, feet(f), f.mark, 1, f.sylar);
                 f.sound(feet(f), SoundEvents.ENDER_DRAGON_FLAP, 1.2F, 0.8F);
             },
@@ -841,6 +845,7 @@ final class FrozenCityMoves {
         discardShell(f);
         f.ringAge = -1; f.handAge = -1; f.blurLeg = -1; FrozenCityThrow.clear(f); f.reelAge = -1; f.reeled = null;
         f.leap = -1; f.perch = null; f.perchAge = -1; f.dropping = -1;
+        whole(f);
         f.reaching = false;
         descend(f);
     }
@@ -957,16 +962,23 @@ final class FrozenCityMoves {
         }
     }
 
+    /** Somebody again, if he was a bolt on the way to a roof. */
+    private static void whole(Fight f) {
+        if (!f.bolt) return;
+        f.bolt = false;
+        MobBolt.whole(f.sylar, f.leapTo.subtract(f.leapFrom));
+    }
+
     /** The leap to a roof: an arc through the air, then he stands up there. */
     private static void tickLeap(Fight f) {
         if (f.leap < 0) return;
         int total = 16;
         double k = Math.min(1, ++f.leap / (double) total);
         Vec3 at = f.leapFrom.lerp(f.leapTo, k).add(0, Math.sin(k * Math.PI) * 4, 0);
-        f.sylar.teleportTo(at.x, at.y, at.z);
-        f.sylar.setDeltaMovement(Vec3.ZERO);
+        MobBolt.place(f.sylar, at);
         if (f.leap >= total) {
             f.leap = -1;
+            whole(f);
             f.perch = f.leapTo;
             f.perchAge = 0;
             f.perchDown = 0;

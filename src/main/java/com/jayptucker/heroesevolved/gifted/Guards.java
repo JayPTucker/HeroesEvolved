@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
+import com.jayptucker.heroesevolved.electro.ElectroGeometry;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -202,9 +203,7 @@ final class Guards {
             AbilityEffects.send(level, Kind.TIME_FOLD, from, to, 1);
             MobMoves.sound(level, to, ModSounds.SYLAR_WATCH.get(), 1, 1.6F);
         } else if (ModAbilities.VIBE_ID.equals(power)) {
-            SetPiecePayload.send(level, Piece.VIBE_HIT, from.add(0, 1, 0), from.add(0, 1, 0).add(MobMoves.flat(to.subtract(from))), .9F, null);
-            SetPiecePayload.send(level, Piece.VIBE_HIT, to.add(0, 1, 0), by.getEyePosition(), .9F, null);
-            MobMoves.sound(level, to, SoundEvents.ENDERMAN_TELEPORT, .8F, 1.4F);
+            MobVibe.doors(level, mob, from, to, 0);
         } else if (ModAbilities.SUPERSPEED_ID.equals(power)) {
             AbilityEffects.send(level, Kind.SPEED_ZIP, from, to, 1);
             MobMoves.sound(level, to, SoundEvents.PLAYER_ATTACK_SWEEP, .8F, 1.8F);
@@ -276,9 +275,10 @@ final class Guards {
         double r = GuardGeometry.BURST;
         SoundEvent sound;
         if (ModAbilities.ELECTROKINESIS_ID.equals(power)) {
-            for (LivingEntity e : MobMoves.foes(g, at, r)) AbilityEffects.send(l, Kind.ELECTRIC_ARC, MobMoves.chest(g.mob), MobMoves.chest(e), .9);
-            AbilityEffects.send(l, Kind.ELECTRIC_NOVA, at, at.add(0, 1, 0), r);
-            sound = SoundEvents.LIGHTNING_BOLT_IMPACT;
+            // Whoever it throws off is on its line now (MobCircuit).
+            for (LivingEntity e : MobMoves.foes(g, at, r)) { ElectroGeometry.show(l, Piece.ELECTRO_ARC, MobMoves.chest(g.mob), MobMoves.chest(e), .9, null); MobCircuit.link(g, e); }
+            ElectroGeometry.show(l, Piece.ELECTRO_PULSE, at, at, r, null);
+            sound = ModSounds.ELECTRO_BOLT.get();
         } else if (ModAbilities.PYROKINESIS_ID.equals(power)) {
             AbilityEffects.send(l, Kind.FIRE_NOVA, at, at.add(0, 1, 0), r);
             sound = SoundEvents.BLAZE_SHOOT;
