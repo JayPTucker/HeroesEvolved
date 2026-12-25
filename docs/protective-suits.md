@@ -186,14 +186,14 @@ twelve Blocks of Helixite (108 shards), 48 lead and a Nether Star.
 | --- | --- |
 | **As armour** | Helmet 5, **chestplate 12**, leggings 9, boots 4: 30 for a set, half as much again as netherite's 20 and the most the game counts. Toughness 4 a piece (netherite: 3), a little more knockback resistance, and it doesn't burn. It tells most against heavy blows: one of 60 gets 12 through, where netherite lets 41 through. (The game's own armor bar stops at 20, so it looks full either way) |
 | **Dormant** | No Corona: it still guards as above, and its seams are dark |
-| **Charging at the Eclipse** | Worn, or on an armour stand, under open sky through an Eclipse's totality (near a player): threads of light run from the eclipsed sun into its seams, which light one piece at a time, helmet first, 2 Corona a second. A whole set fills in 50 seconds |
+| **Charging at the Eclipse** | Worn, or on an armour stand, under open sky through an Eclipse's totality, or [a ring of fire](eclipse.md#a-ring-of-fire) (near a player): threads of light run from the eclipsed sun into its seams, which light one piece at a time, helmet first, 2 Corona a second. A whole set fills in 50 seconds |
 | **A Corona Cell** | Used while you wear the armour, a cell pours its charge in, helmet first, and keeps what is left. A full cell fills a full set |
 | **Lightning** | An electrokinetic's lightning landing within 2½ blocks of you (theirs, a friend's, an armour stand's) tops each piece up to half: a Chain Lightning bolt 3, a held Live Current pulse 1, a Thunderstrike 15. A foe's armour drinks none |
 | **Charged** | It holds Corona: helmet 20, chestplate 30, leggings 30, boots 20 (100 for a set). Every blow spends a point for each point of damage before your health takes any, from the fullest piece first; each soaked blow flashes on the plate it hit. Drowning, hunger, the void, over-exertion (your own body paying for a held power) and the heat a protective suit is for (meltdowns, friction) go straight through |
 | **Its gifts** | While the chestplate is charged, its star feeds the wearer: each charged piece adds its share (by what it holds: helmet and boots a fifth each, chestplate and leggings three tenths) of **a quarter more stamina** (the bar itself grows) and of **powers hitting 15% harder**. A whole charged set gives both in full. Plain weapons (swords, axes, bows, guns) are not powers and gain nothing; a fighting style's fists are. Without the chestplate charged, the other pieces only soak. A piece that runs dry stops giving its share at once |
 | **Totality** | A key (**U**) that switches off every power near you but your own: see below |
 | **Readout** | The CORONA ring in the top-left row while you wear any piece (DORMANT when it is empty, TOTALITY while that is on); the tooltip gives each piece's charge, and a charged piece's icon shows its seams lit |
-| **Its core** | The chestplate has room for one core, which works while it is charged: Polarite, Dayglass, Nightglass, Ballast or Inheritance ([new-ores.md](new-ores.md), "Cores"). Hold one over the chestplate in your inventory and right-click; the old one comes back out |
+| **Its core** | The chestplate has room for one core, which works while it is charged: Polarite, Dayglass, Nightglass, Ballast, Ringfire or Inheritance ([new-ores.md](new-ores.md), "Cores"). Hold one over the chestplate in your inventory and right-click; the old one comes back out |
 | **Repair** | Helix Plates, at an anvil, or one at the Suit Fabricator |
 
 ### Totality
@@ -210,6 +210,17 @@ again, **no power answers within 16 blocks of you but your own**: players and gi
 | **Two wearers** | Each switches the other's power off |
 | **What still reaches you** | An Ability Dampener, the Haitian's necklace, cuffs and the rest still quiet your own power |
 | **How it looks** | You carry the moon's shadow. Everything within its reach stands in twilight, with thin ripples of shadow running over the ground; what is left of the sun falls near the edge as crescents, thinner the further in, and the edge itself is a sunset all the way round. The ring behind your shoulders turns to the eclipsed sun, a black face with the corona streaming off it. So the edge of the dusk is exactly where powers come back |
+
+#### With a Ringfire Core in it
+
+The same key brings on a **ring of fire** instead. It is for a party: Totality alone shuts your friends off with everyone else, and this one shuts off nobody.
+
+| | |
+| --- | --- |
+| **What it does** | You and every friend within 16 blocks are **Ringlit**, as everyone is under [the real one](eclipse.md#a-ring-of-fire): hits land 20% harder, you run 10% faster, and powers cost, drain and wait a quarter less. It stays on a friend for 3 seconds after they walk out. Foes and strangers gain nothing, and lose nothing |
+| **What it costs** | A **Corona a second**, for as long as it is on: a full set carries it for a minute and forty seconds, less whatever its blows soak up |
+| **Changing the core** | Takes effect at the next press: the one that was on goes out |
+| **How it looks** | The ring behind your shoulders closes in fire round its black face, and the same ring runs out over the ground and lies there low, just where its strength ends |
 
 **How it looks** (made again for 2.0): midnight-blue Helix Plate edged in gold, and one idea everywhere, the eclipse. The
 helmet is a deep hood with a crescent moon standing on the brow, a slit of light under it and dark where the face should
@@ -232,7 +243,7 @@ the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a
 the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
 cell pours in; lightning fills to half, for friends only; the chestplate needs its Nether Star; a charged set lengthens the
 stamina bar and strengthens powers but not plain weapons, and only with the chestplate charged) and `helix/TotalityGameTests` (what the armour is worth; whom Totality quiets and
-what it takes; what it costs; a boss shaking it off).
+what it takes; what it costs; a boss shaking it off; a Ringfire Core making it a ring of fire).
 
 The suits as worn are drawn by `py -3 tools/generate-suit-textures.py`, their icons by `tools/generate-item-icons.py` and the
 Fabricator by `tools/generate-machines.py`.

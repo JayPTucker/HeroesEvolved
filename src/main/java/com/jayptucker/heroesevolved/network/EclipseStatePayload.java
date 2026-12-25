@@ -18,6 +18,7 @@ public record EclipseStatePayload(
         int approachTicks,
         int totalityTicks,
         int departureTicks,
+        boolean ring,
         int intervalDays,
         long anchorDay
 ) implements CustomPacketPayload {
@@ -34,11 +35,12 @@ public record EclipseStatePayload(
                 buf.writeVarInt(p.approachTicks);
                 buf.writeVarInt(p.totalityTicks);
                 buf.writeVarInt(p.departureTicks);
+                buf.writeBoolean(p.ring);
                 buf.writeVarInt(p.intervalDays);
                 buf.writeVarLong(p.anchorDay);
             },
             buf -> new EclipseStatePayload(buf.readEnum(com.jayptucker.heroesevolved.data.EclipseSky.class), buf.readVarLong(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarLong()));
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarLong()));
 
     public static EclipseStatePayload of(com.jayptucker.heroesevolved.data.EclipseSky sky, EclipseTimeline timeline, int intervalDays, long anchorDay) {
         return new EclipseStatePayload(
@@ -47,13 +49,14 @@ public record EclipseStatePayload(
                 timeline.approachTicks(),
                 timeline.totalityTicks(),
                 timeline.departureTicks(),
+                timeline.ring(),
                 intervalDays,
                 anchorDay
         );
     }
 
     public EclipseTimeline timeline() {
-        return new EclipseTimeline(startGameTime, approachTicks, totalityTicks, departureTicks);
+        return new EclipseTimeline(startGameTime, approachTicks, totalityTicks, departureTicks, ring);
     }
 
     @Override

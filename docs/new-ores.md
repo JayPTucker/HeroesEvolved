@@ -57,6 +57,7 @@ It works while the chestplate is charged.
 | Core | Made of | What it gives |
 | --- | --- | --- |
 | **Polarite**, **Dayglass**, **Nightglass**, **Ballast Core** | 4 of the ore's ingots or shards, 4 Helixite Shards, an Overcharged Coil | What that ore's whole set does |
+| **Ringfire Core** | Ringfire Helixite ([a ring of fire](eclipse.md#a-ring-of-fire) leaves it), 3 Helixite Shards, an Overcharged Coil | The whole set's Totality (**U**) becomes a ring of fire: no power goes quiet, and you and every friend within 16 blocks hit 20% harder, run 10% faster and spend a quarter less. It burns a Corona a second ([protective-suits.md](protective-suits.md#totality)) |
 | **Inheritance Core** | Won from Sylar at the End, as before | One killing blow doesn't kill you: it takes all your Corona instead. Then it rests 10 minutes |
 
 ## The Synthesis Station

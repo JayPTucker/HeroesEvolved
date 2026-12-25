@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.helix;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.dampener.Dampening;
+import com.jayptucker.heroesevolved.events.Ringlight;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
@@ -111,6 +112,47 @@ public final class TotalityGameTests {
                 h.assertTrue(!Totality.on(wearer.p) && !Dampening.dampened(foe[0]), "With the chestplate spent it goes out");
                 h.succeed();
             } finally { end(wearer); }
+        });
+    }
+
+    /** With a Ringfire Core in the chestplate it is a ring of fire: nobody goes quiet, friends are strengthened and foes are not, and it burns whether anybody is there or not. */
+    @GameTest(template = "rewind_empty", batch = "helix.totality.ring", timeoutTicks = 160)
+    public static void aRingfireCoreMakesItARingOfFire(GameTestHelper h) {
+        NewHero wearer = new NewHero(h, ModAbilities.AURORA_ID, 10, true), friend = new NewHero(h, ModAbilities.SUNBORN_ID, 10, true), stranger = new NewHero(h, ModAbilities.SHADE_ID, 10, true);
+        wearer.ally(friend);
+        friend.p.setPos(wearer.p.position().add(6, 0, 0));
+        stranger.p.setPos(wearer.p.position().add(-6, 0, 0));
+        Pillager foe = gifted(wearer, 0, 8);
+        wear(wearer.p, true);
+        ItemStack chest = wearer.p.getItemBySlot(EquipmentSlot.CHEST);
+        chest.set(com.jayptucker.heroesevolved.ore.OreItems.CORE.get(), com.jayptucker.heroesevolved.ore.Gift.RINGFIRE);
+        wearer.check(() -> {
+            h.assertTrue(com.jayptucker.heroesevolved.ore.Gift.of(new ItemStack(com.jayptucker.heroesevolved.ore.OreItems.RINGFIRE_CORE.get())) == com.jayptucker.heroesevolved.ore.Gift.RINGFIRE, "The core is the ring's");
+            Totality.toggle(wearer.p);
+            h.assertTrue(Totality.on(wearer.p), "On: " + wearer.told);
+            h.assertTrue(!Dampening.dampened(friend.p) && !Dampening.dampened(foe) && !Dampening.dampened(stranger.p) && !Dampening.dampened(wearer.p), "Nobody's power goes quiet");
+            h.assertTrue(Ringlight.lit(wearer.p) && Ringlight.lit(friend.p), "The wearer and a friend stand in its light");
+            h.assertTrue(!Ringlight.lit(stranger.p) && !Ringlight.lit(foe) && Totality.holding(wearer.p) == 1, "a stranger and a foe don't");
+            // (It has its power, and would burn Corona of its own out of them.)
+            foe.discard();
+        });
+        wearer.after(Totality.RING_EVERY * 3 + 5, () -> {
+            h.assertTrue(EclipseArmour.charge(wearer.p) == EclipseArmour.SET - 3, "It burns a Corona a second: " + EclipseArmour.charge(wearer.p));
+            chest.remove(com.jayptucker.heroesevolved.ore.OreItems.CORE.get());
+        });
+        h.runAfterDelay(Totality.RING_EVERY * 3 + 25, () -> {
+            try {
+                h.assertTrue(!Totality.on(wearer.p), "With the core out it goes out");
+                // (Nothing ticks a test's players, so what is left of it stands still: it must only be short.)
+                for (NewHero hero : java.util.List.of(wearer, friend)) {
+                    var left = hero.p.getEffect(com.jayptucker.heroesevolved.registry.ModItems.RINGLIT);
+                    h.assertTrue(left != null && left.getDuration() <= Totality.RING_LASTS, "and its strength soon after: " + left);
+                }
+                Pillager next = gifted(wearer, 0, 8);
+                Totality.toggle(wearer.p);
+                h.assertTrue(Totality.on(wearer.p) && Dampening.dampened(next), "and the key brings on the dark again");
+                h.succeed();
+            } finally { end(wearer, friend, stranger); }
         });
     }
 

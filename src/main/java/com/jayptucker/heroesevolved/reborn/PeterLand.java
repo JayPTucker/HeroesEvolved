@@ -122,6 +122,7 @@ final class PeterLand {
             new Topic(About.NEED, "When does the sun go dark?", ALWAYS, k -> List.of(
                     "In its own time, always at noon, same as at home. The moon gets thinner and thinner first. Hang up a calendar, paper round a clock with a drop of ink, and it'll count the days for you.",
                     "There's a bite out of it, and then there's a sliver. Then it's a ring with one bright bead on it, like something you'd propose with, and then it's night, with a sunset all the way round you. Don't stare at it. There are glasses for that.",
+                    "Now and then the moon's too small to cover it, and you get a ring of fire instead. Nothing goes quiet under that one. You'll feel ten feet tall for as long as it's up. If the calendar's drawn the day burning, that's what it means. Keep the glasses on the whole way through, for that one.",
                     "And don't miss it. Whatever you want to fill in the dark, you've that one noon to do it, and it's a long wait for the next."), held("eclipse_calendar", "eclipse_glasses")),
             new Topic(About.NEED, "What was that glowing thing out there?", k -> k.lit, k -> List.of(
                     "Lit up, was it? Red, or blue, or green? That's ours. That's what got torn out of us, and it's found something to live in. Put it down, and it drops a bit of it. Use that, and whatever's awake in you fills right to the top.",
@@ -141,6 +142,10 @@ final class PeterLand {
                     "It's only the sun. I stood out in it for an hour, the day after, and I burnt my nose. I've never been so pleased with a nose."), held()),
 
             // ---------------------------------------------------------- what's in the ground
+            // (Before helixite, which it also is.)
+            new Topic(null, "", ALWAYS, k -> List.of(
+                    "That's what a block of helixite drinks when there's a ring of fire up there instead of the dark. Mind, it's warm. You can break it down into two of the ordinary sort, if that's all you're after.",
+                    "Or make a core of it, for the Eclipse armor. By itself, that armor shuts off everybody round you, friends as well. With this in it, it doesn't shut off anybody. It lends them a bit of yours. ...I'd have liked that, back when."), held("ringfire_helixite", "ringfire_core")),
             new Topic(About.GROUND, "Helixite", ALWAYS, k -> List.of(
                     "Teal, with a bit of a glow to it, right down in the deep stone. An iron pick's enough. I knew it at home: everything the Company ever built ran on it.",
                     "Nine shards make a block. Put a block out under the open sky the day the sun goes dark, nothing on top of it, and stay close. It drinks. That's what fills a Corona Cell, and a Corona Cell's what our sort of machine burns."),

@@ -135,6 +135,8 @@ public final class PlayerGuidance {
                     && tall.distanceToSqr(mc.player) < 40 * 40 && mc.player.hasLineOfSight(tall)) { due.add(Hint.TALL_ONES); break; }
         }
         if (com.jayptucker.heroesevolved.helix.Totality.ready(mc.player)) due.add(Hint.TOTALITY);
+        // (In the sky's own ring, not somebody's armour's.)
+        if (com.jayptucker.heroesevolved.events.Ringlight.lit(mc.player) && com.jayptucker.heroesevolved.network.ClientEclipseState.ringUp()) due.add(Hint.RINGLIT);
         int me = mc.player.getId();
         if (ClientReserves.get(me, "redshift") instanceof ClientReserves.Held light && light.amount >= 2) due.add(Hint.LATE_LIGHT);
         if (ClientReserves.get(me, "heavyweight") instanceof ClientReserves.Held load && load.away >= 1) {

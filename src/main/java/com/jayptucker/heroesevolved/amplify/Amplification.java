@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.amplify;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.events.Ringlight;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.network.SuperchargedPayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -131,10 +132,10 @@ public final class Amplification {
      * The stamina a supercharged player pays for {@code action}: the same quarter off for every power. (An overcharged
      * empath's Echoes were free with no cooldown until December 2026, which let a borrowed Ultimate be cast again and
      * again for six seconds; an overcharged empath's Echoes now run at full strength instead, in
-     * {@code MimicryService.selected}.)
+     * {@code MimicryService.selected}.) Whoever stands in a ring of fire's light pays less too ({@link Ringlight}), here and in the two below.
      */
     public static double cost(ServerPlayer player, ResourceLocation power, ResourceLocation action) {
-        return surged(player) ? SURGE_COST : 1;
+        return surged(player) ? SURGE_COST : Ringlight.lit(player) ? Ringlight.COST : 1;
     }
 
     /** How long a supercharged player's cooldowns run. */
@@ -142,11 +143,11 @@ public final class Amplification {
 
     /** How long a supercharged player's cooldown for {@code action} runs: a quarter shorter for every power. */
     public static double cooldown(ServerPlayer player, ResourceLocation power, ResourceLocation action) {
-        return surged(player) ? SURGE_COOLDOWN : 1;
+        return surged(player) ? SURGE_COOLDOWN : Ringlight.lit(player) ? Ringlight.COOLDOWN : 1;
     }
 
     /** How fast a supercharged player's held powers drain. */
-    public static double drain(ServerPlayer player) { return surged(player) ? SURGE_DRAIN : 1; }
+    public static double drain(ServerPlayer player) { return surged(player) ? SURGE_DRAIN : Ringlight.lit(player) ? Ringlight.DRAIN : 1; }
 
     /** Breakthrough: a partner on a Surge uses moves one tier above what they've unlocked. */
     public static int tierBonus(ServerPlayer player) {

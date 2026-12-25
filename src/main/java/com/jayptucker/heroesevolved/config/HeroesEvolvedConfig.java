@@ -102,6 +102,7 @@ public final class HeroesEvolvedConfig {
 
         // Eclipse
         public final ModConfigSpec.IntValue eclipseIntervalDays;
+        public final ModConfigSpec.IntValue eclipseRingEvery;
         public final ModConfigSpec.IntValue eclipseApproachTicks;
         public final ModConfigSpec.IntValue eclipseTotalityTicks;
         public final ModConfigSpec.IntValue eclipseDepartureTicks;
@@ -610,12 +611,16 @@ public final class HeroesEvolvedConfig {
                         .comment("An Eclipse falls on every Nth Minecraft day, peaking at noon. The moon is new on Eclipse day. 20 days is about six and a half real hours. A world keeps the Eclipse it is already waiting for, and counts by this from there.")
                         .defineInRange("daysApart", EclipseCalendar.DEFAULT_INTERVAL_DAYS, 1, 1_000);
 
+                eclipseRingEvery = builder
+                        .comment("One Eclipse in this many is a ring of fire: the moon is too small to cover the sun, so it never goes dark, powers keep working, and everyone outside is stronger while the ring is up. A world's first Eclipse never is one. 0 for none at all; 1 for all of them.")
+                        .defineInRange("ringEvery", 5, 0, 1_000);
+
                 eclipseApproachTicks = builder
                         .comment("Partial phase before totality, while the moon crosses the sun. 3600 ticks is three real minutes.")
                         .defineInRange("approachTicks", 3_600, 20, 12_000);
 
                 eclipseTotalityTicks = builder
-                        .comment("Totality: the shadow falls, dormant powers are handed out, and every power is suppressed. 4200 ticks is three and a half real minutes.")
+                        .comment("Totality: the shadow falls, dormant powers are handed out, and every power is suppressed. 4200 ticks is three and a half real minutes. A ring of fire stays up as long.")
                         .defineInRange("totalityTicks", 4_200, 20, 12_000);
 
                 eclipseDepartureTicks = builder

@@ -342,6 +342,9 @@ then every twenty days (`eclipse.daysApart`). An Eclipse in one world is never s
 - **None of the old world's trouble comes with it:** no bells, nothing out of the ground, no villager melting down, no
   Company.
 - A Block of Helixite under the open sky turns into **Eclipsed Helixite**, as in the old world ([helixite.md](helixite.md)).
+- **Now and then it is [a ring of fire](eclipse.md#a-ring-of-fire)** here too, on this world's own count (its third, then every fifth): nothing goes silent,
+  everyone out under it is stronger, whoever has no power still gets one, and Helixite left out becomes Ringfire Helixite. Round the struck sun the ring burns
+  deeper, gold and ember.
 - It stays away while the Director is being fought on Noonday's roof, and comes the next day instead.
 
 ## Towns
@@ -443,8 +446,8 @@ The old world keeps all of them for whoever stays there, and an admin can switch
 ([The admin console](admin-menu.md#switching-the-old-worlds-events-off)).
 
 **Helixite** is in the ground here as in the old world: deep, from Y -64 to 0, about three ore to a chunk. It takes an
-iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** is made
-under [this world's own Eclipse](#the-eclipse-here).
+iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** (and, now and then,
+Ringfire Helixite) is made under [this world's own Eclipse](#the-eclipse-here).
 
 ## The Bureau of Meridian Survey
 

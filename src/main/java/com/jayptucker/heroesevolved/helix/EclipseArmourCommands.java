@@ -56,7 +56,7 @@ public final class EclipseArmourCommands {
             out.append(slot.getName()).append(" ").append(EclipseArmour.charge(stack)).append("/").append(EclipseArmour.capacity(stack));
             first = false;
         }
-        out.append("). Totality: ").append(!Totality.on(p) ? "off" : "on, holding " + Totality.holding(p) + (Totality.holding(p) == 1 ? " power" : " powers"));
+        out.append("). Totality: ").append(!Totality.on(p) ? "off" : Totality.ring(p) ? "on, a ring of fire, strengthening the wearer and " + Totality.holding(p) + (Totality.holding(p) == 1 ? " friend" : " friends") : "on, holding " + Totality.holding(p) + (Totality.holding(p) == 1 ? " power" : " powers"));
         float share = EclipseArmour.share(p);
         out.append(". Gifts: ");
         if (share <= 0) return out.append("none (the cuirass is not charged).").toString();

@@ -49,6 +49,12 @@ public final class ClientEclipseState {
         return level.getGameTime() + (double) partialTick;
     }
 
+    /** Whether a ring of fire is up over this client now. */
+    public static boolean ringUp() {
+        double now = now(0);
+        return now >= 0 && timeline().phaseAt(now) == EclipseTimeline.Phase.RING;
+    }
+
     /** How far through totality the sun over this client is, 0 to 1 (0 before it, 1 after). */
     public static float through(float partialTick) {
         EclipseTimeline timeline = timeline();
