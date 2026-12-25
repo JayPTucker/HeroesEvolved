@@ -231,12 +231,13 @@ public final class MultiplayerCheckClient {
         // The server's staged Vibe breach: once its view arrives, photograph it and check its grass came out green
         // (coloured by the server, which has no colour maps, it was black). It is told from the drill's own breach,
         // which opened a minute earlier onto bare ground, by the short grass the server planted at its far end.
-        if (!wheelSeen && !"newpowers".equals(System.getProperty("heroes.check.only", "")) && mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.FrequencyWheelScreen wheel) {
+        if (!wheelSeen && mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.FrequencyWheelScreen wheel) {
             wheelSeen = true;
             var list = wheel.list();
             boolean fell = list.wayBack() && list.entries().stream()
                     .anyMatch(e -> e.slot() == com.jayptucker.heroesevolved.network.FrequencyListPayload.DEATH);
-            PreviewQuiet.check("MULTIPLAYER_CHECK wheel", fell && list.entries().size() >= 2,
+            // The new powers' drill opens it with no place saved: only shut it there, or it holds the client's keys.
+            if (!"newpowers".equals(System.getProperty("heroes.check.only", ""))) PreviewQuiet.check("MULTIPLAYER_CHECK wheel", fell && list.entries().size() >= 2,
                     "the Breach wheel arrived over the network with " + list.entries().size() + " places, Where You Fell "
                             + (fell ? "among them" : "missing") + ", pick " + list.selected() + ", note '" + list.deathNote() + "'");
             mc.setScreen(null);
