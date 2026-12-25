@@ -26,7 +26,9 @@ public final class Course {
     /** How far up is still a step, how far down is still a jump, and how much room a head wants. */
     private static final double UP = 1.05, DOWN = 4, HEAD = 1.8;
     /** Half as wide as somebody running, with room to swing an elbow. */
-    private static final double HALF = .55;
+    private static final double HALF = .55, FEET = .3;
+    /** Where across somebody the ground is looked at. */
+    private static final double[] WIDE = {-HALF, -.25, 0, .25, HALF};
     /** How far before a thing they are out of its way. */
     private static final double ROUND = .6;
     /** What it costs to go through something, for all of them to go up or down a block, to swerve half a block, and to be off the line. */
@@ -130,11 +132,11 @@ public final class Course {
     /** What somebody whose feet were at {@code was} stands on there, their whole width of it, or NaN if they can't. */
     private static double floor(Level world, Vec3 mid, Vec3 across, double side, double was) {
         double stands = Double.NEGATIVE_INFINITY;
-        for (int i = -1; i <= 1; i++) {
-            double off = side + i * HALF, top = floor(world, mid.x + across.x * off, mid.z + across.z * off, was);
+        for (double wide : WIDE) {
+            double off = side + wide, top = floor(world, mid.x + across.x * off, mid.z + across.z * off, was);
             if (Double.isNaN(top)) return Double.NaN;
-            // (On the higher of what is under the two of their feet, but not on what their elbow is over.)
-            if (i == 0 || top <= was + .1) stands = Math.max(stands, top);
+            // (On the higher of what is under their two feet, and not on what only an elbow is over: Peter stood half a block up beside a kerb.)
+            if (Math.abs(wide) < FEET) stands = Math.max(stands, top);
         }
         return stands;
     }

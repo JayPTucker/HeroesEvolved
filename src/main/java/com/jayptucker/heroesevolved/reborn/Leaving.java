@@ -194,7 +194,10 @@ public final class Leaving {
     private static void evening(ServerLevel world) {
         ServerLevel clock = world.getServer().overworld();
         long time = clock.getDayTime(), hour = Math.floorMod(time, 24_000L);
-        if (hour < DUSK) clock.setDayTime(time + DUSK - hour);
+        if (hour >= DUSK) return;
+        clock.setDayTime(time + DUSK - hour);
+        // (Told at once: every screen is dark only for a moment, and hears the hour once a second.)
+        world.getServer().forceTimeSynchronization();
     }
 
     private static void over(Run r) {
