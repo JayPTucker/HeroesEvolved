@@ -113,7 +113,7 @@ public final class ThroneFilm {
 
     private static void sound(int at) {
         if (stage == null) return;
-        // MUSIC HOOK (the user's own cue): under the whole scene, from the black before it to the cut after "what they are".
+        // (Its music is the whole ending's, client/sound/EndingMusic: his order falls on EndingScore.THRONE's bars, and nothing sounds after the cut.)
         if (at == 0) stage.here(SoundEvents.RESPAWN_ANCHOR_AMBIENT, new Vec3(68, 12, MIDDLE), 1.6F, .5F);
         // Its feet, every one of them where it lands: iron grating outside, then plate, then stone. Before there is anything to see.
         double went = strides(at), was = strides(at - 1);
