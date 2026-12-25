@@ -13,6 +13,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -113,7 +115,7 @@ public final class SuitFabricatorMenu extends MachineMenu {
             int from = need.base() ? inventory.items.size() + inventory.armor.size() : inventory.items.size();
             for (int i = 0; i < from && left > 0; i++) {
                 ItemStack stack = inventory.getItem(i);
-                if (stack.isEmpty() || !need.test().test(stack)) continue;
+                if (stack.isEmpty() || !need.test().test(stack) || i >= inventory.items.size() && stuck(who, stack)) continue;
                 left -= lay(inventory, i, left);
             }
         }
@@ -140,8 +142,13 @@ public final class SuitFabricatorMenu extends MachineMenu {
     /** The first of {@code need} {@code who} carries or wears. */
     private static ItemStack held(Player who, SuitPatterns.Need need) {
         for (List<ItemStack> part : List.of(who.getInventory().items, who.getInventory().armor))
-            for (ItemStack stack : part) if (!stack.isEmpty() && need.test().test(stack)) return stack;
+            for (ItemStack stack : part) if (!stack.isEmpty() && need.test().test(stack) && !(part == who.getInventory().armor && stuck(who, stack))) return stack;
         return ItemStack.EMPTY;
+    }
+
+    /** Whether {@code worn} can't be taken off {@code who}: the Curse of Binding holds here as it does in their inventory. */
+    private static boolean stuck(Player who, ItemStack worn) {
+        return !who.isCreative() && EnchantmentHelper.has(worn, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
     }
 
     /** Moves up to {@code n} from an inventory slot into the bench, beside its like or in an empty slot. Returns how many went. */

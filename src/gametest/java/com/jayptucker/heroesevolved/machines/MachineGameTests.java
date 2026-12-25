@@ -116,6 +116,7 @@ public final class MachineGameTests {
         try {
             var bench = put(h, SuitItems.SUIT_FABRICATOR.get(), SuitFabricatorBlockEntity.class);
             var menu = (SuitFabricatorMenu) bench.createMenu(1, p.getInventory(), p);
+            h.assertTrue(menu.pattern() == null && SuitPatterns.suit(menu.pattern()) == null && "pick".equals(menu.wants()), "A new bench has nothing picked, and says to pick: " + menu.wants());
             SuitPatterns.Pattern plate = pattern("polarite_chestplate");
             p.getInventory().add(new ItemStack(OreItems.POLARITE_INGOT.get(), 7));
             h.assertTrue(menu.missing(p, plate).equals(List.of(0)), "Seven ingots are one short: " + menu.missing(p, plate));
@@ -154,6 +155,12 @@ public final class MachineGameTests {
             p.getInventory().add(new ItemStack(SuitItems.LEAD_INGOT.get(), 8));
             p.getInventory().add(new ItemStack(Items.STRING, 2));
             h.assertTrue(Suits.radiation(p) == 0, "Diamond keeps no radiation off");
+            ItemStack cursed = worn.copy();
+            cursed.enchant(enchantment(h.getLevel(), Enchantments.BINDING_CURSE), 1);
+            p.setItemSlot(EquipmentSlot.CHEST, cursed);
+            menu.clickMenuButton(p, SuitFabricatorMenu.FILL + SuitPatterns.index(pattern("lining_chestplate")));
+            h.assertTrue(p.getItemBySlot(EquipmentSlot.CHEST) == cursed && "materials".equals(menu.wants()), "What is bound to them stays on: " + menu.wants());
+            p.setItemSlot(EquipmentSlot.CHEST, worn);
             menu.clickMenuButton(p, SuitFabricatorMenu.FILL + SuitPatterns.index(pattern("lining_chestplate")));
             h.assertTrue(p.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && menu.wants() == null, "It takes the chestplate off their back: " + menu.wants());
             ItemStack made = press(h, bench, menu, p);

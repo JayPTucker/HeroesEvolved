@@ -128,6 +128,7 @@ public final class HelixMachinesGameTests {
                 h.assertTrue(deflector.shots() == 1 && CoronaCellItem.charge(deflector.cell()) == CoronaCellItem.MAX - MeteorDeflector.STAR_CORONA
                                 && deflector.energy().getEnergyStored() == MachinePower.DEFLECTOR.capacity() - MeteorDeflector.STAR_RF,
                         "One shot, paid in Corona and RF: " + deflector.shots() + ", " + CoronaCellItem.charge(deflector.cell()));
+                h.assertTrue(deflector.left() == MachinePower.DEFLECTOR.capacity() / MeteorDeflector.STAR_RF - 1, "And its screen counts one fewer left: " + deflector.left());
                 h.succeed();
             } finally { Meteors.cancel(m); }
         });
