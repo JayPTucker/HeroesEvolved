@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -111,7 +112,7 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
     @Override public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, @Nullable BlockState asked, @Nullable BlockPos from) { return mimic(level, pos); }
 
     /** What is in it, whose it is and what it looks like. */
-    public static final class Entity extends BaseContainerBlockEntity {
+    public static final class Entity extends BaseContainerBlockEntity implements WorldlyContainer {
         /** The block it is drawn as ({@code client/ore/HiddenCacheModel}). */
         public static final ModelProperty<BlockState> AS = new ModelProperty<>();
         private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
@@ -151,6 +152,11 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
         @Override protected void setItems(NonNullList<ItemStack> items) { this.items = items; }
         @Override public int getContainerSize() { return SIZE; }
         @Override protected AbstractContainerMenu createMenu(int id, Inventory inventory) { return ChestMenu.threeRows(id, inventory, this); }
+
+        /** A hopper under a wall finds a wall: nothing goes in or out but by hand. */
+        @Override public int[] getSlotsForFace(Direction side) { return new int[0]; }
+        @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) { return false; }
+        @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return false; }
 
         @Override public ModelData getModelData() { return ModelData.of(AS, mimic); }
 
