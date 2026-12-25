@@ -42,11 +42,15 @@ public final class RebornCheck {
         switch (step) {
             case 0 -> {
                 p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
-                line.accept(NewWorldAdmin.crossNow(p));
-                p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "heroesevolved newworld land");
+                // (Not crossNow: made in one tick, the land stopped the server for longer than a client waits.)
+                line.accept(NewWorldAdmin.cross(p));
                 next();
             }
-            case 1 -> { if (!Landfall.falling(p) && p.level() == NewWorld.world(p.server) && Reborn.on(p.server)) next(); }
+            case 1 -> {
+                if (!NewWorld.crossed(p)) return false;
+                if (ticks % 20 == 0 && Landfall.falling(p)) p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "heroesevolved newworld land");
+                if (!Landfall.falling(p) && p.level() == NewWorld.world(p.server) && Reborn.on(p.server)) next();
+            }
             case 2 -> {
                 p.setGameMode(GameType.SURVIVAL);
                 BladeWounds.over(p);

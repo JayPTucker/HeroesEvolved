@@ -177,6 +177,8 @@ steel, then thrown open by it).
   It is called for every block any body meets, so `OldGround.any` is one field read until somebody walks.
 - **A client forgets seams, lands and waymarks when it changes level.** Whatever the server remembers having sent must be
   forgotten with it and sent again (`Waymarks.unseen`).
+- **What is saved by player outlives their power.** A waymark went on standing, for good, after the console had given the power to
+  somebody else: only its bearer could pull it up. Whatever draws from `WalkerData` asks whether the power is still theirs first (`Waymarks.stand`).
 - **Crack every shard and set the clock.** `crackAll` left the mending clock where it was, so one crack closed on the
   next tick and Held Together never left Shatterpoint ready. A state set all at once needs the times that go with it.
 - **A block set down where it is being drawn goes black** for a tick: the light inside solid ground is 0.

@@ -49,12 +49,15 @@ public final class HeadsCheck {
             case 0 -> {
                 for (ServerPlayer p : both) {
                     p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
-                    line.accept(NewWorldAdmin.crossNow(p));
+                    line.accept(NewWorldAdmin.cross(p));
                 }
-                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "heroesevolved newworld land");
                 next();
             }
-            case 1 -> { if (both.stream().noneMatch(p -> Landfall.falling(p) || p.level() != world) && Reborn.on(server) && ticks > 40) next(); }
+            case 1 -> {
+                if (!both.stream().allMatch(NewWorld::crossed)) return false;
+                if (ticks % 20 == 0 && both.stream().anyMatch(Landfall::falling)) server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "heroesevolved newworld land");
+                if (both.stream().noneMatch(p -> Landfall.falling(p) || p.level() != world) && Reborn.on(server) && ticks > 40) next();
+            }
             case 2 -> {
                 if (FirstTown.plan(world) == null) return false;
                 RebornAdmin.to(server, Beat.TOUR);
