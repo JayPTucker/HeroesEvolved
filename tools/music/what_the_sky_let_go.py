@@ -45,6 +45,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 PARTS = os.path.join(ROOT, "build", "music-parts", NAME)
 PREVIEW = os.path.join(ROOT, "build", "music-preview")
 BARS, TAIL = 42, 9.0
+SINGER = "f1"      # voice.py: one of VocalSet's singers
 KEY = -3            # written in F minor, sounding in D minor: a minor third lower the tune sits in the piano's warm octave
 
 
@@ -434,7 +435,42 @@ def drums():
     return {"drums": out, "cymbal": metal}
 
 
-PLAYED = {"piano": piano, "beds": beds, "cello_song": cello_song, "violins": violins, "horns": horns, "ticking": ticking,
+# The voice: one person, no words, calling. The same shape every time and the tune's own: a low note, a slide up, a long
+# hold that opens as it goes on, and a fall back by steps. (bar, beat, [(note, beats)], loudness at its start, height and
+# end, how far off it stands)
+CALLS = [(0, 1, [("C5", .9), ("F5", 2.6), ("Eb5", .4), ("C5", 1.6)], (.25, .5, .15), "far"),
+         (9, 1, [("C5", 1), ("Db5", 1.6), ("C5", 2.2)], (.25, .5, .2), "far"),
+         (13, 1, [("C5", .6), ("Eb5", 2.4), ("F5", 2.2), ("Eb5", .4), ("Db5", 1)], (.35, .62, .25), "near"),
+         (15, 1, [("Bb4", .6), ("Eb5", 2.4), ("F5", 2.3), ("Eb5", .4), ("Db5", 1)], (.35, .68, .25), "near"),
+         (19, 1, [("Eb5", .6), ("G5", 3.3), ("F5", .4), ("Eb5", 1.8)], (.4, .66, .3), "near"),
+         (21, 1, [("F5", .6), ("Ab5", 3.4), ("G5", .4), ("F5", 1.6)], (.45, .74, .35), "near"),
+         (23, 1, [("G5", .6), ("Bb5", 2.4), ("C6", 3), ("Bb5", 2.4), ("C6", 1.9)], (.5, .86, .95), "near"),
+         (27, 1, [("Eb5", .6), ("Bb5", 2.4), ("C6", 2), ("Bb5", .4), ("Ab5", 1.4)], (.6, .92, .5), "near"),
+         (29, 1, [("F5", .6), ("Ab5", 2.4), ("Bb5", 2.4), ("Ab5", .5), ("F5", 1)], (.6, .92, .5), "near"),
+         (31, 1, [("Eb5", .6), ("C6", 2.4), ("Db6", 2), ("C6", 1), ("Bb5", 1), ("C6", 1.8), ("Bb5", .4), ("G5", 1.6)],
+          (.6, 1, .2), "near"),
+         (39, 2, [("C5", .9), ("F5", 2.8), ("Eb5", .4), ("C5", 2.6)], (.25, .42, .1), "far")]
+
+
+def singer():
+    import voice
+    v = voice.Voice(SINGER)
+    parts = {"voice": blank(), "voice_far": blank()}
+    for i, (bar, beat, notes, (first, height, last), where) in enumerate(CALLS):
+        sung, b = [], beat
+        for note, length in notes:
+            sung.append((pitch(note), span(bar, b, length)))
+            b += length
+        total = sum(s for _, s in sung)
+        top = sung[0][1] + .62 * max(s for _, s in sung[1:])              # it swells on through the long note
+        fall = total - sung[-1][1]
+        v.call(parts["voice" if where == "near" else "voice_far"], at(bar, beat), sung,
+               [(0, first), (sung[0][1], (first + height) / 2), (top, height), (max(fall, top + .2), (height + last) / 1.9), (total, last)],
+               [(0, "i"), (top, "i"), (max(fall, top + .4), "a")], attack=.3 if where == "far" else .14, release=1.3, seed=60 + i)
+    return parts
+
+
+PLAYED = {"piano": piano, "voice": singer, "beds": beds, "cello_song": cello_song, "violins": violins, "horns": horns, "ticking": ticking,
           "air": air, "voices": voices, "ground": ground, "drums": drums}
 
 # ----------------------------------------------------------------------
@@ -448,6 +484,8 @@ DESK = {
     "bed": (-22.0, 55, (2800, -1), .40, .12, 1.15),
     "basses": (-20.0, 28, (900, -5), .14, .0, .9),
     "cello_song": (-22.5, 80, (3000, -1), .45, .14, 1.0),
+    "voice": (-20.5, 160, (3500, -1), .50, .26, 1.0),
+    "voice_far": (-28.0, 200, (3000, -2), .55, .9, 1.0),
     "violins": (-20.6, 150, (3200, -1.5), .48, .22, 1.1),
     "horns": (-25.0, 80, (2200, -2), .55, .22, 1.1),
     "ticking": (-28.5, 150, (3500, 0), .30, .22, 1.2),
@@ -480,6 +518,16 @@ def limit(x, ceiling, reach=.006):
     return x * gain[:, None], gain
 
 
+def doubled(x):
+    """The one voice, with itself a few hundredths of a second and a few cents away at either side, quieter."""
+    n = np.arange(len(x))
+    y = x.astype(np.float64)
+    for side, (late, depth, rate) in enumerate(((.021, .0016, .31), (.031, .0019, .23))):
+        when = n - (late + depth * np.sin(2 * np.pi * rate * n / RATE + side)) * RATE
+        y[:, side] += .42 * np.interp(when, n, x[:, side], left=0)
+    return y
+
+
 def treat(item):
     name, setting = item
     loud, low, high, hall, far, width = setting
@@ -491,7 +539,9 @@ def treat(item):
     x = np.stack([mid + side, mid - side], axis=1)
     if name == "ticking":
         x = x + P.echoes(x, .72, .5)
-    if name in ("piano_lead", "vibes"):
+    if name.startswith("voice"):                                              # sung twice, once from each side
+        x = doubled(x)
+    if name in ("piano_lead", "vibes", "voice"):
         x = x + P.echoes(x, 1.45, .28, 4, 1800) * .7
     x = x * P.db(loud - loudest(x))
     if name in ("piano_lead", "piano_hands", "drums"):

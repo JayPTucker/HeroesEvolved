@@ -1,0 +1,321 @@
+"""One recorded singer, singing our own line: the high wordless call the series' music is known by.
+
+    v = Voice("f?")                                   # one singer of VocalSet (build/vocalset, never committed)
+    v.call(out, start, [("C5", .9), ("F5", 2.6), ("Eb5", .4), ("C5", 2)], dyn=[(0, .3), (2, .7), (5, .1)],
+           vowels=[(0, "i"), (2.5, "i"), (4, "a")])
+
+Every sound in it is a person's voice: single periods of a real held note (VocalSet, twenty professional singers, CC BY
+4.0: credit it), laid down again at the pitch and pace of our line (pitch-synchronous overlap-add). The mouth's shape
+stays as recorded, so a slide sounds like a slide and not like a tape speeding up. Nothing is synthesized: no formants,
+no oscillator, ever (docs/agents/audio.md).
+
+A take is any stretch where the singer holds one note. For each note the nearest takes in pitch, vowel and loudness are
+read side by side, and because their periods are lined up they melt into one another: "ee" opens into "ah", soft grows
+into loud, one note's recording into the next one's, without a crossfade being heard.
+"""
+import functools
+import glob
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import players as P  # noqa: E402  (first: it puts build/audio-tools on the path)
+import numpy as np  # noqa: E402
+from scipy.ndimage import gaussian_filter1d, median_filter, uniform_filter1d  # noqa: E402
+
+RATE = P.RATE
+HOP = 220                                      # 5 ms
+SOURCE = os.path.join(P.kit.BUILD, "vocalset")
+
+
+# ----------------------------------------------------------------------
+# Finding the held notes in a recording
+# ----------------------------------------------------------------------
+
+def track(x, low=140.0, high=1300.0):
+    """Pitch (Hz, 0 where unvoiced) every 5 ms: normalized autocorrelation over 30 ms, the shortest lag that is nearly the
+    best one, refined between samples."""
+    size = 2048
+    n = max(0, (len(x) - size) // HOP)
+    if n == 0:
+        return np.zeros(0)
+    lo, hi = int(RATE / high), int(RATE / low)
+    f0 = np.zeros(n)
+    w = 1323
+    for first in range(0, n, 2000):
+        idx = np.arange(first, min(n, first + 2000))[:, None] * HOP + np.arange(size)[None, :]
+        seg = x[idx] - x[idx].mean(axis=1, keepdims=True)
+        a = seg.copy()
+        a[:, w:] = 0
+        r = np.fft.irfft(np.conj(np.fft.rfft(a, 4096)) * np.fft.rfft(seg, 4096))[:, :hi + 2]
+        c = np.concatenate([np.zeros((len(seg), 1)), np.cumsum(seg ** 2, axis=1)], axis=1)
+        lags = np.arange(hi + 2)
+        lags = lags[lags + w <= size]
+        e = c[:, lags + w] - c[:, lags]
+        r = r[:, :len(lags)] / np.sqrt(e[:, :1] * e + 1e-12)
+        best = r[:, lo:-1].max(axis=1)
+        for i in range(len(seg)):
+            if best[i] < .86 or e[i, 0] < 1e-5:
+                continue
+            row = r[i]
+            peaks = np.flatnonzero((row[lo:-1] >= row[lo - 1:-2]) & (row[lo:-1] > row[lo + 1:]) & (row[lo:-1] > best[i] - .06)) + lo
+            if len(peaks) == 0:
+                continue
+            k = peaks[0]
+            p, q, s = row[k - 1], row[k], row[k + 1]
+            f0[first + i] = RATE / (k + .5 * (p - s) / (p - 2 * q + s - 1e-12))
+    return f0
+
+
+def held(f0, shortest=.7, within=.6):
+    """The stretches (first, last frame) where one note is held: always voiced, within `within` semitones of its middle."""
+    m = np.where(f0 > 0, 69 + 12 * np.log2(np.maximum(f0, 1) / 440), -99.0)
+    m = np.where(m > 0, median_filter(m, 5), m)
+    out, i, need = [], 0, int(shortest * RATE / HOP)
+    while i < len(m):
+        if m[i] < 0:
+            i += 1
+            continue
+        j = i + 1
+        while j < len(m) and m[j] > 0 and abs(m[j] - np.median(m[max(i, j - 80):j])) < within:
+            j += 1
+        if j - i >= need:
+            out.append((i + 8, j - 8))
+        i = j
+    return out
+
+
+class Take:
+    """One held note: its samples, the middle of every period, and each period's length and loudness."""
+
+    def __init__(self, x, f0, name="", vowel="a", loud=.5):
+        self.name, self.vowel, self.loud = name, vowel, loud
+        smooth = gaussian_filter1d(P.lowpass(x, 1800, 2), 3)
+        if abs(smooth.min()) > smooth.max():
+            x, smooth = -x, -smooth
+        self.x = x.astype(np.float32)
+        period = RATE / np.interp(np.arange(len(x)), np.arange(len(f0)) * HOP + 1024, f0)
+        at = int(np.argmax(smooth[:int(period[0] * 2)]))
+        marks = [at]
+        while True:
+            T = period[min(len(x) - 1, at)]
+            lo, hi = int(at + T * .85), int(at + T * 1.15) + 1
+            if hi + T * 1.5 >= len(x):
+                break
+            # The next period is where the last one fits best, leaning towards its own peak.
+            h = int(T * .5)
+            if at - h >= 0:
+                ref = x[at - h:at + h]
+                fit = np.array([np.dot(ref, x[k - h:k + h]) for k in range(lo, hi)])
+                k = int(np.argmax(fit))
+                if 0 < k < len(fit) - 1:
+                    a, b, c = fit[k - 1:k + 2]
+                    k = k + .5 * (a - c) / (a - 2 * b + c - 1e-12)
+                nxt = lo + k
+                near = smooth[int(nxt) - 4:int(nxt) + 5]
+                nxt += .15 * (int(np.argmax(near)) - 4)
+            else:
+                nxt = lo + int(np.argmax(smooth[lo:hi]))
+            marks.append(nxt)
+            at = int(round(nxt))
+        self.marks = np.array(marks)
+        self.period = gaussian_filter1d(np.gradient(self.marks), 2)
+        power = uniform_filter1d(x.astype(np.float64) ** 2, int(.03 * RATE))
+        level = np.sqrt(np.maximum(power, 0))[np.round(self.marks).astype(int)] + 1e-6
+        # What the singer did slowly is ours to decide; the flutter from period to period is theirs, and kept.
+        self.gain = 1 / uniform_filter1d(level, 41, mode="nearest")
+        pitch = 69 + 12 * np.log2(RATE / self.period / 440)
+        self.note = float(np.median(pitch))
+        self.wobble = pitch - gaussian_filter1d(pitch, 60)          # their own small unsteadiness, in semitones
+        self.seconds = len(x) / RATE
+
+    def grain(self, k, frac, half):
+        """Two periods around mark k, moved by `frac` of a sample, windowed to `half` samples either side."""
+        c = self.marks[k] - frac
+        i = int(np.floor(c))
+        f = c - i
+        n = np.arange(-half, half + 1)
+        a = np.clip(i + n, 0, len(self.x) - 3)
+        # Four-point interpolation: flat enough to 10 kHz.
+        x0, x1, x2, x3 = self.x[np.maximum(a - 1, 0)], self.x[a], self.x[a + 1], self.x[a + 2]
+        y = x1 + .5 * f * (x2 - x0 + f * (2 * x0 - 5 * x1 + 4 * x2 - x3 + f * (3 * (x1 - x2) + x3 - x0)))
+        return y * (self.gain[k] * (.5 + .5 * np.cos(np.pi * n / (half + 1))))
+
+
+class Reader:
+    """Walks one take at the speed it was sung, and walks back into it before it runs out."""
+
+    def __init__(self, take, rng):
+        self.take, self.rng = take, rng
+        last = len(take.marks) - 6
+        self.lo, self.hi = int(.08 * last) + 3, last
+        self.at = float(self.lo + rng.uniform(0, .15) * (self.hi - self.lo))
+        self.way = 1
+
+    def step(self, seconds):
+        """The mark to use now; moves on by `seconds`."""
+        k = int(round(self.at))
+        self.at += self.way * seconds * RATE / self.take.period[min(max(k, 0), len(self.take.period) - 1)]
+        if self.at >= self.hi:
+            self.at, self.way = float(self.hi), -1
+        elif self.at <= self.lo:
+            self.at, self.way = float(self.lo), 1
+        return min(max(k, self.lo), self.hi)
+
+
+# ----------------------------------------------------------------------
+# The singer
+# ----------------------------------------------------------------------
+
+LOUD = {"pp": .15, "straight": .45, "messa": .5, "vibrato": .6, "forte": .9, "belt": 1.0}
+
+
+@functools.lru_cache(maxsize=None)
+def takes(singer, wanted=("straight", "forte", "pp"), vowels="iea"):
+    """Every held note of one singer, in the techniques named."""
+    import soundfile as sf
+    out = []
+    for path in sorted(glob.glob(os.path.join(SOURCE, "**", singer + "_*.wav"), recursive=True)):
+        stem = os.path.splitext(os.path.basename(path))[0].lower()
+        vowel = stem.split("_")[-1]
+        how = next((w for w in wanted if "_" + w in stem), None)
+        if how is None or vowel not in vowels:
+            continue
+        x, rate = sf.read(path, always_2d=True)
+        x = x.mean(axis=1)
+        if rate != RATE:
+            x = P.pitched(np.stack([x, x], axis=1), rate / RATE)[:, 0]
+        x = P.highpass(x, 110, 2)
+        x = x / (np.abs(x).max() + 1e-9) * .8
+        f0 = track(x)
+        for a, b in held(f0):
+            out.append(Take(x[a * HOP:b * HOP + 2048], f0[a:b], stem, vowel, LOUD[how]))
+    if not out:
+        raise FileNotFoundError("no recordings of singer %s in %s" % (singer, SOURCE))
+    return out
+
+
+class Voice:
+    def __init__(self, singer=None, sources=None, seed=5):
+        self.takes = sources or takes(singer)
+        self.rng = np.random.default_rng(seed)
+
+    def pick(self, note, vowel, loud):
+        """The take that has to be bent least: pitch first, then how hard it was sung."""
+        def cost(t):
+            return abs(t.note - note) + 5 * (t.vowel != vowel) + 2.5 * abs(t.loud - loud) + (1.0 if t.seconds < 1.2 else 0)
+        return min(self.takes, key=cost)
+
+    def contour(self, notes, slide=.13, scoop=2.0, seed=0):
+        """The line's pitch (MIDI, every 5 ms): scooped into, slid between, never quite still, a slow shake late in the long
+        notes."""
+        rng = np.random.default_rng(seed + 11)
+        total = sum(s for _, s in notes)
+        n = int(total * RATE / HOP) + 1
+        t = np.arange(n) * HOP / RATE
+        p = np.full(n, float(P.midi(notes[0][0])))
+        at = 0.0
+        for (a, s), (b, s2) in zip(notes, notes[1:]):
+            at += s
+            up = P.midi(b) - P.midi(a)
+            d = slide * (1 + .08 * abs(up)) * (1.25 if up > 0 else 1)
+            z = np.clip((t - at + d * .6) / d, 0, 1)
+            p += up * z * z * (3 - 2 * z)
+            if up > 0 and s2 > .8:                                 # over the top of it, and back
+                p += .28 * np.exp(-((t - at - d * .75) / .07) ** 2)
+        p -= scoop * np.exp(-t / .075)
+        drift = gaussian_filter1d(rng.normal(0, 1, n), 60)
+        p += .07 * drift / (drift.std() + 1e-9)
+        at = 0.0
+        for note, s in notes:
+            if s > 1.4:
+                k = np.clip((t - at - .9) / 1.2, 0, 1) * (t < at + s - .12)
+                k = gaussian_filter1d(k, 12)
+                p += .17 * k * np.sin(2 * np.pi * np.cumsum((5.1 + .25 * drift) * HOP / RATE))
+            at += s
+        return t, p
+
+    def call(self, out, start, notes, dyn, vowels=((0, "i"),), pan=0.0, gain=1.0, attack=.16, release=.9, slide=.13, scoop=2.0,
+             seed=1):
+        """One breath. `notes` [(note, seconds)], `dyn` [(seconds from the start, 0..1)], `vowels` [(seconds, vowel)]: the
+        mouth moves from each to the next."""
+        rng = np.random.default_rng(seed)
+        notes = list(notes)
+        total = sum(s for _, s in notes) + release
+        notes[-1] = (notes[-1][0], notes[-1][1] + release)
+        t, pitch = self.contour(notes, slide, scoop, seed)
+        n = int(total * RATE)
+        y = np.zeros(n + 4096)
+        weight = np.zeros(n + 4096)
+        dt, dv = [p[0] for p in dyn], [p[1] for p in dyn]
+        names = [v for _, v in vowels]
+        vt = [v[0] for v in vowels]
+        edges = np.concatenate([[0], np.cumsum([s for _, s in notes])])
+        readers = {}
+
+        def reader(note, vowel, loud):
+            take = self.pick(note, vowel, loud)
+            if id(take) not in readers:
+                readers[id(take)] = Reader(take, rng)
+            return readers[id(take)]
+
+        at = 0.002
+        while at < total - .01:
+            m = float(np.interp(at, t, pitch))
+            d = float(np.interp(at, dt, dv))
+            # Which recordings this moment is made of, and how much of each.
+            i = min(int(np.searchsorted(edges, at, "right")) - 1, len(notes) - 1)
+            near = [(P.midi(notes[i][0]), 1.0)]
+            if i + 1 < len(notes) and edges[i + 1] - at < .12:
+                z = 1 - (edges[i + 1] - at) / .12
+                near = [(P.midi(notes[i][0]), 1 - z), (P.midi(notes[i + 1][0]), z)]
+            pos = float(np.interp(at, vt, range(len(vt))))
+            v0, vz = int(pos), pos - int(pos)
+            mouth = [(names[v0], 1 - vz)] + ([(names[v0 + 1], vz)] if vz > 0 else [])
+            hard = np.clip((d - .3) / .5, 0, 1)
+            parts = {}
+            for note, a in near:
+                for vowel, b in mouth:
+                    for loud, c in ((.3, 1 - hard), (.9, hard)):
+                        if a * b * c > .01:
+                            r = reader(note, vowel, loud)
+                            parts[id(r)] = (r, parts.get(id(r), (r, 0))[1] + a * b * c)
+            f = P.hz(m)
+            main = max(parts.values(), key=lambda q: q[1])[0]
+            f *= 2 ** (main.take.wobble[int(round(main.at))] / 12)
+            period = 1 / f
+            c = at * RATE
+            i0 = int(np.floor(c))
+            total_w = np.sqrt(sum(w ** 2 for _, w in parts.values()))
+            half = int(RATE / f)
+            for r, w in parts.values():
+                g = r.take.grain(r.step(period), c - i0, half)
+                a = i0 - half
+                g = g[max(0, -a):]
+                a = max(0, a)
+                m2 = min(len(g), len(y) - a)
+                y[a:a + m2] += g[:m2] * (w / total_w)
+            at += period
+        y = y[:n]
+        s = np.arange(n) / RATE
+        d = np.interp(s, dt, dv)
+        env = np.sin(np.clip(s / attack, 0, 1) * np.pi / 2) ** 2 * np.cos(np.clip((s - total + release) / release, 0, 1) * np.pi / 2) ** 2
+        # Harder is brighter, on top of what the takes themselves do.
+        soft = P.lowpass(y, 1500, 1)
+        k = np.clip(d * 1.25, 0, 1)
+        y = (soft * (1 - k) + y * k) * env * P.db(-22 * (1 - d))
+        y = y * .1 * gain
+        P.put(out, start, np.stack([y, y], axis=1).astype(np.float32), pan)
+
+
+def main():
+    """Lists what a singer has: py -3 -I tools/music/voice.py f1"""
+    for singer in sys.argv[1:]:
+        for t in takes(singer):
+            print("%-44s %s  note %.2f  %.1f s  loud %.2f  unsteady %.0f cents" % (t.name, t.vowel, t.note, t.seconds, t.loud,
+                                                                                   100 * t.wobble.std()))
+
+
+if __name__ == "__main__":
+    main()
