@@ -66,6 +66,36 @@ public final class RebornStage {
         Dialogue.start(p, him, him.speakerName(), him.voice(), OldPeter.script(p, him), null);
     }
     public static void shop(ServerPlayer p) { PeterShop.open(p); }
+    /** They have told him about the night the tall ones came, and he has met {@code p}. */
+    public static void toldPeter(ServerPlayer p) {
+        RebornData d = RebornData.get(p.server);
+        d.flag(Reborn.TOLD_PETER, true);
+        d.flag("peter:met:" + p.getUUID(), true);
+        d.flag("peter:lamp", true);
+    }
+    /** {@code p} looks at him, as somebody talking to him would. */
+    public static void faces(ServerPlayer p) { p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, OldPeter.actor().getEyePosition()); }
+    public static void holds(ServerPlayer p, String ours) {
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", ours))));
+    }
+    /** Picks the reply that begins with {@code label}; "" goes on past a line. */
+    public static void pick(ServerPlayer p, String label) {
+        Dialogue.Talk talk = Dialogue.of(p);
+        if (talk == null) { PreviewQuiet.report("FIRST_TOWN FAIL nobody is talking to be asked \"" + label + "\""); return; }
+        if (label.isEmpty()) { Dialogue.advance(talk.player); return; }
+        for (int i = 0; i < 12 && !talk.asking(); i++) Dialogue.advance(talk.player);
+        var replies = Dialogue.replies(talk);
+        for (int i = 0; i < replies.size(); i++) if (replies.get(i).startsWith(label)) { Dialogue.choose(talk.player, i); return; }
+        PreviewQuiet.report("FIRST_TOWN FAIL nobody can say \"" + label + "\": " + replies);
+    }
+    /** Whether the line showing has typed itself out, and a beat after. */
+    public static boolean typed(ServerPlayer p) {
+        Dialogue.Talk talk = Dialogue.of(p);
+        if (talk == null) return true;
+        long now = p.level().getGameTime();
+        if (!talk.line().equals(reading)) { reading = talk.line(); readFrom = now; }
+        return now - readFrom >= com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(reading) + 16;
+    }
     public static void table(ServerPlayer p) { KitchenTable.call(p.server); PreviewQuiet.check("TABLE", KitchenTable.playing(), "He is told they are all here: " + Reborn.missing(p.server) + " missing"); }
     public static boolean at(ServerPlayer p, Beat beat) { return Reborn.at(p.server, beat); }
 

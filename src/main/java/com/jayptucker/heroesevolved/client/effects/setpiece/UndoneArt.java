@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.client.aged.SearedArmor;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.client.hole.LastCutClient;
 import com.jayptucker.heroesevolved.client.hole.UndoneFilm;
@@ -31,7 +32,7 @@ final class UndoneArt {
 
     private static final Vec3 SKY = new Vec3(0, 1, 0);
     private static final float[] ASH = Canvas.rgb(0xCFC79A), CHIP = Canvas.rgb(0xDBD79C), DUST = Canvas.rgb(0xB79A72),
-            BLACK = Canvas.rgb(0x1C1614), EMBER = Canvas.rgb(0xFF4A0C), HEAT = Canvas.rgb(0xFF9330), WHITE_HOT = Canvas.rgb(0xFFF2D2), HIDE = Canvas.rgb(0x2A2230);
+            BLACK = Canvas.rgb(0x1C1614), EMBER = Canvas.rgb(0xFF4A0C), HEAT = Canvas.rgb(0xFF9330), WHITE_HOT = Canvas.rgb(0xFFF2D2), HIDE = Canvas.rgb(0x2A2230), SOOT = Canvas.rgb(0x9C948C);
 
     /** Every pass, {@code u} on the film's own clock. */
     static void draw(Canvas c, LastCutPayload cut, float u, float comfort) {
@@ -404,6 +405,56 @@ final class UndoneArt {
         }
         // Everyone else, going to ash: off the side of them away from it, as each bit of them goes.
         if (x > 0) for (Part p : scene.parts()) if (p != scene.witness() && burnt(scene, p, him, s) > .05F) ashes(c, scene, p, him, s);
+        if (s > SEARS) flakes(c, rest, out, s);
+    }
+
+    /** What they wear going, a flake at a time, out of the holes burning in it ({@link SearedArmor}) and away behind them: lit as it leaves, then black. */
+    private static void flakes(Canvas c, Vec3 rest, Vec3 out, float s) {
+        Vec3 left = out.cross(SKY);
+        for (int i = 0; i < 130; i++) {
+            float age = s - lerp(hash(871, i), SEARS + 17, SEARED + 4), life = age / 46;
+            if (age < 0 || life >= 1) continue;
+            Vec3 on = on(rest, left, out, i, .9);
+            Vec3 now = on.add(out.scale(age * (.02 + .045 * hash(873, i)))).add(0, .5 * life * hash(874, i) + .1 * Math.sin(life * 4 + i) * life, 0).add(left.scale((hash(875, i) - .5) * 1.1 * life));
+            float size = (.016F + .034F * hash(876, i) * hash(877, i)) * (1 - life * life);
+            boolean lit = age < 8 + 16 * hash(878, i);
+            if (c.solid()) c.box(now, size, size * .35F, size * (.6F + .8F * hash(879, i)), age * .16F + i, age * .11F, i * 1.7F, lit ? i % 4 == 0 ? HEAT : EMBER : BLACK, 1);
+            else if (lit && c.glow()) c.glow(now, size * 3.4F, HEAT, .7F * (1 - age / 24));
+        }
+    }
+
+    /** Somewhere in one of the holes, on somebody at {@code rest} who has their back {@code out}, bent down to {@code tall} of their height. */
+    private static Vec3 on(Vec3 rest, Vec3 left, Vec3 out, int i, double tall) {
+        Vec3 hole = SearedArmor.hole(i % SearedArmor.holes());
+        // (Out of a helmet by the side of it, and not across the face in it.)
+        if (hole.y > 1.6) hole = new Vec3(Math.signum(hole.x) * .4, hole.y, .06);
+        return rest.add(left.scale(hole.x + .3 * (hash(882, i) - .5))).add(0, tall * (hole.y + .3 * (hash(883, i) - .5)), 0).add(out.scale(hole.z));
+    }
+
+    /** What the one who came back brought with them: a thread or two of smoke off what is left of their armour, and a spark now and then still coming out of it. */
+    private static void smoulders(Canvas c, Vec3 at, Vec3 out, float u) {
+        Vec3 left = SKY.cross(out.reverse());
+        float shown = smooth(ARRIVES, ARRIVES + 8, u) * (1 - smooth(GOES, GOES + 14, u));
+        if (shown <= 0) return;
+        if (c.glow()) for (int i = 0; i < 4; i++) {
+            Vec3 from = on(at, left, out, i == 3 ? 5 : i, 1);
+            Vec3[] way = new Vec3[9];
+            float[] wide = new float[9], a = new float[9];
+            for (int k = 0; k < way.length; k++) {
+                float up = k / 8F, bends = up * up * .16F;
+                way[k] = from.add(left.scale(bends * Math.sin(up * 5 - u * .11 + i * 2))).add(out.scale(.05 + bends * Math.cos(up * 4 - u * .09 + i))).add(0, up * (.7 + .3 * hash(891, i)), 0);
+                wide[k] = .012F + .05F * up;
+                a[k] = .2F * shown * smooth(0, .15F, up) * (1 - up);
+            }
+            c.ribbon(way, wide, SOOT, a);
+        }
+        for (int i = 0; i < 9; i++) {
+            float span = 22 + 14 * hash(892, i), own = u - ARRIVES + span * hash(893, i), age = positiveModulo(own, span), life = age / span, size = .013F * (1 - life);
+            int id = 9 + i + 40 * (int) (own / span);
+            Vec3 now = on(at, left, out, id, 1).add(left.scale(.35 * life * (hash(894, id) - .5))).add(0, .3 * life - .9 * life * life, 0);
+            if (c.solid()) c.box(now, size, size, size, age * .2F, age * .1F, id, HEAT, 1);
+            else if (c.glow()) c.glow(now, size * 5, EMBER, .8F * (1 - life) * shown);
+        }
     }
 
     private static void ashes(Canvas c, Scene scene, Part p, Vec3 him, float s) {
@@ -462,6 +513,7 @@ final class UndoneArt {
         Vec3 out = behind(scene, him, cut.facing()), at = LastCutGeometry.front(him, out);
         if (c.glow()) LastCutArt.seam(c, at, u - ARRIVES + 2, comfort);
         if (u >= STABS - 2 && u < NEVER) blade(c, cut, him, out, u, comfort);
+        if (u >= ARRIVES && u < GOES + 14) smoulders(c, at, out, u);
         if (u >= GOES && u < NEVER + 14) never(c, at, out, u, comfort);
     }
 

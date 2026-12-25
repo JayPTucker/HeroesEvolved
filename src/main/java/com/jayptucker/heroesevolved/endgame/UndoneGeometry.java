@@ -24,7 +24,7 @@ public final class UndoneGeometry {
     private UndoneGeometry() {}
 
     /** What this adds before the last cut's clock starts. */
-    public static final int LEAD = 728;
+    public static final int LEAD = 744;
 
     // ------------------------------------------------------------------ as it happened first (the scene's time)
 
@@ -42,25 +42,27 @@ public final class UndoneGeometry {
     public static final int BLAST = 322;
     /** From there everything goes at this much of its pace, slowed over the first few ticks. */
     public static final float PACE = .15F, SLOWS = 7;
+    /** It is near enough to whoever is watching for what they wear to burn on them; and it has had all of that it gets. */
+    public static final int SEARS = BLAST + 126, SEARED = BLAST + 166;
     /** They stop time. */
-    public static final int STOP = 486;
+    public static final int STOP = 502;
 
     // ------------------------------------------------------------------ with time stopped, and back (the film's own clock)
 
     /** They see what they have done, and what they haven't; they say it; the sword comes out; it all begins to run back. */
-    public static final int SAYS = 508, DRAWS = 536, REWIND = 576;
+    public static final int SAYS = 524, DRAWS = 552, REWIND = 592;
     /** They are gone out of it: back there; and it has all run back to him having hold of them ({@link #ANEW} in the scene). */
-    public static final int LEAVES = 580, RETURN = 624, ANEW = 92;
+    public static final int LEAVES = 596, RETURN = 640, ANEW = 92;
     /** This time somebody is behind him; the blade is through him; and he lets go of them. */
-    public static final int ARRIVES = 636, STABS = 643, DROPS = 646;
+    public static final int ARRIVES = 652, STABS = 659, DROPS = 662;
     /** How long they take to come down out of it. */
     public static final int FALLS = 7;
     /** What the one behind him shouts past him; they begin to come apart; and there never was anyone there. */
-    public static final int CALLS = 670, GOES = 700, NEVER = 724;
+    public static final int CALLS = 686, GOES = 716, NEVER = 740;
     /** They get up: whoever that was, and the rest of them. */
-    public static final int STANDS = 684, OTHERS = 696;
+    public static final int STANDS = 700, OTHERS = 712;
     /** And the sword comes out: the same one, for the first time. */
-    public static final int TAKES = 720;
+    public static final int TAKES = 736;
 
     /** One of them: who (an entity's id); where they strike him from; the ground he has them over; and where they come down and lie, thrown. */
     public record Part(int who, Vec3 spot, Vec3 mark, Vec3 land, Vec3 rest) {}
@@ -261,6 +263,9 @@ public final class UndoneGeometry {
         float less = less(far), burns = BURNS * less, bone = BONE * less;
         return off > bone ? (float) Mth.clamp((burns - off) / (burns - bone), 0, 1) : 1 + (float) Mth.clamp((bone - off) / bone, 0, 1);
     }
+
+    /** How much of what the one who watches wears has burnt, 0 to 1 (1: all of it that will, part of every piece), {@code s} into the scene. */
+    public static float seared(float s) { return Mth.clamp((s - SEARS) / (SEARED - SEARS), 0, 1); }
 
     public static float ease(float at, float from, float to) {
         float k = Mth.clamp((at - from) / (to - from), 0, 1);
