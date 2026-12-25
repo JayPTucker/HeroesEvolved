@@ -1012,7 +1012,7 @@ public final class NewPowersPreview {
         s.add(new Scene("m04-leapfrog", Lens.still(-14, 5, 10, 0, 1, 10)).with(20).run(0, 60).jump(22).shoot(20, 23, 25, 28, 32, 36, 42));
         // The skills
         s.add(new Scene("n01-shield-wall", FRONT).with(20, "duplication_shield_wall").set(p -> { DuplicationPreviewLink.out(p, 3); foe(p, 0, 8, false); }).tap(20, "duplication_shield_wall").shoot(22, 25, 30, 60, 140, 144, 148));
-        s.add(new Scene("n02-heave", beside).with(20, "duplication_heave").set(p -> { DuplicationPreviewLink.out(p, 2); foe(p, 0, 2.4, false); }).tap(20, all).shoot(22, 26, 30, 34, 40, 50, 60, 70));
+        s.add(new Scene("n02-heave", beside).with(20, "duplication_heave").set(p -> { DuplicationPreviewLink.out(p, 2); foe(p, 0, 2.4, false); }).tap(20, all).shoot(22, 26, 30, 34, 40, 50, 60, 70, 76, 80, 84, 88, 94));
         s.add(new Scene("n03-chain", FAR).with(30, "duplication_chain_reaction").set(p -> { foe(p, 0, 7, false); foe(p, 4, 5, false); foe(p, -5, 4, false); }).tap("duplication_chain_reaction").shoot(2, 6, 10, 15, 20, 26, 32, 40, 48, 56, 62, 66, 68, 72, 78));
         s.add(new Scene("n04-chain-top", Lens.still(-9, 14, -9, 0, 0, 0)).time(NIGHT).with(30, "duplication_chain_reaction").tap("duplication_chain_reaction").shoot(14, 28, 40, 52, 64, 70));
         s.add(new Scene("n05-chain-first", FIRST).hud().with(30, "duplication_chain_reaction").set(p -> foe(p, 0, 7, false)).tap("duplication_chain_reaction").shoot(6, 16, 30, 46, 60, 70));
@@ -1026,7 +1026,7 @@ public final class NewPowersPreview {
         s.add(new Scene("n13-clap", beside).with(20, "duplication_clap").set(p -> { foe(p, 0, 3, false); foe(p, 1, 4, false); DuplicationPreviewLink.out(p, 1); }).tap(16, fold).shoot(18, 22, 26, 30, 34));
         s.add(new Scene("n14-even-shares", low).with(20, "duplication_even_shares").set(p -> { foe(p, 0, 6, false); DuplicationPreviewLink.out(p, 2); }).at(16, p -> DuplicationPreviewLink.hurt(p, 0, (LivingEntity) ACTORS.getFirst(), 4)).tap(20, "duplication_even_shares").shoot(18, 22, 26, 30, 36));
         s.add(new Scene("n15-homecoming", FAR).with(20, "duplication_homecoming").set(p -> { DuplicationPreviewLink.post(p, anchor.add(4, 0, 9)); }).at(18, p -> DuplicationPreviewLink.out(p, 1)).tap(30, fold).shoot(32, 36, 40, 46, 54));
-        s.add(new Scene("n16-mind-elsewhere", beside).with(20, "duplication_mind_elsewhere").set(p -> { DuplicationPreviewLink.post(p, anchor.add(0, 0, 9)); look(p, 0, 1.2, 9); foe(p, 1.5, 1.6, false); }).at(16, NewPowersPreview::strike).tap(20, change).shoot(19, 24, 30, 40, 52));
+        s.add(new Scene("n16-mind-elsewhere", beside).with(20, "duplication_mind_elsewhere").set(p -> { DuplicationPreviewLink.post(p, anchor.add(-1.6, 0, 9)); look(p, 0, 1.2, 1.8); foe(p, 0, 1.8, false); }).at(12, NewPowersPreview::strike).at(17, p -> look(p, -1.6, 1.2, 9)).tap(20, change).shoot(14, 19, 24, 30, 36, 42, 52, 60));
         s.add(new Scene("n17-facing-wrong", beside).with(20, "duplication_facing_wrong").set(p -> { foe(p, 0, 2.6, false); DuplicationPreviewLink.out(p, 1); }).tap(16, all).shoot(18, 22, 26, 32));
         s.add(new Scene("n18-eyes-back", FIRST).hud().with(20, "duplication_eyes_in_the_back").set(p -> { DuplicationPreviewLink.out(p, 1); foe(p, 1, -4, false); foe(p, -5, -2, false); }).shoot(20, 30));
         // The Supers
@@ -1580,7 +1580,7 @@ public final class NewPowersPreview {
         if (index >= scenes.size()) return;
         Scene scene = scenes.get(index);
         // A Worldwalker's old land, theirs or a friend's, is read out of another dimension: nothing starts until it is there to be seen.
-        if (clock == -2 && !scene.name.startsWith("w0") && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01")) && (power().equals(NewPowers.WORLDWALKING)
+        if (clock == -2 && !scene.name.startsWith("w0") && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01") && !power().equals(NewPowers.DUPLICATION)) && (power().equals(NewPowers.WORLDWALKING)
                 ? !com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(mc.player.getId())
                 : com.jayptucker.heroesevolved.client.ClientSeams.all().stream().noneMatch(x -> com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(x.land)))) {
             if (++waited > 900) { PreviewQuiet.report("NEW_POWERS FAIL " + scene.name + ": the old land never came; " + com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.searching() + "; seen by the client: "

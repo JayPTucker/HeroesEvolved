@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.duplication;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.combat.StyleHits;
+import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.duplication.One.Job;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
@@ -537,6 +538,76 @@ public final class DuplicationGameTests {
             hero.ok(back, "They are the one at home: " + hero.p.position() + ", " + hero.p.getHealth());
             hero.ok(lying == 5 && has == 0, "and the pack is where they fell: " + lying + " there, " + has + " here");
             hero.ok(gone, "Nobody is at home now, and all their hearts are theirs: " + hero.p.getMaxHealth());
+        });
+    }
+
+    // ---- Evolutions that take their time
+
+    /** Heave: it goes up a long way, and they are all standing under it when it comes down. */
+    @GameTest(template = "rewind_empty", batch = "dup.heave", timeoutTicks = 160)
+    public static void whatIsHeavedUpComesDownOnThem(GameTestHelper h) {
+        NewHero hero = hero(h, 20, "heave");
+        Pillager foe = hero.foe(0, 2.4, false);
+        double[] top = {0}, far = {0}, had = {0};
+        boolean[] again = {false};
+        // The arena has a lid six blocks up: there is a hole in it over the foe for as long as this takes.
+        List<BlockPos> lid = BlockPos.betweenClosedStream(foe.blockPosition().offset(-1, 0, -1), foe.blockPosition().offset(1, 9, 1)).map(BlockPos::immutable)
+                .filter(at -> h.getLevel().getBlockState(at).is(Blocks.BARRIER)).toList();
+        lid.forEach(at -> h.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 2));
+        hero.check(() -> { DupFixtures.out(hero, 2); foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400); foe.setHealth(400); });
+        hero.after(12, () -> { hero.look(Casts.centre(foe)); tap(hero, ALL); });
+        for (int t = 24; t < 110; t++) hero.after(t, () -> {
+            double up = foe.getY() - hero.p.getY();
+            top[0] = Math.max(top[0], up);
+            if (up < 8 && had[0] == 0) return;
+            if (had[0] == 0) had[0] = foe.getHealth();
+            if (again[0] || foe.getHealth() >= had[0]) return;
+            again[0] = true;
+            for (One o : s(hero).ones()) far[0] = Math.max(far[0], o.at().distanceTo(new Vec3(foe.getX(), hero.p.getY(), foe.getZ())));
+        });
+        hero.finish(112, () -> {
+            lid.forEach(at -> h.getLevel().setBlock(at, Blocks.BARRIER.defaultBlockState(), 2));
+            hero.ok(top[0] > 15, "Up it goes: " + top[0]);
+            hero.ok(again[0] && s(hero).ones().size() == 2, "and it is struck again as it lands: " + all(hero));
+            hero.ok(far[0] < 3, "by all of them, standing under it: the furthest " + far[0] + " away");
+        });
+    }
+
+    /** Mind Elsewhere: the one left behind goes on with the fight they were in. */
+    @GameTest(template = "rewind_empty", batch = "dup.mind", timeoutTicks = 100)
+    public static void theOneLeftGoesOnFighting(GameTestHelper h) {
+        NewHero hero = hero(h, 20, "mind_elsewhere");
+        Pillager foe = hero.foe(0, 1.8, true);
+        float[] had = {0};
+        hero.check(() -> { foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400); foe.setHealth(400); DupFixtures.posted(hero, hero.p.position().add(-4, 0, 6)); });
+        hero.after(12, () -> hero.p.attack(foe));
+        hero.after(16, () -> { hero.look(Selves.of(hero.p).ones().getFirst().centre()); tap(hero, CHANGE); });
+        hero.after(24, () -> { had[0] = foe.getHealth(); hero.ok(s(hero).ones().getFirst().job == One.Job.CARRY_ON, "It has its orders: " + all(hero)); });
+        hero.finish(70, () -> {
+            hero.ok(hero.p.distanceTo(foe) > 3, "They are elsewhere: " + hero.p.distanceTo(foe));
+            hero.ok(foe.getHealth() < had[0], "and the fight goes on without them: " + had[0] + " to " + foe.getHealth());
+        });
+    }
+
+    /** Arm in Arm: nothing gets in, and what is shot at them stops at the arms. */
+    @GameTest(template = "rewind_empty", batch = "dup.arms", timeoutTicks = 100)
+    public static void aShotStopsAtTheRing(GameTestHelper h) {
+        NewHero hero = hero(h, 20);
+        Pillager foe = hero.foe(0, 6.5, true);
+        Arrow[] shot = {null};
+        double[] near = {99};
+        hero.check(() -> hero.ok(Ultimates.start(new DuplicationUltimates.ArmInArm(hero.p, 3)), "They link arms"));
+        hero.after(20, () -> {
+            shot[0] = new Arrow(h.getLevel(), hero.p.getX(), hero.p.getY() + 1.3, hero.p.getZ() + 6, new ItemStack(Items.ARROW), null);
+            shot[0].setOwner(foe); shot[0].setNoGravity(true); shot[0].setDeltaMovement(0, 0, -1.6);
+            h.getLevel().addFreshEntity(shot[0]);
+        });
+        for (int t = 21; t < 40; t++) hero.after(t, () -> near[0] = Math.min(near[0], shot[0].position().subtract(hero.p.position()).horizontalDistance()));
+        hero.finish(40, () -> {
+            boolean gone = shot[0].isRemoved();
+            shot[0].discard();
+            hero.ok(gone && near[0] > ARMS_WIDE - .5, "It stops at the ring: " + near[0] + " of " + ARMS_WIDE);
+            hero.ok(hero.p.getHealth() == hero.p.getMaxHealth(), "and nobody is hurt by it: " + hero.p.getHealth());
         });
     }
 

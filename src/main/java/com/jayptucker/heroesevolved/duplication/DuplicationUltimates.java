@@ -12,6 +12,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
@@ -91,6 +93,12 @@ public final class DuplicationUltimates {
         @Override protected void beat(int age) {
             if (age == ARMS_CLOSE) { sound(centre, SoundEvents.SHIELD_BLOCK, 1.4F, .6F); shake(centre, 12, .3F, 6); }
             if (age < ARMS_CLOSE) return;
+            // What is shot at them stops at the arms: it is met on the tick that would carry it through the ring.
+            for (Projectile shot : level.getEntitiesOfClass(Projectile.class, AABB.ofSize(centre.add(0, 1.5, 0), ARMS_WIDE * 2 + 12, 7, ARMS_WIDE * 2 + 12))) {
+                if (shot.getOwner() instanceof LivingEntity by && (by == player || Allies.allied(player, by))) continue;
+                double far = shot.position().subtract(centre).horizontalDistance(), next = shot.position().add(shot.getDeltaMovement()).subtract(centre).horizontalDistance();
+                if (far > ARMS_WIDE - .4 && next < ARMS_WIDE + .4 && next < far - .05) { sound(shot.position(), SoundEvents.SHIELD_BLOCK, .9F, 1.2F); turn(shot); }
+            }
             // Shut out: whoever is in it is walked out of it, and whoever comes at it meets a shoulder.
             for (LivingEntity t : StyleHits.foes(player, centre.add(0, 1, 0), ARMS_WIDE + 1.4)) {
                 Vec3 out = t.position().subtract(centre).multiply(1, 0, 1);

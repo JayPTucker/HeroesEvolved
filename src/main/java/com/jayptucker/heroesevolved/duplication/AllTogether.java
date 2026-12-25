@@ -136,10 +136,10 @@ final class AllTogether {
 
     /** Heave: twenty blocks up. They are all standing under it when it comes down. */
     static final class Heave extends Casts.Cast {
-        private final LivingEntity foe; private final int guests;
+        private final LivingEntity foe; private final int guests; private final double from;
         private boolean falling;
         Heave(ServerPlayer p, LivingEntity foe, int guests) {
-            super(p, NewPowers.DUPLICATION); this.foe = foe; this.guests = guests;
+            super(p, NewPowers.DUPLICATION); this.foe = foe; this.guests = guests; from = foe.getY();
             Hands.land(p, foe, BLOW * .5, guests, 1);
             StyleMotion.push(foe, new Vec3(0, 1.9, 0));
             pose(p, ArmPose.DUP_HEAVE, 16);
@@ -151,7 +151,8 @@ final class AllTogether {
             if (!foe.isAlive() || age > 100) return false;
             foe.resetFallDistance();
             falling |= age > 5 && foe.getDeltaMovement().y < 0;
-            Vec3 under = StepOut.ground(p, foe.position());
+            // (Looked for from where it was lifted: from the top of its flight the ground is further than {@code ground} looks.)
+            Vec3 under = StepOut.ground(p, new Vec3(foe.getX(), Math.min(foe.getY(), from + 2), foe.getZ()));
             if (age % 10 == 5) { int k = 0; List<One> with = call(p, under); for (One o : with) o.carry(round(under, p.position(), k++, with.size(), 1.2), 8, 0); show(p, Piece.DUP_FEET, under, p.position(), 1.2, null, 0); }
             if (!falling || !foe.onGround() && foe.getY() - under.y > 2.6) return true;
             pose(p, ArmPose.DUP_TOGETHER_LATE, 10);
