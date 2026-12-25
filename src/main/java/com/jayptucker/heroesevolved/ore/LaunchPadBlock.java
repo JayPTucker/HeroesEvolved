@@ -31,7 +31,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerFlyableFallEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -52,6 +54,8 @@ public final class LaunchPadBlock extends HorizontalDirectionalBlock {
     /** How much of their speed they keep each tick in the air (air alone keeps .91 of it), and for how long at most. */
     static final double KEEPS = .992;
     static final int LONGEST = 160;
+    /** How high over a pad's floor feet are still on it: its rails, and a little for whoever is just coming down. */
+    private static final double ON = .25;
 
     /** Who is in the air off one, which way, and since when: a map for each side, since a player is moved by their own client. */
     private record Thrown(Vec3 along, long at) {}
@@ -99,23 +103,26 @@ public final class LaunchPadBlock extends HorizontalDirectionalBlock {
         return Vec3.atLowerCornerOf(way.getNormal()).scale(ALONG + ALONG_MORE * (n - 1)).add(0, UP + UP_MORE * (n - 1), 0);
     }
 
-    /** (Whoever holds Sneak steps carefully, and the game doesn't ask.) */
-    @Override public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        super.stepOn(level, pos, state, entity);
-        if (state.getValue(POWERED) || entity.isPassenger() || entity instanceof Player p && (p.getAbilities().flying || p.isSpectator())) return;
+    /**
+     * It is too thin to be stepped on (the game asks the block a fifth of a block under the feet): it is what stands in it. Only
+     * whoever's middle is over this pad, with their feet on it; holding Sneak they walk over it.
+     */
+    @Override protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (state.getValue(POWERED) || !entity.blockPosition().equals(pos) || entity.getY() > pos.getY() + ON || entity.getDeltaMovement().y > .05
+                || entity.isPassenger() || entity.isSteppingCarefully() || entity.isSpectator() || entity instanceof Player p && p.getAbilities().flying) return;
         Thrown last = thrown(level).get(entity);
         if (last != null && level.getGameTime() - last.at < 4) return;
         Direction way = state.getValue(FACING);
         // The last of a row does it: standing on an earlier one, its rails only carry you on to the next.
         BlockState next = level.getBlockState(pos.relative(way));
         if (next.getBlock() instanceof LaunchPadBlock && next.getValue(FACING) == way && !next.getValue(POWERED)) {
-            if (moves(level, entity)) { Vec3 on = Vec3.atLowerCornerOf(way.getNormal()).scale(.45); entity.setDeltaMovement(on.x, entity.getDeltaMovement().y, on.z); }
+            if (moves(entity)) { Vec3 on = Vec3.atLowerCornerOf(way.getNormal()).scale(.45); entity.setDeltaMovement(on.x, entity.getDeltaMovement().y, on.z); }
             return;
         }
         int n = row(level, pos, way);
         Vec3 push = push(way, n);
         thrown(level).put(entity, new Thrown(push.multiply(1, 0, 1), level.getGameTime()));
-        if (moves(level, entity)) {
+        if (moves(entity)) {
             // Off the middle of the pad, so a row of landing pads can be hit again and again.
             entity.setDeltaMovement(push);
             entity.hasImpulse = true;
@@ -130,10 +137,16 @@ public final class LaunchPadBlock extends HorizontalDirectionalBlock {
         level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .8F, .6F + .1F * n);
     }
 
-    /** Whether this side moves {@code entity}: a player's own client does, and the server everything else. */
-    private static boolean moves(Level level, Entity entity) { return entity instanceof Player ? level.isClientSide && ((Player) entity).isLocalPlayer() : !level.isClientSide; }
+    /** Whether this side moves {@code entity}: a player's own client does, and what they ride; the server everything else. */
+    private static boolean moves(Entity entity) { return entity instanceof Player p ? p.isLocalPlayer() : entity.isControlledByLocalInstance(); }
 
-    /** One tick in the air off a pad for the player at this keyboard: they keep their speed until they come down. */
+    /** Whatever the server moves flies as a player does ({@link #glide}). */
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        if (!THROWN.isEmpty()) for (Entity e : List.copyOf(THROWN.keySet())) if (!(e instanceof Player)) glide(e);
+    }
+
+    /** One tick in the air off a pad, for whatever this side moves (a player's own client calls it for them): they keep their speed until they come down. */
     public static void glide(Entity entity) {
         Thrown t = thrown(entity.level()).get(entity);
         if (t == null) return;

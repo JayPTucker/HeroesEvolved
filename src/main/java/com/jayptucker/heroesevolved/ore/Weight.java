@@ -37,6 +37,8 @@ public final class Weight {
     /** How far round a block nobody is knocked back; how wide and how high over one flyers are dragged down, and how hard. */
     public static final int STANDS = 5, DRAG_WIDE = 7, DRAG_HIGH = 16;
     public static final double DRAG = .22, DRAG_MOST = .9;
+    /** A block pulls once every {@link BallastBlock#EVERY} ticks, and wings beat between: that much harder each time. */
+    static final double BLOCK_DRAG = .6, BLOCK_MOST = 1.3;
     /** A fall shorter than this lands like anybody's. */
     public static final float SLAM_FROM = 4;
 
@@ -62,7 +64,7 @@ public final class Weight {
         for (Mob mob : level.getEntitiesOfClass(Mob.class, over, m -> m.isAlive() && m instanceof Enemy && flies(m) && !Signatures.boss(m))) {
             Vec3 v = mob.getDeltaMovement(), in = Vec3.atCenterOf(block).subtract(mob.position()).multiply(1, 0, 1);
             if (in.lengthSqr() > 1) in = in.normalize();
-            mob.setDeltaMovement(v.x * .7 + in.x * .06, Math.max(-DRAG_MOST, Math.min(v.y, 0) - DRAG), v.z * .7 + in.z * .06);
+            mob.setDeltaMovement(v.x * .7 + in.x * .06, Math.max(-BLOCK_MOST, Math.min(v.y, 0) - BLOCK_DRAG), v.z * .7 + in.z * .06);
             mob.hurtMarked = true;
             if (level.getRandom().nextInt(4) == 0)
                 level.sendParticles(ParticleTypes.ASH, mob.getX(), mob.getY() + mob.getBbHeight() + .3, mob.getZ(), 6, .3, .5, .3, .01);

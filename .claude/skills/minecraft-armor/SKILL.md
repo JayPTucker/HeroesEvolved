@@ -123,6 +123,13 @@ fins, angled cartridges and a trefoil's blades are all thin boxes turned this wa
 - **Seams are thin lines, at most two rings a limb,** and plates are shaded softly: a bright top row and a near-black
   foot on every plate turned the Eclipse armour into stripes.
 
+**For a new set, write its boxes with `client/ArmourBoxes`** (the Eclipse armour's and the four ores' sets do:
+`client/EclipseArmourModels`, `client/ore/OreArmourModels`). One line a box, on `one`, `twin` or `pair`, and the texture
+generator reads those same lines (`tools/armour_boxes.py`), so a box is never written down twice. Three things their
+photographs taught: a thin blade or disc must *cut into* the plate under it (0.1 of a pixel), because one that only touches it
+flickers and one that misses it floats; two boxes must never share a plane; and a big shape behind the shoulders (a ring, a fan of
+rays) says who it is from further off than any emblem.
+
 ## 4. Textures
 
 Use a **128x64 texture** (`LayerDefinition.create(mesh, 128, 64)`) with vanilla's 64x32 layout in its top-left corner

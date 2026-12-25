@@ -52,7 +52,7 @@ public final class CellMachine {
     /** The most Range Upgrades one takes. */
     public static final int UPGRADES = GuardMachine.UPGRADES;
     /** How often one left showing what it covers shows it again, in ticks: a little before the last one has faded. */
-    private static final int PREVIEWS = 170;
+    private static final int PREVIEWS = 140;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     /** The block. */

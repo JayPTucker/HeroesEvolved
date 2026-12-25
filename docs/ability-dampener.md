@@ -58,7 +58,7 @@ I B I     B = block of copper
 
 ### Range Upgrades
 
-A Dampener reaches 16 blocks on its own. Each **Dampener Range Upgrade** you use on it opens one more step on its
+A Dampener reaches 16 blocks on its own. Each **Range Upgrade** (the same one a Fallfinder and a Sky Shield take) you use on it opens one more step on its
 radius and adds 20,000,000 FE to its battery; it takes three. The big fields need a big reactor behind them:
 
 | Upgrades fitted | Opens | Upkeep | Corona | Battery | A full battery lasts |

@@ -17,6 +17,10 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * An Inheritance Core in a charged Eclipse Chestplate: one blow that would have killed its wearer doesn't. It takes all the
@@ -29,12 +33,25 @@ public final class Inheritance {
     /** How much of their health they are left with. */
     public static final float LEFT = .35F;
 
+    /** Whose core was awake as the last blow fell on them, and the tick it did: the armour soaks a blow with all it has, so by the end of one that kills it is empty. */
+    private static final Map<ServerPlayer, Integer> AWAKE = new WeakHashMap<>();
+
     private Inheritance() {}
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void struck(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && Gifts.core(p) == Gift.INHERITANCE) AWAKE.put(p, p.server.getTickCount());
+    }
+
+    private static boolean awake(ServerPlayer p) {
+        Integer at = AWAKE.remove(p);
+        return Gifts.core(p) == Gift.INHERITANCE || at != null && at == p.server.getTickCount() && p.getItemBySlot(EquipmentSlot.CHEST).get(OreItems.CORE.get()) == Gift.INHERITANCE;
+    }
 
     /** Before anything counts the death (a fight's lives, a mission, keeping an inventory): there isn't one. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void death(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || Gifts.core(p) != Gift.INHERITANCE) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !awake(p)) return;
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
         long now = p.server.overworld().getGameTime();
         if (now < chest.getOrDefault(OreItems.CORE_RESTS.get(), 0L)) return;

@@ -132,14 +132,14 @@ public final class OreArmourModels {
         one(body, "breast", 100, 0, -4, 1, -3.1F, 8, 6, 1, -.3F, 0, 0);
         one(body, "sun", 118, 0, -2, 2, -3.8F, 4, 4, 1, .1F, .1F, 0);
         one(body, "hub", 118, 5, -2, 3, 2.4F, 4, 4, 1, .2F, .2F, .2F);
-        one(body, "fan", 32, 0, -1, -14, -.5F, 2, 14, 1, 0, 0, -.25F, at(0, 4.5F, 3.1F, -18, 0, 0));
-        twin(body, "fan_near", 38, 0, -1, -13, -.5F, 2, 13, 1, 0, 0, -.25F, at(0, 4.8F, 3, -14, 0, -36));
+        one(body, "fan", 32, 0, -1, -14, -.5F, 2, 14, 1, 0, 0, -.25F, at(0, 4.5F, 3.5F, -26, 0, 0));
+        twin(body, "fan_near", 38, 0, -1, -13, -.5F, 2, 13, 1, 0, 0, -.25F, at(0, 4.8F, 3.4F, -20, 0, -36));
         twin(body, "fan_far", 44, 0, -1, -11, -.5F, 2, 11, 1, 0, 0, -.25F, at(0, 5.2F, 2.9F, -10, 0, -68));
         pair(arms, "shoulder", 96, 7, -4, -3, -2, 5, 2, 4, .3F, .2F, .6F, at(0, 0, 0, 0, 0, -8));
         pair(arms, "shoulder_glass", 90, 0, -4.6F, -1, -2, 1, 4, 4, 0, 0, .2F, at(0, 0, 0, 0, 0, 12));
         pair(arms, "bracer", 74, 0, -3, 5, -2, 4, 4, 4, .65F, -.1F, .65F);
         pair(legs, "cuff", 46, 9, -2, 6.4F, -2, 4, 1, 4, .65F, .1F, .65F);
-        pair(legs, "shin_glass", 0, 0, -1, 6, -3.1F, 2, 4, 1, .1F, .3F, 0);
+        pair(legs, "shin_glass", 0, 0, -1, 6.6F, -3, 2, 4, 1, .1F, .3F, 0);
         pair(legs, "sole", 77, 8, -2, 10.8F, -2.5F, 4, 1, 5, .5F, .25F, .3F);
         return LayerDefinition.create(mesh, 128, 64);
     }
@@ -150,7 +150,7 @@ public final class OreArmourModels {
         PartDefinition[] legs = limbs(root, LEGS);
         one(body, "buckle", 0, 0, -1, 9, -3, 2, 2, 1, .2F, .2F, 0);
         pair(legs, "tasset", 32, 0, -2, 0, -2, 4, 5, 4, .6F, .1F, .6F);
-        pair(legs, "knee", 24, 0, -1, 5.2F, -3.1F, 2, 2, 1, .2F, .2F, 0);
+        pair(legs, "knee", 24, 0, -1, 5.2F, -3.3F, 2, 2, 1, .2F, .2F, 0);
         return LayerDefinition.create(mesh, 128, 64);
     }
 

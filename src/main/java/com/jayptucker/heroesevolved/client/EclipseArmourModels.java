@@ -83,8 +83,8 @@ public final class EclipseArmourModels {
         twin(head, "cheek", 107, 17, -5, -4, -5, 3, 4, 3, .1F, .3F, 0);
         twin(head, "sweep", 90, 0, -.5F, -1, 0, 1, 2, 8, 0, 0, 0, at(-4.8F, -6.4F, -4.2F, 14, 0, 0));
         one(body, "breast", 56, 19, -4, .8F, -3.2F, 8, 5, 1, .1F, 0, 0);
-        one(body, "ring", 110, 10, -3, .8F, -4, 6, 6, 1, .1F, .1F, -.2F);
-        one(body, "moon", 118, 23, -2, 1.8F, -4.3F, 4, 4, 1, .15F, .15F, 0);
+        one(body, "ring", 110, 10, -3, .8F, -3.9F, 6, 6, 1, .1F, .1F, -.2F);
+        one(body, "moon", 118, 23, -2, 1.8F, -4, 4, 4, 1, .15F, .15F, 0);
         one(body, "fauld", 86, 24, -3, 7.2F, -3, 6, 4, 1, .4F, 0, 0);
         one(body, "corona", 52, 0, -9, -8.5F, 4.7F, 18, 18, 1, .3F, .3F, -.35F);
         one(body, "spine", 32, 0, -2, .4F, 2.2F, 4, 9, 2, .2F, 0, .2F);
@@ -92,7 +92,7 @@ public final class EclipseArmourModels {
         pair(arms, "pauldron", 90, 10, -4, -3, -2.5F, 5, 3, 5, .35F, .1F, .35F, at(0, 0, 0, 0, 0, -10));
         pair(arms, "rim", 85, 18, -4, 0, -2.5F, 5, 1, 5, .15F, .2F, .15F, at(0, 0, 0, 0, 0, -10));
         pair(arms, "vambrace", 108, 0, -3, 4, -2, 4, 6, 4, .6F, 0, .6F);
-        pair(arms, "blade", 44, 0, -5, 3.4F, -1.5F, 1, 6, 3, -.2F, 0, 0);
+        pair(arms, "blade", 44, 0, -4.3F, 3.4F, -1.5F, 1, 6, 3, -.2F, 0, 0);
         pair(legs, "cuff", 70, 21, -2, 6.4F, -2, 4, 2, 4, .65F, .1F, .65F);
         pair(legs, "ridge", 24, 0, -1, 5.4F, -3.2F, 2, 5, 1, 0, .1F, 0);
         pair(legs, "toe", 100, 0, -2, 10, -3.7F, 4, 2, 2, .3F, 0, 0);

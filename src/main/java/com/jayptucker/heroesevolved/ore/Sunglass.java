@@ -127,9 +127,12 @@ public final class Sunglass {
      * Dayglass breaking at {@code at}: one flash of noon. The dead and the Endborn within {@link #BURST} blocks burn;
      * nobody else feels it. {@code by} is whose shot it was, or null. Returns how many it caught.
      */
-    public static int burst(ServerLevel level, Vec3 at, Entity by, Entity shot) { return burst(level, at, BURST, by, shot); }
-    static int burst(ServerLevel level, Vec3 at, double reach, Entity by, Entity shot) {
+    public static int burst(ServerLevel level, Vec3 at, Entity by, Entity shot) {
         level.sendParticles(ParticleTypes.FLASH, at.x, at.y + .2, at.z, 1, 0, 0, 0, 0);
+        return burst(level, at, BURST, by, shot);
+    }
+    /** (A flask draws its own light, which a flash would cut a hole in.) */
+    static int burst(ServerLevel level, Vec3 at, double reach, Entity by, Entity shot) {
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + .2, at.z, 22, .15, .15, .15, .16);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2F, 1.5F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, .6F, 1.8F);
