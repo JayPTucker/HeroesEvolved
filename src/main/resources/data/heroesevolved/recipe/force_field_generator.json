@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "AKA",
+    "HRH",
+    "OBO"
+  ],
+  "key": {
+    "A": {
+      "item": "heroesevolved:aerolite_ingot"
+    },
+    "K": {
+      "item": "heroesevolved:helix_coil"
+    },
+    "H": {
+      "item": "heroesevolved:helixite_glass"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "B": {
+      "item": "minecraft:copper_block"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:force_field_generator",
+    "count": 1
+  }
+}

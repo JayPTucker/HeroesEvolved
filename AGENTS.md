@@ -51,6 +51,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Holes in the clouds (flyers, shots, blasts, storms, booms), Create: Sky | [sky.md](docs/agents/sky.md) |
 | Coats on held tools (Frost/Flame/Charged/Stone Edge), conjured armour (Rime/Bedrock Mail), loadout gifts | [conjuring.md](docs/agents/conjuring.md) |
 | TaCZ guns, machines (RF and Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
+| Force fields: a player's generator, the walls round the ship and Noonday that only True Blue tears, sealing a quest until its people are there | [force-field.md](docs/agents/force-field.md); players: [force-field.md](docs/force-field.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
 | Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [stamina-balance.md](docs/stamina-balance.md) |
@@ -135,7 +136,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
   `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
-  `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `hazard`, `structure` (blueprints),
+  `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `forcefield`, `hazard`, `structure` (blueprints),
   `mixin`, `compat` (the optional JEI and Jade plugins). Also: `admin` (the console), `guidance` (the Guide, tips),
   `gui`, `team`, `conjure`, `dungeon`, `mission`, `landfalls` (the Navigator's map), `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
   power reactions), `foretold` (Isaac's paintings), `formula`, `grid`, `events` (awakenings, the blackout), `input`
@@ -172,7 +173,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 
 - **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
-  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), may an old event start here (`WorldEvent.on`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
+  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), does a wall of force stand between (`Fields.parts`), may an old event start here (`WorldEvent.on`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
   (`BossLocks.key`), may this hold Sylar (`OwnClock`, `Unbound`), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one

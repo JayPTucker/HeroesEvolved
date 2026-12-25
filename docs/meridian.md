@@ -38,8 +38,8 @@ a Noonday.
 
 ### While the story is going on
 
-- **You can't get near it without your team.** Within 24 blocks of its fence you need the two whose powers it takes: Aurora and
-  Sunborn. Without them you are put back outside. Once the chapter is over, anybody may go in.
+- **You can't get near it without your team.** An amber wall of force stands 24 blocks from its fence, and only Aurora and Sunborn
+  together can tear it down ([force-field.md](force-field.md#the-walls-in-the-story)). Once the chapter is over, anybody may go in.
 - **Its Director comes out to stop you** as you come through the gate ([the-director.md](the-director.md)). The way down stays shut until he is beaten.
 - **The way down to the hall is shut** by a sheet of iron across the foot of its stair. A pass one of
   the men you free from the ship has slides it away. If the pass is lost, any power used at the lock does it too.
