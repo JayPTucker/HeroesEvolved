@@ -157,15 +157,16 @@ looks at where there is none by where they struck (`VolumeTitle.town` null: an o
   the game builds only so far round the lens, nearest first, so the town still came last, as the lens got there: what is drawn is centred further on, toward the
   town (`VolumeTitle.drawn`, asked by `CameraSectionsMixin` and `LandBelowMixin`), and is built in the fifteen seconds spent over the ground. (Sodium builds quickly enough without.)
 - **The lamp stays under the lettering** (`VolumeGeometry.pitch`): from close to (a short view distance) the dome stood behind CHAPTER ONE. The lettering is hung by
-  where the lens looks at that moment and comes up only once it is over the town (`READ`); before that it lay across the first roofs.
+  where the lens looks at that moment and comes up only once it is over the town (`READ`); before that it lay across the first roofs. Come at from the dome's own side
+  the dome was half under the picture, so the lamp has a lowest place too. Look at a run from each side of the town: where they land is chance.
 - **The sun goes down as the lens turns** (`VolumeTitle.sun`): it is seen under the horizon too, from so high over so little land, and stood cut off in the corner.
 - **Where it stops is asked of what the game draws** (`VolumeGeometry.rest`): a part of the render distance short of the town's middle, or its far side
   is in the mist. High enough to look down into the streets: from lower, the first roofs (the hotel's sign, from behind) hid the rest of the town.
 - **It clears what it flies over** (`VolumeTitle.climb`), looked at again every tick, because the land under the end of the flight comes only after the title
   has begun: trees and hills on the way bend the flight up in the middle, what stands under its end lifts the end.
 - **The hour runs from day to dusk as the lens rises** (`VolumeGeometry.hour`), because the lamp only burns by night and the lettering
-  before it was made for day. Nearly all of the change in the light is between the hours 11,700 and 12,900: go through those slower than the rest, or
-  it is noon in one shot and night a second later. The lamp's turning is timed so that it looks straight at the lens at `FACES` (`VolumeTitle.lamp`).
+  before it was made for day. Nearly all of the change in the light is between the hours 12,300 (`GOLD`) and 12,900: they take the whole of the lens's rise, or
+  it is noon in one shot and night a second later (a shader pack goes from gold to dusk within a hundred of them). The lamp's turning is timed so that it looks straight at the lens at `FACES` (`VolumeTitle.lamp`).
 - **Slower than feels right while building it.** At 17 seconds the user said: "Make the camera panning and the black-to-white
   transitions a bit slower. Feels rushed". It is 30 now (27 before the town), opening on bare ground ("start on the blank ground, then move up
   to the volume, then the crater, etc.") in one glide that never rests on the title ("It doesnt need to stop on the volume

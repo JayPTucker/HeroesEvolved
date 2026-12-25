@@ -41,8 +41,8 @@ public final class VolumeGeometry {
      * sun half way up, so the flare lies along the sky and no land comes into the picture.
      */
     public static final int EAST = 2280, WEST = 9720;
-    /** With a town to look at: the hour it opens at, the hour it is by the time the town is in sight, and at the end. The dome's lamp ({@code town/LabGeometry}) is lit by then. */
-    public static final int DAY = 9720, DUSK = 12900, LATE = 13250;
+    /** With a town to look at: the hour it opens at, the hour it is as the lens begins to rise, once the town is in the picture, and at the end. The dome's lamp ({@code town/LabGeometry}) is lit by {@code DUSK}. */
+    public static final int DAY = 9720, GOLD = 12300, DUSK = 12900, LATE = 13250;
     /** When the dome's lamp points straight at the lens; it goes round as fast as it always does. */
     public static final int FACES = 545;
     /** It leaves the crater for the town at {@code FLY_FROM} and is there {@code FLY} later, all but the last of the way ({@link #flown}). */
@@ -53,8 +53,8 @@ public final class VolumeGeometry {
     public static final double REST = .52, REST_LEAST = 50, REST_MOST = 88, REST_PART = .7;
     /** And so high over the town's own ground, and over whatever stands under it on its way. */
     public static final double REST_UP = 48, OVER = 9;
-    /** Where the middle of the town is on the screen by then, how high its lamp may be, and the middle of the lettering: parts of the way from the middle to the edge, down, up and up. */
-    public static final double TOWN_DOWN = .16, LAMP_UP = .13, LETTERS_UP = .47;
+    /** Where the middle of the town is on the screen by then, how high and how low its lamp may be, and the middle of the lettering: parts of the way from the middle to the edge, down, up, down and up. */
+    public static final double TOWN_DOWN = .16, LAMP_UP = .13, LAMP_DOWN = .36, LETTERS_UP = .47;
     /** When the lettering in the sky over the town begins to show. */
     public static final int READ = LOOK + 126;
     /** How big the lettering in the sky is, beside what lies on the ground. */
@@ -97,10 +97,9 @@ public final class VolumeGeometry {
         return (float) glide((t - LOOK) / TILT, .4);
     }
 
-    /** The hour, {@code t} ticks in, with a town to look at: the day goes by as the lens rises and flies there, slower as the light goes. */
+    /** The hour, {@code t} ticks in, with a town to look at: the day goes by over the ground, and the light goes slowly as the lens rises and flies there. */
     public static double hour(float t) {
-        double k = 1 - Mth.clamp((t - (LOOK - 60)) / 240, 0, 1);
-        return Mth.lerp(1 - k * k, DAY, DUSK) + (LATE - DUSK) * Mth.clamp((t - LOOK - 180) / (TITLE - LOOK - 180), 0, 1);
+        return DAY + (GOLD - DAY) * soft((t - (LOOK - 80)) / 120) + (DUSK - GOLD) * Mth.clamp((t - LOOK - 20) / 150, 0, 1) + (LATE - DUSK) * Mth.clamp((t - LOOK - 170) / (TITLE - LOOK - 170), 0, 1);
     }
 
     /** Whether a town whose middle is at {@code town} is near enough to where they struck to fly to. */
@@ -116,8 +115,8 @@ public final class VolumeGeometry {
         return town.add(back.scale(Math.min(Mth.clamp(drawn * REST, REST_LEAST, REST_MOST), off * REST_PART) / Math.max(1, off)));
     }
 
-    /** Degrees down the lens looks at a town whose middle is {@code town} degrees under the horizon and its lamp {@code lamp}: close to, the lamp stands too high for the lettering over it, and it looks up more. */
-    public static double pitch(double town, double lamp) { return Math.min(town - down(TOWN_DOWN, LENS), lamp + down(LAMP_UP, LENS)); }
+    /** Degrees down the lens looks at a town whose middle is {@code town} degrees under the horizon and its lamp {@code lamp}: from far the lamp may stand too high for the lettering over it, and it looks up more; from the lamp's own side its dome may be under the picture, and it looks down more. */
+    public static double pitch(double town, double lamp) { return Mth.clamp(town - down(TOWN_DOWN, LENS), lamp - down(LAMP_DOWN, LENS), lamp + down(LAMP_UP, LENS)); }
 
     /** Degrees from the middle of a lens {@code lens} degrees high to {@code part} of the way to its edge. */
     public static double down(double part, float lens) { return Math.toDegrees(Math.atan(part * Math.tan(Math.toRadians(lens / 2)))); }
