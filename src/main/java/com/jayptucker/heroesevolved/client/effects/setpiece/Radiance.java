@@ -53,9 +53,9 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class Radiance {
     /** The looks, in the shader's own numbering ({@code Cloth}). */
-    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT, SKIN }
+    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT, SKIN, DUSK }
     /** Drawn over the ground through a box round it, not on a shape of their own. */
-    private static final Cloth[] LAID = {Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
+    private static final Cloth[] LAID = {Cloth.DUSK, Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
     private static final Cloth[] SHINING = {Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE};
 
     public static final ResourceLocation PATTERNS = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effects/radiance.png");
@@ -295,6 +295,14 @@ public final class Radiance {
     static void drain(Canvas c, Vec3 at, float r, float pull, float dark, float a, float[] tint, float seed) {
         if (skip(c, a, r)) return;
         volume(c, Cloth.DRAIN, at, r, 3, tint, a, pull, dark, seed, 0, AuroraShapes.clock(c));
+    }
+    /**
+     * The moon's shadow, {@code r} blocks every way from {@code at}, somebody's feet: twilight on everything in it, the light left near
+     * its edge falling as crescents, and a sunset all the way round the rim ({@link TotalityArt}).
+     */
+    static void dusk(Canvas c, Vec3 at, float r, float dark, float rim, float a, float[] tint, float seed) {
+        if (skip(c, a, r)) { if (crude() && c.glow()) c.ring(at.add(0, .1, 0), Canvas.UP, r, .12F, 0, Mth.TWO_PI, tint, a); return; }
+        volume(c, Cloth.DUSK, at, r, r, tint, a, dark, rim, seed, 0, AuroraShapes.clock(c));
     }
 
     // ---- A force field

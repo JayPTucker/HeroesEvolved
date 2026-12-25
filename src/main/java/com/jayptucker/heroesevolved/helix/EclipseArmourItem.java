@@ -18,7 +18,7 @@ import net.minecraft.world.item.TooltipFlag;
 import java.util.List;
 
 /**
- * One piece of the Eclipse armour (Trello #247): a netherite piece under Helix Plates. Dormant it protects like the
+ * One piece of the Eclipse armour (Trello #247): a netherite piece under Helix Plates, stronger than the
  * netherite it was; charged it holds Corona in its seams ({@link EclipseArmour}), which soaks blows before health does.
  */
 public class EclipseArmourItem extends ArmorItem {
@@ -46,6 +46,8 @@ public class EclipseArmourItem extends ArmorItem {
         tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.line2").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.gifts", percent(EclipseArmour.STAMINA_BONUS),
                 percent(EclipseArmour.POWER_BONUS)).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.totality", Component.keybind("key.heroesevolved.totality"),
+                Math.round(Totality.REACH)).withStyle(ChatFormatting.GRAY));
         if (getType() == Type.CHESTPLATE)
             tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.star").withStyle(ChatFormatting.LIGHT_PURPLE));
         if (!Gifts.holdsCore(stack)) return;

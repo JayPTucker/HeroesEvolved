@@ -218,7 +218,7 @@ The buttons under the player's name jump to each part of the page.
 | **Objectives: rewards and the tracker** | **Claim waiting** pays every reward they have waiting, and **Hide tracker** and **Show tracker** are for the one on their screen. **Forget every objective** forgets all they have done and claimed, so they can earn it again (it asks first). |
 | **Capture** | **Down** acts as a Company agent's killing blow, **Cuff**, **Camp** (a holding camp 20 blocks ahead, with them locked in), **Treat now** and **Release** (up, uncuffed, the camp packed up, gear given back). **Cancel all events**, on the Server page, frees everyone. |
 | **Boss lives and the Asylum** | **Take a Wither life**, **Take a finale life**, **Restore lives** (in the End's fight, whoever was down gets up), **Last light** (in the End's fight they go down on one knee instead), **Pass this trial** and **Through the light** (home without power, Levels and skills, items kept). **Let them out of the Asylum** does so with everything they had ([the-asylum.md](the-asylum.md)). |
-| **Eclipse armour** | **Fill** and **Half** set every worn piece's Corona. **Drain their armour** empties it. |
+| **Eclipse armour** | **Fill** and **Half** set every worn piece's Corona. **Totality on or off** is the wearer's own key. **Drain their armour** empties it. |
 | **Crossing, and the sword's shards** | On the New world side only: cross them now, undo it, choose who carries the shards, and the dirt and blood on them (the **New world** row above). |
 
 ### Opening a player's inventory
