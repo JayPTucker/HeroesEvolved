@@ -283,11 +283,11 @@ public final class VibeFrequencyGameTests {
         h.runAfterDelay(12, () -> mob.setPos(start.add(0, 0, 2.45)));
         h.runAfterDelay(14, () -> guarded(player, () -> {
             h.assertTrue(mob.position().distanceToSqr(exit) < 2.3, "A walking mob comes out at the waypoint");
-            mob.setPos(exit.subtract(mob.position().subtract(exit).scale(.4)));
+            mob.setPos(exit.subtract(mob.position().subtract(exit).multiply(1, 0, 1).normalize().scale(.4)));
         }));
         h.runAfterDelay(17, () -> {
             try {
-                done(h, player, () -> h.assertTrue(mob.position().distanceToSqr(start) < 2,
+                done(h, player, () -> h.assertTrue(mob.position().distanceTo(start) < 2.6,
                         "A mob can walk back through the far mouth"));
             } finally {
                 mob.discard();

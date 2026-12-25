@@ -86,7 +86,7 @@ build notes are in [references/gifted-mobs.md](references/gifted-mobs.md). Exten
   can't be kept alive as a Mastery farm (`MasteryService.rewardable`).
 - **Every move is read.** A ring at the feet fills over the windup (`GiftArt.cast`), the hands glow where the move leaves
   them, illagers raise their arms (`mixin/IllagerCastPoseMixin`). Marked moves (thunderstrike, firestorm, geyser,
-  frequency lock) fix their spot when the windup starts (`GiftedMob.mark`).
+  Vibe's rift fall) fix their spot when the windup starts (`GiftedMob.mark`).
 - **Weak windows.** A heavy blow during a windup breaks it and staggers (`GiftedMob.struck`); after a signature the mob
   is spent and takes half again (`GiftedMob.spent`); an Ability Dampener switches its power off (`Dampening.dampened`).
 - **A phase at half health.** An Epic or Mythic mob goes unbound: a set piece (`GIFT_UNBOUND`), a raid horn and a roar, a
@@ -108,7 +108,7 @@ build notes are in [references/gifted-mobs.md](references/gifted-mobs.md). Exten
   faction is a branch there.
 - **Powers as moves, not player actions.** Player `AbilityAction`s need a `ServerPlayer`. Mobs use `MobMoves.Move`
   records (windup, cooldown, range, sight, telegraph/pulse/execute) built on the power's own effects (`AbilityEffects`
-  kinds, set pieces such as `HYDRO_WHIP`, `VIBE_LOCK`, `SHIFT_LUNGE`) and services that take any `LivingEntity`
+  kinds, set pieces such as `HYDRO_WHIP`, `VIBE_RIFT`, `SHIFT_LUNGE`) and services that take any `LivingEntity`
   (`CryoService.freezeSolid`, `DensityService.embed`, `HydroService.soak`, `RadiationService.irradiate`). Every power
   has two moves and a signature; Empathic Mimicry borrows its foe's (`GiftedMob.copy`). A boss's own moves are written
   the same way (`SylarMoves.Move`: windup, cooldown, the case it draws on, start, pulse, land, cancel).

@@ -121,18 +121,14 @@ public final class PowerAnswersGameTests {
 
     /**
      * The renegade's Mark and the reach ask {@code Mercy.held}, and it answers for the holds newer powers brought: a
-     * taser's stun and Electrokinesis's Winchline reeling it in, as well as the old ones.
+     * taser's stun and Electrokinesis's Dead Short kept closed, as well as the old ones.
      */
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "village.answers.holds")
     public static void newerPowersHoldsHoldARenegade(GameTestHelper helper) {
-        Zombie stunned = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2)), reeled = helper.spawn(EntityType.ZOMBIE, new BlockPos(6, 2, 2)),
+        Zombie stunned = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2)), locked = helper.spawn(EntityType.ZOMBIE, new BlockPos(6, 2, 2)),
                 free = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 6));
         ServerPlayer electro = gifted(helper, ModAbilities.ELECTROKINESIS_ID);
         electro.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(6, 2, 6))));
-        // Winchline is an Electrokinesis skill; its reel sends a pose, so the fake player needs somewhere to send it.
-        electro.setData(ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty().with(
-                ModAbilities.ELECTROKINESIS_ID.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(15,
-                        java.util.Set.of(com.jayptucker.heroesevolved.electro.ElectroMachines.WINCHLINE), java.util.Map.of())));
         try {
             var connection = electro.connection.getConnection();
             java.lang.reflect.Field channel = net.minecraft.network.Connection.class.getDeclaredField("channel");
@@ -140,16 +136,15 @@ public final class PowerAnswersGameTests {
             if (connection.channel() == null) channel.set(connection, new io.netty.channel.embedded.EmbeddedChannel());
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
         try {
-            for (Zombie z : List.of(stunned, reeled, free)) z.setNoAi(true);
+            for (Zombie z : List.of(stunned, locked, free)) z.setNoAi(true);
             helper.assertTrue(!Mercy.held(free), "Nothing holding it, it is not held");
             com.jayptucker.heroesevolved.weapons.Stun.apply(stunned, null);
             helper.assertTrue(Mercy.held(stunned), "A taser's stun holds it");
-            com.jayptucker.heroesevolved.electro.ElectroMachines.caught(electro, reeled, List.of(electro.position()));
-            helper.assertTrue(com.jayptucker.heroesevolved.electro.ElectroMachines.reeling(reeled) && Mercy.held(reeled),
-                    "Reeled in on a Winchline, it is held");
+            com.jayptucker.heroesevolved.newpower.Captives.hold(electro, locked, com.jayptucker.heroesevolved.newpower.Captives.How.HELD, 10);
+            helper.assertTrue(Mercy.held(locked), "On a line kept closed, it is held");
             helper.succeed();
         } finally {
-            for (Zombie z : List.of(stunned, reeled, free)) z.discard();
+            for (Zombie z : List.of(stunned, locked, free)) z.discard();
         }
     }
 }

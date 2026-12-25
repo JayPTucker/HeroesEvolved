@@ -246,12 +246,15 @@ public final class BodyCopies {
                 }
                 return new Plan(true, out);
             }
-            case VIBE_HIT -> {
+            case VIBE_HIT, VIBE_SHAKE, VIBE_OPENED, VIBE_STUCK -> {
                 // Struck by a vibration, a body is in two places at once for a moment: it stands either side of itself,
-                // less each tick, as a thing rung like a bell does (VibeGeometry.shiver).
-                double swing = com.jayptucker.heroesevolved.vibe.VibeGeometry.shiver(t) * Math.max(.4, entity.getBbWidth());
+                // less each tick, as a thing rung like a bell does (VibeGeometry.shiver). A blow in time rings it longer, one
+                // that opens it longer still, and half of one in a shut door shivers until it is let go.
+                double lasts = a.piece() == com.jayptucker.heroesevolved.styles.Piece.VIBE_SHAKE ? 1.5 : a.piece() == com.jayptucker.heroesevolved.styles.Piece.VIBE_OPENED ? 2.6 : 1;
+                double ringing = a.piece() == com.jayptucker.heroesevolved.styles.Piece.VIBE_STUCK ? .035 * (.5 + .5 * Math.cos(t * 2.4)) : com.jayptucker.heroesevolved.vibe.VibeGeometry.shiver((float) (t / lasts));
+                double swing = ringing * Math.max(.4, entity.getBbWidth());
                 if (swing <= 0) return Plan.NONE;
-                Vec3 along = a.target().subtract(a.origin());
+                Vec3 along = a.piece() == com.jayptucker.heroesevolved.styles.Piece.VIBE_OPENED ? entity.getLookAngle() : a.target().subtract(a.origin());
                 Vec3 across = com.jayptucker.heroesevolved.vibe.VibeGeometry.side(along.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : along.normalize());
                 return new Plan(false, List.of(new Copy(across.scale(swing), Float.NaN, .72F, .9F, 1, false),
                         new Copy(across.scale(-swing), Float.NaN, .72F, .9F, 1, false)));

@@ -83,7 +83,7 @@ public final class ElectroActivesGameTests {
     }
 
     private static void done(ServerPlayer p, Entity... others) {
-        ElectroService.forget(p);
+        ElectroMoves.forget(p);
         p.discard();
         for (Entity e : others) if (e != null) e.discard();
     }
@@ -133,7 +133,7 @@ public final class ElectroActivesGameTests {
             p.setHealth(p.getMaxHealth());
 
             float full = foe.getHealth(), mine = p.getHealth();
-            int charge = ElectroService.charge(p);
+            ElectroService.drainCharge(p);
             h.assertTrue(CircuitBreaker.canUse(p) && CircuitBreaker.close(p, 4) && CircuitBreaker.closed(p), "The breaker closes round you");
             h.assertFalse(CircuitBreaker.canUse(p), "One breaker at a time");
             p.invulnerableTime = 0;
@@ -142,7 +142,7 @@ public final class ElectroActivesGameTests {
             float back = ElectroGeometry.breakerDamage(4);
             h.assertTrue(full - foe.getHealth() >= back - .1F, "The current runs back into the attacker: " + (full - foe.getHealth()));
             h.assertTrue(foe.hasEffect(MobEffects.WEAKNESS), "and weakens it");
-            h.assertTrue(ElectroService.charge(p) - charge >= 12, "The blow's force becomes Charge: " + (ElectroService.charge(p) - charge));
+            h.assertTrue(Rungs.RUNGS.home(p) == 1 && Circuit.on(p, foe), "The blow's force becomes a rung, and puts it on the line: " + Rungs.RUNGS.home(p));
             h.assertFalse(CircuitBreaker.closed(p), "One blow trips it");
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().mobAttack(foe), 2);
@@ -164,7 +164,7 @@ public final class ElectroActivesGameTests {
 
     @GameTest(template = "rewind_empty", batch = "electro.actives.jet", timeoutTicks = 60)
     public static void blueJetThrowsYouUpAndBringsYouDownAsTheStroke(GameTestHelper h) {
-        ServerPlayer p = electro(h, BlueJet.NODE);
+        ServerPlayer p = electro(h);
         Vec3 start = p.position(), spot = start.add(0, 0, 4);
         var foe = mob(h, EntityType.PILLAGER, spot.add(0, 0, .6));
         float full = foe.getHealth();

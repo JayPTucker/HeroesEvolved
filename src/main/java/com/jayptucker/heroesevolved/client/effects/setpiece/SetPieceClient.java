@@ -346,6 +346,8 @@ public final class SetPieceClient {
                 && !EntropyBody.live()
                 && !DupBody.live()
                 && !MirageBody.live()
+                && !CircuitArt.live()
+                && !BeatArt.live()
                 && !GirdersArt.live()
                 && !BeamArt.live() && !ShipArt.live() && !TowerArt.live()
                 && !TrueBlueArt.live()
@@ -538,6 +540,8 @@ public final class SetPieceClient {
             EntropyBody.drawLive(c);
             DupBody.drawLive(c);
             MirageBody.drawLive(c);
+            CircuitArt.drawLive(c);
+            BeatArt.drawLive(c);
             TrueBlueArt.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);

@@ -97,8 +97,7 @@ public final class SameWavelength {
         if (old != null) slack(old);
         Link link = new Link(p, a, b, c.abilityLevel(), now(p) + VibeGeometry.TUNE_TICKS);
         LINKS.put(p.getUUID(), link);
-        VibeSight.mark(p, a, VibeGeometry.TUNE_TICKS);
-        VibeSight.mark(p, b, VibeGeometry.TUNE_TICKS);
+        Beats.share(p, List.of(a, b));
         ArmPosePayload.show(p, ArmPose.VIBE_READ, 18);
         show(link, 1);
         StyleOps.sound(link.level, center(a), ModSounds.VIBE_ECHO.get(), .7F, 1.25F);

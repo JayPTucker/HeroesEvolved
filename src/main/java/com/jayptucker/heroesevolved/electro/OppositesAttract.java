@@ -38,7 +38,8 @@ import java.util.UUID;
  * aim at, up to {@link ElectroGeometry#POLE_RANGE} blocks off. A second press (free) within
  * {@link ElectroGeometry#POLE_WINDOW} ticks puts the opposite charge on another enemy, or on the ground or a wall you
  * aim at, and the two are drawn together over {@link ElectroGeometry#POLE_PULL} ticks: they meet on its last tick and
- * each is shocked for {@link ElectroGeometry#poleDamage} and stunned. A boss holds its ground: the other is drawn to it.
+ * each is shocked for {@link ElectroGeometry#poleDamage} and stunned. Both are on the line as well. A boss holds its ground:
+ * the other is drawn to it.
  *
  * <p>The pull moves each body a share of what is left every server tick ({@code move} with collisions, so walls stop
  * it), so it arrives on the tick the drawing's flash lands. Runs keep their {@code ServerPlayer}.
@@ -82,6 +83,7 @@ public final class OppositesAttract {
         if (target == null) return false;
         Run run = new Run(p, tier, target, now(p));
         RUNS.put(p.getUUID(), run);
+        Circuit.link(p, target, 1, false);
         // A spark flicked from two fingers, and the charge stands on the body.
         ArmPosePayload.show(p, ArmPose.ELECTRO_POINT, 10);
         ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_ARC, ElectroGeometry.hand(p, 1, .72), chest(target), .6, p);
@@ -113,6 +115,7 @@ public final class OppositesAttract {
             run.negativeGoal = bossB ? null : meet.add(across.scale(b.getBbWidth() * .5 + (bossA ? a.getBbWidth() * .5 : 0) + .05));
             struck = chest(b);
             mark(run.level, b, false, true);
+            Circuit.link(p, b, 1, false);
         } else {
             BlockHitResult hit = p.serverLevel().clip(new ClipContext(p.getEyePosition(),
                     p.getEyePosition().add(p.getLookAngle().scale(ElectroGeometry.POLE_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));

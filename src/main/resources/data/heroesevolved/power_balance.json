@@ -228,112 +228,118 @@
     "power": "electrokinesis",
     "action": "electro_chain_lightning",
     "unlock": 1,
-    "energy": 15,
-    "cooldown": 25,
+    "energy": 8,
+    "cooldown": 14,
     "base_energy": 18,
     "base_cooldown": 25,
+    "drain": 15,
     "role": "basic",
-    "note": "4 + 1.5/tier, chaining at 75%"
+    "note": "a bolt of 3.6 and a turn on the line. Also a rung; held, Live Current (15 a second)"
   },
   {
     "power": "electrokinesis",
     "action": "electro_ball_lightning",
-    "unlock": 2,
-    "energy": 25,
-    "cooldown": 150,
+    "unlock": 1,
+    "energy": 12,
+    "cooldown": 60,
     "base_energy": 25,
     "base_cooldown": 60,
-    "role": "skill",
-    "note": "an orb that lashes (3 + tier) and bursts (5 + tier)"
-  },
-  {
-    "power": "electrokinesis",
-    "action": "electro_thunderstrike",
-    "unlock": 3,
-    "energy": 27,
-    "cooldown": 160,
-    "base_energy": 45,
-    "base_cooldown": 200,
-    "role": "skill",
-    "note": "4 + 2/tier where you marked"
-  },
-  {
-    "power": "electrokinesis",
-    "action": "electro_ride_the_lightning",
-    "unlock": 4,
-    "energy": 30,
-    "cooldown": 180,
-    "base_energy": 30,
-    "base_cooldown": 100,
-    "role": "skill",
-    "note": "a bolt's dash; 4 + tier to what you pass"
+    "role": "quick",
+    "note": "a drifting knot: 2.4 to each foe it passes, and each is on the line. Also a rung for each"
   },
   {
     "power": "electrokinesis",
     "action": "electro_storm_surge",
-    "unlock": 5,
-    "energy": 72,
-    "cooldown": 1080,
+    "unlock": 2,
+    "energy": 12,
+    "cooldown": 60,
     "base_energy": 110,
     "base_cooldown": 2400,
-    "role": "ultimate",
-    "note": "8 + tier + Charge to everything round you"
+    "drain": 6,
+    "role": "quick",
+    "note": "Dead Short: the line closes, 1.2 x (2 + its turns) to everyone on it (its price is the strikes that laid it); held, 6 a second"
+  },
+  {
+    "power": "electrokinesis",
+    "action": "electro_ride_the_lightning",
+    "unlock": 3,
+    "energy": 18,
+    "cooldown": 100,
+    "base_energy": 30,
+    "base_cooldown": 100,
+    "drain": 10,
+    "role": "skill",
+    "note": "along the line, 2.5 to what is passed; held, nothing can touch you (10 a second)"
+  },
+  {
+    "power": "electrokinesis",
+    "action": "electro_thunderstrike",
+    "unlock": 4,
+    "energy": 30,
+    "cooldown": 160,
+    "base_energy": 45,
+    "base_cooldown": 200,
+    "drain": 5,
+    "role": "heavy",
+    "note": "7.2 where it was called, and the line closes half as hard again; held, one strike a second (5 a second)"
   },
   {
     "power": "vibe",
     "action": "vibe_blast",
     "unlock": 1,
-    "energy": 4,
-    "cooldown": 10,
+    "energy": 10,
+    "cooldown": 12,
     "base_energy": 4,
     "base_cooldown": 10,
     "drain": 9,
     "role": "basic",
-    "note": "held blast: 1.2 + 0.35/tier every 6 ticks while it drains"
+    "note": "one ring, 4 + tier; held, 1.2 + 0.35/tier every 6 ticks while it drains"
   },
   {
     "power": "vibe",
     "action": "vibe_breach",
-    "unlock": 2,
+    "unlock": 1,
     "energy": 20,
     "cooldown": 120,
     "base_energy": 20,
     "base_cooldown": 130,
     "role": "skill",
-    "note": "two-way portals"
+    "note": "two-way portals; quick ones under your feet, ahead of you or under a blow"
   },
   {
     "power": "vibe",
     "action": "vibe_read",
-    "unlock": 3,
+    "unlock": 2,
     "energy": 14,
     "cooldown": 85,
     "base_energy": 12,
     "base_cooldown": 100,
+    "drain": 5,
     "role": "skill",
-    "note": "replays a scene's fights"
+    "note": "replays a scene's fights; held, every beat within 32 blocks (5 a second)"
   },
   {
     "power": "vibe",
     "action": "vibe_breach_guard",
-    "unlock": 4,
+    "unlock": 3,
     "energy": 22,
     "cooldown": 130,
     "base_energy": 21,
     "base_cooldown": 170,
+    "drain": 6,
     "role": "skill",
-    "note": "a moving breach that swallows shots"
+    "note": "a round door that swallows shots and gives them back; held, as wide as a doorway (6 a second)"
   },
   {
     "power": "vibe",
     "action": "vibe_frequency_lock",
-    "unlock": 5,
-    "energy": 58,
-    "cooldown": 880,
+    "unlock": 4,
+    "energy": 42,
+    "cooldown": 340,
     "base_energy": 42,
     "base_cooldown": 340,
-    "role": "ultimate",
-    "note": "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier and a slow"
+    "role": "heavy",
+    "note": "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier. Warned for a second, so they can walk out of it"
   },
   {
     "power": "matter_assembly",
