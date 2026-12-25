@@ -45,6 +45,8 @@ final class SecondArt {
     static boolean live() { return ClientCuts.any() || ClientReserves.any(POWER); }
 
     static void drawLive(Canvas c) {
+        // (No film has anybody's dial in it, or a cut left hanging before it: it hung behind them all through Sylar's end.)
+        if (com.jayptucker.heroesevolved.client.effects.TempestCamera.filming()) return;
         for (ClientCuts.Cut cut : ClientCuts.all()) hang(c, cut);
         for (Held held : ClientReserves.of(POWER))
             if (c.level.getEntity(held.entity) instanceof Player body && body.isAlive() && !body.isSpectator() && body.position().distanceToSqr(c.camera()) < 96 * 96) carried(c, held, body);
@@ -105,6 +107,7 @@ final class SecondArt {
 
     /** The same dial behind Sylar, Peter or anyone else with this power: what they have taken from people, and where it went. */
     private static void theirs(Canvas c, Active a, float t) {
+        if (com.jayptucker.heroesevolved.client.effects.TempestCamera.filming()) return;
         if (SetPieceClient.superseded(a, Piece.TIME_DIAL, 0) || !(a.bound(c) instanceof LivingEntity body) || !body.isAlive() || body.isInvisible()) return;
         float life = a.piece().ticks, f = fade(t, a.scale() < .5F ? 16 : life, a.scale() > 1.5F || a.scale() < .5F ? 0 : 5, a.scale() < .5F ? 14 : 24);
         if (f <= .02F) return;

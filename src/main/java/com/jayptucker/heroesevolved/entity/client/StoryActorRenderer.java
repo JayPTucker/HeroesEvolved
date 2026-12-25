@@ -197,6 +197,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && !IntroScene.isStill() && TimeIntroService.isCity(actor.level())
                 && IntroScene.t(partial) >= 0) return;
         frame = ActorMotion.blend(actor.previousPose, actor.previousAge, actor.shownPose, age(actor, partial));
+        // In the ending that is undone the film has them (client/hole/UndoneFilm).
+        float[] film = com.jayptucker.heroesevolved.client.hole.UndoneFilm.company(actor.getId(), partial);
+        if (film != null) frame = film;
         feet = new Matrix4f(pose.last().pose());
         pose.pushPose();
         // Kneeling or sitting: the model hangs from the hips, so the whole body drops.

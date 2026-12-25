@@ -20,7 +20,8 @@ import java.util.UUID;
  * of them being the space-time user at least"). Saved with the world. An admin can ask for fewer, or for no Space-Time, for
  * a test world or a group that can never be four.
  *
- * <p>It is asked at the ring only ({@link EndPortalRitual}): once the portal is open, people come and go as they like. Those
+ * <p>How many is asked at the ring only ({@link EndPortalRitual}): once the portal is open, people come and go as they like. For
+ * somebody with Space-Time it is asked again on the other side: the fight doesn't begin without one ({@code endgame/TimeNeeded}). Those
  * whose offerings opened it are written down, so that the black hole comes for one who wasn't there when it took the rest, online or not
  * ({@code endgame/hole/BlackHole}).</p>
  */
@@ -105,7 +106,7 @@ public final class PortalPact extends SavedData {
         return "It takes " + WORDS[pact.needed()] + (pact.needed() == 1 ? " offering" : " offerings, each from a different player on a side of the frame of their own")
                 + (pact.time ? ", one of them from somebody with Space-Time." : "; nobody needs Space-Time.")
                 + (pact.openers.isEmpty() ? " Nobody has opened it yet." : " Opened by " + String.join(", ", pact.openers.values()) + ".")
-                + " It is asked at the ring only: an open portal lets anyone through.";
+                + " An open portal lets anyone through" + (pact.time ? ", but the fight in the End doesn't begin until somebody with Space-Time is there." : ", and the fight in the End begins without Space-Time too.");
     }
     public static String[] buttons(MinecraftServer server) {
         return new String[]{"Four players", "Three", "Two", "One", get(server).time ? "Without Space-Time" : "With Space-Time"};

@@ -590,5 +590,9 @@ public enum ArmPose {
     TIME_GIVE, TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL, TIME_SWAP,
     TIME_REACH, TIME_FEED,
     /** Up the rain (held), hanging off a shot (held), a hand on the hilt that isn't there (held), and a friend's hurt put off. */
-    TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT
+    TIME_RIDE, TIME_FACE_OFF, TIME_THOUGHT,
+    /** The ending that is undone (endgame/UndoneMotion, client/UndonePoses), shown only by its film (client/hole/UndoneFilm). Blow after
+     *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
+     *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */
+    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB
 }

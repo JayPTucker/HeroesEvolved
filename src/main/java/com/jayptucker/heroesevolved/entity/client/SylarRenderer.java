@@ -265,9 +265,9 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         var film = LastCutClient.cut();
         float a = EndClientState.age(partial), t = a + LastCutClient.before();
         if (film == null) return null;
-        // Standing over them, with all of them in his hand (endgame/GraspGeometry).
-        if (film.grasp() > 0 && t < (film.stabber() < 0 ? com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST : com.jayptucker.heroesevolved.endgame.LastCutGeometry.THRUST))
-            return com.jayptucker.heroesevolved.story.actor.GraspMotion.frame(t + film.grasp());
+        // How it would have ended first, and how it goes the second time (endgame/UndoneGeometry).
+        float[] undone = com.jayptucker.heroesevolved.client.hole.UndoneFilm.sylar(partial);
+        if (undone != null) return undone;
         return com.jayptucker.heroesevolved.story.actor.RuptureMotion.frame(film.company().cast(), LastCutClient.beats(t), a, t - film.over(), LastCutClient.faceUp(partial));
     }
 

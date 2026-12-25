@@ -273,21 +273,12 @@ public final class Reckoning {
         if (cast.peter()) caught(t);
     }
 
-    /** Where the two of them are when he takes hold of everyone ({@link GraspGeometry}): where they would have watched from. */
-    java.util.List<GraspGeometry.Held> held() {
-        java.util.List<GraspGeometry.Held> out = new java.util.ArrayList<>();
+    /** The two of them in the ending that is undone ({@link UndoneGeometry}), held over where they would have watched from: Peter, then Claire. */
+    java.util.List<Undone.Body> bodies() {
+        java.util.List<Undone.Body> out = new java.util.ArrayList<>();
         for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet())
-            out.add(new GraspGeometry.Held(e.getValue().getId(), rest(level, ReckoningGeometry.watch(cast, e.getKey(), ground, facing, to))));
+            out.add(new Undone.Body(e.getValue().getId(), rest(level, ReckoningGeometry.watch(cast, e.getKey(), ground, facing, to))));
         return out;
-    }
-
-    /** One tick of him having them all in his hand, {@code t} on the last cut's clock (below 0 for most of it), up to the blade's burst: he lets go at {@code drops}. */
-    void held(int t, int drops) {
-        for (GraspGeometry.Held h : held()) for (StoryActorEntity actor : actors.values()) if (actor.getId() == h.who()) {
-            Vec3 at = GraspGeometry.at(h, t, drops);
-            actor.hang(at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing)), 0);
-            actor.pose(t + GraspGeometry.GRASP >= GraspGeometry.SHUT && t < drops + GraspGeometry.FALLS ? StoryActorEntity.Pose.SNARED : StoryActorEntity.Pose.KNEEL);
-        }
     }
 
     /** Peter catches him, {@code t} ticks in on the cut's own clock: what is heard of it, and how Sylar holds himself. */

@@ -199,7 +199,7 @@ public final class AdminLayout {
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.GRASP)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.UNDONE)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),

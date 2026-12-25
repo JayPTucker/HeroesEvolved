@@ -143,7 +143,8 @@ public final class FirstPersonArmGeometry {
             AbsorbPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
-        if (CutPoses.owns(pose)) {
+        // (Its film shows everyone from outside: UndonePoses.)
+        if (CutPoses.owns(pose) || UndonePoses.owns(pose)) {
             CutPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }

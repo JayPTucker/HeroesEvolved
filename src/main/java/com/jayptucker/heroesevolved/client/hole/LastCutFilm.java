@@ -77,7 +77,7 @@ public final class LastCutFilm {
         if (fresh) { heldAt = -1; endAt = -1; CARRIED.clear(); stood = seen = null; }
     }
 
-    public static boolean playing() { return on && LastCutClient.cut() != null && LastCutClient.t(0) >= -LastCutClient.cut().grasp(); }
+    public static boolean playing() { return on && LastCutClient.cut() != null && LastCutClient.t(0) >= -LastCutClient.cut().lead(); }
 
     /** Ticks inside the hole, or -1 before it took this client. */
     static float inside(float partial) {
@@ -114,6 +114,7 @@ public final class LastCutFilm {
         endAt = -1;
         CARRIED.clear();
         stood = seen = null;
+        UndoneFilm.clear();
         LastCutClient.forget();
         if (before != null) {
             mc.options.setCameraType(before);
@@ -127,7 +128,7 @@ public final class LastCutFilm {
         LastCutPayload cut = LastCutClient.cut();
         if (cut == null || mc.level == null || mc.player == null || !LastCutClient.inEnd()) { stop(); return; }
         float t = LastCutClient.t(0);
-        if (t < -cut.grasp()) return;
+        if (t < -cut.lead()) return;
         long now = com.jayptucker.heroesevolved.client.FilmClock.tick();
         if (HeldClient.held() && heldAt < 0) heldAt = now;
         if (heldAt >= 0) {
@@ -144,7 +145,7 @@ public final class LastCutFilm {
         // Set where the server has him as he arrives: left to follow its packets, he slid in across the island from where
         // he fell, some ticks behind.
         Entity sylar = LastCutClient.sylar();
-        if (sylar != null && cut.grasp() > 0 && t <= DOWN + 8) put(sylar, cut.ground(), cut.ground());
+        if (sylar != null && cut.lead() > 0 && t <= DOWN + 8) put(sylar, cut.ground(), cut.ground());
         else if (sylar != null && t <= DOWN + 8) put(sylar, arriving(cut.ground(), t - 1), arriving(cut.ground(), t));
         // Caught, held, and on up into the hole: wherever the shared numbers have him, so the hand and the wave meet him there.
         else if (sylar != null && cut.cut(t) >= CRACK && t < cut.taken()) { put(sylar, him(cut, t), him(cut, t + 1)); still(sylar); }
@@ -156,7 +157,7 @@ public final class LastCutFilm {
             put(flung, thrown(from, cut.down(), cut.land(), t), thrown(from, cut.down(), cut.land(), t + 1));
             still(flung);
         }
-        GraspLens.hold(cut, t);
+        UndoneFilm.tick(cut, t);
         tend(cut, t);
         company(cut, t);
         fight(cut, t);
@@ -393,8 +394,8 @@ public final class LastCutFilm {
         Vec3 s = cut.ground(), f = cut.facing(), side = lensSide(cut), p = front(s, f);
         float in = inside(partial);
         if (in >= 0) return island(in);
-        // Everyone in his hand first.
-        if (cut.grasp() > 0 && t < (cut.stabber() < 0 ? 0 : BLINK_OUT)) return GraspLens.shot(cut, t, side, partial);
+        // How it would have ended, first.
+        if (cut.lead() > 0 && t < BLINK_OUT) return UndoneLens.shot(cut, t, side, partial);
         // (With nobody to throw there is nobody to run to: the cut's own clock is the film's.)
         if (cut.stabber() < 0 && t < CRACK + 34) {
             // Nobody here to run him through: closing in on him as his dying strike goes up, and he bursts and cracks.
@@ -889,9 +890,9 @@ public final class LastCutFilm {
         float t = LastCutClient.t(partial), in = inside(partial);
         var g = event.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * .11F);
-        // (Before a grasp nobody's gold covers them being set on their marks: the dark does.)
-        int grasp = LastCutClient.cut().grasp();
-        float black = 1 - Mth.clamp((t + grasp - (grasp > 0 ? 6 : 0)) / (grasp > 0 ? 9F : 6), 0, 1);
+        // (How it would have ended has nobody's gold over them being set on their marks: the dark does it.)
+        int lead = LastCutClient.cut().lead();
+        float black = 1 - Mth.clamp((t + lead - (lead > 0 ? 6 : 0)) / (lead > 0 ? 9F : 6), 0, 1);
         if (in >= 0) {
             black = Math.max(black, 1 - Mth.clamp(in / 8, 0, 1));
             Minecraft mc = Minecraft.getInstance();
@@ -900,6 +901,8 @@ public final class LastCutFilm {
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
         float white = (t < BLAST ? 0 : Math.max(0, 1 - (t - BLAST) / 5)) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : .8F);
         white = Math.max(white, Math.max(0, 1 - Math.abs(t - LastCutClient.cut().taken()) / 5) * .6F);
+        // Him going off, in the ending that is undone (and the way back out of it).
+        if (lead > 0 && t < BLINK_OUT) white = Math.max(white, UndoneFilm.flash(t + lead) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : 1));
         if (white > 0 && in < 0) g.fill(0, 0, w, h, Math.round(255 * white) << 24 | 0xFFF4E4);
         g.fill(0, 0, w, bar, 0xFF000000);
         g.fill(0, h - bar, w, h, 0xFF000000);

@@ -33,8 +33,10 @@ The ring says what is missing the moment you press the key, before anything is s
 | *This side of the ring already has its offering.* | Stand on another side |
 | *You have given the ring all it will take from you.* | The other sides want somebody else |
 
-More than four can come: everyone in the room is taken when it opens. Peter and Claire don't count. **It is only asked at the
-ring.** Once the portal is open anyone can go through it, and nobody is sent back because a friend had to leave.
+More than four can come: everyone in the room is taken when it opens. Peter and Claire don't count. **How many is only asked at the
+ring.** Once the portal is open anyone can go through it, and nobody is sent back because a friend had to leave. **Somebody with
+Space-Time is asked for again on the other side**: the fight doesn't begin without one
+([the-living-seal.md](the-living-seal.md#somebody-with-space-time)).
 
 **The four who opened it are remembered,** so nobody who opened the End is left behind when Sylar dies:
 
@@ -47,7 +49,7 @@ ring.** Once the portal is open anyone can go through it, and nobody is sent bac
 They cross as everyone else did, with or without a power. It waits for anyone in creative mode, dead or in another scene. Once an
 admin lets them go, or undoes their crossing, it doesn't come again.
 
-Admins can ask for fewer (one to four), or for no Space-Time, from the admin menu's **End portal: who it takes** row (line 12 of the old world's Story) or with
+Admins can ask for fewer (one to four), or for no Space-Time (at the ring and in the End alike), from the admin menu's **End portal: who it takes** row (line 12 of the old world's Story) or with
 `/heroesevolved portal needs <1-4>` and `/heroesevolved portal spacetime <true|false>`; `portal status` says what it asks and who
 opened it, and `portal defaults` puts it back. It is saved with the world.
 

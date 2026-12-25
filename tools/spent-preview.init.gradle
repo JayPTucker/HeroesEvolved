@@ -1,4 +1,4 @@
-// Out of lives in the End (endgame/SpentPreview): down on one knee, the Dragon throwing everyone off the island, and Sylar with all of them in his hand. Never bundled into the mod JAR.
+// Out of lives in the End (endgame/SpentPreview): down on one knee, and the Dragon throwing everyone off the island. Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

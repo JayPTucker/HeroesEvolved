@@ -450,8 +450,8 @@ body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps
 ### Out of lives in the End, and everyone down (December 24, 2026)
 
 The user: out of lives in the End fight means down on one knee catching their breath, said in chat in a colour of its own. Everyone
-down against the Dragon: it throws them all off the End, home. Everyone down against Sylar: he lifts them all, and the Space-Time
-player's stab ends it. Player page: [the-living-seal.md](../../../../docs/the-living-seal.md), "Out of lives".
+down against the Dragon: it throws them all off the End, home. Everyone down against Sylar: the same end as if he were beaten
+("The ending that is undone", next). Player page: [the-living-seal.md](../../../../docs/the-living-seal.md), "Out of lives".
 
 - **"Is this player down?" is asked of the lives, not of a flag** (`endgame/Spent.down`: in the fight's party, on its level, during the
   Dragon or Sylar, with no life left). So a life given back by the console, a rewind or the Dragon's fall (`secondWind`, `owed`) lifts
@@ -462,21 +462,60 @@ player's stab ends it. Player page: [the-living-seal.md](../../../../docs/the-li
   `LivingChangeTargetEvent` at HIGHEST. No boss move had to learn about it.
 - **The fight turns on them once, from one place** (`EndBattle.tick` with `Spent.grace`): 50 ticks with nobody standing, 400 while
   somebody with a life left is at the refuge, never while someone is on their way back from a death.
-- **Both outcomes are the films that already existed, begun differently.** The Dragon's (`CastOff`, `CastOffGeometry`,
-  `client/hole/CastOffFilm`) is its greeting run backwards on the same reel: `Plunge.stands` and `comes` for where it lands, its Gale for the
-  blow. Sylar's is a lead before the last cut: `LastCut.grasping` starts the same clock at `-GraspGeometry.GRASP`, so everything
-  from the blade on is untouched and nobody has to be put anywhere again. `u = t + GRASP` counts the lead from 0.
-- **Whoever is lifted stays where they are for the server.** `GraspGeometry.at(held, t, drops)` is the one place that says how high each one
-  hangs and when they come down; `GraspLens` draws them there, `Grasp` poses them, `LastCut.lifted` excuses them from flight checks.
-  The server's own positions never leave the ground, so nothing has to be undone when the film is skipped, cut short or someone leaves.
-- **The letterbox goes under the dialogue box.** `LastCutFilm.bars` drew at the usual priority and covered every word Sylar said (found in the first
-  photographs of the grasp, but as old as the film). A film's bars are `EventPriority.HIGH`, as `MomentFilm`'s are.
+- **The Dragon's outcome is a film that already existed, begun differently** (`CastOff`, `CastOffGeometry`,
+  `client/hole/CastOffFilm`): its greeting run backwards on the same reel, `Plunge.stands` and `comes` for where it lands, its Gale for the
+  blow.
+- **The letterbox goes under the dialogue box.** `LastCutFilm.bars` drew at the usual priority and covered every word Sylar said. A film's
+  bars are `EventPriority.HIGH`, as `MomentFilm`'s are.
 - **A camera under someone falling falls with them.** Hung still under the island, the lens saw specks and then nothing: two blocks a tick is
   fast. It hangs five blocks under them and goes down as they do, and the island going away is the movement.
-- **Peter and Claire kneel and hang with everyone** (`Reckoning.held`, `StoryActorEntity.Pose.SNARED`), so the ending's own cast is where the cut
-  expects it.
-- Check it: `tools/spent-preview.init.gradle` (`-Pspent=knee,castoff,grasp,company`), tests `endgame/SpentGameTests`. The console has
-  **Out of lives, or back up** and **Everyone out of lives**, and both films play by themselves on its Story page.
+- Check it: `tools/spent-preview.init.gradle` (`-Pspent=knee,castoff`), and `tools/ending-film.init.gradle -Pdown=true` for Sylar's; tests
+  `endgame/SpentGameTests`. The console has **Out of lives, or back up** and **Everyone out of lives**.
+
+### The ending that is undone, and somebody with Space-Time (December 25, 2026)
+
+The user: at 1% of Sylar's health his end begins with everyone attacking him; he throws them all with telekinesis, the Space-Time user
+furthest; "NO!  I will do EXACTLY what Ted Sprague did to that city 103 years ago!"; he goes off in slow motion and burns Peter, Claire
+and the others to skeletons; the Space-Time user stops time at the last second, "No…", takes out Hiro's sword, goes back, stabs him from
+behind, "FINISH IT!" to the one they were, and is gone. The same whether they win or all go down. And: the Space-Time user is required
+for the End battle, and if they crash or disconnect, an NPC with their look plays their part. Classes: `endgame/UndoneGeometry` (every beat
+and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/UndoneFilm` (who is where, sounds, words' timing), `UndoneLens`
+(the shots), `client/effects/setpiece/UndoneArt` (telekinesis, waves, the fire), `client/aged/BurntBodies` (flesh to bone), `TimeNeeded`,
+`Understudy`. What it taught:
+
+- **A film that undoes itself is one clock read twice.** Everything in it (bodies, fire, dust, the lens) is a function of
+  `UndoneGeometry.scene(u)`: it runs, stands still, runs backwards and runs on again. Nothing is simulated, so the way back is exactly the way
+  there, for free, and a paused, skipped or late-joined film is right at once. Anything with a state of its own (a particle, a cape, a
+  walk cycle, `tickCount`) breaks it: `UndoneStillMixin` holds those.
+- **A lead goes before the clock, not into it.** The film begins `LEAD` ticks before the last cut's 0, so `t` below 0 is all new and every
+  beat, test and console skip from 0 on is as it was. The count for "how long is his death" is `before() + lead()`.
+- **None of it is done to anybody.** The server puts every player on the mark they come down on, once, and leaves them there. Each client draws them
+  elsewhere. Nobody can fall off, drown, be lagged out of place or stay thrown.
+- **The server looks for the ground; the film only reads it.** Where each lands and stops (`Undone.furthest`, `roll`) is found by walking the
+  island for a way with ground all along it, room for a body and for a lens beside it, and is in the payload. A fixed "sixty blocks out" ended in a
+  tower or over the void.
+- **Slow motion is a pace, not frames held back.** `moved(s)` slows everything after the blast at once, down over seven ticks; what the fire does
+  is placed at beats (`WHEN`, `OUT`) so that it reaches each body at a chosen moment on any size of island (`less`).
+- **Fire close up is not fire far off.** A billow big enough to read as a city's end from fifty blocks is a smooth pale wall at two. The front is made of
+  billows a body's size before the lens and whoever it is coming for, with the big ones held behind it, and it keeps to the ground as the island
+  falls away.
+- **Down to the bone is three bodies in one place:** the skin burning away by a noise threshold, a char under it, and the vanilla skeleton in the same
+  pose under that. Ash leaves along the front's way.
+- **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
+  `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never
+  saved, and whatever should come to it goes to the player it stands in for (`Bearer.decide` with no stabber, `BlackHole.take`). Equipment sent before
+  a client tracks it is lost, so it really holds what it is seen with. How they looked is kept with the fight (`EndData.look`) as it goes on, because
+  a crash gives no notice.
+- **Stopped time in a film is one short cue and then quiet** (the user: "just have it be the starting sound effect, not the music while time IS
+  slowed. Then include the sound effect of them teleporting after"). `TIME_STOP` is 84 seconds of the user's own recording that only
+  `TimeStopSound` can fade: played here it ran on over the rest of the ending. The cue is `TIME_SLOW_STOP`. `TIME_BLINK` is quiet (its loudest is 9 dB
+  under `TIME_UNSLOW`'s) and swells for 7 ticks first: start it that much early, and play nothing loud over it. A
+  film that plays its own sounds must forgive a hitch: with "a jump of over 6 ticks plays nothing", one slow frame lost the cue and left the
+  fire roaring through stopped time.
+- **A requirement is asked where a thing begins, never while it runs** (`TimeNeeded` in `EndBattle.tick` and `ensure`): asked every tick it would end
+  the fight of whoever it was made for. It reads the ring's own switch (`PortalPact.time`), so there is one answer for both.
+- Check it: `tools/ending-film.init.gradle` ([previews.md](../../../../docs/agents/previews.md)), tests `endgame/UndoneGameTests`. Its
+  own switch and **Show** are on the console's Story page (**The ending that is undone**).
 
 ### "Stop time!", and nobody fights the hole alike (December 23, 2026)
 

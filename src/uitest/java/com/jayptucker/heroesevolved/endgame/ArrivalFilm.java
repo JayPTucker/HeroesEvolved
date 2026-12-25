@@ -78,8 +78,8 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ArrivalFilm {
-    private static final int FPS = Integer.getInteger("heroes.preview.fps", 30), EVERY = Integer.getInteger("heroes.preview.every", 1);
-    private static final boolean LIVE = Boolean.getBoolean("heroes.preview.live");
+    static final int FPS = Integer.getInteger("heroes.preview.fps", 30), EVERY = Integer.getInteger("heroes.preview.every", 1);
+    static final boolean LIVE = Boolean.getBoolean("heroes.preview.live");
     /** How long it goes on once they are on their feet, in seconds; and how long a frame waits for what is being built round them, in ms. */
     private static final int STANDING = 9, BUILD_MOST = Integer.getInteger("heroes.preview.settle", 250);
     /** Given up on after this many seconds of film. */
@@ -154,7 +154,7 @@ public final class ArrivalFilm {
     }
 
     /** From here the game's time is the film's. */
-    private static void clock() {
+    static void clock() {
         clocked = true;
         film = Util.getNanos();
         Util.timeSource = () -> film;
@@ -162,7 +162,7 @@ public final class ArrivalFilm {
     }
 
     /** The server's next tick is due now, not when it fell behind (this driver only). */
-    private static void level(net.minecraft.server.MinecraftServer server) {
+    static void level(net.minecraft.server.MinecraftServer server) {
         try {
             var next = net.minecraft.server.MinecraftServer.class.getDeclaredField("nextTickTimeNanos");
             next.setAccessible(true);
@@ -201,8 +201,7 @@ public final class ArrivalFilm {
             if (up < 0) PreviewQuiet.report("ARRIVAL FAIL they never got to their feet: still " + scene);
             for (String must : List.of("hole", "inside", "space", "loading", "falling", "title", "throne", "waking", "up"))
                 PreviewQuiet.check("ARRIVAL_" + must.toUpperCase(Locale.ROOT), MARKS.toString().contains("\t" + must + "\t"), "they saw it");
-            WRITER.shutdown();
-            try { WRITER.awaitTermination(60, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            written();
             MARKS.append(String.format(Locale.ROOT, "%.3f\t%d\tend\t%d%n", seconds(), frames, heard()));
             write();
             Util.timeSource = System::nanoTime;
@@ -210,9 +209,15 @@ public final class ArrivalFilm {
         }
     }
 
-    private static long heard() { return WAVE.isEmpty() ? 0 : Path.of(WAVE).toFile().length(); }
+    /** Every frame taken is on the disk. */
+    static void written() {
+        WRITER.shutdown();
+        try { WRITER.awaitTermination(60, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
 
-    private static Path folder() { return Minecraft.getInstance().gameDirectory.toPath().resolve("film"); }
+    static long heard() { return WAVE.isEmpty() ? 0 : Path.of(WAVE).toFile().length(); }
+
+    static Path folder() { return Minecraft.getInstance().gameDirectory.toPath().resolve("film"); }
 
     private static void write() {
         try { Files.createDirectories(folder()); Files.writeString(folder().resolve("marks.txt"), MARKS); }
@@ -247,11 +252,16 @@ public final class ArrivalFilm {
 
     private static void shoot(Minecraft mc) {
         int number = ++filmed;
-        Path to = folder().resolve(String.format(Locale.ROOT, "%05d.jpg", number));
+        shoot(mc, String.format(Locale.ROOT, "%05d.jpg", number), String.format(Locale.ROOT, "%05d-%s.png", number, scene.replace(' ', '-')));
+    }
+
+    /** What is on the screen, to {@code name} in the film's folder (and one in ten seconds of it as {@code audit}, a still). */
+    static void shoot(Minecraft mc, String name, String audit) {
+        Path to = folder().resolve(name);
         var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget());
         // One still a scene for the run's own audit.
         if (frames % (FPS * 10) == 0) try {
-            Path still = mc.gameDirectory.toPath().resolve("screenshots").resolve(String.format(Locale.ROOT, "%05d-%s.png", number, scene.replace(' ', '-')));
+            Path still = mc.gameDirectory.toPath().resolve("screenshots").resolve(audit);
             Files.createDirectories(still.getParent());
             shot.writeToFile(still);
         } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
@@ -273,13 +283,13 @@ public final class ArrivalFilm {
                     writer.write(null, new javax.imageio.IIOImage(image, null, null), how);
                 }
                 writer.dispose();
-            } catch (Exception e) { PreviewQuiet.report("ARRIVAL FAIL frame " + number + " was not written: " + e); }
+            } catch (Exception e) { PreviewQuiet.report("ARRIVAL FAIL frame " + name + " was not written: " + e); }
             finally { WAITING.release(); }
         });
     }
 
     /** The End with Sylar on his last hit by the middle of the island, and them in front of him in iron, Hiro's sword in hand. */
-    private static void stage(ServerPlayer p) {
+    static void stage(ServerPlayer p) {
         var server = p.getServer();
         CryoChamberService.release(p);
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.TIME_MANIPULATION_ID));
