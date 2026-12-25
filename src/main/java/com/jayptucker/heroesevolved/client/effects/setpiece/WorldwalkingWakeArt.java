@@ -32,7 +32,7 @@ final class WorldwalkingWakeArt {
     /** How long the nine of them stand, and how long each is and how broad; how much their line bows; and how long it is as it goes round. */
     private static final double LONG = 2.5, PIECE = .17, BROAD = .16, BOWS = .05, SWUNG = 3.6;
     /** As near to each other as they can be pulled: a finger short of touching. */
-    private static final double NEAREST = .025;
+    private static final double NEAREST = .055;
     /** From the cut: it is raised before it, down after it, and has been round. */
     private static final float RAISED = -5, FALLS = -1, DOWN = 2, ROUND = 11;
     private static final float[] SHADE = {.42F, .47F, .58F};
