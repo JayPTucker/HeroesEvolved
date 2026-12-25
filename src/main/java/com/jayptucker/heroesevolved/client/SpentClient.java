@@ -99,7 +99,7 @@ public final class SpentClient {
         var lines = mc.font.split(Component.translatable("lives.heroesevolved.spent.hud." + line), Math.min(g.guiWidth() - 24, 260));
         int width = mc.font.width(head);
         for (var one : lines) width = Math.max(width, mc.font.width(one));
-        int y = 12;
+        int y = 18;
         for (var boss : ((com.jayptucker.heroesevolved.mixin.BossOverlayAccess) mc.gui.getBossOverlay()).heroes$events().values()) y += PaintedBossBar.height(boss);
         int x = (g.guiWidth() - width) / 2, solid = Math.max(4, Math.round(alpha * 255)) << 24;
         g.fill(x - 7, y - 5, x + width + 7, y + 11 + lines.size() * 10 + 3, Math.round(alpha * 0x80) << 24 | 0x120A06);

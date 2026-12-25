@@ -112,6 +112,10 @@ public final class SpentPreview {
         boolean sylar = now.equals("grasp") || now.equals("company");
         if (runAge == 2) { mc.gui.getChat().clearMessages(true); server(p -> stage(p, sylar)); }
         if (runAge == 60) server(p -> { friends(p, !now.equals("company") ? Integer.getInteger("heroes.preview.spent.friends", 5) : 3); if (now.equals("company")) PreviewQuiet.report("SPENT_COMPANY " + PeterHome.summon(p) + " " + ClaireHome.summon(p)); });
+        // (The last run's Dragon was in chunks nobody had loaded when this one's began: it comes back with them.)
+        if (runAge == 58) server(p -> { var e = EndBattle.current(); for (var d : List.copyOf(p.serverLevel().getEntities(EntityType.ENDER_DRAGON, d -> e == null || d != e.dragon))) d.discard(); });
+        // (Peter and Claire step in by themselves, and stand in the way.)
+        if (!now.equals("company") && runAge > 62 && runAge % 5 == 0) server(p -> { for (var c : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.story.companion.CompanionEntity.class, p.getBoundingBox().inflate(90))) c.discard(); });
         if (runAge < 90) return;
         int t;
         switch (now) {
@@ -140,6 +144,8 @@ public final class SpentPreview {
         PreviewQuiet.thrownOff = run < RUNS.size() && RUNS.get(run).equals("castoff");
         TempestCamera.fix(null, null);
         Minecraft.getInstance().options.hideGui = false;
+        Minecraft.getInstance().options.guiScale().set(0);
+        Minecraft.getInstance().resizeDisplay();
         Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         if (run >= RUNS.size()) PreviewQuiet.quit();
     }
@@ -177,6 +183,8 @@ public final class SpentPreview {
         a.heroes$dragonUUID(dragon.getUUID());
         l.addFreshEntity(dragon);
         var e = EndBattle.begin(dragon, List.of(p));
+        // (Where they went in from: open ground.)
+        e.data.home(p.getUUID(), new EndData.Home(Level.OVERWORLD, new Vec3(400.5, -60, 400.5), 30, 0));
         e.still(true);
         e.holdOff(1_000_000);
         if (sylar) { e.unmasked(new Vec3(0, 64, 0)); e.beginSylar(); e.holdOff(1_000_000); }
@@ -187,7 +195,7 @@ public final class SpentPreview {
         var e = EndBattle.current();
         for (int i = 0; i < many; i++) {
             ServerPlayer q = ReckoningPreview.friend(p, NAMES[i], ModAbilities.PYROKINESIS_ID);
-            double x = 13.5 + new double[]{3, -3.5, 1.5, 6, -6}[i], z = 13.5 + new double[]{-2.5, 2, 4.5, 2, -2}[i];
+            double x = 13.5 + new double[]{-3.6, -3.5, 1.5, 6, -6}[i], z = 13.5 + new double[]{-1.4, 2, 4.5, 2, -4}[i];
             q.moveTo(x, LastCut.top(e.level, new Vec3(x, 0, z), 90, 40), z, 120 + 25 * i, 0);
             q.setItemSlot(EquipmentSlot.CHEST, new ItemStack(WORN[i][0]));
             q.setItemSlot(EquipmentSlot.LEGS, new ItemStack(WORN[i][1]));
@@ -206,6 +214,7 @@ public final class SpentPreview {
         PreviewQuiet.report("SPENT_DOWN " + EndBattle.dragonStatus());
     }
 
+    private static Minecraft mc() { return Minecraft.getInstance(); }
     private static void on(int at, Runnable beat) { BEATS.merge(at, beat, (a, b) -> () -> { a.run(); b.run(); }); }
     private static void shot(int at, String name) { on(at, () -> capture = name); }
     private static void lens(int at, java.util.function.Supplier<Vec3[]> where) {
@@ -213,19 +222,28 @@ public final class SpentPreview {
     }
     private static Vec3[] by(Entity e, double side, double ahead, double up) {
         Vec3 look = Vec3.directionFromRotation(0, e.getYRot()), across = look.cross(new Vec3(0, 1, 0));
-        return new Vec3[]{e.position().add(look.scale(ahead)).add(across.scale(side)).add(0, up, 0), e.position().add(0, .75, 0)};
+        // (On whichever side of them the ground doesn't rise between.)
+        Vec3 from = null, at = e.position().add(0, .75, 0);
+        for (double turn : new double[]{0, 25, -25, 50, -50, 75, -75, 180}) {
+            Vec3 way = look.scale(ahead).add(across.scale(side)).yRot((float) Math.toRadians(turn));
+            Vec3 lens = e.position().add(way.x, up, way.z);
+            if (from == null) from = lens;
+            if (e.level().clip(new net.minecraft.world.level.ClipContext(at.add(0, -.4, 0), lens, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, e)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) { from = lens; break; }
+        }
+        return new Vec3[]{from, at};
     }
 
     /** A friend goes down, then this player: from beside them, among the rest, and in their own eyes. */
     private static void knee(Minecraft mc) {
         planned = true;
+        mc.options.hideGui = true;
         on(2, () -> server(p -> down(p, List.of(FRIENDS.get(0)))));
         lens(3, () -> by(mc.level.getEntity(FRIENDS.get(0).getId()), 2.6, 1.6, 1.1));
         for (int at : new int[]{4, 9, 13, 20, 27, 40, 106, 118}) shot(at + 2, String.format(Locale.ROOT, "knee-a-%03d.png", at));
         lens(122, () -> by(mc.level.getEntity(FRIENDS.get(0).getId()), -5.5, 5, 2.4));
         shot(126, "knee-b-among-them.png");
         on(130, () -> server(p -> down(p, List.of(p))));
-        lens(131, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); return null; });
+        lens(131, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.options.guiScale().set(2); mc.resizeDisplay(); return null; });
         for (int at : new int[]{134, 139, 146, 158, 170, 200}) shot(at, String.format(Locale.ROOT, "knee-c-eyes-%03d.png", at));
         on(204, () -> server(p -> { BossLives.set(p, BossLives.Fight.FINALE, 2); }));
         for (int at : new int[]{209, 216, 222, 234}) shot(at, String.format(Locale.ROOT, "knee-d-up-%03d.png", at));
@@ -241,7 +259,7 @@ public final class SpentPreview {
         // (The stand-ins can't be sent to another world: they are gone before it is time.)
         on(last + CastOffGeometry.BEATS + CastOffGeometry.HOME - 8, () -> server(p -> { for (ServerPlayer q : FRIENDS) q.remove(Entity.RemovalReason.DISCARDED); FRIENDS.clear(); }));
         int home = 10_000;
-        on(home, () -> { int from = runAge; for (int at : new int[]{12, 24, 34, 44, 60, 90, 130}) shot(10_000 + from + at, String.format(Locale.ROOT, "off-c-home-%03d.png", at)); });
+        on(home, () -> { int from = runAge; for (int at : new int[]{12, 24, 34, 44, 60, 90, 130}) shot(10_000 + from + at, String.format(Locale.ROOT, "off-c-home-%03d.png", at)); lens(10_000 + from + 26, () -> by(mc().player, 2.8, 2.4, 1.3)); lens(10_000 + from + 40, () -> { mc().options.setCameraType(CameraType.FIRST_PERSON); return null; }); });
         on(home + 1, () -> server(p -> PreviewQuiet.check("SPENT_HOME", p.level().dimension() == Level.OVERWORLD && BossLives.lost(p, BossLives.Fight.FINALE) == 0 && p.getInventory().contains(s -> s.is(ModItems.HIRO_SWORD.get())),
                 "home at " + p.position() + " in " + p.level().dimension().location() + ", " + BossLives.lost(p, BossLives.Fight.FINALE) + " lives lost")));
     }

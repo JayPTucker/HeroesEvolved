@@ -695,7 +695,7 @@ to catch their breath, and they are out of the fight.
 
 - **The chat says so, and it stays there**, in an orange of its own: "Ana is out of lives, and down on one knee. Still standing: 3."
 - They keep their own eyes, low to the ground, and can look round and talk. They can't move, strike, use a power or fire a
-  gun. **Out of lives** stands over their hotbar, with what there is still to hope for.
+  gun. **Out of lives** stands under the boss's bar, with what there is still to hope for.
 - **Nothing can hurt them and nothing goes for them,** the boss, the brood and the island's own ground going from under them included.
   The fight stops counting them: moves for two or more players look only at who still stands.
 - **Nobody can lift them.** No healing, revival or surge gives a life back. A rewind that undoes the death does, as it
