@@ -208,6 +208,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the run order said. Fixed in the mod (`Shouts.dropEverything`), and `aNeighbourChattingWithHimStillRuns` stages the
   chat every time. To find such a cause, log the brain each few ticks in a throwaway test (activity, WALK_TARGET and
   its speed, INTERACTION_TARGET, navigation done) rather than lengthening waits.
+  `ballastisnotmovedandlandshard` (the ores) failed a GitHub run on December 25, 2026 with "dragged down: 0.0". Its block stood
+  two past the arena's edge, so where the arena ended on a chunk's edge (3 starts in 16) the phantom's chunk was held by nobody
+  and it never ticked, though the block beside it did. **A few blocks past the arena is far enough:** a drop of exactly 0.0 means
+  a mob that never ticked. It now holds that ground (`LoadedGround.hold`), and judges after 42 ticks, not 24, because 1 fall
+  in 48 was only 3.7 blocks down by then.
   `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
   its target 38 blocks out: it spawned the target before its forced chunk existed. It now waits for the chunk to be
   entity-ticking, spawns the target then (again if anything removes it), allows 240 ticks and says which it waited for.
