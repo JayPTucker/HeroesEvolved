@@ -172,7 +172,8 @@ final class PeterLand {
             new Topic(About.MAKE, "Something to wear", ALWAYS, k -> List.of(
                     "Get yourself a Suit Fabricator. It makes the lot, out of whatever you've dug up, and it'll mend a piece for one bar of what it's made of. Have it stitch lead into your own things, too. " + (k.out() ? "That keeps the sun out." : "That keeps out the heat you can't see."),
                     "So what's trying to kill you? Polarite, and half of what's shot at you goes round. Dayglass, for anything dead. Nightglass, and nothing that hunts in the dark can see you. Ballast, and nothing knocks you down. Aerolite, and you hardly come down at all. I know which I'd have.",
-                    "And there's the Eclipse armor, if you've the patience. Netherite, with helixite plates pressed over it, and then you stand out in it on the day the sun goes dark. After that, it takes the blow before you do.",
+                    "And there's the Eclipse armor, if you've the patience. Netherite, with helixite plates pressed over it, and there's nothing harder. Then you stand out in it on the day the sun goes dark. After that, it takes the blow before you do.",
+                    "Wear all four pieces, filled, and you can bring the dark down round you. Nobody's power works in it but yours. That's your friends' as well, so tell them first, or stand well away from them. Ask me how I know what that's worth.",
                     "The chestplate takes a core. Any of these new stones will make one, and each does something different. Try them all. I would."),
                     worn(List.of("polarite", "dayglass", "nightglass", "ballast", "aerolite", "eclipse"),
                     "suit_fabricator", "helix_plate", "polarite_core", "dayglass_core", "nightglass_core", "ballast_core", "inheritance_core")),
