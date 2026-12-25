@@ -259,6 +259,8 @@ how it is built"; read it before touching a cost.
   lived before the explosion: it holds only gifts, controls and Isaac's paintings, never the later world. Explain hidden inputs, prerequisites and recovery from refusal.
   Add a one-time contextual note only when timing helps; use original civilian journals or dialogue for discoveries
   and boss counterplay without spoiling the story. Read [guidance-and-admin.md](docs/agents/guidance-and-admin.md).
+- **Tell Peter in the same change** (Jay, December 25, 2026). Whatever is new in the 2.0 world and he would know about gets a line at his shop, in
+  `reborn/PeterLand`. A test fails for an item of ours he can't answer. How: [reborn.md](docs/agents/reborn.md), "PeterLand".
 - **Keep the admin console current in the same change.** New debug commands belong under `/heroesevolved` so the
   live Commands page discovers them automatically. A new command root must also enter `AdminCommands` and its tests.
   New events, bosses, state or debug operations need appropriate admin controls, live status, target/scope labels,

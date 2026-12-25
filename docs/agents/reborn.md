@@ -88,9 +88,12 @@ is in [new-world.md](new-world.md#the-first-town).
   `BeamGameTests.nobodyIsSentToAPeterWhoIsNotThere` walks every beat in both kinds of world.
 - **A person's idle talk has to know how the story stands.** From the call until they come back without her, Guynorman and Peter have a menu of their own
   (`Neighbour.missing`, `OldPeter.gone`): the first version offered to talk about gulls while his daughter was gone. A new beat asks both what they'd say in it.
-- **A new ore, material, machine or armor of ours needs a `Topic` in `PeterLand`** (or joins one, by `held`): Jay wants Peter to be able to tell
-  players about all of it. `PeterLandGameTests.heKnowsWhatEveryOreIsFor` fails for an ore, a raw ore or an ingot he has nothing to say about. A line says
-  where, with what tool, and what it is good for, in his voice, with no number a server can change.
+- **Whatever is new and Peter would know about needs a `Topic` in `PeterLand`,** or joins one, by `held`, in the change that adds it. Jay: "Be sure peters
+  dialogue is updated with any new stuff we add that he would logically know about." `PeterLandGameTests.heKnowsWhatEverythingIsFor` shows him every item of ours and
+  fails for one he has nothing to say about; what he couldn't know, or speaks of in a scene of its own, goes in its `NOT_HIS` with the reason. No test
+  sees a new monster, place or event, so ask yourself. A line says where it is or how to make it, and what it is good for, in his voice, with no number a server
+  can change and nothing the story hasn't let him hear (the test's `NEVER`). The `about` menus hold seven questions each: a thing that needs no question of its own is a `Topic`
+  with no `about`, which only comes up when he is shown it.
 - **What he knows of the land is `PeterLand.Know`,** read afresh for every menu, so a line that depends on the story asks that and nothing else. He
   has no idea what a Sky Shield is for until the readings are out, and says nothing of the tall ones' habits until somebody has told him they came.
 - **A talk anybody can sit in on can change hands,** so what one of its replies does is for `OldPeter.leads(p, him)`, asked as the reply is picked, never
