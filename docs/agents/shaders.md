@@ -190,6 +190,11 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   - **Under a pack the sun is there already, so the moon has to be the colour of the pack's sky,** which can't be worked out: a guess showed
     as a dark or an orange lens. `SkyRing` copies the finished picture and its depth, and the shader reads eight points in a ring round the sun and mixes
     them, leaving out any with something in front. Take it before our own sun is drawn (event priority `HIGH`), or the ring picks up its glow.
+  - **Whatever comes out of the sun is behind the moon too.** The flare's wave is drawn apart from the struck sun, and was seen through a moon that
+    hid only the sun's face. Over that sun the moon covers its whole outline in the ring's colours, without a pack as well
+    (`EclipseSkyRenderer.beforeTheWave`), and shows its own face from the first: in the plain colour of the sky it was a blank ball.
+  - **A point of the ring that goes off the screen is let go,** unless all of them do: zoomed in close, points kept from a wider look left the moon
+    in broad daylight all through totality.
   - **A pack knows nothing of an Eclipse:** the sky went dark by vanilla's colours and the land under it stayed in full sun.
     `EclipseDusk` multiplies the finished scene down at `AFTER_PARTICLES`, the land evenly and the sky by how high it stands, so what is
     left is dark blue overhead and orange at the horizon. What is there then is Complementary's `colortex0`, kept at about the power 1/2.2

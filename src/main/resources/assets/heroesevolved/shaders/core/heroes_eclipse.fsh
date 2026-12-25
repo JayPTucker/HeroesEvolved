@@ -9,7 +9,8 @@
 // `at` is where the pixel lies from the sun's middle, in halves of it. Output is light already multiplied by how much it
 // covers: light laid on the sky covers nothing, and only the moon itself covers what is behind it.
 // Sampler0 is radiance.png (red granules, green cloud, blue caustics, alpha threads), Sampler1 the game's sun, Sampler2 its
-// moon; under a pack Sampler3 and Sampler4 are the colours and depths of its sky in a ring round the sun (render/SkyRing).
+// moon; under a pack, and over the struck sun, Sampler3 and Sampler4 are the colours and depths of the sky in a ring round the
+// sun (render/SkyRing).
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
@@ -21,7 +22,7 @@ uniform vec4 Moon;    // its middle (x, y) and its half-width, in halves of the 
 uniform vec4 Stage;   // how much of the sun still shows (0 to 1), how dark the day is, the corona, the last bead's blaze
 uniform vec4 Kind;    // draw the sun's own face, a shader pack is on, the new world's struck sun, how much of it is seen
 uniform vec3 Behind;  // the sky's colour behind the moon
-uniform float Ring;   // under a pack: which of the eight colours of its sky round the sun are known, a bit each
+uniform float Ring;   // which of the eight colours of the sky round the sun are known, a bit each
 uniform float Clock;  // seconds
 
 in vec2 at;
@@ -51,7 +52,7 @@ float valley(vec2 q) {
     return 0.036 * floor(hash(floor(along)) * 3.0) / 2.0;
 }
 
-// The sky behind the moon: under a pack, what its own sky is all round there.
+// The sky behind the moon: what it is all round there.
 vec3 behind(vec2 p) {
     vec3 sum = Behind * 0.001;
     float all = 0.001;
@@ -60,7 +61,7 @@ vec3 behind(vec2 p) {
         // (Nothing in front of the sky there, and a colour that has been taken.)
         if ((known >> i & 1) == 0 || texelFetch(Sampler4, ivec2(i, 0), 0).r < 1.0) continue;
         float a = float(i) * PI / 4.0;
-        vec2 to = p - 1.3 * vec2(cos(a), sin(a));
+        vec2 to = p - (1.3 + 0.9 * Kind.z) * vec2(cos(a), sin(a));
         float near = 1.0 / (dot(to, to) + 0.25);
         sum += min(texelFetch(Sampler3, ivec2(i, 0), 0).rgb, vec3(4.0)) * near;
         all += near;
@@ -166,12 +167,14 @@ void main() {
     // it too, which was a bright rim along the moon's far side; and all that is behind it once the corona shows.
     float close = smoothstep(0.45, 0.20, shows);
     if (pack) cover = max(cover, over * max(1.0 - smoothstep(1.02 + 0.06 * close, 1.08 + 0.24 * close, d), smoothstep(0.0, 0.3, corona)));
+    // The flare's wave comes out of the struck sun behind it, and shows its whole outline.
+    if (ember > 0.5) cover = max(cover, over * smoothstep(1.0, 0.90, shows));
     vec3 sky = Behind;
-    if (pack) sky = behind(p);
-    vec3 ground = sky * cover;
-    if (dark > 0.0 && over > 0.0) {
+    if (Ring > 0.5) sky = behind(p);
+    // Its own face, by the light of the ground.
+    float grey = 0.0;
+    if (max(dark, ember) > 0.0 && over > 0.0) {
         vec2 f = q / Moon.z;
-        float grey;
         if (ball) {
             float mu = sqrt(max(0.0, 1.0 - dot(f, f)));
             vec2 s = f * (1.0 + 0.30 * (1.0 - mu));
@@ -183,8 +186,10 @@ void main() {
             vec2 tile = (clamp(-f, -0.999, 0.999) * 4.0 + 16.0) / 32.0 * vec2(0.25, 0.5);
             grey = dot(texture(Sampler2, tile).rgb, vec3(0.33));
         }
-        ground += vec3(0.105, 0.130, 0.185) * (1.0 + 0.4 * Kind.y) * mix(vec3(1.0), vec3(1.5, 0.95, 0.62), ember) * grey * over * dark * dark;
     }
+    // With the wave all round it, its outline shows from the first: then its face does too, or it is a hole.
+    sky *= mix(1.0, 0.74 + 0.28 * grey, ember);
+    vec3 ground = sky * cover + vec3(0.105, 0.130, 0.185) * (1.0 + 0.4 * Kind.y) * mix(vec3(1.0), vec3(1.5, 0.95, 0.62), ember) * grey * over * dark * dark;
 
     float a = cover;
     vec3 sum;

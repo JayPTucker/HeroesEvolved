@@ -333,7 +333,7 @@ This world's sun goes dark too, on a calendar of its own: first at **noon two da
 then every twenty days (`eclipse.daysApart`). An Eclipse in one world is never seen in the other.
 
 - **The moon crosses the sun** [as it does in the old world](eclipse.md#phases). Once the sun is struck its corona is gold and ember, and the flare's wave stands
-  out on both sides of the black moon.
+  out on both sides of the black moon. The moon hides the wave too, so here its whole outline shows from the first touch, its face as pale as the sky.
 - **Totality gives a new power to everyone here who has none,** without fail. It's asleep, like the others: danger wakes it,
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
 - **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.

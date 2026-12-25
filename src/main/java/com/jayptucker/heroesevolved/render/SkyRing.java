@@ -19,17 +19,21 @@ import org.lwjgl.opengl.GL30;
  * The colours of the sky round something in it, taken from the picture a shader pack is making: {@link #POINTS} of them in a
  * ring. A moon in front of the sun can only be hidden in the day sky if it is just the colour of that sky, and every pack
  * makes its own, haze, glare and clouds with it: worked out from vanilla's sky it stood out as a dark lens on the sun.
+ * Without a pack it serves over the struck sun, for a moon that hides the flare's wave.
  *
  * <p>Copied on the graphics card from one place to another ({@code glCopyTexSubImage2D}), never read back, so nothing waits for
  * it. The depth there is copied too, so the shader leaves out a point that a hill or a wall is in front of.
  */
 final class SkyRing {
     static final int POINTS = 8;
-    /** How far out the ring is, in halves of the sun: past its edge and the moon's. The shader knows it too. */
-    private static final float OUT = 1.3F;
+    /**
+     * How far out the ring is, in halves of the sun: past its edge and the moon's. Over the struck sun farther, clear of the glare a
+     * pack still lays round its own sun behind it. The shader knows both.
+     */
+    private static final float OUT = 1.3F, OUT_STRUCK = 2.2F;
 
     private int colours = -1, depths = -1;
-    /** Points copied at least once since {@link #forget}, one bit each. */
+    /** The points last copied, one bit each: those on the screen, or, with none of them on it, the last that were. */
     private int taken;
 
     /** Bits of the points whose colours are known. */
@@ -42,7 +46,8 @@ final class SkyRing {
     void forget() { taken = 0; }
 
     /** Copies the ring round the middle of {@code m}'s sky, {@code half} the sun's half-width, from what a pack has drawn by now. */
-    void take(Matrix4f m, float half) {
+    void take(Matrix4f m, float half, boolean struck) {
+        float out = half * (struck ? OUT_STRUCK : OUT);
         if (colours < 0) {
             colours = strip(GL30.GL_RGBA16F, GL11.GL_RGBA, GL11.GL_LINEAR);
             depths = strip(GL30.GL_DEPTH_COMPONENT32F, GL11.GL_DEPTH_COMPONENT, GL11.GL_NEAREST);
@@ -55,17 +60,20 @@ final class SkyRing {
         shader.setDefaultUniforms(VertexFormat.Mode.QUADS, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), Minecraft.getInstance().getWindow());
         shader.apply();
         int before = GlStateManager._getInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int now = 0;
         for (int i = 0; i < POINTS; i++) {
             float a = Mth.TWO_PI * i / POINTS;
-            Vector4f at = clip.transform(new Vector4f(Mth.cos(a) * OUT * half, FlareSkyRenderer.SKY_DISTANCE, Mth.sin(a) * OUT * half, 1));
+            Vector4f at = clip.transform(new Vector4f(Mth.cos(a) * out, FlareSkyRenderer.SKY_DISTANCE, Mth.sin(a) * out, 1));
             if (at.w <= 0 || Math.abs(at.x) >= at.w || Math.abs(at.y) >= at.w) continue;
             int x = Mth.clamp((int) ((at.x / at.w * .5F + .5F) * screen.width), 0, screen.width - 1), y = Mth.clamp((int) ((at.y / at.w * .5F + .5F) * screen.height), 0, screen.height - 1);
             GlStateManager._bindTexture(colours);
             GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, i, 0, x, y, 1, 1);
             GlStateManager._bindTexture(depths);
             GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, i, 0, x, y, 1, 1);
-            taken |= 1 << i;
+            now |= 1 << i;
         }
+        // (Kept from a wider look, a point off the screen's edge left the moon in broad daylight through all of totality.)
+        if (now != 0) taken = now;
         GlStateManager._bindTexture(before);
         shader.clear();
     }

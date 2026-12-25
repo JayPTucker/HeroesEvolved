@@ -75,7 +75,7 @@ public final class EclipseSkyRenderer {
     /** How far out the drawing goes, in halves of the sun, and how far its middle part does, which gets most of the picture. */
     private static final float REACH = 5F;
     private static final SkyPicture PICTURE = new SkyPicture(1024, REACH, 1.9F, .72F, true);
-    /** Under a pack: the colours of its sky round the sun, for the moon to be the colour of. */
+    /** The colours of the sky round the sun, for the moon to be the colour of: under a pack, and in front of the flare's wave. */
     private static final SkyRing RING = new SkyRing();
     private static final ResourceLocation SUN = ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
     private static final ResourceLocation MOONS = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
@@ -151,8 +151,21 @@ public final class EclipseSkyRenderer {
             PoseStack poseStack = new PoseStack();
             outAtTheSky(poseStack, minecraft, true);
             toTheSun(poseStack, minecraft, partialTick, true);
-            RING.take(poseStack.last().pose(), half(partialTick, true));
+            RING.take(poseStack.last().pose(), half(partialTick, true), FlareClient.shown(partialTick) >= 0);
         }
+    }
+
+    /** In front of the struck sun the moon hides the flare's wave too, so without a pack the sky's colours are taken before that is drawn. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void beforeTheWave(RenderLevelStageEvent event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || minecraft.level == null || EffectShaders.pack() || FlareClient.shown(partialTick) < 0
+                || pass(partialTick, false) == EclipsePass.NONE || event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        PoseStack poseStack = new PoseStack();
+        poseStack.mulPose(event.getModelViewMatrix());
+        toTheSun(poseStack, minecraft, partialTick, false);
+        RING.take(poseStack.last().pose(), half(partialTick, false), true);
     }
 
     /** Round the camera, as far out as the sky is drawn. */
@@ -290,14 +303,15 @@ public final class EclipseSkyRenderer {
         shader.safeGetUniform("Stage").set(p.shows(), p.dark(), p.corona(), p.blaze());
         shader.safeGetUniform("Kind").set(look.own ? 1F : 0F, pack ? 1F : 0F, look.ember ? 1F : 0F, look.seen);
         shader.safeGetUniform("Behind").set(look.behind[0], look.behind[1], look.behind[2]);
-        shader.safeGetUniform("Ring").set(pack ? (float) RING.taken() : 0);
+        int ring = pack || look.ember ? RING.taken() : 0;
+        shader.safeGetUniform("Ring").set((float) ring);
         shader.safeGetUniform("Clock").set(look.seconds);
         Radiance.patterns();
         RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderTexture(0, Radiance.PATTERNS);
         RenderSystem.setShaderTexture(1, SUN);
         RenderSystem.setShaderTexture(2, MOONS);
-        if (pack && RING.taken() != 0) {
+        if (ring != 0) {
             RenderSystem.setShaderTexture(3, RING.colours());
             RenderSystem.setShaderTexture(4, RING.depths());
         }

@@ -164,7 +164,12 @@ public final class EclipseFilm {
         int i = 0;
         while (i < CUT.size() && t >= CUT.get(i).seconds) t -= CUT.get(i++).seconds;
         if (i == CUT.size()) {
-            if (!placed) { placed = true; FilmRoll.cut(); PreviewQuiet.quit(); }
+            if (!placed) {
+                placed = true;
+                PreviewQuiet.check("ECLIPSE_FILM", (FlareClient.shown(0) >= 0) == NEW, NEW ? "under the struck sun" : "under the plain sun");
+                FilmRoll.cut();
+                PreviewQuiet.quit();
+            }
             return;
         }
         Shot shot = CUT.get(i);
@@ -190,6 +195,8 @@ public final class EclipseFilm {
             pitch = (low - high) / 2;
         }
         if (shot.look == Look.HORIZON) { yaw += Mth.lerp(ease, shot.turnFrom, shot.turnTo); pitch = -14; }
+        // Twice round before it rolls, so the land behind the camera is built by the time a shot turns to it.
+        if (clocked < 0 || world < clocked + 80) { yaw = world * 9; pitch = 15; fov = 90; }
         aim(mc, yaw, pitch);
     }
 
@@ -209,6 +216,5 @@ public final class EclipseFilm {
     @SubscribeEvent public static void taken(RenderFrameEvent.Post e) {
         if (!on()) return;
         FilmRoll.frame();
-        if (NEW && world == clocked + 119) PreviewQuiet.check("ECLIPSE_FILM", FlareClient.shown(0) >= 0, "under the struck sun");
     }
 }
