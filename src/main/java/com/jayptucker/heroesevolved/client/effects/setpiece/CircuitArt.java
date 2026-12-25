@@ -48,14 +48,19 @@ final class CircuitArt {
         for (Line line : ClientCircuits.lines()) if (!ClientCircuits.closing(line.owner)) waiting(c, line);
         for (Stroke stroke : ClientCircuits.strokes()) if (stroke.home()) home(c, stroke); else closed(c, stroke);
         for (Held held : ClientReserves.of("electrokinesis"))
-            if (c.level.getEntity(held.entity) instanceof Player body && body.isAlive() && !body.isSpectator() && body.position().distanceToSqr(c.camera()) < 96 * 96) carried(c, held, body);
+            if (c.level.getEntity(held.entity) instanceof LivingEntity body && body.isAlive() && !body.isSpectator() && body.position().distanceToSqr(c.camera()) < 96 * 96) {
+                if (body instanceof Player p) carried(c, held, p);
+                // Anyone else carries nothing: all the server says of them is that they are the bolt (gifted/MobBolt).
+                else if (held.flag(ElectroMoves.RIDING)) ridden(c, held, body, false);
+            }
     }
 
     // ---- The line
 
     /** Its owner's end of it: the hand while they are casting, the hanging hand when they are not. */
     private static Vec3 end(Canvas c, int owner) {
-        if (!(c.level.getEntity(owner) instanceof Player p)) return null;
+        if (!(c.level.getEntity(owner) instanceof LivingEntity body)) return null;
+        if (!(body instanceof Player p)) return ElectroGeometry.palm(body, c.partial);
         return first(p) ? hand(c, p, .62) : casting(owner) ? ElectroGeometry.hand(p, c.partial, .62) : BodyAnchors.mainShoulder(p, c.partial, true).add(0, -.6, 0);
     }
     private static boolean first(Entity p) { Minecraft mc = Minecraft.getInstance(); return p == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON; }
@@ -109,6 +114,21 @@ final class CircuitArt {
             for (int i = 0; i < n; i++) bit[i] = path[at + i].add((hash(slot, 10 + i) - .5) * .12, (hash(slot, 20 + i) - .5) * .12, (hash(slot, 30 + i) - .5) * .12);
             stroke(c, bit, .035F, alpha * (1 - in / 3.5F));
         }
+    }
+
+    /**
+     * One length strung between two places with nobody on it yet (Sylar's Arc Lattice): it waits as a line does, and the white
+     * front runs it in the last {@link ElectroGeometry#CLOSE_FRONT} ticks of {@code life}, so it is struck as its owner's hit lands.
+     */
+    static void strung(Canvas c, Vec3 a, Vec3 b, int seed, float t, float life) {
+        if (c.solid()) return;
+        float front = t - (life - ElectroGeometry.CLOSE_FRONT), k = clamp(front / ElectroGeometry.CLOSE_FRONT, 0, 1);
+        if (t < 7) bolt(c, a, b, t, .06F, 1, seed, ElectroGeometry.LEADER_TICKS, 0, 1, false);
+        open(c, a, b, seed, smooth(1.5F, 6, t) * (1 - k * .6F), .03F);
+        if (k <= 0) return;
+        Vec3[] path = channel(a, b, seed, 1), lit = java.util.Arrays.copyOf(path, Math.max(2, 1 + (int) (k * (path.length - 1))));
+        stroke(c, lit, .12F, 1);
+        if (c.glow()) { c.ribbon(lit, .09F, CORE, 1, 1); c.glow(lit[lit.length - 1], .8F, CORE, .9F); }
     }
 
     private static Vec3[] slack(Canvas c, Vec3 a, Vec3 b, int seed, float sag, float wander) {
@@ -366,8 +386,8 @@ final class CircuitArt {
      * ones do, so what runs up behind them is the way they came, going out from the far end; two thinner strands wind round it
      * and it throws branches at whatever it passes. In their own eyes, what it is like inside one.
      */
-    private static void ridden(Canvas c, Held held, Player body, boolean mine) {
-        if (mine) { inside(c, body); return; }
+    private static void ridden(Canvas c, Held held, LivingEntity body, boolean mine) {
+        if (mine && body instanceof Player p) { inside(c, p); return; }
         Vec3 up = new Vec3(0, body.getBbHeight() * .5, 0), head = body.getPosition(c.partial).add(up);
         List<Vec3> way = new ArrayList<>();
         way.add(head);
@@ -587,14 +607,14 @@ final class CircuitArt {
                     c.glow(b0, .4F, ION, .6F * in);
                 }
             }
-            case ELECTRO_BECOME -> { if (!c.solid() && t < 10 && body instanceof Player p) become(c, p, end.subtract(at), t, seed); }
-            case ELECTRO_REFORM -> { if (!c.solid()) reform(c, body instanceof Player p ? p : null, feet, end.subtract(at), t, seed); }
+            case ELECTRO_BECOME -> { if (!c.solid() && t < 10 && body instanceof LivingEntity p) become(c, p, end.subtract(at), t, seed); }
+            case ELECTRO_REFORM -> { if (!c.solid()) reform(c, body instanceof LivingEntity p ? p : null, feet, end.subtract(at), t, seed); }
             default -> { }
         }
     }
 
     /** Where a body is held together: the neck, both fists by way of the shoulders, both feet by way of the hips. */
-    private static Vec3[][] frame(Canvas c, Player p) {
+    private static Vec3[][] frame(Canvas c, LivingEntity p) {
         Vec3 feet = p.getPosition(c.partial), right = BodyAnchors.shoulder(p, c.partial, true), left = BodyAnchors.shoulder(p, c.partial, false);
         Vec3 across = right.subtract(left).normalize(), neck = right.lerp(left, .5), hips = feet.add(0, .75, 0).add(neck.subtract(feet).multiply(.3, 0, .3)), chest = neck.lerp(hips, .4);
         return new Vec3[][]{
@@ -604,11 +624,11 @@ final class CircuitArt {
     }
 
     /** Coming apart: it runs in from the ends of them to the chest, thicker each tick, and what is there strains ahead. */
-    private static void become(Canvas c, Player p, Vec3 aim, float t, int seed) {
+    private static void become(Canvas c, LivingEntity p, Vec3 aim, float t, int seed) {
         float k = smooth(0, 7, t), out = 1 - smooth(7, 10, t);
         int s = seed + (int) c.tick();
-        if (first(p)) {
-            Vec3 palm = hand(c, p, .7);
+        if (first(p) && p instanceof Player me) {
+            Vec3 palm = hand(c, me, .7);
             for (int i = 0; i < 3; i++) fork(c, palm, palm.add(aim.scale(1.2 + 2 * k * hash(s, i))).add((hash(s, i + 5) - .5) * .7, (hash(s, i + 9) - .5) * .5, (hash(s, i + 14) - .5) * .7), .012F + .02F * k, .85F * out, s + i, 1);
             if (c.glow()) c.glow(palm, .15F + .3F * k, ION, .6F * out);
             return;
@@ -626,7 +646,7 @@ final class CircuitArt {
     }
 
     /** Somebody again: the last of the bolt runs in at the chest and out along every limb, and goes down into the ground. */
-    private static void reform(Canvas c, Player p, Vec3 feet, Vec3 back, float t, int seed) {
+    private static void reform(Canvas c, LivingEntity p, Vec3 feet, Vec3 back, float t, int seed) {
         double low = floor(c, feet);
         boolean landed = feet.y - low < 1.2;
         Vec3 ground = new Vec3(feet.x, low, feet.z);

@@ -7,12 +7,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -40,6 +42,10 @@ public final class LivingBoltClient {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void body(RenderPlayerEvent.Pre event) { if (is(event.getEntity())) event.setCanceled(true); }
+
+    /** Nor is there one for a gifted mob, Peter or Sylar while they are the bolt ({@code gifted/MobBolt}). */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void anyone(RenderLivingEvent.Pre<?, ?> event) { if (!(event.getEntity() instanceof Player) && is(event.getEntity())) event.setCanceled(true); }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void hands(RenderHandEvent event) { if (is(Minecraft.getInstance().player)) event.setCanceled(true); }

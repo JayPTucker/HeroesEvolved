@@ -1,10 +1,13 @@
 package com.jayptucker.heroesevolved.story.companion;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.gifted.GiftedMob;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.gifted.MobBolt;
 import com.jayptucker.heroesevolved.gifted.MobMoves;
+import com.jayptucker.heroesevolved.gifted.MobVibe;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -59,6 +62,7 @@ public final class PeterMoves {
         GiftedMob g = GiftedMobs.of(peter);
         var nav = peter.getNavigation();
         int now = peter.tickCount;
+        if (MobBolt.riding(peter)) return;
         if (dodging(t.position())) return;
         if (g != null && g.casting()) { nav.stop(); return; }
         if (tending()) return;
@@ -67,6 +71,8 @@ public final class PeterMoves {
         double d = Math.sqrt(peter.distanceToSqr(t));
         boolean sight = peter.hasLineOfSight(t);
         boolean far = d > band[1] + 1.5 || !sight, near = d < band[0];
+        if (far && travels(g) && (d > band[1] + TRAVELS || t.getY() - peter.getY() > 2.5 || !sight)
+                && travel(g, flank(t, (band[0] + band[1]) / 2), MobBolt.beside(peter, t, Math.max(3, band[0] + .5)))) { spot = null; return; }
         if (spot == null || now >= legUntil || nav.isDone() || far && now - pathAt >= REPATH * 2) {
             legs++;
             double radius = near ? band[1] - .5 : (band[0] + band[1]) / 2;
@@ -87,6 +93,7 @@ public final class PeterMoves {
      * leader never walks him back in. True while he is getting out or waiting (he still casts from where he waits).
      */
     boolean dodging(@Nullable Vec3 toward) {
+        if (MobBolt.riding(peter)) return true;
         var nav = peter.getNavigation();
         int now = peter.tickCount;
         Telegraphs.Warning over = Telegraphs.over(peter);
@@ -99,9 +106,46 @@ public final class PeterMoves {
         GiftedMob g = GiftedMobs.of(peter);
         if (g != null && g.casting()) g.breakOff();
         if (dodge == null || !Telegraphs.clear(peter.level(), dodge) || nav.isDone()) dodge = Telegraphs.refuge(peter, DODGE, toward);
+        // Farther than he can run in time: as lightning, or through a door.
+        if (dodge != null && dodge.distanceToSqr(peter.position()) > 9 && travels(g) && travel(g, over.lands() - peter.level().getGameTime() > MobBolt.APART + 4 ? dodge : null, null)) return true;
         if (dodge != null && (now - pathAt >= 4 || nav.isDone())) { pathAt = now; nav.moveTo(dodge.x, dodge.y, dodge.z, RUN); }
         spot = null;
         return true;
+    }
+
+    /** How far past the range he wants a foe has to be before he goes to it as his power goes, and how long before he does it again. */
+    static final double TRAVELS = 5;
+    static final int TRAVEL = 120;
+    private int travelAt;
+
+    /** Whether he could go anywhere that way now. */
+    private boolean travels(@Nullable GiftedMob g) {
+        return g != null && peter.tickCount >= travelAt && !g.casting() && !g.staggered() && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(peter)
+                && (ModAbilities.ELECTROKINESIS_ID.equals(g.power()) || ModAbilities.VIBE_ID.equals(g.power()));
+    }
+
+    /**
+     * To the first of {@code spots} he can get to the way a player with the power he holds would: with Electrokinesis he turns into
+     * lightning ({@link MobBolt}), with Vibe he goes in at one door and out at another ({@link MobVibe#step}). False if there is
+     * no way to any of them.
+     */
+    private boolean travel(GiftedMob g, @Nullable Vec3... spots) {
+        boolean bolt = ModAbilities.ELECTROKINESIS_ID.equals(g.power());
+        for (Vec3 to : spots) {
+            if (to == null || !Telegraphs.clear(peter.level(), to) || !(bolt ? MobBolt.go(g, to, BOLTED) : MobVibe.step(g, to))) continue;
+            travelAt = peter.tickCount + TRAVEL;
+            if (!bolt) gesture(peter, ArmPose.VIBE_STRIDE, 12);
+            return true;
+        }
+        return false;
+    }
+    /** What going through a foe as lightning does to it. */
+    static final float BOLTED = 4;
+
+    /** Left behind: he catches his leader up the same way. */
+    boolean keepsUp(LivingEntity lead) {
+        GiftedMob g = GiftedMobs.of(peter);
+        return MobBolt.riding(peter) || travels(g) && travel(g, MobBolt.beside(peter, lead, 2.5));
     }
 
     /**
@@ -182,10 +226,16 @@ public final class PeterMoves {
             PacketDistributor.sendToPlayersTrackingEntity(c, new ArmPosePayload(c.getId(), pose, windup + RELEASE));
     }
 
+    /** One more gesture in the middle of a move (the palm that closes the line, a body coming apart); nothing for anyone but Peter. */
+    public static void gesture(net.minecraft.world.entity.Mob mob, ArmPose pose, int ticks) {
+        if (mob instanceof CompanionEntity c && c.level() instanceof ServerLevel)
+            PacketDistributor.sendToPlayersTrackingEntity(c, new ArmPosePayload(c.getId(), pose, ticks));
+    }
+
     /** The gesture a player of that power makes for the nearest of their own moves, for each gifted move. */
     static final Map<String, ArmPose> GESTURES = Map.ofEntries(
             Map.entry("tk_throw", ArmPose.KINETIC_FLING), Map.entry("tk_pin", ArmPose.KINETIC_PIN), Map.entry("tk_storm", ArmPose.KINETIC_STORM),
-            Map.entry("chain_lightning", ArmPose.ELECTRO_CAST), Map.entry("thunderstrike", ArmPose.ELECTRO_CALL), Map.entry("storm_surge", ArmPose.ELECTRO_RELEASE),
+            Map.entry("chain_lightning", ArmPose.ELECTRO_CAST), Map.entry("thunderstrike", ArmPose.ELECTRO_CALL), Map.entry("storm_surge", ArmPose.ELECTRO_COIL),
             Map.entry("ice_lance", ArmPose.CRYO_LANCE), Map.entry("cold_snap", ArmPose.CRYO_GROUND), Map.entry("blizzard", ArmPose.CRYO_WHITEOUT),
             Map.entry("fire_stream", ArmPose.FIRE_RELEASE), Map.entry("fire_bolt", ArmPose.FIRE_PALM), Map.entry("firestorm", ArmPose.FIRE_SUN),
             Map.entry("radiant_heat", ArmPose.RAD_PALMS), Map.entry("gamma_lance", ArmPose.RAD_POINT), Map.entry("meltdown_pulse", ArmPose.RAD_FLARE),
@@ -201,7 +251,7 @@ public final class PeterMoves {
             Map.entry("reckless_lunge", ArmPose.REGEN_TACKLE), Map.entry("blood_mend", ArmPose.REGEN_MEND), Map.entry("sever", ArmPose.REGEN_DRAW),
             Map.entry("water_whip", ArmPose.WATER_WHIP), Map.entry("drench", ArmPose.WATER_RAISE), Map.entry("geyser", ArmPose.WATER_HEAVE),
             Map.entry("red_bolt", ArmPose.AMP_ZAP), Map.entry("supercharge_side", ArmPose.AMP_PALM), Map.entry("red_storm", ArmPose.AMP_RAISE),
-            Map.entry("vibe_blast", ArmPose.VIBE_BLAST), Map.entry("breach_step", ArmPose.VIBE_STEP), Map.entry("frequency_lock", ArmPose.VIBE_LOCK),
+            Map.entry("vibe_blast", ArmPose.VIBE_BLAST), Map.entry("breach_step", ArmPose.VIBE_STRIDE), Map.entry("frequency_lock", ArmPose.VIBE_RIFT),
             Map.entry("beast_lunge", ArmPose.SHIFT_LUNGE), Map.entry("terrify", ArmPose.SHIFT_NIGHTMARE), Map.entry("apex_form", ArmPose.SHIFT_SLAM));
 
     private static double sq(double v) { return v * v; }
