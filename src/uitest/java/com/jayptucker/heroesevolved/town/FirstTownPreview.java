@@ -829,8 +829,11 @@ public final class FirstTownPreview {
         step(LabStage::heard);
         step(p -> { at(p, 10.5, 1, -5, 10.5, 4, 2); return true; });
         step(p -> LabStage.hour(p, 14_050));
-        for (int i = 0; i < 6; i++) { SCRIPT.add(24); SCRIPT.add(new Shot("h-quiet-1" + i + "-tomas")); }
         step(LabStage::told);
+        see("h-quiet-09-tomas-past-the-lamp", 30, w -> off(NightStage.tomas(), CrashStage.shop(w, 9.5, 1, -4), 3.4, 1.9, .9), w -> NightStage.tomas().add(0, 1.6, 0));
+        look(true);
+        step(p -> { Vec3 at = off(NightStage.tomas(), CrashStage.shop(p.serverLevel(), 9.5, 1, -4), 4, .2, 0); NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0)); CrashStage.look(p, NightStage.tomas().add(0, 2.4, 0)); return true; });
+        for (int i = 0; i < 6; i++) { SCRIPT.add(24); SCRIPT.add(new Shot("h-quiet-1" + i + "-tomas")); }
         see("h-quiet-20-his-house-at-night", 40, his(16, 5, -16), his(10, 5, 8));
         step(p -> LabStage.hour(p, 26_000));
         step(p -> RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.DOWN));

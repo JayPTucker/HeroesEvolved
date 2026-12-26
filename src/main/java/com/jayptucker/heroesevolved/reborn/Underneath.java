@@ -145,6 +145,10 @@ public final class Underneath {
         Reborn.go(server, Beat.PLAN);
     }
 
+    /** What the tracker says to somebody in his house. */
+    static String track(MinecraftServer server) {
+        return RebornData.get(server).flag(Find.STEPS.flag()) ? "Look round under his kitchen" : "Look round his house";
+    }
     /** Whether {@code p} is in the middle of it: at his table while supper is told, or in his house once it is open, or under it. */
     public static boolean in(ServerPlayer p) {
         ServerLevel world = p.serverLevel();

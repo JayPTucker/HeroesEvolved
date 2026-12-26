@@ -368,6 +368,8 @@ public final class Reborn {
         // (He has been told: there is nowhere to send them until Guynorman calls.)
         if (beat == Beat.VISITED && (RebornData.get(server).flag(TOLD_PETER) || !OldPeter.here(server))) return new RebornLeadPayload("Be indoors after dark", Optional.empty(), beat.chapter());
         if (beat == Beat.SHOP && !OldPeter.here(server)) return new RebornLeadPayload("Go back into the town", Optional.ofNullable(place(world, Beat.Spot.LAB)), beat.chapter());
+        // (They are in his house: what he left is to be found by looking round, not by a distance.)
+        if (beat == Beat.DOWN && Underneath.in(p)) return new RebornLeadPayload(Underneath.track(server), Optional.empty(), beat.chapter());
         if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)), beat.chapter());
         if (line.isEmpty()) return new RebornLeadPayload("", Optional.empty(), beat.chapter());
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)), beat.chapter());
