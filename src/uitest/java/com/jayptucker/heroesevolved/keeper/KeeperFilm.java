@@ -189,7 +189,7 @@ public final class KeeperFilm {
                 .at(110, hit(SHIFT, 9)).at(118, hit(HEAVY, 9)).at(126, hit(WALKER, 9)).at(136, hit(SHIFT, 9)).at(144, hit(HEAVY, 9)).at(189, () -> fight().stage(true))
                 .lens(0, 190, 1.8, 3.2, 9.8, .2, 1.2, .4, -.2, 2.4, 9, -1.8, 1.6, 0);
         // It is morning (client/reborn/MorningFilm has the camera).
-        scene("morning", KeeperMotion.ENDS + 30).at(0, part(3)).at(0, him(3, 1, 0, 0)).at(0, stand(SUN, 1.4, 1.2)).at(0, stand(SHIFT, .6, -1.4)).at(0, stand(WALKER, -.8, 2.8)).at(0, stand(HEAVY, -1.4, -2.6)).at(4, () -> { fight().nextPart(); for (ServerPlayer p : level.players()) if (p.isSpectator()) com.jayptucker.heroesevolved.reborn.Morning.shows(p); })
+        scene("morning", KeeperMotion.ENDS + (FilmRoll.LIVE ? 150 : 30)).at(0, part(3)).at(0, him(3, 1, 0, 0)).at(0, stand(SUN, 1.4, 1.2)).at(0, stand(SHIFT, .6, -1.4)).at(0, stand(WALKER, -.8, 2.8)).at(0, stand(HEAVY, -1.4, -2.6)).at(4, () -> { fight().nextPart(); for (ServerPlayer p : level.players()) if (p.isSpectator()) com.jayptucker.heroesevolved.reborn.Morning.shows(p); })
                 .lens(0, KeeperMotion.ENDS + 30, 5.4, 1.8, 4.2, 9, 1.4, 0, 5.8, 1.4, 3.4, 9, 1, 0);
     }
 
@@ -306,7 +306,7 @@ public final class KeeperFilm {
             mc.options.renderDistance().set(Integer.getInteger("heroes.preview.distance", 8));
             mc.options.fov().set(64);
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(FilmRoll.LIVE ? 1D : 0D); // (his ending has music: client/sound/SceneMusic)
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
