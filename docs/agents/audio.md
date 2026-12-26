@@ -293,6 +293,8 @@ again. Rules from it:
   night and the supper after it are about two people with their arms held out and a gap between them, so the music is two notes held apart, D and A, and what is between them: F sharp is Lily's
   light (major), F is Claire, whose own tune begins on it (minor), and with neither it is bare. That says what happens without a new tune for it: he pulls the light down and the chord turns
   minor; the shield closes on one note, and their hands miss each other by the note nobody plays; the page burns from its middle. **Find the scene's picture first, and then the interval that is it.**
+  When the film changed (two beams that become one, and a flare that is only further off), the picture's idea could be played: two lines that meet on one note, and three steps up to the light's note
+  that stop half a step short of it (F for F sharp). A danger that has not gone doesn't get its last chord.
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its
   own notes. Give it no lambdas: the players are other processes, and a closure can't be sent there. `scene.bend` draws a finished part off its note, as a pulled string is.
 - **A music box is a peak with hardly any loudness.** Set by loudness alone, its first notes in a quiet place stood 21 dB over everything round them (nothing else is over 16). Look at the peaks over

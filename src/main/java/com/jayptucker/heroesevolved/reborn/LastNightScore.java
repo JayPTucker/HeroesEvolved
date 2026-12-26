@@ -35,9 +35,11 @@ public final class LastNightScore {
         private Holds() {}
         /** The radio; supper; "Look up, love"; he sees whose light it is; the hand goes in, and is out; he goes over, and is caught; laid down. */
         public static final double RADIO = 3.1, EAT = 5.6, SUPPER = 9.5, LOOK = 12.6, LILY = 16.5, STEPS = 20.2, IN = 21.8, OUT = 23.5, SHARD = 25.6, FALLS = 27, CAUGHT = 29, LAID = 31.2;
-        /** The two of them: it rises, goes round, closes, and the flare breaks on it; their hands; it tears; it leans; Claire; Peter; the push; it bursts; the night; they go down; the candle; it is dark. */
-        public static final double TWO = 33, RISES = 35.3, ROUND = 38, CLOSED = 43.4, BREAKS = 44.2, HANDS = 47.6, TEARS = 50.3, LEANS = 54.3, SHE = 55.6, HE = 59.8, PUSH = 63.1, BURSTS = 65, NIGHT = 69.6, KNEES = 72.6, CANDLE = 76.2, BLACK = 80.2;
-        public static final double FILM_ENDS = 81.1, END = 87.5;
-        public static final FilmMarks MARKS = new FilmMarks(new double[0], new double[] {LILY, OUT, CAUGHT, ROUND, CLOSED, TEARS, SHE, BURSTS, CANDLE});
+        /** The two of them: their light goes up, and up out of the air, is one, has gone all the way round, and the flare breaks on it; their hands; it tears; it leans; Claire; Peter; the push; it bursts. */
+        public static final double TWO = 33, RISES = 35.3, ROUND = 38, MEET = 39.3, CLOSED = 43.4, BREAKS = 44.2, HANDS = 47.6, TEARS = 50.3, LEANS = 54.3, SHE = 55.6, HE = 59.8, PUSH = 63.1, BURSTS = 65;
+        /** It is only further off ("Is it gone?", "No"); the night; they go down; the candle; it is dark. */
+        public static final double FAR = 66.9, GONE = 67.6, FURTHER = 69.8, NIGHT = 72.3, KNEES = 75.3, CANDLE = 78.9, BLACK = 82.9;
+        public static final double FILM_ENDS = 83.8, END = 90.2;
+        public static final FilmMarks MARKS = new FilmMarks(new double[0], new double[] {LILY, OUT, CAUGHT, ROUND, CLOSED, TEARS, SHE, BURSTS, FURTHER, CANDLE});
     }
 }
