@@ -46,13 +46,11 @@ public enum Piece {
     PYRO_COLLAPSE(8), PYRO_BURST(24), PYRO_SUN_CHARGE(7), PYRO_SUN_DROP(12), PYRO_LASH(6),
     PYRO_MANTLE(8), PYRO_CAUTERIZE(26), PYRO_MINE_ARM(24), PYRO_MINE_WARN(8), PYRO_LANCE(9),
     PYRO_SHEPHERD(16), PYRO_TAKEOFF(20), PYRO_PHOENIX(3), PYRO_WAKE(12),
-    // Pyrokinesis's actives added December 2026 (pyro/Flashover, SearingGlare, Wingbeat; BLUE_SCALE added for blue fire).
+    // Pyrokinesis's actives added December 2026 (pyro/PyroNodes, Wingbeat; BLUE_SCALE added for blue fire).
     // PYRO_FLASHOVER: one marked foe, origin the casting hand, target where it stood (fixed): an ember thrown there by
     // FLASHOVER_THROWN, then a ring (scale its radius) filling until it bursts on FLASHOVER_WARNING (the burst is PYRO_BURST).
-    // PYRO_GLARE: Searing Glare, bound to the caster, origin the hand, target the cone's far end along the fixed aim (scale its
-    // reach): a point of fire gathering between the palms for GLARE_WINDUP, then the white flash down the cone.
-    // PYRO_GLARE_HIT: a seared foe (bound to it; origin its eyes, target the light; scale its height). PYRO_WINGBEAT: bound to
-    // the caster, origin the marked ground, target a step along the aim; scale the ring's radius (0: the wings only).
+    // PYRO_WINGBEAT: bound to the caster, origin the marked ground, target a step along the aim; scale the ring's radius
+    // (0: the wings only). PYRO_GLARE and PYRO_GLARE_HIT are no longer sent or drawn: they keep the places of what follows.
     PYRO_FLASHOVER(com.jayptucker.heroesevolved.pyro.PyroGeometry.FLASHOVER_WARNING + 2),
     PYRO_GLARE(18), PYRO_GLARE_HIT(14), PYRO_WINGBEAT(18),
     // Induced Radioactivity: the heat cone, Fission Leap's launch and slam, contaminated ground, the EMP, the beam

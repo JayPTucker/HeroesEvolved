@@ -17,7 +17,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   one unlike both its neighbours: photographs are a few frames of hundreds, so a view that flashes slips between them.
   Add `-Pagain=12` to run each scene twelve times when a fault comes only now and then. A foe there has no goals, so
   push it (`Scene.each`); `getNavigation().moveTo` does nothing.
-- **Electrokinesis and Vibe** (`-Ppower=electrokinesis` or `vibe`, scenes in `uitest/RemadeScenes`) use the same driver: `a` to `e` the
+- **The remade old powers** (`-Ppower=electrokinesis`, `vibe` in `uitest/RemadeScenes`, `pyrokinesis` in `uitest/PyroScenes`) use the same driver: `a` to `e` the
   five moves by press, `f` and on the skills and getting about, `m0x` what Peter, raiders and gifted mobs do with them.
   `TICKRATE`-style slowing (`-Dheroes.preview.tickrate=8`) gives a frame a tick in a container. Old shots stay in the folder: check
   a file's date before calling a frame wrong. Vibe's `walk-` scenes run `uitest/BreachWalkMeter`, which prints how far
@@ -538,7 +538,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `invisibility-preview.init.gradle` | Fade and the force fields, the diagonal Force Bridge as stairs and level, each from both sides (`force-19-*`), a Lens Shield worn by blows and shattered (`force-20-*`), a shelter taking TNT, worn by more and shattered (`force-21-*`) | `FORCE_GUARD ... PASS` lines: the lens worn and shattered, the shelter taking TNT whole, worn and shattered |
 | `mimicry-preview.init.gradle` | attunement, touch, switching, the memory wheel, then each of the empath's own skills from the side (Borrowed Strike also in first person) | prints `MIMIC_SKILL PASS/FAIL` |
 | `mimicry-sets-preview.init.gradle` | an empath's copied sets (`MimicSets`): the Build page arrows, a copied Pyrokinesis at Set Level 1 and 15 on the Build and Loadout pages, the wheel's Level 10 pick and Level 15 recall | prints `SETS PASS/FAIL` |
-| `pyro-preview.init.gradle`, `firebending-preview.init.gradle` | Pyrokinesis and Flame Flight; every firebending move; the pixel-flame particles (`pyro-24`) | `PYRO_CLIENT_REAL_SPEED`: the afterburner's real top, from the client's distance each tick, at least 95% of what the jets ask; `PYRO_CLIENT_PIXEL_FLAMES`: Pyro's particle effects spit `PyroFlameParticle`s |
+| `pyro-preview.init.gradle`, `firebending-preview.init.gradle` | Flame Flight on real keys (the moves are in `new-powers-preview.init.gradle -Ppower=pyrokinesis`); every firebending move; the pixel-flame particles (`pyro-24`) | `PYRO_CLIENT_REAL_SPEED`: the afterburner's real top, from the client's distance each tick, at least 95% of what the jets ask; `PYRO_CLIENT_PIXEL_FLAMES`: Pyro's particle effects spit `PyroFlameParticle`s |
 | `quake-preview.init.gradle`, `quake-kit-preview.init.gradle` | Quake effects; every move, follow-up, skill and style | |
 | `radiation-preview.init.gradle`, `radiation-tree-preview.init.gradle`, `radiation-intro-preview.init.gradle` | radiation effects, the tree, the first awakening | |
 | `regeneration-preview.init.gradle`, `regen-kit-preview.init.gradle` | Regeneration effects; every move, skill and style | |

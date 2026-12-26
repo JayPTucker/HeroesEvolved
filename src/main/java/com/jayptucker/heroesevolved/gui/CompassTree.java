@@ -259,7 +259,7 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home; whoever stands in Mirage's claps; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it; Space-Time's clock: a second is taken). */
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home; whoever stands in Mirage's claps; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it; Space-Time's clock: a second is taken; Pyrokinesis's coal: a breath). */
     public Runnable middle(double mouseX, double mouseY) {
         if (look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY)) return EntropyCompass::knock;
         if (look == Look.DUPLICATION && DuplicationCompass.onYou(this, mouseX, mouseY)) return DuplicationCompass::foldIn;

@@ -37,7 +37,7 @@ you, carries you and makes you stronger; without it, you pull what you can out o
 - **Soaked.** Your water drenches what it hits (a status with a drop icon, six seconds). A soaked creature can't stay
   on fire, takes **half again as much from lightning** (Electrokinesis), turns **part of every burn into steam**
   (Pyrokinesis: the burn is blunted and doesn't catch, and the soaking boils off), and can be frozen solid by Ice
-  Daggers with Brine Edge. A soaked pyrokinetic loses their Heat.
+  Daggers with Brine Edge. Water puts out whatever a pyrokinetic is holding dark.
 
 ## Actions
 

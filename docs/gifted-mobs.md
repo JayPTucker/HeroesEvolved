@@ -147,7 +147,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Telekinesis | throw, pin | storm (lifts everyone near, slams them down) |
 | Electrokinesis | chain lightning (each one it strikes goes on its **line**), thunderstrike (marked; it closes the line) | dead short: a ring on the ground, then everyone on the line is struck at once, harder the more there are |
 | Cryokinesis | ice lance (freezes), cold snap | blizzard |
-| Pyrokinesis | fire stream, fire bolt | firestorm (marked ring) |
+| Pyrokinesis | fire stream (if you're burning it breathes your fire **in** instead, and you go dark), fire bolt | firestorm: a marked ring, and everyone it holds dark bursts with it |
 | Induced Radioactivity | radiant heat, gamma lance | meltdown pulse (a long, loud charge: hit it to break it) |
 | Quake | ground pound, shockwave | fault line |
 | Superspeed | blitz (a flurry of blows), lightning throw | whirlwind |
@@ -168,6 +168,9 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 nothing hurts until it closes. Get 13 blocks from the last one on it, put a wall between, or stagger whoever holds it. A gifted Vibe
 finds your beat with its first blow; get clear of it and it has to start again. Both also **travel** their way: an electrokinetic
 turns to lightning to reach somebody it can't walk to, and a Vibe opens two doors, so watch the far one.
+
+**Dark and waiting.** A gifted pyrokinetic who breathes your fire in leaves you smouldering, red in the cracks, for two and a half
+seconds, and then you burst. Water puts it out for good; so does making the pyrokinetic reel, or getting 16 blocks away.
 
 **They read the fight.** Everything hostile with a power goes for the move that suits the moment: an area blow when two of you
 stand together, a reaching one when you're in the air, and nothing that would do no good. It walks to where that move works from,

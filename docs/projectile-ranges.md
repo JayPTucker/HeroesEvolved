@@ -7,7 +7,6 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | Attack | Reach (blocks) |
 | --- | ---: |
 | Fire bolt / charged Cinder Spear / Counterflame fireball | 80 |
-| Blue Lance | 96 |
 | Quake Shockwave / Double Tap / held Quake Blast | 40 |
 | Skipping Stone | 36 travelled, skips included |
 | Held Ice Blast | 24 |

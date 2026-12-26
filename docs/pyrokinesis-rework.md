@@ -1,6 +1,8 @@
 # Pyrokinesis: the rework (the design)
 
-**Not built. A design to review.** The design of a reworked [Pyrokinesis](pyrokinesis.md), one of the old world's powers
+**Built, December 2026.** What a player gets is on [Pyrokinesis's own page](pyrokinesis.md); this one says why.
+
+The design of [Pyrokinesis](pyrokinesis.md) as it is now, one of the old world's powers
 ([1.0-powers.md](1.0-powers.md)), made the way 2.0's powers are. Its moving sketches are
 `tools/effect-sketches/pyrokinesis-rework.html`.
 
@@ -9,7 +11,7 @@
 Everybody knows fire goes out without air. Fewer people know what happens next. Shut a burning room up tight and the flames
 die down, and it goes black, and quiet. Then somebody opens the door.
 
-That's the whole power. **Breathe in, and a burning foe goes dark. Breathe out, and it bursts.** Until now this power made
+That's the whole power. **Breathe in, and a burning foe goes dark. Breathe out, and it bursts.** It used to make
 more fire. Now it decides when.
 
 - **What it is for:** crowds, closed rooms, and anybody standing too near their friends. You win by waiting.
@@ -215,7 +217,7 @@ Its four combos with friends stay as they are, and so does everything the old po
 
 | Not... | Because |
 | --- | --- |
-| **The Pyrokinesis there is now** | That one makes more fire. This one takes it away first |
+| **The Pyrokinesis there was** | That one makes more fire. This one takes it away first |
 | **Cryokinesis's rework** | Ice keeps a foe's own movement. This keeps your fire. A dark foe can still walk about |
 | **Electrokinesis's rework** | It adds foes together and strikes once. This goes from one to the next, and where they stand decides how far |
 | **Vibe's rework** | It's about the exact moment. Here you've several seconds, and the question is who you leave until last |

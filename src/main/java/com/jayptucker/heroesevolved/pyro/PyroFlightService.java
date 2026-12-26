@@ -16,7 +16,6 @@ import com.jayptucker.heroesevolved.network.PyroStatePayload;
 import com.jayptucker.heroesevolved.network.SkyburstMotionPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
