@@ -50,6 +50,8 @@ public final class Hammering {
     static final int NIGHTS = 3;
     /** Night, for the hammering and for counting them: from this hour to that (the same as {@code nights/Nights}). */
     private static final int DUSK = 12_600, DAWN = 23_000;
+    /** Thrown out later in a night than this, that night isn't one of them. */
+    private static final int LATE = 16_000;
     /** On the third evening: when Peter says it, and the latest he does; when Tomas comes. */
     private static final int SAYS = OldPeter.BENCH + 200, TOO_LATE = 16_000, TOMAS = 14_000;
     /** How near Peter's bench it is heard, and how far off the hammering is. */
@@ -84,7 +86,7 @@ public final class Hammering {
 
     /** How many nights have gone by since then, from dusk to dawn. */
     static int nights(MinecraftServer server) { return shut(server) ? nights(RebornData.get(server).since, Days.clock(server.overworld())) : 0; }
-    static int nights(long since, long now) { return (int) Math.max(0, Math.floorDiv(now - DAWN, Days.DAY) - Math.floorDiv(since - DUSK, Days.DAY)); }
+    static int nights(long since, long now) { return (int) Math.max(0, Math.floorDiv(now - DAWN, Days.DAY) - Math.floorDiv(since - LATE, Days.DAY)); }
 
     /** Whether {@code at} is under the roof of the lab at {@code lab}, dome or house. */
     static boolean inside(PictureHouse.Spot lab, Vec3 at) {

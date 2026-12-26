@@ -32,6 +32,10 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -82,6 +86,8 @@ public final class Supper {
         final List<Prop.Thing> table;
         final Map<UUID, ServerPlayer> watching = new LinkedHashMap<>();
         final boolean show;
+        /** What he has swept off the table that was part of the house, as it was. */
+        final Map<BlockPos, BlockState> stood = new LinkedHashMap<>();
         int t = -1;
 
         Scene(ServerLevel world, PictureHouse.Spot lab, @Nullable StoryActorEntity guy, @Nullable StoryActorEntity claire, List<ServerPlayer> everyone, List<Prop.Thing> table, boolean show) {
@@ -281,7 +287,8 @@ public final class Supper {
         for (Line l : LINES) if (l.at() == t && s.guy != null) Speech.say(s.guy, s.guy.speakerName(), s.guy.voice(), l.text(), l.shout(), s.watching.values());
         if (t >= SWEEP && t < DARK) thrown(s, t);
         if (t == SWEEP) s.sound(new Vec3(7.5, TOP, 25), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .6F);
-        if (t == STREET) { out(s); Hammering.front(s.world, s.lab, true); }
+        for (int i = 0; i < STANDS.size(); i++) if (t == SWEEP + 1 + i) stands(s, s.lab.cell(STANDS.get(i).getX(), STANDS.get(i).getY(), STANDS.get(i).getZ()));
+        if (t == STREET) { out(s); if (!s.show) evening(s.world); Hammering.front(s.world, s.lab, true); }
         if (t == SLAM) Hammering.front(s.world, s.lab, false);
         if (t == SLAM) { s.sound(DOOR, SoundEvents.WOODEN_DOOR_CLOSE, 2, .6F); s.sound(DOOR, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, .5F, .6F); }
         if (t == BOLT) s.sound(DOOR, SoundEvents.IRON_TRAPDOOR_CLOSE, 1.4F, .7F);
@@ -315,6 +322,24 @@ public final class Supper {
             }
         }
     }
+    /** The candles, and the dish. (In a showing they only seem to.) */
+    private static void stands(Scene s, BlockPos at) {
+        BlockState is = s.world.getBlockState(at);
+        if (is.isAir()) return;
+        s.world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, at, Block.getId(is));
+        if (s.show) return;
+        s.stood.put(at, is);
+        s.world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+    /** The evening is brought on for everybody, never the morning back. */
+    private static void evening(ServerLevel world) {
+        ServerLevel clock = world.getServer().overworld();
+        long time = clock.getDayTime(), hour = Math.floorMod(time, 24_000L);
+        if (hour >= EVENING) return;
+        clock.setDayTime(time + EVENING - hour);
+        // (Told at once: every screen is dark only for a moment, and hears the hour once a second.)
+        world.getServer().forceTimeSynchronization();
+    }
     /** One of the clocks: the case, the bell in it, and what was left of the ticking. Further off and lower each time, for he goes round the house to find them. */
     private static void breaks(Scene s, int i) {
         Vec3 at = INSIDE.add((i % 3 - 1) * 4, 0, i % 2 == 0 ? -3 : 4);
@@ -333,7 +358,7 @@ public final class Supper {
         if (s.guy != null) { s.guy.pose(Pose.IDLE); s.guy.setInvisible(true); }
         s.table.forEach(Prop.Thing::discard);
     }
-    private static void finish(Scene s) { if (s.t < STREET) out(s); s.t = END; }
+    private static void finish(Scene s) { if (s.t < STREET) { out(s); if (!s.show) evening(s.world); } s.t = END; }
 
     /** {@code p} skipped it on their screen. */
     public static void skipped(ServerPlayer p) {
@@ -393,6 +418,7 @@ public final class Supper {
         if (scene != null) {
             for (ServerPlayer p : scene.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
             Speech.cut(scene.watching.values());
+            scene.stood.forEach((at, was) -> scene.world.setBlock(at, was, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         }
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); }
         if (playing() || !LAID.isEmpty()) over();

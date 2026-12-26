@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.reborn.CrashStage;
+import com.jayptucker.heroesevolved.reborn.LabStage;
 import com.jayptucker.heroesevolved.reborn.RebornStage;
 import com.jayptucker.heroesevolved.reborn.NoonStage;
 import com.jayptucker.heroesevolved.reborn.ShipStage;
@@ -58,6 +59,7 @@ import java.util.function.Function;
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
  * {@code -Ponly=shopdoor} how he and a Worldwalker find out what Hiro's hilt opens, and the door itself: turned, seen through from every side, walked through, by night and in the Nether;
  * {@code -Ponly=peter} what he says of the land, the nights, the ground and the sun, a friend coming in on it, and the box each is read in;
+ * {@code -Ponly=supper}, {@code quiet} and {@code under} Chapter Two at Guynorman's, one after another ({@code reborn/LabStage});
  * {@code -Ponly=girders} and {@code -Ponly=beam} the story's films, {@code -Ponly=nights} the Endborn's nights and the fallen
  * light ({@code nights/NightStage}), {@code -Ponly=guards} how gifted creatures guard themselves ({@code gifted/GuardStage}), {@code -Ponly=ship} the story at the ship ({@code reborn/ShipStage}), {@code -Ponly=noonday} the ending, {@code -Ponly=door} only the last scene of it, and with {@code ,home} what comes after ({@code reborn/NoonStage});
  * {@code -Pseed=...} makes another world; {@code -Pdistance=N} sees N chunks. Run:
@@ -175,6 +177,9 @@ public final class FirstTownPreview {
         if (wants("shopdoor")) shopDoor();
         if (wants("crash")) crash();
         if (wants("bell")) bell();
+        if (wants("supper")) supper();
+        if (wants("quiet")) quiet();
+        if (wants("under")) under();
         if (wants("girders")) girders();
         if (wants("girdersfilm")) girdersFilm();
         if (wants("feltfilm")) feltFilm();
@@ -744,6 +749,129 @@ public final class FirstTownPreview {
         shot("f-bell-93-the-bench", 300, w -> CrashStage.shop(w, 9.5, 2.6, -5), w -> CrashStage.shop(w, 9, 2, 1));
         step(p -> { PreviewQuiet.check("BENCH", CrashStage.claire() != null && CrashStage.claire().isPassenger(), "She sits on his bench at dusk"); return true; });
     }
+    private static Function<ServerLevel, Vec3> his(double x, double y, double z) { return w -> LabStage.lab(w, x, y, z); }
+    /** Somebody of theirs at a place in the lab's own drawing. */
+    private static void at(ServerPlayer p, double x, double y, double z, double lx, double ly, double lz) {
+        ServerLevel w = NewWorld.world(p.getServer());
+        Vec3 at = LabStage.lab(w, x, y, z);
+        NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0));
+        CrashStage.look(p, LabStage.lab(w, lx, ly, lz));
+    }
+    /** The line that begins with {@code line}, once it has typed out, seen from {@code from}. */
+    private static void says(String name, String line, Function<ServerLevel, Vec3> from, Function<ServerLevel, Vec3> to) {
+        step(p -> RebornStage.until(p, line));
+        SCRIPT.add(8);
+        see(name + "-lens", 1, from, to);
+        step(RebornStage::typed);
+        SCRIPT.add(new Shot(name));
+    }
+    /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
+    private static void supper() {
+        landed();
+        step(LabStage::home);
+        time(3_000);
+        step(p -> { at(p, 7.4, 1.07, 22.7, 7, 2.6, 26.6); return true; });
+        SCRIPT.add(60);
+        step(p -> {
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            String[] names = {"Robin", "Ash", "Morgan"};
+            double[][] spots = {{8.6, 22.6}, {6.1, 22.7}, {9.8, 22.9}};
+            for (int i = 0; i < 3; i++) friend(p, names[i], LabStage.lab(p.serverLevel(), spots[i][0], 1.07, spots[i][1]), worn[i]);
+            return true;
+        });
+        step(LabStage::ready);
+        SCRIPT.add(20);
+        see("g-supper-00-laid", 10, his(11.7, 3.4, 21.6), his(7, 1.95, 25.6));
+        see("g-supper-00-her-place", 6, his(8.2, 3, 23.6), his(9.5, 2, 24.8));
+        step(LabStage::begins);
+        SCRIPT.add(10);
+        says("g-supper-01-there-you-are", "There you are!", his(9.2, 2.8, 23.4), his(6.4, 2.4, 26.6));
+        says("g-supper-02-not-mine", "Oh. Hello.", his(4.2, 3, 23.2), his(7.4, 2, 24.6));
+        says("g-supper-03-sews", "There. Now then.", his(9.3, 2.9, 24.0), his(6.9, 1.9, 26.4));
+        step(p -> { RebornStage.pick(p, "[Give him her scarf]"); return true; });
+        SCRIPT.add(10);
+        see("g-supper-04-scarf-lens", 1, his(8.4, 2.7, 24.4), his(6.3, 2.2, 26.6));
+        step(RebornStage::typed);
+        SCRIPT.add(new Shot("g-supper-04-scarf"));
+        says("g-supper-05-no", "No. ...No", his(7.9, 2.7, 24.4), his(6.3, 2.5, 26.6));
+        says("g-supper-06-pete", "You went back.", his(5.2, 2.6, 24.2), his(7.0, 2.1, 26.4));
+        says("g-supper-07-mine", "Then go and get mine.", his(7.6, 2.7, 24.6), his(6.3, 2.5, 26.6));
+        look(false);
+        step(p -> { RebornStage.pick(p, "The sword"); return true; });
+        step(p -> LabStage.playing());
+        SCRIPT.add(20);
+        step(p -> { FRIENDS.forEach(q -> PreviewQuiet.report("LAB " + LabStage.of(q))); return true; });
+        step(LabStage::out);
+        SCRIPT.add(40);
+        look(true);
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("g-supper-90-in-the-street"));
+        step(p -> { FRIENDS.forEach(q -> PreviewQuiet.report("LAB " + LabStage.of(q))); return true; });
+        step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
+        see("g-supper-91-shut", 40, his(12.4, 3, -9), his(10.4, 5, 4));
+    }
+    /** The third evening, on Peter's bench; Tomas; and the morning after. */
+    private static void quiet() {
+        if (!wants("supper")) landed();
+        step(p -> { PreviewQuiet.report("LAB " + LabStage.to(p, com.jayptucker.heroesevolved.reborn.Beat.QUIET)); return true; });
+        step(p -> LabStage.evening(p, 2));
+        step(p -> {
+            Vec3 at = CrashStage.shop(p.serverLevel(), 9.5, 1, -4);
+            NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0));
+            CrashStage.look(p, CrashStage.shop(p.serverLevel(), 9, 2, 1));
+            return true;
+        });
+        SCRIPT.add(200);
+        step(p -> RebornStage.peter() != null && RebornStage.peter().isPassenger() && LabStage.claire() != null && LabStage.claire().isPassenger());
+        look(true);
+        step(p -> LabStage.hour(p, 250));
+        for (int i = 0; i < 9; i++) { SCRIPT.add(24); SCRIPT.add(new Shot("h-quiet-0" + i + "-bench")); }
+        step(LabStage::heard);
+        step(p -> { at(p, 10.5, 1, -5, 10.5, 4, 2); return true; });
+        step(p -> LabStage.hour(p, 14_050));
+        for (int i = 0; i < 6; i++) { SCRIPT.add(24); SCRIPT.add(new Shot("h-quiet-1" + i + "-tomas")); }
+        step(LabStage::told);
+        see("h-quiet-20-his-house-at-night", 40, his(16, 5, -16), his(10, 5, 8));
+        step(p -> LabStage.hour(p, 26_000));
+        step(p -> RebornStage.at(p, com.jayptucker.heroesevolved.reborn.Beat.DOWN));
+    }
+    /** What he left: his kitchen, and under it. */
+    private static void under() {
+        if (!wants("supper") && !wants("quiet")) landed();
+        step(p -> { PreviewQuiet.report("LAB " + LabStage.to(p, com.jayptucker.heroesevolved.reborn.Beat.DOWN)); at(p, 10.5, 1, -5, 10.5, 3, 2); com.jayptucker.heroesevolved.reborn.Stages.radios(List.of(p)); return true; });
+        time(3_000);
+        step(LabStage::wrecked);
+        SCRIPT.add(80);
+        look(true);
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("i-under-00-his-door"));
+        see("i-under-01-street", 20, his(13.5, 3.4, -8), his(10.4, 3, 3));
+        step(p -> { p.setGameMode(GameType.SPECTATOR); return true; });
+        shot("i-under-02-dome", 60, his(4.5, 3.6, 13.5), his(13, 1.4, 6));
+        shot("i-under-03-dome-back", 30, his(15.5, 3.8, 6), his(8, 1.4, 16));
+        shot("i-under-04-kitchen", 40, his(12.6, 3.7, 20.8), his(6, 1.2, 27));
+        shot("i-under-05-kitchen-back", 30, his(3, 3.6, 29.4), his(11, 1.4, 22));
+        shot("i-under-06-her-place", 30, his(7.6, 2.9, 23.2), his(9.6, 1.9, 24.8));
+        shot("i-under-10-foot", 60, w -> below(w, 14.6, 3.6, 5), w -> below(w, 8, 1, 14));
+        shot("i-under-11-clocks", 30, w -> LabStage.at(w, "downstairs_clocks").add(1.8, 2.3, 1.6), w -> LabStage.at(w, "downstairs_clocks").add(0, -.4, 0));
+        shot("i-under-12-second-room", 30, w -> below(w, 15.6, 3.8, 19.6), w -> below(w, 9, 1, 28));
+        shot("i-under-13-chair", 30, w -> below(w, 13, 2.8, 21.4), w -> below(w, 10, .8, 24.6));
+        shot("i-under-14-hole", 30, w -> below(w, 11.6, 2.6, 22.4), w -> below(w, 10, 1.6, 31));
+        shot("i-under-15-plan", 30, w -> below(w, 13.4, 2.6, 23), w -> below(w, 17, 2, 23));
+        shot("i-under-16-labels", 30, w -> below(w, 11.6, 2.8, 23), w -> below(w, 13, 1.8, 24.6));
+        // Read by somebody.
+        step(p -> { p.setGameMode(GameType.SURVIVAL); Vec3 at = LabStage.at(p.serverLevel(), "downstairs_clocks"); at = at.add(-2.4, 0, 0); Vec3 to = at; NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), to.x, to.y - .4, to.z, 0, 0)); CrashStage.look(p, LabStage.at(p.serverLevel(), "downstairs_clocks")); return true; });
+        look(true);
+        step(p -> LabStage.read(p, "clocks"));
+        for (int i = 0; i < 8; i++) { SCRIPT.add(28); SCRIPT.add(new Shot("i-under-2" + i + "-peter-on-the-clocks")); }
+        step(p -> { Vec3 to = below(p.serverLevel(), 14.4, 1, 23); NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), to.x, to.y - .4, to.z, 0, 0)); CrashStage.look(p, below(p.serverLevel(), 17, 2, 23)); return true; });
+        step(p -> LabStage.read(p, "plan"));
+        for (int i = 0; i < 8; i++) { SCRIPT.add(36); SCRIPT.add(new Shot("i-under-3" + i + "-peter-on-the-plan")); }
+        step(LabStage::done);
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("i-under-40-done"));
+    }
+    private static int supper;
     /** The most level dry ground three to five hundred blocks from the town and out of the desert, made quite level for the pictures. */
     private static Vec3 field(ServerLevel w) {
         // Asked of the generator first: making every piece of land that might do took minutes.
@@ -1589,7 +1717,9 @@ public final class FirstTownPreview {
     }
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
     private static void friend(ServerPlayer p, String name, Vec3 at, net.minecraft.world.item.Item worn) {
-        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name));
+        var q = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name)) {
+            @Override public boolean hasDisconnected() { return false; }
+        };
         var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
         new io.netty.channel.embedded.EmbeddedChannel(connection);
         q.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, q, net.minecraft.server.network.CommonListenerCookie.createInitial(q.getGameProfile(), false)) {
@@ -1776,6 +1906,8 @@ public final class FirstTownPreview {
         if (doors < DOOR.length && now >= DOOR[doors]) { doors++; take(String.format(Locale.ROOT, "x-door-t%04d.png", (int) now)); }
         now = com.jayptucker.heroesevolved.client.reborn.ReunionFilm.t(partial);
         if (now >= 0 && now >= reunion) { take(String.format(Locale.ROOT, "%s-t%04d.png", reunions, (int) now)); reunion = (int) now + REUNION; }
+        now = com.jayptucker.heroesevolved.client.reborn.SupperFilm.t(partial);
+        if (now >= 0 && now >= supper) { take(String.format(Locale.ROOT, "g-supper-film-t%04d.png", (int) now)); supper = (int) now + Math.min(REUNION, 7); }
         if (!BURST.isEmpty() && age - bursting >= (int) BURST.getFirst()[0]) take((String) BURST.removeFirst()[1]);
         if (pending == null) return;
         take(pending);

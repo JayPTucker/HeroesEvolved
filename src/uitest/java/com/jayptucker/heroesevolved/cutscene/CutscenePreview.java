@@ -83,6 +83,7 @@ public final class CutscenePreview {
             case THRONE -> com.jayptucker.heroesevolved.client.newworld.ThroneFilm.playing();
             case FELT -> com.jayptucker.heroesevolved.client.newworld.FeltFilm.playing();
             case REUNION -> com.jayptucker.heroesevolved.client.reborn.ReunionFilm.playing();
+            case SUPPER -> com.jayptucker.heroesevolved.client.reborn.SupperFilm.playing();
             case GIRDERS -> com.jayptucker.heroesevolved.client.reborn.GirdersFilm.playing();
             case LEAVING -> com.jayptucker.heroesevolved.client.reborn.LeavingFilm.playing();
             case TRACKER -> com.jayptucker.heroesevolved.client.reborn.BeamFilm.playing();

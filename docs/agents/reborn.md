@@ -36,7 +36,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
 | The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
-| Chapter Two so far | [Below](#chapter-two-the-crash-site-and-the-bell) |
+| Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans) |
 | Theresa, in a town of her own | `turning/Theresa` |
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
@@ -268,6 +268,26 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
 - **A story's skipped days bring an Eclipse with them,** and at totality nobody has a power, so nobody is a team: `BeamGameTests.Told` ends it every tick. A test's players don't
   age either: one struck once by a mob is "in a fight" for good, and `Gathering` never asks them anywhere (`setLastHurtByMob(null)`).
 - **She goes with whoever is nearest,** so in a test the one who stays behind has to be further from her than the one she should follow.
+
+## Chapter Two: at Guynorman's
+
+Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PLAN` (they have read what he left).
+
+| Built | Where |
+| --- | --- |
+| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, the drawer's light `client/effects/setpiece/SupperArt` |
+| The three nights: the hammering, his bolted doors, Peter's bench, Tomas, and which half of the lab is broken up when | `reborn/Hammering`; the Endborn's nights ask `Hammering.quiet` |
+| The lab as he leaves it | `town/LabWreck` lays `town/landmarks/lab_wrecked` and `town/below/lab_wrecked` over the lab, and takes them off again. Both are drawn as changes to the lab's own drawing (`Changes` in `tools/generate-town-buildings.py`) |
+| What is found by looking at it, and Peter on the radio | `reborn/Underneath`: one `Find` each, by its marker in those drawings, with its text in `reborn.heroesevolved.below.*` |
+| Whether he is in | `Aftermath.away` (he is out after Lily), `Aftermath.gone` (nobody has seen him since supper) |
+| The console | `RebornAdmin` buttons 26 to 28 (`supper`, `quiet`, `below`), stops in `AdminJump` |
+| Tests | `reborn/GuynormanGameTests` |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=supper`, `quiet`, `under`, or all three in that order (`,film` every tick of how supper ends), moved along by `reborn/LabStage` |
+
+- **A wreck is a list of changes, not a second house.** Each cell of the lab changes only where the lab still is as it was drawn, so whatever a player has put in his
+  house stays, and taking the wreck off gives the same house back. Frames and paintings aren't cells: they are emptied and hung on their own, once the entities of those chunks are there.
+- **Things to read are read by looking.** Nobody clicks anything: whoever stands by it and turns to it reads it, and everybody near them does (`Underneath`, `Aftermath.reads`).
+- **Nights are counted by their dawns** (`Hammering.nights`), on the calendar's clock: days since a beat began would make "three nights" end at noon.
 
 ## Rules for its words
 

@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -75,6 +76,11 @@ public final class SupperGeometry {
             new Setting(Laid.STEW, 5.7, 25.62, 200, false), new Setting(Laid.STEW, 8.35, 25.66, 260, false),
             new Setting(Laid.PIE, 6.95, 24.98, 30, false), new Setting(Laid.BREAD, 6.15, 24.98, 110, false), new Setting(Laid.JAM, 7.72, 24.96, 0, false), new Setting(Laid.CUP, 8.4, 24.8, 45, false),
             new Setting(Laid.STEW, 9.45, 24.4, 310, true), new Setting(Laid.BREAD, 9.5, 24.85, 200, true));
+
+    /** What always stands on that table, in the drawing's cells, and goes with the rest: his candles, and the dish. (The flowers at her end stay.) */
+    public static final List<BlockPos> STANDS = List.of(new BlockPos(5, 2, 24), new BlockPos(6, 2, 25));
+    /** It has taken all afternoon to tell him: the hour it is when they are in the street, if it isn't later than that already. */
+    public static final int EVENING = 12_950;
 
     /** How long the {@code i}th of them is in the air, in ticks. */
     public static int flies(int i) { return 11 + i * 5 % 7; }

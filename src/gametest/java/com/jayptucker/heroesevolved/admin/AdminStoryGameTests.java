@@ -196,7 +196,7 @@ public final class AdminStoryGameTests {
             }
             // It comes after the old one's end, which nobody here has lived.
             h.assertTrue(EndData.get(server).completed && TimeCrack.cracked(server) && !BlackHole.open(server) && PeterData.get(server).crossed() && ClaireData.get(server).crossed(), "The old world's story is over");
-            h.assertTrue(Reborn.at(server, Beat.HOME) && turning.plan && turning.masts.isEmpty(), "Claire is home, and he has his plan");
+            h.assertTrue(Reborn.at(server, Beat.PLAN) && turning.plan && turning.masts.isEmpty(), "He has gone out through the wall, and he has his plan");
             turning.charge.put(new BlockPos(9, 0, 0), .5F);
             AdminStory.go(server, p, "masts");
             h.assertTrue(turning.plan && turning.charge.isEmpty() && turning.beaten > 0, "A mast begun is not begun at the start of its own line");

@@ -43,7 +43,8 @@ public final class RebornAdmin {
             "Let anyone past without the team, or not",
             "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
             "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf",
-            "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over"};
+            "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over",
+            "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
@@ -143,9 +144,9 @@ public final class RebornAdmin {
             case 23 -> Smoke.skip(server);
             case 24 -> Listeners.won(server) ? ClaireBack.skip(server) : Listeners.skip(server);
             case 25 -> Reunion.skip(server);
-            case 27 -> Supper.skip(server);
-            case 28 -> Hammering.skip(server);
-            case 29 -> Underneath.skip(server);
+            case 26 -> Supper.skip(server);
+            case 27 -> Hammering.skip(server);
+            case 28 -> Underneath.skip(server);
             case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
             default -> {
                 d.off = !d.off;
@@ -188,6 +189,7 @@ public final class RebornAdmin {
         else if (RebornData.get(server).flag(Aftermath.TOLD)) RebornData.get(server).toldOn = com.jayptucker.heroesevolved.village.Days.today(server.overworld());
         RebornData.get(server).flag(Listeners.WON, beat.from(Beat.CLAIRE));
         if (beat.before(Beat.CLAIRE)) RebornData.get(server).unflag(ClaireBack.MET);
+        if (beat.before(Beat.QUIET)) RebornData.get(server).flag(Supper.HAS_IT, false);
         // And he hasn't called about the tracker moving, nor marked Noonday for them.
         if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
         // Lily hasn't shown them anything yet.
@@ -230,7 +232,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", null, "supper", "quiet", "below"};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below"};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

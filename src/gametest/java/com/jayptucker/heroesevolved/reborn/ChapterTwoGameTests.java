@@ -393,12 +393,8 @@ public final class ChapterTwoGameTests {
                 () -> {
                     h.assertTrue(!Reunion.playing() && s.data.did(Deed.BELL, s.left.getUUID()) && s.data.did(Deed.BELL, s.right.getUUID()), "It is over, and it counts");
                     h.assertTrue(ClaireBack.actor() != null && ClaireBack.actor().position().distanceTo(Reunion.spot(s.world).at(ROOM.x, 1, ROOM.z)) < 8, "She stays in the shop");
-                    h.assertTrue(s.world.getBlockState(Smoke.lamp(s.world)).isAir() && Reborn.track(s.left).line().isEmpty(), "His lamp is out");
-                    s.server.overworld().setDayTime(31 * Days.DAY + OldPeter.IN + 200);
+                    h.assertTrue(s.world.getBlockState(Smoke.lamp(s.world)).isAir() && Reborn.track(s.left).line().contains("Guynorman"), "His lamp is out, and her hand wants sewing: " + Reborn.track(s.left));
                     return true;
-                },
-                () -> ClaireBack.actor() == null,
-                () -> { s.server.overworld().setDayTime(32 * Days.DAY + 3_000); return true; },
-                () -> ClaireBack.actor() != null);
+                });
     }
 }

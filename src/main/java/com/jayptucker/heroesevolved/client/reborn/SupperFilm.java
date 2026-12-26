@@ -80,21 +80,21 @@ public final class SupperFilm {
     private static @Nullable Vec3[] lens(float t) {
         if (told == null || lab == null || where == null) return null;
         // Him, over his own table; and his eyes go off it.
-        if (t < DRAWER) { float in = k(t, 0, DRAWER); return shot(7.7 - .1 * in, 2.72, 24.2 + .12 * in, 6.36, 2.56, 26.62); }
+        if (t < DRAWER) { float in = k(t, 0, DRAWER); return shot(7.95 - .12 * in, 2.86, 24.55 + .12 * in, 6.36, 2.58, 26.62); }
         // What he is looking at: a drawer like any other, and something behind the front of it.
         if (t < BACK) { float in = k(t, DRAWER, BACK); return shot(10.7 + .5 * in, 2.12 - .14 * in, 27.0 + .24 * in, KEPT.x, KEPT.y + .06, KEPT.z); }
         // Low along the table, over the supper on it.
-        if (t < AGAIN.at() - 3) { float in = k(t, BACK, AGAIN.at()); return shot(7.0 - .06 * in, 2.42, 23.75 + .2 * in, 6.5, 2.34, 26.42); }
+        if (t < AGAIN.at() - 3) { float in = k(t, BACK, AGAIN.at()); return shot(8.75 - .12 * in, 2.5, 24.2 + .12 * in, 6.62, 2.36, 26.42); }
         // Them.
         if (t < SHOUT.at() - 1) { float in = k(t, AGAIN.at() - 3, SHOUT.at()); return shot(6.5, 2.66, 25.75 - .15 * in, 7.5, 2.5, 22.7); }
-        // All of it, from the corner over their shoulders.
-        if (t < SPENT) { float in = k(t, SHOUT.at() - 1, SPENT); return shot(11.7 - .2 * in, 3.42 - .1 * in, 21.6 + .1 * in, 7.0, 1.95, 25.6); }
+        // All of it, from where they stand: it comes at them.
+        if (t < SPENT) { float in = k(t, SHOUT.at() - 1, SPENT); return shot(8.0 - .15 * in, 2.95 - .08 * in, 24.0 + .1 * in, 6.42, 2.2, 26.42); }
         // Her place, and him behind it.
-        if (t < DARK + 6) { float in = k(t, SPENT, DARK); return shot(10.3 - .1 * in, 2.6, 23.75, 7.2 + .2 * in, 2.12, 26.0); }
+        if (t < DARK + 6) { float in = k(t, SPENT, DARK); return shot(11.2 - .15 * in, 3.3, 22.6 + .1 * in, 8.4, 1.7, 25.2); }
         // The street. His door goes to.
         if (t < FIRST - 6) { float in = k(t, LIGHT, FIRST); return shot(12.4 - .2 * in, 2.9, -8.6 + .5 * in, 10.4, 2.9, 1.2); }
         // Their faces, while they count.
-        if (t < clock(5) - 3) { float in = k(t, FIRST - 6, clock(5)); return shot(10.5, 2.75, .2 - .5 * in, 10.2, 2.45, -4.2); }
+        if (t < clock(5) - 3) { float in = k(t, FIRST - 6, clock(5)); return shot(10.5, 2.3, .1 - .5 * in, 10.2, 1.45, -4.2); }
         // The white dome over all their heads, and the lamps in it.
         float in = k(t, clock(5) - 3, END);
         return shot(8.6 - .3 * in, 3.0 + .5 * in, -13.4 - .8 * in, 10.4, 6.2 + .8 * in, 6);

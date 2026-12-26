@@ -444,7 +444,7 @@ public final class OldPeter {
                 then.say("I'll be on the radio. Tell me what you see. Don't tell me what you think I want to hear.");
             });
             default -> topic(options, asked, back, "Where do you think he is?", then ->
-                    then.say("You said the bricks were on the outside. ...He's five foot eight. I open his jars for him. I've left my back door on the latch, anyway."));
+                    then.say("You said the bricks were on the outside. ...He's five foot eight. He has to ask me for the top shelf. I've left my back door on the latch, anyway."));
         }
     }
     private static void topic(List<Dialogue.Option> options, Set<String> asked, Consumer<Dialogue.Script> back, String question, Consumer<Dialogue.Script> answer) {

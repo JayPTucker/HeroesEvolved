@@ -469,16 +469,47 @@ door costs nothing and doesn't close while it plays. Its lines are in `reborn/Re
 **Afterwards** Claire lives at Peter's: at the window by day, on the end of his bench at dusk, upstairs at night. The lamp is
 out and the smoke is gone. The furrow stays.
 
-**Still to come from step 2 of the plan:** her cut hand is what takes you to Guynorman, and that is the next part. Until it's built the
-Journal says that he isn't back yet.
+## At Guynorman's, as built
+
+**Going there.** Once Claire is home his lamp is lit again. She walks with whoever of you is in the town, so that you can take her to him. If you
+ask Peter, he says that Guynorman came in for candles that morning.
+
+**Supper** begins when Claire has come in at his door with one of you and everyone the story waits for is round the table (the others are asked
+over). It takes nobody's power. The table is laid for everybody and for Lily. The lines are the plan's. Whoever has Lily's scarf can give it to
+him; if nobody does, he sees it on them and asks for it. He keeps it from then on.
+
+**How it ends** is a film of about twenty seconds: his eyes go to a drawer and violet light answers from it, he says it twice quietly and then
+not, and his arm goes along the table. He leaves one end of it standing: Lily's place. You are in the street, the bolt goes, and then all nine
+clocks, one after another. The dome goes dark.
+
+**Three nights.** There is hammering under the dome from dusk to dawn. His doors are bolted, and whoever gets in some other way is put out again.
+The Endborn don't come at all. On the third evening Peter says so on his bench, to whoever is near, and after dark Tomas says why. On the third
+morning it is quiet and the front door stands open. If somebody sleeps, the night still counts.
+
+**What there is to find**, by walking up to it and looking:
+
+| | |
+| --- | --- |
+| Lily's place | Still laid, in a kitchen with nothing else whole in it |
+| The clocks | In pieces in the first room under the hatch, in rows, sorted by size. Peter answers on the radio |
+| The dish, the glass | Their labels, as in the plan. Both are empty |
+| The chair | Its straps are for the right arm, and they have burst |
+| The hole | Out through the wall of the second room. All the bricks are on the far side of it, and the earth came down behind him |
+| The drawing | Two people with their arms out and the world between them, with a gap where their hands should meet. Peter reads it back to you |
+
+When both the clocks and the drawing have been seen and Peter has had his say, the Endborn's nights go on as before, and the story waits for
+the next part: the night he comes to town.
+
+**New since the plan, for you to change:** what Peter says about Guynorman at each of those times, what Claire says about her stitches, the
+short texts of what you find, and what people in the street say when asked for him.
 
 ## Build order
 
 Each line is its own piece of work, and the user sees it before it goes in.
 
 1. The shop door from anywhere, with Peter teaching it. **Built** (December 25, 2026): [worldwalking.md](worldwalking.md).
-2. The crash site and the reunion. **Built** (December 25, 2026): [below](#the-crash-site-and-the-reunion-as-built).
-3. Guynorman's door, the quiet nights and downstairs. Medium.
+2. The crash site and the reunion. **Built** (December 25, 2026): [above](#the-crash-site-and-the-reunion-as-built).
+3. Guynorman's door, the quiet nights and downstairs. **Built** (December 25, 2026): [above](#at-guynormans-as-built).
 4. Guynorman himself: moving sketches of all five abilities, then the model and his attacks. Large.
 5. The night he comes to town. Medium.
 6. The lighthouse and its keeper. Large.
