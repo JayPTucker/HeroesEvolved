@@ -395,6 +395,12 @@ public final class LastNight {
     }
     /** 1 for whoever spreads it, 2 for whoever feeds it, 0 for everybody else. */
     static int role(ServerPlayer p) { return NewPowers.wields(p, NewPowers.AURORA) ? 1 : NewPowers.wields(p, NewPowers.SUNBORN) ? 2 : 0; }
+    /** What the tracker tells {@code p} for as long as it is being played, or null when there is nothing of theirs to do in it. */
+    static @Nullable String track(ServerPlayer p) {
+        Night n = night;
+        if (n == null || n.show || n.part != Part.YARD && n.part != Part.LIGHT || !n.everyone.containsKey(p.getUUID())) return null;
+        return inShop(p) ? "Go back through his door" : role(p) != 0 ? "Fill your end of the shield" : n.part == Part.YARD ? "Keep him off the lights" : "Keep him off the two of them";
+    }
     private static List<ServerPlayer> there(Night n) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : n.world.players()) if (there(n, p) && !Cutscenes.showing(p)) { n.everyone.put(p.getUUID(), p); out.add(p); }

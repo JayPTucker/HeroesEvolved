@@ -67,7 +67,8 @@ final class SecondCheck {
                 // She walks: a little way at a time, and then his door.
                 if (sub == 0) { ready(Stages.claire(world, all)); if (in > 300) to(1, ticks); return false; }
                 if (sub == 1) { ChapterCheck.strays(all, 2); to(2, ticks); }
-                ChapterCheck.scene(world, all, Vec3.atBottomCenterOf(shop.doorway()).add(Vec3.atLowerCornerOf(shop.out().getNormal()).scale(3)), 5, List.of());
+                // (She comes in after them: nobody has met him until she is in his shop.)
+                ChapterCheck.scene(world, all, shop.middle(), 5, shop.players());
                 if (in > 1_800 && in % 600 == 0 && ClaireBack.actor() != null) { line("Claire is " + ClaireBack.describe(server) + "; she is put by them"); ClaireBack.actor().place(lead.position().add(1, 0, 0), 0); }
             }
             case HOME -> {
@@ -102,7 +103,7 @@ final class SecondCheck {
             case PLAN -> {
                 if (sub == 0) { if (in > 300 && idle && ready(Stages.shop(world, all))) to(1, ticks); return false; }
                 if (in < 200) return false;
-                if (!NightCall.playing()) { ready(Stages.three(world)); server.forceTimeSynchronization(); if (idle && in % 400 == 0) ready(Stages.shop(world, all)); }
+                if (!NightCall.playing()) { ChapterCheck.hour(server, NightCall.THREE, NightCall.LATE - 100); if (idle && in % 400 == 0) ready(Stages.shop(world, all)); }
             }
             case NIGHT -> {
                 if (NightCall.part() != NightCall.Part.ROUND) { to(0, ticks); return false; }
@@ -120,9 +121,8 @@ final class SecondCheck {
             case MASTS -> {
                 if (ThirdMast.playing() || !idle) return false;
                 ChapterCheck.hour(server, 1_600, 9_000);
-                BlockPos foot = SecondPage.mast(world);
-                if (foot == null) { if (in % 600 == 0) line("no mast is found yet"); return false; }
-                if (!ready(Stages.mast(server, all, false))) return false;
+                // By turns: on the way to the next one, and at its foot.
+                if (sub % 2 == 0) { if (ready(TurningCommands.foot(all))) to(sub + 1, ticks); return false; }
                 if (in < 200) return false;
                 line("mast: " + TurningCommands.power(lead) + " " + TurningCommands.mast(lead));
                 to(sub + 1, ticks);
@@ -139,10 +139,10 @@ final class SecondCheck {
                 if (Mending.playing()) { if (sub < 2) { line("supper"); to(2, ticks); } return false; }
                 if (!idle) return false;
                 if (sub == 0) {
+                    if (!ready(Stages.barn(world, all))) return false;
                     for (ServerPlayer p : all) line(p.getScoreboardName() + " has " + (Worn.out(p) ? "two worn-out days, " + Math.round(Worn.maximum(p) * 100) + "% of their stamina" : "all of their strength"));
                     if (all.stream().filter(Worn::out).count() != 2) fail("two of them ought to be worn out: " + Worn.describe(server));
                     ChapterCheck.hour(server, 6_000, 11_000);
-                    ready(Stages.barn(world, all));
                     to(1, ticks);
                     return false;
                 }
