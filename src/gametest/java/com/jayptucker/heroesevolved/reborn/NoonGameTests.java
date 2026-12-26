@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.forcefield.StoryField;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
@@ -262,7 +263,8 @@ public final class NoonGameTests {
         ServerPlayer aurora = s.all.get(1), sunborn = s.all.get(2);
         for (ServerPlayer p : s.all) p.setPos(far.add(p == sunborn ? s.at(0, 0, -60).subtract(s.at(0, 0, 0)) : Vec3.ZERO));
         s.play(h, List.of(
-                s.wait(4),
+                // (The one played before this may have left it open: it takes its time to shut.)
+                () -> StoryField.of(QuestWalls.NOONDAY) instanceof StoryField wall && wall.shut(),
                 () -> { s.walk(0, near); s.walk(1, near); return true; },
                 s.wait(3),
                 () -> {
