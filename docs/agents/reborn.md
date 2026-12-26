@@ -280,7 +280,7 @@ Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PL
 
 | Built | Where |
 | --- | --- |
-| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, the drawer's light `client/effects/setpiece/SupperArt` |
+| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, who is at the table in each of the nine evenings `client/reborn/SupperEvenings`, the drawer's light, the candles and the scarf `client/effects/setpiece/SupperArt` |
 | The three nights: the hammering, his bolted doors, Peter's bench, Tomas, and which half of the lab is broken up when | `reborn/Hammering`; the Endborn's nights ask `Hammering.quiet` |
 | The lab as he leaves it | `town/LabWreck` lays `town/landmarks/lab_wrecked` and `town/below/lab_wrecked` over the lab, and takes them off again. Both are drawn as changes to the lab's own drawing (`Changes` in `tools/generate-town-buildings.py`) |
 | What is found by looking at it, and Peter on the radio | `reborn/Underneath`: one `Find` each, by its marker in those drawings, with its text in `reborn.heroesevolved.below.*` |
@@ -289,6 +289,22 @@ Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PL
 | Tests | `reborn/GuynormanGameTests` |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=supper`, `quiet`, `under`, or all three in that order (`,film` every tick of how supper ends), moved along by `reborn/LabStage` |
 
+- **What makes a film worth watching** (the user, December 25, 2026, on the 2,473 timelines ending: every cutscene has to be "this good and creative with
+  storytelling"). Supper was filmed twice: the first cut showed what happened, in twenty seconds, and said nothing. What the second one has, and the next one needs:
+  - **One idea, and it can be said in a sentence.** Here: it is about one empty chair. Every picture is that idea again; what isn't goes.
+  - **One picture that comes back changed.** The same lens, never moved, at nine evenings, at tonight, and at him alone. Nobody has to be told what has gone.
+  - **What the player already knows, used.** Nine clocks were in his house from the start. Now each is an evening, and he breaks them in the order he would least like.
+  - **Few words.** Three lines, all from the plan. The best of it has none.
+  - **A rhythm**: each evening shorter than the last, one long hang in the air, one long wait before the last clock.
+  - **It ends on a question**, from a place nobody has looked from yet.
+- **What the film's tools are for.** `MomentFilm.Reel`: `hides` (who isn't in this picture: somebody's pig walked in front of the lens), `stage` (what is drawn into the world for one
+  picture), `grade` (the colour of the whole of it, `client/effects/Gloom`: memories are warmer, tonight is not). `client/effects/PictureShards` breaks the picture on the screen into pieces of
+  itself. People who are only remembered are drawn, not spawned (`SupperEvenings`), and tinted as one, or their clothes catch the light of tonight.
+- **Somebody at a table is posed, not seated on something**: hips on the chair's height, knees bent, both feet on the floor, hands on the wood. Photograph it from the side; from the lens it
+  looked right while he sat a hand's breadth in the air.
+- **Cloth held in a hand hangs from it** (Lily's scarf, `SupperArt`): a chain of points under gravity, worked out from the film's own time, so it is the same on every screen and in every take.
+- **A film's sound is recorded in the real game** and laid under the pictures: `-Ponly=supper,film -Pwave` prints `SUPPER_SOUND <tick> <bytes>` for every tick, which says where in the
+  recording the film begins ([previews.md](previews.md)). A film run saves the game muted in its `options.txt`: set `soundCategory_master` back to 1 first, or it is a recording of nothing.
 - **A wreck is a list of changes, not a second house.** Each cell of the lab changes only where the lab still is as it was drawn, so whatever a player has put in his
   house stays, and taking the wreck off gives the same house back. Frames and paintings aren't cells: they are emptied and hung on their own, once the entities of those chunks are there.
 - **Things to read are read by looking.** Nobody clicks anything: whoever stands by it and turns to it reads it, and everybody near them does (`Underneath`, `Aftermath.reads`).

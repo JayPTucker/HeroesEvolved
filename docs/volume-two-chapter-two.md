@@ -478,9 +478,18 @@ ask Peter, he says that Guynorman came in for candles that morning.
 over). It takes nobody's power. The table is laid for everybody and for Lily. The lines are the plan's. Whoever has Lily's scarf can give it to
 him; if nobody does, he sees it on them and asks for it. He keeps it from then on.
 
-**How it ends** is a film of about twenty seconds: his eyes go to a drawer and violet light answers from it, he says it twice quietly and then
-not, and his arm goes along the table. He leaves one end of it standing: Lily's place. You are in the street, the bolt goes, and then all nine
-clocks, one after another. The dome goes dark.
+**How it ends** is a film of just under a minute, and it is about one place at a table.
+
+He looks at her chair. One lens that never moves shows nine evenings there, with a clock ticking from each to the next: three with Lily in it,
+then six in which he waits for her, each shorter than the last. The ninth is tonight, with all of you round the table and nobody in her chair.
+He says it twice quietly. His eyes go to a drawer and violet light answers from it. The third time isn't quiet, his arm goes along the table,
+and everything on it hangs in the air for a moment before it lands. He leaves her place as it was.
+
+You are in the street and the bolt goes. Then all nine clocks go, one after another, and with each one an evening breaks like its glass, the
+last of them first, until the one that goes is the one she laughs in. The dome goes dark.
+
+The lens is back at the table. He is alone in her chair with her candle and her scarf. He puts the candle out, and what he keeps in the drawer
+answers him by itself. The last picture is from where that is: something is looking at him, and he looks back.
 
 **Three nights.** There is hammering under the dome from dusk to dawn. His doors are bolted, and whoever gets in some other way is put out again.
 The Endborn don't come at all. On the third evening Peter says so on his bench, to whoever is near, and after dark Tomas says why. On the third
