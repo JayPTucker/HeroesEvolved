@@ -241,6 +241,7 @@ public final class Undercroft {
             if (!run.level.isLoaded(base) || !run.level.areEntitiesLoaded(ChunkPos.asLong(base)) || PodSleepers.occupied(run.level, base)) continue;
             CivilianEntity who = CivilianEntity.create(run.level, look(i));
             if (who == null) continue;
+            who.child(i == Sleeper.LITTLE_MAE.ordinal());
             float yaw = CryoChamberBlock.yaw(run.level.getBlockState(base).getValue(CryoChamberBlock.FACING));
             who.setNoAi(true);
             who.setInvulnerable(true);
@@ -255,7 +256,7 @@ public final class Undercroft {
         }
     }
     /** What the {@code i}th of the nine looks like: the same in the pod, in the street and in her drawings. */
-    static int look(int i) { return (i * 5 + 2) % CivilianEntity.CROWD; }
+    static int look(int i) { return CountedGeometry.look(i); }
 
     private static void waking(Run run, ServerPlayer p) {
         if (waking < 0 && !data(p.server).flag(OUT)) waking = 0;

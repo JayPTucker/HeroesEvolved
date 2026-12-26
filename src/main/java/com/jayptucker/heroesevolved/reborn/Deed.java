@@ -31,7 +31,9 @@ public enum Deed {
     /** Whoever was in the street when it struck six. */
     SIX("reborn_six", Beat.NIGHT, 500, Beat.TAKEN),
     /** (Its fight pays 160 more each time, as the Navigator's does.) */
-    KEEPER("reborn_keeper", Beat.TAKEN, 440, null);
+    KEEPER("reborn_keeper", Beat.TAKEN, 440, null),
+    /** Whoever stood outside Peter's and counted them in. */
+    COUNTED("reborn_counted", Beat.MORNING, 300, Beat.COUNTED);
 
     /** The objective it does, or "". */
     public final String objective;

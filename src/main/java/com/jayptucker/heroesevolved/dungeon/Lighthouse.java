@@ -155,6 +155,7 @@ public final class Lighthouse extends Dungeon {
             for (BlockPos at : run.marked("chest:" + table))
                 if (run.level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity chest)
                     chest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "chests/lighthouse_" + table)), run.level.random.nextLong());
+        for (String book : List.of("keeper", "list")) for (BlockPos at : run.marked("log:" + book)) LighthouseBooks.lay(run, at, book);
         House was = HOUSES.remove(run);
         if (was != null) was.gone();
         Undercroft.built(run);

@@ -39,7 +39,8 @@ public enum Cutscene {
     SUPPER("supper", "\"Get out of my house!\"", "what Guynorman does when he has been told about Lily, and his nine clocks, heard from the street", "they are in the street, and his door is bolted, at once"),
     NIGHT("night", "\"Is she in?\"", "three in the morning: the lamps go out all down main street, and somebody knocks at the door under the last of them", "the street is dark and he is already at Peter's door"),
     SIX("six", "\"She'll be home.\"", "the bell has struck six: Guynorman goes home for his supper, and the lamps come on again with one of them missing", "he is gone and it is dawn, at once"),
-    MORNING("morning", "It's morning", "the lamp is out, and the lighthouse's keeper finds the glass by feel and sits down at it", "he is gone, and what he kept is on the floor, at once");
+    MORNING("morning", "It's morning", "the lamp is out, and the lighthouse's keeper finds the glass by feel and sits down at it", "he is gone, and what he kept is on the floor, at once"),
+    COUNTED("counted", "The nine of them", "outside Peter's shop in the morning, the nine from under the lighthouse are counted in, one drawing at a time", "they are all home, at once");
 
     /** Its name in commands and the config file. */
     public final String id;

@@ -51,6 +51,7 @@ public record LighthousePayload(int film, long start, BlockPos at, Optional<Nigh
     public static void handle(LighthousePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (payload.film != COUNTED) com.jayptucker.heroesevolved.client.reborn.MorningFilm.told(payload);
+            if (payload.film != MORNING) com.jayptucker.heroesevolved.client.reborn.CountedFilm.told(payload);
         });
     }
 }
