@@ -44,12 +44,12 @@ import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
 public final class FlareLand {
     private FlareLand() {}
 
-    /** One second of the flare on the land round {@code p}. */
-    static void second(ServerLevel level, ServerPlayer p, float heat, float swelter) {
+    /** One second of the flare on the land round {@code p}; {@code fire}: how much of its fire there is. */
+    static void second(ServerLevel level, ServerPlayer p, float heat, float swelter, float fire) {
         if (heat <= 0 || !level.isDay() || !FlareSky.sunlit(level.dimension())) return;
         RandomSource random = level.getRandom();
         boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-        boolean fires = level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK);
+        boolean fires = level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK) && (fire >= 1 || random.nextFloat() < fire);
         for (int i = 0; i < LAND_SAMPLES; i++) {
             double a = random.nextDouble() * Math.PI * 2, d = Math.sqrt(random.nextDouble()) * LAND_REACH;
             column(level, BlockPos.containing(p.getX() + Math.cos(a) * d, 0, p.getZ() + Math.sin(a) * d), random, heat, swelter, griefing, fires);

@@ -37,7 +37,7 @@ final class AuroraBody {
     static boolean live() { return ClientReserves.any("aurora"); }
 
     static void drawLive(Canvas c) {
-        for (Held held : ClientReserves.of("aurora")) {
+        for (Held held : ClientReserves.drawn("aurora")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()
                     || body.position().distanceToSqr(c.camera()) > 160 * 160) continue;
             draw(c, held, body);

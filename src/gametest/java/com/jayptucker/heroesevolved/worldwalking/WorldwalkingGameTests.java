@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
+import com.jayptucker.heroesevolved.cutscene.ChapterTitles;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -363,6 +365,26 @@ public final class WorldwalkingGameTests {
             hero.ok(!Heartbeat.frozen(hero.p), "The bearer moves");
         });
         hero.finish(6 + BEAT_HOLDS + 8, () -> hero.ok(!Heartbeat.skipping(hero.p) && !Heartbeat.frozen(near), "Then it beats again"));
+    }
+
+    /** Its panes hung over a close-up at supper once: while the bearer watches a scene it only beats. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.heart.scene", timeoutTicks = 80)
+    public static void theHeartNeverSkipsInAScene(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        ChapterTitles.Chapter title = ChapterTitles.Chapter.THREE;
+        hero.check(() -> Heartbeat.next(hero.p, BEAT_WARNING + 1));
+        hero.after(3, () -> {
+            hero.ok(WorldwalkingService.flagged(hero.p, WorldwalkingService.LISTENING), "Its first slow beat is out: it is about to skip");
+            ChapterTitles.begin(title, hero.p.serverLevel(), List.of(hero.p), 1, true, p -> {});
+        });
+        hero.after(4 + BEAT_WARNING, () -> {
+            boolean watching = CutsceneGuard.watching(hero.p), skips = Heartbeat.skipping(hero.p), listens = WorldwalkingService.flagged(hero.p, WorldwalkingService.LISTENING);
+            int wait = Heartbeat.wait(hero.p);
+            ChapterTitles.end(title);
+            Heartbeat.next(hero.p, 4);
+            hero.ok(watching && !skips && !listens && wait > BEAT_WARNING, "It didn't in the scene, and isn't about to: " + watching + ", " + skips + ", " + listens + ", " + wait);
+        });
+        hero.finish(10 + BEAT_WARNING, () -> hero.ok(Heartbeat.skipping(hero.p), "Once the scene is over it skips as it did"));
     }
 
     // ---- The broken blade

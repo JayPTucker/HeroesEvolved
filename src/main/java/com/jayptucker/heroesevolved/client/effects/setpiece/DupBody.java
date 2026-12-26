@@ -52,7 +52,7 @@ final class DupBody {
     static void drawLive(Canvas c) {
         for (PaperSolids.Bridge b : PaperSolids.all(c.level)) bridge(c, b);
         CROWDS.keySet().removeIf(id -> ClientReserves.get(id, "duplication") == null);
-        for (Held h : ClientReserves.of("duplication")) {
+        for (Held h : ClientReserves.drawn("duplication")) {
             if (!(c.level.getEntity(h.entity) instanceof AbstractClientPlayer who) || !who.isAlive() || who.isSpectator() || who.isInvisible() || who.position().distanceToSqr(c.camera()) > FAR) continue;
             if (c.solid()) {
                 pages(c, h, who, who);

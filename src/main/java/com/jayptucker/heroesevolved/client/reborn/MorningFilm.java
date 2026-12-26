@@ -68,6 +68,7 @@ public final class MorningFilm {
         @Override public float black(float t) { return Math.max(1 - Mth.clamp((t - 3) / 12, 0, 1), Mth.clamp((t - ENDS + 14) / 12, 0, 1)); }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
         @Override public void sound(int at) { heard(at); }
+        @Override public boolean hushes() { return true; }
         // (The server's keeper sits there too, and he is not in the picture while we have his eye.)
         @Override public boolean hides(Entity e, float t) { return e instanceof KeeperEntity k && (k != him || t >= SEES && t < LIT); }
         @Override public void stage(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) {

@@ -215,8 +215,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **The flare's countdown starts as the hall's film ends** (`DeepHall.clock`; the user, December 23, 2026: "when everyone finds the information inside the
   base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
   remembers that the story started it (`DeepHall.CLOCK`), so the console can take it back.
-  **It holds at one day left while there is no Chapter Two** (`FlareWatch.CHAPTER_TWO_TO_COME`, in worlds with the story): make that false when Chapter Two is in, and every held clock runs on
-  from its last day, however long the world was shut. Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
+  **It holds at one day left, and Chapter Two moves it** (`FlareWatch.hold(Beat)`: 24, 18, 12, 6 hours): to bring it nearer, give a beat its hours there, and nothing else. It waits while anyone
+  watches a scene, tells everybody who knows (`flare_watch.nearer.N`), and stands still again (`stands`: fewer fires, other talk in the towns). Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
 
 
 ## The nights
@@ -333,6 +333,9 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 - **`Radiance` only draws in the soft pass.** Asked for inside `if (c.glow())` it draws nothing and says nothing. `Radiance.lamp` is what lights the road and whoever stands on it; a glow only
   lights the air.
 - **A drawn door is lit from in front of it.** Lit as a block, its edge beside the wall takes the light from inside the wall: a black stripe down the picture (`BlockRenderer.renderSingleBlock` with one light).
+- **No two towns are the same, and a beat that waits for a place must not wait for a perfect one.** `NightTown.of` once wanted level pavement in front of Peter's door and a house
+  farther down across the street. Where the street climbs there is half a block of step there, so there was no town, no night, and nothing said why: the story stood still
+  (four real games found it; the test town is flat). Now Peter's door is always one of them and the first door is the best there is. A new beat that asks a place of the town needs the same fallback.
 - **Time stands still for whoever plays it, not only on their screens:** `NightCall.hold` sets every world's clock back to three once a second, and whoever sleeps that night is woken at three (`SleepFinishedTimeEvent`).
 
 ## Chapter Two: the lighthouse
@@ -352,6 +355,24 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 - **A drawing of somebody is made from their skin** (`DrawnPage`): the colours of the face, with its real eyes and brows rubbed out and drawn again by a child. Whoever changes `CountedGeometry.LOOKS` changes both, and the pod they sleep in.
 - **`PAGES` is in the order they come up, `NAMES` in the order of the nine.** The first cut mixed the two, and Little Mae stood behind Dorrie's page.
 - **Faces in the dark at noon.** The game lights people from north and south, so in a street that runs east and west everybody's face is grey. `MomentFilm.Reel.light` gives a film its own two lights for whoever is in it.
+
+## Chapter Two: the third mast
+
+| What | Where |
+| --- | --- |
+| The second page, which mast is next, what Peter and Claire say on the radio | `reborn/SecondPage` |
+| Both films and the fight between them, on the server | `reborn/ThirdMast`; beats, lines and places in `KiteGeometry` |
+| The fight | `guynorman/GuyKite`: the head of a `GuyFight`, as `GuyErrand` is for the night in town |
+| The lens, and the Guynorman in the films | `client/reborn/KiteFilm` |
+| The light as a string, and as an arc over the hills | `setpiece/KiteArt`; where the arcs come down is `TurningPayload.meet` |
+| Tests | `guynorman/GuyKiteGameTests`, `reborn/ChapterTwoGameTests.theSecondPageSendsThemToTheMasts` |
+
+- **`MASTS` waits for the third mast, `KITE` for him to let go, `FOLLOWS` is how it stands.** `Masts.turn` asks `ThirdMast.turned` first, so nobody's radio line lands in the film. From `MASTS` on the ring in Noonday's
+  yard refuses (`Turning.call`): crouching in it would turn the flare behind the story's back.
+- **The light is drawn from him, not beside him.** `KiteArt` asks for the bones of his hands every frame, in the fight from what he does (`GuyAct.WINDS`, already synced) and in a film from `KiteFilm.shows`, so
+  the string is in his fingers whatever the pose does. `NoonArt.mast` leaves the mast out that `KiteArt.has`.
+- **A thing seen past what is drawn of the world is brought in along its bearing** and drawn as much smaller (`KiteArt.near`): the arcs end a thousand blocks off, and nothing past the far plane is drawn.
+- **A lens on the end of something that is pulled** goes by the same steps the pull is drawn by (`KiteArt.wound`), or it slides while the hands work.
 
 ## Rules for its words
 

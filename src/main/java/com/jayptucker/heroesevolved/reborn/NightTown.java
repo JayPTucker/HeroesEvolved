@@ -119,10 +119,13 @@ final class NightTown implements GuyErrand.Night {
         if (street == null || plan == null || shop == null || !loaded(world, street)) return null;
         BlockPos bell = street.bell(world);
         if (bell == null || !(world.getBlockEntity(bell) instanceof BellBlockEntity)) return null;
-        List<MainStreet.Door> all = new ArrayList<>(street.doors(world).stream().filter(d -> d.room() >= 2 && d.down() > -20).toList());
-        MainStreet.Door his = all.stream().filter(d -> d.is().equals(Tour.Stop.SHOP.building)).findFirst().orElse(null);
-        // The first is the house whose hall the film looks out of; then Peter's; then whichever is nearest to where he is.
-        MainStreet.Door first = his == null ? null : all.stream().filter(d -> d != his && d.right() * his.right() < 0 && d.down() > his.down()).min(Comparator.comparingDouble(d -> d.sill().distanceToSqr(his.sill()))).orElse(null);
+        List<MainStreet.Door> every = street.doors(world);
+        // (Peter's is one of them whatever stands in front of it: without it there is no night, and the story stops here for good.)
+        MainStreet.Door his = every.stream().filter(d -> d.is().equals(Tour.Stop.SHOP.building)).findFirst().orElse(null);
+        List<MainStreet.Door> all = new ArrayList<>(every.stream().filter(d -> d == his || d.room() >= 2 && d.down() > -20).toList());
+        // The first is the house whose hall the film looks out of, across the street and farther on if there is one there; then Peter's; then whichever is nearest to where he is.
+        MainStreet.Door first = his == null ? null : all.stream().filter(d -> d != his)
+                .min(Comparator.comparingDouble(d -> d.sill().distanceToSqr(his.sill()) + (d.right() * his.right() < 0 ? 0 : 1e6) + (d.down() > his.down() ? 0 : 1e5))).orElse(null);
         if (first == null) return null;
         List<MainStreet.Door> round = new ArrayList<>(List.of(first, his));
         all.removeAll(round);

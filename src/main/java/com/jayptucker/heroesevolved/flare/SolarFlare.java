@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.hazard.BodyBurn;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.hazard.Suits;
 import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.network.EruptionPayload;
 import com.jayptucker.heroesevolved.network.FlarePayload;
 import com.jayptucker.heroesevolved.radio.RadioVoice;
@@ -337,17 +338,20 @@ public final class SolarFlare {
         ServerLevel level = p.serverLevel();
         float heat = FlareGeometry.heat(progress);
         if (heat <= 0 || !level.isDay()) return;
-        world(level, p.getBoundingBox().inflate(UNDEAD_REACH, 24, UNDEAD_REACH), heat, progress >= 1, swelter);
-        FlareLand.second(level, p, heat, swelter);
+        // (Where the story keeps it standing over them for as long as they like, their animals live, and next to nothing takes fire.)
+        boolean stands = NewWorld.is(level) && FlareWatch.stands(level.getServer());
+        world(level, p.getBoundingBox().inflate(UNDEAD_REACH, 24, UNDEAD_REACH), heat, progress >= 1, swelter, !stands);
+        FlareLand.second(level, p, heat, swelter, stands ? STANDS_FIRE : 1);
     }
 
     /**
      * The flare's heat on what lives within {@code box}, for one second: mobs in the open catch fire, boiling water
      * scalds, villagers head home, and after the hit mobs lie down. Public for tests, which give their own bounds.
      */
-    public static void world(ServerLevel level, AABB box, float heat, boolean hot, float swelter) {
+    public static void world(ServerLevel level, AABB box, float heat, boolean hot, float swelter) { world(level, box, heat, hot, swelter, true); }
+    private static void world(ServerLevel level, AABB box, float heat, boolean hot, float swelter, boolean burns) {
         if (heat <= 0 || !level.isDay()) return;
-        burnMobs(level, box, heat, hot);
+        if (burns) burnMobs(level, box, heat, hot);
         if (FlareGeometry.boiling(swelter)) scald(level, box);
         shelterVillagers(level, box);
         HeatFatigue.second(level, box, FlareGeometry.afterHit(swelter));

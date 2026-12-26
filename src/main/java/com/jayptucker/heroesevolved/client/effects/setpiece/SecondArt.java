@@ -48,7 +48,7 @@ final class SecondArt {
         // (No film has anybody's dial in it, or a cut left hanging before it: it hung behind them all through Sylar's end.)
         if (com.jayptucker.heroesevolved.client.effects.TempestCamera.filming()) return;
         for (ClientCuts.Cut cut : ClientCuts.all()) hang(c, cut);
-        for (Held held : ClientReserves.of(POWER))
+        for (Held held : ClientReserves.drawn(POWER))
             if (c.level.getEntity(held.entity) instanceof Player body && body.isAlive() && !body.isSpectator() && body.position().distanceToSqr(c.camera()) < 96 * 96) carried(c, held, body);
     }
 

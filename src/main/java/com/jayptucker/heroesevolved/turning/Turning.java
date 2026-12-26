@@ -2,11 +2,13 @@ package com.jayptucker.heroesevolved.turning;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.guynorman.GuyFight;
 import com.jayptucker.heroesevolved.network.TurningPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.ThirdMast;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.structure.Finder;
 import net.minecraft.core.BlockPos;
@@ -56,6 +58,9 @@ public final class Turning {
         if (!data.plan && Reborn.from(server, Beat.RUN)) return Reborn.from(server, Beat.DONE) ? "Guynorman would know what can be done about it, and he isn't home." : "Guynorman would know what can be done about it.";
         if (!data.plan) return "Somebody who knows the sky might see a way out in the Bureau's readings: ask people in any town who would know about it.";
         int left = Masts.NEEDED - data.masts.size();
+        if (Reborn.running(server) && Reborn.from(server, Beat.MASTS)) return left > 0 ? "Guynorman's second page: " + (left == 1 ? "one more" : left + (data.masts.isEmpty() ? "" : " more"))
+                + " of the Bureau's masts to turn round. Each needs Forge Energy first: plug a cable, a generator or a battery into the socket at its foot, or crouch there to crank it. Then use any power by it until its coil is full. Guards will come. Peter marks the nearest on a map."
+                : Reborn.at(server, Beat.KITE) ? "Guynorman has hold of the third mast's light. Make him let go of it." : "All three masts are pushing, and their lights meet over Noonday.";
         if (left > 0) return "Guynorman has a plan: turn " + (left == 1 ? "one more relay station's mast" : left + (data.masts.isEmpty() ? "" : " more") + " relay stations' masts")
                 + ". Each needs Forge Energy first: plug a cable, a generator or a battery into the socket at its foot, or crouch there to crank it. Then use any power by it until its coil is full. Guards will come. He marks the nearest on a map.";
         return data.beaten > 0 ? "All three masts are turned, and the Director is gone. Stand in the ring in Noonday's yard by day and crouch, and finish it: fill both rings, the field and the light."
@@ -106,6 +111,8 @@ public final class Turning {
             if (p.isCrouching() && inRing(site, p)) ready.add(p);
         }
         boolean turned = FlareWatch.turned(server);
+        // (From the second page on it is the story's: what the ring is for then is the last night's.)
+        if (!turned && Reborn.running(server) && Reborn.from(server, Beat.MASTS)) return false;
         String no = null;
         if (turned ? ready.stream().noneMatch(p -> p.getInventory().contains(s -> s.is(ModItems.NOON_GLASS.get()))) : !data.plan && data.masts.isEmpty()) return false;
         if (!turned && data.masts.size() < Masts.NEEDED) no = "need_masts";
@@ -129,7 +136,7 @@ public final class Turning {
     // ------------------------------------------------------------------
 
     /** {@code p} used {@code power}, which cost {@code cost} ({@code AbilityUseService}). */
-    public static void used(ServerPlayer p, ResourceLocation power, int cost) { if (!NoonFight.used(p, power, cost)) Masts.used(p, cost); }
+    public static void used(ServerPlayer p, ResourceLocation power, int cost) { if (!NoonFight.used(p, power, cost) && !GuyFight.used(p, cost)) Masts.used(p, cost); }
 
     static void award(ServerPlayer p, String id) {
         var a = p.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
@@ -143,10 +150,12 @@ public final class Turning {
     static TurningPayload state(MinecraftServer server) {
         NoonFight f = NoonFight.now();
         List<BlockPos> masts = List.copyOf(TurningData.get(server).masts);
-        return f == null ? new TurningPayload(masts, TurningPayload.QUIET, BlockPos.ZERO, 0, 0, 0, 0, false)
-                : new TurningPayload(masts, f.stage().ordinal() + 1, f.site().origin(), f.site().turn().ordinal(), f.age(), f.field(), f.light(), NoonFight.story());
+        BlockPos meet = ThirdMast.meet(server);
+        return f == null ? new TurningPayload(masts, meet, TurningPayload.QUIET, BlockPos.ZERO, 0, 0, 0, 0, false)
+                : new TurningPayload(masts, meet, f.stage().ordinal() + 1, f.site().origin(), f.site().turn().ordinal(), f.age(), f.field(), f.light(), NoonFight.story());
     }
-    static void sync(MinecraftServer server) {
+    /** Every screen in the new world is told how it stands now. */
+    public static void sync(MinecraftServer server) {
         TurningPayload state = state(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (p.level().dimension().equals(NewWorld.WORLD)) PacketDistributor.sendToPlayer(p, state);
     }

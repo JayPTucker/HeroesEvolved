@@ -5,6 +5,10 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.Meridian;
 import com.jayptucker.heroesevolved.outpost.MeridianGuard;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.SecondPage;
+import com.jayptucker.heroesevolved.reborn.ThirdMast;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.structure.Finder;
@@ -37,7 +41,7 @@ import java.util.List;
 public final class Masts {
     public static final int NEEDED = 3;
     /** How near its foot a power charges it, and the stamina that fills it. */
-    static final double REACH = 6;
+    public static final double REACH = 6;
     static final float FULL = 400;
     /** The Forge Energy a second at the crank is worth: over thirteen minutes for one person, a little over three for four. */
     static final int CRANK = 500;
@@ -149,10 +153,14 @@ public final class Masts {
         if (level.hasChunkAt(foot) && level.getBlockEntity(foot) instanceof MastSocket.Entity socket) socket.spend();
         level.playSound(null, foot, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 4, .8F);
         level.playSound(null, foot, SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 3, .6F);
+        // (In the story somebody has come for the third of them, before anybody has got a word out.)
+        if (ThirdMast.turned(server)) { Turning.sync(server); return; }
+        boolean second = Reborn.running(server) && Reborn.from(server, Beat.SMOKE);
         List<ServerPlayer> told = new ArrayList<>();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (FlareWatch.knows(server, p.getUUID())) told.add(p);
         for (ServerPlayer p : told) p.sendSystemMessage(Component.translatable(data.masts.size() >= NEEDED ? "story.heroesevolved.turning.masts" : "story.heroesevolved.turning.mast", data.masts.size(), NEEDED).withStyle(ChatFormatting.YELLOW));
-        Neighbour.radio(told, switch (data.masts.size()) {
+        if (second) SecondPage.turned(told, data.masts.size());
+        else Neighbour.radio(told, switch (data.masts.size()) {
             case 1 -> "I can see it! I can see it from the dome! It's gone up like a green string! Two more!";
             case 2 -> "There's another! That's two! The baker's out in the street in his slippers looking at it!";
             default -> "That's all of them! Come and see me, or go straight to Noonday if you know the way. By day. All of you, mind. Eat something first.";
@@ -204,6 +212,8 @@ public final class Masts {
         return site != null && !data.masts.contains(foot(site));
     }
 
+    /** They have seen what is coming over the fence: whoever was sent is gone. */
+    public static void gone() { SENT.forEach(net.minecraft.world.entity.Entity::discard); SENT.clear(); }
     static void stop() { SENT.clear(); }
     /** The guards on their way, for tests. */
     static List<MeridianGuard> sent() { return List.copyOf(SENT); }

@@ -1,8 +1,11 @@
 package com.jayptucker.heroesevolved.flare;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.network.FlareWatchPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.team.HeroTeams;
 import com.jayptucker.heroesevolved.team.TeamData;
 import net.minecraft.ChatFormatting;
@@ -50,9 +53,9 @@ import java.util.function.LongSupplier;
  * <p><b>Where Volume Two's story runs, they find the date together</b> (the user, December 23, 2026: "The flare countdown should
  * start when everyone finds the information inside the base"): the clock starts in Noonday's locked room ({@code reborn/DeepHall}), and
  * readings somebody got hold of before that start nothing ({@link #waits}).
- * <p><b>And there it stops with a day left, for now</b> (the user, December 23, 2026): the man who could tell them what to do about it
- * isn't home before Chapter Two, which isn't made, so nothing may hit before anybody could have learnt how to stop it ({@link #holds}).
- * Take that out by making {@link #CHAPTER_TWO_TO_COME} false: every clock that stood still runs on with that day left, however long its world was shut.
+ * <p><b>And there it stops with a day left</b> (the user, December 23, 2026): nothing may hit before anybody could have learnt how to stop it. From
+ * there it moves when the story does ({@link #hold(Beat)}; docs/volume-two-chapter-two.md, "The flare gets closer"): nearer with each thing they come through, and standing still in
+ * between ({@link #holds}), so that nobody who stays away for a week comes back to a world that is gone.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FlareWatch extends SavedData {
@@ -60,9 +63,7 @@ public final class FlareWatch extends SavedData {
     public static final String READINGS = "The Noonday Readings";
     /** Two and a half weeks of real time (decided, December 2026): ten evenings at four a week. */
     public static final long LENGTH = Duration.ofHours(420).toMillis();
-    /** Whether Chapter Two is still to be made, and the countdown stands still a day before the end in the story. <b>False once it is in.</b> (Only tests set it.) */
-    static boolean CHAPTER_TWO_TO_COME = true;
-    /** Where it stands still: a second short of its last day, so none of that day's heat has come. */
+    /** Where it first stands still: a second short of its last day, so none of that day's heat has come. */
     static final long HOLD = FlareGeometry.LAST_DAY + 1000;
     /** The time of day, for tests to set. */
     static LongSupplier clock = System::currentTimeMillis;
@@ -82,8 +83,9 @@ public final class FlareWatch extends SavedData {
     private int said;
     /** The world's day it was turned aside, or -1. */
     private long turned = -1;
-    /** Its clock was being kept from its last day when somebody last looked: whenever that ends, it goes on from there. */
+    /** The story kept its clock when somebody last looked, and where: whenever that ends, it goes on from there. */
     private boolean held;
+    private long at = HOLD;
     /** The console said when it hits, inside its last day: nothing holds that. */
     private boolean loose;
 
@@ -93,6 +95,13 @@ public final class FlareWatch extends SavedData {
     private static final int HEAT = 2, HIT = MARKS.length - 1;
     /** The bit of {@link #said} for its standing still. */
     private static final int STOOD = 1 << 10;
+
+    /** What it still has left while the story stands at {@code beat}: nothing of its last day before the night Guynorman comes to town, and less of it with each thing they come through. */
+    static long hold(Beat beat) {
+        return beat.from(Beat.FOLLOWS) ? Duration.ofHours(6).toMillis() : beat.from(Beat.COUNTED) ? Duration.ofHours(12).toMillis() : beat.from(Beat.TAKEN) ? Duration.ofHours(18).toMillis() : HOLD;
+    }
+    /** The least its clock shows now: what the story holds it at, or what it held it at when that ended. 0 where nothing does. */
+    private long least(MinecraftServer server) { return holds(server) ? hold(Reborn.beat(server)) : held ? at : 0; }
 
     public static FlareWatch get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(FlareWatch::new, FlareWatch::load), "heroesevolved_flare_watch");
@@ -109,7 +118,7 @@ public final class FlareWatch extends SavedData {
     public static boolean struck(@Nullable MinecraftServer server) {
         if (server == null) return false;
         FlareWatch watch = get(server);
-        return watch.struck || watch.arrives > 0 || com.jayptucker.heroesevolved.reborn.Girders.struck() || com.jayptucker.heroesevolved.reborn.Reborn.from(server, com.jayptucker.heroesevolved.reborn.Beat.GIRDERS);
+        return watch.struck || watch.arrives > 0 || com.jayptucker.heroesevolved.reborn.Girders.struck() || Reborn.from(server, Beat.GIRDERS);
     }
     /** It has been, for good. */
     public static void strike(MinecraftServer server) { FlareWatch watch = get(server); watch.struck = true; watch.setDirty(); }
@@ -127,18 +136,17 @@ public final class FlareWatch extends SavedData {
     public static boolean counting(@Nullable MinecraftServer server) { return server != null && get(server).arrives > 0; }
     /** Whether finding the readings starts no countdown here: the story hasn't brought them all to the page with the date on it yet. */
     public static boolean waits(MinecraftServer server) {
-        return get(server).arrives == 0 && com.jayptucker.heroesevolved.reborn.Reborn.on(server) && com.jayptucker.heroesevolved.reborn.Reborn.beat(server).before(com.jayptucker.heroesevolved.reborn.Beat.RUN);
+        return get(server).arrives == 0 && Reborn.on(server) && Reborn.beat(server).before(Beat.RUN);
     }
-    /** Whether the countdown goes no further than a day before the end: in the story, until Chapter Two is in. (Without the story Guynorman is at home, and can be asked.) */
-    public static boolean holds(MinecraftServer server) { return CHAPTER_TWO_TO_COME && !get(server).loose && com.jayptucker.heroesevolved.reborn.Reborn.on(server); }
+    /** Whether the countdown goes no further than the story lets it ({@link #hold(Beat)}). (Without the story Guynorman is at home, and can be asked.) */
+    public static boolean holds(MinecraftServer server) { return !get(server).loose && Reborn.on(server); }
     /** Whether it is standing still there now. */
-    public static boolean stands(MinecraftServer server) { return counting(server) && !turned(server) && holds(server) && remaining(server) == HOLD; }
+    public static boolean stands(MinecraftServer server) { return counting(server) && !turned(server) && holds(server) && remaining(server) == hold(Reborn.beat(server)); }
     /** Milliseconds until it hits (0 once it has), or -1 before the countdown began. */
     public static long remaining(MinecraftServer server) {
         FlareWatch watch = get(server);
         if (watch.arrives == 0) return -1;
-        long left = Math.max(0, watch.arrives - clock.getAsLong());
-        return left < HOLD && (watch.held || holds(server)) ? HOLD : left;
+        return Math.max(watch.least(server), watch.arrives - clock.getAsLong());
     }
     /** Whether it has been turned aside for good. */
     public static boolean turned(@Nullable MinecraftServer server) { return server != null && get(server).turned >= 0; }
@@ -172,7 +180,8 @@ public final class FlareWatch extends SavedData {
         String next = com.jayptucker.heroesevolved.turning.Turning.lead(server, p);
         if (!counting(server)) return "The Noonday Readings say a solar flare will hit this world. There's time yet: nobody can put a day to it. " + next;
         if (remaining(server) == 0) return "The flare has hit. The sun burns anything in the open by day and the land gets worse each day: keep under a roof, or sealed in a protective suit. It can still be turned. " + next;
-        if (stands(server)) return "The flare is one day away, and the countdown has stopped there. It won't go on until Chapter Two. " + next;
+        if (stands(server)) return "The flare is " + words(remaining(server)) + " away, and it has stopped there. Something is holding it, and nobody can say for how long. "
+                + (remaining(server) < FlareGeometry.LAST_DAY ? "Its heat has reached the ground: in the open by day your heat gauge rises. " : "") + next;
         if (remaining(server) <= FlareGeometry.LAST_DAY) return "The flare's last day. Its heat has reached the ground: in the open by day your heat gauge rises, and things catch fire. " + next;
         return "The Noonday Readings say a solar flare will hit this world. The countdown at the top of your screen is real time, and it runs while you're away. " + next;
     }
@@ -288,11 +297,14 @@ public final class FlareWatch extends SavedData {
     /** One second of the countdown: the mark it has passed is told, and once it has hit, its days are counted. */
     void step(MinecraftServer server) {
         List<ServerPlayer> here = here(server);
-        long left = remaining(server);
-        boolean holds = holds(server);
-        // (Kept there by moving the day on. Once nothing holds it any more it has that day left, even if the world was shut for a month.)
-        if ((holds || held) && arrives - clock.getAsLong() < HOLD) { arrives = clock.getAsLong() + HOLD; setDirty(); }
-        if (holds != held) { held = holds; setDirty(); }
+        long left = remaining(server), least = least(server);
+        boolean holds = holds(server), nearer = holds && least < at;
+        // (It moves once nobody is watching a scene any more: whatever they have come through is over by then, and all of them see it.)
+        if (nearer && here.stream().anyMatch(CutsceneGuard::watching)) return;
+        // (Kept there by moving the day on. Once nothing holds it any more it has that much left, even if the world was shut for a month.)
+        if (nearer || arrives - clock.getAsLong() < least) { arrives = clock.getAsLong() + least; left = least; setDirty(); }
+        if (holds != held || holds && at != least) { held = holds; if (holds) at = least; setDirty(); }
+        if (nearer) nearer(server, here, left);
         if (holds && left == HOLD && (said & STOOD) == 0 && !here.isEmpty()) {
             said |= STOOD | 0b11;
             for (ServerPlayer p : here) if (knows(server, p.getUUID())) {
@@ -321,6 +333,20 @@ public final class FlareWatch extends SavedData {
         if (mark == HIT) HeroesEvolved.LOGGER.info("The new world's flare has hit");
     }
 
+    /** The story has moved, and it with it: over everybody who knows. */
+    private void nearer(MinecraftServer server, List<ServerPlayer> here, long left) {
+        // (Each mark it went past on the way is behind them, but for its heat: that is told by itself if they haven't heard.)
+        for (int i = 0; i < MARKS.length; i++) if (i != HEAT && left <= MARKS[i]) said |= 1 << i;
+        said |= STOOD;
+        String step = "story.heroesevolved.flare_watch.nearer." + (left > Duration.ofHours(12).toMillis() ? 0 : left > Duration.ofHours(6).toMillis() ? 1 : 2);
+        for (ServerPlayer p : here) if (knows(server, p.getUUID())) {
+            p.sendSystemMessage(Component.translatable(step, when(left)).withStyle(ChatFormatting.GOLD));
+            announce(p);
+        }
+        SolarFlare.syncAll(server);
+        HeroesEvolved.LOGGER.info("The new world's flare is nearer: {}", words(left));
+    }
+
     /** Everyone in the new world itself (never its Nether or End). */
     private static List<ServerPlayer> here(MinecraftServer server) {
         ServerLevel world = NewWorld.world(server);
@@ -346,13 +372,13 @@ public final class FlareWatch extends SavedData {
         long left = remaining(server);
         if (turned(server)) return "The flare was turned aside on day " + (get(server).turned + 1) + ". The sun is quiet.";
         if (left < 0 && revealed(server)) return "The readings are out (" + get(server).knows.size() + " player(s) know), and the countdown starts once they have all read the date in Noonday's locked room. Start the countdown, or Hits in a day, starts it now.";
-        if (!struck(server)) return "The sun is whole: nothing has struck it yet. " + (com.jayptucker.heroesevolved.reborn.Reborn.on(server) ? "That is on Lily's tour, as she passes the picture house." : "With no story here that comes by itself, by day, once somebody has been here for a day.");
+        if (!struck(server)) return "The sun is whole: nothing has struck it yet. " + (Reborn.on(server) ? "That is on Lily's tour, as she passes the picture house." : "With no story here that comes by itself, by day, once somebody has been here for a day.");
         if (left < 0) return "Nobody has found the readings: no countdown, and nobody in the new world says a flare is coming. The signs show (auroras, static, the scar, lamps that falter).";
         if (left == 0) return String.format(java.util.Locale.ROOT, "The flare has hit: %.1f of the world's days ago (counted while someone is in the new world), the land %d%% gone. %d player(s) know.",
                 get(server).after / 24000.0, Math.round(100 * sky(server).swelter()), get(server).knows.size());
         return "The flare hits in " + words(left) + " of real time (" + java.time.Instant.ofEpochMilli(get(server).arrives).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
-                + "); " + get(server).knows.size() + " player(s) know." + (stands(server) ? " It stands still there until Chapter Two is in the mod. Hits in a day lets it run on."
-                : holds(server) ? " It will stop with a day left: Chapter Two, where they learn how to stop it, isn't in the mod yet." : "");
+                + "); " + get(server).knows.size() + " player(s) know." + (stands(server) ? " It stands still there until the story moves on. Hits in a day lets it run."
+                : holds(server) ? " It will stop with " + words(hold(Reborn.beat(server))) + " left, and move on only when the story does." : "");
     }
 
     /** "13d 23h 59m", and in its last hour "59m 12s". */
@@ -370,6 +396,7 @@ public final class FlareWatch extends SavedData {
         watch.after = 0;
         watch.turned = -1;
         watch.held = false;
+        watch.at = HOLD;
         watch.loose = millis < HOLD;
         // The marks it is jumped past are not told; the next one is.
         watch.said = 0;
@@ -379,6 +406,19 @@ public final class FlareWatch extends SavedData {
         sync(server);
         SolarFlare.syncAll(server);
         return status(server);
+    }
+
+    /** The console has put the story somewhere in Chapter Two: it hangs where the story has it there, however long this world's countdown still had. (Moved by hand it stays as it was put.) */
+    public static void follow(MinecraftServer server) {
+        FlareWatch watch = get(server);
+        if (!counting(server) || !holds(server) || turned(server) || !Reborn.from(server, Beat.SMOKE)) return;
+        watch.held = true;
+        watch.at = hold(Reborn.beat(server));
+        watch.arrives = clock.getAsLong() + watch.at;
+        for (int i = 0; i < MARKS.length; i++) if (watch.at <= MARKS[i]) watch.said |= 1 << i;
+        watch.said |= STOOD;
+        watch.setDirty();
+        SolarFlare.syncAll(server);
     }
 
     /** The console: it hit {@code days} of the world's days ago, the land as it is by then. */
@@ -398,6 +438,7 @@ public final class FlareWatch extends SavedData {
         watch.said = 0;
         watch.turned = -1;
         watch.out = watch.held = watch.loose = false;
+        watch.at = HOLD;
         watch.knows.clear();
         watch.setDirty();
         HeatFatigue.standAll(server);
@@ -417,6 +458,7 @@ public final class FlareWatch extends SavedData {
         w.after = tag.getLong("after");
         w.said = tag.getInt("said");
         w.held = tag.getBoolean("held");
+        w.at = tag.contains("at") ? tag.getLong("at") : HOLD;
         w.loose = tag.getBoolean("loose");
         w.turned = tag.contains("turned") ? tag.getLong("turned") : -1;
         w.struck = tag.getBoolean("struck");
@@ -431,6 +473,7 @@ public final class FlareWatch extends SavedData {
         tag.putLong("after", after);
         tag.putInt("said", said);
         tag.putBoolean("held", held);
+        tag.putLong("at", at);
         tag.putBoolean("loose", loose);
         tag.putLong("turned", turned);
         tag.putBoolean("struck", struck);

@@ -196,12 +196,14 @@ public final class AdminStoryGameTests {
             }
             // It comes after the old one's end, which nobody here has lived.
             h.assertTrue(EndData.get(server).completed && TimeCrack.cracked(server) && !BlackHole.open(server) && PeterData.get(server).crossed() && ClaireData.get(server).crossed(), "The old world's story is over");
-            h.assertTrue(Reborn.at(server, Beat.COUNTED) && turning.plan && turning.masts.isEmpty(), "The nine are home, and he has his plan");
+            h.assertTrue(Reborn.at(server, Beat.MASTS) && turning.plan && turning.masts.isEmpty(), "The nine are home, and his second page is read");
             turning.charge.put(new BlockPos(9, 0, 0), .5F);
             AdminStory.go(server, p, "masts");
             h.assertTrue(turning.plan && turning.charge.isEmpty() && turning.beaten > 0, "A mast begun is not begun at the start of its own line");
             for (int i = 0; i < Masts.NEEDED; i++) turning.masts.add(new BlockPos(i, 0, 0));
-            h.assertTrue(stands(server, Side.NEW, p).equals("flare") && AdminStory.ask(server, p, "flare").refused().contains("already"), "Three masts, and he was beaten long ago");
+            h.assertTrue(stands(server, Side.NEW, p).equals("kite"), "Three masts, and he comes for the light of the third: " + stands(server, Side.NEW, p));
+            put(h, server, p, AdminLayout.line("kite"));
+            h.assertTrue(Reborn.at(server, Beat.KITE) && turning.masts.size() == Masts.NEEDED, "He is at it");
             FlareWatch.clear(server);
             turning.beaten = 0;
             put(h, server, p, AdminLayout.line("flare"));
@@ -214,7 +216,7 @@ public final class AdminStoryGameTests {
             h.assertTrue(Reborn.at(server, Beat.TOWN) && !turning.plan && turning.beaten == 0 && !FlareWatch.revealed(server), "Back at the start, nobody knows of any flare");
             // Every beat is on a line, and none is on an earlier line than the beat before it.
             int last = 1;
-            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminStory.MASTS, beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
+            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminLayout.line("flare").number(), beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
 
             // Who has to be there.
             Member ben = member(server, friend);

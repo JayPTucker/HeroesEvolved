@@ -110,11 +110,25 @@ public final class FlareClient {
     /** How far the sun has swollen past its storm size, 0 to 1: none before the hit, eased in over the hit's flash. */
     public static float swell(float progress, float flash) { return progress >= 1 ? 1 - flash * flash : 0; }
 
-    /** The sky by day, paled and warmed as its heat builds. */
+    /** How much of the stars it puts out on its lightest night. */
+    public static final float STARS_GONE = .85F;
+    /** How light it makes the nights here, 0 to 1 ({@link FlareGeometry#night}): the new world's only. */
+    public static float night(float partial) {
+        return scarred() && overhead() ? FlareGeometry.night(progress(partial)) * (1 - TurningClient.thrown(partial)) : 0;
+    }
+    /** How much of a night it is where this client stands, 0 to 1. */
+    private static float dark(float partial) {
+        var level = Minecraft.getInstance().level;
+        return level == null ? 0 : Mth.clamp(.5F - 2 * Mth.cos(level.getTimeOfDay(partial) * Mth.TWO_PI), 0, 1);
+    }
+
+    /** The sky by day, paled and warmed as its heat builds; and by night on its last day, lit from under the edge of the world. */
     public static Vec3 sky(Vec3 vanilla, float partial) {
         vanilla = StrikeClient.sky(vanilla, partial);
         if (!overhead()) return vanilla;
-        float h = hit(progress(partial), flash(partial));
+        float h = hit(progress(partial), flash(partial)), night = night(partial) * dark(partial);
+        // (Toward plum: the gold of it stands along the horizon by itself, and the same gold over all of the sky was mud.)
+        if (night > 0) vanilla = vanilla.add(new Vec3(.27, .13, .2).scale(night));
         if (h <= 0) return vanilla;
         // Toward a hot, bleached peach, as bright as the sky already is: a plain mix toward a fixed colour turned the
         // night sky mud brown under the auroras (the multiplayer check's photographs, December 2026).
