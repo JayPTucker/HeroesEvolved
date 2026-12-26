@@ -146,8 +146,20 @@ public final class FirstTown {
         return p != null && p.generator == generator && p.barn != null && p.barn.near(corner.offset(15, 0, 15), 22);
     }
 
+    /** How far another town, a relay station or Noonday stays from the barn's field and the way there: their banks reach twenty blocks, and the land is fitted to them for twelve more. */
+    static final int BARN_CLEAR = 32;
+    /**
+     * Whether something {@code generator} would begin on {@code lot} comes too near the barn, its wheat or the way there. Those are no part of
+     * the town's structure, so the sets' own distances don't know of them: of six barns measured, one had a relay station in the
+     * corner of its wheat and one had the next one's bank of earth against it (December 2026). Asked from any thread.
+     */
+    public static boolean barnMeets(ChunkGenerator generator, BoundingBox lot) {
+        Pin p = pin;
+        return p != null && p.generator == generator && p.barn != null && p.barn.meets(lot, BARN_CLEAR);
+    }
+
     /** What is chosen in {@code world} is told to the threads that make it, and to what hides the rooms under the lab. */
-    private static void publish(ServerLevel world, Data d) {
+    static void publish(ServerLevel world, Data d) {
         pin = d.plan == null || d.chunk == null ? null : new Pin(world.getChunkSource().getGenerator(), d.chunk, d.plan, d.barn);
         rooms = d.plan == null || d.found ? null : Downstairs.under(d.plan);
         Downstairs.hide(rooms);

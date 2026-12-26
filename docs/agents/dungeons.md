@@ -48,6 +48,12 @@ way through, and the fights are the Endborn's.
 - **Siting costs one look a tick.** `Dungeons.search` asks the world's generator about 40 places 450 to 850 blocks out, a
   tick each (about 26 ms), with no chunk made; it is built when someone comes within 150 blocks (37 to 51 ms)
   and all the land under it is made, which begins 220 blocks off (`newworld/LandFirst`).
+- **The generator knows the land and not what stands on it.** A level place by the water is where towns, relay stations and Noondays are too:
+  of 50 searches measured, 5 put the freighter on top of one, and a game test failed now and then on end stone in a town's street. So
+  once all 40 are looked at, `newworld/Starts` asks the world what stands round the best of them (nobody waits for it), and the next best is
+  tried if something does (`Dungeons.clear`). **Whoever else puts something down asks `Dungeons.near`:** her place is chosen long before she is
+  built, and until then nothing in the land shows it (an old build could fall there). A structure is a square, so ask `Starts` for ground, never
+  measure to the middle of where it starts: a town whose corner lay on the spot was missed that way, for great builds too. Tests: `SitingGameTests`, `BuildGameTests.noBuildComesDown...`.
 
 ## The freighter
 

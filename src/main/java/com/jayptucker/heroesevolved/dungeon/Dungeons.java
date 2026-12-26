@@ -1,8 +1,10 @@
 package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
+import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -31,6 +34,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -54,15 +58,24 @@ public final class Dungeons {
     static final double BUILD_WITHIN = 150;
     /** And within how far its land begins to be made: its far end lies past what the first of them to come can see. */
     private static final double MAKE_WITHIN = 220;
+    /** How much ground there is at least between a dungeon and what a town or one of the Bureau's places takes up, its banks of earth included: the story's walls of force reach 24. */
+    static final int BESIDE = 16;
     /** How long rooms already won stay won with nobody in it, and how long a cleared one sleeps. */
     static final long FORGETS = 24_000, WAKES_AGAIN = 72_000;
     /** How far round a dungeon someone's last good spot is remembered. */
     private static final double WATCHED = 48;
 
     private static final Map<String, Run> RUNS = new LinkedHashMap<>();
-    /** The search for a place, by dungeon: the best so far and how many have been looked at. */
+    /** The search for a place, by dungeon: how many have been looked at, and those that would do. */
     private static final Map<String, Search> SEARCHES = new HashMap<>();
-    private static final class Search { BlockPos best; double score = Double.NEGATIVE_INFINITY; int looked; }
+    private static final class Search {
+        final List<Look> good = new ArrayList<>();
+        int looked;
+        /** Once all have been looked at: where it would stand at the best of them, and what stands round there. */
+        BlockPos origin;
+        Starts round;
+    }
+    private record Look(BlockPos at, double score) {}
     /** Where each person near a dungeon last rightly stood, and the ticks they have been somewhere they shouldn't. */
     private static final Map<UUID, Vec3> GOOD = new HashMap<>();
     private static final Map<UUID, Integer> WRONG = new HashMap<>();
@@ -111,6 +124,11 @@ public final class Dungeons {
             out.add(ground(plan, site.origin));
         }
         return out;
+    }
+    /** Whether one of them stands, or will, within {@code r} blocks of {@code at} ({@code builds/BuildFalls}): until it is built nothing in the land shows it. */
+    public static boolean near(ServerLevel level, BlockPos at, int r) {
+        for (AABB place : places(level)) if (Math.hypot(at.getX() - Math.clamp(at.getX(), place.minX, place.maxX), at.getZ() - Math.clamp(at.getZ(), place.minZ, place.maxZ)) < r) return true;
+        return false;
     }
 
     // ------------------------------------------------------------------ standing
@@ -172,7 +190,7 @@ public final class Dungeons {
     public static boolean remove(MinecraftServer server, String name) {
         Run run = RUNS.remove(name);
         if (run != null) run.end();
-        SEARCHES.remove(name);
+        stopSearch(name);
         DungeonData data = DungeonData.get(server);
         boolean was = data.sites.remove(name) != null;
         if (was) data.setDirty();
@@ -250,7 +268,7 @@ public final class Dungeons {
         if (level == null || level.players().isEmpty()) return;
         DungeonData data = DungeonData.get(server);
         DungeonData.Site site = data.sites.get(plan.name());
-        if (site == null) { search(level, plan, data); return; }
+        if (site == null) { search(level, plan, data, level.players().getFirst().position()); return; }
         if (server.getTickCount() % 20 != 0) return;
         AABB ground = ground(plan, site.origin);
         Vec3 middle = ground.getCenter();
@@ -270,15 +288,15 @@ public final class Dungeons {
 
     /** A place for {@code plan} chosen at once (an admin going there before it has one): as {@link #search}, all of its looks together. */
     static BlockPos placeNow(ServerLevel level, Dungeon plan, Vec3 from) {
-        SEARCHES.remove(plan.name());
-        BlockPos best = null;
-        double score = Double.NEGATIVE_INFINITY;
-        for (int i = 0; i < TRIES; i++) {
-            BlockPos at = somewhere(level, from);
-            Double s = plan.judge(level, at);
-            if (s != null && s > score) { score = s; best = at; }
-        }
-        return best == null ? null : plan.anchor(level, best);
+        stopSearch(plan.name());
+        List<Look> good = new ArrayList<>();
+        for (int i = 0; i < TRIES; i++) look(level, plan, somewhere(level, from), good);
+        good.sort(BEST);
+        List<BlockPos> origins = good.stream().map(l -> plan.anchor(level, l.at)).toList();
+        // (One that nothing could ever stand by first: whether something does by another, the server has to wait to hear.)
+        for (BlockPos o : origins) if (Starts.places(level, box(plan, o).inflatedBy(BESIDE), 0).isEmpty() && clear(level, plan, o, List.of())) return o;
+        for (BlockPos o : origins) if (clear(level, plan, o, Starts.now(level, box(plan, o).inflatedBy(BESIDE), 0))) return o;
+        return null;
     }
     private static BlockPos somewhere(ServerLevel level, Vec3 from) {
         double a = level.random.nextDouble() * Math.PI * 2, d = NEAREST + level.random.nextDouble() * (FURTHEST - NEAREST);
@@ -286,19 +304,55 @@ public final class Dungeons {
         return new BlockPos(x, LandingSpots.height(level, x, z), z);
     }
 
-    /** One place a tick, asked of the world's generator (no chunk is made): the best of {@link #TRIES} by the dungeon's own {@link Dungeon#judge}. */
-    private static void search(ServerLevel level, Dungeon plan, DungeonData data) {
-        Search s = SEARCHES.computeIfAbsent(plan.name(), k -> new Search());
-        BlockPos at = somewhere(level, level.players().get(0).position());
+    private static final Comparator<Look> BEST = Comparator.comparingDouble(Look::score).reversed();
+    private static void look(ServerLevel level, Dungeon plan, BlockPos at, List<Look> good) {
         Double score = plan.judge(level, at);
-        if (score != null && score > s.score) { s.score = score; s.best = at; }
-        if (++s.looked < TRIES) return;
-        SEARCHES.remove(plan.name());
-        // Sea all round: look again from wherever they are by then.
-        if (s.best == null) return;
-        data.sites.put(plan.name(), new DungeonData.Site(plan.name(), plan.anchor(level, s.best)));
+        if (score != null) good.add(new Look(at, score));
+    }
+
+    /**
+     * One place a tick, asked of the world's generator (no chunk is made): the best of {@link #TRIES} by the dungeon's own
+     * {@link Dungeon#judge} that nothing stands on. The generator knows only the shape of the land: a level place by the water is where
+     * towns and the Bureau's places are too, and one freighter in ten was put on top of one (December 2026).
+     */
+    static void search(ServerLevel level, Dungeon plan, DungeonData data, Vec3 from) {
+        Search s = SEARCHES.computeIfAbsent(plan.name(), k -> new Search());
+        if (s.looked < TRIES) {
+            look(level, plan, somewhere(level, from), s.good);
+            if (++s.looked == TRIES) s.good.sort(BEST);
+            return;
+        }
+        // Sea all round, or something on all of them: look again from wherever they are by then.
+        if (s.good.isEmpty()) { stopSearch(plan.name()); return; }
+        if (s.round == null) {
+            s.origin = plan.anchor(level, s.good.getFirst().at);
+            s.round = new Starts(level, box(plan, s.origin).inflatedBy(BESIDE), 0);
+        }
+        if (!s.round.done()) return;
+        boolean clear = clear(level, plan, s.origin, s.round.boxes());
+        s.round.let();
+        s.round = null;
+        if (!clear) { s.good.removeFirst(); return; }
+        stopSearch(plan.name());
+        data.sites.put(plan.name(), new DungeonData.Site(plan.name(), s.origin));
         data.setDirty();
         sync(level.getServer());
+    }
+    static void stopSearch(String name) {
+        Search s = SEARCHES.remove(name);
+        if (s != null && s.round != null) s.round.let();
+    }
+
+    /** Whether {@code plan} could stand at {@code origin} with {@code standing} round there, clear of all of it and of every build that has come down. */
+    static boolean clear(ServerLevel level, Dungeon plan, BlockPos origin, List<BoundingBox> standing) {
+        BoundingBox box = box(plan, origin), wide = box.inflatedBy(BESIDE);
+        for (BoundingBox b : standing) if (b.intersects(wide.minX(), wide.minZ(), wide.maxX(), wide.maxZ())) return false;
+        return !BuildFalls.near(level, box, BESIDE);
+    }
+    /** {@link #ground} in whole blocks. */
+    static BoundingBox box(Dungeon plan, BlockPos origin) {
+        AABB g = ground(plan, origin);
+        return new BoundingBox((int) g.minX, (int) g.minY, (int) g.minZ, (int) g.maxX - 1, (int) g.maxY - 1, (int) g.maxZ - 1);
     }
 
     /** With nobody near: rooms won long ago are forgotten, and a cleared one wakes again in time. */

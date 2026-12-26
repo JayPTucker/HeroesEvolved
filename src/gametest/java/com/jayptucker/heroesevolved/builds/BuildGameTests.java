@@ -635,4 +635,27 @@ public final class BuildGameTests {
             EndBattleGameTests.clean(h);
         });
     }
+
+    /** The Halcyon Drift has her place long before she is built, and until then nothing in the land shows it: a build came down there, and she was built on top of it. */
+    @GameTest(template = "rewind_empty", batch = "builds_ship", timeoutTicks = 200)
+    public static void noBuildComesDownWhereTheShipWillLie(GameTestHelper h) {
+        clean(h);
+        ServerLevel world = com.jayptucker.heroesevolved.newworld.NewWorld.world(h.getLevel().getServer());
+        BlockPos ship = new BlockPos(-7000, 70, 7000), clear = ship.offset(68, 0, 400);
+        Runnable undo = com.jayptucker.heroesevolved.dungeon.SitingGameTests.given(h.getLevel().getServer(), ship);
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        try {
+            Stood s = stand(h.getLevel(), "houses/bungalow_pine", plot());
+            there(p, new Stood(world, ship.offset(68, 0, 800), ship.offset(68, 0, 800)));
+            BuildFalls.Fall f = BuildFalls.dropAt(p, s.copy(), Vec3.atBottomCenterOf(clear.offset(0, 0, 200)));
+            h.assertTrue(f.level == world && BuildFalls.free(f, clear), "There is room for it, well clear of her");
+            for (BlockPos at : new BlockPos[] {ship.offset(68, 0, 11), ship.offset(4, 0, 4), ship.offset(-10, 0, 11), ship.offset(68, 0, 30)})
+                h.assertTrue(!BuildFalls.free(f, at), "Not on her, nor right beside her: " + at.subtract(ship));
+        } finally {
+            undo.run();
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
 }
