@@ -32,6 +32,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
@@ -105,8 +106,7 @@ public final class Supper {
             if (show) everyone.getFirst().playNotifySound(sound, SoundSource.BLOCKS, Math.min(1, volume), pitch);
             else world.playSound(null, at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch);
         }
-        /** On the ground there, whatever it is: the street isn't in his drawing. */
-        Vec3 ground(Vec3 in) { Vec3 at = at(in), on = ClaireBack.standing(world, at); return on == null ? at : new Vec3(at.x, on.y, at.z); }
+        Vec3 ground(Vec3 in) { return Supper.ground(world, at(in)); }
     }
 
     // ------------------------------------------------------------------
@@ -347,6 +347,9 @@ public final class Supper {
         s.sound(at, SoundEvents.BELL_BLOCK, .9F, 1.75F - .09F * i);
         s.sound(at, i == CLOCKS - 1 ? SoundEvents.ANVIL_LAND : SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, .5F, .7F + .04F * i);
     }
+
+    /** {@code at}, on the ground there, whatever it is: the street isn't in his drawing. */
+    public static Vec3 ground(Level world, Vec3 at) { Vec3 on = ClaireBack.standing(world, at); return on == null ? at : new Vec3(at.x, on.y, at.z); }
 
     /** They are in the street, all of them, and she is. */
     private static void out(Scene s) {

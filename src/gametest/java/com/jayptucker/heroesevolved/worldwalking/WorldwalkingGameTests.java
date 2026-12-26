@@ -416,6 +416,23 @@ public final class WorldwalkingGameTests {
         });
     }
 
+    /** Their points stand as long as the power is theirs: gone to somebody else, nobody could pull them up again. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.marks", timeoutTicks = 60)
+    public static void waymarksGoWithThePower(GameTestHelper h) {
+        NewHero hero = hero(h, 20);
+        hero.finish(4, () -> {
+            var server = h.getLevel().getServer();
+            var abilities = com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES;
+            var own = hero.p.getData(abilities);
+            hero.ok(Waymarks.stand(server, hero.p.getUUID(), hero.p), "The bearer's stand");
+            hero.p.setData(abilities, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().replaceWithUnlockedPower(NewPowers.REDSHIFT));
+            hero.ok(!Waymarks.stand(server, hero.p.getUUID(), hero.p), "Not once they have another power");
+            hero.p.setData(abilities, own);
+            hero.ok(Waymarks.stand(server, hero.p.getUUID(), hero.p), "And again when it is back");
+            hero.ok(!Waymarks.stand(server, new java.util.UUID(0, 1), null), "Nor for somebody who isn't here and doesn't have it");
+        });
+    }
+
     // ---- Signatures
 
     /** The cage's edges turn back whoever tries to walk out, and then every seam slams. */

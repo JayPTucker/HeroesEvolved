@@ -585,7 +585,7 @@ The console's **New world (2.0)** row and `/heroesevolved newworld` ([admin-menu
 | Allow / Bar old powers | `newworld oldpowers allow\|bar` | Whether those who crossed may be given the old twenty (for testing) |
 | Undo selected's crossing | `newworld undo [player]` | Gives back the ender chest, everything the fall burned (its ash goes) and the power they left (if nobody holds it now), and puts them at the old world's spawn |
 | Dirt and blood on selected: on / off | `newworld grime [player]` | Covers them in the fall's dirt and blood as if they had just landed, or takes it off |
-| Cancel | `newworld land` | Every fall still in the sky strikes where it is |
+| Cancel | `newworld land` | Every fall still in the sky strikes at once, right below where it is, and they are put there |
 | | `newworld status` | Who has crossed, how, the power they left, where they came down |
 | | `newworld generation` | What `config/heroesevolved-new-world.toml` does: terrain, seed, and what its generation leaves out |
 

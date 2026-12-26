@@ -284,7 +284,6 @@ public final class Reckoning {
     /** Peter catches him, {@code t} ticks in on the cut's own clock: what is heard of it, and how Sylar holds himself. */
     private void caught(int t) {
         if (t == GripGeometry.SEIZE) {
-            // MUSIC HOOK (the user's own cue): Peter has him.
             sound(Who.PETER, SoundEvents.BREEZE_SHOOT, 1.6F, .5F);
             sound(Who.PETER, SoundEvents.ILLUSIONER_CAST_SPELL, 1.2F, .6F);
             HeroesEvolved.LOGGER.info("Peter catches Sylar and lifts him off his feet");
@@ -487,8 +486,7 @@ public final class Reckoning {
 
     /** He has hold of her; it tears her power out of her, then his out of him, and his strength with it; he loses her; he goes after her. */
     private void both(int h) {
-        // MUSIC HOOK (the user's own cue): h 0, he has her by the arm; HERS, her power goes; HIS, his; SLOW_FROM, the slow
-        // motion; SLIP, she is torn away; CRY, "NO!".
+        // h 0, he has her by the arm; HERS, her power goes; HIS, his; SLOW_FROM, the slow motion; SLIP, she is torn away; CRY, "NO!".
         if (h == ReckoningGeometry.LIFT) sound(Who.CLAIRE, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .6F);
         // (Nothing over the first sight of them.)
         if (h == 12) cry(Who.PETER, "got_you");

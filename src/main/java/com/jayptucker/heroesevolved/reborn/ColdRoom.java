@@ -691,6 +691,7 @@ public final class ColdRoom {
             Run run = Dungeons.run(Freighter.NAME);
             return run == null ? "the freighter isn't standing yet: go near her once" : scene != null || run.fight() != null || cold(run) ? "somebody is fighting in the ship, or the story is in that hold now" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return cell(Dungeons.run(Freighter.NAME), HERS); }
         @Override public void set(ServerPlayer p) {
             Run run = Dungeons.run(Freighter.NAME);
             if (run == null) return;

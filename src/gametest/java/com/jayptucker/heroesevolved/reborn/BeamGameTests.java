@@ -344,6 +344,9 @@ public final class BeamGameTests {
                 () -> {
                     h.assertTrue(Reborn.at(s.server, Beat.LOW) && s.left.getInventory().countItem(Items.BREAD) == 2, "Bread, once, and the story is where it was: " + Reborn.beat(s.server));
                     h.assertTrue(AwakeningService.dormantPower(s.left) != null, "It only stirred");
+                    h.assertTrue(!BarnNight.dawn(s.server), "He has been this morning");
+                    RebornAdmin.to(s.server, Beat.LOW);
+                    h.assertTrue(BarnNight.dawn(s.server), "And comes again if the console puts them back to it");
                     return true;
                 }));
     }

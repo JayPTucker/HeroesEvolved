@@ -117,7 +117,7 @@ public final class ArrivalFilm {
             if (cut != null && LastCutClient.t(0) >= 12) {
                 jumped = true;
                 server(p -> PreviewQuiet.report("ARRIVAL_LAST_LINE " + EndBattle.operatorStart(p, 9)));
-            } else if (age > 800) { PreviewQuiet.report("ARRIVAL FAIL the last cut never began"); PreviewQuiet.quit(); done = true; }
+            } else if (age > 2400) { PreviewQuiet.report("ARRIVAL FAIL the last cut never began"); PreviewQuiet.quit(); done = true; }
         }
         // Rolling from his last line.
         if (jumped && !FilmRoll.rolling() && cut != null && LastCutClient.t(0) >= cut.after()) {

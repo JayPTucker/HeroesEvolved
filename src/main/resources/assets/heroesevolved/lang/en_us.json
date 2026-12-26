@@ -1714,6 +1714,7 @@
   "gui.heroesevolved.machine.no_cell": "Needs a Corona Cell",
   "gui.heroesevolved.machine.cell_spent": "Cell spent",
   "gui.heroesevolved.machine.no_power": "Needs RF",
+  "gui.heroesevolved.machine.useless": "Does nothing here",
   "gui.heroesevolved.machine.energy": "%s / %s RF",
   "gui.heroesevolved.machine.energy_use": "%s RF a tick while working, %s Corona a job",
   "gui.heroesevolved.machine.piece_cost": "%s RF and %s Corona a piece",

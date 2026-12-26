@@ -56,6 +56,10 @@ public final class BeamGeometry {
         Vec3 at = all[i % all.length];
         return i < all.length ? at : at.add(i % 2 == 0 ? -.6 : .6, 0, -.7);
     }
+    /** Where the {@code i}th of everybody in it stands: the two hands first, or the one who has both of them ({@code alone}) between their places. */
+    public static Vec3 stands(int i, boolean alone) {
+        return i == 0 ? alone ? new Vec3(HANDS.x, LEFT.y, LEFT.z) : LEFT : i == 1 ? RIGHT : watcher(i - 2);
+    }
     /** Where Peter stands and leans, if he is there: by the kitchen's door. */
     public static final Vec3 PETER = new Vec3(12.4, 1, 21.6);
 

@@ -86,8 +86,10 @@ public final class FilmBodies {
         for (Player p : all) {
             if (p.isSpectator() || !p.isAlive()) continue;
             Held h = held(p);
-            if (t >= SETTLED && h.spot == null) h.spot = p.position();
-            if (p != own && t >= SETTLED) stand(h, reel.stands(p, t), reel.stands(p, t + 1));
+            if (h.spot == null) h.spot = reel.placed(p);
+            boolean known = h.spot != null;
+            if (t >= SETTLED && !known) h.spot = p.position();
+            if (p != own && (t >= SETTLED || known)) stand(h, reel.stands(p, t), reel.stands(p, t + 1));
             Vec3 to = reel.looks(p, t);
             if (to != null) look(h, to, reel.quick(p, t));
         }

@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.turning.NoonFight;
@@ -42,11 +43,15 @@ public final class RebornCheck {
         switch (step) {
             case 0 -> {
                 p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
-                line.accept(NewWorldAdmin.crossNow(p));
-                p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "heroesevolved newworld land");
+                // (Not crossNow: made in one tick, the land stopped the server for longer than a client waits.)
+                line.accept(NewWorldAdmin.cross(p));
                 next();
             }
-            case 1 -> { if (!Landfall.falling(p) && p.level() == NewWorld.world(p.server) && Reborn.on(p.server)) next(); }
+            case 1 -> {
+                if (!NewWorld.crossed(p)) return false;
+                if (ticks % 20 == 0 && Landfall.falling(p)) p.server.getCommands().performPrefixedCommand(p.server.createCommandSourceStack(), "heroesevolved newworld land");
+                if (!Landfall.falling(p) && p.level() == NewWorld.world(p.server) && Reborn.on(p.server)) next();
+            }
             case 2 -> {
                 p.setGameMode(GameType.SURVIVAL);
                 BladeWounds.over(p);
@@ -56,7 +61,7 @@ public final class RebornCheck {
                 line.accept(DungeonAdmin.go(p, Dungeons.ALL.getFirst()));
                 next();
             }
-            case 3 -> { if (Dungeons.run(Freighter.NAME) != null && ticks > 60) next(); }
+            case 3 -> { if (!LandFirst.waiting(p) && Dungeons.run(Freighter.NAME) != null && ticks > 60) next(); }
             case 4 -> {
                 Beat[] beats = Beat.values();
                 int i = (ticks - 1) / EACH;
@@ -68,11 +73,11 @@ public final class RebornCheck {
             case 5 -> {
                 String said = Cutscenes.play(p, List.of(FILMS.get(film)));
                 line.accept(said);
-                if (!said.startsWith("Showing")) { fail.accept(said); return true; }
+                if (!said.startsWith("Showing") && !LandFirst.waiting(p)) { fail.accept(said); return true; }
                 next();
             }
             case 6 -> {
-                if (Cutscenes.showing(p)) return false;
+                if (Cutscenes.showing(p) || LandFirst.waiting(p)) return false;
                 if (++film < FILMS.size()) { next(); step = 5; return false; }
                 line.accept("every film shown, home in " + p.level().dimension().location() + ", the story at " + Reborn.beat(p.server));
                 // The Director, in the yard: one player is no team, so the console lets them past.

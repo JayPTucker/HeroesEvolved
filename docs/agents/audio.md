@@ -91,6 +91,196 @@ rough; the shapes, keys, band balance and width are what to design to.
 - **Measure every render** with `py -3 -I tools/music/measure.py ours.ogg reference.flac --sheet out.png` and look at
   the sheet.
 
+### The session players (December 25, 2026): how the next track is played
+
+The user's verdict on the recorded tracks so far: "really poor quality". The user makes the music for **boss fights and
+the scene that saves Lily**; everything else is ours, made one song at a time and heard by the user before it goes in.
+It must sound "really similar to the Heroes soundtrack" (their two links: Peter's theme, fm7PQha9BPE, and "Nathan Says
+Goodbye to Peter"). The first is `what_the_sky_let_go.py` (the new world's first quiet, `newworld/Landfall`). **It has been
+in the mod since that day** (`client/sound/EndingMusic`, as they come round in the crater).
+
+What was wrong was how the samples were played, not the libraries. Measured in them: neighbouring notes up to 9 dB apart
+(`kit.py` evened an instrument on one note), a wine glass 58 cents sharp, side signal jumping from .1 to 8 times the
+middle from one note to the next, soft attacks 0.1 to 1.8 s late, soft layers hissing 35 dB under the note. So
+`tools/music/players.py` measures **every recording** and corrects its pitch, loudness, width and start before anyone
+plays it. Use it, not `kit.load`, for a new track: `Piano`, `Struck`, `Strings` (three desks a few cents apart, one bow
+over a line), `cloud` (a recorded section held still, for pads), `reverb`, `echoes`. A track is a script of note tables with
+one function per part; the parts play in parallel processes and `--only piano,air` replays some, so a change takes under a
+minute.
+
+- **Compare thirds of an octave with the reference, section by section,** not one centroid. Peter's theme is even from 40
+  to 500 Hz (10 to 15 dB under the total each), then falls about 5 dB an octave. Ours was 6 dB too loud at 800 to 1,000 Hz
+  and 5 too quiet under 160: the tune sat too high and the basses too low in the mix. Moving the whole piece down a minor
+  third, the first statement down an octave, and the basses up 4 dB fixed what equalizing would have hidden.
+- **Lonely means the pad leaves.** A pad 8 dB under a solo piano still fills every gap between its notes. It is 12 to 14
+  under now.
+- **A melody that starts under its accompaniment is lost.** The violins entered 4 dB below the broken chords; print every
+  part's loudness per section and put the tune on top in each.
+- **Check held chords against the lines over them** for semitones: a suspension resolving F to E in the cellos rubbed
+  against violas still holding the F.
+- **A limiter that always reports the same reduction is reporting itself:** `np.convolve(..., "same")` pads with zeros, so
+  the gain halved at both ends of the file. Pad with the edge value.
+
+**The wail.** The user's verdict on the first version (December 25, 2026): "really good", and "the one thing that was
+really missing was the vocals", the high wordless "Heeeea" that is "a signature in most Heroes music". So a track of ours
+that wants to sound like the series needs one, on a line of our own. `tools/music/voice.py` sings it: single periods of a
+real singer's held notes laid down again at our pitch and pace, never formants or an oscillator. The singers are VocalSet
+1.2 (zenodo.org/records/1442513, **CC BY 4.0**: Wilkins, Seetharaman, Wahl and Pardo, "VocalSet: A Singing Voice Dataset",
+2018), in `build/vocalset/FULL`, never committed. **A track that ships with this voice needs that credit in its sound
+folder's `credits.txt`.** Only the ee, eh and ah notes are there (straight, forte, soft and belted; 250 MB of the nine women, 320 MB
+of the eleven men, fetched out of the 2.1 GB archive by byte range).
+
+The verdict on the second version, sung by a soprano with vibrato and running notes: **"It should be a man's voice and closer
+to what you hear in the YouTube videos I sent."** What that voice does, measured in both videos:
+
+- **It is a man, in a man's range.** In "Nathan Says Goodbye to Peter" he calls on E4 and B4; in Peter's theme on B4 to D5.
+  Never write above D5 as sounded: higher than that, a man is heard as a woman.
+- **One gesture: slide up a step or a third in about 0.3 s, stand on the note 2 to 6 s, let go and glide down over 0.7 s
+  onto a lower note, and stay there.** Two or three notes to a call, 8 to 20 s apart. No running notes.
+- **He hardly shakes at all** (3 cents either way, no vibrato) and sinks 10 to 25 cents through a long note. `Voice(shake, drift, sag,
+  steady)` set that; a third number in a note is how long the slide into it takes. Ours shook by 17 cents before.
+- **The whole call comes back quieter about 2.5 s later** (the second video), in a very long hall (`P.echoes` on the voice's bus, three beats).
+- **Choose the singer by measuring, not by name.** On C5 the voice in Peter's theme has a hole of 20 dB at 1,500 Hz between two
+  strong humps (about 900 and 2,000): that is a bright "eh". Tenor `m3` comes within 6 dB of it on D5 and 5 dB of the other
+  video on E4 (`belted=.75`); basses and baritones carried that high, and the countertenor, are 7 to 16 dB off. Lower
+  and softer calls want some "ah" at the same time (`"ea"`, `"eaa"`).
+- **The cry is in how it opens, not in the pitch.** In the reference the first harmonic holds level for four seconds
+  while everything over 1.8 kHz rises about 25 dB. `call(opening=...)` does that: dark at first, widest just before he lets
+  go. With loudness alone driving it the rise was only 14 dB.
+- **Carry a hard note up, not a soft one:** high notes in the set are mostly quiet head voice, dull and flute-like, so
+  `Voice.pick` weighs how hard a note was sung over how near its pitch is.
+- **Stay off the ends of a recorded note:** the last periods before a singer lets go crackle, and each time the reader reached
+  one a burst of roughness stood in the spectrogram.
+- **Everyone else steps back while it calls** (`GIVE_WAY` in the song: 1 to 4 dB). Measure how far the voice's harmonics
+  stand over the rest from 400 to 6,000 Hz: -1 to +6 dB in Peter's theme, -5 to +8 here, and more only where he is all but alone.
+
+The verdict on the third version, sung by the man: **"I like that"** (December 25, 2026).
+
+**Then, heard in the whole ending: "I still think the vocals need to be a mans vocals and in this they sound more like whining
+after eating bad food than what it does in the youtube clips"** (December 25, 2026). So both videos were measured again, all of
+them this time (the first study had only 1:53 of the 6:14 of Peter's theme). These findings **replace the ones above where they differ**; the singer
+is Shenkar (L. Shankar), trained in Indian classical singing:
+
+- **Nothing slides slowly.** He swings up into the first note from about three semitones under it, a semitone past it and back (a quarter of a
+  second in all), stands on it 0.3 s, is up a step within 0.15 to 0.2 s, holds 2 to 2.5 s dead straight, and drops a step
+  in about 0.3 s. Ours climbed over 0.35 s and slid down for 0.8 to 1.3 s: that was the whine. `call(cry={})` sings his way (`Voice.cry`).
+  His other gesture is one note swelling from nothing over 2 s, held 5 to 7 s (C5, at 0:22 and 1:25 of Peter's theme).
+- **He sings through a quarter-second echo:** the same climb comes back at 40.89, 41.14, 41.39 and 41.63 s, and 57.80, 58.05, 58.30 and
+  58.56 s, hardly quieter each time. The echo 2.5 s later comes on top. That is what makes one man sound huge.
+- **A singer must have really sung the note.** Tenor `m3` never goes above F#4 in VocalSet, so he was carried up as much as eight
+  semitones to D5: the pitch of a cry with the effort of a mumble. Only `m9` (a countertenor: a man's trained high voice) sings C5 to F5 out loud. This
+  overrules "carry a hard note up" above. Pass `near=1.2` so `pick` cares about the pitch a take was sung at.
+- **Tone, harmonics 1 to 10 against the first, in dB:** his C5 is 0, -2, -19, -4, -16, -18, -20, -25, -29, -33; his B4 is 0, -4, -20, -13, -18, -20, -20, -26, -27, -28.
+  Ours was 6 to 24 dB short from the seventh up: a cry without ring is a moan. `m9` on "ea" with tenor `m11` on "eaa" 4.5 dB under him (his ring fills the dip at 3 kHz),
+  a 10 dB shelf at 3,200 Hz and a dip at 1,500 Hz come within 6 dB of it on every harmonic of C5, in the mix.
+- **How to see a voice in a full mix:** whiten the spectrum, then score each pitch by its harmonics from 900 to 6,000 Hz less the
+  gaps between them. The line, its slides and each echo of it stand out; an octave below shows as a ghost. A pitch crossed only on the way between two notes gives the
+  echo times to a hundredth of a second.
+- **Looked at and left:** ten solo aalaps on Freesound by `sankalp` (CC BY 4.0): the Carnatic singer holds nothing above G#4, the Hindustani one nothing above D#4.
+
+Two samples were sent on December 25, 2026, the same 49 s of the ending: high like the clips (`m9` and `m11`), and a fourth lower with three men (`m11`, `m3`,
+`m7`). The verdict: **"High was my favorite, lower was good, I feel like it can be mixed into high."** The first try gave the low men notes of their own; it was turned down (below).
+What stayed from it: `voice.sing` is how every track sings, a far call is the high man alone, the slow slides behind the calls are one swelling note each (`SWELLS`), and:
+
+- **Clicks and beating look alike** in the level per 10 ms (two lines a fourth apart ripple by 4 to 6 dB). Look at 9 to 16 kHz in 3 ms windows instead: a click stands
+  far over the 60 ms round it there, and these stay within 4 dB.
+
+All three tracks (`how_it_ends`, `the_landing`, `what_the_sky_let_go`) were sung again like this the same day, with no beat moved, and sent. The verdict: **"I dont really like the low parts in here, it doesn't mix that well."** Why, measured:
+
+- **The low men had a tune of their own:** parallel fourths and fifths under him, each with his own swing up, his own mouth and his own quarter-second echo, so a second line stood 5 to 7 dB
+  out of the mix beside his 9 to 12. On the island's last call their A rubbed against the B flat in the basses.
+- **The clip has nobody under him.** An octave below his held notes in Peter's theme there is nothing but the floor (3 to 6 dB, against 12 to 25 for his own harmonics). One man and his echo.
+- **What does blend is the same line an octave down:** the same pitch to the cent (the same seed), no swing of its own, faded in under the held note, only its first two harmonics
+  (two low-passes at 0.8 of his note) about 8 dB under him, in the middle, and no quarter-second echo. The second line is gone from the mix then (2 to 4 dB, what the music alone gives).
+
+Two samples of the same 49 s were sent on December 25, 2026: that ("one voice"), and the low men answering alone, never with him ("taking turns"). The verdict: **"I like new-voice-3-one-voice.mp3, but I still feel like we're missing the mark just
+by a bit. These vocals are just not there 100% compared to the notes"**, with a third example, "a good theme I want to stick around with": "Kirby Plaza" (Ry8XzXbZMxU, from 2:18). So the
+sound was right and the **notes** were wrong. All three cues were read again, each sung note against the chord under it:
+
+- **He aches, then comes home.** The note he holds is outside the chord; he falls a step from it into the chord, and stays there. "Kirby Plaza" at 2:25, over D: G (.95 s), A (.55), G (.25), F sharp
+  (over a second), which is 4 5 4 3, and the F sharp is the note the strings are holding. "Nathan Says Goodbye to Peter": B over F, down to A (raised 4 to 3). Peter's theme: C over E minor, down to B (6 to 5).
+  Often the chord changes just as he falls. Ours had it backwards: it held a chord note and fell off it, and five of version 3's six calls ended outside the chord.
+- **So write a call from the chord:** pick a chord note to end on, hold the note a step above it for 2 s and more, fall, and give the last note 1.2 to 2.3 s with a long fade. When the chord changes, the last note belongs to the
+  new one. Check each note against the chord **and** the tune over it (`tools/music/degrees.py`).
+- **The calls of a scene are one melody:** B, C, D, then down again in Peter's theme, minutes apart. Ours all went to the same D.
+- **His bends** (`Voice.cry`): he scoops in from two or three semitones under without passing the note (`swing=(2.6, .15)` where the first note is a long one), creeps up .3 before a jump (`lean`), lands .3 past it (`over`), and
+  gives a short top note one slow swing of a quarter tone (`wave`). A long note stays straight.
+- **The strings take his last note,** very quietly, and hold it on, never past the chord it belongs to.
+- **The harmony of "Kirby Plaza"** is a slow loop in A minor, about four seconds a chord: Am F C G Dm, Am F G, Am F G Em, ending on A major and then D; a string tune in long notes over it does the same thing, a leaning note on the
+  chord, then a step down. Its loop is anybody's; its tune is not ours to use.
+
+The sample written this way (the same 49 s, "ache then home", version 3's singers and low octave): **"I mean this is closer, yeah. I like where it is going"** (December 25, 2026). One more
+thing was measured then, his mouth through a call, and all 35 calls of the three tracks were written again and sent the same evening ("version 6"). Asked whether its vocals are right: **"Yes"** (December 25, 2026). So this is how he sings from here on; do not start again from the voice.
+
+- **His mouth opens all through the note he aches on** (the 4th harmonic comes up by 10 to 15 dB on the first in three seconds) **and stays open as he comes home,** only softer. Ours shut on the last note.
+- **What is left between our three men and him** was one smooth curve over eight held notes (3.8 dB off on average): a little less at 600 to 1,000 Hz, more at 1,800 to 2,100 and over 4,300. `voice.MOUTH` puts back 60% of it.
+
+**How to write a call now** (`voice.sing`): `(when it starts, [(note, seconds), ...], how hard, "near" or "far")`. A short note to step up from if he needs one (`PICKUP`), the note he aches on, what he falls through, home.
+Give `harmony` (the chords), so the strings know how long they may hold his last note. The octave under him, his bends, his mouth and his loudness come by themselves. Then `py -3 -I tools/music/degrees.py`: every call has to ache
+and come home, and no note may rub against the tune for over half a second. What worked best:
+
+- **Let the chord do it:** he holds a note that belongs, the chord moves under him, and now it aches; then he falls into it (time stopping in How It Ends: D over B flat, then over F, then C).
+- **Hand the note on:** where the piano is about to begin the tune, he ends on the tune's first note, as it begins (the strike, and bar 9 of the wake-up song).
+- **The same place, the same call:** the top of the tune is under the island's last call, CHAPTER ONE and the wake-up song's bar 31, and all three are D C B flat A.
+- **Not F over a chord whose violas have E,** if another home will do: a half step between home and the strings is no home.
+- **The landing's gains are pinned,** so when he sings something new there, work out the four in `FIXED` that are his (`voice`, `voice_far`, `answer`, `calling`): -19, -29.3 and -32 LUFS over their loudest ten seconds.
+
+**The whole ending** (`how_it_ends.py`, then `the_landing.py`; December 25, 2026; **in the mod**, as `how_it_ends.ogg`; the verdict on the
+second version: "I like that", and "pretty solid" once the crash was filled).
+The user asked for music "all the way to the landing and titlecard and endborn scene ... You don't have to have music
+playing the entire scene". The first version took that as leave to stop: it was cut dead in stopped time, as Sylar cracks, at Peter's
+"NO!", and from the struck sun to the end of the loading fall. The verdict: **"I like everything you made in the part-2 after like
+1:44 but everything before that is eh... the random stops and cut offs are bad. Especially with time stopping."** What they like is
+`the_landing.py` (the fall, the title, the Endborn king; its gains are pinned in `FIXED`, so it stays what they heard); everything before it was written
+again. Rules from it:
+
+- **Music under a scene never stops for an effect.** Where the scene goes quiet the music gets small and goes on: the drums and the low
+  end have gone by then, the held chord and one voice stay, and it swells back into the next bar. Fewer players, never none.
+- **What they liked was a tune over a steady bar with its chords moving; what they didn't was scoring blow by blow** (clusters,
+  tremors, a heartbeat, a reversed tape, each new thing starting at a cut). Write one tune through all of it, and let the scene's blows be downbeats of
+  its bars: `Bars(start, end, count)` measures the bars so that they are.
+- **Measure it as well as you can hear it:** no fall over 9 dB and no jump over 11 dB inside .4 s (levels over .25 s), and nothing under
+  -48 dB, anywhere before the end. The first version fell 44 to 58 dB in five places.
+- **Keep the held chords as one unbroken list** (`CHORDS`), with one long swell over them (`SWELL`). A note two chords share stays under one bow, and every
+  change is a crossfade. That alone makes a cut impossible.
+- **Put a new part beside the part they like, in thirds of an octave:** loud with loud and quiet with quiet are within about 2 dB from 40 Hz to 6 kHz now.
+- **Look for rubs before playing:** list each melody note that lies a half step from a note of the chord under it for over .8 s. A
+  major seventh on top is the sound of this music; the same half step inside one octave is a mistake.
+- **A climb must land.** The fall climbed for eight seconds and stopped dead at the strike; the user: "if we can fill in the gap from when the music stops
+  after the crash landing, then its pretty solid after that". It comes down on the chord it was climbing to now (`the_landing.strike`), no quieter than
+  the climb, and is within 5 dB of what was there before by the time the piano has the title's tune.
+- **To add to a recording they like, lay only the new notes over it,** through the same desk with the same pinned gains (`desk.Score` with a
+  part of its own): nothing else can change.
+- **A note that rings into a real silence** (there is one in the landing, after the king's order, and the user kept it) must not come back after it. `desk.Score.put` ends
+  it inside the silence, and `desk.Score.apart` gives each stretch its own echo and room.
+- **Read the beats off the film's own sound** (rises of 7 dB in 40 ms), not off pictures two seconds apart.
+- **The second reference's calls (l1-E6pZtW-4, 3:00 to 4:50), measured:** up a step, still for 2 s, down again; 12 to 25 s apart;
+  answered a fifth lower and farther off; glides several seconds long behind them; a chord that hardly moves under it, and 20 dB
+  of growing in a hundred seconds. The island going in is built that way.
+- **Kalimba notes under F4 are more thumb than note** (a click half as high as the note): play them an octave up.
+- **In the game it is one file that follows the films,** not a cue for each scene. `endgame/EndingScore` says where in the recording the film on the
+  screen is, every tick, from the film's own numbers (each part counted back from what it leads to, so that falls on its beat);
+  `client/sound/FilmScore` plays it there. Where the scene is somewhere else than what is heard (Peter or Claire isn't there, the island is small, a film was
+  skipped or brought in late, the server is slow), a second player begins there under the first and they cross over in 1.6 s, or it comes in hard
+  on a great beat. With both of them there and a server on time it plays straight through. **To put music on another film, copy this:** a place function, a list of its
+  great beats, one `FilmScore`.
+- **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
+  is at -20.8 dB over the last cut and the game's whole mix at -18.5 dB (RMS, both sliders full). Make the next scene's music as loud as this one.
+- **What waits for something of unknown length goes round in whole bars:** four bars (213.9 to 230.2 s) while the new world loads, two while a big End is
+  eaten. Both ends of a round are at the same place in the bar, on the same low note, at the same level.
+- **`FilmScore` can begin anywhere in a file** (LWJGL's `STBVorbis`; the game's own reader only starts at the beginning) **and reads 20 seconds
+  ahead,** so the game standing still while it changes worlds isn't heard. The game stops every sound as the player changes worlds:
+  `mixin/CrossingMusicMixin` stops everything but the music there while the ending plays.
+- **A changed recording needs `EndingScore`'s numbers changed with it,** and `tools/music/ship.py` to encode it (`--heard FILE.wav` ships
+  the very recording the user passed). `EndingScoreGameTests` plays it through every way the ending can go. To hear what the game plays without a sound on the
+  user's PC: the live runs below write it to a file, and `uitest/MusicLog` says where the music should be and is.
+- **To judge it with the picture:** the talk was filmed with `ending-film.init.gradle` (`-Pfrom=1000 -Pto=2560`: 78 seconds of film in nine minutes), the
+  rest with `arrival-film.init.gradle` (it gave up before the longer ending was over; it waits two minutes for the last cut now).
+  Live runs came out silent but for their last ten seconds (`-Plive=true -Psound=true -Pwave=`): voice chat's client opens a
+  speaker as a player joins, singleplayer and its own server switched off included: the same file again, with its silence written over the game's sound from
+  the start. `uitest/MusicLog` closes that speaker in a run with `-Pwave`. What was there before they joined is lost, and the file's header
+  counts only the voice chat's: read the samples after `data` yourself. One file sent to the project's folder must be under 20 MiB: two passes at a fixed rate, in two parts.
+
 ### Reusable patterns from the first recorded track
 
 - **Even levels on a sample's loudest stretch, not its start.** The bowed glass and vibraphone swell in slowly, so
@@ -325,9 +515,9 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
 - **The End's two fights play the user's own tracks** (December 22, 2026). The Dragon has `end-dragon-fight.flac` as
   `sounds/music/end_dragon_fight.ogg`; Sylar has the way back's `sylar_wayback_fight`. `client/sound/EndBattleMusic` loops one for
   the whole of each fight and fades between them; the synthesized arrangements for each phase no longer play. Still
-  synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`), the one at Sylar's
-  death (`end_last_light`) and the record. `MUSIC HOOK` in the code marks where a cue is wanted; the reveal, the black
-  hole and the titles have none.
+  synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`) and the record. `MUSIC HOOK` in
+  the code marks where a cue is wanted; the reveal has none. From Sylar's last hit to the crater it is ours ("The whole ending" above);
+  `end_last_light` only plays when his death has no film.
 
 ## Reusable patterns from Sylar's theme
 

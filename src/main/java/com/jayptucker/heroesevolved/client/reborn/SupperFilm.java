@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
+import com.jayptucker.heroesevolved.reborn.Supper;
 import com.jayptucker.heroesevolved.town.PictureHouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -46,6 +47,13 @@ public final class SupperFilm {
         @Override public void sound(int at) {}
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return lab == null ? null : at(t < STREET ? HIS.add(0, 1.5, 0) : t < clock(CLOCKS - 2) ? DOOR.add(0, .6, 0) : DOOR.add(0, 9, 8)); }
+        @Override public @Nullable Vec3 placed(Player who) { int i = one(who); return i < 0 ? null : at(player(i)); }
+        // (In the dark they are put in the street.)
+        @Override public @Nullable Vec3 stands(Player who, int t) {
+            int i = one(who);
+            return t < STREET || i < 0 ? FilmBodies.spot(who) : Supper.ground(where, at(street(i)));
+        }
+        private int one(Player who) { return told == null || lab == null ? -1 : told.people().indexOf(who.getId()); }
     };
 
     private SupperFilm() {}

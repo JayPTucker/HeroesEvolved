@@ -21,6 +21,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public record LandfallPayload(int who, int stage, Vec3 at, int throne) implements CustomPacketPayload {
     public static final int FALLING = 0, STRUCK = 1, DONE = 2, TITLED = 3, TITLE = 4, LOADING = 5, THRONE = 6;
+    /** {@code throne} of a {@link #DONE} that ends a showing: they are back where they were, and nothing of it goes on. */
+    public static final int WAS_SHOWN = 1;
     public static final Type<LandfallPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "landfall"));
     public static final StreamCodec<RegistryFriendlyByteBuf, LandfallPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, LandfallPayload::who, ByteBufCodecs.VAR_INT, LandfallPayload::stage,

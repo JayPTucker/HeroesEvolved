@@ -34,7 +34,7 @@ public abstract class MachineMenu extends AbstractContainerMenu {
 
     /** Its battery, 0 to 1000. */
     public abstract int energy();
-    /** Why it stands idle ("no_cell", "cell_spent", "no_power"), or null. */
+    /** Why it stands idle ("no_cell", "cell_spent", "no_power", "useless": the Formula in the new world), or null. */
     public abstract String waiting();
     /** The seated cell's charge, 0 to {@link CoronaCellItem#MAX}. */
     public final int cell() { return CoronaCellItem.charge(cellSlot().getItem()); }

@@ -26,6 +26,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -251,9 +252,9 @@ public final class ClaireBack {
         return standing(world, p.position());
     }
     /** Room for a person on the ground within a step or two of {@code at}, up or down; null if there is none. */
-    static @Nullable Vec3 standing(ServerLevel world, Vec3 at) {
+    static @Nullable Vec3 standing(Level world, Vec3 at) {
         int x = Mth.floor(at.x), z = Mth.floor(at.z), y0 = Mth.floor(at.y + .01);
-        if (!VillageTickets.there(world, x >> 4, z >> 4)) return null;
+        if (world instanceof ServerLevel server ? !VillageTickets.there(server, x >> 4, z >> 4) : !world.hasChunk(x >> 4, z >> 4)) return null;
         for (int dy : new int[] {0, 1, -1, -2}) {
             BlockPos b = new BlockPos(x, y0 + dy, z), under = b.below();
             var floor = world.getBlockState(under).getCollisionShape(world, under);

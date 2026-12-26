@@ -51,7 +51,7 @@ import static com.jayptucker.heroesevolved.endgame.LastCutGeometry.*;
  * own fight against the inrush, whoever tried swept in first, and then the rest; then, from inside, the island going in
  * piece by piece until nothing is left. You are held still and the game's screen is hidden; it can't be skipped. Every
  * shot is placed from the server's numbers ({@link LastCutGeometry}, {@link HoleGeometry}, the eating's schedule), so it
- * finds what the server does when it does it. No music: MUSIC HOOKs are on the server's beats.
+ * finds what the server does when it does it. Its music keeps to the same clock (endgame/EndingScore, client/sound/EndingMusic).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class LastCutFilm {
@@ -105,6 +105,11 @@ public final class LastCutFilm {
     }
 
     private static @Nullable Wind blowing;
+
+    /** How many ticks of the island there are still to see go, or -1 until it is known how long it takes (the music: endgame/EndingScore). */
+    public static float left() {
+        return heldAt < 0 || endAt < 0 || HoleEatClient.start() < 0 || HoleEatClient.length() <= 0 ? -1 : Math.max(0, -com.jayptucker.heroesevolved.client.FilmClock.since(endAt, 0));
+    }
 
     static void stop() {
         Minecraft mc = Minecraft.getInstance();
