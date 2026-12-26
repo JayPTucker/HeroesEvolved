@@ -15,6 +15,7 @@ import com.jayptucker.heroesevolved.ore.Sunglass;
 import com.jayptucker.heroesevolved.ore.Unlit;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Deed;
+import com.jayptucker.heroesevolved.reborn.Hammering;
 import com.jayptucker.heroesevolved.reborn.RadioCalls;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -50,7 +51,8 @@ import java.util.List;
  *   <li><b>The first visit</b> always comes: the night of the day the first new power wakes in anybody, or the next dry one. The First
  *   feels it ({@link Felt}), and Tomas ({@link Tomas}) comes just before them. In the town's story that is the first night at the
  *   barn, once Peter has gone. If nothing wakes, it is about the second night anybody is there.</li>
- *   <li><b>Rain</b> keeps them away: water burns them. So does a town: its lamps and its police.</li>
+ *   <li><b>Rain</b> keeps them away: water burns them. So does a town: its lamps and its police. And for three nights of Chapter Two
+ *   there is something under the lab they won't come near at all ({@link Hammering#quiet}).</li>
  *   <li><b>Three pieces of fallen light</b> carried in one group bring them on any dry night: the pods run on it.</li>
  * </ul>
  * One decision is made for the whole world as each night falls and kept with the save, so leaving and coming back changes
@@ -180,7 +182,8 @@ public final class Nights {
         NightsData data = NightsData.get(world.getServer());
         long day = Days.today(world), now = world.getGameTime();
         if (data.day != day) decide(world, data, day);
-        if (hour >= LAST || world.isRaining() || !WorldEvent.NIGHTS.on(world) || now < tryAt) return;
+        // (Nor anywhere at all while there is somebody in this land they know.)
+        if (hour >= LAST || world.isRaining() || !WorldEvent.NIGHTS.on(world) || Hammering.quiet(world.getServer()) || now < tryAt) return;
         boolean first = first(data, day);
         List<List<ServerPlayer>> groups = groups(world);
         for (List<ServerPlayer> group : groups) {
@@ -292,7 +295,7 @@ public final class Nights {
         if (of(p) != null) return "outside";
         if (Tomas.waitsFor(p)) return "somebody";
         int hour = hour(world);
-        if (!dark(hour) || hour >= LAST || world.isRaining() || !WorldEvent.NIGHTS.on(world) || !fair(p)) return null;
+        if (!dark(hour) || hour >= LAST || world.isRaining() || !WorldEvent.NIGHTS.on(world) || Hammering.quiet(world.getServer()) || !fair(p)) return null;
         NightsData data = NightsData.get(world.getServer());
         long day = Days.today(world);
         if (data.day != day) decide(world, data, day);

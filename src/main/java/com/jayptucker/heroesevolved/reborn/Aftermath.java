@@ -70,8 +70,10 @@ public final class Aftermath {
         return true;
     }
 
-    /** Whether he is out looking for her: nobody is under the white dome. */
-    public static boolean away(MinecraftServer server) { return Reborn.from(server, Beat.AFTER); }
+    /** Whether he is out looking for her: nobody is under the white dome, and there is a note on his door. */
+    public static boolean away(MinecraftServer server) { return Reborn.from(server, Beat.AFTER) && Reborn.beat(server).before(Beat.HOME); }
+    /** Whether nobody can find him in: he is out, or has bolted his door on everybody ({@link Hammering}) and then isn't there any more. */
+    public static boolean gone(MinecraftServer server) { return away(server) || Reborn.from(server, Beat.QUIET); }
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
@@ -80,16 +82,21 @@ public final class Aftermath {
         ServerLevel world = NewWorld.world(server);
         Observatory.Dome dome = world == null ? null : Observatory.in(FirstTown.plan(world));
         if (dome == null) return;
-        boolean away = away(server);
-        if (!away && !RebornData.get(server).flag(NOTED) && !RebornData.get(server).flag(DARK)) return;
+        boolean away = away(server), dark = gone(server) || Supper.dark();
+        if (!dark && !RebornData.get(server).flag(NOTED) && !RebornData.get(server).flag(DARK)) return;
         BlockPos note = cell(dome, NOTE);
         if (VillageTickets.there(world, dome.cell(0, 0, 0), dome.cell(20, 0, 32))) {
             note(world, dome, away);
-            dark(world, dome, away);
+            dark(world, dome, dark);
         }
         if (!away) return;
         if (Reborn.at(server, Beat.AFTER) && world.hasChunkAt(note)) for (ServerPlayer p : world.players()) if (reads(world, p, note)) { read(server, world, note); break; }
         hiss(server, world);
+    }
+    /** His lamps go out this very tick, while somebody is looking ({@link Supper}). */
+    static void now(ServerLevel world) {
+        Observatory.Dome dome = Observatory.in(FirstTown.plan(world));
+        if (dome != null && VillageTickets.there(world, dome.cell(0, 0, 0), dome.cell(20, 0, 32))) dark(world, dome, true);
     }
     private static BlockPos cell(Observatory.Dome dome, int[] at) { return dome.cell(at[0], at[1], at[2]); }
 
@@ -160,7 +167,7 @@ public final class Aftermath {
         return lamps;
     }
     /** {@code lamp} gone out. Where a lantern hung there is just light enough that nothing comes to live there. */
-    static BlockState out(BlockState lamp) {
+    public static BlockState out(BlockState lamp) {
         return lamp.getBlock() instanceof LanternBlock ? Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 3) : NoonTower.dim(lamp);
     }
     private static void dark(ServerLevel world, Observatory.Dome dome, boolean now) {

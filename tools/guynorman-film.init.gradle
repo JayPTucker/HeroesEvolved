@@ -1,0 +1,30 @@
+// Guynorman's fight as four players fight it, in the yard of a real Noonday, filmed in one go (uitest/GuynormanFilm, FilmRoll): build/guynorman-film/film/.
+// -Ponly=comes,twice,back,sweep,yard,rods,split,bigger,still,blade,down: only those scenes. -Pfps, -Psize; -Plive=true -Psound=true -Pwave=<file>: its sound.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('guynormanFilm') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/guynorman-film${project.findProperty('tag') ?: ''}")   // -Ptag=<x>: a folder of its own, so two can run side by side
+                        def size = (project.findProperty('size') ?: '1280x800').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.guyfilm', 'true')
+                        ['only', 'time'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.guyfilm.' + it, project.property(it)) }
+                        ['distance', 'fps', 'every', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('guynormanFilmClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -128,6 +128,8 @@ public final class Objectives {
             // Chapter Two.
             told(Deed.CRASH, "minecraft:campfire", 200, r("ender_pearl", 8), r("golden_apple", 2)),
             told(Deed.BELL, "minecraft:string", 120, r("emerald", 16), r("cake", 1)),
+            told(Deed.SUPPER, "minecraft:mushroom_stew", 80, r("cooked_beef", 12), r("candle", 4)),
+            told(Deed.BELOW, "minecraft:ladder", 150, r("clock", 1), r("golden_apple", 2)),
             // Growing into the gift.
             new Objective(AWAKEN, Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
                     Objectives::awake),

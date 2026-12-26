@@ -93,6 +93,7 @@ never changed: dying anywhere else costs what it always does on your server. Wit
 | The *Halcyon Drift* | On her and round her, from the tracker until the story is past her. Inside her always counts, and so does the inside of any dungeon |
 | Noonday | In its yard, its tower and the hall under it, from the tracker's second call to the end of the run |
 | The crash site | Round the crater, from the moment they turn round until the last of them is down |
+| Guynorman's | At his table while you tell him, and in his house or under it once his door stands open |
 | Turning the flare | At a relay station whose mast you are turning and with its guards after you; in Noonday's yard once all three are turned; and in any fight with the Director |
 
 The way there isn't part of a mission.
@@ -219,8 +220,11 @@ ridge. This much of it is built:
 | **The ones who are there already** | A few of the tall ones stand round a crater and listen to a tree. They haven't noticed you. More come out of the seam in the crater for as long as it stands open, so shut it: anything that hurts, hurts it |
 | **Who's behind the tree** | Go and see |
 | **The way back** | If your Worldwalker knows what Hiro's hilt opens, turn it out there. If not, walk: the tracker shows the way to Peter's door |
+| **Supper at Guynorman's** | Claire's hand wants stitches, and he is the only one in town who can do it. She walks with you. He has laid the table, and he wants to know where Lily is. If one of you has her yellow scarf you can give it to him |
+| **Three quiet nights** | His doors are bolted and he hammers from dusk to dawn. Nobody gets in. The tall ones don't come either. Peter is on his bench at dusk, and it's worth sitting down there on the third evening. Sleeping through the nights is fine |
+| **His door is open** | On the third morning it's quiet. Go in, and down. Walk up to a thing and look at it to read it. Have a radio on you: Peter is listening |
 
-It takes **Worldwalking**. Without them nobody gets near the crater, and the ones who are there don't stir.
+The crash site takes **Worldwalking**. Without them nobody gets near the crater, and the ones who are there don't stir. What happens at Guynorman's takes nobody's power.
 
 ### Quests that take a team
 

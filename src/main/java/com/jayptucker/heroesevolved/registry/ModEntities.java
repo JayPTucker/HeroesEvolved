@@ -205,6 +205,16 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.turning.NoonMirror::new, MobCategory.MISC)
                     .sized(1.8F, 3.2F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(4).build(id.toString()));
 
+    /** Guynorman as the arm has him, and whatever of his can be struck by itself (guynorman/GuyFight). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.guynorman.GuyEntity>> GUYNORMAN =
+            ENTITY_TYPES.register("guynorman", id -> EntityType.Builder.<com.jayptucker.heroesevolved.guynorman.GuyEntity>of(
+                    com.jayptucker.heroesevolved.guynorman.GuyEntity::new, MobCategory.MISC)
+                    .sized(2.8F, 5.2F).eyeHeight(4.3F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(1).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.guynorman.GuyPiece>> GUYNORMAN_PIECE =
+            ENTITY_TYPES.register("guynorman_piece", id -> EntityType.Builder.<com.jayptucker.heroesevolved.guynorman.GuyPiece>of(
+                    com.jayptucker.heroesevolved.guynorman.GuyPiece::new, MobCategory.MISC)
+                    .sized(1.7F, 1.9F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(1).build(id.toString()));
+
     /** The Bureau of Meridian Survey's guards at Noonday, in the new world (outpost/MeridianGuard). Saved; summonable. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.outpost.MeridianGuard>> MERIDIAN_GUARD =
             ENTITY_TYPES.register("meridian_guard", id -> EntityType.Builder.<com.jayptucker.heroesevolved.outpost.MeridianGuard>of(
@@ -273,6 +283,8 @@ public final class ModEntities {
         event.put(POLICE_OFFICER.get(), com.jayptucker.heroesevolved.town.PoliceOfficerEntity.createAttributes().build());
         event.put(DIRECTOR.get(), com.jayptucker.heroesevolved.turning.DirectorEntity.createAttributes().build());
         event.put(NOON_MIRROR.get(), com.jayptucker.heroesevolved.turning.NoonMirror.createAttributes().build());
+        event.put(GUYNORMAN.get(), com.jayptucker.heroesevolved.guynorman.GuyEntity.createAttributes().build());
+        event.put(GUYNORMAN_PIECE.get(), com.jayptucker.heroesevolved.guynorman.GuyPiece.createAttributes().build());
         event.put(MERIDIAN_GUARD.get(), com.jayptucker.heroesevolved.outpost.MeridianGuard.createAttributes().build());
         event.put(COMPANION.get(), com.jayptucker.heroesevolved.story.companion.CompanionEntity.createAttributes().build());
         event.put(SHAPE_DECOY.get(), com.jayptucker.heroesevolved.shapeshift.ShapeDecoy.createAttributes().build());

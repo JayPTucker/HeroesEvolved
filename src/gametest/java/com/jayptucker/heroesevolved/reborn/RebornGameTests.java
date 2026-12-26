@@ -49,7 +49,7 @@ public final class RebornGameTests {
         for (Beat b : Beat.values()) {
             h.assertTrue(Beat.byId(b.id()) == b, b + " is saved by its name");
             h.assertTrue(b == Beat.TOWN || !b.lead.isBlank() && b.lead.length() <= 260, b + "'s lead fits beside what the Journal says of a power: " + b.lead.length());
-            h.assertTrue(b.track.length() <= 60 && b.track.isEmpty() == (b == Beat.DONE || b == Beat.HOME), b + "'s tracker line: " + b.track);
+            h.assertTrue(b.track.length() <= 60 && b.track.isEmpty() == (b == Beat.DONE || b == Beat.PLAN), b + "'s tracker line: " + b.track);
         }
         List<String> tales = FirstTownTestSupport.tales();
         h.assertTrue(tales.size() >= 14 && new HashSet<>(tales).size() == tales.size(), "Something different from each of them");

@@ -263,6 +263,62 @@ def turning(g):
         g.line([(1.2, .18 + i * .07), (1.85 - (i * 37 % 5) * .07, .18 + i * .07)], GREY, .018)
 
 
+# Capitals as a hand scrawls them, in a box 1 wide and 1.5 high: each a list of strokes.
+SCRAWL = {
+    'A': [[(0, 1.5), (.5, 0), (1, 1.5)], [(.2, .95), (.85, .9)]], 'C': [[(.95, .25), (.6, 0), (.15, .25), (0, .8), (.2, 1.35), (.6, 1.5), (1, 1.25)]],
+    'D': [[(.05, 0), (.05, 1.5), (.65, 1.35), (1, .8), (.7, .15), (0, 0)]], 'E': [[(.9, 0), (0, .05), (.05, 1.5), (.95, 1.45)], [(.05, .75), (.7, .7)]], 'G': [[(.95, .25), (.55, 0), (.1, .3), (0, .9), (.3, 1.5), (.9, 1.35), (.95, .85), (.55, .85)]],
+    'H': [[(0, 0), (.05, 1.5)], [(.95, 0), (.9, 1.5)], [(.05, .8), (.92, .7)]], 'I': [[(.12, 0), (.1, 1.5)]], 'K': [[(.05, 0), (0, 1.5)], [(.95, 0), (.08, .85), (1, 1.5)]],
+    'L': [[(.1, 0), (.05, 1.48), (.95, 1.4)]], 'M': [[(0, 1.5), (.1, 0), (.5, .9), (.9, 0), (1, 1.5)]], 'N': [[(0, 1.5), (.05, 0), (.9, 1.5), (.95, 0)]],
+    'O': [[(.5, 0), (.1, .3), (0, .85), (.25, 1.4), (.65, 1.5), (1, 1), (.9, .35), (.5, 0)]], 'R': [[(.05, 1.5), (.05, 0), (.8, .1), (.85, .6), (.1, .8), (.95, 1.5)]],
+    'S': [[(.95, .2), (.5, 0), (.08, .3), (.3, .7), (.85, .9), (.9, 1.3), (.45, 1.5), (0, 1.25)]], 'T': [[(0, .05), (1, 0)], [(.5, 0), (.5, 1.5)]],
+    'W': [[(0, 0), (.25, 1.5), (.5, .6), (.75, 1.5), (1, 0)]], 'X': [[(0, 0), (.95, 1.5)], [(1, 0), (.05, 1.5)]], "'": [[(.4, -.05), (.3, .4)]],
+}
+
+
+def scrawl(g, text, x, y, size, color, width, gap=1.42, drop=0.):
+    """`text` in big letters from (x, y), each a little off the line, and the line itself going down by `drop` a letter."""
+    along = 0
+    for i, letter in enumerate(text):
+        dx, dy, big = g.rng.gauss(0, .05) * size, g.rng.gauss(0, .07) * size + drop * i, size * g.rng.uniform(.92, 1.1)
+        for stroke in SCRAWL.get(letter, ()):
+            g.line([(x + along * size * gap + dx + px * big, y + dy + py * big) for px, py in stroke], color, width, .006, 2)
+        along += .55 if letter in " 'I" else 1
+
+
+def shield(g):
+    """What the two of them could do, worked out properly, in a tidy hand; and over the top of it all, much later, what he wants.
+    He can't draw hands: there is a gap between theirs."""
+    # The sun in the corner, and what comes off it.
+    g.blob(.12, .3, .52, .52, (238, 206, 112)); g.curve(.12, .3, .52, .52, -90, 100, INK, .022, 2)
+    for dy in (-.14, 0, .14):
+        g.line([(.7, .5 + dy), (1.05, .66 + dy), (1.3, .74 + dy), (1.52, .92 + dy)], RED, .03)
+    g.line([(1.42, .8), (1.54, .93), (1.36, .98)], RED, .03)
+    # The world, with a sea in it, and what goes round it: half of it blue and half of it gold.
+    g.blob(2.55, 1.62, .82, .82, (190, 208, 206)); g.curve(2.55, 1.62, .82, .82, 0, 360, INK, .028, 2)
+    for pts in ([(2.02, 1.2), (2.3, 1.08), (2.52, 1.3), (2.36, 1.56), (2.12, 1.5), (2.02, 1.2)], [(2.62, 1.62), (2.96, 1.5), (3.1, 1.8), (2.84, 2.12), (2.66, 1.92), (2.62, 1.62)]):
+        g.hatch(pts, GREEN, .05, .022); g.line(pts, GREY, .016)
+    g.curve(2.55, 1.62, 1.1, 1.1, 92, 268, BLUE, .05, 2); g.curve(2.55, 1.62, 1.1, 1.1, -88, 88, GOLD, .05, 2)
+    for a in range(100, 268, 24):
+        x, y = 2.55 + math.cos(math.radians(a)), 1.62 + math.sin(math.radians(a))
+        g.line([(x - .1 * math.cos(math.radians(a)), y - .1 * math.sin(math.radians(a))), (x + .16 * math.cos(math.radians(a)), y + .16 * math.sin(math.radians(a)))], GREY, .012)
+    # The two of them on top of it, an arm each held up, and one each held out that doesn't get there.
+    for x, way, color in ((2.12, 1, BLUE), (2.98, -1, GOLD)):
+        g.curve(x, .5, .07, .08, 0, 360, INK, .024); g.line([(x, .58), (x, .84)], color, .045); g.line([(x - .07, 1.02), (x, .84), (x + .07, 1.02)], INK, .024)
+        g.line([(x, .64), (x - way * .14, .42), (x - way * .1, .26)], INK, .024); g.line([(x, .64), (x + way * .24, .7)], INK, .024)
+    # The sums, in rows down the side.
+    for i in range(9):
+        g.line([(.14, 1.12 + i * .13), (.14 + g.rng.uniform(.5, 1.02), 1.12 + i * .13)], GREY, .014, .02)
+    for i in range(4):
+        g.line([(3.5, .2 + i * .12), (3.5 + g.rng.uniform(.2, .4), .2 + i * .12)], GREY, .014, .02)
+    g.line([(2.36, .12), (2.76, .13)], GREY, .014, .02)
+    # And then this, with the side of a black crayon.
+    black = (34, 24, 28)
+    scrawl(g, "SIX O'CLOCK", .24, .9, .28, black, .075, 1.36, .012)
+    scrawl(g, "THAT'S ALL I WANT", .2, 1.56, .17, black, .05, 1.5, -.004)
+    scrawl(g, "SIX O'CLOCK", .46, 1.96, .24, black, .06, 1.42, .006)
+    scrawl(g, 'AND HER COMING IN', .26, 2.5, .16, black, .05, 1.5, .006)
+
+
 def figure(g, x, top, lean=0.):
     g.curve(x, top + .1, .08, .1, 0, 360, INK, .025); g.line([(x, top + .2), (x + lean, top + .5)], INK, .03)
     g.line([(x + lean, top + .5), (x + lean - .1, top + .8)], INK, .03); g.line([(x + lean, top + .5), (x + lean + .1, top + .8)], INK, .03)
@@ -341,6 +397,7 @@ SHEETS = {
     'claire_eyes': (2, 1, KRAFT, 'tape', claire_eyes, 'Before I Forget', 'Peter'),
     'guynorman_photograph': (1, 1, PAPER, 'frame', flowers, 'The Flower Stall', 'Guynorman'),
     'plan_masts': (3, 2, GRAPH, 'tape', masts, 'Three of Them', 'Guynorman'), 'plan_turning': (2, 2, GRAPH, 'tape', turning, 'How It Is Turned', 'Guynorman'),
+    'plan_shield': (4, 3, GRAPH, 'tape', shield, 'The Two Who Can Stop It', 'Guynorman'),
     'subject_fire': (1, 1, GRAPH, 'pin', subject_fire, 'Subject, Burning', 'Guynorman'), 'subject_flight': (1, 2, GRAPH, 'pin', subject_flight, 'Subject, Off the Ground', 'Guynorman'),
     'subject_bolt': (1, 1, GRAPH, 'pin', subject_bolt, 'Subject, Lit', 'Guynorman'), 'subject_blood': (1, 2, GRAPH, 'pin', subject_blood, 'Where Is It Kept?', 'Guynorman'),
 }

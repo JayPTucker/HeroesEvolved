@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.reborn.Aftermath;
 import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Hammering;
 import com.jayptucker.heroesevolved.reborn.KitchenTable;
 import com.jayptucker.heroesevolved.reborn.Radios;
 import com.jayptucker.heroesevolved.reborn.Reborn;
@@ -110,8 +111,8 @@ public final class Neighbour {
         TurningData data = TurningData.get(server);
         if (data.home == null) settle(world, data);
         if (data.home != null && data.town == null) named(world, data);
-        // The door at Noonday has shut, and he has gone out to look for her (Volume Two, Chapter One).
-        if (Aftermath.away(server) && !lent) { leave(); return; }
+        // The door at Noonday has shut, and he has gone out to look for her (Volume Two, Chapter One); or he has bolted his own (Chapter Two).
+        if (Aftermath.gone(server) && !lent) { leave(); return; }
         if (data.home != null) keep(world, data);
     }
 
@@ -225,6 +226,9 @@ public final class Neighbour {
         BlockPos at = dome.cell(10, 1, 10);
         if (Aftermath.away(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
             return "Guynorman, at the observatory. Only he isn't in. He went out after his girl with a lamp and no coat, and he hasn't come back.";
+        if (Aftermath.gone(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
+            return Hammering.quiet(level.getServer()) && !Hammering.open(level.getServer()) ? "Guynorman, at the observatory. Only I'd leave him be. He's bolted the door, and he hammers all night. The whole street's lying awake."
+                    : "Guynorman, at the observatory. The door's been standing open since it went quiet. Nobody's liked to go in.";
         if (missing(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
             return "Guynorman, at the observatory. The white dome. Go gently, will you? His girl's not come home.";
         if (at.closerThan(here.bell(), here.reach() + 24))
@@ -248,7 +252,7 @@ public final class Neighbour {
 
     public static void talk(ServerPlayer p, StoryActorEntity who) {
         if (Dialogue.of(p) != null) return;
-        if (lent) { waiting(p, who); return; }
+        if (lent || Reborn.at(p.server, Beat.HOME)) { waiting(p, who); return; }
         if (Dialogue.with(who) != null) { p.displayClientMessage(Component.literal(who.displayName() + " is talking to someone else."), true); return; }
         who.pose(Pose.IDLE);
         who.face(p.position());
@@ -265,6 +269,7 @@ public final class Neighbour {
         if (Dialogue.with(who) != null || CutsceneGuard.watching(p)) return;
         List<String> away = Reborn.missing(p.server);
         String names = Reborn.names(away);
+        if (Reborn.at(p.server, Beat.HOME)) { Shouts.talk(p.serverLevel(), who, "In, in, sit anywhere! I've done too much, I always do too much. Is that everybody?", 90); return; }
         Shouts.talk(p.serverLevel(), who, missing(p.server) ? away.isEmpty() ? "Sit down. Please. All of you. I can only say this once." : "Where's " + names + "? I need all of you. Please."
                 : away.isEmpty() ? "Sit, sit! I'll start when you're all sat down. I've counted the chairs." : "Where's " + names + "? There's a chair. I've counted the chairs.", 90);
     }

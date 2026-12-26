@@ -318,6 +318,8 @@ public final class Reborn {
         if (beat.from(Beat.FAR)) out.append(" She was on a wreck called the Halcyon Drift, and they were a minute too late.");
         if (beat.from(Beat.AFTER)) out.append(" They got her out at Noonday. She shut the reactor's door from the inside.");
         if (beat.from(Beat.CLAIRE)) out.append(" Then one more light came down, and it was Claire.");
+        if (beat.from(Beat.QUIET)) out.append(" They told Guynorman. He threw all of them out and bolted his door.");
+        if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
         return out.toString();
     }
 
@@ -366,6 +368,8 @@ public final class Reborn {
         // (He has been told: there is nowhere to send them until Guynorman calls.)
         if (beat == Beat.VISITED && (RebornData.get(server).flag(TOLD_PETER) || !OldPeter.here(server))) return new RebornLeadPayload("Be indoors after dark", Optional.empty(), beat.chapter());
         if (beat == Beat.SHOP && !OldPeter.here(server)) return new RebornLeadPayload("Go back into the town", Optional.ofNullable(place(world, Beat.Spot.LAB)), beat.chapter());
+        // (They are in his house: what he left is to be found by looking round, not by a distance.)
+        if (beat == Beat.DOWN && Underneath.in(p)) return new RebornLeadPayload(Underneath.track(server), Optional.empty(), beat.chapter());
         if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)), beat.chapter());
         if (line.isEmpty()) return new RebornLeadPayload("", Optional.empty(), beat.chapter());
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)), beat.chapter());

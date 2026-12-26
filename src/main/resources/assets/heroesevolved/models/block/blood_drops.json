@@ -1,0 +1,1 @@
+{"render_type":"minecraft:cutout","textures":{"blood":"heroesevolved:block/blood_drops","particle":"heroesevolved:block/blood_drops"},"elements":[{"from":[0,0.16,0],"to":[16,0.16,16],"shade":false,"faces":{"up":{"uv":[0,0,16,16],"texture":"#blood"}}}]}

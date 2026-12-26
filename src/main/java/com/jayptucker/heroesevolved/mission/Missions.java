@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.reborn.Listeners;
 import com.jayptucker.heroesevolved.reborn.NoonTower;
 import com.jayptucker.heroesevolved.reborn.Ship;
 import com.jayptucker.heroesevolved.reborn.Tour;
+import com.jayptucker.heroesevolved.reborn.Underneath;
 import com.jayptucker.heroesevolved.turning.Turning;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +32,8 @@ public final class Missions {
             new Mission("dungeon", Dungeons::in),
             new Mission("noonday", NoonTower::in),
             new Mission("flare", Turning::in),
-            new Mission("crash", Listeners::in));
+            new Mission("crash", Listeners::in),
+            new Mission("guynorman", Underneath::in));
 
     private Missions() {}
 

@@ -271,9 +271,18 @@ public final class AdminLayout {
                     line("bell", 13, "Claire and Peter", "She goes where they go, until she is in his shop: through the hilt's door, or on foot.", List.of(film(Cutscene.REUNION)), just("bell", "", "", RebornAdmin.ROW, 25)).at(
                             begins("With Claire, in the wood", "They are at the crash site, by day, and Claire is with them."),
                             stop("shop", "With Claire, at his door", "They are outside Peter's shop, by day, and Claire is with them.")),
-                    line("masts", 14, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
+                    line("supper", 14, "Supper at Guynorman's", "His lamp is lit again, and Claire's hand wants stitches. He asks where Lily is.", List.of(film(Cutscene.SUPPER)), just("supper", "", "", RebornAdmin.ROW, 26)).at(
+                            begins("With Claire, at his door", "They are outside the lab, by day, and Claire is with them."),
+                            stop("table", "Round his table", "They are in his kitchen with Claire, and he begins.")),
+                    line("quiet", 15, "Three quiet nights", "His door is bolted, and there is hammering under it from dusk to dawn. The Endborn stay away.", List.of(), just("quiet", "", "", RebornAdmin.ROW, 27)).at(
+                            begins("Thrown out", "They are outside his bolted door, at dusk on the first of the three nights."),
+                            stop("bench", "Peter's bench", "The third evening: they are by the bench outside Peter's shop, just before he sits down on it.")),
+                    line("below", 16, "Under his kitchen", "It has gone quiet, and his front door is open. What there is to find is read by looking at it, and Peter answers on the radio.", List.of(), just("below", "", "", RebornAdmin.ROW, 28)).at(
+                            begins("The open door", "They are outside the lab, by day, and his door is standing open."),
+                            stop("rooms", "The rooms under it", "They are at the foot of the ladder, with a radio each.")),
+                    line("masts", 17, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
                             begins("A mast", "They stand at the nearest relay mast, and Guynorman has his plan.")),
-                    line("flare", 15, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
+                    line("flare", 18, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
                             begins("The Director first", "At Noonday, by day, with the masts turned: the dome goes up, and the Director fights them."),
                             stop("push", "The push", "At Noonday, by day, past the Director: the flare is turned aside.")))));
 
@@ -309,6 +318,7 @@ public final class AdminLayout {
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
             new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
+                    row("fight_guynorman", "guynorman"),
                     just("fight_yard", "The Director, in the story", "In Chapter One he comes out by himself once those the quest needs stand in Noonday's yard. Go to line 9 of the story, then to Noonday. This puts him out of the way, and nobody is given his Glass.", RebornAdmin.ROW, 20),
                     just("fight_run", "The run up the tower", "The last fight of Chapter One, up Noonday's tower to the iron door. Go to it from line 11 of the story; this moves it on once they are there.", RebornAdmin.ROW, 21))),
             new Group("ENDBORN", List.of(just("endborn", "Endborn, one at a time", "One Endborn, set down near the selected player. A gifted one has a power somebody left behind when they fell.", "dungeon", 5, 6, 7))),
@@ -455,7 +465,7 @@ public final class AdminLayout {
             Map.entry("dragon", "Stop it and start the End over"), Map.entry("dragon_moves", "Stop it and start the End over"), Map.entry("inheritance", "Stop it and start the End over"), Map.entry("hole", ""),
             Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"), Map.entry("sylarunbound", "Let him go"),
             Map.entry("newworld", "End every fall"), Map.entry("builds", "Call off what is falling"), Map.entry(FirstTownAdmin.ROW, ""), Map.entry(NightsAdmin.ROW, "Send them all away"), Map.entry("dungeon", "Send everyone out"),
-            Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
+            Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("guynorman", ""), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
             Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
             Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"), Map.entry("circuits", "Let go of every line"), Map.entry("beats", "Shut every door, forget every beat"),
