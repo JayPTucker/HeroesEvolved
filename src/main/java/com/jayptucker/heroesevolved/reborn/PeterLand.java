@@ -55,15 +55,15 @@ final class PeterLand {
      * Everything that changes what he says. {@code came}: they have told him about the night the tall ones came. {@code woke}: he has seen
      * a new power wake. {@code lit}: old powers are about in monsters. {@code ship}: the story is past the ship; {@code free}: nothing drags
      * at the compasses. {@code wall}: they have come up against a wall of force and not torn it. {@code houses}: something they built has
-     * come down after them. {@code door}: somebody has learned what Hiro's hilt opens ({@link HiltLesson}). {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
+     * come down after them. {@code door}: somebody has learned what Hiro's hilt opens ({@link HiltLesson}). {@code home}: Claire is home, and they have told him how. {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
      */
-    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, Stage sun) {
+    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, boolean home, Stage sun) {
         static Know of(MinecraftServer server) {
             boolean story = Reborn.on(server);
             return new Know(RebornData.get(server).flag(Reborn.TOLD_PETER) || Reborn.from(server, Beat.CALL), !story || Reborn.from(server, Beat.GIRDERS),
                     !story || Reborn.from(server, Beat.TRACKER), Reborn.from(server, Beat.FAR), Dungeons.pull(server).isEmpty(),
                     QuestWalls.puzzling(server), Builds.get(server).all().stream().anyMatch(Builds.Build::fell),
-                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), FlareNews.stage(server));
+                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), Reborn.from(server, Beat.HOME), FlareNews.stage(server));
         }
         /** The sun has been struck, and nobody has mended it. */
         boolean struck() { return sun != Stage.QUIET && sun != Stage.TURNED; }
@@ -98,6 +98,7 @@ final class PeterLand {
             new Topic(About.OUT, "What comes down out of the sky?", ALWAYS, k -> {
                 List<String> says = new ArrayList<>(List.of("Things from home, one or two a year. A record. A saddle. Once a clock that was still going. I used to run out with a lamp every time. I always thought it'd be her.",
                         "What came down with you was different. Great lumps of pale stone, out past the fields. I know that stone. It's the End. Take a diamond pick with you: there's something shining in the middle of it."));
+                if (k.home) says.set(0, "Things from home, one or two a year. A record. A saddle. Once a clock that was still going. I ran out with a lamp every time. And the one time I stayed in and wound string, it was her.");
                 if (k.houses) says.add("And now it's houses. Forty-one years of saddles, and then somebody's whole front room goes over. If one of them's yours, go through the cupboards. Not everything burns.");
                 return says;
             }, held("end_stone")),
@@ -105,6 +106,9 @@ final class PeterLand {
                     "Thin as breath, and it hums? That's a wall of force. You can build one yourself, for a house. Somebody's put that one there on purpose, and nothing you throw at it will mark it. I don't care how hard you throw.",
                     "It's light, holding on to light. So I'd want light to pull it apart. Green and gold, the two of them stood together, and meaning it. Haven't you got one of each?"), held()),
 
+            new Topic(About.OUT, "What was that tear they came out of?", k -> k.home, k -> List.of(
+                    "A slit in the air, and the tall ones walking out of it, one after another? That's their door. I've sold doors for forty years, so take it from me: as long as it's open, you haven't seen the last of them.",
+                    "Shut it first, and see to whoever's left in the room after. Hit it with whatever's awake in you. A blade'll do it in the end, but you'll be there all night."), held()),
             new Topic(About.OUT, "Will anybody buy what I dig up?", ALWAYS, k -> List.of(
                     "Any town will, if it hasn't got it in its own ground. Ask at the garage. No two of them pay the same, so ask in the next one before you sell.",
                     "Don't look at me. I only sell. It's a flaw."), held()),

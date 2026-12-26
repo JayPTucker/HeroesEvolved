@@ -37,7 +37,8 @@ final class HoleArt {
                 c.lag += com.jayptucker.heroesevolved.client.hole.LastCutClient.lag(c.partial);
                 HoleWindArt.draw(c, a.origin());
                 // Its age since it began to tear: the server sends it again every second with that age in the seed.
-                hole(c, a.origin(), 1, a.seed() + t, c.camera(), a.seed() + t < HoleGeometry.OPEN_TICKS + 40);
+                // (No seam where Sylar went into himself: that is all there is to it.)
+                hole(c, a.origin(), 1, a.seed() + t, c.camera(), a.seed() + t < HoleGeometry.OPEN_TICKS + 40 && com.jayptucker.heroesevolved.client.hole.LastCutClient.cut() == null);
                 eaten(c, a.origin());
             }
             case END_HOLE_BIT -> bit(c, a, t);
@@ -77,6 +78,8 @@ final class HoleArt {
             }
         }
         if (open <= .01F) return;
+        // (Small as it is at first, it burns as bright as it ever will.)
+        float lit = clamp(open * 5, 0, 1);
         // The dark itself: a disc turned to whoever looks, so it is round from every side and covers what is behind it.
         if (c.solid()) c.disc(at, face, core, BLACK, 1, 1);
         float discIn = HoleGeometry.DISC_IN * size * open, discOut = HoleGeometry.DISC_OUT * size * open;
@@ -84,12 +87,12 @@ final class HoleArt {
         Vec3 axis = new Vec3(Math.sin(.32) * Math.cos(time * .002), Math.cos(.32), Math.sin(.32) * Math.sin(time * .002)).normalize();
         if (c.soft()) {
             // A faint dark halo round the shadow: light bent away.
-            c.ring(at, face, core * 1.35F, core * .5F, 0, TWO_PI, BLACK, .55F * open);
+            c.ring(at, face, core * 1.35F, core * .5F, 0, TWO_PI, BLACK, .55F * lit);
         }
         if (!c.glow()) return;
         // The photon ring: a hair of white just outside the dark.
-        c.ring(at, face, core * 1.04F, .07F * size + core * .025F, 0, TWO_PI, WHITE, .95F * open);
-        c.ring(at, face, core * 1.12F, core * .08F, 0, TWO_PI, HOT, .45F * open);
+        c.ring(at, face, core * 1.04F, .07F * size + core * .025F, 0, TWO_PI, WHITE, .95F * lit);
+        c.ring(at, face, core * 1.12F, core * .08F, 0, TWO_PI, HOT, .45F * lit);
         // The disc: hot white inside, gold, orange, a violet rim; streaks turning round it, brighter on the side coming
         // toward you.
         int bands = 7;
@@ -97,7 +100,7 @@ final class HoleArt {
             float u = (b + .5F) / bands, r = lerp(u, discIn, discOut), w = (discOut - discIn) / bands * .9F;
             float[] col = u < .2F ? Canvas.mix(WHITE, HOT, u / .2F) : u < .5F ? Canvas.mix(HOT, GOLD, (u - .2F) / .3F)
                     : u < .8F ? Canvas.mix(GOLD, ORANGE, (u - .5F) / .3F) : Canvas.mix(ORANGE, VIOLET, (u - .8F) / .2F);
-            float alpha = (.85F - .55F * u) * open;
+            float alpha = (.85F - .55F * u) * lit;
             float spin = time * (.09F / (.4F + u));
             int streaks = 5 + b;
             for (int k = 0; k < streaks; k++) {
@@ -126,7 +129,7 @@ final class HoleArt {
                 arc[i] = at.add(basis[0].scale(Math.cos(ang) * lens)).add(basis[1].scale(Math.sin(ang) * lens * .92));
                 float edge = sin(k * PI);
                 width[i] = core * .32F * edge;
-                fade[i] = .6F * open * edge;
+                fade[i] = .6F * lit * edge;
             }
             c.ribbon(arc, width, HOT, fade);
         }
@@ -253,7 +256,8 @@ final class HoleArt {
         Vec3 face = c.camera().subtract(at).normalize();
         float core = (float) HoleGeometry.CORE * a.scale();
         float comfort = VisualComfort.reduceFlashing() ? .5F : 1;
-        c.ring(at, face, core * (1.05F + .6F * k), .25F * fade, 0, TWO_PI, WHITE, fade * comfort);
+        // (Not round Sylar: he is what it opens out of, and it is smaller than that yet.)
+        if (a.seed() != 1) c.ring(at, face, core * (1.05F + .6F * k), .25F * fade, 0, TWO_PI, WHITE, fade * comfort);
         c.ring(at, UP, core * (1.5F + HoleGeometry.DISC_OUT * k), .4F * fade, 0, TWO_PI, a.seed() == 1 ? VIOLET : GOLD, .7F * fade);
         // Who was taken: a streak from where they were into the dark.
         c.line(a.target(), at, .3F * fade, a.seed() == 1 ? VIOLET : PALE, 0, fade * .8F);

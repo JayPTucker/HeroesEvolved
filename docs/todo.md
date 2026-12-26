@@ -15,6 +15,9 @@ the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`
 
 ## 2.0
 
+**Volume Two, Chapter Two** is being built in the order in [volume-two-chapter-two.md](volume-two-chapter-two.md#build-order): the shop door and the crash site
+are in, and Guynorman's door is next.
+
 Planned on December 20, 2026: Sylar revealed as the Dragon, the black hole into a new world, ten new power sets, and
 stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
 
@@ -31,7 +34,7 @@ right? Their details are Claude's.
   the inrush that tears things from packs and sweeps everyone in, the black hole and the held players, no flare in the
   old world, and the admin controls ([the-living-seal.md](the-living-seal.md)). The
   version is 2.0. Still to do for it: the user's edits to Sylar's draft lines (`endgame.heroesevolved.reveal.*`,
-  `last_words.*`, `hole.line`; then run `EndBattleGameTests.hisLinesHaveTimeToBeRead`, which says when a longer line
+  `last_words.*`; then run `EndBattleGameTests.hisLinesHaveTimeToBeRead`, which says when a longer line
   needs its beat in `EndGeometry` moved), its music, and its CHANGELOG entry.
 - **2.0 has begun** (December 21, 2026): the hole leads into the new world (no *To be Continued...* screen), with its
   own Nether and End, the crossing (powers stripped, ender chest left behind), the fall and strike, new players falling

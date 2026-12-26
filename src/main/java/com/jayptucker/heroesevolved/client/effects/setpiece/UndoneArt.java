@@ -5,6 +5,8 @@ import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.client.hole.LastCutClient;
 import com.jayptucker.heroesevolved.client.hole.UndoneFilm;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.PartingGeometry;
+import com.jayptucker.heroesevolved.endgame.TriesGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Part;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Scene;
@@ -395,6 +397,7 @@ final class UndoneArt {
                 float fast = .28F + .5F * hash(852, i), along = positiveModulo(blown * fast + 17 * hash(851, i), 17) - 11, fade = smooth(-11, -7, along) * (1 - smooth(3, 6, along)) * on;
                 double wide = 7 * (hash(853, i) - .5) + .3 * Math.sin(blown * .1 + i), up = .15 + 3.2 * hash(854, i) + .2 * Math.sin(blown * .13 + 2 * i);
                 Vec3 at = rest.add(out.scale(along)).add(side.scale(wide)).add(0, up, 0);
+                fade *= clear(c, at);
                 if (i % 3 == 0) {
                     if (c.solid()) { float size = (.02F + .035F * hash(855, i)) * fade; c.box(at, size, size * .5F, size, blown * .2F + i, blown * .13F, i, CHIP, 1); }
                 } else if (c.glow()) {
@@ -408,6 +411,9 @@ final class UndoneArt {
         if (s > SEARS) flakes(c, rest, out, s);
     }
 
+    /** 0 for what is right before the lens, where a flake would fill the picture, to 1 a block and a half off. */
+    private static float clear(Canvas c, Vec3 at) { return smooth(.5F, 1.5F, (float) at.distanceTo(c.camera())); }
+
     /** What they wear going, a flake at a time, out of the holes burning in it ({@link SearedArmor}) and away behind them: lit as it leaves, then black. */
     private static void flakes(Canvas c, Vec3 rest, Vec3 out, float s) {
         Vec3 left = out.cross(SKY);
@@ -416,7 +422,8 @@ final class UndoneArt {
             if (age < 0 || life >= 1) continue;
             Vec3 on = on(rest, left, out, i, .9);
             Vec3 now = on.add(out.scale(age * (.02 + .045 * hash(873, i)))).add(0, .5 * life * hash(874, i) + .1 * Math.sin(life * 4 + i) * life, 0).add(left.scale((hash(875, i) - .5) * 1.1 * life));
-            float size = (.016F + .034F * hash(876, i) * hash(877, i)) * (1 - life * life);
+            // (None of it across the lens.)
+            float size = (.016F + .034F * hash(876, i) * hash(877, i)) * (1 - life * life) * clear(c, now);
             boolean lit = age < 8 + 16 * hash(878, i);
             if (c.solid()) c.box(now, size, size * .35F, size * (.6F + .8F * hash(879, i)), age * .16F + i, age * .11F, i * 1.7F, lit ? i % 4 == 0 ? HEAT : EMBER : BLACK, 1);
             else if (lit && c.glow()) c.glow(now, size * 3.4F, HEAT, .7F * (1 - age / 24));
@@ -431,10 +438,9 @@ final class UndoneArt {
         return rest.add(left.scale(hole.x + .3 * (hash(882, i) - .5))).add(0, tall * (hole.y + .3 * (hash(883, i) - .5)), 0).add(out.scale(hole.z));
     }
 
-    /** What the one who came back brought with them: a thread or two of smoke off what is left of their armour, and a spark now and then still coming out of it. */
-    private static void smoulders(Canvas c, Vec3 at, Vec3 out, float u) {
+    /** What the last of them has on them, and the one who came back with it (who is the same one): a thread or two of smoke off what is left of their armour, and a spark now and then still coming out of it. */
+    static void smoulders(Canvas c, Vec3 at, Vec3 out, float u, float shown) {
         Vec3 left = SKY.cross(out.reverse());
-        float shown = smooth(ARRIVES, ARRIVES + 8, u) * (1 - smooth(GOES, GOES + 14, u));
         if (shown <= 0) return;
         if (c.glow()) for (int i = 0; i < 4; i++) {
             Vec3 from = on(at, left, out, i == 3 ? 5 : i, 1);
@@ -449,7 +455,7 @@ final class UndoneArt {
             c.ribbon(way, wide, SOOT, a);
         }
         for (int i = 0; i < 9; i++) {
-            float span = 22 + 14 * hash(892, i), own = u - ARRIVES + span * hash(893, i), age = positiveModulo(own, span), life = age / span, size = .013F * (1 - life);
+            float span = 22 + 14 * hash(892, i), own = u - TriesGeometry.ALL + span * hash(893, i), age = positiveModulo(own, span), life = age / span, size = .013F * (1 - life);
             int id = 9 + i + 40 * (int) (own / span);
             Vec3 now = on(at, left, out, id, 1).add(left.scale(.35 * life * (hash(894, id) - .5))).add(0, .3 * life - .9 * life * life, 0);
             if (c.solid()) c.box(now, size, size, size, age * .2F, age * .1F, id, HEAT, 1);
@@ -507,18 +513,31 @@ final class UndoneArt {
                 c.spoke(floor, SKY, -k * TWO_PI * .42F, .5F, radius * .55F, .006F * radius, LastCutArt.GOLD, fade);
             }
         }
+        // Every other time they tried, in the middle of it.
+        TriesArt.draw(c, cut, u, comfort);
         // The cut they go by; and the one they come by.
         float leaves = u - LEAVES + 3;
         if (leaves >= 0 && leaves < 12) LastCutArt.seam(c, rest, leaves, comfort);
-        Vec3 out = behind(scene, him, cut.facing()), at = LastCutGeometry.front(him, out);
-        if (c.glow()) LastCutArt.seam(c, at, u - ARRIVES + 2, comfort);
-        if (u >= STABS - 2 && u < NEVER) blade(c, cut, him, out, u, comfort);
-        if (u >= ARRIVES && u < GOES + 14) smoulders(c, at, out, u);
-        if (u >= GOES && u < NEVER + 14) never(c, at, out, u, comfort);
+        Vec3 out = behind(scene, him, cut.facing());
+        if (c.glow()) LastCutArt.seam(c, LastCutGeometry.front(him, out), u - ARRIVES + 2, comfort);
+        if (u >= STABS - 2 && u < CLEAR) blade(c, cut, him.add(out.scale(PartingGeometry.step(u))), out, u, comfort);
     }
 
+    /** Whoever came back, for as long as they are here (LastCutArt draws it over the last cut's own): still smoking; and then going. */
+    static void later(Canvas c, LastCutPayload cut, float u, float comfort) {
+        Entity them = UndoneFilm.later();
+        float p = u - LEAD - cut.parts();
+        if (u < ARRIVES || p > PartingGeometry.NEVER + 14 || them == null && p < PartingGeometry.NEVER) return;
+        Vec3 at = them == null ? PartingGeometry.stands(cut.ground(), behind(cut.undone(), cut.ground(), cut.facing()), cut.facing(), side(cut), u, p) : them.getPosition(c.partial);
+        // Away from whoever they are turned to: the way the fire was on them.
+        Vec3 out = them instanceof net.minecraft.world.entity.LivingEntity body ? Vec3.directionFromRotation(0, body.getPreciseBodyRotation(c.partial)).reverse() : cut.facing().reverse();
+        smoulders(c, at, out, u, smooth(ARRIVES, ARRIVES + 8, u) * (1 - smooth(PartingGeometry.GOES, PartingGeometry.GOES + 14, p)));
+        if (p >= PartingGeometry.GOES) never(c, at, out, p, comfort);
+    }
+    private static Vec3 side(LastCutPayload cut) { return cut.company().cast() == com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.NONE ? SKY.cross(cut.facing()).normalize() : cut.company().to(); }
+
     /** A clock's face standing in the air at {@code at}, across {@code way}. */
-    private static void face(Canvas c, Vec3 at, Vec3 way, float r, float turned, float a) {
+    static void face(Canvas c, Vec3 at, Vec3 way, float r, float turned, float a) {
         if (!c.glow() || r < .05F || a <= .01F) return;
         c.ring(at, way, r, .05F, 0, TWO_PI, LastCutArt.GOLD, a);
         c.ring(at, way, r * .84F, .02F, 0, TWO_PI, LastCutArt.AMBER, .8F * a);
@@ -529,8 +548,7 @@ final class UndoneArt {
 
     /** Through him from behind: the last cut's own blade, on its places, from the other side. */
     private static void blade(Canvas c, LastCutPayload cut, Vec3 him, Vec3 out, float u, float comfort) {
-        float there = there(u);
-        if (there > .5F) LastCutArt.steel(c, cut, him, out, thrust(u));
+        LastCutArt.steel(c, cut, him, out, thrust(u));
         Vec3 along = LastCutGeometry.along(out), tip = LastCutGeometry.grip(him, out, thrust(u)).add(along.scale(LastCutGeometry.BLADE));
         float since = u - STABS;
         if (since >= -1 && since < 8) {
@@ -541,23 +559,21 @@ final class UndoneArt {
         InheritanceArt.chips(c, tip.subtract(along.scale(.35)), along.add(0, .3, 0), since, 18, 10, .3F, .07F, HIDE, 903);
     }
 
-    /** Nobody was ever there: they, and the sword, go to flakes of their own light, from the feet up, and there is nothing in the air to say so. */
-    private static void never(Canvas c, Vec3 at, Vec3 out, float u, float comfort) {
-        Entity them = UndoneFilm.later();
-        float x = u - GOES, on = 1 - smooth(NEVER, NEVER + 14, u);
-        if (them == null && u < NEVER) return;
+    /** Nobody was ever there: they, and the sword, go to flakes of their own light, from the feet up, and there is nothing in the air to say so ({@code p} into the parting). */
+    private static void never(Canvas c, Vec3 at, Vec3 out, float p, float comfort) {
+        float x = p - PartingGeometry.GOES, on = 1 - smooth(PartingGeometry.NEVER, PartingGeometry.NEVER + 14, p);
         Radiance.glow(c, at.add(0, 1.1, 0), 1.5F, LastCutArt.GOLD, .4F * smooth(0, 8, x) * on * comfort, .4F, .5F, .2F);
         if (!c.glow()) return;
         Vec3 side = SKY.cross(out);
         for (int i = 0; i < 130; i++) {
-            float h = 1.85F * hash(911, i), leaves = (NEVER - GOES) * (h / 1.85F * .75F + .2F * hash(912, i)), age = x - leaves;
+            float h = 1.85F * hash(911, i), leaves = (PartingGeometry.NEVER - PartingGeometry.GOES) * (h / 1.85F * .75F + .2F * hash(912, i)), age = x - leaves;
             if (age < 0 || age > 18) continue;
             float k = age / 18, wide = h > 1.4F ? .24F : h > .75F ? .42F : .2F, turn = hash(913, i) * TWO_PI;
             Vec3 from = at.add(side.scale((hash(914, i) - .5) * 2 * wide)).add(out.scale((hash(915, i) - .5) * .3)).add(0, h, 0);
-            Vec3 p = from.add(0, .5 * k + .5 * k * k, 0).add(side.scale(.3 * k * Math.sin(turn + 3 * k))).add(out.scale(.35 * k));
+            Vec3 now = from.add(0, .5 * k + .5 * k * k, 0).add(side.scale(.3 * k * Math.sin(turn + 3 * k))).add(out.scale(.35 * k));
             float size = (.03F + .05F * hash(916, i)) * (1 - k);
             Vec3 lies = new Vec3(Math.cos(turn + age * .2), .6, Math.sin(turn + age * .2)).normalize().scale(size);
-            c.ribbon(new Vec3[]{p.subtract(lies), p.add(lies)}, new float[]{size, size * .7F}, i % 3 == 0 ? LastCutArt.PALE : LastCutArt.GOLD, new float[]{1 - k, 1 - k});
+            c.ribbon(new Vec3[]{now.subtract(lies), now.add(lies)}, new float[]{size, size * .7F}, i % 3 == 0 ? LastCutArt.PALE : LastCutArt.GOLD, new float[]{1 - k, 1 - k});
         }
     }
 }

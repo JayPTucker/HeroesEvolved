@@ -49,8 +49,9 @@ public final class EndingScoreGameTests {
             at = step == EndingScore.Step.STRIKE ? EndingScore.blow(wanted, .16) : wanted;
         }
 
-        /** What is heard now is the beat at {@code beat}. */
-        void beat(String what, double beat) { if (Math.abs(at - beat) > .3) wrong.add("%s at %.2f, its beat is at %.2f".formatted(what, at, beat)); }
+        /** What is heard now is the beat at {@code beat}, or no further off it than the music is let be ({@code within}). */
+        void beat(String what, double beat) { beat(what, beat, .3); }
+        void beat(String what, double beat, double within) { if (Math.abs(at - beat) > within) wrong.add("%s at %.2f, its beat is at %.2f".formatted(what, at, beat)); }
     }
 
     private static LastCutPayload cut(Cast cast, boolean others, boolean undone) {
@@ -68,7 +69,8 @@ public final class EndingScoreGameTests {
         heard.play(end - from, pace, i -> {
             int t = from + i;
             double at = EndingScore.death(cut, t, t < inside ? -1 : end - t);
-            if (Math.abs(t - cut.after()) < pace && t >= cut.after()) heard.beat("his last line", EndingScore.STRIKE - .05);
+            // (A server that runs slow falls behind for one more second after the last moment the music is put right.)
+            if (Math.abs(t - cut.wave()) < pace && t >= cut.wave()) heard.beat("the blast", EndingScore.STRIKE + EndGeometry.WAVE / 20.0 - .05, .3 + (1 - pace));
             return at;
         });
         heard.play(DriftGeometry.LENGTH, 1, EndingScore::adrift);
@@ -100,6 +102,8 @@ public final class EndingScoreGameTests {
         landing(heard, 170, LoadingGeometry.FALL * 92 + 212, 2, true, true);
         System.out.println("ENDING_SCORE both: " + heard.crossed + " crossed, " + heard.struck + " struck " + heard.where);
         h.assertTrue(heard.wrong.isEmpty(), "The music went wrong: " + heard.wrong);
+        for (int tick : new int[]{EndGeometry.WAVE, EndGeometry.HOLE_OPEN})
+            h.assertTrue(!Double.isNaN(EndingScore.blow(EndingScore.STRIKE + tick / 20.0 + .01, .05)), "The blast and the hole each have their own downbeat, and there is none at " + tick);
         // (Once to be with the island as it goes, at the very most, and once out of the wait into the fall.)
         h.assertTrue(heard.crossed <= 2 && heard.struck == 0, "It should all but play straight through: " + heard.where);
         h.succeed();
@@ -113,7 +117,8 @@ public final class EndingScoreGameTests {
             String who = cast + (others ? ", others" : "") + (undone ? ", undone" : "") + ", island " + eaten;
             all.append("\nENDING_SCORE ").append(who).append(": ").append(heard.where);
             h.assertTrue(heard.wrong.isEmpty(), who + ": the music went wrong: " + heard.wrong);
-            int most = 1 + (cast == Cast.BOTH ? 0 : 2) + (others ? 0 : 1) + Math.max(0, (eaten - 640) / 160 + 1);
+            // (With nobody to see to them, or no later self to say goodbye, that part is left out.)
+            int most = 1 + (cast == Cast.BOTH ? 0 : 2) + (others && undone ? 0 : 1) + Math.max(0, (eaten - 640) / 160 + 1);
             h.assertTrue(heard.crossed + heard.struck <= most, who + ": it crossed over " + heard.where);
         }
         System.out.println(all);
@@ -139,6 +144,20 @@ public final class EndingScoreGameTests {
         }
         h.succeed();
     }
+
+    /** A server whose clock wanders by a quarter of a second, as every one does with this many bodies in the scene: the music is left alone. */
+    @GameTest(template = "rewind_empty", batch = "ending_score")
+    public static void aServerThatWandersIsLeftAlone(GameTestHelper h) {
+        LastCutPayload cut = cut(Cast.BOTH, true, true);
+        for (int wave : new int[]{170, 410, 900}) {
+            Heard heard = new Heard();
+            heard.play(cut.lead() + leapOf(cut), 1, i -> EndingScore.death(cut, i - cut.lead(), -1) + .25 * Math.sin(i * 2 * Math.PI / wave));
+            h.assertTrue(heard.wrong.isEmpty() && heard.crossed + heard.struck == 0, "Wandering once in " + wave + " ticks: " + heard.wrong + " " + heard.where);
+        }
+        h.succeed();
+    }
+
+    private static int leapOf(LastCutPayload cut) { return EndingScore.leap(cut) - 5; }
 
     /** A server a tenth behind for the whole of it: the music is put right now and then under something quiet, not every few seconds. */
     @GameTest(template = "rewind_empty", batch = "ending_score")

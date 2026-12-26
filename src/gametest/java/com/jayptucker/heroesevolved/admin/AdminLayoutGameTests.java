@@ -93,7 +93,7 @@ public final class AdminLayoutGameTests {
                             "Show and the switch of " + scene.title() + " are its own");
                 }
             }
-            h.assertTrue(next == (side == Side.OLD ? 16 : 14), "As the plan has it: " + (next - 1) + " steps in the " + side.brief);
+            h.assertTrue(next == 16, "As the plan has it: " + (next - 1) + " steps in the " + side.brief);
         }
         for (Cutscene c : Cutscene.values()) h.assertTrue(where.containsKey(c), c.title + " has no place in the story: give it a Scene in AdminLayout");
         h.succeed();

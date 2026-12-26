@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.HaltGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.PartingGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
@@ -52,10 +53,15 @@ public record LastCutPayload(long start, int sylar, int stabber, int holder, boo
     public int tend() { return runs.isEmpty() ? 0 : LastCutGeometry.TEND; }
     /** How long before the clock's 0 the film begins: how it would have ended is seen first (0 without it). */
     public int lead() { return undone.plays() ? UndoneGeometry.LEAD : 0; }
+    /** How long whoever came back is still here for, after that (PartingGeometry; 0 with nobody who did); and when it begins. */
+    public int parting() { return undone.plays() ? PartingGeometry.TICKS : 0; }
+    public int parts() { return LastCutGeometry.TEND_AT + tend(); }
+    /** How long the cut's own clock stands still for the two of them. */
+    public int held() { return tend() + parting(); }
     /** The cut's own clock (LastCutGeometry.cut) at {@code t} on the film's. */
-    public float cut(float t) { return LastCutGeometry.cut(t, tend()); }
+    public float cut(float t) { return LastCutGeometry.cut(t, held()); }
     /** The cut is over: Peter and Claire speak, or he does. */
-    public int over() { return LastCutGeometry.CUT_TICKS + tend(); }
+    public int over() { return LastCutGeometry.CUT_TICKS + held(); }
 
     /** How long the two of them face him. */
     public int talk() { return ReckoningGeometry.talk(company.cast); }
@@ -63,7 +69,7 @@ public record LastCutPayload(long start, int sylar, int stabber, int holder, boo
     public int pair() { return ReckoningGeometry.pair(company.cast); }
     /** His last words begin. */
     public int words() { return over() + talk(); }
-    /** He gets up. */
+    /** He has said them: the victory's clock (EndGeometry) begins. */
     public int after() { return words() + EndGeometry.WORDS_TICKS; }
     /** His wave goes (GripGeometry has what comes of it). */
     public int wave() { return after() + EndGeometry.WAVE; }

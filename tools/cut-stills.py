@@ -9,7 +9,9 @@
     py -3 tools/cut-stills.py --pose END_RISE --at 0,8,16  one gesture from the side and from ahead, at these ages
     py -3 tools/cut-stills.py --actor BLOWN --at 0,3,13    an actor's pose (story/actor/ActorMotion) the same way
     py -3 tools/cut-stills.py --actor HIM --at 0,60,84,92  Sylar (RuptureMotion) on the victory's clock; HIM_ALONE without Peter;
-                                                           --at=-810 is 190 on the cut's own clock (less 1000)
+                                                           --at=-810 is 190 on the cut's own clock (less 1000); HIM_DOWN
+                                                           for him in the parting (PartingGeometry), ticks into it
+    py -3 tools/cut-stills.py --parting --at 300,350,440   with whoever came back still there (the ending that is undone)
 
 Bodies are posed by the mod's own code (endgame/LastCutMotion, client/CutPoses) and seen through the film's own lens
 (client/hole/BurstLens), on a plain floor: judge poses and framing here, and effects, skins and ground in
@@ -44,6 +46,7 @@ def main():
     ask.add_argument("--actor")
     ask.add_argument("--grip", action="store_true")
     ask.add_argument("--other-side", action="store_true")
+    ask.add_argument("--parting", action="store_true")
     ask.add_argument("--fresh", action="store_true")
     a = ask.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -68,8 +71,11 @@ def main():
     else:
         late = 118 if a.friends else 0
         ticks = [97, 104, 112, 120, 130, 140, 147, 150, 153, 158, 166] + ([174, 184, 200, 224, 240, 254, 264, 274, 284] if late else [])
-        run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "film", picture, a.friends, a.cast,
-            a.at or ",".join(str(t) for t in ticks + [t + late for t in (178, 188, 200, 214, 224, 232)]),
+        stays = 330 if a.parting else 0
+        parted = [172 + late + p for p in (3, 20, 40, 48, 60, 90, 130, 150, 180, 220, 236, 250, 275, 300, 322)] if a.parting else []
+        late += stays
+        run(java / "java", *(["-Dparting=true"] if a.parting else []), f"@{CLASSPATH}", "CutStills", skin, "film", picture, a.friends, a.cast,
+            a.at or ",".join(str(t) for t in ticks + parted + [t + late for t in (178, 188, 200, 214, 224, 232)]),
             "other" if a.other_side else "")
     print(picture)
 

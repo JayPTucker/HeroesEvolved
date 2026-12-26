@@ -13,12 +13,10 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
-import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.village.VillageTickets;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -120,7 +118,6 @@ public final class DeathRehearsal implements Rehearsal {
             return false;
         }
         if (age < EndGeometry.HOLE_OPEN) cut.after(age);
-        if (age == EndGeometry.HOLE_LINE) Speech.say(p, sylar, SylarVoice.NAME, SylarVoice.VOICE, Component.translatable("endgame.heroesevolved.hole.line"), true, EndGeometry.ARENA_RADIUS * 2);
         if (age == EndGeometry.HOLE_OPEN) open(p);
         if (age < EndGeometry.HOLE_OPEN || core == null) return false;
         int since = age - EndGeometry.HOLE_OPEN;
@@ -140,7 +137,7 @@ public final class DeathRehearsal implements Rehearsal {
         return taken || since > GIVE_UP;
     }
 
-    /** He tears it open over where he stood, up in the air under it. */
+    /** He goes into it, up in the air over where he stood. */
     private void open(ServerPlayer p) {
         core = cut.core;
         cut.open();

@@ -104,7 +104,8 @@ public final class JournalScreen extends HeroScreen {
     }
 
     /** A chapter's name: the story's own page is Volume Two's for whoever has crossed into it. */
-    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.SIGNAL && j != null && j.crossed() ? "\"Reborn\"" : c.title; }
+    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.SIGNAL && j != null && j.crossed() ? second() ? "\"Truth and Consequences\"" : "\"Reborn\"" : c.title; }
+    private static boolean second() { return com.jayptucker.heroesevolved.client.reborn.RebornClient.known().chapter() == 2; }
 
     private static String progress(Chapter c, StoryJournalPayload j) {
         if (c == Chapter.OBJECTIVES) {
@@ -114,7 +115,7 @@ public final class JournalScreen extends HeroScreen {
                     : ClientObjectives.done() + " of " + ClientObjectives.all() + " done";
         }
         if (j == null) return "";
-        if (c == Chapter.SIGNAL && j.crossed()) return "Volume Two, Chapter One";
+        if (c == Chapter.SIGNAL && j.crossed()) return second() ? "Volume Two, Chapter Two" : "Volume Two, Chapter One";
         return switch (c) {
             case OBJECTIVES -> "";
             case SIGNAL -> switch (j.signalPhase()) {
@@ -236,12 +237,14 @@ public final class JournalScreen extends HeroScreen {
     /** This player's objectives, part by part; Volume Two's come first for whoever has crossed, and what they did in the old world last. */
     private static List<Objectives.Objective> mine() {
         List<Objectives.Objective> out = new ArrayList<>(Objectives.ALL.stream().filter(ClientObjectives::listed).toList());
-        if (out.stream().anyMatch(o -> o.part() == Objectives.Part.REBORN)) out.sort(java.util.Comparator.comparingInt(o -> switch (o.part()) {
-            case REBORN -> 0;
-            case GROWTH -> 1;
-            case WORLD -> 2;
-            case STORY -> 3;
-            case FIGHTS -> 4;
+        if (out.stream().anyMatch(o -> o.part().volumeTwo())) out.sort(java.util.Comparator.comparingInt(o -> switch (o.part()) {
+            // (The chapter they are in first.)
+            case TRUTH -> 0;
+            case REBORN -> 1;
+            case GROWTH -> 2;
+            case WORLD -> 3;
+            case STORY -> 4;
+            case FIGHTS -> 5;
         }));
         return out;
     }

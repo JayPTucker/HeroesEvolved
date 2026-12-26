@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * What a world keeps of Volume Two, Chapter One: the beat it is on and since when, who the story waits for, what each player
+ * What a world keeps of Volume Two: the beat it is on and since when, who the story waits for, what each player
  * is remembered for, and the smaller things a scene needs to know happened. Read and changed through {@link Reborn}.
  */
 public final class RebornData extends SavedData {
@@ -43,6 +43,10 @@ public final class RebornData extends SavedData {
     final Map<UUID, CompoundTag> answers = new LinkedHashMap<>();
     /** The calendar's time when the girders fell, or -1: the quiet days after it are counted from then ({@link RadioCalls}, {@link Holding}). */
     long fell = -1;
+    /** The day on which Peter was told about Lily ({@link Aftermath#told}), or -1 (never, or before this was kept). */
+    long toldOn = -1;
+    /** Where the light of Chapter Two came down, or null before it is chosen ({@link CrashSite}): it stays, whatever the story does. */
+    @org.jetbrains.annotations.Nullable CrashGeometry.Place crash;
     /** Things that have happened, by a name of the scene's own. */
     private final Set<String> flags = new HashSet<>();
 
@@ -68,7 +72,10 @@ public final class RebornData extends SavedData {
      * What stands changed in the world, said by whoever changed it: each of them looks at its own and puts it back when the
      * story is before it. Forgotten, the tower would stay burnt out and Guynorman's dome dark.
      */
-    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.BURNT, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK, DeepHall.CLOCK);
+    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.BURNT, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK, DeepHall.CLOCK, CrashSite.DUG, Smoke.LAMP_LIT);
+
+    /** None of the flags that begin so has happened. */
+    void unflag(String begins) { if (flags.removeIf(flag -> flag.startsWith(begins))) setDirty(); }
 
     /**
      * As if the chapter hadn't begun: nobody met, nothing done. Who has been paid for what stays, or starting over would pay twice;
@@ -81,6 +88,7 @@ public final class RebornData extends SavedData {
         flags.removeIf(flag -> !flag.equals(Team.ANYONE) && !STANDING.contains(flag));
         stop = 0;
         fell = -1;
+        toldOn = -1;
         answers.clear();
         setDirty();
     }
@@ -98,6 +106,8 @@ public final class RebornData extends SavedData {
         for (Tag raw : tag.getList("owed", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.owed.put(c.getUUID("id"), c.getInt("mastery"));
         d.stop = tag.getInt("stop");
         d.fell = tag.contains("fell") ? tag.getLong("fell") : -1;
+        d.toldOn = tag.contains("told_on") ? tag.getLong("told_on") : -1;
+        if (tag.contains("crash")) d.crash = new CrashGeometry.Place(net.minecraft.core.BlockPos.of(tag.getLong("crash")), tag.getFloat("crash_yaw"));
         for (Tag raw : tag.getList("answers", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.answers.put(c.getUUID("id"), c.getCompound("said"));
         for (Tag raw : tag.getList("flags", Tag.TAG_STRING)) d.flags.add(raw.getAsString());
         CompoundTag done = tag.getCompound("deeds");
@@ -122,6 +132,8 @@ public final class RebornData extends SavedData {
         tag.put("flags", happened);
         tag.putInt("stop", stop);
         tag.putLong("fell", fell);
+        tag.putLong("told_on", toldOn);
+        if (crash != null) { tag.putLong("crash", crash.crater().asLong()); tag.putFloat("crash_yaw", crash.yaw()); }
         ListTag said = new ListTag();
         answers.forEach((id, what) -> { CompoundTag c = one(id); c.put("said", what.copy()); said.add(c); });
         tag.put("answers", said);

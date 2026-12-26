@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.client.hole.LastCutClient;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.GripGeometry;
-import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
 import com.jayptucker.heroesevolved.entity.client.StoryActorRenderer;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
@@ -20,11 +19,12 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.LastCutArt.WH
 import static net.minecraft.util.Mth.*;
 
 /**
- * Peter's hold on Sylar, the wave that breaks it, and Sylar's way up into the sky, as drawn ({@link GripGeometry} has the
- * beats and places; {@link LastCutArt} calls this). The hold is his telekinesis, so it is {@link KineticArt}'s far hand:
+ * Peter's hold on Sylar, the wave that breaks it, and Sylar's way up into the sky and into the middle of himself, as drawn ({@link GripGeometry} and
+ * {@link EndGeometry} have the beats and places; {@link LastCutArt} calls this). The hold is his telekinesis, so it is {@link KineticArt}'s far hand:
  * the force leaves the palm the player sees, five fingers of bent air shut on him, and strands of it run back to that palm
  * and tighten whenever he does. What breaks it is the light out of the cracks: violet and white, drawn in to his chest from
- * everything round him and then let go along the ground.
+ * everything round him and then let go along the ground; more of it every time he splits, shell after shell of it once he is in the air, and at
+ * the last all of it back the way it came.
  */
 final class GripArt {
     private GripArt() {}
@@ -36,9 +36,13 @@ final class GripArt {
     static void draw(Canvas c, LastCutPayload cut, float t, float beat, Vec3 him) {
         float a = t - cut.after(), comfort = VisualComfort.reduceFlashing() ? .5F : 1;
         if (cut.company().cast().peter() && beat >= GripGeometry.SEIZE - GripGeometry.WINDUP && a < EndGeometry.WAVE + 16) grip(c, cut, t, beat, a, him, comfort);
+        if (a < 0) return;
         if (a >= GripGeometry.GATHER && a < EndGeometry.WAVE + 6) gather(c, cut, a, him, comfort);
         if (a >= EndGeometry.WAVE && a < EndGeometry.WAVE + 60) wave(c, cut, a - EndGeometry.WAVE, comfort);
-        if (a >= EndGeometry.WAVE + 6 && a < EndGeometry.SWALLOWED) rise(c, cut, a, him, comfort);
+        for (int i = 0; i < EndGeometry.SPLITS.length; i++) splits(c, him, a - EndGeometry.SPLITS[i], i, comfort);
+        for (int i = 1; i < EndGeometry.WAVES.length; i++) aloft(c, cut, a - EndGeometry.WAVES[i], i, comfort);
+        if (a >= GripGeometry.RISE_FROM && a < EndGeometry.SWALLOWED + 8) rise(c, cut, a, him, comfort);
+        implodes(c, cut, a, him, comfort);
     }
 
     // ------------------------------------------------------------------
@@ -206,6 +210,109 @@ final class GripArt {
         Radiance.lamp(c, chest, 5 + 6 * k, Canvas.mix(VIOLET, WHITE, .4F), 1.9F * k * k * fade, true, 0, .2F);
     }
 
+    /** He splits, {@code x} ticks ago, the {@code n}th time: spears of light out of him wherever it went, and slivers of it thrown off. */
+    private static void splits(Canvas c, Vec3 him, float x, int n, float comfort) {
+        if (x < 0 || x > 24) return;
+        float worse = n / (EndGeometry.SPLITS.length - 1F), k = x / 14, fade = k >= 1 ? 0 : (1 - k) * (1 - k);
+        Vec3 heart = him.add(0, 1.15, 0);
+        if (fade > 0) {
+            for (int i = 0; i < 5 + n / 2; i++) {
+                float turn = hash(131 + n, i) * TWO_PI, up = 1.7F * hash(141 + n, i) - .55F;
+                Vec3 aim = new Vec3(cos(turn), up, sin(turn)).normalize(), from = him.add(0, .35 + 1.35 * hash(151 + n, i), 0).add(aim.scale(.16));
+                float reach = (.8F + 1.5F * hash(161 + n, i)) * (.8F + .8F * worse) * smooth(0, 2.5F, x);
+                Radiance.rays(c, from, aim, .03F, reach, .13F + .12F * hash(171 + n, i), i % 3 == 0 ? PALE : VIOLET, fade * comfort, 3, .75F, n + i * .37F);
+            }
+            Radiance.glow(c, heart, .7F + .8F * worse, Canvas.mix(VIOLET, WHITE, .35F), fade * comfort, .5F, .45F, n + .3F);
+            Radiance.lamp(c, heart, 7 + 4 * worse, Canvas.mix(VIOLET, WHITE, .4F), (1.6F + 1.4F * worse) * fade * comfort, true, 0, n + .1F);
+        }
+        if (c.glow()) for (int i = 0; i < 12; i++) {
+            float turn = hash(181 + n, i) * TWO_PI, speed = .1F + .16F * hash(191 + n, i), life = 12 + 12 * hash(201 + n, i), q = x / life;
+            if (q >= 1) continue;
+            Vec3 at = him.add(cos(turn) * (.25 + speed * x), .6 + 1.1 * hash(211 + n, i) + .07 * x - .009 * x * x, sin(turn) * (.25 + speed * x));
+            c.glow(at, .07F * (1 - q) + .02F, i % 2 == 0 ? PALE : VIOLET, (1 - q));
+        }
+    }
+
+    /** The {@code n}th wave, {@code x} ticks after it went, out of him in the air: a shell of it every way at once, and where that meets the ground, along the ground. */
+    private static void aloft(Canvas c, LastCutPayload cut, float x, int n, float comfort) {
+        if (x < 0 || x > 46) return;
+        Vec3 ground = cut.ground(), heart = GripGeometry.rising(cut.company().cast(), ground, LastCutClient.hole(), EndGeometry.WAVES[n]).add(0, 1.15, 0);
+        float r = (float) GripGeometry.front(x), out = 1 - smooth(8, 30, x), flash = 1 - smooth(0, 12, x);
+        Radiance.glow(c, heart, 1.5F + 2.6F * smooth(0, 5, x), Canvas.mix(VIOLET, WHITE, .5F), flash * comfort, .8F, .4F, n + 1.1F);
+        Radiance.lamp(c, heart, 20 + 3 * n, Canvas.mix(VIOLET, WHITE, .5F), (3.4F + .7F * n) * (1 - smooth(0, 18, x)) * comfort, true, 0, n + .4F);
+        if (out > 0) {
+            // Rings of it, each lying its own way, so that it is a ball of it going out from wherever it is seen.
+            for (int i = 0; i < 4; i++) {
+                double lean = i == 0 ? 0 : .75 + .35 * hash(221 + n, i), turn = n * 1.3 + i * TWO_PI / 3;
+                Vec3 axis = new Vec3(Math.sin(lean) * Math.cos(turn), Math.cos(lean), Math.sin(lean) * Math.sin(turn));
+                Radiance.hoop(c, heart, axis, r * (1 - .05F * i), (i == 0 ? .42F : .26F) + .2F * out, 0, Radiance.ROUND, i == 0 ? VIOLET : i == 1 ? PALE : DEEP, (i == 0 ? .95F : .7F) * out, .9F, .7F, n * 5 + i);
+            }
+            if (x < 14) for (int i = 0; i < 6; i++) {
+                float turn = i * TWO_PI / 6 + n, up = i % 2 == 0 ? .7F : -.45F;
+                Radiance.rays(c, heart, new Vec3(cos(turn), up, sin(turn)).normalize(), .2F, 1.4F + r * .5F, .4F, i % 2 == 0 ? PALE : VIOLET, .7F * (1 - x / 14) * comfort, 5, .8F, n + i * .21F);
+            }
+        }
+        double high = heart.y - ground.y;
+        if (r > high) {
+            float along = (float) Math.sqrt(r * r - high * high), since = x - (float) GripGeometry.reaches(high);
+            float low = 1 - smooth(12, 32, x);
+            if (low > 0) {
+                Radiance.hoop(c, ground.add(0, .3, 0), UP, along, .4F + .2F * low, 0, Radiance.ROUND, VIOLET, .85F * low, .9F, .7F, n + 21);
+                Radiance.hoop(c, ground.add(0, .15, 0), UP, along * 1.05F, .14F, 0, Radiance.ROUND, PALE, .75F * low, .5F, .9F, n + 23);
+            }
+            InheritanceArt.dust(c, ground, .6F, 13, since, 40, 20, .9F, .4F, ASH, 41 + n);
+            if (c.solid()) for (int i = 0; i < 22; i++) {
+                float turn = hash(231 + n, i) * TWO_PI, speed = .26F + .4F * hash(241 + n, i), size = .04F + .08F * hash(251 + n, i), lift = .12F + .2F * hash(261 + n, i);
+                float far = 1 + speed * 15 * (1 - (float) Math.exp(-since / 13)), up = lift * since - .015F * since * since;
+                Vec3 at = ground.add(cos(turn) * far, .06 + Math.max(0, up), sin(turn) * far);
+                if (up < -.05F && since > 4 || at.distanceToSqr(c.camera()) < 6) continue;
+                c.box(at, size, size * .75F, size, since * .33F + i, since * .27F, i, CHIP, 1);
+            }
+        }
+    }
+
+    /** All of it turns round: every wave he let go comes back in, light and stone after it, closer and faster, until there is a point of it and then no light at all. */
+    private static void implodes(Canvas c, LastCutPayload cut, float a, Vec3 him, float comfort) {
+        float x = a - EndGeometry.IMPLODES, length = EndGeometry.HOLE_OPEN - EndGeometry.IMPLODES;
+        if (x < -2 || x > length + 7) return;
+        Vec3 heart = LastCutClient.hole(), ground = cut.ground();
+        float k = clamp(x / length, 0, 1), fade = 1 - smooth(length, length + 5, x), clock = c.time();
+        // Shells of it, shutting.
+        for (int i = 0; i < 4; i++) {
+            float q = clamp((x - 2.6F * i) / (length - 2.6F * i), 0, 1);
+            if (x < 2.6F * i || q >= 1) continue;
+            float r = 11 * (1 - q * q) + .1F, lean = .3F + .5F * i;
+            Vec3 axis = new Vec3(Math.sin(lean) * Math.cos(i * 2.1), Math.cos(lean), Math.sin(lean) * Math.sin(i * 2.1));
+            Radiance.hoop(c, heart, axis, r, .2F + .3F * (1 - q), 0, Radiance.ROUND, i % 2 == 0 ? VIOLET : PALE, smooth(0, .3F, q) * fade * .95F, .9F, .7F, 61 + i);
+        }
+        // Lengths of light from every side.
+        for (int i = 0; i < 18; i++) {
+            float late = .45F * hash(271, i), run = clamp((k - late) / (1 - late), 0, 1.0F);
+            if (run <= 0 || run >= 1) continue;
+            float turn = hash(272, i) * TWO_PI, up = 2 * hash(273, i) - 1, far = 6 + 6 * hash(274, i);
+            Vec3 way = new Vec3(cos(turn) * Math.sqrt(1 - up * up), up, sin(turn) * Math.sqrt(1 - up * up)), bend = way.cross(UP).normalize();
+            Vec3[] line = new Vec3[8];
+            float[] w = new float[8], al = new float[8];
+            for (int j = 0; j < 8; j++) {
+                float at = clamp(run * run - .22F * (1 - j / 7F) * (1 - run * .5F), 0, 1);
+                line[j] = heart.add(way.scale(far * (1 - at))).add(bend.scale(1.6 * Math.sin(Math.PI * at)));
+                w[j] = .04F + .1F * j / 7;
+                al[j] = smooth(0, .15F, run) * fade * j / 7F;
+            }
+            Radiance.plasma(c, line, w, al, i % 3 == 0 ? PALE : VIOLET, .3F, .7F, i * 1.7F);
+        }
+        // What it has off the ground, up into him.
+        if (c.solid()) for (int i = 0; i < 40; i++) {
+            float late = .5F * hash(281, i), run = clamp((k - late) / (1 - late), 0, 1);
+            if (run <= 0 || run >= 1) continue;
+            float turn = hash(282, i) * TWO_PI, r = 1 + 6 * hash(283, i), size = (.05F + .1F * hash(284, i)) * (1 - .8F * run);
+            c.box(ground.add(cos(turn) * r, .1, sin(turn) * r).lerp(heart, run * run * run), size, size * .8F, size, clock * .3F + i, clock * .2F, i, CHIP, 1);
+        }
+        float hot = smooth(0, length * .8F, x);
+        Radiance.glow(c, heart, .5F + 1.8F * (1 - k) + .9F * hot, Canvas.mix(VIOLET, WHITE, .3F + .6F * k), hot * fade * comfort, .5F + .5F * k, .35F, 3.3F);
+        Radiance.lamp(c, heart, 24, Canvas.mix(VIOLET, WHITE, .5F), 4.6F * hot * hot * fade * comfort, true, 0, .7F);
+    }
+
     /** It goes: light out of every crack in him, and the front of it along the ground with everything loose carried before it. */
     private static void wave(Canvas c, LastCutPayload cut, float x, float comfort) {
         Vec3 ground = cut.ground(), heart = ground.add(0, 1.6, 0);
@@ -245,9 +352,9 @@ final class GripArt {
     // Up
     // ------------------------------------------------------------------
 
-    /** On his way up: the light he stands on, what it lifts off the ground after him, and both hands' worth of it thrown at the sky. */
+    /** On his way up: the light that has him, and what it lifts off the ground after him. */
     private static void rise(Canvas c, LastCutPayload cut, float a, Vec3 him, float comfort) {
-        float on = smooth(EndGeometry.WAVE + 6, GripGeometry.RISE_FROM + 8, a), gone = 1 - smooth(EndGeometry.HOLE_OPEN + 18, EndGeometry.SWALLOWED - 14, a), k = on * gone, clock = c.time();
+        float on = smooth(GripGeometry.RISE_FROM, GripGeometry.RISE_FROM + 14, a), gone = 1 - smooth(EndGeometry.IMPLODES + 4, EndGeometry.HOLE_OPEN, a), k = on * gone, clock = c.time();
         if (k <= .01F) return;
         Vec3 ground = cut.ground(), feet = him.add(0, .05, 0);
         double high = Math.max(.2, him.y - ground.y);
@@ -266,30 +373,10 @@ final class GripArt {
             Radiance.plasma(c, line, w, al, s == 0 ? PALE : VIOLET, .5F, .5F, s * 2.7F);
         }
         Radiance.lamp(c, him.add(0, .8, 0), 8, Canvas.mix(VIOLET, WHITE, .35F), 1.3F * k, true, 0, .6F);
-        if (a < EndGeometry.HOLE_OPEN + 10) InheritanceArt.dust(c, ground, .5F, 3.2F, positiveModulo(a - GripGeometry.RISE_FROM, 30), 30, 9, .5F, .26F * k, ASH, 31 + (int) ((a - GripGeometry.RISE_FROM) / 30));
+        InheritanceArt.dust(c, ground, .5F, 3.2F, positiveModulo(a - GripGeometry.RISE_FROM, 30), 30, 9, .5F, .26F * k, ASH, 31 + (int) ((a - GripGeometry.RISE_FROM) / 30));
         if (c.solid()) for (int i = 0; i < 26; i++) {
             float run = positiveModulo(hash(111, i) + a * (.012F + .01F * hash(112, i)), 1), turn = hash(113, i) * TWO_PI + run * 2.4F, r = .5F + 1.9F * hash(114, i) * (1 - .5F * run), size = (.03F + .06F * hash(115, i)) * smooth(0, .12F, run) * (1 - smooth(.75F, 1, run)) * k;
             if (size > .004F) c.box(ground.add(cos(turn) * r, run * (high + 1), sin(turn) * r), size, size * .8F, size, clock * .09F + i, clock * .07F, i, CHIP, 1);
-        }
-        // It opens where his hands put it.
-        float x = a - EndGeometry.HOLE_OPEN + 3;
-        if (x > 0 && x < 26) {
-            Vec3 hole = LastCutClient.hole();
-            float runs = smooth(0, 5, x), fade = 1 - smooth(9, 26, x);
-            for (int s = -1; s <= 1; s += 2) {
-                Vec3 hand = him.add(cut.facing().cross(UP).normalize().scale(.34 * s)).add(0, 2.05, 0);
-                Vec3[] line = new Vec3[13];
-                float[] w = new float[13], al = new float[13];
-                for (int i = 0; i < 13; i++) {
-                    float q = runs * i / 12F;
-                    double bow = Math.sin(Math.PI * i / 12) * .55 * s;
-                    line[i] = hand.lerp(hole, q).add(cut.facing().cross(UP).normalize().scale(bow + .12 * Math.sin(clock * 1.3 + i)));
-                    w[i] = .14F + .1F * i / 12;
-                    al[i] = fade;
-                }
-                Radiance.plasma(c, line, w, al, VIOLET, .6F, .85F, 5 + s);
-                Radiance.glow(c, hand, .6F, WHITE, fade * comfort, .8F, .3F, 2);
-            }
         }
     }
 }

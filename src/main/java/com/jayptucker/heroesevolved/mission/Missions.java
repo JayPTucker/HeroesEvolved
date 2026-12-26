@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.mission;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.nights.Nights;
 import com.jayptucker.heroesevolved.reborn.BarnNight;
+import com.jayptucker.heroesevolved.reborn.Listeners;
 import com.jayptucker.heroesevolved.reborn.NoonTower;
 import com.jayptucker.heroesevolved.reborn.Ship;
 import com.jayptucker.heroesevolved.reborn.Tour;
@@ -29,7 +30,8 @@ public final class Missions {
             new Mission("ship", Ship::in),
             new Mission("dungeon", Dungeons::in),
             new Mission("noonday", NoonTower::in),
-            new Mission("flare", Turning::in));
+            new Mission("flare", Turning::in),
+            new Mission("crash", Listeners::in));
 
     private Missions() {}
 

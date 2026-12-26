@@ -1,0 +1,490 @@
+# Volume Two, Chapter Two: "Truth and Consequences"
+
+The plan for the second chapter of 2.0, after [Chapter One](volume-two-chapter-one.md). The user approved it on December 25, 2026
+("Yes, build from this plan"), and that yes covers what is marked New.
+
+- **Decided:** the user said it.
+- **Built:** in the game. [What is built so far](#build-order).
+- **New:** Claude's idea in the approved plan. Names, lines and numbers can still change.
+
+**Every part's pictures and lines go to the user before it is merged.** Pictures of the plan: `/mnt/project-files/chapter-two/` in the
+project's files.
+
+**Never in this chapter:**
+
+- The sword is never whole again. Nothing says that Claire is the Catalyst, or that she is needed at all.
+- Nobody says what the Endborn are hiding, or that the light that struck the sun was the players' own.
+- Guynorman never has Claire's blood, and never makes a deal with the Endborn.
+- Claire can't heal.
+
+## The story in short
+
+A light came down far off when Chapter One ended. You go and look, not knowing what it is. It's Claire. You take her home to Peter.
+
+Then you have to tell Guynorman about Lily. He throws everyone out and wrecks the place. The next time you check on him there's a destroyed lab under his floor, and he's gone. He has put the shard of Hiro's sword and the Space-Time player's blood into his own arm, and it has driven him insane. He's huge, he has several abilities, and there's almost nothing of him left except looking for his daughter.
+
+All the while the flare gets closer, and you can see it. The last night is at Noonday, in two halves at once. Aurora and Sunborn put a shield round the whole Earth, the way Peter told them they could, while everyone else fights Guynorman. The shield goes up, and it can't hold. Something is missing.
+
+The masts push the flare back a little. The two of them are worn out for two days. Guynorman is alive, but he won't wake up. And Peter has worked out what's missing, and doesn't tell anyone.
+
+## How the chapter runs
+
+| Step | What happens | State |
+| --- | --- | --- |
+| 1. The smoke | Peter saw a light come down but won't leave the shop: "If I'm always out looking, who's in when she knocks?" You follow a burnt furrow through a forest. The Endborn got there first. After the fight, somebody steps out with a branch in their hands. It's Claire. | Crash site first, not knowing who it is: decided. The rest: new |
+| 2. The bell | Worldwalking opens the shop's door right there in the forest, and Claire sees Peter through it. The reunion film. He cries. He tells her she can't heal any more, and to be careful. | Decided. The lines, and going by the door: new |
+| 3. Guynorman's door | He stitches a cut on Claire's hand, kindly. Then he asks where Lily is. You tell him everything. He yells at all of you to leave and wrecks his home. | Telling him and the outburst: decided. The cut hand: new |
+| 4. Three quiet nights | Hammering from the dome. And no Endborn: they come every dry night, and now they won't go near the town. Something in it scares them. | New |
+| 5. Downstairs | The destroyed lab, blood on the floor, the empty dish where the shard was, and his plan for the flare on the wall. Peter reads it out: the two of you could put a shield round the whole Earth. | Decided. What else is down there: new |
+| 6. The night he comes to town | Guynorman comes up the street, knocking on doors, asking if Lily's in. It's the first time you see what he is. You can't beat him here, only keep people alive until the town clock strikes six. Then he stops, and goes home for supper. When it's quiet, somebody is missing: the Endborn used the noise to take Sunborn. | New |
+| 7. The lighthouse with no sea | You go and get Sunborn back, free nine people from pods, and come home with the lens. | New |
+| 8. Three masts | Turn them, as built. At the third, Guynorman comes for the light: a short fight that shows you his trick before it counts. | Masts: built. Him: new |
+| 9. The last night | Two halves at once, at Noonday. The shield goes up, and it can't hold. | The split, the shield and its failing: decided. The details: new |
+| 10. Supper | Guynorman is unconscious in Peter's barn, and Peter starts on a cure. Aurora and Sunborn can hardly stand. Then Peter, alone, with a page from the lab. | The cure and the two worn-out days: decided. The page: new |
+
+## Guynorman
+
+**What he did (decided).** He put the shard and the Space-Time player's blood into his own right arm. It drove him insane. He's mostly gone, with a few clear moments.
+
+**Where several abilities come from (new).** The sword went through Sylar before it broke. Every piece of it has Sylar's blood on it. So what Guynorman put in his arm was the Space-Time player's blood and a little of Sylar's, and with it some of the abilities Sylar stole. One of those is Claire's healing, which Sylar took from her long ago. That's what keeps the arm growing.
+
+- **It's also why he's insane.** Sylar's hunger came with the abilities. The Space-Time player had a power of their own to keep it quiet. Guynorman had nothing.
+- **How you find out.** Downstairs, his nine clocks have been taken to pieces and laid out in perfect rows, sorted by size. Guynorman can't fix a clock. Peter goes quiet: "...I knew somebody who laid them out like that."
+- **It's why the Endborn keep away.** They're the people Sylar killed, and they can tell.
+
+**What he wants (new).** Lily's blast went up through the big mirror at Noonday, and some of her light is still up there, holding the flare back. He hears her in it. He thinks she's stuck, and he wants to pull her out. He isn't working with anyone.
+
+**How he looks (approved).** 5.4 blocks to the top of his back, where the Warden is 2.9. One arm as long as he is tall, split open, with violet light inside and blades of the sword standing out of it. His own face, sunk low under a hump of flesh. Lily's yellow scarf wound round his ordinary hand, which he never hits with. The final model gets a face and a way of moving that look insane: his head twitches back half a second, as if time in him skips.
+
+### His abilities
+
+His rule stays: _what he breaks, he breaks twice._ A blow stays hanging in the air as a crack of violet light, and when he closes his fist it lands again in the same place.
+
+Each big blade in his arm holds one ability, and it lights up in its own colour just before he uses it. **Break the blade while it's lit** and the ability goes off in his own arm, and he's lost it for the rest of the fight. It's how you beat Sylar's cases, on something that moves.
+
+| Ability | What he does with it | How you answer it | Quality |
+| --- | --- | --- | --- |
+| **Space-Time** | The blow that lands twice. In part three, whole patches of floor stop dead with you in them | Remember where the first one landed. Break a friend out with a hit | Already at 2.0 |
+| **Telekinesis** | Tears up the yard and hangs it over you, then drops it piece by piece. Drags the masts' ribbons down | Stay out of the shadows. Hit him hard while he's lifting | Made again for him |
+| **Electrokinesis** | Leaves blades standing in the ground, then closes the circuit through all of them | Get out from between them, or knock one down | Already at 2.0 |
+| **Cryokinesis** | Freezes the stairs under you, floor by floor | Keep moving up. Anything heavy or hot breaks it | Made again for him |
+| **Regeneration** | Every wound closes and leaves the arm bigger | Keep the split from closing: wedge it, slow it, weigh it down, age it | Made again for him |
+
+The three marked "made again for him" get new moves and new effects at the 2.0 standard, with moving sketches for you first. Nothing of their old look is used.
+
+### The three parts of the fight
+
+| Part | Where | What changes |
+| --- | --- | --- |
+| 1. The arm drags | The yard | Slow, heavy slams and long sweeps, each landing twice. Telekinesis and Electrokinesis |
+| 2. It heals bigger | The stairs | Longer reach. Cryokinesis joins in, and wounds start closing |
+| 3. It carries him | The balcony at the big mirror | The arm drags him along while he begs it to stop. Everything he has left. Now it's about getting the shard out |
+
+## What the masts do
+
+They're old relay stations that the Bureau built to listen to the sun. Turned round, they push instead. Turn three, and each one sends a ribbon of green light to the big mirror at Noonday.
+
+- **Using one (built):** plug 400,000 FE into the socket at its foot, by cable, generator, battery or hand crank. Then everyone stands there and uses any power on it until the coil is full. Guards attack while you do it.
+- **On the last night:** the masts are what pushes the flare back, a little (decided). Guynorman pulls the ribbons down, because he thinks they're what holds Lily up there (new). While he has hold of one, that mast isn't pushing, and the shield has more to carry.
+
+## The flare gets closer
+
+**Decided:** you see it come significantly closer during this chapter. **New:** it moves when the story does, so a group that takes a week off doesn't come back to a dead world.
+
+| After | Time left | In the sky |
+| --- | --- | --- |
+| The start of the chapter | 1 day, as now | A low wave of light on both sides of the sun |
+| The night he comes to town | 18 hours | A third of the sky. You can read by it at midnight |
+| The lighthouse | 12 hours | Half the sky |
+| The three masts | 6 hours | Right over the top of you. There is no real night any more |
+| The last night | Now the clock runs | Edge to edge, and coming down |
+| The shield | Back to 18 hours, held there until Chapter Three | A third of the sky again |
+
+Each step is hotter by day than the one before. The heat, fires and dying grass are built already and follow the clock by themselves.
+
+## The last night
+
+It starts when Guynorman gets his arm round Lily's light and pulls. The flare lurches, and there's no more time.
+
+|  | At the big mirror | In the yard and up the tower |
+| --- | --- | --- |
+| Who | Aurora and Sunborn | Redshift, Worldwalking and everyone else |
+| The job | Put a shield round the Earth | Fight Guynorman |
+| What they do | Aurora spreads the dome and Sunborn feeds it stored sunlight through the lens. It grows three times: over Noonday, over the land, then round the whole Earth | Dodge the blow that lands twice, break the lit blades, get him off the ribbons |
+| What goes wrong | A few Endborn step out of the air to pull the two apart. They want the flare to land too, but they keep well away from Guynorman | He drags a ribbon down, and that mast stops pushing |
+| How they help the other half | Each time the shield grows, its light comes down through the tower and his arm goes dark. For a few seconds nothing he breaks breaks twice | While all three ribbons are up, the shield has less to carry, and it can grow |
+
+Neither half can win without the other. Then it comes together:
+
+1. **The arm carries him up the tower,** so both halves end up on the same balcony.
+2. **Lily's door.** He stops there. Theresa is on the radio: "Guy. It's me. Have you had anything to eat?" It's his last clear moment.
+3. **The shard.** Worldwalking pulls it out of him, the way he once cut it out of them. The balcony gives way, and Redshift catches him. He doesn't wake up.
+4. **The shield closes.** Green and gold from one edge of the sky to the other, all the way round the Earth. For a few seconds it works.
+5. **It doesn't hold.** They can't keep the charge. As it tears, its light leans down toward the gate, where Claire is standing. Only Peter sees it. Then the masts give one last push, the big mirror bursts, and the flare slides back a little.
+6. **They go down,** both of them, on their knees.
+
+## What they're missing: the Catalyst
+
+**Decided:** Aurora and Sunborn need somebody between them, and it's Claire. She's the only one who can take a hand of each and let their light through her. It goes out through her chest as one beam, it stops the flare, and she gives her life for it. That is Chapter Three or Four, and it's why she can't heal now.
+
+**New:** this chapter plants it three times and never says it.
+
+| Where | What you see |
+| --- | --- |
+| Downstairs | Guynorman's drawing of the shield: two people with their arms held out, and a gap between them. Peter: "He can't draw hands, bless him. He's left a great big gap." |
+| The last night | The tearing shield leans toward Claire |
+| The last shot of the chapter | Peter, alone at the shop at night, with that page. He puts a finger in the gap. He looks at Claire, asleep in the chair. Then he opens the stove and burns it |
+
+Peter has just got her back, so he hides it. That's the first thing Chapter Three has to deal with.
+
+## Two days worn out
+
+**Decided:** Aurora and Sunborn are fatigued for two Minecraft days. On a bar of 136 at Level 10:
+
+|  | First day | Second day | After that |
+| --- | --- | --- | --- |
+| Most stamina they can have | A third, about 45 | Two thirds, about 90 | All of it |
+| How fast it comes back (new) | Half speed | Half speed | As usual |
+| Supers | Shut | Shut | Open |
+
+- **Two Minecraft days is 40 minutes of play.** Sleeping through a night counts as rest, and it only counts while that player is online.
+- **You can see it on them (new):** their hands shake, and their light flickers when they use a power.
+- **The Endborn come both nights (new),** so for once everyone else looks after Aurora and Sunborn.
+
+## Guynorman afterwards
+
+**Decided:** he lives, unconscious, and Peter works on curing him with what he learned from Mohinder Suresh.
+
+**New:**
+
+- He's in Peter's barn, because nothing else in town is big enough. The arm has stopped growing. It hasn't got smaller.
+- Theresa sits with him, and talks to him about supper.
+- Peter keeps the shard in a jam jar. He needs it for the cure. It isn't put back in anyone.
+- You can visit from then on. Now and then the hand with the scarf moves.
+
+## Hiro's hilt: the shop door from anywhere
+
+**Decided:**
+
+- The hilt stays in Worldwalking's inventory. It's still what the pieces hang over at Level 20.
+- They hold it out and turn it in the air like a door handle, and the door of Peter's shop opens right there. It works from any dimension, wherever they are in the world, because the shards in their body are connected to it.
+- Through the open door you see the shop, and the shop sees you, the way a breach works.
+- It comes very early on. Peter teaches it, once he learns what Worldwalking can do.
+- It works in boss fights too. If everyone has left a fight or gone down, and nobody is still in it, the boss resets.
+
+**New,** the details:
+
+- **When you get it:** no Power Level needed. The first time Worldwalking walks into Peter's shop with their power awake, the hilt hums and every handle on his wall rattles. He asks to see what they can do, and works it out with them. In a world that's already past that, it happens on the next visit.
+- **How it looks:** the shards in their chest and arm light up and pull. The air splits, and the shop's own door is standing in it, frame, bell and all. It swings open onto the real shop: the lamp, the counter, Peter looking up.
+- **Who can use it:** anyone, both ways. It stays open while Worldwalking holds it and costs stamina the whole time: about 15 seconds at a low level, growing to 30.
+- **Seeing through it is already built.** Vibe's breaches show the real place on the other side and let you walk through both ways, so this door uses the same thing.
+- **In this chapter's opening:** Worldwalking opens the door in the forest, by the crash. Claire's first sight of Peter is through it, with his back turned, winding string.
+- **On the last night,** whoever goes down in the fight wakes up in the shop. The bell over the door rings, Worldwalking opens it, and they walk back into the fight. If Worldwalking is the one who goes down, they open it from the shop side, back to Noonday.
+- **The relic's 100 stamina** starts after the last night, once the shard is out of Guynorman. That's Worldwalking's reward for this chapter.
+- **Later on** it can be the handle that opens the way home to the old world, which you already decided the broken sword does.
+
+**If the hilt was left behind (new).** Somebody may have left it in a chest in the old world, where nobody can go back for it. The shards pull it after them: if Worldwalking doesn't have it when Peter needs it, he reaches under the counter. "Is this yours? It came down in the yard last night. Landed standing up." The one in the old world is gone from then on, so there's still only ever one.
+
+## The lighthouse with no sea
+
+It stands on dry land, miles from any water, with its lamp lit. The Endborn find their way home by it.
+
+- **Sunborn wakes in the cellar,** among nine people in pods, in the dark, with no sunlight stored.
+- **The others come in at the door** and climb. On each floor they turn mirrors so the lamp's beam goes down to Sunborn. It's the only sun there is, and every bit of it lets Sunborn break through one more floor from below.
+- **You meet in the middle** and go up together. At the top is the keeper, a boss who fights with the beam and can only see what the light touches.
+- **After:** nine people go home, and Sunborn keeps the lens. The big mirror at Noonday is cracked, so without a lens in front of it the two of you have nothing to shine through.
+
+## A relic from every chapter
+
+| Chapter | Relic | Whose | How you get it | State |
+| --- | --- | --- | --- | --- |
+| One | Ship's Compass | Aurora | Aboard the freighter | Built |
+| Two | Lighthouse Lens | Sunborn | Top of the lighthouse | New |
+| Two | Hiro's hilt | Worldwalking | They carry it, and Peter teaches the door early on. The 100 stamina comes after the last night | The door: decided. The stamina: new |
+| Three | Red Signal Lamp | Redshift | One of the nine people from the lighthouse knows where it is | New |
+
+The other six belong to powers your group may not have, so they stay out of the main story. If somebody in the group has that power, a person you've rescued tells them where theirs is.
+
+## What comes after
+
+| Still out there | What it leads to |
+| --- | --- |
+| **The Endborn** | The big bad of Chapter Three (decided). As the shield passes over the land it bends round a huge dark shape, folded into the sky: their home (new). Tomas can take you in. |
+| **The First** | Their leader has never been fought. What it doesn't want you to find out: that you have powers of your own, and could wake them. The Endborn know the crossing changed your DNA, and never thought you'd come through with nothing. |
+| **The people in the pods** | About thirty are still up there. |
+| **The flare and Claire** | Stopped for good by the three of them in Chapter Three or Four (decided). Peter knows, and isn't telling. |
+| **Guynorman** | Asleep in the barn, and a cure to find. |
+| **The old world** | After Volume Two, through the broken sword (decided). |
+
+## The levels
+
+- **The shield needs Aurora and Sunborn at Level 10** (decided). Level 15 is for stopping the flare for good.
+- **How long that takes:** a group ends Chapter One at about Level 6. Level 10 is 13,000 more Mastery each. If the story gives 6,000 of it, the rest is three or four evenings of ordinary play, by estimate.
+- **Too late is harder, never closed.** If the flare lands on the last night, that night can still be played again and won.
+
+## Asked, and approved as picked
+
+| Question | The plan's pick, which the user approved | The other way |
+| --- | --- | --- |
+| Is Sylar's blood on the shard? | Yes. It explains the madness and the several abilities in one go | The abilities come from pieces of fallen light he'd collected, and Sylar has nothing to do with it |
+| Are these the right five abilities? | Space-Time, Telekinesis, Electrokinesis, Cryokinesis, Regeneration | Swap any for Pyrokinesis, Quake, Sonic Resonance, Superspeed or Radiation, which Sylar had too |
+| Do the Endborn take Sunborn? | Yes, during step 6, while everyone is busy with Guynorman | Save the kidnapping for Chapter Three, when they're the main enemy. Then you go to the lighthouse for the lens and the nine people |
+| Does Peter burn the page? | Yes, and he keeps it to himself | He tells everyone at supper, and Chapter Three opens with the argument |
+
+## What everyone says
+
+Every line was in the plan the user approved. Lines for a part that isn't built yet can still change.
+
+### 1. The smoke
+
+At Peter's shop, the lamp in the window lit in the daytime.
+
+> **Peter:** "Something came down last night. Past the ridge. Just the one light."
+> **Peter:** "I'd go. I'd have gone every time. But if I'm always out looking, who's in when she knocks?"
+> **Peter:** "Go and see what it is. Please."
+
+At the end of the furrow, after the fight, somebody comes out from behind a tree holding a branch like a bat.
+
+> **Claire:** "Stay back. I mean it. I've had a really bad..."
+> **Claire:** "...Oh my God. It's you."
+> **Claire:** "How long was I falling? It felt like a second."
+
+She looks at her hand. It's bleeding, and she's waiting for it to stop.
+
+> **Claire:** "Huh. Give it a minute."
+
+### 2. The bell
+
+In the forest, Worldwalking turns the hilt, and the shop door is standing between the trees. Claire looks through it at an old
+man's back. Peter has his back to the door, winding string. The bell rings.
+
+> **Peter:** "We're shut."
+> **Claire:** "It says Bennet on the sign."
+
+The string rolls away across the floor. He doesn't turn round for a long time.
+
+> **Peter:** "...You're late."
+> **Claire:** "Peter?"
+
+He turns round. She sees his face.
+
+> **Claire:** "...You're *old.*"
+> **Peter:** "I had you by the arm. I had you, and then I didn't."
+> **Claire:** "You had me by the arm *just now.*"
+
+He cries. She holds on to him.
+
+> **Peter:** "Nine years I went out looking. Every light that came down. And then I put your name on a sign and I waited."
+> **Peter:** "I never thought I'd see you again." (He looks past her, at all of you.) "I never thought I'd see any of us again."
+
+He sees the blood on her sleeve, takes her hand and turns it over.
+
+> **Claire:** "It's fine. It's just being slow."
+> **Peter:** "It isn't being slow. Claire, listen to me. It's gone. Mine went too. You can't heal any more."
+> **Peter:** "You cut it, it stays cut. You fall, it breaks. You have to be careful. You have to be like everybody else."
+> **Claire:** "I don't know how to do that."
+> **Peter:** "I've had forty-one years' practice. I'll show you."
+> **Peter:** "That needs stitches. There's only one man in town who can do it." (He looks at the scarf you're carrying.) "And you've got to go and see him anyway."
+
+### 3. Guynorman's door
+
+Supper is laid for everyone. Behind you is somebody small, wrapped in a blanket.
+
+> **Guynorman:** "There you are! Is she behind you? She'll be behind you, she stops to look at..."
+> **Guynorman:** "Oh. Hello. You're not mine, are you? Sit down, sit down, you're bleeding on yourself."
+
+He stitches Claire's hand, and he's gentle about it.
+
+> **Guynorman:** "There. Now then. Where's Lily got to?"
+
+*You choose:* **She saved us.** / **We couldn't get her out.** / **[Give him her scarf]**
+
+> **Guynorman:** "No. ...No, she'd have stopped to look at something."
+
+You tell him all of it: where you came from, and what you did to get back to Peter.
+
+> **Guynorman:** "You went *back.* You went back for Pete. And Pete's got his girl home, I've just sewn her up."
+> **Guynorman:** "Then go and get mine."
+> **You:** "The sword's broken."
+
+He looks at the drawer where he keeps the shard. It's only for a second.
+
+> **Guynorman:** "Get out. Get out. **GET OUT OF MY HOUSE!**"
+
+From the street you hear the clocks go, all nine of them.
+
+### 4. Three quiet nights
+
+> **Peter:** "Hear that?"
+> **Claire:** "I don't hear anything."
+> **Peter:** "No. Three nights now. They come every time it's dry. I've never known them stay away."
+> **Tomas, from the dark past the last lamp:** "We do not go near. There is somebody in there we *know.*"
+
+### 5. Downstairs
+
+On the wall, in neat handwriting: *The two who can stop it. Not yet. Nowhere near. Give them time.* Over the top of it, in big
+letters: *SIX O'CLOCK. THAT'S ALL I WANT. SIX O'CLOCK, AND HER COMING IN.*
+
+Labels on the glass: "Off my tablecloth. Theirs." (the Space-Time player's blood) and "The piece. There's somebody else's on it.
+Older. Whose?"
+
+On the floor, all nine clocks from upstairs, in pieces, every wheel and spring in rows, sorted by size.
+
+> **Peter, on the radio:** "Guy can't fix a clock. He pays me to wind them."
+> **Peter:** "In rows? How do you mean, in rows?"
+> **Peter:** "...I knew somebody who laid them out like that."
+
+The plan for the flare, as Peter reads it back to you:
+
+> **Peter:** "Two people, and a circle round them. No, hang on. That's not a circle, that's the *world.*"
+> **Peter:** "He thinks you two could put a shield round the whole Earth. He's done all the sums."
+> **Peter:** "He can't draw hands, bless him. He's left a great big gap."
+
+### 6. The night he comes to town
+
+The street lamps go out one at a time, from the far end. Then something heavy, dragging. Then a knock, very polite, at the first
+house.
+
+> **Guynorman:** "Evening. Is she in? She'll be behind you. She stops to look at things."
+> **Peter:** "Everybody in. Now. ...That's not one of them."
+> **Claire:** "Peter, he's wearing a *polo shirt.*"
+> **Peter:** "Guy? Guy, what have you done?"
+> **Guynorman:** "I had supper on. I had supper on. I had supper on."
+
+The town clock strikes six. He stops with the arm in the air.
+
+> **Guynorman:** "Oh! Is that the time? She'll be home."
+
+He turns round and goes, dragging it behind him. In the quiet:
+
+> **Claire:** "Is everybody okay? ...Wait. Where's..."
+
+### 7. The lighthouse with no sea
+
+Sunborn, waking in the dark:
+
+> **A voice from the next pod:** "Are you real? Knock if you're real."
+
+The keeper, as the lamp swings round:
+
+> **The keeper:** "One of you is nothing. Two of you is a door shutting in our faces. So: one of you."
+
+### 8. The third mast
+
+Guynorman, reaching up into the green light:
+
+> **Guynorman:** "There you are. There you are. Come down, love, your tea's going cold."
+
+One clear moment, looking straight at you:
+
+> **Guynorman:** "Don't stand there! It comes down again. It always comes down again."
+
+### 9. The last night
+
+At the shop, before you leave, to Aurora and Sunborn:
+
+> **Peter:** "You can do this. Both of you. He worked it out, and I've checked it as far as I can count."
+> **Claire:** "How far is that?"
+> **Peter:** "...It's right as far as I can count."
+
+At Noonday, over his radio, which is still strapped to him:
+
+> **Guynorman:** "Is she behind you? She'll be behind you. Is she behind you?"
+
+When the arm starts to drag him:
+
+> **Guynorman:** "No, no, not that way. Please. I don't want to know how it works. I don't want to *know.*"
+
+At Lily's door:
+
+> **Theresa, on the radio:** "Guy. It's me."
+> **Theresa:** "Have you had anything to eat?"
+> **Guynorman:** "...I had supper on."
+> **Theresa:** "I know you did. Look up, love. That's our Lily, and you've pulled half of her down."
+
+As the shard comes out:
+
+> **Worldwalking:** "That's the only one that's coming." (What he said, when he cut it out of them.)
+
+As the shield goes up, and tears:
+
+> **Peter, on the radio:** "It's holding. It's *holding,* you've got it, you've..."
+> **Peter:** "I told them they could. It *said* they could."
+> **Claire:** "Peter? Why's it leaning?"
+> **Peter:** "...I didn't see anything."
+
+### 10. Supper
+
+In the barn, Guynorman under every blanket in town, the arm out along the straw.
+
+> **Peter:** "I worked with a man called Mohinder Suresh. Cleverest man I ever met. I mostly held things for him. But I watched."
+> **Theresa:** "Can you mend him?"
+> **Peter:** "I can start."
+
+At the table, with Lily's chair empty:
+
+> **Theresa:** "She asked for one thing. She asked you to make sure he made it. And you did."
+> **Peter, changing Claire's bandage:** "That'll scar."
+> **Claire:** "Really? I've never had one."
+
+She's pleased about it. Peter isn't.
+
+That night, Peter alone with Guynorman's page: two people, their arms held out, and the gap. He puts a finger in it. He looks at
+Claire, asleep in the chair by the window, under the lamp he kept lit for her. He opens the stove. No words. Then the title of
+Chapter Three, which is the user's to name.
+
+## The crash site and the reunion, as built
+
+Built on December 25, 2026. How it works in code: [agents/reborn.md](agents/reborn.md#chapter-two-the-crash-site-and-the-bell). What a
+player sees: [the-new-world.md](the-new-world.md#chapter-two-what-came-down).
+
+**It begins the morning after Peter has been told how Chapter One ended.** There's a lantern in his window that wasn't there before, and
+smoke stands over the land, leaning with the wind. By night its foot glows. Ask him what the lamp is for, and the tracker points at the smoke.
+
+**The place** is found from the world's seed: a wood 270 to 430 blocks from the bell, or the nearest one further out where the town has
+none, on fairly level ground, away from every town, the barn, the ship and Noonday, and with nothing a player built in it. It is dug while
+nobody is within 128 blocks, once in a world. She came down going away from the town, so whoever walks out from it comes to where the treetops
+are sheared off first, then to where she touched, touched again, and ploughed 38 blocks of ground up into a crater.
+
+**The Endborn were there first.** Two of them and one more for each player, six at most, stand along the crater's rim with their
+backs to you and listen to one burnt tree. Behind them is a seam of theirs, open. They all turn round at once when somebody comes near, or
+strikes one of them.
+
+| | |
+| --- | --- |
+| The seam | Another of them steps out of it every so often, up to six at a time, for as long as it stands. Anything hurts it, whoever strikes it. It wears thin, comes apart at the edges and shuts |
+| It is over | When the seam is shut and the last of them is down |
+| If nobody is left standing | It starts again, with a whole seam |
+| Who it takes | Worldwalking, for the door home. Without them nobody gets within 34 blocks |
+| Dying there | It's a mission: you keep everything |
+
+**Claire** comes out from behind the tree with a branch, sees who it is, and drops it. She has a cut on her hand, and it isn't closing. She walks
+with whoever can open the door home, or else with whoever is nearest of the people the story waits for. She can't be hurt or lost: left
+behind, she's with you again as soon as you stand on some ground.
+
+**The reunion** plays when Worldwalking turns the hilt with her near (she stops in front of the door and sees an old man's back through
+it), or when she comes in at the shop's own door on foot. It is a film of a minute and a half, and everyone near is in it. The hilt's
+door costs nothing and doesn't close while it plays. Its lines are in `reborn/ReunionGeometry`.
+
+**Afterwards** Claire lives at Peter's: at the window by day, on the end of his bench at dusk, upstairs at night. The lamp is
+out and the smoke is gone. The furrow stays.
+
+**Still to come from step 2 of the plan:** her cut hand is what takes you to Guynorman, and that is the next part. Until it's built the
+Journal says that he isn't back yet.
+
+## Build order
+
+Each line is its own piece of work, and the user sees it before it goes in.
+
+1. The shop door from anywhere, with Peter teaching it. **Built** (December 25, 2026): [worldwalking.md](worldwalking.md).
+2. The crash site and the reunion. **Built** (December 25, 2026): [below](#the-crash-site-and-the-reunion-as-built).
+3. Guynorman's door, the quiet nights and downstairs. Medium.
+4. Guynorman himself: moving sketches of all five abilities, then the model and his attacks. Large.
+5. The night he comes to town. Medium.
+6. The lighthouse and its keeper. Large.
+7. The masts, with him at the third. Small.
+8. The flare moving with the story, the last night, the shield and the two worn-out days. Large.
+9. The barn, supper, the page and the title. Small.
+10. A full playthrough with four people.
+
+**Music from the user:** the lighthouse keeper's fight and Guynorman's fight.

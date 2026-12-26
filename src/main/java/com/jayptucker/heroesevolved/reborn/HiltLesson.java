@@ -73,7 +73,7 @@ public final class HiltLesson {
     private static boolean quiet(ServerPlayer p) {
         MinecraftServer server = p.server;
         return p.isAlive() && !p.isSpectator() && FirstTown.shopOpen(p.serverLevel()) && Dialogue.of(p) == null && !CutsceneGuard.watching(p) && !PeterScene.playing()
-                && !Reborn.at(server, Beat.TOUR) && !(Reborn.from(server, Beat.AFTER) && !RebornData.get(server).flag(Aftermath.TOLD));
+                && !Reborn.at(server, Beat.TOUR) && !Reborn.at(server, Beat.SMOKE) && !Reborn.at(server, Beat.CLAIRE) && !(Reborn.from(server, Beat.AFTER) && !RebornData.get(server).flag(Aftermath.TOLD));
     }
 
     /** Starts it for {@code p}, who is in the shop; false if this isn't the moment. */
@@ -84,7 +84,7 @@ public final class HiltLesson {
         // At night there is nobody to ask; and he has to be done with whoever is ahead of them.
         if (him == null || him.isPassenger() || Dialogue.with(him) != null || him.distanceToSqr(p) > 12 * 12 || !shop.inside(shop.world(), him.position())) return false;
         List<ServerPlayer> round = shop.world().players().stream().filter(q -> q != p && !q.isSpectator() && Dialogue.of(q) == null && shop.inside(shop.world(), q.position())).toList();
-        him.face(p.position());
+        him.meet(p.position());
         Dialogue.group(p, round, him, him.speakerName(), him.voice(), script(p, him, shop), () -> { if (him.isAlive()) him.pose(Pose.IDLE); if (!ShopDoor.knows(p)) LATER.add(p.getUUID()); });
         return true;
     }
@@ -92,7 +92,7 @@ public final class HiltLesson {
     /** What they all say: drafts of the plan's, which the user saw ({@code docs/worldwalking.md}). */
     static Dialogue.Script script(ServerPlayer p, StoryActorEntity him, OldPeter.Front shop) {
         Dialogue.Script s = new Dialogue.Script();
-        Runnable talk = () -> { him.pose(Pose.TALK); him.face(p.position()); }, quiet = () -> { him.pose(Pose.IDLE); him.face(p.position()); };
+        Runnable talk = () -> { him.pose(Pose.TALK); him.meet(p.position()); }, quiet = () -> { him.pose(Pose.IDLE); him.meet(p.position()); };
         boolean brought = Hilt.has(p);
         s.then(() -> { rattle(shop, 0); him.pose(Pose.STARTLE); });
         s.narrate(Component.translatable("reborn.heroesevolved.hilt.rattle"));
@@ -104,9 +104,9 @@ public final class HiltLesson {
                     then.then(() -> { ShopDoor.cut(p); him.pose(Pose.STARTLE); round(p, him); });
                     then.narrate(Component.translatable("reborn.heroesevolved.hilt.round"));
                     then.say("So it's a door. You make doors.", talk);
-                    if (brought) then.say("And you've been walking about with a handle in your bag.", () -> { him.pose(Pose.POINT); him.face(p.position()); });
+                    if (brought) then.say("And you've been walking about with a handle in your bag.", () -> { him.pose(Pose.POINT); him.meet(p.position()); });
                     else {
-                        then.say("Is this yours? It came down in the yard last night. Landed standing up.", () -> { him.pose(Pose.REACH); him.face(p.position()); give(p); });
+                        then.say("Is this yours? It came down in the yard last night. Landed standing up.", () -> { him.pose(Pose.REACH); him.meet(p.position()); give(p); });
                         then.say("So that's a handle.", quiet);
                     }
                     then.say("Go outside. Down the road, far as you like. Hold it out in front of you, think of here, and turn it.", talk);
@@ -174,9 +174,9 @@ public final class HiltLesson {
     public static void opened(ServerPlayer p) {
         StoryActorEntity him = OldPeter.actor();
         OldPeter.Front shop = OldPeter.front(p.server);
-        if (him == null || shop == null || him.isPassenger() || !shop.inside(shop.world(), him.position()) || Dialogue.with(him) != null || !RebornData.get(p.server).flag(SEEN, true)) return;
+        if (him == null || shop == null || Reunion.playing() || him.isPassenger() || !shop.inside(shop.world(), him.position()) || Dialogue.with(him) != null || !RebornData.get(p.server).flag(SEEN, true)) return;
         him.pose(Pose.STARTLE);
-        him.face(Vec3.atBottomCenterOf(shop.door()));
+        him.meet(Vec3.atBottomCenterOf(shop.door()));
         STEPS.add(new Step(p.server.getTickCount() + 12, () -> {
             if (!him.isAlive() || Dialogue.with(him) != null) return;
             for (ServerPlayer q : shop.world().players()) if (shop.inside(q.serverLevel(), q.position())) Speech.say(q, him, him.speakerName(), him.voice(), "We're shut. ...Oh. Oh, that's clever.", false);

@@ -57,17 +57,20 @@ public final class LastCutGeometry {
     /** Then Peter and Claire speak, or his last words begin: time for Peter to have caught him and them to have walked up ({@link GripGeometry}). */
     public static final int CUT_TICKS = KNELT + 28;
 
-    /** The cut's own clock at {@code t} on the film's: the same until {@link #TEND_AT}, held there for {@code tend} ticks, and that far behind ever after. */
-    public static float cut(float t, int tend) { return t < TEND_AT ? t : Math.max(TEND_AT, t - tend); }
-    public static int cut(int t, int tend) { return t < TEND_AT ? t : Math.max(TEND_AT, t - tend); }
+    /**
+     * The cut's own clock at {@code t} on the film's: the same until {@link #TEND_AT}, held there for {@code held} ticks (the others seeing to the one it threw,
+     * and then the parting: {@link PartingGeometry}), and that far behind ever after.
+     */
+    public static float cut(float t, int held) { return t < TEND_AT ? t : Math.max(TEND_AT, t - held); }
+    public static int cut(int t, int held) { return t < TEND_AT ? t : Math.max(TEND_AT, t - held); }
     /** How far Peter and Claire have turned from him to the one he threw at {@code t} on the film's clock, 0 to 1: they mind them as long as the others see to them. */
     public static float minding(float t, int tend) {
         if (tend <= 0) return 0;
         float to = Mth.clamp((t - LANDED) / 12, 0, 1), back = Mth.clamp((t - TEND_AT - tend - 7) / 11, 0, 1);
         return to * to * (3 - 2 * to) * (1 - back * back * (3 - 2 * back));
     }
-    /** When the one the burst threw starts to get up, on the film's clock: helped, if anyone is here to. */
-    public static int rises(int tend) { return tend > 0 ? TEND_AT + RAISE : GETS_UP; }
+    /** When the one the burst threw starts to get up, on the film's clock: helped, if anyone is here to; else by themselves, with whoever they will be looking on ({@link PartingGeometry}: {@code parting}, how long that is). */
+    public static int rises(int tend, int parting) { return tend > 0 ? TEND_AT + RAISE : parting > 0 ? TEND_AT + 10 : GETS_UP; }
 
     /** How many ticks the burst's slow motion has held everything back by at {@code t}: 0 before it, all of it ever after. */
     public static float lost(float t) {

@@ -54,7 +54,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Volume Two, Chapter One (reborn/): Guynorman's daughter, and Peter forty-one years on, who keeps the general store. */
         LILY("Lily", ChatFormatting.YELLOW), PETER_OLD("Peter", ChatFormatting.DARK_AQUA),
         /** Lily once she has thrown somebody her scarf (reborn/IronDoor). */
-        LILY_BARE("Lily", ChatFormatting.YELLOW);
+        LILY_BARE("Lily", ChatFormatting.YELLOW),
+        /** Claire as the hole lets go of her, forty-one years late: soot, a torn sleeve, and a hand that won't stop bleeding (reborn/ClaireBack). */
+        CLAIRE_FALLEN("Claire", ChatFormatting.GOLD);
 
         public final String display;
         public final ChatFormatting color;
@@ -132,7 +134,20 @@ public final class StoryActorEntity extends PathfinderMob {
          */
         AWED, UNSTEADY, REELS,
         /** In Sylar's hand with everyone else (endgame/UndoneGeometry): hung by the ribs off the ground, dragging at what isn't there. */
-        SNARED
+        SNARED,
+        /**
+         * Claire comes back (reborn/ClaireBack, reborn/Reunion): BAT is a branch over the shoulder in both hands, ready to be swung;
+         * HAND is her own cut hand held up by the wrist and looked at. Peter in his shop: WINDS winds string, hand over hand; DROPS is
+         * what he had in them let go of, and nothing else moving; WEEPS is a hand over his eyes, on his feet; EMBRACE is both arms round
+         * her and IN_ARMS hers round his neck; GIVES is her arm held out to him, and TAKES her hand turned over in both of his.
+         */
+        BAT, HAND, WINDS, DROPS, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES,
+        /**
+         * Sylar's death once more: AGHAST is back a step from whoever came back to undo it, a hand out at them for it, and then to
+         * his own head (endgame/PartingGeometry). BUFFETED is up off the knee into what is coming off him, a forearm over the eyes, and thrown
+         * back by each wave of it; GASPS is both hands over the mouth at what he has turned into, and nearly a word (endgame/GripGeometry).
+         */
+        AGHAST, BUFFETED, GASPS
     }
 
     private Vec3 walkTarget;
@@ -308,6 +323,9 @@ public final class StoryActorEntity extends PathfinderMob {
         getLookControl().setLookAt(at.x, at.y, at.z, 60, 60);
     }
 
+    /** Turns to whoever stands at {@code feet}, and looks them in the eye: {@link #face} at somebody's position looks at their shoes, and near to them shows the lens nothing but hair. */
+    public void meet(Vec3 feet) { face(feet.add(0, 1.55, 0)); }
+
     /** Puts the actor exactly here, as when someone is pushed into a pod. */
     public void place(Vec3 at, float yaw) {
         getNavigation().stop();
@@ -339,7 +357,7 @@ public final class StoryActorEntity extends PathfinderMob {
     public int voice() {
         return switch (role()) {
             case NOAH -> 80;
-            case CLAIRE, CLAIRE_REFUGE -> 112;
+            case CLAIRE, CLAIRE_REFUGE, CLAIRE_FALLEN -> 112;
             case PETER, PETER_WORN, PETER_BANDAGED, PETER_MENDING -> 95;
             case TED -> 70;
             case SYLAR -> 70;

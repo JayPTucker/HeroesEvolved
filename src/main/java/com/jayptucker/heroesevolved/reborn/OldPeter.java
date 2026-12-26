@@ -86,6 +86,9 @@ public final class OldPeter {
     /** A scene has him now, or gives him back. */
     static void lend(boolean now) { lent = now; held = 0; }
 
+    /** Out of sight, while a stand-in plays him to somebody ({@link Reunion.Showing}); and back. */
+    static void away(boolean now) { lend(now); if (actor() != null) actor().setInvisible(now); }
+
     static @Nullable Shop shop(ServerLevel world) {
         TownPlan plan = FirstTown.plan(world);
         if (plan == null) return null;
@@ -123,6 +126,8 @@ public final class OldPeter {
         BlockPos front = TownWay.front(plan, Tour.Stop.SHOP.building);
         return front != null && VillageTickets.there(world, front.getX() >> 4, front.getZ() >> 4);
     }
+    /** The shop, or null until its street is made: for whatever asks every tick, wherever everybody is. */
+    static @Nullable Shop there(ServerLevel world) { return made(world) ? shop(world) : null; }
     private static @Nullable BlockPos one(ServerLevel world, String marker) { return FirstTown.marked(world, marker).stream().findFirst().orElse(null); }
 
     // ------------------------------------------------------------------
@@ -142,6 +147,8 @@ public final class OldPeter {
     private static @Nullable BlockPos post(ServerLevel world, Shop shop) {
         if (!keeps(world.getServer())) return null;
         if (out(world.getServer())) return null;
+        // From the morning he lights the lamp until somebody comes back, he is at his window, day and night.
+        if (Smoke.waits(world.getServer())) return Smoke.window(shop);
         long time = world.getDayTime() % 24_000;
         // He is waiting up for them, the night they come back without her.
         boolean waits = Reborn.from(world.getServer(), Beat.AFTER) && !RebornData.get(world.getServer()).flag(Aftermath.TOLD);
@@ -153,16 +160,16 @@ public final class OldPeter {
         MinecraftServer server = event.getServer();
         StoryActorEntity who = actor();
         Dialogue.Talk talk = who == null ? null : Dialogue.with(who);
-        if (talk != null && !lent) who.face(talk.player.position());
+        if (talk != null && !lent) who.meet(talk.player.position());
         if (server.getTickCount() % 20 != 7) return;
         ServerLevel world = NewWorld.world(server);
-        Shop shop = world == null || !made(world) ? null : shop(world);
+        Shop shop = world == null ? null : there(world);
         double far = who == null ? NEAR : FAR;
         if (shop == null || !world.isPositionEntityTicking(shop.counter) || world.players().stream().noneMatch(p -> p.blockPosition().closerThan(shop.counter, far)) && !com.jayptucker.heroesevolved.worldwalking.ShopDoor.any(server)) {
             if (!lent) leave();
             return;
         }
-        if (!lent) open(world, keeps(server) || !here(server));
+        if (!lent) opens(world);
         signs(world, shop);
         shelf(world, shop);
         if (lent || talk != null) return;
@@ -198,8 +205,9 @@ public final class OldPeter {
             held = 0;
             if (post == null) { leave(); return; }
             if (bench) { if (!Prop.sit(world, him, post, shop.out.toYRot())) shop.bench.stream().filter(b -> !Prop.taken(world, b)).findFirst().ifPresent(b -> Prop.sit(world, him, b, shop.out.toYRot())); }
-            else if (world.getNearestPlayer(him, 9) instanceof ServerPlayer near) him.face(near.position());
-            else him.face(Vec3.atBottomCenterOf(shop.doorway));
+            else if (Smoke.waits(world.getServer()) && !(world.getNearestPlayer(him, 4) instanceof ServerPlayer)) him.meet(at.add(Vec3.atLowerCornerOf(shop.out.getNormal()).scale(8)));
+            else if (world.getNearestPlayer(him, 9) instanceof ServerPlayer near) him.meet(near.position());
+            else him.meet(Vec3.atBottomCenterOf(shop.doorway));
             return;
         }
         if (him.arrived() || him.getNavigation().isDone()) him.walkTo(at, lab != null ? .85 : .6);
@@ -218,6 +226,8 @@ public final class OldPeter {
     // The shop
     // ------------------------------------------------------------------
 
+    /** Open or shut, as the story has it: also for a console that has just moved the story, before anybody has seen the street. */
+    static void opens(ServerLevel world) { open(world, keeps(world.getServer()) || !here(world.getServer())); }
     static void open(ServerLevel world, boolean now) { if (FirstTown.shopOpen(world) != now) FirstTown.openShop(world, now); }
 
     /** Whose name is over the window, and the note on the door while it is shut. */
@@ -304,6 +314,7 @@ public final class OldPeter {
         RebornData d = RebornData.get(server);
         if (Reborn.at(server, Beat.TOUR) && Tour.going()) { s.say("Go on, catch her up. She'll wait, but she'll make a face about it."); return s; }
         if (d.flag("peter:met:" + p.getUUID(), true) && !Reborn.waitsFor(server, p.getUUID())) s.say("You too? You fell as well? ...Then it isn't finished letting people out. That's the best news I've had in years. I'm Peter.");
+        if (Reborn.from(server, Beat.SMOKE)) { second(s, p, him); return s; }
         if (Reborn.from(server, Beat.AFTER)) { after(s, p, him); return s; }
         if (Reborn.from(server, Beat.SHOP) && Reborn.beat(server).before(Beat.CALL) && d.flag("peter:lamp", true)) s.say("Lily was in. Lamp oil, string, a compass. For her drawings, she said.");
         // What came in the night can't wait behind the nails.
@@ -340,8 +351,22 @@ public final class OldPeter {
                                 .say("...Wait there. I went up to the house, after he'd gone. The door was open. This was on the kitchen table.")
                                 .say("Twenty years I've known him, and every time I asked, there was no downstairs. Read that.")
                                 .say("I've been over his floor on my hands and knees. I can't find the way down. You keep it.", () -> Notebook.give(leads(p, him)))
-                                .then(() -> { if (RebornData.get(server).flag(Aftermath.TOLD, true)) server.getPlayerList().getPlayers().forEach(Reborn::tell); })))),
+                                .then(() -> { if (Aftermath.told(server)) server.getPlayerList().getPlayers().forEach(Reborn::tell); })))),
                 Dialogue.option("Not yet.", then -> then.say("All right. There's no hurry. I'm not going anywhere.")));
+    }
+
+    /** Chapter Two: he saw a light come down, and he is waiting to hear what it was; and then she is home. */
+    private static void second(Dialogue.Script s, ServerPlayer p, StoryActorEntity him) {
+        MinecraftServer server = p.server;
+        switch (Reborn.beat(server)) {
+            case SMOKE -> Smoke.says(s, server, him);
+            case FALL -> menu(s, p, him, "Past the ridge. You can see the smoke from my step. ...I'll be here. I'm always here. What do you need?", new HashSet<>());
+            case CLAIRE -> s.ask("Well? What was it?", null, Dialogue.option("You'll have to see for yourself.", then -> {
+                then.say("That's what Noah used to say, and it was never good. ...All right. I'm not going anywhere.");
+                menu(then, p, him, "Do you need anything? For whatever it is?", new HashSet<>());
+            }));
+            default -> menu(s, p, him, him.isPassenger() ? "Sit down. I'm not looking for anything. It's just a nice bench. I'd never noticed." : "Morning! Or whatever it is. What do you need? ...Don't mind me. I can't stop smiling. My face hurts.", new HashSet<>());
+        }
     }
 
     /** The night, the button and the needles. He goes straight up to the lab with it. */
@@ -369,7 +394,11 @@ public final class OldPeter {
         options.add(Dialogue.option("Tell me about this place.", then -> PeterLand.ask(then, p, him, back)));
         if (RebornData.get(server).flag(Reborn.TOLD_PETER) && Reborn.at(server, Beat.VISITED)) topic(options, asked, back, "What did Lily say?", then ->
                 then.say("She promised me she won't go. She looked me in the eye and promised. ...I used to look at people like that."));
-        topic(options, asked, back, "Where do you think Claire is?", then -> {
+        if (Reborn.from(server, Beat.HOME)) topic(options, asked, back, "How is she?", then -> {
+            then.say("She's had six eggs and she's asked me to turn round twice. She keeps looking at me like I'm a trick.");
+            then.say("I made her put a glove on to cut the bread. Forty-one years I've been practising that conversation, and that's what I said. Put a glove on.");
+        });
+        else topic(options, asked, back, "Where do you think Claire is?", then -> {
             then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You came out today.");
             then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");
         });
@@ -391,7 +420,7 @@ public final class OldPeter {
             then.ask("What did he ask you?", null, Dialogue.option("We said it was a sword fight.", a -> a.say("...A sword fight? Good. Stick to it. It's even true. That's the best kind.")));
         });
         topic(options, asked, back, "Is Sylar dead?", then -> then.say("I never saw him come out. I look at people's hands. He never could leave a watch alone."));
-        if (him.isPassenger()) topic(options, asked, back, "What are you looking for?", then -> {
+        if (him.isPassenger() && Reborn.beat(server).before(Beat.HOME)) topic(options, asked, back, "What are you looking for?", then -> {
             then.say("A light coming down. I've sat here most nights since I bought the bench. Two hundred and six shooting stars, and one goose.");
             then.say("And then last week I'm in the back doing the stock, and I miss all of you.");
         });

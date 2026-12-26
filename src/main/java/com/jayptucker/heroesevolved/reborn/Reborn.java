@@ -39,7 +39,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Volume Two, Chapter One, "Reborn" (docs/volume-two-chapter-one.md): the one place that knows how far the story is, who it
+ * Volume Two (docs/volume-two-chapter-one.md, docs/volume-two-chapter-two.md): the one place that knows how far the story is, who it
  * waits for, and what each player should do next. The Journal ({@code story/StoryLead}), the tracker, the objectives, the
  * townspeople, the nights and the console all ask here, and the scenes move it on with {@link #go}.
  * <p>
@@ -103,7 +103,7 @@ public final class Reborn {
         d.beat = to;
         d.since = Days.clock(server.overworld());
         d.setDirty();
-        HeroesEvolved.LOGGER.info("Volume Two, Chapter One: {} (was {})", to.id(), was.id());
+        HeroesEvolved.LOGGER.info("Volume Two, Chapter {}: {} (was {})", to.chapter() == 1 ? "One" : "Two", to.id(), was.id());
         server.getPlayerList().getPlayers().forEach(p -> { tell(p); if (NewWorld.crossed(p)) Objectives.sync(p, ""); });
     }
 
@@ -317,6 +317,7 @@ public final class Reborn {
         if (beat.from(Beat.TRACKER)) out.append(" Now Lily is gone, and there was a tracker sewn in her bag.");
         if (beat.from(Beat.FAR)) out.append(" She was on a wreck called the Halcyon Drift, and they were a minute too late.");
         if (beat.from(Beat.AFTER)) out.append(" They got her out at Noonday. She shut the reactor's door from the inside.");
+        if (beat.from(Beat.CLAIRE)) out.append(" Then one more light came down, and it was Claire.");
         return out.toString();
     }
 
@@ -324,7 +325,7 @@ public final class Reborn {
     public static List<String> roll(MinecraftServer server) {
         ServerLevel world = NewWorld.world(server);
         List<String> out = new ArrayList<>();
-        if (world != null && running(server) && beat(server) != Beat.DONE) cast(server).forEach((id, name) -> out.add((here(server, world, id) ? "+" : "-") + name));
+        if (world != null && running(server) && beat(server).before(Beat.DONE)) cast(server).forEach((id, name) -> out.add((here(server, world, id) ? "+" : "-") + name));
         return out.size() < 2 ? List.of() : out;
     }
 
@@ -337,6 +338,7 @@ public final class Reborn {
         TownPlan plan = FirstTown.plan(world);
         if (plan == null || spot == Beat.Spot.NONE) return null;
         if (spot == Beat.Spot.LILY) return Tour.to();
+        if (spot == Beat.Spot.CRASH) return CrashSite.crater(world);
         if (placed != plan) {
             PLACES.clear();
             placed = plan;
@@ -360,12 +362,13 @@ public final class Reborn {
             if (!away.isEmpty()) line = "Wait for " + names(away);
         }
         if (beat == Beat.TOUR) line = Tour.track(server);
+        if (beat == Beat.FALL) line = Listeners.track(server);
         // (He has been told: there is nowhere to send them until Guynorman calls.)
-        if (beat == Beat.VISITED && (RebornData.get(server).flag(TOLD_PETER) || !OldPeter.here(server))) return new RebornLeadPayload("Be indoors after dark", Optional.empty());
-        if (beat == Beat.SHOP && !OldPeter.here(server)) return new RebornLeadPayload("Go back into the town", Optional.ofNullable(place(world, Beat.Spot.LAB)));
-        if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)));
-        if (line.isEmpty()) return RebornLeadPayload.NOTHING;
-        return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)));
+        if (beat == Beat.VISITED && (RebornData.get(server).flag(TOLD_PETER) || !OldPeter.here(server))) return new RebornLeadPayload("Be indoors after dark", Optional.empty(), beat.chapter());
+        if (beat == Beat.SHOP && !OldPeter.here(server)) return new RebornLeadPayload("Go back into the town", Optional.ofNullable(place(world, Beat.Spot.LAB)), beat.chapter());
+        if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)), beat.chapter());
+        if (line.isEmpty()) return new RebornLeadPayload("", Optional.empty(), beat.chapter());
+        return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)), beat.chapter());
     }
 
     /** Tells {@code p}'s game what the tracker says, if that has changed. */

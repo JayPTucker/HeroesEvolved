@@ -187,7 +187,9 @@ public final class ClientObjectives {
             int ty = y + 5;
             if (next != null) {
                 // (A part whose name leaves no room for "Objective" in front of it stands by itself, rather than running out of the box.)
-                Component part = Component.translatable(next.part().key()).withStyle(ChatFormatting.ITALIC);
+                // (Volume Two's chapters have a short name for this, or theirs would run out of it all the same.)
+                Component part = Component.translatable(next.part() == Objectives.Part.TRUTH ? "reborn.heroesevolved.tracker.two" : next.part().volumeTwo() ? "reborn.heroesevolved.tracker"
+                        : next.part().key()).withStyle(ChatFormatting.ITALIC);
                 Component head = Component.translatable("objective.heroesevolved.tracker", part).withStyle(ChatFormatting.ITALIC);
                 g.drawString(font, font.width(head) > w - 10 ? part : head, x + 6, ty, 0xFFB8A57A, false);
                 ty += 10;

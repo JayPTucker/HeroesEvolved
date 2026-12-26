@@ -144,7 +144,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         // (Its film shows everyone from outside: UndonePoses.)
-        if (CutPoses.owns(pose) || UndonePoses.owns(pose)) {
+        if (CutPoses.owns(pose) || UndonePoses.owns(pose) || TriesPoses.owns(pose)) {
             CutPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
