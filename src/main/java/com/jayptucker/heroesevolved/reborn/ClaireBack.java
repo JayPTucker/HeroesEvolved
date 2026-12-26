@@ -356,7 +356,7 @@ public final class ClaireBack {
                     Reborn.at(p.server, Beat.MENDING) ? topic("How's the hand?", "The bandage came off. It's going to scar. Look! ...No, look, right there. I did that. That one's mine.", "Peter won't look at it. It's just a scar.")
                             : sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
                             : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
-                    topic("What's it like, seeing him?", "This morning he was hauling me out of a hole in the sky. Now he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
+                    topic("What's it like, seeing him?", "One second he's hauling me out of a hole in the sky. The next he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
                     topic("Forty-one years.", "I know. He keeps saying it like it's nothing. He painted my name on a sign. I'd only been gone a second."),
                     topic("Do you remember any of it?", "Falling? No. It was loud, and then it was trees."));
             return s;
