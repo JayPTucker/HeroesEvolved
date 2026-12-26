@@ -108,7 +108,7 @@ public final class TownStructure extends Structure {
             if (guess && TownPlan.draw(cx, cz, land(sea, 2, ground::rough), 2, RandomSource.create(seed)) == null) continue;
             asked++;
             TownPlan plan = TownPlan.draw(cx, cz, land(sea, 3, ground::height), RandomSource.create(seed));
-            if (plan == null) continue;
+            if (plan == null || FirstTown.barnMeets(context.chunkGenerator(), TownGround.over(plan))) continue;
             return Optional.of(new GenerationStub(new BlockPos(x, plan.lots().getFirst().ground(), z), pieces -> build(plan, context, pieces)));
         }
         return Optional.empty();
