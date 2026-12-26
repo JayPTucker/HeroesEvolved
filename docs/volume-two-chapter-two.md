@@ -556,7 +556,7 @@ Each line is its own piece of work, and the user sees it before it goes in.
 1. The shop door from anywhere, with Peter teaching it. **Built** (December 25, 2026): [worldwalking.md](worldwalking.md).
 2. The crash site and the reunion. **Built** (December 25, 2026): [above](#the-crash-site-and-the-reunion-as-built).
 3. Guynorman's door, the quiet nights and downstairs. **Built** (December 25, 2026): [above](#at-guynormans-as-built).
-4. Guynorman himself: moving sketches of all five abilities, then the model and his attacks. Large.
+4. Guynorman himself: his body, five blades and three parts. **Built** (December 25, 2026): [guynorman.md](guynorman.md).
 5. The night he comes to town. **Built** (December 26, 2026): [above](#the-night-he-comes-to-town-as-built).
 6. The lighthouse and its keeper. Large.
 7. The masts, with him at the third. Small.

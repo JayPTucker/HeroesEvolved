@@ -838,8 +838,7 @@ public final class FirstTownPreview {
         }
         SCRIPT.add(20);
         step(CallStage::strikes);
-        SCRIPT.add(30);
-        step(CallStage::who);
+        for (int wait : new int[] {8, 22, 70, 20}) { SCRIPT.add(wait); step(CallStage::who); }
         step(CallStage::over);
         SCRIPT.add(30);
         step(p -> { PreviewQuiet.report("NIGHT " + CallStage.now(p) + ", " + p.position() + ", clock " + p.getServer().overworld().getDayTime()); return true; });

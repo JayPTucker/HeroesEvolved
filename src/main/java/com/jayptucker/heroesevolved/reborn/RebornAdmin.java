@@ -35,6 +35,8 @@ import java.util.UUID;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class RebornAdmin {
     public static final String ROW = "reborn";
+    /** What each button is called in chat, by its number; no two alike, or the second takes the first's place. */
+    static final String[] WORDS = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "visits"};
     public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
             "Stop waiting for whoever is away", "Switch the story off or on",
             "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
@@ -236,10 +238,9 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "night"};
-        for (int i = 0; i < words.length; i++) {
+        for (int i = 0; i < WORDS.length; i++) {
             int variant = i;
-            if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));
+            if (WORDS[i] != null) row.then(Commands.literal(WORDS[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));
         }
         for (boolean again : new boolean[] {false, true}) row.then(Commands.literal(again ? "waitfor" : "without").then(Commands.argument("name", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(everyone(c.getSource().getServer()).values(), b))

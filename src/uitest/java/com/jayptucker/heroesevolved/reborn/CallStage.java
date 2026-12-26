@@ -37,7 +37,18 @@ public final class CallStage {
             PreviewQuiet.report("NIGHT " + q.getGameProfile().getName() + " " + q.getId() + " at " + q.position() + (q.isSpectator() ? " looking on" : "") + ", watching " + NightCall.watching(q) + ", on the screen " + (seen == null ? "nowhere" : seen.position().toString())
                     + ", by the bell is " + Supper.ground(p.serverLevel(), town.stage.green(NightGeometry.RINGS, 0, .1)));
         }
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        PreviewQuiet.report("NIGHT own body: drawn " + drawn + ", put off " + off + ", unseen " + mc.player.isInvisible() + ", pose " + mc.player.getPose() + ", rides " + mc.player.getVehicle() + ", lens " + mc.gameRenderer.getMainCamera().getPosition()
+                + " out of the eyes " + mc.gameRenderer.getMainCamera().isDetached() + " " + mc.options.getCameraType() + ", kept out " + com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.hides(mc.player) + ", is the lens's own " + (mc.getCameraEntity() == mc.player)
+                + ", in the frame " + mc.getEntityRenderDispatcher().shouldRender(mc.player, mc.levelRenderer.getFrustum(), mc.gameRenderer.getMainCamera().getPosition().x, mc.gameRenderer.getMainCamera().getPosition().y, mc.gameRenderer.getMainCamera().getPosition().z)
+                + ", ground drawn " + mc.levelRenderer.isSectionCompiled(mc.player.blockPosition()) + ", at " + mc.player.position() + " box " + mc.player.getBoundingBoxForCulling() + ", removed " + mc.player.isRemoved() + ", " + mc.player.getAbilities().instabuild + " " + mc.player.isSpectator());
         return true;
+    }
+    private static int drawn, off;
+    static {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true, net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class, e -> {
+            if (e.getEntity() == net.minecraft.client.Minecraft.getInstance().player) { drawn++; if (e.isCanceled()) off++; }
+        });
     }
     public static boolean over(ServerPlayer p) { return !NightCall.playing(); }
     public static String now(ServerPlayer p) { return NightCall.describe() + ", at " + (GuyFight.now() == null || GuyFight.now().him() == null ? "nowhere" : GuyFight.now().him().position() + " " + GuyFight.now().him().act()) + ", beat " + Reborn.beat(p.server); }

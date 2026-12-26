@@ -127,6 +127,8 @@ public final class NightCallGameTests {
                     if (NightCall.part() == NightCall.Part.SIX) return true;
                     if (s.world.getGameTime() < next[0] + 80) return false;
                     h.assertTrue(town[0].strokes() == rung[0] && rung[0] < 6, "He counts along: " + town[0].strokes() + " of " + rung[0]);
+                    // (By now he is there, and whoever rings it in here doesn't step out of his way.)
+                    for (ServerPlayer p : s.both()) p.setHealth(p.getMaxHealth());
                     ring(s, town[0]);
                     next[0] = s.world.getGameTime();
                     rung[0]++;
@@ -134,7 +136,7 @@ public final class NightCallGameTests {
                 },
                 () -> {
                     h.assertTrue(rung[0] == 6 && GuyFight.now() == null, "On the sixth he stops: " + rung[0]);
-                    for (ServerPlayer p : s.both()) h.assertTrue(NightCall.watching(p), "Both of them see it");
+                    for (ServerPlayer p : s.both()) h.assertTrue(NightCall.watching(p), "Both of them see it: " + p.position() + ", " + p.getHealth() + " left, bell " + town[0].bell);
                     return true;
                 },
                 () -> NightCall.ticks() > Six.LAST + 10,
@@ -162,6 +164,8 @@ public final class NightCallGameTests {
     @GameTest(template = "rewind_empty", batch = "reborn.night.console", timeoutTicks = 12000)
     public static void theConsoleBringsHimAndSendsHimHome(GameTestHelper h) {
         BeamGameTests.Told s = begin(h);
+        List<String> words = java.util.Arrays.stream(RebornAdmin.WORDS).filter(java.util.Objects::nonNull).toList();
+        h.assertTrue(words.size() == java.util.Set.copyOf(words).size(), "No two of them are called the same in chat: " + words);
         s.server.overworld().setDayTime(30 * Days.DAY + 9_000);
         BlockPos[] first = {null};
         BlockState[] wood = {null};
