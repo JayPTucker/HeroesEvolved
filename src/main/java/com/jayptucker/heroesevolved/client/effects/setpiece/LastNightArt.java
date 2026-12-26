@@ -147,7 +147,7 @@ public final class LastNightArt {
         if (s.fire > .01F) fire(c, s);
         if (s.next > 0 && (s.aurora > .004F || s.sunborn > .004F)) dome(c, s, s.next, s.aurora, s.sunborn, .75F);
         if (s.out > 1) dome(c, s, s.out, 1, 1, 1);
-        if (s.going > .01F && s.was > 1) dome(c, s, s.was, 1, 1, .9F * s.going);
+        if (s.going > .01F && s.was > 1) dome(c, s, s.was, 1, 1, .55F * s.going);
         if (s.hangs > .01F) hangs(c, s);
         Vec3 mirror = NoonGeometry.tower(s.site);
         if (mirror.distanceTo(c.camera()) > 420) return;
@@ -252,7 +252,7 @@ public final class LastNightArt {
         // From inside there is nothing to look at it against but the fire, and the fire is what has to be seen through it.
         Vec3 in = c.camera().subtract(mid);
         float inside = 1 - smooth(.8F, 1.05F, (float) Math.sqrt((in.x * in.x + in.z * in.z) / (out * out) + in.y * in.y / (tall * tall)));
-        float time = c.time(), body = alpha * s.strong * (c.soft() ? .58F : .34F) * (1 + .8F * s.fresh) * (1 - .42F * inside);
+        float time = c.time(), body = alpha * s.strong * (c.soft() ? .58F : .34F) * (1 + .3F * s.fresh) * (1 - .42F * inside);
         float[] low = new float[3], high = new float[3];
         for (int j = 0; j < ROUND; j++) {
             // (Never a strip that has both: they don't touch.)

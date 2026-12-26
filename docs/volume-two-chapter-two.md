@@ -589,8 +589,8 @@ Each line is its own piece of work, and the user sees it before it goes in.
 4. Guynorman himself: his body, five blades and three parts. **Built** (December 25, 2026): [guynorman.md](guynorman.md).
 5. The night he comes to town. **Built** (December 26, 2026): [above](#the-night-he-comes-to-town-as-built).
 6. The lighthouse and its keeper. **Built** (December 26, 2026): [above](#the-lighthouse-with-no-sea-as-built).
-7. The masts, with him at the third. Small.
-8. The flare moving with the story, the last night, the shield and the two worn-out days. Large.
+7. The masts, with him at the third. **Built** (December 26, 2026): [below](#the-third-mast-as-built).
+8. The flare moving with the story, the last night and the shield: **built** (December 26, 2026): [below](#the-last-night-as-built). The two worn-out days.
 9. The barn, supper, the page and the title. Small.
 10. A full playthrough with four people.
 
@@ -627,3 +627,40 @@ From then on the three lights lean to Noonday in everybody's sky, whoever looks.
 
 **Mine, and easy to change:** the light as a kite string; the shopping list; Claire on the roof; the second film (the plan only has him come for the light, not where he goes); and the lines that
 aren't his two from the plan.
+
+## The last night, as built
+
+**Going there.** Peter sends them from his counter ("I've checked it as far as I can count." "How far is that?"), and it waits for all four of them in Noonday's yard: Aurora and Sunborn at
+Power Level 10, Redshift and Worldwalking. It is midnight there for as long as it lasts, and twenty minutes on the flare's clock. The two halves are [on Guynorman's page](guynorman.md#the-last-night).
+
+**One picture runs through all of it, and nobody says so: two people with their arms held out, and a gap between them.** It is his drawing from under the kitchen. It is how the two of them stand on the
+balcony, with Lily's door between them. It is the shape of the hole the shield tears in. And it is what is left at the end, with a candle in it.
+
+**The first film, "Up you get."** (`Film.PULLS`, thirty seconds.)
+
+1. Before an iron door that will never open there is a plate with supper on it, and a candle. "It'll go cold, love."
+2. Up the wall from there. He is asleep on his knees on the crown with his arm round the light in the mirror, as you hold a child who has dropped off.
+3. They come into the yard and look up. "Is he... is he hugging it?"
+4. He stirs. "Up you get. Home." And he pulls.
+5. The sky drops. "That's not hours. That's minutes."
+6. Past his shoulder, at how small they are down there. "Is she behind you?" He steps off.
+
+**The second, "Not that way."** (`Film.CLIMBS`, fourteen seconds.) He has had enough. The arm hasn't. It gets up by itself, walks on its fingers to the foot of the tower and goes up it hand over hand, with him hanging from
+it by the shoulder, his own hand holding on to everything they pass. Over the rail; and the light comes out from the balcony to meet them, and it bears weight.
+
+**The third, "The gap."** (`Film.HOLDS`, a minute and twenty.)
+
+1. He is at her door. The arm wants it open, and his own hand is all that is stopping it. "Guy. It's me." "Have you had anything to eat?"
+2. The plate, with the candle still burning. "...I had supper on."
+3. "Look up, love." He looks up. "...That's her holding it. All this time. She's been holding it up by herself."
+4. Worldwalking's hand goes in to the wrist, and comes out with the shard. "That's the only one that's coming."
+5. He steps back, to where there was a floor. It has gone up to where it is needed. Somebody is under him before he lands.
+6. The two of them, at the two ends of the balcony, and a sky that closes from both sides.
+7. **From out there.** Green comes round the Earth from one side and gold from the other, over the lights of the towns. They meet, and the flare breaks on it like a wave, and there is next to no sound out there. "It's holding. It's holding, you've got it, you've..."
+8. Two hands held out to each other. They don't reach. Up there it tears in the same place and in the same shape.
+9. The gate. Peter and Claire have come after all. What comes down through the tear leans, very slowly, as if it had seen somebody. "Peter? Why's it leaning?" He looks at it, and at her. "...I didn't see anything."
+10. The masts give what they have, the mirror bursts, and the flare slides back.
+11. The first dark night in weeks, with stars in it. Both of them go down on their knees, one at each side of the picture. Between them there is a gap, with a candle in it, and it goes out.
+
+**New since the plan, for you to change:** the plate and the candle; "Is he hugging it?"; the arm that walks on its fingers; the floor of light the third part is fought on; what he says when he looks up ("That's her
+holding it"); that Peter and Claire come to the gate; that whoever goes down wakes at Peter's; the twenty minutes; and what Peter and Claire say on the radio while it goes on.

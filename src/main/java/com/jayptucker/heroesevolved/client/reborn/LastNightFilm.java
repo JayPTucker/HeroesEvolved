@@ -121,6 +121,11 @@ public final class LastNightFilm {
         float t = which() == Film.HOLDS ? t(partial) : -1;
         return t >= Holds.ROUND && t < Holds.HANDS ? t : -1;
     }
+    /** How far the flare has gone out of the sky at the end of it, 0 to 1: behind it there is a night, with nothing in it but what a night has ({@code client/FlareClient}). */
+    public static float night(float partial) {
+        float t = which() == Film.HOLDS ? t(partial) : -1;
+        return t < 0 ? 0 : (float) Holds.back(t);
+    }
     private static float k(double t, double from, double to) { return (float) LastNightGeometry.smoothly((t - from) / (to - from)); }
 
     // ------------------------------------------------------------------ who is in it
@@ -336,7 +341,7 @@ public final class LastNightFilm {
         // Up the wall over it, and over the edge.
         if (t < Pulls.CROWN) { float in = k(t, Pulls.WALL - 14, Pulls.CROWN); return shot(of(9.5 + 2.4 * in, UP + 1.6 + 14.6 * in, 53.9 - 5.9 * in), of(14.6 + 5.8 * in, UP + 3.2 + 13.2 * in, 54.5 - 3.6 * in)); }
         // Who put it there.
-        if (t < Pulls.YARD) { float in = k(t, Pulls.CROWN, Pulls.YARD); Vec3 head = bone(Pulls.CROWN, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(-3.4 + .5 * in, .1, -1.3 + .3 * in)), head.add(dir(.5, -.05, .7))); }
+        if (t < Pulls.YARD) { float in = k(t, Pulls.CROWN, Pulls.YARD); Vec3 head = bone(Pulls.CROWN, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(3 - .5 * in, -1.5 + .8 * in, -1.5 + .7 * in)), head.add(dir(-.05, .1, .05))); }
         // And the ones who have come for him, a long way down.
         if (t < Pulls.STIRS) { float in = k(t, Pulls.YARD, Pulls.STIRS); return shot(of(22.6 - .7 * in, YARD + 1.15, -.6 + .5 * in), of(20.4, YARD + 14 + 4 * in, 40)); }
         // Up you get.
@@ -372,14 +377,19 @@ public final class LastNightFilm {
             Vec3 to = LastNightGeometry.DRAGS;
             return shot(of(to.x + 3.6 - .4 * in, YARD + .75, to.z + 2.6), he(t).at.add(0, 2.1, 0));
         }
-        // Hand over hand, from where the two of them are.
-        if (t < Climbs.OVER - 28) {
-            float in = k(t, Climbs.WALL, Climbs.OVER - 28);
-            return shot(of(11.9 + .3 * in, UP + 2.4, 48.6), bone(t, Bone.HEAD, 0, 0, 0).lerp(of(15, YARD + 6, 45), .22));
+        // Hand over hand, from under him.
+        if (t < Climbs.WALL + 46) {
+            float in = k(t, Climbs.WALL, Climbs.WALL + 46);
+            return shot(of(17 + .6 * in, 23.2 + .2 * in, 41.6 - .4 * in), bone(t, Bone.HEAD, 0, 0, 0).add(dir(-.4, -.6, -.6)));
+        }
+        // And from beside it: how high that is.
+        if (t < Climbs.OVER - 24) {
+            float in = k(t, Climbs.WALL + 46, Climbs.OVER - 24);
+            return shot(of(7 + 2.4 * in, 29 + 2.4 * in, 40.5 + .5 * in), bone(t, Bone.HEAD, 0, 0, 0).add(dir(-.6, -1.6, -.6)));
         }
         // Over the end of it.
         if (t < Climbs.SPREADS - 2) {
-            float in = k(t, Climbs.OVER - 28, Climbs.SPREADS);
+            float in = k(t, Climbs.OVER - 24, Climbs.SPREADS);
             return shot(of(11.7, UP + 1.5, 57.4 - .5 * in), of(10.2 - 2.4 * in, UP + 2.7, 48));
         }
         // And there is something to stand on.
@@ -391,18 +401,18 @@ public final class LastNightFilm {
         // One man's two hands, over the top of his supper.
         if (t < Holds.RADIO) { float in = k(t, 0, Holds.RADIO); return shot(of(12.4 + .1 * in, UP + .45, 50.8 + .3 * in), of(11.8, UP + 1.3 + .15 * in, 54.6)); }
         // His face, with somebody he knows in it.
-        if (t < Holds.PLATE - 8) { float in = k(t, Holds.RADIO, Holds.PLATE); Vec3 head = bone(Holds.RADIO + 30, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(2.6 - .4 * in, -.35, -2.9 + .4 * in)), head.add(dir(-.15, -.45, .1))); }
+        if (t < Holds.PLATE - 8) { float in = k(t, Holds.RADIO, Holds.PLATE); return shot(of(12.9, UP + 3.7 - .3 * in, 53 + 1.1 * in), bone(Holds.RADIO + 30, Bone.HEAD, 0, 4, 0).add(dir(0, -.1, 0))); }
         // What he is looking at.
-        if (t < Holds.LOOK - 6) { float in = k(t, Holds.PLATE - 8, Holds.LOOK); return shot(of(8.4 + .5 * in, UP + 4.7 - .5 * in, 52.5), of(12.4, UP + .35, 54.5)); }
+        if (t < Holds.LOOK - 6) { float in = k(t, Holds.PLATE - 8, Holds.LOOK); return shot(of(12.8, UP + 2.9 - .8 * in, 50.6 + .7 * in), of(12.1 + .2 * in, UP + 1.3 - .7 * in, 54.6)); }
         // Up.
-        if (t < Holds.LILY - 6) { float in = k(t, Holds.LOOK - 6, Holds.LILY); Vec3 head = bone(Holds.LOOK + 40, Bone.HEAD, 0, 2, 0); return shot(of(13.5, UP + 1.1 + .3 * in, 53.7), head.add(dir(0, .1 + .5 * in, 0))); }
+        if (t < Holds.LILY - 6) { float in = k(t, Holds.LOOK - 6, Holds.LILY); return shot(of(12.1, UP + 8.6 - .7 * in, 53.7 + .3 * in), bone(Holds.LOOK + 40, Bone.HEAD, 0, 4, 0)); }
         // All of what she is holding.
         if (t < Holds.LILY + 44) { float in = k(t, Holds.LILY - 6, Holds.LILY + 44); return shot(of(6.6, UP + 3.2, 54.5), of(19.5 - 4 * in, UP + 17 + 17 * in, 54.5)); }
-        if (t < Holds.STEPS) { float in = k(t, Holds.LILY + 44, Holds.STEPS); Vec3 head = bone(Holds.LILY + 50, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(2.5 - .5 * in, .5, 1.7 - .3 * in)), head.add(dir(0, -.15, 0))); }
+        if (t < Holds.STEPS) { float in = k(t, Holds.LILY + 44, Holds.STEPS); return shot(of(12.3 - .2 * in, UP + 6.6 - .4 * in, 54.7), bone(Holds.LILY + 50, Bone.HEAD, 0, 4, 0).add(dir(.1, 0, 0))); }
         // Somebody takes it out.
         if (t < Holds.OUT + 34) {
             float in = k(t, Holds.STEPS, Holds.IN), out = k(t, Holds.OUT - 2, Holds.OUT + 10);
-            return shot(of(13.3 - .2 * out, UP + 2.25 + .15 * in, 58.9 + .3 * out), of(10.9 + .2 * out, UP + 2.1 - .1 * out, 55.7 + .5 * out).add(shaken(t - Holds.IN, .05)).add(shaken(t - Holds.OUT, .16)));
+            return shot(of(7.9 + .4 * in, UP + 1.7, 59.7 - .2 * in), of(11 + .1 * out, UP + 2 - .1 * out, 56.4 + .2 * out).add(shaken(t - Holds.IN, .05)).add(shaken(t - Holds.OUT, .16)));
         }
         // It goes up out from under him.
         if (t < Holds.FALLS - 4) { float in = k(t, Holds.OUT + 34, Holds.FALLS); return shot(of(12.9, UP + 2.1, 51.2), he(t).at.add(0, 2.5 - .3 * in, 0)); }
@@ -414,7 +424,7 @@ public final class LastNightFilm {
         // From out there. (Which way the scene looks; it has an eye of its own.)
         if (t < Holds.HANDS) { Vec3 from = of(3, UP + 30, 54.5); return shot(from, from.add(LastNightSpace.look(t).scale(10))); }
         // As far as either of them reaches.
-        if (t < Holds.TEARS - 4) { float in = k(t, Holds.HANDS, Holds.TEARS); return shot(of(7.9 + .5 * in, UP + 1.25, 54.5), of(11, UP + 1.42, 54.5)); }
+        if (t < Holds.TEARS - 4) { float in = k(t, Holds.HANDS, Holds.TEARS); return shot(of(7 + .5 * in, UP + 1.3, 54.5), of(11, UP + 1.15, 54.5)); }
         // It comes apart.
         if (t < Holds.SAID - 2) { Vec3 off = shaken(t - Holds.TEARS, .22); return shot(of(12.2, UP + .5, 54.5).add(off), of(7.5, UP + 6.5, 54.5).add(off)); }
         // From the gate.

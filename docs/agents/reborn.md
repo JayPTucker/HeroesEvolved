@@ -371,6 +371,26 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 - **A thing seen past what is drawn of the world is brought in along its bearing** and drawn as much smaller (`KiteArt.near`): the arcs end a thousand blocks off, and nothing past the far plane is drawn.
 - **A lens on the end of something that is pulled** goes by the same steps the pull is drawn by (`KiteArt.wound`), or it slides while the hands work.
 
+## Chapter Two: the last night
+
+| What | Where |
+| --- | --- |
+| The whole of it on the server: gathering, the two halves, who goes down, the three films | `reborn/LastNight` |
+| Every place, number, beat and line of it | `reborn/LastNightGeometry`, which the server, the lens and the drawing all read |
+| His half of the fight | `guynorman/GuyNight`: the head of a `GuyFight`, as `GuyKite` is; it asks `GuyNight.Shield` for everything of the other half |
+| The lens and the people in the films | `client/reborn/LastNightFilm` |
+| The dome, the ribbons, the floor of light, the tear, the flare as a ceiling | `setpiece/LastNightArt`; the Earth from out there `LastNightSpace`; the plate, the candle and the shard `LastNightProps` |
+| What every game knows of the shield | `ShieldPayload`, `client/ShieldClient` |
+| Tests | `reborn/LastNightGameTests`, `guynorman/GuyNightGameTests` |
+
+- **Each half waits for the other, and is told that it does.** His parts end at a floor of health until the shield has grown (`Shield.open`), and the shield doesn't grow until he is in that part
+  (`LastNight.shield`). Whichever is first gets a line on the screen; without it both looked like a bug.
+- **The night keeps its own list of people** (`Night.everyone`). Whoever is in Peter's shop isn't in Noonday's yard, and may have logged off there: look them up in it, never in the server's list. Whoever logs in again
+  is a new `ServerPlayer`, and takes the old one's place in it.
+- **The films hide the real people and draw their own,** so everybody a film brings in has to be let through its `hides`. Guynorman has his own renderer and none of the events that hide a living entity reach it: `GuyRenderer.unseen`.
+- **The sky belongs to the flare,** which draws itself at midnight too. A film that ends in a dark night has to say so: `LastNightFilm.night` takes the flare's aurora and its light away.
+- **What he does on a turn is asked for on the last tick of his rest** (`rest > 1`, not `> 0`): one tick later he has begun something else, and he never once went for a light.
+
 ## Rules for its words
 
 - A beat's `lead` is one instruction and at most 260 characters: it goes beside what the Journal says of a missing power, and

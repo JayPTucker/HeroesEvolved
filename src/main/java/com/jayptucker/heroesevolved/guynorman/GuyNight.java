@@ -57,7 +57,8 @@ public final class GuyNight {
 
     /** He goes for one if it is time: with nothing hanging, and not once he is up there with the mirror right over him. True if he has. */
     boolean goes(List<ServerPlayer> in) {
-        if (f.part == 3 || f.clock < next || f.rest > 0 || has()) return false;
+        // (On the last tick of his rest: on the one after it he is already in the middle of something else.)
+        if (f.part == 3 || f.clock < next || f.rest > 1 || has()) return false;
         if (!f.gone(GuyBlade.TIME) && f.things.stream().anyMatch(t -> GuyMoves.hangs(f, t))) { GuyMoves.begin(f, GuyAct.CLOSE, in.getFirst()); return true; }
         f.turns(mirror, 9);
         if (f.off(mirror) > 6) return true;

@@ -78,7 +78,9 @@ public final class PlayerEnergyService {
         return com.jayptucker.heroesevolved.item.Relics.stamina(player) + (int) Math.round((HeroesEvolvedConfig.COMMON.baseEnergy.get()
                 + (level - 1) * HeroesEvolvedConfig.COMMON.energyPerPowerLevel.get())
                 * com.jayptucker.heroesevolved.formula.ShantiService.maximum(player)
-                * com.jayptucker.heroesevolved.helix.EclipseArmour.stamina(player));
+                * com.jayptucker.heroesevolved.helix.EclipseArmour.stamina(player)
+                // Two days worn out, for whoever held the shield up.
+                * com.jayptucker.heroesevolved.reborn.Worn.maximum(player));
     }
 
     /** Spends {@code amount} for a move, or nothing if there isn't enough. Pauses recovery. */
@@ -170,7 +172,7 @@ public final class PlayerEnergyService {
         // Hydrokinetics are fed by water and rain.
         base += com.jayptucker.heroesevolved.hydro.HydroService.seaEnergyBonus(player);
         // The Shanti strain slows recovery from the first fever.
-        return base * com.jayptucker.heroesevolved.formula.ShantiService.recovery(player);
+        return base * com.jayptucker.heroesevolved.formula.ShantiService.recovery(player) * com.jayptucker.heroesevolved.reborn.Worn.recovery(player);
     }
 
     /**

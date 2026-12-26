@@ -752,7 +752,7 @@ public final class NoonGameTests {
     // ------------------------------------------------------------------ helpers
 
     /** A Noonday in the air over the new world, and the people of the story by it, at a beat of it. */
-    private static final class Story implements AutoCloseable {
+    static final class Story implements AutoCloseable {
         final MinecraftServer server;
         final ServerLevel world;
         final RebornData data;

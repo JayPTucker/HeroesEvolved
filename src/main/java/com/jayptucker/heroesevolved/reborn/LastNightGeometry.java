@@ -135,12 +135,12 @@ public final class LastNightGeometry {
      */
     public static final class Pulls {
         /** Up the wall; he is there; they come in; he stirs; he pulls; it lurches; he has let go of it and looks down; he asks; he steps off; it is over. */
-        public static final int WALL = 74, CROWN = 128, YARD = 206, STIRS = 268, PULLS = 300, LURCHES = 322, SEES = 408, ASKS = 430, STEPS = 548, LANDS = 574, END = 596;
+        public static final int WALL = 74, CROWN = 128, YARD = 206, STIRS = 268, PULLS = 300, LURCHES = 322, SEES = 408, ASKS = 442, STEPS = 548, LANDS = 574, END = 596;
 
         public static final Line COLD = new Line(26, Who.GUYNORMAN, "It'll go cold, love."),
                 HUGS = new Line(YARD + 8, Who.CLAIRE, "Is he... is he hugging it?"),
                 GOT = new Line(STIRS + 2, Who.GUYNORMAN, "Up you get. Home."),
-                CLOCK = new Line(LURCHES + 28, Who.PETER, "No, no, no. That's not hours. That's minutes. Get up there, the two of you, get up there now!"),
+                CLOCK = new Line(LURCHES + 22, Who.PETER, "No, no, no. That's not hours. That's minutes. Get up there, the two of you, get up there now!"),
                 BEHIND = new Line(ASKS, Who.GUYNORMAN, "Is she behind you?"), AGAIN = new Line(ASKS + 40, Who.GUYNORMAN, "She'll be behind you."), THRICE = new Line(ASKS + 80, Who.GUYNORMAN, "Is she behind you?");
         public static final List<Line> LINES = List.of(COLD, HUGS, GOT, CLOCK, BEHIND, AGAIN, THRICE);
 

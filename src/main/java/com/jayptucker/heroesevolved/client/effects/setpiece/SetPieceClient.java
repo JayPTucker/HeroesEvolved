@@ -531,7 +531,7 @@ public final class SetPieceClient {
         long now = c.level.getGameTime();
         for (Active a : ACTIVE) {
             float age = a.age(c.partial);
-            if (age < 0 || expired(a, c.level, age)) continue;
+            if (age < 0 || expired(a, c.level, age) || com.jayptucker.heroesevolved.client.WornOutClient.blinks(a.entity, a.seed, now)) continue;
             // A Breach marker can be set as far as the longest aim (300 blocks), and the viber must still see it.
             double reach = a.piece == Piece.VIBE_MARKER ? 320 : 224;
             if (a.origin.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach && a.target.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach) continue;

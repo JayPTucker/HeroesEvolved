@@ -370,6 +370,7 @@ public final class OldPeter {
             case FOLLOWS -> s.ask("I've had the kettle on. I keep putting it on. Is everybody in one piece?", () -> him.pose(Pose.IDLE), Dialogue.option("What do we do now?", then -> LastNight.sends(then, p, him, last ->
                     menu(last, leads(p, him), him, "What do you need for it? Take it. Take anything.", new HashSet<>()))), Dialogue.option("Just about.", then -> menu(then, p, him, "Good. That's good. Sit down a minute.", new HashSet<>())));
             case NOON -> menu(s, p, him, "Go on. I'll be on the radio. I'm no use to anybody up there. ...Go on, before I put my coat on.", new HashSet<>());
+            case WORN -> menu(s, p, him, him.isPassenger() ? "Sit down. ...Look at that. You can see the stars." : "Sit. Both of you, sit. ...Everybody, sit. I'll bring it to you. What do you want?", new HashSet<>());
             default -> menu(s, p, him, him.isPassenger() ? "Sit down. I'm not looking for anything. It's just a nice bench. I'd never noticed." : "Morning! Or whatever it is. What do you need? ...Don't mind me. I can't stop smiling. My face hurts.", new HashSet<>());
         }
     }
@@ -515,6 +516,20 @@ public final class OldPeter {
                 topic(options, asked, back, "What if he won't let go?", then -> {
                     then.say("Then you'll have to make him. The arm, I mean. Hit the arm. He's only on the end of it.");
                     then.say("And if any of you goes down, you'll wake up in here. I've put a mattress behind the counter.");
+                });
+            }
+            case WORN -> {
+                topic(options, asked, back, "How is he?", then -> {
+                    then.say("Asleep, in the barn. He went in through the big doors on a hay cart, and he never stirred. Theresa's out there with him. She's telling him about soup.");
+                    then.say("What was in him's in a jam jar, on my top shelf. It hums. I had to move the marmalade.");
+                });
+                topic(options, asked, back, "Why didn't it hold?", then -> {
+                    then.say("They'd nothing left to hold it with. That's all it was.");
+                    then.say("...It was right on the paper. I'll go over it again. Not tonight.");
+                });
+                topic(options, asked, back, "How long will they be like this?", then -> {
+                    then.say("Two days, if they rest. A night in bed counts. I held something up once that was too big for me, and I couldn't lift a spoon till the Thursday.");
+                    then.say("And don't let them out after dark by themselves. If there was ever a night for the tall ones to come, it's one when those two can't lift their arms.");
                 });
             }
             default -> topic(options, asked, back, "Where do you think he is?", then ->

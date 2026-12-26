@@ -60,5 +60,6 @@ public abstract class PlayerModelMixin implements LeaningModel {
             CallbackInfo callback
     ) {
         BodyMotion.after((PlayerModel<?>) (Object) this, entity, limbSwingAmount, ageInTicks);
+        com.jayptucker.heroesevolved.client.WornOutClient.shakes((PlayerModel<?>) (Object) this, entity, ageInTicks);
     }
 }

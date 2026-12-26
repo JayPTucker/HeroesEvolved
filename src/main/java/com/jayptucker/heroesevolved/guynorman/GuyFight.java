@@ -695,7 +695,8 @@ public final class GuyFight {
         StringBuilder blades = new StringBuilder();
         for (GuyBlade b : GuyBlade.values()) if (!f.gone(b)) blades.append(blades.isEmpty() ? "" : ", ").append(b.name().toLowerCase(Locale.ROOT));
         return String.format(Locale.ROOT, "Guynorman, part %d of 3: %.0f of %.0f health; %d fighting him; blades left: %s; he is at %s.", f.part, f.him.getHealth(), f.him.getMaxHealth(), f.fighters().size(),
-                blades.isEmpty() ? "none" : blades, f.act.name().toLowerCase(Locale.ROOT));
+                blades.isEmpty() ? "none" : blades, f.act.name().toLowerCase(Locale.ROOT)) + (f.night == null ? "" : f.night.has() ? " He has one of the ribbons, and the shield fills slower for it."
+                : f.night.shield.open(f.part) ? " The shield has grown: he can be beaten out of this part." : " He can't be beaten out of this part before the shield grows.");
     }
     /** He starts {@code what} now, at whoever is nearest. */
     public static boolean castNow(GuyAct what) {
@@ -738,6 +739,8 @@ public final class GuyFight {
     public static String nextPart() {
         GuyFight f = now;
         if (f == null || f.him == null || f.stage != Stage.FIGHT) return "Nobody is fighting Guynorman.";
+        // (On the last night it isn't his to say: the arm takes him up, or the shard comes out of him.)
+        if (f.night != null && f.part > 1) { if (f.part == 2) f.night.shield.climbs(); else f.night.shield.beaten(); return status(); }
         f.splits = f.part;
         f.him.setHealth(f.him.getMaxHealth() * (f.part == 1 ? GuyGeometry.PART_TWO : f.part == 2 ? GuyGeometry.PART_THREE : GuyGeometry.ENDS));
         if (f.part < 3) f.next(); else f.falls();

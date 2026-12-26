@@ -297,7 +297,7 @@ public final class AdminLayout {
                             begins("The third light", "They are at the foot of the third mast, by day, and its light goes up."),
                             stop("grip", "He has hold of it", "The same place, past the film: he is there, and it is a fight.")),
                     line("last", 22, "The last night", "Guynorman has his arm round the lights at Noonday. Aurora and Sunborn put a shield up from the balcony while everybody else fights him, and neither half can win without the other. It takes Aurora, Sunborn, Redshift and Worldwalking.", List.of(film(Cutscene.PULLS), film(Cutscene.CLIMBS), film(Cutscene.HOLDS)),
-                            just("last", "", "", RebornAdmin.ROW, 32)).at(
+                            just("last", "", "", RebornAdmin.ROW, 32), just("worn", "Two days worn out", "", RebornAdmin.ROW, 33)).at(
                             begins("In Noonday's yard", "They are in the yard, and he is asleep on the tower with his arm round it."),
                             stop("yard", "Two halves at once", "The same, past the first film: he is in the yard, and the shield is waiting."),
                             stop("light", "Up on the light", "The shield has grown twice, and the arm has taken him up to the balcony.")),

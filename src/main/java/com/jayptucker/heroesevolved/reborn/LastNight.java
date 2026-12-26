@@ -138,6 +138,9 @@ public final class LastNight {
     /** Ticks into the film that plays, or -1. */
     public static int ticks() { return night == null || night.film() == null ? -1 : night.t; }
     public static int growths() { return night == null ? 0 : night.growths; }
+    /** How full the half that is made in {@code ring} is, 0 to 1. */
+    static float half(int ring) { return night == null ? 0 : ring == 1 ? night.aurora : night.sunborn; }
+    static boolean inShop(ServerPlayer p) { return night != null && night.shop.containsKey(p.getUUID()); }
     /** Whether {@code p} is in the middle of it ({@code mission/Missions}): there, or in the shop on their way back. */
     public static boolean in(ServerPlayer p) { return night != null && !night.show && (night.shop.containsKey(p.getUUID()) || there(night, p)); }
     private static boolean there(Night n, ServerPlayer p) {
@@ -410,7 +413,7 @@ public final class LastNight {
         // Whoever it takes, in the yard or in the shop; and anybody at all on their feet.
         if (n.ran % 10 == 0) {
             List<ServerPlayer> still = new ArrayList<>(all);
-            for (UUID id : n.shop.keySet()) { ServerPlayer p = server.getPlayerList().getPlayer(id); if (p != null) still.add(p); }
+            for (UUID id : n.shop.keySet()) { ServerPlayer p = n.everyone.get(id); if (p != null && !p.hasDisconnected() && !still.contains(p)) still.add(p); }
             boolean up = all.stream().anyMatch(p -> !n.shop.containsKey(p.getUUID())), enough = Team.enough(server, still, Team.Quest.LAST);
             if (!enough && n.alone % 200 == 0) Team.may(server, all, Team.Quest.LAST);
             n.alone = up && enough ? 0 : n.alone + 10;
@@ -601,8 +604,9 @@ public final class LastNight {
     private static void shop(Night n, int now) {
         OldPeter.Front shop = n.shop.isEmpty() ? null : OldPeter.front(n.world.getServer());
         for (Map.Entry<UUID, Integer> e : List.copyOf(n.shop.entrySet())) {
-            ServerPlayer p = n.world.getServer().getPlayerList().getPlayer(e.getKey());
-            if (p == null) { n.shop.remove(e.getKey()); continue; }
+            ServerPlayer p = n.everyone.get(e.getKey());
+            // (Whoever has gone altogether is let back when they are here again: they wake where they were, in the shop.)
+            if (p == null || p.hasDisconnected()) continue;
             boolean back = shop != null && there(n, p);
             if (!back && now < e.getValue()) continue;
             n.shop.remove(e.getKey());
@@ -714,6 +718,7 @@ public final class LastNight {
             Gathering.put(p, n.world, LastNightGeometry.at(n.site, at), LastNightGeometry.at(n.site, LastNightGeometry.PLATE));
             p.setHealth(p.getMaxHealth());
             Reborn.credit(p, Deed.HELD);
+            if (role != 0) Worn.out(p, Worn.LASTS);
         }
         for (ServerPlayer p : n.everyone.values()) if (!p.hasDisconnected() && !all.contains(p)) Reborn.credit(p, Deed.HELD);
         Reborn.go(server, Beat.WORN);
@@ -738,11 +743,15 @@ public final class LastNight {
     static void to(MinecraftServer server, Beat beat) {
         stop();
         again = -1000;
-        if (!beat.from(Beat.WORN)) { RebornData.get(server).flag(SEEN, false); RebornData.get(server).flag(UP, false); }
+        if (!beat.from(Beat.WORN)) { RebornData.get(server).flag(SEEN, false); RebornData.get(server).flag(UP, false); Worn.over(server); }
     }
     /** Whoever comes to the new world in the middle of it sees it over them. */
     private static void joins(net.minecraft.world.entity.player.Player who) { if (night != null && !night.show && who instanceof ServerPlayer p && p.level() == night.world) PacketDistributor.sendToPlayer(p, night.told); }
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { joins(event.getEntity()); }
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        // (Somebody who comes back is somebody else to the game.)
+        if (night != null && event.getEntity() instanceof ServerPlayer p) night.everyone.computeIfPresent(p.getUUID(), (id, was) -> p);
+        joins(event.getEntity());
+    }
     @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { joins(event.getEntity()); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { night = null; climbs = beaten = false; again = -1000; }
 
@@ -780,8 +789,7 @@ public final class LastNight {
         if (n.film() != null) { n.watching.clear(); return "The film is over."; }
         GuyFight f = GuyFight.now();
         if (f == null) return "He isn't there.";
-        n.aurora = n.sunborn = 1;
-        if (n.growths < f.part()) { grows(n, f); return "The shield has grown."; }
+        if (n.growths < f.part()) { n.aurora = n.sunborn = 1; grows(n, f); return "The shield has grown."; }
         if (n.part == Part.YARD && f.part() == 1) return GuyFight.nextPart();
         if (n.part == Part.YARD) { ups(n); return "The arm takes him up the tower."; }
         beaten = true;

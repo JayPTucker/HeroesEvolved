@@ -48,6 +48,8 @@ public final class RebornData extends SavedData {
     long toldOn = -1;
     /** Where the light of Chapter Two came down, or null before it is chosen ({@link CrashSite}): it stays, whatever the story does. */
     @org.jetbrains.annotations.Nullable CrashGeometry.Place crash;
+    /** Whoever is worn out, and the ticks they still have to rest ({@link Worn}). */
+    final Map<UUID, Integer> worn = new LinkedHashMap<>();
     /** What a scene has changed in the world for as long as it lasts, as it was ({@link NightTown}): put back when it is over, or when the world starts again. */
     private final Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> kept = new LinkedHashMap<>();
     /** Things that have happened, by a name of the scene's own. */
@@ -118,6 +120,7 @@ public final class RebornData extends SavedData {
         for (Tag raw : tag.getList("cast", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.cast.put(c.getUUID("id"), c.getString("name"));
         for (Tag raw : tag.getList("without", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.without.add(c.getUUID("id"));
         for (Tag raw : tag.getList("owed", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.owed.put(c.getUUID("id"), c.getInt("mastery"));
+        for (Tag raw : tag.getList("worn", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.worn.put(c.getUUID("id"), c.getInt("left"));
         d.stop = tag.getInt("stop");
         d.fell = tag.contains("fell") ? tag.getLong("fell") : -1;
         d.toldOn = tag.contains("told_on") ? tag.getLong("told_on") : -1;
@@ -142,6 +145,9 @@ public final class RebornData extends SavedData {
         without.forEach(id -> away.add(one(id)));
         owed.forEach((id, mastery) -> { CompoundTag c = one(id); c.putInt("mastery", mastery); pay.add(c); });
         flags.forEach(f -> happened.add(StringTag.valueOf(f)));
+        ListTag tired = new ListTag();
+        worn.forEach((id, left) -> { CompoundTag c = one(id); c.putInt("left", left); tired.add(c); });
+        tag.put("worn", tired);
         tag.put("cast", people);
         tag.put("without", away);
         tag.put("owed", pay);

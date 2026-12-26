@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client;
 
+import com.jayptucker.heroesevolved.client.reborn.LastNightFilm;
 import com.jayptucker.heroesevolved.flare.FlareGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -52,7 +53,7 @@ public final class FlareClient {
         var level = Minecraft.getInstance().level;
         float storm = signs() ? 0 : FlareGeometry.storm(progress(partial));
         // A night belongs to the day it began on, so it doesn't change at midnight.
-        return scarred() && level != null ? Math.max(storm, FlareGeometry.signs((level.getDayTime() - 6000) / 24000)) : storm;
+        return (scarred() && level != null ? Math.max(storm, FlareGeometry.signs((level.getDayTime() - 6000) / 24000)) : storm) * (1 - LastNightFilm.night(partial));
     }
 
     /** Ticks of the world's day it has come, run on from the last word. */
@@ -114,7 +115,7 @@ public final class FlareClient {
     public static final float STARS_GONE = .85F;
     /** How light it makes the nights here, 0 to 1 ({@link FlareGeometry#night}): the new world's only. */
     public static float night(float partial) {
-        return scarred() && overhead() ? FlareGeometry.night(progress(partial)) * (1 - TurningClient.thrown(partial)) : 0;
+        return scarred() && overhead() ? FlareGeometry.night(progress(partial)) * (1 - TurningClient.thrown(partial)) * (1 - LastNightFilm.night(partial)) : 0;
     }
     /** How much of a night it is where this client stands, 0 to 1. */
     private static float dark(float partial) {
