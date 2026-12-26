@@ -12,6 +12,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -47,6 +48,8 @@ public final class RebornData extends SavedData {
     long toldOn = -1;
     /** Where the light of Chapter Two came down, or null before it is chosen ({@link CrashSite}): it stays, whatever the story does. */
     @org.jetbrains.annotations.Nullable CrashGeometry.Place crash;
+    /** What a scene has changed in the world for as long as it lasts, as it was ({@link NightTown}): put back when it is over, or when the world starts again. */
+    private final Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> kept = new LinkedHashMap<>();
     /** Things that have happened, by a name of the scene's own. */
     private final Set<String> flags = new HashSet<>();
 
@@ -61,6 +64,15 @@ public final class RebornData extends SavedData {
         if (news) setDirty();
         return news;
     }
+    /** {@code at} was {@code is} before it is changed. (Changed twice, it is still what it was the first time.) */
+    void keep(net.minecraft.core.BlockPos at, net.minecraft.world.level.block.state.BlockState is) { if (kept.putIfAbsent(at.immutable(), is) == null) setDirty(); }
+    /** What was at {@code at}, which is about to be there again; null if nothing of it was changed. */
+    @org.jetbrains.annotations.Nullable net.minecraft.world.level.block.state.BlockState kept(net.minecraft.core.BlockPos at) {
+        var was = kept.remove(at);
+        if (was != null) setDirty();
+        return was;
+    }
+    List<net.minecraft.core.BlockPos> kept() { return List.copyOf(kept.keySet()); }
     boolean did(Deed deed, UUID id) { return deeds.getOrDefault(deed, Set.of()).contains(id); }
     boolean doing(Deed deed, UUID id) {
         if (!deeds.computeIfAbsent(deed, d -> new HashSet<>()).add(id)) return false;
@@ -110,6 +122,8 @@ public final class RebornData extends SavedData {
         if (tag.contains("crash")) d.crash = new CrashGeometry.Place(net.minecraft.core.BlockPos.of(tag.getLong("crash")), tag.getFloat("crash_yaw"));
         for (Tag raw : tag.getList("answers", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c && c.hasUUID("id")) d.answers.put(c.getUUID("id"), c.getCompound("said"));
         for (Tag raw : tag.getList("flags", Tag.TAG_STRING)) d.flags.add(raw.getAsString());
+        for (Tag raw : tag.getList("kept", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag c)
+            d.kept.put(net.minecraft.core.BlockPos.of(c.getLong("at")), net.minecraft.nbt.NbtUtils.readBlockState(access.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK), c.getCompound("is")));
         CompoundTag done = tag.getCompound("deeds");
         for (Deed deed : Deed.values()) for (Tag raw : done.getList(deed.name(), Tag.TAG_COMPOUND))
             if (raw instanceof CompoundTag c && c.hasUUID("id")) d.deeds.computeIfAbsent(deed, k -> new HashSet<>()).add(c.getUUID("id"));
@@ -137,6 +151,9 @@ public final class RebornData extends SavedData {
         ListTag said = new ListTag();
         answers.forEach((id, what) -> { CompoundTag c = one(id); c.put("said", what.copy()); said.add(c); });
         tag.put("answers", said);
+        ListTag changed = new ListTag();
+        kept.forEach((at, is) -> { CompoundTag c = new CompoundTag(); c.putLong("at", at.asLong()); c.put("is", net.minecraft.nbt.NbtUtils.writeBlockState(is)); changed.add(c); });
+        tag.put("kept", changed);
         CompoundTag done = new CompoundTag();
         deeds.forEach((deed, who) -> { ListTag ids = new ListTag(); who.forEach(id -> ids.add(one(id))); done.put(deed.name(), ids); });
         tag.put("deeds", done);

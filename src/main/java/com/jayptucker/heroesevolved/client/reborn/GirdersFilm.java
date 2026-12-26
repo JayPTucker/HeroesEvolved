@@ -446,9 +446,9 @@ public final class GirdersFilm {
     }
 
     /** No names over anybody's head while it plays. */
-    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing() || ColdFilm.playing() || HallFilm.playing() || DoorFilm.playing() || ReunionFilm.playing() || SupperFilm.playing()) event.setCanRender(TriState.FALSE); }
+    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing() || ColdFilm.playing() || HallFilm.playing() || DoorFilm.playing() || ReunionFilm.playing() || SupperFilm.playing() || NightFilm.playing()) event.setCanRender(TriState.FALSE); }
 
-    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); HallFilm.stop(); DoorFilm.stop(); ReunionFilm.stop(); SupperFilm.stop(); }
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); HallFilm.stop(); DoorFilm.stop(); ReunionFilm.stop(); SupperFilm.stop(); NightFilm.stop(); }
 
     /** For previews: a frame of it as the lens would have it. */
     static @Nullable TempestCamera.Shot frame(float t) { return REEL.shot(t); }

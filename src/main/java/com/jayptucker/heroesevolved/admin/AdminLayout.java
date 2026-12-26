@@ -280,9 +280,12 @@ public final class AdminLayout {
                     line("below", 16, "Under his kitchen", "It has gone quiet, and his front door is open. What there is to find is read by looking at it, and Peter answers on the radio.", List.of(), just("below", "", "", RebornAdmin.ROW, 28)).at(
                             begins("The open door", "They are outside the lab, by day, and his door is standing open."),
                             stop("rooms", "The rooms under it", "They are at the foot of the ladder, with a radio each.")),
-                    line("masts", 17, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
+                    line("night", 17, "He comes to town", "Three in the morning, the night after they have read what he left. Nothing stops him but the bell on the green, rung six times, evenly.", List.of(film(Cutscene.NIGHT), film(Cutscene.SIX)), just("night", "", "", RebornAdmin.ROW, 29)).at(
+                            begins("Three in the morning", "They are outside Peter's shop, and it is about to begin."),
+                            stop("round", "From door to door", "They are at Peter's door, and he is in the street already.")),
+                    line("masts", 18, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
                             begins("A mast", "They stand at the nearest relay mast, and Guynorman has his plan.")),
-                    line("flare", 18, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
+                    line("flare", 19, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
                             begins("The Director first", "At Noonday, by day, with the masts turned: the dome goes up, and the Director fights them."),
                             stop("push", "The push", "At Noonday, by day, past the Director: the flare is turned aside.")))));
 

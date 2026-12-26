@@ -31,7 +31,9 @@ public final class Team {
     public enum Quest {
         GIRDERS(true, NewPowers.REDSHIFT), TABLE(true, NewPowers.AURORA, NewPowers.SUNBORN), SHIP(false, NewPowers.AURORA, NewPowers.SUNBORN), NOONDAY(false, NewPowers.AURORA, NewPowers.SUNBORN),
         /** Chapter Two: the seam at the crash site, and the door home from it. */
-        CRASH(false, NewPowers.WORLDWALKING);
+        CRASH(false, NewPowers.WORLDWALKING),
+        /** The night Guynorman comes to town: somebody isn't there at the end of it. */
+        NIGHT(false, NewPowers.SUNBORN);
 
         final boolean wakes;
         final List<ResourceLocation> powers;
@@ -101,6 +103,7 @@ public final class Team {
             case TRACKER, SHIP, ABOARD -> Quest.SHIP;
             case FAR, NOONDAY, HALL, RUN -> Quest.NOONDAY;
             case FALL -> Quest.CRASH;
+            case PLAN, NIGHT -> Quest.NIGHT;
             default -> null;
         };
     }

@@ -153,7 +153,12 @@ public final class ChapterTwoGameTests {
                     // One of them is out at the far end of the town. (She goes with whoever is nearer to her.)
                     Vec3 in = Reunion.spot(s.world).at(player(1).x, 1, player(1).z), on = in.subtract(s.left.position()).multiply(1, 0, 1).normalize().scale(64);
                     s.left.moveTo(in.x + on.x, in.y, in.z + on.z);
-                    s.right.moveTo(in.x, in.y, in.z);
+                    // The other has stopped just inside the door, and she is out on the step behind them: she goes in all the same.
+                    Vec3 mat = Reunion.spot(s.world).at(HERS.x, 1, HERS.z);
+                    OldPeter.Front front = OldPeter.front(s.server);
+                    s.right.moveTo(mat.x, mat.y, mat.z);
+                    ClaireBack.actor().place(Vec3.atBottomCenterOf(front.door().relative(front.out())), 0);
+                    h.assertTrue(ClaireBack.actor().distanceTo(s.right) < 4 && !front.inside(s.world, ClaireBack.actor().position()), "She is right behind them, and outside: " + ClaireBack.actor().distanceTo(s.right));
                     return true;
                 },
                 () -> { ground(s); return Dialogue.of(s.left) != null || Reunion.watching(s.left); },

@@ -114,6 +114,9 @@
     "reborn_below": {
       "trigger": "minecraft:impossible"
     },
+    "reborn_six": {
+      "trigger": "minecraft:impossible"
+    },
     "reborn_wake": {
       "trigger": "minecraft:impossible"
     }
@@ -158,6 +161,7 @@
       "reborn_bell",
       "reborn_supper",
       "reborn_below",
+      "reborn_six",
       "reborn_wake"
     ]
   ]

@@ -54,8 +54,10 @@ public final class GuyFight {
     public enum Stage { FIGHT, DOWN }
 
     final ServerLevel level;
-    /** The middle of the ground he is fought on. */
-    final Vec3 centre;
+    /** The middle of the ground he is fought on; on his errand, wherever he is. */
+    Vec3 centre;
+    /** What he is out for on the night he comes to town, or null: he is here to fight. */
+    @Nullable GuyErrand errand;
     final BossGear.Read gear = new BossGear.Read();
     Stage stage = Stage.FIGHT;
     @Nullable GuyEntity him;
@@ -124,6 +126,9 @@ public final class GuyFight {
     public boolean held(ServerPlayer p) { return held.containsKey(p.getUUID()); }
     public boolean gone(GuyBlade blade) { return blade.in(gone); }
     public Vec3 centre() { return centre; }
+    public @Nullable GuyErrand errand() { return errand; }
+    /** How far his ground goes from the middle of it. */
+    private double wide() { return errand == null ? GuyGeometry.GROUND : GuyGeometry.TOWN; }
 
     // ------------------------------------------------------------------
     // Starting and stopping
@@ -147,6 +152,29 @@ public final class GuyFight {
         level.addFreshEntity(g);
         // MUSIC HOOK (the user's own theme): his fight, one loop for each part (part()).
         f.sound(at, SoundEvents.WARDEN_EMERGE, 2, .8F);
+        return f;
+    }
+
+    /**
+     * The night he comes to town: he stands at {@code at}, and goes from door to door of {@code calls} beginning at the {@code first} of them.
+     * He can't be beaten in it, and there is no bar: whoever is out there is only in his way.
+     */
+    public static @Nullable GuyFight calls(ServerLevel level, Vec3 at, Collection<ServerPlayer> callers, List<GuyErrand.Call> calls, int first, GuyErrand.Night night) {
+        if (now != null) now.close();
+        GuyFight f = new GuyFight(level, at);
+        GuyEntity g = ModEntities.GUYNORMAN.get().create(level);
+        if (g == null || calls.isEmpty()) return null;
+        now = f;
+        f.errand = new GuyErrand(f, calls, first, night);
+        callers.forEach(f::join);
+        g.fight = f;
+        f.him = g;
+        Vec3 stands = f.ground(at);
+        g.moveTo(stands.x, stands.y, stands.z, 0, 0);
+        g.face(yaw(stands, calls.get(first).sill()));
+        f.size();
+        g.setHealth(g.getMaxHealth());
+        level.addFreshEntity(g);
         return f;
     }
 
@@ -181,7 +209,7 @@ public final class GuyFight {
     /** Those of them he can hurt. */
     List<ServerPlayer> targets() { return fighters().stream().filter(p -> !p.isCreative()).toList(); }
     private boolean in(ServerPlayer p) {
-        return p.isAlive() && !p.isSpectator() && !p.isRemoved() && p.level() == level && GuyGeometry.flat(p.position(), centre) <= GuyGeometry.GROUND + 4
+        return p.isAlive() && !p.isSpectator() && !p.isRemoved() && p.level() == level && GuyGeometry.flat(p.position(), centre) <= wide() + 4
                 && Math.abs(p.getY() - centre.y) < 24 && !out(p);
     }
     private java.util.Optional<ServerPlayer> nearest(List<ServerPlayer> in) { return in.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(him == null ? centre : him.position()))); }
@@ -189,12 +217,13 @@ public final class GuyFight {
     /** {@code p} would have died of him: they are out of it for a while instead. False if it is none of his business. */
     public static boolean carry(ServerPlayer p) {
         GuyFight f = now;
-        if (f == null || p.level() != f.level || !f.party.contains(p.getUUID()) || GuyGeometry.flat(p.position(), f.centre) > GuyGeometry.GROUND + 16) return false;
+        if (f == null || p.level() != f.level || !f.party.contains(p.getUUID()) || GuyGeometry.flat(p.position(), f.centre) > f.wide() + 16) return false;
         f.carried.put(p.getUUID(), f.time() + GuyGeometry.CARRIED);
         f.free(p);
         p.setHealth(p.getMaxHealth() * .5F);
         p.removeAllEffects();
         p.clearFire();
+        if (f.errand != null) { f.errand.night().carried(p); return true; }
         Vec3 out = f.ground(f.centre.add(f.flat(p.position().subtract(f.centre), new Vec3(0, 0, 1)).scale(GuyGeometry.GROUND + 6)));
         p.teleportTo(f.level, out.x, out.y, out.z, yaw(out, f.centre), 0);
         p.sendSystemMessage(Component.translatable("guynorman.heroesevolved.carried", GuyGeometry.CARRIED / 20).withStyle(ChatFormatting.GRAY));
@@ -246,15 +275,19 @@ public final class GuyFight {
             return;
         }
         clock++;
+        if (errand != null) {
+            centre = him.position();
+            if (him.getHealth() > him.getMaxHealth() * .85F) splits = 0;
+        }
         if (slowed && act == GuyAct.SPLIT && clock % GuyGeometry.SPLIT_SLOWED != 0) began++;
         List<ServerPlayer> in = fighters();
-        if (clock % 10 == 0) bars(in);
+        if (clock % 10 == 0 && errand == null) bars(in);
         if (clock % 20 == 0) size();
         for (Held h : List.copyOf(held.values())) holds(h);
         if (stage == Stage.DOWN) { if (age() > 200) close(); return; }
         empty = in.isEmpty() ? empty + 1 : 0;
-        if (empty == GuyGeometry.EMPTY) again();
-        if (empty > 20 * 180) { close(); return; }
+        if (empty == GuyGeometry.EMPTY && errand == null) again();
+        if (empty > 20 * 180 && errand == null) { close(); return; }
         gear.tick(clock);
         pieces.removeIf(Entity::isRemoved);
         GuyMoves.things(this);
@@ -263,6 +296,7 @@ public final class GuyFight {
         if (clock - lastHurt > GuyGeometry.IDLE && clock % 20 == 0 && him.getHealth() < full) him.setHealth(Math.min(full, him.getHealth() + him.getMaxHealth() * GuyGeometry.IDLE_HEAL));
         if (act != GuyAct.STAND) GuyMoves.tick(this);
         else if (due) split();
+        else if (errand != null) errand.thinks(targets());
         else if (!in.isEmpty()) thinks(in);
         if (changed) show();
     }
@@ -310,6 +344,7 @@ public final class GuyFight {
 
     /** He begins {@code next}, its blow {@code windup} ticks in and meant for {@code aim}. */
     void to(GuyAct next, int windup, @Nullable Vec3 aim) {
+        if (errand != null && act == GuyAct.REACH) errand.lets();
         act = next;
         began = clock;
         this.windup = windup;
@@ -347,6 +382,8 @@ public final class GuyFight {
     }
     /** The split has closed on nothing. With the blade that heals him gone, that is all it does. */
     void closes() {
+        // (He has somewhere to be: it closes on all of it, and he goes on as he was.)
+        if (errand != null) { grows(false); him.setHealth(him.getMaxHealth()); splits = 0; return; }
         if (gone(GuyBlade.HEAL)) { rests(); return; }
         grows(true);
     }
@@ -409,7 +446,8 @@ public final class GuyFight {
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.CRAMMING)
                 || source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypeTags.IS_FIRE) && source.getEntity() == null) return false;
         // Nothing thrown in from a long way outside his ground.
-        if (source.getEntity() instanceof Player p && GuyGeometry.flat(p.position(), centre) > GuyGeometry.GROUND + 6) return false;
+        if (source.getEntity() instanceof Player p && GuyGeometry.flat(p.position(), centre) > wide() + 6) return false;
+        if (errand != null && source.getEntity() instanceof ServerPlayer p) errand.struck(p);
         if (act == GuyAct.SPLIT && source.getEntity() instanceof ServerPlayer p) {
             if (!slowed && !BossLocks.plain(source) && BossLocks.has(p, NewPowers.REDSHIFT)) { slowed = true; sound(him.arm(), SoundEvents.BEACON_DEACTIVATE, 1.6F, .5F); }
             float factor = BossLocks.hitFactor(source, BossLocks.Lock.WEAK_POINT);
@@ -449,11 +487,11 @@ public final class GuyFight {
 
     /** He loses {@code amount}, no further than the next thing it brings on. */
     private boolean lose(DamageSource source, float amount) {
-        float max = him.getMaxHealth(), before = him.getHealth(), gate = max * (part == 1 ? GuyGeometry.PART_TWO : part == 2 ? GuyGeometry.PART_THREE : GuyGeometry.ENDS);
+        float max = him.getMaxHealth(), before = him.getHealth(), gate = max * (errand != null ? GuyGeometry.TOWN_FLOOR : part == 1 ? GuyGeometry.PART_TWO : part == 2 ? GuyGeometry.PART_THREE : GuyGeometry.ENDS);
         amount = Math.min(amount, before - gate);
         if (amount > 0 && !him.take(source, amount)) return false;
         float now = him.getHealth();
-        if (now <= gate + .5F) { if (part < 3) next(); else falls(); return true; }
+        if (now <= gate + .5F && errand == null) { if (part < 3) next(); else falls(); return true; }
         if (splits < GuyGeometry.SPLITS.length && now <= max * GuyGeometry.SPLITS[splits]) {
             due = true;
             // (In the middle of a blow of his own it comes at once; while he is open anyway, after.)
