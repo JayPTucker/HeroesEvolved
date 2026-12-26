@@ -56,8 +56,13 @@ public final class KeeperEntity extends Monster implements BossLocks.Party {
     private static final EntityDataAccessor<CompoundTag> LAMP = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.COMPOUND_TAG);
 
     private static final Set<KeeperEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
-    /** The one this client can see, for the art. */
-    public static @Nullable KeeperEntity client() { CLIENT.removeIf(Entity::isRemoved); for (KeeperEntity k : CLIENT) if (k.tickCount > 0) return k; return null; }
+    /** The one this client can see, for the art; a film's own before the server's. */
+    public static @Nullable KeeperEntity client() {
+        CLIENT.removeIf(Entity::isRemoved);
+        KeeperEntity there = null;
+        for (KeeperEntity k : CLIENT) { if (k.played != null) return k; if (k.tickCount > 0) there = k; }
+        return there;
+    }
 
     @Nullable KeeperFight fight;
     /** What a screen remembers of him from one frame to the next (entity/client/KeeperRenderer). */

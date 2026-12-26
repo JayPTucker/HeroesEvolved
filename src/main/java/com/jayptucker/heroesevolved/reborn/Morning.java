@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.reborn;
 
+import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.cutscene.Cutscene;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.cutscene.Rehearsal;
@@ -8,9 +9,9 @@ import com.jayptucker.heroesevolved.dungeon.Lighthouse;
 import com.jayptucker.heroesevolved.dungeon.LighthouseGeometry;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.endgame.LastCut;
-import com.jayptucker.heroesevolved.keeper.KeeperGeometry;
 import com.jayptucker.heroesevolved.keeper.KeeperMotion;
 import com.jayptucker.heroesevolved.network.LighthousePayload;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
@@ -22,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +38,10 @@ import java.util.UUID;
 public final class Morning {
     /** Night, for whoever it has been one for: the film ends it. */
     private static final int DUSK = 12_800, DAWN = 23_600;
-    /** Where they stand for it: round the lamp's foot, behind him, in degrees from east round by south, and how far out. */
-    private static final double[][] STAND = {{158, 3.6}, {206, 3.7}, {182, 5.2}, {138, 5}, {226, 5.1}, {164, 6.8}, {200, 6.8}, {120, 6.2}};
+    /** Where he sits down, from the middle of his floor: at the glass in the east, on this side of the stair. */
+    public static final Vec3 SEAT = new Vec3(8.8, 0, -5.4);
+    /** Where they stand for it: behind him, to both sides of where the lens looks past them. The first is the one the light finds. */
+    private static final double[][] STAND = {{5.2, -7.4}, {5.4, -4.2}, {3.4, -7.9}, {2.7, -4.8}, {7, -8}, {1.6, -8.3}, {5.8, -8.8}, {1.2, -4.2}};
 
     private static @Nullable Scene scene;
 
@@ -45,6 +49,7 @@ public final class Morning {
         final Run run;
         final boolean show;
         final Map<UUID, ServerPlayer> watching = new LinkedHashMap<>();
+        @Nullable LighthousePayload told;
         int t = -1;
         Scene(Run run, boolean show) { this.run = run; this.show = show; }
     }
@@ -59,12 +64,16 @@ public final class Morning {
     /** The middle of his floor. */
     private static Vec3 middle(Run run) { return run.world(LighthouseGeometry.MX, LighthouseGeometry.LAMP + 1., LighthouseGeometry.MZ); }
     /** Where the {@code i}th of them stands. */
-    public static Vec3 stands(Vec3 middle, int i) { double[] at = STAND[i % STAND.length]; return middle.add(KeeperGeometry.polar(Math.toRadians(at[0]), at[1])); }
+    public static Vec3 stands(Vec3 middle, int i) { double[] at = STAND[i % STAND.length]; return middle.add(at[0], 0, at[1]); }
 
     /** He is done: {@code round} are the ones up there with him. */
     public static void begin(Run run, List<ServerPlayer> round) { begin(run, round, false); }
-    private static void begin(Run run, List<ServerPlayer> round, boolean show) {
+    private static void begin(Run run, List<ServerPlayer> winners, boolean show) {
         if (scene != null || !show && !Cutscenes.on(Cutscene.MORNING)) return;
+        // (Whoever has Sunborn is first: that is where the light goes at the end of it.)
+        List<ServerPlayer> round = new ArrayList<>(winners);
+        ServerPlayer sun = round.stream().filter(p -> BossLocks.has(p, NewPowers.SUNBORN)).findFirst().orElse(null);
+        if (sun != null) { round.remove(sun); round.addFirst(sun); }
         Scene s = scene = new Scene(run, show);
         Vec3 middle = middle(run);
         for (int i = 0; i < round.size(); i++) {
@@ -73,12 +82,14 @@ public final class Morning {
             if (!show) TimeIntroService.suspendPowers(p);
             LastCut.down(p);
             p.closeContainer();
-            Gathering.put(p, run.level, stands(middle, i), middle.add(9, 0, .2));
+            Gathering.put(p, run.level, stands(middle, i), middle.add(SEAT));
             s.watching.put(p.getUUID(), p);
         }
-        LighthousePayload told = new LighthousePayload(LighthousePayload.MORNING, run.level.getGameTime() + 1, BlockPos.containing(middle), Optional.empty(), -1, -1, -1, round.stream().map(ServerPlayer::getId).toList());
+        LighthousePayload told = s.told = new LighthousePayload(LighthousePayload.MORNING, run.level.getGameTime() + 1, BlockPos.containing(middle), Optional.empty(), -1, -1, sun == null ? -1 : sun.getId(), round.stream().map(ServerPlayer::getId).toList());
         for (ServerPlayer p : round) PacketDistributor.sendToPlayer(p, told);
     }
+    /** {@code p} sees it too, though they aren't in it: a preview's lens. */
+    public static void shows(ServerPlayer p) { if (scene != null && scene.told != null) PacketDistributor.sendToPlayer(p, scene.told); }
     /** Each tick of it (his fight's own clock, or the console's); true once it is over, or if there is no film. */
     public static boolean tick() {
         Scene s = scene;

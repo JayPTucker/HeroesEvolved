@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
 import com.jayptucker.heroesevolved.entity.client.KeeperRenderer;
 import com.jayptucker.heroesevolved.guynorman.GuyRig;
 import com.jayptucker.heroesevolved.keeper.KeeperAct;
@@ -10,7 +11,9 @@ import com.jayptucker.heroesevolved.keeper.KeeperPose;
 import com.jayptucker.heroesevolved.keeper.KeeperRig;
 import com.jayptucker.heroesevolved.keeper.KeeperRig.Bone;
 import com.jayptucker.heroesevolved.registry.ModEntities;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -19,6 +22,7 @@ import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +40,7 @@ import static com.jayptucker.heroesevolved.keeper.KeeperGeometry.*;
  */
 public final class KeeperArt {
     private static final float[] GOLD = rgb(0xFFC23C), FLAME = rgb(0xFF8A3C), EMBER = rgb(0xFF6A2A), SKY = rgb(0xD0482C), PANE = rgb(0x9FD6CF), COAT = rgb(0x24334A), COAT_DARK = rgb(0x1B2738),
-            LEAF = rgb(0x4C8F33), STEM = rgb(0x54402A), RUST = rgb(0x9A4E22), DUST = rgb(0x75624F), PIT = rgb(0x08020F);
+            LEAF = rgb(0x4C8F33), STEM = rgb(0x54402A), RUST = rgb(0x9A4E22), DUST = rgb(0x75624F), PIT = rgb(0x08020F), MORNING = rgb(0xFFC98A);
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final float TAU = (float) (Math.PI * 2);
     /** How far its light can go in the room, from wherever it stands in it. */
@@ -45,7 +49,7 @@ public final class KeeperArt {
     private KeeperArt() {}
 
     /** One line of the light: which way, how far before something stands in it, and how bright it is there (it is soft at both sides). */
-    private record Ray(double way, double far, float edge) {}
+    private record Ray(double way, double far, float edge, boolean wall) {}
     /** Him and his light in the frame being drawn. */
     private record Frame(KeeperEntity him, double now, Vec3 foot, Vec3 at, float yaw, KeeperPose pose, Map<Bone, GuyRig.Placed> bones, KeeperAct act, double t, Light light, List<Vec3> people, List<Ray> rays) {
         Vec3 hand() { return KeeperRig.world(at, yaw, bones, Bone.HAND_R, 0, -4.5, 0); }
@@ -68,6 +72,7 @@ public final class KeeperArt {
     static void drawLive(Canvas c) {
         KeeperEntity him = KeeperEntity.client();
         if (him == null || him.level() != c.level || him.distanceToSqr(c.camera()) > 170 * 170) return;
+        if (him.played != null) { morning(c, him); return; }
         Frame f = frame(c, him);
         float was = c.daylight;
         lens(c, f);
@@ -82,7 +87,8 @@ public final class KeeperArt {
         double now = c.now();
         KeeperPose pose = KeeperRenderer.pose(him, partial);
         Vec3 foot = him.foot();
-        List<Vec3> people = people(c, foot);
+        List<Entity> in = people(c, foot);
+        List<Vec3> people = in.stream().map(e -> e.getPosition(partial)).toList();
         Light light = him.light(partial);
         if (whose != him.getId() || count != him.count()) {
             before = whose == him.getId() ? going : null;
@@ -91,14 +97,12 @@ public final class KeeperArt {
         }
         going = new Before(him.act(), him.aim(), light.angle(), him.drawn(partial), now);
         List<Ray> rays = light.power() < .02 || him.act() == KeeperAct.BURN && him.drawn(partial) > BURN_STARTS && him.drawn(partial) < BURN_STOPS ? List.of() : rays(c, light, people, him.act() == KeeperAct.FACE ? him.aim() : null);
+        falls(c, him, light, in, now);
         return frame = new Frame(him, now, foot, him.getPosition(partial), him.facing(partial), pose, KeeperRig.bones(pose, him.clock(partial)), him.act(), him.drawn(partial), light, people, rays);
     }
     /** Whoever throws a shadow in there: everybody, and all of somebody who is several. */
-    private static List<Vec3> people(Canvas c, Vec3 foot) {
-        List<Vec3> out = new ArrayList<>();
-        for (Entity e : c.level.getEntities((Entity) null, new AABB(foot, foot).inflate(WALL + 1, 4, WALL + 1), e -> e instanceof Player p && !p.isSpectator() && p.isAlive() || e.getType() == ModEntities.SHAPE_DECOY.get()))
-            out.add(e.getPosition(c.partial()));
-        return out;
+    private static List<Entity> people(Canvas c, Vec3 foot) {
+        return c.level.getEntities((Entity) null, new AABB(foot, foot).inflate(WALL + 1, 4, WALL + 1), e -> e instanceof Player p && !p.isSpectator() && p.isAlive() || e.getType() == ModEntities.SHAPE_DECOY.get());
     }
     private static List<Ray> rays(Canvas c, Light light, List<Vec3> people, @Nullable Vec3 glass) {
         int n = Math.max(14, (int) Math.ceil(light.half() / Math.toRadians(14) * 34));
@@ -107,7 +111,8 @@ public final class KeeperArt {
         List<Ray> out = new ArrayList<>(n + 1);
         for (int i = 0; i <= n; i++) {
             double q = light.angle() - light.half() + 2 * light.half() * i / n;
-            out.add(new Ray(q, far(c.level, light.from(), q, ACROSS, things), (float) Math.sqrt(1 - Math.abs(i / (double) n * 2 - 1))));
+            double wall = far(c.level, light.from(), q, ACROSS, List.of()), far = things.isEmpty() ? wall : far(c.level, light.from(), q, ACROSS, things);
+            out.add(new Ray(q, far, (float) Math.sqrt(1 - Math.abs(i / (double) n * 2 - 1)), far > wall - .1));
         }
         return out;
     }
@@ -122,6 +127,72 @@ public final class KeeperArt {
         if (sun != null && him.shines() > 0) on = Math.max(on, 14 * (1 - Math.min(1, flat(sun.position(), him.position()) / (him.shines() + 1.5))));
         if (him.act() == KeeperAct.FACE || him.act() == KeeperAct.BLIND) on = 14;
         return (int) on;
+    }
+
+    /** Who is how lit by it, as a block's light is: it comes on them and goes off them as fast as light in a room seems to. */
+    private static final Map<Integer, Float> LIT = new HashMap<>();
+    private static double litAt;
+    private static void falls(Canvas c, KeeperEntity him, Light light, List<Entity> in, double now) {
+        double gap = Math.clamp(now - litAt, 0, 10);
+        litAt = now;
+        LIT.keySet().retainAll(in.stream().map(Entity::getId).toList());
+        Entity sun = him.sun();
+        for (Entity e : in) {
+            Vec3 at = e.getPosition(c.partial());
+            double on = 0;
+            if (light.power() > .02 && light.off(at) < light.half() + .3) {
+                List<Vec3> others = in.stream().filter(o -> o != e).map(o -> o.getPosition(c.partial())).toList();
+                if (clear(c.level, light.from(), at, others)) on = 15 * light.power() * (1 - smooth(light.half() * .7, light.half() + Math.atan2(PERSON, Math.max(.6, flat(light.from(), at))), light.off(at)));
+            }
+            if (sun != null && him.shines() > 0) on = Math.max(on, e == sun ? 15 : 14 * (1 - Math.min(1, flat(sun.position(), at) / (him.shines() + 1.5))));
+            LIT.merge(e.getId(), (float) on, (was, is) -> (float) (was + (is - was) * (1 - Math.exp(-.8 * gap))));
+        }
+    }
+    /** What {@code e} is drawn in, with his light on them ({@code mixin/LampLitMixin}). */
+    public static int on(Entity e, int packed) {
+        Float lit = LIT.isEmpty() ? null : LIT.get(e.getId());
+        return lit == null || !live() ? packed : LightTexture.pack(Math.max(LightTexture.block(packed), Math.round(lit)), LightTexture.sky(packed));
+    }
+
+    // ------------------------------------------------------------------
+    // The morning (client/reborn/MorningFilm)
+    // ------------------------------------------------------------------
+
+    /** The lens put down on the boards, day coming in over them, and what the lens does with that. */
+    private static void morning(Canvas c, KeeperEntity him) {
+        float partial = c.partial(), dawn = MorningFilm.dawn(partial), finds = MorningFilm.finds(partial);
+        Vec3 floor = MorningFilm.floor(), at = MorningFilm.lies();
+        LIT.clear();
+        glass(c, at, Math.PI, .25 * dawn, 0, HELD, 0);
+        if (!c.glow() || dawn <= .01) return;
+        List<Vec3> things = new ArrayList<>(people(c, floor).stream().map(e -> e.getPosition(partial)).toList());
+        things.add(MorningFilm.sits());
+        things.add(at.with(Direction.Axis.Y, floor.y));
+        // Through the panes and across the floor, as far as the sun is low; behind every post and everybody it is still night.
+        double reach = lerp(dawn, 3, 17), wide = .25;
+        for (int i = -38; i < 38; i++) {
+            double z = i * wide, x = Math.sqrt(Math.max(0, (WALL + .3) * (WALL + .3) - z * z)), bar = Math.abs(z - .5 - Math.rint(z - .5)) < .13 ? .45 : 1;
+            double far = far(c.level, floor.add(x, 0, z + wide / 2), Math.PI, reach, things), to = x - far;
+            // (Not over the stair: there is nothing there for it to lie on.)
+            boolean stair = Math.abs(z + wide / 2) < 3.5;
+            for (double[] on : stair ? new double[][] {{x, 9.5}, {6.5, -99}} : new double[][] {{x, -99}}) {
+                double from = on[0], end = Math.max(on[1], to), k0 = .62 * dawn * bar * (1 - (x - from) / reach), k1 = .62 * dawn * bar * (1 - (x - end) / reach);
+                if (end < from) quad(c, floor.add(from, .035, z), floor.add(from, .035, z + wide), floor.add(end, .035, z + wide), floor.add(end, .035, z), MORNING, k0, k0, k1, k1);
+            }
+            if (i % 3 == 0) quad(c, floor.add(x, 4.2, z), floor.add(x, 0, z), floor.add(to, 0, z), floor.add(to, 4.2 * (1 - far / 26), z), MORNING, .05 * dawn, .1 * dawn, .08 * dawn * (1 - far / reach), 0);
+        }
+        c.glow(at, .7F, LIGHT, .8F * dawn);
+        Player tenth = MorningFilm.tenth();
+        if (finds <= 0 || tenth == null) return;
+        // Every bit of morning that goes into it comes out of it in one place, and the place moves.
+        Vec3 to = at.with(Direction.Axis.Y, floor.y).add(-1.1, .05, -.2).lerp(tenth.getPosition(partial).add(.35, .05, 0), finds);
+        float r = (float) lerp(finds, .28, .62);
+        c.disc(to, UP, r * 1.7F, GOLD, .5F * dawn, 0);
+        c.disc(to.add(0, .01, 0), UP, r, LIGHT, .9F * dawn, .55F * dawn);
+        c.ring(to.add(0, .02, 0), r * 1.05F, .07F, FLAME, .55F * dawn);
+        for (double[] w : new double[][] {{.8, .1}, {.4, .16}}) c.line(at, to, (float) (r * w[0]), LIGHT, (float) w[1] * dawn, (float) w[1] * dawn);
+        double up = smooth(.7, 1, finds);
+        if (up > 0) c.glow(tenth.getPosition(partial).add(0, .9 * up, 0), (float) (.9 + .7 * up), GOLD, (float) (.5 * up));
     }
 
     // ------------------------------------------------------------------
@@ -252,8 +323,8 @@ public final class KeeperArt {
             // In the air: a sheet from the lens to the floor's far edge, and a few standing ones, so it has a thickness from anywhere.
             quad(c, round(from, a.way, s0, high), round(from, b.way, s1, high), round(from, b.way, b.far, 1.5 + .06 * b.far), round(from, a.way, a.far, 1.5 + .06 * a.far), col, .11 * e0, .11 * e1, .06 * e1, .06 * e0);
             if (i % 4 == 0) quad(c, round(from, a.way, s0 * .7, high - .7), round(from, a.way, a.far, .1), round(from, a.way, a.far, 2.9 + .05 * a.far), round(from, a.way, s0 * .7, high + .5), col, .05 * e0, .035 * e0, .02 * e0, .05 * e0);
-            // On whatever it stops at.
-            if (Math.abs(a.far - b.far) < 1) quad(c, round(from, a.way, a.far - .04, 0), round(from, b.way, b.far - .04, 0), round(from, b.way, b.far - .04, 3), round(from, a.way, a.far - .04, 3), col, .32 * e0, .32 * e1, .08 * e1, .08 * e0);
+            // On the wall it stops at; whoever it stops at is lit by it themselves ({@link #on}).
+            if (a.wall && b.wall && Math.abs(a.far - b.far) < 1) quad(c, round(from, a.way, a.far - .04, 0), round(from, b.way, b.far - .04, 0), round(from, b.way, b.far - .04, 3), round(from, a.way, a.far - .04, 3), col, .32 * e0, .32 * e1, .08 * e1, .08 * e0);
         }
     }
 
@@ -264,8 +335,7 @@ public final class KeeperArt {
         double k = f.light.power(), small = Math.max(him.sureness(partial), f.act.reaches() || f.act == KeeperAct.PULL ? 1 : 0), way = f.light.angle(), size = 1;
         Vec3 at = f.foot.add(0, LENS, 0);
         if (f.act == KeeperAct.DOWN) {
-            // Beside him, on the boards; the film takes it from there.
-            if (him.played != null) return;
+            // Beside him, on the boards.
             at = f.at.add(.4, 1.55 * HELD, 1.15); size = HELD; way = 0;
         } else if (him.holds()) {
             Vec3 arm = him.lens(partial);
@@ -449,7 +519,7 @@ public final class KeeperArt {
         if (on <= 0) return;
         double way = angle(aim, f.at);
         List<Ray> back = new ArrayList<>();
-        for (int i = 0; i <= 18; i++) { double q = way - .17 + .34 * i / 18; back.add(new Ray(q, far(c.level, aim, q, Math.abs(wrap(q - way)) * out < .45 ? out : ACROSS, List.of()), (float) Math.sqrt(1 - Math.abs(i / 9. - 1)))); }
+        for (int i = 0; i <= 18; i++) { double q = way - .17 + .34 * i / 18; back.add(new Ray(q, far(c.level, aim, q, Math.abs(wrap(q - way)) * out < .45 ? out : ACROSS, List.of()), (float) Math.sqrt(1 - Math.abs(i / 9. - 1)), false)); }
         slice(c, aim, back, .4, 1.6, on, LIGHT);
         c.glow(aim.add(0, 1.6, 0).add(polar(way, .3)), 1.8F, LIGHT, (float) (.8 * on));
         Vec3 head = KeeperRig.world(f.at, f.yaw, f.bones, Bone.HEAD, 0, 3, 6);
@@ -520,7 +590,7 @@ public final class KeeperArt {
         double in = f.act == KeeperAct.SNUFF ? smooth(SNUFFS - 6, SNUFFS + 6, f.t) : 1;
         Entity sun = f.him.sun();
         if (sun == null) { c.disc(f.foot.add(0, .04, 0), UP, (float) WALL, SKY, (float) (.10 * in), (float) (.26 * in)); return; }
-        Vec3 at = sun.getPosition(c.partial()), from = at.with(net.minecraft.core.Direction.Axis.Y, f.foot.y);
+        Vec3 at = sun.getPosition(c.partial()), from = at.with(Direction.Axis.Y, f.foot.y);
         double r = f.him.shines();
         shone += (r - shone) * .12;
         if (shone < .1) return;

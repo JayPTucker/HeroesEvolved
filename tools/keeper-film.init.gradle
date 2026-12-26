@@ -1,0 +1,31 @@
+// The lighthouse keeper's fight as four players fight it, at the top of a lighthouse in the new world, filmed in one go (keeper/KeeperFilm, FilmRoll):
+// build/keeper-film/film/.
+// -Ponly=him,reach,post,round,face,home,takes,burn,pull,out,blind,morning: only those scenes. -Pfps, -Psize; -Plive=true -Psound=true -Pwave=<file>: its sound.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('keeperFilm') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/keeper-film${project.findProperty('tag') ?: ''}")   // -Ptag=<x>: a folder of its own, so two can run side by side
+                        def size = (project.findProperty('size') ?: '1280x800').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.keeperfilm', 'true')
+                        ['only', 'time'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.keeperfilm.' + it, project.property(it)) }
+                        ['distance', 'fps', 'every', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('keeperFilmClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

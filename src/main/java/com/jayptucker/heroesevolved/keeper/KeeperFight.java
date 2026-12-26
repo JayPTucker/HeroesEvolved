@@ -136,7 +136,7 @@ public final class KeeperFight extends Fought {
             f.mirrors[i] = MirrorEntity.stand(run, MirrorEntity.Kind.LAMP, i, stands, (float) LighthouseGeometry.angle(f.foot.x - stands.x, f.foot.z - stands.z) - 90, (glass, p, to) -> f.act != KeeperAct.DOWN && !glass.spent());
         }
         f.lens = MirrorEntity.stand(run, MirrorEntity.Kind.LENS, 0, f.foot, 0, f::handled);
-        f.lights(6);
+        f.lights(10);
         // MUSIC HOOK (the user's own theme): his fight, one loop for each part (part()).
         return f;
     }
@@ -207,7 +207,6 @@ public final class KeeperFight extends Fought {
         if (stuckUntil == clock) { him.cover(0); lampGoes(); }
         Sight best = looks(in);
         burns(in);
-        if (staged) return false;
         does(in, best);
         return false;
     }
@@ -354,6 +353,7 @@ public final class KeeperFight extends Fought {
     }
 
     private void idles(List<ServerPlayer> in, @Nullable Sight best) {
+        if (staged) return;
         if (sentBack(in)) return;
         // Struck out of the dark, he takes the pole right round himself.
         if (clock >= swingAt && struckOut.values().stream().filter(t -> clock - t < 30).count() > 0 && (best == null || part == 3) && in.stream().anyMatch(p -> flat(p.position(), him.position()) < SWING && clock - struckOut.getOrDefault(p.getUUID(), -1000) < 30)) {
@@ -684,7 +684,7 @@ public final class KeeperFight extends Fought {
             him.part(2);
             him.holds(true);
             if (lens != null) { lens.discard(); lens = null; }
-            lights(2);
+            lights(7);
             lampTo(0, 0, HALF_HELD, bright(), 10);
             sound(foot, SoundEvents.CONDUIT_DEACTIVATE, 2, .6F);
             sound(foot, SoundEvents.CHAIN_BREAK, 2, .5F);
@@ -861,7 +861,7 @@ public final class KeeperFight extends Fought {
         him.holds(false);
         part = 3;
         lampTo(0, 0, HALF, 0, 6);
-        Vec3 to = foot.add(WALL - 2.1, 0, .2);
+        Vec3 to = foot.add(Morning.SEAT);
         him.moveTo(to.x, to.y, to.z, -90, 0);
         him.face(-90);
         to(KeeperAct.DOWN, 0, null);
@@ -899,10 +899,10 @@ public final class KeeperFight extends Fought {
     private void lights(int level) { dim(run, level); }
     public static void dim(Run run, int level) {
         Sealed.working(() -> {
-            for (int[] d : new int[][] {{0, 5, 0}, {5, 3, 0}, {-5, 3, 0}, {0, 3, 5}, {0, 3, -5}}) {
+            for (int[] d : new int[][] {{0, 5, 0, 4}, {5, 3, 0, 0}, {-5, 3, 0, 0}, {0, 3, 5, 0}, {0, 3, -5, 0}}) {
                 BlockPos at = run.world(LighthouseGeometry.CX + d[0], LighthouseGeometry.LAMP + 1 + d[1], LighthouseGeometry.CZ + d[2]);
                 var was = run.level.getBlockState(at);
-                if (was.isAir() || was.is(Blocks.LIGHT)) run.level.setBlock(at, level <= 0 ? Blocks.AIR.defaultBlockState() : Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, level), Block.UPDATE_ALL);
+                if (was.isAir() || was.is(Blocks.LIGHT)) run.level.setBlock(at, level <= 0 ? Blocks.AIR.defaultBlockState() : Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, Math.min(15, level + d[3])), Block.UPDATE_ALL);
             }
         });
     }
@@ -935,6 +935,18 @@ public final class KeeperFight extends Fought {
     public void stage(boolean now) { staged = now; }
     /** Past the dark he begins in: the lamp is lit. */
     public void wakes() { if (clock < 90) { clock = 90; lampGoes(); } rest = 0; }
+    /** He is at {@code at}, turned that way, at nothing; nothing burns, and the lamp looks {@code lamp} (staged: it stays there, or goes on round at {@code turns} a tick). */
+    public void stands(Vec3 at, double facing, double lamp, double turns) {
+        burning.clear();
+        coveredUntil = stuckUntil = 0;
+        him.cover(0);
+        him.teleportTo(at.x, at.y, at.z);
+        him.face(KeeperGeometry.yaw(facing));
+        lit.clear();
+        for (MirrorEntity m : mirrors) if (!m.spent()) m.round(0);
+        to(KeeperAct.WALK, 0, null);
+        lampTo(lamp, part == 1 ? turns : 0, part == 1 ? HALF : HALF_HELD, part == 3 ? 0 : 1, 1);
+    }
     /** On to his next part. */
     public void nextPart() {
         if (act == KeeperAct.DOWN || act == KeeperAct.TAKES) return;
