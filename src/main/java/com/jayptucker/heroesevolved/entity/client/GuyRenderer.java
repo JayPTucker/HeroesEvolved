@@ -78,5 +78,7 @@ public final class GuyRenderer extends EntityRenderer<GuyEntity> {
         }
         super.render(him, yaw, partial, poses, buffers, light);
     }
+    /** There is light in him: on the darkest night he can be seen coming. */
+    @Override protected int getBlockLightLevel(GuyEntity him, BlockPos at) { return Math.max(9, super.getBlockLightLevel(him, at)); }
     @Override public ResourceLocation getTextureLocation(GuyEntity him) { return BODY; }
 }

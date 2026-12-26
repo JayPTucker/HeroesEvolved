@@ -1,8 +1,10 @@
 package com.jayptucker.heroesevolved.guynorman;
 
+import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.guynorman.GuyThing.Kind;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -62,7 +64,7 @@ final class GuyMoves {
         GuyEntity g = f.him;
         f.target = to;
         f.last.put(act, f.clock);
-        Vec3 him = g.position(), at = f.ground(to.position());
+        Vec3 him = g.position(), at = f.ground(GuyAnswers.aimed(f, to));
         long now = f.time();
         int w = f.paced(act.lands);
         switch (act) {
@@ -238,7 +240,8 @@ final class GuyMoves {
                     if (now >= t.lands() + GuyGeometry.PATCH_HOLDS) f.put(t.over(now));
                 }
                 case FIST -> {
-                    if (now == t.lands()) round(f, t.at(), GuyGeometry.HURL, GuyGeometry.HURL_HURT, false);
+                    if (now == t.lands() && t.seed() == 1) back(f, t);
+                    else if (now == t.lands()) round(f, t.at(), GuyGeometry.HURL, GuyGeometry.HURL_HURT, false);
                     if (now >= t.lands() + 20) f.remove(t.id());
                 }
                 case HELD -> {}
@@ -262,8 +265,9 @@ final class GuyMoves {
         f.sound(at, SoundEvents.DEEPSLATE_BREAK, 3, .5F);
         if (twice) f.sound(at, SoundEvents.AMETHYST_CLUSTER_BREAK, 2, .5F);
         CameraShakePayload.sendAround(f.level, at, 26, twice ? .45F : .32F, twice ? 9 : 6);
+        GuyAnswers.struck(f, at, wide, hurt);
         for (ServerPlayer p : f.targets()) {
-            if (GuyGeometry.flat(p.position(), at) > wide || p.getY() - at.y > 2.6 || p.getY() - at.y < -2) continue;
+            if (GuyGeometry.flat(p.position(), at) > wide || p.getY() - at.y > 2.6 || p.getY() - at.y < -2 || GuyAnswers.spared(f, p)) continue;
             f.hit(p, hurt, true);
             Vec3 out = GuyFight.flat(p.position().subtract(at), GuyFight.flat(p.position().subtract(f.him.position()), new Vec3(0, 0, 1)));
             // (Whoever is braced for it isn't knocked down.)
@@ -299,6 +303,11 @@ final class GuyMoves {
     }
     private static void struck(GuyFight f, GuyThing t, ServerPlayer p, Set<UUID> hit, int way) {
         hit.add(p.getUUID());
+        if (GuyAnswers.spared(f, p)) {
+            // (Turned aside by its iron, it is gone for everybody.)
+            if (BossLocks.has(p, NewPowers.AURORA)) undone(f, t.id());
+            return;
+        }
         f.hit(p, GuyGeometry.SWEEP_HURT, false);
         Vec3 out = GuyFight.flat(p.position().subtract(t.at()), new Vec3(0, 0, 1));
         GuyFight.push(p, out.yRot((float) (way * Math.PI / 2)).scale(.9).add(out.scale(.4)).add(0, .32, 0));
@@ -307,9 +316,9 @@ final class GuyMoves {
     private static void slab(GuyFight f, GuyThing t, long now) {
         int left = (int) (t.lands() - now);
         if (now - t.born() >= GuyGeometry.SLAB_CHASES - GuyGeometry.SLAB_LIFTS && left > GuyGeometry.SLAB_STOPS && (now + t.seed()) % 2 == 0) {
-            List<ServerPlayer> in = f.targets();
+            List<Vec3> in = GuyAnswers.places(f);
             if (!in.isEmpty()) {
-                Vec3 to = in.get(t.seed() % in.size()).position(), way = to.subtract(t.at());
+                Vec3 to = in.get(t.seed() % in.size()), way = to.subtract(t.at());
                 double far = Math.hypot(way.x, way.z), step = Math.min(.62, far * .3);
                 if (far > .05) f.put(t.at(f.ground(t.at().add(way.x / far * step, 0, way.z / far * step))));
             }
@@ -318,7 +327,8 @@ final class GuyMoves {
             f.sound(t.at(), SoundEvents.DEEPSLATE_BRICKS_BREAK, 3, .5F);
             f.sound(t.at(), SoundEvents.ANVIL_LAND, .7F, .5F);
             CameraShakePayload.sendAround(f.level, t.at(), 20, .25F, 5);
-            for (ServerPlayer p : f.targets()) if (GuyGeometry.flat(p.position(), t.at()) <= GuyGeometry.SLAB && Math.abs(p.getY() - t.at().y) < 3) {
+            GuyAnswers.struck(f, t.at(), GuyGeometry.SLAB, GuyGeometry.SLAB_HURT);
+            for (ServerPlayer p : f.targets()) if (GuyGeometry.flat(p.position(), t.at()) <= GuyGeometry.SLAB && Math.abs(p.getY() - t.at().y) < 3 && !GuyAnswers.spared(f, p)) {
                 f.hit(p, GuyGeometry.SLAB_HURT, true);
                 GuyFight.push(p, GuyFight.flat(p.position().subtract(t.at()), new Vec3(0, 0, 1)).scale(.6).add(0, .3, 0));
             }
@@ -345,7 +355,7 @@ final class GuyMoves {
                 if (f.stage == GuyFight.Stage.FIGHT && f.act == GuyAct.RODS) f.to(GuyAct.SHOCKED, 0, null);
             } else {
                 f.sound(t.at(), SoundEvents.LIGHTNING_BOLT_IMPACT, 3, .8F);
-                for (ServerPlayer p : f.targets()) if (GuyGeometry.between(t.at(), t.yaw(), p.position())) { f.hit(p, GuyGeometry.CIRCUIT_HURT, true); if (p.isAlive()) f.hold(p, 16, 2); }
+                for (ServerPlayer p : f.targets()) if (GuyGeometry.between(t.at(), t.yaw(), p.position()) && !GuyAnswers.spared(f, p)) { f.hit(p, GuyGeometry.CIRCUIT_HURT, true); if (p.isAlive()) f.hold(p, 16, 2); }
             }
         }
         if (now > t.lands() + 46) f.remove(t.id());
@@ -391,6 +401,18 @@ final class GuyMoves {
         gone(f, id);
         if (t != null && t.over() == 0) f.put(t.over(f.time()));
     }
+    /** A fist of his that hung goes through a cut, and comes out of it at him. */
+    static void sent(GuyFight f, GuyPiece piece) {
+        long now = f.time();
+        f.add(new GuyThing(Kind.FIST, 0, f.him.position(), f.him.getYRot(), now, now + GuyGeometry.SENT, 0, 0, 1, List.of(piece.position().add(0, 1, 0))));
+        f.sound(piece.position(), SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.4F, .7F);
+    }
+    private static void back(GuyFight f, GuyThing t) {
+        f.sound(f.him.position(), SoundEvents.WARDEN_ATTACK_IMPACT, 2.5F, .6F);
+        f.sound(f.him.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 2, .5F);
+        CameraShakePayload.sendAround(f.level, f.him.position(), 24, .3F, 6);
+        if (f.stage == GuyFight.Stage.FIGHT) f.costs(null, GuyGeometry.FIST_COSTS);
+    }
     /** What he has up in the air falls where it hangs, on him. */
     static void dropped(GuyFight f) {
         long now = f.time();
@@ -407,7 +429,7 @@ final class GuyMoves {
         for (GuyThing t : List.copyOf(f.things)) switch (t.kind()) {
             case BLOW -> { if (now < t.lands()) undone(f, t.id()); else if (t.again() > now) f.put(t.again(0)); }
             case SWEEP -> { if (now < t.lands()) undone(f, t.id()); }
-            case RODS, FIST, PATCH -> { if (now < t.lands()) undone(f, t.id()); }
+            case RODS, FIST, PATCH -> { if (now < t.lands() && !(t.kind() == Kind.FIST && t.seed() == 1)) undone(f, t.id()); }
             case FROST -> undone(f, t.id());
             default -> {}
         }

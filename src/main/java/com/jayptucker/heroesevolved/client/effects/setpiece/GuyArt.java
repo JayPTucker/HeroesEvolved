@@ -55,7 +55,8 @@ final class GuyArt {
     private static final Map<Integer, Vec3> OVER = new HashMap<>();
     private static double lastFrame;
 
-    static void drawLive(Canvas c) {
+    /** Whether he is anywhere near. */
+    static boolean live() {
         ClientLevel level = Minecraft.getInstance().level;
         long tick = level == null ? 0 : level.getGameTime();
         if (level != foundIn || tick != foundAt) {
@@ -63,6 +64,11 @@ final class GuyArt {
             if (level != null) for (Entity e : level.entitiesForRendering()) if (e instanceof GuyEntity g) { if (found.isEmpty()) found = new ArrayList<>(); found.add(g); }
             if (found.isEmpty()) OVER.clear();
         }
+        return !found.isEmpty();
+    }
+
+    static void drawLive(Canvas c) {
+        if (!live()) return;
         for (GuyEntity g : found) {
             Vec3 at = g.getPosition(c.partial());
             Body b = new Body(g, at, g.facing(c.partial()), GuyRig.bones(GuyRenderer.pose(g, c.partial(), at)), GuyRenderer.pose(g, c.partial(), at), g.drawn(c.partial()));
@@ -284,11 +290,11 @@ final class GuyArt {
         if (fx <= 0) return;
         switch (blade) {
             case COLD -> { if (c.solid()) for (int i = 0; i < 26; i++) {
-                double a = i * 2.4, y = -4 - 34 * dice(7, i), far = 15 + 9 * dice(8, i);
+                double a = i * 2.4, y = -4 - 34 * dice(7, i), far = 20 + 13 * dice(8, i);
                 Vec3 from = b.at(Bone.FORE, Math.cos(a) * 9, y, Math.sin(a) * 9), to = b.at(Bone.FORE, Math.cos(a) * far, y - 3, Math.sin(a) * far);
-                c.shard(from, from.lerp(to, fx), .24F * fx + .01F, 5, i, shade(ICE, .9F + .2F * dice(9, i)), 1);
+                c.shard(from, from.lerp(to, fx), .3F * fx + .01F, 5, i, shade(ICE, 1.15F + .35F * dice(9, i)), 1);
             } }
-            case VOLT -> { for (int i = 0; i < 7; i++) arc(c, b.at(Bone.FORE, 10 * Math.cos(i * 1.7), -3 - i * 5, 10 * Math.sin(i * 1.7)), b.at(Bone.FORE, 10 * Math.cos(i * 1.7 + 2), -8 - i * 4, 11 * Math.sin(i * 1.7 + 2)), .4, fx, 400 + i * 9); }
+            case VOLT -> { for (int i = 0; i < 7; i++) { double a = i * 1.7 + Math.floor(t / 3); arc(c, b.at(Bone.FORE, 15 * Math.cos(a), -3 - i * 5, 15 * Math.sin(a)), b.at(Bone.FORE, 16 * Math.cos(a + 1.3), -8 - i * 4, 17 * Math.sin(a + 1.3)), .6, fx, 400 + i * 9); }; }
             case TIME -> {
                 Vec3 axis = b.at(Bone.FORE, 0, -18, 0);
                 for (int i = 0; i < 9; i++) { double a = i * 2.1; Vec3 p = b.at(Bone.FORE, Math.cos(a) * 17, -2 - 4 * i, Math.sin(a) * 17); pane(c, p, p.subtract(b.at(Bone.FORE, 0, -2 - 4 * i, 0)), .62, 500 + i, .85 * fx, .05); }
@@ -300,9 +306,9 @@ final class GuyArt {
                 for (int i = 0; i < 6; i++) { double a = i * TAU / 6 + t * .04; c.block(ground(c, b.pos), hand.add(Math.cos(a) * 2, .6 + .3 * Math.sin(t * .2 + i), Math.sin(a) * 2), .2F, .15F, .18F, (float) a, (float) t * .05F, 0); }
             }
             case HEAL -> { if (c.solid()) for (int i = 0; i < 22; i++) {
-                double a = i * 2.2, y = -2 - 34 * dice(17, i), far = 13 + 7 * dice(18, i);
+                double a = i * 2.2, y = -2 - 34 * dice(17, i), far = 17 + 10 * dice(18, i);
                 Vec3 from = b.at(Bone.FORE, Math.cos(a) * 9, y, Math.sin(a) * 9), to = b.at(Bone.FORE, Math.cos(a) * far, y - 2, Math.sin(a) * far);
-                bar(c, from, from.lerp(to, fx), .1F + .12F * dice(19, i), shade(new float[] {.8F, .56F, .5F}, .8F + .3F * dice(20, i)));
+                bar(c, from, from.lerp(to, fx), .12F + .15F * dice(19, i), shade(new float[] {.9F, .56F, .5F}, .9F + .35F * dice(20, i)));
             } }
         }
         if (c.glow() && blade != GuyBlade.LIFT && blade != GuyBlade.TIME) c.glow(b.at(Bone.FORE, 0, -18, 0), 2.6F, col, .4F * fx);
@@ -514,7 +520,7 @@ final class GuyArt {
 
     private static void fist(Canvas c, Body b, GuyThing t, double now, double gone, int dice) {
         double in = now - t.lands(), k = GuyLook.thrown(t, now), size = b.him.size();
-        warn(c, t.at(), GuyGeometry.HURL, part(1 + in / Math.max(1, t.lands() - t.born())), V, Math.max(gone, smooth(0, 4, (float) in)));
+        if (t.seed() == 0) warn(c, t.at(), GuyGeometry.HURL, part(1 + in / Math.max(1, t.lands() - t.born())), V, Math.max(gone, smooth(0, 4, (float) in)));
         if (t.over() == 0 && k > 0 && k < 1) {
             Vec3 from = t.spots().get(0), p = from.lerp(t.at(), k * k).add(0, 1.4 * Math.sin(k * Math.PI) + .7, 0), way = from.subtract(t.at()).normalize();
             for (int i = 0; i < 5; i++) pane(c, p.add(way.scale(.6 + i * .8)), way.add(.1 * Math.sin(i), .1, 0), size * (1.05 - .12 * i), dice + i, .8 - .13 * i, .1);

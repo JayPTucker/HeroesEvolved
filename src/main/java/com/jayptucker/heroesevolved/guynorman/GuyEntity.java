@@ -22,6 +22,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -193,7 +197,8 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
         float pierce = total * GuyGeometry.PIERCE;
         target.invulnerableTime = 0;
         target.hurt(damageSources().mobAttack(this), total - pierce);
-        if (!target.isAlive()) return;
+        // (Whoever went down to that is out of it already, and gets no more.)
+        if (!target.isAlive() || fight != null && target instanceof ServerPlayer p && fight.out(p)) return;
         target.invulnerableTime = 0;
         target.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DirectorEntity.NOON), this), pierce);
     }
@@ -203,5 +208,12 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     @Override public BossLocks.Lock lock() { return fight != null && act() == GuyAct.SPLIT ? BossLocks.Lock.WEAK_POINT : null; }
     @Override public Vec3 aimPoint() { return arm(); }
     @Override public void answered(ServerPlayer player, BossLocks.Key key) { if (lock() != null) fight.wedge(player, key.strong() ? 2 : 1); }
+    /** Anybody at all can push a bar from the yard into it. */
+    @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Items.IRON_BARS) || act() != GuyAct.SPLIT) return super.mobInteract(player, hand);
+        if (player instanceof ServerPlayer p && fight != null) { held.consume(1, p); fight.wedge(p, 2); }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
     @Override public List<ServerPlayer> everyone() { return fight == null ? List.of() : fight.fighters(); }
 }

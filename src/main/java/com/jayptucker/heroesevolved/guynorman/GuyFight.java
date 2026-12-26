@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.combat.BossGear;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.time.TimeFlow;
 import net.minecraft.ChatFormatting;
@@ -79,6 +80,10 @@ public final class GuyFight {
     final Map<GuyAct, Integer> last = new java.util.EnumMap<>(GuyAct.class);
     final Map<Integer, Set<UUID>> hits = new HashMap<>();
     int lights = -1, landed;
+    /** Which of a Mirage's lies have had him already. */
+    final Set<Integer> fooled = new HashSet<>();
+    /** Whether there is slowed light on this split. */
+    private boolean slowed;
     final Map<UUID, Held> held = new HashMap<>();
     private int empty, lastHurt, wedges;
     private float average = 1;
@@ -131,7 +136,7 @@ public final class GuyFight {
         GuyEntity g = ModEntities.GUYNORMAN.get().create(level);
         if (g == null) return null;
         now = f;
-        for (ServerPlayer p : callers) { f.party.add(p.getUUID()); if (!level.players().contains(p)) f.guests.add(p); }
+        callers.forEach(f::join);
         g.fight = f;
         f.him = g;
         Vec3 at = f.ground(centre);
@@ -144,6 +149,9 @@ public final class GuyFight {
         f.sound(at, SoundEvents.WARDEN_EMERGE, 2, .8F);
         return f;
     }
+
+    /** {@code p} is in it, whether or not the level lists them. */
+    void join(ServerPlayer p) { party.add(p.getUUID()); if (!level.players().contains(p)) guests.add(p); }
 
     /** It is over, however it went: everything of it is gone. */
     void close() {
@@ -174,7 +182,7 @@ public final class GuyFight {
     List<ServerPlayer> targets() { return fighters().stream().filter(p -> !p.isCreative()).toList(); }
     private boolean in(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator() && !p.isRemoved() && p.level() == level && GuyGeometry.flat(p.position(), centre) <= GuyGeometry.GROUND + 4
-                && Math.abs(p.getY() - centre.y) < 24 && carried.getOrDefault(p.getUUID(), 0L) <= level.getGameTime();
+                && Math.abs(p.getY() - centre.y) < 24 && !out(p);
     }
     private java.util.Optional<ServerPlayer> nearest(List<ServerPlayer> in) { return in.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(him == null ? centre : him.position()))); }
 
@@ -182,7 +190,7 @@ public final class GuyFight {
     public static boolean carry(ServerPlayer p) {
         GuyFight f = now;
         if (f == null || p.level() != f.level || !f.party.contains(p.getUUID()) || GuyGeometry.flat(p.position(), f.centre) > GuyGeometry.GROUND + 16) return false;
-        f.carried.put(p.getUUID(), f.level.getGameTime() + GuyGeometry.CARRIED);
+        f.carried.put(p.getUUID(), f.time() + GuyGeometry.CARRIED);
         f.free(p);
         p.setHealth(p.getMaxHealth() * .5F);
         p.removeAllEffects();
@@ -192,6 +200,9 @@ public final class GuyFight {
         p.sendSystemMessage(Component.translatable("guynorman.heroesevolved.carried", GuyGeometry.CARRIED / 20).withStyle(ChatFormatting.GRAY));
         return true;
     }
+
+    /** Whether {@code p} has been carried out, and can't come back in yet. */
+    boolean out(ServerPlayer p) { return carried.getOrDefault(p.getUUID(), 0L) > time(); }
 
     float blows() { return BossScaling.blowScale(average) * (1 + .12F * (part - 1)); }
     /** How many ticks a blow that takes {@code ticks} has here: a weaker party sees it for longer, and he gets quicker as it goes on. */
@@ -235,6 +246,7 @@ public final class GuyFight {
             return;
         }
         clock++;
+        if (slowed && act == GuyAct.SPLIT && clock % GuyGeometry.SPLIT_SLOWED != 0) began++;
         List<ServerPlayer> in = fighters();
         if (clock % 10 == 0) bars(in);
         if (clock % 20 == 0) size();
@@ -314,6 +326,7 @@ public final class GuyFight {
     /** The arm comes open. */
     private void split() {
         due = false;
+        slowed = false;
         wedges = 0;
         splits++;
         float size = him.size();
@@ -361,7 +374,7 @@ public final class GuyFight {
             case BLADE -> snaps(piece.blade(), by);
             case ROD -> GuyMoves.toppled(this, piece);
             case COLD -> { if (act == GuyAct.COLD) { GuyMoves.lets(this); costs(by, GuyGeometry.BLADE_COSTS); to(GuyAct.FROZEN, 0, null); } }
-            case FIST -> { GuyMoves.undone(this, piece.thing); sound(piece.position(), SoundEvents.GLASS_BREAK, 1.6F, .6F); }
+            case FIST -> { if (by != null && BossLocks.has(by, NewPowers.WORLDWALKING)) GuyMoves.sent(this, piece); GuyMoves.undone(this, piece.thing); sound(piece.position(), SoundEvents.GLASS_BREAK, 1.6F, .6F); }
         }
     }
     /** The lit blade is out of his arm, for tonight: what it was for goes off in there. */
@@ -398,6 +411,7 @@ public final class GuyFight {
         // Nothing thrown in from a long way outside his ground.
         if (source.getEntity() instanceof Player p && GuyGeometry.flat(p.position(), centre) > GuyGeometry.GROUND + 6) return false;
         if (act == GuyAct.SPLIT && source.getEntity() instanceof ServerPlayer p) {
+            if (!slowed && !BossLocks.plain(source) && BossLocks.has(p, NewPowers.REDSHIFT)) { slowed = true; sound(him.arm(), SoundEvents.BEACON_DEACTIVATE, 1.6F, .5F); }
             float factor = BossLocks.hitFactor(source, BossLocks.Lock.WEAK_POINT);
             if (factor > BossLocks.POWER_HITS) { wedge(p, factor >= BossLocks.STRONG_HITS ? 2 : 1); }
         }
@@ -420,7 +434,7 @@ public final class GuyFight {
         lastHurt = clock;
         // Enough of it while he holds the yard up, and he drops the lot on himself.
         if (act == GuyAct.YARD && age() >= windup) {
-            loose += amount;
+            loose += amount * (!BossLocks.plain(source) && source.getEntity() instanceof ServerPlayer p && BossLocks.has(p, NewPowers.HEAVYWEIGHT) ? GuyGeometry.YARD_HEAVY : 1);
             if (loose >= GuyGeometry.YARD_LOOSE * BossScaling.lockScale(weight)) { drops(source.getEntity() instanceof ServerPlayer p ? p : null); return true; }
         }
         return lose(source, amount);
@@ -477,7 +491,8 @@ public final class GuyFight {
     // Held where they stand
     // ------------------------------------------------------------------
 
-    private static final net.minecraft.resources.ResourceLocation STOPPED = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "guynorman_holds");
+    /** What holds somebody still, on their speed and their jump. */
+    public static final net.minecraft.resources.ResourceLocation STOPPED = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "guynorman_holds");
 
     /** {@code p} can't move for {@code ticks}. */
     void hold(ServerPlayer p, int ticks, int what) {
@@ -489,7 +504,7 @@ public final class GuyFight {
         }
         p.setDeltaMovement(Vec3.ZERO);
         p.hurtMarked = true;
-        add(new GuyThing(GuyThing.Kind.HELD, 0, p.position(), p.yBodyRot, level.getGameTime(), level.getGameTime() + ticks, 0, 0, p.getId() * 4 + what, List.of()));
+        add(new GuyThing(GuyThing.Kind.HELD, 0, p.position(), p.yBodyRot, time(), time() + ticks, 0, 0, p.getId() * 4 + what, List.of()));
     }
     /** Whoever fights it hard enough gets out of it by themselves: what they still move is a hair's breadth, and is counted. */
     private void holds(Held h) {
@@ -528,7 +543,9 @@ public final class GuyFight {
     void put(GuyThing t) { for (int i = 0; i < things.size(); i++) if (things.get(i).id() == t.id()) { things.set(i, t); changed = true; } }
     void remove(int id) { if (things.removeIf(t -> t.id() == id)) changed = true; }
     @Nullable GuyThing thing(int id) { for (GuyThing t : things) if (t.id() == id) return t; return null; }
-    long time() { return level.getGameTime(); }
+    long time() { return level.getGameTime() + ahead; }
+    /** How far ahead of the world's clock this fight is: only ever moved by a test, which fights through it in one go. */
+    long ahead;
 
     // ------------------------------------------------------------------
     // Small things
@@ -577,6 +594,20 @@ public final class GuyFight {
         if (to == null) return false;
         f.him.face(yaw(f.him.position(), to.position()));
         GuyMoves.begin(f, what, to);
+        return true;
+    }
+    /** {@code blade} breaks in his arm, lit or not, as if somebody had just managed it. */
+    public static boolean breakNow(GuyBlade blade) {
+        GuyFight f = now;
+        if (f == null || f.him == null || f.stage != Stage.FIGHT || f.gone(blade)) return false;
+        f.snaps(blade, null);
+        return true;
+    }
+    /** Something is stuck in the split while it is open, and it can't close. */
+    public static boolean wedgeNow() {
+        GuyFight f = now;
+        if (f == null || f.act != GuyAct.SPLIT) return false;
+        f.wedge(null, 2);
         return true;
     }
     /** On to his next part. */

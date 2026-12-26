@@ -51,7 +51,7 @@ public final class GuyMotion {
             case SHOVE -> shove(f).pose(t);
             case HURL -> hurl(f).pose(t);
             case HAUL -> haul(t, aim, f);
-            case SPLIT -> split(f).pose(t);
+            case SPLIT -> split(f).pose(Math.min(t, GuyGeometry.SPLIT_CLOSES));
             case GROW -> grow(t, s.was, s.size);
             case WEDGED -> wedged(t, f);
             case BROKEN -> broken(t, f, s.broke == null ? GuyBlade.TIME : s.broke);

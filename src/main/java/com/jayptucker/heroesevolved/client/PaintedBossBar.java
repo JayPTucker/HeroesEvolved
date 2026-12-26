@@ -23,7 +23,7 @@ import java.util.UUID;
  * draws it: {@code tools/bar_canvas.py}), a channel filled in the phase's colour with notches every tenth, a glow map
  * tinted the same colour over the frame, a pale trail easing down after health is lost, and the name centred above.
  * Which bar is whose is {@link BossBars#of}; each boss's look is a {@link Style} ({@link WitherBossBar},
- * {@link SealBossBar}, {@link SylarBossBar}, {@link DirectorBossBar}). Every other bar is drawn as vanilla draws it.
+ * {@link SealBossBar}, {@link SylarBossBar}, {@link DirectorBossBar}, {@link GuynormanBossBar}). Every other bar is drawn as vanilla draws it.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class PaintedBossBar {
@@ -63,6 +63,7 @@ public final class PaintedBossBar {
             case SYLAR, SYLAR_INHERITANCE -> SylarBossBar.STYLE;
             case NAVIGATOR -> NavigatorBossBar.STYLE;
             case DIRECTOR -> DirectorBossBar.STYLE;
+            case GUYNORMAN -> GuynormanBossBar.STYLE;
         };
     }
 

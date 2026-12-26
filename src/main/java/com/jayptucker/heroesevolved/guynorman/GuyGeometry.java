@@ -21,7 +21,9 @@ public final class GuyGeometry {
     /** What a blow does to him while he is open, while his arm is split or dark, and while it lies spent. */
     public static final float OPEN = 1.5F, DOUBLE = 2;
     /** What it costs him, as a share of his health, when his own blade, his yard or his circuit goes off in his arm. */
-    public static final float BLADE_COSTS = .05F, YARD_COSTS = .06F, CIRCUIT_COSTS = .05F;
+    public static final float BLADE_COSTS = .05F, YARD_COSTS = .06F, CIRCUIT_COSTS = .05F, FIST_COSTS = .03F;
+    /** A power used this long before a blow lands is an answer to it. */
+    public static final int DODGE = 8;
     /** How big the arm is as each part begins, and what a split that closes adds to it. */
     public static final float[] SIZES = {.8F, 1, 1.36F};
     public static final float GROWS = .1F, BIGGEST = 1.46F;
@@ -63,6 +65,8 @@ public final class GuyGeometry {
     public static final double SLAB = 1.6;
     public static final int SLAB_LIFTS = 18, SLAB_CHASES = 44, SLAB_FIRST = 77, SLAB_EVERY = 13, SLAB_STOPS = 12, SLAB_DROPS = 5;
     public static final float SLAB_HURT = 12, YARD_LOOSE = 40;
+    /** How much more of his hold on it somebody who moves weight takes off him. */
+    public static final float YARD_HEAVY = 3;
 
     // ---- blades in the ground
     public static final int RODS = 4, ROD_FIRST = 20, ROD_EVERY = 5, ROD_FLIES = 7, CIRCUIT = 92, CIRCUIT_ON = 20;
@@ -80,11 +84,15 @@ public final class GuyGeometry {
 
     // ---- the split
     public static final int SPLIT_OPENS = 6, SPLIT_CLOSES = 58, SPLIT_SHUT = 88, WEDGED = 120;
+    /** Slowed light on it: it closes at one part in so many of its pace. */
+    public static final int SPLIT_SLOWED = 4;
 
     // ---- the rest
     public static final int SHOVE_LANDS = 10, HURL_LANDS = 30, HAUL_HOLDS = 26, HAUL_FROM = 32, HAUL_TO = 58;
     public static final double SHOVE = 3.4, HURL = 2.2, HAUL = 5;
     public static final float SHOVE_HURT = 6, HURL_HURT = 13;
+    /** How long his own fist takes to come back at him. */
+    public static final int SENT = 14;
 
     /** How far {@code at} is from {@code from} over the ground. */
     public static double flat(Vec3 at, Vec3 from) { return Math.hypot(at.x - from.x, at.z - from.z); }
