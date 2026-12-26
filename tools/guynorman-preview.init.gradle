@@ -1,0 +1,30 @@
+// Guynorman and his fight (uitest/GuynormanPreview), photographed into build/guynorman-preview/screenshots/.
+// -Pparts=him,slam,sweep,...: only those. -Pfilm: every tick a frame. -Ptime=<daytime>. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('guynormanPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/guynorman-preview${project.findProperty('tag') ?: ''}")   // -Ptag=<x>: a folder of its own, so two can run side by side
+                        def size = (project.findProperty('size') ?: '1280x800').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.guynorman', 'true')
+                        systemProperty('heroes.preview.guynorman.parts', project.findProperty('parts') ?: 'him,slam,sweep,yard,rods,cold,still,shove,hurl,haul,split,wedge,break,dark,down,three,eyes')
+                        if (project.hasProperty('film')) systemProperty('heroes.preview.guynorman.film', 'true')
+                        systemProperty('heroes.preview.guynorman.time', project.findProperty('time') ?: '12900')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('guynormanPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

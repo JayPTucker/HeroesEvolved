@@ -103,6 +103,13 @@ helpers: the last lines of `redshift.js`, `heavyweight.js`, `shade.js`, `overgro
 those helpers changes this page as well: look at both. Give each player a skin of their own, and keep a Heavyweight's
 steps to about 0.72 blocks (`trudge`), or the legs can't reach.
 
+## A boss
+
+`guynorman.html` is a fight and not a power: [docs/guynorman.md](../../docs/guynorman.md) is its brief. `guynorman-model.js` is his body, painted a pixel a unit and hung on bones,
+with the hand and the feet put where a scene says and the joints worked out from that; his real model takes its bones from there. It adds a pass of its own to the kit's
+(`K.Renderer.prototype.drawCanvas`) and changes nothing in `kit.js`. It is a page of its own (https://claude.ai/artifact/BoW4Xn43k4LUhPZvLpcmoP): `index.html` there is this
+`guynorman.html`, with `kit.js`, `guynorman-model.js`, `guynorman.js` and `app.js` beside it.
+
 ## Putting it on the page
 
 The user's private page is https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK (slug

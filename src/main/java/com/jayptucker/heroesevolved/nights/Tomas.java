@@ -23,7 +23,8 @@ import java.util.List;
  * Tomas, on the first night (docs/volume-two-chapter-one.md, "Tomas"): an Endborn in whom the person won. Just after dark he
  * is standing in the wheat outside the barn, or past the last lamp, or wherever most of them are, in a baker's coat, with both
  * hands up and nothing in them. He says what is coming and folds away before anybody can ask him anything. A little flour is
- * left where he stood. He never fights; struck, he is gone.
+ * left where he stood. He never fights; struck, he is gone. He comes once more in Chapter Two, past the last lamp, to say why
+ * the others don't ({@link #knows}).
  */
 public final class Tomas {
     /** How near somebody has to come for him to speak, how far his words carry, and how long he waits before he says them to whoever is there (ticks). */
@@ -36,6 +37,8 @@ public final class Tomas {
     private static List<ServerPlayer> group = List.of();
     static int age;
     private static boolean spoken;
+    /** He hasn't come to warn them of anything: it is the third quiet night. */
+    private static boolean quiet;
 
     private Tomas() {}
 
@@ -47,6 +50,13 @@ public final class Tomas {
     /** What he is called before anybody finds out: he doesn't know it himself. */
     public static Component name() { return Component.translatable("night.heroesevolved.baker").withStyle(s -> s.withColor(0xD9C7A3)); }
 
+    /** He comes to {@code who} on the third quiet night, and stays where it is dark. False if he is there already, or there is nowhere for him to stand. */
+    public static boolean knows(ServerLevel world, List<ServerPlayer> who) {
+        if (he != null || !begin(world, who)) return false;
+        quiet = true;
+        return true;
+    }
+
     /** He comes to {@code who}. False if there is nowhere for him to stand. */
     static boolean begin(ServerLevel world, List<ServerPlayer> who) {
         ServerPlayer lead = who.getFirst();
@@ -57,7 +67,7 @@ public final class Tomas {
         he = e;
         group = List.copyOf(who);
         age = 0;
-        spoken = false;
+        spoken = quiet = false;
         e.act(Act.HANDS);
         e.post(at, lead);
         e.setInvulnerable(false);
@@ -99,7 +109,7 @@ public final class Tomas {
         if (round.isEmpty()) { if (age > LEAVES) leave(); return; }
         spoken = true;
         ServerPlayer lead = round.contains(near) ? near : round.getFirst();
-        Dialogue.group(lead, round, he, name(), 78, script(), null);
+        Dialogue.group(lead, round, he, name(), 78, quiet ? knows() : script(), null);
     }
 
     /** (Why they come tonight is in it: whoever skipped the First's scene, {@link Felt}, hears it here.) */
@@ -109,6 +119,9 @@ public final class Tomas {
                 .say("They know you're here. They felt one of you wake, and they have all of your names. When it goes quiet, be inside, and shut the door. We can't step through what we can't see through.")
                 .say("And the needles. Tell your people. Nobody who goes after the needles comes home.");
     }
+
+    /** Why nobody has come for them in three nights. */
+    static Dialogue.Script knows() { return new Dialogue.Script().say("We do not go near. There is somebody in there we know."); }
 
     /** He folds away, and leaves what he always leaves. */
     static void leave() {
@@ -120,8 +133,9 @@ public final class Tomas {
     }
     private static void gone(ServerLevel world) {
         if (he != null) flour(world, he.position());
+        boolean warned = !quiet;
         forget();
-        Nights.warned(world);
+        if (warned) Nights.warned(world);
     }
     /** A little flour on the ground at {@code at}. */
     public static void flour(ServerLevel world, Vec3 at) {
@@ -131,5 +145,5 @@ public final class Tomas {
         }
     }
 
-    static void forget() { he = null; group = List.of(); }
+    static void forget() { he = null; group = List.of(); quiet = false; }
 }

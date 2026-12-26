@@ -3,14 +3,18 @@ package com.jayptucker.heroesevolved.client.effects.intro;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -25,6 +29,8 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,6 +71,12 @@ public final class MomentFilm {
         float black(float t);
         /** Plays whatever sounds at tick {@code at}, through {@link #play}. */
         void sound(int at);
+        /** Whoever and whatever isn't in the picture at {@code t}, though it is there in the world. (Not blocks.) */
+        default boolean hides(Entity e, float t) { return false; }
+        /** What only this film has, drawn with the world's own people: {@code cam} is where the lens is. */
+        default void stage(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) {}
+        /** What is done to the picture once the world is drawn, under the letterbox. */
+        default void grade(GuiGraphics g, float t) {}
         /** This player has skipped it (a film the server ends early once everyone has says so here). */
         default void skipped() {}
 
@@ -231,12 +243,27 @@ public final class MomentFilm {
     /** Nothing of the game's screen while it plays: just the film. */
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
 
+    /** Whether the film on this screen has {@code e} out of the picture: asked for things here (mixin/UnseenObjectMixin), and for people below. */
+    public static boolean hides(Entity e) {
+        if (reel == null) return false;
+        float t = t(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        return t >= 0 && reel.hides(e, t);
+    }
+    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void others(RenderLivingEvent.Pre<?, ?> event) { if (hides(event.getEntity())) event.setCanceled(true); }
+
+    @SubscribeEvent public static void stage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        float t = t(event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if (t >= 0) reel.stage(event.getCamera().getPosition(), t, event.getPoseStack(), Minecraft.getInstance().renderBuffers().bufferSource());
+    }
+
     /** The letterbox, the cuts to black, and how to skip it: drawn under the dialogue box, which the films speak through. */
     @SubscribeEvent(priority = EventPriority.HIGH) public static void bars(RenderGuiEvent.Post event) {
         float t = t(event.getPartialTick().getGameTimeDeltaPartialTick(true));
         if (t < 0) return;
         var g = event.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * .11F), end = reel.end();
+        reel.grade(g, t);
         float black = Mth.clamp(reel.black(t), 0, 1);
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
         g.fill(0, 0, w, bar, 0xFF000000);

@@ -18,5 +18,8 @@ public final class SpeedCameraEvents {
             event.setNewFovModifier(Math.min(com.jayptucker.heroesevolved.client.effects.RedshiftView.widest(me), event.getNewFovModifier()));
         else if (speed != null && speed.hasModifier(SpeedService.STRIDE))
             event.setNewFovModifier(Math.min(1.12F, event.getNewFovModifier()));
+        // Somebody Guynorman holds still sees what is coming at them, not the inside of a telescope.
+        else if (speed != null && speed.hasModifier(com.jayptucker.heroesevolved.guynorman.GuyFight.STOPPED))
+            event.setNewFovModifier(Math.max(.94F, event.getNewFovModifier()));
     }
 }

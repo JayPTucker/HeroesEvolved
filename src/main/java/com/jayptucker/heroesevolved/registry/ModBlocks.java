@@ -127,6 +127,14 @@ public final class ModBlocks {
             () -> new com.jayptucker.heroesevolved.landfalls.ChartBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOD)
                     .noCollission().noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    /** What lies on the floors of Guynorman's lab in Chapter Two (town/LabWreck): a clock in pieces, in rows; dried blood; broken plates and paper. They have no items. */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.town.RemainsBlock> CLOCK_PARTS = remains("clock_parts", SoundType.CHAIN),
+            DRIED_BLOOD = remains("dried_blood", SoundType.WOOL), FLOOR_LITTER = remains("floor_litter", SoundType.DECORATED_POT_CRACKED);
+    private static DeferredBlock<com.jayptucker.heroesevolved.town.RemainsBlock> remains(String id, SoundType sound) {
+        return BLOCKS.register(id, () -> new com.jayptucker.heroesevolved.town.RemainsBlock(BlockBehaviour.Properties.of().instabreak().sound(sound)
+                .noCollission().noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    }
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CentrifugeBlockEntity>> CENTRIFUGE_ENTITY =
             BLOCK_ENTITIES.register("centrifuge", () -> BlockEntityType.Builder.of(CentrifugeBlockEntity::new, CENTRIFUGE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynthesisStationBlockEntity>> SYNTHESIS_STATION_ENTITY =

@@ -25,7 +25,9 @@ public final class BossBars {
         /** The Navigator, the freighter's keeper: her ship's hull, a coil at each end, the compass over the middle. */
         NAVIGATOR,
         /** The Director at Noonday: a brass sextant's arc, the noon line through a sun behind the shutters. */
-        DIRECTOR
+        DIRECTOR,
+        /** Guynorman, as the arm has him: the arm laid down, the split alight, its five blades standing out of it. */
+        GUYNORMAN
     }
 
     private BossBars() {}
@@ -46,6 +48,7 @@ public final class BossBars {
         if (key.startsWith("endgame.heroesevolved.sylar.") || key.equals("endgame.heroesevolved.absorption")
                 || key.equals("endgame.heroesevolved.release") || key.equals("endgame.heroesevolved.complete")) return Look.SYLAR_INHERITANCE;
         if (key.startsWith("turning.heroesevolved.director.")) return Look.DIRECTOR;
+        if (key.equals("entity.heroesevolved.guynorman")) return Look.GUYNORMAN;
         return null;
     }
 }

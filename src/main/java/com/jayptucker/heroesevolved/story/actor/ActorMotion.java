@@ -633,6 +633,75 @@ public final class ActorMotion {
     }
 
     static {
+        // Guynorman, told about Lily (reborn/Supper) ------------------------------------------------------------------------
+
+        // The sewing hands stop, and find each other: a man caught thinking of something.
+        TRACKS.put(Pose.GLANCES, new Track(shape().arms(-1.0F, -.2F, .02F, -.88F, .44F, 0).body(BodyPose.torso(9, 4, 0)).head(12, 0))
+                .to(8, shape().arms(-.72F, -.36F, .04F, -.68F, .42F, -.04F).body(BodyPose.torso(3, 0, 0)).head(3, 0), Ease.SMOOTH)
+                .to(30, shape().arms(-.8F, -.5F, .02F, -.78F, .54F, -.02F).body(BodyPose.torso(6, 0, 0).hips(0, -.4)).head(7, 0), Ease.SMOOTH));
+        // All his weight on two flat hands, and his face to the wood.
+        Shape leaning = shape().arms(-1.02F, -.1F, .2F, -1.02F, .1F, -.2F)
+                .body(BodyPose.torso(27, 0, 0).hips(0, -1.6).stand(1.4, -.8, 1.4, 1.2)).head(16, 0);
+        TRACKS.put(Pose.LEANS, new Track(shape().arms(-.7F, -.2F, .1F, -.7F, .2F, -.1F).body(BodyPose.torso(8, 0, 0)).head(8, 0))
+                .to(9, leaning, Ease.SMOOTH)
+                .to(50, leaning.copy().head(4, 0), Ease.SMOOTH));
+        // Round to his left with both arms, and through everything on it from there; he comes up out of that with his mouth
+        // open and his arms thrown back; and when it has all gone out of him there is only the edge of the table to hold on to.
+        TRACKS.put(Pose.SWEEPS, new Track(leaning)
+                .to(3, shape().arms(-1.2F, .85F, .1F, -.95F, 1.0F, -.1F)
+                        .body(BodyPose.torso(24, 38, -4).hips(-.8, -1).stand(1.8, -2.6, 1.8, 2.4)).head(2, -20), Ease.SNAP)
+                .to(9, shape().arms(-1.25F, -.95F, .1F, -1.1F, -.55F, -.1F)
+                        .body(BodyPose.torso(22, -46, 5).hips(1, -1).stand(1.8, 2.4, 1.8, -2.6)).head(-4, 24), Ease.DRIVE)
+                .to(15, shape().arms(.5F, .15F, .7F, .5F, -.15F, -.7F)
+                        .body(BodyPose.torso(21, -4, 0).hips(0, .8).stand(2, -3, 2, 2)).head(-24, 0), Ease.SNAP)
+                .to(30, shape().arms(.42F, .12F, .6F, .42F, -.12F, -.6F)
+                        .body(BodyPose.torso(17, 0, 0).hips(0, .6).stand(2, -2.6, 2, 1.8)).head(-19, 0), Ease.SMOOTH)
+                .to(46, shape().arms(-.98F, -.1F, .22F, -.98F, .1F, -.22F)
+                        .body(BodyPose.torso(34, 0, 0).hips(0, -2).stand(1.6, -1, 1.6, 1.4)).head(30, 0), Ease.SMOOTH));
+    }
+
+    /** On a chair: the thighs out level, the shins straight down from them, and the hips on its seat (half a block up). */
+    private static Shape seated() { return shape().legs(-1.44F, .09F, -1.44F, -.09F).knees(1.4F, 1.4F).drop(.09F); }
+
+    static {
+        // At a table (reborn/Supper) ------------------------------------------------------------------------------------------
+
+        TRACKS.put(Pose.AT_TABLE, new Track(seated().arms(-.98F, -.42F, .04F, -.98F, .42F, -.04F).body(BodyPose.torso(7, 0, 0)).head(4, 0)));
+        // As big as she can make it: how high it was, how wide, and which way it went.
+        TRACKS.put(Pose.TELLS, new Track(seated().arms(-1.35F, -.1F, .3F, -1.25F, .1F, -.3F).body(BodyPose.torso(4, 0, 0)).head(-6, 0)));
+        TRACKS.put(Pose.LAUGHS, new Track(seated().arms(-.98F, -.42F, .04F, -.98F, .42F, -.04F).body(BodyPose.torso(7, 0, 0)).head(4, 0))
+                .to(5, seated().arms(-1.0F, -.62F, .05F, -.9F, .36F, -.06F).body(BodyPose.torso(-15, 4, 3)).head(-26, 0), Ease.SNAP)
+                .to(20, seated().arms(-1.0F, -.62F, .05F, -.95F, .4F, -.06F).body(BodyPose.torso(-8, 3, 2)).head(-14, 0), Ease.SMOOTH));
+        TRACKS.put(Pose.PORES, new Track(seated().arms(-1.12F, -.42F, .02F, -1.12F, .42F, -.02F).body(BodyPose.torso(21, 0, 3)).head(17, 0)));
+        // Her head on her own arms, turned to one side.
+        TRACKS.put(Pose.DOZES, new Track(seated().arms(-1.5F, -.72F, .1F, -1.5F, .72F, -.1F).body(BodyPose.torso(43, 0, 4)).head(32, 26)));
+        TRACKS.put(Pose.BENDS, new Track(shape().arms(-1.15F, -.4F, .02F, -1.0F, .5F, -.02F)
+                .body(BodyPose.torso(29, -6, 0).hips(0, -1.4).stand(1.2, -1, 1.2, 1.2)).head(12, 0)));
+        // Down it goes, square to the edge; a hand stays on it a moment; and he looks up to see whether that was the door.
+        TRACKS.put(Pose.LAYS, new Track(shape().arms(-1.02F, -.3F, .03F, -.98F, .36F, -.03F).body(BodyPose.torso(6, 0, 0)).head(10, 0))
+                .to(9, shape().arms(-1.08F, -.16F, .02F, -.5F, .3F, -.08F)
+                        .body(BodyPose.torso(33, 12, 0).hips(0, .8).stand(1, -2, 1, 1.6)).head(10, -4), Ease.SMOOTH)
+                .to(15, shape().arms(-1.06F, -.18F, .02F, -.4F, .24F, -.08F)
+                        .body(BodyPose.torso(31, 10, 0).hips(0, .7).stand(1, -2, 1, 1.6)).head(10, -4), Ease.SMOOTH)
+                .to(22, shape().arms(-.35F, -.08F, .06F, -.2F, .06F, -.07F).body(BodyPose.torso(8, 2, 0).stand(.6, -.8, .6, .6)).head(-8, 0), Ease.SMOOTH));
+        // Her chair, and nobody else in the house. The scarf is round his left hand on the table; the right goes out to the candle
+        // and shuts on it. By the next time anybody sees him he has turned round in the chair, and he looks up.
+        Shape sits = seated().arms(-.42F, -.1F, .06F, -1.06F, .46F, -.02F).body(BodyPose.torso(17, 0, 0)).head(21, 0);
+        int out = com.jayptucker.heroesevolved.reborn.SupperGeometry.PINCHED - com.jayptucker.heroesevolved.reborn.SupperGeometry.ALONE,
+                turns = com.jayptucker.heroesevolved.reborn.SupperGeometry.TURNS - com.jayptucker.heroesevolved.reborn.SupperGeometry.ALONE;
+        Shape after = seated().arms(-.5F, -.16F, .06F, -1.06F, .46F, -.02F).body(BodyPose.torso(14, 0, 0)).head(17, 0);
+        TRACKS.put(Pose.LEFT, new Track(sits)
+                .to(out - 24, sits.copy().head(8, 0), Ease.SMOOTH)
+                .to(out - 3, seated().arms(-1.3F, -.1F, .02F, -1.06F, .46F, -.02F).body(BodyPose.torso(21, 6, 0)).head(9, 0), Ease.SMOOTH)
+                .to(out + 4, seated().arms(-1.3F, -.1F, .02F, -1.06F, .46F, -.02F).body(BodyPose.torso(21, 6, 0)).head(9, 0), Ease.SMOOTH)
+                .to(out + 20, after, Ease.SMOOTH)
+                .to(turns - 1, after.copy(), Ease.SMOOTH)
+                .to(turns, seated().arms(-.5F, -.2F, .06F, -.92F, .42F, -.03F).body(BodyPose.torso(13, 0, 3)).head(25, 0), Ease.SNAP)
+                .to(turns + 10, seated().arms(-.5F, -.2F, .06F, -.92F, .42F, -.03F).body(BodyPose.torso(12, 0, 3)).head(23, 0), Ease.SMOOTH)
+                .to(turns + 34, seated().arms(-.5F, -.2F, .06F, -.98F, .4F, -.03F).body(BodyPose.torso(7, 0, 1)).head(-5, 0), Ease.SMOOTH));
+    }
+
+    static {
         // The butterfly effect (time/wayback/WayBackButterfly) -------------------------------------------------------------
 
         // The arm that was thrown out at him comes back, and both hands turn over in front of the face: they can see through
@@ -834,6 +903,19 @@ public final class ActorMotion {
             case BAT -> s.add(RIGHT_ARM, wave(age, 5.3F, .035)).add(LEFT_ARM, wave(age, 5.3F, .035)).add(BODY + 1, (float) Math.toRadians(wave(age, 27, 2.5))).add(BODY, (float) Math.toRadians(wave(age, 17, 1.4)));
             case HAND, GIVES, DROPS -> s.add(BODY, (float) Math.toRadians(breath * .7)).add(RIGHT_ARM, wave(age, 3.7F, .012));
             case TAKES -> s.add(BODY, (float) Math.toRadians(breath)).add(LEFT_ARM + 1, wave(age, 34, .06)).add(HEAD, wave(age, 43, .03));
+            case GLANCES -> s.add(RIGHT_ARM + 1, wave(age, 13, .05)).add(LEFT_ARM + 1, wave(age + 4, 13, .05)).add(BODY, (float) Math.toRadians(breath * .6));
+            // (Shaking, and it doesn't stop.)
+            case LEANS, SWEEPS -> s.add(BODY, (float) Math.toRadians(breath * 1.4 + wave(age, 2.3F, .5))).add(HEAD, wave(age, 2.9F, .015));
+            case AT_TABLE, BENDS, LAYS, LEFT -> s.add(BODY, (float) Math.toRadians(breath * .8)).add(HEAD, wave(age, 47, .02));
+            case TELLS -> s.add(RIGHT_ARM, wave(age, 17, .5)).add(RIGHT_ARM + 2, wave(age + 3, 13, .3)).add(LEFT_ARM, wave(age + 6, 21, .45)).add(LEFT_ARM + 2, -wave(age, 15, .3))
+                    .add(BODY + 1, wave(age, 19, .16)).add(BODY, wave(age, 11, .05)).add(HEAD, wave(age, 9, .06)).add(HEAD + 1, wave(age, 23, .16));
+            case LAUGHS -> {
+                float ha = (float) Math.pow(Math.max(0, Math.sin(age * 2 * Math.PI / 4.6)), 2) * Beats.settled(age, 4);
+                s.add(BODY, -ha * .07F).add(HEAD, -ha * .08F).add(LEFT_ARM, ha * .07F);
+            }
+            // (Small screws.)
+            case PORES -> s.add(RIGHT_ARM + 1, wave(age, 9, .09)).add(LEFT_ARM + 1, wave(age + 3, 11, .08)).add(HEAD + 1, wave(age, 31, .08)).add(BODY, (float) Math.toRadians(breath * .6));
+            case DOZES -> s.add(BODY, (float) Math.toRadians(breath * 1.6));
             case WINDS -> s.add(RIGHT_ARM, wave(age, 15, .17)).add(RIGHT_ARM + 1, wave(age + 3.75F, 15, .2)).add(LEFT_ARM, wave(age + 2, 15, .03)).add(HEAD, wave(age, 57, .04)).add(BODY, (float) Math.toRadians(breath));
             case WEEPS, EMBRACE -> {
                 // He makes no noise about it: the shoulders go, and go again, and then a long breath.
