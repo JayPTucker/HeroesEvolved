@@ -79,7 +79,10 @@ public final class PyroEvents {
                 .anyMatch(state -> state.is(BlockTags.FIRE));
         if (inFire) {
             PlayerEnergyService.restore(player, 3);
-            if (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "pyrokinesis_2_0")) PlayerEnergyService.restore(player, 4);
+            if (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "pyrokinesis_2_0")) {
+                PlayerEnergyService.restore(player, 4);
+                com.jayptucker.heroesevolved.pyro.Breaths.BREATHS.breathe(player);
+            }
         }
         if (player.isInWaterOrBubble() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(player)) {
             Embers.out(player);

@@ -111,6 +111,10 @@ public final class FirstPersonArmGeometry {
             MiragePoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (PyroPoses.owns(pose)) {
+            PyroPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (ElectroPoses.owns(pose)) {
             ElectroPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -1529,6 +1533,7 @@ public final class FirstPersonArmGeometry {
             case FIRE_JAB, FIRE_CROSS -> {
                 boolean striking = main == (pose == ArmPose.FIRE_CROSS);
                 float punch = move(age, 0, PyroMotion.PUNCHED, Ease.SNAP) * (1 - move(age, PyroMotion.RETURNING, PyroMotion.RETURNED, Ease.SMOOTH));
+                if (pose == ArmPose.FIRE_CROSS) punch *= 1 - move(age, PyroMotion.PUNCHED + 1, PyroMotion.RETURNING + .5F, Ease.DRIVE);
                 if (striking) {
                     spread = .4F - .2F * punch;
                     height = -.42F + .08F * punch;

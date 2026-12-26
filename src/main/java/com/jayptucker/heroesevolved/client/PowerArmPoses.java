@@ -352,6 +352,7 @@ public final class PowerArmPoses {
                 || EntropyPoses.owns(pose)
                 || DuplicationPoses.owns(pose)
                 || MiragePoses.owns(pose)
+                || PyroPoses.owns(pose)
                 || ElectroPoses.owns(pose) || VibePoses.owns(pose) || TimePoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -359,6 +360,7 @@ public final class PowerArmPoses {
             else if (RedshiftPoses.owns(pose)) RedshiftPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ShadePoses.owns(pose)) ShadePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (MiragePoses.owns(pose)) MiragePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (PyroPoses.owns(pose)) PyroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ElectroPoses.owns(pose)) ElectroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (VibePoses.owns(pose)) VibePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (TimePoses.owns(pose)) TimePoses.third(model, pose, id, aimX, aimY, main, other, inward);
@@ -1845,10 +1847,14 @@ public final class PowerArmPoses {
                 // A fist snapped out along the aim and drawn back to guard; the other fist stays up at the chin.
                 float punch = move(age, 0, PyroMotion.PUNCHED, Ease.SNAP) * (1 - move(age, PyroMotion.RETURNING, PyroMotion.RETURNED, Ease.SMOOTH));
                 boolean cross = pose == ArmPose.FIRE_CROSS;
+                // The cross is hauled back as hard as it went, past the guard, with their fire in the fist.
+                float haul = cross ? move(age, PyroMotion.PUNCHED + 1, PyroMotion.RETURNING + .5F, Ease.DRIVE) * (1 - move(age, 5.5F, PyroMotion.RETURNED, Ease.SMOOTH)) : 0;
+                if (cross) punch *= 1 - move(age, PyroMotion.PUNCHED + 1, PyroMotion.RETURNING + .5F, Ease.DRIVE);
                 ModelPart striking = cross ? main : off, guard = cross ? off : main;
                 float side = cross ? inward : -inward;
                 set(striking, Mth.lerp(punch, -1.3F, aimX + .04F), Mth.lerp(punch, side * .5F, aimY + side * .1F),
                         Mth.lerp(punch, -side * .1F, 0));
+                if (haul > 0) set(striking, Mth.lerp(haul, striking.xRot, .75F), Mth.lerp(haul, striking.yRot, side * .15F), Mth.lerp(haul, striking.zRot, -side * .3F));
                 set(guard, -1.4F, -side * .55F, side * .12F);
                 // A fighting stance: lead foot forward, rear foot back, the rear one driving the cross.
                 set(lead, -.28F - (cross ? 0 : .08F * punch), 0, inward * .05F);

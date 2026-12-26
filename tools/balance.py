@@ -196,11 +196,14 @@ act("shapeshift_decoy", "shapeshifting", 3, "skill", "a shell that draws the hun
 act("shapeshift_reflection", "shapeshifting", 4, "skill", "become your attacker; its kind forget you", util=18, ctrl=1)
 act("shapeshift_nightmare", "shapeshifting", 5, "ultimate", "5 s of fear in 12 blocks", ctrl=5, n=4, ult=True)
 # --- Pyrokinesis
-act("pyro_flare", "pyrokinesis", 1, "basic", "4 + tier and 4 s burning, splashing nearby", dmg=5 + 4 * .6, n=1.5)
-act("pyro_flame_palm", "pyrokinesis", 1, "skill", "held cone; 12 a second while breathing", fixed=8, cd=3)
-act("pyro_ring_of_fire", "pyrokinesis", 2, "heavy", "an 8 s wall of flame (4 + tier) that draws burning foes in", dmg=6, n=3, ctrl=1)
+# Made again on the new powers' kit in December 2026 (docs/pyrokinesis.md): fire is lit, starved (it goes dark, and stops
+# burning) and opened. A burst is 5 + .6 for each second that was put out (half as much again once it is blue) and 60% of it to
+# whoever is by. The spear and the puff that light and open are where it is paid for, so breathing in costs as they do.
+act("pyro_flare", "pyrokinesis", 1, "basic", "a spear of 4 that sets one foe alight; drawn out, up to 8 through three. Sneaking, a fire snatched and thrown back", dmg=4 + 4 * .6 + 1.6)
+act("pyro_flame_palm", "pyrokinesis", 1, "quick", "a puff that opens what is dark (its price is most of a burst); held, the cone, 1.4 four times a second (12 a second); sneaking, the long breath in", fixed=9, cd=2, drain=12)
+act("pyro_ring_of_fire", "pyrokinesis", 2, "heavy", "a ring that lights whoever it lands round (3) and stands 5.5 s; sneaking, all in it go dark", dmg=3 + 5 * .6, n=3, ctrl=1)
 act("pyro_backdraft", "pyrokinesis", 3, "quick", "Flame Flight toggle; 6-10 a second", fixed=12, cd=4)
-act("pyro_inferno", "pyrokinesis", 5, "ultimate", "Sunfall: a charged sun on the marked area", dmg=16 * .75, n=4, ult=True)
+act("pyro_inferno", "pyrokinesis", 4, "ultimate", "Sunfall: 11 where it is dropped, up to 18 once it has drunk what burns; sneaking, the black sun", dmg=14 * .75, n=4, ult=True)
 # --- Cryokinesis
 act("cryo_frost_bolt", "cryokinesis", 1, "basic", "held stream; pulses pay as they go", fixed=8, cd=1)
 act("cryo_flash_freeze", "cryokinesis", 2, "skill", "an ice wall or ramp", util=18)
@@ -615,21 +618,16 @@ reviewed("superspeed_delayed_reaction", "speed/DelayedReaction#land", "three str
          0, 3 * (2 + .5 * 4), note="Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet.")
 utility_reviews("speed/CloseCall", [("superspeed_close_call",
     "Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back")])
-reviewed("pyrokinesis_0_1", "pyro/PyroService#skill", "6+tier plus 5 s burn; lash movement itself does no second hit", 8, extra=5*.6)
-reviewed("pyrokinesis_ember_mine", "pyro/PyroService#detonate", "6+tier plus 5 s burn; exactly 30% high, retained", 9, n=2, factor=.75, extra=5*.6)
-reviewed("pyrokinesis_1_1", "pyro/PyroService#tickMantles", "8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning", 12, .8, n=2, factor=.6, extra=10*.6, util=8)
-reviewed("pyrokinesis_blue_lance", "pyro/PyroService#blueLance,tickLances", "(8+tier)*1.5 + up to four 2.5 trails -> (3+.5*tier)*1.5 + up to four .5 trails; 6 s burn", 26.5, 8.75, n=2, extra=6*.6,
-         note="Blue Lance is ALWAYS blue, including at zero Heat; its 1.5 multiplier must be counted. Thirteen-tick trail pulses on global ticks divisible by four (three or four pulses).")
-reviewed("pyrokinesis_phoenix", "pyro/PhoenixService#strike,graze", "7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn", 11, n=3, factor=.75, extra=6*.6, util=10,
-         note="Hunts different UUIDs; cannot repeatedly strike one foe. Blue Heat multiplies direct damage by 1.25; return heals the owner.")
-utility_reviews("pyro/PyroService", [("pyrokinesis_2_1", "Cauterizing Flame heals/cleanses"), ("pyrokinesis_fire_shepherd", "Fire Shepherd retrieves existing fire as Heat")])
-# December 2026: the three actives that took the places of Long Fuse, Furnace and Thaw (now Rank III rewards).
-reviewed("pyrokinesis_flashover", "pyro/Flashover#burst", "2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn",
-         0, 2 + 4 + 2, n=3, factor=.75, extra=3*.6,
-         note="Needs foes already burning (Ember Lash, Ember Mine, Dragon's Breath): the bonus shown is a typical 2 of its 4. Each foe is hit once, by its largest ring; also touches off armed Ember Mines, which pay for themselves.")
-reviewed("pyrokinesis_searing_glare", "pyro/SearingGlare#flash", "2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s)",
-         0, 2 + .5 * 3, n=3, extra=2*.6, ctrl=1.5,
-         note="Blinding is soft control: a creature loses its target and cannot take one, but still moves, and anyone who looks away is spared.")
+reviewed("pyrokinesis_0_1", "pyro/PyroNodes#lash", "4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst", 0, 4, ctrl=.6, util=5,
+         note="The burst of a dark foe (5 + .6 a second put out) is paid for by whatever opens it.")
+reviewed("pyrokinesis_ember_mine", "pyro/Mines#tick", "5 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too", 0, 5, n=2, factor=.75, extra=5*.6)
+reviewed("pyrokinesis_1_1", "pyro/PyroNodes.Mantle", "no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark on the next breath out", 0, 1.5, n=2, factor=.6, extra=5*.6, util=8)
+reviewed("pyrokinesis_phoenix", "pyro/PhoenixService#strike,graze", "7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn; one dive for every dark foe held, each opened", 11, n=3, factor=.75, extra=6*.6, util=10,
+         note="Hunts different UUIDs; cannot repeatedly strike one foe. The return heals the owner, twice as much if every dark foe was opened.")
+utility_reviews("pyro/PyroNodes", [("pyrokinesis_2_1", "Cauterizing Flame heals/cleanses"), ("pyrokinesis_fire_shepherd", "Fire Shepherd calls in what is burning, and heals by it")])
+reviewed("pyrokinesis_flashover", "pyro/PyroNodes#flashover", "every burning foe in sight within 16 (up to 8) goes dark, and 0.6 s later bursts: 5 + .6 a second put out, 60% to those by it",
+         0, 6.8, n=3, factor=.75, extra=6.8 * .6,
+         note="Needs foes already burning, and what they had left to burn is what the burst is made of.")
 reviewed("pyrokinesis_wingbeat", "pyro/Wingbeat#burst", "2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out",
          0, 2 + .5 * 4, n=3, factor=.75, extra=3*.6, ctrl=.5, blocks=6,
          note="Mostly movement: about five blocks up with a cushioned drift, and a free second beat in the air that carries you on. A boss is burned but never thrown.")
@@ -849,7 +847,7 @@ for action, held, splash, ctrl, formula in [
     ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; shards 6 within 5 (ForceUltimates.CrushBox)"),
     ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4 (MimicUltimates.EverythingAtOnce)"),
     ("phasing_phase_eruption", 22, 6, 5.5, "8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4 (DensityUltimates.EarthsEmbrace)"),
-    ("pyrokinesis_sunfall", 23, 6, 5.5, "2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5 (PyroUltimates.RisingSun)"),
+    ("pyrokinesis_sunfall", 23, 6, 5.5, "2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5 (PyroUltimates.RisingSun)"),
     ("quake_fissure_maw", 23, 6, 5.5, "seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault (QuakeUltimates.Heartquake)"),
     ("radiation_ground_zero", 21, 8, 5.5, "five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8 (RadiationUltimates.PointOfNoReturn)"),
     ("regeneration_vital_burst", 23, 4, 5, "six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows (RegenUltimates.CantStopMe)"),
@@ -926,8 +924,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("empathic_mimicry_kindred_light", "Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s"),
     ("phasing_dense_bulwark", "Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional)"),
     ("phasing_phase_field", "Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm"),
-    ("pyrokinesis_ember_shroud", "Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers ignited and thrown; a ring of fire as it ends (conditional)"),
-    ("pyrokinesis_hearthfire", "Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning"),
+    ("pyrokinesis_ember_shroud", "Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers put out and thrown; all of them opened as it ends (conditional)"),
+    ("pyrokinesis_hearthfire", "Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning, and dark if they burned already"),
     ("quake_stone_rampart", "Pressure Barrier: shots turned back, strikers blown away for 2, a third less harm; 3 as it pops (conditional)"),
     ("quake_bedrock_stance", "Groundswell: friends can't be knocked down, take less harm, and their blows carry a shockwave"),
     ("radiation_containment_dome", "Lead Heart: shots swallowed, blows 40% lighter and banked as heat; the blast is 2 + banked/3, at most 10 (conditional)"),
@@ -1253,7 +1251,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1278,7 +1276,6 @@ DESCRIPTION_EDITS = {
     "quake_0_1": [("7 + level damage", "10 + level damage")],
     "radiation_0_1": [("8 + level damage", "4 + 0.5 per level damage")],
     "radiation_1_1": [("anything that hits you in melee meanwhile is dosed", "melee attackers without Radiation Sickness receive a first-stage dose; further hits do not stack or refresh it")],
-    "pyrokinesis_blue_lance": [("(8 + level) x 1.5", "(3 + 0.5 per level) x 1.5"), ("2.5 damage every four ticks", "0.5 damage every four ticks")],
     "invisibility_cloak_field": [("One press of Crush closes them all.", "One press of Crush closes them all, each dealing 12% of a single Bubble's crush damage.")],
     "phasing_phase_carry": [("for 5 + level", "for 0.8 + 0.2 per level")],
     "amp_1_1": [("everyone within five blocks takes 6 + level (more with Charge), double where you're closed in", "everyone within five blocks is stunned for five seconds. It spends up to 30 Charge for damage equal to Charge spent / 30, doubled where you're closed in"), ("foes left at half a heart are stunned for five seconds", "damage leaves at least half a heart")],
@@ -1291,7 +1288,6 @@ DESCRIPTION_DETAILS = {
     "cryokinesis_brittle_constellation": "Each fracture deals 6 damage, or 9 with the stronger chain upgrade.",
     "time_manipulation_singularity": "Core tears deal 0.6 + 0.1 per tier each half-second; collapse deals 3 + 0.5 per tier before falloff.",
     "radiation_heat_vent": "The hit deals 1.5 + Core vented / 30, plus four seconds of burning.",
-    "pyrokinesis_1_1": "The aura deals 0.1 damage each second and keeps enemies burning.",
     "phasing_2_1": "The uppercut deals 3 + tier damage.",
     "hydro_pressure_jet": "Each tenth-second contact deals 0.65 + 0.1 per tier damage.",
     "amp_doorbuster": "The blast deals 1.5 damage.",
@@ -1404,9 +1400,6 @@ USES = {
     "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr", "~regeneration_in_harms_way"],
     "radiation_1_2": ["radiation_emp|radiation_meltdown_beam"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
-    "pyrokinesis_ember_mine": ["~pyrokinesis_blue_lance"],
-    "pyrokinesis_blue_lance": ["~pyrokinesis_ember_mine"],
-    "pyrokinesis_2_2": ["~pyrokinesis_fire_shepherd"],
     "invisibility_assassin": ["~invisibility_cloak_field", "~invisibility_2_1", "~invisibility_skipping_lens", "~invisibility_pressure_mine"],
     "invisibility_phantom": ["~invisibility_1_1"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],

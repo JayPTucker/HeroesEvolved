@@ -144,6 +144,7 @@ public final class Gestures {
                     AMP_AWAKEN -> com.jayptucker.heroesevolved.amplify.AmpMotion.body(pose, age);
             case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FIRE_PALM, FIRE_LASH, FIRE_FORGE,
                     FIRE_RELEASE, FIRE_BREATH, FIRE_SHEPHERD, FIRE_CAUTERIZE, FIRE_SUN, FIRE_SWEEP, FIRE_DIVE, FIRE_RISE,
+                    PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED,
                     FIRE_AWAKEN -> com.jayptucker.heroesevolved.pyro.PyroMotion.body(pose, age);
             case SHIFT_STUDY, SHIFT_SWEEP, SHIFT_LUNGE, SHIFT_TOUCH, SHIFT_SHED, SHIFT_REFLECT, SHIFT_GUARD, SHIFT_SLAM,
                     SHIFT_NIGHTMARE, SHIFT_AWAKEN -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);
