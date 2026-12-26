@@ -263,14 +263,16 @@ public final class LastNightSpace {
                 float s = up * i / n;
                 p[i] = strand(s, t, hers);
                 w[i] = .17F * (1 + .1F * Mth.sin(i * .9F - t * .8F)); haze[i] = .46F; heart[i] = .075F;
-                a[i] = still * beat * Math.min(1, (n - i) / 3F + (up >= 1 ? 1 : .25F));
+                // (It comes up out of a light on the ground, and has no end there to be seen.)
+                a[i] = still * beat * Math.min(1, (n - i) / 3F + (up >= 1 ? 1 : .25F)) * smooth(-1, 5, i / Math.max(.2F, up) * .5F);
             }
             float[] tint = hers ? GREEN : SUN;
             Radiance.column(c, p, haze, scaled(a, .5F), tint, 1, k * 1.7F);
             Radiance.plasma(c, p, w, scaled(a, .8F), tint, .35F, .3F, 3 + k * 2.3F);
             Radiance.column(c, p, heart, scaled(a, .6F), hers ? PALE : CREAM, .6F, k * 2.9F);
             if (up < 1) Radiance.glow(c, p[n], .6F, hers ? PALE : CREAM, .9F, .5F, .3F, k);
-            Radiance.glow(c, p[0], .4F, tint, .5F * still, .2F, .5F, 5 + k);
+            // (Towards the lens, or the ground cuts it in half.)
+            Radiance.glow(c, p[0].add(c.camera().subtract(p[0]).normalize().scale(.7)), .65F, tint, .85F * still, .35F, .35F, 5 + k);
         }
         // Where they meet.
         float met = t - Holds.MEET;
