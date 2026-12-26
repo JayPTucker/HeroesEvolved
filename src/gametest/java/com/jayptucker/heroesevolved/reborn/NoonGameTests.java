@@ -789,6 +789,8 @@ public final class NoonGameTests {
             for (Blueprint.Cell c : Blueprint.load(NoonTower.AFTER).cells()) if (!NoonTower.state(c).equals(stands.get(c.offset())) && !(NoonTower.state(c).getBlock() instanceof NoonIronworkBlock) && !leafs(c.offset().offset(HEAD))) gone.add(c);
             data.restart();
             data.closed = true;
+            // (Whoever was sent past him by the console before this has beaten him for everybody.)
+            TurningData.get(server).beaten = 0;
             for (ResourceLocation power : powers) {
                 ServerPlayer p = FreighterGameTests.player(world, at(20.5, 17, -30 - 2 * all.size()), power == null ? com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID : power);
                 p.tickCount = 100;
