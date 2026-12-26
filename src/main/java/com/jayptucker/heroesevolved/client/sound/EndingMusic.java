@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class EndingMusic {
     private static final String ENDING = "how_it_ends";
-    private static final FilmScore SCORE = new FilmScore(ENDING), SONG = new FilmScore("what_the_sky_let_go");
+    private static final FilmScore SCORE = new FilmScore(ENDING, EndingScore.MARKS), SONG = new FilmScore("what_the_sky_let_go", EndingScore.MARKS);
     /** Ticks it goes on with no film to follow before it is let go: one hands over to the next, and the new world takes a moment to say anything. */
     private static final int GRACE = 10, CROSSING = 60;
 

@@ -1,7 +1,7 @@
-Recorded instruments and the voice in the ending's music
-========================================================
-how_it_ends.ogg ("How It Ends") and what_the_sky_let_go.ogg ("What the Sky Let Go") are
-original music written for Heroes Evolved.
+Recorded instruments and the voice in the music of the ending and of Volume Two
+==============================================================================
+how_it_ends.ogg ("How It Ends"), what_the_sky_let_go.ogg ("What the Sky Let Go") and
+the_name_on_the_sign.ogg ("The Name on the Sign") are original music written for Heroes Evolved.
 
 The voice is a real singer's held notes from VocalSet 1.2, by Julia Wilkins, Prem
 Seetharaman, Alison Wahl and Bryan Pardo ("VocalSet: A Singing Voice Dataset", ISMIR

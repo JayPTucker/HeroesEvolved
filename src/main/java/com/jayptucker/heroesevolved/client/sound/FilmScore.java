@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.endgame.EndingScore;
+import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -30,7 +30,7 @@ import org.lwjgl.system.MemoryStack;
  * One recorded piece that plays under a scene and keeps to it. It is told every tick where in the recording the scene is
  * ({@link #follow}) and plays from there; where that is somewhere else than what is heard (the scene is shorter this time, it was
  * brought in late, the server fell behind, it goes round while something loads) a second player begins there under the first and they
- * cross over, or it comes in hard on a great beat ({@link EndingScore#step}). So it never stops and never starts again.
+ * cross over, or it comes in hard on a great beat ({@link FilmMarks#step}). So it never stops and never starts again.
  *
  * <p>A player begins anywhere in the file at once, and reads many seconds ahead, so the game standing still while a world loads
  * isn't heard. (The game's own reader can only begin at the start.) Where it is, is told by the clock on the wall, less the time the game
@@ -43,6 +43,7 @@ final class FilmScore {
     private static final int AHEAD = 5;
 
     private final ResourceLocation id;
+    private final FilmMarks marks;
     /** The whole file, read once and kept for as long as it plays. */
     private @Nullable CompletableFuture<ByteBuffer> file;
     /** Every player still heard, the one it is about last. */
@@ -50,27 +51,33 @@ final class FilmScore {
     /** How many players it has begun since it was last silent (previews). */
     private int begun;
 
-    FilmScore(String name) { id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name); }
+    FilmScore(String name, FilmMarks marks) {
+        id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name);
+        this.marks = marks;
+    }
+
+    /** Whether it is this one that {@code other} plays. */
+    boolean is(ResourceLocation other) { return id.equals(other); }
 
     /** The scene is {@code at} seconds into it now; past {@code end} there is nothing more to begin. Once a tick. */
     void follow(double at, double end) {
         tick();
         Player now = now();
         if (now == null) {
-            if (at < end && audible()) begin(at, at < .4 || !Double.isNaN(EndingScore.blow(at, .16)) ? 1 : ACROSS, 0);
+            if (at < end && audible()) begin(at, at < .4 || !Double.isNaN(marks.blow(at, .16)) ? 1 : ACROSS, 0);
             return;
         }
         if (at >= end) return;
-        switch (EndingScore.step(at, now.at(), now.age)) {
+        switch (marks.step(at, now.at(), now.age)) {
             case CROSS -> { if (!back(at)) begin(at, ACROSS, ACROSS); }
-            case STRIKE -> begin(EndingScore.blow(at, .16), 1, 8);
+            case STRIKE -> begin(marks.blow(at, .16), 1, 8);
             case ON -> {}
         }
     }
 
     /** The one it has only just crossed over from is where it should be after all: that one comes back up instead of a third beginning. */
     private boolean back(double at) {
-        for (Player p : players) if (p.going() && p.level > .35F && EndingScore.step(at, p.at(), p.age) == EndingScore.Step.ON) {
+        for (Player p : players) if (p.going() && p.level > .35F && marks.step(at, p.at(), p.age) == FilmMarks.Step.ON) {
             for (Player other : players) if (other != p) other.leave(ACROSS);
             players.remove(p);
             players.add(p);

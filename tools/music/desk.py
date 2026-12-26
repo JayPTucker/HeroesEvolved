@@ -27,6 +27,39 @@ GIVE_WAY = {"violins": 3.5, "cello_song": 3, "voices": 4, "horns": 3, "piano_lea
 _put = P.put
 
 
+def held(frames, chords, swell, end):
+    """{"bed", "basses", "sub"}: the low strings holding `chords`, [(from, basses, [cellos], [violas]), ...] with None for whoever rests. A note two chords share
+    stays under one bow, every change is a crossfade, whoever has nothing more to play fades out, and `swell(t)` is how loud all of them are. A sine lies under
+    the basses, felt more than heard."""
+    bed, low, sub = (np.zeros((frames, 2), np.float32) for _ in range(3))
+    s = {"basses": P.Strings("basses", .15, .1, 11), "cellos": P.Strings("cellos", .3, .28, 12), "violas": P.Strings("violas", .35, -.12, 13)}
+    starts = [c[0] for c in chords] + [end]
+    for name, notes in [("basses", [c[1] for c in chords])] + [(n, [c[k][v] for c in chords]) for n, k in (("cellos", 2), ("violas", 3)) for v in range(2)]:
+        i = 0
+        while i < len(notes):
+            j = i + 1
+            while j < len(notes) and notes[j] == notes[i] and starts[j] - starts[i] < 14:
+                j += 1
+            if notes[i]:
+                a, b = starts[i], starts[j]
+                fresh, leaves = i == 0 or not notes[i - 1], j == len(notes) or not notes[j]
+                early = 0 if fresh else .28
+                shape = [(t - a + early, swell(t)) for t in np.arange(a - early, b + 2.6, .2)]
+                s[name].play(low if name == "basses" else bed, max(0, a - early), notes[i], b - a + early + (0 if leaves else .3), shape, attack=1.3 if fresh else .5, release=2.2 if leaves else .8)
+            i = j
+    for k, c in enumerate(chords):
+        if not c[1]:
+            continue
+        n, a, b = P.midi(c[1]), starts[k], starts[k + 1]
+        while n > 33:
+            n -= 12
+        t = np.arange(int((b - a + .5) * RATE)) / RATE
+        env = np.sin(np.clip(t / .3, 0, 1) * np.pi / 2) ** 2 * np.cos(np.clip((t - (b - a) + .05) / .5, 0, 1) * np.pi / 2) ** 2
+        x = np.sin(2 * np.pi * P.hz(n) * t) * env * .1 * 10 ** (-24 * (1 - swell(a)) / 20)
+        P.put(sub, a, np.stack([x, x], axis=1).astype(np.float32))
+    return {"bed": bed, "basses": low, "sub": sub}
+
+
 class Score:
     def __init__(self, name, length, played, desk, silent=(), give_way=None, fixed=None, lufs=-17.5, wordless=()):
         self.name, self.length, self.played, self.desk = name, length, played, desk
@@ -93,6 +126,8 @@ class Score:
         x = self.load("voice").mean(axis=1)
         hop = 441
         level = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1))
+        if not (level > 1e-5).any():                                           # (nobody sings near in this one)
+            return np.zeros(len(x))
         top = self.fixed["calling"] if self.fixed else np.percentile(level[level > 1e-5], 85)
         level = np.clip(level / (top + 1e-12), 0, 1) ** .7
         level = gaussian_filter1d(maximum_filter1d(level, 25), 18)

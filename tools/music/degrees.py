@@ -1,6 +1,6 @@
 """Does every call ache and come home? For each note the man holds: is it in the chord under it, and does it rub against the tune?
 
-    py -3 -I tools/music/degrees.py                # the three songs he sings in
+    py -3 -I tools/music/degrees.py                # every song he sings in
 
 He aches on a note outside the chord and comes home a step down, into it (docs/agents/audio.md, "The wail"). A call fails if nothing in it is outside the
 chord, if its last note is, or if a note rubs against the tune (a half step, in any octave) for over half a second. A note may begin inside the chord and be
@@ -49,9 +49,11 @@ def look(title, calls, harmony, melody):
 def main():
     import how_it_ends as ending
     import the_landing as landing
+    import the_name_on_the_sign as sign
     import what_the_sky_let_go as sky
     failed = look("ending ", ending.CALLS, ending.harmony(), ending.melody()) + look("landing", [landing.STRIKE] + landing.CALLS, landing.harmony(), landing.melody())
     failed += look("wake-up", sky.calls(), sky.harmony(), sky.melody())
+    failed += look("reunion", sign.CALLS, sign.harmony(), sign.melody())
     print("every call aches and comes home" if not failed else "%d calls to write again" % failed)
     return failed
 

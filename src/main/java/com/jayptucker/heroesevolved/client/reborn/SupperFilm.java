@@ -230,13 +230,14 @@ public final class SupperFilm {
     /**
      * Nine clocks. One of them is all there is to hear while he remembers, and it is what cuts from evening to evening; tonight they
      * all go, not quite together. With each he breaks there is one fewer behind the door, and after the last there is nothing.
+     * (The chime is in tune with the music, reborn/SupperScore: F sharp and B while she is there, then D and G.)
      */
     private static void heard(int at) {
         if (at < REMEMBERS) { if (at % 10 == 0) tick(at % 20 == 10, .18F + .5F * at / REMEMBERS, 1.5F); return; }
         int now = remembered(at);
         if (now >= 0) {
             int in = at - SupperGeometry.evening(now), every = now < 3 ? 10 : now < 4 ? 8 : now < 5 ? 6 : 5;
-            if (in == 0) { tick(false, .95F, 1.2F); MomentFilm.play(SoundEvents.NOTE_BLOCK_CHIME.value(), .22F, now < 3 ? 1.0F : .75F); }
+            if (in == 0) { tick(false, .95F, 1.2F); MomentFilm.play(SoundEvents.NOTE_BLOCK_CHIME.value(), .22F, now < 3 ? 1.0F : .794F); }
             else if (in % every == 0) tick(in / every % 2 == 1, .5F, 1.5F);
             if (now == 3 && in == 9 || now == 8 && in == 6) MomentFilm.play(SoundEvents.DECORATED_POT_PLACE, .55F, 1.3F);
             if (now == 2 && in == 22) MomentFilm.play(SoundEvents.WOOL_PLACE, .4F, .9F);

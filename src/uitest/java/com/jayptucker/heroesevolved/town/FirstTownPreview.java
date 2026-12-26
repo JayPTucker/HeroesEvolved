@@ -707,9 +707,13 @@ public final class FirstTownPreview {
         shot("d-crash-15-from-behind-it-" + when, 60, w -> CrashStage.smoke(w, 16).add(CrashStage.at(w, -30, -10, 0).subtract(CrashStage.at(w, 0, 0, 0)).multiply(1, 0, 1)), w -> CrashStage.at(w, 12, 0, 0));
     }
 
-    /** Her coming home: through the hilt's door in the wood ({@code ,foot}: on foot, up the street), all of it, and where she is afterwards. */
+    /**
+     * Her coming home: through the hilt's door in the wood ({@code ,foot}: on foot, up the street), all of it, and where she is afterwards. With {@code -Plive=true}
+     * and {@code -Pwave} its music is recorded to a file ({@code uitest/MusicLog} says where it should be); {@code ,skip} skips the film half a minute in.
+     */
     private static void bell() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         step(p -> { FirstTown.arrive(NewWorld.world(p.getServer()), p.getUUID()); return CrashStage.begins(p); });
         step(CrashStage::found);
         step(p -> {
@@ -734,8 +738,11 @@ public final class FirstTownPreview {
         SCRIPT.add(6);
         SCRIPT.add(new Shot("f-bell-00-before"));
         if (wants("foot")) {
+            step(p -> { CrashStage.opens(p.serverLevel()); return true; });
             SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(true)); return true; });
             SCRIPT.add((Step) (mc, p) -> { boolean in = CrashStage.playing() || p.position().distanceTo(CrashStage.shop(p.serverLevel(), 12.5, 1, 5)) < 1.6; if (in) mc.execute(() -> mc.options.keyUp.setDown(false)); return in; });
+            // (It waits for all of them to be inside, and for Claire, who stops short of whoever she follows: they go on to the middle of the room.)
+            step(p -> { Vec3 on = CrashStage.shop(p.serverLevel(), 7.5, 1, 5.5); NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), on.x, on.y, on.z, 90, 0)); for (int i = 0; i < FRIENDS.size(); i++) { Vec3 at = CrashStage.shop(p.serverLevel(), 9.5 - i, 1, 5 + i % 2); FRIENDS.get(i).teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); } return true; });
         } else {
             SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { burst("f-bell-01-turns", 6, 14, 22, 30, 38, 46, 60, 76); mc.options.keyUse.setDown(true); }); return true; });
             SCRIPT.add(14);
@@ -743,8 +750,14 @@ public final class FirstTownPreview {
         }
         step(p -> CrashStage.playing());
         step(p -> { FRIENDS.forEach(q -> PreviewQuiet.report("BELL " + q.getGameProfile().getName() + " at " + q.position())); return true; });
+        if (wants("skip")) {
+            SCRIPT.add(600);
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyShift.setDown(true)); return true; });
+            SCRIPT.add(30);
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyShift.setDown(false)); return true; });
+        }
         step(CrashStage::home);
-        SCRIPT.add(50);
+        SCRIPT.add(FilmRoll.LIVE ? 180 : 50);                                  // (its music goes on past the last picture)
         SCRIPT.add(new Shot("f-bell-90-after"));
         step(p -> { p.setGameMode(GameType.SPECTATOR); FRIENDS.forEach(q -> q.discard()); return true; });
         shot("f-bell-91-behind-her-window", 60, w -> CrashStage.shop(w, 12.5, 2.7, 3.2), w -> CrashStage.shop(w, 8.6, 2, 4.8));
@@ -885,6 +898,7 @@ public final class FirstTownPreview {
     /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
     private static void supper() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         step(LabStage::home);
         time(3_000);
         step(p -> { at(p, 7.4, 1.07, 22.7, 7, 2.6, 26.6); return true; });

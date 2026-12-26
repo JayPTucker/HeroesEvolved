@@ -255,7 +255,7 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
 | Finding a wood for it, and ploughing it up | `reborn/CrashSite`: the search on a thread of its own (`builds/BuildWork.AWAY`), all of the digging at once, while nobody is near |
 | The Endborn who listen, and their seam | `reborn/Listeners`, `SeamEntity`; who may come near is `Team.Quest.CRASH` |
 | Claire: behind the tree, with them, at Peter's | `reborn/ClaireBack` (role `CLAIRE_FALLEN`, tag `heroesevolved_claire_back`) |
-| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt` |
+| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt`; its music is written to those beats (`ReunionScore`, [audio.md](audio.md), "A piece for one scene"): change a line or a length and `ReunionScoreGameTests` says that it must be played again |
 | The console | `RebornAdmin` buttons 23 to 25 (`lamp`, `crash`, `bell`), stops in `AdminJump` |
 | Tests | `reborn/ChapterTwoGameTests`: both ways home, played from the lamp to the bench |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=crash` (`,site` the place alone, `,nosite` without it) and `-Ponly=bell` (`,foot` in by the shop's own door, `,film` a photograph every tick), moved along by `reborn/CrashStage` |
@@ -283,7 +283,7 @@ Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PL
 
 | Built | Where |
 | --- | --- |
-| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, who is at the table in each of the nine evenings `client/reborn/SupperEvenings`, the drawer's light, the candles and the scarf `client/effects/setpiece/SupperArt` |
+| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, who is at the table in each of the nine evenings `client/reborn/SupperEvenings`, the drawer's light, the candles and the scarf `client/effects/setpiece/SupperArt`; its music is written to those beats (`SupperScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The three nights: the hammering, his bolted doors, Peter's bench, Tomas, and which half of the lab is broken up when | `reborn/Hammering`; the Endborn's nights ask `Hammering.quiet` |
 | The lab as he leaves it | `town/LabWreck` lays `town/landmarks/lab_wrecked` and `town/below/lab_wrecked` over the lab, and takes them off again. Both are drawn as changes to the lab's own drawing (`Changes` in `tools/generate-town-buildings.py`) |
 | What is found by looking at it, and Peter on the radio | `reborn/Underneath`: one `Find` each, by its marker in those drawings, with its text in `reborn.heroesevolved.below.*` |
