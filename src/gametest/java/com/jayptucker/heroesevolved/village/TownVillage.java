@@ -31,7 +31,9 @@ public final class TownVillage {
         h.assertTrue(b != null && Projects.whole(level, v), "Its board is up");
         TownPlan.Lot hall = plan.lots().stream().filter(l -> l.design() != null && l.design().id().endsWith("town_hall")).findFirst().orElseThrow();
         h.assertTrue(plan.box(hall.rect(), b.origin().getY(), b.origin().getY()).isInside(b.origin()), "In its hall: " + b.origin());
-        h.assertTrue(!level.canSeeSky(b.origin().above()), "Under its roof");
+        // Asked of the heightmap: canSeeSky waits for the light's own thread, and on a busy machine it hadn't seen the new roof yet.
+        int roof = level.getHeight(Heightmap.Types.MOTION_BLOCKING, b.origin().getX(), b.origin().getZ());
+        h.assertTrue(roof > b.origin().getY() + 4, "Under its roof: the board is at " + b.origin().toShortString() + ", the highest block over it below " + roof);
         BlockPos green = bell.subtract(b.origin());
         h.assertTrue(green.getX() * b.facing().getStepX() + green.getZ() * b.facing().getStepZ() > 0, "Its signs face the doors and the green");
         for (int i = 0; i < 6; i++) h.assertTrue(level.getBlockEntity(b.sign(i)) instanceof SignBlockEntity, "Sign " + i);
