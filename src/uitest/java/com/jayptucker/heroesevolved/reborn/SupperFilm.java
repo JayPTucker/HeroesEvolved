@@ -48,7 +48,7 @@ public final class SupperFilm {
     private static ServerLevel level;
     private static Site barn, shop;
     private static boolean started, ended;
-    private static int ticks, age, wait;
+    private static int ticks, age, wait, played;
     private static volatile boolean choosing;
     private static volatile int state;   // 0 not there yet, 1 at the shop, 2 at the barn, 3 the four are there, 4 it plays
 
@@ -90,6 +90,11 @@ public final class SupperFilm {
     @SubscribeEvent public static void tick(ServerTickEvent.Pre e) {
         if (!on() || state != 4) return;
         for (ServerPlayer p : FOUR) { p.setOnGround(true); if (Mending.playing()) Mending.ready(p); }
+        // (Whoever films it has no seat to be moved from: they go over to the shop with the others, once it is dark.)
+        if (Mending.playing() && !Mending.inShop() && ++played == MendGeometry.BARN_END + 1) {
+            BlockPos over = shop.cell(6, 14, 4);
+            for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) if (!FOUR.contains(p)) p.teleportTo(level, over.getX(), over.getY(), over.getZ(), 0, 60);
+        }
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
