@@ -172,8 +172,10 @@ for floor in (38, 52, 66):
 for floor in (0, 8, 16):
     for x, z, r, a in CELLS:
         if DEEP - 1 < r <= DEEP and round(a / 18) % 2 == 0:
+            # (Nobody sees a corner of the ring with stone on all four sides, and a wall block there never settles.)
+            seen = any(far(x + dx, z + dz) <= DEEP - 1 for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             for y in range(floor + 1, floor + 8):
-                put(x, y, z, "polished_deepslate" if y in (floor + 1, floor + 7) else "deepslate_tile_wall")
+                put(x, y, z, "deepslate_tile_wall" if seen and y not in (floor + 1, floor + 7) else "polished_deepslate")
 
 # The middle: glass on every floor of the house, ringed in copper; grates in the cellar.
 for floor in (*CELLAR, *HOUSE, LAMP):
