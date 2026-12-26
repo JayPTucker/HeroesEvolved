@@ -47,7 +47,7 @@ public final class RebornAdmin {
             "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf",
             "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over",
             "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six",
-            "Sunborn is taken, or they are up; then the nine are counted in", "The second page is read, the masts are turned, or he lets go of the light"};
+            "Sunborn is taken, or they are up; then the nine are counted in", "The page is read, the masts are turned, or he lets go"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
