@@ -549,6 +549,7 @@ public final class IronDoor {
             return site == null ? "there is no Noonday near a first town here" : scene != null || DeepHall.playing() || LastRun.running() ? "the story is up there now"
                     : RebornData.get(p.server).flag(NoonTower.BURNT) ? "the reactor room is burnt out: go back to an earlier beat first" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return BlockPos.containing(TowerGeometry.at(Noonday.site(p.server), BALCONY)); }
         @Override public void set(ServerPlayer p) {
             Site site = Noonday.site(p.server);
             if (site != null) Cutscenes.place(p, NewWorld.world(p.server), TowerGeometry.at(site, BALCONY), NoonTower.yaw(site, -90), 0);

@@ -84,7 +84,8 @@ A healer needs **3 days** between vials, given or taken. Their blood is as stron
 healer counts as Level 1, Rare as 3, Epic as 6 and Mythic as 10 for the success chance.
 
 **Not in [the new world](the-new-world.md).** Nobody there gives or loses blood, for money or by force, even where an admin has
-switched gifted villagers on: *"The Formula does nothing in this world, so their blood is no use to you."*
+switched gifted villagers on: *"The Formula does nothing in this world, so their blood is no use to you."* A sample that came through
+the fall can still be spun into catalyst, but the Synthesis Station makes no Formula of it there and says *Does nothing here*.
 
 **Other sources.** The stasis bunker's lab keeps a donated sample for a world where no one owns
 Regeneration. Older bunkers may still contain Noah Bennet's sample in his former office.

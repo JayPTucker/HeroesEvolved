@@ -126,7 +126,7 @@ public final class EclipseFilm {
             server.overworld().setDayTime(EclipseCalendar.TICKS_PER_DAY + 300);
             if (NEW) {
                 com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE, false);
-                com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(p);
+                com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visitNow(p);
                 com.jayptucker.heroesevolved.flare.FlareWatch.strike(server);
                 com.jayptucker.heroesevolved.flare.SunStrike.done(server);
                 return;

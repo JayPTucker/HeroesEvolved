@@ -36,7 +36,7 @@ public final class ShipStage {
     public static void start(ServerPlayer p) {
         RebornAdmin.to(p.server, Beat.TRACKER);
         power(p, NewPowers.AURORA);
-        PreviewQuiet.report("SHIP " + DungeonAdmin.go(p, Dungeons.ALL.getFirst()));
+        PreviewQuiet.report("SHIP " + DungeonAdmin.goNow(p, Dungeons.ALL.getFirst()));
     }
     /** Back to where nobody has met Tomas: whoever is put at her door has, and then her wall counts as torn. */
     public static void unmet(ServerPlayer p) { RebornAdmin.to(p.server, Beat.TRACKER); }

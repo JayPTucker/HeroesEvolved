@@ -102,10 +102,10 @@ public final class NoonPreview {
         run((mc, p) -> { p.setGameMode(GameType.SURVIVAL); p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1 << 20, 4, false, false)); p.setInvulnerable(false); mc.execute(() -> mc.options.hideGui = true); return true; });
         if (PARTS.contains("dome")) {
             camera(52, 34, -26, 20, 24, 18);
-            then(p -> System.out.println("NOON " + TurningCommands.start(p, false)));
+            then(p -> System.out.println("NOON " + TurningCommands.startNow(p, false)));
             wait(16); shot("dome-16"); wait(20); shot("dome-36"); wait(34); shot("dome-70"); wait(26); shot("dome-96");
             camera(20.5, 18.7, 1.5, 20.5, 19.5, 20); wait(20); shot("dome-in");
-        } else { then(p -> System.out.println("NOON " + TurningCommands.start(p, false))); wait(110); }
+        } else { then(p -> System.out.println("NOON " + TurningCommands.startNow(p, false))); wait(110); }
         then(p -> NoonFight.hold(4000));
         stand(20.5, 6, 20.5, 18); him(20.5, 16); wait(20);
         camera(14.5, 19.6, 11, 20.5, 18.4, 15.5); wait(6); shot("he-stands");
@@ -147,7 +147,7 @@ public final class NoonPreview {
             camera(16, 19, 11, 20.5, 18, 16); him(20.5, 16); wait(4);
             then(p -> { for (int i = 0; i < 4 && NoonFight.now() != null && NoonFight.now().stage() == NoonFight.Stage.FIGHT; i++) NoonFight.next(); });
             wait(8); shot("end-8"); wait(24); shot("end-32"); wait(34); shot("end-66"); wait(34);
-        } else { then(p -> { TurningCommands.start(p, true); }); wait(60); }
+        } else { then(p -> { TurningCommands.startNow(p, true); }); wait(60); }
         if (PARTS.contains("push")) {
             stand(14.5, 12.5, 20.5, 6); camera(34, 27, -6, 20, 19, 14); wait(20); shot("push-empty");
             then(p -> feed(p, "aurora", 60)); wait(9); shot("push-feed"); stand(26.5, 12.5, 20.5, 6);

@@ -62,6 +62,12 @@ public final class HallFilm {
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return site == null ? null : HallFilm.looks(t); }
         @Override public float quick(Player who, int t) { return t < 2 ? 1 : .16F; }
+        @Override public @Nullable Vec3 placed(Player who) {
+            int i = told == null || site == null ? -1 : told.people().indexOf(who.getId());
+            if (i < 0) return null;
+            Vec3 in = hallMark(i);
+            return at(in.x, in.y, in.z);
+        }
     };
 
     private HallFilm() {}

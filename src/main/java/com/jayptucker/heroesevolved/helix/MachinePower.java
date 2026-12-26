@@ -110,7 +110,7 @@ public final class MachinePower {
     }
 
     /** The idle reasons in the order a menu's data slot carries them (0 is "working or nothing to do"). */
-    private static final String[] REASONS = {null, "no_cell", "cell_spent", "no_power"};
+    private static final String[] REASONS = {null, "no_cell", "cell_spent", "no_power", "useless"};
 
     /** A reason as a menu data slot carries it. */
     public static int code(String reason) {

@@ -48,7 +48,7 @@ import java.util.function.Function;
  *     <li>{@code newworld grime [player]}: the fall's dirt and blood on a player as if just landed, or off them again.</li>
  *     <li>{@code newworld knowsdoor [player]}: whether a Worldwalker knows what Hiro's hilt opens; {@code hilt [player]}: the one hilt,
  *     to them; {@code shutdoor [player]}: their door to Peter's shop, shut ({@code worldwalking/ShopDoor}).</li>
- *     <li>{@code newworld land}: every fall still in the sky strikes where it is now.</li>
+ *     <li>{@code newworld land}: every fall still in the sky strikes now, right below where it is.</li>
  *     <li>{@code newworld generation}: what {@code config/heroesevolved-new-world.toml} does: each level's terrain, the seed,
  *     and each mod and thing its generation leaves out (an unknown id is flagged).</li>
  * </ul>

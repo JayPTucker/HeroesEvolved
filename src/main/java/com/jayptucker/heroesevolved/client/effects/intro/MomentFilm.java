@@ -74,6 +74,11 @@ public final class MomentFilm {
         default @Nullable Vec3 looks(Player who, int t) { return null; }
         /** How much of the way round to it they come in a tick; 1 is a cut. */
         default float quick(Player who, int t) { return t < 2 ? 1 : .3F; }
+        /**
+         * Where {@code who} is stood for it, if it knows. One that doesn't goes by where they are on this screen a few ticks in, and on a server
+         * that was slow about it that was still where they had come from: they were kept there all the way through.
+         */
+        default @Nullable Vec3 placed(Player who) { return null; }
         /** Where {@code who} is at {@code t}, for the screens of the others when they have skipped it and gone off; null to let them go. */
         default @Nullable Vec3 stands(Player who, int t) { return FilmBodies.spot(who); }
     }

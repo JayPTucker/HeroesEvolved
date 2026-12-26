@@ -110,7 +110,7 @@ public final class NewEclipsePreview {
             p.serverLevel().setWeatherParameters(12000, 0, false, false);
             // (Or putting the flare halfway here plays the film of it being struck, over the sky being photographed.)
             com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE, false);
-            NewWorldAdmin.visit(p);
+            NewWorldAdmin.visitNow(p);
             // (It is whole there until Lily's tour.)
             com.jayptucker.heroesevolved.flare.FlareWatch.strike(p.getServer());
             com.jayptucker.heroesevolved.flare.SunStrike.done(p.getServer());

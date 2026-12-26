@@ -535,17 +535,25 @@ public final class Landfall {
     /** Whether anyone is falling or just down (the console's row is active). */
     public static boolean anyFalling() { return !FALLS.isEmpty(); }
 
-    /** The console's cancel: every fall still in the sky strikes where it is now, and nobody is looked after any more. */
+    /** The console's cancel: every fall still in the sky strikes right below where it is, its player with it, and nobody is looked after any more. */
     public static String endAll() {
         int n = 0;
         for (Fall f : List.copyOf(FALLS.values())) {
-            if (f.struck < 0 && !f.player.hasDisconnected()) { strike(f); n++; }
+            if (f.struck < 0 && !f.player.hasDisconnected()) { strike(f); down(f); n++; }
             FALLS.remove(f.player.getUUID());
             if (!f.show) NewWorldData.get(f.world.getServer()).oweNothing(f.player.getUUID());
             stand(f);
             LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position(), f.show ? LandfallPayload.WAS_SHOWN : 0);
         }
-        return n == 0 ? "Nobody was falling." : n + " fall(s) struck where they were.";
+        return n == 0 ? "Nobody was falling." : n + " fall(s) struck; they are on the ground.";
+    }
+
+    /** Whoever was still in the sky is put on the ground they struck: let go up there, they dropped the rest of the way, which killed them, or were kicked for flying on a slow machine. */
+    private static void down(Fall f) {
+        Vec3 to = NewWorld.ground(f.world, BlockPos.containing(f.at));
+        f.player.teleportTo(f.world, to.x, to.y, to.z, f.player.getYRot(), 0);
+        f.player.absMoveTo(to.x, to.y, to.z);
+        f.player.resetFallDistance();
     }
 
     /** {@code p}'s fall is over, wherever it had got to (the console undoing their crossing). */
