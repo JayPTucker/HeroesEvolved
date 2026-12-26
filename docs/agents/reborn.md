@@ -262,6 +262,8 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
   stops the server until it is. In the same way `VillageTickets.there` says a chunk is really there; `hasChunk` says yes as soon as it is held.
 - **Ground that is thrown about block by block is a chequered floor.** The first crater picked each block's material at random and looked like noise from
   every side. `CrashSite.patch` is smooth noise a few blocks across: what lies where, how high the heaps are and where the ground still glows all come from it.
+- **The ground is under what grows, and more grows than trees.** `CrashSite.floor` took a jungle's bamboo for the ground, so everyone stood on top of it, seventeen blocks over Claire, and the story
+  stopped. Bamboo, cane and giant mushrooms are looked through now, and taken away where it burnt and where anybody stands (`CrashSite.cut`).
 - **Look for a place by what it has to look like, and look further rather than take a bad one.** A town on open grass got a crash site "in a wood" with no tree in it, and a
   desert town got one half up a mesa. The share of wood has to be .8, the crater's own land counts most, and the search widens three times before the best there is will do.
 - **Asking the generator for the height of the ground costs milliseconds a column,** and a search asks thousands. Two places a tick looked cheap and would have held the server at a few

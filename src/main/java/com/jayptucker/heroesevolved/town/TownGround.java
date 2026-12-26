@@ -99,7 +99,7 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
         return rooms == null ? null : new TownGround(Kind.BELOW, plan, rooms.box());
     }
 
-    private static BoundingBox over(TownPlan plan) {
+    static BoundingBox over(TownPlan plan) {
         int u0 = 0, v0 = 0, u1 = 0, v1 = 0, y0 = Integer.MAX_VALUE, y1 = Integer.MIN_VALUE;
         List<Rect> all = new ArrayList<>();
         for (Street s : plan.streets()) { all.add(s.rect()); for (int h : s.heights) { y0 = Math.min(y0, h / 2); y1 = Math.max(y1, h / 2); } }

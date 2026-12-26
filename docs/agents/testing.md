@@ -349,7 +349,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Chunks far out take as long as they take.** Ticks here run as fast as the computer can, and a chunk is made on its own time, so a step that waits for land, an
   entity to tick or a town to be built can pass thousands of ticks in a few seconds. Give such a test a big `timeoutTicks` (12,000 to 24,000), and hold its chunks with a
   `FORCED` ticket that `close` takes back.
-- **Making a town's land is the slow part.** `FirstTownTestSupport` keeps the plan it found between tests and passes over land already used: go through it, never look for a town yourself. (`FirstTownGameTests` does, being the test of the choice itself, so the helper passes over a town that turns out to be made and looks again.)
+- **Making a town's land is the slow part.** `FirstTownTestSupport` keeps the plan it found between tests and passes over land already used: go through it, never look for a town yourself. (`FirstTownGameTests` does, being the test of the choice itself, so the helper passes over a town that turns out to be made and looks again.) Once there are no more it goes round those it has, about five: a test must not mind that others have been in its town, nor which of them it gets, since adding a test anywhere shifts them all. The test world begins no towns or outposts except while the helper is open; what was begun is still finished afterwards (`TownGameTests.structures`), or a street had a hole where a chunk was made a moment too late.
 
 ## Test players
 

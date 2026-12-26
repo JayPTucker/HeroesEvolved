@@ -57,7 +57,7 @@ public final class OutpostStructure extends Structure {
     static final DeferredHolder<StructurePieceType, StructurePieceType.ContextlessType> GROUND = PIECES.register("outpost_ground", () -> OutpostGround::new);
 
     /** How many places round where it starts it looks at, and how far aside. */
-    private static final int TRIES = 7, ASIDE = 28;
+    static final int TRIES = 7, ASIDE = 28;
 
     private final List<ResourceLocation> templates;
     private final int ground, uneven;
@@ -100,6 +100,7 @@ public final class OutpostStructure extends Structure {
         for (int i = 0; i < TRIES; i++) {
             int cx = x + context.random().nextInt(2 * ASIDE + 1) - ASIDE, cz = z + context.random().nextInt(2 * ASIDE + 1) - ASIDE;
             Spot spot = new Spot(cx - size.getX() / 2, cz - size.getZ() / 2, size.getX(), size.getZ());
+            if (com.jayptucker.heroesevolved.town.FirstTown.barnMeets(context.chunkGenerator(), new BoundingBox(spot.x, 0, spot.z, spot.x + spot.wide - 1, 0, spot.z + spot.deep - 1))) continue;
             int[] h = heights(context, spot, 2, guess);
             int spread = h[h.length - 1] - h[0];
             if (h[0] < sea || spread > uneven + 3) continue;

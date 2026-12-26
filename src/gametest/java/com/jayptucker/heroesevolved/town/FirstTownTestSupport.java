@@ -22,6 +22,8 @@ public final class FirstTownTestSupport implements AutoCloseable {
     /** The last one chosen, and those whose land has been made since, longest ago first. */
     private static FirstTown.Found last;
     private static final java.util.ArrayDeque<FirstTown.Found> MADE = new java.util.ArrayDeque<>();
+    /** There are no more to find. Looking everywhere again to learn that took each test half a minute, and all of them half of GitHub's run (December 2026). */
+    private static boolean noMore;
 
     public FirstTownTestSupport(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
@@ -32,16 +34,17 @@ public final class FirstTownTestSupport implements AutoCloseable {
         FirstTown.forget(world);
         // (Another test may have made the land of the first choice: the next one, then, as the game itself does.)
         // They are kept for the whole run: looking for one again for every test took most of a minute each by the tenth, and then found none.
-        if (SPOILT_IN != world) { SPOILT.clear(); MADE.clear(); last = null; SPOILT_IN = world; }
+        if (SPOILT_IN != world) { SPOILT.clear(); MADE.clear(); last = null; noMore = false; SPOILT_IN = world; }
         boolean chosen = last != null && FirstTown.settle(world, last);
         if (!chosen && last != null) { MADE.add(last); SPOILT.add(last.chunk()); last = null; }
         if (!chosen) {
             // With its barn, which half of what uses this looks for. A world has only a dozen of those near its middle, and
             // once they are all made the one used longest ago does again.
             FirstTown.Found f;
-            do {
+            if (!noMore) do {
                 f = FirstTown.Search.of(world, SPOILT).run(() -> false);
-                if (f == null || f.barn() == null) break;
+                noMore = f == null || f.barn() == null;
+                if (noMore) break;
                 chosen = FirstTown.settle(world, f);
                 // (Made by a test that chooses for itself, as FirstTownGameTests does: passed over, and the next one looked for.)
                 if (chosen) last = f; else SPOILT.add(f.chunk());
