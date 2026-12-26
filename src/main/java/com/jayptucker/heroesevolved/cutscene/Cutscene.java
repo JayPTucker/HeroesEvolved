@@ -42,7 +42,10 @@ public enum Cutscene {
     MORNING("morning", "It's morning", "the lamp is out, and the lighthouse's keeper finds the glass by feel and sits down at it", "he is gone, and what he kept is on the floor, at once"),
     COUNTED("counted", "The nine of them", "outside Peter's shop in the morning, the nine from under the lighthouse are counted in, one drawing at a time", "they are all home, at once"),
     KITE("kite", "\"Come down, love.\"", "the third mast's light goes up, and Guynorman winds it in like the string of a kite, with nobody on the end of it", "he is at the mast already, and fights for its light"),
-    GOES("goes", "\"You're over there.\"", "he has let go of the light, and he sees where it comes down", "he is gone after it, at once");
+    GOES("goes", "\"You're over there.\"", "he has let go of the light, and he sees where it comes down", "he is gone after it, at once"),
+    PULLS("pulls", "\"Up you get. Home.\"", "midnight at Noonday: Guynorman is asleep on the tower with his arm round Lily's light, and he wakes and pulls", "he is in the yard already, and the shield is waiting for them"),
+    CLIMBS("climbs", "\"Not that way\"", "the arm walks him to the tower on its fingers and goes up it, with him hanging from it", "he is on the balcony already, on the light"),
+    HOLDS("holds", "\"I had supper on\"", "at Lily's door Worldwalking takes the shard out of him; and the shield goes all the way round the Earth, and doesn't hold", "it is over, and they are on their knees, at once");
 
     /** Its name in commands and the config file. */
     public final String id;

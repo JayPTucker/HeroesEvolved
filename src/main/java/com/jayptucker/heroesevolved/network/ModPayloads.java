@@ -167,6 +167,8 @@ public final class ModPayloads {
             .playToClient(GirdersPayload.TYPE, GirdersPayload.STREAM_CODEC, GirdersPayload::handle)
             .playToClient(NightPayload.TYPE, NightPayload.STREAM_CODEC, NightPayload::handle)
             .playToClient(KitePayload.TYPE, KitePayload.STREAM_CODEC, KitePayload::handle)
+            .playToClient(LastNightPayload.TYPE, LastNightPayload.STREAM_CODEC, LastNightPayload::handle)
+            .playToClient(ShieldPayload.TYPE, ShieldPayload.STREAM_CODEC, ShieldPayload::handle)
             .playToClient(LighthousePayload.TYPE, LighthousePayload.STREAM_CODEC, LighthousePayload::handle)
             .playToClient(SunStrikePayload.TYPE, SunStrikePayload.STREAM_CODEC, SunStrikePayload::handle)
             .playToClient(ShipDarkPayload.TYPE, ShipDarkPayload.STREAM_CODEC, ShipDarkPayload::handle)

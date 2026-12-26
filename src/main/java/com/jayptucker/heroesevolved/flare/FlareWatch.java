@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.network.FlareWatchPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.LastNight;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.team.HeroTeams;
 import com.jayptucker.heroesevolved.team.TeamData;
@@ -98,7 +99,7 @@ public final class FlareWatch extends SavedData {
 
     /** What it still has left while the story stands at {@code beat}: nothing of its last day before the night Guynorman comes to town, and less of it with each thing they come through. */
     static long hold(Beat beat) {
-        return beat.from(Beat.FOLLOWS) ? Duration.ofHours(6).toMillis() : beat.from(Beat.COUNTED) ? Duration.ofHours(12).toMillis() : beat.from(Beat.TAKEN) ? Duration.ofHours(18).toMillis() : HOLD;
+        return beat.from(Beat.WORN) ? Duration.ofHours(18).toMillis() : beat.from(Beat.FOLLOWS) ? Duration.ofHours(6).toMillis() : beat.from(Beat.COUNTED) ? Duration.ofHours(12).toMillis() : beat.from(Beat.TAKEN) ? Duration.ofHours(18).toMillis() : HOLD;
     }
     /** The least its clock shows now: what the story holds it at, or what it held it at when that ended. 0 where nothing does. */
     private long least(MinecraftServer server) { return holds(server) ? hold(Reborn.beat(server)) : held ? at : 0; }
@@ -141,11 +142,14 @@ public final class FlareWatch extends SavedData {
     /** Whether the countdown goes no further than the story lets it ({@link #hold(Beat)}). (Without the story Guynorman is at home, and can be asked.) */
     public static boolean holds(MinecraftServer server) { return !get(server).loose && Reborn.on(server); }
     /** Whether it is standing still there now. */
-    public static boolean stands(MinecraftServer server) { return counting(server) && !turned(server) && holds(server) && remaining(server) == hold(Reborn.beat(server)); }
+    public static boolean stands(MinecraftServer server) { return LastNight.left() < 0 && counting(server) && !turned(server) && holds(server) && remaining(server) == hold(Reborn.beat(server)); }
     /** Milliseconds until it hits (0 once it has), or -1 before the countdown began. */
     public static long remaining(MinecraftServer server) {
         FlareWatch watch = get(server);
         if (watch.arrives == 0) return -1;
+        // (On the last night it runs, and only there: what is left is the night's own.)
+        long night = LastNight.left();
+        if (night >= 0) return Math.max(1000, night);
         return Math.max(watch.least(server), watch.arrives - clock.getAsLong());
     }
     /** Whether it has been turned aside for good. */
@@ -296,15 +300,24 @@ public final class FlareWatch extends SavedData {
 
     /** One second of the countdown: the mark it has passed is told, and once it has hit, its days are counted. */
     void step(MinecraftServer server) {
+        if (LastNight.left() >= 0) return;
         List<ServerPlayer> here = here(server);
         long left = remaining(server), least = least(server);
-        boolean holds = holds(server), nearer = holds && least < at;
+        boolean holds = holds(server), nearer = holds && least < at, back = holds && held && least > at && Reborn.at(server, Beat.WORN);
         // (It moves once nobody is watching a scene any more: whatever they have come through is over by then, and all of them see it.)
-        if (nearer && here.stream().anyMatch(CutsceneGuard::watching)) return;
+        if ((nearer || back) && here.stream().anyMatch(CutsceneGuard::watching)) return;
         // (Kept there by moving the day on. Once nothing holds it any more it has that much left, even if the world was shut for a month.)
         if (nearer || arrives - clock.getAsLong() < least) { arrives = clock.getAsLong() + least; left = least; setDirty(); }
         if (holds != held || holds && at != least) { held = holds; if (holds) at = least; setDirty(); }
         if (nearer) nearer(server, here, left);
+        // (The shield has pushed it back, for as long as it held.)
+        if (back) {
+            for (ServerPlayer p : here) if (knows(server, p.getUUID())) {
+                p.sendSystemMessage(Component.translatable("story.heroesevolved.flare_watch.back", when(left)).withStyle(ChatFormatting.GOLD));
+                send(p, false);
+            }
+            SolarFlare.syncAll(server);
+        }
         if (holds && left == HOLD && (said & STOOD) == 0 && !here.isEmpty()) {
             said |= STOOD | 0b11;
             for (ServerPlayer p : here) if (knows(server, p.getUUID())) {

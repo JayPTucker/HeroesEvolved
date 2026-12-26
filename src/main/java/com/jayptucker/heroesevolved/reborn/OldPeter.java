@@ -367,7 +367,9 @@ public final class OldPeter {
             }));
             case COUNTED -> SecondPage.says(s, p, him, then -> menu(then, leads(p, him), him, "What do you need for it?", new HashSet<>()));
             case MASTS, KITE -> menu(s, p, him, him.isPassenger() ? "Sit down. You can see the lights from here." : "How many's that now? ...Don't tell me. I can count them from the step.", new HashSet<>());
-            case FOLLOWS -> menu(s, p, him, "I've had the kettle on. I keep putting it on. Is everybody in one piece?", new HashSet<>());
+            case FOLLOWS -> s.ask("I've had the kettle on. I keep putting it on. Is everybody in one piece?", () -> him.pose(Pose.IDLE), Dialogue.option("What do we do now?", then -> LastNight.sends(then, p, him, last ->
+                    menu(last, leads(p, him), him, "What do you need for it? Take it. Take anything.", new HashSet<>()))), Dialogue.option("Just about.", then -> menu(then, p, him, "Good. That's good. Sit down a minute.", new HashSet<>())));
+            case NOON -> menu(s, p, him, "Go on. I'll be on the radio. I'm no use to anybody up there. ...Go on, before I put my coat on.", new HashSet<>());
             default -> menu(s, p, him, him.isPassenger() ? "Sit down. I'm not looking for anything. It's just a nice bench. I'd never noticed." : "Morning! Or whatever it is. What do you need? ...Don't mind me. I can't stop smiling. My face hurts.", new HashSet<>());
         }
     }
@@ -503,6 +505,16 @@ public final class OldPeter {
                 topic(options, asked, back, "He's gone to Noonday, hasn't he?", then -> {
                     then.say("On foot. He never could abide a cart.");
                     then.say("He thinks she's on the other end. And she is, that's the thing. That's what I can't get past. He's walked the right way.");
+                });
+            }
+            case NOON -> {
+                topic(options, asked, back, "Will it hold?", then -> {
+                    then.say("It holds on paper. I've been round it eleven times. It comes out the same every time.");
+                    then.say("There's a gap in the middle of the drawing I don't like the look of. ...That'll be his hands. He never could draw hands.");
+                });
+                topic(options, asked, back, "What if he won't let go?", then -> {
+                    then.say("Then you'll have to make him. The arm, I mean. Hit the arm. He's only on the end of it.");
+                    then.say("And if any of you goes down, you'll wake up in here. I've put a mattress behind the counter.");
                 });
             }
             default -> topic(options, asked, back, "Where do you think he is?", then ->

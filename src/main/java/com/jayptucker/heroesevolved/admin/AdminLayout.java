@@ -296,7 +296,12 @@ public final class AdminLayout {
                             just("kite", "", "", RebornAdmin.ROW, 31)).at(
                             begins("The third light", "They are at the foot of the third mast, by day, and its light goes up."),
                             stop("grip", "He has hold of it", "The same place, past the film: he is there, and it is a fight.")),
-                    line("flare", 22, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
+                    line("last", 22, "The last night", "Guynorman has his arm round the lights at Noonday. Aurora and Sunborn put a shield up from the balcony while everybody else fights him, and neither half can win without the other. It takes Aurora, Sunborn, Redshift and Worldwalking.", List.of(film(Cutscene.PULLS), film(Cutscene.CLIMBS), film(Cutscene.HOLDS)),
+                            just("last", "", "", RebornAdmin.ROW, 32)).at(
+                            begins("In Noonday's yard", "They are in the yard, and he is asleep on the tower with his arm round it."),
+                            stop("yard", "Two halves at once", "The same, past the first film: he is in the yard, and the shield is waiting."),
+                            stop("light", "Up on the light", "The shield has grown twice, and the arm has taken him up to the balcony.")),
+                    line("flare", 23, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
                             begins("The Director first", "At Noonday, by day, with the masts turned: the dome goes up, and the Director fights them."),
                             stop("push", "The push", "At Noonday, by day, past the Director: the flare is turned aside.")))));
 

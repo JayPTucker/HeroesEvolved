@@ -428,6 +428,15 @@ public final class Stages {
         return null;
     }
 
+    /** In Noonday's yard on the last night: at the start of it, past the first film ({@code "yard"}), or up on the light ({@code "light"}). */
+    public static @Nullable String last(MinecraftServer server, List<ServerPlayer> who, String stop) {
+        String no = ring(server, who);
+        if (no != null) return no;
+        RebornData.get(server).flag(LastNight.SEEN, !stop.isEmpty());
+        RebornData.get(server).flag(LastNight.UP, stop.equals("light"));
+        return null;
+    }
+
     /** By Noonday's ring, with nothing begun. */
     public static @Nullable String ring(MinecraftServer server, List<ServerPlayer> who) {
         ServerLevel world = NewWorld.world(server);

@@ -60,6 +60,8 @@ public final class GuyFight {
     @Nullable GuyErrand errand;
     /** The light he has come for at the third mast, or null. */
     @Nullable GuyKite kite;
+    /** The last night at Noonday, with the shield over it, or null. */
+    @Nullable GuyNight night;
     final BossGear.Read gear = new BossGear.Read();
     Stage stage = Stage.FIGHT;
     @Nullable GuyEntity him;
@@ -130,8 +132,11 @@ public final class GuyFight {
     public Vec3 centre() { return centre; }
     public @Nullable GuyErrand errand() { return errand; }
     public @Nullable GuyKite kite() { return kite; }
+    public @Nullable GuyNight night() { return night; }
     /** How far his ground goes from the middle of it. */
-    private double wide() { return errand != null ? GuyGeometry.TOWN : kite != null ? GuyGeometry.YARD : GuyGeometry.GROUND; }
+    private double wide() { return errand != null ? GuyGeometry.TOWN : kite != null ? GuyGeometry.YARD : lit() ? com.jayptucker.heroesevolved.reborn.LastNightGeometry.WIDE : GuyGeometry.GROUND; }
+    /** Whether he is fought on the floor of light, up at the balcony: there is an edge to it, and nothing to tear up. */
+    boolean lit() { return night != null && part == 3; }
     /** Whether he is out for something of his own: he can't be beaten then, only be in the way. */
     private boolean visits() { return errand != null || kite != null; }
 
@@ -208,6 +213,33 @@ public final class GuyFight {
         return f;
     }
 
+    /**
+     * The last night: he is fought in the yard of Noonday round {@code centre}, with {@code callers} against him, until the arm takes him up to the {@code mirror}
+     * ({@link #up}). {@code part} is where he starts, for whoever has to begin again.
+     */
+    public static @Nullable GuyFight lastNight(ServerLevel level, Vec3 centre, Vec3 mirror, Collection<ServerPlayer> callers, int part, GuyNight.Shield shield) {
+        GuyFight f = begin(level, centre, callers);
+        if (f == null) return null;
+        f.night = new GuyNight(f, mirror, shield);
+        for (int i = 1; i < part; i++) { f.part = i; f.splits = i; f.him.setHealth(f.him.getMaxHealth() * (i == 1 ? GuyGeometry.PART_TWO : GuyGeometry.PART_THREE)); f.next(); }
+        return f;
+    }
+    /** The arm has brought him up: his third part, on the ground round {@code centre}. */
+    public void up(Vec3 centre, Vec3 at, Vec3 look) {
+        for (GuyThing t : List.copyOf(things)) GuyMoves.undone(this, t.id());
+        pieces.forEach(Entity::discard);
+        this.centre = centre;
+        him.moveTo(at.x, at.y, at.z, 0, 0);
+        him.face(yaw(at, look));
+        him.setInvisible(false);
+        // (Whoever is up there has what is left of his health to do, however far down the last blow took him.)
+        him.setHealth(him.getMaxHealth() * GuyGeometry.PART_THREE);
+        next();
+    }
+    /** A film has him now: there is nobody to be seen here, and nothing goes on. */
+    public void aside(boolean now) { aside = now; if (him != null) him.setInvisible(now); if (now) { GuyMoves.lets(this); for (GuyThing t : List.copyOf(things)) GuyMoves.undone(this, t.id()); show(); } }
+    private boolean aside;
+
     /** {@code p} is in it, whether or not the level lists them. */
     void join(ServerPlayer p) { party.add(p.getUUID()); if (!level.players().contains(p)) guests.add(p); }
 
@@ -241,7 +273,7 @@ public final class GuyFight {
     List<ServerPlayer> targets() { return fighters().stream().filter(p -> !p.isCreative()).toList(); }
     private boolean in(ServerPlayer p) {
         return p.isAlive() && !p.isSpectator() && !p.isRemoved() && p.level() == level && GuyGeometry.flat(p.position(), centre) <= wide() + 4
-                && Math.abs(p.getY() - centre.y) < 24 && !out(p);
+                && Math.abs(p.getY() - centre.y) < (lit() ? 9 : 24) && !out(p);
     }
     private java.util.Optional<ServerPlayer> nearest(List<ServerPlayer> in) { return in.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(him == null ? centre : him.position()))); }
 
@@ -256,12 +288,15 @@ public final class GuyFight {
         p.clearFire();
         if (f.errand != null) { f.errand.night().carried(p); return true; }
         if (f.kite != null) { f.kite.light().carried(p); return true; }
+        if (f.night != null) { f.night.shield.carried(p); return true; }
         Vec3 out = f.ground(f.centre.add(f.flat(p.position().subtract(f.centre), new Vec3(0, 0, 1)).scale(GuyGeometry.GROUND + 6)));
         p.teleportTo(f.level, out.x, out.y, out.z, yaw(out, f.centre), 0);
         p.sendSystemMessage(Component.translatable("guynorman.heroesevolved.carried", GuyGeometry.CARRIED / 20).withStyle(ChatFormatting.GRAY));
         return true;
     }
 
+    /** {@code p} may come back in now, however long it still was (the story lets them). */
+    public static void back(ServerPlayer p) { if (now != null) now.carried.remove(p.getUUID()); }
     /** Whether {@code p} has been carried out, and can't come back in yet. */
     boolean out(ServerPlayer p) { return carried.getOrDefault(p.getUUID(), 0L) > time(); }
 
@@ -299,6 +334,7 @@ public final class GuyFight {
 
     void step() {
         if (him == null || him.isRemoved()) { close(); return; }
+        if (aside) return;
         // Bent time holds him: his fight waits, and so does all he has standing about.
         if (TimeFlow.skips(level, BlockPos.containing(him.position()))) {
             him.waits();
@@ -317,7 +353,7 @@ public final class GuyFight {
         if (stage == Stage.DOWN) { if (age() > 200) close(); return; }
         empty = in.isEmpty() ? empty + 1 : 0;
         if (empty == GuyGeometry.EMPTY && !visits()) again();
-        if (empty > 20 * 180 && errand == null) { close(); return; }
+        if (empty > 20 * 180 && errand == null && night == null) { close(); return; }
         gear.tick(clock);
         pieces.removeIf(Entity::isRemoved);
         GuyMoves.things(this);
@@ -328,6 +364,7 @@ public final class GuyFight {
         else if (due) split();
         else if (errand != null) errand.thinks(targets());
         else if (kite != null) kite.thinks(targets());
+        else if (night != null && !targets().isEmpty() && night.goes(targets())) {}
         else if (!in.isEmpty()) thinks(in);
         if (changed) show();
     }
@@ -365,7 +402,7 @@ public final class GuyFight {
     float off(Vec3 at) { return Math.abs(Mth.wrapDegrees(yaw(him.position(), at) - him.getYRot())); }
     void walks(Vec3 to, double step) {
         Vec3 way = flat(to.subtract(him.position()), Vec3.ZERO), next = him.position().add(way.scale(step));
-        if (GuyGeometry.flat(next, centre) > GuyGeometry.GROUND - 1 && GuyGeometry.flat(next, centre) > GuyGeometry.flat(him.position(), centre)) return;
+        if (GuyGeometry.flat(next, centre) > (lit() ? com.jayptucker.heroesevolved.reborn.LastNightGeometry.HIS : GuyGeometry.GROUND - 1) && GuyGeometry.flat(next, centre) > GuyGeometry.flat(him.position(), centre)) return;
         him.move(MoverType.SELF, way.scale(step));
     }
 
@@ -462,6 +499,7 @@ public final class GuyFight {
     /** The shield over the mirror grew: there is no light in the arm (the story; the console's Dark). */
     public void dark() {
         if (stage != Stage.FIGHT || him == null) return;
+        if (night != null) night.lets();
         GuyMoves.lets(this);
         for (GuyThing t : List.copyOf(things)) if (t.kind() == GuyThing.Kind.BLOW || t.kind() == GuyThing.Kind.SWEEP) GuyMoves.undone(this, t.id());
         to(GuyAct.DARK, 0, null);
@@ -506,7 +544,7 @@ public final class GuyFight {
             loose += amount * (!BossLocks.plain(source) && source.getEntity() instanceof ServerPlayer p && BossLocks.has(p, NewPowers.HEAVYWEIGHT) ? GuyGeometry.YARD_HEAVY : 1);
             if (loose >= GuyGeometry.YARD_LOOSE * BossScaling.lockScale(weight)) { drops(source.getEntity() instanceof ServerPlayer p ? p : null); return true; }
         }
-        if (kite != null && kite.struck(amount)) return true;
+        if (kite != null && kite.struck(amount) || night != null && night.struck(amount)) return true;
         return lose(source, amount);
     }
     /** {@code p} used a power that cost {@code cost} while he has the light of a mast in his hand ({@code turning/Turning}); whether it was at its foot. */
@@ -525,7 +563,12 @@ public final class GuyFight {
         amount = Math.min(amount, before - gate);
         if (amount > 0 && !him.take(source, amount)) return false;
         float now = him.getHealth();
-        if (now <= gate + .5F && !visits()) { if (part < 3) next(); else falls(); return true; }
+        if (now <= gate + .5F && !visits()) {
+            // (On the last night there is no getting past him without the shield.)
+            if (night != null && !night.shield.open(part)) { night.waits(); return true; }
+            if (night != null && part > 1) { if (part == 2) night.shield.climbs(); else night.shield.beaten(); } else if (part < 3) next(); else falls();
+            return true;
+        }
         if (splits < GuyGeometry.SPLITS.length && now <= max * GuyGeometry.SPLITS[splits]) {
             due = true;
             // (In the middle of a blow of his own it comes at once; while he is open anyway, after.)
@@ -683,9 +726,10 @@ public final class GuyFight {
         f.wedge(null, 2);
         return true;
     }
-    /** At a mast, he lets go of the light now, whether or not he had it in his hand. */
+    /** At a mast, he lets go of the light now, whether or not he had it in his hand; on the last night, of the ribbon. */
     public static boolean letsGo() {
         GuyFight f = now;
+        if (f != null && f.night != null) { boolean had = f.night.has(); f.night.lets(); return had; }
         if (f == null || f.kite == null) return false;
         f.kite.lets();
         return true;

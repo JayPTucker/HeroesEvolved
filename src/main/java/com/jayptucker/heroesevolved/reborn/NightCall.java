@@ -157,7 +157,7 @@ public final class NightCall {
         if (scene != null || server.getTickCount() % 20 != 9) return;
         ServerLevel world = NewWorld.world(server);
         if (world == null) return;
-        if (!RebornData.get(server).kept().isEmpty()) NightTown.restore(world);
+        if (!RebornData.get(server).kept().isEmpty() && !LastNight.keeps()) NightTown.restore(world);
         if (!waits(server)) { waited = 0; return; }
         long now = Days.clock(server.overworld());
         if (!due(RebornData.get(server).since, now) && !(Reborn.at(server, Beat.NIGHT) && Math.floorMod(now, Days.DAY) >= THREE && Math.floorMod(now, Days.DAY) < LATE)) { waited = 0; return; }

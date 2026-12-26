@@ -345,7 +345,8 @@ public final class ClaireBack {
                                     "She figured it out from my face. She was really nice about it. That was worse.")
                             : Reborn.at(p.server, Beat.MASTS) ? topic("What can you see from the roof?", "Everything! You can see the lights go up. You can see the whole street looking at them.", "Peter says get down. I said, I've fallen off way higher than this. And he said, not lately.")
                             : Reborn.at(p.server, Beat.KITE) ? topic("Can you see him?", "I can see the light. It keeps getting shorter. Like somebody's reeling it in.", "Go. Why are you talking to me? Go!")
-                            : Reborn.at(p.server, Beat.FOLLOWS) ? topic("Did you see him go?", "He walked right along under it. He never looked down once. He went through a hedge.", "That's what it looks like, isn't it? Someone who's still looking. I used to think it'd look sad.") : null,
+                            : Reborn.at(p.server, Beat.FOLLOWS) ? topic("Did you see him go?", "He walked right along under it. He never looked down once. He went through a hedge.", "That's what it looks like, isn't it? Someone who's still looking. I used to think it'd look sad.")
+                            : Reborn.at(p.server, Beat.NOON) ? topic("Are you two staying here?", "He says we are. He's said it four times.", "He's put his coat on twice. So.") : null,
                     Reborn.at(p.server, Beat.COUNTED) ? topic("Can he draw?", "No! It's a potato! It's got arms!", "...He's done me one as well. I've got three fingers. I put it up over my bed.") : null,
                     sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
                             : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),

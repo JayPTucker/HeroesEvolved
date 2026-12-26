@@ -46,7 +46,7 @@ final class GuyMoves {
         if (f.off(at) > 25) return null;
         // (At the mast he wants his hand free: he only hits.)
         boolean whole = f.kite == null;
-        if (whole && !f.gone(GuyBlade.LIFT) && ready(f, GuyAct.YARD, 560)) return GuyAct.YARD;
+        if (whole && !f.lit() && !f.gone(GuyBlade.LIFT) && ready(f, GuyAct.YARD, 560)) return GuyAct.YARD;
         if (f.part == 3 && time && ready(f, GuyAct.STILL, 340)) return GuyAct.STILL;
         if (f.part >= 2 && !f.gone(GuyBlade.COLD) && far < 10 && ready(f, GuyAct.COLD, 380)) return GuyAct.COLD;
         if (whole && !f.gone(GuyBlade.VOLT) && far > 2.5 && ready(f, GuyAct.RODS, 420)) return GuyAct.RODS;
@@ -152,6 +152,7 @@ final class GuyMoves {
         int age = f.age(), w = f.windup;
         if (f.errand != null && f.errand.runs(act)) { f.errand.tick(act, age); return; }
         if (f.kite != null && act == GuyAct.WINDS) { f.kite.tick(age); return; }
+        if (f.night != null && act == GuyAct.WINDS) { f.night.tick(age); return; }
         if (f.lights == f.clock) lit(f, act.blade);
         if (age == (act == GuyAct.RODS ? when(f, GuyGeometry.ROD_FIRST) : w) && act != GuyAct.GROW) unlit(f);
         switch (act) {
