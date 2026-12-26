@@ -3,9 +3,9 @@ package com.jayptucker.heroesevolved.client.hole;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
-import com.jayptucker.heroesevolved.cutscene.FilmTurn;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.PartingGeometry;
 import com.jayptucker.heroesevolved.endgame.TriesGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Part;
@@ -132,10 +132,10 @@ public final class UndoneFilm {
         return at.add(0, Mth.lerp(k - i, ground[i], ground[i + 1]), 0);
     }
 
-    /** One tick of it (from LastCutFilm's), {@code t} on the last cut's clock: until the others run to whoever the blade threw. */
+    /** One tick of it (from LastCutFilm's), {@code t} on the last cut's clock: until the one who came back has gone ({@link PartingFilm}). */
     static void tick(LastCutPayload cut, float t) {
         float u = t + LEAD;
-        if (cut.lead() == 0 || t >= LastCutGeometry.RUN) { if (of != null) clear(); return; }
+        if (cut.lead() == 0 || t >= cut.parts() + cut.parting()) { if (of != null) clear(); return; }
         if (of == null || of.sylar() != cut.sylar() || Math.abs(of.start() - cut.start()) > 200) { clear(); of = cut; heard = u - 1; }
         of = cut;
         Scene scene = cut.undone();
@@ -145,7 +145,8 @@ public final class UndoneFilm {
             float yaw = UndoneGeometry.yaw(scene, him, cut.facing(), u + 1);
             FilmBodies.turn(sylar, TURNED.computeIfAbsent(cut.sylar(), id -> new FilmBodies.Body(him, yaw)), yaw, yaw, 0, 1);
         }
-        for (Part p : scene.parts()) {
+        // (Everyone's own part of it is over as the others run to whoever the blade threw.)
+        if (t < LastCutGeometry.RUN) for (Part p : scene.parts()) {
             Entity e = entity(p.who());
             boolean one = p == scene.witness();
             if (e == null || one && t >= LastCutGeometry.BLINK_OUT) continue;
@@ -189,8 +190,12 @@ public final class UndoneFilm {
         LastCutPayload cut = LastCutClient.cut();
         if (cut == null || cut.lead() == 0) return null;
         float u = u();
+        if (later != null && later.getId() == entity) {
+            float p = PartingFilm.p(cut, u);
+            // (Through the burst they are in its slow motion with everyone else.)
+            return p > 0 ? new Cue(ArmPose.END_PARTING, p, 31) : new Cue(ArmPose.END_BACKSTAB, Math.max(0, u - ARRIVES - LastCutGeometry.lost(u - LEAD)), 30);
+        }
         if (!on(u)) return null;
-        if (later != null && later.getId() == entity) return new Cue(ArmPose.END_BACKSTAB, Math.max(0, u - ARRIVES), 30);
         TriesFilm.Another other = TriesFilm.of(entity);
         if (other != null) return TriesFilm.cue(other, u);
         Part p = cut.undone().of(entity);
@@ -287,8 +292,8 @@ public final class UndoneFilm {
     public static float embers(Entity e, float partial) {
         if (!cooled(e)) return 1;
         float u = u(partial);
-        // (Longer ago for whoever has been at it all this time; and it has all but gone out by the time they go.)
-        return (e == later ? Mth.lerp(ease(u, ARRIVES, GOES), .9F, .5F) : .62F) + .07F * Mth.sin(u * .31F + e.getId()) + .05F * Mth.sin(u * .83F + 1);
+        // (Longer ago for whoever has been at it all this time; and it has all but gone out by the time they speak to Peter.)
+        return (e == later ? Mth.lerp(ease(u, ARRIVES, ARRIVES + 400), .9F, .16F) : .62F) + .07F * Mth.sin(u * .31F + e.getId()) + .05F * Mth.sin(u * .83F + 1);
     }
     /** Whether {@code e} is whoever it really happened to, and has every other time they tried behind them. */
     private static boolean last(Entity e) {
@@ -309,7 +314,7 @@ public final class UndoneFilm {
     public static int look(Entity e) { int which = TriesFilm.which(e); return which >= 0 ? -1 - which : filthy(e) ? -1000 - LastCutClient.cut().stabber() : e.getId(); }
 
     /** How much of {@code e} was never there now, 0 to 1: only ever the one who came back ({@link Later}). */
-    public static float never(Entity e, float partial) { return e == later && later != null ? 1 - there(u(partial)) : 0; }
+    public static float never(Entity e, float partial) { return e == later && later != null ? 1 - PartingGeometry.there(PartingFilm.p(LastCutClient.cut(), u(partial))) : 0; }
 
     /** Whether nothing of {@code e} is to be seen: he is inside the light, the fire has them, or they have left this whole time behind. */
     static boolean hidden(Entity e, float partial) {
@@ -366,27 +371,17 @@ public final class UndoneFilm {
     /** The one who came back, if they are here now. */
     public static @Nullable Later later() { return later; }
 
-    /** There from when they arrive until they never were. */
+    /** There from when they arrive until they never were (PartingGeometry). */
     private static void later(LastCutPayload cut, float u) {
-        if (u < ARRIVES - 1 || u >= NEVER) { gone(); return; }
+        if (u < ARRIVES - 1 || PartingFilm.p(cut, u) >= PartingGeometry.NEVER) { gone(); return; }
         Minecraft mc = Minecraft.getInstance();
         if (later == null) {
             if (!(LastCutClient.stabber() instanceof AbstractClientPlayer whose) || mc.level == null) return;
             later = new Later(mc.level, whose);
             mc.level.addEntity(later);
         }
-        Vec3 out = UndoneGeometry.behind(cut.undone(), cut.ground(), cut.facing()), at = LastCutGeometry.front(cut.ground(), out);
-        Double top = LastCut.top(mc.level, at, cut.ground().y + 2, cut.ground().y - 2);
-        if (top != null) at = new Vec3(at.x, top, at.z);
-        FilmBodies.put(later, at, at);
-        later.setDeltaMovement(Vec3.ZERO);
-        later.walkAnimation.setSpeed(0);
-        // Past him, at the one they were.
-        float ahead = LastCutGeometry.yaw(out.reverse());
-        Part w = cut.undone().witness();
-        float look = w == null ? ahead : LastCutGeometry.yaw(LastCutGeometry.facing(at, w.mark(), out.reverse()));
-        FilmBodies.turn(later, TURNED.computeIfAbsent(later.getId(), id -> new FilmBodies.Body(later.position(), ahead)), ahead,
-                ahead + (u < CALLS - 14 ? 0 : Mth.clamp(Mth.wrapDegrees(look - ahead), -FilmTurn.NECK, FilmTurn.NECK)), u < CALLS - 14 ? 0 : 8, .3F);
+        float ahead = LastCutGeometry.yaw(UndoneGeometry.behind(cut.undone(), cut.ground(), cut.facing()).reverse());
+        PartingFilm.tick(cut, later, TURNED.computeIfAbsent(later.getId(), id -> new FilmBodies.Body(later.position(), ahead)), u);
     }
 
     private static void gone() {
@@ -397,13 +392,13 @@ public final class UndoneFilm {
     }
 
     /** Whether the blade of the one behind him is drawn running him through ({@code UndoneArt}) instead of in their hand. */
-    static boolean bladeDrawn(Entity e) { float u = u(); return e == later && u >= STABS - 2; }
+    static boolean bladeDrawn(Entity e) { float u = u(); return e == later && u >= STABS - 2 && u < CLEAR; }
 
     /** Where their fists belong on it, as {@link LastCutClient#fists}. */
     static Vec3 @Nullable [] fists(Entity e, float partial) {
         LastCutPayload cut = LastCutClient.cut();
         if (cut == null || !bladeDrawn(e)) return null;
-        Vec3 out = UndoneGeometry.behind(cut.undone(), cut.ground(), cut.facing()), grip = LastCutGeometry.grip(cut.ground(), out, thrust(u(partial))), lead = LastCutGeometry.fist(grip, out, true);
+        Vec3 out = UndoneGeometry.behind(cut.undone(), cut.ground(), cut.facing()), grip = LastCutGeometry.grip(cut.ground().add(out.scale(PartingGeometry.step(u(partial)))), out, thrust(u(partial))), lead = LastCutGeometry.fist(grip, out, true);
         return new Vec3[]{lead, LastCutGeometry.fist(grip, out, false), lead.add(LastCutGeometry.along(out))};
     }
 
@@ -482,9 +477,7 @@ public final class UndoneFilm {
         if (now(from, u, STABS)) { play(him, SoundEvents.TRIDENT_HIT, 2, .6F); play(him, SoundEvents.PLAYER_ATTACK_CRIT, 1.8F, .5F); shake(.3F, 8); }
         if (now(from, u, DROPS)) { play(him, SoundEvents.ILLUSIONER_MIRROR_MOVE, 2, .7F); play(him, SoundEvents.PISTON_EXTEND, 1.4F, .5F); }
         for (Part p : scene.parts()) if (now(from, u, DROPS + FALLS + p.who() % 3)) play(p.mark(), SoundEvents.PLAYER_SMALL_FALL, 1.4F, .8F);
-        if (now(from, u, GOES)) play(him, SoundEvents.AMETHYST_BLOCK_CHIME, 2, .6F);
-        for (int i = 0; i < 3; i++) if (now(from, u, GOES + 7 + 6 * i)) play(him, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6F, .8F + .25F * i);
-        if (now(from, u, NEVER - 2)) play(him, ModSounds.TIME_BLINK.get(), 1.2F, 1.5F);
+        PartingFilm.sounds(cut, from, u);
         if (now(from, u, TAKES)) play(w.mark(), ModSounds.KATANA_DRAW.get(), 1.4F, 1);
     }
 

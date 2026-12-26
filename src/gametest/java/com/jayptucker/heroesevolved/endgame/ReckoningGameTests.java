@@ -16,6 +16,8 @@ import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTest;
@@ -93,7 +95,7 @@ public final class ReckoningGameTests {
             h.assertTrue(got.start() == sent.start() && got.sylar() == 7 && got.stabber() == -1 && got.holder() == 9 && got.halt() == sent.halt() && got.blink() && got.blade().is(Items.DIAMOND_SWORD)
                     && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.down().equals(sent.down()) && got.land().equals(sent.land()) && got.left().equals(sent.left()), "The rest: " + cast);
             h.assertTrue(got.undone().equals(sent.undone()) && got.undone().plays() == (cast != Cast.CLAIRE) && got.undone().down() == (cast == Cast.PETER), "And how it would have ended, with everyone in it: " + cast);
-            h.assertTrue(got.runs().equals(sent.runs()) && got.tend() == sent.tend() && got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
+            h.assertTrue(got.runs().equals(sent.runs()) && got.tend() == sent.tend() && got.parting() == (cast == Cast.CLAIRE ? 0 : PartingGeometry.TICKS) && got.parting() == sent.parting() && got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
         }
         h.succeed();
     }
@@ -119,7 +121,7 @@ public final class ReckoningGameTests {
             }
             h.assertTrue(ReckoningGeometry.pair(cast) % HoleGeometry.JOLT_EVERY == 0, "The players' fight against it stays in step");
         }
-        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "peter", "no", "hold_on", "run", "stop_time", "help_her", "help_me"})
+        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "peter", "no", "hold_on", "holy", "run", "stop_time", "help_her", "help_me"})
             h.assertTrue(lang.has("endgame.heroesevolved.reckoning." + shout), "English for the cry " + shout);
         // The user's own order, December 23, 2026: his powers are taken; she begins to fly away; he shouts to whoever can stop
         // time; they try, and the hole has their power first; it has her; he dives in after her.
@@ -156,11 +158,10 @@ public final class ReckoningGameTests {
     public static void theGripTheWaveAndTheRiseKeepTime(GameTestHelper h) {
         h.assertTrue(LastCutGeometry.CRACK < GripGeometry.LURCH && GripGeometry.LURCH < GripGeometry.SEIZE && GripGeometry.CLOSED < GripGeometry.HOIST && GripGeometry.UP < LastCutGeometry.CUT_TICKS,
                 "He goes for them, the hand is out, it shuts, it lifts him, all before a word is said");
-        int typed = Speech.ticks(Language.getInstance().getOrDefault("endgame.heroesevolved.hole.line")) - Speech.LINGER;
-        h.assertTrue(EndGeometry.HOLE_LINE + typed + 15 <= EndGeometry.WAVE, "All of his line is up, and read, before the wave: typed by " + (EndGeometry.HOLE_LINE + typed));
-        h.assertTrue(EndGeometry.HOLE_LINE < GripGeometry.GATHER && GripGeometry.STRAINS < EndGeometry.WAVE && GripGeometry.THROWN + GripGeometry.LOOK < GripGeometry.REACHES
-                && GripGeometry.RISEN < EndGeometry.HOLE_OPEN && GripGeometry.THROWN + GripGeometry.KNELT < GripGeometry.RUN_FROM && GripGeometry.CAUGHT < EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM,
-                "His line, the wave, the rise, the hole, the run");
+        h.assertTrue(EndGeometry.SPLITS[0] < GripGeometry.GATHER && GripGeometry.STRAINS < EndGeometry.WAVE && GripGeometry.THROWN + GripGeometry.LOOK < EndGeometry.PANICS
+                && GripGeometry.THROWN + GripGeometry.KNELT < EndGeometry.HAUNTS && EndGeometry.HAUNTS < GripGeometry.RISE_FROM && GripGeometry.RISE_FROM < EndGeometry.WAVES[1]
+                && GripGeometry.CAUGHT < EndGeometry.IMPLODES && GripGeometry.RISEN < EndGeometry.HOLE_OPEN && EndGeometry.HOLE_OPEN < EndGeometry.SWALLOWED,
+                "It gets away from him, he sees that he isn't healing, he has one more thing to say, he rises, wave after wave, and goes into the middle of himself");
         Vec3 s = new Vec3(4, 64, -2), f = new Vec3(0, 0, 1), to = new Vec3(1, 0, 0), core = HoleGeometry.spot(s, 60);
         for (Cast cast : Cast.values()) {
             Vec3 before = null;
@@ -169,8 +170,8 @@ public final class ReckoningGameTests {
                 float u = t - LastCutGeometry.CUT_TICKS, a = u - talk;
                 Vec3 at = u < 0 ? GripGeometry.caught(cast, s, f, t) : a < 0 ? GripGeometry.hung(cast, s, u) : a < EndGeometry.HOLE_OPEN ? GripGeometry.rising(cast, s, core, a)
                         : GripGeometry.pulled(GripGeometry.opens(cast, s, core), core, a);
-                // (The hole has him at full tilt by the end.)
-                h.assertTrue(before == null || at.distanceTo(before) < (a > EndGeometry.HOLE_OPEN ? .6 : .2), cast + " moves him " + (before == null ? 0 : at.distanceTo(before)) + " at " + t + " (" + a + ")");
+                // (It has him up to where the hole will be in under five seconds.)
+                h.assertTrue(before == null || at.distanceTo(before) < (a > GripGeometry.RISE_FROM ? .6 : .2), cast + " moves him " + (before == null ? 0 : at.distanceTo(before)) + " at " + t + " (" + a + ")");
                 h.assertTrue(at.y > s.y - .01, cast + " has him in the ground at " + t);
                 before = at;
             }
@@ -184,10 +185,57 @@ public final class ReckoningGameTests {
                     h.assertTrue(at.distanceTo(was) < .6 && at.y > s.y - .01, who + " jumps " + at.distanceTo(was) + " at " + x);
                     was = at;
                 }
+                // Every other wave of it shoves them, a skid at a time, to where the hole will catch them.
+                Vec3 hold = s.add(12, 0, 0), up = who == Who.PETER ? ReckoningGeometry.peter(cast, hold, core, ReckoningGeometry.LIFT) : ReckoningGeometry.claire(cast, hold, core, ReckoningGeometry.LIFT);
+                for (float a = GripGeometry.RISE_FROM; a <= GripGeometry.CAUGHT; a += .5F) {
+                    Vec3 at = GripGeometry.buffeted(cast, who, land, hold, core, a);
+                    h.assertTrue(at.distanceTo(was) < .9, cast + " " + who + " jumps " + at.distanceTo(was) + " as it shoves them, at " + a);
+                    was = at;
+                }
+                h.assertTrue(was.distanceTo(up) < .01, "And it has them where the hole lifts her from: " + was + ", " + up);
             }
         }
         h.succeed();
     }
+
+    /** It isn't his doing (the user, December 25, 2026): he splits a step at a time, once more with every wave, and has the time to be afraid of it. */
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning1", timeoutTicks = 100)
+    public static void itGetsAwayFromHimAStepAtATime(GameTestHelper h) {
+        var lang = Language.getInstance();
+        String healing = lang.getOrDefault("endgame.heroesevolved.hole.healing"), haunt = lang.getOrDefault("endgame.heroesevolved.hole.haunt");
+        h.assertTrue(healing.equals("I- I'm not healing… why am I not healing?") && haunt.equals("Looks like no matter what happens, I will ALWAYS haunt all of you."), "What he says, in the user's words: " + healing + " " + haunt);
+        h.assertTrue(EndGeometry.PANICS + Speech.ticks(healing) <= EndGeometry.HAUNTS, "The first has its time in the box: " + Speech.ticks(healing));
+        h.assertTrue(EndGeometry.HAUNTS + Speech.ticks(haunt) <= EndGeometry.WAVES[2], "And the second, before the sky is full of it: " + Speech.ticks(haunt));
+        h.assertTrue(EndGeometry.HAUNTS + DialogueTiming.ticks(haunt) <= GripGeometry.RISE_FROM, "And he has said it before it lifts him: " + DialogueTiming.ticks(haunt));
+        // Claire's hands are at her mouth before the word, and it is out before she is off the ground.
+        String holy = lang.getOrDefault("endgame.heroesevolved.reckoning.holy");
+        h.assertTrue(ReckoningGeometry.GASPS < ReckoningGeometry.HOLY && ReckoningGeometry.HOLY + DialogueTiming.ticks(holy) <= ReckoningGeometry.LIFT && holy.endsWith("-")
+                && EndGeometry.HOLE_OPEN < EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM + ReckoningGeometry.GASPS, "She sees the hole, and never gets the rest of it out: " + holy);
+        int was = 0;
+        for (float a = -20; a <= EndGeometry.HOLE_OPEN; a += .5F) {
+            int n = EndGeometry.splits(a);
+            h.assertTrue(n == was || n == was + 1, "One split at a time, and none of them ever heals: " + was + " to " + n + " at " + a);
+            h.assertTrue(n == 0 ? EndGeometry.sinceSplit(a) < 0 : EndGeometry.sinceSplit(a) >= 0 && EndGeometry.sinceSplit(a) <= a, "Since the last of them, at " + a);
+            was = n;
+        }
+        h.assertTrue(was == EndGeometry.SPLITS.length, "All of them, by the time he is gone: " + was);
+        for (int wave : EndGeometry.WAVES) h.assertTrue(java.util.Arrays.stream(EndGeometry.SPLITS).anyMatch(split -> split == wave), "Every wave comes out of a split: " + wave);
+        // A picture of him for every one of them (tools/generate-rupture.py), and one of the light behind.
+        for (int i = 0; i <= 1 + EndGeometry.SPLITS.length; i++) h.assertTrue(texture("sylar_rupture_" + i), "Drawn: " + i);
+        h.assertTrue(texture("sylar_rupture_light"), "The light in him is drawn");
+        h.assertTrue(GripGeometry.size(EndGeometry.IMPLODES) == 1 && GripGeometry.size(EndGeometry.HOLE_OPEN) < .05F, "All of him until it turns round, and then next to nothing");
+        h.succeed();
+    }
+
+    /** Whether {@code by} has just said it to {@code p}: read, and put away (no server tick passes in here to do that). */
+    private static boolean heard(ServerPlayer p, net.minecraft.world.entity.Entity by, String key) {
+        Dialogue.Talk talk = Dialogue.of(p);
+        boolean said = talk != null && talk.speaker == by && talk.line().contains(Language.getInstance().getOrDefault("endgame.heroesevolved." + key));
+        Speech.cut(List.of(p));
+        return said;
+    }
+
+    private static boolean texture(String name) { return ReckoningGameTests.class.getResource("/assets/heroesevolved/textures/entity/" + name + ".png") != null; }
 
     @GameTest(template = "rewind_empty", batch = "endgame_reckoning2", timeoutTicks = 600)
     public static void theyFaceHimThenItTakesClaireThenPeterThenThePlayers(GameTestHelper h) {
@@ -201,7 +249,7 @@ public final class ReckoningGameTests {
             var e = dying(h, p, Cast.BOTH);
             Reckoning r = Reckoning.current();
             h.assertTrue(r != null && r.cast == Cast.BOTH && e.cut.reckoning == r, "Both step into the scene");
-            h.assertTrue(e.before() == LastCutGeometry.CUT_TICKS + ReckoningGeometry.talk(Cast.BOTH) + EndGeometry.WORDS_TICKS, "The victory waits for them to have their say");
+            h.assertTrue(e.before() == LastCutGeometry.CUT_TICKS + PartingGeometry.TICKS + ReckoningGeometry.talk(Cast.BOTH) + EndGeometry.WORDS_TICKS, "The victory waits for whoever came back to go, and for them to have their say");
             h.assertTrue(PeterHome.find(server) == null && ClaireHome.find(server) == null && !PeterHome.present(server) && !ClaireHome.present(server),
                     "Their own bodies are out of the world: one Peter, one Claire");
             StoryActorEntity peter = r.actor(Who.PETER), claire = r.actor(Who.CLAIRE);
@@ -233,14 +281,27 @@ public final class ReckoningGameTests {
                 h.assertTrue(actor.pose() == Pose.BLOWN && actor.position().subtract(s).horizontalDistance() > was.subtract(s).horizontalDistance() + 1, "Thrown back from him: " + was + " to " + actor.position());
                 h.assertTrue(Math.abs(Mth.wrapDegrees(actor.getYHeadRot() - LastCutGeometry.yaw(LastCutGeometry.facing(actor.position(), s, Vec3.ZERO)))) < 5, "Their faces to him");
             }
+            // He is afraid of it; and then he turns to Peter.
+            while (e.stageAge < EndGeometry.PANICS - 1) e.tick();
+            Speech.cut(List.of(p));
+            while (e.stageAge < EndGeometry.PANICS + 1) e.tick();
+            h.assertTrue(heard(p, e.sylar, "hole.healing") && e.sylar.getY() < s.y + .1, "\"Why am I not healing?\", on the ground: " + (e.sylar.getY() - s.y));
+            while (e.stageAge < EndGeometry.HAUNTS + 1) e.tick();
+            h.assertTrue(heard(p, e.sylar, "hole.haunt") && Math.abs(Mth.wrapDegrees(e.sylar.getYHeadRot() - LastCutGeometry.yaw(LastCutGeometry.facing(e.sylar.position(), peter.position(), Vec3.ZERO)))) < 15, "He says it to Peter");
+            h.assertTrue(peter.pose() == Pose.BLOWN && claire.pose() == Pose.BLOWN, "who is on one knee still");
+            while (e.stageAge < EndGeometry.WAVES[1] + GripGeometry.REACHED + GripGeometry.SHOVES) e.tick();
+            h.assertTrue(peter.pose() == Pose.BUFFETED && claire.pose() == Pose.BUFFETED && e.sylar.getY() > s.y + .5, "Up into it, as it takes him off the ground and shoves them back: " + (e.sylar.getY() - s.y));
             while (!BlackHole.open(server)) e.tick();
-            h.assertTrue(e.sylar.getY() > s.y + 2.9 && e.sylar.position().subtract(s).horizontalDistance() < .3, "And it opens over him, up in the sky: " + (e.sylar.getY() - s.y));
+            h.assertTrue(e.sylar.getY() > s.y + 2.9 && e.sylar.position().subtract(s).horizontalDistance() < .3, "And he is the hole, up in the sky: " + (e.sylar.getY() - s.y));
             h.assertTrue(r.core.distanceTo(HoleGeometry.spot(s, e.data.floor)) < .01 && BlackHole.at(server).distanceTo(r.core) < .01, "Where the film has it, over where he stood");
             boolean claireFirst = false;
             int whole = HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.BOTH);
             for (int since = 1; since <= whole; since++) {
                 Reckoning.pull(e.level, since);
                 int at = since - HoleGeometry.INRUSH_FROM;
+                if (at == ReckoningGeometry.GASPS - 4) h.assertTrue(peter.getXRot() < -25 && claire.getXRot() < -25, "They look up at it, not at where he stood: " + peter.getXRot() + ", " + claire.getXRot());
+                if (at == ReckoningGeometry.HOLY + 1) h.assertTrue(claire.pose() == Pose.GASPS && heard(p, claire, "reckoning.holy"), "Claire's hands are at her mouth, and she says as much of it as she gets to");
+                if (at == ReckoningGeometry.LIFT + 2) h.assertTrue(claire.pose() == Pose.HELD || claire.pose() == Pose.HOLD_ON, "and it has her off the ground: " + claire.pose());
                 if (at == 40) {
                     h.assertTrue(peter.pose() == Pose.HOLD_ON && claire.pose() == Pose.HELD, "He has her by the arm, and she is in the air");
                     Vec3 hands = ReckoningGeometry.clasp(r.hold, r.core, at), middle = claire.position().add(0, ReckoningGeometry.MIDDLE, 0);

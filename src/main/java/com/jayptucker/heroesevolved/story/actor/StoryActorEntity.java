@@ -132,7 +132,13 @@ public final class StoryActorEntity extends PathfinderMob {
          */
         AWED, UNSTEADY, REELS,
         /** In Sylar's hand with everyone else (endgame/UndoneGeometry): hung by the ribs off the ground, dragging at what isn't there. */
-        SNARED
+        SNARED,
+        /**
+         * Sylar's death once more: AGHAST is back a step from whoever came back to undo it, a hand out at them for it, and then to
+         * his own head (endgame/PartingGeometry). BUFFETED is up off the knee into what is coming off him, a forearm over the eyes, and thrown
+         * back by each wave of it; GASPS is both hands over the mouth at what he has turned into, and nearly a word (endgame/GripGeometry).
+         */
+        AGHAST, BUFFETED, GASPS
     }
 
     private Vec3 walkTarget;

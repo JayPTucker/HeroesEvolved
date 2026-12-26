@@ -271,14 +271,13 @@ public final class EndBattleGameTests {
         int[] words=EndGeometry.WORD_AT;
         for(int i=0;i<words.length;i++){
             int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.last_words."+i));
-            // The last one's time ends where his last line comes, as he opens the hole.
-            int next=i+1<words.length?words[i+1]:EndGeometry.WORDS_TICKS+EndGeometry.HOLE_LINE;
+            // The last one's time ends where he next says anything: that he isn't healing.
+            int next=i+1<words.length?words[i+1]:EndGeometry.WORDS_TICKS+EndGeometry.PANICS;
             h.assertTrue(next-words[i]>=needs,"Last words line "+i+" needs "+needs+" ticks in the box, and has "+(next-words[i]));
         }
         h.assertTrue(EndGeometry.WORDS_TICKS-words[words.length-1]>=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.last_words."+(words.length-1))),
                 "He finishes his last words before the dying strike");
-        int hole=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.hole.line"));
-        h.assertTrue(EndGeometry.HOLE_LINE+hole<=EndGeometry.SWALLOWED,"His last line is typed out before the hole takes him");
+        // What he says after them, as it gets away from him: ReckoningGameTests.itGetsAwayFromHimAStepAtATime.
         h.succeed();
     }
     @GameTest(template="rewind_empty",batch="endgame_17",timeoutTicks=400)
@@ -347,7 +346,7 @@ public final class EndBattleGameTests {
     public static void deathSceneLeavesPlayersAndTerrainIntact(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);toSylar(e);e.sylar.setPos(12,70,0);p.setPos(14,70,0);BlockPos marker=new BlockPos(12,69,0);e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
         var lingering=com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);e.bolts.add(lingering);e.startVictory();h.assertTrue(lingering.isRemoved()&&!EndMoves.hit(e,p,8,false),"Victory clears lingering boss hazards and rejects cinematic damage");
-        for(int i=0;i<LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS+EndGeometry.HOLE_OPEN+20;i++)e.tick();
+        for(int i=0;i<LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS+EndGeometry.HOLE_OPEN+1;i++)e.tick();
         h.assertTrue(!e.data.completed&&e.sylar.isAlive()&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE,"The hole opens and draws him before the rewards");
         h.assertTrue(p.getHealth()==20&&e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK),"His death scene does not damage players or their builds");
     }finally{clean(h);}h.succeed();}
@@ -393,11 +392,13 @@ public final class EndBattleGameTests {
         h.assertTrue(EndBattle.status(server).contains("His last words"),"The console says so: "+EndBattle.status(server));
         for(String key:new String[]{"endgame.heroesevolved.last_words.0","endgame.heroesevolved.last_words.3"})
             h.assertTrue(!net.minecraft.locale.Language.getInstance().getOrDefault(key).equals(key),"His lines are written: "+key);
-        h.assertTrue(net.minecraft.locale.Language.getInstance().getOrDefault("endgame.heroesevolved.last_words.3").contains("Dead or alive"),"He promises to haunt them, dead or alive");
-        while(e.stageAge<=0)e.tick();
-        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.NONE&&!e.data.completed,"Then he gets up");
+        h.assertTrue(net.minecraft.locale.Language.getInstance().getOrDefault("endgame.heroesevolved.last_words.3").contains("Dead or alive"),"He isn't finished with them, dead or alive");
+        while(e.stageAge<=EndGeometry.WAVE)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.CRACKING&&!e.data.completed,"Then it gets away from him: "+e.sylar.castPose());
+        while(e.stageAge<=GripGeometry.RISE_FROM)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RISING,"and takes him up");
         while(e.stageAge<=EndGeometry.HOLE_OPEN)e.tick();
-        h.assertTrue(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server)&&EndBattle.status(server).contains("black hole"),"Then he opens the black hole: "+EndBattle.status(server));
+        h.assertTrue(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server)&&EndBattle.status(server).contains("black hole"),"Then he is the black hole: "+EndBattle.status(server));
         h.assertTrue(LastCut.watching(p),"They still watch: the hole hasn't taken them");
         while(!e.data.completed)e.tick();
         h.assertTrue(e.sylar.isRemoved()&&com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0&&!com.jayptucker.heroesevolved.flare.SolarFlare.begun(server),"It takes him; no flare starts");

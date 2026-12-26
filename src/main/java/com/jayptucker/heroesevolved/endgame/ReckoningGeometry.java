@@ -64,20 +64,20 @@ public final class ReckoningGeometry {
     private static final Line[] BOTH = {
             line(12, Who.CLAIRE, "look", View.WIDE), line(102, Who.CLAIRE, "cage", View.CLOSE), line(244, Who.SYLAR, "cage_answer", View.HIM),
             line(350, Who.PETER, "light", View.PAST_HIM), line(468, Who.PETER, "how_many", View.CLOSE), line(577, Who.SYLAR, "list", View.HIM_CLOSE),
-            line(685, Who.CLAIRE, "people", View.PAST_HIM), line(819, Who.PETER, "stops", View.FROM_HIM)};
+            line(685, Who.CLAIRE, "people", View.PAST_HIM), line(819, Who.PETER, "stops", View.FROM_HIM), line(935, Who.CLAIRE, "suffer", View.CLOSE)};
     private static final Line[] PETER = {
             line(12, Who.PETER, "face", View.WIDE), line(99, Who.PETER, "light", View.CLOSE), line(217, Who.SYLAR, "light_answer", View.HIM),
             line(300, Who.PETER, "claire", View.PAST_HIM), line(452, Who.SYLAR, "list", View.HIM_CLOSE), line(560, Who.PETER, "end", View.FROM_HIM)};
     private static final Line[] CLAIRE = {
             line(12, Who.CLAIRE, "look", View.WIDE), line(102, Who.CLAIRE, "cage", View.CLOSE), line(244, Who.SYLAR, "cage_answer", View.HIM),
-            line(350, Who.CLAIRE, "lived", View.PAST_HIM), line(481, Who.SYLAR, "list", View.HIM_CLOSE), line(589, Who.CLAIRE, "end", View.FROM_HIM)};
+            line(350, Who.CLAIRE, "lived", View.PAST_HIM), line(481, Who.SYLAR, "list", View.HIM_CLOSE), line(589, Who.CLAIRE, "end", View.FROM_HIM), line(752, Who.CLAIRE, "suffer", View.CLOSE)};
 
     public static Line[] lines(Cast cast) {
         return switch (cast) { case BOTH -> BOTH; case PETER -> PETER; case CLAIRE -> CLAIRE; case NONE -> new Line[0]; };
     }
 
     /** How long they face him, between the last cut and his last words. */
-    public static int talk(Cast cast) { return switch (cast) { case BOTH -> 935; case PETER -> 723; case CLAIRE -> 752; case NONE -> 0; }; }
+    public static int talk(Cast cast) { return switch (cast) { case BOTH -> 1069; case PETER -> 723; case CLAIRE -> 886; case NONE -> 0; }; }
 
     /** The line being said {@code u} ticks in (before the first, the first), or -1 with nobody there. */
     public static int current(Cast cast, float u) {
@@ -147,6 +147,8 @@ public final class ReckoningGeometry {
 
     /** Her feet leave the ground, and she is stretched out in the air by the second. */
     public static final int LIFT = -14, LIFTED = -2;
+    /** Claire's hands go to her mouth at what he has turned into; and she has the first word of what she thinks of it out when it lifts her off the ground at {@link #LIFT}. */
+    public static final int GASPS = LIFT - 28, HOLY = LIFT - 10;
     /** Her power is torn out of her, then his out of him: from here, for this long. */
     public static final int HERS = 84, HERS_FOR = 48, HIS = 140, HIS_FOR = 56;
     /** His strength goes with it: down on one knee, still holding on (2 past a heave: ActorMotion keeps the heaves in step). */

@@ -200,6 +200,7 @@ public final class SearedArmor {
                 int over = cover(in, burnt, cold, map.z[i], map.mottle[i], map.h2[i]);
                 if (filthy) over = filth(over, map.x[i], map.y[i], map.z[i], map.mottle[i], map.wob[i], map.h1[i], in, burnt > 0);
                 px = Ageing.abgr(under(over, base), 255);
+                if (in > -LIT && !held(p, i, still)) { to.setPixelRGBA(i % map.w, i / map.w, 0); embers.setPixelRGBA(i % map.w, i / map.w, 0); continue; }
                 int fire = alight(in, map.h2[i], map.h3[i]);
                 if (fire != 0) lit = Ageing.abgr(fire, 255);
             }
@@ -208,6 +209,16 @@ public final class SearedArmor {
         }
         p.texture.upload();
         p.embers.upload();
+    }
+
+    /** Whether the edge at pixel {@code i} is the edge of anything: a sliver with none of the armour left behind it hung in the air, alight all over. */
+    private static boolean held(Paint p, int i, float still) {
+        int x = i % p.map.w, y = i / p.map.w, whole = 0;
+        for (int ny = Math.max(0, y - 2); ny <= Math.min(p.map.h - 1, y + 2); ny++) for (int nx = Math.max(0, x - 2); nx <= Math.min(p.map.w - 1, x + 2); nx++) {
+            int n = ny * p.map.w + nx;
+            if (p.map.place[n] >= 0 && p.base[n] >>> 24 > 25 && p.deep[n] - still <= -LIT) whole++;
+        }
+        return whole >= 4;
     }
 
     /** What the fire has put over a spot {@code in} from the edge of a hole: its colour, and how much of it (argb). */

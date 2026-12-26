@@ -273,6 +273,14 @@ public final class Reckoning {
         if (cast.peter()) caught(t);
     }
 
+    /** One tick of the parting, {@code p} into it ({@link PartingGeometry}), with the two of them looking at {@code look}: one of them asks whoever came back what they have done. */
+    void parting(int p, Vec3 look) {
+        Who asks = PartingGeometry.asks(cast);
+        for (Who who : actors.keySet()) stand(who, LastCutGeometry.TEND_AT,
+                who == asks && p >= PartingGeometry.ASKS - 3 && p < PartingGeometry.LAUGHS ? StoryActorEntity.Pose.AGHAST : StoryActorEntity.Pose.IDLE, look);
+        if (asks != null && p == PartingGeometry.ASKS) say(asks, "endgame.heroesevolved.undone.butterfly", false);
+    }
+
     /** The two of them in the ending that is undone ({@link UndoneGeometry}), held over where they would have watched from: Peter, then Claire. */
     java.util.List<Undone.Body> bodies() {
         java.util.List<Undone.Body> out = new java.util.ArrayList<>();
@@ -388,18 +396,26 @@ public final class Reckoning {
             if (a == GripGeometry.STRAINS) sound(Who.PETER, SoundEvents.BREEZE_INHALE, 1.8F, .5F);
             return;
         }
-        if (a < GripGeometry.RUN_FROM) { blown(a - GripGeometry.THROWN); return; }
         if (a >= GripGeometry.CAUGHT) { hole(a - EndGeometry.HOLE_OPEN - HoleGeometry.INRUSH_FROM); return; }
-        // It opens over them: they run for it, and get no farther than where it catches them.
-        float k = (a - GripGeometry.RUN_FROM) / (float) (GripGeometry.CAUGHT - GripGeometry.RUN_FROM);
+        // He looks to Peter, for what he has left to say (or to her, with only her here).
+        StoryActorEntity to = actors.get(cast.peter() ? Who.PETER : Who.CLAIRE);
+        if (a >= EndGeometry.HAUNTS - 12 && a < GripGeometry.RISE_FROM && to != null) turn(to.position().subtract(ground));
+        if (a < GripGeometry.RISE_FROM) { blown(a - GripGeometry.THROWN); return; }
+        // Up off their knees into it, and every wave of it shoves them further off.
         for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet()) {
-            Vec3 from = lands.get(e.getKey()), at = place(e.getKey(), ReckoningGeometry.LIFT);
-            e.getValue().glide(rest(level, from.lerp(at, k)), at.add(at.subtract(from)));
-            e.getValue().pose(StoryActorEntity.Pose.RUN);
+            Vec3 at = rest(level, GripGeometry.buffeted(cast, e.getKey(), lands.get(e.getKey()), hold, core, a));
+            // (Their eyes up at him as the film has them: sent as level, their heads went down and up again whenever the server's word came late.)
+            e.getValue().hang(at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing)), -Math.min(steep(at, GripGeometry.rising(cast, ground, core, a).add(0, 1.4, 0)), 64));
+            e.getValue().pose(StoryActorEntity.Pose.BUFFETED);
+            for (int i = 1; i < EndGeometry.WAVES.length; i++) {
+                int x = a - EndGeometry.WAVES[i] - GripGeometry.REACHED;
+                if (x == 0) sound(e.getKey(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, .7F);
+                if (x >= 0 && x < GripGeometry.SHOVES && x % 3 == 0) sound(e.getKey(), SoundEvents.GRAVEL_STEP, 1, .6F);
+            }
         }
     }
 
-    /** His wave has them, {@code x} ticks ago: off their feet, onto their backs, and up on one knee, their faces to him all the while. */
+    /** The first wave has them, {@code x} ticks ago: off their feet, onto their backs, and up on one knee, their faces to him all the while. */
     private void blown(int x) {
         for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet()) {
             Vec3 from = rest(level, ReckoningGeometry.mark(cast, e.getKey(), ground, facing, to)), at = GripGeometry.blown(from, lands.get(e.getKey()), x);
@@ -409,7 +425,7 @@ public final class Reckoning {
             if (x == GripGeometry.AIR) sound(e.getKey(), SoundEvents.PLAYER_BIG_FALL, 1.6F, .75F);
             if (x > GripGeometry.AIR && x < GripGeometry.SLID - 2 && x % 3 == 0) sound(e.getKey(), SoundEvents.GRAVEL_STEP, .9F, .6F);
         }
-        if (x == 0) HeroesEvolved.LOGGER.info("Sylar's wave throws {} down", actors.keySet());
+        if (x == 0) HeroesEvolved.LOGGER.info("The wave out of Sylar throws {} down", actors.keySet());
     }
 
     /** From BlackHole's own tick, {@code since} ticks after it opened: it has them first. */
@@ -422,9 +438,11 @@ public final class Reckoning {
         return who == Who.PETER ? ReckoningGeometry.peter(cast, hold, core, h) : ReckoningGeometry.claire(cast, hold, core, h);
     }
 
-    /** One tick of its hold on them, {@code h} ticks after it turns on everyone. */
+    /** One tick of its hold on them, {@code h} ticks after it turns on everyone (below 0 until then: they are up, and looking at it). */
     private void hole(int h) {
         if (h >= ReckoningGeometry.pair(cast)) { end(); return; }
+        if (cast.claire() && h == ReckoningGeometry.GASPS) sound(Who.CLAIRE, SoundEvents.PLAYER_BREATH, 1.6F, 1.5F);
+        if (cast.claire() && h == ReckoningGeometry.HOLY) cry(Who.CLAIRE, "holy");
         for (Who who : actors.keySet()) if (!gone.contains(who)) {
             if (h >= ReckoningGeometry.gone(cast, who)) { taken(who); continue; }
             if (h == ReckoningGeometry.tearFrom(cast, who)) tear(who, ReckoningGeometry.tearFor(cast, who));
@@ -448,15 +466,25 @@ public final class Reckoning {
             in = ReckoningGeometry.stream(hold, core).lerp(in.normalize(), Mth.clamp((ReckoningGeometry.moved(cast, h) - ReckoningGeometry.moved(cast, ReckoningGeometry.SLIP)) / 10, 0, 1));
         Vec3 look = who == Who.CLAIRE ? in.reverse() : in;
         float pitch = !flying && !held ? 0 : (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+        // What he has turned into: her hands go to her mouth, and she never gets the word out.
+        boolean gasps = who == Who.CLAIRE && h >= ReckoningGeometry.GASPS && h < ReckoningGeometry.LIFT;
+        // (Up at it until it has her off her feet; and round to him as it does, in a few ticks and not in one.)
+        if (who == Who.CLAIRE && h < ReckoningGeometry.LIFT) look = in;
         // Round to whoever can stop time, to shout it at them.
         boolean shouting = !flying && ReckoningGeometry.shouting(cast, who, h);
         float yaw = LastCutGeometry.yaw(look);
         // (Round over a few ticks, not in one.)
+        if (who == Who.CLAIRE && h >= ReckoningGeometry.LIFT && h < ReckoningGeometry.LIFT + TURNED) yaw = LastCutGeometry.yaw(in) + 180F * (h + 1 - ReckoningGeometry.LIFT) / TURNED;
         if (shouting) yaw = Mth.rotLerp(Mth.clamp((h + 1 - ReckoningGeometry.shouts(cast)) / 6F, 0, 1), yaw, LastCutGeometry.yaw(LastCutGeometry.facing(at, called(), look)));
+        // Until it has hold of them they look up at it, where the film had their faces on him; and she comes back down from it behind her hands.
+        if (!flying && !held && h < ReckoningGeometry.LIFT) {
+            float steep = steep(at, core);
+            pitch = gasps ? -Math.min(steep, OVER_HER_HANDS) : -Math.min(steep, UP_AT_IT) * Mth.clamp((ReckoningGeometry.LIFT - h) / 8F, 0, 1);
+        }
         actor.hang(at, yaw, shouting ? 0 : pitch);
-        actor.pose(cast == Cast.BOTH
+        actor.pose(gasps ? StoryActorEntity.Pose.GASPS : cast == Cast.BOTH
                 ? who == Who.CLAIRE ? h >= ReckoningGeometry.LIFT ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.BRACE
-                : h < ReckoningGeometry.LOSES ? StoryActorEntity.Pose.HOLD_ON : h < ReckoningGeometry.SLIP ? StoryActorEntity.Pose.LOSING
+                : h < ReckoningGeometry.LIFT ? StoryActorEntity.Pose.BRACE : h < ReckoningGeometry.LOSES ? StoryActorEntity.Pose.HOLD_ON : h < ReckoningGeometry.SLIP ? StoryActorEntity.Pose.LOSING
                 : shouting ? StoryActorEntity.Pose.CALL
                 : h < ReckoningGeometry.CHASE ? StoryActorEntity.Pose.CRY_OUT
                 : h < ReckoningGeometry.LEAP ? StoryActorEntity.Pose.RUN : StoryActorEntity.Pose.LEAP
@@ -464,6 +492,17 @@ public final class Reckoning {
                 : shouting ? StoryActorEntity.Pose.CALL
                 : who == Who.CLAIRE ? StoryActorEntity.Pose.BRACE : StoryActorEntity.Pose.HOLD_BACK);
     }
+
+    /** How far up (degrees) {@code to} is for somebody standing at {@code at}. */
+    private static float steep(Vec3 at, Vec3 to) {
+        Vec3 up = to.subtract(at.add(0, 1.52, 0));
+        return (float) Math.toDegrees(Math.atan2(up.y, up.horizontalDistance()));
+    }
+
+    /** How far up at the hole they look before it has them (degrees), and how far of that with her hands over her mouth, which are where a level head has it. */
+    private static final float UP_AT_IT = 42, OVER_HER_HANDS = 12;
+    /** How long it takes to have her round, feet to it and face to him. */
+    private static final int TURNED = 6;
 
     /** Who they shout to: whoever can stop time, or the middle of everyone here with nobody who can. */
     private Vec3 called() {
@@ -488,6 +527,8 @@ public final class Reckoning {
     private void both(int h) {
         // h 0, he has her by the arm; HERS, her power goes; HIS, his; SLOW_FROM, the slow motion; SLIP, she is torn away; CRY, "NO!".
         if (h == ReckoningGeometry.LIFT) sound(Who.CLAIRE, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .6F);
+        // It is all she gets to say.
+        if (h == ReckoningGeometry.LIFT + 10) hush();
         // (Nothing over the first sight of them.)
         if (h == 12) cry(Who.PETER, "got_you");
         if (h == 38) cry(Who.CLAIRE, "dont_let_go");

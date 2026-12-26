@@ -40,7 +40,7 @@ final class UndoneLens {
     /** Where one shot cuts to the next. */
     private static final float CLOSER = 38, AWAY = THROW + 3, LYING = SHOUT - 26, HANDS = GLOW + 6, OVER = WAVE + EVERY - 2, WATCHING = WAVE + 3 * EVERY - 2,
             CURLS = BLAST - 13, RISES_UP = BLAST + 7, COMPANY = BLAST + 48, OTHER = BLAST + 98, FACE = BLAST + 132, WALL = STOP - 13, STILL = SAYS - 13,
-            BACK = TriesLens.UNTIL, NEARER = RETURN - 25, SEAM = ARRIVES - 5, SHOULDER = CALLS - 7, THEM = STANDS - 3, FADES = GOES - 3, READY = TAKES - 1;
+            BACK = TriesLens.UNTIL, NEARER = RETURN - 25, SEAM = ARRIVES - 5, SHOULDER = CALLS - 7, THEM = STANDS - 3, PULLED = PULLS - 3, READY = TAKES - 1;
 
     private static float k(float u, float from, float to) { return ease((u - from) / (to - from)); }
 
@@ -210,14 +210,14 @@ final class UndoneLens {
         }
         Vec3 mark = w.mark(), at = way(mark, him, way.reverse()), by = right(at);
         if (by.dot(side) < 0) by = by.reverse();
-        if (u < FADES) {
+        if (u < PULLED) {
             // The one it was said to, on a knee, and up off it.
-            float in = k(u, THEM, FADES);
+            float in = k(u, THEM, PULLED);
             return clear(mark.add(0, 1, 0), mark.add(at.scale(2.5 - .3 * in)).add(by.scale(.9)).add(0, .7 + .35 * in, 0), mark.add(0, .95 + .4 * in, 0));
         }
         if (u < READY) {
-            // The two of them, over the shoulder of the one it was said to: and one of them never there.
-            float in = k(u, FADES, READY);
+            // The two of them, over the shoulder of the one it was said to: and one of them wrenching the blade back out of him.
+            float in = k(u, PULLED, READY);
             return clear(mark.add(0, 1.6, 0), him.subtract(at.scale(3.3 - .4 * in)).add(by.scale(1.6)).add(0, 1.5, 0), mid.add(0, 1.25, 0));
         }
         // The same sword, out of the same sheath.
