@@ -172,11 +172,15 @@ public final class LighthouseGameTests {
             f.him().hurt(p.damageSources().playerAttack(p), 4);
             plain[0] = was - f.him().getHealth();
             h.assertTrue(plain[0] > 0, "A blow counts");
+        });
+        // (He takes no notice of a mirror for his first three seconds.)
+        then(h, 80, () -> {
+            KeeperFight f = fight(h, run);
             Vec3 glass = f.lampMirror(0).position().subtract(f.middle());
             f.stands(up(run, 180, 6), 0, Math.atan2(glass.z, glass.x), 0);
             f.lampMirror(0).round(1);
         });
-        then(h, 30, () -> {
+        then(h, 90, () -> {
             KeeperFight f = fight(h, run);
             h.assertTrue(f.act() == KeeperAct.FACE, "He sees his own face: " + f.act());
             float was = f.him().getHealth();
@@ -188,8 +192,8 @@ public final class LighthouseGameTests {
             f.nextPart();
             h.assertTrue(f.act() == KeeperAct.TAKES, "He lifts the lens out");
         });
-        then(h, 160, () -> { h.assertTrue(fight(h, run).part() == 2, "The second part: " + fight(h, run).part()); fight(h, run).nextPart(); });
-        then(h, 170, () -> {
+        then(h, 220, () -> { h.assertTrue(fight(h, run).part() == 2, "The second part: " + fight(h, run).part()); fight(h, run).nextPart(); });
+        then(h, 230, () -> {
             h.assertTrue(fight(h, run).part() == 3, "The third: he has put it out");
             fight(h, run).nextPart();
             h.assertTrue(fight(h, run).act() == KeeperAct.DOWN, "And it is morning");

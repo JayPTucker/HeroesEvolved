@@ -333,7 +333,7 @@ public final class KeeperFilm {
             level = server.getLevel(NewWorld.WORLD);
             level.setWeatherParameters(24000, 0, false, false);
             p.teleportTo(level, .5, 160, .5, -90, 0);
-            DungeonAdmin.goNow(p, Dungeons.byName(Lighthouse.NAME));
+            for (int i = 0; i < 6 && Dungeons.run(Lighthouse.NAME) == null; i++) DungeonAdmin.goNow(p, Dungeons.byName(Lighthouse.NAME));
             Run made = Dungeons.run(Lighthouse.NAME);
             if (made == null) { PreviewQuiet.report("KEEPERFILM FAIL no lighthouse"); return; }
             // The rooms under him are won.

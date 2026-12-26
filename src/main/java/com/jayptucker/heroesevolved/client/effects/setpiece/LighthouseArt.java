@@ -58,7 +58,11 @@ final class LighthouseArt {
         double turn = sweep(c.level.getGameTime(), c.partial());
         if (foot.distanceToSqr(c.camera()) < 120 * 120) KeeperArt.glass(c, foot.add(0, KeeperGeometry.LENS, 0), turn, .8, 0, 1, 0);
         float lit = LampArt.lit() * (1 - .55F * c.level.getRainLevel(c.partial()));
-        if (c.soft() && lit > .01F) LampArt.round(c, foot.add(0, KeeperGeometry.LENS, 0), turn, .02, WARM, lit, 43);
+        if (!c.soft() || lit <= .01F) return;
+        LampArt.round(c, foot.add(0, KeeperGeometry.LENS, 0), turn, .02, WARM, lit, 43);
+        // Under its own gallery nobody sees the lens: what they see is the room it is in, lit up behind all its panes.
+        float near = clamp(1.4F - (float) foot.distanceTo(c.camera()) / 160, 0, 1);
+        if (near > 0) Radiance.glow(c, foot.add(0, 5.5, 0), 11, WARM, .55F * lit * near, .15F, .1F, 45);
     }
 
     static void drawLive(Canvas c) {

@@ -139,8 +139,8 @@ public final class LighthousePreview {
     private static void far() {
         mode(GameType.CREATIVE);
         time(18_000);
-        put(0, CX + 390, GROUND + 26, MZ, 90);
-        for (int i = 0; i < 6; i++) shot(i == 0 ? 160 : 66, "d" + (i + 1) + "-from-the-town", CX + 390, GROUND + 26, MZ, CX, LAMP, MZ);
+        put(0, CX + 390, GROUND + 80, MZ, 90);
+        for (int i = 0; i < 6; i++) shot(i == 0 ? 160 : 66, "d" + (i + 1) + "-from-the-town", CX + 390, GROUND + 80, MZ, CX, LAMP, MZ);
         put(0, 4.5, 30, MZ, -90);
         for (int i = 0; i < 4; i++) shot(i == 0 ? 120 : 100, "e" + (i + 1) + "-from-the-field", -20, 34, 74, CX, 60, MZ);
     }
@@ -201,7 +201,8 @@ public final class LighthousePreview {
                 long from = System.nanoTime();
                 Dungeons.placeNow(level, PLAN, p.position());
                 PreviewQuiet.report(TAG + " a place chosen in " + (System.nanoTime() - from) / 1_000_000 + " ms");
-                PreviewQuiet.report(TAG + " " + DungeonAdmin.goNow(p, PLAN) + " (" + (System.nanoTime() - from) / 1_000_000 + " ms)");
+                // (Forty places at random: now and then none of them is wide and dry enough.)
+                for (int i = 0; i < 6 && Dungeons.run(Lighthouse.NAME) == null; i++) PreviewQuiet.report(TAG + " " + DungeonAdmin.goNow(p, PLAN) + " (" + (System.nanoTime() - from) / 1_000_000 + " ms)");
                 run = Dungeons.run(Lighthouse.NAME);
                 PreviewQuiet.check(TAG, run != null, "it stands somewhere in the new world: " + DungeonAdmin.status(server));
             }));
