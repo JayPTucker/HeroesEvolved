@@ -805,6 +805,7 @@ public final class FirstTownPreview {
         SCRIPT.add(40);
         look(true);
         SCRIPT.add(20);
+        SCRIPT.add((Step) (mc, p) -> { mc.level.players().forEach(q -> PreviewQuiet.report("LAB seen: " + q.getGameProfile().getName() + " at " + q.position() + ", hidden " + q.isInvisible() + ", ticks " + q.tickCount)); return true; });
         SCRIPT.add(new Shot("g-supper-90-in-the-street"));
         step(p -> { FRIENDS.forEach(q -> PreviewQuiet.report("LAB " + LabStage.of(q))); return true; });
         step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
