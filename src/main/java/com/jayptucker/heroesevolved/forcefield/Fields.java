@@ -131,6 +131,12 @@ public final class Fields {
         for (ForceField f : ALL) if (f instanceof GeneratorField g && g.level == p.level() && g.standing() && g.at().equals(at) && !g.owns(p)) return true;
         return false;
     }
+    /** Whether a shut wall stands round {@code at} in {@code level} that {@code p}, who is somewhere else altogether, may not walk in through. */
+    public static boolean bars(Player p, Level level, Vec3 at) {
+        if (ALL.isEmpty() || p.isCreative()) return false;
+        for (ForceField f : ALL) if (f.level == level && f.shut() && f.shape().holds(at) && !f.passes(p)) return true;
+        return false;
+    }
     /** Whether water or lava may not run from {@code from} to {@code to}. */
     public static boolean dams(Level level, BlockPos from, BlockPos to) { return !ALL.isEmpty() && !level.isClientSide && parts(level, Vec3.atCenterOf(from), Vec3.atCenterOf(to)); }
 

@@ -597,5 +597,8 @@ public enum ArmPose {
     /** The ending that is undone (endgame/UndoneMotion, client/UndonePoses), shown only by its film (client/hole/UndoneFilm). Blow after
      *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
      *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */
-    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB
+    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB,
+    /** Worldwalking's door (worldwalking/ShopDoor): the hilt held out, put into a lock that isn't there and turned like a handle; leaned
+     *  on while nobody has answered it yet (held); and pulled, as the door comes open or goes to. */
+    WW_KEY, WW_KEY_HELD, WW_KEY_PULL
 }

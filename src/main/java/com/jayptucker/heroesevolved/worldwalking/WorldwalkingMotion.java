@@ -37,10 +37,13 @@ public final class WorldwalkingMotion {
     public static boolean sword(ArmPose pose) {
         return switch (pose) {
             case WW_CUT_DOWN, WW_CUT_UP, WW_CUT_ACROSS, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH, WW_ONE_CUT, WW_THROW, WW_COUNTER,
-                    WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_SWORD_OUT, WW_SWORD_BACK -> true;
+                    WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_SWORD_OUT, WW_SWORD_BACK, WW_KEY, WW_KEY_HELD, WW_KEY_PULL -> true;
             default -> false;
         };
     }
+
+    /** Whether it is the bare hilt this gesture carries, as the key it is to one door ({@link ShopDoor}): no piece comes to it. */
+    public static boolean key(ArmPose pose) { return pose == ArmPose.WW_KEY || pose == ArmPose.WW_KEY_HELD || pose == ArmPose.WW_KEY_PULL; }
 
     /** Whether the sword hand itself is what the gesture opens, so the blade goes back under the skin for it. */
     public static boolean handOpen(ArmPose pose) {
@@ -208,6 +211,21 @@ public final class WorldwalkingMotion {
             .to(B - 5, off(blade(-32, 152, 60, 60, 0, 0), -74, 44, 0), Ease.DRIVE)
             .to(B, off(blade(-34, 150, 60, 60, 0, 0), -74, 44, 0), Ease.SMOOTH);
 
+    private static final int IN = WorldwalkingGeometry.KEY_IN, TURNS = WorldwalkingGeometry.KEY_TURNS, DONE = WorldwalkingGeometry.KEY_TURNED;
+    /** The hilt as a key: up and drawn back while the shards draw the lock, put home from behind the shoulder, and turned from the elbow. */
+    private static final Strokes KEYED = Strokes.from(off(blade(-60, 22, 0, 0, 0, 0), HANG))
+            .to(4, off(blade(10, 34, -10, 4, 0, 0), BACK_LOW), Ease.SNAP)
+            .to(IN - 2.5, off(blade(17, 30, -20, 6, 0, 0), BACK_LOW), Ease.SMOOTH)
+            .to(IN, off(blade(3, 2, -12, 8, 0, 0), BACK), Ease.DRIVE)
+            .to(TURNS, off(blade(1, -1, -15, 8, 0, 0), BACK), Ease.SMOOTH)
+            .to(DONE, off(blade(-1, -3, 86, 6, 0, 0), BACK_LOW), Ease.DRIVE);
+    private static final Shape KEY_TURNED = KEYED.at(DONE);
+    /** The door comes to them: the arm follows it back, and lets it go. */
+    private static final Strokes PULLED = Strokes.from(KEY_TURNED)
+            .to(4, off(blade(-20, 6, 96, -20, 0, 0), WIDE), Ease.SNAP)
+            .to(6, off(blade(-24, 10, 92, -22, 0, 0), WIDE), Ease.SMOOTH)
+            .to(WorldwalkingGeometry.KEY_PULLS, off(blade(-60, 22, 0, 0, 0, 0), HANG), Ease.SMOOTH);
+
     /** The arms and the blade of a gesture that carries it ({@link #sword}). */
     public static Shape shape(ArmPose pose, float age) {
         return switch (pose) {
@@ -223,6 +241,9 @@ public final class WorldwalkingMotion {
             case WW_HEAVY -> HEAVY.at(age);
             case WW_REND -> ROUND.at(age);
             case WW_WORLDCUT -> DOOR.at(age);
+            case WW_KEY -> KEYED.at(age);
+            case WW_KEY_HELD -> new Shape(KEY_TURNED.arm(), KEY_TURNED.blade(), KEY_TURNED.tilt() + (float) Beats.wave(age, 9, 5), KEY_TURNED.in(), 0, 0, KEY_TURNED.offX(), KEY_TURNED.offY(), KEY_TURNED.offZ(), 0);
+            case WW_KEY_PULL -> PULLED.at(age);
             case WW_CHOOSE -> CHOOSING;
             case WW_GUARD -> TURNED_ASIDE.at(age);
             case WW_PLANT -> PLANTED.at(age);
@@ -294,6 +315,16 @@ public final class WorldwalkingMotion {
             .to(W, two(see(.03, -.26, .92, 0, 0, 0)), null)
             .to(W + 2, two(see(.03, -.42, .86, -46, 0, 0)), Ease.SNAP)
             .to(W + 14, two(see(.03, -.40, .86, -40, 0, 0)), Ease.SMOOTH);
+    private static final Views KEY_EYE = Views.from(see(.42, -.44, .76, 46, -6, 0))
+            .to(4, see(.33, -.2, .76, 30, -6, 0), Ease.SNAP)
+            .to(IN - 2.5, see(.36, -.17, .64, 24, -16, 0), Ease.SMOOTH)
+            .to(IN, see(.11, -.2, 1.02, 4, -10, 0), Ease.DRIVE)
+            .to(TURNS, see(.1, -.2, 1.03, 3, -13, 0), Ease.SMOOTH)
+            .to(DONE, see(.1, -.21, 1.03, 3, 86, 0), Ease.DRIVE);
+    private static final Views PULL_EYE = Views.from(see(.1, -.21, 1.03, 3, 86, 0))
+            .to(4, see(.4, -.28, .68, 16, 94, 0), Ease.SNAP)
+            .to(6, see(.42, -.3, .66, 20, 88, 0), Ease.SMOOTH)
+            .to(WorldwalkingGeometry.KEY_PULLS, see(.42, -.44, .76, 46, -6, 0), Ease.SMOOTH);
     private static final Eye CHOOSE_EYE = two(see(.20, -.34, .84, 84, 4, 0));
     private static final Views GUARD_EYE = Views.from(see(.40, -.30, .78, 20, 60, 0))
             .to(3, see(.40, -.22, .80, -70, 82, 0), Ease.SNAP);
@@ -326,6 +357,9 @@ public final class WorldwalkingMotion {
             case WW_HEAVY -> HEAVY_EYE.at(age);
             case WW_REND -> ROUND_EYE.at(age);
             case WW_WORLDCUT -> DOOR_EYE.at(age);
+            case WW_KEY -> KEY_EYE.at(age);
+            case WW_KEY_HELD -> see(.1, -.21 + Beats.wave(age, 9, .006), 1.03, 3, 86 + Beats.wave(age, 9, 5), 0);
+            case WW_KEY_PULL -> PULL_EYE.at(age);
             case WW_CHOOSE -> CHOOSE_EYE;
             case WW_GUARD -> GUARD_EYE.at(age);
             case WW_PLANT -> PLANT_EYE.at(age);
@@ -402,6 +436,18 @@ public final class WorldwalkingMotion {
             .to(W, BodyPose.torso(30, 4, 0).hips(0, 2.6).stand(2, 6, 2, -5.6).head(4, .2), Ease.DRIVE)
             .to(W + 2, BodyPose.torso(48, 5, 0).hips(0, 3).stand(2.6, 7, 2.6, -6.6).head(-8, .2), Ease.SNAP)
             .to(W + 14, BodyPose.torso(38, 4, 0).hips(0, 2.6).stand(2.4, 6.6, 2.4, -6.2).head(-10, .2), Ease.SMOOTH);
+    // The blade hand's hip leads, as for a thrust; the wrist's turn runs down into it; and the weight goes to the back foot to pull.
+    private static final Beats KEY_BODY = Beats.from(BodyPose.torso(3, 6, 0).stand(1.2, 2, 1.2, -2).head(2, .2).aim(1, 0))
+            .to(4, BodyPose.torso(-6, -26, 3).hips(.2, -1).stand(1.4, 2.8, 1.4, -3).head(-2, .1).aim(1, 0), Ease.SNAP)
+            .to(IN - 2.5F, BodyPose.torso(-9, -34, 5).hips(.4, -1.6).stand(1.4, 3.2, 1.4, -3.6).head(-3, .1).aim(1, 0), Ease.SMOOTH)
+            .to(IN, BodyPose.torso(14, 36, -5).hips(-.2, 2.2).stand(1.2, 6.4, 1.2, -5.4).head(3, .1).aim(1, 0), Ease.DRIVE)
+            .to(TURNS, BodyPose.torso(15, 38, -6).hips(-.2, 2.4).stand(1.2, 6.4, 1.2, -5.4).head(4, .1).aim(1, 0), Ease.SMOOTH)
+            .to(DONE, BodyPose.torso(9, 30, 14).hips(.8, 1.8).stand(1.4, 6.2, 1.2, -5.2).head(1, .1).aim(1, 0), Ease.DRIVE);
+    private static final BodyPose KEY_LEANS = BodyPose.torso(13, 32, 14).hips(.8, 2.2).stand(1.4, 6.4, 1.2, -5.4).head(4, .1).aim(1, 0);
+    private static final Beats PULL_BODY = Beats.from(KEY_BODY.at(DONE))
+            .to(4, BodyPose.torso(-14, -24, 8).hips(.6, -2).stand(1.8, 3.4, 1.8, -5).head(-4, .1).aim(1, 0), Ease.SNAP)
+            .to(6, BodyPose.torso(-12, -22, 7).hips(.6, -1.8).stand(1.8, 3.2, 1.8, -4.8).head(-3, .1).aim(1, 0), Ease.SMOOTH)
+            .to(WorldwalkingGeometry.KEY_PULLS, BodyPose.torso(2, 4, 0).stand(1.2, 2, 1.2, -2).head(0, .2).aim(1, 0), Ease.SMOOTH);
     private static final BodyPose CHOOSE_HELD = BodyPose.torso(-3, 16, 1).hips(0, -.2).stand(1.2, -4, 1.4, 3).head(2, .1);
     private static final Beats GUARD_BODY = Beats.from(BodyPose.torso(8, 20, 2).stand(1.6, -3, 1.6, 3).head(4, .1))
             .to(3, BodyPose.torso(14, 34, 4).hips(0, -.6).stand(2.4, -5.6, 2.4, 5).head(8, .05), Ease.SNAP);
@@ -615,6 +661,9 @@ public final class WorldwalkingMotion {
             case WW_HEAVY -> HEAVY_BODY.at(age);
             case WW_REND -> ROUND_BODY.at(age);
             case WW_WORLDCUT -> DOOR_BODY.at(age);
+            case WW_KEY -> KEY_BODY.at(age);
+            case WW_KEY_HELD -> KEY_LEANS.sway(Beats.wave(age, 9, 1.4), Beats.wave(age, 13, 1.6), Beats.wave(age, 11, 1), 0, 0);
+            case WW_KEY_PULL -> PULL_BODY.at(age);
             case WW_CHOOSE -> CHOOSE_HELD.sway(Beats.wave(age, 30, 1), Beats.wave(age, 44, 1.2), 0, 0, 0);
             case WW_GUARD -> GUARD_BODY.at(age).sway(Beats.wave(age, 26, 1) * Beats.settled(age, 3), 0, 0, 0, 0);
             case WW_PLANT -> PLANT_BODY.at(age);

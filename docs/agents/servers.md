@@ -292,6 +292,7 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
 - **Being put somewhere holds it off too** (`mixin/PutSomewhereMixin`, December 2026): a scene, a command or a wall that moves a player a
   few blocks in one tick looked like a crash to its Impact trigger, which threw them off the spot 5 times in 32. Every
   `ServerGamePacketListenerImpl.teleport` of more than a block now calls `ownMove(player, PUT)`, so no scene has to ask.
+  Walking through a breach or the shop's door on the player's own client isn't a `teleport`, so `vibe/Passage.follow` asks itself.
 - **Checking it in production:** game tests can't load it (Sable is a physics engine), so the modpack check does it.
   When `RagdollLink.present()`, `uitest/ClientModsCheck.ragdollCheck` (after the menus) has the Pyrokinesis player
   dodge left, right and back, failing if Sable Player Ragdoll's `RagdollAPI.isRagdolled` turns true, then shoves them

@@ -37,7 +37,7 @@ public final class WorldwalkingPoses {
     private static Quaternionf look(PlayerModel<?> model, ArmPose pose) {
         return switch (pose) {
             case WW_THROW -> new Quaternionf().rotateY(model.head.yRot).rotateX(model.head.xRot);
-            case WW_WORLDCUT, WW_CHOOSE, WW_PLANT, WW_SWORD_OUT, WW_SWORD_BACK, WW_REND, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH -> new Quaternionf();
+            case WW_WORLDCUT, WW_CHOOSE, WW_PLANT, WW_SWORD_OUT, WW_SWORD_BACK, WW_REND, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH, WW_KEY, WW_KEY_HELD, WW_KEY_PULL -> new Quaternionf();
             default -> new Quaternionf().rotateX(model.head.xRot * PITCH);
         };
     }

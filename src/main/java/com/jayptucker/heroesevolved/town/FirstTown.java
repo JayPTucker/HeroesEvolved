@@ -221,6 +221,13 @@ public final class FirstTown {
     /** Unlocks the general store, once somebody is there to serve in it, or locks it again. */
     public static void openShop(ServerLevel world, boolean open) { Data d = Data.of(world); d.shopOpen = open; d.setDirty(); }
 
+    /** Everything the general store's building stands on and takes up, or null. */
+    public static @Nullable BoundingBox shop(ServerLevel world) {
+        TownPlan plan = plan(world);
+        TownPlan.Lot store = plan == null ? null : plan.lot(TownPlan.STORE);
+        return store == null ? null : Kept.box(plan, store);
+    }
+
     public static boolean arrived(ServerLevel world, UUID id) { return Data.of(world).arrived.contains(id); }
     static void arrive(ServerLevel world, UUID id) { Data d = Data.of(world); if (d.arrived.add(id)) d.setDirty(); }
 

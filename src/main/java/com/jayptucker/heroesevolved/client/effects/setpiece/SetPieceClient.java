@@ -248,6 +248,19 @@ public final class SetPieceClient {
         return false;
     }
 
+    /**
+     * Whether {@code a}, unbound, has been sent again in the same place since: for one that is told how old it is each time, so the
+     * new copy goes on from the old one's last frame and the two are never drawn over each other.
+     */
+    static boolean retold(Active a) {
+        boolean after = false;
+        for (Active o : ACTIVE) {
+            if (o == a) after = true;
+            else if (after && o.piece == a.piece && o.origin.equals(a.origin) && o.target.equals(a.target)) return true;
+        }
+        return false;
+    }
+
     /** {@code o}, a later piece of the right kind, takes {@code a}'s place: same body, or (unbound) same place. */
     private static boolean replaces(Active o, Active a) {
         return (o.piece != a.piece || o.age(0) >= 2)

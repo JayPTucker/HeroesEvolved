@@ -61,15 +61,25 @@ public final class WalkerData extends SavedData {
         /** Whether it has woken in them; and whether they have been told the other heartbeat is close. */
         public boolean woke, near;
         public static final long NEVER = -1, TAKEN = -2;
+        /** Whether they know what the hilt opens ({@link ShopDoor}). */
+        public boolean door;
+        /** Where they last opened it from, and the way they faced as they did: where the shop's own door leads when they open it from inside. */
+        public @Nullable GlobalPos from;
+        public float fromYaw;
     }
 
     private final Map<UUID, Walker> walkers = new HashMap<>();
     private int next = 1;
     /** The console said who carries the shards (or that nobody does): nobody claims them by having had Space-Time. */
     private boolean chosen;
+    /** Which of Hiro's hilts is the one there is ({@link Hilt}): one more each time Peter hands it back. */
+    private int hilt;
 
     public boolean chosen() { return chosen; }
     void chosen(boolean now) { chosen = now; setDirty(); }
+
+    int hilt() { return hilt; }
+    void hilt(int now) { hilt = now; setDirty(); }
 
     public static WalkerData get(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(WalkerData::new, WalkerData::load), NAME); }
 
@@ -105,6 +115,7 @@ public final class WalkerData extends SavedData {
         WalkerData data = new WalkerData();
         data.next = Math.max(1, tag.getInt("next"));
         data.chosen = tag.getBoolean("chosen");
+        data.hilt = tag.getInt("hilt");
         for (Tag raw : tag.getList("walkers", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) raw;
             if (!c.hasUUID("id")) continue;
@@ -137,6 +148,10 @@ public final class WalkerData extends SavedData {
             if (home != null && bed != null) w.home = GlobalPos.of(home, bed);
             w.given = c.contains("given") ? c.getLong("given") : Walker.NEVER;
             w.woke = c.getBoolean("woke"); w.near = c.getBoolean("near");
+            w.door = c.getBoolean("door"); w.fromYaw = c.getFloat("from_yaw");
+            ResourceKey<Level> from = level(c.getString("from_level"));
+            BlockPos stood = NbtUtils.readBlockPos(c, "from").orElse(null);
+            if (from != null && stood != null) w.from = GlobalPos.of(from, stood);
         }
         return data;
     }
@@ -145,6 +160,7 @@ public final class WalkerData extends SavedData {
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("next", next);
         tag.putBoolean("chosen", chosen);
+        tag.putInt("hilt", hilt);
         ListTag list = new ListTag();
         walkers.forEach((id, w) -> {
             CompoundTag c = new CompoundTag();
@@ -168,6 +184,8 @@ public final class WalkerData extends SavedData {
             c.putString("last", w.last); c.putLong("unbroken", w.unbroken);
             if (w.home != null) { c.putString("home_level", w.home.dimension().location().toString()); c.put("home", NbtUtils.writeBlockPos(w.home.pos())); }
             c.putLong("given", w.given); c.putBoolean("woke", w.woke); c.putBoolean("near", w.near);
+            c.putBoolean("door", w.door); c.putFloat("from_yaw", w.fromYaw);
+            if (w.from != null) { c.putString("from_level", w.from.dimension().location().toString()); c.put("from", NbtUtils.writeBlockPos(w.from.pos())); }
             list.add(c);
         });
         tag.put("walkers", list);

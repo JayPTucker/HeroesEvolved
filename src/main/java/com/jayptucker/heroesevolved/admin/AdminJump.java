@@ -190,7 +190,7 @@ public final class AdminJump {
             if (!awake(lead)) out.add(asleep(lead) != null ? "Their sleeping power wakes, without its scene." : "Whoever has no power is given one" + (holder(line) ? ", Space-Time first if nobody has it." : " nobody else has."));
             if (sworded(line)) {
                 List<ServerPlayer> here = server.getPlayerList().getPlayers();
-                boolean has = here.stream().anyMatch(q -> TimeCrack.carries(q) || q.getInventory().contains(new ItemStack(ModItems.HIRO_SWORD_SHARDS.get())));
+                boolean has = here.stream().anyMatch(q -> TimeCrack.carries(q) || q.getInventory().contains(com.jayptucker.heroesevolved.worldwalking.Hilt::is));
                 boolean found = !Relics.available(server, Relics.Relic.HIRO_SWORD);
                 if (!has && !found) out.add("Whoever has Space-Time gets Hiro's sword.");
                 if (!has && found && line.number() >= 12) out.add("Hiro's sword has been found in this world, and nobody here carries it, so it can't break in the last cut: another sword does, or none.");
