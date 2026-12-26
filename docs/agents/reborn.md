@@ -353,6 +353,24 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 - **`PAGES` is in the order they come up, `NAMES` in the order of the nine.** The first cut mixed the two, and Little Mae stood behind Dorrie's page.
 - **Faces in the dark at noon.** The game lights people from north and south, so in a street that runs east and west everybody's face is grey. `MomentFilm.Reel.light` gives a film its own two lights for whoever is in it.
 
+## Chapter Two: the third mast
+
+| What | Where |
+| --- | --- |
+| The second page, which mast is next, what Peter and Claire say on the radio | `reborn/SecondPage` |
+| Both films and the fight between them, on the server | `reborn/ThirdMast`; beats, lines and places in `KiteGeometry` |
+| The fight | `guynorman/GuyKite`: the head of a `GuyFight`, as `GuyErrand` is for the night in town |
+| The lens, and the Guynorman in the films | `client/reborn/KiteFilm` |
+| The light as a string, and as an arc over the hills | `setpiece/KiteArt`; where the arcs come down is `TurningPayload.meet` |
+| Tests | `guynorman/GuyKiteGameTests`, `reborn/ChapterTwoGameTests.theSecondPageSendsThemToTheMasts` |
+
+- **`MASTS` waits for the third mast, `KITE` for him to let go, `FOLLOWS` is how it stands.** `Masts.turn` asks `ThirdMast.turned` first, so nobody's radio line lands in the film. From `MASTS` on the ring in Noonday's
+  yard refuses (`Turning.call`): crouching in it would turn the flare behind the story's back.
+- **The light is drawn from him, not beside him.** `KiteArt` asks for the bones of his hands every frame, in the fight from what he does (`GuyAct.WINDS`, already synced) and in a film from `KiteFilm.shows`, so
+  the string is in his fingers whatever the pose does. `NoonArt.mast` leaves the mast out that `KiteArt.has`.
+- **A thing seen past what is drawn of the world is brought in along its bearing** and drawn as much smaller (`KiteArt.near`): the arcs end a thousand blocks off, and nothing past the far plane is drawn.
+- **A lens on the end of something that is pulled** goes by the same steps the pull is drawn by (`KiteArt.wound`), or it slides while the hands work.
+
 ## Rules for its words
 
 - A beat's `lead` is one instruction and at most 260 characters: it goes beside what the Journal says of a missing power, and

@@ -365,6 +365,9 @@ public final class OldPeter {
                 then.say("That's what Noah used to say, and it was never good. ...All right. I'm not going anywhere.");
                 menu(then, p, him, "Do you need anything? For whatever it is?", new HashSet<>());
             }));
+            case COUNTED -> SecondPage.says(s, p, him, then -> menu(then, leads(p, him), him, "What do you need for it?", new HashSet<>()));
+            case MASTS, KITE -> menu(s, p, him, him.isPassenger() ? "Sit down. You can see the lights from here." : "How many's that now? ...Don't tell me. I can count them from the step.", new HashSet<>());
+            case FOLLOWS -> menu(s, p, him, "I've had the kettle on. I keep putting it on. Is everybody in one piece?", new HashSet<>());
             default -> menu(s, p, him, him.isPassenger() ? "Sit down. I'm not looking for anything. It's just a nice bench. I'd never noticed." : "Morning! Or whatever it is. What do you need? ...Don't mind me. I can't stop smiling. My face hurts.", new HashSet<>());
         }
     }
@@ -408,7 +411,7 @@ public final class OldPeter {
             then.say("Whatever he wanted a drop of my blood for. I said no. I've been asked for it before, by better liars.");
             then.say("But he wrote down that he knows what to do about the sun. And he's not here to ask. So when he comes home, we ask him.");
         });
-        if (Reborn.from(server, Beat.HOME)) guynorman(server, options, asked, back);
+        if (Reborn.from(server, Beat.HOME)) guynorman(server, leads(p, him), options, asked, back);
         else if (Reborn.from(server, Beat.AFTER)) topic(options, asked, back, "Where did Guynorman go?", then ->
                 then.say("Out past the mill, the last anybody saw. He took a lamp, and he didn't take a coat. He'll walk till the oil runs out. Then he'll come back for more oil."));
         else topic(options, asked, back, "What's wrong with Guynorman?", then -> {
@@ -429,7 +432,7 @@ public final class OldPeter {
         s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
     }
     /** How things stand up at the lab, once Guynorman has come home to it. */
-    private static void guynorman(MinecraftServer server, List<Dialogue.Option> options, Set<String> asked, Consumer<Dialogue.Script> back) {
+    private static void guynorman(MinecraftServer server, ServerPlayer leads, List<Dialogue.Option> options, Set<String> asked, Consumer<Dialogue.Script> back) {
         switch (Reborn.beat(server)) {
             case HOME -> topic(options, asked, back, "Guynorman's back?", then -> {
                 then.say("He came in for candles this morning. He's laying the table for her.");
@@ -479,6 +482,27 @@ public final class OldPeter {
                 topic(options, asked, back, "Why did you pin his up?", then -> {
                     then.say("Because he's not home yet. That's all the wall's for.");
                     then.say("I know what he did. I'll have it out with him, once he's sat down. But you count everybody. You don't get to leave one off because you're angry with them.");
+                });
+            }
+            case MASTS -> {
+                topic(options, asked, back, "Which mast is next?", then -> SecondPage.next(then, leads, false));
+                topic(options, asked, back, "Is he still out there?", then -> {
+                    then.say("The baker saw somebody very tall by the mill, looking up. He said good evening. He got a good evening back.");
+                    then.say("So he's been looking up. Same as I did. ...I wish he'd look at his feet.");
+                });
+            }
+            case KITE -> topic(options, asked, back, "What does he want with the light?", then -> {
+                then.say("She had a kite. Red one, with a tail. He made it out of a tablecloth. He used to stand in the wheat and shout at her to give it more string.");
+                then.say("So don't be rough with him. Get it off him. But don't be rough.");
+            });
+            case FOLLOWS -> {
+                topic(options, asked, back, "Where do the lights go?", then -> {
+                    then.say("The big mirror. On top of the tower, at Noonday. It's the last line on the shopping list. I thought it said marrow.");
+                    then.say("They're holding, by the way. All three. If you put your hand flat on the counter you can feel it. Like a train a long way off.");
+                });
+                topic(options, asked, back, "He's gone to Noonday, hasn't he?", then -> {
+                    then.say("On foot. He never could abide a cart.");
+                    then.say("He thinks she's on the other end. And she is, that's the thing. That's what I can't get past. He's walked the right way.");
                 });
             }
             default -> topic(options, asked, back, "Where do you think he is?", then ->

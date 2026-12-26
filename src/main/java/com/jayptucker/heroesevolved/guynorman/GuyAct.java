@@ -61,7 +61,14 @@ public enum GuyAct {
     /** It is six o'clock: the arm hangs over whoever it was meant for, and he puts it down beside them. */
     SIX(0, 0, null),
     /** He holds a door he broke to its frame, and knocks on it twice. */
-    MENDS(0, 0, null);
+    MENDS(0, 0, null),
+    // ---- the third mast (reborn/ThirdMast): he has come for the light.
+    /** He has the light in his hand like the string of a kite, and winds it in. */
+    WINDS(GuyGeometry.TAKES, 0, null),
+    /** He has all of it, and nobody is on the end; and then he sees who is standing there. */
+    NOBODY(0, 0, null),
+    /** It has gone out between his fingers, and he looks where it goes. */
+    WATCHES(0, 0, null);
 
     /** When its blow lands (or it begins), and how long all of it takes, before a fight's own pace. */
     public final int lands, length;
@@ -73,7 +80,7 @@ public enum GuyAct {
     /** Whether it is his to choose; the rest happens to him. */
     public boolean his() { return ordinal() >= SLAM.ordinal() && ordinal() <= HAUL.ordinal(); }
     /** Whether he is open while it lasts. */
-    public boolean open() { return this == WEDGED || this == BROKEN || this == DROPPED || this == SHOCKED || this == FROZEN || this == SPENT || this == DARK || this == SPLIT; }
+    public boolean open() { return this == WEDGED || this == BROKEN || this == DROPPED || this == SHOCKED || this == FROZEN || this == SPENT || this == DARK || this == SPLIT || this == WINDS; }
     /** The one whose blade is broken while it does this loses its hold on everything it had up. */
     public boolean held() { return this == YARD || this == RODS || this == COLD || this == STILL; }
 

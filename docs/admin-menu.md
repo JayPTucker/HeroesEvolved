@@ -168,11 +168,20 @@ away** and **Let anyone past without the team**.
 | 9 | The Director, at Noonday's gate | |
 | 10 | Noonday's locked room | Under Noonday |
 | 11 | The run | The door that shuts from the inside |
-| | **Chapter Two** (waiting) | |
-| 12 | The three masts | |
-| 13 | Stopping the flare | |
+| | **Chapter Two, "Truth and Consequences"** | |
+| 12 | Peter's lamp and the crash site | |
+| 13 | Claire and Peter | The bell |
+| 14 | Supper at Guynorman's | "Get out of my house!" |
+| 15 | Three quiet nights | |
+| 16 | Under his kitchen | |
+| 17 | He comes to town | "Is she in?"; "She'll be home." |
+| 18 | The lighthouse with no sea | It's morning |
+| 19 | The nine come home | The nine of them |
+| 20 | The three masts | |
+| 21 | He comes for the light | "Come down, love."; "You're over there." |
+| 22 | Stopping the flare | |
 
-A world whose players had landed before the first town was added has no Chapter One, and lines 1 to 11 stay ○ there. In such a world the Director is met on line 13.
+A world whose players had landed before the first town was added has no Chapter One, and lines 1 to 11 stay ○ there. In such a world the Director is met on line 22.
 What the buttons on those lines do. (One that takes somebody where nobody has been yet has the land there made first, up to a minute in a new
 world: the answer says so, everyone plays on, and they go by themselves once it is there.)
 

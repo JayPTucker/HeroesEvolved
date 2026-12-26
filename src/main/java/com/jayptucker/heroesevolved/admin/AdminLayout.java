@@ -288,10 +288,15 @@ public final class AdminLayout {
                             begins("At its door", "They are at the end of the jetty, by day, and whoever has Sunborn is under the floor."),
                             stop("keeper", "Its keeper", "The three rooms are won, and all of them are in the hall. He is at the top of the stairs.")),
                     line("counted", 19, "The nine come home", "They have walked back to town, and Peter counts them in outside his shop.", List.of(film(Cutscene.COUNTED)), just("counted", "", "", RebornAdmin.ROW, 30)).at(
-                            begins("At Peter's door", "They are outside Peter's shop on that morning, where it begins.")),
-                    line("masts", 20, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
-                            begins("A mast", "They stand at the nearest relay mast, and Guynorman has his plan.")),
-                    line("flare", 21, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
+                            begins("At Peter's door", "They are outside Peter's shop on that morning, where it begins."),
+                            stop("page", "The second page", "The nine are home, and Peter has the back of Guynorman's drawing on his counter.")),
+                    line("masts", 20, "The three masts", "Guynorman's second page, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
+                            begins("A mast", "They stand at the nearest relay mast, and know what it is for.")),
+                    line("kite", 21, "He comes for the light", "The third light goes up, and Guynorman winds it in: he thinks Lily is on the end of it. He is made to let go three times.", List.of(film(Cutscene.KITE), film(Cutscene.GOES)),
+                            just("kite", "", "", RebornAdmin.ROW, 31)).at(
+                            begins("The third light", "They are at the foot of the third mast, by day, and its light goes up."),
+                            stop("grip", "He has hold of it", "The same place, past the film: he is there, and it is a fight.")),
+                    line("flare", 22, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
                             begins("The Director first", "At Noonday, by day, with the masts turned: the dome goes up, and the Director fights them."),
                             stop("push", "The push", "At Noonday, by day, past the Director: the flare is turned aside.")))));
 

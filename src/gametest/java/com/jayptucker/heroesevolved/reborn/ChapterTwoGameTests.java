@@ -11,6 +11,9 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.turning.Masts;
+import com.jayptucker.heroesevolved.turning.Turning;
+import com.jayptucker.heroesevolved.turning.TurningData;
 import com.jayptucker.heroesevolved.village.Days;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
@@ -166,6 +169,44 @@ public final class ChapterTwoGameTests {
             her.discard();
             him.discard();
         } finally { EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
+    /** The second page: he reads it out and the masts can be turned; the third of them is Guynorman's, and then all of their lights go one way. */
+    @GameTest(template = "rewind_empty", batch = "reborn.two.masts", timeoutTicks = 200)
+    public static void theSecondPageSendsThemToTheMasts(GameTestHelper h) {
+        TurningData turning = TurningData.get(h.getLevel().getServer());
+        turning.clear();
+        try (BeamGameTests.Told s = new BeamGameTests.Told(h, true)) {
+            StoryActorEntity him = StoryActorEntity.spawn(h.getLevel(), Role.PETER_OLD, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 3))), 0, "reborn_test");
+            s.data.beat = Beat.COUNTED;
+            Dialogue.Script page = new Dialogue.Script();
+            SecondPage.says(page, s.left, him, then -> {});
+            List<String> all = new ArrayList<>(DialogueTestSupport.lines(page));
+            h.assertTrue(all.size() >= 9 && all.stream().anyMatch(l -> l.contains("masts first")), "He reads it out: " + all);
+            all.forEach(l -> said(h, l));
+            if (Reborn.at(s.server, Beat.COUNTED)) SecondPage.begin(s.server);
+            h.assertTrue(Reborn.at(s.server, Beat.MASTS) && turning.plan, "and they know what the masts are for: " + Reborn.beat(s.server));
+            for (int i = 0; i < Masts.NEEDED; i++) {
+                h.assertTrue(!ThirdMast.turned(s.server) && Turning.lead(s.server, s.left).contains("second page"), "Not before there are three: " + i + ", " + Turning.lead(s.server, s.left));
+                turning.masts.add(new BlockPos(i * 900, 80, 0));
+            }
+            h.assertTrue(ThirdMast.turned(s.server) && Reborn.at(s.server, Beat.KITE) && !ThirdMast.turned(s.server), "The third is his: " + Reborn.beat(s.server));
+            h.assertTrue(ThirdMast.meet(s.server).equals(BlockPos.ZERO) && Turning.lead(s.server, s.left).contains("let go"), "He has it: " + Turning.lead(s.server, s.left));
+            RebornAdmin.to(s.server, Beat.MASTS);
+            h.assertTrue(Reborn.at(s.server, Beat.MASTS) && turning.masts.size() == Masts.NEEDED - 1, "Taken back, one of them listens again: " + turning.masts.size());
+            RebornAdmin.to(s.server, Beat.FOLLOWS);
+            h.assertTrue(Turning.lead(s.server, s.left).contains("Noonday"), "They all go one way: " + Turning.lead(s.server, s.left));
+            for (Beat beat : List.of(Beat.MASTS, Beat.KITE, Beat.FOLLOWS)) {
+                s.data.beat = beat;
+                StoryActorEntity her = StoryActorEntity.spawn(h.getLevel(), Role.CLAIRE_FALLEN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))), 0, "reborn_test");
+                List<String> words = new ArrayList<>(DialogueTestSupport.lines(ClaireBack.script(s.left, her)));
+                words.forEach(l -> said(h, l));
+                h.assertTrue(!words.isEmpty(), "She has something to say at " + beat);
+                her.discard();
+            }
+            him.discard();
+        } finally { turning.clear(); EndBattleGameTests.clean(h); }
         h.succeed();
     }
 

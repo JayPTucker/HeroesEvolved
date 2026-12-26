@@ -30,7 +30,7 @@ public final class GuyMotion {
     public record Show(GuyAct act, double age, double size, double was, int part, int gone, @Nullable GuyBlade broke, @Nullable Vec3 aim, double walked, double pace, double clock) {}
 
     /** Where his fist comes down in {@link GuyAct#SLAM} if nobody says, in his own pixels. */
-    static final Vec3 SLAM_AT = new Vec3(-14, 0, 68);
+    public static final Vec3 SLAM_AT = new Vec3(-14, 0, 68);
 
     /** Standing, the arm on its knuckles. */
     static GuyPose rest(double f) { return GuyPose.rest().size(f).hand(-34, 23 * f, 34); }
@@ -68,6 +68,9 @@ public final class GuyMotion {
             case HEARS -> hears(f).pose(t);
             case SIX -> six(f).pose(t);
             case MENDS -> mends(f).pose(t);
+            case WINDS -> winds(t, f);
+            case NOBODY -> nobody(f).pose(t);
+            case WATCHES -> watches(f).pose(t);
         };
         light(p, s, t);
         if (s.part == 3 && s.act != GuyAct.DOWN) carried(p, s.clock, s.act == GuyAct.HAUL ? .3 : 1);
@@ -383,5 +386,55 @@ public final class GuyMotion {
             .at(STANDS_IT, p -> p.hand(-6, 32 * f, 60)).at(LEAVES_IT, p -> p.hand(-40, 30 * f, 14).curl(0).grip(-.4, 0, 0).chest(.6, 0, .1))
             .at(TWICE[0] - 4, p -> { raised(p, f); p.glow(.3); }).at(TWICE[0], HIT, GuyMotion::knocks).at(TWICE[0] + 5, p -> raised(p, f)).at(TWICE[1], HIT, GuyMotion::knocks).at(TWICE[1] + 5, p -> raised(p, f))
             .holds(110).at(134, p -> { stands(p, f); p.glow(.3).armL(-1.05, -.05, .1).handL(-1, 0, -.62); });
+    }
+
+    // ---------------------------------------------------------------- the third mast
+
+    /** One pull of the light: down with it in the big hand, and up for more of it while his own holds on. */
+    public static final int PULL = 26, PULLED = 14;
+    /** When, in {@link GuyAct#NOBODY}, he looks up from his empty hand, sees them, sees the arm go up by itself, and it comes down; and when, in {@link GuyAct#WATCHES}, he has found where the light goes and looks at her scarf. */
+    public static final int LOOKS_UP = 58, SEES_THEM = 96, SEES_IT = 168, FALLS = 214, FOUND = 96, HERS = 150;
+
+    /** Up as far as he goes, his face after it. */
+    private static void reaches(GuyPose p, double f) {
+        p.twist(-.12).waist(.02, 0, 0).chest(.04, -.1, -.08).head(-1.05, -.25, .12).lift(1).hand(-22, 108 * Math.min(1.12, f), 24).grip(-.4, 0, 0).curl(.75).pole(-.95, -.1, -.5)
+            .armL(-1.95, -.55, -.05).handL(-1.05, 0, -.2).footL(9, 0, -3).footR(-11, 0, 8).scarf(.1, 0).glow(1.25);
+    }
+    /** And down with it to his own hand, all of him going back with the pull. */
+    private static void hauled(GuyPose p, double f) {
+        p.twist(.1).waist(.2, 0, 0).chest(.3, .1, .06).head(-1.15, -.05, .16).lift(-3).hand(-13, 62 * f, 40).grip(-.7, 0, 0).curl(.95).pole(-.9, .3, -.5)
+            .armL(-1.6, -.5, -.05).handL(-1.35, 0, -.2).footL(9, 0, -7).scarf(-.25, .1);
+    }
+    /** Hand over hand, as you would for a child who has let out too much of it. */
+    private static GuyPose winds(double t, double f) {
+        if (t < GuyGeometry.TAKES) return GuyKeys.from(rest(f)).holds(0).at(GuyGeometry.TAKES, p -> reaches(p, f)).pose(t);
+        return GuyKeys.from(rest(f)).at(0, p -> reaches(p, f)).at(PULLED, p -> hauled(p, f)).at(PULLED + 3, p -> p.curl(-.1).armL(-1.85, -.55, -.05)).at(PULL - 2, p -> { reaches(p, f); p.curl(0); }).at(PULL, p -> p.curl(.75))
+            .pose((t - GuyGeometry.TAKES) % PULL);
+    }
+
+    /** The end of it lies in his palm. He turns it over; he looks up where it came from. Then there are people there: and behind his shoulder the arm goes up by itself. */
+    private static GuyKeys nobody(double f) {
+        double high = Math.min(1.12, f);
+        return GuyKeys.from(rest(f)).at(0, p -> hauled(p, f))
+            .at(16, p -> p.twist(0).waist(.26, 0, 0).chest(.36, 0, .04).head(-.5, -.3, .1).hand(-15, 58 * f, 48).grip(-1.3, 3, 0).curl(-.15).armL(-1.35, -.35, 0).handL(-1.1, 0, -.4).lift(-1).scarf(0, 0).glow(.9)).holds(30)
+            .at(40, p -> p.head(-.48, -.3, .42)).holds(LOOKS_UP)
+            .at(LOOKS_UP + 14, p -> p.head(-1.4, -.2, .1).waist(.14, 0, 0).chest(.16, 0, 0).hand(-18, 52 * f, 46)).holds(SEES_THEM)
+            // his own face, and his own hand, as you would stop somebody stepping off a kerb
+            .at(SEES_THEM + 10, OUT, p -> p.head(-.52, .1, .04).waist(.24, 0, 0).chest(.3, 0, 0).hand(-34, 30 * f, 28).grip(0, 0, 0).curl(.2).armL(-1.75, -.2, .05).handL(-.35, 0, 0).glow(1))
+            .at(SEES_THEM + 50, p -> p.hand(-40, 66 * f, 6).curl(.8).pole(-.95, .1, -.5).glow(1.3))
+            .at(SEES_IT - 8, p -> p.hand(-34, 104 * high, -6).curl(1).pole(-.95, -.1, -.5).glow(1.5))
+            // he sees it, and gets hold of nothing
+            .at(SEES_IT + 4, OUT, p -> p.head(-.75, -.95, .15).chest(.1, -.25, -.1).waist(.05, 0, 0).armL(-2.2, -1.15, .1).handL(-.7, 0, 0))
+            .at(FALLS - 4, p -> p.hand(-32, 108 * high, -12))
+            .at(FALLS, HIT, p -> p.hand(SLAM_AT.x, SLAM_AT.y + 15 * f, SLAM_AT.z).chest(.86, .1, .06).waist(.62, 0, 0).head(-1.05, -.1, .2).lift(-3).pole(-.75, .75, -.4).armL(-1.2, -.2, .1).scarf(.7, 0));
+    }
+
+    /** It goes up through his fingers; his hand stays where it was; and once he has seen where it comes down he looks at her scarf, on his wrist. */
+    private static GuyKeys watches(double f) {
+        double high = Math.min(1.12, f);
+        return GuyKeys.from(rest(f)).at(0, p -> hauled(p, f)).at(7, OUT, p -> { reaches(p, f); p.hand(-26, 112 * high, 14).curl(-.45).head(-1.35, -.15, .1).armL(-2.1, -.4, 0); }).holds(24)
+            .at(62, p -> p.twist(0).hand(-34, 58 * f, 40).grip(-.5, 0, 0).curl(-.1).pole(-.9, .2, -.5).head(-1.3, 0, .05).waist(.12, 0, 0).chest(.14, 0, 0).armL(-1.05, -.05, .1).handL(-1, 0, -.62).glow(.7))
+            .at(FOUND, p -> { stands(p, f); p.head(-.86, 0, .08).glow(.55); }).holds(HERS - 14)
+            .at(HERS, p -> p.head(-.22, .7, .22).handL(-1.8, 0, -.7).armL(-1.15, -.05, .1).chest(.4, 0, .04)).holds(HERS + 34).at(HERS + 50, p -> { stands(p, f); p.head(-.8, 0, .06).armL(-1.05, -.05, .1).handL(-1, 0, -.62).glow(.6); });
     }
 }
