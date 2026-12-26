@@ -180,7 +180,10 @@ public final class NightsFilm {
                 .at(14, cast(GuyAct.SLAM, WALKER)).at(30, run(WALKER, 7, 61, .3)).at(96, cast(GuyAct.SWEEP, REDSHIFT)).at(121, jump(REDSHIFT)).at(124, jump(WALKER)).at(176, jump(REDSHIFT)).at(178, jump(WALKER))
                 .lens(0, 90, -13, up + 5.4, 45, 5, up + 1, 55, -12, up + 5, 44, 5, up + 1.4, 55).lens(90, 190, 12.6, up + 3, 47.4, 1.5, up + 1.2, 55, 12.2, up + 3.2, 47.2, 1.5, up + 1.4, 55);
         // Her door.
-        scene("holds", LastNightGeometry.Holds.END + 12).at(0, you(true)).at(1, () -> to(LastNight.Part.HOLDS)).at(4, () -> to(LastNight.Part.HOLDS)).at(7, () -> to(LastNight.Part.HOLDS)).lens(0, 10, -13, up + 5.4, 45, 5, up + 1, 55, -13, up + 5.4, 45, 5, up + 1, 55);
+        Scene holds = scene("holds", LastNightGeometry.Holds.END + (ONLY.equals("holds") ? 90 : 12)).at(0, you(true)).at(1, () -> to(LastNight.Part.HOLDS)).at(4, () -> to(LastNight.Part.HOLDS)).at(7, () -> to(LastNight.Part.HOLDS)).lens(0, 10, -13, up + 5.4, 45, 5, up + 1, 55, -13, up + 5.4, 45, 5, up + 1, 55);
+        // (Filmed without what comes before it, a scene takes the story there by itself, a step at a time.)
+        if (!SCENES.isEmpty() && !SCENES.getFirst().name.equals("pulls")) SCENES.getFirst().at(0, () -> LastNight.to(level.getServer(), Beat.NOON));
+        if (ONLY.equals("holds")) for (int t = 10; t < 80; t += 3) holds.at(t, () -> { if (LastNight.part() != LastNight.Part.HOLDS) to(LastNight.Part.HOLDS); });
     }
 
     // ------------------------------------------------------------------

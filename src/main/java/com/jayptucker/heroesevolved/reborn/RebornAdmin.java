@@ -36,7 +36,7 @@ import java.util.UUID;
 public final class RebornAdmin {
     public static final String ROW = "reborn";
     /** What each button is called in chat, by its number; no two alike, or the second takes the first's place. */
-    static final String[] WORDS = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "visits", "lighthouse", "masts", "last", null};
+    static final String[] WORDS = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "visits", "lighthouse", "masts", "last", null, "mends"};
     public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
             "Stop waiting for whoever is away", "Switch the story off or on",
             "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
@@ -48,7 +48,8 @@ public final class RebornAdmin {
             "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over",
             "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six",
             "Sunborn is taken, or they are up; then the nine are counted in", "The page is read, the masts are turned, or he lets go",
-            "Peter sends them, or the last night goes one step on", "Wear selected out for two days, or they are rested at once"};
+            "Peter sends them, or the last night goes one step on", "Wear selected out for two days, or they are rested at once",
+            "Supper in the barn is over"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22, WORN = 33;
     static final int ANYONE = 16;
@@ -156,6 +157,7 @@ public final class RebornAdmin {
             case 30 -> Reborn.at(server, Beat.TAKEN) ? Undercroft.skip(server) : CountedIn.skip(server);
             case 31 -> ThirdMast.skip(server);
             case 32 -> LastNight.skip(server);
+            case 34 -> Mending.skip(server);
             case WORN -> {
                 if (p == null) yield "Select a player.";
                 Worn.out(p, Worn.out(p) ? 0 : Worn.LASTS);
@@ -191,6 +193,7 @@ public final class RebornAdmin {
         CountedIn.stop();
         ThirdMast.stop();
         LastNight.stop();
+        Mending.stop();
         Undercroft.to(server, beat);
         ClaireBack.stop();
         Hammering.stop(server, beat);
@@ -220,6 +223,7 @@ public final class RebornAdmin {
             // What the girders did to the street goes with it, on and back.
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));
             if (beat.before(Beat.TRACKER)) TrackerScene.undo(world);
+            if (beat.before(Beat.WORN)) Bedside.undo(world);
         }
         // So does the count of days since: as many as there would have been.
         if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }

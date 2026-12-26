@@ -124,7 +124,7 @@ final class NightHunt {
     }
 
     /** Whoever is worn out ({@link Worn}) is who they go for, if they can see them, until somebody else gives them a reason not to. */
-    private void weakest(EndbornEntity e, List<ServerPlayer> standing) {
+    static void weakest(EndbornEntity e, List<ServerPlayer> standing) {
         if (e.getTarget() instanceof ServerPlayer p && Worn.out(p) || e.getLastHurtByMob() instanceof ServerPlayer && e.tickCount - e.getLastHurtByMobTimestamp() < 120) return;
         standing.stream().filter(p -> Worn.out(p) && Nights.fair(p) && Nights.open(p) && e.distanceToSqr(p) < FAR * FAR && e.getSensing().hasLineOfSight(p))
                 .min(java.util.Comparator.comparingDouble(e::distanceToSqr)).ifPresent(e::setTarget);

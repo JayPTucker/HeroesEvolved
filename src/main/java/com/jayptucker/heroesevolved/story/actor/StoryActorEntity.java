@@ -160,7 +160,12 @@ public final class StoryActorEntity extends PathfinderMob {
          * his own head (endgame/PartingGeometry). BUFFETED is up off the knee into what is coming off him, a forearm over the eyes, and thrown
          * back by each wave of it; GASPS is both hands over the mouth at what he has turned into, and nearly a word (endgame/GripGeometry).
          */
-        AGHAST, BUFFETED, GASPS
+        AGHAST, BUFFETED, GASPS,
+        /**
+         * Supper in Peter's barn (reborn/Mending): FLOOR is sat on it, hands in the lap; TENDS the same with both of them out before
+         * her on something; BETWEEN has an arm out to somebody on either side; CURLED is asleep in an armchair with the head gone to one side.
+         */
+        FLOOR, TENDS, BETWEEN, CURLED
     }
 
     private Vec3 walkTarget;

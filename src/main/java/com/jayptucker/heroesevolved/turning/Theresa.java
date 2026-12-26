@@ -5,6 +5,9 @@ import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Bedside;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
@@ -44,6 +47,8 @@ public final class Theresa {
 
     private static @Nullable StoryActorEntity her;
     private static @Nullable BlockPos stands;
+    /** She sits with him in Peter's barn, for good ({@code reborn/Bedside}). */
+    private static boolean beside;
 
     private Theresa() {}
 
@@ -54,10 +59,12 @@ public final class Theresa {
         MinecraftServer server = event.getServer();
         StoryActorEntity who = actor();
         Dialogue.Talk talk = who == null ? null : Dialogue.with(who);
-        if (talk != null) who.face(talk.player.position());
+        if (talk != null && !beside) who.face(talk.player.position());
         if (server.getTickCount() % 20 != 11) return;
         ServerLevel world = NewWorld.world(server);
         if (world == null || world.players().isEmpty()) { leave(); return; }
+        if (beside != (Bedside.site(world) != null)) { leave(); beside = !beside; }
+        if (beside) { her = Bedside.hers(world, actor()); return; }
         TurningData data = TurningData.get(server);
         if (data.hers == null) settle(world, data);
         if (data.hers == null) return;
@@ -101,7 +108,7 @@ public final class Theresa {
 
     private static void leave() { if (her != null) { her.discard(); her = null; } }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { her = null; stands = null; }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { her = null; stands = null; beside = false; }
 
     // ------------------------------------------------------------------
     // Talking to her
@@ -114,8 +121,8 @@ public final class Theresa {
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator() || Dialogue.of(p) != null) return;
         if (Dialogue.with(who) != null) { p.displayClientMessage(Component.literal("Theresa is talking to someone else."), true); return; }
-        who.pose(Pose.TALK);
-        Dialogue.start(p, who, who.speakerName(), VOICE, script(p), () -> { if (who.isAlive()) who.pose(Pose.IDLE); });
+        if (!beside) who.pose(Pose.TALK);
+        Dialogue.start(p, who, who.speakerName(), VOICE, script(p), () -> { if (who.isAlive() && !beside) who.pose(Pose.IDLE); });
     }
 
     private static Dialogue.Script script(ServerPlayer p) {
@@ -123,6 +130,7 @@ public final class Theresa {
         boolean first = data.metTheresa.add(p.getUUID());
         data.setDirty();
         Dialogue.Script s = new Dialogue.Script();
+        if (beside) { bedside(s, p, "Shh. ...No, it's all right. He'd sleep through a brass band. He slept through a wedding.", new java.util.HashSet<>()); return s; }
         if (FlareWatch.turned(p.server)) {
             s.say("It was you. He told his whole street, and then he wrote and told mine. You'll never pay for bread in this town.");
             return s;
@@ -131,6 +139,30 @@ public final class Theresa {
         if (first) s.say(met ? "You've come from the observatory. I can tell. You've got the look of somebody who's been told about clocks." : "I don't know your face. That's nice. I know all the others.");
         menu(s, p, data, first ? "I'm Theresa. What can I do for you?" : "You again. Go on, then.", new java.util.HashSet<>());
         return s;
+    }
+
+    /** By his bed. */
+    private static void bedside(Dialogue.Script s, ServerPlayer p, String prompt, java.util.Set<String> asked) {
+        List<Dialogue.Option> options = new ArrayList<>();
+        java.util.function.Consumer<Dialogue.Script> back = s2 -> bedside(s2, p, "What else?", asked);
+        if (Reborn.at(p.server, Beat.WORN)) topic(options, back, asked, "Is there supper?", then ->
+                then.say("There is. In here, when it gets dark, so he isn't on his own for it. All of you, mind. I'm not doing it twice."));
+        topic(options, back, asked, "What do you talk to him about?", then -> {
+            then.say("Supper. What we're having, and what we had. He had it on that whole time, you know. He was worried somebody'd be late.");
+            then.say("So I tell him it's ready. I tell him nobody's late.");
+        });
+        topic(options, back, asked, "Has he moved?", then -> {
+            then.say("The hand. The small one, with her scarf in it. It shuts, and it's a minute or so, and then it opens again. I've stopped shouting for Peter every time.");
+            then.say("The other one hasn't. I put a blanket over the fingers anyway. They're still his fingers.");
+        });
+        topic(options, back, asked, "You came all this way?", then -> {
+            then.say("There was a cart, every other Sunday, with her on it. I went and stood there for it last week. I knew it wasn't coming. I'd got the good cups out.");
+            then.say("So I got on it, and I went the other way.");
+        });
+        topic(options, back, asked, "Are you all right?", then ->
+                then.say("I was married to him for eleven years, and I don't think I ever once saw him sit still. ...Ask me tomorrow."));
+        options.add(Dialogue.option("Goodbye.", then -> then.say("Mind the step on your way out. It isn't a step. It's his thumb.")));
+        s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
     }
 
     private static void menu(Dialogue.Script s, ServerPlayer p, TurningData data, String prompt, java.util.Set<String> asked) {

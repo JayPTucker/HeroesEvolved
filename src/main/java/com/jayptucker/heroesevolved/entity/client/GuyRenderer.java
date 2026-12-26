@@ -1,7 +1,9 @@
 package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
+import com.jayptucker.heroesevolved.client.reborn.BedsideArt;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
+import com.jayptucker.heroesevolved.guynorman.GuyAct;
 import com.jayptucker.heroesevolved.guynorman.GuyEntity;
 import com.jayptucker.heroesevolved.guynorman.GuyLook;
 import com.jayptucker.heroesevolved.guynorman.GuyPose;
@@ -66,6 +68,7 @@ public final class GuyRenderer extends EntityRenderer<GuyEntity> {
         poses.mulPose(Axis.YP.rotationDegrees(-him.facing(partial)));
         mesh.draw(poses, buffers, pose(him, partial, at), him.gone(), light, OverlayTexture.pack(0, him.hurtTime > 0));
         poses.popPose();
+        if (him.played == null && him.act() == GuyAct.SLEEPS) BedsideArt.draw(him, at, partial, poses, buffers, light);
         // His own fist where he struck, and his blades in the ground.
         double now = him.level().getGameTime() + (double) partial;
         for (GuyThing thing : him.things()) {

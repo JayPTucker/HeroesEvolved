@@ -45,7 +45,8 @@ public enum Cutscene {
     GOES("goes", "\"You're over there.\"", "he has let go of the light, and he sees where it comes down", "he is gone after it, at once"),
     PULLS("pulls", "\"Up you get. Home.\"", "midnight at Noonday: Guynorman is asleep on the tower with his arm round Lily's light, and he wakes and pulls", "he is in the yard already, and the shield is waiting for them"),
     CLIMBS("climbs", "\"Not that way\"", "the arm walks him to the tower on its fingers and goes up it, with him hanging from it", "he is on the balcony already, on the light"),
-    HOLDS("holds", "\"I had supper on\"", "at Lily's door Worldwalking takes the shard out of him; and the shield goes all the way round the Earth, and doesn't hold", "it is over, and they are on their knees, at once");
+    HOLDS("holds", "\"I had supper on\"", "at Lily's door Worldwalking takes the shard out of him; and the shield goes all the way round the Earth, and doesn't hold", "it is over, and they are on their knees, at once"),
+    MENDS("mends", "What he held", "supper on the floor of Peter's barn, round somebody who is asleep; and that night Peter, alone, with the last page and a gap in it", "supper is over and it is the morning after, at once");
 
     /** Its name in commands and the config file. */
     public final String id;

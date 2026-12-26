@@ -202,20 +202,8 @@ final class SupperEvenings {
     /** Somebody at {@code feet}, turned to {@code facing} and looking at {@code sees}, {@code age} ticks into {@code pose}. */
     private static void body(Frame f, StoryActorEntity a, @Nullable Role role, Vec3 feet, Vec3 facing, Vec3 sees, Pose pose, float age) {
         if (role != null && a.role() != role) a.role(role);
-        Vec3 at = at(f, feet), way = at(f, facing).subtract(at), look = at(f, sees).subtract(at.add(0, 1.55, 0));
-        float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), head = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
-        a.setPos(at.x, at.y, at.z);
-        a.xo = a.xOld = at.x; a.yo = a.yOld = at.y; a.zo = a.zOld = at.z;
-        a.setYRot(yaw); a.yRotO = yaw;
-        a.yBodyRot = a.yBodyRotO = yaw;
-        a.yHeadRot = a.yHeadRotO = yaw + Mth.clamp(Mth.wrapDegrees(head - yaw), -72, 72);
-        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
-        a.setXRot(Mth.clamp(pitch, -40, 40)); a.xRotO = a.getXRot();
-        a.pose(pose);
-        a.shownPose = a.previousPose = pose;
-        a.poseSince = 0;
-        a.tickCount = Mth.floor(age);
-        Minecraft.getInstance().getEntityRenderDispatcher().render(a, at.x - f.cam.x, at.y - f.cam.y, at.z - f.cam.z, yaw, age - Mth.floor(age), f.pose, f.buffers, light(f, at.add(0, 1.4, 0)));
+        Vec3 at = at(f, feet);
+        Doubles.draw(a, f.cam, at, at(f, facing), at(f, sees), pose, age, light(f, at.add(0, 1.4, 0)), f.pose, f.buffers);
     }
     private static int light(Frame f, Vec3 at) { return f.lit ? 0xF000F0 : LevelRenderer.getLightColor(f.level, BlockPos.containing(at)); }
 

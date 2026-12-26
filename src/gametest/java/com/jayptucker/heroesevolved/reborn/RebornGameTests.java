@@ -53,7 +53,8 @@ public final class RebornGameTests {
         }
         List<String> tales = FirstTownTestSupport.tales();
         h.assertTrue(tales.size() >= 14 && new HashSet<>(tales).size() == tales.size(), "Something different from each of them");
-        for (String line : java.util.stream.Stream.concat(tales.stream(), Arrays.stream(Beat.values()).map(b -> b.lead)).toList())
+        // (In Chapter Two everybody knows of it: it is on the wall of Noonday's locked room, and in the sky.)
+        for (String line : java.util.stream.Stream.concat(tales.stream(), Arrays.stream(Beat.values()).filter(b -> b.chapter() == 1).map(b -> b.lead)).toList())
             h.assertTrue(!line.toLowerCase().contains("flare") && !line.toLowerCase().contains("sylar") && !line.contains("Endborn"), "Nobody can know that yet: " + line);
         for (Deed d : Deed.values()) h.assertTrue(d.objective.isEmpty() || Objectives.find(d.objective) != null, d + " does an objective there is");
         for (var o : Objectives.ALL) if (o.part().volumeTwo())

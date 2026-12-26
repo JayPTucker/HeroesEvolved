@@ -168,6 +168,7 @@ public final class ModPayloads {
             .playToClient(NightPayload.TYPE, NightPayload.STREAM_CODEC, NightPayload::handle)
             .playToClient(KitePayload.TYPE, KitePayload.STREAM_CODEC, KitePayload::handle)
             .playToClient(LastNightPayload.TYPE, LastNightPayload.STREAM_CODEC, LastNightPayload::handle)
+            .playToClient(MendPayload.TYPE, MendPayload.STREAM_CODEC, MendPayload::handle)
             .playToClient(ShieldPayload.TYPE, ShieldPayload.STREAM_CODEC, ShieldPayload::handle)
             .playToClient(WornOutPayload.TYPE, WornOutPayload.STREAM_CODEC, WornOutPayload::handle)
             .playToClient(LighthousePayload.TYPE, LighthousePayload.STREAM_CODEC, LighthousePayload::handle)

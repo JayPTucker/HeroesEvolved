@@ -57,10 +57,12 @@ public enum Beat {
     FOLLOWS("Where the light goes", "All three masts are pushing, and their lights come down in one place. Guynorman has gone after them, on foot. Peter wants everybody at the shop.", "See Peter before you go", Spot.SHOP),
     NOON("The last night", "The three lights come down on the big mirror at Noonday, and Guynorman has got his arm round them. Aurora and Sunborn have to put a shield up over the whole Earth from the balcony outside Lily's door. Everybody else has to keep him off them.",
             "Go to Noonday, all of you", Spot.NOON),
-    WORN("Worn out", "It held for about as long as a breath. The flare has slid back, and Aurora and Sunborn have nothing left. Guynorman is asleep in Peter's barn, with the shard out of him. Give all three of them time.", "", Spot.NONE);
+    WORN("Worn out", "It held for about as long as a breath. The flare has slid back, and Aurora and Sunborn have nothing left. Guynorman is asleep in Peter's barn, with the shard out of him. Theresa is making supper there tonight, for everybody.",
+            "Supper in Peter's barn, tonight", Spot.BARN),
+    MENDING("Mending him", "Guynorman is asleep in the barn, and Theresa sits with him. Peter has set about mending him with what a man called Suresh taught him a long time ago. The flare has stopped where it slid back to. Chapter Two ends here.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = WORN;
+    public static final Beat BUILT = MENDING;
 
     /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), to where the light came down ({@link CrashSite}), to the lighthouse, to the mast that is next ({@link SecondPage}), or to Noonday. */
     public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH, LIGHT, MAST, NOON }

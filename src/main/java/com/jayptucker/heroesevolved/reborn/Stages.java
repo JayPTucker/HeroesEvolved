@@ -382,6 +382,13 @@ public final class Stages {
         clock.setDayTime(Math.max(clock.getDayTime(), NightCall.comes(RebornData.get(world.getServer()).since)));
         return null;
     }
+    /** That evening, or the next one: Theresa has supper ready in the barn. */
+    public static @Nullable String supperTime(ServerLevel world) {
+        ServerLevel clock = world.getServer().overworld();
+        long now = clock.getDayTime(), hour = Math.floorMod(now, com.jayptucker.heroesevolved.village.Days.DAY);
+        if (!Mending.evening(clock)) clock.setDayTime(now - hour + Mending.EVENING + (hour >= Mending.LATE ? com.jayptucker.heroesevolved.village.Days.DAY : 0));
+        return null;
+    }
     /** He has broken the first door already. */
     public static @Nullable String knocks(ServerLevel world, List<ServerPlayer> who) {
         if (NightCall.playing()) return null;

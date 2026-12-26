@@ -15,6 +15,7 @@ import static com.jayptucker.heroesevolved.reborn.BeamGeometry.*;
  *   <li><b>The iron door</b> ({@link IronDoor}): one gesture for each thing somebody does there, on {@link TowerGeometry}'s
  *   beats. Each begins on the film's tick its constant says, and its clock is the film's from there.</li>
  *   <li><b>The ground shaking</b> ({@link Girders}), before the rope goes.</li>
+ *   <li><b>Supper in the barn</b> ({@link Mending}): sat on the floor, all of it.</li>
  *   <li><b>The last night</b> ({@link LastNight}), on {@link LastNightGeometry.Holds}' beats: two people with their arms held out, and who takes the shard.</li>
  * </ul>
  */
@@ -144,6 +145,8 @@ public final class RebornMotion {
             case RB_GIVES -> GIVES.at(age).sway(Beats.wave(age, 2.7F, 1.6) * carries(age) + Beats.wave(age, 34, 2.2) * Beats.settled(age, DOWN + 10), Beats.wave(age, 3.7F, 1.5) * carries(age), 0, 0, 0);
             case RB_TAKE -> TAKE.at(age).sway(Beats.wave(age, 2.3F, 1) * Beats.settled(age, HAND_IN) * (1 - Beats.settled(age, IT_IS_OUT)), 0, 0, 0, 0);
             case RB_BESIDE -> BESIDE.at(age).sway(Beats.wave(age, 30, 1.4), 0, 0, 0, 0);
+            case RB_FLOOR, RB_TO_RIGHT, RB_TO_LEFT -> BodyPose.torso(5, 0, 0).lift(-9.4).head(2, 0).sway(Beats.wave(age, 44, 1), 0, 0, 0, 0);
+            case RB_PASSES -> BodyPose.torso(6, 0, 0).lift(-9.4).head(6, 0);
             case RB_QUAKE -> QUAKE.at(age).sway(Beats.wave(age, 4.3F, 1.8), Beats.wave(age, 6.1F, 2.4), Beats.wave(age, 7.3F, 2.6), 0, 0);
             default -> BodyPose.NONE;
         };

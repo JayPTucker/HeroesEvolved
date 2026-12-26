@@ -75,7 +75,9 @@ public enum GuyAct {
     /** The arm gets up without him, walks on its fingers, and takes him up a tower by the shoulder. */
     CLIMBS(0, 0, null),
     /** At her door: the arm wants it open, and his own hand has hold of the arm. Then the shard is out of it. */
-    BEGS(0, 0, null);
+    BEGS(0, 0, null),
+    /** Asleep on the hay in Peter's barn, the arm out along the straw (reborn/Bedside). Now and then the hand with the scarf moves. */
+    SLEEPS(0, 0, null);
 
     /** When its blow lands (or it begins), and how long all of it takes, before a fight's own pace. */
     public final int lands, length;

@@ -217,6 +217,7 @@ public final class AdminStory {
             case KITE -> 21;
             case FOLLOWS, NOON -> 22;
             case WORN -> 23;
+            case MENDING -> 24;
         };
     }
 
@@ -550,7 +551,7 @@ public final class AdminStory {
         event.setCanceled(true);
     }
 
-    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.SMOKE, Beat.CLAIRE, Beat.HOME, Beat.QUIET, Beat.DOWN, Beat.PLAN, Beat.TAKEN, Beat.MORNING, Beat.MASTS, Beat.KITE, Beat.NOON, Beat.WORN};
+    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.SMOKE, Beat.CLAIRE, Beat.HOME, Beat.QUIET, Beat.DOWN, Beat.PLAN, Beat.TAKEN, Beat.MORNING, Beat.MASTS, Beat.KITE, Beat.NOON, Beat.WORN, Beat.MENDING};
 
     private static void reborn(MinecraftServer server, int n, List<Change> out) {
         Beat to = STARTS[Math.min(n, STARTS.length) - 1], beat = Reborn.beat(server);
