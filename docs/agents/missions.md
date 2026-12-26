@@ -29,6 +29,7 @@ them, always. Ask it in a test, once in and once out.
 | `noonday` | From the tracker's second call to the end of the run, inside `TowerGeometry.KEEP` |
 | `crash` | Chapter Two's crash site: from the moment the Endborn turn round until the last is down (`Listeners.in`), within `CrashGeometry.ROUND` |
 | `guynorman` | At his table while supper is told, and in his house or under it once his door stands open (`Underneath.in`) |
+| `night` | Anywhere in the first town while he goes from door to door, and in both its films (`NightCall.in`) |
 | `flare` | At a mast still to be turned or with its guards about, in Noonday's yard once all are turned, and round any fight with the Director |
 
 ## How a death keeps things

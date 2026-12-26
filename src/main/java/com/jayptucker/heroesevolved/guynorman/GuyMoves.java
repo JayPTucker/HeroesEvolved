@@ -54,7 +54,7 @@ final class GuyMoves {
         return far < GuyGeometry.SLAM_FAR + 1.6 ? GuyAct.SLAM : null;
     }
     /** Whether it is {@code every} ticks since he last did that; and in the first seconds of a part he only uses the arm. */
-    private static boolean ready(GuyFight f, GuyAct act, int every) { return f.clock - f.last.getOrDefault(act, act.held() ? -every + 160 : -every) >= every; }
+    static boolean ready(GuyFight f, GuyAct act, int every) { return f.clock - f.last.getOrDefault(act, act.held() ? -every + 160 : -every) >= every; }
 
     // ------------------------------------------------------------------
     // It begins
@@ -148,6 +148,7 @@ final class GuyMoves {
         GuyAct act = f.act;
         GuyEntity g = f.him;
         int age = f.age(), w = f.windup;
+        if (f.errand != null && f.errand.runs(act)) { f.errand.tick(act, age); return; }
         if (f.lights == f.clock) lit(f, act.blade);
         if (age == (act == GuyAct.RODS ? when(f, GuyGeometry.ROD_FIRST) : w) && act != GuyAct.GROW) unlit(f);
         switch (act) {

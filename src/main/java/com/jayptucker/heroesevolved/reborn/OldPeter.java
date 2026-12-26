@@ -416,7 +416,7 @@ public final class OldPeter {
             then.say(gone(server) ? "But nobody could put that on, what he's doing now. He loves that girl. Find her first. We'll worry about his floor after."
                     : "Lily's all right. Lily's the best of them. Just be careful what you leave on his table. ...I might be wrong. I'd like to be.");
         });
-        topic(options, asked, back, "Does he know who you are?", then -> {
+        if (Reborn.beat(server).before(Beat.PLAN)) topic(options, asked, back, "Does he know who you are?", then -> {
             then.say("No. And don't you tell him. What did you say about the, about that?");
             then.ask("What did he ask you?", null, Dialogue.option("We said it was a sword fight.", a -> a.say("...A sword fight? Good. Stick to it. It's even true. That's the best kind.")));
         });
@@ -443,6 +443,26 @@ public final class OldPeter {
                 then.say("I got as far as the gate. The door's wide open and there isn't one clock ticking.");
                 then.say("I'll be on the radio. Tell me what you see. Don't tell me what you think I want to hear.");
             });
+            case NIGHT -> {
+                topic(options, asked, back, "Was that Guynorman?", then -> {
+                    then.say("He asked me if she was in. I said no. He said sorry to trouble me, and he shut the door after him. He's always shut the door after him.");
+                    then.say("He'll be back tonight. He won't remember he's been. So everybody comes in here before he gets to them, and I'll say it again.");
+                });
+                topic(options, asked, back, "How do we stop him?", then -> {
+                    then.say("You don't. I've seen what you lot can do, and it closes up again. But he only ever wanted the one thing. Six o'clock.");
+                    then.say("There isn't a clock going in this town. There's the bell. Six times, and take your time over it. He'd know if it was rushed.");
+                });
+            }
+            case TAKEN -> {
+                topic(options, asked, back, "Is that still Guynorman?", then -> {
+                    then.say("He stood that door back up. And then he knocked on it, so as not to be rude. Yes. That's him.");
+                    then.say("The arm isn't. I don't know whose that is.");
+                });
+                topic(options, asked, back, "Who took them?", then -> {
+                    then.say("Not him. He had his back to all of us, he was going home. Something else was out there, and it waited till we were all looking the other way.");
+                    then.say("I count people when they come in. It's the shop, you can't help it. I counted again when the lamps came on.");
+                });
+            }
             default -> topic(options, asked, back, "Where do you think he is?", then ->
                     then.say("You said the bricks were on the outside. ...He's five foot eight. He has to ask me for the top shelf. I've left my back door on the latch, anyway."));
         }

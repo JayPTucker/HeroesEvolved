@@ -1,8 +1,8 @@
 # Guynorman's fight
 
-The fight itself is built: his body, everything he does, and what each power does about it. The story doesn't start it yet (his night in town, the
-third mast and the tower come with the next parts of the chapter: [volume-two-chapter-two.md](volume-two-chapter-two.md)), so for now an admin does,
-with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
+The fight itself is built: his body, everything he does, and what each power does about it. He is met for the first time on
+[the night he comes to town](volume-two-chapter-two.md#the-night-he-comes-to-town-as-built), where he can't be beaten. The story doesn't start the fight yet (the
+third mast and the tower come with the next parts of the chapter), so for now an admin does, with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
 `tools/effect-sketches/guynorman.html`.
 
 ## Who
@@ -24,6 +24,16 @@ with **Start** on his row of the console's fights or `/heroesevolved guynorman s
 | 3. It carries him | The balcony at the big mirror | 33% to the shard | 1.36 | Whatever blades he has left, faster, and the floor that stops |
 
 He is met twice before that: in town (he can't be beaten there) and for a minute at the third mast, where only his rule and one blade are shown.
+
+## In town
+
+He isn't there to fight. He is looking for Lily, and he asks at every door. What he does there, and the bell that sends him home, is in
+[the chapter's page](volume-two-chapter-two.md#the-night-he-comes-to-town-as-built). What of this page counts there:
+
+- He has part one's moves, for whoever has hurt him: until six seconds after their last blow, eighteen at the most. Then he remembers what he was doing, and for ten seconds nothing puts it out of
+  his mind.
+- He never goes below 70% of his health.
+- Whoever goes down is carried to Peter's shop. Nobody dies, and nobody loses anything.
 
 ## Moves
 

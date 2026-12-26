@@ -71,6 +71,8 @@ public final class Police {
 
     /** A monster, or someone whose power has turned them on the town; not one that means nobody harm yet. */
     static boolean hostile(LivingEntity e) {
+        // (There isn't one of them whose clock he hasn't mended.)
+        if (e instanceof com.jayptucker.heroesevolved.guynorman.GuyEntity) return false;
         if (GiftedMobs.isGifted(e)) return !GiftedMobs.isGood(e);
         return e instanceof Enemy && !com.jayptucker.heroesevolved.dungeon.Dungeons.spared(e) && !(e instanceof NeutralMob calm && calm.getTarget() == null);
     }

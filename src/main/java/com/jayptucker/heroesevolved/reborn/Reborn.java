@@ -320,6 +320,7 @@ public final class Reborn {
         if (beat.from(Beat.CLAIRE)) out.append(" Then one more light came down, and it was Claire.");
         if (beat.from(Beat.QUIET)) out.append(" They told Guynorman. He threw all of them out and bolted his door.");
         if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
+        if (beat.from(Beat.TAKEN)) out.append(" He came to town that night and knocked on every door in the street, until somebody rang him six o'clock. In the morning one of them wasn't there.");
         return out.toString();
     }
 

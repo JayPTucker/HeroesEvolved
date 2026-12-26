@@ -374,6 +374,21 @@ public final class Stages {
     /** At the foot of his ladder. */
     public static @Nullable String below(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "downstairs_foot", "downstairs_papers", "There is nothing under the lab in this world."); }
 
+    /** The hour of the night he comes to town at. */
+    public static @Nullable String three(ServerLevel world) {
+        ServerLevel clock = world.getServer().overworld();
+        clock.setDayTime(Math.max(clock.getDayTime(), NightCall.comes(RebornData.get(world.getServer()).since)));
+        return null;
+    }
+    /** He has broken the first door already. */
+    public static @Nullable String knocks(ServerLevel world, List<ServerPlayer> who) {
+        if (NightCall.playing()) return null;
+        NightTown town = NightTown.of(world);
+        if (town == null) return "The street isn't all there yet";
+        NightCall.begin(town, who, false);
+        return null;
+    }
+
     /** By Noonday's ring, with nothing begun. */
     public static @Nullable String ring(MinecraftServer server, List<ServerPlayer> who) {
         ServerLevel world = NewWorld.world(server);
