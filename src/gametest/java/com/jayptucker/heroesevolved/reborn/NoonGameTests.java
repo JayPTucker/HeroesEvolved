@@ -24,6 +24,7 @@ import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.town.LabWreck;
 import com.jayptucker.heroesevolved.town.Observatory;
 import com.jayptucker.heroesevolved.turning.Neighbour;
 import com.jayptucker.heroesevolved.turning.NoonFight;
@@ -698,6 +699,8 @@ public final class NoonGameTests {
         // (To Peter somebody who didn't fall was born here.)
         NewWorldTestHelp.land(p, out);
         s.play(h, List.of(
+                // (A story played before this one may have left his lab broken up, with four of its lamps gone.)
+                () -> LabWreck.set(s.world, LabWreck.Part.GROUND, false),
                 () -> { s.put(0, door); p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, door.add(door.subtract(Vec3.atCenterOf(note)))); return Aftermath.dark(s.server); },
                 s.wait(45),
                 () -> {
@@ -765,7 +768,7 @@ public final class NoonGameTests {
         final List<ServerPlayer> all = new ArrayList<>();
         final List<ChunkPos> held = new ArrayList<>();
         final List<Blueprint.Cell> gone = new ArrayList<>();
-        final Turned turned;
+        final Found found;
         Runnable after = () -> {};
         private boolean closed;
 
@@ -775,7 +778,7 @@ public final class NoonGameTests {
             world = NewWorld.world(server);
             data = RebornData.get(server);
             before = data.save(new CompoundTag(), server.registryAccess());
-            turned = Turned.now(server);
+            found = Found.now(server);
             clock = server.overworld().getDayTime();
             town = new FirstTownTestSupport(h);
             site = new Site(new BlockPos(6_030, 150, 6_010), Rotation.CLOCKWISE_90);
@@ -884,7 +887,7 @@ public final class NoonGameTests {
             FlareWatch.clear(server);
             NoonFight.stop();
             TurningData.get(server).beaten = 0;
-            turned.back(server);
+            found.back(world);
             NoonTower.to(server, Beat.TOWN);
             for (EndbornEntity e : world.getEntitiesOfClass(EndbornEntity.class, NoonTower.box(site).inflate(6))) e.discard();
             for (StoryActorEntity a : world.getEntitiesOfClass(StoryActorEntity.class, NoonTower.box(site).inflate(6))) a.discard();
