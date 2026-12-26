@@ -35,7 +35,8 @@ public enum Cutscene {
     DOOR("door", "The door that shuts from the inside", "Lily shuts the reactor's door behind her, the tower goes up, Chapter Two's title, and then the sky over it", "the door is shut, the reactor room is gone, and one of them has her scarf"),
     FELT("felt", "\"One of them knows\"", "the first new power has woken: the First and its guards feel it, and they come that same night (once for the world, before Tomas)",
             "they come that night all the same, with only Tomas before them"),
-    REUNION("reunion", "The bell", "Claire comes in at Peter's door, by the hilt's own door or on foot, forty-one years late", "she is home, and so are they, at once");
+    REUNION("reunion", "The bell", "Claire comes in at Peter's door, by the hilt's own door or on foot, forty-one years late", "she is home, and so are they, at once"),
+    SUPPER("supper", "\"Get out of my house!\"", "what Guynorman does when he has been told about Lily, and his nine clocks, heard from the street", "they are in the street, and his door is bolted, at once");
 
     /** Its name in commands and the config file. */
     public final String id;

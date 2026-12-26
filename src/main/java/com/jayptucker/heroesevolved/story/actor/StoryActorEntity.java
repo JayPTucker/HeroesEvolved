@@ -143,6 +143,19 @@ public final class StoryActorEntity extends PathfinderMob {
          */
         BAT, HAND, WINDS, DROPS, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES,
         /**
+         * Guynorman, told about Lily (reborn/Supper): GLANCES is his hands closing on each other while he looks at something he
+         * shouldn't; LEANS is both of them flat on the table and his head down between his shoulders; SWEEPS clears the table with
+         * the whole of him, roars, and is left hanging on the edge of it.
+         */
+        GLANCES, LEANS, SWEEPS,
+        /**
+         * At a table (reborn/Supper), on a chair with their knees bent: AT_TABLE has both forearms on it; TELLS is a story with both
+         * hands in it; LAUGHS is thrown back by one; PORES is bent over something small in pieces; DOZES is asleep on folded arms.
+         * On their feet at one: BENDS is over that same small thing, helping; LAYS sets a bowl down at somebody's place, and then
+         * looks up. LEFT is sat there afterwards: the scarf in one hand, the other put out a candle, and then a look round behind.
+         */
+        AT_TABLE, TELLS, LAUGHS, PORES, DOZES, BENDS, LAYS, LEFT,
+        /**
          * Sylar's death once more: AGHAST is back a step from whoever came back to undo it, a hand out at them for it, and then to
          * his own head (endgame/PartingGeometry). BUFFETED is up off the knee into what is coming off him, a forearm over the eyes, and thrown
          * back by each wave of it; GASPS is both hands over the mouth at what he has turned into, and nearly a word (endgame/GripGeometry).

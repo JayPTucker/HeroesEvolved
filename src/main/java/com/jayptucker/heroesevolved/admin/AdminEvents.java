@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.gifted.Renegades;
+import com.jayptucker.heroesevolved.guynorman.GuyAct;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
@@ -519,6 +520,10 @@ public final class AdminEvents {
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
                 com.jayptucker.heroesevolved.turning.NoonFight.now() != null, true,
                 "Go to Guynorman", "He has a plan", "Turn the nearest mast", "Turn every mast", "Start the fight", "Next stage", "Start the push", "Stop the fight", "Power the nearest mast"));
+        out.add(entry("guynorman", "Guynorman, changed", true, (player ? target.getName().getString() : "Select a player") + " / cancel: his fight",
+                com.jayptucker.heroesevolved.guynorman.GuyFight.status() + " Start puts him in front of this player, wherever they stand: open, level ground is best. Next goes on to his next part, then his end. The story isn't touched.",
+                com.jayptucker.heroesevolved.guynorman.GuyFight.now() != null, true,
+                "Start the fight", "Next part", "His arm splits", "Wedge the split", "Break a blade", "The shield grows", "Slam", "Close his hand", "Long sweep", "The yard", "Blades in the ground", "The floor freezes", "The floor stops", "Stop the fight"));
         out.replaceAll(row -> com.jayptucker.heroesevolved.events.WorldEventSettings.marked(server, row));
         return List.copyOf(out);
     }
@@ -903,6 +908,16 @@ public final class AdminEvents {
                     default -> com.jayptucker.heroesevolved.turning.TurningCommands.start(target, variant == 6);
                 };
             };
+            case "guynorman" -> switch (variant) {
+                case 0 -> target == null ? "Select an online player for this." : com.jayptucker.heroesevolved.guynorman.GuyCommands.start(target);
+                case 1 -> com.jayptucker.heroesevolved.guynorman.GuyFight.nextPart();
+                case 2 -> com.jayptucker.heroesevolved.guynorman.GuyCommands.cast(GuyAct.SPLIT);
+                case 3 -> com.jayptucker.heroesevolved.guynorman.GuyCommands.wedge();
+                case 4 -> com.jayptucker.heroesevolved.guynorman.GuyCommands.snap();
+                case 5 -> com.jayptucker.heroesevolved.guynorman.GuyCommands.cast(GuyAct.DARK);
+                case 13 -> com.jayptucker.heroesevolved.guynorman.GuyCommands.stop();
+                default -> com.jayptucker.heroesevolved.guynorman.GuyCommands.cast(List.of(GuyAct.SLAM, GuyAct.CLOSE, GuyAct.SWEEP, GuyAct.YARD, GuyAct.RODS, GuyAct.COLD, GuyAct.STILL).get(variant - 6));
+            };
             case "timefields" -> {
                 if (variant == 0) com.jayptucker.heroesevolved.time.TimeSlowService.start(target, 5);
                 else com.jayptucker.heroesevolved.time.TimeStopService.start(target, 5);
@@ -1030,6 +1045,7 @@ public final class AdminEvents {
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "meridian" -> com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
             case "turning" -> com.jayptucker.heroesevolved.turning.TurningCommands.reset(server);
+            case "guynorman" -> com.jayptucker.heroesevolved.guynorman.GuyCommands.stop();
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.cancel(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";

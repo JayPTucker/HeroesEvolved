@@ -33,6 +33,7 @@ public record FilmSkippedPayload() implements CustomPacketPayload {
             else if (com.jayptucker.heroesevolved.reborn.DeepHall.watching(p)) com.jayptucker.heroesevolved.reborn.DeepHall.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.IronDoor.watching(p)) com.jayptucker.heroesevolved.reborn.IronDoor.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.Reunion.watching(p)) com.jayptucker.heroesevolved.reborn.Reunion.skipped(p);
+            else if (com.jayptucker.heroesevolved.reborn.Supper.watching(p)) com.jayptucker.heroesevolved.reborn.Supper.skipped(p);
             else if (com.jayptucker.heroesevolved.nights.Felt.watching(p)) com.jayptucker.heroesevolved.nights.Felt.skipped(p);
             else com.jayptucker.heroesevolved.time.wayback.WayBackWake.skipped(p);
         });

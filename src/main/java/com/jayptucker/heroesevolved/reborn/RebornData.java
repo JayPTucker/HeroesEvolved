@@ -72,7 +72,7 @@ public final class RebornData extends SavedData {
      * What stands changed in the world, said by whoever changed it: each of them looks at its own and puts it back when the
      * story is before it. Forgotten, the tower would stay burnt out and Guynorman's dome dark.
      */
-    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.BURNT, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK, DeepHall.CLOCK, CrashSite.DUG, Smoke.LAMP_LIT);
+    private static final Set<String> STANDING = Set.of(NoonTower.HEADED, NoonTower.BURNT, NoonTower.DARK, Aftermath.NOTED, Aftermath.DARK, DeepHall.CLOCK, CrashSite.DUG, Smoke.LAMP_LIT, Hammering.GROUND, Hammering.BELOW);
 
     /** None of the flags that begin so has happened. */
     void unflag(String begins) { if (flags.removeIf(flag -> flag.startsWith(begins))) setDirty(); }

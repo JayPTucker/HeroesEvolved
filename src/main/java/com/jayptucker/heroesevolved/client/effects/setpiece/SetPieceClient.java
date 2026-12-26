@@ -377,7 +377,7 @@ public final class SetPieceClient {
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
-                && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
+                && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live()
                 && !InheritanceArt.live()
                 && !ShadeBody.live()
@@ -388,7 +388,7 @@ public final class SetPieceClient {
                 && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !BeatArt.live()
                 && !GirdersArt.live()
-                && !BeamArt.live() && !ShipArt.live() && !TowerArt.live() && !CrashArt.live() && !ReunionArt.live()
+                && !BeamArt.live() && !ShipArt.live() && !TowerArt.live() && !CrashArt.live() && !ReunionArt.live() && !SupperArt.live()
                 && !TrueBlueArt.live() && !FieldArt.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
@@ -573,6 +573,7 @@ public final class SetPieceClient {
             WorldwalkingBody.drawLive(c);
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
+            GuyArt.drawLive(c);
             HeavyweightBody.drawLive(c);
             InheritanceArt.drawLive(c);
             ShadeBody.drawLive(c);
@@ -604,6 +605,7 @@ public final class SetPieceClient {
             TowerArt.drawLive(c);
             CrashArt.drawLive(c);
             ReunionArt.drawLive(c);
+            SupperArt.drawLive(c);
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.warn("Live power effects failed to draw", broken);
         }

@@ -49,7 +49,7 @@ public final class SlowedSounds {
     static float target(SoundInstance sound) {
         if (!ClientTimeFlow.active() || sound.getSource() == SoundSource.MASTER) return 1;
         ResourceLocation id = sound.getLocation();
-        if (HeroesEvolved.MOD_ID.equals(id.getNamespace()) && id.getPath().startsWith("time_") || EndingMusic.is(id)) return 1;
+        if (HeroesEvolved.MOD_ID.equals(id.getNamespace()) && id.getPath().startsWith("time_") || EndingMusic.is(id) || SceneMusic.is(id)) return 1;
         Vec3 at = place(sound);
         float rate = ClientTimeFlow.fieldRate(at.x, at.y, at.z);
         if (rate >= 1 || rate <= 0 || ClientTimeFlow.moverNear(at.x, at.y, at.z, MOVER_REACH)) return 1;

@@ -200,6 +200,8 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         frame = ActorMotion.blend(actor.previousPose, actor.previousAge, actor.shownPose, age(actor, partial));
         // In the ending that is undone the film has them (client/hole/UndoneFilm).
         float[] film = com.jayptucker.heroesevolved.client.hole.UndoneFilm.company(actor.getId(), partial);
+        // (Time hangs as Guynorman clears his table, and his arms with it.)
+        if (film == null) film = com.jayptucker.heroesevolved.client.reborn.SupperFilm.body(actor, partial);
         if (film != null) frame = film;
         feet = new Matrix4f(pose.last().pose());
         pose.pushPose();

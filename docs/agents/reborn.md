@@ -36,7 +36,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
 | The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
-| Chapter Two so far | [Below](#chapter-two-the-crash-site-and-the-bell) |
+| Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans) |
 | Theresa, in a town of her own | `turning/Theresa` |
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
@@ -130,6 +130,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **A film knows its marks (`Reel.placed`), and nobody is shoved off one.** `FilmBodies` once took for a mark wherever somebody was ten ticks in: when the server was slow to say they had been put there, that was
   where they had come from, and they were kept there for the whole film (1.4 blocks off, half inside somebody else, on one screen and not on the other). Give a new film's marks from the same geometry the server stands
   them by. And the others pass through this screen's player on their way to theirs, which pushed them up to half a block off: `FilmUnmovedMixin` holds them while a film plays. `heads` measures both on both screens.
+  **A film that moves its people half way through says so in `stands`** (`SupperFilm`, table and then street; `ReunionFilm`, wood and then shop): told nothing, every screen kept the others on their first mark, and
+  the street was empty but for the one whose screen it was. The ground in a street isn't in any drawing, so both sides ask `Supper.ground`.
 - **Bodies follow heads by the game's own rule** (`FilmTurn`: 50 degrees of neck, then .3 of the way a tick). A stiffer neck looked better by itself, but a pose leans the way the body faces and the lenses were
   set with that: it put the runner's head over the iron door's window.
 - **Put a player down with `Gathering.put` or `Cutscenes.place`, never a bare `teleportTo`:** a teleport turns the eyes and leaves the head and body as they were, and those are what the others see. A preview's
@@ -253,7 +255,7 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
 | Finding a wood for it, and ploughing it up | `reborn/CrashSite`: the search on a thread of its own (`builds/BuildWork.AWAY`), all of the digging at once, while nobody is near |
 | The Endborn who listen, and their seam | `reborn/Listeners`, `SeamEntity`; who may come near is `Team.Quest.CRASH` |
 | Claire: behind the tree, with them, at Peter's | `reborn/ClaireBack` (role `CLAIRE_FALLEN`, tag `heroesevolved_claire_back`) |
-| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt` |
+| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt`; its music is written to those beats (`ReunionScore`, [audio.md](audio.md), "A piece for one scene"): change a line or a length and `ReunionScoreGameTests` says that it must be played again |
 | The console | `RebornAdmin` buttons 23 to 25 (`lamp`, `crash`, `bell`), stops in `AdminJump` |
 | Tests | `reborn/ChapterTwoGameTests`: both ways home, played from the lamp to the bench |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=crash` (`,site` the place alone, `,nosite` without it) and `-Ponly=bell` (`,foot` in by the shop's own door, `,film` a photograph every tick), moved along by `reborn/CrashStage` |
@@ -274,6 +276,42 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
 - **A story's skipped days bring an Eclipse with them,** and at totality nobody has a power, so nobody is a team: `BeamGameTests.Told` ends it every tick. A test's players don't
   age either: one struck once by a mob is "in a fight" for good, and `Gathering` never asks them anywhere (`setLastHurtByMob(null)`).
 - **She goes with whoever is nearest,** so in a test the one who stays behind has to be further from her than the one she should follow.
+
+## Chapter Two: at Guynorman's
+
+Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PLAN` (they have read what he left).
+
+| Built | Where |
+| --- | --- |
+| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, who is at the table in each of the nine evenings `client/reborn/SupperEvenings`, the drawer's light, the candles and the scarf `client/effects/setpiece/SupperArt`; its music is written to those beats (`SupperScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
+| The three nights: the hammering, his bolted doors, Peter's bench, Tomas, and which half of the lab is broken up when | `reborn/Hammering`; the Endborn's nights ask `Hammering.quiet` |
+| The lab as he leaves it | `town/LabWreck` lays `town/landmarks/lab_wrecked` and `town/below/lab_wrecked` over the lab, and takes them off again. Both are drawn as changes to the lab's own drawing (`Changes` in `tools/generate-town-buildings.py`) |
+| What is found by looking at it, and Peter on the radio | `reborn/Underneath`: one `Find` each, by its marker in those drawings, with its text in `reborn.heroesevolved.below.*` |
+| Whether he is in | `Aftermath.away` (he is out after Lily), `Aftermath.gone` (nobody has seen him since supper) |
+| The console | `RebornAdmin` buttons 26 to 28 (`supper`, `quiet`, `below`), stops in `AdminJump` |
+| Tests | `reborn/GuynormanGameTests` |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=supper`, `quiet`, `under`, or all three in that order (`,film` every tick of how supper ends), moved along by `reborn/LabStage` |
+
+- **What makes a film worth watching** (the user, December 25, 2026, on the 2,473 timelines ending: every cutscene has to be "this good and creative with
+  storytelling"). Supper was filmed twice: the first cut showed what happened, in twenty seconds, and said nothing. What the second one has, and the next one needs:
+  - **One idea, and it can be said in a sentence.** Here: it is about one empty chair. Every picture is that idea again; what isn't goes.
+  - **One picture that comes back changed.** The same lens, never moved, at nine evenings, at tonight, and at him alone. Nobody has to be told what has gone.
+  - **What the player already knows, used.** Nine clocks were in his house from the start. Now each is an evening, and he breaks them in the order he would least like.
+  - **Few words.** Three lines, all from the plan. The best of it has none.
+  - **A rhythm**: each evening shorter than the last, one long hang in the air, one long wait before the last clock.
+  - **It ends on a question**, from a place nobody has looked from yet.
+- **What the film's tools are for.** `MomentFilm.Reel`: `hides` (who isn't in this picture: somebody's pig walked in front of the lens), `stage` (what is drawn into the world for one
+  picture), `grade` (the colour of the whole of it, `client/effects/Gloom`: memories are warmer, tonight is not). `client/effects/PictureShards` breaks the picture on the screen into pieces of
+  itself. People who are only remembered are drawn, not spawned (`SupperEvenings`), and tinted as one, or their clothes catch the light of tonight.
+- **Somebody at a table is posed, not seated on something**: hips on the chair's height, knees bent, both feet on the floor, hands on the wood. Photograph it from the side; from the lens it
+  looked right while he sat a hand's breadth in the air.
+- **Cloth held in a hand hangs from it** (Lily's scarf, `SupperArt`): a chain of points under gravity, worked out from the film's own time, so it is the same on every screen and in every take.
+- **A film's sound is recorded in the real game** and laid under the pictures: `-Ponly=supper,film -Pwave` prints `SUPPER_SOUND <tick> <bytes>` for every tick, which says where in the
+  recording the film begins ([previews.md](previews.md)). A film run saves the game muted in its `options.txt`: set `soundCategory_master` back to 1 first, or it is a recording of nothing.
+- **A wreck is a list of changes, not a second house.** Each cell of the lab changes only where the lab still is as it was drawn, so whatever a player has put in his
+  house stays, and taking the wreck off gives the same house back. Frames and paintings aren't cells: they are emptied and hung on their own, once the entities of those chunks are there.
+- **Things to read are read by looking.** Nobody clicks anything: whoever stands by it and turns to it reads it, and everybody near them does (`Underneath`, `Aftermath.reads`).
+- **Nights are counted by their dawns** (`Hammering.nights`), on the calendar's clock: days since a beat began would make "three nights" end at noon.
 
 ## Rules for its words
 

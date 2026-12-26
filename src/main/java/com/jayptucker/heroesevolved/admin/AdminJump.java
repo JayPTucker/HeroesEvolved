@@ -857,6 +857,26 @@ public final class AdminJump {
                 to.add(stand(j, stop.isEmpty() ? "Into the wood" : "Outside Peter's shop", () -> stop.isEmpty() ? Stages.furrow(world(j), j.who(), true) : Stages.shop(world(j), j.who())));
                 to.add(new Step("Claire", 60, () -> Stages.claire(world(j), j.who())));
             }
+            case "supper" -> {
+                to.add(day(j));
+                to.add(stand(j, "Outside the lab", () -> Stages.note(world(j), j.who())));
+                to.add(new Step("Claire", 60, () -> Stages.claire(world(j), j.who())));
+                if (stop.isEmpty()) break;
+                to.add(stand(j, "Round his table", () -> Stages.table(world(j), j.who())));
+                to.add(new Step("Supper", 60, () -> Stages.supper(world(j))));
+            }
+            case "quiet" -> {
+                to.add(new Step(stop.isEmpty() ? "Dusk" : "The third evening", 10, () -> Stages.evening(world(j), stop.isEmpty() ? 0 : 2)));
+                to.add(stand(j, stop.isEmpty() ? "Outside the lab" : "By Peter's bench", () -> stop.isEmpty() ? Stages.note(world(j), j.who()) : Stages.bench(world(j), j.who())));
+            }
+            case "below" -> {
+                to.add(day(j));
+                to.add(stand(j, "Outside the lab", () -> Stages.note(world(j), j.who())));
+                if (stop.isEmpty()) break;
+                to.add(new Step("The way down", 60, () -> Stages.open(server)));
+                to.add(stand(j, "Down the ladder", () -> Stages.below(world(j), j.who())));
+                to.add(new Step("A radio each", 5, () -> { Stages.radios(j.who()); return null; }));
+            }
             case "masts" -> to.add(stand(j, "To the nearest mast", () -> TurningCommands.foot(j.who())));
             case "flare" -> {
                 to.add(stand(j, "To Noonday", () -> Stages.ring(server, j.who())));

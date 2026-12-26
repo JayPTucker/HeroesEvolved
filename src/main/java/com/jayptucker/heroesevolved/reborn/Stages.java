@@ -343,6 +343,37 @@ public final class Stages {
         return null;
     }
 
+    // ---- at Guynorman's again
+
+    /** He has seen that Claire is there: she comes in with them, and supper begins. */
+    public static @Nullable String supper(ServerLevel world) {
+        StoryActorEntity her = ClaireBack.actor();
+        PictureHouse.Spot lab = TrackerScene.lab(world);
+        if (Supper.playing()) return null;
+        if (lab == null) return "This world has no lab.";
+        if (her == null) return "Claire isn't there yet";
+        if (com.jayptucker.heroesevolved.turning.Neighbour.guynorman() == null) return "Guynorman isn't in the lab yet";
+        if (!Hammering.inside(lab, her.position())) her.place(lab.at(7.5, 1, 22.6), 0);
+        return "Supper hasn't begun";
+    }
+    /** Dusk, {@code nights} nights after he threw them out. */
+    public static @Nullable String evening(ServerLevel world, int nights) {
+        Hammering.evening(world, nights);
+        return null;
+    }
+    /** By the bench outside Peter's shop. */
+    public static @Nullable String bench(ServerLevel world, List<ServerPlayer> who) {
+        OldPeter.Shop shop = OldPeter.there(world);
+        if (shop == null || shop.bench().isEmpty()) return "Peter doesn't keep the shop in this world.";
+        BlockPos bench = shop.bench().getFirst();
+        stand(world, who, NewWorld.round(world, bench.relative(shop.out(), 3), 3).stream().map(Vec3::atBottomCenterOf).toList(), Vec3.atCenterOf(bench));
+        return null;
+    }
+    /** The hatch under his map table is open, and everything under it is as he left it. */
+    public static @Nullable String open(MinecraftServer server) { return RebornData.get(server).flag(Hammering.BELOW) ? null : "The rooms under the lab aren't ready yet"; }
+    /** At the foot of his ladder. */
+    public static @Nullable String below(ServerLevel world, List<ServerPlayer> who) { return marked(world, who, "downstairs_foot", "downstairs_papers", "There is nothing under the lab in this world."); }
+
     /** By Noonday's ring, with nothing begun. */
     public static @Nullable String ring(MinecraftServer server, List<ServerPlayer> who) {
         ServerLevel world = NewWorld.world(server);

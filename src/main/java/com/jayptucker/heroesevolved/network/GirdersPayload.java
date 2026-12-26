@@ -18,7 +18,7 @@ import java.util.List;
  * ({@code reborn/Girders}, {@code Leaving}, {@code TrackerScene}; drawn by {@code client/reborn/GirdersFilm}, {@code LeavingFilm}
  * and {@code BeamFilm}); or one of the chapter's others.
  *
- * @param film   which of them ({@link #GIRDERS}, {@link #LEAVING}, {@link #BEAM}, {@link #GLASS}, {@link #HALL}, {@link #DOOR}, {@link #FELT}, {@link #REUNION}), or {@link #NONE}: whatever plays stops
+ * @param film   which of them ({@link #GIRDERS}, {@link #LEAVING}, {@link #BEAM}, {@link #GLASS}, {@link #HALL}, {@link #DOOR}, {@link #FELT}, {@link #REUNION}, {@link #SUPPER}), or {@link #NONE}: whatever plays stops
  * @param start  the level's tick it begins on
  * @param origin the picture house's first block (the lab's, for the beam; the ship's, for the glass; Noonday's, for its two; this player's own feet, for the one that is felt), and {@code turn} how it is turned ({@code town/PictureHouse.Spot})
  * @param lily   her entity (Guynorman's, for the beam; Claire's, for the reunion), and {@code peter} his (-1: not there)
@@ -29,7 +29,7 @@ import java.util.List;
  */
 public record GirdersPayload(int film, long start, BlockPos origin, int turn, int lily, int peter, List<Integer> people, boolean light, boolean watch,
                              List<BlockPos> way) implements CustomPacketPayload {
-    public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4, HALL = 5, DOOR = 6, FELT = 7, REUNION = 8;
+    public static final int NONE = 0, GIRDERS = 1, LEAVING = 2, BEAM = 3, GLASS = 4, HALL = 5, DOOR = 6, FELT = 7, REUNION = 8, SUPPER = 9;
     /** The most people one of them can have in it: more than a packet holds drops the player from a server. */
     public static final int MOST = 64;
     public GirdersPayload { if (people.size() > MOST) people = List.copyOf(people.subList(0, MOST)); }
@@ -63,6 +63,10 @@ public record GirdersPayload(int film, long start, BlockPos origin, int turn, in
     /** Claire comes in at Peter's door ({@code reborn/Reunion}): {@code people} whoever carries the scarf, then the rest. */
     public static GirdersPayload reunion(long start, PictureHouse.Spot shop, int claire, int peter, List<Integer> people) {
         return new GirdersPayload(REUNION, start, shop.origin(), shop.turn().ordinal(), claire, peter, List.copyOf(people), false, true, List.of());
+    }
+    /** How supper at Guynorman's ends ({@code reborn/Supper}): {@code lab} his, {@code people} whoever told him, then the rest. */
+    public static GirdersPayload supper(long start, PictureHouse.Spot lab, int guynorman, int claire, List<Integer> people) {
+        return new GirdersPayload(SUPPER, start, lab.origin(), lab.turn().ordinal(), guynorman, claire, List.copyOf(people), false, true, List.of());
     }
     /** The same for somebody who is only in the street. */
     public GirdersPayload passing() { return new GirdersPayload(film, start, origin, turn, lily, peter, people, light, false, way); }

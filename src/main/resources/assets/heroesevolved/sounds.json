@@ -1923,6 +1923,22 @@
       }
     ]
   },
+  "nine_evenings": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/nine_evenings",
+        "stream": true
+      }
+    ]
+  },
+  "the_name_on_the_sign": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/the_name_on_the_sign",
+        "stream": true
+      }
+    ]
+  },
   "what_the_sky_let_go": {
     "sounds": [
       {

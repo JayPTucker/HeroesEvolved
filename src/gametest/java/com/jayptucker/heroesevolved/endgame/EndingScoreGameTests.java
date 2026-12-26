@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.newworld.LoadingGeometry;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.jayptucker.heroesevolved.newworld.ThroneGeometry;
 import com.jayptucker.heroesevolved.newworld.VolumeGeometry;
+import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntToDoubleFunction;
@@ -41,12 +42,12 @@ public final class EndingScoreGameTests {
             if (Double.isNaN(wanted)) { wrong.add("nowhere at tick " + ticks); return; }
             if (Double.isNaN(at)) { at = wanted; return; }
             at += .05;
-            var step = EndingScore.step(wanted, at, ++since);
-            if (step == EndingScore.Step.ON) { if (Math.abs(wanted - at) > (since < 60 ? 3.05 : 1.6)) wrong.add("%.2f s out at %.2f".formatted(at - wanted, wanted)); return; }
-            where.add("%.1f to %.1f%s".formatted(at, wanted, step == EndingScore.Step.STRIKE ? " hard" : ""));
-            if (step == EndingScore.Step.CROSS) crossed++; else struck++;
+            var step = EndingScore.MARKS.step(wanted, at, ++since);
+            if (step == FilmMarks.Step.ON) { if (Math.abs(wanted - at) > (since < 60 ? 3.05 : 1.6)) wrong.add("%.2f s out at %.2f".formatted(at - wanted, wanted)); return; }
+            where.add("%.1f to %.1f%s".formatted(at, wanted, step == FilmMarks.Step.STRIKE ? " hard" : ""));
+            if (step == FilmMarks.Step.CROSS) crossed++; else struck++;
             since = 0;
-            at = step == EndingScore.Step.STRIKE ? EndingScore.blow(wanted, .16) : wanted;
+            at = step == FilmMarks.Step.STRIKE ? EndingScore.MARKS.blow(wanted, .16) : wanted;
         }
 
         /** What is heard now is the beat at {@code beat}, or no further off it than the music is let be ({@code within}). */
@@ -103,7 +104,7 @@ public final class EndingScoreGameTests {
         System.out.println("ENDING_SCORE both: " + heard.crossed + " crossed, " + heard.struck + " struck " + heard.where);
         h.assertTrue(heard.wrong.isEmpty(), "The music went wrong: " + heard.wrong);
         for (int tick : new int[]{EndGeometry.WAVE, EndGeometry.HOLE_OPEN})
-            h.assertTrue(!Double.isNaN(EndingScore.blow(EndingScore.STRIKE + tick / 20.0 + .01, .05)), "The blast and the hole each have their own downbeat, and there is none at " + tick);
+            h.assertTrue(!Double.isNaN(EndingScore.MARKS.blow(EndingScore.STRIKE + tick / 20.0 + .01, .05)), "The blast and the hole each have their own downbeat, and there is none at " + tick);
         // (Once to be with the island as it goes, at the very most, and once out of the wait into the fall.)
         h.assertTrue(heard.crossed <= 2 && heard.struck == 0, "It should all but play straight through: " + heard.where);
         h.succeed();

@@ -51,6 +51,11 @@ public final class ReunionFilm {
         @Override public void sound(int at) {}
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return ReunionFilm.looks(t); }
+        // (In the wood they stand as they came; and in the dark they are put in the shop.)
+        @Override public @Nullable Vec3 stands(Player who, int t) {
+            int i = told == null || shop == null ? -1 : told.people().indexOf(who.getId());
+            return t < DARK || i < 0 ? FilmBodies.spot(who) : at(player(i));
+        }
     };
 
     private ReunionFilm() {}

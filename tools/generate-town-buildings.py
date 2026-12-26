@@ -2278,6 +2278,135 @@ def picture_house(g, fallen=False):
     return g
 
 
+class Changes(Town):
+    """Only what is different in a building since it was drawn: '_' for the rest (town/LabWreck puts it over the building, and the
+    building back). Its stairs and panes were joined up in the whole of it, so not again."""
+
+    def __init__(self, w, h, d, before, after):
+        super().__init__(w, h, d, 'grey')
+        for whole in (before, after):
+            whole.shapes(); whole.connect()
+        for y in range(h):
+            for z in range(d):
+                for x in range(w):
+                    if before.get(x, y, z) != after.get(x, y, z):
+                        self.put(x, y, z, after.get(x, y, z))
+
+    def shapes(self): pass
+    def connect(self): pass
+
+
+def remains(kind, shape, facing='north'):
+    return f'heroesevolved:{kind}[facing={facing},shape={shape}]'
+
+
+def china(which, facing='north'): return remains('floor_litter', which, facing)
+def papers(which, facing='north'): return remains('floor_litter', 2 + which, facing)
+
+
+def lab_wrecked():
+    """The ground floor of the lab once he has thrown everybody out (reborn/Supper) and been left alone in it: the map room and the
+    kitchen. Upstairs he has touched nothing, and at the table one place is still laid. A frame marked @emptied has lost what was in it."""
+    before, g = lab(Town(21, 20, 33, 'grey')), lab(Town(21, 20, 33, 'grey'))
+    # ---- the map room: the table is off the hatch, the boards are up, and the ladder goes down
+    for x, z in ((15, 7), (13, 10), (5, 13), (16, 6), (4, 6)):
+        g.put(x, 1, z, '.')
+    g.put(14, 1, 6, '.'); g.put(14, 0, 6, 'ladder[facing=west]'); g.put(13, 0, 7, slab('spruce')); g.put(15, 0, 5, slab('spruce'))
+    g.put(12, 1, 8, trap('spruce', 'east', False, False)); g.put(11, 1, 5, trap('spruce', 'north', False, False)); g.put(16, 1, 8, trap('spruce', 'west', False, True))
+    g.put(11, 1, 7, 'cartography_table'); g.put(13, 2, 10, '.'); g.put(14, 1, 10, st('spruce', 'north', True)); g.put(12, 1, 11, trap('spruce', 'south', False, False))
+    for x, z in ((5, 5), (6, 4)):
+        g.put(x, 2, z, '.')
+    g.put(5, 1, 5, 'chiseled_bookshelf[facing=south,slot_1_occupied=true,slot_4_occupied=true]'); g.put(7, 1, 5, papers(0)); g.put(6, 1, 6, papers(1, 'east'))
+    g.put(5, 1, 15, '.'); g.put(5, 2, 15, '.') if g.get(5, 2, 15) == 'bookshelf' else None
+    g.put(4, 2, 13, '.'); g.put(6, 1, 12, st('spruce', 'west', True)); g.put(6, 1, 14, papers(1)); g.put(5, 1, 11, papers(0, 'west')); g.put(13, 1, 3, papers(0, 'south'))
+    g.put(8, 1, 14, papers(1, 'south')); g.put(12, 1, 14, papers(0, 'east')); g.put(15, 1, 12, papers(1, 'west'))
+    for x, y in ((8, 3), (9, 3), (11, 3), (12, 3), (8, 2), (9, 2), (12, 2)):
+        mark(g, x, y, 17, 'emptied')
+    for x, y, z in ((17, 2, 8), (17, 3, 9), (17, 2, 11), (17, 3, 12), (3, 2, 9), (3, 2, 11)):
+        mark(g, x, y, z, 'emptied')
+
+    # ---- the kitchen: the table, but for the end where she sits
+    for x in (5, 6, 7):
+        for z in (24, 25):
+            g.put(x, 1, z, '.'); g.put(x, 2, z, '.')
+    mark(g, 7, 2, 24, 'table_middle'); g.put(7, 1, 26, '.')
+    g.put(8, 1, 24, st('spruce', 'west', True)); g.put(8, 1, 25, st('spruce', 'west', True))
+    mark(g, 9, 2, 24, 'table_laid'); g.put(9, 2, 25, 'potted_oxeye_daisy')
+    g.put(10, 1, 24, st('spruce', 'east'))     # and her chair at it (reborn/Supper has it there while he waits)
+    g.put(5, 1, 25, st('spruce', 'north')); g.put(6, 1, 25, china(0)); g.put(6, 1, 24, china(1, 'east')); g.put(5, 1, 24, china(1)); g.put(7, 1, 26, china(0, 'south')); g.put(7, 1, 24, china(1, 'west'))
+    g.put(11, 1, 29, st('spruce', 'east', True)); g.put(4, 1, 29, china(0, 'east')); g.put(12, 1, 29, china(1)); g.put(8, 1, 21, china(0, 'west')); g.put(6, 1, 21, china(1, 'south'))
+    g.put(2, 2, 20, '.'); g.put(5, 2, 20, '.'); g.put(8, 2, 20, '.'); g.put(2, 2, 26, '.')
+    g.put(2, 3, 25, trap('spruce', 'east', True, True)); g.put(2, 4, 25, '.'); g.put(2, 4, 26, '.')
+    g.put(13, 1, 28, 'barrel[facing=west,open=true]'); g.put(13, 2, 28, 'chiseled_bookshelf[facing=west,slot_0_occupied=true]'); g.put(13, 2, 29, '.')
+    mark(g, 13, 3, 26, 'emptied')
+    return Changes(21, 5, 33, before, g)
+
+
+def lab_below_wrecked():
+    """Downstairs, as they find it (reborn/Underneath). He put it into his own arm in the chair in the second room, and what got up out
+    of the chair was too big for the door and the ladder: it went out through the end wall, and the earth came down behind it.
+    A picture marked @torn is gone from its wall."""
+    before, g = lab_below(Town(21, 9, 33, 'grey')), lab_below(Town(21, 9, 33, 'grey'))
+    dim = 'light[level=3]'                    # just light enough that nothing comes to live there
+    g.put(14, 8, 6, 'spruce_trapdoor[facing=west,half=top,open=true]')
+    # ---- the first room: his papers, his pictures of them, and on the floor under the one lamp his nine clocks, in rows
+    for x, z in ((5, 6), (10, 5), (5, 12), (10, 8), (5, 16), (15, 16)):
+        g.put(x, 4, z, dim)
+    for x, y in ((4, 2), (7, 3), (13, 3), (16, 2)):
+        mark(g, x, y, 17, 'torn')
+    for i, (x, z) in enumerate((x, z) for z in (13, 14, 15) for x in (9, 10, 11)):
+        g.put(x, 1, z, remains('clock_parts', i % 3) + (' @downstairs_clocks' if i == 4 else ''))
+    g.put(8, 2, 10, '.'); g.put(9, 2, 10, '.'); g.put(11, 2, 10, '.'); g.put(11, 1, 10, '.'); g.put(10, 1, 11, '.'); g.put(7, 1, 11, 'lantern')
+    g.put(12, 1, 11, st('dark_oak', 'west', True)); g.put(12, 1, 10, trap('dark_oak', 'east', False, False)); g.put(11, 1, 9, papers(0)); g.put(8, 1, 8, papers(1, 'east')); g.put(6, 1, 9, papers(1))
+    for z, y in ((10, 3), (11, 3), (13, 3), (13, 2)):
+        g.put(17, y, z, '.')
+    g.put(16, 1, 12, 'barrel[facing=up]'); g.put(16, 1, 13, papers(0, 'west')); g.put(15, 1, 14, papers(1, 'south')); g.put(5, 1, 14, papers(0, 'east')); g.put(4, 1, 6, papers(1, 'west'))
+    # The door is off, and lies where it fell.
+    g.put(10, 1, 18, '.'); g.put(10, 2, 18, '.')
+    g.put(10, 1, 17, trap('spruce', 'south', False, False)); g.put(11, 1, 17, china(1))
+    g.put(9, 3, 18, 'cracked_deepslate_bricks'); g.put(11, 1, 18, 'cracked_deepslate_bricks'); g.put(10, 3, 18, st('deepslate_brick', 'east', True))
+
+    # ---- the second: the chair, with its straps burst; the small table by it, with the dish, and what was in the glass
+    for x, z in ((5, 21), (15, 21), (5, 27)):
+        g.put(x, 4, z, dim)
+    g.put(10, 2, 25, '.'); g.put(9, 2, 25, '.'); g.put(11, 2, 25, '.'); g.put(11, 1, 24, '.')
+    g.put(9, 1, 26, trap('dark_oak', 'north', False, False)); g.put(12, 1, 26, trap('dark_oak', 'west', False, False))
+    g.put(13, 1, 25, slab('dark_oak', True)); mark(g, 13, 2, 25, 'downstairs_glass', 'brewing_stand[has_bottle_0=true,has_bottle_1=false,has_bottle_2=false]')
+    g.put(10, 1, 23, remains('dried_blood', 0)); g.put(11, 1, 24, remains('dried_blood', 3)); g.put(9, 1, 22, remains('dried_blood', 3, 'east')); g.put(12, 1, 23, remains('dried_blood', 3, 'south'))
+    g.put(10, 1, 26, remains('dried_blood', 1, 'north'))
+    for z in (27, 28, 29):
+        g.put(10, 1, z, remains('dried_blood', 2, 'north' if z % 2 else 'south'))
+    g.put(11, 1, 28, remains('dried_blood', 3, 'west')); g.put(9, 1, 28, remains('dried_blood', 3))
+    # The jars, swept off their shelves by something as long as the room is wide.
+    for z in range(23, 28):
+        g.put(3, 2, z, '.'); g.put(3, 3, z, '.')
+        g.put(4, 1, z, china(z % 2, ('north', 'east', 'south')[z % 3]))
+    g.put(3, 1, 25, '.'); g.put(3, 1, 26, slab('smooth_stone')); g.put(3, 1, 25, china(0))
+    mark(g, 17, 2, 25, 'torn'); mark(g, 6, 2, 29, 'torn')
+    mark(g, 17, 2, 23, 'painting:plan_shield:west')
+    # The end wall: gone from the floor to over a man's head and a half, and the broken bricks are all on the far side of it.
+    hole = {(x, y) for y, (a, b) in {1: (7, 13), 2: (7, 13), 3: (7, 12), 4: (8, 12)}.items() for x in range(a, b + 1)}
+    for x, y in ((13, 1), (13, 2), (14, 1), (14, 2)):
+        g.put(x, y, 29, '.')
+    g.put(14, 1, 28, 'barrel[facing=up]'); g.put(12, 1, 28, china(1, 'south'))
+    for x in range(6, 15):
+        for y in range(0, 7):
+            for z in (30, 31, 32):
+                if z == 30 and (x, y) not in hole:
+                    if (x - 1, y) in hole or (x + 1, y) in hole or (x, y - 1) in hole:
+                        g.put(x, y, z, 'cracked_deepslate_bricks' if noise(x, y, z, 4) < .6 else 'cobbled_deepslate')
+                    continue
+                inside = (x, y) in hole and (z == 30 or z == 31 and 8 <= x <= 12 and y <= 3)
+                g.put(x, y, z, '.' if inside else 'rooted_dirt' if noise(x, y, z, 6) < .3 else 'cobbled_deepslate' if noise(x, y, z, 8) < .25 else 'coarse_dirt')
+    for x, y, z, what in ((7, 1, 30, slab('deepslate_brick')), (13, 1, 30, st('deepslate_brick', 'east')), (13, 2, 30, st('deepslate_brick', 'east', True)), (7, 3, 30, st('deepslate_brick', 'west', True)),
+                          (8, 4, 30, st('deepslate_brick', 'west', True)), (12, 4, 30, st('deepslate_brick', 'east', True)), (8, 1, 31, 'coarse_dirt'), (12, 1, 31, 'coarse_dirt'), (12, 2, 31, slab('cobbled_deepslate')),
+                          (9, 1, 31, slab('deepslate_brick')), (11, 1, 31, st('deepslate_brick', 'north')), (8, 2, 31, slab('deepslate_brick')), (10, 1, 31, slab('cobbled_deepslate')),
+                          (9, 3, 31, 'hanging_roots'), (11, 3, 31, 'hanging_roots'), (10, 1, 30, remains('dried_blood', 2)), (12, 1, 30, slab('cobbled_deepslate'))):
+        g.put(x, y, z, what)
+    mark(g, 10, 2, 30, 'downstairs_hole')
+    return Changes(21, 9, 33, before, g)
+
+
 # =============================================================================================================== all
 def S(trade, uppers, title, sub, look, w, d=14, **kw):
     return lambda: shop(Town(w, 5 + 4 * uppers + 7, d, look), trade, uppers, title, sub, **kw)
@@ -2330,9 +2459,11 @@ BUILDINGS = {
         'lab': (H(lab, 'grey', 21, 20, 33), "Guynorman's lab: the observatory, with the house behind it. Only the first town has it."),
         'lab_hole': (H(lab_hole, 'grey', 7, 5, 3), "A stretch of the lab's kitchen wall, blown out (town/LabWall)."),
         'lab_hole_patched': (H(lab_hole, 'grey', 7, 5, 3, True), "The same with a tarpaulin over it (town/LabWall)."),
+        'lab_wrecked': (lab_wrecked, "What is different on the lab's ground floor in Chapter Two, on its own grid (town/LabWreck); all the rest is kept."),
     },
     'below': {
         'lab': (H(lab_below, 'grey', 21, 9, 33), "The rooms under Guynorman's lab, on the lab's own grid (town/Downstairs)."),
+        'lab_wrecked': (lab_below_wrecked, "What is different in them once Guynorman has gone (town/LabWreck); all the rest is kept."),
     },
     'outside': {
         'barn': (H(barn, 'barn', 15, 14, 22), "Peter's barn (town/Barn)."),
