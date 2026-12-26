@@ -30,7 +30,7 @@ if (q.get('r')) {
     f.scrolling = 'no'; f.src = `sheet.html?p=${q.get('p')}&s=${s}${o ? '&o=' + o : ''}${n ? '&n=' + n : ''}&t=${t}&w=360&h=225&c=4`; document.body.append(f);
   }
 } else (async () => {
-  await load('kit.js'); if (q.get('p') === 'guynorman') await load('guynorman-model.js'); for (const p of (q.get('p') === 'reactions' ? 'redshift,heavyweight,shade,overgrowth,entropy,reactions' : q.get('p')).split(',')) await load(p + '.js');
+  await load('kit.js'); if (q.get('p') === 'guynorman') await load('guynorman-model.js'); if (q.get('p') === 'keeper') for (const f of ['guynorman-model.js', 'guynorman.js', 'keeper-model.js']) await load(f); for (const p of (q.get('p') === 'reactions' ? 'redshift,heavyweight,shade,overgrowth,entropy,reactions' : q.get('p')).split(',')) await load(p + '.js');
   const gl = document.getElementById('gl'), sh = document.getElementById('sheet'), w = +(q.get('w') || 480), h = +(q.get('h') || 270);
   gl.style.width = w + 'px'; gl.style.height = h + 'px';
   const R = new K.Renderer(gl), dpr = Math.min(2, devicePixelRatio || 1);
