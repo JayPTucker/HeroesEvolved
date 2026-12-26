@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.MobScaling;
 import com.jayptucker.heroesevolved.cutscene.Cutscene;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
@@ -10,9 +11,11 @@ import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.guynorman.GuyFight;
 import com.jayptucker.heroesevolved.guynorman.GuyNight;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
+import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.LastNightPayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.ShieldPayload;
+import com.jayptucker.heroesevolved.reborn.LastNightGeometry.Holds;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
@@ -288,8 +291,31 @@ public final class LastNight {
         n.watching.values().removeIf(p -> p.hasDisconnected() || !p.isAlive() || p.level() != n.world);
         for (ServerPlayer p : n.watching.values()) { p.fallDistance = 0; LastCut.down(p); }
         for (Line l : film.lines()) if (l.at() == n.t) says(n, l);
+        cues(n, film);
         return n.watching.isEmpty() || n.t >= film.end();
     }
+    /** What the people in it do, and where they are for it: it is cut, so nobody is seen to get there. */
+    private static void cues(Night n, Film film) {
+        if (film == Film.PULLS && n.t == LastNightGeometry.Pulls.LURCHES + 2)
+            for (ServerPlayer p : n.watching.values()) ArmPosePayload.show(p, ArmPose.RS_LOOK_UP, LastNightGeometry.Pulls.SEES - LastNightGeometry.Pulls.LURCHES);
+        if (film != Film.HOLDS) return;
+        List<Integer> roles = n.t == 1 || n.t == Holds.STEPS || n.t == Holds.FALLS || n.t == Holds.CAUGHT || n.t == Holds.TWO ? roles(n) : List.of();
+        int aside = 0;
+        if (!roles.isEmpty()) for (ServerPlayer p : n.watching.values()) {
+            int role = roles.indexOf(p.getId());
+            boolean two = role == LastNightPayload.AURORA || role == LastNightPayload.SUNBORN;
+            if (n.t == 1 && two) ArmPosePayload.show(p, ArmPose.RB_HOLDS, Holds.TWO);
+            if (n.t == Holds.STEPS && role == LastNightPayload.WALKER) { put(n, p, LastNightGeometry.TAKES, LastNightGeometry.AT_DOOR.add(1.6, 0, 1.4)); ArmPosePayload.show(p, ArmPose.RB_TAKE, Holds.FALLS - Holds.STEPS); }
+            if (n.t == Holds.FALLS && !two && role != LastNightPayload.RUNNER) put(n, p, LastNightGeometry.aside(aside++), LastNightGeometry.OFF_IT);
+            if (n.t == Holds.CAUGHT && role == LastNightPayload.RUNNER) { put(n, p, LastNightGeometry.UNDER, LastNightGeometry.LAID); ArmPosePayload.show(p, ArmPose.RB_BESIDE, Holds.END - Holds.CAUGHT); }
+            if (n.t == Holds.TWO && two) {
+                Vec3 at = role == LastNightPayload.AURORA ? LastNightGeometry.HERS : LastNightGeometry.THEIRS;
+                put(n, p, at, at.add(-20, 9, 0));
+                ArmPosePayload.show(p, ArmPose.RB_GIVES, Holds.END - Holds.TWO);
+            }
+        }
+    }
+    private static void put(Night n, ServerPlayer p, Vec3 at, Vec3 look) { Gathering.put(p, n.world, LastNightGeometry.at(n.site, at), LastNightGeometry.at(n.site, look)); }
     private static void says(Night n, Line l) {
         Collection<ServerPlayer> all = n.watching.values();
         boolean radio = !l.here() && l.who() != Who.GUYNORMAN && l.who() != Who.WALKER;

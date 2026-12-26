@@ -377,7 +377,7 @@ public final class SetPieceClient {
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !KeeperArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
-                && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
+                && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live()
                 && !InheritanceArt.live()
                 && !ShadeBody.live()
@@ -573,6 +573,7 @@ public final class SetPieceClient {
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
             KiteArt.drawLive(c);
+            LastNightArt.drawLive(c);
             GuyArt.drawLive(c);
             HeavyweightBody.drawLive(c);
             InheritanceArt.drawLive(c);

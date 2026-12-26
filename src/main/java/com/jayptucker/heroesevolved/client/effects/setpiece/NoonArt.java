@@ -35,7 +35,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth
  */
 final class NoonArt {
     private static final float PI = Mth.PI, TAU = Mth.TWO_PI;
-    private static final float[] WHITE = rgb(0xFFFBEF), GOLD = rgb(0xFFD277), ORANGE = rgb(0xF07E1C), EMBER = rgb(0xC8480C), INK = rgb(0x24170C),
+    static final float[] WHITE = rgb(0xFFFBEF), GOLD = rgb(0xFFD277), ORANGE = rgb(0xF07E1C), EMBER = rgb(0xC8480C), INK = rgb(0x24170C),
             SLATE = rgb(0x3B4654), SLATE_LIGHT = rgb(0x5C6978), BRASS = rgb(0xB88A3C), SILVER = rgb(0xDCE8EE), SKY = rgb(0x9CC4DE),
             GREEN = rgb(0x58E89A), TEAL = rgb(0x37CDBE), VIOLET = rgb(0x9A72FF), ROSE = rgb(0xE07CD8);
 
@@ -103,6 +103,7 @@ final class NoonArt {
     private static void mast(Canvas c, BlockPos foot) {
         if (c.solid() || KiteArt.has(c, foot)) return;
         Vec3 meets = TurningClient.meet();
+        if (meets != null && LastNightArt.takes(c, foot, meets, (1 - .45F * c.daylight) * (c.soft() ? .55F : .5F))) return;
         if (meets != null && TurningClient.stage() == null) { KiteArt.arc(c, foot, meets, 1, (FlareClient.scarred() ? 1 : .3F) * (1 - .45F * c.daylight) * (c.soft() ? .55F : .5F)); return; }
         Vec3 at = Vec3.atBottomCenterOf(foot).add(0, 33, 0), from = at.subtract(c.camera());
         double far = Math.hypot(from.x, from.z), most = Minecraft.getInstance().gameRenderer.getRenderDistance() * 2.2;
@@ -214,7 +215,7 @@ final class NoonArt {
     }
 
     /** Aurora drawn out thin: three strands twisting round each other from {@code a} to {@code b}. */
-    private static void rope(Canvas c, Vec3 a, Vec3 b, int n, float wideA, float wideB, int seed, float alpha, float time) {
+    static void rope(Canvas c, Vec3 a, Vec3 b, int n, float wideA, float wideB, int seed, float alpha, float time) {
         Vec3 d = b.subtract(a), side = d.cross(UP).normalize(), over = side.cross(d).normalize();
         float[][] tints = {GREEN, TEAL, VIOLET};
         for (int k = 0; k < 3; k++) {
@@ -388,7 +389,7 @@ final class NoonArt {
     private static Vec3 rim(Vec3 at, Vec3 right, Vec3 over, float a, float r) { return at.add(right.scale(Mth.cos(a) * r)).add(over.scale(Mth.sin(a) * r)); }
 
     /** Sunlight between two points: a broad soft body, gold at its edges, and a white core. */
-    private static void shaft(Canvas c, Vec3 a, Vec3 b, float wa, float wb, float from, float to) {
+    static void shaft(Canvas c, Vec3 a, Vec3 b, float wa, float wb, float from, float to) {
         int n = 6;
         Vec3[] p = new Vec3[n + 1];
         float[] w = new float[n + 1], al = new float[n + 1], core = new float[n + 1];
@@ -405,8 +406,8 @@ final class NoonArt {
         float[] fills = c.soft() ? (shown = TurningClient.fills()) : shown;
         if (c.solid()) return;
         float age = TurningClient.age(c.partial()), in = stage == NoonFight.Stage.PUSH ? smooth(0, 20, age) : 1 - smooth(120, 150, age);
-        ring(c, site, NoonGeometry.at(site, NoonGeometry.FIELD), fills[0], in, GREEN, VIOLET, 3);
-        ring(c, site, NoonGeometry.at(site, NoonGeometry.LIGHT), fills[1], in, GOLD, ORANGE, 9);
+        ring(c, site, NoonGeometry.at(site, NoonGeometry.FIELD), fills[0], in, GREEN, VIOLET, 3, (float) NoonGeometry.FEED);
+        ring(c, site, NoonGeometry.at(site, NoonGeometry.LIGHT), fills[1], in, GOLD, ORANGE, 9, (float) NoonGeometry.FEED);
         // The noon line between them, drawn from his door to the gate.
         Vec3 a = site.point(NoonGeometry.CX, NoonGeometry.FLOOR + .07, 1.5), b = site.point(NoonGeometry.CX, NoonGeometry.FLOOR + .07, 22);
         flat(c, a, b, .12F, WHITE, in * (c.soft() ? .9F : .4F));
@@ -414,8 +415,8 @@ final class NoonArt {
     private static float[] shown = {0, 0};
 
     /** One of them: its rim fills round like a clock, its floor brightens, and what is in it stands up in a column and leans to the tower. */
-    private static void ring(Canvas c, OutpostStructure.Site site, Vec3 at, float fill, float in, float[] tint, float[] edge, int seed) {
-        float r = (float) NoonGeometry.FEED, time = c.time();
+    static void ring(Canvas c, OutpostStructure.Site site, Vec3 at, float fill, float in, float[] tint, float[] edge, int seed, float r) {
+        float time = c.time();
         Vec3 p = at.add(0, .09, 0);
         boolean soft = c.soft();
         c.ring(p, r, .16F, edge, in * (soft ? .85F : .35F));

@@ -68,7 +68,14 @@ public enum GuyAct {
     /** He has all of it, and nobody is on the end; and then he sees who is standing there. */
     NOBODY(0, 0, null),
     /** It has gone out between his fingers, and he looks where it goes. */
-    WATCHES(0, 0, null);
+    WATCHES(0, 0, null),
+    // ---- the last night's films (reborn/LastNightGeometry), each on its film's own ticks.
+    /** Asleep on his knees with his arm round her light; and he pulls; and somebody is there. */
+    HUGS(0, 0, null),
+    /** The arm gets up without him, walks on its fingers, and takes him up a tower by the shoulder. */
+    CLIMBS(0, 0, null),
+    /** At her door: the arm wants it open, and his own hand has hold of the arm. Then the shard is out of it. */
+    BEGS(0, 0, null);
 
     /** When its blow lands (or it begins), and how long all of it takes, before a fight's own pace. */
     public final int lands, length;

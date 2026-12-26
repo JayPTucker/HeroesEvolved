@@ -34,12 +34,18 @@ public final class LastNightGeometry {
     /** What he has laid before her door: a plate, and a candle. */
     public static final Vec3 PLATE = new Vec3(12.5, UP, 54.5), DOOR = new Vec3(14, UP + 1.6, 54.5);
     /** The big mirror on the crown, its foot, and where he crouches at it with his arm round her light. */
-    public static final Vec3 MIRROR = new Vec3(20.5, 49.5, 54.5), CROWN = new Vec3(20.5, 45, 50.4);
+    public static final Vec3 MIRROR = new Vec3(20.5, 49.5, 54.5), GLASS = new Vec3(20.5, 49, 52.6), CROWN = new Vec3(20.5, 45, 50.2);
     /** The floor of light the shield spreads out from the balcony: its middle, how far it goes, and how far from the middle he goes on it. */
     public static final Vec3 LIGHT = new Vec3(1.5, UP, 54.5);
     public static final double WIDE = 13.5, HIS = 9.5;
     /** The balcony's rail, which the arm takes with it: its column, and from where to where. */
     public static final int RAIL = 8, RAIL_FROM = 49, RAIL_TO = 60;
+    /** Where they stand when it comes to it: side by side before her door with their backs to it, as far apart as somebody would take up. */
+    public static final Vec3 HERS = new Vec3(10.6, UP, 52.6), THEIRS = new Vec3(10.6, UP, 56.4);
+    /** Where he is at her door, as far as he gets from it, and where he is laid down; whoever takes the shard out of him, on their way to him and there; and whoever is under him. */
+    public static final Vec3 AT_DOOR = new Vec3(10.1, UP, 54.5), OFF_IT = new Vec3(4.6, UP, 54.5), LAID = new Vec3(2.8, YARD, 47.2), TAKES_FROM = new Vec3(6.4, UP, 58.6), TAKES = new Vec3(11.4, UP, 57.3), UNDER = new Vec3(4.7, YARD, 47.4);
+    /** Where the arm drags him from in the yard, and to; the foot of the tower's own wall under the end of the balcony; and the rail it goes over. */
+    public static final Vec3 LIES = new Vec3(17.5, YARD, 9), DRAGS = new Vec3(14.5, YARD, 24), FACE = new Vec3(15.4, 21.5, 47.1), OVER = new Vec3(10, UP + 1.5, 46.9);
     /** The gate, where two people came to look for them. */
     public static final Vec3 CLAIRE = new Vec3(20.9, YARD, 1.6), PETER = new Vec3(19.2, YARD, .9);
 
@@ -51,6 +57,9 @@ public final class LastNightGeometry {
     public static Vec3 yard(int i) { double[] at = BELOW[i % BELOW.length]; return new Vec3(at[0], YARD, at[1]); }
     /** Where they stand round the two of them when it is over. */
     public static Vec3 by(int i) { double[] at = BY[i % BY.length]; return new Vec3(at[0], UP, at[1]); }
+    /** Out of the way at either end of the balcony, while it is only about the two of them. */
+    public static Vec3 aside(int i) { double[] at = ASIDE[i % ASIDE.length]; return new Vec3(at[0], UP, at[1]); }
+    private static final double[][] ASIDE = {{12.4, 49.9}, {12.4, 59.2}, {9.4, 49.8}, {9.4, 59.3}, {11, 49.7}, {11, 59.4}};
     /** Where the arm sets him down, up there. */
     public static final Vec3 HIS_PLACE = new Vec3(2.4, UP, 54.5);
     public static Vec3 on(int i) { double[] at = ON[i % ON.length]; return new Vec3(at[0], UP, at[1]); }
@@ -73,13 +82,15 @@ public final class LastNightGeometry {
     public static final float HELD = 2 / 3F;
     /** How long a growth takes to run out to its edge, in ticks, and how far that is in blocks (the third is as far as there is sky). */
     public static final int GROWS = 70;
-    public static final double[] OUT = {46, 210, 900};
+    public static final double[] OUT = {64, 230, 900};
     /** The flare comes down where they stand: how often, how long it is seen first, how wide, and what it does. */
     public static final int PRESSES = 190, WARNS = 34;
     public static final double PRESSED = 1.7;
     public static final float PRESS_HURT = 7;
     /** How often an Endborn steps out to pull them apart, and how many there are at once. */
     public static final int STEPS_OUT = 20 * 24, AT_ONCE = 2;
+    /** Where he comes down off the crown. */
+    public static final Vec3 LANDS = new Vec3(20.5, YARD, 13);
     /** Where they step out: at the back of either ring, and over the rail. */
     public static final Vec3[] OUT_OF = {new Vec3(10, UP, 53), new Vec3(10, UP, 56), new Vec3(12, UP, 52.2), new Vec3(12, UP, 56.8)};
 
@@ -124,7 +135,7 @@ public final class LastNightGeometry {
      */
     public static final class Pulls {
         /** Up the wall; he is there; they come in; he stirs; he pulls; it lurches; he has let go of it and looks down; he asks; he steps off; it is over. */
-        public static final int WALL = 74, CROWN = 128, YARD = 206, STIRS = 268, PULLS = 300, LURCHES = 322, SEES = 408, ASKS = 430, STEPS = 548, LANDS = 566, END = 584;
+        public static final int WALL = 74, CROWN = 128, YARD = 206, STIRS = 268, PULLS = 300, LURCHES = 322, SEES = 408, ASKS = 430, STEPS = 548, LANDS = 574, END = 596;
 
         public static final Line COLD = new Line(26, Who.GUYNORMAN, "It'll go cold, love."),
                 HUGS = new Line(YARD + 8, Who.CLAIRE, "Is he... is he hugging it?"),
@@ -136,6 +147,8 @@ public final class LastNightGeometry {
         /** How far he has pulled her light out of the mirror, and how far the sky has dropped, 0 to 1. */
         public static double pulled(double t) { return k(PULLS, LURCHES, t) * (1 - .55 * k(LURCHES + 20, SEES, t)); }
         public static double dropped(double t) { return k(LURCHES, LURCHES + 40, t); }
+        /** How far from the crown to the yard he is, over the ground and down, 0 to 1. */
+        public static double over(double t) { return Mth.clamp((t - STEPS) / (LANDS - STEPS), 0, 1); }
         private Pulls() {}
     }
 
@@ -161,7 +174,9 @@ public final class LastNightGeometry {
             return t <= WALL ? 0 : Mth.clamp((whole + k(.15, .85, pulls - whole)) / all, 0, 1);
         }
         /** How far out the floor of light is, 0 to 1. */
-        public static double spread(double t) { return k(SPREADS - 8, END - 8, t); }
+        public static double spread(double t) { return k(SPREADS - 8, END - 14, t); }
+        /** How far the arm has dragged him over the yard, 0 to 1: a pull of its fingers, and what comes after it. */
+        public static double dragged(double t) { double pulls = (t - GOES) / PULL, whole = Math.floor(pulls), all = (WALL - GOES) / (double) PULL; return t <= GOES ? 0 : Mth.clamp((whole + k(.3, 1, pulls - whole)) / all, 0, 1); }
         private Climbs() {}
     }
 
@@ -191,6 +206,11 @@ public final class LastNightGeometry {
                 NOTHING = new Line(HE + 14, Who.PETER, "...I didn't see anything.", true);
         public static final List<Line> LINES = List.of(ME, HAD, SUPPER, KNOW, SORRY, ONLY, HOLDING, TOLD, LEANING, NOTHING);
 
+        /** How far he has gone from her door, backwards: to where there was a floor; and how far he has fallen. */
+        public static double steps(double t) { return k(SHARD, FALLS + 4, t); }
+        public static double fallen(double t) { double x = Mth.clamp((t - FALLS) / (CAUGHT + 6 - FALLS), 0, 1); return x * x; }
+        /** The floor of light, which goes up to where it is needed. */
+        public static double floor(double t) { return 1 - k(FALLS - 16, FALLS + 6, t); }
         /** How far round the Earth it is, 0 to 1; how much of it has gone again; and how far what is left leans to her. */
         public static double round(double t) { return k(ROUND, CLOSED, t); }
         public static double torn(double t) { return k(TEARS, LEANS + 40, t); }
