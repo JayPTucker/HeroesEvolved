@@ -1923,6 +1923,14 @@
       }
     ]
   },
+  "all_of_it": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/all_of_it",
+        "stream": true
+      }
+    ]
+  },
   "is_she_in": {
     "sounds": [
       {
@@ -1935,6 +1943,14 @@
     "sounds": [
       {
         "name": "heroesevolved:music/nine_evenings",
+        "stream": true
+      }
+    ]
+  },
+  "nine_and_one": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/nine_and_one",
         "stream": true
       }
     ]

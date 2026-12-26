@@ -47,7 +47,7 @@ import static com.jayptucker.heroesevolved.keeper.KeeperMotion.*;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class MorningFilm {
     private static final int HIS_ID = -73_032;
-    /** The shots: his hand on the glass, him from behind, his face, what he sees, him in it, from behind again, and the lens. */
+    /** The shots: his hand on the glass, him from behind, his face, what he sees, him in it, from behind again, and the lens. Its music is written to them (reborn/LighthouseScore). */
     private static final int BEHIND = 44, FACE = 104, SEES = 174, LIT = 204, EMPTY = 236, LENS = 282;
     /** From what the lens goes by: where he sits, and where he stood with his hand out. */
     private static final Vec3 SEAT = new Vec3(9.3, 0, .2);
@@ -107,7 +107,8 @@ public final class MorningFilm {
         told = null;
         where = null;
     }
-    private static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
+    /** Ticks into it on this screen, or -1 (its music goes by it: {@code client/sound/SceneMusic}). */
+    public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
     /** How much of the morning there is in that room yet, 0 to 1; 0 with no film on ({@code setpiece/KeeperArt} draws what it does there). */
     public static float dawn(float partial) { float t = t(partial); return t < 0 ? 0 : k(t, 96, EMPTY); }

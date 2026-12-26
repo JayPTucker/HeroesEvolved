@@ -344,6 +344,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Who it has, waking them, the light, the iron, what is down there | `reborn/Undercroft`; the flags all begin `lighthouse:` |
 | How the keeper ends, for everybody up there | `reborn/Morning`, `client/reborn/MorningFilm` |
 | The nine counted in, from Peter's radio call to dawn | `reborn/CountedIn`, its beats, lines and places in `CountedGeometry`, `client/reborn/CountedFilm`, the pages in `client/reborn/DrawnPage` |
+| Their music, written to those beats (a changed one means playing it again) | `reborn/LighthouseScore`; [audio.md](audio.md), "A piece for one scene" |
 | Tests | `dungeon/LighthouseGameTests`, `reborn/ChapterTwoGameTests` |
 
 - **`TAKEN` waits for the keeper, `MORNING` for them to come to Peter's door, `COUNTED` is how it stands.** Whoever has Sunborn when `TAKEN` begins is taken; with nobody who has it, nobody is, and the team rule keeps the last stair shut.

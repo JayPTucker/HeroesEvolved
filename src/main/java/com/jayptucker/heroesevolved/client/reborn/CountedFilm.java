@@ -142,8 +142,8 @@ public final class CountedFilm {
     }
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     private static boolean tenth() { return told != null && told.sun() >= 0; }
-    /** Ticks into the film on this screen, or -1. */
-    private static float t(float partial) { float t = told == null ? -1 : MomentFilm.t(REEL, partial); return t < 0 ? -1 : shows(t, tenth()); }
+    /** Ticks into the film on this screen, or -1 (its music goes by it: {@code client/sound/SceneMusic}). */
+    public static float t(float partial) { float t = told == null ? -1 : MomentFilm.t(REEL, partial); return t < 0 ? -1 : shows(t, tenth()); }
     public static boolean playing() { return t(0) >= 0; }
     /** Whether {@code who} is where the others stood. */
     private static boolean marked(Player who, float s) { return told != null && who.getId() == told.sun() && s >= TENTH + IN + 2 && s < LAST + IN + 6; }

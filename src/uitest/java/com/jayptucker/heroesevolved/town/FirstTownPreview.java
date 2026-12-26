@@ -870,6 +870,7 @@ public final class FirstTownPreview {
     /** The nine from under the lighthouse come home, filmed frame by frame ({@link FilmRoll}); {@code ,nobody}: with nobody who was the tenth. */
     private static void counted() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         time(23_600);
         step(CallStage::ready);
         step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(50, 3, .2); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return true; });
@@ -892,6 +893,7 @@ public final class FirstTownPreview {
         step(p -> { List<ServerPlayer> all = new ArrayList<>(List.of(p)); all.addAll(FRIENDS); return CallStage.counts(all); });
         step(p -> { if (!com.jayptucker.heroesevolved.client.reborn.CountedFilm.playing()) return false; Minecraft.getInstance().execute(() -> { FilmRoll.roll("COUNTED"); FilmRoll.mark("counted"); }); return true; });
         step(CallStage::counted);
+        if (FilmRoll.LIVE) SCRIPT.add(160);                                    // (its music goes on past the last picture)
         step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
         step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
     }
