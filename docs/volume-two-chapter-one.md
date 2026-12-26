@@ -28,7 +28,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 | Who makes the music and the sounds? | **The music is yours. The sound effects are Claude's** |
 | Which mods stay out | Later. It is on the [to-do list](todo.md) |
 | Who stops the flare? | **Aurora and Sunborn,** together, once **both are Level 15.** Only they can stop it fully. (Since then you decided that they need somebody between them, and that it is Chapter Three or Four before they can: [the Catalyst](volume-two-chapter-two.md#what-theyre-missing-the-catalyst). At the end of Chapter Two they hold it back with a shield) |
-| Can anything slow it down? | **Aurora has an ability of its own for that,** at a lower level, and it only buys so much time. (Not built. Since then the flare stands still between two steps of the story, so there is nothing for it to slow: waiting for your word) |
+| Can anything slow it down? | **Aurora has an ability of its own for that,** at a lower level, and it only buys so much time. (Not built. Since then the flare stands still between two steps of the story, so there is nothing for it to slow. You saved it for Chapter Three, "The Catalyst": December 26, 2026) |
 | Where does Chapter One end? | You beat **the Director** to get into Noonday, and find the flare's date. Then **everyone runs up through Noonday to save Lily.** The Endborn rigged the **reactor** to explode if she ever left her pod, and the door to its room **only shuts from the inside.** She shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare, and the explosion kills her. The **Aurora** player shields everyone from it. The force field closes, one of the players it saved says **"Lily..."**, and the camera goes up the wall to the title: **Chapter Two, "Truth and Consequences"** |
 | What if someone can't play any more? | You change it in the **admin menu,** the same as powers |
 | Where do Guynorman's powers come from? | **The piece of the sword** he got out of the Space-Time player |
@@ -1168,8 +1168,8 @@ It's the same bright blue light every time, and every time it's bigger:
   has that light in them and stands in the ring with you, so nobody is locked out.
 - **If the flare lands first,** the two of them can still end it, the same way.
 
-**Aurora slows it down.** An ability of its own (decided). **Not built, and waiting for your word:** the flare stands still between two steps of the story now, so it would
-slow nothing. **New,** its name and numbers:
+**Aurora slows it down.** An ability of its own (decided). **Not built: you saved it for Chapter Three, "The Catalyst"** (December 26, 2026). The flare stands
+still between two steps of the story now, so in Chapter Two it would slow nothing. **New,** its name and numbers:
 
 | **Hold the Sky** | |
 | --- | --- |

@@ -224,7 +224,9 @@ The other six belong to powers your group may not have, so they stay out of the 
 | **The Endborn** | The big bad of Chapter Three (decided). As the shield passes over the land it bends round a huge dark shape, folded into the sky: their home (new). Tomas can take you in. |
 | **The First** | Their leader has never been fought. What it doesn't want you to find out: that you have powers of your own, and could wake them. The Endborn know the crossing changed your DNA, and never thought you'd come through with nothing. |
 | **The people in the pods** | About thirty are still up there. |
-| **The flare and Claire** | Stopped for good by the three of them in Chapter Three or Four (decided). Peter knows, and isn't telling. |
+| **The flare and Claire** | Claire gives her life to stop the flare and save this world, in Chapter Three or Four (decided). Peter knows, and isn't telling. |
+| **What holds the flare until then** | Lily's light did, until the last night, and then the big mirror burst. Aurora's ability that slows the flare is saved for Chapter Three (decided), and could be the answer (new). |
+| **Earth 2** | This world is another Earth, with its own versions of people: the user's word, December 26, 2026. Guynorman is already one of them. Later you can meet its own Claire Bennet and its own Peter, and maybe others from the show. Nothing of that is built. Peter looked for his Claire for nine years and nobody had seen her, and that was over thirty years ago, so this world's Claire can be someone born since (new). |
 | **Guynorman** | Asleep in the barn, and a cure to find. |
 | **The old world** | After Volume Two, through the broken sword (decided). |
 

@@ -52,5 +52,6 @@ right? Their details are Claude's.
 - **For the user to decide later** (their word, December 22, 2026): which other mods stay out of the new world (Mekanism,
   Powah, Hostile Neural Networks and the rest). Its whole new look is Terralith's (December 23, 2026), which has to be in the
   pack before the group explores the new world.
-- **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): whether anything should still slow the flare (Aurora's "Hold the Sky" and the pieces
-  of fallen light: the story moves its clock now), and the Bureau's and the Director's names.
+- **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): the Bureau's and the Director's names.
+- **Saved for Volume Two, Chapter Three, "The Catalyst"** (the user, December 26, 2026): Aurora's ability that slows the flare
+  ([volume-two-chapter-one.md](volume-two-chapter-one.md#the-two-who-stop-it)). It has to answer what holds the flare back once the big mirror has burst.
