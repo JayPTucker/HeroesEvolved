@@ -54,7 +54,7 @@ public final class LighthouseScoreGameTests {
     }
 
     /** On time or a little slow, neither is ever far out on a beat, comes in hard, or crosses over more than now and then; and without the tenth page the second crosses over once, there. */
-    @GameTest(template = "rewind_empty") public static void theyKeepToTheFilms(GameTestHelper h) {
+    @GameTest(template = "rewind_empty") public static void theLighthousesMusicKeepsToItsFilms(GameTestHelper h) {
         keeps(h, Dawn.MARKS, KeeperMotion.ENDS, t -> t, 0, Dawn.SEES, Dawn.LENS);
         keeps(h, Counted.MARKS, CountedGeometry.end(true), t -> CountedGeometry.shows((float) t, true), 0, Counted.OFF[0], Counted.OFF[8], Counted.OFF[9], Counted.PINNED);
         keeps(h, Counted.MARKS, CountedGeometry.end(false), t -> CountedGeometry.shows((float) t, false), 1, Counted.OFF[0], Counted.OFF[8], Counted.OFF[10], Counted.PINNED);
@@ -77,7 +77,7 @@ public final class LighthouseScoreGameTests {
     }
 
     /** The recordings are there, and are called what the game plays. */
-    @GameTest(template = "rewind_empty") public static void theRecordingsAreThere(GameTestHelper h) {
+    @GameTest(template = "rewind_empty") public static void theLighthousesRecordingsAreThere(GameTestHelper h) {
         try (var sounds = LighthouseScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json")) {
             String known = sounds == null ? "" : new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             for (String name : new String[] {"all_of_it", "nine_and_one"}) try (var ogg = LighthouseScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
