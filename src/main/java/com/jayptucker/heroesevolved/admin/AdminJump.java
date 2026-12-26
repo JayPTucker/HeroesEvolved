@@ -897,6 +897,11 @@ public final class AdminJump {
                 to.add(day(j));
                 to.add(stand(j, stop.isEmpty() ? "To the third mast" : "To him, at the third mast", () -> Stages.mast(server, j.who(), !stop.isEmpty())));
             }
+            case "last" -> to.add(stand(j, stop.isEmpty() ? "To Noonday" : stop.equals("light") ? "Up to him, at Noonday" : "To him, at Noonday", () -> Stages.last(server, j.who(), stop)));
+            case "mending" -> {
+                to.add(new Step("Supper time", 10, () -> Stages.supperTime(world(j))));
+                to.add(stand(j, "To the barn", () -> Stages.barn(world(j), j.who())));
+            }
             case "flare" -> {
                 to.add(stand(j, "To Noonday", () -> Stages.ring(server, j.who())));
                 to.add(until(j.stop.title(), 60, () -> NoonFight.now() != null, () -> TurningCommands.start(j.lead(), !stop.isEmpty())));

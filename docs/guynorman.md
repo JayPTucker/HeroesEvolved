@@ -2,7 +2,7 @@
 
 The fight itself is built: his body, everything he does, and what each power does about it. He is met for the first time on
 [the night he comes to town](volume-two-chapter-two.md#the-night-he-comes-to-town-as-built), where he can't be beaten, and again [at the third
-mast](#he-comes-for-the-light). The story doesn't start the whole fight yet (the tower comes with a later part of the chapter), so for now an admin does, with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
+mast](#he-comes-for-the-light). The whole fight is [the last night at Noonday](#the-last-night); an admin starts it by itself with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
 `tools/effect-sketches/guynorman.html`.
 
 ## Who
@@ -110,12 +110,37 @@ Copied from the Director's fight (`turning/NoonFight`), except where they differ
 - He can't be lifted, held, frozen or put through a rift (`c:bosses`).
 - **His bar** is the arm laid down. The blades he still has stand out of it, the lit one glows, and the ones you broke are stumps.
 - **He doesn't die.** At a twentieth of his health he stops. In the story that is at Lily's door, and the rest is the scene there: Theresa on the radio, the shard, the fall,
-  and Redshift catching him (not built yet).
+  and Redshift catching him.
+
+## The last night
+
+All of this fight, at Noonday, at midnight, with a shield going up over it. It takes **Aurora, Sunborn, Redshift and Worldwalking**, and the first two have to be at Power Level 10.
+It is two halves at once, and neither can win without the other.
+
+| | At the two ends of the balcony outside Lily's door | In the yard |
+| --- | --- | --- |
+| Who | Aurora (north) and Sunborn (south) | Everybody else |
+| What they do | Use their powers there: what a move costs goes into the shield, and each fills a half of it. Crouching there puts in a little by itself | Fight Guynorman and keep him off the three lights |
+| What stops them | The flare presses through where one of them stands: a ring, a second and a half, and then 7. Endborn step out behind them, two at a time. A half with nobody at it runs back slowly | He reaches up for one of the three lights and winds it in. While he has it, a third of what goes into the shield is lost |
+| What the other half needs | It grows three times: over Noonday, over the land, and ready to go round the Earth. **It only grows once he is as far as that** | Each part of his lasts **until the shield has grown.** When it does, its light comes down through the tower and his arm goes dark: nothing breaks twice, no blade, and double damage |
+
+- **He takes a light** first after half a minute, then about every 38 seconds, in his first two parts. 60 damage makes him let go. Left alone he has all of it, and that mast is out for 25 seconds.
+- **The third part is up there.** The arm drags him over the yard and up the tower. The shield spreads out from the balcony as a floor of green and gold light, 13 blocks wide each way, and you
+  fight him on that. Whoever goes over the edge is caught and set back on it.
+- **Nobody dies.** Whoever goes down wakes in Peter's shop. The door lets them back in 40 seconds, or as soon as Worldwalking opens it with Hiro's hilt from either side.
+- **There are twenty minutes,** on the flare's own clock. If it runs out, if nobody is left standing for 25 seconds, or if somebody it takes has gone, it has to be done again: from the yard, or from
+  the balcony once he has been up there.
+
+## Afterwards
+
+He lives, and he doesn't wake up. He lies in Peter's barn under every blanket in town, with the arm out along the straw. It has stopped growing, and it hasn't got smaller. Nothing can hurt him there.
+
+- **Theresa sits with him,** and can be talked to. The shard is in a marmalade jar on a crate by his head.
+- **Supper is there the evening after,** for everybody ([what happens](volume-two-chapter-two.md#supper-as-built)).
+- **You can visit from then on.** Now and then the hand with the scarf shuts, and opens again.
 
 ## Still to come
 
-- The story's own way into each of the three parts, and the scene at Lily's door.
-- **He pulls down the light:** the arm goes up for a mast's ribbon, and that mast stops pushing until 60 damage makes him let go. It belongs to the flare's last night.
 - **Music:** his theme is the user's own. Until it is there, the fight has the arm's own sounds and no music.
 
 How it is built: the bosses skill's [built-bosses.md](../.claude/skills/minecraft-bosses/references/built-bosses.md), "Guynorman, changed".

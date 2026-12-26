@@ -35,7 +35,9 @@ public final class Team {
         /** The night Guynorman comes to town: somebody isn't there at the end of it. */
         NIGHT(false, NewPowers.SUNBORN),
         /** The lighthouse, from both ends of it: Sunborn is in its cellar. */
-        LIGHTHOUSE(false, NewPowers.SUNBORN);
+        LIGHTHOUSE(false, NewPowers.SUNBORN),
+        /** The last night at Noonday: the shield, the shard and the catch. */
+        LAST(false, NewPowers.AURORA, NewPowers.SUNBORN, NewPowers.REDSHIFT, NewPowers.WORLDWALKING);
 
         final boolean wakes;
         final List<ResourceLocation> powers;

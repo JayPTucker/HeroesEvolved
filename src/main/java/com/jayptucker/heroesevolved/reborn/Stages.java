@@ -382,6 +382,13 @@ public final class Stages {
         clock.setDayTime(Math.max(clock.getDayTime(), NightCall.comes(RebornData.get(world.getServer()).since)));
         return null;
     }
+    /** That evening, or the next one: Theresa has supper ready in the barn. */
+    public static @Nullable String supperTime(ServerLevel world) {
+        ServerLevel clock = world.getServer().overworld();
+        long now = clock.getDayTime(), hour = Math.floorMod(now, com.jayptucker.heroesevolved.village.Days.DAY);
+        if (!Mending.evening(clock)) clock.setDayTime(now - hour + Mending.EVENING + (hour >= Mending.LATE ? com.jayptucker.heroesevolved.village.Days.DAY : 0));
+        return null;
+    }
     /** He has broken the first door already. */
     public static @Nullable String knocks(ServerLevel world, List<ServerPlayer> who) {
         if (NightCall.playing()) return null;
@@ -425,6 +432,15 @@ public final class Stages {
         if (site == null) return LandFirst.MAKING;
         RebornData.get(server).flag(ThirdMast.SEEN, seen);
         for (int i = 0; i < who.size(); i++) Gathering.put(who.get(i), world, KiteGeometry.crowd(site, i), KiteGeometry.lamp(site));
+        return null;
+    }
+
+    /** In Noonday's yard on the last night: at the start of it, past the first film ({@code "yard"}), or up on the light ({@code "light"}). */
+    public static @Nullable String last(MinecraftServer server, List<ServerPlayer> who, String stop) {
+        String no = ring(server, who);
+        if (no != null) return no;
+        RebornData.get(server).flag(LastNight.SEEN, !stop.isEmpty());
+        RebornData.get(server).flag(LastNight.UP, stop.equals("light"));
         return null;
     }
 

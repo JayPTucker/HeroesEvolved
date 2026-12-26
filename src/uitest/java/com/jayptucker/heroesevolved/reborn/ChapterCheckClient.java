@@ -1,11 +1,6 @@
 package com.jayptucker.heroesevolved.reborn;
 
-import com.jayptucker.heroesevolved.client.reborn.BeamFilm;
-import com.jayptucker.heroesevolved.client.reborn.ColdFilm;
-import com.jayptucker.heroesevolved.client.reborn.DoorFilm;
-import com.jayptucker.heroesevolved.client.reborn.GirdersFilm;
-import com.jayptucker.heroesevolved.client.reborn.HallFilm;
-import com.jayptucker.heroesevolved.client.reborn.LeavingFilm;
+import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.client.reborn.RebornClient;
 import com.jayptucker.heroesevolved.gui.screen.DialogueScreen;
 import com.jayptucker.heroesevolved.network.DialoguePayload;
@@ -82,10 +77,14 @@ public final class ChapterCheckClient {
         return null;
     }
 
+    /** The tick of whichever film is playing, or -1: they all play on the one projector, which keeps to itself which reel is on. */
     private static float film() {
-        float most = -1;
-        for (float t : new float[] {GirdersFilm.t(0), LeavingFilm.t(0), BeamFilm.t(0), ColdFilm.t(0), HallFilm.t(0), DoorFilm.t(0)}) most = Math.max(most, t);
-        return most;
+        if (!MomentFilm.playing()) return -1;
+        try {
+            var now = MomentFilm.class.getDeclaredMethod("t", float.class);
+            now.setAccessible(true);
+            return (float) now.invoke(null, 0F);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     /** The box, as somebody in no hurry and no doubt would read it. */
@@ -126,6 +125,6 @@ public final class ChapterCheckClient {
     }
 
     public static void verdict() {
-        PreviewQuiet.check("MULTIPLAYER_CHECK chapter", films >= (ChapterCheck.FROM.isEmpty() ? 6 : 1), films + " films played on this screen, " + LINES.size() + " lines on the tracker, " + BAD.size() + " lines without their words");
+        PreviewQuiet.check("MULTIPLAYER_CHECK chapter", films >= (!ChapterCheck.FROM.isEmpty() ? 1 : ChapterCheck.TWO ? 9 : 6), films + " films played on this screen, " + LINES.size() + " lines on the tracker, " + BAD.size() + " lines without their words");
     }
 }

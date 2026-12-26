@@ -20,6 +20,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.reborn.RebornTestSupport;
+import com.jayptucker.heroesevolved.reborn.Worn;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
@@ -295,6 +296,36 @@ public final class NightsGameTests {
                 },
                 () -> { p.moveTo(stood[0].x + 12, FIELD.getY() + 1, stood[0].z); return true; },
                 () -> o.endborn().isEmpty() && Nights.WATCHERS.isEmpty()));
+    }
+
+    /** Whoever held the shield up and has nothing left ({@code reborn/Worn}): they come every night for as long as it lasts, and for nobody else first, unless somebody else hits them. */
+    @GameTest(template = "rewind_empty", batch = "nights.worn", timeoutTicks = 100)
+    public static void theyComeForWhoeverIsWornOut(GameTestHelper h) {
+        try (Out o = new Out(h, 2)) {
+            ServerPlayer p = o.players.getFirst(), q = o.players.getLast();
+            NightsData data = o.past();
+            data.tonight = Nights.Tonight.NOTHING;
+            h.assertTrue(!Nights.coming(o.world, data, List.of(p, q)), "Not tonight");
+            Worn.out(q, Worn.LASTS);
+            try {
+                h.assertTrue(Nights.coming(o.world, data, List.of(p, q)) && !Nights.coming(o.world, data, List.of(p)), "But they do for whoever is worn out, and whoever is with them");
+                Vec3 at = Vec3.atBottomCenterOf(FIELD.above().east(9));
+                p.setPos(at.add(-3, 0, 0));
+                q.setPos(at.add(-8, 0, 0));
+                EndbornEntity e = NightHunt.one(o.world, at, EndbornEntity.Kind.STRIDER);
+                o.world.addFreshEntity(e);
+                e.setTarget(p);
+                NightHunt.weakest(e, List.of(p, q));
+                h.assertTrue(e.getTarget() == q, "It is them it goes for, whoever stands nearer: " + e.getTarget());
+                e.setLastHurtByMob(p);
+                e.setTarget(p);
+                NightHunt.weakest(e, List.of(p, q));
+                h.assertTrue(e.getTarget() == p, "until somebody else gives it something to think about");
+                e.discard();
+            } finally { Worn.out(q, 0); }
+            h.assertTrue(!Nights.coming(o.world, data, List.of(p, q)), "Rested, they are left alone again");
+        }
+        h.succeed();
     }
 
     /** An old power in a monster: the lost ones first, once each; a piece of it for whoever brings it down, and none for the sun. */

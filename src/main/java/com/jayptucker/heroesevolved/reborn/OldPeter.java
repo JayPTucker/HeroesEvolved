@@ -367,7 +367,11 @@ public final class OldPeter {
             }));
             case COUNTED -> SecondPage.says(s, p, him, then -> menu(then, leads(p, him), him, "What do you need for it?", new HashSet<>()));
             case MASTS, KITE -> menu(s, p, him, him.isPassenger() ? "Sit down. You can see the lights from here." : "How many's that now? ...Don't tell me. I can count them from the step.", new HashSet<>());
-            case FOLLOWS -> menu(s, p, him, "I've had the kettle on. I keep putting it on. Is everybody in one piece?", new HashSet<>());
+            case FOLLOWS -> s.ask("I've had the kettle on. I keep putting it on. Is everybody in one piece?", () -> him.pose(Pose.IDLE), Dialogue.option("What do we do now?", then -> LastNight.sends(then, p, him, last ->
+                    menu(last, leads(p, him), him, "What do you need for it? Take it. Take anything.", new HashSet<>()))), Dialogue.option("Just about.", then -> menu(then, p, him, "Good. That's good. Sit down a minute.", new HashSet<>())));
+            case NOON -> menu(s, p, him, "Go on. I'll be on the radio. I'm no use to anybody up there. ...Go on, before I put my coat on.", new HashSet<>());
+            case WORN -> menu(s, p, him, him.isPassenger() ? "Sit down. ...Look at that. You can see the stars." : "Sit. Both of you, sit. ...Everybody, sit. I'll bring it to you. What do you want?", new HashSet<>());
+            case MENDING -> menu(s, p, him, him.isPassenger() ? "Sit down. Claire's counting stars. She's up to forty, and she's been up to forty twice." : "Morning. I haven't been up all night. Who said I'd been up all night? What can I get you?", new HashSet<>());
             default -> menu(s, p, him, him.isPassenger() ? "Sit down. I'm not looking for anything. It's just a nice bench. I'd never noticed." : "Morning! Or whatever it is. What do you need? ...Don't mind me. I can't stop smiling. My face hurts.", new HashSet<>());
         }
     }
@@ -504,6 +508,47 @@ public final class OldPeter {
                     then.say("On foot. He never could abide a cart.");
                     then.say("He thinks she's on the other end. And she is, that's the thing. That's what I can't get past. He's walked the right way.");
                 });
+            }
+            case NOON -> {
+                topic(options, asked, back, "Will it hold?", then -> {
+                    then.say("It holds on paper. I've been round it eleven times. It comes out the same every time.");
+                    then.say("There's a gap in the middle of the drawing I don't like the look of. ...That'll be his hands. He never could draw hands.");
+                });
+                topic(options, asked, back, "What if he won't let go?", then -> {
+                    then.say("Then you'll have to make him. The arm, I mean. Hit the arm. He's only on the end of it.");
+                    then.say("And if any of you goes down, you'll wake up in here. I've put a mattress behind the counter.");
+                });
+            }
+            case WORN -> {
+                topic(options, asked, back, "How is he?", then -> {
+                    then.say("Asleep, in the barn. He went in through the big doors on a hay cart, and he never stirred. Theresa's out there with him. She's telling him about soup.");
+                    then.say("What was in him's in a marmalade jar. I had it on my top shelf, and it hummed so hard it had the cups off their hooks. So it's out there on a crate by his head. They're both quieter.");
+                    then.say("Go over when it gets dark. Theresa's doing supper out there, for everybody, so he isn't on his own for it.");
+                });
+                topic(options, asked, back, "Why didn't it hold?", then -> {
+                    then.say("They'd nothing left to hold it with. That's all it was.");
+                    then.say("...It was right on the paper. I'll go over it again. Not tonight.");
+                });
+                topic(options, asked, back, "How long will they be like this?", then -> {
+                    then.say("Two days, if they rest. A night in bed counts. I held something up once that was too big for me, and I couldn't lift a spoon till the Thursday.");
+                    then.say("And don't let them out after dark by themselves. If there was ever a night for the tall ones to come, it's one when those two can't lift their arms.");
+                });
+            }
+            case MENDING -> {
+                topic(options, asked, back, "Can you mend him?", then -> {
+                    then.say("I've made a start. The arm's stopped growing. It hasn't got any smaller, but it's stopped. That's not nothing.");
+                    then.say("Mohinder used to say a body keeps the plans for itself, even when it's lost the building. I'm hoping his are in there somewhere. I write down every time that hand shuts.");
+                });
+                topic(options, asked, back, "What was the last page about?", then -> {
+                    then.say("What page? ...Oh, that. Nothing. More of his sums. I've put it down somewhere, you know what this place is like.");
+                    then.say("Have you eaten?");
+                });
+                topic(options, asked, back, "How long have we got?", then -> {
+                    then.say("Look up. It's gone back a bit, and it's stopped there. You did that. Three masts and those two.");
+                    then.say("It isn't enough. I know it isn't. Let me think, will you? I'm thinking.");
+                });
+                if (!Worn.describe(server).isEmpty()) topic(options, asked, back, "How long will they be like this?", then ->
+                        then.say("Two days, from when they put it up. A night in bed counts for a good bit of it. Don't let them out after dark by themselves."));
             }
             default -> topic(options, asked, back, "Where do you think he is?", then ->
                     then.say("You said the bricks were on the outside. ...He's five foot eight. He has to ask me for the top shelf. I've left my back door on the latch, anyway."));

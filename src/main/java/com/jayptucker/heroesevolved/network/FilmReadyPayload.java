@@ -22,7 +22,9 @@ public record FilmReadyPayload() implements CustomPacketPayload {
 
     public static void handle(FilmReadyPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer p) com.jayptucker.heroesevolved.cutscene.ChapterTitles.ready(p);
+            if (!(context.player() instanceof ServerPlayer p)) return;
+            com.jayptucker.heroesevolved.cutscene.ChapterTitles.ready(p);
+            com.jayptucker.heroesevolved.reborn.Mending.ready(p);
         });
     }
 }

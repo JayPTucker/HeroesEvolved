@@ -125,6 +125,10 @@ public final class Cutscenes {
             case COUNTED -> new com.jayptucker.heroesevolved.reborn.CountedIn.Showing();
             case KITE -> new com.jayptucker.heroesevolved.reborn.ThirdMast.Showing(false);
             case GOES -> new com.jayptucker.heroesevolved.reborn.ThirdMast.Showing(true);
+            case PULLS -> new com.jayptucker.heroesevolved.reborn.LastNight.Showing(com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film.PULLS);
+            case CLIMBS -> new com.jayptucker.heroesevolved.reborn.LastNight.Showing(com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film.CLIMBS);
+            case HOLDS -> new com.jayptucker.heroesevolved.reborn.LastNight.Showing(com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film.HOLDS);
+            case MENDS -> new com.jayptucker.heroesevolved.reborn.Mending.Showing();
         };
     }
 

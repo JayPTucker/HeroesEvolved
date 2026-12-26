@@ -938,7 +938,10 @@ public final class KeeperFight extends Fought {
     /** He is at {@code at}, turned that way, at nothing; nothing burns, and the lamp looks {@code lamp} (staged: it stays there, or goes on round at {@code turns} a tick). */
     public void stands(Vec3 at, double facing, double lamp, double turns) {
         burning.clear();
-        coveredUntil = stuckUntil = 0;
+        coveredUntil = stuckUntil = rest = 0;
+        // Nor is anything great of his due: he would call somebody up the light before he looked round.
+        homeAt = Math.max(homeAt, clock + 200);
+        roundAt = Math.max(roundAt, clock + 200);
         him.cover(0);
         him.teleportTo(at.x, at.y, at.z);
         him.face(KeeperGeometry.yaw(facing));

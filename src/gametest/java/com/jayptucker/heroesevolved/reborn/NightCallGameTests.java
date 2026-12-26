@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -198,7 +199,7 @@ public final class NightCallGameTests {
                 () -> OldPeter.actor() != null && NightTown.of(s.world) != null,
                 () -> {
                     first[0] = NightTown.of(s.world).doors.getFirst().at();
-                    wood[0] = s.world.getBlockState(first[0]);
+                    wood[0] = shut(s, first[0]);
                     String said = RebornAdmin.start(s.server, null, 29);
                     h.assertTrue(NightCall.playing() && three(s), said);
                     return true;
@@ -207,9 +208,9 @@ public final class NightCallGameTests {
                 () -> { h.assertTrue(RebornAdmin.start(s.server, null, 29).contains("Peter's door"), "The film is over"); return true; },
                 () -> NightCall.part() == NightCall.Part.ROUND,
                 () -> {
-                    h.assertTrue(!s.world.getBlockState(first[0]).equals(wood[0]), "The door is broken");
+                    h.assertTrue(!shut(s, first[0]).equals(wood[0]), "The door is broken");
                     RebornAdmin.to(s.server, Beat.PLAN);
-                    h.assertTrue(!NightCall.playing() && GuyFight.now() == null && s.world.getBlockState(first[0]).equals(wood[0]), "Broken off, and the street is as it was");
+                    h.assertTrue(!NightCall.playing() && GuyFight.now() == null && shut(s, first[0]).equals(wood[0]), "Broken off, and the street is as it was");
                     s.server.overworld().setDayTime(31 * Days.DAY + 9_000);
                     return true;
                 },
@@ -221,7 +222,7 @@ public final class NightCallGameTests {
                 () -> NightCall.ticks() > 5,
                 () -> { h.assertTrue(RebornAdmin.start(s.server, null, 29).contains("gone home"), "and he goes"); return true; },
                 () -> Reborn.at(s.server, Beat.TAKEN),
-                () -> { h.assertTrue(!NightCall.playing() && s.world.getBlockState(first[0]).equals(wood[0]) && s.data.kept().isEmpty(), "All of it put back"); return true; });
+                () -> { h.assertTrue(!NightCall.playing() && shut(s, first[0]).equals(wood[0]) && s.data.kept().isEmpty(), "All of it put back"); return true; });
         s.play(h, steps);
     }
 
@@ -230,6 +231,11 @@ public final class NightCallGameTests {
     private static long hour(BeamGameTests.Told s) { return Math.floorMod(s.server.overworld().getDayTime(), Days.DAY); }
     /** (The clock is held once a second.) */
     private static boolean three(BeamGameTests.Told s) { return hour(s) >= NightCall.THREE && hour(s) <= NightCall.THREE + 25; }
+    /** What is there, and a door as if it were shut: whoever lives behind it opens it and shuts it when they like. */
+    private static BlockState shut(BeamGameTests.Told s, BlockPos at) {
+        BlockState is = s.world.getBlockState(at);
+        return is.hasProperty(BlockStateProperties.OPEN) ? is.setValue(BlockStateProperties.OPEN, false) : is;
+    }
     private static double near(Vec3 a, Vec3 b) { return Math.hypot(a.x - b.x, a.z - b.z); }
     private static void ring(BeamGameTests.Told s, NightTown town) {
         h(((BellBlock) s.world.getBlockState(town.bell).getBlock()).attemptToRing(s.world, town.bell, Direction.NORTH));

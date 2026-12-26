@@ -110,7 +110,9 @@ public final class EnergyHudOverlay {
         x += com.jayptucker.heroesevolved.client.ShantiView.jitter(clock);
 
         int color = PowerUiColors.fill(power.abilityId().getPath());
-        float fraction = Mth.clamp(now / max, 0, 1), trailFraction = Mth.clamp(trail / max, 0, 1);
+        // (Worn out, the bar is as long as it always was, and the end of it isn't there.)
+        float whole = max / (float) com.jayptucker.heroesevolved.reborn.Worn.share(com.jayptucker.heroesevolved.client.WornOutClient.stage());
+        float fraction = Mth.clamp(now / whole, 0, 1), trailFraction = Mth.clamp(trail / whole, 0, 1);
         int fill = Math.round(BAR_WIDTH * fraction), ghost = Math.round(BAR_WIDTH * trailFraction);
         boolean low = exact < max * .2F;
 
@@ -164,11 +166,12 @@ public final class EnergyHudOverlay {
 
         // Notches every 20 stamina.
         for (int n = NOTCH; n < max; n += NOTCH) {
-            int nx = x + Math.round(BAR_WIDTH * n / max);
+            int nx = x + Math.round(BAR_WIDTH * n / whole);
             g.fill(nx, y + 1, nx + 1, y + BAR_HEIGHT - 1, nx - x < fill ? 0x55000000 : 0x30FFFFFF);
         }
         // The Shanti strain rots it: dead cells, a creeping bruise, and grey cracks once the power is silenced.
         com.jayptucker.heroesevolved.client.ShantiView.corrupt(g, x, y, BAR_WIDTH, BAR_HEIGHT, fill, clock);
+        com.jayptucker.heroesevolved.client.WornOutClient.cuts(g, x, y, BAR_WIDTH, BAR_HEIGHT);
 
         // The recovery pause: a thin line under the bar that runs out until stamina comes back.
         if (ClientStamina.known() && ClientStamina.paused() && !ClientStamina.held() && exact < max) {

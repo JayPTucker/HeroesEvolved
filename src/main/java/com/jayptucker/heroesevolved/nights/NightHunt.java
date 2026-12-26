@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.reborn.Worn;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
@@ -117,8 +118,16 @@ final class NightHunt {
         if (leaving) return alive().isEmpty();
         if (alive.stream().anyMatch(e -> e.getTarget() != null)) seen = age;
         if (age % 50 == 0 && names < Math.min(4, group.size())) name(alive, standing);
+        for (EndbornEntity e : alive) weakest(e, standing);
         places(alive, standing);
         return false;
+    }
+
+    /** Whoever is worn out ({@link Worn}) is who they go for, if they can see them, until somebody else gives them a reason not to. */
+    static void weakest(EndbornEntity e, List<ServerPlayer> standing) {
+        if (e.getTarget() instanceof ServerPlayer p && Worn.out(p) || e.getLastHurtByMob() instanceof ServerPlayer && e.tickCount - e.getLastHurtByMobTimestamp() < 120) return;
+        standing.stream().filter(p -> Worn.out(p) && Nights.fair(p) && Nights.open(p) && e.distanceToSqr(p) < FAR * FAR && e.getSensing().hasLineOfSight(p))
+                .min(java.util.Comparator.comparingDouble(e::distanceToSqr)).ifPresent(e::setTarget);
     }
 
     /** Whether it is time they went. */

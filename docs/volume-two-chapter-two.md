@@ -147,6 +147,8 @@ Peter has just got her back, so he hides it. That's the first thing Chapter Thre
 
 ## Two days worn out
 
+**Built** (December 26, 2026): [below](#the-two-worn-out-days-as-built).
+
 **Decided:** Aurora and Sunborn are fatigued for two Minecraft days. On a bar of 136 at Level 10:
 
 |  | First day | Second day | After that |
@@ -160,6 +162,8 @@ Peter has just got her back, so he hides it. That's the first thing Chapter Thre
 - **The Endborn come both nights (new),** so for once everyone else looks after Aurora and Sunborn.
 
 ## Guynorman afterwards
+
+**Built** (December 26, 2026): [below](#supper-as-built).
 
 **Decided:** he lives, unconscious, and Peter works on curing him with what he learned from Mohinder Suresh.
 
@@ -439,7 +443,7 @@ She's pleased about it. Peter isn't.
 
 That night, Peter alone with Guynorman's page: two people, their arms held out, and the gap. He puts a finger in it. He looks at
 Claire, asleep in the chair by the window, under the lamp he kept lit for her. He opens the stove. No words. Then the title of
-Chapter Three, which is the user's to name.
+Chapter Three, "The Catalyst" (the user's name for it, December 26, 2026).
 
 ## The crash site and the reunion, as built
 
@@ -589,9 +593,9 @@ Each line is its own piece of work, and the user sees it before it goes in.
 4. Guynorman himself: his body, five blades and three parts. **Built** (December 25, 2026): [guynorman.md](guynorman.md).
 5. The night he comes to town. **Built** (December 26, 2026): [above](#the-night-he-comes-to-town-as-built).
 6. The lighthouse and its keeper. **Built** (December 26, 2026): [above](#the-lighthouse-with-no-sea-as-built).
-7. The masts, with him at the third. Small.
-8. The flare moving with the story, the last night, the shield and the two worn-out days. Large.
-9. The barn, supper, the page and the title. Small.
+7. The masts, with him at the third. **Built** (December 26, 2026): [below](#the-third-mast-as-built).
+8. The flare moving with the story, the last night and the shield: **built** (December 26, 2026): [below](#the-last-night-as-built). The two worn-out days: **built** (December 26, 2026): [below](#the-two-worn-out-days-as-built).
+9. The barn, supper, the page and the title. **Built** (December 26, 2026): [below](#supper-as-built). It ends on the title of Chapter Three, "The Catalyst".
 10. A full playthrough with four people.
 
 **Music from the user:** the lighthouse keeper's fight and Guynorman's fight.
@@ -627,3 +631,92 @@ From then on the three lights lean to Noonday in everybody's sky, whoever looks.
 
 **Mine, and easy to change:** the light as a kite string; the shopping list; Claire on the roof; the second film (the plan only has him come for the light, not where he goes); and the lines that
 aren't his two from the plan.
+
+## The last night, as built
+
+**Going there.** Peter sends them from his counter ("I've checked it as far as I can count." "How far is that?"), and it waits for all four of them in Noonday's yard: Aurora and Sunborn at
+Power Level 10, Redshift and Worldwalking. It is midnight there for as long as it lasts, and twenty minutes on the flare's clock. The two halves are [on Guynorman's page](guynorman.md#the-last-night).
+
+**One picture runs through all of it, and nobody says so: two people with their arms held out, and a gap between them.** It is his drawing from under the kitchen. It is how the two of them stand on the
+balcony, with Lily's door between them. It is the shape of the hole the shield tears in. And it is what is left at the end, with a candle in it.
+
+**The first film, "Up you get."** (`Film.PULLS`, thirty seconds.)
+
+1. Before an iron door that will never open there is a plate with supper on it, and a candle. "It'll go cold, love."
+2. Up the wall from there. He is asleep on his knees on the crown with his arm round the light in the mirror, as you hold a child who has dropped off.
+3. They come into the yard and look up. "Is he... is he hugging it?"
+4. He stirs. "Up you get. Home." And he pulls.
+5. The sky drops. "That's not hours. That's minutes."
+6. Past his shoulder, at how small they are down there. "Is she behind you?" He steps off.
+
+**The second, "Not that way."** (`Film.CLIMBS`, fourteen seconds.) He has had enough. The arm hasn't. It gets up by itself, walks on its fingers to the foot of the tower and goes up it hand over hand, with him hanging from
+it by the shoulder, his own hand holding on to everything they pass. Over the rail; and the light comes out from the balcony to meet them, and it bears weight.
+
+**The third, "The gap."** (`Film.HOLDS`, a minute and twenty.)
+
+1. He is at her door. The arm wants it open, and his own hand is all that is stopping it. "Guy. It's me." "Have you had anything to eat?"
+2. The plate, with the candle still burning. "...I had supper on."
+3. "Look up, love." He looks up. "...That's her holding it. All this time. She's been holding it up by herself."
+4. Worldwalking's hand goes in to the wrist, and comes out with the shard. "That's the only one that's coming."
+5. He steps back, to where there was a floor. It has gone up to where it is needed. Somebody is under him before he lands.
+6. The two of them, at the two ends of the balcony, and a sky that closes from both sides.
+7. **From out there.** Green comes round the Earth from one side and gold from the other, over the lights of the towns. They meet, and the flare breaks on it like a wave, and there is next to no sound out there. "It's holding. It's holding, you've got it, you've..."
+8. Two hands held out to each other. They don't reach. Up there it tears in the same place and in the same shape.
+9. The gate. Peter and Claire have come after all. What comes down through the tear leans, very slowly, as if it had seen somebody. "Peter? Why's it leaning?" He looks at it, and at her. "...I didn't see anything."
+10. The masts give what they have, the mirror bursts, and the flare slides back.
+11. The first dark night in weeks, with stars in it. Both of them go down on their knees, one at each side of the picture. Between them there is a gap, with a candle in it, and it goes out.
+
+**New since the plan, for you to change:** the plate and the candle; "Is he hugging it?"; the arm that walks on its fingers; the floor of light the third part is fought on; what he says when he looks up ("That's her
+holding it"); that Peter and Claire come to the gate; that whoever goes down wakes at Peter's; the twenty minutes; and what Peter and Claire say on the radio while it goes on.
+
+## The two worn-out days, as built
+
+It begins as the shield comes down, for whoever held it: everything they have is gone, and the end of their stamina bar isn't there. A line on the screen says for how long.
+
+| What | How |
+| --- | --- |
+| Their bar | A third of it for one day, two thirds for the next. The rest is drawn dark, with a white edge where it stops |
+| Their Super | It doesn't answer, and says why |
+| Their hands | They shake, on everybody's screen and in their own view: harder on the first day |
+| Their light | It goes out for a blink in the middle of whatever they do with it: three blinks in ten on the first day, one in ten on the second |
+| Rest | It is counted only while they are in the game. A night that is slept through counts whole |
+| The nights | On both of them the Endborn come for the two of them, wherever they are out after dark, so somebody has to be with them |
+
+**New since the plan, for you to change:** that the Endborn go for the two of them first, and Peter's "Don't let them out after dark by themselves."
+
+## Supper, as built
+
+**The evening after.** Guynorman lies in Peter's barn, under every blanket in town, with the arm out along the straw and her scarf in his own hand. Theresa has come to sit with him, and stays. When it gets dark
+everybody the story waits for goes to the barn's door; whoever is further off is asked, and brought. If nobody comes, it waits for the next evening. A player who isn't in the game is missed out, as in every scene.
+
+**One film in two halves, "What he held."** (`Cutscene.MENDS`, a minute and seven seconds, and fifty-five.) Peter says it himself: "I mostly held things for him." So it is told by what his hands hold, and mostly from
+where his own eyes are. His face isn't shown until near the end.
+
+*In the barn:*
+
+1. A match, and a lantern. It goes along the arm, for as long as the arm goes on. "I worked with a man called Mohinder Suresh. Cleverest man I ever met."
+2. A marmalade jar, with the shard in it. "I mostly held things for him."
+3. The edge of a quilt, drawn up over somebody's shoulder. "But I watched."
+4. Theresa. "Can you mend him?" He looks at his hands. One of them shakes, and the other takes hold of it. "I can start."
+5. A plate. He passes it on, and it goes round, from hand to hand and from face to face, past everybody who is there, to Theresa. She puts it down in front of a chair with nobody in it.
+6. "She asked for one thing. She asked you to make sure he made it. And you did." Behind her, where none of them looks, his hand shuts on the scarf.
+7. Claire's hand, and the end of a bandage. It comes off. "That'll scar." "Really? I've never had one." She is pleased with it.
+8. She holds it up for them to see. There is Aurora on one side of her, and Sunborn on the other, each with a hand out to it; and Peter stops. It is the page.
+
+*In his shop, that night:*
+
+9. The lantern goes on its hook, and he turns it down. She is asleep in the chair.
+10. The page, held up against the light. Her shadow is on it from behind, and it is in the gap. He puts a finger there.
+11. He lowers the page, and there she is. Then his face, for the first time: at the page, at her, at the stove.
+12. The stove. It burns from the gap outward, so that the two with their arms out are the last of it.
+13. A blanket. Her hand, with the scar, and his on it.
+14. From out in the street: he puts the lamp in the window, as he did for somebody who wasn't home. Then the title.
+
+**From then on** it is the morning after. He lies in the barn for good, and now and then the hand with the scarf shuts. Theresa sits by him and can be talked to, and so can Peter, who hasn't been up all night, and who doesn't
+know what page you mean. Claire's bandage is off for good, and she shows everybody the scar. Chapter Two ends here.
+
+**New since the plan, for you to change:** that it is told by what Peter holds, and that his face is kept back until the end; the plate that goes round (the plan has them at a table; there isn't one in the barn, so they sit on the floor in
+a ring, and she has the only empty chair); the hand that shuts behind Theresa while she says it; Claire between the two of them, seen by Peter before he looks at the page again; her shadow in the gap; the lamp put back in the window; that
+he lies about the page afterwards; that she was awake when he put the blanket on her; and everything Theresa says by his bed.
+
+**Named by you** (December 26, 2026): Chapter Three, "The Catalyst". That title is the last picture. Nothing in Chapter Two says who or what it is.

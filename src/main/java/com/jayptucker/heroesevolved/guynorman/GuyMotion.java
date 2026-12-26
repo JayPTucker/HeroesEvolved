@@ -1,5 +1,8 @@
 package com.jayptucker.heroesevolved.guynorman;
 
+import com.jayptucker.heroesevolved.reborn.LastNightGeometry.Climbs;
+import com.jayptucker.heroesevolved.reborn.LastNightGeometry.Holds;
+import com.jayptucker.heroesevolved.reborn.LastNightGeometry.Pulls;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -71,7 +74,12 @@ public final class GuyMotion {
             case WINDS -> winds(t, f);
             case NOBODY -> nobody(f).pose(t);
             case WATCHES -> watches(f).pose(t);
+            case HUGS -> hugs(f).pose(t);
+            case CLIMBS -> climbs(t, f);
+            case BEGS -> begs(t, f);
+            case SLEEPS -> sleeps(s.clock, f, s.walked);
         };
+        if (s.act == GuyAct.SLEEPS) return p;
         light(p, s, t);
         if (s.part == 3 && s.act != GuyAct.DOWN) carried(p, s.clock, s.act == GuyAct.HAUL ? .3 : 1);
         return alive(p, s.clock, s.act);
@@ -436,5 +444,97 @@ public final class GuyMotion {
             .at(62, p -> p.twist(0).hand(-34, 58 * f, 40).grip(-.5, 0, 0).curl(-.1).pole(-.9, .2, -.5).head(-1.3, 0, .05).waist(.12, 0, 0).chest(.14, 0, 0).armL(-1.05, -.05, .1).handL(-1, 0, -.62).glow(.7))
             .at(FOUND, p -> { stands(p, f); p.head(-.86, 0, .08).glow(.55); }).holds(HERS - 14)
             .at(HERS, p -> p.head(-.22, .7, .22).handL(-1.8, 0, -.7).armL(-1.15, -.05, .1).chest(.4, 0, .04)).holds(HERS + 34).at(HERS + 50, p -> { stands(p, f); p.head(-.8, 0, .06).armL(-1.05, -.05, .1).handL(-1, 0, -.62).glow(.6); });
+    }
+
+    // ---------------------------------------------------------------- the last night
+
+    /** On his knees: his hips down, one foot under him. */
+    /** How often, asleep, he shuts his own hand on her scarf, and for how long. */
+    private static final int STIRS = 1_100, STIRRED = 70;
+    /** Half lying against the hay. {@code holds}: a film shuts his hand when it wants it shut (0 to 1); else it does as it likes. Nothing in him flickers any more: he breathes. */
+    private static GuyPose sleeps(double clock, double f, double holds) {
+        double breath = Math.sin(clock * .062), in = Math.floorMod((long) clock, (long) STIRS) + (clock - Math.floor(clock));
+        double shuts = holds > 0 ? holds : holds < 0 ? 0 : smooth(0, 10, in) * (1 - smooth(STIRRED - 24, STIRRED, in));
+        return GuyPose.rest().size(f).lift(-26).waist(-.92 + .012 * breath, 0, 0).chest(-.2 + .03 * breath, 0, .03).head(.62 - .03 * breath, .3 + .14 * shuts, .22 + .06 * shuts)
+                .footL(10, 1, 21).footR(-9, 1, 23).heels(-.95, -.8).armL(-.62 - .08 * shuts, -.1, .2).handL(-.75 - .62 * shuts, -.35 - .12 * shuts, 0).scarf(-.2, -.1)
+                .hand(-60, 9 * f, 2).grip(.1, .5, .1).curl(.22).pole(-.35, .8, -.4).face(0, 1, .2).glow(0);
+    }
+    private static void kneels(GuyPose p) { p.lift(-14).footL(9, 0, 2).footR(-10, 1, -14).heels(0, 1.1); }
+
+    /** Round it, with his face against it, as you hold a child who has dropped off. Awake; back with it, all of him; and then there is somebody down there. */
+    private static GuyKeys hugs(double f) {
+        return GuyKeys.from(rest(f)).at(0, p -> {
+                kneels(p);
+                p.waist(.2, 0, 0).chest(.3, .22, .1).head(-.28, -.5, .5).hand(15, 62, 38).grip(-1.2, -.9, 0).curl(.75).pole(-.9, -.1, .35).armL(-1.5, -.35, 0).handL(-.7, 0, .5).glow(.7).scarf(0, 0);
+            }).holds(Pulls.STIRS)
+            .at(Pulls.STIRS + 14, p -> p.head(-.72, .1, .1).chest(.22, 0, 0)).at(Pulls.PULLS - 6, p -> p.lift(-6).footR(-10, 0, -8).heels(0, .5).chest(.34, .1, 0).glow(1.2)).holds(Pulls.PULLS)
+            // Up you get.
+            .at(Pulls.LURCHES, IN, p -> p.lift(-2).forward(-6).waist(-.18, 0, 0).chest(-.06, -.12, -.06).head(-.5, .1, .05).hand(-2, 74, 18).grip(-1.2, -.3, 0).curl(.95).pole(-.95, -.1, -.2).armL(-1.9, -.4, 0).handL(-1, 0, .2).glow(1.6).footR(-12, 0, -9))
+            .at(Pulls.LURCHES + 40, p -> p.hand(-4, 72, 22).head(-.72, 0, 0)).holds(Pulls.SEES)
+            // He turns round to them with it still shut on nothing.
+            .at(Pulls.SEES + 16, p -> { stands(p, f); p.hand(-30, 40 * f, 26).curl(.5).head(-.3, 0, .06).armL(-1.05, -.05, .1).handL(-1, 0, -.62); })
+            .at(Pulls.ASKS + 8, p -> p.head(-.1, .3, .1).hand(-34, 23 * f, 34).curl(0).armL(-1.5, -.3, .05).handL(-.7, 0, -.3)).at(Pulls.ASKS + 40, p -> p.head(-.1, -.35, .12)).at(Pulls.ASKS + 80, p -> p.head(-.06, .08, -.06).armL(-1.75, -.15, .05).handL(-.35, 0, 0).chest(.5, 0, 0))
+            .holds(Pulls.STEPS - 10).at(Pulls.STEPS, p -> p.chest(.7, 0, 0).waist(.5, 0, 0).footL(9, 3, 14).hand(-40, 60 * f, 20).armL(-1.3, -.6, 0))
+            // Off the edge of it, the arm above him; and it is the arm that lands.
+            .at(Pulls.LANDS - 4, p -> p.hand(-28, 112 * Math.min(1.12, f), 14).curl(1).waist(-.1, 0, 0).chest(.1, 0, 0).head(-.4, 0, 0).footL(9, 8, -10).footR(-10, 5, -14).heels(.6, .8).armL(-2.4, -.9, 0).pole(-.95, 0, -.4))
+            .at(Pulls.LANDS, HIT, p -> p.hand(-16, 12 * f, 62).chest(.88, .1, .06).waist(.62, 0, 0).head(-1.1, -.05, .1).lift(-6).footL(9, 0, -5).footR(-10, 0, 7).heels(0, 0).pole(-.75, .75, -.4).armL(-1.2, -.2, .1).glow(1.5));
+    }
+
+    /** What the arm does by itself, and what is left of him goes where it goes. */
+    private static GuyPose climbs(double t, double f) {
+        if (t < Climbs.GOES) {
+            // It lies where it fell with the light gone out of it, and then a finger of it moves.
+            GuyPose p = dark(f).pose(70);
+            double k = smooth(Climbs.FINGERS, Climbs.GOES, t), taps = Math.max(0, Math.sin((t - Climbs.FINGERS) * .9)) * smooth(Climbs.FINGERS - 4, Climbs.FINGERS + 4, t);
+            return p.curl(.1 + .5 * taps + .15 * k).glow(1.3 * k).hand(-36 + 4 * k, (13 + 7 * k + 3 * taps) * f, 34 + 14 * k).head(-.5 - .2 * k, .9 - 1.6 * k, .2).armL(-1.05 - .3 * k, -.05 - .5 * k, .1);
+        }
+        if (t < Climbs.WALL) return dragged(t - Climbs.GOES, f);
+        return hangs(t - Climbs.WALL, f, smooth(Climbs.OVER, Climbs.SPREADS + 10, t));
+    }
+    /** It walks on its fingers, out ahead of him, and pulls; he goes backwards after it, heels in the ground, with his own hand out for anything there is. */
+    private static GuyPose dragged(double t, double f) {
+        double k = Mth.positiveModulo(t / Climbs.PULL, 1), out = smooth(0, .3, k), pull = smooth(.3, 1, k), in = Math.min(1, t / 8);
+        GuyPose lies = climbs(Climbs.GOES - .01, f);
+        return GuyPose.mix(lies, rest(f).lift(-9).roll(-.1).hand(-22, (15 + 16 * Math.sin(out * Math.PI)) * f, 44 + 34 * (out - pull)).grip(-.25 + .5 * Math.sin(out * Math.PI), 0, 0).curl(.45 * Math.sin(k * Math.PI * 6) * (1 - pull) + .3 * pull)
+            .waist(-.12, .1, -.12).chest(.05 + .14 * pull, -.5, -.18).head(-.3, .8 - .2 * pull, .25).pole(-.8, .7, .1).glow(1.4)
+            .armL(.55, .4, .35).handL(-.35 - .3 * pull, 0, 0).footL(9, 1 + 2 * pull, 13).footR(-9, 0, 19).heels(-.5, -.6).scarf(.5 * pull, .2), in);
+    }
+    /** Up a wall hand over hand: it is its hand that has hold, and he hangs under it by the shoulder like a coat. {@code over}: up there it sets him down. */
+    private static GuyPose hangs(double t, double f, double over) {
+        double k = Mth.positiveModulo(t / Climbs.PULL, 1), up = smooth(.15, .85, k), reach = smooth(.85, 1, k) + (t < Climbs.PULL ? 0 : 1 - smooth(0, .15, k)), swing = Math.sin(t * .23);
+        GuyPose p = rest(f).lift(4).roll(.05 * swing).hand(-18, 74 + 40 * Math.min(1, Math.max(reach, 1 - up)), 22 - 8 * reach).grip(-1.5, 0, 0).curl(.75 - .6 * reach * (1 - reach) * 4).pole(-.95, -.15, -.35)
+            .waist(.05, .08 * swing, .06).chest(.02, .25, .22).head(.05, .55 + .1 * swing, .35).armL(-1.35 - .5 * up, -.7, -.1).handL(-.5, 0, 0)
+            .footL(9, 5 + 2 * swing, -4).footR(-8, 1 - 2 * swing, -8).heels(.7, .9).scarf(.3 * swing, .15).glow(1.5);
+        if (over <= 0) return p;
+        GuyPose set = rest(f).lift(10).footL(9, 6, -12).footR(-10, 4, -4).heels(.5, .6).glow(1.4).head(-.4, .1, .3);
+        return GuyPose.mix(p, set, over);
+    }
+
+    /** The hand he was born with round the wrist of the other one, and all of his weight back. */
+    private static void stopsIt(GuyPose p, double f) {
+        p.lift(-2).forward(-4).waist(.04, 0, 0).chest(.2, -.55, -.06).head(-.5, .1, .1).hand(-3, 42, 56).grip(-1.25, .2, 0).curl(.25).pole(-.95, .35, -.1).armL(-1.5, -1.05, 0).handL(-.25, 0, 0).footL(9, 0, 9).footR(-11, 0, -9).scarf(-.2, .1).glow(1.5);
+    }
+    private static GuyPose begs(double t, double f) {
+        double fights = 1 - .75 * smooth(Holds.RADIO, Holds.RADIO + 30, t) - .25 * smooth(Holds.LOOK - 10, Holds.LOOK + 10, t);
+        GuyPose p = GuyKeys.from(rest(f)).at(0, q -> stopsIt(q, f)).holds(Holds.RADIO)
+            // Somebody said his name. It is at his belt.
+            .at(Holds.RADIO + 22, q -> q.head(-.12, .5, .3).chest(.26, -.4, 0)).holds(Holds.EAT + 6)
+            .at(Holds.EAT + 34, q -> q.head(.02, .15, .12).chest(.34, -.35, 0).hand(-10, 36, 52).curl(.05)).at(Holds.PLATE + 16, q -> q.head(.22, -.25, .16).waist(.2, 0, 0).glow(.9)).holds(Holds.LOOK - 4)
+            // Up, past the door, past the crown.
+            .at(Holds.LOOK + 46, q -> q.waist(-.06, 0, 0).chest(-.05, -.1, 0).head(-1.2, 0, .04).hand(-30, 25 * f, 36).grip(0, 0, 0).curl(0).pole(-.75, .55, -.5).armL(-1.05, -.05, .1).handL(-1, 0, -.3).forward(0).footL(9, 0, -3).footR(-10, 0, 7).glow(.7)).holds(Holds.LILY + 6)
+            .at(Holds.LILY + 44, q -> q.armL(-2.55, -.1, .08).handL(-.2, 0, 0).head(-1.24, -.05, .1)).holds(Holds.STEPS)
+            // He doesn't look round at who it is. He holds the arm out for them.
+            .at(Holds.STEPS + 26, q -> q.armL(-1.1, -.6, .1).handL(-1.1, 0, 0).chest(.3, .3, .06).head(-.35, -.75, .2).hand(-40, 34, 30).grip(-.5, 0, .4).curl(-.2).pole(-.9, .2, -.4).split(1.6)).holds(Holds.IN)
+            .at(Holds.IN + 5, HIT, q -> q.chest(.05, .1, .2).head(-.9, -.3, .4).armL(-1.4, -1, 0).split(2.6).glow(1.5).hurt(.7).curl(-.6)).holds(Holds.OUT - 4)
+            .at(Holds.OUT + 4, HIT, q -> q.chest(-.2, .35, .25).waist(-.1, 0, 0).head(-1.05, .2, .3).hand(-52, 58, 10).hurt(1).glow(2).split(3))
+            // And then there is nothing in it at all.
+            .at(Holds.OUT + 22, q -> q.hurt(0).glow(0).split(.6).hand(-40, 15 * f, 24).grip(0, 0, 0).curl(.1).chest(.55, .1, .1).waist(.3, 0, 0).head(-.35, -.55, .15).armL(-.9, 0, .1).handL(-.4, 0, 0).pole(-.75, .55, -.5).lift(-3)).holds(Holds.SHARD)
+            .at(Holds.FALLS - 8, q -> q.head(-.2, .1, .25).chest(.3, 0, .1).waist(.1, 0, 0).footL(9, 0, -8).footR(-10, 0, -16).hand(-42, 13 * f, 40))
+            .at(Holds.FALLS + 16, OUT, q -> q.waist(-.5, 0, 0).chest(-.35, .1, 0).head(-.5, .1, .1).hand(-46, 86, 34).pole(-.9, -.2, .2).armL(-2.5, -.5, 0).handL(-.3, 0, 0).footL(10, 16, 16).footR(-9, 11, 20).heels(-.4, -.3).scarf(1.4, .3)).holds(Holds.CAUGHT + 4)
+            // Laid down over it, and he doesn't get up.
+            .at(Holds.CAUGHT + 8, IN, q -> { kneels(q); q.lift(-19).forward(0).waist(.95, 0, .08).chest(.8, .1, .12).head(.3, .5, .3).hand(-30, 7 * f, 44).grip(.3, 0, 0).curl(.15).pole(-.75, .55, -.4).armL(-.5, 0, .3).handL(-.2, 0, 0).scarf(0, 0); })
+            .pose(t);
+        // Two hands of one man, pulling two ways.
+        return fights <= 0 ? p : tremble(p, t, .9 * fights);
     }
 }

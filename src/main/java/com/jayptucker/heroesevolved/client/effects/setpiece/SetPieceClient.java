@@ -377,7 +377,7 @@ public final class SetPieceClient {
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !KeeperArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
-                && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
+                && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live()
                 && !InheritanceArt.live()
                 && !ShadeBody.live()
@@ -531,7 +531,7 @@ public final class SetPieceClient {
         long now = c.level.getGameTime();
         for (Active a : ACTIVE) {
             float age = a.age(c.partial);
-            if (age < 0 || expired(a, c.level, age)) continue;
+            if (age < 0 || expired(a, c.level, age) || com.jayptucker.heroesevolved.client.WornOutClient.blinks(a.entity, a.seed, now)) continue;
             // A Breach marker can be set as far as the longest aim (300 blocks), and the viber must still see it.
             double reach = a.piece == Piece.VIBE_MARKER ? 320 : 224;
             if (a.origin.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach && a.target.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach) continue;
@@ -573,6 +573,7 @@ public final class SetPieceClient {
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
             KiteArt.drawLive(c);
+            LastNightArt.drawLive(c);
             GuyArt.drawLive(c);
             HeavyweightBody.drawLive(c);
             InheritanceArt.drawLive(c);

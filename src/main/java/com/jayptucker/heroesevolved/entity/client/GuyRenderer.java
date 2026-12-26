@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.entity.client;
 
+import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
+import com.jayptucker.heroesevolved.client.reborn.BedsideArt;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
+import com.jayptucker.heroesevolved.guynorman.GuyAct;
 import com.jayptucker.heroesevolved.guynorman.GuyEntity;
 import com.jayptucker.heroesevolved.guynorman.GuyLook;
 import com.jayptucker.heroesevolved.guynorman.GuyPose;
@@ -55,12 +58,17 @@ public final class GuyRenderer extends EntityRenderer<GuyEntity> {
         return seen.last = now;
     }
 
+    /** Whether he is out of the picture: a film has one of its own ({@code GuyFight.aside}), or doesn't want him. (No living entity's renderer draws him, so nobody else asks.) */
+    public static boolean unseen(GuyEntity him) { return him.isInvisible() || MomentFilm.hides(him); }
+
     @Override public void render(GuyEntity him, float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
+        if (unseen(him)) return;
         Vec3 at = him.getPosition(partial);
         poses.pushPose();
         poses.mulPose(Axis.YP.rotationDegrees(-him.facing(partial)));
         mesh.draw(poses, buffers, pose(him, partial, at), him.gone(), light, OverlayTexture.pack(0, him.hurtTime > 0));
         poses.popPose();
+        if (him.played == null && him.act() == GuyAct.SLEEPS) BedsideArt.draw(him, at, partial, poses, buffers, light);
         // His own fist where he struck, and his blades in the ground.
         double now = him.level().getGameTime() + (double) partial;
         for (GuyThing thing : him.things()) {

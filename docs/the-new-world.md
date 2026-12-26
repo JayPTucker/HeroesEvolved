@@ -211,7 +211,7 @@ left until the next chapter is in ([the countdown](meridian.md#the-countdown)).
 ### Chapter Two: what came down
 
 **"Truth and Consequences"** begins the morning after you have told Peter how it ended. There's a lamp in his window, and smoke past the
-ridge. This much of it is built:
+ridge. It goes like this:
 
 | | What happens |
 | --- | --- |
@@ -223,8 +223,14 @@ ridge. This much of it is built:
 | **Supper at Guynorman's** | Claire's hand wants stitches, and he is the only one in town who can do it. She walks with you. He has laid the table, and he wants to know where Lily is. If one of you has her yellow scarf you can give it to him |
 | **Three quiet nights** | His doors are bolted and he hammers from dusk to dawn. Nobody gets in. The tall ones don't come either. Peter is on his bench at dusk, and it's worth sitting down there on the third evening. Sleeping through the nights is fine |
 | **His door is open** | On the third morning it's quiet. Go in, and down. Walk up to a thing and look at it to read it. Have a radio on you: Peter is listening |
+| **The night he comes to town** | At dusk, [Guynorman is in the street](guynorman.md), asking at doors. He can't be beaten there. What happens to the town depends on you |
+| **The lighthouse with no sea** | Somebody has been taken, and there is [a light where there was never any water](the-lighthouse.md). It takes Sunborn. Whoever is down there comes home with you |
+| **The three masts** | Peter has turned the drawing over. Three masts have to shout at once ([the Director's page](the-director.md) has how one is turned). At the third, [somebody comes for the light](guynorman.md#he-comes-for-the-light) |
+| **The last night** | [Noonday, at midnight](guynorman.md#the-last-night), for Aurora, Sunborn, Redshift and Worldwalking. It is two fights at once, and neither can be won without the other |
+| **Two days worn out** | Whoever held the shield up has a third of their stamina for a day, then two thirds for another, and no Super. It comes back slowly. The tall ones come for them on both nights, so don't leave them alone after dark. Sleeping a night through counts whole |
+| **Supper in Peter's barn** | The evening after, at the barn, when it gets dark. Everybody is expected. Guynorman is in there for good: he's asleep, and Theresa sits with him. You can visit |
 
-The crash site takes **Worldwalking**. Without them nobody gets near the crater, and the ones who are there don't stir. What happens at Guynorman's takes nobody's power.
+The crash site takes **Worldwalking**. Without them nobody gets near the crater, and the ones who are there don't stir. What happens at Guynorman's, and supper, take nobody's power.
 
 ### Quests that take a team
 

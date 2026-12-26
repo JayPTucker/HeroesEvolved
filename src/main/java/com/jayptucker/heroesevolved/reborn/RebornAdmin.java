@@ -36,7 +36,7 @@ import java.util.UUID;
 public final class RebornAdmin {
     public static final String ROW = "reborn";
     /** What each button is called in chat, by its number; no two alike, or the second takes the first's place. */
-    static final String[] WORDS = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "visits", "lighthouse", "masts"};
+    static final String[] WORDS = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "visits", "lighthouse", "masts", "last", null, "mends"};
     public static final String[] STARTS = {"Next beat", "Back a beat", "Back to its start", "Stop waiting for selected", "Wait for selected again",
             "Stop waiting for whoever is away", "Switch the story off or on",
             "Get past the kitchen table", "On to the tour's next stop", "Give selected a radio of his",
@@ -47,12 +47,14 @@ public final class RebornAdmin {
             "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf",
             "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over",
             "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six",
-            "Sunborn is taken, or they are up; then the nine are counted in", "The page is read, the masts are turned, or he lets go"};
+            "Sunborn is taken, or they are up; then the nine are counted in", "The page is read, the masts are turned, or he lets go",
+            "Peter sends them, or the last night goes one step on", "Wear selected out for two days, or they are rested at once",
+            "Supper in the barn is over"};
     /** The buttons that are about somebody. */
-    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
+    private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22, WORN = 33;
     static final int ANYONE = 16;
     /** Whether button {@code variant} needs somebody selected. */
-    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER || variant == PASS || variant == SCARF; }
+    public static boolean about(int variant) { return variant == WITHOUT || variant == WITH || variant == RADIO || variant == TRACKER || variant == PASS || variant == SCARF || variant == WORN; }
 
     private RebornAdmin() {}
 
@@ -84,7 +86,7 @@ public final class RebornAdmin {
         if (Reborn.at(server, Beat.DONE)) return "Chapter Two: " + (holds == null ? "it hasn't begun" : holds) + ".";
         return "Where it came down: " + CrashSite.describe(server) + "." + (Reborn.at(server, Beat.FALL) ? " The Endborn there: " + Listeners.describe(server) + "." : "")
                 + (Reborn.from(server, Beat.FALL) ? " Claire: " + ClaireBack.describe(server) + "." : "") + (Reunion.playing() ? " She is at his door." : "") + (Supper.playing() ? " They are at Guynorman's table." : "") + (Hammering.shut(server) ? " Guynorman: " + Hammering.describe(server) + "." : "")
-                + (NightCall.describe().isEmpty() ? "" : " In the street: " + NightCall.describe() + ".") + (ThirdMast.describe().isEmpty() ? "" : " At the third mast: " + ThirdMast.describe() + ".");
+                + (NightCall.describe().isEmpty() ? "" : " In the street: " + NightCall.describe() + ".") + (ThirdMast.describe().isEmpty() ? "" : " At the third mast: " + ThirdMast.describe() + ".") + (LastNight.describe().isEmpty() ? "" : " At Noonday: " + LastNight.describe() + ".") + (Worn.describe(server).isEmpty() ? "" : " Worn out: " + Worn.describe(server) + ".") + (Mending.describe(server).isEmpty() ? "" : " Supper in Peter's barn: " + Mending.describe(server) + ".");
     }
     /** Who has it, and isn't here. */
     private static String away(MinecraftServer server, net.minecraft.resources.ResourceLocation power) {
@@ -154,6 +156,13 @@ public final class RebornAdmin {
             case 29 -> NightCall.skip(server);
             case 30 -> Reborn.at(server, Beat.TAKEN) ? Undercroft.skip(server) : CountedIn.skip(server);
             case 31 -> ThirdMast.skip(server);
+            case 32 -> LastNight.skip(server);
+            case 34 -> Mending.skip(server);
+            case WORN -> {
+                if (p == null) yield "Select a player.";
+                Worn.out(p, Worn.out(p) ? 0 : Worn.LASTS);
+                yield p.getGameProfile().getName() + (Worn.out(p) ? " is worn out for two days." : " is rested.");
+            }
             case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
             default -> {
                 d.off = !d.off;
@@ -183,6 +192,8 @@ public final class RebornAdmin {
         Morning.stop();
         CountedIn.stop();
         ThirdMast.stop();
+        LastNight.stop();
+        Mending.stop();
         Undercroft.to(server, beat);
         ClaireBack.stop();
         Hammering.stop(server, beat);
@@ -212,12 +223,14 @@ public final class RebornAdmin {
             // What the girders did to the street goes with it, on and back.
             PictureHouse.fall(world, beat.from(Beat.GIRDERS));
             if (beat.before(Beat.TRACKER)) TrackerScene.undo(world);
+            if (beat.before(Beat.WORN)) Bedside.undo(world);
         }
         // So does the count of days since: as many as there would have been.
         if (beat.before(Beat.GIRDERS)) { RebornData.get(server).fell = -1; }
         else Girders.fell(server, beat.before(Beat.SHOP) ? 0 : beat.before(Beat.CALL) ? RadioCalls.OPENS : RadioCalls.CALLS);
         Reborn.set(server, beat);
         ThirdMast.to(server, beat);
+        LastNight.to(server, beat);
         if (world != null) OldPeter.opens(world);
         // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
         DeepHall.clock(server, List.of());

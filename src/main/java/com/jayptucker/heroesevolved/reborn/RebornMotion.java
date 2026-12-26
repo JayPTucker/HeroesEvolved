@@ -15,6 +15,8 @@ import static com.jayptucker.heroesevolved.reborn.BeamGeometry.*;
  *   <li><b>The iron door</b> ({@link IronDoor}): one gesture for each thing somebody does there, on {@link TowerGeometry}'s
  *   beats. Each begins on the film's tick its constant says, and its clock is the film's from there.</li>
  *   <li><b>The ground shaking</b> ({@link Girders}), before the rope goes.</li>
+ *   <li><b>Supper in the barn</b> ({@link Mending}): sat on the floor, all of it.</li>
+ *   <li><b>The last night</b> ({@link LastNight}), on {@link LastNightGeometry.Holds}' beats: two people with their arms held out, and who takes the shard.</li>
  * </ul>
  */
 public final class RebornMotion {
@@ -92,6 +94,30 @@ public final class RebornMotion {
             .to(11, BodyPose.torso(11, -13, -8).hips(-1.5, -.6).stand(2.6, 1.6, 2.9, -2.4).head(-5, .2), Ease.SMOOTH)
             .to(20, BodyPose.torso(18, 4, 4).hips(.6, .4).stand(3, -2.2, 2.8, 2.6).head(-9, .2), Ease.SMOOTH);
 
+    // ---- the last night
+
+    /** By {@link ArmPose#RB_GIVES}' own clock, which starts as the film comes to the two of them: the flare is on it, it tears, what comes down leans, the masts push, the mirror goes, it is dark, and they go down. */
+    public static final float ON_IT = LastNightGeometry.Holds.BREAKS - LastNightGeometry.Holds.TWO, TEARS = LastNightGeometry.Holds.TEARS - LastNightGeometry.Holds.TWO, PUSHED = LastNightGeometry.Holds.PUSH - LastNightGeometry.Holds.TWO,
+            BURST = LastNightGeometry.Holds.BURSTS - LastNightGeometry.Holds.TWO, DOWN = LastNightGeometry.Holds.KNEES - LastNightGeometry.Holds.TWO;
+    /** By {@link ArmPose#RB_TAKE}'s, which starts as they step up to him: the hand is in, and it is out; and it is looked at. */
+    public static final float HAND_IN = LastNightGeometry.Holds.IN - LastNightGeometry.Holds.STEPS, IT_IS_OUT = LastNightGeometry.Holds.OUT - LastNightGeometry.Holds.STEPS, IN_THEIR_HAND = IT_IS_OUT + 16;
+
+    /** Both feet planted under it; it comes down on them; it goes, and they are what is left between it and everybody; and there is nothing left in them. */
+    private static final BodyPose HOLDING = BodyPose.torso(-4, 0, 0).hips(0, -.6).stand(1.8, -1.2, 1.8, 1.6).head(-6, 0);
+    private static final Beats GIVES = Beats.from(BodyPose.torso(3, 0, 0)).to(14, HOLDING, Ease.SMOOTH).hold(ON_IT - 1)
+                    .to(ON_IT + 3, BodyPose.torso(17, 0, 0).hips(0, -1).stand(2.4, -3.8, 2.4, 3.6).head(10, 0), Ease.SNAP).to(ON_IT + 22, BodyPose.torso(6, 0, 0).hips(0, -.4).stand(2.4, -3.2, 2.4, 3.2).head(-8, 0), Ease.SMOOTH).hold(TEARS - 1)
+                    .to(TEARS + 4, BodyPose.torso(-13, 0, 5).hips(.4, -1.8).stand(2.5, -4.6, 2.4, 3.4).head(-14, 0), Ease.SNAP).to(TEARS + 30, BodyPose.torso(13, 0, -4).hips(0, -.6).stand(2.8, -5.4, 2.8, 4.6).head(-10, 0), Ease.SMOOTH).hold(PUSHED)
+                    .to(PUSHED + 26, BodyPose.torso(-10, 0, 0).hips(0, 1).stand(2.2, -4, 2.2, 3).head(-20, 0), Ease.SMOOTH).hold(BURST)
+                    .to(BURST + 4, BodyPose.torso(21, 0, 5).hips(0, -1.8).stand(2.6, -4.2, 2.6, 4).head(16, 0), Ease.SNAP).to(BURST + 40, BodyPose.torso(9, 0, 2).stand(1.4, -1, 1.4, 1).head(12, 0), Ease.SMOOTH).hold(DOWN - 6)
+                    .to(DOWN + 4, BodyPose.torso(25, 0, 3).hips(0, -.4).stand(2, -9.8, 2, 8.6).head(20, 0), Ease.DRIVE).to(DOWN + 16, BodyPose.torso(17, 0, 2).hips(0, -.6).stand(2.1, -10.2, 2.1, 9).head(18, 0), Ease.SMOOTH),
+            TAKE = Beats.from(BodyPose.torso(4, 0, 0)).to(HAND_IN - 8, BodyPose.torso(6, -14, 0).stand(1, -.6, 1, .6).head(-4, .1), Ease.SMOOTH).to(HAND_IN, BodyPose.torso(20, 26, 2).hips(0, 1.6).stand(1.4, -4, 1.2, 2).head(-8, 0), Ease.DRIVE).hold(IT_IS_OUT - 6)
+                    .to(IT_IS_OUT + 1, BodyPose.torso(-15, -26, -5).hips(-.3, -2.2).stand(1.8, 4.6, 1.8, -2.6).head(8, 0), Ease.SNAP).to(IN_THEIR_HAND + 10, BodyPose.torso(2, -6, 0).stand(.9, .8, .9, -.6).head(8, .1), Ease.SMOOTH),
+            BESIDE = Beats.from(BodyPose.torso(16, 0, 0)).to(7, BodyPose.torso(24, 12, 2).hips(0, -.4).stand(2, -9.5, 2, 8).head(6, .3), Ease.SNAP);
+    /** How much of the sky is on the two of them, 0 to 1. */
+    public static float carries(float age) {
+        return Beats.move(age, 4, ON_IT, Ease.SMOOTH) * .35F + .35F * Beats.settled(age, ON_IT) + .3F * Beats.settled(age, TEARS) - Beats.move(age, BURST + 4, BURST + 30, Ease.SMOOTH);
+    }
+
     /** How hard the blast leans on whoever holds it back, 0 to 1. */
     public static float strains(float since) { return Beats.settled(since, 0) * (1 - Beats.move(since, EASES - BLOWS, DROPS - BLOWS, Ease.SMOOTH)); }
 
@@ -115,6 +141,12 @@ public final class RebornMotion {
             case RB_LEND -> LEND.at(age).sway(Beats.wave(age, 3.1F, 1.4) * strains(age - LENT_BLOWS), 0, 0, 0, 0);
             case RB_COVER -> COVER.at(age).sway(Beats.wave(age, 3.3F, 1.2) * strains(age - 24), 0, 0, 0, 0);
             case RB_SCARF -> SCARF.at(age).sway(Beats.wave(age, 38, 1.1), 0, 0, 0, 0);
+            case RB_HOLDS -> GIVES.at(Math.min(age, 40)).sway(Beats.wave(age, 3.1F, .6), Beats.wave(age, 4.3F, .8), 0, 0, 0);
+            case RB_GIVES -> GIVES.at(age).sway(Beats.wave(age, 2.7F, 1.6) * carries(age) + Beats.wave(age, 34, 2.2) * Beats.settled(age, DOWN + 10), Beats.wave(age, 3.7F, 1.5) * carries(age), 0, 0, 0);
+            case RB_TAKE -> TAKE.at(age).sway(Beats.wave(age, 2.3F, 1) * Beats.settled(age, HAND_IN) * (1 - Beats.settled(age, IT_IS_OUT)), 0, 0, 0, 0);
+            case RB_BESIDE -> BESIDE.at(age).sway(Beats.wave(age, 30, 1.4), 0, 0, 0, 0);
+            case RB_FLOOR, RB_TO_RIGHT, RB_TO_LEFT -> BodyPose.torso(5, 0, 0).lift(-9.4).head(2, 0).sway(Beats.wave(age, 44, 1), 0, 0, 0, 0);
+            case RB_PASSES -> BodyPose.torso(6, 0, 0).lift(-9.4).head(6, 0);
             case RB_QUAKE -> QUAKE.at(age).sway(Beats.wave(age, 4.3F, 1.8), Beats.wave(age, 6.1F, 2.4), Beats.wave(age, 7.3F, 2.6), 0, 0);
             default -> BodyPose.NONE;
         };

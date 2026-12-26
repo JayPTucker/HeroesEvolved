@@ -70,6 +70,7 @@ final class GuyArt {
     static void drawLive(Canvas c) {
         if (!live()) return;
         for (GuyEntity g : found) {
+            if (GuyRenderer.unseen(g)) continue;
             Vec3 at = g.getPosition(c.partial());
             Body b = new Body(g, at, g.facing(c.partial()), GuyRig.bones(GuyRenderer.pose(g, c.partial(), at)), GuyRenderer.pose(g, c.partial(), at), g.drawn(c.partial()));
             him(c, b);
@@ -131,7 +132,7 @@ final class GuyArt {
     }
     private static Vec3 on(Vec3 at, Vec3 u, Vec3 v, double a, double r) { return at.add(u.scale(Math.cos(a) * r)).add(v.scale(Math.sin(a) * r)); }
     /** Ground that has been struck: slabs of it, in its own blocks, tipped up round the place. */
-    private static void crater(Canvas c, Vec3 at, double r, double k, int seed) {
+    static void crater(Canvas c, Vec3 at, double r, double k, int seed) {
         if (!c.solid() || k <= 0) return;
         BlockState of = ground(c, at);
         int n = (int) Math.round(9 + r * 3);
@@ -147,8 +148,8 @@ final class GuyArt {
         }
     }
     /** Ground thrown up by a blow, {@code age} ticks ago. */
-    private static void burst(Canvas c, Vec3 at, double age, int n, int seed, double speed, double size) { burst(c, at, age, n, seed, speed, size, null); }
-    private static void burst(Canvas c, Vec3 at, double age, int n, int seed, double speed, double size, float[] col) {
+    static void burst(Canvas c, Vec3 at, double age, int n, int seed, double speed, double size) { burst(c, at, age, n, seed, speed, size, null); }
+    static void burst(Canvas c, Vec3 at, double age, int n, int seed, double speed, double size, float[] col) {
         if (!c.solid() || age < 0 || age > 34) return;
         BlockState of = col == null ? ground(c, at) : null;
         for (int i = 0; i < n; i++) {
@@ -162,7 +163,7 @@ final class GuyArt {
     }
     private static float[] shade(float[] c, float k) { return new float[] {Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)}; }
     /** The dust off it, low and wide. */
-    private static void dust(Canvas c, Vec3 at, double age, double r, double a) {
+    static void dust(Canvas c, Vec3 at, double age, double r, double a) {
         if (!c.soft() || age < 0 || age > 26) return;
         double k = 1 - age / 26, far = r * (.7 + .8 * out((float) (age / 26)));
         Vec3 to = c.camera().subtract(at);

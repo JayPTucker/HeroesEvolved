@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.LastNight;
 import com.jayptucker.heroesevolved.reborn.ThirdMast;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.structure.Finder;
@@ -136,7 +137,7 @@ public final class Turning {
     // ------------------------------------------------------------------
 
     /** {@code p} used {@code power}, which cost {@code cost} ({@code AbilityUseService}). */
-    public static void used(ServerPlayer p, ResourceLocation power, int cost) { if (!NoonFight.used(p, power, cost) && !GuyFight.used(p, cost)) Masts.used(p, cost); }
+    public static void used(ServerPlayer p, ResourceLocation power, int cost) { if (!NoonFight.used(p, power, cost) && !LastNight.used(p, power, cost) && !GuyFight.used(p, cost)) Masts.used(p, cost); }
 
     static void award(ServerPlayer p, String id) {
         var a = p.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));

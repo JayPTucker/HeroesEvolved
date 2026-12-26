@@ -67,7 +67,7 @@ final class DriftSunArt {
 
     static float[] gift(int i) { return rgb(MimicColors.color(Math.floorMod(i, GIFTS))); }
 
-    private static boolean round() { return IrisLink.roundSun(); }
+    static boolean round() { return IrisLink.roundSun(); }
 
     private static float[] struckAt() { return round() ? ROUND_WOUND : SQUARE_WOUND; }
 
@@ -476,7 +476,7 @@ final class DriftSunArt {
     }
 
     /** Its colour in the direction ({@code nx, ny, nz}) from its middle, by day (1) or night (0). */
-    private static void paint(float nx, float ny, float nz, boolean ice, float day, float[] into) {
+    static void paint(float nx, float ny, float nz, boolean ice, float day, float[] into) {
         float land = fbm(nx * 1.9F + 3.1F, ny * 1.9F - 1.7F, nz * 1.9F + .4F, 4);
         boolean ground = land > .54F;
         float[] base;
@@ -505,12 +505,16 @@ final class DriftSunArt {
         Vec3[] axes = {right.scale(Math.cos(a)).subtract(toward.scale(Math.sin(a))), up.scale(Math.cos(b)).add(z.scale(Math.sin(b))), z.scale(Math.cos(b)).subtract(up.scale(Math.sin(b)))};
         // Its up leans toward them with the rest of it, so the third axis is what is left square to the other two.
         axes[0] = axes[1].cross(axes[2]).normalize();
+        block(c, at, half, axes, EARTH, EARTH_THIN, light);
+    }
+    /** The same, turned to lie along {@code axes} and seen from along {@code seen} ({@link LastNightSpace} goes round it): {@code thin} is what a wide lens has to be spared. */
+    static void block(Canvas c, Vec3 at, float half, Vec3[] axes, Vec3 seen, Vec3 thin, Vec3 light) {
         float[] p = new float[3], col = new float[4];
         for (int face = 0; face < 6; face++) {
             int n = face / 2, u = (n + 1) % 3, v = (n + 2) % 3, side = face % 2 == 0 ? 1 : -1;
-            Vec3 out = axes[n].scale(side), mid = at.add(thinned(out).scale(half));
-            if (out.dot(EARTH) >= 0) continue;
-            Vec3 across = thinned(axes[u]), along = thinned(axes[v]);
+            Vec3 out = axes[n].scale(side), mid = at.add(thinned(out, thin).scale(half));
+            if (out.dot(seen) >= 0) continue;
+            Vec3 across = thinned(axes[u], thin), along = thinned(axes[v], thin);
             if (light == null) {
                 Vec3 du = across.scale(half), dv = along.scale(half);
                 Vec3 p00 = mid.subtract(du).subtract(dv), p10 = mid.add(du).subtract(dv), p11 = mid.add(du).add(dv), p01 = mid.subtract(du).add(dv);
@@ -531,7 +535,7 @@ final class DriftSunArt {
         }
     }
 
-    private static Vec3 thinned(Vec3 v) { return v.subtract(EARTH_THIN.scale(v.dot(EARTH_THIN))); }
+    private static Vec3 thinned(Vec3 v, Vec3 thin) { return v.subtract(thin.scale(v.dot(thin))); }
 
     private static void pixel(Canvas c, Vec3 mid, Vec3 across, Vec3 along, double u, double v, float[] col) {
         c.v(mid.x + across.x * u + along.x * v, mid.y + across.y * u + along.y * v, mid.z + across.z * u + along.z * v, col[0], col[1], col[2], 1);

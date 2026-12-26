@@ -149,8 +149,10 @@ public final class LighthouseGameTests {
         });
         then(h, 150, () -> h.assertTrue(hid.getHealth() == 20, "Whoever has gone isn't hit: " + hid.getHealth()));
         then(h, 152, () -> { hid.setPos(up(run, 0, 7)); fight(h, run).stands(up(run, 180, 7), 0, 0, 0); });
-        then(h, 270, () -> {
-            h.assertTrue(hid.getHealth() < 20, "and whoever stays is");
+        // (By his own hand: nobody he has called up the light.)
+        then(h, 175, () -> h.assertTrue(fight(h, run).act() == KeeperAct.REACH && hid.getHealth() == 20, "He has them again: " + fight(h, run).act()));
+        then(h, 215, () -> {
+            h.assertTrue(fight(h, run).act() == KeeperAct.CAUGHT && hid.getHealth() < 20, "and whoever stays is: " + fight(h, run).act() + ", " + hid.getHealth());
             clean(h);
             h.succeed();
         });

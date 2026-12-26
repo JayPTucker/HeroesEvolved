@@ -35,7 +35,11 @@ public enum Deed {
     /** Whoever stood outside Peter's and counted them in. */
     COUNTED("reborn_counted", Beat.MORNING, 300, Beat.COUNTED),
     /** Whoever was at the third mast when he let go of its light. */
-    KITE("reborn_kite", Beat.MASTS, 440, Beat.FOLLOWS);
+    KITE("reborn_kite", Beat.MASTS, 440, Beat.FOLLOWS),
+    /** Whoever was at Noonday when the shield went all the way round. */
+    HELD("reborn_held", Beat.FOLLOWS, 700, Beat.WORN),
+    /** Whoever was at supper in the barn. */
+    SUPPED("reborn_supped", Beat.WORN, 300, Beat.MENDING);
 
     /** The objective it does, or "". */
     public final String objective;
