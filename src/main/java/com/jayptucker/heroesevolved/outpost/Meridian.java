@@ -53,8 +53,9 @@ public final class Meridian {
     /** Whether {@code p} has been told to turn round of late. */
     public static boolean warned(Player p) { return trespass(p) != null; }
 
-    /** A monster near them, not one that means nobody harm, and not the man they work for or his mirrors. */
-    static boolean monster(LivingEntity e) { return e instanceof Enemy && !com.jayptucker.heroesevolved.dungeon.Dungeons.spared(e) && !(e instanceof NeutralMob calm && calm.getTarget() == null) && !own(e); }
+    /** A monster near them, not one that means nobody harm, not the man they work for or his mirrors, and not what Guynorman has become: they keep well away. */
+    static boolean monster(LivingEntity e) { return e instanceof Enemy && !com.jayptucker.heroesevolved.dungeon.Dungeons.spared(e) && !(e instanceof NeutralMob calm && calm.getTarget() == null) && !own(e)
+            && !(e instanceof com.jayptucker.heroesevolved.guynorman.GuyEntity) && !(e instanceof com.jayptucker.heroesevolved.guynorman.GuyPiece); }
 
     /** The Bureau's own: the guards, the Director and his mirrors. */
     private static boolean own(net.minecraft.world.entity.Entity e) {

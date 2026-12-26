@@ -62,7 +62,7 @@ def arm():
         for y in range(int(round(up)), int(round(down)) + 1):
             rim = y <= round(up) or y >= round(down)
             c.put(x, y, WOUND if rim else INSIDE)
-            glow.glow(x, y, 95 if rim else 0)
+            glow.glow(x, y, 60 if rim else 0)
         for d in (1, 2):
             glow.glow(x, round(up) - d, 74 - 28 * d)
             glow.glow(x, round(down) + d, 74 - 28 * d)

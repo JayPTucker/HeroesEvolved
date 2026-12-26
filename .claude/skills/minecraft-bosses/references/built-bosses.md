@@ -1435,6 +1435,30 @@ place and number, `NoonMirror` the locks, `DirectorEntity` the body; art in `cli
   same tick can't be found by a search of the level (wait 20 ticks), and nobody ticks a test's player, so `isCrouching()` needs
   `setPose`.
 
+## Guynorman, changed: reusable patterns (December 2026)
+
+Volume Two, Chapter Two's fight (`guynorman/`: `GuyFight` the parts and rules, `GuyMoves` his nine moves and what stands about, `GuyAct` every act with its length,
+`GuyGeometry` every number, `GuyPiece` what can be struck by itself, `GuyAnswers` what one power can do and another can't, `GuyRig`/`GuyMotion` the body; art in
+`client/effects/setpiece/GuyArt`, body in `entity/client/GuyRenderer`, bar in `client/GuynormanBossBar`). Player page: [guynorman.md](../../../../docs/guynorman.md). Sketches:
+`tools/effect-sketches/guynorman.html`.
+
+- **One rig for the server and the screen.** `GuyRig` places every bone from the pose; the server asks it where a lit blade is, the renderer draws from the same call, and the sketch's
+  model has the same bones. So a blade is struck where it is seen, and the fist lands where the hand is. Give a boss with a reach this before anything else.
+- **What stands about is data on his own entity** (`GuyThing`, one synced list): a hanging blow, a slab, a blade in the ground, a patch. Somebody who walks in late sees all of it, and
+  nothing is an entity but what can be struck (`GuyPiece`, invisible, a creature so every power reaches it).
+- **"It happens twice" is one field** (`again`) on the thing that lands, and every move uses it. The second landing goes past nobody's memory: the mark fills again while his hand closes.
+- **An act is either his or done to him** (`GuyAct.his`), and everything he had up ends in one place when he is stopped (`GuyMoves.lets`). Each new weak window came free.
+- **The table of locks first, then exceptions.** `BossLocks` alone gives every power an answer to his blades, the cold and the split. `GuyAnswers` holds the few things that are one
+  power's own (a slowed split, a fist sent back, lies). Make the page's table from what the code does, never from the brief: half of the brief's rows had never been built.
+- **Slow a thing on the server and hold its picture.** The slowed split only moves `began` on; the client's pose stops at its last open frame (`Math.min` in `GuyMotion`), so nothing jumps
+  back and forth.
+- **A blow in two halves** (one past armour) must ask between them whether its target is still in the fight. Somebody carried out by the first half was killed by the second.
+- **`SetPieceClient` skips its pass while nothing is live:** art that reads an entity instead of a payload needs its own `live()` there, or it draws only when something else does.
+- **A held player's view zoomed in** with their speed: whatever holds players with a speed modifier goes into `SpeedCameraEvents`.
+- **Testing:** `steps` in `GuyFightGameTests` moves the fight's own clock (`ahead`) and lets him do only what the test asks. A test's player doesn't die by themselves (`FakePlayer.die` does
+  nothing): post the death with `CommonHooks.onLivingDeath`.
+- **Filming four players without four games** (`uitest/GuynormanFilm`): server players with no line to anywhere, moved by the script, and thrown by reading the speed a blow gave them.
+
 ## From the retired fights
 
 The Watchmaker's and the lightning duel's lessons now live in the skill's own rules (the arena, moves and fight rules in
