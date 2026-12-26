@@ -88,7 +88,11 @@ public final class Heartbeat {
         for (Reserve.Pool pool : Shards.SHARDS.pools()) {
             ServerPlayer p = pool.player;
             // The hilt holds the shards, and the heart is only a heart.
-            if (BrokenBlade.drawn(p) || p.isSpectator() || !p.isAlive() || held(p)) { heart(p).next = Math.max(heart(p).next, now + 100); continue; }
+            if (BrokenBlade.drawn(p) || p.isSpectator() || !p.isAlive() || held(p)) {
+                heart(p).next = Math.max(heart(p).next, now + 100);
+                flag(p, LISTENING, false);
+                continue;
+            }
             Heart h = heart(p);
             int left = (int) (h.next - now);
             if (left == 40 && p.getMainHandItem().is(Items.CLOCK) | p.getOffhandItem().is(Items.CLOCK)) {
@@ -106,9 +110,9 @@ public final class Heartbeat {
             h.next = now + between(p);
         }
     }
-    /** Story scenes hold it back. */
+    /** Every scene holds it back: its panes hung over a close-up in the middle of a film. */
     private static boolean held(ServerPlayer p) {
-        return com.jayptucker.heroesevolved.endgame.LastCut.watching(p) || com.jayptucker.heroesevolved.endportal.Plunge.watching(p) || com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p) && p.isInvulnerable() && !p.isCreative();
+        return com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(p) || com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p) && p.isInvulnerable() && !p.isCreative();
     }
 
     /** The beat is missed: every foe within {@code reach} stops for {@code ticks}. */

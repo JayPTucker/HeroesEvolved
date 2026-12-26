@@ -32,6 +32,9 @@ public abstract class EclipseSkyMixin {
 
     @Inject(method = "getSkyDarken", at = @At("RETURN"), cancellable = true)
     private void heroesEvolved$eclipseSkyDarken(float partialTick, CallbackInfoReturnable<Float> result) {
+        // No night is dark under the new world's flare on its last day (flare/FlareGeometry.night).
+        float flare = com.jayptucker.heroesevolved.client.FlareClient.night(partialTick);
+        if (flare > 0) result.setReturnValue(Math.max(result.getReturnValue(), com.jayptucker.heroesevolved.flare.FlareGeometry.midnight(flare)));
         float darkness = heroesEvolved$darkness(partialTick);
         if (darkness <= 0) return;
         float vanilla = result.getReturnValue();
@@ -55,6 +58,8 @@ public abstract class EclipseSkyMixin {
 
     @Inject(method = "getStarBrightness", at = @At("RETURN"), cancellable = true)
     private void heroesEvolved$eclipseStars(float partialTick, CallbackInfoReturnable<Float> result) {
+        float flare = com.jayptucker.heroesevolved.client.FlareClient.night(partialTick);
+        if (flare > 0) result.setReturnValue(result.getReturnValue() * (1 - com.jayptucker.heroesevolved.client.FlareClient.STARS_GONE * flare));
         float darkness = heroesEvolved$darkness(partialTick);
         if (darkness > 0) result.setReturnValue(Math.max(result.getReturnValue(), darkness * darkness * 0.5F));
     }

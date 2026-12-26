@@ -410,6 +410,24 @@ public final class Stages {
         return null;
     }
 
+    /** The nine have been counted in, and he has the second page on his counter. */
+    public static @Nullable String counted(MinecraftServer server) {
+        if (Reborn.at(server, Beat.MORNING)) CountedIn.skip(server);
+        return Reborn.from(server, Beat.COUNTED) ? null : "They aren't home yet";
+    }
+    /** At the foot of the third mast, turned; with {@code seen}, he has come for it already. */
+    public static @Nullable String mast(MinecraftServer server, List<ServerPlayer> who, boolean seen) {
+        ServerLevel world = NewWorld.world(server);
+        BlockPos foot = world == null ? null : SecondPage.mast(world);
+        if (foot == null) return "No relay station within reach.";
+        if (!LandFirst.made(world, List.of(foot), 24)) return LandFirst.MAKING;
+        Site site = ThirdMast.site(world);
+        if (site == null) return LandFirst.MAKING;
+        RebornData.get(server).flag(ThirdMast.SEEN, seen);
+        for (int i = 0; i < who.size(); i++) Gathering.put(who.get(i), world, KiteGeometry.crowd(site, i), KiteGeometry.lamp(site));
+        return null;
+    }
+
     /** By Noonday's ring, with nothing begun. */
     public static @Nullable String ring(MinecraftServer server, List<ServerPlayer> who) {
         ServerLevel world = NewWorld.world(server);

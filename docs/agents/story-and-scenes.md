@@ -1160,6 +1160,13 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
 - **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
   to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
   class the server reads too, so the server's lines and the client's cuts agree.
+- **What a film takes off the screen is taken off in `MomentFilm`,** for all of them: the hand, the HUD and the names over people's heads. The names were once a list of films in
+  `GirdersFilm`, the newer films were never put on it, and previews don't show it, because their people are stand-ins with no names. Four real games did.
+- **Real players bring their light to a film.** A Sunborn's halo and an Aurora's curtains are drawn on whoever has the power, wherever the lens is: standing beside it for a close-up of
+  somebody else, one of them blew the whole picture white. `ClientReserves.drawn` (what every `<Power>Body` walks) leaves out, while a film plays, whoever `MomentFilm.blinds` names:
+  out of the picture, or right beside the lens and not what it looks at. A new body drawing walks `drawn`, not `of`; look at a new film with four real games before it is called done.
+- **What a power does by itself waits for the scene to end.** A Worldwalker's heart skipped in the middle of a supper, and panes of broken time hung over a close-up.
+  Anything that begins without a key (a skipped heartbeat, a power waking) asks `CutsceneGuard.watching(p)`, never a list of its own of the scenes it knows about.
 - **Someone half here is the player, faded:** `StoryActorEntity.doubleOf` names whose skin and armour they wear,
   `StoryActorRenderer.later` draws them through `Likeness.faded` at `ButterflyGeometry.presence(t)`, plus two pale copies
   sliding apart as they go. Their hands are drawn empty: the sword stood across the hands they look down at.

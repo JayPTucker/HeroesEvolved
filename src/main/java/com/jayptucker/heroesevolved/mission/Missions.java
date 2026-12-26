@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.reborn.Listeners;
 import com.jayptucker.heroesevolved.reborn.NightCall;
 import com.jayptucker.heroesevolved.reborn.NoonTower;
 import com.jayptucker.heroesevolved.reborn.Ship;
+import com.jayptucker.heroesevolved.reborn.ThirdMast;
 import com.jayptucker.heroesevolved.reborn.Tour;
 import com.jayptucker.heroesevolved.reborn.Underneath;
 import com.jayptucker.heroesevolved.turning.Turning;
@@ -35,7 +36,8 @@ public final class Missions {
             new Mission("flare", Turning::in),
             new Mission("crash", Listeners::in),
             new Mission("guynorman", Underneath::in),
-            new Mission("night", NightCall::in));
+            new Mission("night", NightCall::in),
+            new Mission("mast", ThirdMast::in));
 
     private Missions() {}
 

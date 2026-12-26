@@ -594,7 +594,8 @@ public final class Neighbour {
         }
     }
 
-    private static ItemStack map(ServerLevel level, BlockPos at, String name) {
+    /** A map with a red cross on {@code at}. */
+    public static ItemStack map(ServerLevel level, BlockPos at, String name) {
         ItemStack map = MapItem.create(level, at.getX(), at.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(level, map);
         MapItemSavedData.addTargetDecoration(map, at, "+", MapDecorationTypes.RED_X);

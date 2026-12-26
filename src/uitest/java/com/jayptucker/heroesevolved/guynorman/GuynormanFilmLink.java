@@ -53,6 +53,10 @@ public final class GuynormanFilmLink {
     public static void frees(ServerPlayer p, ServerPlayer friend) { GuyFight.knocked(p, friend); }
     public static void wedge(ServerPlayer by) { if (GuyFight.now() != null) GuyFight.now().wedge(by, 2); }
     public static void drops(ServerPlayer by) { if (GuyFight.now() != null) GuyFight.now().drops(by); }
+    /** At the third mast: he has the light in his hand from now on, and nothing else is on his mind till it is over. */
+    public static void winds() { GuyFight f = GuyFight.now(); if (f != null && f.kite() != null) f.to(GuyAct.WINDS, GuyGeometry.TAKES, null); }
+    /** How often he still has to be made to let go of it, or -1. */
+    public static int grips() { return GuyFight.now() == null || GuyFight.now().kite() == null ? -1 : GuyFight.now().kite().grips(); }
     /** Slowed light on the split. */
     public static void slows(ServerPlayer by) { if (GuyFight.now() != null) GuyFight.now().hurt(by.damageSources().playerAttack(by), 1); }
 }

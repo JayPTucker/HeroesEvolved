@@ -4,14 +4,12 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
-import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.events.AwakeningService;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.SleeperData;
-import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -344,8 +342,7 @@ public final class Bearer {
             next = -1;
             return;
         }
-        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p) || com.jayptucker.heroesevolved.endportal.Plunge.watching(p)
-                || com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p)) { next = -1; return; }
+        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(p)) { next = -1; return; }
         long today = Days.clock(p.serverLevel());
         long left = Long.MAX_VALUE;
         if (asleep(p, false) && w.given >= 0) {

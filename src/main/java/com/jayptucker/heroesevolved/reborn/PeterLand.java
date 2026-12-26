@@ -55,15 +55,16 @@ final class PeterLand {
      * Everything that changes what he says. {@code came}: they have told him about the night the tall ones came. {@code woke}: he has seen
      * a new power wake. {@code lit}: old powers are about in monsters. {@code ship}: the story is past the ship; {@code free}: nothing drags
      * at the compasses. {@code wall}: they have come up against a wall of force and not torn it. {@code houses}: something they built has
-     * come down after them. {@code door}: somebody has learned what Hiro's hilt opens ({@link HiltLesson}). {@code home}: Claire is home, and they have told him how. {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
+     * come down after them. {@code door}: somebody has learned what Hiro's hilt opens ({@link HiltLesson}). {@code home}: Claire is home, and they have told him how. {@code page}: he has read them what the masts are for.
+     * {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
      */
-    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, boolean home, Stage sun) {
+    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, boolean home, boolean page, Stage sun) {
         static Know of(MinecraftServer server) {
             boolean story = Reborn.on(server);
             return new Know(RebornData.get(server).flag(Reborn.TOLD_PETER) || Reborn.from(server, Beat.CALL), !story || Reborn.from(server, Beat.GIRDERS),
                     !story || Reborn.from(server, Beat.TRACKER), Reborn.from(server, Beat.FAR), Dungeons.pull(server).isEmpty(),
                     QuestWalls.puzzling(server), Builds.get(server).all().stream().anyMatch(Builds.Build::fell),
-                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), Reborn.from(server, Beat.HOME), FlareNews.stage(server));
+                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), Reborn.from(server, Beat.HOME), Reborn.from(server, Beat.MASTS), FlareNews.stage(server));
         }
         /** The sun has been struck, and nobody has mended it. */
         boolean struck() { return sun != Stage.QUIET && sun != Stage.TURNED; }
@@ -87,7 +88,9 @@ final class PeterLand {
             new Topic(About.OUT, "Is there a way home?", ALWAYS, k -> List.of(
                     "I looked. You can build a door out of obsidian and light it, and there's a Nether behind it. It's this world's. There's an End as well, if you can find the way down to it, and that's this world's too.",
                     "Every door I ever opened here went to somewhere else that was also here. ...You get used to it. I've nearly got used to it."), held("obsidian")),
-            new Topic(About.OUT, "What are the masts on the hills?", ALWAYS, k -> k.out() || k.sun == Stage.TURNED ? List.of(
+            new Topic(About.OUT, "What are the masts on the hills?", ALWAYS, k -> k.page && k.sun != Stage.TURNED ? List.of(
+                    "Ears. And now it turns out they're lungs as well, if you turn them round. It wants electricity at the bottom, and then the lot of you standing there doing whatever it is you do.",
+                    "The Bureau's men will come up the hill about it. They always ask to see your papers first. That gives you a minute.") : k.out() || k.sun == Stage.TURNED ? List.of(
                     "Maps. They told us they were drawing maps. They had their ears on the sun the whole time, and they knew, and they told us it was weather. ...I gave those men a discount.")
                     : List.of("The Bureau of Meridian Survey. They say they draw maps. I've sold them lamp oil for years, and nobody's ever shown me a map.",
                     "There's never anybody in the huts, if you wanted to put your head in. I didn't say that."), held()),
@@ -146,6 +149,9 @@ final class PeterLand {
                     "And there's a syringe that takes the heat off for a few minutes. Watch the clock, if it's that."), held(SUITS)),
             new Topic(About.NEED, "How's the sun?", k -> k.sun == Stage.TURNED, k -> List.of(
                     "It's only the sun. I stood out in it for an hour, the day after, and I burnt my nose. I've never been so pleased with a nose."), held()),
+            new Topic(About.NEED, "Why doesn't it get dark any more?", k -> k.sun == Stage.LAST_DAY, k -> List.of(
+                    "It's wider than we are now. What goes past us stands round the edge of everything till morning. I can read my own prices at midnight, and they're terrible.",
+                    "It moves, and then it hangs there. Don't ask me what it's waiting for. Hat on till sundown, and don't sit in a wooden shed at noon."), held()),
 
             // ---------------------------------------------------------- what's in the ground
             // (Before helixite, which it also is.)

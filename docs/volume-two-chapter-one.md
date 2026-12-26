@@ -33,7 +33,7 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 | What if someone can't play any more? | You change it in the **admin menu,** the same as powers |
 | Where do Guynorman's powers come from? | **The piece of the sword** he got out of the Space-Time player |
 | How far do we build now? | **To the Chapter Two title, and stop there** |
-| When does the flare's countdown start? | **When everyone finds the date at Noonday,** in the locked room at the bottom (changed December 23; before, it waited for Chapter Two). It holds at one day left until Chapter Two is made, and Guynorman is away until then |
+| When does the flare's countdown start? | **When everyone finds the date at Noonday,** in the locked room at the bottom (changed December 23; before, it waited for Chapter Two). It holds at one day left, and from there moves only when Chapter Two does ([the flare gets closer](volume-two-chapter-two.md#the-flare-gets-closer)) |
 | When do your powers come back? | **After you've met Peter,** because you tell him you have none. Redshift is the first |
 | Who are the Endborn? | The black hole and the Eclipse's energy **blended the End's endermen with the people Sylar had absorbed** |
 | What do they want? | **The flare to land and wipe out the human race.** They have the technology to survive it |
@@ -788,7 +788,7 @@ explode if she ever left the pod** (decided, December 23). That is the only reas
 
 - You can move again, and one of you is still holding her scarf. It's the thing you will give him.
 - **The flare's countdown is running** (decided, December 23): it started in the locked room, when you all read the date. Everyone who fell together sees
-  it. Two and a half weeks of real time, whether or not anyone is playing. **It holds at one day left until Chapter Two is made** (decided, December 23), because how to
+  it. Two and a half weeks of real time, whether or not anyone is playing. **It holds at one day left** (decided, December 23) and then moves only when Chapter Two does, because how to
   stop it is Guynorman's to work out, and he isn't in: the world must not burn before anyone can learn how to save it. The admin menu can still let it land.
 - **Guynorman isn't in.** The dome is dark and there's a note on the door: *"Gone to look for her. Back for supper."* His radio only hisses.
 - **Peter is in,** and he's the one you tell. *"He went out after her. I couldn't stop him. ...Come on. Sit down. Tell me."* And
@@ -1078,8 +1078,7 @@ It gets a page of its own once Chapter One is being built. This is its shape.
    monster he has become is the last fight there. **Not settled.** Until it is, a world that beat the Director goes from the ring straight to the push.
 7. **He is out looking for Lily when Chapter One ends, and home when Chapter Two opens.**
 8. **What to do about the sun is found in his basement lab,** and nowhere before it. Peter's notebook only tells you the lab is there.
-9. **The flare's clock holds at one day left until Chapter Two is in.** To lift it, make `FlareWatch.CHAPTER_TWO_TO_COME` false: every clock that was held runs on from
-   its last day. Whether one day is enough for Chapter Two is for whoever builds it to decide, and to say to the user.
+9. **The flare's clock holds at one day left when Chapter One ends,** and from there Chapter Two moves it, step by step ([the flare gets closer](volume-two-chapter-two.md#the-flare-gets-closer)).
 
 **Asked, not answered:** whose blood it was.
 

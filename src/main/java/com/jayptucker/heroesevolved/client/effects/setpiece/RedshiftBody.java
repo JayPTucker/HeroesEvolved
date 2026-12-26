@@ -133,7 +133,7 @@ final class RedshiftBody {
             if (com.jayptucker.heroesevolved.client.ClientTimeFlow.inLight(at.x, at.z) && at.distanceToSqr(c.camera()) < 96 * 96)
                 shot(c, at.add(0, shot.getBbHeight() * .5, 0), com.jayptucker.heroesevolved.client.ClientProjectileTime.direction(shot), 1);
         });
-        for (Held held : ClientReserves.of("redshift")) {
+        for (Held held : ClientReserves.drawn("redshift")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.position().distanceToSqr(c.camera()) > 180 * 180) continue;
             runner(c, held, body, now);
         }

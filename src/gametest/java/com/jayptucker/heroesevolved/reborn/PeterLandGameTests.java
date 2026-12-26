@@ -55,7 +55,7 @@ public final class PeterLandGameTests {
     /** Every way things can stand in the world. */
     private static List<Know> ways() {
         List<Know> out = new ArrayList<>();
-        for (int bits = 0; bits < 512; bits++) for (Stage sun : Stage.values()) out.add(new Know((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0, (bits & 64) != 0, (bits & 128) != 0, (bits & 256) != 0, sun));
+        for (int bits = 0; bits < 1024; bits++) for (Stage sun : Stage.values()) out.add(new Know((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0, (bits & 64) != 0, (bits & 128) != 0, (bits & 256) != 0, (bits & 512) != 0, sun));
         return out;
     }
     private static StoryActorEntity peter(GameTestHelper h) {
@@ -91,7 +91,7 @@ public final class PeterLandGameTests {
     /** <b>Anything new of ours fails this until he has something to say about it</b> ({@code reborn/PeterLand}), an ore by its own name. */
     @GameTest(template = "rewind_empty", batch = "reborn.peter.land", timeoutTicks = 100)
     public static void heKnowsWhatEverythingIsFor(GameTestHelper h) {
-        Know k = new Know(true, true, true, true, true, true, true, true, true, Stage.WEEKS);
+        Know k = new Know(true, true, true, true, true, true, true, true, true, true, Stage.WEEKS);
         List<String> none = new ArrayList<>();
         for (Item i : ours()) {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(i);
