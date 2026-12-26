@@ -140,6 +140,20 @@ public final class EndingScoreGameTests {
         h.succeed();
     }
 
+    /** A server whose clock wanders by a quarter of a second, as every one does with this many bodies in the scene: the music is left alone. */
+    @GameTest(template = "rewind_empty", batch = "ending_score")
+    public static void aServerThatWandersIsLeftAlone(GameTestHelper h) {
+        LastCutPayload cut = cut(Cast.BOTH, true, true);
+        for (int wave : new int[]{170, 410, 900}) {
+            Heard heard = new Heard();
+            heard.play(cut.lead() + leapOf(cut), 1, i -> EndingScore.death(cut, i - cut.lead(), -1) + .25 * Math.sin(i * 2 * Math.PI / wave));
+            h.assertTrue(heard.wrong.isEmpty() && heard.crossed + heard.struck == 0, "Wandering once in " + wave + " ticks: " + heard.wrong + " " + heard.where);
+        }
+        h.succeed();
+    }
+
+    private static int leapOf(LastCutPayload cut) { return EndingScore.leap(cut) - 5; }
+
     /** A server a tenth behind for the whole of it: the music is put right now and then under something quiet, not every few seconds. */
     @GameTest(template = "rewind_empty", batch = "ending_score")
     public static void aSlowServerIsWaitedFor(GameTestHelper h) {
