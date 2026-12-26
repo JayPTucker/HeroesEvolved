@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.turning.Theresa;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,7 +51,7 @@ public final class Bedside {
     /** Peter's barn, from when he is in it; or null, before that and in a world without one. */
     public static @Nullable Site site(ServerLevel world) {
         MinecraftServer server = world.getServer();
-        return Reborn.on(server) && Reborn.from(server, Beat.WORN) ? Mending.barn(world) : null;
+        return Reborn.on(server) && Reborn.from(server, Beat.WORN) && FirstTown.barnUp(world) ? Mending.barn(world) : null;
     }
     /** The barn if somebody is near enough to it for there to be anybody in it, {@code there} saying whether there is already. */
     public static @Nullable Site near(ServerLevel world, boolean there) {
@@ -112,7 +113,8 @@ public final class Bedside {
         return her;
     }
 
-    private static Map<BlockPos, BlockState> things(Site barn) {
+    /** All of it, and where. */
+    public static Map<BlockPos, BlockState> things(Site barn) {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
         for (BlockPos p : MendGeometry.HAY) out.put(barn.cell(p.getX(), p.getY(), p.getZ()), Blocks.HAY_BLOCK.defaultBlockState());
         BlockPos stool = MendGeometry.STOOL, chair = MendGeometry.CHAIR, crate = MendGeometry.CRATE;

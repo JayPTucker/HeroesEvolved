@@ -56,7 +56,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Lily once she has thrown somebody her scarf (reborn/IronDoor). */
         LILY_BARE("Lily", ChatFormatting.YELLOW),
         /** Claire as the hole lets go of her, forty-one years late: soot, a torn sleeve, and a hand that won't stop bleeding (reborn/ClaireBack). */
-        CLAIRE_FALLEN("Claire", ChatFormatting.GOLD);
+        CLAIRE_FALLEN("Claire", ChatFormatting.GOLD),
+        /** Her after supper in the barn (reborn/Mending): washed, the sleeve pushed up, and the first scar she has had. */
+        CLAIRE_MENDED("Claire", ChatFormatting.GOLD);
 
         public final String display;
         public final ChatFormatting color;
@@ -263,6 +265,8 @@ public final class StoryActorEntity extends PathfinderMob {
      * before it with how far into it the actor was, so the renderer blends from one to the other.
      */
     public Pose shownPose = Pose.IDLE, previousPose = Pose.IDLE;
+    /** Only drawn, in a film: a hand has hold of the right arm, and the film draws that arm itself. */
+    public boolean armHeld;
     public float poseSince = -1000, previousAge;
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
@@ -375,7 +379,7 @@ public final class StoryActorEntity extends PathfinderMob {
     public int voice() {
         return switch (role()) {
             case NOAH -> 80;
-            case CLAIRE, CLAIRE_REFUGE, CLAIRE_FALLEN -> 112;
+            case CLAIRE, CLAIRE_REFUGE, CLAIRE_FALLEN, CLAIRE_MENDED -> 112;
             case PETER, PETER_WORN, PETER_BANDAGED, PETER_MENDING -> 95;
             case TED -> 70;
             case SYLAR -> 70;

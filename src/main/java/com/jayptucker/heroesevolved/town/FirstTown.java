@@ -192,6 +192,8 @@ public final class FirstTown {
 
     /** Where Peter's barn stands or will, or null. */
     public static Barn.@Nullable Spot barn(ServerLevel world) { return plan(world) == null ? null : Data.of(world).barn; }
+    /** Whether it stands there yet: it goes up once somebody is near ({@link Barn}). */
+    public static boolean barnUp(ServerLevel world) { return barn(world) != null && Data.of(world).barnUp; }
 
     /** Whether {@code at} is within {@code r} blocks of the town, of the barn and its wheat, or of the way between them: nothing may crash down there. */
     public static boolean near(ServerLevel world, BlockPos at, int r) { Stands stands = stands(world); return stands != null && stands.near(at, r); }

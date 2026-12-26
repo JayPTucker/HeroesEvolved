@@ -8,6 +8,7 @@ The clothes, colours and hair follow the reference pictures the user picked, and
   claire_bennet    the cheerleading uniform: white V-necked top, red sleeves, red skirt edged white and gold; long wavy hair
   claire_refuge    an open navy leather jacket, charcoal top, washed grey jeans, black canvas shoes; the hair straight
   claire_fallen    the same after the black hole and a wood: soot, a torn sleeve and knee, a hand that is bleeding
+  claire_mended    the same washed and mended, the sleeve pushed up off what will scar; claire_asleep: her eyes shut
   peter_petrelli   a dark shirt rolled to the elbow, blue jeans, a silver watch; black hair either side of the face
   peter_worn       the same after the fight: soot and cuts, the face still clear
   peter_bandaged   the same, patched up: pale, torn where the sword went through, the bandage under it
@@ -806,6 +807,26 @@ def claire_fallen():
     return s
 
 
+def claire_mended(asleep=False):
+    """The night Peter took the bandage off: her face clean, the torn sleeve pushed up over the elbow, and under it the first scar she has had."""
+    s = claire_jacket()
+    cover(s, 'arm', 0, 5, 11, lambda w, side, i, y, v, n: C_SKIN(v + .1) if w == 0 else None)
+    cover(s, 'arm', 1, 4, 5, lambda w, side, i, y, v, n: LEATHER(v + (.3 if y == 4 else .02)) if w == 0 else None)
+    for side, wide in (('front', 3), ('back', 3), ('outer', 4), ('inner', 4)):
+        for i in range(wide):
+            for y in range(6, 12):
+                limb(s, 'arm', 0, 1, side, i, y, None)
+    scar, pale = rgb('c46f66'), rgb('d99a88')
+    for side, i, y, c in (('front', 0, 6, scar), ('front', 0, 7, scar), ('front', 1, 8, scar), ('front', 1, 9, pale), ('outer', 0, 6, pale)):
+        limb(s, 'arm', 0, 0, side, i, y, c)
+    if asleep:
+        lid, lash = C_SKIN(.56), rgb('7d5a3a')
+        for x in (1, 2, 5, 6):
+            s.put(HEAD, 0, 'front', x, 4, lid)
+            s.put(HEAD, 0, 'front', x, 5, lash)
+    return s
+
+
 def peter_patched():
     s = peter_shirt()
     pale(s)
@@ -1111,7 +1132,7 @@ def sylar():
     return s
 
 
-SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'claire_fallen': claire_fallen, 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
+SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'claire_fallen': claire_fallen, 'claire_mended': claire_mended, 'claire_asleep': lambda: claire_mended(True), 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
          'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'sylar': sylar}
 
 

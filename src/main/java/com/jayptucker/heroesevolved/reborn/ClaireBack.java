@@ -82,12 +82,14 @@ public final class ClaireBack {
     /** She is there, at {@code at}: the same one if there is one. */
     static @Nullable StoryActorEntity bring(ServerLevel world, Vec3 at, float yaw) {
         StoryActorEntity her = actor();
-        if (her != null && her.level() == world) { her.place(at, yaw); return her; }
+        if (her != null && her.level() == world && her.role() == looks(world.getServer())) { her.place(at, yaw); return her; }
         leave();
-        claire = StoryActorEntity.spawn(world, Role.CLAIRE_FALLEN, at, yaw, TAG);
+        claire = StoryActorEntity.spawn(world, looks(world.getServer()), at, yaw, TAG);
         if (claire != null) claire.opensDoors();
         return claire;
     }
+    /** Bleeding, until the night he mends her. */
+    private static Role looks(MinecraftServer server) { return Reborn.on(server) && !Reborn.beat(server).before(Beat.MENDING) ? Role.CLAIRE_MENDED : Role.CLAIRE_FALLEN; }
     private static void leave() { if (claire != null) { claire.stopRiding(); claire.discard(); claire = null; } held = 0; }
 
     // ------------------------------------------------------------------
@@ -104,6 +106,7 @@ public final class ClaireBack {
         ServerLevel world = NewWorld.world(server);
         if (world == null || lent) return;
         if (!Reborn.on(server) || Reborn.beat(server).before(Beat.FALL) || Reborn.at(server, Beat.FALL) && !Listeners.won(server)) { if (doing != Doing.NOTHING) stop(); leave(); return; }
+        if (her != null && talk == null && her.role() != looks(server)) leave();
         switch (Reborn.beat(server)) {
             case FALL -> behind(world);
             case CLAIRE -> { if (talk == null) with(world, world.players()); }

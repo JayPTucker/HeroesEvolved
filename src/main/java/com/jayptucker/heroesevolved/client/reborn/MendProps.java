@@ -30,11 +30,12 @@ final class MendProps {
     /** By these, and otherwise by {@code dark}: how much of a colour there is with none of them on it. */
     static Shade by(float dark, Lamp... lamps) {
         return (at, n, c) -> {
-            float r = dark * .82F, g = dark * .9F, b = dark * 1.12F;
+            float r = dark * 1.04F, g = dark * .95F, b = dark * .92F;
             for (Lamp l : lamps) {
                 Vec3 to = l.at.subtract(at);
                 double far = Math.max(.02, to.length());
-                float k = l.much * (float) (Math.max(0, .2 + .8 * n.dot(to) / far) / (1 + .55 * far * far));
+                // (What it doesn't reach isn't black: there are walls round it, and they give some of it back.)
+                float k = l.much * (float) (Math.max(0, .42 + .58 * n.dot(to) / far) / (1 + .5 * far * far));
                 r += k * l.r; g += k * l.g; b += k * l.b;
             }
             return Held.times(c, r, g, b);
@@ -107,23 +108,23 @@ final class MendProps {
 
     /** How high he is under them, in the barn's own numbers, at so far along him and so far from the middle of him. */
     private static double lies(double x, double z, double thick) {
-        double[][] top = {{10.35, 1.03}, {10.6, 1.5}, {10.85, 1.72}, {11.2, 1.6}, {11.6, 1.62}, {12.0, 1.9}, {12.4, 2.18}, {12.8, 2.5}, {13.2, 2.86}};
+        double[][] top = {{10.02, 1.04}, {10.2, 1.74}, {10.45, 1.84}, {10.9, 1.8}, {11.25, 1.68}, {11.55, 1.6}, {11.8, 1.9}, {12.1, 2.12}, {12.4, 2.35}, {12.6, 2.6}, {12.75, 2.96}, {13.0, 3.1}, {13.3, 3.12}};
         double y = top[top.length - 1][1];
         for (int i = 0; i + 1 < top.length; i++) if (z < top[i + 1][0]) { double k = Mth.clamp((z - top[i][0]) / (top[i + 1][0] - top[i][0]), 0, 1); y = Mth.lerp(k, top[i][1], top[i + 1][1]); break; }
-        double off = Math.abs(x - 6.35), falls = MendGeometry.smooth(.52, 1.12, off);
+        double off = Math.abs(x - 6.42), falls = MendGeometry.smooth(.86, 1.3, off);
         return Math.max(1.02 + thick, Mth.lerp(falls, y, 1.02) + thick + .03 * Math.sin(x * 9 + z * 5) * (1 - falls) + .02 * Math.sin(z * 13 - x * 4));
     }
     private static final int[][] PATCHES = {{0xFF8E4A3C, 0xFFB5764A, 0xFF6E3B34, 0xFFC79A62}, {0xFF4C6480, 0xFF6F8AA0, 0xFF39506B, 0xFF93A9B4}, {0xFFC9A24E, 0xFF7E9462, 0xFFB65C4A, 0xFFE4D6B4, 0xFF56748C, 0xFFD98E54}};
     /** All of them, and the last of them drawn up so far: 0 over his feet, and 1 under his chin. */
     static void blankets(Pen pen, Site site, double up) {
-        blanket(pen, site, 0, 5.42, 7.32, 10.42, 11.9, 0);
-        blanket(pen, site, 1, 5.28, 7.18, 10.95, 12.35, .035);
-        blanket(pen, site, 2, 5.36, 7.4, 10.62, top(up), .075);
+        blanket(pen, site, 0, 5.2, 7.62, 10.0, 11.75, 0);
+        blanket(pen, site, 1, 5.1, 7.5, 10.8, 12.3, .035);
+        blanket(pen, site, 2, 5.15, 7.7, 10.4, top(up), .075);
     }
     /** Where the edge of the last one is, along him. */
-    static double top(double up) { return Mth.lerp(up, 11.25, 12.98); }
+    static double top(double up) { return Mth.lerp(up, 11.2, 12.9); }
     /** A point of that edge, {@code off} from the middle of it. */
-    static Vec3 edge(double up, double off) { double z = top(up); return new Vec3(6.38 + off, lies(6.38 + off, z, .1), z); }
+    static Vec3 edge(double up, double off) { double z = top(up); return new Vec3(6.42 + off, lies(6.42 + off, z, .1), z); }
     private static void blanket(Pen pen, Site site, int which, double x0, double x1, double z0, double z1, double thick) {
         int across = 14, along = Math.max(4, (int) Math.round((z1 - z0) / .135));
         Vec3[][] at = new Vec3[along + 1][across + 1];
@@ -172,8 +173,8 @@ final class MendProps {
         Vec3 way = wrist.subtract(elbow), dir = way.normalize(), side = dir.cross(up).normalize(), top = side.cross(dir).normalize();
         pen.taper(elbow, wrist, top, .12F, .11F, .092F, .08F, HERS);
         // Her sleeve, pushed up; and her hand, which is open.
-        pen.box(elbow.add(dir.scale(-.12)), elbow.add(dir.scale(.05)), top, .15F, .14F, 0xFFB9483C);
-        pen.box(elbow.add(dir.scale(.035)), elbow.add(dir.scale(.065)), top, .158F, .148F, 0xFFA03C34);
+        pen.box(elbow.add(dir.scale(-.12)), elbow.add(dir.scale(.05)), top, .15F, .14F, 0xFF2E3B50);
+        pen.box(elbow.add(dir.scale(.035)), elbow.add(dir.scale(.065)), top, .158F, .148F, 0xFF3D4C64);
         pen.hand(Flat.of(wrist.add(dir.scale(.052)), dir, top), true, new float[] {.22F, .26F, .32F, .4F, .3F}, elbow, HERS, HERS);
         // It is long, and it has healed: that is what a scar is.
         Vec3[] cut = new Vec3[7];

@@ -862,7 +862,9 @@ public final class NoonGameTests {
                 if (closed) return;
                 try {
                     if (++at[1] > 3_000) throw new GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + NoonTower.describe(world, site) + ", " + LastRun.describe() + ", hall " + DeepHall.ticks() + ", door " + IronDoor.ticks()
-                            + ", " + all.stream().map(p -> NoonTower.in(site, p.position()).toString()).toList() + ", Lily " + lily() + ", iron " + shut() + ", lit " + lit() + ", door " + leaf(52) + "/" + leaf(55));
+                            + ", " + all.stream().map(p -> NoonTower.in(site, p.position()).toString()).toList() + ", Lily " + lily() + ", iron " + shut() + ", lit " + lit() + ", door " + leaf(52) + "/" + leaf(55)
+                            + ", Eclipse " + com.jayptucker.heroesevolved.events.EclipseService.phase(server, com.jayptucker.heroesevolved.data.EclipseSky.NEW) + ", health " + all.stream().map(ServerPlayer::getHealth).toList() + ", missing " + Team.missing(server)
+                            + ", films " + all.stream().map(Cutscenes::showing).toList() + ", he fights " + (com.jayptucker.heroesevolved.guynorman.GuyFight.now() != null) + ", moving " + com.jayptucker.heroesevolved.admin.AdminJump.leaving() + ", clock " + server.overworld().getDayTime() + ", the last night " + LastNight.part() + " " + LastNight.describe());
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); h.succeed(); }
                 } catch (RuntimeException | Error broken) { close(); throw broken; }

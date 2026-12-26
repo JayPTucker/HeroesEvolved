@@ -391,6 +391,35 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 - **The sky belongs to the flare,** which draws itself at midnight too. A film that ends in a dark night has to say so: `LastNightFilm.night` takes the flare's aurora and its light away.
 - **What he does on a turn is asked for on the last tick of his rest** (`rest > 1`, not `> 0`): one tick later he has begun something else, and he never once went for a light.
 
+## Chapter Two: the worn-out days
+
+`reborn/Worn` counts what each of them still has to rest (`RebornData.worn`, in ticks, only while they are here); `client/WornOutClient` is all that anybody sees of it, told by `WornOutPayload`.
+
+- **What anybody asks:** `PlayerEnergyService` for the bar (`Worn.maximum`) and how fast it fills (`Worn.recovery`), the Supers' own check, `nights/Nights` and `nights/NightHunt` for who the Endborn go for.
+- **The flicker leaves drawings out, not particles:** `WornOutClient.blinks(entity, seed, now)` is asked where a power's pieces are drawn, and answers for two ticks at a time, or it reads as a fault of the screen.
+- **The shaking hands come after every other pose** (`mixin/PlayerModelMixin`), so they shake in a gesture too.
+
+## Chapter Two: supper and the page
+
+| What | Where |
+| --- | --- |
+| Gathering, the two halves, what is said, the morning after | `reborn/Mending` |
+| Every place, seat, beat and line of it | `reborn/MendGeometry` |
+| Guynorman in the barn for good, the hay, the stool, the empty chair, the crate; Theresa beside him | `reborn/Bedside` (what she says is in `turning/Theresa`) |
+| The lens, the people, Peter's hands as he sees them | `client/reborn/MendFilm`; the page, the plate, the jar, the blankets, the lamps and the scarred hand `MendProps` |
+| Claire without her bandage | `Role.CLAIRE_MENDED`, which `ClaireBack` gives her from `MENDING` on |
+| A bench that takes a picture of any tick of it | `tools/mend-film.init.gradle`, `reborn/MendPreview`; all of it in the real town, `-Pwhole=true`, `reborn/SupperFilm` |
+| Tests | `reborn/MendingGameTests` |
+
+- **It is dark between the halves for as long as the slowest screen takes.** The players are put in the shop, each screen answers once its land is there (`Mending.ready`), and only then does the second half begin, for all of them at once.
+- **A plate that goes round has one list of who it passes** (`MendGeometry.passes`), so that the server's hands, the lens and the plate agree for one player and for eight, and for a Sunborn who isn't there.
+- **Somebody drawn sitting has their eyes where they sit.** `Doubles.draw` took everybody's eyes to be at standing height, and everyone at supper looked at the floor. Give it `eyes`: .98 for the floor, 1.46 for a chair.
+- **Everybody has something to look at** (`MendGeometry.gaze`), and it is raised as the plate comes near: a head bent right down to its own lap shows the lens its hair.
+- **What a film needs in a place and an admin's showing hasn't got there is lent to that one screen** (`MendFilm.lends` and `back`): the hay, the chair, and light blocks. Nothing is put in the world for it.
+- **Dropped items lie on the floor of a film.** Three "guns" at supper were item entities; `hides` takes `ItemEntity` too.
+- **Wait for a drawing to stand before anything is laid in it.** The barn goes up when somebody first comes near. Hay that was put there a second before was built over (`FirstTown.barnUp`).
+- **A hand the film draws itself** takes the entity's own away with `StoryActorEntity.armHeld`, on that screen.
+
 ## Rules for its words
 
 - A beat's `lead` is one instruction and at most 260 characters: it goes beside what the Journal says of a missing power, and

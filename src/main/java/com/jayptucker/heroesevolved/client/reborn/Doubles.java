@@ -23,8 +23,10 @@ final class Doubles {
     }
 
     /** {@code a} at {@code at}, their body turned toward {@code facing} and their eyes on {@code sees}, {@code age} ticks into {@code pose}. */
-    static void draw(StoryActorEntity a, Vec3 cam, Vec3 at, Vec3 facing, Vec3 sees, Pose pose, float age, int light, PoseStack stack, MultiBufferSource buffers) {
-        Vec3 way = facing.subtract(at), look = sees.subtract(at.add(0, 1.55, 0));
+    static void draw(StoryActorEntity a, Vec3 cam, Vec3 at, Vec3 facing, Vec3 sees, Pose pose, float age, int light, PoseStack stack, MultiBufferSource buffers) { draw(a, cam, at, facing, sees, 1.55, pose, age, light, stack, buffers); }
+    /** One whose eyes are {@code eyes} over {@code at}: less than somebody's who stands, for whoever sits on the floor. */
+    static void draw(StoryActorEntity a, Vec3 cam, Vec3 at, Vec3 facing, Vec3 sees, double eyes, Pose pose, float age, int light, PoseStack stack, MultiBufferSource buffers) {
+        Vec3 way = facing.subtract(at), look = sees.subtract(at.add(0, eyes, 0));
         float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), head = (float) Math.toDegrees(Math.atan2(-look.x, look.z)), pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
         a.setPos(at.x, at.y, at.z);
         a.xo = a.xOld = at.x; a.yo = a.yOld = at.y; a.zo = a.zOld = at.z;

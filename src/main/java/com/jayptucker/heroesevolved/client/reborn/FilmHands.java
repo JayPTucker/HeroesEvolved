@@ -19,7 +19,7 @@ public final class FilmHands {
 
     public static ItemStack in(LivingEntity who, ItemStack held, boolean main) {
         if (!(who instanceof Player)) return held;
-        ItemStack film = first(DoorFilm.holds(who, main), first(GirdersFilm.holds(who), first(BeamFilm.holds(who), first(ReunionFilm.holds(who, main), first(SupperFilm.holds(who), NightFilm.holds(who))))));
+        ItemStack film = first(DoorFilm.holds(who, main), first(GirdersFilm.holds(who), first(BeamFilm.holds(who), first(ReunionFilm.holds(who, main), first(SupperFilm.holds(who), first(NightFilm.holds(who), MendFilm.holds(who)))))));
         return film == null ? held : film;
     }
     private static @Nullable ItemStack first(@Nullable ItemStack a, @Nullable ItemStack b) { return a != null ? a : b; }

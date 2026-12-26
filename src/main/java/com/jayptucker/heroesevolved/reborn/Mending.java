@@ -250,6 +250,12 @@ public final class Mending {
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { scene = null; }
 
+    /** What supper waits for, for the console; or "". */
+    static String describe(MinecraftServer server) {
+        if (scene != null) return scene.show ? "" : scene.half == MendPayload.SHOP ? "Peter has the page" : "they are at it";
+        ServerLevel world = NewWorld.world(server);
+        return world == null || !Reborn.at(server, Beat.WORN) ? "" : evening(world) ? "waits for everybody at his barn's door" : "waits for the evening";
+    }
     /** For the console: supper is over, whether anybody was at it or not. */
     static String skip(MinecraftServer server) {
         if (scene != null && scene.show) return "Somebody is being shown it.";

@@ -2,7 +2,7 @@
 
 The fight itself is built: his body, everything he does, and what each power does about it. He is met for the first time on
 [the night he comes to town](volume-two-chapter-two.md#the-night-he-comes-to-town-as-built), where he can't be beaten, and again [at the third
-mast](#he-comes-for-the-light). The story doesn't start the whole fight yet (the tower comes with a later part of the chapter), so for now an admin does, with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
+mast](#he-comes-for-the-light). The whole fight is [the last night at Noonday](#the-last-night); an admin starts it by itself with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
 `tools/effect-sketches/guynorman.html`.
 
 ## Who
@@ -130,6 +130,14 @@ It is two halves at once, and neither can win without the other.
 - **Nobody dies.** Whoever goes down wakes in Peter's shop. The door lets them back in 40 seconds, or as soon as Worldwalking opens it with Hiro's hilt from either side.
 - **There are twenty minutes,** on the flare's own clock. If it runs out, if nobody is left standing for 25 seconds, or if somebody it takes has gone, it has to be done again: from the yard, or from
   the balcony once he has been up there.
+
+## Afterwards
+
+He lives, and he doesn't wake up. He lies in Peter's barn under every blanket in town, with the arm out along the straw. It has stopped growing, and it hasn't got smaller. Nothing can hurt him there.
+
+- **Theresa sits with him,** and can be talked to. The shard is in a marmalade jar on a crate by his head.
+- **Supper is there the evening after,** for everybody ([what happens](volume-two-chapter-two.md#supper-as-built)).
+- **You can visit from then on.** Now and then the hand with the scarf shuts, and opens again.
 
 ## Still to come
 

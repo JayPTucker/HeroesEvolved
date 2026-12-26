@@ -15,8 +15,8 @@ the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`
 
 ## 2.0
 
-**Volume Two, Chapter Two** is being built in the order in [volume-two-chapter-two.md](volume-two-chapter-two.md#build-order): the shop door, the crash site
-and what happens at Guynorman's are in, and Guynorman himself is next.
+**Volume Two, Chapter Two** is being built in the order in [volume-two-chapter-two.md](volume-two-chapter-two.md#build-order): all of it is
+built, and what is left is playing it through with four people. Chapter Three's title is the user's to name.
 
 Planned on December 20, 2026: Sylar revealed as the Dragon, the black hole into a new world, ten new power sets, and
 stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).

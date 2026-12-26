@@ -166,7 +166,8 @@ public final class LastNightGameTests {
                 () -> { GuyFight.waits(1_000_000); walker.setPos(s.at(20.5, LastNightGeometry.YARD, -90)); return true; },
                 () -> { whole(s); return !LastNight.playing(); },
                 () -> { h.assertTrue(Reborn.at(s.server, Beat.NOON) && GuyFight.now() == null, "Without one of the four it can't be done"); yard(s); return true; },
-                () -> LastNight.part() == LastNight.Part.YARD,
+                // (It is midnight out there: nobody may be struck down by whoever else is about while they wait.)
+                () -> { whole(s); return LastNight.part() == LastNight.Part.YARD; },
                 () -> { GuyFight.waits(1_000_000); LastNight.skip(s.server); LastNight.skip(s.server); LastNight.skip(s.server); return true; },
                 () -> { if (LastNight.part() == LastNight.Part.LIGHT) return true; LastNight.skip(s.server); return false; },
                 () -> {
@@ -177,7 +178,7 @@ public final class LastNightGameTests {
                 },
                 () -> { whole(s); return !LastNight.playing(); },
                 () -> { h.assertTrue(s.world.getBlockState(light).isAir() && s.data.kept().isEmpty(), "Everybody down: lost, and the light has gone out"); yard(s); return true; },
-                () -> LastNight.playing(),
+                () -> { whole(s); return LastNight.playing(); },
                 () -> {
                     h.assertTrue(LastNight.part() == LastNight.Part.LIGHT && LastNight.growths() == 2 && GuyFight.now().part() == 3, "It begins again from up there: " + LastNight.describe());
                     RebornAdmin.to(s.server, Beat.NOON);

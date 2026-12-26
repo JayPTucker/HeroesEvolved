@@ -86,7 +86,7 @@ public final class RebornAdmin {
         if (Reborn.at(server, Beat.DONE)) return "Chapter Two: " + (holds == null ? "it hasn't begun" : holds) + ".";
         return "Where it came down: " + CrashSite.describe(server) + "." + (Reborn.at(server, Beat.FALL) ? " The Endborn there: " + Listeners.describe(server) + "." : "")
                 + (Reborn.from(server, Beat.FALL) ? " Claire: " + ClaireBack.describe(server) + "." : "") + (Reunion.playing() ? " She is at his door." : "") + (Supper.playing() ? " They are at Guynorman's table." : "") + (Hammering.shut(server) ? " Guynorman: " + Hammering.describe(server) + "." : "")
-                + (NightCall.describe().isEmpty() ? "" : " In the street: " + NightCall.describe() + ".") + (ThirdMast.describe().isEmpty() ? "" : " At the third mast: " + ThirdMast.describe() + ".") + (LastNight.describe().isEmpty() ? "" : " At Noonday: " + LastNight.describe() + ".") + (Worn.describe(server).isEmpty() ? "" : " Worn out: " + Worn.describe(server) + ".");
+                + (NightCall.describe().isEmpty() ? "" : " In the street: " + NightCall.describe() + ".") + (ThirdMast.describe().isEmpty() ? "" : " At the third mast: " + ThirdMast.describe() + ".") + (LastNight.describe().isEmpty() ? "" : " At Noonday: " + LastNight.describe() + ".") + (Worn.describe(server).isEmpty() ? "" : " Worn out: " + Worn.describe(server) + ".") + (Mending.describe(server).isEmpty() ? "" : " Supper in Peter's barn: " + Mending.describe(server) + ".");
     }
     /** Who has it, and isn't here. */
     private static String away(MinecraftServer server, net.minecraft.resources.ResourceLocation power) {

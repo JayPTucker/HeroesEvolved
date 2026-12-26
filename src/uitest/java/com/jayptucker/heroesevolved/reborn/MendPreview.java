@@ -62,7 +62,7 @@ public final class MendPreview {
     private static volatile int at;
     private static volatile long began;
 
-    private static boolean on() { return Boolean.getBoolean("heroes.preview.mendfilm"); }
+    private static boolean on() { return Boolean.getBoolean("heroes.preview.mendfilm") && !Boolean.getBoolean("heroes.preview.mendfilm.whole"); }
     private static void ask(String what) {
         for (String each : what.trim().split("[,\\s]+")) {
             if (each.isEmpty()) continue;
@@ -78,6 +78,7 @@ public final class MendPreview {
         barn = new Site(new BlockPos(0, -61, 0), Rotation.NONE);
         shop = new Site(new BlockPos(40, -61, 0), Rotation.NONE);
         Blueprint.load("town/outside/barn").place(level, barn.origin(), barn.turn());
+        Bedside.lay(level, barn);
         Blueprint.load("town/shops/general_store").place(level, shop.origin(), shop.turn());
         ServerPlayer you = server.getPlayerList().getPlayer(id);
         com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(you);

@@ -401,6 +401,8 @@ public final class GenerateStoryActorTextures {
         for (int x = 0; x <= 31; x++) for (int y = 0; y <= 15; y++)
             if (image.getRGB(x, y) == hair && (x * 3 + y * 5) % 7 < 2) image.setRGB(x, y, (x + y) % 2 == 0 ? dark : light);
         box(image, HAT_X, HAT_Y, 8, 8, 8, hair);
+        // (Nothing under it: seen from in front, and near, that is a black board below her chin.)
+        fill(image, 48, 0, 55, 7, 0);
         fill(image, 41, 9, 46, 15, 0);
         fill(image, 40, 11, 47, 15, 0);
         fill(image, 32, 14, 39, 15, 0); fill(image, 48, 14, 55, 15, 0);

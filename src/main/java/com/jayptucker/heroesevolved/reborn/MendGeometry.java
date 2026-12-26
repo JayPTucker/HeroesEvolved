@@ -50,7 +50,7 @@ public final class MendGeometry {
     public static final int PLATE = START.read() + 8, ROUND = 216, NOBODY = PLATE + ROUND, DOWN = NOBODY + 26;
     public static final Line ASKED = new Line(DOWN + 12, Who.THERESA, "She asked for one thing. She asked you to make sure he made it."), DID = new Line(ASKED.read() + 14, Who.THERESA, "And you did.");
     /** All of them, from past the empty chair. His own hand closes on her scarf, and nobody sees it. */
-    public static final int EMPTY = DOWN + 2, CLOSES = DID.said() + 4;
+    public static final int EMPTY = DOWN + 9, CLOSES = DID.said() + 4;
     /** Her bandage comes off; it is off. */
     public static final int BANDAGE = DID.read() + 26, OFF = BANDAGE + 58;
     public static final Line SCAR = new Line(OFF + 4, Who.PETER, "That'll scar.");
@@ -87,7 +87,7 @@ public final class MendGeometry {
     /** The ring they sit in, and how far round it each of them is: from the chair, the way the plate goes. */
     public static final Vec3 MIDDLE = new Vec3(5.05, FLOOR, 7.95);
     public static final double RADIUS = 2.15;
-    public static final float PETERS = 52, AURORAS = 206, CLAIRES = 237, SUNBORNS = 268, THERESAS = 312;
+    public static final float PETERS = 52, AURORAS = 206, CLAIRES = 237, SUNBORNS = 268, THERESAS = 316;
     /** A seat at {@code round} degrees, on the floor; and one that much further out. */
     public static Vec3 seat(float round, double out) {
         double a = Math.toRadians(round);
@@ -104,9 +104,9 @@ public final class MendGeometry {
     public static final List<BlockPos> HAY = List.of(new BlockPos(5, 1, 14), new BlockPos(6, 1, 14), new BlockPos(7, 1, 14), new BlockPos(5, 1, 15), new BlockPos(6, 1, 15), new BlockPos(7, 1, 15));
     /** Where she sits, on the first of these. */
     public static final Vec3 BESIDE = new Vec3(3.5, FLOOR, 12.5);
-    public static final BlockPos STOOL = new BlockPos(3, 1, 12), CHAIR = new BlockPos(5, 1, 10), CRATE = new BlockPos(4, 1, 14);
+    public static final BlockPos STOOL = new BlockPos(3, 1, 12), CHAIR = new BlockPos(4, 1, 10), CRATE = new BlockPos(4, 1, 14);
     /** The seat of the empty chair: where the plate is put. The jar on the crate by his head. */
-    public static final Vec3 LAID = new Vec3(5.5, FLOOR + .53, 10.36), JARS = new Vec3(4.5, FLOOR + 1, 14.42);
+    public static final Vec3 LAID = new Vec3(4.5, FLOOR + .53, 10.34), JARS = new Vec3(4.5, FLOOR + 1, 14.42);
 
     /** Everybody the plate goes past, in order, by how far round they are, and the chair last. ({@code two}: which of Aurora and Sunborn are there.) */
     public static List<Float> passes(int others, boolean aurora, boolean sunborn) {
@@ -128,14 +128,24 @@ public final class MendGeometry {
         return Math.min(n - 1, i + k * k * (3 - 2 * k));
     }
 
+    /** How high somebody's eyes are who sits on the floor. */
+    public static final double SITTING = .98;
     /** Where the hands of whoever sits at {@code round} are when they have it, and the plate at {@code t}. */
-    public static Vec3 lap(float round) { return seat(round, -.58).add(0, .74, 0); }
+    public static Vec3 lap(float round) { return seat(round, -.58).add(0, .49, 0); }
+    /** What somebody at {@code round} looks at while it goes round: the face of whoever has it, or, when it is they who do, the one it is to go to. */
+    public static Vec3 gaze(float t, List<Float> all, float round) {
+        if (t >= NOBODY) return LAID.add(0, .2, 0);
+        int n = all.size(), i = Math.min(n - 1, (int) at(t, n));
+        double in = (t - PLATE) / (ROUND / (double) n) - i;
+        Vec3 has = seat(all.get(i)).add(0, SITTING, 0), next = i + 1 < n ? seat(all.get(i + 1)).add(0, SITTING, 0) : LAID;
+        return all.get(i) == round ? lap(round).add(0, .2, 0).lerp(next, smooth(.1, .34, in)) : i + 1 < n && all.get(i + 1) == round ? has.lerp(plate(t, all).add(0, .28, 0), smooth(.4, .6, in)) : has.lerp(next, smooth(.6, .95, in));
+    }
     public static Vec3 plate(float t, List<Float> all) {
         if (t >= NOBODY) {
             // She holds it out, a little; and there is nobody; and she leans over and puts it down.
             double k = smooth(NOBODY + 4, DOWN, t);
             Vec3 from = lap(THERESAS);
-            return from.lerp(LAID, k).add(0, .5 * Math.sin(Math.PI * k) * (1 - .3 * k), 0);
+            return from.lerp(LAID, k).add(0, .1 * Math.sin(Math.PI * k), 0);
         }
         float at = at(t, all.size());
         int i = Math.min(all.size() - 1, (int) at);
