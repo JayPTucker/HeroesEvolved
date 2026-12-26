@@ -286,6 +286,9 @@ again. Rules from it:
   changes (fours, and threes before a page). Lily's tune has eleven notes, one to a page, so the missing man is a missing note. A film that can leave a part of itself out jumps on its
   own clock, and the music crosses over there by itself (`FilmMarks`, more than three seconds away): begin both sides of the gap alike.
   Take the beats from the game, not from a sum of your own: `DialogueTiming.ticks` adds in floats, so a line is a tick longer or shorter than it should be, and over a whole film that was .15 s.
+- **A thing in the picture can be one note** (`come_down_love.py`, `over_there.py`, `reborn/KiteScore`; December 26, 2026). The third mast's light is a note held high up: plucked at, it goes flat; wound in,
+  it comes down the scale a bar to a pull; bent over the hills, it bends into another key, where the note that was home is still there and is the third of somewhere else. Lily's tune has
+  never got to its last note where he is ("Six" stops one short), and gets there as he walks after it. Where a film has feet of its own, the music has no drum.
 - **What each part of it is there for:** wood ticks from the moment she is told that she can be hurt, because that is a clock; the tune stops one note short of home as he
   sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone

@@ -109,7 +109,8 @@ public final class KiteFilm {
     static void stop() { gone(); MomentFilm.stop(REEL); told = null; site = null; where = null; behind = null; }
 
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
-    private static boolean goes() { return told != null && told.film() == KitePayload.GOES; }
+    /** Whether it is the second of them (each has its own music: {@code client/sound/SceneMusic}). */
+    public static boolean goes() { return told != null && told.film() == KitePayload.GOES; }
     /** Ticks into the film on this screen, or -1. */
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return here() && t(0) >= 0; }

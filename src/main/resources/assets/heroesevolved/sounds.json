@@ -1931,6 +1931,14 @@
       }
     ]
   },
+  "come_down_love": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/come_down_love",
+        "stream": true
+      }
+    ]
+  },
   "is_she_in": {
     "sounds": [
       {
@@ -1951,6 +1959,14 @@
     "sounds": [
       {
         "name": "heroesevolved:music/nine_and_one",
+        "stream": true
+      }
+    ]
+  },
+  "over_there": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/over_there",
         "stream": true
       }
     ]

@@ -365,6 +365,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Both films and the fight between them, on the server | `reborn/ThirdMast`; beats, lines and places in `KiteGeometry` |
 | The fight | `guynorman/GuyKite`: the head of a `GuyFight`, as `GuyErrand` is for the night in town |
 | The lens, and the Guynorman in the films | `client/reborn/KiteFilm` |
+| The films' music, written to those beats (a changed one means playing it again) | `reborn/KiteScore`; [audio.md](audio.md), "A piece for one scene" |
 | The light as a string, and as an arc over the hills | `setpiece/KiteArt`; where the arcs come down is `TurningPayload.meet` |
 | Tests | `guynorman/GuyKiteGameTests`, `reborn/ChapterTwoGameTests.theSecondPageSendsThemToTheMasts` |
 
