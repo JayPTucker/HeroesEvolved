@@ -148,6 +148,10 @@ final class Undone {
         }
         if (cut.stabber == null) return;
         if (u == UndoneGeometry.SAYS) theirs("endgame.heroesevolved.undone.no", false);
+        if (u == TriesGeometry.ONLY) theirs("endgame.heroesevolved.undone.only", false);
+        if (u == TriesGeometry.SWEARS) theirs("endgame.heroesevolved.undone.shit", false);
+        // (And nobody is left who said it.)
+        if (u == UndoneGeometry.LEAVES) Speech.cut(LastCut.scene());
         if (u == UndoneGeometry.CALLS) theirs("endgame.heroesevolved.undone.finish", true);
         for (ServerPlayer p : LastCut.scene()) if (p.level() == cut.level && !p.isSpectator()) p.fallDistance = 0;
     }

@@ -263,6 +263,8 @@ public final class FightingStylePoseRenderer {
                 twist = turn[2] * handed;
                 drop = turn[3];
             }
+            // And every other time they tried (endgame/TriesMotion): sat down on the ground.
+            case END_SITS -> drop = com.jayptucker.heroesevolved.endgame.TriesMotion.drop(pose);
             // (Falling through space on the way to the End, they are turned over where they are drawn: PlungeArt.)
             case END_SWEPT -> { if (!com.jayptucker.heroesevolved.client.effects.setpiece.PlungeArt.falling()) {
                 // The black hole's inrush: off the feet, tumbling over backward and rolling as it hauls them in.

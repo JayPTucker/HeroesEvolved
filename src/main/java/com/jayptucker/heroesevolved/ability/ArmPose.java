@@ -597,5 +597,9 @@ public enum ArmPose {
     /** The ending that is undone (endgame/UndoneMotion, client/UndonePoses), shown only by its film (client/hole/UndoneFilm). Blow after
      *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
      *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */
-    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB
+    END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB,
+    /** Every other time they tried (endgame/TriesMotion, client/TriesPoses), shown only by the same film: thrown back into it and up again,
+     *  the cut away, telling another of them (held), being told (held), sat down (held), scratching a mark (held), shouting at the fire
+     *  (held); and the last of them, with the sword before their eyes (held). */
+    END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST
 }

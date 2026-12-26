@@ -95,7 +95,7 @@ public final class UndoneMotion {
 
     public static final int THROWS_UP = 11;
     private static final float STOPS = THROWS_UP, AT = -STOP + THROWS_UP;
-    public static final float LOWERS = STOPS + 15, STANDING = STOPS + 36, SAID = SAYS + AT, DREW = DRAWS + 12 + AT, RAISED = LEAVES - 7 + AT, CUTS = LEAVES - 1 + AT;
+    public static final float LOWERS = STOPS + 15, STANDING = STOPS + 36, SAID = SAYS + AT, DREW = DRAWS + 12 + AT, RAISED = TriesGeometry.FIRST - 7 + AT, CUTS = TriesGeometry.FIRST - 1 + AT;
     private static final Beats STAYS = Beats
             .from(BodyPose.torso(8, 8, 0).hips(0, -.4).stand(2, -10, 2.4, 9.4).head(-24, .1))
             .to(5, BodyPose.torso(-10, -14, 0).hips(0, -2).stand(2, -9, 2.4, 8).head(-10, .2), Ease.SMOOTH)

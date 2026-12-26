@@ -2396,5 +2396,13 @@
         "name": "heroesevolved:sun/quake"
       }
     ]
+  },
+  "story.sigh": {
+    "subtitle": "subtitles.heroesevolved.story.sigh",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/sigh"
+      }
+    ]
   }
 }

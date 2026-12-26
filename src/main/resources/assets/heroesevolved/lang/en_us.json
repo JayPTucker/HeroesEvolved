@@ -4172,6 +4172,8 @@
   "endgame.heroesevolved.time_needed.sylar": "He is somewhere on this island, and he won't show himself to you. He is waiting for somebody who can bend time. Bring them here.",
   "endgame.heroesevolved.undone.sylar": "NO! I will do EXACTLY what Ted Sprague did to that city 103 years ago!",
   "endgame.heroesevolved.undone.no": "No…",
+  "endgame.heroesevolved.undone.only": "Only one.. out of 2,473 timelines...",
+  "endgame.heroesevolved.undone.shit": "Shit.",
   "endgame.heroesevolved.undone.finish": "FINISH IT!",
   "endgame.heroesevolved.last_words.0": "Feel that? Twenty gifts I took, and every one of them is still in here, pulling.",
   "endgame.heroesevolved.last_words.1": "And the light. Years of Eclipse light, a mouthful at a time, kept in a shape nobody thought to question. My savings.",
@@ -5527,5 +5529,6 @@
   "subtitles.heroesevolved.reborn.door": "An iron door shuts",
   "subtitles.heroesevolved.sun.bang": "An explosion over the town",
   "subtitles.heroesevolved.sun.struck": "Something hits the sun",
-  "subtitles.heroesevolved.sun.quake": "The ground shakes"
+  "subtitles.heroesevolved.sun.quake": "The ground shakes",
+  "subtitles.heroesevolved.story.sigh": "Somebody sighs"
 }

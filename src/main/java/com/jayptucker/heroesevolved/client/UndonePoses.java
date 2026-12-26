@@ -32,7 +32,7 @@ public final class UndonePoses {
      * (below 0; over the head past -2.6), how far it is turned in across the body, and how far out to its side; and for the leg
      * under each, how far it is raised ahead and out. Without legs, they are the stance's.
      */
-    private static final class Limbs {
+    static final class Limbs {
         private record Key(float age, float[] at, Ease ease) {}
         private final List<Key> keys = new ArrayList<>();
 
@@ -164,6 +164,11 @@ public final class UndonePoses {
             }
             default -> { }
         }
+        put(model, v, main, off, inward);
+    }
+
+    /** The limbs as {@code v} has them ({@link Limbs}). */
+    static void put(PlayerModel<?> model, float[] v, ModelPart main, ModelPart off, float inward) {
         set(main, v[0], inward * v[1], -inward * v[2]);
         set(off, v[3], -inward * v[4], inward * v[5]);
         if (Float.isNaN(v[6]) || Float.isNaN(v[8])) return;

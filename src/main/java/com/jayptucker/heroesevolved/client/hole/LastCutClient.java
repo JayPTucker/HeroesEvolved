@@ -104,7 +104,7 @@ public final class LastCutClient {
         Minecraft mc = Minecraft.getInstance();
         java.util.List<net.minecraft.world.entity.player.Player> out = new java.util.ArrayList<>();
         if (cut == null || mc.level == null) return out;
-        for (var p : mc.level.players()) if (!p.isSpectator() && !(p instanceof UndoneFilm.Later) && p.position().distanceToSqr(cut.ground()) < 48 * 48) out.add(p);
+        for (var p : mc.level.players()) if (!p.isSpectator() && !(p instanceof UndoneFilm.Themself) && p.position().distanceToSqr(cut.ground()) < 48 * 48) out.add(p);
         out.sort(java.util.Comparator.<net.minecraft.world.entity.player.Player, Boolean>comparing(p -> p == mc.player).thenComparing(Entity::getId));
         return out;
     }
@@ -157,7 +157,7 @@ public final class LastCutClient {
         java.util.List<Entity> out = new java.util.ArrayList<>();
         if (cut == null || mc.level == null) return out;
         for (Entity e : new Entity[]{sylar(), entity(cut.company().peter()), entity(cut.company().claire())}) if (e != null) out.add(e);
-        for (var p : mc.level.players()) if (!p.isSpectator()) out.add(p);
+        for (var p : mc.level.players()) if (!p.isSpectator() && !(p instanceof UndoneFilm.Themself)) out.add(p);
         out.removeIf(e -> e.position().distanceToSqr(cut.ground()) > 24 * 24);
         return out;
     }

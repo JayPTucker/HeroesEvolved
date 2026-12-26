@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.render;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.intro.IntroScene;
+import com.jayptucker.heroesevolved.client.hole.UndoneFilm;
 import com.jayptucker.heroesevolved.client.newworld.GrimeClient;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -45,6 +46,7 @@ import org.jetbrains.annotations.Nullable;
  *     out in it.</li>
  *     <li>The fall: whoever {@code newworld/Grime} says, from the strike on ({@link GrimeClient}), always cut; the dirt
  *     thins and the blood dries brown as the day goes. On their own hands in first person too ({@link #firstPersonArm}).</li>
+ *     <li>The ending that is undone: whoever has tried it 2,473 times, and whoever Hiro's sword bursts in the hands of ({@link UndoneFilm#filthy}).</li>
  * </ul>
  * It is laid over the skin just drawn, outer layer and all, and only where that skin has a pixel ({@link Laid}), so a hood
  * or a jacket is dirty and an empty hat layer stays empty. Drawn by {@code tools/generate-grime.py} (a villager's by
@@ -105,7 +107,8 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
     }
 
     /** What a body carries: how much dirt and blood, from 0 to 1, how dry the blood is, and which dirt and cuts. */
-    private record Grime(float dirt, float blood, float dry, ResourceLocation ground, ResourceLocation cuts) {
+    private record Grime(float dirt, float blood, float dry, ResourceLocation ground, ResourceLocation cuts, @Nullable ResourceLocation more) {
+        Grime(float dirt, float blood, float dry, ResourceLocation ground, ResourceLocation cuts) { this(dirt, blood, dry, ground, cuts, null); }
         int dirtColor() { return FastColor.ARGB32.color((int) (255 * dirt), 255, 255, 255); }
         /** Red as it runs, brown once it has dried. */
         int bloodColor() { return FastColor.ARGB32.color((int) (255 * blood), 255 - (int) (105 * dry), 255 - (int) (20 * dry), 255 - (int) (60 * dry)); }
@@ -113,9 +116,12 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
 
     private static @Nullable Grime grime(LivingEntity body, float partial) {
         // Which of them is on whom: theirs for good.
-        int pick = Math.floorMod(body instanceof StoryActorEntity actor ? actor.role().ordinal() : body.getUUID().hashCode() >> 7, 2 * CUTS.length);
+        var who = body instanceof UndoneFilm.Themself again ? again.whose().getUUID() : body.getUUID();
+        int pick = Math.floorMod(body instanceof StoryActorEntity actor ? actor.role().ordinal() : who.hashCode() >> 7, 2 * CUTS.length);
         ResourceLocation cuts = CUTS[pick % CUTS.length];
         if (body instanceof Player) {
+            // (All of that has been worse for them than one fall: the cuts they will have from it, and one more across the brow.)
+            if (UndoneFilm.filthy(body)) return new Grime(1, 1, .1F, EARTH[pick / CUTS.length], cuts, CUTS[pick % CUTS.length == 3 ? 0 : 3]);
             float age = GrimeClient.age(body, partial);
             return age < 0 ? null : new Grime(com.jayptucker.heroesevolved.newworld.Grime.dirt(age), com.jayptucker.heroesevolved.newworld.Grime.blood(age),
                     com.jayptucker.heroesevolved.newworld.Grime.dry(age), EARTH[pick / CUTS.length], cuts);
@@ -138,6 +144,16 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
         return new Grime((body instanceof Villager ? VILLAGER : DUST) * dust, blood * dust, 0, CONCRETE[pick / CUTS.length], cuts);
     }
 
+    /** One of the pictures laid over a body, and the colour (argb) it is laid in. */
+    public record Mark(ResourceLocation texture, int color) {}
+    /** What is on {@code body} now, for whoever paints its skin again and draws it without its layers ({@code aged/BurntBodies}). */
+    public static java.util.List<Mark> marks(LivingEntity body) {
+        Grime g = grime(body, 0);
+        if (g == null) return java.util.List.of();
+        Mark ground = new Mark(g.ground, g.dirtColor()), cuts = new Mark(g.cuts, g.bloodColor());
+        return g.more == null ? java.util.List.of(ground, cuts) : java.util.List.of(ground, cuts, new Mark(g.more, g.bloodColor()));
+    }
+
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T body, float swing, float amount, float partial,
                        float age, float yaw, float pitch) {
@@ -149,6 +165,7 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
             int hurt = LivingEntityRenderer.getOverlayCoords(body, 0);
             model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.ground)), light, hurt, g.dirtColor());
             if (g.blood > 0) model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.cuts)), light, hurt, g.bloodColor());
+            if (g.more != null) model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.more)), light, hurt, g.bloodColor());
             return;
         }
         // A villager's hat and its brim are see-through when it wears none: dust on them would be a plate round the head.
@@ -161,7 +178,7 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
     }
 
     /** Whether {@code player} has it on them now, so their first-person hands are drawn with it. */
-    public static boolean shows(AbstractClientPlayer player) { return GrimeClient.age(player, 0) >= 0; }
+    public static boolean shows(AbstractClientPlayer player) { return UndoneFilm.filthy(player) || GrimeClient.age(player, 0) >= 0; }
 
     /** One of {@code player}'s own arms in front of their eyes, as it (and its sleeve) was just posed and drawn. */
     public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side,
