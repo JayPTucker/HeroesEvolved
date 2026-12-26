@@ -36,7 +36,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
 | The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
-| Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans) |
+| Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans), [the night he comes to town](#chapter-two-the-night-he-comes-to-town) |
 | Theresa, in a town of her own | `turning/Theresa` |
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
@@ -309,6 +309,28 @@ Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PL
   house stays, and taking the wreck off gives the same house back. Frames and paintings aren't cells: they are emptied and hung on their own, once the entities of those chunks are there.
 - **Things to read are read by looking.** Nobody clicks anything: whoever stands by it and turns to it reads it, and everybody near them does (`Underneath`, `Aftermath.reads`).
 - **Nights are counted by their dawns** (`Hammering.nights`), on the calendar's clock: days since a beat began would make "three nights" end at noon.
+
+## Chapter Two: the night he comes to town
+
+Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone home, and somebody is missing). `PLAN` waits for three in the morning.
+
+| Built | Where |
+| --- | --- |
+| The night: asked over, first film, his round, the bell, second film, dawn | `reborn/NightCall` (`Part` IN, ROUND, SIX), its beats, lines and places in `NightGeometry` |
+| The street: doors and lamps broken and mended, people woken and sent, the bell's strokes | `reborn/NightTown`; what it has taken down is in `RebornData.kept` until it is back, also over a restart |
+| Him from door to door | `guynorman/GuyErrand`, the head of a `GuyFight` that can't be won; what a door is and what is said there is its `Night`, so it is tested without a town |
+| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt` |
+| The console | `RebornAdmin` button 29 (`night`): he comes, the film is over, it strikes six, he has gone home |
+| Tests | `reborn/NightCallGameTests`, `guynorman/GuyErrandGameTests` |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=nightcall` (`,six` begins at the round, `,film` every tick), moved along by `reborn/CallStage` |
+
+- **A street at night is dark only where the picture is made dark.** The town's windows and lanterns light it whatever the hour, and with every street lamp out it still looked like dusk.
+  `Gloom.draw` with its pool on what the picture is about, worked out from the lens every frame (`NightFilm.dark`), made it three in the morning.
+- **A film's Guynorman is each screen's own** (`GuyEntity.played`: the act, how far into it, how far he has walked). The server has none while a film plays, so a skip, a stop and the console have nothing to clean up.
+- **`Radiance` only draws in the soft pass.** Asked for inside `if (c.glow())` it draws nothing and says nothing. `Radiance.lamp` is what lights the road and whoever stands on it; a glow only
+  lights the air.
+- **A drawn door is lit from in front of it.** Lit as a block, its edge beside the wall takes the light from inside the wall: a black stripe down the picture (`BlockRenderer.renderSingleBlock` with one light).
+- **Time stands still for whoever plays it, not only on their screens:** `NightCall.hold` sets every world's clock back to three once a second, and whoever sleeps that night is woken at three (`SleepFinishedTimeEvent`).
 
 ## Rules for its words
 

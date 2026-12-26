@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.reborn.CrashStage;
 import com.jayptucker.heroesevolved.reborn.LabStage;
+import com.jayptucker.heroesevolved.reborn.CallStage;
 import com.jayptucker.heroesevolved.reborn.RebornStage;
 import com.jayptucker.heroesevolved.reborn.NoonStage;
 import com.jayptucker.heroesevolved.reborn.ShipStage;
@@ -178,6 +179,7 @@ public final class FirstTownPreview {
         if (wants("crash")) crash();
         if (wants("bell")) bell();
         if (wants("mainstreet")) mainStreet();
+        if (wants("nightcall")) nightCall();
         if (wants("supper")) supper();
         if (wants("quiet")) quiet();
         if (wants("under")) under();
@@ -806,6 +808,45 @@ public final class FirstTownPreview {
         step(p -> { PreviewQuiet.report("STREET bell " + MainStreet.of(p.serverLevel()).bell(p.serverLevel()) + " down " + MainStreet.of(p.serverLevel()).view.down(Vec3.atCenterOf(MainStreet.of(p.serverLevel()).bell(p.serverLevel())))
                 + " people " + com.jayptucker.heroesevolved.village.Villages.members(p.serverLevel(), MainStreet.of(p.serverLevel()).bell(p.serverLevel())).stream().map(v -> v.getVillagerData().getProfession() + (v.isSleeping() ? " asleep" : "") + " " + v.blockPosition()).toList()); return true; });
     }
+    /** The night he comes to town: both films, and a little of what is between them ({@code ,film}: every tick of them, for a video). */
+    private static void nightCall() {
+        landed();
+        time(21_000);
+        step(CallStage::ready);
+        step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(50, 3, .2); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return true; });
+        SCRIPT.add(160);
+        step(CallStage::there);
+        step(p -> {
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            String[] names = {"Robin", "Ash", "Morgan"};
+            for (int i = 0; i < 3; i++) friend(p, names[i], CallStage.peters(p.serverLevel(), 2.5, i - 1, .1), worn[i]);
+            CallStage.sunborn(FRIENDS.get(1));
+            return true;
+        });
+        SCRIPT.add(240);
+        look(false);
+        if (!wants("six")) step(p -> { List<ServerPlayer> all = new ArrayList<>(List.of(p)); all.addAll(FRIENDS); return CallStage.begins(all, true); });
+        else step(p -> { List<ServerPlayer> all = new ArrayList<>(List.of(p)); all.addAll(FRIENDS); return CallStage.begins(all, false); });
+        step(CallStage::round);
+        if (!wants("film")) {
+            look(true);
+            for (int i = 0; i < 8; i++) {
+                see("n-round-" + i, i == 0 ? 4 : 60, w -> CallStage.peters(w, 4.5, -3.5, 3.4), w -> CallStage.house(w, 3, 0, 2.4));
+                step(p -> { PreviewQuiet.report("NIGHT " + CallStage.now(p)); return true; });
+            }
+            look(false);
+        }
+        SCRIPT.add(20);
+        step(CallStage::strikes);
+        SCRIPT.add(30);
+        step(CallStage::who);
+        step(CallStage::over);
+        SCRIPT.add(30);
+        step(p -> { PreviewQuiet.report("NIGHT " + CallStage.now(p) + ", " + p.position() + ", clock " + p.getServer().overworld().getDayTime()); return true; });
+        look(true);
+        SCRIPT.add(new Shot("n-after"));
+        step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
+    }
     /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
     private static void supper() {
         landed();
@@ -916,7 +957,8 @@ public final class FirstTownPreview {
         SCRIPT.add(30);
         SCRIPT.add(new Shot("i-under-40-done"));
     }
-    private static int supper;
+    private static int supper, night;
+    private static boolean nightIn;
     /** The most level dry ground three to five hundred blocks from the town and out of the desert, made quite level for the pictures. */
     private static Vec3 field(ServerLevel w) {
         // Asked of the generator first: making every piece of land that might do took minutes.
@@ -1957,6 +1999,11 @@ public final class FirstTownPreview {
         String wave = System.getProperty("heroes.preview.wave", "");
         if (now >= 0 && !wave.isEmpty()) { if (now > supper || supper == 0) { supper = (int) now; PreviewQuiet.report("SUPPER_SOUND " + (int) now + " " + new java.io.File(wave).length()); } }
         else if (now >= 0 && now >= supper) { take(String.format(Locale.ROOT, "g-supper-film-t%04d.png", (int) now)); supper = (int) now + Math.min(REUNION, 7); }
+        now = com.jayptucker.heroesevolved.client.reborn.NightFilm.t(partial);
+        boolean first = com.jayptucker.heroesevolved.client.reborn.NightFilm.first();
+        if (now >= 0 && first != nightIn) { nightIn = first; night = 0; }
+        if (now >= 0 && !wave.isEmpty()) { if (now > night || night == 0) { night = (int) now; PreviewQuiet.report("NIGHT_SOUND " + (first ? "in " : "six ") + (int) now + " " + new java.io.File(wave).length()); } }
+        else if (now >= 0 && now >= night) { take(String.format(Locale.ROOT, "n-%s-t%04d.png", first ? "in" : "six", (int) now)); night = (int) now + Math.min(REUNION, 10); }
         if (!BURST.isEmpty() && age - bursting >= (int) BURST.getFirst()[0]) take((String) BURST.removeFirst()[1]);
         if (pending == null) return;
         take(pending);

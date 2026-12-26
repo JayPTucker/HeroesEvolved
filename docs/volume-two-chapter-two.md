@@ -506,11 +506,48 @@ morning it is quiet and the front door stands open. If somebody sleeps, the nigh
 | The hole | Out through the wall of the second room. All the bricks are on the far side of it, and the earth came down behind him |
 | The drawing | Two people with their arms out and the world between them, with a gap where their hands should meet. Peter reads it back to you |
 
-When both the clocks and the drawing have been seen and Peter has had his say, the Endborn's nights go on as before, and the story waits for
-the next part: the night he comes to town.
+When both the clocks and the drawing have been seen and Peter has had his say, the next part begins with the night: he comes to town.
 
 **New since the plan, for you to change:** what Peter says about Guynorman at each of those times, what Claire says about her stitches, the
 short texts of what you find, and what people in the street say when asked for him.
+
+## The night he comes to town, as built
+
+**When.** Three in the morning of the night after they have read what he left. Peter's radio call asks everybody to his door ("There's somebody at the doors. All
+down the street, one after another."), and whoever sleeps that night wakes then and not at dawn. It needs Sunborn, because of how it ends. The Endborn leave that
+night, and every night before it, to him.
+
+**How it begins** is a film, told by the lamps of one street. They go out one by one with nobody under them, from both its ends, quicker and quicker, until there is one left over one door. He walks
+into its light and knocks, politely. From inside: the door opens as far as his face needs. "Evening. Is she in?" Peter and Claire see it from across the road. He hears
+his name, comes up out of the doorway, and it's the first time anybody sees all of him. He says three times that he had supper on, and each time the moment itself jumps
+back with him.
+
+**Playing it.** He goes from door to door, and it stays three in the morning until it is six.
+
+| | |
+| --- | --- |
+| At a door | Three knocks. He opens it, looks in and asks. Then he waits |
+| Somebody is in | He has them out through the door to look at them, and they are hurt. Nobody dies. "Oh. You're not mine, are you?" |
+| Nobody is in | "No? Sorry to trouble you." He shuts it after him |
+| At Peter's | Peter says she isn't here, and he believes it. So that is the one safe house |
+| After the last door | He begins again at the first. He has forgotten that he asked |
+| What you can do | Go into the houses before him: people wake when you come near. Use your use key on them and they run to Peter's |
+| Fighting him | Keeps him busy for a while and no more. His arm closes again, and then he wonders where he was |
+| Going down | You are carried to Peter's shop, with everything you had |
+| **The bell on the green** | Rung six times, evenly, it is six o'clock to him. He counts along, and comes to it. Two and a half to six and a half seconds between strokes: any quicker isn't a clock, any slower and he loses count |
+
+Claire asks what he wants, and later Peter says how he might be told: "There isn't a clock going in this town. There's only the bell."
+
+**How it ends** is the second film. The sixth stroke finds him over whoever rang it with the arm in the air. He looks at it, and doesn't know whose it is. "Oh! Is that the
+time? She'll be home." He lays it down beside them, very carefully, and nobody is under it. On his way he stands the first door back up in its frame, and knocks on it twice.
+Then he goes home down the street, and the lamps come on again as he passes, with one of you under each. When he has gone, Claire asks whether everybody is okay. The last lamp comes on. There is
+nobody under it, only gold dust and something violet closing. Then dawn, and the street is as it was.
+
+If everybody leaves, or nobody is left in the street for half a minute, it hasn't happened: he comes again the next night, without the first film. One of you is missing after it: the next
+part (the lighthouse) is where.
+
+**New since the plan, for you to change:** the bell. The plan says the town clock strikes six. No clock in this street goes (Guynorman mended them all), so the players do it for him.
+Also what he says at a door where nobody is, what people say when they are woken, and what Peter and Claire say about it afterwards.
 
 ## Build order
 
@@ -520,7 +557,7 @@ Each line is its own piece of work, and the user sees it before it goes in.
 2. The crash site and the reunion. **Built** (December 25, 2026): [above](#the-crash-site-and-the-reunion-as-built).
 3. Guynorman's door, the quiet nights and downstairs. **Built** (December 25, 2026): [above](#at-guynormans-as-built).
 4. Guynorman himself: moving sketches of all five abilities, then the model and his attacks. Large.
-5. The night he comes to town. Medium.
+5. The night he comes to town. **Built** (December 26, 2026): [above](#the-night-he-comes-to-town-as-built).
 6. The lighthouse and its keeper. Large.
 7. The masts, with him at the third. Small.
 8. The flare moving with the story, the last night, the shield and the two worn-out days. Large.

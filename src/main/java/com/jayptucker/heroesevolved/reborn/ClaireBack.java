@@ -321,6 +321,9 @@ public final class ClaireBack {
             boolean sewn = Reborn.from(p.server, Beat.QUIET);
             menu(s, her.isPassenger() ? "He says this is the good bit of the day. We just sit here. It's actually kind of nice." : "Don't tell him, but I can't eat any more eggs.", new HashSet<>(), "I'll let you get on.",
                     her.isPassenger() ? "Get on with what? I'm sitting on a bench." : "Mind the step! ...Oh my God. I work here.",
+                    Reborn.at(p.server, Beat.NIGHT) ? topic("Did you see him?", "It was his face. It was just his normal face, all the way up there.", "He looked so sorry to bother us.")
+                            : Reborn.at(p.server, Beat.TAKEN) ? topic("Are you okay?", "I was counting. That's what you do now, you count. And then the last light came on, and it was just road.",
+                            "I've been the one who's missing. Go and get them. And don't take forty-one years.") : null,
                     sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
                             : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
                     topic("What's it like, seeing him?", "This morning he was hauling me out of a hole in the sky. Now he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
@@ -341,7 +344,7 @@ public final class ClaireBack {
     private static void menu(Dialogue.Script s, String prompt, Set<String> asked, String leaves, String last, Topic... topics) {
         List<Dialogue.Option> options = new ArrayList<>();
         Consumer<Dialogue.Script> back = then -> menu(then, "What?", asked, leaves, last, topics);
-        for (Topic t : topics) if (!asked.contains(t.question)) options.add(Dialogue.option(t.question, then -> { asked.add(t.question); for (String a : t.answers) then.say(a); back.accept(then); }));
+        for (Topic t : topics) if (t != null && !asked.contains(t.question)) options.add(Dialogue.option(t.question, then -> { asked.add(t.question); for (String a : t.answers) then.say(a); back.accept(then); }));
         options.add(Dialogue.option(leaves, then -> then.say(last)));
         s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
     }

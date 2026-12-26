@@ -380,7 +380,7 @@ public final class NightCall {
         List<List<Entity>> out = new ArrayList<>();
         for (int i = 0; i < n; i++) out.add(new ArrayList<>());
         List<Integer> free = new ArrayList<>();
-        for (int i = last + 1; i < n; i++) free.add(i);
+        for (int i = last + 1; i < n; i++) if (free.isEmpty() || s.town.stage.down(i) < Six.FROM - 2) free.add(i);
         if (free.isEmpty()) return out;
         if (s.claire != null) out.get(free.getFirst()).add(s.claire);
         List<Entity> all = new ArrayList<>();
@@ -417,7 +417,7 @@ public final class NightCall {
         door(s);
     }
     private static void stands(Scene s, Entity e, Vec3 at) {
-        Vec3 look = s.town.street.view.at(NightGeometry.LENS, 0, 0);
+        Vec3 look = s.town.street.view.at(Six.STOPS, 0, 0);
         if (e instanceof ServerPlayer p) { if (s.watching.containsKey(p.getUUID()) || s.watching.isEmpty()) Gathering.put(p, s.world, at, look); }
         else if (e instanceof StoryActorEntity a) { a.place(at, 0); a.meet(look); }
         else e.teleportTo(at.x, at.y, at.z);

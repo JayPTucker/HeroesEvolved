@@ -22,8 +22,8 @@ import java.util.List;
 /**
  * The numbers of the two films of the night Guynorman comes to town (docs/volume-two-chapter-two.md, "The night he comes to town"): what the
  * server ({@link NightCall}) and the lens ({@code client/reborn/NightFilm}) both read. The first is {@link In}: a street whose lamps go out one
- * after another, with nobody under them, until there is one left over a door. The second is {@link Six}: the same street through the same lens,
- * and the lamps come on again one after another, with one of them under each; all but the nearest.
+ * after another, with nobody under them, until there is one left over a door. The second is {@link Six}: he goes home down the same street, the
+ * lens in front of him, and the lamps come on again as he goes by them, with some of them under each; all but the last.
  */
 public final class NightGeometry {
     private NightGeometry() {}
@@ -57,12 +57,12 @@ public final class NightGeometry {
 
         public Vec3 house(double out, double along, double up) { return by(door, this.out, out, along, up); }
         public Vec3 peters(double out, double along, double up) { return by(shop, shopOut, out, along, up); }
-        /** By the bell: {@code off} blocks from it away from the street, toward the hall. */
+        /** By the bell: {@code off} blocks from it away from the street, toward the hall, and {@code along} to the right of somebody who stands there with their back to the hall: the side his arm is on. */
         public Vec3 green(double off, double along, double up) {
-            Vec3 b = Vec3.atBottomCenterOf(bell);
-            double side = street.right(b) < 0 ? -1 : 1;
-            return b.add(street.side().scale(off * side)).add(street.way().scale(along)).add(0, up, 0);
+            return Vec3.atBottomCenterOf(bell).add(street.side().scale(off * beside())).add(street.way().scale(along * beside())).add(0, up, 0);
         }
+        /** Which side of the street the bell is on: 1 for the right, down it. */
+        private int beside() { return street.right(Vec3.atBottomCenterOf(bell)) < 0 ? -1 : 1; }
         private Vec3 by(BlockPos door, Direction way, double out, double along, double up) {
             return Vec3.atBottomCenterOf(door).add(Vec3.atLowerCornerOf(way.getNormal()).scale(.5 + out)).add(street.way().scale(along)).add(0, up, 0);
         }
@@ -75,40 +75,41 @@ public final class NightGeometry {
         private double away(int i) { return Vec3.atCenterOf(street.lamps().get(i)).distanceToSqr(house(2, 0, 4)); }
         /** How far down the street the {@code i}th lamp is. */
         public double down(int i) { return street.down(Vec3.atBottomCenterOf(street.lamps().get(i))); }
-        /** When the {@code i}th lamp goes out in the first film, and when it comes on in the second. */
+        /** When the {@code i}th lamp goes out in the first film, and when it comes on in the second. The dark closes in on that door from both ends of the street. */
         public int goes(int i) {
             int n = street.lamps().size(), left = left(), k = 0;
             if (i == left) return In.LAMP;
-            for (int j = n - 1; j > i; j--) if (j != left) k++;
+            for (int j = 0; j < n; j++) if (j != left && j != i && (off(j) > off(i) || off(j) == off(i) && j < i)) k++;
             return In.out(k, n - 1);
         }
+        private double off(int i) { return Math.abs(down(i) - down(left())); }
         public int comes(int i) {
             List<Double> down = new java.util.ArrayList<>();
             for (int j = 0; j < street.lamps().size(); j++) down.add(down(j));
             return Six.on(i, down, last());
         }
-        /** The nearest lamp the lens can see all of: the last to come on again, and nobody is under it. */
+        /** The lamp the lens stops at: the last to come on again, and nobody is under it. */
         public int last() {
-            for (int i = 0; i < street.lamps().size(); i++) if (down(i) >= LENS + NEAREST) return i;
+            for (int i = 0; i < street.lamps().size(); i++) if (down(i) >= Six.STOPS + NEAREST) return i;
             return 0;
         }
         /** Under the {@code i}th lamp, a step into the road. */
         public Vec3 under(int i) {
             Vec3 lamp = Vec3.atBottomCenterOf(street.lamps().get(i));
-            return street.at(street.down(lamp), Math.signum(street.right(lamp)) * 1.7, 0);
+            return street.at(street.down(lamp), Math.signum(street.right(lamp)) * 2.6, 0);
         }
     }
 
-    /** How far down the street the lens stands that sees all of it, how high, and how high the picture is, in degrees. It is the same one both times. */
+    /** How far down the street the lens stands that sees all of it, and how high; and how high its picture is, in degrees, at the start and once it is all on one lamp. */
     public static final double LENS = -6, LENS_UP = 2.9;
-    public static final float LONG = 27;
-    /** A lamp nearer to it than this is out of the picture, or only its light is in it. */
-    private static final double NEAREST = 12;
+    public static final float LONG = 30, NARROW = 10.5F;
+    /** How near the lens a lamp may be for its light to be in the picture where the second film stops. */
+    private static final double NEAREST = 5;
 
     /** Where Peter and Claire stand in front of his door, and the {@code i}th of the players round them. */
-    public static final double[] PETERS = {1, 0}, CLAIRES = {1.15, .95};
+    public static final double[] PETERS = {2, 0}, CLAIRES = {2.15, .95};
     public static double[] porch(int i) {
-        double[][] all = {{1.3, -1.25}, {1.5, 1.95}, {1.6, -2.2}, {2.2, -.6}, {2.3, .8}, {2.3, -1.7}, {2.4, 2.4}, {3, 0}};
+        double[][] all = {{1.5, -1.2}, {1.4, 1.9}, {2.6, -1.9}, {3.3, -.9}, {2.4, 2.9}, {1, -2.3}, {3.6, -2}, {1, 2.9}};
         return all[i % all.length];
     }
 
@@ -118,15 +119,17 @@ public final class NightGeometry {
     public static final class In {
         private In() {}
 
-        /** The last of the lamps but one goes out; that one is left; and somebody knocks at the door under it. */
-        public static final int DARKENED = 168, KNOCKS = DARKENED + 30;
+        /** The last of the lamps but one goes out; that one is left, and somebody comes into the light of it; and he knocks at the door there. */
+        public static final int DARKENED = 168, ENTERS = DARKENED + 8, KNOCKS = DARKENED + 72;
+        /** How far down the street from that door he comes into it, and how fast. */
+        public static final double COMES_FROM = 11, COMES = .24;
         /** How long before that each of the others went, the last first: quicker and quicker. */
         private static final int[] BEFORE = {0, 7, 16, 28, 44, 66, 96, 126};
-        /** When the {@code k}th of {@code n} goes, counting from the far end. */
+        /** When the {@code k}th of {@code n} goes. */
         public static int out(int k, int n) { int back = n - 1 - k; return back < BEFORE.length ? DARKENED - BEFORE[back] : 30; }
 
-        /** The act he knocks in begins; from in there; the door moves; and he is in the gap of it. */
-        public static final int HAND = KNOCKS - GuyGeometry.KNOCKS[0] + 2, INSIDE = KNOCKS + GuyGeometry.KNOCKS[2] - GuyGeometry.KNOCKS[0] + 12, OPENS = INSIDE + 26, BENDS = OPENS + 6;
+        /** His hand at the door; from in there; the door moves; and he is in the gap of it. */
+        public static final int HAND = KNOCKS - 7, INSIDE = KNOCKS + GuyGeometry.KNOCKS[2] - GuyGeometry.KNOCKS[0] + 12, OPENS = INSIDE + 26, BENDS = OPENS + 6;
         public static final int KNOCKING = KNOCKS - GuyGeometry.KNOCKS[0];
         public static int knock(int i) { return KNOCKING + GuyGeometry.KNOCKS[i]; }
         public static final Line EVENING = new Line(BENDS + 18, Who.GUYNORMAN, "Evening. Is she in? She'll be behind you. She stops to look at things.");
@@ -159,7 +162,7 @@ public final class NightGeometry {
 
         public static List<Line> lines() { return List.of(EVENING, EVERYBODY, POLO, GUY, SUPPER); }
         /** How far the door is open at {@code t}, in degrees: a hand's breadth, and then as far as his face needs; and he shuts it after him. */
-        public static float ajar(float t) { return (14 * smooth(t, OPENS, OPENS + 14) + 46 * smooth(t, BENDS + 2, BENDS + 16)) * (1 - smooth(t, HEARD + GuyGeometry.SHUTS - 7, HEARD + GuyGeometry.SHUTS)); }
+        public static float ajar(float t) { return (14 * smooth(t, OPENS, OPENS + 14) + 64 * smooth(t, BENDS + 2, BENDS + 16)) * (1 - smooth(t, HEARD + GuyGeometry.SHUTS - 7, HEARD + GuyGeometry.SHUTS)); }
     }
 
     // ------------------------------------------------------------------ "Six"
@@ -173,32 +176,42 @@ public final class NightGeometry {
         public static final Line HOME = new Line(GuyMotion.LOOKS_AT_IT + 14, Who.GUYNORMAN, "Oh! Is that the time? She'll be home.");
         public static final int LAYS = GuyMotion.LAYS_IT - 4, DOWN = GuyMotion.LAID;
         /** From inside the house again, whose door is on the ground: he stands it up; knocks on it twice; nobody comes. */
-        public static final int DOOR = DOWN + 26, MENDS = DOOR + 6, STANDS = MENDS + GuyMotion.STANDS_IT, LEFT = MENDS + 104;
+        public static final int DOOR = DOWN + 26, MENDS = DOOR + 6, STANDS = MENDS + GuyMotion.STANDS_IT, LEFT = MENDS + 98;
         public static int knock(int i) { return MENDS + GuyMotion.TWICE[i]; }
         /** The street, and he goes home up it. Where in the street he is when it begins, and how fast he goes. */
-        public static final int STREET = LEFT, FROM = 36;
-        public static final double WALKS = .2;
-        /** Where he goes past the lens, a step to the side of it. */
-        public static final double PASSES = 1.5;
-        public static double down(float t) { return FROM - (t - STREET - 4) * WALKS; }
-        /** He is past the lens and out of the picture; the nearest of the lamps comes on; and it is dark. */
-        public static final int GONE = STREET + (int) ((FROM - LENS + 2) / WALKS) + 4, LAST = GONE + 24, BLACK = LAST + 76;
+        public static final int STREET = LEFT, FROM = 54;
+        public static final double WALKS = .21;
+        /** The lens goes before him, so far ahead, and stops there; he goes on, past it. */
+        public static final double AHEAD = 12, STOPS = -7;
+        public static double down(float t) { return FROM - (t - STREET) * WALKS; }
+        /** How far down the street the lens is: it comes to rest, and doesn't just stop. */
+        public static double lens(float t) {
+            double at = down(t) - AHEAD, soft = 5;
+            if (at >= STOPS + soft) return at;
+            double k = Math.max(0, (at - STOPS + soft) / (2 * soft));
+            return STOPS + soft * k * k;
+        }
+        /** He is past the lens and out of the picture; somebody asks; the last of the lamps comes on; and it is dark. */
+        public static final int GONE = STREET + (int) ((FROM - STOPS + 2) / WALKS);
+        public static final Line OKAY = new Line(GONE + 8, Who.CLAIRE, "Is everybody okay?");
+        public static final int LAST = OKAY.said() + 8;
+        public static final Line WAIT = new Line(Math.max(LAST + 20, OKAY.read() + 1), Who.CLAIRE, "...Wait. Where's...");
+        public static final int BLACK = WAIT.said() + 34;
         /** Knocks on glass, a long way down. */
         public static final int GLASS = BLACK + 26, END = GLASS + 52;
         public static int glass(int i) { return GLASS + i * 11; }
-        public static final Line OKAY = new Line(STREET + 128, Who.CLAIRE, "Is everybody okay?"), WAIT = new Line(LAST + 12, Who.CLAIRE, "...Wait. Where's...");
 
         /**
-         * When the {@code i}th lamp comes on, of a street whose lamps are {@code down} blocks down it: those beyond him one after another from the
-         * far end, the others once he has gone by, and the {@code last} when he has gone altogether.
+         * When the {@code i}th lamp comes on, of a street whose lamps are {@code down} blocks down it: those behind him one after another as it
+         * begins, the others as he comes up to them, and the {@code last} when he has gone altogether.
          */
         public static int on(int i, List<Double> down, int last) {
             if (i == last) return LAST;
             double at = down.get(i);
-            if (at < FROM - 2) return Math.min(LAST - 12, STREET + 4 + (int) ((FROM - at + 5) / WALKS));
-            int after = 0;
-            for (double other : down) if (other > at) after++;
-            return STREET + 16 + after * 15;
+            if (at < FROM - 2) return Math.min(GONE - 4, STREET + (int) ((FROM - at - 3) / WALKS));
+            int before = 0;
+            for (double other : down) if (other >= FROM - 2 && other < at) before++;
+            return STREET + 6 + before * 9;
         }
         public static List<Line> lines() { return List.of(HOME, OKAY, WAIT); }
     }

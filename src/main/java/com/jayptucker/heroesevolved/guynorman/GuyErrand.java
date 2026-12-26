@@ -70,7 +70,7 @@ public final class GuyErrand {
     private @Nullable Vec3 to;
     private int stuck, through;
     private @Nullable UUID angry;
-    private int struck = -10_000, since = -10_000, forgets;
+    private int struck = -10_000, since = -10_000, forgets = -10_000;
     private @Nullable LivingEntity has;
     private boolean asked;
     /** How many doors he has been to. */

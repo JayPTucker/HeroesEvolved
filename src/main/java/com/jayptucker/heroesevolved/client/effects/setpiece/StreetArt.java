@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.reborn.NightGeometry;
+import com.jayptucker.heroesevolved.reborn.NightGeometry.In;
 import com.jayptucker.heroesevolved.reborn.NightGeometry.Six;
 import com.jayptucker.heroesevolved.reborn.NightGeometry.Stage;
 import net.minecraft.util.Mth;
@@ -28,23 +29,34 @@ final class StreetArt {
         float t = NightFilm.t(c.partial());
         for (int i = 0; i < stage.street().lamps().size(); i++) {
             float on = NightFilm.first() ? goes(t - stage.goes(i), i) : comes(t - stage.comes(i), i), wire = NightFilm.first() ? t - stage.goes(i) : -1;
+            // (The one that is left does badly with him under it.)
+            if (NightFilm.first() && i == stage.left()) on *= sinks(t);
             Vec3 lamp = Vec3.atCenterOf(stage.street().lamps().get(i));
-            if (c.glow() && on > .01F) lit(c, lamp, stage.street().high(stage.down(i)), on, i);
-            if (c.glow() && wire >= 0 && wire < 12) Radiance.glow(c, lamp, .22F, WIRE, .9F * (1 - wire / 12), .4F, .2F, i);
+            if (on > .01F) lit(c, lamp, stage.street().high(stage.down(i)), on, i);
+            if (wire >= 0 && wire < 12) Radiance.glow(c, lamp, .22F, WIRE, .9F * (1 - wire / 12), .4F, .2F, i);
         }
+        // (What little light there is in that hall falls on whoever looks in at the door of it.)
+        if (NightFilm.first() && t >= In.INSIDE && t < In.PORCH) Radiance.lamp(c, stage.house(-1.3, 0, 2.1), 3.2F, WARM, .5F, true, 0, 9);
         if (!NightFilm.first() && t >= Six.LAST) taken(c, stage.under(stage.last()), t - Six.LAST);
     }
 
     /** How bright a lamp is that goes out at 0. */
     private static float goes(float t, int i) { return t >= 0 ? 0 : t < -7 ? 1 : hash(311 + i, (int) Math.floor(t / 1.5F)) > .5F ? 1 : .35F; }
+    /** What is left of the last one's light while he comes through it. */
+    private static float sinks(float t) {
+        if (t < In.ENTERS - 6 || t >= In.HAND) return 1;
+        return Mth.lerp(Canvas.smooth(In.ENTERS - 6, In.ENTERS + 10, t), 1, .3F) * (hash(331, (int) Math.floor(t / 2.5F)) > .75F ? .35F : 1);
+    }
     /** And one that comes on then. */
     private static float comes(float t, int i) { return t < 0 ? 0 : t < 5 ? hash(317 + i, (int) Math.floor(t / 1.2F)) > .45F ? 1 : .25F : 1; }
 
     private static void lit(Canvas c, Vec3 lamp, double road, float on, int i) {
         Vec3 foot = new Vec3(lamp.x, road + .04, lamp.z);
         Radiance.glow(c, lamp, .95F, WARM, .75F * on, .7F, .25F, i * 1.7F);
-        Radiance.shaft(c, lamp.add(0, -.2, 0), foot, .3F, 1.9F, WARM, .2F * on, 1.6F, .8F, i * 3.1F);
-        c.disc(foot, Canvas.UP, 2.5F, WARM, .2F * on, 0);
+        Radiance.shaft(c, lamp.add(0, -.2, 0), foot, .3F, 2.1F, WARM, .3F * on, 1.6F, .8F, i * 3.1F);
+        // What it falls on, bodies and all.
+        Radiance.lamp(c, lamp.add(0, -.6, 0), 7.5F, WARM, .85F * on, true, 0, i * 2.3F);
+        if (c.glow()) c.disc(foot, Canvas.UP, 2.5F, WARM, .14F * on, 0);
     }
 
     /** What is left where somebody ought to be. */
@@ -52,7 +64,7 @@ final class StreetArt {
         float open = .75F * (1 - Canvas.smooth(2, 15, t));
         if (open > .01F) {
             FreighterArt.lens(c, foot.add(0, .1, 0), 2.7, open, Math.min(1, open * 4), c.time());
-            if (c.glow()) Radiance.lamp(c, foot.add(0, 1.4, 0), 6, VIOLET, .8F * open, true, 0, 5);
+            Radiance.lamp(c, foot.add(0, 1.4, 0), 6, VIOLET, .8F * open, true, 0, 5);
         }
         if (!c.glow()) return;
         // It hangs a while where they stood, and comes down.

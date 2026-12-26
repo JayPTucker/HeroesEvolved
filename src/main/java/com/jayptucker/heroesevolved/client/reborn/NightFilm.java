@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.client.BlockFormClient;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.Gloom;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
@@ -27,7 +26,9 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -35,18 +36,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,10 +61,10 @@ import java.util.List;
  * The two films of the night Guynorman comes to town, on the screens of whoever is in the street ({@code reborn/NightCall}): the lens, himself,
  * the door between him and it, and what is heard. All of it is on {@link NightGeometry}'s beats.
  * <p>
- * One lens stands in the middle of the road and sees all of the street, and both films are told by it. In the first its lamps go out, from the
- * far end and quicker and quicker, with nobody under any of them, until there is one left over a door; and what knocks there does it politely.
- * In the second they come on again and there is somebody under each, one after another, all the way up to the nearest, which is as empty as they
- * all were.
+ * Both are told by the lamps of one street. In the first the dark closes in from both its ends on one of them, over a door, with nobody under
+ * any; and the lens with it, until that light is all there is, and something comes into it and knocks, politely. In the second he goes home
+ * down the same street with the lens before him, and the lamps come on as he goes by them, with somebody under each: until he is gone, and the
+ * last of them is as empty as they all were.
  * <p>
  * The Guynorman in them is this screen's own, and so is the door: the server has neither.
  */
@@ -75,6 +80,8 @@ public final class NightFilm {
     private static @Nullable GuyEntity him;
     /** The door's two halves, while the one in the world is out of the way of the one that is drawn. */
     private static BlockState @Nullable [] aside;
+    /** Where on this green he can be seen laying it down from. */
+    private static @Nullable Vec3 lays;
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
         @Override public int end() { return in() ? In.END : Six.END; }
@@ -124,7 +131,7 @@ public final class NightFilm {
         if (mc.screen != null) mc.setScreen(null);
         MomentFilm.start(REEL, p.start());
     }
-    static void stop() { back(); gone(); MomentFilm.stop(REEL); told = null; stage = null; where = null; }
+    static void stop() { back(); gone(); MomentFilm.stop(REEL); told = null; stage = null; where = null; lays = null; }
 
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     private static boolean in() { return told != null && told.film() == NightPayload.IN; }
@@ -134,6 +141,8 @@ public final class NightFilm {
     public static boolean playing() { return t(0) >= 0; }
     /** Where it plays, for the drawing of the lamps in it; null while neither of them is on. */
     public static @Nullable Stage shows(float partial) { return here() && t(partial) >= 0 ? stage : null; }
+    /** Whether {@code who} is only a shape yet: he comes down the street with the light behind him, and nobody sees more of him than that. */
+    public static boolean unlit(GuyEntity who) { return who == him && in() && t(0) < In.HAND; }
     /** Whether it is the first of the two. */
     public static boolean first() { return in(); }
 
@@ -167,10 +176,18 @@ public final class NightFilm {
         if (stage == null || where == null) return null;
         Vec3 toDoor = Vec3.atLowerCornerOf(stage.out().getOpposite().getNormal());
         if (in()) {
-            if (t < In.HAND) return null;
+            if (t < In.ENTERS) return null;
+            // Out of the dark up the street, and up to that door.
+            if (t < In.KNOCKING) {
+                double off = Math.max(0, In.COMES_FROM - (t - In.ENTERS) * In.COMES), by = Mth.clamp(off / 5, 0, 1);
+                Vec3 from = Supper.ground(where, stage.house(GuyGeometry.DOORSTEP + 1.6 * by, off, .1));
+                return new Where(from, yaw(stage.street().way().scale(-1).scale(by).add(toDoor.scale(1 - by))), new Doing(GuyAct.STAND, 0), In.COMES_FROM - off, off > 0 ? 1 : 0);
+            }
             float s = In.shows(t), round = k(s, In.HEARD + 14, In.LOOKS), at = yaw(toDoor);
             // (Round over his right shoulder: the other way the arm would go through the house.)
-            Vec3 on = Supper.ground(where, stage.house(GuyGeometry.DOORSTEP + (4.6 - GuyGeometry.DOORSTEP) * round, 0, .1));
+            // (A little to the side its hinges are on, while he looks in there: he looks past the edge of it.)
+            double aside = -.17 * Math.signum(knob().dot(stage.street().way())) * k(s, In.BENDS - 4, In.BENDS + 10) * (1 - k(s, In.HEARD, In.HEARD + 14));
+            Vec3 on = Supper.ground(where, stage.house(GuyGeometry.DOORSTEP + (4.6 - GuyGeometry.DOORSTEP) * round, aside, .1));
             float to = yaw(stage.peters(1, 0, 0).subtract(on));
             return new Where(on, at + Mth.positiveModulo(to - at, 360) * round, NightGeometry.in(t), 0, 0);
         }
@@ -180,7 +197,7 @@ public final class NightFilm {
         }
         if (t < Six.STREET) return new Where(Supper.ground(where, stage.house(GuyGeometry.DOORSTEP + 1.1 * (1 - k(t, Six.STANDS - 6, Six.STANDS + 24)), 0, .1)), yaw(toDoor), NightGeometry.six(t), 0, 0);
         double down = Six.down(t);
-        return down < NightGeometry.LENS - 6 ? null : new Where(stage.street().at(down, Six.PASSES, 0), yaw(stage.street().way().scale(-1)), new Doing(GuyAct.STAND, 0), NightGeometry.Six.FROM - down, 1);
+        return down < Six.STOPS - 8 ? null : new Where(stage.street().at(down, 1.3 - 1.7 * Mth.clamp((Six.STOPS + 13 - down) / 10, 0, 1), 0), yaw(stage.street().way().scale(-1)), new Doing(GuyAct.STAND, 0), NightGeometry.Six.FROM - down, 1);
     }
 
     /** The middle of one of his bones at {@code t}. */
@@ -235,12 +252,19 @@ public final class NightFilm {
         aside = null;
     }
 
+    /** The way along that door from its hinges to its knob. */
+    private static Vec3 knob() {
+        BlockState wood = stage.wood();
+        if (!(wood.getBlock() instanceof DoorBlock)) return stage.street().way();
+        return Vec3.atLowerCornerOf((wood.getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT ? wood.getValue(DoorBlock.FACING).getClockWise() : wood.getValue(DoorBlock.FACING).getCounterClockWise()).getNormal());
+    }
+
     /** That door, on its hinges and as far open as it is; or off them, on its way from the ground back into its frame. */
     private static void door(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) {
         BlockState wood = stage.wood();
         if (!(wood.getBlock() instanceof DoorBlock) || in() ? aside == null : t < Six.DOOR || t >= Six.STREET) return;
         BlockPos at = stage.door();
-        Vec3 out = Vec3.atLowerCornerOf(stage.out().getNormal()), knob = Vec3.atLowerCornerOf((wood.getValue(DoorBlock.HINGE) == DoorHingeSide.LEFT ? wood.getValue(DoorBlock.FACING).getClockWise() : wood.getValue(DoorBlock.FACING).getCounterClockWise()).getNormal());
+        Vec3 out = Vec3.atLowerCornerOf(stage.out().getNormal()), knob = knob();
         double edge = .5 - 1.5 / 16;
         pose.pushPose();
         pose.translate(at.getX() + .5 - cam.x, at.getY() - cam.y, at.getZ() + .5 - cam.z);
@@ -261,8 +285,10 @@ public final class NightFilm {
             pose.translate(-foot.x, 0, -foot.z);
         }
         pose.translate(-.5, 0, -.5);
+        // (All of it in one light: lit as a block, the edge that lies against the wall is as black as the inside of the wall.)
+        int light = LevelRenderer.getLightColor(where, at);
         for (int half = 0; half < 2; half++) {
-            BlockFormClient.draw(pose, buffers, where, wood.setValue(DoorBlock.HALF, half == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER), at.above(half), false);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(wood.setValue(DoorBlock.HALF, half == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER), pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
             pose.translate(0, 1, 0);
         }
         pose.popPose();
@@ -271,70 +297,116 @@ public final class NightFilm {
 
     // ------------------------------------------------------------------ the lens
 
-    private static Vec3[] street() { return new Vec3[] {stage.street().at(NightGeometry.LENS, 0, NightGeometry.LENS_UP), stage.street().at(70, 0, 3)}; }
+    /** Down the whole of it, and closer and closer on the light over that door. */
+    private static Vec3[] street(float t) {
+        Vec3 from = stage.street().at(NightGeometry.LENS, 0, NightGeometry.LENS_UP), far = stage.street().at(70, 0, 3), light = stage.street().at(stage.down(stage.left()) + 1, stage.street().right(stage.house(2.6, 0, 0)) * .75, 3);
+        return new Vec3[] {from, far.lerp(light, k(t, 20, In.DARKENED))};
+    }
     /** From inside that house, down the length of its hall at its front door. */
     private static Vec3[] hall(float in) { return new Vec3[] {stage.house(-5.2 + .8 * in, 0, 1.72), stage.house(0, 0, 1.62)}; }
 
     private static Vec3 @Nullable [] lens(float t) {
         if (told == null || stage == null || where == null) return null;
-        return in() ? knocks(In.shows(t), t) : six(t);
+        return in() ? knocks(In.shows(t)) : six(t);
     }
-    private static Vec3[] knocks(float t, float real) {
-        if (t < In.HAND) return street();
+    private static Vec3[] knocks(float t) {
+        if (t < In.HAND) return street(t);
         // The scarf, and the hand in it, and how carefully it does it.
         if (t < In.INSIDE) {
             Vec3 hand = bone(In.knock(0), GuyRig.Bone.HAND_L);
-            Vec3 along = stage.street().way();
             float in = k(t, In.HAND, In.INSIDE);
-            return new Vec3[] {hand.add(along.scale(-1.7 + .2 * in)).add(Vec3.atLowerCornerOf(stage.out().getNormal()).scale(.55)).add(0, .12, 0), hand.add(0, .05, 0)};
+            return new Vec3[] {hand.add(stage.street().way().scale(-2.7 + .4 * in)).add(Vec3.atLowerCornerOf(stage.out().getNormal()).scale(.5)).add(0, .1, 0), hand.add(0, .12, 0)};
         }
         if (t < In.PORCH) return hall(k(t, In.INSIDE, In.PORCH));
-        // Whoever stands in front of Peter's.
-        if (t < In.ACROSS) { float in = k(t, In.PORCH, In.ACROSS); return new Vec3[] {stage.peters(5.4 - .5 * in, -.9, 1.75), stage.peters(.9, .35, 1.5)}; }
+        // Whoever stands in front of Peter's, from where they are looking.
+        double way = Math.signum(stage.street().down(stage.house(0, 0, 0)) - stage.street().down(stage.peters(0, 0, 0)));
+        if (t < In.ACROSS) { float in = k(t, In.PORCH, In.ACROSS); return new Vec3[] {stage.peters(5.9 - .5 * in, way * (3.3 - .4 * in), 1.75), stage.peters(1.9, way * .25, 1.5)}; }
         // What they see, from between their heads.
-        if (t < In.FACE) { float in = k(t, In.ACROSS, In.FACE); return new Vec3[] {stage.peters(.1 + .25 * in, .5, 2.05), stage.house(2.2, 0, 2.3)}; }
-        if (t < In.HEARD) { float in = k(t, In.FACE, In.HEARD); double[] on = NightGeometry.PETERS; return new Vec3[] {stage.peters(on[0] + 1.75 - .25 * in, on[1] - .55, 1.72), stage.peters(on[0], on[1], 1.58)}; }
+        if (t < In.FACE) { float in = k(t, In.ACROSS, In.FACE); return new Vec3[] {stage.peters(.85 + .2 * in, way * (-.71 + .2 * in), 2.12), stage.house(2.2, 0, 2.2)}; }
+        double[] on = NightGeometry.PETERS;
+        if (t < In.HEARD) { float in = k(t, In.FACE, In.HEARD); return new Vec3[] {stage.peters(on[0] + 1.25 - .2 * in, on[1] + way * (.95 - .15 * in), 1.7), stage.peters(on[0], on[1], 1.6)}; }
         // Up at him from the road, and nearer each time he says it.
-        Vec3 way = stage.peters(1, 0, 0).subtract(stage.house(4.6, 0, 0)).multiply(1, 0, 1).normalize();
-        float in = k(t, In.HEARD, In.SUPPER.at()), on = Mth.clamp((t - In.SUPPER.at()) / 40F, 0, 1);
-        double far = 8.6 - .8 * in - 2.4 * on;
-        return new Vec3[] {Supper.ground(where, stage.house(4.6, 0, .1).add(way.scale(far))).add(0, .55 + .25 * on, 0), stage.house(4.2, 0, 2.7 + .5 * in)};
+        Vec3 over = stage.peters(1, 0, 0).subtract(stage.house(4.6, 0, 0)).multiply(1, 0, 1).normalize();
+        float in = k(t, In.HEARD, In.SUPPER.at()), said = Mth.clamp((t - In.SUPPER.at()) / 40F, 0, 1);
+        double far = 8.6 - .8 * in - 2.4 * said;
+        return new Vec3[] {Supper.ground(where, stage.house(4.6, 0, .1).add(over.scale(far))).add(0, .55 + .25 * said, 0), stage.house(4.2, 0, 2.7 + .5 * in)};
     }
     private static Vec3[] six(float t) {
-        // Up at him past whoever has rung it, with the hall and its clock behind him.
-        if (t < Six.FACE) { float in = k(t, 0, Six.FACE); return new Vec3[] {stage.green(-1.6 + .3 * in, 1.3, 1.5), stage.green(NightGeometry.HIS, 0, 3.6)}; }
-        // His face.
-        if (t < Six.LAYS) { Vec3 head = bone(GuyMotion.LOOKS_AT_IT + 20, GuyRig.Bone.HEAD); float in = k(t, Six.FACE, Six.LAYS); Vec3 from = stage.green(NightGeometry.RINGS - .4 + .3 * in, .9, 0); return new Vec3[] {new Vec3(from.x, head.y - .3, from.z), head.add(0, .35, 0)}; }
-        // He puts it down, and nobody is under it.
-        if (t < Six.DOOR) { float in = k(t, Six.LAYS, Six.DOOR); return new Vec3[] {stage.green(NightGeometry.RINGS + .6, 7.4 - .5 * in, 1.35), stage.green(NightGeometry.RINGS + 1.6, 0, 1.75)}; }
+        // Up at him past whoever has rung it, with the arm over them.
+        if (t < Six.FACE) { float in = k(t, 0, Six.FACE); return new Vec3[] {stage.green(2.2, -1.5 + .15 * in, .95), stage.green(NightGeometry.HIS - .6, .5, 3.5)}; }
+        // His face, from where the arm is that it looks up at.
+        if (t < Six.LAYS) {
+            Where w = he(t);
+            Vec3 head = bone(GuyMotion.LOOKS_AT_IT + 20, GuyRig.Bone.HEAD);
+            float in = k(t, Six.FACE, Six.LAYS);
+            return new Vec3[] {head.add(GuyGeometry.ahead(Vec3.ZERO, w == null ? 0 : w.yaw, 2.7 - .35 * in, 1.15)).add(0, .85, 0), head.add(0, .22, 0)};
+        }
+        // He puts it down beside them, and nobody is under it.
+        if (t < Six.DOOR) {
+            Vec3 on = stage.green(NightGeometry.RINGS + 1.3, 1.35, 1.35 - .25 * k(t, Six.LAYS, Six.DOOR));
+            if (lays == null) lays = clear(on, stage.green(1.7, -2.5, 1.15), stage.green(1.8, 3.8, .8), stage.green(NightGeometry.RINGS + .1, -5.2, .9), stage.green(NightGeometry.RINGS + .1, 5.4, .75));
+            return new Vec3[] {lays.lerp(on, .08 * k(t, Six.LAYS, Six.DOOR)), on};
+        }
         if (t < Six.STREET) return hall(.2F);
-        return street();
+        // Before him down the road, and aside for him; and then in to what isn't there.
+        double at = Six.lens(t), over = Mth.clamp((Six.STOPS + 9 - at) / 7, 0, 1), aside = -.9 + 3.2 * over;
+        float last = k(t, Six.LAST - 10, Six.LAST + 26), nears = k(t, Six.LAST - 10, Six.BLACK);
+        Vec3 from = stage.street().at(at + 1.6 * nears, aside - .9 * nears, 1.95), on = stage.street().at(at + 10, .5 - 1.3 * over, 2.35), empty = stage.under(stage.last());
+        return new Vec3[] {from, on.lerp(from.add(empty.add(0, .55, 0).subtract(from).normalize().scale(on.distanceTo(from))), .62 * last)};
+    }
+
+    /** The first of {@code from} that sees {@code on}: trees and posts stand differently on every green. */
+    private static Vec3 clear(Vec3 on, Vec3... from) {
+        for (Vec3 at : from) {
+            Vec3 way = on.subtract(at).normalize(), side = way.cross(new Vec3(0, 1, 0)).normalize().scale(.6);
+            boolean open = true;
+            for (Vec3 off : new Vec3[] {Vec3.ZERO, side, side.scale(-1), new Vec3(0, .5, 0)})
+                open &= where.clip(new ClipContext(at.add(off.scale(.3)), on.add(off), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS;
+            if (open) return at;
+        }
+        return from[0];
     }
 
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov event) {
         if (!event.usedConfiguredFov()) return;
         float t = t((float) event.getPartialTick());
-        if (t >= 0 && stage != null) event.setFOV(in() ? wide(In.shows(t)) : t < Six.FACE ? 62 : t < Six.LAYS ? 34 : t < Six.DOOR ? 52 : t < Six.STREET ? 46 : NightGeometry.LONG);
+        if (t >= 0 && stage != null) event.setFOV(high(t));
     }
-    private static float wide(float t) { return t < In.HAND ? NightGeometry.LONG : t < In.INSIDE ? 40 : t < In.PORCH ? 46 : t < In.ACROSS ? 44 : t < In.FACE ? 36 : t < In.HEARD ? 38 : 52; }
+    /** How high the picture is at {@code t}, in degrees. */
+    private static float high(float t) {
+        if (!in()) return t < Six.FACE ? 72 : t < Six.LAYS ? 44 : t < Six.DOOR ? 62 : t < Six.STREET ? 46 : 48;
+        float s = In.shows(t);
+        return s < In.HAND ? Mth.lerp(k(s, 14, In.DARKENED + 6), NightGeometry.LONG, NightGeometry.NARROW)
+                : s < In.INSIDE ? 40 : s < In.PORCH ? 46 : s < In.ACROSS ? 44 : s < In.FACE ? 40 : s < In.HEARD ? 40 : 52;
+    }
 
     // ------------------------------------------------------------------ the dark
 
-    /** The hall's lights are out, whatever burns in it: all there is comes in at the door. And in the road, once the last lamp has gone. */
+    /**
+     * It is three in the morning, whatever burns behind these windows: the picture is dark but for where the light of it is ({@code about}).
+     * In that hall all there is comes in at the door; and in the road, once the last lamp has gone, what is in his arm.
+     */
     private static void dark(float t) {
-        float shown = in() ? In.shows(t) : t;
-        boolean hall = in() ? shown >= In.INSIDE && shown < In.PORCH : t >= Six.DOOR && t < Six.STREET, out = in() && t >= In.LAMP;
-        if (!hall && !out) return;
+        float s = in() ? In.shows(t) : t, near = .06F, far = .45F, pool = .9F;
         Vec3[] lens = lens(t);
         if (lens == null) return;
+        Vec3 about = lens[1];
+        if (in() ? s >= In.INSIDE && s < In.PORCH : t >= Six.DOOR && t < Six.STREET) { about = stage.house(0, 0, 1.4); near = .12F; far = .9F; pool = .75F; }
+        else if (in() && s < In.HAND) { near = Mth.lerp(k(s, 10, In.DARKENED), .3F, .1F); far = Mth.lerp(k(s, 10, In.DARKENED), .42F, .78F); pool = 1; }
+        else if (in() && t >= In.LAMP) { float gone = Mth.clamp((t - In.LAMP) / 2, 0, 1); about = stage.house(4.6, 0, 4); near = Mth.lerp(gone, .06F, .3F); far = Mth.lerp(gone, .45F, .86F); pool = .8F; }
+        else if (!in() && t >= Six.STREET) {
+            // It is lighter with every lamp; and then there is only the last.
+            float light = k(t, Six.STREET, Six.GONE), last = k(t, Six.LAST - 10, Six.LAST + 26);
+            near = Mth.lerp(light, .2F, .1F) * (1 - last);
+            far = Mth.lerp(last, Mth.lerp(light, .5F, .28F), .62F);
+            pool = .75F;
+            if (last > 0) about = lens[1].lerp(stage.under(stage.last()).add(0, .8, 0), last);
+        }
         var window = Minecraft.getInstance().getWindow();
-        float wide = window.getWidth() / (float) Math.max(1, window.getHeight()), high = (float) Math.tan(Math.toRadians((in() ? wide(shown) : 46) / 2));
-        Vec3 way = lens[1].subtract(lens[0]).normalize(), right = way.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(way);
-        Vec3 light = (hall ? stage.house(0, 0, 1.4) : stage.house(4.6, 0, 4)).subtract(lens[0]);
+        float wide = window.getWidth() / (float) Math.max(1, window.getHeight()), high = (float) Math.tan(Math.toRadians(high(t) / 2));
+        Vec3 way = lens[1].subtract(lens[0]).normalize(), right = way.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(way), light = about.subtract(lens[0]);
         double deep = Math.max(.1, light.dot(way));
-        float x = (float) (light.dot(right) / deep / high / wide), y = (float) (light.dot(up) / deep / high);
-        if (hall) Gloom.draw(x, y, wide, .75F, .12F, .9F);
-        else { float gone = Mth.clamp((t - In.LAMP) / 2, 0, 1); Gloom.draw(x, y, wide, .8F, .3F * gone, .85F * gone); }
+        Gloom.draw((float) (light.dot(right) / deep / high / wide), (float) (light.dot(up) / deep / high), wide, pool, near, far);
     }
 
     // ------------------------------------------------------------------ what is heard
@@ -351,6 +423,7 @@ public final class NightFilm {
         for (int i = 0; i < n; i++) { if (stage.goes(i) == at) lamp(false, i == stage.left() ? .8F : near(i)); if (stage.goes(i) > at) left++; }
         // The hum of a street at night, and less of it with every lamp.
         if (at < In.HAND && at % 34 == 2) MomentFilm.play(SoundEvents.BEACON_AMBIENT, .3F * left / n, .55F);
+        if (at > In.ENTERS && at < In.HAND && (at - In.ENTERS) % 11 == 6) MomentFilm.play(SoundEvents.RAVAGER_STEP, .16F + .012F * (at - In.ENTERS), .6F);
         for (int i = 0; i < 3; i++) if (at == In.knock(i)) MomentFilm.play(SoundEvents.WOOD_HIT, 1.1F, .72F);
         if (at == In.OPENS) MomentFilm.play(SoundEvents.WOODEN_DOOR_OPEN, .5F, .55F);
         if (at == In.BENDS + 4) MomentFilm.play(SoundEvents.RAVAGER_AMBIENT, .28F, .55F);
@@ -369,7 +442,7 @@ public final class NightFilm {
         if (at == Six.STANDS) MomentFilm.play(SoundEvents.WOODEN_DOOR_CLOSE, .9F, .75F);
         for (int i = 0; i < 2; i++) if (at == Six.knock(i)) MomentFilm.play(SoundEvents.WOOD_HIT, 1, .8F);
         if (at >= Six.STREET && at < Six.GONE && (at - Six.STREET) % 11 == 6) {
-            float near = (float) Mth.clamp(1 - Math.abs(Six.down(at) - NightGeometry.LENS) / 48, 0, 1);
+            float near = (float) Mth.clamp(1.1 - Math.abs(Six.down(at) - Six.lens(at)) / 26, 0, 1);
             MomentFilm.play(SoundEvents.RAVAGER_STEP, .12F + .8F * near * near, .6F);
         }
         int before = 0;
