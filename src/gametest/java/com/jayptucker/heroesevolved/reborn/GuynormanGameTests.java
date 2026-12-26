@@ -51,7 +51,7 @@ public final class GuynormanGameTests {
 
     private GuynormanGameTests() {}
 
-    private static void said(GameTestHelper h, String l) {
+    static void said(GameTestHelper h, String l) {
         h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= LONGEST, "(" + l.length() + "): " + l);
         for (String no : NEVER) h.assertTrue(!l.toLowerCase(Locale.ROOT).contains(no), "Not here: " + l);
     }
@@ -237,7 +237,7 @@ public final class GuynormanGameTests {
                 () -> Reborn.at(s.server, Beat.PLAN),
                 () -> {
                     for (ServerPlayer p : s.both()) h.assertTrue(s.data.did(Deed.BELOW, p.getUUID()), "It counts");
-                    h.assertTrue(!Hammering.quiet(s.server) && Reborn.lead(s.left).contains("clocks"), "And the tall ones come again: " + Reborn.lead(s.left));
+                    h.assertTrue(Hammering.quiet(s.server) && NightCall.waits(s.server) && Reborn.lead(s.left).contains("clocks"), "And the tall ones leave the night to him: " + Reborn.lead(s.left));
                     // Back to before any of it: his house is whole.
                     RebornAdmin.to(s.server, Beat.CLAIRE);
                     return true;

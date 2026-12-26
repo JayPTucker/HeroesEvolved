@@ -42,10 +42,14 @@ public enum Beat {
     QUIET("Thrown out", "Guynorman threw all of you out and bolted his door, and there's hammering in there all night. Give him time. Peter is on his bench at dusk, if you'd sooner not be by yourselves.",
             "Give Guynorman time", Spot.SHOP),
     DOWN("It has gone quiet", "The hammering has stopped, and Guynorman's front door is standing open. Somebody ought to look in on him.", "Look in on Guynorman", Spot.LAB),
-    PLAN("What he left", "Guynorman isn't down there. Whatever got up out of that chair was too big for the ladder, so it went out through the wall. He left clocks in rows, and a drawing of the two who could stop it.", "", Spot.NONE);
+    PLAN("What he left", "Guynorman isn't down there. Whatever got up out of that chair was too big for the ladder, so it went out through the wall. He left clocks in rows, and a drawing of the two who could stop it. Peter wants everybody near the shop tonight.",
+            "Stay near Peter's tonight", Spot.SHOP),
+    NIGHT("He comes to town", "Guynorman is going from door to door, asking for Lily. You can't stop him. Get people out of their beds and over to Peter's before he gets to them. In his head it is always a few minutes to six.",
+            "Get people to Peter's", Spot.SHOP),
+    TAKEN("Somebody is missing", "He has gone home for his supper, and nobody died. But when the lamps came on again there was one of you nobody could find.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = PLAN;
+    public static final Beat BUILT = TAKEN;
 
     /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), or to where the light came down ({@link CrashSite}). */
     public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH }

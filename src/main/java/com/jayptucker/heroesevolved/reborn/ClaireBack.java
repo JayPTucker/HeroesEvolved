@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
@@ -226,6 +227,15 @@ public final class ClaireBack {
             held = 0;
             return;
         }
+        // They are in the shop and she isn't: she goes on in past them, however near its door they have stopped. (Two steps behind whoever stood
+        // just inside, she waited out on the step, and never saw who was at the counter.)
+        Vec3 in = indoors(world, her, lead);
+        if (in != null) {
+            if (her.pose() != Pose.IDLE) her.pose(Pose.IDLE);
+            if (++held > HELD_UP) { her.place(in, 0); held = 0; }
+            else if (her.arrived()) her.walkTo(in, .75);
+            return;
+        }
         if (off < WALKS) {
             held = 0;
             if (!her.arrived()) her.place(her.position(), her.getYRot());
@@ -240,6 +250,13 @@ public final class ClaireBack {
         // (To and fro on one spot is held up too: at the edge of the crater, with them on the other side of it.)
         if (got == null || got.distanceToSqr(her.position()) > 1.5 * 1.5) { got = her.position(); held = 0; } else held++;
         her.walkTo(lead.position(), off > RUNS ? 1.15 : .75);
+    }
+
+    /** Just inside Peter's door, while {@code lead} is in there and she is still out in the street; else null. */
+    private static @Nullable Vec3 indoors(ServerLevel world, StoryActorEntity her, ServerPlayer lead) {
+        OldPeter.Front front = OldPeter.there(world) == null ? null : OldPeter.front(world.getServer());
+        PictureHouse.Spot shop = front == null || !front.inside(world, lead.position()) || front.inside(world, her.position()) ? null : Reunion.spot(world);
+        return shop == null ? null : shop.at(ReunionGeometry.HERS.x, ReunionGeometry.HERS.y, ReunionGeometry.HERS.z);
     }
 
     /** Room to stand a step or two from {@code p}, behind them first; null if they aren't on any ground themselves. */
@@ -321,6 +338,9 @@ public final class ClaireBack {
             boolean sewn = Reborn.from(p.server, Beat.QUIET);
             menu(s, her.isPassenger() ? "He says this is the good bit of the day. We just sit here. It's actually kind of nice." : "Don't tell him, but I can't eat any more eggs.", new HashSet<>(), "I'll let you get on.",
                     her.isPassenger() ? "Get on with what? I'm sitting on a bench." : "Mind the step! ...Oh my God. I work here.",
+                    Reborn.at(p.server, Beat.NIGHT) ? topic("Did you see him?", "It was his face. It was just his normal face, all the way up there.", "He looked so sorry to bother us.")
+                            : Reborn.at(p.server, Beat.TAKEN) ? topic("Are you okay?", "I was counting. That's what you do now, you count. And then the last light came on, and it was just road.",
+                            "I've been the one who's missing. Go and get them. And don't take forty-one years.") : null,
                     sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
                             : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
                     topic("What's it like, seeing him?", "This morning he was hauling me out of a hole in the sky. Now he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
@@ -341,7 +361,7 @@ public final class ClaireBack {
     private static void menu(Dialogue.Script s, String prompt, Set<String> asked, String leaves, String last, Topic... topics) {
         List<Dialogue.Option> options = new ArrayList<>();
         Consumer<Dialogue.Script> back = then -> menu(then, "What?", asked, leaves, last, topics);
-        for (Topic t : topics) if (!asked.contains(t.question)) options.add(Dialogue.option(t.question, then -> { asked.add(t.question); for (String a : t.answers) then.say(a); back.accept(then); }));
+        for (Topic t : topics) if (t != null && !asked.contains(t.question)) options.add(Dialogue.option(t.question, then -> { asked.add(t.question); for (String a : t.answers) then.say(a); back.accept(then); }));
         options.add(Dialogue.option(leaves, then -> then.say(last)));
         s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
     }

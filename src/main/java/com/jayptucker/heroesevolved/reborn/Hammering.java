@@ -79,7 +79,7 @@ public final class Hammering {
     /** Whether nobody may go in to him: he has thrown them out, and it hasn't gone quiet yet. */
     static boolean shut(MinecraftServer server) { return Reborn.at(server, Beat.QUIET); }
     /** Whether the Endborn keep away from all of this land: there is somebody in it they know. */
-    public static boolean quiet(MinecraftServer server) { return Reborn.from(server, Beat.QUIET) && Reborn.beat(server).before(Beat.PLAN); }
+    public static boolean quiet(MinecraftServer server) { return Reborn.from(server, Beat.QUIET) && Reborn.beat(server).before(Beat.TAKEN); }
 
     /** Whether it has gone quiet, and his front door is standing open. */
     public static boolean open(MinecraftServer server) { return Reborn.from(server, Beat.DOWN); }

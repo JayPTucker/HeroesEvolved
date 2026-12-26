@@ -46,7 +46,22 @@ public enum GuyAct {
     /** The shield grew, and there is no light in the arm. */
     DARK(0, 118, null),
     /** Beaten. */
-    DOWN(0, 0, null);
+    DOWN(0, 0, null),
+    // ---- the night he comes to town (reborn/NightCall): he is out looking for her, and he has manners.
+    /** Three knocks with the hand he was born with. */
+    KNOCK(GuyGeometry.KNOCKS[0], 46, null),
+    /** All the way down to somebody's door, his face sideways in the gap of it. */
+    ASK(GuyGeometry.BENDS, 0, null),
+    /** Nobody is in: he comes up out of it, and shuts the door after him. */
+    SORRY(GuyGeometry.SHUTS, 44, null),
+    /** Somebody is: the arm goes in after them. */
+    REACH(GuyGeometry.REACHES, 74, null),
+    /** A bell. He counts. */
+    HEARS(GuyGeometry.COUNTS, 26, null),
+    /** It is six o'clock: the arm hangs over whoever it was meant for, and he puts it down beside them. */
+    SIX(0, 0, null),
+    /** He holds a door he broke to its frame, and knocks on it twice. */
+    MENDS(0, 0, null);
 
     /** When its blow lands (or it begins), and how long all of it takes, before a fight's own pace. */
     public final int lands, length;

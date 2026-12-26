@@ -119,6 +119,8 @@ public final class Cutscenes {
             case FELT -> new com.jayptucker.heroesevolved.nights.Felt.Showing();
             case REUNION -> new com.jayptucker.heroesevolved.reborn.Reunion.Showing();
             case SUPPER -> new com.jayptucker.heroesevolved.reborn.Supper.Showing();
+            case NIGHT -> new com.jayptucker.heroesevolved.reborn.NightCall.Showing(false);
+            case SIX -> new com.jayptucker.heroesevolved.reborn.NightCall.Showing(true);
         };
     }
 

@@ -877,6 +877,11 @@ public final class AdminJump {
                 to.add(stand(j, "Down the ladder", () -> Stages.below(world(j), j.who())));
                 to.add(new Step("A radio each", 5, () -> { Stages.radios(j.who()); return null; }));
             }
+            case "night" -> {
+                to.add(new Step("Three in the morning", 10, () -> Stages.three(world(j))));
+                to.add(stand(j, "Outside Peter's shop", () -> Stages.shop(world(j), j.who())));
+                if (!stop.isEmpty()) to.add(new Step("He is in the street", 60, () -> Stages.knocks(world(j), j.who())));
+            }
             case "masts" -> to.add(stand(j, "To the nearest mast", () -> TurningCommands.foot(j.who())));
             case "flare" -> {
                 to.add(stand(j, "To Noonday", () -> Stages.ring(server, j.who())));
