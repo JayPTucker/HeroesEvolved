@@ -40,6 +40,8 @@ final class ShadeOutline {
         /** The highest corner of any of them. */
         double top;
         boolean empty() { return pieces.isEmpty(); }
+        /** For what gives one a body again ({@link ShadeFlesh#figure}). */
+        List<double[]> pieces() { return pieces; }
 
         /**
          * The shape light lays on the ground: u across the way it falls, v along it, from the feet. {@code cot}: how far a

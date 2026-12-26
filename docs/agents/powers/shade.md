@@ -70,13 +70,29 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 ## The look: five rules
 
 1. **Ink is your shadow, midnight blue is deep enough to go into, moonlight is the edge that faces the light.**
-2. **Flat, always.** It lies on whatever is there, or peels up off it.
+2. **Flat where it lies, a body where it stands.** On the ground it is as soft as a real shadow. Whatever gets up (a hand, a
+   beast, a figure) is round, the light lies on it, and its foot melts into the ground. Never smoke, never an outline.
 3. **Hands and people, never blobs.**
 4. **Every shadow is a real one,** thrown by the body that casts it, away from the light that is there (`ShadeOutline`).
 5. **The shadow moves first,** and the body a moment later.
 
-- **Glow can't draw black.** Each flat piece is filled twice in the SOFT pass: in moonlight, moved a little toward the
-  light, then in ink on top. What is left showing is a crescent.
+- **The user on the first look (December 26, 2026):** "Shade's shadows just look really low quality". They were solid navy
+  polygons with a cream outline: stickers, and nothing of the ground showed through. On soft but still flat ones: "blend better
+  and not look like some 3d / 2d slop". So there are two ways to draw, and nothing of Shade's is a filled polygon now but
+  an eye, a mark or a scrap of light.
+- **What lies on the ground is a film** (`ShadeFilm`, by way of `ShadeShapes.ink`). The shape is painted into a small picture
+  first, its edge blurred by `Ink.soft`, sharp at the feet and wider further out (`fallen`), then laid on the ground as a mesh.
+  Blue only in the half light and where it is deep, and moonlight only **inside** the lit side, only when it is doing
+  something (`rim`). A picture is never finer than the eye can see from there; a shape that stays the same is painted once (`kept`).
+- **What stands is a body** (`ShadeFlesh`): `Bones` (from one end to the other, how thick and how soft at each), painted from where the
+  eye is with depth and normals, on the CPU, then laid on a net bent to its front, so a foe in a pair of jaws is behind the
+  near teeth and before the far ones. A new shape is a list of bones and `ShadeFlesh.dark`; give `ground` and `melt` and
+  its foot comes apart into the ground, and call `seated` for the dark round its foot and the shadow it throws. Without
+  those two it floats.
+- **Its light is faint and its edge fainter.** A rim at half strength turned fingertips white and a hand by a lamp into
+  a beige glove. The rim is for the outer edge only: where the body is thick it is taken back.
+- **Bodies cost 1 to 3 ms each** on four slow cores. Bands of a picture are painted on all threads, one out of view isn't
+  painted, and a frame that has had 3 ms of them goes coarser (`strain`).
 - **See-through things write no depth,** so `ShadeArt.flush` keeps the order: the ground first, then what stands from far
   to near, then any veil, then what shines through one.
 - **`ShadeOutline` draws the body once more into nothing** (its own renderer, pose, armour and held things) and keeps the
@@ -92,9 +108,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   arm swings over them. Folded the other way, or raised through the foe, it was a feather or a crown (`riser`).
 - **What walks home walks on the ground** and stays solid. Shadows sliding back in a straight line went through the air, and
   fading them made them grey (`ShadeArt.home`, `spat`).
-- **A made dark is blue.** The same ink at half strength over grass is mud; it needs `DEEP` mixed in, more at the edge.
-- **A flat thing seen along its own plane is a line,** and its maker always looks along it. For them only, `creature` turns
-  a Hand Shadow three quarters, about the spot where it bites, so the hit still lands where it is drawn. A crescent does the same for
+- **A dark on the ground by day is hardly blue** (`Ink.blue`). A blue ring round the dusk read as paint; a cloud's shadow has a wide,
+  soft edge and the grass in it. Deep blue is for what can be gone into, and for what is black all through.
+- **`position_tex`, not `position_tex_color`:** the second throws away whatever is fainter than a tenth, so every soft edge
+  ended in a line. Under a shader pack two more things are different: [shaders.md](../shaders.md), "Dark, soft pictures".
+- **A flat thing seen along its own plane is a line,** and its maker always looks along it. The beasts have bodies now, but for
+  their maker `creature` still turns one a little, about the spot where it bites, so it isn't all back. A crescent turns for
   any eye it stands on edge to (`ShadeShapes.faced`): in first person every blow was a wire down the middle of the view.
 - **Anything thrown near the eye fades** (`scrap`): one scrap a hand's width away covered a third of the screen.
 - **A held piece must give way to the newest of its kind.** The crocodile's jaw reads the pool's synced `JAWS`, so an old
