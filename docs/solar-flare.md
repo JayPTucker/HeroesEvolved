@@ -70,6 +70,7 @@ Like a real flare, its light arrives first and the storm builds from then on. **
 | The flare itself | **You can watch it come, an energy wave:** a wide, low front of light spreading out on both sides of the sun, made of sheets of deep gold, each with a bright line of light flowing outward along its crest. A ripple by the sun at first, wider than the sky you can see by its last day, towering over everything in its last hours. It looks the same with a square or a round sun. It is gone the moment it hits: it has reached us |
 | Radios | Static breaks in on a radio near you every minute or two, a few seconds at a time (Simple Radio), from the first minutes |
 | Auroras | Green and violet curtains across the night sky, faint at first, brighter every night |
+| Its last nights | On its last day it is wider than the world: what goes past the edge of it stands round the whole horizon from dusk till dawn, sheets of gold that put out the stars. You can read by it at midnight. Monsters still come out |
 | Brownouts | Machines near you stop for four seconds: powered machines, Create's rotation, redstone. Rare at first (every six to twelve minutes), four times as often by the end. **Nothing is drained;** everything starts again as it was |
 | Chat | At three tenths of the way the satellites go dark and the first auroras show; at six tenths the storm is building; at three quarters its heat reaches the ground; at nine tenths it is nearly here and burning |
 

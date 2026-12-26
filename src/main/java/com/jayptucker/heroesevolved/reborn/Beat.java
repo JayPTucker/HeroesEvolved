@@ -49,13 +49,18 @@ public enum Beat {
     TAKEN("Somebody is missing", "He has gone home for his supper, and nobody died. But when the lamps came on again there was one of you nobody could find. Peter saw a second light going round in the night, slowly, and the wrong way. There's no sea for two hundred miles.",
             "Follow the second light", Spot.LIGHT),
     MORNING("It's morning", "There were nine others down there. They've been up on the board in the town hall for years. See them home.", "See them home", Spot.SHOP),
-    COUNTED("Everybody is counted", "All nine of them are home, and somebody has taken their faces down off the board.", "", Spot.NONE);
+    COUNTED("Everybody is counted", "All nine of them are home, and somebody has taken their faces down off the board. Peter has had his reading glasses on ever since. There was a second page.", "See Peter about the second page", Spot.SHOP),
+    MASTS("Turning the masts", "The Bureau's relay stations listen to the sun. Turned round, they push, and Guynorman's page wants three of them. Fill the socket at a mast's foot with Forge Energy, and then use your powers there until its light goes up. Peter marks the nearest one.",
+            "Turn the Bureau's masts", Spot.MAST),
+    KITE("He has come for the light", "Guynorman has hold of the third light, and he is winding it in. He thinks she's on the end of it. Hit him while his hands are full, or pull it back with your powers at the mast's foot, until he lets go for good.",
+            "Make him let go of the light", Spot.MAST),
+    FOLLOWS("Where the light goes", "All three masts are pushing, and their lights come down in one place. Guynorman has gone after them, on foot. Peter wants everybody at the shop.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = COUNTED;
+    public static final Beat BUILT = FOLLOWS;
 
-    /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), to where the light came down ({@link CrashSite}), or to the lighthouse. */
-    public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH, LIGHT }
+    /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), to where the light came down ({@link CrashSite}), to the lighthouse, or to the mast that is next ({@link SecondPage}). */
+    public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH, LIGHT, MAST }
 
     /** How the console names it. */
     public final String says;

@@ -48,7 +48,10 @@ public final class RebornPacketGameTests {
         for (long parted : new long[] {ShipDarkPayload.SHUT, ShipDarkPayload.OPEN, 1_234_567_890_123L}) there(h, ShipDarkPayload.STREAM_CODEC.cast(), new ShipDarkPayload(true, at, parted));
         there(h, NoonLightPayload.STREAM_CODEC.cast(), NoonLightPayload.NONE);
         for (byte stage = NoonLightPayload.SHINES; stage <= NoonLightPayload.COOLS; stage++) there(h, NoonLightPayload.STREAM_CODEC.cast(), new NoonLightPayload(stage, at, (byte) 3));
-        for (boolean open : new boolean[] {true, false}) there(h, com.jayptucker.heroesevolved.network.TurningPayload.STREAM_CODEC, new com.jayptucker.heroesevolved.network.TurningPayload(List.of(at, at.above()), 3, at, 3, 40_000, .25F, 1, open));
+        for (boolean open : new boolean[] {true, false}) there(h, com.jayptucker.heroesevolved.network.TurningPayload.STREAM_CODEC, new com.jayptucker.heroesevolved.network.TurningPayload(List.of(at, at.above()), open ? BlockPos.ZERO : at.east(900), 3, at, 3, 40_000, .25F, 1, open));
+        there(h, com.jayptucker.heroesevolved.network.KitePayload.STREAM_CODEC, com.jayptucker.heroesevolved.network.KitePayload.STOP);
+        for (int film = com.jayptucker.heroesevolved.network.KitePayload.COMES; film <= com.jayptucker.heroesevolved.network.KitePayload.GOES; film++)
+            there(h, com.jayptucker.heroesevolved.network.KitePayload.STREAM_CODEC, new com.jayptucker.heroesevolved.network.KitePayload(film, Long.MAX_VALUE, at, 2, at.south(1_200), two));
         there(h, RebornLeadPayload.STREAM_CODEC, RebornLeadPayload.NOTHING);
         for (Beat beat : Beat.values()) there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload(beat.track, Optional.of(at), beat.chapter()));
         there(h, StoryJournalPayload.STREAM_CODEC, journal("Go on.", "", List.of("+Mia", "-Tom")));

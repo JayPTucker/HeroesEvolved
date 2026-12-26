@@ -82,16 +82,25 @@ public final class FlareNews {
             {"It's only the sun! Look at it! It's only the sun!", "They bent it. Somebody bent it. I'd like to shake a hand, if I knew whose.", "I've put the shelves back in the shop. Most of them. Don't tell the grocer.",
                     "I looked straight at it this morning for a second, to be sure. No mark. Not a scratch."}};
 
+    /** On its last day, standing still ({@link FlareWatch#stands}): on the radio, and in the street. */
+    private static final String[] STILL_RADIO = {"This is {town}. It's stopped. I've had the binoculars on it since breakfast, through a colander, and it hasn't moved an inch.",
+            "Whatever's holding that up there, {town} would like to say thank you, and please don't sneeze.", "Do your washing after dark. Do everything after dark. It's cooler, and you can still see to do it.",
+            "The council in {town} says to carry on as usual. The council's been in the cellar since Tuesday.", "If your grass has gone, it's gone everywhere, so stop looking at your neighbours like that."},
+            STILL_STREET = {"It just hangs there. Like something's got hold of it.", "I've stopped looking up. I look at people's shoes now.", "It moved the other night. I felt it move. Then it stopped again, as if somebody'd caught it.",
+                    "Stay on this side of the street, there's shade. We've all moved over to this side."};
+
     private static final String[][] LAMPS = {{"There they go again.", "Every lamp in the street!", "It's the weather. So they say.", "That's three times this week.", "Not the lamps again..."},
             {"That's the sun doing that.", "It's getting worse.", "They go blue every time now.", "Don't. Not tonight."}};
 
     public static String lamps(MinecraftServer server, RandomSource random) { return pick(LAMPS[FlareWatch.revealed(server) ? 1 : 0], random); }
 
     /** A line for the radio, from {@code town}. */
-    public static String radio(MinecraftServer server, String town, RandomSource random) { return pick(RADIO[stage(server).ordinal()], random).replace("{town}", town); }
+    public static String radio(MinecraftServer server, String town, RandomSource random) { return pick(still(server) ? STILL_RADIO : RADIO[stage(server).ordinal()], random).replace("{town}", town); }
 
     /** What anyone in the street may say of it now. */
-    public static String[] street(MinecraftServer server) { return STREET[stage(server).ordinal()].clone(); }
+    public static String[] street(MinecraftServer server) { return (still(server) ? STILL_STREET : STREET[stage(server).ordinal()]).clone(); }
+
+    private static boolean still(MinecraftServer server) { return stage(server) == Stage.LAST_DAY && FlareWatch.stands(server); }
 
     private static String pick(String[] lines, RandomSource random) { return lines[random.nextInt(lines.length)]; }
 }

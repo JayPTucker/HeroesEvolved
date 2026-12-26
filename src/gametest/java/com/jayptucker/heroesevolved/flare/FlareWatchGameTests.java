@@ -1,5 +1,8 @@
 package com.jayptucker.heroesevolved.flare;
 
+import com.jayptucker.heroesevolved.reborn.Beat;
+import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.RebornTestSupport;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -31,6 +34,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** The new world's flare: nobody hears of it until a player finds the readings; then two and a half real weeks, for them and their team (docs/meridian.md). */
@@ -132,13 +136,14 @@ public final class FlareWatchGameTests {
         }
     }
 
-    /** In the story it goes no further than a day before the end until Chapter Two is made; then it runs on from there, however long the world was shut; and the console can always let it. */
+    /** In the story it goes no further than a day before the end, and from there only when the story does; with no story to hold it, it runs on from there, however long the world was shut; and the console can always let it. */
     @GameTest(template = "rewind_empty", batch = "flare.hold", timeoutTicks = 200)
-    public static void untilChapterTwoItStopsWithADayLeft(GameTestHelper h) {
+    public static void itStandsStillUntilTheStoryMoves(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         long[] now = {1_000_000_000_000L};
         long day = FlareGeometry.LAST_DAY;
         Finder a = new Finder(h, 1, "fw-hold");
+        Beat was = Reborn.beat(server);
         com.jayptucker.heroesevolved.town.FirstTownTestSupport town = new com.jayptucker.heroesevolved.town.FirstTownTestSupport(h);
         FlareWatch.clock = () -> now[0];
         try {
@@ -158,20 +163,42 @@ public final class FlareWatchGameTests {
             for (int i = 0; i < 3; i++) { watch.step(server); now[0] += 1000; }
             h.assertTrue(FlareWatch.stands(server), "Looked at, it still does");
 
-            // Chapter Two is in: saved while it stood, and opened again after a month.
+            // It is nearer with each thing they come through, and stands there again.
+            long hour = Duration.ofHours(1).toMillis();
+            float before = FlareGeometry.CLOSE;
+            for (var step : List.of(Map.entry(Beat.TAKEN, 18), Map.entry(Beat.COUNTED, 12), Map.entry(Beat.FOLLOWS, 6))) {
+                RebornTestSupport.beat(server, step.getKey());
+                watch.step(server);
+                h.assertTrue(FlareWatch.stands(server) && FlareWatch.remaining(server) == step.getValue() * hour, step.getKey() + ": " + FlareWatch.words(FlareWatch.remaining(server)));
+                float progress = FlareWatch.sky(server).progress();
+                h.assertTrue(progress > before && FlareGeometry.heat(progress) > FlareGeometry.heat(before) && FlareGeometry.front(progress) > FlareGeometry.front(before), "It fills more of the sky, and is hotter: " + progress);
+                h.assertTrue(FlareNews.stage(server) == FlareNews.Stage.LAST_DAY && !FlareNews.street(server)[0].contains("today"), "Nobody says it is today while it hangs there");
+                before = progress;
+                now[0] += Duration.ofDays(9).toMillis();
+                h.assertTrue(FlareWatch.remaining(server) == step.getValue() * hour, "A week away costs nobody anything");
+            }
+
+            // Put back and on again by the console, it hangs where the story has it.
+            for (var put : List.of(Map.entry(Beat.PLAN, 24), Map.entry(Beat.NIGHT, 24), Map.entry(Beat.KITE, 12), Map.entry(Beat.FOLLOWS, 6))) {
+                RebornTestSupport.beat(server, put.getKey());
+                FlareWatch.follow(server);
+                h.assertTrue(FlareWatch.stands(server) && FlareWatch.remaining(server) / hour == put.getValue(), put + ": " + FlareWatch.words(FlareWatch.remaining(server)));
+            }
+
+            // Saved while it stood, and opened again after a month.
             CompoundTag saved = watch.save(new CompoundTag(), server.registryAccess());
-            h.assertTrue(saved.getBoolean("held") && FlareWatch.load(saved, server.registryAccess()).save(new CompoundTag(), server.registryAccess()).equals(saved), "It is remembered: " + saved);
+            h.assertTrue(saved.getBoolean("held") && saved.getLong("at") == 6 * hour && FlareWatch.load(saved, server.registryAccess()).save(new CompoundTag(), server.registryAccess()).equals(saved), "It is remembered: " + saved);
             now[0] += Duration.ofDays(30).toMillis();
-            FlareWatch.CHAPTER_TWO_TO_COME = false;
-            h.assertTrue(!FlareWatch.stands(server) && FlareWatch.remaining(server) == FlareWatch.HOLD, "It still has its day: " + FlareWatch.words(FlareWatch.remaining(server)));
+            RebornTestSupport.off(server, true);
+            h.assertTrue(!FlareWatch.stands(server) && FlareWatch.remaining(server) == 6 * hour, "With no story to hold it, it still has that: " + FlareWatch.words(FlareWatch.remaining(server)));
             watch.step(server);
-            now[0] += day / 2;
+            now[0] += hour;
             watch.step(server);
-            h.assertTrue(FlareWatch.remaining(server) == FlareWatch.HOLD - day / 2, "and runs on from there: " + FlareWatch.words(FlareWatch.remaining(server)));
+            h.assertTrue(FlareWatch.remaining(server) == 5 * hour, "and runs on from there: " + FlareWatch.words(FlareWatch.remaining(server)));
             now[0] += day;
             h.assertTrue(FlareWatch.hit(server), "to the end");
 
-            FlareWatch.CHAPTER_TWO_TO_COME = true;
+            RebornTestSupport.off(server, false);
             FlareWatch.hitsIn(server, day);
             now[0] += day / 2;
             watch.step(server);
@@ -182,7 +209,8 @@ public final class FlareWatchGameTests {
             h.assertTrue(!FlareWatch.holds(server) && FlareWatch.hit(server), "Nor is it held in a world with no story");
             h.succeed();
         } finally {
-            FlareWatch.CHAPTER_TWO_TO_COME = true;
+            RebornTestSupport.off(server, false);
+            RebornTestSupport.beat(server, was);
             FlareWatch.clock = System::currentTimeMillis;
             FlareWatch.clear(server);
             town.close();

@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.guynorman;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -66,9 +65,9 @@ public final class GuyErrand {
     /** The door he is at or on his way to. */
     private int door;
     private Deque<Vec3> way = new ArrayDeque<>();
-    /** Where {@link #way} goes, and how long he has got nowhere on it. */
+    /** Where {@link #way} goes. */
     private @Nullable Vec3 to;
-    private int stuck, through;
+    private final GuyFeet feet;
     private @Nullable UUID angry;
     private int struck = -10_000, since = -10_000, forgets = -10_000;
     private @Nullable LivingEntity has;
@@ -80,6 +79,7 @@ public final class GuyErrand {
         this.f = f;
         this.calls = List.copyOf(calls);
         this.night = night;
+        feet = new GuyFeet(f);
         door = first;
     }
 
@@ -131,7 +131,7 @@ public final class GuyErrand {
         GuyAct next = GuyMoves.choose(f, p);
         if (next != null) { GuyMoves.begin(f, next, p); return; }
         double far = GuyGeometry.flat(p.position(), f.him.position());
-        if (far > 3.4) steps(p.position(), Math.min(GuyGeometry.WALKS[0], far - 3.4));
+        if (far > 3.4) feet.steps(p.position(), Math.min(GuyGeometry.WALKS[0], far - 3.4));
     }
 
     /** Somebody rings, and it isn't six yet. He is on his way, and whatever he can throw is there before him. */
@@ -157,27 +157,13 @@ public final class GuyErrand {
 
     /** One step of his way to {@code goal}; true once he is there. */
     private boolean goes(Vec3 goal, double step) {
-        if (to == null || to.distanceToSqr(goal) > 4) { to = goal; way = new ArrayDeque<>(night.way(f.him.position(), goal)); stuck = 0; }
+        if (to == null || to.distanceToSqr(goal) > 4) { to = goal; way = new ArrayDeque<>(night.way(f.him.position(), goal)); feet.stands(); }
         while (!way.isEmpty() && GuyGeometry.flat(way.peek(), f.him.position()) < (way.size() == 1 ? .2 : 1.2)) way.poll();
         if (way.isEmpty()) return true;
         Vec3 next = way.peek();
         f.turns(next, 9);
-        if (f.off(next) < 70) steps(next, Math.min(step, GuyGeometry.flat(next, f.him.position())));
+        if (f.off(next) < 70) feet.steps(next, Math.min(step, GuyGeometry.flat(next, f.him.position())));
         return false;
-    }
-    /** A step, past whatever stands in it: nothing in a street holds him up for long. */
-    private void steps(Vec3 next, double step) {
-        GuyEntity him = f.him;
-        Vec3 was = him.position(), by = GuyFight.flat(next.subtract(was), Vec3.ZERO).scale(step);
-        if (through > 0) {
-            through--;
-            Vec3 on = f.ground(was.add(by));
-            him.setPos(was.x + by.x, Math.abs(on.y - was.y) < 1.2 ? on.y : was.y, was.z + by.z);
-            return;
-        }
-        him.move(MoverType.SELF, by);
-        stuck = GuyGeometry.flat(him.position(), was) < step * .35 ? stuck + 1 : 0;
-        if (stuck > 8) { stuck = 0; through = 24; }
     }
 
     // ------------------------------------------------------------------

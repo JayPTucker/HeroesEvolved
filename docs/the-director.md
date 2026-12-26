@@ -5,8 +5,9 @@ hits it. This page is how a group stops it, or turns it afterwards if they were 
 you because you were slow.
 
 **With the story of [Volume Two](volume-two-chapter-one.md) you meet the Director sooner,** at the end of Chapter One: he is what stands between you and
-Noonday's door ([in the story](#in-the-story)). Turning the flare belongs to the chapter after it. Until that chapter is in, nobody there can tell you how, and the countdown waits at its
-last day.
+Noonday's door ([in the story](#in-the-story)). Turning the flare belongs to the chapter after it, "Truth and Consequences": Peter finds the plan on the back of Guynorman's drawing, sends you to the masts, and marks the nearest on
+a map. He and Claire are on the radio as each of them goes up, and [Guynorman comes for the third](guynorman.md#he-comes-for-the-light). After that all three lights lean over the hills
+and come down at Noonday. (The chapter's last night isn't built yet: until it is, the ring in Noonday's yard does nothing in the story, and the countdown stands still with a few hours left.)
 
 | Step | What you do | Who tells you |
 | --- | --- | --- |

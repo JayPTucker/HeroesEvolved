@@ -68,6 +68,16 @@ public final class FlareGeometry {
         return .1F + .9F * t * t;
     }
 
+    /**
+     * How light the new world's nights are, 0 to 1: on its last day it is wider than the world, and what goes past the edge of it stands round the whole
+     * horizon until morning. By 18 hours you can read by it at midnight; by six there is no night to speak of. Out of the sky once it has hit.
+     */
+    public static float night(float progress) {
+        return progress < CLOSE || progress >= 1 ? 0 : 1 - (float) Math.pow(1 - (progress - CLOSE) / (1 - CLOSE), 1.6);
+    }
+    /** What is left of the dark at its lightest: how bright the sky's own light is at midnight, of 1 at noon ({@code .2} on any other night). */
+    public static float midnight(float night) { return .2F + .64F * night; }
+
     // ---- the land under it (FlareLand, HeatFatigue) ----
     /** How many of the world's days after the hit the land takes to go as far as it will. */
     public static final float SWELTER_DAYS = 3;
@@ -105,6 +115,8 @@ public final class FlareGeometry {
      */
     public static final float KINDLE = .006F;
     public static float kindle(float heat, float swelter) { return KINDLE * heat * heat * (1 + swelter); }
+    /** How much of its fire there is while the story keeps it standing where it is ({@link FlareWatch#stands}): a group may live under it for weeks. No creature catches fire then. */
+    public static final float STANDS_FIRE = .125F;
 
     /** The chance each second a creature in the open by day catches fire (times the heat), and for how long, in ticks; the undead at the hit always burn. */
     public static final float MOB_FIRE = .15F;

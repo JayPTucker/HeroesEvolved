@@ -1,8 +1,8 @@
 # Guynorman's fight
 
 The fight itself is built: his body, everything he does, and what each power does about it. He is met for the first time on
-[the night he comes to town](volume-two-chapter-two.md#the-night-he-comes-to-town-as-built), where he can't be beaten. The story doesn't start the fight yet (the
-third mast and the tower come with the next parts of the chapter), so for now an admin does, with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
+[the night he comes to town](volume-two-chapter-two.md#the-night-he-comes-to-town-as-built), where he can't be beaten, and again [at the third
+mast](#he-comes-for-the-light). The story doesn't start the whole fight yet (the tower comes with a later part of the chapter), so for now an admin does, with **Start** on his row of the console's fights or `/heroesevolved guynorman start`. The moving sketches it was built from are
 `tools/effect-sketches/guynorman.html`.
 
 ## Who
@@ -23,7 +23,7 @@ third mast and the tower come with the next parts of the chapter), so for now an
 | 2. It heals bigger | The tower's stairs | 66 to 33% | 1 | The same, in less room, the freezing stairs, and the split that closes |
 | 3. It carries him | The balcony at the big mirror | 33% to the shard | 1.36 | Whatever blades he has left, faster, and the floor that stops |
 
-He is met twice before that: in town (he can't be beaten there) and for a minute at the third mast, where only his rule and one blade are shown.
+He is met twice before that: in town (he can't be beaten there) and for a minute at the third mast, where only his rule is shown.
 
 ## In town
 
@@ -34,6 +34,25 @@ He isn't there to fight. He is looking for Lily, and he asks at every door. What
   his mind.
 - He never goes below 70% of his health.
 - Whoever goes down is carried to Peter's shop. Nobody dies, and nobody loses anything.
+
+## He comes for the light
+
+The third of [the masts](the-director.md#the-masts) is turned, its green light goes up, and he is there. To him it is the string of a kite, and Lily is on the end of it. So he winds
+it in, hand over hand, and it lies in loops round his feet. He doesn't want to fight anybody. He wants everybody to stop pulling.
+
+**His bar is green, and it is his hold on the light.** He has to be made to let go **three times**, and only while his hands are full:
+
+| What | How |
+| --- | --- |
+| **Hit him** | 60 damage while he winds, scaled by the party's strength, and it is through his fingers |
+| **Pull it back** | Any power used at the mast's foot, within 6 blocks. What it cost you counts for a little more than half of that damage |
+| **Do nothing** | He winds in all of it in thirteen seconds, finds nobody there, sits down for a moment, and begins again |
+
+- Between two tries he has about eleven seconds for whoever is near him, with the arm and nothing else: the fist that comes down again and the long sweep. No blades, and no yard over your
+  head. This is where you learn what he does to a blow. **The fist he came with is still hanging there when it begins.** It is the first thing that comes down again.
+- He doesn't go below 70% of his health, and hitting him with nothing in his hands doesn't make him let go of anything.
+- Whoever goes down is dragged clear, and may go back in after a while. If everybody leaves he goes on winding. Come back, and he is at it still.
+- The third time it is gone he doesn't fight any more. He looks where it went.
 
 ## Moves
 

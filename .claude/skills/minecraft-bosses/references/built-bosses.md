@@ -1507,6 +1507,10 @@ Volume Two, Chapter Two's fight (`guynorman/`: `GuyFight` the parts and rules, `
 - **Testing:** `steps` in `GuyFightGameTests` moves the fight's own clock (`ahead`) and lets him do only what the test asks. A test's player doesn't die by themselves (`FakePlayer.die` does
   nothing): post the death with `CommonHooks.onLivingDeath`.
 - **Filming four players without four games** (`uitest/GuynormanFilm`): server players with no line to anywhere, moved by the script, and thrown by reading the speed a blow gave them.
+- **The same boss, out for something else, is a head on the same fight** (`GuyErrand` going from door to door, `GuyKite` winding in a mast's light): it only answers "what next", what a blow does to its own
+  count, and what becomes of whoever goes down. Everything he does with the arm, its answers and its drawing came with it. `GuyFight.visits` is all the fight knows: he can't be beaten then.
+- **Teach the trick where it can't kill anybody.** At the third mast he fights with nothing but the blow that lands twice, and says so out loud, before the night it counts.
+- **Judge how long he keeps a hold by both ways of breaking it.** A blow and a power at the mast's foot fill one count (`GuyKite.slips`), so a group with no fighter and a group with no power to spare both get him to let go.
 
 ## The lighthouse's keeper: reusable patterns (December 2026)
 

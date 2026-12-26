@@ -188,8 +188,8 @@ public final class AdminStory {
 
     /** Chapter One's last line, and the one from which the Director is beaten: he stands at Noonday's gate on the line before. */
     static final int LAST = 11, PAST_HIM = 10;
-    /** Chapter Two's last line that is a beat of the story, and the line of the masts, which isn't one yet. */
-    static final int TOLD = 19, MASTS = 20;
+    /** Chapter Two's last line that is all a beat of the story, and the line of the masts. */
+    static final int TOLD = 21, MASTS = 20;
     /** Which line of the story each of its beats is on. */
     static int number(Beat beat) {
         return switch (beat) {
@@ -213,7 +213,9 @@ public final class AdminStory {
             case PLAN, NIGHT -> 17;
             case TAKEN -> 18;
             case MORNING -> 19;
-            case COUNTED -> 20;
+            case COUNTED, MASTS -> 20;
+            case KITE -> 21;
+            case FOLLOWS -> 22;
         };
     }
 
@@ -236,7 +238,7 @@ public final class AdminStory {
         String director = NoonFight.now() != null ? NoonFight.status() : beaten ? "The Director is beaten." : "The Director hasn't been beaten.";
         now.merge("director", director, (a, b) -> a + " " + b);
         done.put("masts", turned || turning.masts.size() >= Masts.NEEDED);
-        now.put("masts", "Turned: " + Math.min(turning.masts.size(), Masts.NEEDED) + " of " + Masts.NEEDED + (turning.plan ? "." : ". Guynorman has no plan yet."));
+        now.put("masts", (now.containsKey("masts") ? now.get("masts") + " " : "") + "Turned: " + Math.min(turning.masts.size(), Masts.NEEDED) + " of " + Masts.NEEDED + (turning.plan ? "." : ". Nobody knows Guynorman's plan yet."));
         done.put("flare", turned);
         now.put("flare", FlareWatch.status(server) + (turned ? "" : " " + director));
     }
@@ -547,7 +549,7 @@ public final class AdminStory {
         event.setCanceled(true);
     }
 
-    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.SMOKE, Beat.CLAIRE, Beat.HOME, Beat.QUIET, Beat.DOWN, Beat.PLAN, Beat.TAKEN, Beat.MORNING, Beat.COUNTED};
+    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.SMOKE, Beat.CLAIRE, Beat.HOME, Beat.QUIET, Beat.DOWN, Beat.PLAN, Beat.TAKEN, Beat.MORNING, Beat.MASTS, Beat.KITE, Beat.FOLLOWS};
 
     private static void reborn(MinecraftServer server, int n, List<Change> out) {
         Beat to = STARTS[Math.min(n, STARTS.length) - 1], beat = Reborn.beat(server);
@@ -567,7 +569,7 @@ public final class AdminStory {
             out.add(new Change("The masts are listening again, and their coils are empty. (Forge Energy in one that wasn't turned stays in it.) Guynorman and Theresa have met nobody.", () -> { int beaten = turning.beaten; TurningCommands.reset(server); turning.beaten = beaten; turning.setDirty(); }));
         if (n < PAST_HIM && turning.beaten > 0) out.add(new Change("The Director hasn't been beaten: he bars Noonday's gate.", () -> { turning.beaten = 0; turning.setDirty(); }));
         if (n >= PAST_HIM && turning.beaten == 0) out.add(new Change("The Director is beaten. Nobody is given his Glass.", () -> { if (turning.beaten == 0) { turning.beaten = 1; turning.setDirty(); } }));
-        if (n >= MASTS && (!turning.plan || n == MASTS && begun)) out.add(new Change("Guynorman has read the papers and has his plan.", () -> TurningCommands.plan(server)));
+        if (n >= MASTS && (!turning.plan || n == MASTS && begun)) out.add(new Change("Guynorman's plan is known: the masts can be turned.", () -> TurningCommands.plan(server)));
         if (n > MASTS && turning.masts.size() < Masts.NEEDED) out.add(new Change("The nearest " + Masts.NEEDED + " masts are turned, wherever they are.", () -> TurningCommands.masts(server)));
     }
 }

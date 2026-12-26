@@ -322,6 +322,8 @@ public final class Reborn {
         if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
         if (beat.from(Beat.TAKEN)) out.append(" He came to town that night and knocked on every door in the street, until somebody rang him six o'clock. In the morning one of them wasn't there.");
         if (beat.from(Beat.MORNING)) out.append(" They found them under a lighthouse with no sea, and nine more people with them, off the board in the town hall.");
+        if (beat.from(Beat.KITE)) out.append(" They turned three of the Bureau's masts round to push at the sun.");
+        if (beat.from(Beat.FOLLOWS)) out.append(" Guynorman tried to wind the third one in like the string of a kite, until they made him let go. Now he is on his way to where the lights come down.");
         return out.toString();
     }
 
@@ -344,6 +346,7 @@ public final class Reborn {
         if (spot == Beat.Spot.LILY) return Tour.to();
         if (spot == Beat.Spot.CRASH) return CrashSite.crater(world);
         if (spot == Beat.Spot.LIGHT) return Undercroft.door(world);
+        if (spot == Beat.Spot.MAST) return SecondPage.mast(world);
         if (placed != plan) {
             PLACES.clear();
             placed = plan;
@@ -399,5 +402,5 @@ public final class Reborn {
     }
 
     @SubscribeEvent
-    public static void stopped(ServerStoppedEvent event) { TOLD.clear(); PLACES.clear(); placed = null; }
+    public static void stopped(ServerStoppedEvent event) { TOLD.clear(); PLACES.clear(); placed = null; SecondPage.forget(); }
 }

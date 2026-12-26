@@ -44,10 +44,12 @@ final class GuyMoves {
             if (f.part == 3 && ready(f, GuyAct.HAUL, 40) && Math.abs(at.y - him.y) < 3) return GuyAct.HAUL;
         }
         if (f.off(at) > 25) return null;
-        if (!f.gone(GuyBlade.LIFT) && ready(f, GuyAct.YARD, 560)) return GuyAct.YARD;
+        // (At the mast he wants his hand free: he only hits.)
+        boolean whole = f.kite == null;
+        if (whole && !f.gone(GuyBlade.LIFT) && ready(f, GuyAct.YARD, 560)) return GuyAct.YARD;
         if (f.part == 3 && time && ready(f, GuyAct.STILL, 340)) return GuyAct.STILL;
         if (f.part >= 2 && !f.gone(GuyBlade.COLD) && far < 10 && ready(f, GuyAct.COLD, 380)) return GuyAct.COLD;
-        if (!f.gone(GuyBlade.VOLT) && far > 2.5 && ready(f, GuyAct.RODS, 420)) return GuyAct.RODS;
+        if (whole && !f.gone(GuyBlade.VOLT) && far > 2.5 && ready(f, GuyAct.RODS, 420)) return GuyAct.RODS;
         if (far > 3 && far < 6.2 && ready(f, GuyAct.SWEEP, near > 1 ? 110 : 170)) return GuyAct.SWEEP;
         if (far > 7 && f.part == 3 && ready(f, GuyAct.HAUL, 60)) return GuyAct.HAUL;
         if (time && hanging == 2 && ready(f, GuyAct.CLOSE, 200) && f.level.random.nextInt(3) == 0) return GuyAct.CLOSE;
@@ -149,6 +151,7 @@ final class GuyMoves {
         GuyEntity g = f.him;
         int age = f.age(), w = f.windup;
         if (f.errand != null && f.errand.runs(act)) { f.errand.tick(act, age); return; }
+        if (f.kite != null && act == GuyAct.WINDS) { f.kite.tick(age); return; }
         if (f.lights == f.clock) lit(f, act.blade);
         if (age == (act == GuyAct.RODS ? when(f, GuyGeometry.ROD_FIRST) : w) && act != GuyAct.GROW) unlit(f);
         switch (act) {
@@ -221,6 +224,12 @@ final class GuyMoves {
 
     /** Whether it is a blow that has landed once, and will again when he closes his hand. */
     static boolean hangs(GuyFight f, GuyThing t) { return t.kind() == Kind.BLOW && t.seed() == 0 && t.again() == 0 && t.over() == 0 && t.lands() < f.time(); }
+
+    /** One that has landed already hangs at {@code at}. */
+    static void hang(GuyFight f, Vec3 at) {
+        GuyThing t = f.add(new GuyThing(Kind.BLOW, 0, at, f.him.getYRot(), f.time() - GuyAct.SLAM.lands, f.time() - 1, 0, 0, 0, List.of()));
+        put(f, GuyPiece.Of.FIST, t.id(), 0, GuyGeometry.BLADE_HEALTH, at.add(0, 2.4, 0));
+    }
 
     static void things(GuyFight f) {
         long now = f.time();

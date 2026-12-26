@@ -38,7 +38,7 @@ The masts push the flare back a little. The two of them are worn out for two day
 | 5. Downstairs | The destroyed lab, blood on the floor, the empty dish where the shard was, and his plan for the flare on the wall. Peter reads it out: the two of you could put a shield round the whole Earth. | Decided. What else is down there: new |
 | 6. The night he comes to town | Guynorman comes up the street, knocking on doors, asking if Lily's in. It's the first time you see what he is. You can't beat him here, only keep people alive until the town clock strikes six. Then he stops, and goes home for supper. When it's quiet, somebody is missing: the Endborn used the noise to take Sunborn. | New |
 | 7. The lighthouse with no sea | You go and get Sunborn back, free nine people from pods, and come home with the lens. | **Built** |
-| 8. Three masts | Turn them, as built. At the third, Guynorman comes for the light: a short fight that shows you his trick before it counts. | Masts: built. Him: new |
+| 8. Three masts | Turn them, as built. At the third, Guynorman comes for the light: a short fight that shows you his trick before it counts. | [Built](#the-third-mast-as-built) |
 | 9. The last night | Two halves at once, at Noonday. The shield goes up, and it can't hold. | The split, the shield and its failing: decided. The details: new |
 | 10. Supper | Guynorman is unconscious in Peter's barn, and Peter starts on a cure. Aurora and Sunborn can hardly stand. Then Peter, alone, with a page from the lab. | The cure and the two worn-out days: decided. The page: new |
 
@@ -101,6 +101,14 @@ They're old relay stations that the Bureau built to listen to the sun. Turned ro
 | The shield | Back to 18 hours, held there until Chapter Three | A third of the sky again |
 
 Each step is hotter by day than the one before. The heat, fires and dying grass are built already and follow the clock by themselves.
+
+**Built** (`flare/FlareWatch.hold`): the first four rows. It moves once nobody is watching a scene any more, everybody who knows of it is told in one line, and then it stands still
+again for as long as they like. Small additions, still changeable:
+
+- **Its nights.** On its last day it is wider than the world, so what goes past the edge of it stands round the whole horizon as sheets of gold, from dusk to dawn, and puts out the stars. That is
+  the light they read by (`flare/FlareGeometry.night`). Monsters still come out: it is light to see by, not to them.
+- **While it stands still, next to nothing burns.** Fires start an eighth as often and no animal catches fire, because a group may live under it for weeks. You still heat up in the open.
+- **The towns notice that it has stopped,** on the radio and in the street, instead of saying "it's today" for a month.
 
 ## The last night
 
@@ -587,3 +595,35 @@ Each line is its own piece of work, and the user sees it before it goes in.
 10. A full playthrough with four people.
 
 **Music from the user:** the lighthouse keeper's fight and Guynorman's fight.
+
+## The third mast, as built
+
+**The page.** Everybody is home, and Peter has had his reading glasses on ever since. On the back of Guynorman's drawing there is a second page, which he took for a shopping list: eggs, candles,
+three masts. Anything that listens can shout, if you turn it round. He sends them, marks the nearest mast on a map, and asks to be told how many that is now. He and Claire are on the radio
+for the first and the second; Claire is on his roof.
+
+**The first film, "Come down, love."** (`reborn/ThirdMast`, `client/reborn/KiteFilm`, thirty-four seconds.) It is told by one line of light and by who is thought to be on the end of it.
+
+1. The third light goes up, and everybody's face goes up after it. Claire can see all three of them from the roof.
+2. Up the mast, past their heads. Something plucks at the light. It does it again, and then it is a pull. "...Why's that one shaking?"
+3. A hand against the sky, as big as a door. It closes round the light very carefully.
+4. Past all of them, at who it is: Guynorman, winding it in, hand over hand. "There you are." From down among the loops of it round his feet: "There you are."
+5. **From the other end of it.** The lens is up where she would be, and is wound in, pull by pull, down to a face that has waited months for it. "Come down, love, your tea's going cold."
+6. His palm, with a hand's length of light in it. It goes out. He turns the hand over, and looks up where it came from.
+7. From where they stand. He sees that there are people there, and it is his own voice: "Don't stand there!" Behind his shoulder the arm goes up by itself. He sees it, and gets hold of
+   nothing. "It comes down again. It always comes down again." It comes down.
+
+**The fight** is [on his own page](guynorman.md#he-comes-for-the-light).
+
+**The second film, "You're over there."** (Twenty-seven seconds.)
+
+1. It goes up through his fingers.
+2. From over the mast: the light stands up straight, and then bends away over the hills.
+3. His face while he finds where it comes down. "...Oh." He looks at her scarf, on his wrist. "You're over there."
+4. He goes off under it, on foot. Peter, on the radio: "All three of them. They're holding. You've done it. ...Is he still there?" Claire asks where it goes.
+5. All three of them, from high up, coming down in one place, and one very small man walking to it. "...Noonday."
+
+From then on the three lights lean to Noonday in everybody's sky, whoever looks.
+
+**Mine, and easy to change:** the light as a kite string; the shopping list; Claire on the roof; the second film (the plan only has him come for the light, not where he goes); and the lines that
+aren't his two from the plan.

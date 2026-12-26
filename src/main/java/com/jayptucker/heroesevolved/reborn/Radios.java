@@ -56,6 +56,9 @@ public final class Radios {
             Speech.voice(p, name(), Neighbour.VOICE, Component.literal(line), false);
         }
     }
+    /** Peter's voice over it, and Claire's. */
+    static Component peter() { return Component.translatable("reborn.heroesevolved.radio_peter").withStyle(Role.PETER_OLD.color); }
+    static Component claire() { return Component.translatable("reborn.heroesevolved.radio_claire").withStyle(Role.CLAIRE_FALLEN.color); }
     public static Component name() { return Component.translatable("reborn.heroesevolved.radio_name").withStyle(Role.GUYNORMAN.color); }
 
     static void crackle(ServerPlayer p) { p.playNotifySound(ModSounds.REBORN_RADIO.get(), SoundSource.VOICE, .7F, 1); }

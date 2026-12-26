@@ -129,7 +129,7 @@ public final class Underneath {
         String line = SAYS.poll();
         for (ServerPlayer p : hear) {
             Radios.crackle(p);
-            Speech.voice(p, Component.translatable("reborn.heroesevolved.radio_peter").withStyle(Role.PETER_OLD.color), PETER, Component.literal(line), false);
+            Speech.voice(p, Radios.peter(), PETER, Component.literal(line), false);
         }
         then = world.getGameTime() + Speech.ticks(line) + (SAYS.isEmpty() ? 20 : 6);
     }

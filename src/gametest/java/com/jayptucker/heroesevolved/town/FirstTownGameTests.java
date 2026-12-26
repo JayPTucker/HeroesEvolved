@@ -200,11 +200,12 @@ public final class FirstTownGameTests {
         TownGameTests.structures(world, true);
         try {
             FirstTown.forget(world);
-            // Other tests of a full run have been in this world too: ground they made is passed over, as the game itself does (FirstTown.ready).
+            // Other tests of a full run have been in this world too: ground they made is passed over, as the game itself does (FirstTown.ready). The story's tests
+            // alone make five towns of it (FirstTownTestSupport), and in some orders every one of them has been before this.
             Set<ChunkPos> spoilt = new java.util.HashSet<>();
             FirstTown.Found f;
             do f = FirstTown.Search.of(world, Set.copyOf(spoilt)).run(() -> false);
-            while (f != null && !FirstTown.chosen(world, f) && spoilt.add(f.chunk()) && spoilt.size() < 6);
+            while (f != null && !FirstTown.chosen(world, f) && spoilt.add(f.chunk()) && spoilt.size() < 16);
             h.assertTrue(f != null && FirstTown.plan(world) == f.plan(), "It is chosen, on ground nobody has made: passed over " + spoilt);
             // Asked for once the land they come down on was being made, it stood a server still for 36 seconds, and everyone was timed out.
             h.assertTrue(Noonday.known(), "The story's Noonday is found with it, before any land is made");

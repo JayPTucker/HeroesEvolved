@@ -101,7 +101,9 @@ final class NoonArt {
      * world it is brought in along its bearing and drawn as wide as it would have looked. Faint once the flare is gone.
      */
     private static void mast(Canvas c, BlockPos foot) {
-        if (c.solid()) return;
+        if (c.solid() || KiteArt.has(c, foot)) return;
+        Vec3 meets = TurningClient.meet();
+        if (meets != null && TurningClient.stage() == null) { KiteArt.arc(c, foot, meets, 1, (FlareClient.scarred() ? 1 : .3F) * (1 - .45F * c.daylight) * (c.soft() ? .55F : .5F)); return; }
         Vec3 at = Vec3.atBottomCenterOf(foot).add(0, 33, 0), from = at.subtract(c.camera());
         double far = Math.hypot(from.x, from.z), most = Minecraft.getInstance().gameRenderer.getRenderDistance() * 2.2;
         float near = 1;

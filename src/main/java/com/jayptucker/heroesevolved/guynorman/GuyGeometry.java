@@ -106,6 +106,15 @@ public final class GuyGeometry {
     public static final double TOWN = 64;
     public static final float TOWN_FLOOR = .7F;
 
+    // ---- the third mast
+    /** How far from where he winds the light in he can be fought. */
+    public static final double YARD = 24;
+    /** When he has it in his hand; when he would have all of it; and how long he forgets it for, after either. */
+    public static final int TAKES = 14, WINDS = 260, FORGETS_IT = 220;
+    /** How often he has to be made to let go, what it takes each time, and what every point of stamina used at the mast's foot takes off that. */
+    public static final int GRIPS = 3;
+    public static final float GRIP = 60, PULLS_BACK = .6F;
+
     /** How far {@code at} is from {@code from} over the ground. */
     public static double flat(Vec3 at, Vec3 from) { return Math.hypot(at.x - from.x, at.z - from.z); }
 

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 /** What this client knows of the turned masts and of Noonday's dome (network/TurningPayload), for {@code NoonArt} and the sky. */
 public final class TurningClient {
     private static List<BlockPos> masts = List.of();
+    private static BlockPos meet = BlockPos.ZERO;
     private static int stage;
     private static OutpostStructure.@Nullable Site site;
     /** The world's tick this stage began. */
@@ -30,6 +32,7 @@ public final class TurningClient {
         var level = Minecraft.getInstance().level;
         long now = level == null ? 0 : level.getGameTime();
         masts = p.masts();
+        meet = p.meet();
         if (p.stage() == TurningPayload.QUIET) {
             if (stage != TurningPayload.QUIET && !open) fell = now;
             stage = TurningPayload.QUIET;
@@ -45,9 +48,11 @@ public final class TurningClient {
         fell = -1;
     }
     /** Forgets it (leaving a world). */
-    public static void clear() { masts = List.of(); stage = 0; site = null; open = false; fell = -1; field = light = shownField = shownLight = 0; }
+    public static void clear() { masts = List.of(); meet = BlockPos.ZERO; stage = 0; site = null; open = false; fell = -1; field = light = shownField = shownLight = 0; }
 
     public static List<BlockPos> masts() { return masts; }
+    /** Where their lights come down, or null while each of them only stands over its mast. */
+    public static @Nullable Vec3 meet() { return meet.equals(BlockPos.ZERO) ? null : Vec3.atCenterOf(meet); }
     public static OutpostStructure.@Nullable Site site() { return site; }
     /** What is happening there, or null. */
     public static NoonFight.@Nullable Stage stage() { return stage == TurningPayload.QUIET ? null : NoonFight.Stage.values()[Math.clamp(stage - 1, 0, NoonFight.Stage.values().length - 1)]; }
