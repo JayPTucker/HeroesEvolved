@@ -34,14 +34,22 @@ public final class LoadedGround {
      * under the full suite forced chunks can take seconds of wall-clock time.
      */
     public static boolean ticking(ServerLevel level, BlockPos... at) {
+        return until(level, () -> Arrays.stream(at).allMatch(level::isPositionEntityTicking));
+    }
+
+    /**
+     * The same until {@code done}. A chunk that {@code getChunk} has just handed over is all there but for its creatures and pictures: they are only found
+     * once the chunk source has got to letting them in, which it does with work of its own that is still waiting then ({@code ChunkHolder.scheduleFullChunkPromotion}).
+     * A test that loads land and looks for what stands or hangs on it in the same tick finds nothing, whenever that land was among the last to be made.
+     */
+    public static boolean until(ServerLevel level, BooleanSupplier done) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        BooleanSupplier all = () -> Arrays.stream(at).allMatch(level::isPositionEntityTicking);
         level.getServer().managedBlock(() -> {
-            if (all.getAsBoolean() || System.nanoTime() >= deadline) return true;
+            if (done.getAsBoolean() || System.nanoTime() >= deadline) return true;
             level.getChunkSource().pollTask();
             return false;
         });
-        return all.getAsBoolean();
+        return done.getAsBoolean();
     }
 
     /**
