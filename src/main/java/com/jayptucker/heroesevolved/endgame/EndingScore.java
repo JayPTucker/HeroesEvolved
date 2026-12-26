@@ -17,18 +17,25 @@ import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
  * <p>Nothing in the recording may move without these moving with it.</p>
  */
 public final class EndingScore {
-    /** Seconds into the recording: his last hit (what comes before it is how it would have ended), what Peter and Claire say to him, his last words, his last line. */
-    public static final double LAST_HIT = UndoneGeometry.LEAD / 20.0, TALK = 55.9, WORDS = 102.65, STRIKE = 126.65;
+    /**
+     * How long the parts are that were put into the recording after the rest was written ({@code PUT_IN} in how_it_ends.py): the tries inside stopped time, what
+     * Peter and the one who stabbed him say to each other, Claire's last line to him, and his not healing and going up. Everything after one of them is written
+     * as it was without it, and this much later.
+     */
+    private static final double TRIES = 25, PARTING = 16.5, HERS = 6.7, RISING = 9.1, ALL = TRIES + PARTING + HERS + RISING;
+    /** Seconds into the recording: his last hit (what comes before it is how it would have ended), what Peter and Claire say to him, his last words, and the end of them, as he breaks. */
+    public static final double LAST_HIT = UndoneGeometry.LEAD / 20.0, TALK = TRIES + PARTING + 55.9,
+            WORDS = TRIES + PARTING + HERS + 102.65, STRIKE = TRIES + PARTING + HERS + 126.65;
     /** Peter goes in after her and the island begins to go; adrift in space; what plays while the new world loads. */
-    public static final double LEAP = 166.25, ADRIFT = 211.1, LOADING = ADRIFT + DriftGeometry.LENGTH / 20.0;
+    public static final double LEAP = ALL + 166.25, ADRIFT = ALL + 211.1, LOADING = ADRIFT + DriftGeometry.LENGTH / 20.0;
     /** They strike the new world; the volume's title; the Endborn king, and his order (nothing sounds after it). */
-    public static final double LANDED = 239.45, TITLE = LANDED + NewWorldGeometry.AFTER / 20.0, THRONE = 272.25, ORDERED = 285.75, END = 286.4;
+    public static final double LANDED = ALL + 239.45, TITLE = LANDED + NewWorldGeometry.AFTER / 20.0, THRONE = ALL + 272.25, ORDERED = ALL + 285.75, END = ALL + 286.4;
 
     /** The great downbeats, in order: the music is in step by each of these, and one that is jumped to is begun on, not faded into. */
-    public static final double[] BLOWS = {16.1, 32.96, 38.23, 42.02, STRIKE, 130.85, 134.65, 153.94, 163.83, LEAP, LANDED, THRONE, ORDERED};
+    public static final double[] BLOWS = {16.1, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE + 2.8, STRIKE + 17, ALL + 153.94, ALL + 163.83, LEAP, LANDED, THRONE, ORDERED};
 
     /** Four bars that go round for as long as the new world takes to load: the same place in the bar at both ends of them. */
-    public static final double WAIT_FROM = 213.88, WAIT_TO = 230.2;
+    public static final double WAIT_FROM = ALL + 213.88, WAIT_TO = ALL + 230.2;
     /** Two bars that go round while an End with more in it than most is eaten. */
     public static final double ISLAND_FROM = LEAP + 3 * 4.036, ISLAND_TO = LEAP + 5 * 4.036;
     /** How far off the end of the island may be before it is worth crossing over to be in step with it, in seconds. */
@@ -43,7 +50,7 @@ public final class EndingScore {
      * {@code left}: how many ticks of the island there are still to go, or below 0 while nobody knows.
      */
     public static double death(LastCutPayload cut, float t, float left) {
-        if (t < LastCutGeometry.TEND_AT) return LAST_HIT + t / 20.0;
+        if (t < LastCutGeometry.TEND_AT + cut.tend()) return LAST_HIT + t / 20.0;
         // From here on each part is counted back from what it leads to, so that is what falls on its beat.
         if (t < cut.over()) return TALK - (cut.over() - t) / 20.0;
         if (t < cut.words()) return WORDS - (cut.words() - t) / 20.0;
@@ -110,7 +117,9 @@ public final class EndingScore {
         if (off > NEAR) return Step.CROSS;
         // A little out: that is only ever heard at a blow, so it is put right under what comes before one.
         double until = untilBlow(wanted);
-        return off > .3 && until > 1 && until < 3.5 ? Step.CROSS : Step.ON;
+        // (Late enough that a server a tenth behind is still within .3 s on the blow, whenever it began to be behind. And no finer than that: with this many bodies
+        // in the scene the server's clock wanders by a quarter of a second by itself, and the same music twice, that far apart, is worse than being that far out.)
+        return off > .3 && until > 1 && until < 2.6 ? Step.CROSS : Step.ON;
     }
 
     /** The blow at or just before {@code at}, no longer ago than {@code within} seconds, or NaN. */

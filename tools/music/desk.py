@@ -5,7 +5,7 @@
 
 PLAYED is {name: function}, each giving {bus: (frames, 2)} (several may play into one bus); DESK is {bus: (loudness of its loudest ten seconds in LUFS, low cut,
 high shelf corner and dB, hall, far, width)}. `silent` is where there is no music at all, [(from, to, seconds it takes to go)]: what was ringing
-when a silence begins never comes back after it. `fixed` pins every gain ({bus: dB, "master": dB, "after": dB}), for a score whose sound is
+when a silence begins never comes back after it. `wordless` is where the man is not heard, not even an echo of him: [(from, to)]. `fixed` pins every gain ({bus: dB, "master": dB, "after": dB}), for a score whose sound is
 settled and must stay as it was heard whatever else is written round it.
 """
 import os
@@ -28,8 +28,9 @@ _put = P.put
 
 
 class Score:
-    def __init__(self, name, length, played, desk, silent=(), give_way=None, fixed=None, lufs=-17.5):
+    def __init__(self, name, length, played, desk, silent=(), give_way=None, fixed=None, lufs=-17.5, wordless=()):
         self.name, self.length, self.played, self.desk = name, length, played, desk
+        self.wordless = list(wordless)
         self.silent, self.give_way, self.fixed, self.lufs = list(silent), give_way or GIVE_WAY, fixed, lufs
         self.frames = int(length * RATE)
         self.parts = os.path.join(sky.ROOT, "build", "music-parts", name)
@@ -112,6 +113,10 @@ class Score:
         if name == "voice":                                                    # his chest goes with him, whatever he is set to
             x = x + self.apart(P.highpass(self.load("voice_low"), 120), voice.beneath)
         x = x * gain
+        if name.startswith("voice_") or name == "voice":
+            t = np.arange(len(x)) / RATE
+            for a, b in self.wordless:                                         # gone a second before, as a breath goes
+                x = x * np.interp(t, [a - 1, a, b, b + .2], [1, 0, 0, 1])[:, None]
         if name in self.give_way:
             x = x * P.db(-self.give_way[name] * self.calling())[:, None]
         if name in ("piano_lead", "piano_hands", "drums"):

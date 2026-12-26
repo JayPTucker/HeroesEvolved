@@ -152,17 +152,34 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                 // runs all through him by the time he kneels, leaks through his last words (his face still his own for them), and
                 // hole pulls him in, until it swallows him.
                 if(cut<LastCutGeometry.CRACK||t>=EndGeometry.SWALLOWED)return;
-                int frame=t<0?Math.min(1,(int)(LastCutGeometry.cracked(cut)*2)):rupture(t);
-                ResourceLocation cracks=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
-                getParentModel().renderToBuffer(poses,buffers.getBuffer(RenderType.eyes(cracks)),15728880,OverlayTexture.NO_OVERLAY,-1);
+                int frame=t<0?Math.min(1,(int)(LastCutGeometry.cracked(cut)*2)):1+EndGeometry.splits(t);
+                getParentModel().renderToBuffer(poses,buffers.getBuffer(RenderType.eyes(rupture(frame))),15728880,OverlayTexture.NO_OVERLAY,-1);
+                float glow=t<0?0:glow(t,com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing());
+                if(glow<=.01F)return;
+                // Violet, and white with the last of it.
+                float white=Mth.clamp((t-EndGeometry.IMPLODES)/(EndGeometry.HOLE_OPEN-EndGeometry.IMPLODES),0,1);
+                getParentModel().renderToBuffer(poses,buffers.getBuffer(RenderType.eyes(LIGHT)),15728880,OverlayTexture.NO_OVERLAY,
+                        net.minecraft.util.FastColor.ARGB32.colorFromFloat(1,glow*Mth.lerp(white,.62F,1),glow*Mth.lerp(white,.3F,.94F),glow));
             }
         });
     }
 
-    /** How wide his cracks stand once his words are over: wider as he draws it all in, all light as it goes, less of it left in him after, and all of it again for the hole. */
-    private static int rupture(float t){
-        if(t<GripGeometry.GATHER+10)return 1;
-        return t>=EndGeometry.WAVE-4&&t<EndGeometry.WAVE+14||t>=EndGeometry.HOLE_OPEN-7?3:2;
+    private static final ResourceLocation LIGHT=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_light.png");
+    /** How far he has split (tools/generate-rupture.py): 0 and 1 as he cracks, and one more for every one of {@link EndGeometry#SPLITS}. */
+    private static ResourceLocation rupture(int frame){
+        return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
+    }
+
+    /**
+     * How much of the light in him shows through all of him, 0 to 1: more of it from the first split on, coming and going with his breath, over him in
+     * one go at every split (less of a flash with reduced flashing), and nothing but it as he goes into the middle of himself.
+     */
+    private static float glow(float a,boolean comfort){
+        float in=Mth.clamp((a-EndGeometry.IMPLODES+2)/14F,0,1),up=Mth.clamp((a-GripGeometry.RISE_FROM)/90F,0,1);
+        float base=(.05F+.012F*EndGeometry.splits(a)+.13F*up)*(1+.4F*Mth.sin(a*.19F)),since=EndGeometry.sinceSplit(a);
+        if(a<EndGeometry.SPLITS[0])base*=.5F;
+        float flash=since<0||since>12?0:(comfort?.18F:.42F)*(1-since/12)*(1-since/12);
+        return Math.max(Math.min(1,base+flash),in*in);
     }
 
     /**
@@ -244,6 +261,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         }
         away = elsewhere(entity, partial);
         if (away) return;
+        // (Gone into the middle of himself: he is the hole now, however long the server still has a body in it. He stood there whole again for it.)
+        if (entity.inheritance() && EndClientState.view().stage() >= EndBattle.VICTORY && EndClientState.age(partial) >= EndGeometry.HOLE_OPEN) return;
         // (Before the fight he has only one thing of these to do: taking the charge out of their suits, endgame/FreeEnergy.)
         boolean reveal = entity.inheritance() && EndClientState.view().stage() == EndBattle.CHANGE;
         // (And anywhere, getting out of a trap: story/sylar/Unbound. With nothing of ours to play it answers null.)
@@ -251,12 +270,20 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         float[] death = sword == null ? death(entity, partial) : null;
         dying = death != null;
         if (dying) sword = death;
+        // Into the middle of himself.
+        float size = dying ? com.jayptucker.heroesevolved.endgame.GripGeometry.size(EndClientState.age(partial)) : 1;
+        if (size < 1) {
+            pose.pushPose();
+            pose.translate(0, 1.1, 0);
+            pose.scale(size, size, size);
+            pose.translate(0, -1.1, 0);
+        }
         float kneel = sword != null ? sword[ActorMotion.DROP] * 16 / KNEE_DROP : kneel(entity, entity.tickCount + partial);
-        if (kneel <= 0) { super.render(entity, yaw, partial, pose, buffers, light); return; }
         pose.pushPose();
-        pose.translate(0, -KNEE_DROP / 16F * kneel * entity.getScale(), 0);
+        if (kneel > 0) pose.translate(0, -KNEE_DROP / 16F * kneel * entity.getScale(), 0);
         super.render(entity, yaw, partial, pose, buffers, light);
         pose.popPose();
+        if (size < 1) pose.popPose();
     }
 
     /** His body through what Peter and Claire bring him and on up into his hole, on the film's clocks; null for one of the poses here. */
@@ -268,7 +295,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         // How it would have ended first, and how it goes the second time (endgame/UndoneGeometry).
         float[] undone = com.jayptucker.heroesevolved.client.hole.UndoneFilm.sylar(partial);
         if (undone != null) return undone;
-        return com.jayptucker.heroesevolved.story.actor.RuptureMotion.frame(film.company().cast(), LastCutClient.beats(t), a, t - film.over(), LastCutClient.faceUp(partial));
+        return com.jayptucker.heroesevolved.story.actor.RuptureMotion.frame(film.company().cast(), LastCutClient.beats(t), a, t - film.over(), LastCutClient.faceUp(partial), film.parting() > 0 ? t - film.parts() : 0);
     }
 
     /** Ticks since his last hit landed on the last cut's own clock, from the victory's, {@code age}'s fraction its partial tick. */

@@ -8,9 +8,12 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
+import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -493,8 +496,13 @@ public final class LastCut {
     /** How long the others see to the one the burst threw, in the middle of the cut: 0 with nobody else here. */
     int tend() { return runs.isEmpty() ? 0 : LastCutGeometry.TEND; }
 
+    /** How long whoever ran him through from behind is still here for, after that ({@link PartingGeometry}): 0 without the ending that is undone. */
+    int parting() { return undone == null ? 0 : PartingGeometry.TICKS; }
+    /** How long the cut's own clock stands still for the two of them. */
+    int held() { return tend() + parting(); }
+
     /** From his last hit until his last words are over: the cut, what they say to him, his last words. */
-    int before() { return LastCutGeometry.CUT_TICKS + tend() + talk() + EndGeometry.WORDS_TICKS; }
+    int before() { return LastCutGeometry.CUT_TICKS + held() + talk() + EndGeometry.WORDS_TICKS; }
 
     /** How long the ending that is undone lasts, before this film's clock starts: 0 without it. */
     int lead() { return undone == null ? 0 : UndoneGeometry.LEAD; }
@@ -547,8 +555,8 @@ public final class LastCut {
 
     /** One tick of it, {@code t} ticks after his last hit. */
     void tick(int t) {
-        // The cut's own beats, from when the others see to them on (the same as t with nobody else here).
-        int c = LastCutGeometry.cut(t, tend());
+        // The cut's own beats, from when the others see to them on (the same as t with nobody else here and nobody to part from).
+        int c = LastCutGeometry.cut(t, held()), into = t - LastCutGeometry.TEND_AT - tend();
         // Down out of the air onto his feet as he arrives, then held there, facing his killer; caught as he starts at them
         // again, and lifted, if Peter came.
         sylar.setPos(undone != null && t < LastCutGeometry.BLAST ? ground : t < LastCutGeometry.DOWN ? LastCutGeometry.arriving(ground, t) : GripGeometry.caught(cast(), ground, facing, c));
@@ -557,7 +565,13 @@ public final class LastCut {
         if (undone != null && t < 0) undone.tick(t);
         // (The two of them look at the one he threw until everyone has looked round at them, then back at him.)
         if (reckoning != null && t < 0) reckoning.cut(0, ground);
-        else if (reckoning != null) reckoning.cut(c, land == null ? ground : ground.lerp(land, LastCutGeometry.minding(t, tend())));
+        else if (reckoning != null) {
+            Vec3 look = land == null ? ground : ground.lerp(land, LastCutGeometry.minding(t, tend()));
+            // (And at whoever came back, for as long as they are here.)
+            if (undone != null) look = look.lerp(PartingGeometry.stands(ground, undone.behind(), facing, to(), t + UndoneGeometry.LEAD, into), PartingGeometry.minded(into));
+            if (into > 0 && into < parting()) reckoning.parting(into, look); else reckoning.cut(c, look);
+        }
+        if (undone != null) undone.parting(into);
         for (ServerPlayer p : SCENE.values()) if (p.level() == level && !p.isSpectator()) {
             down(p);
             if (p != stabber) p.fallDistance = 0;
@@ -628,7 +642,7 @@ public final class LastCut {
             EndBattle.place(stabber, level, land, LastCutGeometry.yaw(facing.reverse()), 4);
         if (t > LastCutGeometry.STOPPED + 2) keep();
         for (LastCutGeometry.Run run : runs) tend(run, t);
-        int rises = LastCutGeometry.rises(tend());
+        int rises = LastCutGeometry.rises(tend(), parting());
         // (Shown a moment longer than each lasts, so a slow game never drops them flat between the two.)
         if (t == rises) ArmPosePayload.show(stabber, ArmPose.END_RISE, LastCutGeometry.RISEN + 4);
         if (t == rises + LastCutGeometry.RISEN) ArmPosePayload.show(stabber, ArmPose.END_WOUNDED, held(t));
@@ -639,21 +653,19 @@ public final class LastCut {
     /** Down on his knee, cracked through (with Peter's hand on him, he never gets that far). */
     private void knelt() { sylar.inheritancePose(sylar.phase(), cast().peter() ? SylarEntity.Pose.SEIZED : SylarEntity.Pose.KNEEL, false, false); }
 
-    /** The hole opens: he is up under it, however little of the way there was shown (the console's skip, the film switched off). */
+    /** The hole opens: he is where it is, however little of the way there was shown (the console's skip, the film switched off). */
     void open() { sylar.setPos(GripGeometry.opens(cast(), ground, core)); }
 
     private ReckoningGeometry.Cast cast() { return reckoning == null ? ReckoningGeometry.Cast.NONE : reckoning.cast; }
 
     /**
-     * One tick once his last words are over, {@code a} ticks on the victory's clock, until the hole opens ({@link GripGeometry}):
-     * his last line (whoever drives this says it), all he has drawn in, the wave that breaks Peter's hold and throws him and
-     * Claire down, and his way up into the sky. With neither of them here it is the same wave, with nobody to throw.
+     * One tick once his last words are over, {@code a} ticks on the victory's clock, until the hole opens ({@link EndGeometry#WAVE} on): it
+     * goes in him, and then out of him, and throws Peter and Claire down; what he has to say about it; and it takes him up, wave after wave, until he
+     * goes into the middle of himself. With neither of them here it is the same, with nobody to throw.
      */
     void after(int a) {
         sylar.setPos(GripGeometry.rising(cast(), ground, core, a));
         sylar.setDeltaMovement(Vec3.ZERO);
-        // He gets up off his knee, cracked through and shining.
-        if (a == 0 && !cast().peter()) sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.NONE, false, false);
         Vec3 at = sylar.position().add(0, 1.2, 0);
         if (a == GripGeometry.GATHER) {
             sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.GATHER, false, false);
@@ -664,26 +676,55 @@ public final class LastCut {
             level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1 + k, .5F + .9F * k);
             CameraShakePayload.sendAround(level, at, 40, .05F + .12F * k, 7);
         }
+        // Every time he splits further.
+        for (int i = 0; i < EndGeometry.SPLITS.length; i++) if (a == EndGeometry.SPLITS[i]) {
+            float worse = i / (EndGeometry.SPLITS.length - 1F);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 2.5F + 2 * worse, .55F - .15F * worse);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.6F + 2 * worse, .6F - .15F * worse);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.HOSTILE, 1.6F + worse, .5F);
+            if (a != EndGeometry.WAVE) CameraShakePayload.sendAround(level, at, 60, .16F + .1F * worse, 7);
+        }
         if (a == EndGeometry.WAVE) {
-            sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.RISING, false, false);
+            sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.CRACKING, false, false);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 5, .55F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4, .6F);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2, .4F);
             CameraShakePayload.sendAround(level, at, 90, .75F, 16);
-            HeroesEvolved.LOGGER.info("Sylar's wave");
+            HeroesEvolved.LOGGER.info("It gets away from Sylar");
             // What he said has been read: nothing over the bottom of the picture for what happens on the ground.
             hush();
         }
+        if (a == EndGeometry.WAVE + GripGeometry.DROPPED) level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.PLAYER_BIG_FALL, SoundSource.HOSTILE, 1.4F, .7F);
+        for (int step : new int[]{15, 25}) if (a == EndGeometry.WAVE + step) level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.GRAVEL_STEP, SoundSource.HOSTILE, 1.2F, .6F);
+        if (a == EndGeometry.PANICS) says("endgame.heroesevolved.hole.healing", true);
+        if (a == EndGeometry.HAUNTS) says("endgame.heroesevolved.hole.haunt", false);
         // The front reaches whoever is still on their feet out there: an arm up against it.
-        if (a > EndGeometry.WAVE) for (ServerPlayer p : SCENE.values()) {
+        for (int wave : EndGeometry.WAVES) if (a > wave) for (ServerPlayer p : SCENE.values()) {
             if (p == stabber || p.level() != level || p.isSpectator() || runs.stream().anyMatch(run -> run.who() == p.getId() && LastCutGeometry.kneels(run.slot()))) continue;
-            if (a == EndGeometry.WAVE + Math.max(1, (int) GripGeometry.reaches(p.position().subtract(ground).horizontalDistance()))) ArmPosePayload.show(p, ArmPose.END_FLINCH, 20);
+            if (a == wave + Math.max(1, (int) GripGeometry.reaches(p.position().distanceTo(sylar.position())))) ArmPosePayload.show(p, ArmPose.END_FLINCH, 20);
         }
         if (a == GripGeometry.RISE_FROM) {
+            sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.RISING, false, false);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 3, .4F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3, .5F);
         }
+        for (int i = 1; i < EndGeometry.WAVES.length; i++) if (a == EndGeometry.WAVES[i]) {
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 5, .5F + .08F * i);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3, .5F + .06F * i);
+            CameraShakePayload.sendAround(level, at, 120, .38F + .1F * i, 12);
+        }
+        if (a == EndGeometry.IMPLODES) {
+            // All of it turns round.
+            level.playSound(null, core.x, core.y, core.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 6, 1.4F);
+            level.playSound(null, core.x, core.y, core.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 5, .3F);
+            CameraShakePayload.sendAround(level, core, 120, .3F, EndGeometry.HOLE_OPEN - EndGeometry.IMPLODES);
+            HeroesEvolved.LOGGER.info("Sylar goes into the middle of himself");
+        }
         if (reckoning != null) reckoning.after(a);
+    }
+
+    /** What he says, once his last words are over. */
+    private void says(String key, boolean shout) {
+        for (ServerPlayer p : SCENE.values()) Speech.say(p, sylar, SylarVoice.NAME, SylarVoice.VOICE, Component.translatable(key), shout, EndGeometry.ARENA_RADIUS * 2);
     }
 
     /** Whose run it is, while they are still here to make it. */
@@ -766,7 +807,7 @@ public final class LastCut {
         if (stabber.level() == level && stabber.isAlive()) {
             stabber.fallDistance = 0;
             // (Until they get up, however far a slow game is behind.)
-            ArmPosePayload.show(stabber, ArmPose.END_THROWN, LastCutGeometry.rises(tend()) - LastCutGeometry.BLAST + 4);
+            ArmPosePayload.show(stabber, ArmPose.END_THROWN, LastCutGeometry.rises(tend(), parting()) - LastCutGeometry.BLAST + 4);
         }
         for (ServerPlayer p : SCENE.values())
             if (p != stabber && p.level() == level && p.distanceToSqr(at) < 48 * 48) ArmPosePayload.show(p, ArmPose.END_FLINCH, 20);
@@ -829,7 +870,7 @@ public final class LastCut {
             u.holds(!burst);
             if (burst) BladeWounds.burst(u, true);
             // What they were in the middle of.
-            int t = (int) (level.getGameTime() - start), rises = LastCutGeometry.rises(tend());
+            int t = (int) (level.getGameTime() - start), rises = LastCutGeometry.rises(tend(), parting());
             if (t >= LastCutGeometry.BLINK_IN && t < LastCutGeometry.BLAST) ArmPosePayload.show(u, ArmPose.END_STAB, LastCutGeometry.BLAST - t + 2);
             else if (t >= LastCutGeometry.BLAST && t < rises) ArmPosePayload.show(u, ArmPose.END_THROWN, rises - t + 4);
             else if (t >= rises) ArmPosePayload.show(u, ArmPose.END_WOUNDED, held(t));

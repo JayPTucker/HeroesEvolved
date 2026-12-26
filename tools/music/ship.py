@@ -15,9 +15,11 @@ import players as P  # noqa: E402,F401  (first: it puts build/audio-tools on the
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 
+import how_it_ends as before  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(HERE))
 MADE, OUT = os.path.join(ROOT, "build", "music-preview"), os.path.join(ROOT, "src", "main", "resources", "assets", "heroesevolved", "sounds", "music")
-FALLING, LEAD, SILENT = 126.65 + 104.4, 1.0, 286.4                             # where the landing goes on, how early it begins, and the king's order is over
+FALLING, LEAD, SILENT = before.FALLING, 1.0, before.late(286.4)                # where the landing goes on, how early it begins, and the king's order is over
 QUALITY = .45                                                                  # libsndfile's: 0 is best
 
 

@@ -99,7 +99,7 @@ public class CutStills {
         PoseStack st = new PoseStack(); st.translate(at.x, at.y, at.z);
         if (pose != null) {
             float[] w = LastCutMotion.whole(pose, age, mirrored);
-            new com.jayptucker.heroesevolved.render.FightingStylePoseRenderer.Turn(bodyYaw, w[2], w[0], w[1], w[3], 0, 0).apply(st);
+            new com.jayptucker.heroesevolved.render.FightingStylePoseRenderer.Turn(bodyYaw, w[2], w[0], w[1], w[3], 0, 0, 0).apply(st);
             CutPoses.limbs(m, pose, age, age, m.rightArm, m.leftArm, -1);
             BodyPose bent = Gestures.body(pose, age); BodyMotion.bend(m, mirrored ? bent.mirrored() : bent);
             if (pose == ArmPose.END_STAB && age + LastCutGeometry.BLINK_IN >= LastCutGeometry.THRUST - 2) {
@@ -188,14 +188,17 @@ public class CutStills {
                     body(at, yaw(F.reverse()), yaw(F.reverse()), 0, pose, age, 0, true, false); shots.add(done("a " + s));
                 }
             }
-        } else if (mode.equals("actor")) {   // actor <pose> <age,age,...>  an actor's pose; or HIM (Peter there) or HIM_ALONE, at ticks on the victory's clock (under 0: the cut's own, less 1000)
+        } else if (mode.equals("actor")) {   // actor <pose> <age,age,...>  an actor's pose; or HIM (Peter there) or HIM_ALONE, at ticks on the victory's clock (under 0: the cut's own, less 1000); or HIM_DOWN, at ticks into the parting (over its length: the cut's own clock from him cracking)
             W = 300; H = 260; cols = 6;
             for (String s : a[4].split(",")) {
                 float age = Float.parseFloat(s); Vec3 at = S; float[] f; float up = 0;
                 Vec3 core = new Vec3(0, 18, 0);
-                if (a[3].startsWith("HIM")) {
+                if (a[3].equals("HIM_DOWN")) {
+                    int over = PartingGeometry.TICKS; float c = age <= over ? LastCutGeometry.TEND_AT : LastCutGeometry.CRACK + age - over;
+                    f = RuptureMotion.frame(Cast.BOTH, c, -1, 0, 0, age); at = age <= over ? S : GripGeometry.caught(Cast.BOTH, S, F, c);
+                } else if (a[3].startsWith("HIM")) {
                     Cast cast = a[3].equals("HIM") ? Cast.BOTH : Cast.CLAIRE; boolean cut = age < 0; float c = age + 1000;
-                    f = RuptureMotion.frame(cast, cut ? c : 0, cut ? -1 : age, cut ? c - LastCutGeometry.CUT_TICKS : 0, cut && c > LastCutGeometry.CUT_TICKS + 40 ? 1 : 0);
+                    f = RuptureMotion.frame(cast, cut ? c : 0, cut ? -1 : age, cut ? c - LastCutGeometry.CUT_TICKS : 0, cut && c > LastCutGeometry.CUT_TICKS + 40 ? 1 : 0, 0);
                     at = cut ? c < LastCutGeometry.CUT_TICKS ? GripGeometry.caught(cast, S, F, c) : GripGeometry.hung(cast, S, c - LastCutGeometry.CUT_TICKS) : age < EndGeometry.HOLE_OPEN ? GripGeometry.rising(cast, S, core, age) : GripGeometry.pulled(GripGeometry.opens(cast, S, core), core, age);
                 } else {
                     var pose = StoryActorEntity.Pose.valueOf(a[3]); f = ActorMotion.frame(pose, age);
@@ -218,7 +221,7 @@ public class CutStills {
             for (int i = 0; i < friends; i++) { Vec3 from = LastCutGeometry.gathered(i + 1, S, F, TO); runs.add(LastCutGeometry.run(i, i, from, LastCutGeometry.beside(i, land, F, TO), F, TO)); }
             for (var r : runs) System.out.println(r);
             int tend = friends > 0 ? LastCutGeometry.TEND : 0;
-            for (String s : a[5].split(",")) shots.add(frame(Float.parseFloat(s), front, down, land, runs, tend, cast));
+            for (String s : a[5].split(",")) shots.add(frame(Float.parseFloat(s), front, down, land, runs, tend, PARTING, cast));
         }
         int rows = (shots.size() + cols - 1) / cols; BufferedImage sheet = new BufferedImage(cols * W, rows * H, BufferedImage.TYPE_INT_RGB); var g = sheet.createGraphics();
         for (int i = 0; i < shots.size(); i++) g.drawImage(shots.get(i), i % cols * W, i / cols * H, null);
@@ -231,12 +234,17 @@ public class CutStills {
         g.setColor(java.awt.Color.YELLOW); g.drawString(label, 6, 14); g.setColor(java.awt.Color.DARK_GRAY); g.drawRect(0, 0, W - 1, H - 1); return im;
     }
 
-    static BufferedImage frame(float t, Vec3 front, Vec3 down, Vec3 land, List<LastCutGeometry.Run> runs, int tend, Cast cast) {
+    /** How long whoever came back is there for after the others have seen to the one it threw (endgame/PartingGeometry). */
+    static final int PARTING = Boolean.getBoolean("parting") ? PartingGeometry.TICKS : 0;
+
+    static BufferedImage frame(float t, Vec3 front, Vec3 down, Vec3 land, List<LastCutGeometry.Run> runs, int tend, int parting, Cast cast) {
+        float p = parting > 0 ? t - LastCutGeometry.TEND_AT - tend : -1;
+        Vec3 later = PartingGeometry.stands(S, F.reverse(), F, TO, t + UndoneGeometry.LEAD, p);
         Vec3 body = LastCutGeometry.thrown(front, down, land, t), side = TO.reverse();
-        begin(BurstLens.shot(new BurstLens.Stage(S, F, side, down, land, cast, tend), body, t));
-        float c = LastCutGeometry.cut(t, tend), turnAt = LastCutGeometry.TEND_AT + LastCutGeometry.TURN;
+        begin(BurstLens.shot(new BurstLens.Stage(S, F, side, down, land, cast, tend, parting, later), body, t));
+        float c = LastCutGeometry.cut(t, tend + parting), turnAt = LastCutGeometry.TEND_AT + LastCutGeometry.TURN;
         // him
-        float[] f = RuptureMotion.frame(cast, c, -1, c - LastCutGeometry.CUT_TICKS, 0);
+        float[] f = RuptureMotion.frame(cast, c, -1, c - LastCutGeometry.CUT_TICKS, 0, p);
         if (f != null) actor(GripGeometry.caught(cast, S, F, c), yaw(F), yaw(F), 0, f, 0x202030);
         else body(S, yaw(F), yaw(F), 0, c >= LastCutGeometry.KNELT ? ArmPose.END_WOUNDED : null, 0, 0x202030, false, false);
         Vec3 mid = null; int n = 0;
@@ -245,10 +253,17 @@ public class CutStills {
             Vec3 at = ReckoningGeometry.coming(cast, who, S, F, TO, c); mid = mid == null ? at : mid.lerp(at, .5);
             float y = toward(at, S.lerp(land, LastCutGeometry.minding(t, tend)));
             float since = c - GripGeometry.SEIZE + GripGeometry.WINDUP;
-            if (who == Who.PETER && since >= 0) actor(at, y, y, -3, ActorMotion.frame(StoryActorEntity.Pose.SEIZE, since), 0x3060C0);
+            if (p > PartingGeometry.ASKS - 3 && p < PartingGeometry.LAUGHS && who == PartingGeometry.asks(cast)) { y = toward(at, later); actor(at, y, y, 0, ActorMotion.frame(StoryActorEntity.Pose.AGHAST, p - PartingGeometry.ASKS + 3), 0x3060C0); }
+            else if (who == Who.PETER && since >= 0) actor(at, y, y, -3, ActorMotion.frame(StoryActorEntity.Pose.SEIZE, since), 0x3060C0);
             else body(at, y, y, 0, null, 0, who == Who.CLAIRE ? 0xE8C040 : 0x3060C0, false, false);
         }
         Vec3 beyond = mid == null ? S : mid;
+        // whoever came back
+        if (parting > 0 && t > LastCutGeometry.BLAST && PartingGeometry.there(p) > .05) {
+            Vec3 asker = cast == Cast.NONE ? land : ReckoningGeometry.watch(cast, PartingGeometry.asks(cast), S, F, TO);
+            float y = Mth.rotLerp(PartingGeometry.regards(p), toward(later, land), toward(later, asker));
+            body(later, y, y, 4, p > 0 ? ArmPose.END_PARTING : null, Math.max(0, p), 0x906030, false, false);
+        }
         for (var r : runs) {
             Vec3 at = LastCutGeometry.running(r, land, F, TO, t), next = LastCutGeometry.running(r, land, F, TO, t + .5F); boolean kneels = LastCutGeometry.kneels(r.slot());
             float to = toward(at, land), by = to, look = to, pitch = kneels ? 24 : 32; ArmPose pose; float age;
@@ -258,13 +273,13 @@ public class CutStills {
             else if (t < LastCutGeometry.TEND_AT + LastCutGeometry.RAISE) { pose = ArmPose.END_TEND; age = t - r.arrive(); }
             else { pose = ArmPose.END_STEADY; age = t - LastCutGeometry.TEND_AT - LastCutGeometry.RAISE; }
             float k = Mth.clamp((t - LastCutGeometry.looks(r.slot())) / 10, 0, 1);
-            if (k > 0) { float want = toward(at, t < LastCutGeometry.looksBack(r.slot() + 1, tend) ? beyond : S), off = Mth.wrapDegrees(want - to), turned = kneels ? off - Mth.clamp(off, -50, 50) : off * .75F; by = to + turned * k; look = to + off * k; pitch = Mth.lerp(k, pitch, 2); }
+            if (k > 0) { float want = toward(at, t < LastCutGeometry.looksBack(r.slot() + 1, tend + parting) ? beyond : S), off = Mth.wrapDegrees(want - to), turned = kneels ? off - Mth.clamp(off, -50, 50) : off * .75F; by = to + turned * k; look = to + off * k; pitch = Mth.lerp(k, pitch, 2); }
             body(at, by, look, pitch, pose, age, new int[]{0xC04040, 0x40A050, 0xA050C0, 0x50A0A0, 0xB08040, 0x808080}[r.slot() % 6], false, false);
         }
         // them
-        int rises = LastCutGeometry.rises(tend); float ahead = yaw(F.reverse()), look = ahead, k = Mth.clamp((t - turnAt) / 12, 0, 1);
+        int rises = LastCutGeometry.rises(tend, parting); float ahead = yaw(F.reverse()), look = ahead, k = Mth.clamp((t - turnAt) / 12, 0, 1);
         if (!runs.isEmpty()) { Vec3 fr = LastCutGeometry.running(runs.get(0), land, F, TO, t); float f0 = Mth.clamp((t - runs.get(0).arrive() - 6) / 10, 0, 1);
-            look = ahead + Mth.clamp(Mth.wrapDegrees(toward(land, fr) - ahead), -14, 14) * f0 * (1 - k) + Mth.clamp(Mth.wrapDegrees(toward(land, t < LastCutGeometry.looksBack(0, tend) ? beyond : S) - ahead), -50, 50) * k; }
+            look = ahead + Mth.clamp(Mth.wrapDegrees(toward(land, fr) - ahead), -14, 14) * f0 * (1 - k) + Mth.clamp(Mth.wrapDegrees(toward(land, t < LastCutGeometry.looksBack(0, tend + parting) ? beyond : S) - ahead), -50, 50) * k; }
         ArmPose pose = t < LastCutGeometry.BLAST ? ArmPose.END_STAB : t < rises ? ArmPose.END_THROWN : t < rises + LastCutGeometry.RISEN ? ArmPose.END_RISE : ArmPose.END_WOUNDED;
         float age = t < LastCutGeometry.BLAST ? t - LastCutGeometry.BLINK_IN : t < rises ? LastCutGeometry.burst(t) : t - rises;
         body(body, ahead, look, 0, pose, age, 0, true, t >= LastCutGeometry.BLAST && F.cross(new Vec3(0, 1, 0)).dot(TO) < 0);
