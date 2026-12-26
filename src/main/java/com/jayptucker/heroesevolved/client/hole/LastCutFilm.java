@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.GripGeometry;
 import com.jayptucker.heroesevolved.endgame.HaltGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.PartingGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
@@ -195,7 +196,10 @@ public final class LastCutFilm {
 
     /** How high over his feet his face is at {@code t}: down on his knee, or upright (held up, or on his way up). */
     private static double face(LastCutPayload cut, float t) {
-        return cut.company().cast().peter() ? 1.48 : Mth.lerp(Mth.clamp((t - cut.after() - 6) / 18, 0, 1), 1.2, 1.5);
+        // (On his knees and a hand for the parting; bent over what it took from under him.)
+        float p = t - cut.parts(), a = t - cut.after();
+        if (cut.parting() > 0 && p > 8 && p < cut.parting() + 2) return 1.0;
+        return cut.company().cast().peter() ? 1.48 : Mth.lerp(Mth.clamp((a - EndGeometry.WAVE) / 14, 0, 1), 1.2, 1.5);
     }
 
     /** How far up (degrees, negative) from eyes at {@code eye} his face is at {@code t}. */
@@ -206,18 +210,22 @@ public final class LastCutFilm {
 
     /**
      * Peter's and Claire's faces on him from the moment he cracks, wherever he is (their bodies are the server's, turned to
-     * him); and, thrown by his wave, where the shared numbers have them, their feet to him.
+     * him); and, thrown and shoved by what goes out of him, where the shared numbers have them, their feet to him.
      */
     private static void company(LastCutPayload cut, float t) {
         Cast cast = cut.company().cast();
         float x = t - cut.after() - GripGeometry.THROWN;
-        if (cast == Cast.NONE || cut.cut(t) < CRACK || t >= cut.after() + GripGeometry.RUN_FROM) return;
+        if (cast == Cast.NONE || cut.cut(t) < CRACK || t >= cut.after() + GripGeometry.CAUGHT) return;
         for (Who who : new Who[]{Who.PETER, Who.CLAIRE}) {
             Entity e = LastCutClient.company(who);
             if (e == null) continue;
             if (x >= 0) {
                 Vec3 from = com.jayptucker.heroesevolved.endgame.Reckoning.rest(e.level(), ReckoningGeometry.mark(cast, who, cut.ground(), cut.facing(), cut.company().to())), land = cut.company().lands(who);
-                put(e, GripGeometry.blown(from, land, x), GripGeometry.blown(from, land, x + 1));
+                float a = t - cut.after();
+                Vec3 core = LastCutClient.hole(), hold = cut.company().hold();
+                if (a < GripGeometry.RISE_FROM) put(e, GripGeometry.blown(from, land, x), GripGeometry.blown(from, land, x + 1));
+                else put(e, com.jayptucker.heroesevolved.endgame.Reckoning.rest(e.level(), GripGeometry.buffeted(cast, who, land, hold, core, a)),
+                        com.jayptucker.heroesevolved.endgame.Reckoning.rest(e.level(), GripGeometry.buffeted(cast, who, land, hold, core, a + 1)));
                 still(e);
             }
             Vec3 at = e.position();
@@ -251,11 +259,13 @@ public final class LastCutFilm {
      */
     private static void tend(LastCutPayload cut, float t) {
         if (t >= cut.inrush()) return;
-        if (cut.cut(t) >= CRACK) others(cut, t);
+        float p = cut.parting() == 0 ? -1 : t - cut.parts();
+        if (p > 0 || cut.cut(t) >= CRACK) others(cut, t);
         if (cut.stabber() < 0 || t < RUN - 1) return;
         Vec3 f = cut.facing(), to = lensSide(cut).reverse(), land = cut.land();
         float from = TEND_AT + TURN;
-        Vec3 beyond = beyond(cut), him = him(cut, t);
+        // (With whoever came back still here, they are what there is to look at; and he is, once he laughs.)
+        Vec3 beyond = p > 0 && p < cut.parting() ? PartingFilm.minds(cut, p, beyond(cut)) : beyond(cut), him = him(cut, t);
         boolean moving = t <= TEND_AT + cut.tend();
         Vec3 face = null;
         for (Run run : cut.runs()) {
@@ -274,8 +284,8 @@ public final class LastCutFilm {
             else {
                 // On them; then round to the two standing off beyond, one after another.
                 boolean kneels = kneels(run.slot());
-                float at = toward(c.at, land, f), look = t < looks(run.slot()) ? at : toward(c.at, t < looksBack(run.slot() + 1, cut.tend()) ? beyond : him, f), off = Mth.wrapDegrees(look - at);
-                boolean his = t >= looksBack(run.slot() + 1, cut.tend());
+                float at = toward(c.at, land, f), look = t < looks(run.slot()) ? at : toward(c.at, t < looksBack(run.slot() + 1, cut.held()) ? beyond : him, f), off = Mth.wrapDegrees(look - at);
+                boolean his = t >= looksBack(run.slot() + 1, cut.held()) || p > 0;
                 // (A glance is the neck's; for as long as he is watched the shoulders come round too, or the head looks put on wrong.)
                 float neck = his ? WATCHES : NECK, round = kneels ? off - Mth.clamp(off, -neck, neck) : off * .75F;
                 turn(e, c, at + round, look, look == at ? kneels ? 24 : 32 : his ? eyes(cut, e, kneels, t) : 2, .25F);
@@ -286,29 +296,31 @@ public final class LastCutFilm {
         Entity flung = LastCutClient.stabber();
         if (flung == null || t < STOPPED) return;
         float ahead = yaw(f.reverse());
-        boolean alone = cut.tend() == 0, his = t >= looksBack(0, cut.tend());
+        boolean alone = cut.tend() == 0 && p <= 0, his = t >= looksBack(0, cut.held());
         Carried c = CARRIED.computeIfAbsent(flung.getId(), id -> new Carried(land, ahead));
         float look = his ? toward(land, him, f) : alone ? ahead : t >= from ? toward(land, beyond, f) : face == null ? ahead : toward(land, face, f);
         // (Only a little way round to whoever is by them: their face stays the lens's too.)
         float far = t >= from ? NECK : 14;
-        turn(flung, c, ahead, ahead + Mth.clamp(Mth.wrapDegrees(look - ahead), -far, far), his ? eyes(cut, flung, true, t) : alone || t >= from ? 0 : 4, .2F);
+        turn(flung, c, ahead, ahead + Mth.clamp(Mth.wrapDegrees(look - ahead), -far, far), his || p > PartingGeometry.LAUGHS ? eyes(cut, flung, true, t) : alone || t >= from ? 0 : 4, .2F);
     }
 
     /** Anyone here who neither lies where the burst threw them nor ran to them stands turned to him, all of them. */
     private static void others(LastCutPayload cut, float t) {
         for (Entity e : LastCutClient.players()) {
             if (e.getId() == cut.stabber() || cut.runs().stream().anyMatch(run -> run.who() == e.getId())) continue;
-            float yaw = toward(e.position(), him(cut, t), cut.facing().reverse());
+            float p = cut.parting() == 0 ? -1 : t - cut.parts();
+            float yaw = toward(e.position(), p > 0 && p < cut.parting() ? PartingFilm.minds(cut, p, beyond(cut)) : him(cut, t), cut.facing().reverse());
             turn(e, CARRIED.computeIfAbsent(e.getId(), id -> new Carried(e.position(), e.getYRot())), yaw, yaw, eyes(cut, e, false, t), .3F);
         }
     }
 
     /**
      * How far up their eyes are lifted to him ({@code low}: from one knee, or from the ground): all the way as he goes up
-     * into the sky; and the chin driven down as his wave goes over them.
+     * into the sky; and the chin driven down as each wave goes over them.
      */
     private static float eyes(LastCutPayload cut, Entity e, boolean low, float t) {
-        float up = up(cut, e.position().add(0, low ? 1.05 : 1.52, 0), t), x = t - cut.wave() - GripGeometry.reaches(e.position().subtract(cut.ground()).horizontalDistance());
+        float up = up(cut, e.position().add(0, low ? 1.05 : 1.52, 0), t), reaches = (float) GripGeometry.reaches(e.position().distanceTo(him(cut, t))), x = -1;
+        for (int wave : EndGeometry.WAVES) if (t - cut.after() - wave - reaches > 0) x = t - cut.after() - wave - reaches;
         return x <= 0 || x >= 18 ? up : up + 46 * (float) Math.pow(Math.sin(Math.PI * Math.sqrt(x / 18)), 2);
     }
 
@@ -429,7 +441,7 @@ public final class LastCutFilm {
         }
         // (Where they really are, once their own game has set them down.)
         Vec3 wounded = stabberAt(cut, partial);
-        if (t < cut.over()) return BurstLens.shot(new BurstLens.Stage(s, f, side, cut.down(), cut.land(), cast, cut.tend()),
+        if (t < cut.over()) return BurstLens.shot(new BurstLens.Stage(s, f, side, cut.down(), cut.land(), cast, cut.tend(), cut.parting(), cut.parting() == 0 ? s : PartingFilm.stands(cut, t + cut.lead())),
                 t < STOPPED ? thrown(p, cut.down(), cut.land(), t) : wounded, t);
         if (t < cut.words()) return facing(cut, t - cut.over(), partial);
         // Over his other shoulder and round his other side, unless that is where Peter and Claire stand.
@@ -455,15 +467,8 @@ public final class LastCutFilm {
             return look(s.add(f.scale(2.2 - .7 * k)).add(side.scale(.9)).add(0, 1.2 + .5 * up, 0), s.add(0, 1.15 + .87 * up, 0));
         }
         Vec3 hole = LastCutClient.hole();
-        if (t < cut.open() - 3) return last(cut, t - cut.after(), other, partial);
-        if (t < cut.inrush()) {
-            // Wide and low: the hole tears open over him and pulls him up into it, the lens following him up.
-            Vec3 him = t < cut.taken() ? him(cut, t).add(0, 1.2, 0) : hole;
-            float k = ease((t - cut.open()) / 40);
-            float back = ease((t - cut.open() + 3) / 38);
-            Vec3 from = s.add(f.scale(9 + 7 * back)).add(side.scale(5 + 4 * back)).add(0, 2.5, 0);
-            return look(from, him.lerp(hole, .3 + .7 * k));
-        }
+        // What gets away from him, him in the air, and the hole he makes; and the face of whoever sees it.
+        if (t < cut.inrush() + (cast == Cast.BOTH ? ReckoningGeometry.LIFT + 4 : 0)) return last(cut, t - cut.after(), other, partial);
         // The inrush: Peter and Claire first, then this client's own fight against it.
         if (t < cut.players()) return windy(pair(cut, t - cut.inrush(), partial), partial);
         Vec3 me = mc.player.getPosition(partial);
@@ -523,50 +528,113 @@ public final class LastCutFilm {
     private static double held(Cast cast) { return cast.peter() ? 1 : 0; }
 
     /**
-     * His last line and what comes of it, {@code a} ticks after his last words ({@link GripGeometry}): low and close on him as
-     * he says it; from behind the two of them as it all draws in to him, and the lens goes back with them as the wave throws
-     * them down before it; from under him, on their faces as he goes up; and up at him from the ground among them. (With
-     * neither here, from before the one he cracked on.)
+     * What comes of him, {@code a} ticks after his last words ({@link EndGeometry}, {@link GripGeometry}), a shot for each thing there is to see: it
+     * goes in him, close; from behind the two of them as it all draws in to him, and the lens goes back with them as it throws them down; their
+     * faces; his hands, and his face over them; whoever he looks to; what he says to them; up off the ground, over the heads of everyone he is
+     * leaving; close under him with it all coming out of him; the faces it is coming at; far and low, for him going into the middle of
+     * himself and the hole he makes; and Claire, with her hands to her mouth, until it has her out of the picture. (With neither of them here, the one he
+     * cracked on, wherever it is a face that is wanted.)
      */
     private static TempestCamera.Shot last(LastCutPayload cut, float a, double other, float partial) {
         Cast cast = cut.company().cast();
         Vec3 s = cut.ground(), f = cut.facing(), side = lensSide(cut), him = him(cut, cut.after() + a);
         int wave = EndGeometry.WAVE;
-        if (a < GripGeometry.GATHER + 4) {
-            double up = held(cast), stood = cast.peter() ? 1 : Mth.clamp((a - 6) / 18, 0, 1);
-            return look(s.add(f.scale(1.7)).add(side.scale(cast.peter() ? 1.5 : 2.6 * other)).add(0, .5 + .45 * up, 0), him.add(0, .95 + .45 * stood, 0));
+        if (a < GripGeometry.GATHER + 6) {
+            double up = held(cast), stood = cast.peter() ? 1 : 0;
+            float k = ease(a / (GripGeometry.GATHER + 6));
+            return look(s.add(f.scale(1.85 - .25 * k)).add(side.scale(cast.peter() ? 1.5 : 2.6 * other)).add(0, .5 + .45 * up, 0), him.add(0, .95 + .45 * stood, 0));
         }
         // Out through the middle of where the two of them are thrown.
+        Vec3 one = cast == Cast.NONE ? stabberAt(cut, partial) : at(cut, cast.peter() ? Who.PETER : Who.CLAIRE, partial);
         Vec3 out = cast == Cast.NONE ? f : LastCutGeometry.facing(s, cast == Cast.BOTH
                 ? s.add(LastCutGeometry.facing(s, cut.company().peterLands(), f)).add(LastCutGeometry.facing(s, cut.company().claireLands(), f)) : cut.company().lands(cast.peter() ? Who.PETER : Who.CLAIRE), f);
         Vec3 off = out.cross(UP).normalize();
         if (off.dot(f) < 0) off = off.reverse();
         double by = cast == Cast.BOTH ? 0 : 1.5;
-        if (a < wave + 22) {
-            float draws = ease((a - GripGeometry.GATHER - 4) / (wave - GripGeometry.GATHER - 4)), back = Mth.clamp((a - wave) / 16, 0, 1);
+        if (a < wave + 21) {
+            float draws = ease((a - GripGeometry.GATHER - 6) / (wave - GripGeometry.GATHER - 6)), back = Mth.clamp((a - wave) / 16, 0, 1);
             back = 1 - (1 - back) * (1 - back) * (1 - back);
             double far = Mth.lerp(back, 5.6 - .7 * draws, 10.4);
             return look(s.add(out.scale(far)).add(off.scale(by)).add(0, Mth.lerp(back, 2.35, .6), 0), him.add(0, Mth.lerp(back, .75, 1.0), 0));
         }
-        if (a < wave + 42) {
-            // Down on their backs, up on their elbows: their eyes going up with him.
-            float k = ease((a - wave - 22) / 20);
+        // To whoever he looks to: Peter, or Claire with only her here, or the one he cracked on.
+        Vec3 n = LastCutGeometry.facing(s, one, f), across = before(n, cast == Cast.NONE ? side : f);
+        if (a < EndGeometry.SPLITS[2] - 3) {
+            // Down on their backs, up on their elbows, with their eyes on him.
+            float k = ease((a - wave - 21) / 18);
             if (cast != Cast.NONE) {
                 Vec3 at = s.add(out.scale(2.5 + .6 * k)).add(0, 1.05 - .15 * k, 0);
                 Vec3 on = cast == Cast.BOTH ? cut.company().peterLands().lerp(cut.company().claireLands(), .5) : cut.company().lands(cast.peter() ? Who.PETER : Who.CLAIRE);
                 return look(at.add(off.scale(by * .5)), on.add(0, .35, 0));
             }
-            Vec3 body = stabberAt(cut, partial);
-            return look(body.subtract(f.scale(2.6 - .3 * k)).add(side.scale(1.2)).add(0, 1.1, 0), body.add(0, .85, 0));
+            return look(one.subtract(f.scale(2.6 - .3 * k)).add(side.scale(1.2)).add(0, 1.1, 0), one.add(0, .85, 0));
         }
-        // Up from the ground after him, never quite as fast as he goes, until his hands are over his head.
-        float k = ease((a - wave - 42) / (EndGeometry.HOLE_OPEN - wave - 45));
-        double low = Math.max(.5, him.y - s.y - 1.1 - 1.1 * k);
-        return look(s.add(out.scale(3.9 - .3 * k)).add(off.scale(.9)).add(0, low, 0), him.add(0, 1.05 + .45 * k, 0));
+        if (a < EndGeometry.SPLITS[3] - 2) {
+            // Him: it goes in him again, and his hands come up between him and the lens, and his face over them.
+            float k = ease((a - EndGeometry.SPLITS[2] + 3) / (EndGeometry.SPLITS[3] - EndGeometry.SPLITS[2]));
+            return over(s.add(f.scale(2.5 - .85 * k)).add(side.scale(.95 - .3 * k)).add(0, 1.12 + .06 * k, 0), s.add(0, 1.38 + .04 * k, 0));
+        }
+        if (a < EndGeometry.HAUNTS - 17) {
+            // His leg goes from under him: from low, all of him.
+            float k = ease((a - EndGeometry.SPLITS[3] + 2) / 24);
+            return look(s.add(f.scale(3.0 - .2 * k)).add(side.scale(1.7)).add(0, .45, 0), s.add(0, .95 - .1 * k, 0));
+        }
+        if (a < EndGeometry.HAUNTS - 1) {
+            // The one he is looking for.
+            float k = (a - EndGeometry.HAUNTS + 17) / 16;
+            return look(one.subtract(n.scale(1.9 - .2 * k)).add(across.scale(.75)).add(0, 1.0, 0), one.add(0, .98, 0));
+        }
+        if (a < GripGeometry.RISE_FROM + 6) {
+            // From there, in on his face, and nothing else in the picture by the end of it; and he goes up out of the top of it.
+            float k = ease((a - EndGeometry.HAUNTS + 1) / (GripGeometry.RISE_FROM - EndGeometry.HAUNTS));
+            return over(s.add(n.scale(2.7 - 1.15 * k)).add(across.scale(.7 - .3 * k)).add(0, 1.32 + .06 * k, 0), s.add(0, 1.5, 0));
+        }
+        if (a < EndGeometry.WAVES[1] + 14) {
+            // Over whoever he is leaving, up after him; and the first of it comes down on them.
+            float k = ease((a - GripGeometry.RISE_FROM - 6) / 30);
+            Vec3 on = cast == Cast.BOTH ? at(cut, Who.PETER, partial).lerp(at(cut, Who.CLAIRE, partial), .5) : one;
+            double far = on.subtract(s).horizontalDistance() + 2.9;
+            // (Round after the two of them as it shoves them, so that he is between them all the while.)
+            if (cast == Cast.BOTH) out = LastCutGeometry.facing(s, on, out);
+            return look(s.add(out.scale(far)).add(off.scale(cast == Cast.BOTH ? .15 : .95)).add(0, 1.15 - .25 * k, 0), him.add(0, .5 + .5 * k, 0).lerp(on.add(0, 1.4, 0), .22));
+        }
+        if (a < EndGeometry.WAVES[2] + 14) {
+            // Close under him, going up with him: it has him by the chest, and out it comes again.
+            float k = ease((a - EndGeometry.WAVES[1] - 14) / (EndGeometry.WAVES[2] - EndGeometry.WAVES[1]));
+            return look(him.add(f.scale(2.7 - .3 * k)).add(side.scale(1.3 - .5 * k)).add(0, .1 - .35 * k, 0), him.add(0, 1.25, 0));
+        }
+        if (a < EndGeometry.IMPLODES - 5) {
+            // The faces it is coming at, low, with the light of it on them, going back before it.
+            Vec3 on = cast == Cast.BOTH ? at(cut, Who.PETER, partial).lerp(at(cut, Who.CLAIRE, partial), .5) : one, d = LastCutGeometry.facing(s, on, out);
+            float k = (a - EndGeometry.WAVES[2] - 14) / (EndGeometry.IMPLODES - EndGeometry.WAVES[2] - 19);
+            if (cast != Cast.BOTH) return look(on.subtract(d.scale(2.5)).add(before(d, f).scale(.9)).add(0, .75 - .1 * k, 0), on.add(0, 1.2, 0));
+            // (Where the hole will have them they are one behind the other, as he sees them: round to the side of that, on Peter's side of her, as they come to it.)
+            float line = Mth.clamp(3 * GripGeometry.shoved(a) - 2, 0, 1);
+            return look(on.subtract(d.scale(3.5 - 1.5 * line)).subtract(before(d, f).scale(.9 + 2.1 * line)).add(0, .75 - .1 * k, 0), on.add(0, 1.2, 0));
+        }
+        float h = a - EndGeometry.HOLE_OPEN - HoleGeometry.INRUSH_FROM;
+        if (h < ReckoningGeometry.GASPS - 3) {
+            // Up under him: everything he let go comes back in past the lens, and he goes with it; and off from it all at once as what is left
+            // of him is a hole, wider every tick.
+            float k = Mth.clamp((a - EndGeometry.IMPLODES + 5) / (EndGeometry.HOLE_OPEN - EndGeometry.IMPLODES + 5F), 0, 1), opens = Mth.clamp((a - EndGeometry.HOLE_OPEN - 1) / 20, 0, 1);
+            opens = 1 - (1 - opens) * (1 - opens) * (1 - opens);
+            Vec3 core = LastCutClient.hole(), way = f.scale(.85).add(side.scale(.53));
+            double far = Mth.lerp(opens, 6.6 - 1.2 * k * k, 13.5), low = Mth.lerp(opens, .5, .78);
+            Vec3 eye = core.add(way.scale(far * Math.cos(low))).subtract(0, far * Math.sin(low), 0);
+            // (Never under the ground, however low it hangs.)
+            return look(eye.y < s.y + 1.2 ? new Vec3(eye.x, s.y + 1.2, eye.z) : eye, core.subtract(0, .04 * far, 0));
+        }
+        // Whoever sees it. (Claire's hands go to her mouth, and what she says is cut off by her going up out of the picture; the lens goes a little after her.)
+        if (cast == Cast.NONE) return look(one.subtract(LastCutGeometry.facing(s, one, f).scale(2.3)).add(side.scale(.8)).add(0, .9, 0), one.add(0, 1.1, 0));
+        Who sees = cast.claire() ? Who.CLAIRE : Who.PETER;
+        Vec3 stood = sees == Who.CLAIRE ? ReckoningGeometry.claire(cast, cut.company().hold(), LastCutClient.hole(), ReckoningGeometry.GASPS) : ReckoningGeometry.peter(cast, cut.company().hold(), LastCutClient.hole(), ReckoningGeometry.GASPS);
+        Vec3 in = ReckoningGeometry.across(cut.company().hold(), LastCutClient.hole()), right = in.cross(UP).normalize();
+        float k = ease((h - ReckoningGeometry.GASPS + 3) / 26), goes = cast == Cast.BOTH ? ease((h - ReckoningGeometry.LIFT - 1) / 10) : 0;
+        return look(stood.add(in.scale(2.0 - .55 * k + .5 * goes)).subtract(right.scale(.75 - .2 * k)).add(0, 1.36 - .25 * goes, 0), stood.add(0, 1.52 + .9 * goes, 0));
     }
 
     /** A shot whose subject sits above the middle of the picture, clear of the dialogue box under it. */
-    private static TempestCamera.Shot over(Vec3 from, Vec3 at) { return look(from, at.subtract(0, .19 * from.distanceTo(at), 0)); }
+    static TempestCamera.Shot over(Vec3 from, Vec3 at) { return look(from, at.subtract(0, .19 * from.distanceTo(at), 0)); }
 
     /** A shot that keeps both {@code near} and {@code far} in the picture: looking {@code k} of the way round from one to the other. */
     static TempestCamera.Shot between(Vec3 from, Vec3 near, Vec3 far, double k) {
@@ -900,10 +968,13 @@ public final class LastCutFilm {
         }
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
         float white = (t < BLAST ? 0 : Math.max(0, 1 - (t - BLAST) / 5)) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : .8F);
-        white = Math.max(white, Math.max(0, 1 - Math.abs(t - LastCutClient.cut().taken()) / 5) * .6F);
         // Him going off, in the ending that is undone (and the way back out of it).
         if (lead > 0 && t < BLINK_OUT) white = Math.max(white, UndoneFilm.flash(t + lead) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : 1));
         if (white > 0 && in < 0) g.fill(0, 0, w, h, Math.round(255 * white) << 24 | 0xFFF4E4);
+        // All of him, gone into the one place: up in three ticks, and out of it slower, onto the hole. (His own light, not the sword's.)
+        float gone = t - LastCutClient.cut().open(), his = Mth.clamp(gone < 1 ? 1 + (gone - 1) / 3 : 1 - (gone - 1) / 8, 0, 1);
+        his *= his * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .3F : .85F);
+        if (his > 0 && in < 0) g.fill(0, 0, w, h, Math.round(255 * his) << 24 | 0xE9DEFF);
         g.fill(0, 0, w, bar, 0xFF000000);
         g.fill(0, h - bar, w, h, 0xFF000000);
     }

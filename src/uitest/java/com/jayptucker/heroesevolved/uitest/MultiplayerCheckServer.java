@@ -1271,7 +1271,8 @@ public final class MultiplayerCheckServer {
         var cast = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH;
         // (And with anyone else here, they run to the one the burst throws and see to them first.)
         int tend = COMPANIONS.isEmpty() ? 0 : com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND;
-        int talk = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS + tend;
+        // (And then whoever came back answers for it.)
+        int talk = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS + tend + com.jayptucker.heroesevolved.endgame.PartingGeometry.TICKS;
         int open = talk + com.jayptucker.heroesevolved.endgame.ReckoningGeometry.talk(cast) + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.HOLE_OPEN;
         int pair = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.pair(cast);

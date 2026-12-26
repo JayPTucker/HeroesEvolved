@@ -106,7 +106,8 @@ is in [new-world.md](new-world.md#the-first-town).
 
 ## How a filmed scene is built
 
-"NO!", the run to the barn and the beam are all built the same way; copy `TrackerScene`, the newest.
+"NO!", the run to the barn and the beam are all built the same way; copy `TrackerScene`, the newest. **What one has to be is in
+[animation-guide.md](../animation-guide.md), "A cutscene: what it has to be"**: the user holds every new one to Sylar's death.
 
 - **Four files:** the server's scene (who, where, what really changes), a geometry class both sides read (every tick and place, in
   the drawing's own cells, turned with `PictureHouse.Spot.at`), the client's film (shots, lens, black), and the art. `GirdersPayload`

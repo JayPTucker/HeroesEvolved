@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.client.hole.LastCutClient;
 import com.jayptucker.heroesevolved.client.hole.UndoneFilm;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.PartingGeometry;
 import com.jayptucker.heroesevolved.endgame.TriesGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Part;
@@ -517,12 +518,23 @@ final class UndoneArt {
         // The cut they go by; and the one they come by.
         float leaves = u - LEAVES + 3;
         if (leaves >= 0 && leaves < 12) LastCutArt.seam(c, rest, leaves, comfort);
-        Vec3 out = behind(scene, him, cut.facing()), at = LastCutGeometry.front(him, out);
-        if (c.glow()) LastCutArt.seam(c, at, u - ARRIVES + 2, comfort);
-        if (u >= STABS - 2 && u < NEVER) blade(c, cut, him, out, u, comfort);
-        if (u >= ARRIVES && u < GOES + 14) smoulders(c, at, out, u, smooth(ARRIVES, ARRIVES + 8, u) * (1 - smooth(GOES, GOES + 14, u)));
-        if (u >= GOES && u < NEVER + 14) never(c, at, out, u, comfort);
+        Vec3 out = behind(scene, him, cut.facing());
+        if (c.glow()) LastCutArt.seam(c, LastCutGeometry.front(him, out), u - ARRIVES + 2, comfort);
+        if (u >= STABS - 2 && u < CLEAR) blade(c, cut, him.add(out.scale(PartingGeometry.step(u))), out, u, comfort);
     }
+
+    /** Whoever came back, for as long as they are here (LastCutArt draws it over the last cut's own): still smoking; and then going. */
+    static void later(Canvas c, LastCutPayload cut, float u, float comfort) {
+        Entity them = UndoneFilm.later();
+        float p = u - LEAD - cut.parts();
+        if (u < ARRIVES || p > PartingGeometry.NEVER + 14 || them == null && p < PartingGeometry.NEVER) return;
+        Vec3 at = them == null ? PartingGeometry.stands(cut.ground(), behind(cut.undone(), cut.ground(), cut.facing()), cut.facing(), side(cut), u, p) : them.getPosition(c.partial);
+        // Away from whoever they are turned to: the way the fire was on them.
+        Vec3 out = them instanceof net.minecraft.world.entity.LivingEntity body ? Vec3.directionFromRotation(0, body.getPreciseBodyRotation(c.partial)).reverse() : cut.facing().reverse();
+        smoulders(c, at, out, u, smooth(ARRIVES, ARRIVES + 8, u) * (1 - smooth(PartingGeometry.GOES, PartingGeometry.GOES + 14, p)));
+        if (p >= PartingGeometry.GOES) never(c, at, out, p, comfort);
+    }
+    private static Vec3 side(LastCutPayload cut) { return cut.company().cast() == com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.NONE ? SKY.cross(cut.facing()).normalize() : cut.company().to(); }
 
     /** A clock's face standing in the air at {@code at}, across {@code way}. */
     static void face(Canvas c, Vec3 at, Vec3 way, float r, float turned, float a) {
@@ -536,8 +548,7 @@ final class UndoneArt {
 
     /** Through him from behind: the last cut's own blade, on its places, from the other side. */
     private static void blade(Canvas c, LastCutPayload cut, Vec3 him, Vec3 out, float u, float comfort) {
-        float there = there(u);
-        if (there > .5F) LastCutArt.steel(c, cut, him, out, thrust(u));
+        LastCutArt.steel(c, cut, him, out, thrust(u));
         Vec3 along = LastCutGeometry.along(out), tip = LastCutGeometry.grip(him, out, thrust(u)).add(along.scale(LastCutGeometry.BLADE));
         float since = u - STABS;
         if (since >= -1 && since < 8) {
@@ -548,23 +559,21 @@ final class UndoneArt {
         InheritanceArt.chips(c, tip.subtract(along.scale(.35)), along.add(0, .3, 0), since, 18, 10, .3F, .07F, HIDE, 903);
     }
 
-    /** Nobody was ever there: they, and the sword, go to flakes of their own light, from the feet up, and there is nothing in the air to say so. */
-    private static void never(Canvas c, Vec3 at, Vec3 out, float u, float comfort) {
-        Entity them = UndoneFilm.later();
-        float x = u - GOES, on = 1 - smooth(NEVER, NEVER + 14, u);
-        if (them == null && u < NEVER) return;
+    /** Nobody was ever there: they, and the sword, go to flakes of their own light, from the feet up, and there is nothing in the air to say so ({@code p} into the parting). */
+    private static void never(Canvas c, Vec3 at, Vec3 out, float p, float comfort) {
+        float x = p - PartingGeometry.GOES, on = 1 - smooth(PartingGeometry.NEVER, PartingGeometry.NEVER + 14, p);
         Radiance.glow(c, at.add(0, 1.1, 0), 1.5F, LastCutArt.GOLD, .4F * smooth(0, 8, x) * on * comfort, .4F, .5F, .2F);
         if (!c.glow()) return;
         Vec3 side = SKY.cross(out);
         for (int i = 0; i < 130; i++) {
-            float h = 1.85F * hash(911, i), leaves = (NEVER - GOES) * (h / 1.85F * .75F + .2F * hash(912, i)), age = x - leaves;
+            float h = 1.85F * hash(911, i), leaves = (PartingGeometry.NEVER - PartingGeometry.GOES) * (h / 1.85F * .75F + .2F * hash(912, i)), age = x - leaves;
             if (age < 0 || age > 18) continue;
             float k = age / 18, wide = h > 1.4F ? .24F : h > .75F ? .42F : .2F, turn = hash(913, i) * TWO_PI;
             Vec3 from = at.add(side.scale((hash(914, i) - .5) * 2 * wide)).add(out.scale((hash(915, i) - .5) * .3)).add(0, h, 0);
-            Vec3 p = from.add(0, .5 * k + .5 * k * k, 0).add(side.scale(.3 * k * Math.sin(turn + 3 * k))).add(out.scale(.35 * k));
+            Vec3 now = from.add(0, .5 * k + .5 * k * k, 0).add(side.scale(.3 * k * Math.sin(turn + 3 * k))).add(out.scale(.35 * k));
             float size = (.03F + .05F * hash(916, i)) * (1 - k);
             Vec3 lies = new Vec3(Math.cos(turn + age * .2), .6, Math.sin(turn + age * .2)).normalize().scale(size);
-            c.ribbon(new Vec3[]{p.subtract(lies), p.add(lies)}, new float[]{size, size * .7F}, i % 3 == 0 ? LastCutArt.PALE : LastCutArt.GOLD, new float[]{1 - k, 1 - k});
+            c.ribbon(new Vec3[]{now.subtract(lies), now.add(lies)}, new float[]{size, size * .7F}, i % 3 == 0 ? LastCutArt.PALE : LastCutArt.GOLD, new float[]{1 - k, 1 - k});
         }
     }
 }

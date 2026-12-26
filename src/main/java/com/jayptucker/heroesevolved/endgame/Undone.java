@@ -156,6 +156,16 @@ final class Undone {
         for (ServerPlayer p : LastCut.scene()) if (p.level() == cut.level && !p.isSpectator()) p.fallDistance = 0;
     }
 
+    /** The way from him to where whoever came back struck from. */
+    Vec3 behind() { return UndoneGeometry.behind(scene, cut.ground, cut.facing); }
+
+    /** One tick of the parting, {@code p} into it ({@link PartingGeometry}): what they answer. (What they are asked is {@link Reckoning}'s to say.) */
+    void parting(int p) {
+        if (cut.stabber == null || p < 0 || p > PartingGeometry.TICKS) return;
+        if (p == PartingGeometry.ANSWERS) theirs("endgame.heroesevolved.undone.sorry", false);
+        if (p == PartingGeometry.GOES) HeroesEvolved.LOGGER.info("Whoever came back was never there");
+    }
+
     private void theirs(String key, boolean shout) {
         for (ServerPlayer p : LastCut.scene()) Speech.say(p, cut.stabber, cut.stabber.getDisplayName(), 100, Component.translatable(key), shout, 128);
     }

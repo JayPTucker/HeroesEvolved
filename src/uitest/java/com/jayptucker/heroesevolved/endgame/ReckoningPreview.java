@@ -357,19 +357,19 @@ public final class ReckoningPreview {
         last(mc, cast, cut, tag);
     }
 
-    /** His last line, the wave and his way up, as the film has them; and every head in the scene on him. */
+    /** What gets away from him, what he says of it, and his way up, as the film has them; and every head in the scene on him. */
     private static void last(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
-        for (int at : new int[]{30, 52, 62, 74, 82, 85, 87, 90, 94, 99, 104, 109, 116, 123, 129, 135, 141, 147, 152, 158}) shot(cut.after() + at, String.format(java.util.Locale.ROOT, "%s10c-last-%03d.png", tag, at));
-        for (int at : new int[]{8, EndGeometry.HOLE_LINE + 20, EndGeometry.WAVE - 3, GripGeometry.THROWN + GripGeometry.LOOK + 2, EndGeometry.HOLE_OPEN - 6}) if (!LAST || at > 10) on(cut.after() + at, () -> heads(mc, cast, cut, "a" + at));
+        for (int at : new int[]{10, 24, 38, 52, 58, 62, 70, 80, 90, 98, 110, 130, 148, 160, 172, 190, 210, 230, 240, 254, 260, 270, 284, 290, 302, 310, 322, 330, 336, 340, 344, 352}) shot(cut.after() + at, String.format(java.util.Locale.ROOT, "%s10c-last-%03d.png", tag, at));
+        for (int at : new int[]{8, EndGeometry.WAVE - 3, GripGeometry.THROWN + GripGeometry.LOOK + 2, EndGeometry.HAUNTS + 20, EndGeometry.WAVES[1] + 30, EndGeometry.HOLE_OPEN - 6}) if (!LAST || at > 10) on(cut.after() + at, () -> heads(mc, cast, cut, "a" + at));
         if (!LAST) for (Line line : ReckoningGeometry.lines(cast)) on(cut.over() + line.at() + 30, () -> heads(mc, cast, cut, line.key()));
         // Everyone at once from off to one side, as he goes: whose head faces where (the lens fixed over the film's).
         Vec3 s = cut.ground(), f = cut.facing(), to = cut.company().to();
         lens(cut.after() + 20, () -> new Vec3[]{s.add(f.scale(4)).add(to.scale(-8)).add(0, 4.5, 0), s.add(f.scale(4)).add(0, 1, 0)});
         shot(cut.after() + 22, tag + "10d-everyone-on-him.png");
         lens(cut.after() + 24, () -> null);
-        lens(cut.after() + 131, () -> new Vec3[]{s.add(f.scale(7)).add(to.scale(-9)).add(0, 5, 0), s.add(f.scale(3.5)).add(0, 2.4, 0)});
-        shot(cut.after() + 133, tag + "10e-everyone-up-at-him.png");
-        lens(cut.after() + 134, () -> null);
+        lens(cut.after() + 273, () -> new Vec3[]{s.add(f.scale(7)).add(to.scale(-9)).add(0, 5, 0), s.add(f.scale(3.5)).add(0, 2.4, 0)});
+        shot(cut.after() + 275, tag + "10e-everyone-up-at-him.png");
+        lens(cut.after() + 276, () -> null);
     }
 
     /** Whether everyone in his death's scene faces him, body and head both, as drawn now. */
@@ -388,8 +388,9 @@ public final class ReckoningPreview {
 
     private static void hole(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
         shot(cut.open() + 10, tag + "11-it-opens.png");
-        shot(cut.open() + 32, tag + "11-they-run.png");
-        shot(cut.open() + 50, tag + "11a-it-takes-him.png");
+        if (cast.claire()) shot(cut.inrush() + ReckoningGeometry.GASPS + 12, tag + "11-her-hands.png");
+        if (cast.claire()) shot(cut.inrush() + ReckoningGeometry.HOLY + 6, tag + "11a-holy.png");
+        if (cast == Cast.BOTH) for (int at = 1; at <= 11; at += 2) shot(cut.inrush() + ReckoningGeometry.LIFT + at, String.format(java.util.Locale.ROOT, "%s11b-picked-up-%02d.png", tag, at));
         int h = cut.inrush();
         Vec3 hold = cut.company().hold();
         java.util.function.Supplier<Vec3> right = () -> ReckoningGeometry.across(hold, LastCutClient.hole()).cross(new Vec3(0, 1, 0)).normalize();

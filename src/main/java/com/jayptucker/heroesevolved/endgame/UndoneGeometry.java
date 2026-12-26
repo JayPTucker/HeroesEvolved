@@ -12,8 +12,8 @@ import java.util.List;
  * Sprague did, and does it: they watch the whole island burn, and everyone on it, and stop time with the fire a step
  * away. Then Hiro's sword comes out; it isn't the first time ({@link TriesGeometry}: two thousand, four hundred and seventy-three of
  * them end here), and then it is the last: all of it runs backwards to the moment he had them in his hand. This time there is
- * a blade through his back: their own, later self's, who tells them to finish it, and was never there. From there it is
- * the last cut, beat for beat.
+ * a blade through his back: their own, later self's, who tells them to finish it, and stays until it is ({@link PartingGeometry}).
+ * From there it is the last cut, beat for beat.
  *
  * <p>Read by the server ({@link Undone}), the film ({@code client/hole/UndoneFilm}, {@code UndoneLens}), the bodies
  * ({@link UndoneMotion}, {@code story/actor/UndoneActors}) and the drawing ({@code setpiece/UndoneArt}). Its beats count
@@ -61,8 +61,8 @@ public final class UndoneGeometry {
     public static final int ARRIVES = 1152, STABS = 1159, DROPS = 1162;
     /** How long they take to come down out of it. */
     public static final int FALLS = 7;
-    /** What the one behind him shouts past him; they begin to come apart; and there never was anyone there. */
-    public static final int CALLS = 1186, GOES = 1216, NEVER = 1240;
+    /** What the one behind him shouts past him; they pull the blade out of him, stepping back; and it is out. (They stay: {@link PartingGeometry}.) */
+    public static final int CALLS = 1186, PULLS = 1216, CLEAR = 1225;
     /** They get up: whoever that was, and the rest of them. */
     public static final int STANDS = 1200, OTHERS = 1212;
     /** And the sword comes out: the same one, for the first time. */
@@ -203,7 +203,7 @@ public final class UndoneGeometry {
     public static float yaw(Scene scene, Vec3 him, Vec3 facing, float u) {
         float front = LastCutGeometry.yaw(facing), all = LastCutGeometry.yaw(toward(scene, him, facing));
         float s = scene(u);
-        if (again(u)) return Mth.rotLerp(ease(u, STANDS, NEVER), all, front);
+        if (again(u)) return Mth.rotLerp(ease(u, STANDS, TAKES + 4), all, front);
         Part w = scene.witness();
         float thrown = w == null ? all : LastCutGeometry.yaw(LastCutGeometry.facing(him, w.rest, facing));
         return Mth.rotLerp(ease(s, THROW + 8, THROW + 44), Mth.rotLerp(ease(s, GRAB - 2, GRAB + 8), front, all), thrown);
@@ -211,10 +211,11 @@ public final class UndoneGeometry {
 
     /** The way from him to the one behind him: {@link LastCutGeometry#front} and the rest of the thrust's places work from it as they do from the one before him. */
     public static Vec3 behind(Scene scene, Vec3 him, Vec3 facing) { return toward(scene, him, facing).reverse(); }
-    /** The thrust's own clock (LastCutGeometry.THRUST is the moment it lands) for the one behind him. */
-    public static float thrust(float u) { return Math.min(LastCutGeometry.THRUST + u - STABS, LastCutGeometry.LOOK_DOWN); }
-    /** How much of the one behind him is still there at {@code u}, 1 to 0. */
-    public static float there(float u) { return u < ARRIVES ? 0 : 1 - ease(u, GOES, NEVER); }
+    /** The thrust's own clock (LastCutGeometry.THRUST is the moment it lands) for the one behind him: and back down it as they pull the blade out. */
+    public static float thrust(float u) {
+        if (u >= PULLS) return Math.max(LastCutGeometry.THRUST - 2, LastCutGeometry.THRUST - 2.2F * (u - PULLS) / (CLEAR - 3 - PULLS));
+        return Math.min(LastCutGeometry.THRUST + u - STABS, LastCutGeometry.LOOK_DOWN);
+    }
 
     // ------------------------------------------------------------------ what comes out of him
 

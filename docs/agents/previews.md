@@ -504,7 +504,8 @@ film's own lens (`client/hole/BurstLens`), on a checked floor. `--friends 0` to 
 `--other-side` (the lens on the other side: always look at both), `--at 186,212` for single ticks, and `--pose END_RISE
 --at 0,8,16` for one gesture from the side. `--grip` draws the hands on the sword in him from four sides and prints how
 many pixels the fists are off it. `--actor SEIZE --at 0,4,8` draws a story actor's pose (`ActorMotion`) from two sides, and
-`--actor HIM` or `HIM_ALONE` Sylar's own frames (`RuptureMotion`, with Peter there or not) on the victory's clock; for the
+`--actor HIM` or `HIM_ALONE` Sylar's own frames (`RuptureMotion`, with Peter there or not) on the victory's clock, `HIM_DOWN` on the parting's
+(`PartingGeometry`; `--parting` puts whoever came back into the shots, whose times `--at` then counts with it in); for the
 cut's clock use a big negative, with an equals sign (`--at=-810` is 190). The picture is `build/cut-stills/stills.png`.
 
 - It finds hidden faces, backs of heads, bodies through each other and people standing in the shot, which is most of what

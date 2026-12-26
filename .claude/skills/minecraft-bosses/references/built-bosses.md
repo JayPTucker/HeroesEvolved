@@ -306,7 +306,7 @@ his Inheritance runs as before; his death opens a black hole (`endgame/hole`). P
   swallowed him. `REVEAL_AT`, `ARRIVAL_AT`, `CHANGE_TICKS`, `WORD_AT` and `WORDS_TICKS` are now spaced by each English
   line's time, and `EndBattleGameTests.hisLinesHaveTimeToBeRead` fails when a longer line needs its beats moved. The
   console's skips end his open box (`Encounter.hush`), or the skipped words play on over the next beat.
-- **A death scene's beats live in one geometry class.** `EndGeometry` holds `STRIKE_LAND`, `HOLE_LINE`, `HOLE_OPEN`,
+- **A death scene's beats live in one geometry class.** `EndGeometry` holds `STRIKE_LAND`, `WAVES`, `SPLITS`, `HOLE_OPEN`,
   `SWALLOWED`, `PAID`; `HoleGeometry` the hole's size, reach and pull. The server (`EndBattle`'s victory, `BlackHole`)
   and the art (`HoleArt`) read the same numbers.
 - **Cracking time is one world flag, read where each power asks.** `time/TimeCrack.cracked` is asked by
@@ -477,7 +477,7 @@ down against the Dragon: it throws them all off the End, home. Everyone down aga
 The user: at 1% of Sylar's health his end begins with everyone attacking him; he throws them all with telekinesis, the Space-Time user
 furthest; "NO!  I will do EXACTLY what Ted Sprague did to that city 103 years ago!"; he goes off in slow motion and burns Peter, Claire
 and the others to skeletons; the Space-Time user stops time at the last second, "No…", takes out Hiro's sword, goes back, stabs him from
-behind, "FINISH IT!" to the one they were, and is gone. The same whether they win or all go down. And: the Space-Time user is required
+behind, "FINISH IT!" to the one they were, and is gone (since that evening, not until the parting, below). The same whether they win or all go down. And: the Space-Time user is required
 for the End battle, and if they crash or disconnect, an NPC with their look plays their part. Classes: `endgame/UndoneGeometry` (every beat
 and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/UndoneFilm` (who is where, sounds, words' timing), `UndoneLens`
 (the shots), `client/effects/setpiece/UndoneArt` (telekinesis, waves, the fire), `client/aged/BurntBodies` (flesh to bone), `TimeNeeded`,
@@ -669,7 +669,7 @@ the cut's clock, the wave, the throw and the rise on the victory's), `Reckoning.
 `story/actor/RuptureMotion` (Sylar's whole body from the burst to the hole, one track instead of nine poses), actor poses
 `SEIZE, GRASP, CLENCH, STRAIN, BLOWN`, `client/effects/setpiece/GripArt` (the hand, the gathering, the wave, the light
 under him), shots in `BurstLens.caught` and `LastCutFilm.last`. Without Peter nobody lifts him: he kneels as he did, gets
-up, and the wave and the rise are the same. What it taught:
+up, and the wave and the rise are the same. (Since December 25 none of the wave and the rise is his doing: "It gets away from him", below.) What it taught:
 
 - **Held up is a body, not a height.** Lifting him half a block with his old pose looked like standing on glass. What reads
   is the order: stopped dead with the arms and legs still going, the chest hauled up first with the head and feet left
@@ -701,6 +701,33 @@ up, and the wave and the rise are the same. What it taught:
   on a client now. In art use `EndBattleArt.ground`, which also stays at the foot of a pillar instead of jumping to its top.
 - **A client shows a pose about two ticks after the server sends it.** Where an effect leaves a hand, send the pose that much
   early (`SEIZE - WINDUP - 2`), or the light comes out of a hand still hanging at his side.
+
+### Whoever came back answers for it, and it gets away from him (December 25, 2026)
+
+The user, having seen the ending that is undone: "instead of the space-time user from the future stabbing Sylar THEN disappearing, he would
+instead look to Peter ... 'W- what did you do?! You can't step on a butterfly…' ... 'I'm… so sorry for what is to come.  It was the only way'
+Sylar would be staggered on the ground laughing as we watch the space-time user fade away"; and "when sylar blasts them back, it's out of his
+control.  More cracks come from his body.  He would panic 'I- I'm not healing… why am I not healing?' ... 'Looks like no matter what happens,
+I will ALWAYS haunt all of you' he cracks more, rising into the air, waves of energy coming from him til he implodes forming into a black
+hole.  Claire would cover her mouth, 'HOLY-' but before she can finish the sentence, she's picked up off the ground". Classes:
+`endgame/PartingGeometry` (beats and places), `client/hole/PartingFilm`, `BurstLens.parts`, `EndGeometry.WAVES` and `SPLITS`, `GripGeometry`
+(the waves, the shoves, how he shrinks), `RuptureMotion`, `GripArt.aloft` and `implodes`, actor poses `AGHAST, BUFFETED, GASPS`,
+`tools/generate-rupture.py`. What it taught:
+
+- **A new part goes in where the clock already stands still.** The parting is held time in the last cut's own clock, after the others have
+  seen to the wounded one (`LastCutPayload.held`), so every beat after it, and every test and console skip, moved by itself.
+- **The same shot can't be a face and a farewell.** Him laughing with them fading behind him hid them behind his own claws. It is two shots now: his laugh, and
+  then, from where Peter stands, them going with him past them.
+- **Losing control is what the body does last.** The splits come first, his eyes go to them after, and the hands after that. Thrown open on
+  purpose, the same wave was a boast.
+- **Cracks are thinner than a pixel of the skin.** At 64 by 64 the last pictures were white patches with no face left. At 128 (the model's UVs don't care) they
+  are cracks, and he can still be seen being afraid. One picture for each of `SPLITS`, each the one before with more on it, so nothing ever heals.
+- **A flash over a whole body hides what it is a flash of.** The violet that comes with every split is less than half of full, and gone in 12 ticks.
+- **An implosion is seen from inside.** From far off he was a dot with rings round it. With the lens under him, everything he let go comes back in past it, and
+  then the lens is thrown back as the hole opens. Nothing of the old white seam: he is what it opens from.
+- **Shove people along the line the lens looks down and one is always behind the other.** The lens goes round with the two of them (`shoved`), to the side of their line.
+- **Cut someone's word off on the action.** Her hands, the word, and the cut to the side view four ticks into her being lifted, so the move carries over the cut;
+  the box goes with her.
 
 ## Containment Failure: reusable patterns
 

@@ -113,9 +113,12 @@ public final class UndoneMotion {
             .to(RAISED, BodyPose.torso(-16, -26, 3).hips(0, -1.4).stand(1.9, -5, 1.9, 3).head(4, .3), Ease.SMOOTH)
             .to(CUTS, BodyPose.torso(38, 30, -3).hips(0, 2.6).stand(1.9, -7, 1.9, 5.6).head(-8, .2), Ease.SNAP);
 
-    // Behind him: coiled as they arrive; through him; close against his back; past his shoulder, to the one they were; and done.
+    // Behind him: coiled as they arrive; through him; close against his back; past his shoulder, to the one they were; the blade wrenched out of him with
+    // all their weight going back; round behind him, the eyes never off him; and an arm across them as he goes up in light (from there on the burst's
+    // slow motion holds them where it has them).
 
-    private static final float IN = STABS - ARRIVES, CALL = CALLS - ARRIVES, GO = GOES - ARRIVES;
+    public static final float IN = STABS - ARRIVES, CALL = CALLS - ARRIVES, GO = PULLS - ARRIVES, OUT = CLEAR - ARRIVES, THERE = LEAD + LastCutGeometry.BLINK_IN + 2 - ARRIVES, LIGHT = LEAD + LastCutGeometry.BLAST - ARRIVES;
+    private static final BodyPose WORN = BodyPose.torso(9, -4, 2).hips(.4, -.3).stand(1.6, -2.2, 1.7, 2).head(6, .2);
     private static final BodyPose AGAINST = BodyPose.torso(17, 5, 0).hips(0, 2.4).stand(1.6, -7, 1.6, 5.4).head(4, .2).aim(1, 0);
     private static final Beats BACKSTAB = Beats
             .from(BodyPose.torso(8, -26, 0).hips(0, -1.4).stand(1.7, -4, 1.7, 3.6).head(-4, .5))
@@ -126,8 +129,41 @@ public final class UndoneMotion {
             .to(CALL, BodyPose.torso(6, 4, -5).hips(0, 1.6).stand(1.6, -7, 1.6, 5.4).head(-14, .1).aim(1, 0), Ease.SMOOTH)
             .to(CALL + 3, BodyPose.torso(22, 5, -6).hips(0, 2.6).stand(1.6, -7, 1.6, 5.4).head(-14, .1).aim(1, 0), Ease.SNAP)
             .to(CALL + 14, BodyPose.torso(12, 4, -4).hips(0, 2).stand(1.6, -7, 1.6, 5.4).head(-8, .1).aim(1, 0), Ease.SMOOTH)
-            .hold(GO - 4)
-            .to(GO + 12, BodyPose.torso(2, 0, 0).hips(0, .8).stand(1.5, -5.6, 1.5, 4.4).head(2, .1).aim(1, 0), Ease.SMOOTH);
+            .hold(GO - 5)
+            .to(GO + 1, BodyPose.torso(25, 9, 0).hips(0, 3).stand(1.6, -7.4, 1.6, 5.6).head(2, .1).aim(1, 0), Ease.SMOOTH)
+            .to(GO + 5, BodyPose.torso(-13, -15, 0).hips(0, -2.6).stand(1.7, 4, 1.8, -5).head(8, .2).aim(1, 0), Ease.SNAP)
+            .to(OUT + 5, BodyPose.torso(8, -18, 3).hips(0, -.8).stand(1.9, 3, 1.9, -4).head(-4, .2), Ease.SMOOTH)
+            .to(OUT + 13, BodyPose.torso(7, -8, 0).hips(0, .2).stand(1.2, 0, 1.2, 0).head(-2, .2), Ease.SMOOTH)
+            .hold(THERE - 4)
+            .to(THERE + 6, BodyPose.torso(6, -10, 1).hips(.3, 0).stand(1.7, -2.8, 1.7, 2.6).head(0, .2), Ease.SMOOTH)
+            .hold(LIGHT)
+            .to(LIGHT + 3, BodyPose.torso(17, -30, 6).hips(-.3, -2).stand(2, -6, 2.2, 5.4).head(15, .2), Ease.SNAP)
+            .hold(LIGHT + 38)
+            .to(LIGHT + 62, WORN, Ease.SMOOTH);
+
+    // The parting (ages from when it begins: PartingGeometry). In past him; the eyes off the one they were, for Peter; what he asks, going in; what there
+    // is to say to it, to the ground, and the last of it to his face; back to the one they were; a hand up to see it go; and that will do.
+
+    private static final BodyPose HEAVY = BodyPose.torso(12, 7, 3).hips(.5, -.6).stand(1.5, -2, 1.7, 1.9).head(21, .3);
+    private static final Beats PARTING = Beats
+            .from(WORN)
+            .to(PartingGeometry.WALKS + 6, BodyPose.torso(6, -4, 0).hips(0, .3).stand(1.1, 0, 1.1, 0).head(-2, .2), Ease.SMOOTH)
+            .hold(PartingGeometry.STANDS - 6)
+            .to(PartingGeometry.STANDS + 3, BodyPose.torso(5, -5, 1).hips(.4, -.2).stand(1.5, -2, 1.6, 1.8).head(3, .2), Ease.SMOOTH)
+            .hold(PartingGeometry.REGARDS)
+            .to(PartingGeometry.REGARDS + 12, BodyPose.torso(1, 5, 0).hips(0, 0).stand(1.5, -2, 1.6, 1.8).head(-3, .3), Ease.SMOOTH)
+            .hold(PartingGeometry.ASKS + 20)
+            .to(PartingGeometry.ASKS + 40, HEAVY, Ease.SMOOTH)
+            .hold(PartingGeometry.ANSWERS - 9)
+            .to(PartingGeometry.ANSWERS + 1, BodyPose.torso(-1, 6, 1).hips(.2, 0).stand(1.5, -2, 1.6, 1.8).head(8, .3), Ease.SMOOTH)
+            .to(PartingGeometry.ANSWERS + 13, BodyPose.torso(10, 8, 3).hips(.4, -.4).stand(1.5, -2, 1.7, 1.9).head(15, .3), Ease.SMOOTH)
+            .hold(PartingGeometry.ONLY - 6)
+            .to(PartingGeometry.ONLY + 5, BodyPose.torso(1, 4, 0).hips(.1, .5).stand(1.5, -2.2, 1.6, 2).head(-8, .2), Ease.SMOOTH)
+            .hold(PartingGeometry.LAUGHS + 8)
+            .to(PartingGeometry.GOES - 4, BodyPose.torso(4, -3, 0).hips(.2, 0).stand(1.5, -2, 1.6, 1.8).head(2, .2), Ease.SMOOTH)
+            .to(PartingGeometry.GOES + 7, BodyPose.torso(7, 5, 1).hips(.2, -.1).stand(1.5, -2, 1.6, 1.8).head(20, .3), Ease.SMOOTH)
+            .hold(PartingGeometry.GOES + 15)
+            .to(PartingGeometry.GOES + 27, BodyPose.torso(-3, 0, 0).hips(0, .1).stand(1.4, -1.6, 1.5, 1.4).head(-9, .2), Ease.SMOOTH);
 
     /** The body for one of these gestures at an age in ticks. */
     public static BodyPose body(ArmPose pose, float age) {
@@ -151,8 +187,13 @@ public final class UndoneMotion {
                 yield STAYS.at(age).sway(Beats.wave(age, 2.1F, 1.3 * strain) + Beats.wave(age, 33, 2 * calm), Beats.wave(age, 2.9F, .9 * strain) + 7 * no * Math.sin((age - SAID) * .42), 0, 0, 0);
             }
             case END_BACKSTAB -> {
-                float holds = Beats.between(age, IN, IN + 4) * (1 - Beats.between(age, GO, GO + 8));
-                yield BACKSTAB.at(age).sway(Beats.wave(age, 19, 1.6 * holds), Beats.wave(age, 2.4F, .6 * holds), 0, 0, 0);
+                float holds = Beats.between(age, IN, IN + 4) * (1 - Beats.between(age, GO, GO + 6)), breathes = Beats.between(age, OUT + 5, OUT + 15) * (1 - Beats.between(age, LIGHT - 2, LIGHT)) + Beats.between(age, LIGHT + 40, LIGHT + 60);
+                yield BACKSTAB.at(age).sway(Beats.wave(age, 19, 1.6 * holds) + Beats.wave(age, 24, 2.4 * breathes), Beats.wave(age, 2.4F, .6 * holds), 0, 0, 0);
+            }
+            case END_PARTING -> {
+                // Every breath of it costs them; and the last of them comes easy.
+                float hard = 1 - Beats.between(age, PartingGeometry.GOES + 10, PartingGeometry.GOES + 27), no = Beats.jolt(age, PartingGeometry.ANSWERS + 15, 30);
+                yield PARTING.at(age).sway(Beats.wave(age, 31, .8 + 1.5 * hard), Beats.wave(age, 57, 1.2) + 5 * no * Math.sin((age - PartingGeometry.ANSWERS - 15) * .4), 0, 0, 0);
             }
             default -> BodyPose.NONE;
         };

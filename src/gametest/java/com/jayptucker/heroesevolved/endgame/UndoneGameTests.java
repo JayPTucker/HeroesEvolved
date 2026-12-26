@@ -296,7 +296,7 @@ public final class UndoneGameTests {
     @GameTest(template = "rewind_empty", batch = "endgame_undone5", timeoutTicks = 40)
     public static void nobodyJumpsAndEveryLineCanBeRead(GameTestHelper h) {
         var lang = Language.getInstance();
-        for (String key : new String[]{"sylar", "no", "only", "shit", "finish"}) h.assertTrue(lang.has("endgame.heroesevolved.undone." + key), "English for " + key);
+        for (String key : new String[]{"sylar", "no", "only", "shit", "finish", "butterfly", "sorry"}) h.assertTrue(lang.has("endgame.heroesevolved.undone." + key), "English for " + key);
         // (The user's own words.)
         h.assertTrue(line("sylar").equals("NO! I will do EXACTLY what Ted Sprague did to that city 103 years ago!") && line("finish").equals("FINISH IT!")
                 && line("only").equals("Only one.. out of 2,473 timelines...") && line("shit").equals("Shit."), "What they say: " + line("sylar") + " " + line("only") + " " + line("shit") + " " + line("finish"));
@@ -307,6 +307,23 @@ public final class UndoneGameTests {
         int only = DialogueTiming.ticks(line("only")), shit = DialogueTiming.ticks(line("shit"));
         h.assertTrue(TriesGeometry.ONLY + only + 30 <= TriesGeometry.SWEARS && TriesGeometry.SWEARS + shit + 30 <= UndoneGeometry.LEAVES, "And for how many it has been: " + only + ", " + shit);
         h.assertTrue(UndoneGeometry.WAVE + UndoneGeometry.WAVES * UndoneGeometry.EVERY <= UndoneGeometry.BLAST, "Every wave of it before he does");
+        // The parting, once the one they were is hurt and seen to: Peter asks, they answer, he laughs, and they go, each with its time.
+        h.assertTrue(line("butterfly").equals("W- what did you do?! You can't step on a butterfly…") && line("sorry").equals("I'm… so sorry for what is to come. It was the only way."), "What they say: " + line("butterfly") + " " + line("sorry"));
+        int butterfly = Speech.ticks(line("butterfly")), sorry = Speech.ticks(line("sorry"));
+        h.assertTrue(PartingGeometry.STANDS < PartingGeometry.ASKS && PartingGeometry.ASKS + butterfly <= PartingGeometry.ANSWERS && PartingGeometry.ANSWERS + DialogueTiming.ticks(line("sorry")) <= PartingGeometry.LAUGHS
+                && PartingGeometry.ANSWERS + sorry <= PartingGeometry.GOES && PartingGeometry.LAUGHS < PartingGeometry.GOES && PartingGeometry.NEVER < PartingGeometry.TICKS, "Asked, answered, laughed at, gone: " + butterfly + ", " + sorry);
+        h.assertTrue(PartingGeometry.there(PartingGeometry.GOES) == 1 && PartingGeometry.there(PartingGeometry.NEVER) == 0 && PartingGeometry.laughs(PartingGeometry.LAUGHS) == 0 && PartingGeometry.laughs(PartingGeometry.GOES) == 1, "All of them until they go, and he laughs at them as they do");
+        // Whoever came back goes round him, not through him, and never jumps; wherever they struck him from.
+        for (Vec3 out : new Vec3[]{new Vec3(0, 0, -1), new Vec3(-1, 0, 0), new Vec3(.6, 0, -.8)}) {
+            Vec3 middle = new Vec3(4, 64, -2), f = new Vec3(0, 0, 1), side = new Vec3(1, 0, 0), then = null;
+            for (float u = UndoneGeometry.STABS; u <= UndoneGeometry.LEAD + LastCutGeometry.TEND_AT + PartingGeometry.TICKS; u += .5F) {
+                Vec3 at = PartingGeometry.stands(middle, out, f, side, u, u - UndoneGeometry.LEAD - LastCutGeometry.TEND_AT);
+                h.assertTrue(at.subtract(middle).horizontalDistance() > 1.2, "Clear of him at " + u + ": " + at.subtract(middle));
+                h.assertTrue(then == null || at.distanceTo(then) < .35, "They jump " + (then == null ? 0 : at.distanceTo(then)) + " at " + u);
+                then = at;
+            }
+            h.assertTrue(then.subtract(middle).dot(side) > 2, "And they end on Peter's side of him: " + then.subtract(middle));
+        }
         // The scene's time: on, still, back, on again, and never a jump.
         float was = UndoneGeometry.scene(0);
         for (float u = 0; u <= UndoneGeometry.LEAD; u += .5F) {

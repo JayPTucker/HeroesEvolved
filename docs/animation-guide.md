@@ -232,10 +232,38 @@ These numbers come from the player model. Getting them wrong is the most common 
    is where the effect starts at the moment it starts.
 6. **Make the foe answer,** and the ground if it was struck.
 7. **Add the sound.**
-8. **Photograph it** (section 8), fix what looks wrong, and photograph it again.
+8. **Photograph it** (section 9), fix what looks wrong, and photograph it again.
 9. **Document it:** what the player sees in the power's page, what you learned in its agent notes.
 
-## 8. Checking your work
+## 8. A cutscene: what it has to be
+
+**The model is Sylar's death**, from everyone attacking him to the black hole ([the-living-seal.md](the-living-seal.md), "His death and the black
+hole"; the timelines, the parting and his end are the parts to watch). The user, December 25, 2026, of that scene: "this whole cutscene is a huge staple so
+far. Like all of our cut scenes need to be this good and creative with storytelling." Every new one is held to it. What it does that ours didn't use to:
+
+- **One idea, and it is a story idea.** "They have already lost this, two thousand four hundred and seventy-two times." Every beat, prop and picture is that idea again: the marks
+  scratched in the ground, the burnt armor, the sword looked at, "I'm… so sorry". Write the idea in one sentence before any beat; what doesn't come from it goes.
+- **Show it before anyone says it.** The timelines are seen, one and then five and then fifty, before the number is spoken, and the number spoken is the number of marks. A
+  line then lands on something the player already understands. Nobody explains a scene.
+- **Few words, and they cost something.** A stammer, a word cut off by what happens next, an oath under the breath, a line said to the ground and finished to a face. Each has its whole time in the box
+  (a test counts it), and there is quiet round it. The user's own lines are used letter for letter.
+- **What has happened stays on people.** Burnt armor, blood, dust, a broken sword and steel in the chest are kept to the end of the film and past it. Whoever isn't there yet when it happens has none of it.
+- **Everyone in the picture is acting.** Peter's hands go to his head while he asks. Those kneeling by the wounded one look round when the others do. Whoever is only listening looks at whoever is speaking.
+  Somebody standing at rest in the back of a shot is a mistake.
+- **The villain has a turn as well.** He boasts, laughs, finds out that he is afraid, and has the last word. His body says it first and he says it after.
+- **Every shot has one job, and the job changes with the shot:** a face, a hand, how far it is, who is behind whom. A new thought is a new shot; the same thought is the same shot, moving a little. Say what a shot is for
+  in its comment. When one has to do two things (his laugh and their farewell), it is two shots.
+- **Big, then small, then big.** An island burning, and then one person sighing at a sword. The large things are large because of the small ones between them.
+- **Sound tells it with the picture off.** Time stops with one short cue and then nothing. Music, where there is any, is written to the beat list; the beats are numbers in one geometry class, and once the music
+  is on them they don't move without whoever writes it being told.
+- **It never takes anything from the player.** Nobody in it is really hurt or moved, it plays the same for whoever watches, it is right with anyone missing (Peter, Claire, friends, the one it is about), and it keeps to
+  reduced flashing and the shake setting.
+
+**How to make one:** the beat list first, in seconds, and to the user in words. Then places and beats in a geometry class, shots as plain functions (places in, a lens out), and every shot looked at on plain figures
+(`tools/cut-stills.py`) before the game is opened. Then stills from the game, sixty at a time in one sheet, and only then film. How the code of one is laid out: [reborn.md](agents/reborn.md), "How a filmed scene is built", and the bosses skill's
+[built-bosses.md](../.claude/skills/minecraft-bosses/references/built-bosses.md), "The ending that is undone" and "Whoever came back answers for it".
+
+## 9. Checking your work
 
 Game tests check gameplay; they can't show an animation. Every visual must be seen in a real client:
 
@@ -254,7 +282,7 @@ Game tests check gameplay; they can't show an animation. Every visual must be se
 - **Hide the HUD** by cancelling `RenderGuiEvent.Pre`; `mc.options.hideGui` (F1) also hides the first-person hands.
 - Show the user the screenshots, not a description.
 
-## 9. Before you call it done
+## 10. Before you call it done
 
 - [ ] It is the power's one rule, in the power's three colours, and could belong to no other power.
 - [ ] It is made of shapes on real surfaces: no thin lines, no bolts, particles only as seasoning.

@@ -47,6 +47,7 @@ public final class LastCutArt {
         float comfort = VisualComfort.reduceFlashing() ? .5F : 1;
         if (cut.lead() == 0 && t < GATHERED && c.glow()) gathering(c, s, t, comfort);
         if (cut.lead() > 0 && t < BLINK_OUT) UndoneArt.draw(c, cut, t + cut.lead(), comfort);
+        if (cut.lead() > 0) UndoneArt.later(c, cut, t + cut.lead(), comfort);
         if (cut.stabber() >= 0) {
             crossing(c, cut, t, comfort);
             if (!cut.blade().isEmpty() && t >= THRUST - 2 && t < BLAST) blade(c, cut, s, f, t, comfort);

@@ -13,18 +13,7 @@ def write(path,value):path.parent.mkdir(parents=True,exist_ok=True);path.write_t
 # Their pictures are drawn by tools/generate-item-icons.py; only their models are written here.
 for name in ['inheritance_core','anchor_of_return','worldline_sigil','music_disc_inheritance']:
     write(A/f'models/item/{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'heroesevolved:item/{name}'}})
-# Transparent emissive layers follow the real PlayerModel UVs, including the back and both arms.
-faces=[(8,8,8,8),(20,20,8,12),(32,20,8,12),(44,20,4,12),(52,20,4,12),(36,52,4,12),(44,52,4,12),(4,20,4,12),(12,20,4,12),(20,52,4,12),(28,52,4,12)]
-faces.extend([(40,8,8,8),(20,36,8,12),(32,36,8,12),(44,36,4,12),(52,36,4,12),(52,52,4,12),(60,52,4,12),(4,36,4,12),(12,36,4,12),(4,52,4,12),(12,52,4,12)])
-for stage in range(4):
-    im=Image.new('RGBA',(64,64));d=ImageDraw.Draw(im)
-    for i,(x,y,width,height) in enumerate(faces):
-        points=[(x+width//2,y),(x+width//2-1,y+height//3),(x+width//2+1,y+height*2//3),(x+width//2,y+height-1)]
-        d.line(points,fill=(170,130,255,220),width=1+stage)
-        d.line(points,fill=(255,253,245,255),width=max(1,stage))
-        if stage>=1:d.line([(x+width//2,y+height//3),(x,y+height//2)],fill=(218,239,255,255),width=1)
-        if stage>=2:d.line([(x+width//2,y+height*2//3),(x+width-1,y+height//2)],fill=(255,244,202,255),width=1)
-    im.save(A/f'textures/entity/sylar_rupture_{stage}.png')
+# (How far he splits as he dies is drawn by tools/generate-rupture.py.)
 lang=json.loads((A/'lang/en_us.json').read_text(encoding='utf-8'))
 texts={
  'dragon.1':'The Living Seal — Tethered Sky','dragon.2':'The Living Seal — Riftstorm','dragon.3':'The Living Seal — Dying Star',
@@ -47,7 +36,6 @@ texts={
  'reveal.3':"And I've been watching you. All of you, for years. Every gift you woke, every fight you won.",
  'reveal.4':"You've had your powers for a few short years. I learned to go back. I've had centuries to perfect mine.",
  'reveal.5':"The last time, I took you on one by one. I won't make the same mistake again.",
- 'hole.line':"If I'm going, I'm taking every one of you with me.",
  'interference':'His interference catches your gift for two seconds. Keep moving; the pattern has already been fixed.',
  'level':'The End answers awakened players at Power Level %s or above.',
  'channel.unavailable':'The focus does not answer yet. Follow the feeding filament or wait for its light to return.',
