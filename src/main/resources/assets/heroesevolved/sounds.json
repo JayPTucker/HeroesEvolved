@@ -1923,10 +1923,26 @@
       }
     ]
   },
+  "is_she_in": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/is_she_in",
+        "stream": true
+      }
+    ]
+  },
   "nine_evenings": {
     "sounds": [
       {
         "name": "heroesevolved:music/nine_evenings",
+        "stream": true
+      }
+    ]
+  },
+  "six_oclock": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/six_oclock",
         "stream": true
       }
     ]

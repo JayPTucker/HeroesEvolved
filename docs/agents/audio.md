@@ -278,6 +278,9 @@ again. Rules from it:
   every note is on one of the film's own ticks, the chord changes with each evening and the strings climb a step with each clock. A film with its own ticking and
   breaking keeps the top of the sound for those: no wood in the music. The film's chime was a half step off the tune and sings its first note now (`SupperFilm.heard`):
   **look for the notes among a film's effects** (note blocks, bells, amethyst) and put them in the music's key, or the music in theirs. `desk.held` is the low strings holding a list of chords.
+- **Two films of one night have a piece each** (`is_she_in.py`, `six_oclock.py`, `reborn/NightScore`; December 26, 2026). What the film does to its picture, the music does too:
+  every lamp that goes out takes a voice of the first chord with it, the picture that sticks three times has three notes that stick, and he walks home at one beat to a step
+  (11 ticks). Lamps that come on at times only the street knows ring in the music's key, so nothing has to wait for them. A piece in which nobody sings near needs no `voice` bus.
 - **What each part of it is there for:** wood ticks from the moment she is told that she can be hurt, because that is a clock; the tune stops one note short of home as he
   sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone

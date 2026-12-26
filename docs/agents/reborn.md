@@ -322,7 +322,7 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 | The night: asked over, first film, his round, the bell, second film, dawn | `reborn/NightCall` (`Part` IN, ROUND, SIX), its beats, lines and places in `NightGeometry` |
 | The street: doors and lamps broken and mended, people woken and sent, the bell's strokes | `reborn/NightTown`; what it has taken down is in `RebornData.kept` until it is back, also over a restart |
 | Him from door to door | `guynorman/GuyErrand`, the head of a `GuyFight` that can't be won; what a door is and what is said there is its `Night`, so it is tested without a town |
-| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt` |
+| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt`; their music is written to those beats (`NightScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The console | `RebornAdmin` button 29 (`night`): he comes, the film is over, it strikes six, he has gone home |
 | Tests | `reborn/NightCallGameTests`, `guynorman/GuyErrandGameTests` |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=nightcall` (`,six` begins at the round, `,film` every tick), moved along by `reborn/CallStage` |

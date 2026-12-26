@@ -824,6 +824,7 @@ public final class FirstTownPreview {
     /** The night he comes to town: both films, and a little of what is between them ({@code ,film}: every tick of them, for a video). */
     private static void nightCall() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         time(21_000);
         step(CallStage::ready);
         step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(50, 3, .2); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return true; });
@@ -859,7 +860,7 @@ public final class FirstTownPreview {
         step(CallStage::strikes);
         for (int wait : new int[] {8, 22, 70, 20}) { SCRIPT.add(wait); step(CallStage::who); }
         step(CallStage::over);
-        SCRIPT.add(30);
+        SCRIPT.add(FilmRoll.LIVE ? 160 : 30);                                  // (its music goes on past the last picture)
         step(p -> { PreviewQuiet.report("NIGHT " + CallStage.now(p) + ", " + p.position() + ", clock " + p.getServer().overworld().getDayTime()); return true; });
         look(true);
         SCRIPT.add(new Shot("n-after"));

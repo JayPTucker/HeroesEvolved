@@ -442,7 +442,7 @@ public final class NightFilm {
         for (int i = 0; i < In.TIMES; i++) if (at == In.again(i)) MomentFilm.play(SoundEvents.WOODEN_BUTTON_CLICK_ON, .95F, 1.2F);
         if (at == In.FALLS + 7) MomentFilm.play(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .6F);
     }
-    /** What each lamp sings as it comes on: up a scale; and the last of them doesn't end it. */
+    /** What each lamp sings as it comes on: up a scale, the one the music is in (reborn/NightScore); and the last of them doesn't end it. */
     private static final int[] SCALE = {0, 2, 4, 5, 7, 9, 11, 12, 14, 16};
     private static void six(int at) {
         if (at == 2) MomentFilm.play(SoundEvents.BELL_RESONATE, .6F, .8F);
