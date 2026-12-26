@@ -443,7 +443,7 @@ She's pleased about it. Peter isn't.
 
 That night, Peter alone with Guynorman's page: two people, their arms held out, and the gap. He puts a finger in it. He looks at
 Claire, asleep in the chair by the window, under the lamp he kept lit for her. He opens the stove. No words. Then the title of
-Chapter Three, which is the user's to name.
+Chapter Three, "The Catalyst" (the user's name for it, December 26, 2026).
 
 ## The crash site and the reunion, as built
 
@@ -595,7 +595,7 @@ Each line is its own piece of work, and the user sees it before it goes in.
 6. The lighthouse and its keeper. **Built** (December 26, 2026): [above](#the-lighthouse-with-no-sea-as-built).
 7. The masts, with him at the third. **Built** (December 26, 2026): [below](#the-third-mast-as-built).
 8. The flare moving with the story, the last night and the shield: **built** (December 26, 2026): [below](#the-last-night-as-built). The two worn-out days: **built** (December 26, 2026): [below](#the-two-worn-out-days-as-built).
-9. The barn, supper, the page and the title. **Built** (December 26, 2026): [below](#supper-as-built). The title says only "Chapter Three" until the user names it.
+9. The barn, supper, the page and the title. **Built** (December 26, 2026): [below](#supper-as-built). It ends on the title of Chapter Three, "The Catalyst".
 10. A full playthrough with four people.
 
 **Music from the user:** the lighthouse keeper's fight and Guynorman's fight.
@@ -719,4 +719,4 @@ know what page you mean. Claire's bandage is off for good, and she shows everybo
 a ring, and she has the only empty chair); the hand that shuts behind Theresa while she says it; Claire between the two of them, seen by Peter before he looks at the page again; her shadow in the gap; the lamp put back in the window; that
 he lies about the page afterwards; that she was awake when he put the blanket on her; and everything Theresa says by his bed.
 
-**For you to name:** Chapter Three. The last picture says only that.
+**Named by you** (December 26, 2026): Chapter Three, "The Catalyst". That title is the last picture. Nothing in Chapter Two says who or what it is.

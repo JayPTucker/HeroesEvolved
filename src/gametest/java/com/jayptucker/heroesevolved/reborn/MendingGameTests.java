@@ -21,7 +21,6 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.locale.Language;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
@@ -56,7 +55,7 @@ public final class MendingGameTests {
         }
         h.assertTrue(LINES.getLast().said() < BARN_BLACK, "All of it is said before it is dark");
         for (Beat b : List.of(Beat.WORN, Beat.MENDING)) GuynormanGameTests.said(h, b.lead);
-        h.assertTrue(Language.getInstance().has("chapter.heroesevolved.three"), "The next one has a name, of a kind");
+        h.assertTrue(Mending.class.getResource("/assets/heroesevolved/textures/effect/the_catalyst.png") != null, "The next chapter's title has its picture");
 
         for (int others = 0; others <= 8; others++) for (int two = 0; two < 4; two++) {
             List<Float> all = passes(others, (two & 1) != 0, (two & 2) != 0);

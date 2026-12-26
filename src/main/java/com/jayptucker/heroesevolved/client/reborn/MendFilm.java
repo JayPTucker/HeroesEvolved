@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.Gloom;
 import com.jayptucker.heroesevolved.compat.iris.IrisLink;
@@ -19,6 +20,7 @@ import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -29,7 +31,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -65,6 +67,8 @@ import static com.jayptucker.heroesevolved.reborn.MendGeometry.*;
  */
 @EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class MendFilm {
+    /** Chapter Three, "The Catalyst" (tools/generate-volume-title.py). */
+    private static final ResourceLocation NAMED = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effect/the_catalyst.png");
     private static final int HIS_ID = -73_071;
     private static final int SKIN = MendProps.HIS, CUFF = MendProps.CUFF;
     /** How high the page is, as he holds it, and how wide; and how far before his eyes. */
@@ -145,6 +149,7 @@ public final class MendFilm {
         theresa = Doubles.of(Role.THERESA, where);
         if (p.half() == MendPayload.SHOP) {
             page = DrawnPage.gap("the_gap");
+            com.jayptucker.heroesevolved.client.Warmup.picture(NAMED);
             // (The stove in his kitchen is a block with a picture of a fire on it, and its door doesn't open. This one's does.)
             lends(site.cell(STOVES.getX(), STOVES.getY(), STOVES.getZ()), Blocks.AIR.defaultBlockState());
         } else Bedside.things(site).forEach((at, state) -> { if (where.getBlockState(at).isAir()) lends(at, state); });   // (Shown before its time, there is nothing of his there yet.)
@@ -648,14 +653,16 @@ public final class MendFilm {
         float shown = k(t, TITLE, TITLE + 22) * (1 - k(t, SHOP_END - 26, SHOP_END - 4));
         int a = Math.round(255 * shown);
         if (a < 8) return;
-        var font = Minecraft.getInstance().font;
-        Component text = Component.translatable("chapter.heroesevolved.three");
-        float size = Math.max(2, Math.round(h / 90F)) * (1 + .03F * (t - TITLE) / (SHOP_END - TITLE));
+        // Its picture is 2048 by 768, as wide as every title's; it comes slowly nearer.
+        float wide = w * .62F * (1 + .03F * (t - TITLE) / (SHOP_END - TITLE)), high = wide * 768 / 2048;
+        RenderSystem.enableBlend();
+        g.setColor(.94F, .9F, .82F, shown);
         g.pose().pushPose();
-        g.pose().translate(w / 2F, h / 2F, 0);
-        g.pose().scale(size, size, 1);
-        g.drawString(font, text, -font.width(text) / 2, -4, a << 24 | 0xEFE6D2, false);
+        g.pose().translate((w - wide) / 2, (h - high) / 2, 0);
+        g.pose().scale(wide / 2048, high / 768, 1);
+        g.blit(NAMED, 0, 0, 0, 0, 2048, 768, 2048, 768);
         g.pose().popPose();
+        g.setColor(1, 1, 1, 1);
     }
 
     // ------------------------------------------------------------------ what is heard
