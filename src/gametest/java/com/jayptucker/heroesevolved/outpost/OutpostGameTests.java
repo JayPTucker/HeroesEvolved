@@ -258,6 +258,17 @@ public final class OutpostGameTests {
         h.succeed();
     }
 
+    /** What asks where these stand looks for their starts no further off than {@link com.jayptucker.heroesevolved.newworld.Starts#OUTPOST}. */
+    @GameTest(template = "rewind_empty", batch = "outpost.reach", timeoutTicks = 40)
+    public static void noneReachesFurtherThanItIsLookedFor(GameTestHelper h) {
+        for (String name : List.of("noonday", "relay_station", "relay_station_left")) {
+            var size = h.getLevel().getStructureManager().getOrCreate(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "outpost/" + name)).getSize();
+            int half = (Math.max(size.getX(), size.getZ()) + 1) / 2, furthest = OutpostStructure.ASIDE + half + OutpostGround.BANK + 12;
+            h.assertTrue(half > 5 && furthest <= com.jayptucker.heroesevolved.newworld.Starts.OUTPOST, name + " reaches " + furthest);
+        }
+        h.succeed();
+    }
+
     static final class Visitor extends net.neoforged.neoforge.common.util.FakePlayer {
         final List<String> heard = new ArrayList<>();
         Visitor(ServerLevel level, Vec3 at) {

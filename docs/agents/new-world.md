@@ -552,6 +552,9 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 - **A config default that changes needs a new key.** `ashPercent` became `packAshPercent` and `chestAshPercent`: every config
   file already written says 80 and would have kept it.
 - **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
+- **Nothing is begun in the wheat:** the barn stands 150 to 250 blocks past the last lamp and is no part of the town's structure, so the sets'
+  own distances (`exclusion_zone`, ten chunks) don't know of it, and a relay station could stand in the corner of the wheat (one of six barns measured). A structure of ours that
+  generates by itself asks `FirstTown.barnMeets` of the ground it would take, as `OutpostStructure` and `TownStructure` do.
 - **A lighthouse is seen past the edge of the drawn world** by drawing it nearer and as much smaller
   (`LampArt`, as `NoonArt` does), and wider the farther off it is, or it would be thinner than a dot. The street lamps are
   too (`TownGround.lamps`, sent in `TownAheadPayload`), each fading in where its own lantern is lost to sight: at the usual
@@ -793,7 +796,7 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   milliseconds a tick; breaking up, packing and drawing are off-thread. Small builds (`Shape.great()` is false: up to 64
   blocks each way) keep the look and the crater the user approved; only great ones follow the rules below.
 - **Never wait on the main thread for a chunk's status.** Asking whether a town may stand near by (`getChunk(...,
-  STRUCTURE_STARTS)`) stopped the server for a second. `BuildGround.Claim` holds the chunks by a ticket of its own and
+  STRUCTURE_STARTS)`) stopped the server for a second. `newworld/Starts` (which `BuildGround.Claim` and `dungeon/Dungeons` ask) holds the chunks by a ticket of its own and
   asks again each tick; what must not be built there meanwhile asks `CLAIMED`.
 - **A chunk sent while its light is still being worked out stays black on that client for good:** vanilla sends the rest
   only to the light engine there, which can't know what is missing. So after a great change, wait for
