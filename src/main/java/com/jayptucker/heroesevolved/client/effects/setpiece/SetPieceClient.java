@@ -572,6 +572,7 @@ public final class SetPieceClient {
             WorldwalkingBody.drawLive(c);
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
+            GuyArt.drawLive(c);
             HeavyweightBody.drawLive(c);
             InheritanceArt.drawLive(c);
             ShadeBody.drawLive(c);

@@ -1,6 +1,7 @@
-"""Guynorman as he is on the last night (docs/guynorman.md): his two sheets and the shape they are painted on.
+"""Guynorman as he is on the last night (docs/guynorman.md): his sheets and the shape they are painted on.
 
-Writes textures/entity/guynorman_changed.png (his body), guynorman_changed_light.png (what of it is lit from inside) and
+Writes textures/entity/guynorman_changed.png (his body), guynorman_changed_light.png (what of it is lit from inside),
+guynorman_changed_still.png (all of it in grey, for a blade that is lit and a fist in stopped time) and
 models/guynorman_changed.json (every face of him by the bone it hangs on, in pixels from that bone). The bones themselves, how long
 they are and how they reach are common code, guynorman/GuyRig: the server and the drawing have the same hand in the same place.
 
@@ -314,9 +315,19 @@ def build():
     box('thumb', 3.6, 5, 3, 0, -13, 0, 'steel', v=1)
 
 
+def still():
+    """All of him in grey: what is drawn over it in one colour keeps its cracks and scratches."""
+    out = bytearray(len(base))
+    for i in range(0, len(base), 4):
+        if base[i + 3]:
+            out[i:i + 3] = [round(min(1, .35 + .9 * sum(base[i:i + 3]) / 3 / 255) * 255)] * 3
+            out[i + 3] = 255
+    return out
+
+
 def main():
     build()
-    for name, img in (('guynorman_changed', base), ('guynorman_changed_light', light)):
+    for name, img in (('guynorman_changed', base), ('guynorman_changed_light', light), ('guynorman_changed_still', still())):
         path = ASSETS / f'textures/entity/{name}.png'
         Image.frombytes('RGBA', (SHEET, SHEET), bytes(img)).save(path)
         print('PASS:', path)
