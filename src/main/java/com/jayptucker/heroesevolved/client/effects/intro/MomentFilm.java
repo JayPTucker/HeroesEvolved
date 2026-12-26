@@ -15,6 +15,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -84,6 +85,11 @@ public final class MomentFilm {
         default Vec3 @Nullable [] light(float t) { return null; }
         /** What is done to the picture once the world is drawn, under the letterbox. */
         default void grade(GuiGraphics g, float t) {}
+        /**
+         * Whether what the fight before it still sounds is cut off as it begins. A stare is over fourteen seconds long, and at half its pitch
+         * nearly thirty: the keeper's was heard all through his ending, much louder than anything in it.
+         */
+        default boolean hushes() { return false; }
         /** This player has skipped it (a film the server ends early once everyone has says so here). */
         default void skipped() {}
 
@@ -129,6 +135,7 @@ public final class MomentFilm {
         skipped = false;
         sneakHeld = 0;
         lastSound = -1;
+        if (film.hushes()) Minecraft.getInstance().getSoundManager().stop(null, SoundSource.HOSTILE);
         HeroesEvolved.LOGGER.info("{} starts", film.getClass().getSimpleName());
     }
 
