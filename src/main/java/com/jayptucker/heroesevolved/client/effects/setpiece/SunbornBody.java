@@ -39,7 +39,7 @@ final class SunbornBody {
 
     static void drawLive(Canvas c) {
         if (c.solid()) return;
-        for (Held held : ClientReserves.of("sunborn")) {
+        for (Held held : ClientReserves.drawn("sunborn")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()
                     || body.position().distanceToSqr(c.camera()) > 200 * 200) continue;
             draw(c, held, body);

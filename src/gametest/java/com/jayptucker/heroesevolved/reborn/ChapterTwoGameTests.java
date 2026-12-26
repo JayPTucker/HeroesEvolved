@@ -193,8 +193,11 @@ public final class ChapterTwoGameTests {
             }
             h.assertTrue(ThirdMast.turned(s.server) && Reborn.at(s.server, Beat.KITE) && !ThirdMast.turned(s.server), "The third is his: " + Reborn.beat(s.server));
             h.assertTrue(ThirdMast.meet(s.server).equals(BlockPos.ZERO) && Turning.lead(s.server, s.left).contains("let go"), "He has it: " + Turning.lead(s.server, s.left));
-            RebornAdmin.to(s.server, Beat.MASTS);
-            h.assertTrue(Reborn.at(s.server, Beat.MASTS) && turning.masts.size() == Masts.NEEDED - 1, "Taken back, one of them listens again: " + turning.masts.size());
+            // (From farther back as well: with all three turned he would come the moment they had read the page.)
+            for (Beat back : List.of(Beat.COUNTED, Beat.MASTS)) {
+                RebornAdmin.to(s.server, back);
+                h.assertTrue(Reborn.at(s.server, back) && turning.masts.size() == Masts.NEEDED - 1, "Taken back, one of them listens again: " + turning.masts.size());
+            }
             RebornAdmin.to(s.server, Beat.FOLLOWS);
             h.assertTrue(Turning.lead(s.server, s.left).contains("Noonday"), "They all go one way: " + Turning.lead(s.server, s.left));
             for (Beat beat : List.of(Beat.MASTS, Beat.KITE, Beat.FOLLOWS)) {

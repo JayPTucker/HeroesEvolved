@@ -251,7 +251,7 @@ public final class ThirdMast {
         TurningData data = TurningData.get(server);
         if (beat.from(Beat.MASTS)) data.plan = true;
         // (He comes the moment the third is turned: back before that, it is still listening.)
-        if (beat == Beat.MASTS && data.masts.size() >= Masts.NEEDED) data.masts.removeLast();
+        if (!beat.from(Beat.KITE) && data.masts.size() >= Masts.NEEDED) data.masts.removeLast();
         if (beat.from(Beat.KITE) && data.masts.size() < Masts.NEEDED) TurningCommands.masts(server);
         data.setDirty();
         SecondPage.forget();

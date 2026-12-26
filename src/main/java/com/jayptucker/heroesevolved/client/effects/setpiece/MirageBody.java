@@ -67,7 +67,7 @@ public final class MirageBody {
             if (l.at(c.partial).distanceToSqr(c.camera()) > 110 * 110) continue;
             lie(c, l, t);
         }
-        for (Held held : ClientReserves.of("mirage")) if (c.level.getEntity(held.entity) instanceof LivingEntity body && body.isAlive() && !body.isSpectator() && !body.isInvisible() && !ConjureArt.self(body) && body.position().distanceToSqr(c.camera()) < 64 * 64) bearer(c, held, body, t);
+        for (Held held : ClientReserves.drawn("mirage")) if (c.level.getEntity(held.entity) instanceof LivingEntity body && body.isAlive() && !body.isSpectator() && !body.isInvisible() && !ConjureArt.self(body) && body.position().distanceToSqr(c.camera()) < 64 * 64) bearer(c, held, body, t);
         walked(c, t);
         if (c.solid() && !SKINS.isEmpty()) {
             List<BodyCopies.Drawing> all = List.copyOf(SKINS);

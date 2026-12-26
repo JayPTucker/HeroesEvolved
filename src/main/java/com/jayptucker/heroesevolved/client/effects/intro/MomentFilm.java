@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -266,6 +267,16 @@ public final class MomentFilm {
         if (reel == null) return false;
         float t = t(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         return t >= 0 && reel.hides(e, t);
+    }
+    /** Whether the light {@code e}'s power makes about them would be all there is to see: they are out of the picture, or right beside the lens and not what it looks at. */
+    public static boolean blinds(Entity e) {
+        if (!playing()) return false;
+        if (hides(e)) return true;
+        Minecraft mc = Minecraft.getInstance();
+        Camera lens = mc.gameRenderer.getMainCamera();
+        Vec3 to = e.getPosition(mc.getTimer().getGameTimeDeltaPartialTick(false)).add(0, e.getBbHeight() * .75, 0).subtract(lens.getPosition());
+        double far = to.length();
+        return far < 1.2 || far < 2.6 && to.dot(new Vec3(lens.getLookVector())) < .92 * far;
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void others(RenderLivingEvent.Pre<?, ?> event) {
         if (hides(event.getEntity())) { event.setCanceled(true); return; }
