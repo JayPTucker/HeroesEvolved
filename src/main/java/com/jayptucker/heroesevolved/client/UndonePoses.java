@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.endgame.PartingGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
@@ -24,7 +25,7 @@ public final class UndonePoses {
     private UndonePoses() {}
 
     public static boolean owns(ArmPose pose) {
-        return switch (pose) { case END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB -> true; default -> false; };
+        return switch (pose) { case END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB, END_PARTING -> true; default -> false; };
     }
 
     /**
@@ -32,7 +33,7 @@ public final class UndonePoses {
      * (below 0; over the head past -2.6), how far it is turned in across the body, and how far out to its side; and for the leg
      * under each, how far it is raised ahead and out. Without legs, they are the stance's.
      */
-    private static final class Limbs {
+    static final class Limbs {
         private record Key(float age, float[] at, Ease ease) {}
         private final List<Key> keys = new ArrayList<>();
 
@@ -122,16 +123,39 @@ public final class UndonePoses {
             .to(RAISED, Ease.SMOOTH, -2.85, .3, .1, -2.5, .75, 0)
             .to(CUTS, Ease.SNAP, -.45, .55, 0, -.4, .6, 0);
 
-    private static final float IN = STABS - ARRIVES, CALL = CALLS - ARRIVES, GO = GOES - ARRIVES;
+    /** The sword in the hand, down by their side; and the other hand. */
+    private static final double[] LOW = {-.2, .05, .12, -.06, 0, .12};
     /** (Once it is in him the fists are put on the grip itself: BodyMotion.hold.) */
     private static final Limbs BACKSTAB = Limbs.from(-.15, .35, .3, -.55, .75, 0)
             .to(IN - 2, Ease.SMOOTH, .1, .3, .35, -.35, .8, 0)
             .to(IN, Ease.DRIVE, -.78, .23, 0, -.62, .5, 0)
-            .hold(GO)
-            .to(GO + 12, Ease.SMOOTH, -.66, .2, .03, -.5, .45, .05);
+            .hold(GO + 1)
+            .to(GO + 5, Ease.SNAP, -.62, .35, .05, -.56, .5, .02)
+            // Out, and low behind them, the other hand between them and him.
+            .to(OUT + 5, Ease.SMOOTH, .15, .25, .42, -.72, .15, .12)
+            .to(OUT + 14, Ease.SMOOTH, LOW)
+            .hold(LIGHT)
+            .to(LIGHT + 3, Ease.SNAP, .1, .2, .5, -2.05, .95, 0)
+            .hold(LIGHT + 38)
+            .to(LIGHT + 60, Ease.SMOOTH, LOW);
+
+    private static final Limbs PARTING = Limbs.from(LOW)
+            .hold(PartingGeometry.ASKS + 20)
+            .to(PartingGeometry.ASKS + 40, Ease.SMOOTH, -.08, 0, .1, .02, 0, .1)
+            .hold(PartingGeometry.ANSWERS - 6)
+            // A hand half out to him, open, with nothing in it; and down.
+            .to(PartingGeometry.ANSWERS + 10, Ease.SMOOTH, -.12, 0, .12, -.92, .02, .16)
+            .hold(PartingGeometry.ANSWERS + 24)
+            .to(PartingGeometry.ONLY + 6, Ease.SMOOTH, -.32, .06, .1, -.24, .06, .12)
+            .hold(PartingGeometry.LAUGHS + 8)
+            .to(PartingGeometry.GOES - 4, Ease.SMOOTH, LOW)
+            // It is going.
+            .to(PartingGeometry.GOES + 7, Ease.SMOOTH, -.2, .05, .12, -1.28, .42, .02)
+            .hold(PartingGeometry.GOES + 15)
+            .to(PartingGeometry.GOES + 29, Ease.SMOOTH, -.12, 0, .2, -.2, 0, .24);
 
     private static Limbs of(ArmPose pose) {
-        return switch (pose) { case END_ONSET -> ONSET; case END_HURLED -> HURLED; case END_BRACED -> BRACED; case END_WITNESS -> WITNESS; case END_STAYS -> STAYS; case END_BACKSTAB -> BACKSTAB; default -> throw new IllegalArgumentException(pose.name()); };
+        return switch (pose) { case END_ONSET -> ONSET; case END_HURLED -> HURLED; case END_BRACED -> BRACED; case END_WITNESS -> WITNESS; case END_STAYS -> STAYS; case END_BACKSTAB -> BACKSTAB; case END_PARTING -> PARTING; default -> throw new IllegalArgumentException(pose.name()); };
     }
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, float ageInTicks, ModelPart main, ModelPart off, float inward) {
@@ -164,6 +188,11 @@ public final class UndonePoses {
             }
             default -> { }
         }
+        put(model, v, main, off, inward);
+    }
+
+    /** The limbs as {@code v} has them ({@link Limbs}). */
+    static void put(PlayerModel<?> model, float[] v, ModelPart main, ModelPart off, float inward) {
         set(main, v[0], inward * v[1], -inward * v[2]);
         set(off, v[3], -inward * v[4], inward * v[5]);
         if (Float.isNaN(v[6]) || Float.isNaN(v[8])) return;

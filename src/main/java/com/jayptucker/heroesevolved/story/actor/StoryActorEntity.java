@@ -154,7 +154,13 @@ public final class StoryActorEntity extends PathfinderMob {
          * On their feet at one: BENDS is over that same small thing, helping; LAYS sets a bowl down at somebody's place, and then
          * looks up. LEFT is sat there afterwards: the scarf in one hand, the other put out a candle, and then a look round behind.
          */
-        AT_TABLE, TELLS, LAUGHS, PORES, DOZES, BENDS, LAYS, LEFT
+        AT_TABLE, TELLS, LAUGHS, PORES, DOZES, BENDS, LAYS, LEFT,
+        /**
+         * Sylar's death once more: AGHAST is back a step from whoever came back to undo it, a hand out at them for it, and then to
+         * his own head (endgame/PartingGeometry). BUFFETED is up off the knee into what is coming off him, a forearm over the eyes, and thrown
+         * back by each wave of it; GASPS is both hands over the mouth at what he has turned into, and nearly a word (endgame/GripGeometry).
+         */
+        AGHAST, BUFFETED, GASPS
     }
 
     private Vec3 walkTarget;

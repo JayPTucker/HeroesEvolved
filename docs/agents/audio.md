@@ -266,7 +266,15 @@ again. Rules from it:
   great beats, one `FilmScore`.
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
   is at -20.8 dB over the last cut and the game's whole mix at -18.5 dB (RMS, both sliders full). Make the next scene's music as loud as this one.
-- **What waits for something of unknown length goes round in whole bars:** four bars (213.9 to 230.2 s) while the new world loads, two while a big End is
+- **A new part inside a finished recording** (the 2,473 tries inside stopped time, 25 s; the user: "Love it", and "no wails during the timelapse"): one number
+  in `PUT_IN` in `how_it_ends.py` (where it goes in, on the clock the rest is written in, and how long it is), and the same number in `EndingScore`, moves everything after
+  it. Four are in: the tries, the later self's goodbye, Claire's last line and Sylar not healing. Put a part in between two bars, never inside one, or that bar's last
+  notes go with what comes after it; a line played beat after beat (`own` in `cello_song`) has to be split there by hand. First prove that with 0 no note changes and with 20 every later one moves by 20; only
+  then write the part. It is written on the scene's own ticks (`THROWN_BACK`, `GOES`): the tune sets off and is thrown back to its first note, less far each time.
+  `wordless` in `desk.Score` is where not even an echo of the man is heard.
+- **A climb with blows in it that keep no time** (Sylar breaking, eight times in 14 s): the blows, the chords and the top line fall on the film's own ticks (`CRACKS`), each a
+  step higher than the last, and the pulse under them is already the next part's, counted back from where it lands (`R`). So it lands without a change of time.
+- **What waits for something of unknown length goes round in whole bars:** four bars (271.2 to 287.5 s) while the new world loads, two while a big End is
   eaten. Both ends of a round are at the same place in the bar, on the same low note, at the same level.
 - **`FilmScore` can begin anywhere in a file** (LWJGL's `STBVorbis`; the game's own reader only starts at the beginning) **and reads 20 seconds
   ahead,** so the game standing still while it changes worlds isn't heard. The game stops every sound as the player changes worlds:

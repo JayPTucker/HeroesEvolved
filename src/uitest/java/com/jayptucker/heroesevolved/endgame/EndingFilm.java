@@ -44,7 +44,7 @@ import java.util.function.Consumer;
 /**
  * Sylar's end from the blow that brings him down to the last of his strength, filmed in the real game (endgame/UndoneGeometry,
  * then endgame/LastCutGeometry), on the film's own clock as {@link ArrivalFilm} is. Beats are named on the opening's own
- * clock, {@code u}: 0 is where it begins, UndoneGeometry.LEAD (744) where the last cut's begins.
+ * clock, {@code u}: 0 is where it begins, UndoneGeometry.LEAD (1244) where the last cut's begins.
  *
  * <p>Run: {@code ./gradlew runClient --init-script tools/ending-film.init.gradle}. {@code -Pat=64,110,330} takes only those moments
  * (named by {@code u}), {@code -Pfrom=0 -Pto=900} every frame between, {@code -Pfps=30}. {@code -Pfriends=3} is how many others there are
@@ -52,7 +52,7 @@ import java.util.function.Consumer;
  * instead of him beaten, and {@code -Pseen=friend} has one of the others be who can stop time; {@code -Pgone=before}, and they lose their
  * connection before it begins, {@code -Pgone=150} that far into it (endgame/Understudy plays the rest of their part). {@code -Pworn=trim|leather|<how the id of a suit begins>} puts
  * whoever stops time in something other than iron. {@code -Plive=true -Psound=true -Pwave=<file>} records its
- * sound, as {@link FilmRoll} says. The frames are in {@code build/ending-film/film/}.
+ * sound, as {@link FilmRoll} says, and {@code -Pmusic=false} leaves the music out of it. The frames are in {@code build/ending-film/film/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class EndingFilm {
@@ -84,6 +84,7 @@ public final class EndingFilm {
             mc.options.fov().set(70);
             mc.resizeDisplay();
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set("false".equals(System.getProperty("heroes.preview.music")) ? 0D : 1D);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);

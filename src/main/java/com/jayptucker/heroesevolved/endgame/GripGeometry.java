@@ -3,22 +3,22 @@ package com.jayptucker.heroesevolved.endgame;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Line;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
-import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Peter's hold on Sylar, the wave that breaks it, and Sylar's way up to his black hole (docs/the-living-seal.md, "His death
+ * Peter's hold on Sylar, the wave that breaks it, and how he goes up and becomes his black hole (docs/the-living-seal.md, "His death
  * and the black hole"). Jay, December 23, 2026: "once the sword explodes and the space-time player flies back, Peter would
  * grab Sylar with his telekinesis and then when Sylar says his final line, he will blast a wave of energy, knocking Claire
- * and Peter back and that's when he will rise into the sky and open the black hole".
+ * and Peter back and that's when he will rise into the sky and open the black hole". And December 25: "when sylar blasts them back,
+ * it's out of his control ... he cracks more, rising into the air, waves of energy coming from him til he implodes forming into a black hole".
  *
  * <p>Two clocks: the last cut's own ({@link LastCutGeometry#cut}) for the catch, and the victory's ({@code a}, 0 as his last
  * words end) for the wave and the rise. Where he hangs, how far the wave's front has got and where it throws the two of them
  * are read by the server ({@link LastCut}, {@link Reckoning}), the film ({@code client/hole/LastCutFilm}, which moves the
  * bodies by them on every screen), his body ({@code story/actor/RuptureMotion}) and the drawing
  * ({@code client/effects/setpiece/GripArt}), so the hand shuts on him where he is and the front reaches a body as it is
- * thrown. Without Peter nobody lifts him: he goes down on his knee, and gets up off it for the wave.</p>
+ * thrown. Without Peter nobody lifts him: he goes down on his knee, and it throws him up off it.</p>
  */
 public final class GripGeometry {
     private GripGeometry() {}
@@ -80,6 +80,8 @@ public final class GripGeometry {
 
     /** All he has draws in to his heart from here, and Peter feels it by the second; {@link EndGeometry#WAVE} is when it goes. */
     public static final int GATHER = EndGeometry.WAVE - 28, STRAINS = GATHER + 7;
+    /** How long after it goes his feet find the ground. */
+    public static final int DROPPED = 7;
     /** How far the front of it ever gets, and how quickly it slows. */
     private static final double REACH = 26, SLOWS = 9;
 
@@ -124,35 +126,61 @@ public final class GripGeometry {
     // His way up (the victory's clock)
     // ------------------------------------------------------------------
 
-    /** He starts up from here and hangs under where it will be by the second; his hands go up for it at the third. */
-    public static final int RISE_FROM = EndGeometry.WAVE + 34, RISEN = EndGeometry.HOLE_OPEN - 10, REACHES = EndGeometry.HOLE_OPEN - 16;
-    /** How far up he goes, at most and at least, and how far under the hole he stops. */
-    private static final double HIGHEST = 10, LOWEST = 3, UNDER = 6.5;
+    /** It has him up off the ground from here, and where the hole will be by the second: he is where the hole will be. */
+    public static final int RISE_FROM = 236, RISEN = EndGeometry.IMPLODES + 4;
+    /** How far under the hole's heart his feet are then: the middle of him is on it. */
+    private static final double UNDER = 1, LOWEST = 3;
 
     /** How high over {@code ground} he is as it opens at {@code core}. */
-    public static double risen(Vec3 ground, Vec3 core) { return Mth.clamp(core.y - UNDER - ground.y, LOWEST, HIGHEST); }
+    public static double risen(Vec3 ground, Vec3 core) { return Math.max(LOWEST, core.y - UNDER - ground.y); }
 
-    /** Where his feet are {@code a} ticks on the victory's clock, until the hole opens and has him. */
+    /** Where his feet are {@code a} ticks on the victory's clock, until the hole opens. */
     public static Vec3 rising(Cast cast, Vec3 ground, Vec3 core, float a) {
         double from = held(cast), high = risen(ground, core);
-        double loose = drive((a - EndGeometry.WAVE) / 5);
-        // Let go of, he only sinks a little: he holds himself up now (and with nobody's hand on him, he leaves the ground here).
-        double base = Mth.lerp(loose, from + (from > 0 ? adrift(a) : 0), .34);
-        double k = Mth.clamp((a - RISE_FROM) / (RISEN - RISE_FROM), 0, 1), up = k * k * (3 - 2 * k);
-        return ground.add(0, Mth.lerp(up, base, high) + .06 * k * Math.sin(a * .13), 0);
+        // Nobody has hold of him any more, and he can't hold himself up.
+        double x = Mth.clamp((a - EndGeometry.WAVE) / (double) DROPPED, 0, 1), base = from <= 0 ? 0 : (from + adrift(a) * (1 - x)) * (1 - x * x);
+        // Slow off the ground, and then up; and every wave of it kicks him on.
+        double k = Mth.clamp((a - RISE_FROM) / (double) (RISEN - RISE_FROM), 0, 1), up = smooth(Math.pow(k, 1.35));
+        double kick = 0;
+        for (int i = 1; i < EndGeometry.WAVES.length; i++) kick += .35 * bump((a - EndGeometry.WAVES[i]) / 14.0);
+        return ground.add(0, Mth.lerp(up, base, high) + kick * Math.min(1, 6 * k) * (1 - up), 0);
     }
 
-    /** Where he hangs as the hole opens, and so where it pulls him from. */
+    /** Where he is as the hole opens, and so where it has him from. */
     public static Vec3 opens(Cast cast, Vec3 ground, Vec3 core) { return rising(cast, ground, core, EndGeometry.HOLE_OPEN); }
 
-    /** Where it has him {@code a} ticks on the victory's clock once it is open: faster and faster, into its heart by {@link EndGeometry#SWALLOWED}. */
+    /** Where it has him {@code a} ticks on the victory's clock once it is open: in its heart by {@link EndGeometry#SWALLOWED}. */
     public static Vec3 pulled(Vec3 from, Vec3 core, float a) {
         float k = Mth.clamp((a - EndGeometry.HOLE_OPEN) / (float) (EndGeometry.SWALLOWED - EndGeometry.HOLE_OPEN), 0, 1);
-        return from.lerp(core.subtract(0, 1, 0), k * k * k);
+        return from.lerp(core.subtract(0, UNDER, 0), k);
     }
 
-    /** They are up off their knee and running from here (the victory's clock), and are braced where it catches them by the second. */
-    public static final int RUN_FROM = EndGeometry.HOLE_OPEN + 6, CAUGHT = EndGeometry.HOLE_OPEN + HoleGeometry.INRUSH_FROM - 20;
+    /** How much of him there is, 1 to nearly nothing, as he goes into the middle of himself. */
+    public static float size(float a) {
+        float k = Mth.clamp((a - EndGeometry.IMPLODES - 3) / (EndGeometry.HOLE_OPEN - EndGeometry.IMPLODES - 3F), 0, 1);
+        return 1 - .97F * k * k * k;
+    }
+
+    // ------------------------------------------------------------------
+    // What the rest of the waves do to the two of them
+    // ------------------------------------------------------------------
+
+    /** They are up off their knee into it from {@link #RISE_FROM}; each wave has them this long after it goes, and for this long; and by the last the hole has only to reach for them. */
+    public static final int REACHED = 3, SHOVES = 10, CAUGHT = EndGeometry.WAVES[3] + REACHED + SHOVES + 1;
+
+    /** How much of the way back to where the hole will catch them the waves have shoved them {@code a} ticks on the victory's clock, 0 to 1. */
+    public static float shoved(float a) {
+        double sum = 0;
+        int n = EndGeometry.WAVES.length - 1;
+        for (int i = 1; i <= n; i++) sum += drive((a - EndGeometry.WAVES[i] - REACHED) / (double) SHOVES) / n;
+        return (float) sum;
+    }
+
+    /** Where {@code who} is through all of that, thrown to {@code land} by the first of it (at that height: whoever asks sets them on the ground). */
+    public static Vec3 buffeted(Cast cast, Who who, Vec3 land, Vec3 hold, Vec3 core, float a) {
+        Vec3 to = who == Who.PETER ? ReckoningGeometry.peter(cast, hold, core, ReckoningGeometry.LIFT) : ReckoningGeometry.claire(cast, hold, core, ReckoningGeometry.LIFT);
+        return land.lerp(to, shoved(a));
+    }
 
     private static double smooth(double k) { k = Mth.clamp(k, 0, 1); return k * k * (3 - 2 * k); }
     /** Slow to leave, then all at once. */

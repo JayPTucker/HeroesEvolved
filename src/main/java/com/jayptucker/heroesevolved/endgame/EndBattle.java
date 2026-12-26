@@ -285,7 +285,7 @@ public final class EndBattle {
             case FREE_ENERGY->{if(e.stage!=CHANGE)return "Only while he reveals himself, before his fight.";return e.toFreeEnergy()?"He goes for the charge in what they wear.":"Nobody here is wearing charged armor, or he is already taking it.";}
             case 8->{if(e.stage!=SYLAR)return "Sylar isn't fighting now.";e.killingBlow=target.damageSources().playerAttack(target);e.startVictory();return "Sylar is beaten: the last cut.";}
             case 9->{if(e.stage!=VICTORY||e.stageAge>=0)return "Not during the last cut or his last words.";if(e.cut!=null)e.cut.finish();e.stageAge=-1;e.hush();
-                if(e.cut!=null)e.cut.moveTo(e.before()-1);return "The last cut and his last words are cut short: his last line, and his wave.";}
+                if(e.cut!=null)e.cut.moveTo(e.before()-1);return "The last cut and his last words are cut short: it gets away from him.";}
             case 10->{if(e.stage!=VICTORY||e.stageAge>=EndGeometry.HOLE_OPEN)return "Only after he is beaten, before the hole opens.";e.hush();
                 if(e.cut!=null)e.cut.finish();else if(e.stageAge<0)e.crack();e.stageAge=EndGeometry.HOLE_OPEN-1;
                 if(e.cut!=null)e.cut.moveTo(e.before()+EndGeometry.HOLE_OPEN-1);return "The black hole opens.";}
@@ -786,7 +786,7 @@ public final class EndBattle {
             pulledFrom=sylar.position();
             sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false);sylar.setDeltaMovement(Vec3.ZERO);broadcast();
         }
-        /** It pulls him in first, out of the air under it, faster and faster, into its heart by {@link EndGeometry#SWALLOWED}. */
+        /** It is where he was: he is in its heart by {@link EndGeometry#SWALLOWED}. */
         void pullSylar(){
             var hole=com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(level.getServer());
             if(sylar==null||sylar.isRemoved()||hole==null||pulledFrom==null)return;
@@ -848,10 +848,8 @@ public final class EndBattle {
                     return;
                 }
                 if(stageAge==0&&cut==null)crack();
-                // All he has drawn in, the wave that breaks Peter's hold on him, and his way up to tear it open (GripGeometry).
+                // What gets away from him, the wave that breaks Peter's hold on him, and his way up to be the hole (GripGeometry; LastCut has his lines).
                 if(cut!=null&&sylar!=null&&stageAge<EndGeometry.HOLE_OPEN)cut.after(stageAge);
-                if(stageAge==EndGeometry.HOLE_LINE&&sylar!=null)for(ServerPlayer p:audience())com.jayptucker.heroesevolved.story.dialogue.Speech.say(p,sylar,SylarVoice.NAME,SylarVoice.VOICE,
-                        Component.translatable("endgame.heroesevolved.hole.line"),true,EndGeometry.ARENA_RADIUS*2);
                 if(stageAge==EndGeometry.HOLE_OPEN)openHole();
                 if(stageAge>EndGeometry.HOLE_OPEN&&stageAge<EndGeometry.SWALLOWED)pullSylar();
                 if(stageAge==EndGeometry.SWALLOWED)swallowSylar();
