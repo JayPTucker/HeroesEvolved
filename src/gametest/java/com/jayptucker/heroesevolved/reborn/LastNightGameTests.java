@@ -90,6 +90,7 @@ public final class LastNightGameTests {
                     h.assertTrue(GuyFight.now() != null && GuyFight.now().night() != null && GuyFight.now().part() == 1, "He is down in the yard");
                     h.assertTrue(LastNight.ring(s.site, aurora.position()) == 1 && LastNight.ring(s.site, sunborn.position()) == 2 && LastNight.ring(s.site, runner.position()) == 0, "The two of them are at their ends of the balcony, and nobody else is");
                     h.assertTrue(LastNight.left() > 0 && LastNight.left() <= LastNightGeometry.LASTS, "The clock runs: " + LastNight.left());
+                    h.assertTrue("Fill your end of the shield".equals(LastNight.track(aurora)) && "Fill your end of the shield".equals(LastNight.track(sunborn)) && "Keep him off the lights".equals(LastNight.track(runner)), "Each is told their own part: " + LastNight.track(runner));
                     // One half alone gets nowhere, and only their own power goes into it.
                     h.assertTrue(!LastNight.used(aurora, NewPowers.SUNBORN, 40) && !LastNight.used(runner, NewPowers.REDSHIFT, 40) && LastNight.used(aurora, NewPowers.AURORA, 60), "Only hers, there");
                     h.assertTrue(Math.abs(LastNight.half(1) - 60 / LastNightGeometry.FILL[0]) < .02 && LastNight.half(2) == 0, "Half of hers: " + LastNight.half(1));
@@ -118,6 +119,7 @@ public final class LastNightGameTests {
                     walker.setHealth(1);
                     h.assertTrue(CommonHooks.onLivingDeath(walker, walker.damageSources().mobAttack(GuyFight.now().him())) && LastNight.inShop(walker) && walker.isAlive(), "Nobody dies of it");
                     h.assertTrue(LastNight.in(walker), "and they are still in it");
+                    h.assertTrue("Go back through his door".equals(LastNight.track(walker)) && "Keep him off the two of them".equals(LastNight.track(runner)), "and told the way back: " + LastNight.track(walker));
                     since[0] = s.server.getTickCount();
                     return true;
                 },

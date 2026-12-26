@@ -136,7 +136,7 @@ final class SecondCheck {
             }
             case NOON -> noon(server, world, all, ticks, in, idle);
             case WORN -> {
-                if (Mending.playing()) { if (sub < 2) { line("supper"); to(2, ticks); } return false; }
+                if (Mending.playing()) { if (sub < 3) { line("supper"); to(3, ticks); } return false; }
                 if (!idle) return false;
                 if (sub == 0) {
                     if (!ready(Stages.barn(world, all))) return false;
@@ -146,8 +146,15 @@ final class SecondCheck {
                     to(1, ticks);
                     return false;
                 }
-                if (in < 600) { if (in == 300 && Bedside.him() == null) fail("Guynorman isn't in the barn"); if (in == 400 && Theresa.actor() != null) ChapterCheck.uses(lead, Theresa.actor()); return false; }
-                if (in < 620) { ChapterCheck.strays(all, 2); ready(Stages.supperTime(world)); server.forceTimeSynchronization(); }
+                if (sub == 1) {
+                    if (in == 300 && Bedside.him() == null) fail("Guynorman isn't in the barn");
+                    if (in == 400 && Theresa.actor() != null) ChapterCheck.uses(lead, Theresa.actor());
+                    if (in < 600) return false;
+                    ChapterCheck.strays(all, 2);
+                    ready(Stages.supperTime(world));
+                    server.forceTimeSynchronization();
+                    to(2, ticks);
+                }
                 ChapterCheck.scene(world, all, Mending.barn(world).point(7.5, 1, 3.5), 8, FirstTown.marked(world, "barn_arrive"));
             }
             case MENDING -> { return after(server, world, all, lead, shop, ticks, in, idle); }
