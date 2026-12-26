@@ -112,7 +112,8 @@ public final class EndingScore {
         if (off > NEAR) return Step.CROSS;
         // A little out: that is only ever heard at a blow, so it is put right under what comes before one.
         double until = untilBlow(wanted);
-        return off > .3 && until > 1 && until < 3.5 ? Step.CROSS : Step.ON;
+        // (Late enough that a server a tenth behind is still within .3 s on the blow, whatever the time it began to be behind.)
+        return off > .2 && until > 1 && until < 2.6 ? Step.CROSS : Step.ON;
     }
 
     /** The blow at or just before {@code at}, no longer ago than {@code within} seconds, or NaN. */
