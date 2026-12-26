@@ -539,6 +539,7 @@ public final class BeamGameTests {
         final long clock;
         /** Whether the Director had been beaten: the console, sent past him, beats him for them. */
         final int beaten;
+        final Turned turned;
         final ServerPlayer left, right;
         /** What lies down in the second of them ({@link #into}). */
         net.minecraft.resources.ResourceLocation right_ = NewPowers.SUNBORN;
@@ -555,6 +556,7 @@ public final class BeamGameTests {
             before = data.save(new CompoundTag(), server.registryAccess());
             clock = server.overworld().getDayTime();
             beaten = TurningData.get(server).beaten;
+            turned = Turned.now(server);
             left = EndBattleGameTests.player(h, 12);
             right = EndBattleGameTests.player(h, 12);
             town = new FirstTownTestSupport(h);
@@ -630,6 +632,7 @@ public final class BeamGameTests {
             data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();
             server.overworld().setDayTime(clock);
             TurningData.get(server).beaten = beaten;
+            turned.back(server);
             StoryActorEntity him = OldPeter.actor(), guy = Neighbour.guynorman();
             if (him != null) him.discard();
             if (guy != null) guy.discard();

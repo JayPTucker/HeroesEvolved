@@ -765,8 +765,7 @@ public final class NoonGameTests {
         final List<ServerPlayer> all = new ArrayList<>();
         final List<ChunkPos> held = new ArrayList<>();
         final List<Blueprint.Cell> gone = new ArrayList<>();
-        final List<BlockPos> masts;
-        final boolean plan;
+        final Turned turned;
         Runnable after = () -> {};
         private boolean closed;
 
@@ -776,8 +775,7 @@ public final class NoonGameTests {
             world = NewWorld.world(server);
             data = RebornData.get(server);
             before = data.save(new CompoundTag(), server.registryAccess());
-            masts = List.copyOf(TurningData.get(server).masts);
-            plan = TurningData.get(server).plan;
+            turned = Turned.now(server);
             clock = server.overworld().getDayTime();
             town = new FirstTownTestSupport(h);
             site = new Site(new BlockPos(6_030, 150, 6_010), Rotation.CLOCKWISE_90);
@@ -886,9 +884,7 @@ public final class NoonGameTests {
             FlareWatch.clear(server);
             NoonFight.stop();
             TurningData.get(server).beaten = 0;
-            // (Nor has the next one had them turned: whoever plays the end of Chapter Two has all three.)
-            TurningData turning = TurningData.get(server);
-            turning.masts.clear(); turning.masts.addAll(masts); turning.plan = plan;
+            turned.back(server);
             NoonTower.to(server, Beat.TOWN);
             for (EndbornEntity e : world.getEntitiesOfClass(EndbornEntity.class, NoonTower.box(site).inflate(6))) e.discard();
             for (StoryActorEntity a : world.getEntitiesOfClass(StoryActorEntity.class, NoonTower.box(site).inflate(6))) a.discard();
