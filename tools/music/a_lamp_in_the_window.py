@@ -82,7 +82,7 @@ def piano():
 
 
 def box():
-    return S.struck([(t, n, .34 + w) for t, n, _, w in HERS[1:]] + [(t, n, .32 + w) for t, n, _, w in HOME] + [(t, n, .46 + w) for t, n, _, w in LAST] + [(FITS, "F4", .5), (TITLE + 1.2, "F4", .56), (55, "F4", .4)],
+    return S.struck([(t, n, .34 + w) for t, n, _, w in HERS[1:]] + [(t, n, .32 + w) for t, n, _, w in HOME] + [(t, n, .36 + w) for t, n, _, w in LAST] + [(FITS, "F4", .5), (TITLE + 1.2, "F4", .56), (55, "F4", .4)],
                     [(OPEN, "D5", .3), (OPEN + .5, "A5", .3), (FITS, "F5", .4), (17, "C6", .26), (21, "A5", .26), (41, "C6", .32), (44, "A5", .28), (48, "D5", .26), (TITLE + 1.2, "F5", .5), (55, "F5", .36)])
 
 
@@ -153,7 +153,7 @@ def drums():
 
 
 PLAYED = {"piano": piano, "singer": singer, "beds": S.beds, "violins": violins, "cellos": cellos, "horns": horns, "box": box, "air": air, "crowd": crowd, "drums": drums}
-SCORE = desk.Score(S.name, LENGTH, PLAYED, scene.desk_with(without=("pluck",), light=-28), S.silent, scene.GIVE_WAY)
+SCORE = desk.Score(S.name, LENGTH, PLAYED, scene.desk_with(without=("pluck",), light=-28, box=-33), S.silent, scene.GIVE_WAY)
 LEVEL = [(0, 1), (4, 1.5), (12, 1), (13, 0), (28, 0), (30, -2.5), (31, -4.5), (34, -4.5), (36, -.5), (38, 0), (43, 0), (48.6, 0), (49.7, -2), (52, -2), (56, 0), (LENGTH, 1)]
 
 if __name__ == "__main__":

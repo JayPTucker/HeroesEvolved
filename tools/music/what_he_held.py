@@ -145,7 +145,7 @@ def drums():
 
 
 PLAYED = {"piano": piano, "singer": singer, "beds": S.beds, "strings": strings, "horns": horns, "box": box, "air": air, "crowd": crowd, "drums": drums}
-DESK = scene.desk_with(without=("voice", "light", "motor", "cymbal"), violins=-25, voice_far=-30, horns=-27, box=-29, vibes=-34, drums=-31, voices=-30)
+DESK = scene.desk_with(without=("voice", "light", "motor", "cymbal"), violins=-25, voice_far=-30, horns=-27, box=-31, vibes=-34, drums=-31, voices=-30)
 DESK["shaken"] = (-31, 150, (3200, -1), .35, .15, 1.1)
 SCORE = desk.Score(S.name, LENGTH, PLAYED, DESK, S.silent, scene.GIVE_WAY, lufs=-20)
 LEVEL = [(0, 0), (LENGTH, 0)]

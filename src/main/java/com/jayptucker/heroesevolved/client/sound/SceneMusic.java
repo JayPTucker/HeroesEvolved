@@ -3,12 +3,17 @@ package com.jayptucker.heroesevolved.client.sound;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.reborn.CountedFilm;
 import com.jayptucker.heroesevolved.client.reborn.KiteFilm;
+import com.jayptucker.heroesevolved.client.reborn.LastNightFilm;
+import com.jayptucker.heroesevolved.client.reborn.MendFilm;
 import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
 import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
 import com.jayptucker.heroesevolved.reborn.KiteScore;
+import com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film;
+import com.jayptucker.heroesevolved.reborn.LastNightScore;
 import com.jayptucker.heroesevolved.reborn.LighthouseScore;
+import com.jayptucker.heroesevolved.reborn.MendScore;
 import com.jayptucker.heroesevolved.reborn.NightScore;
 import com.jayptucker.heroesevolved.reborn.ReunionScore;
 import com.jayptucker.heroesevolved.reborn.SupperScore;
@@ -39,9 +44,16 @@ public final class SceneMusic {
             new Scene("all_of_it", LighthouseScore.Dawn.MARKS, () -> MorningFilm.t(0), LighthouseScore.Dawn.FILM_ENDS, LighthouseScore.Dawn.END),
             new Scene("nine_and_one", LighthouseScore.Counted.MARKS, () -> CountedFilm.t(0), LighthouseScore.Counted.FILM_ENDS, LighthouseScore.Counted.END),
             new Scene("come_down_love", KiteScore.Comes.MARKS, () -> KiteFilm.goes() ? -1 : KiteFilm.t(0), KiteScore.Comes.FILM_ENDS, KiteScore.Comes.END),
-            new Scene("over_there", KiteScore.Goes.MARKS, () -> KiteFilm.goes() ? KiteFilm.t(0) : -1, KiteScore.Goes.FILM_ENDS, KiteScore.Goes.END));
+            new Scene("over_there", KiteScore.Goes.MARKS, () -> KiteFilm.goes() ? KiteFilm.t(0) : -1, KiteScore.Goes.FILM_ENDS, KiteScore.Goes.END),
+            new Scene("up_you_get", LastNightScore.Pulls.MARKS, () -> lastNight(Film.PULLS), LastNightScore.Pulls.FILM_ENDS, LastNightScore.Pulls.END),
+            new Scene("not_that_way", LastNightScore.Climbs.MARKS, () -> lastNight(Film.CLIMBS), LastNightScore.Climbs.FILM_ENDS, LastNightScore.Climbs.END),
+            new Scene("the_gap", LastNightScore.Holds.MARKS, () -> lastNight(Film.HOLDS), LastNightScore.Holds.FILM_ENDS, LastNightScore.Holds.END),
+            new Scene("what_he_held", MendScore.Barn.MARKS, () -> MendFilm.barn() ? MendFilm.t(0) : -1, MendScore.Barn.FILM_ENDS, MendScore.Barn.END),
+            new Scene("a_lamp_in_the_window", MendScore.Shop.MARKS, () -> MendFilm.barn() ? -1 : MendFilm.t(0), MendScore.Shop.FILM_ENDS, MendScore.Shop.END));
 
     private SceneMusic() {}
+
+    private static double lastNight(Film film) { return LastNightFilm.which() == film ? LastNightFilm.t(0) : -1; }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();

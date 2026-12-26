@@ -289,6 +289,14 @@ again. Rules from it:
 - **A thing in the picture can be one note** (`come_down_love.py`, `over_there.py`, `reborn/KiteScore`; December 26, 2026). The third mast's light is a note held high up: plucked at, it goes flat; wound in,
   it comes down the scale a bar to a pull; bent over the hills, it bends into another key, where the note that was home is still there and is the third of somewhere else. Lily's tune has
   never got to its last note where he is ("Six" stops one short), and gets there as he walks after it. Where a film has feet of its own, the music has no drum.
+- **One picture for five pieces** (`up_you_get.py`, `not_that_way.py`, `the_gap.py`, `reborn/LastNightScore`; `what_he_held.py`, `a_lamp_in_the_window.py`, `reborn/MendScore`; December 26, 2026). The last
+  night and the supper after it are about two people with their arms held out and a gap between them, so the music is two notes held apart, D and A, and what is between them: F sharp is Lily's
+  light (major), F is Claire, whose own tune begins on it (minor), and with neither it is bare. That says what happens without a new tune for it: he pulls the light down and the chord turns
+  minor; the shield closes on one note, and their hands miss each other by the note nobody plays; the page burns from its middle. **Find the scene's picture first, and then the interval that is it.**
+- **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its
+  own notes. Give it no lambdas: the players are other processes, and a closure can't be sent there. `scene.bend` draws a finished part off its note, as a pulled string is.
+- **A music box is a peak with hardly any loudness.** Set by loudness alone, its first notes in a quiet place stood 21 dB over everything round them (nothing else is over 16). Look at the peaks over
+  the loudness beside them, not only at the loudness, before anybody hears it.
 - **What each part of it is there for:** wood ticks from the moment she is told that she can be hurt, because that is a clock; the tune stops one note short of home as he
   sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone

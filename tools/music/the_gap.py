@@ -117,7 +117,7 @@ def piano():
 
 
 def box():
-    ring = [(t, n, .4 + w) for t, n, _, w in SUPPERS[4:]] + [(t, n, .42 + w) for t, n, _, w in LILYS]
+    ring = [(t, n, .2 + w) for t, n, _, w in SUPPERS[4:]] + [(t, n, .42 + w) for t, n, _, w in LILYS]
     ring += [(CANDLE, "F#4", .5), (CANDLE + 1.4, "F#4", .4), (CANDLE + 2.8, "F#4", .32)]
     stars = [(NIGHT + .1, "A5", .34), (71.0, "D6", .28), (71.9, "E6", .24), (73.2, "D6", .28), (74.3, "A5", .24), (75.3, "E6", .2)]
     return S.struck(ring, [(LILY, "F#5", .44), (18.2, "D6", .3), (OUT, "F#5", .46), (LAID, "A5", .26), (CLOSED, "D6", .56), (BURSTS, "F#6", .6)] + stars + [(CANDLE, "F#5", .3)])

@@ -174,9 +174,10 @@ public final class MendFilm {
         him = null;
     }
 
-    private static boolean barn() { return told != null && told.half() == MendPayload.BARN; }
+    /** Whether it is the first half that is on, in the barn (the other is in the shop). */
+    public static boolean barn() { return told != null && told.half() == MendPayload.BARN; }
     /** Ticks into it on this screen, or -1. */
-    private static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
+    public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
     /** Nobody has a sword in their hand at supper. */
     static @Nullable ItemStack holds(LivingEntity who) { return told != null && playing() && told.people().contains(who.getId()) ? ItemStack.EMPTY : null; }

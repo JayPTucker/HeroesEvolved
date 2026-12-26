@@ -1963,6 +1963,46 @@
       }
     ]
   },
+  "up_you_get": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/up_you_get",
+        "stream": true
+      }
+    ]
+  },
+  "not_that_way": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/not_that_way",
+        "stream": true
+      }
+    ]
+  },
+  "the_gap": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/the_gap",
+        "stream": true
+      }
+    ]
+  },
+  "what_he_held": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/what_he_held",
+        "stream": true
+      }
+    ]
+  },
+  "a_lamp_in_the_window": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/a_lamp_in_the_window",
+        "stream": true
+      }
+    ]
+  },
   "over_there": {
     "sounds": [
       {

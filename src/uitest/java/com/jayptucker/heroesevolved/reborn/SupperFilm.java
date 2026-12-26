@@ -48,7 +48,7 @@ public final class SupperFilm {
     private static ServerLevel level;
     private static Site barn, shop;
     private static boolean started, ended;
-    private static int ticks, age, wait, played;
+    private static int ticks, age, wait, played, after;
     private static volatile boolean choosing;
     private static volatile int state;   // 0 not there yet, 1 at the shop, 2 at the barn, 3 the four are there, 4 it plays
 
@@ -107,7 +107,7 @@ public final class SupperFilm {
             mc.options.gamma().set(.5);
             mc.options.renderDistance().set(Integer.getInteger("heroes.preview.distance", 6));
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(FilmRoll.LIVE ? 1D : 0D); // (its films have music: client/sound/SceneMusic)
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
@@ -158,8 +158,9 @@ public final class SupperFilm {
         }
         if (state == 4 && Mending.playing() && !FilmRoll.rolling()) FilmRoll.roll("SUPPERFILM");
         if (state == 4 && FilmRoll.rolling()) {
-            if (!Mending.playing()) { ended = true; FilmRoll.cut(); System.out.println("SUPPERFILM done"); PreviewQuiet.quit(); return; }
-            FilmRoll.mark(Mending.inShop() ? "shop" : "barn");
+            // (With its sound, until the last of the music.)
+            if (!Mending.playing() && ++after > (FilmRoll.LIVE ? 180 : 0)) { ended = true; FilmRoll.cut(); System.out.println("SUPPERFILM done"); PreviewQuiet.quit(); return; }
+            if (Mending.playing()) FilmRoll.mark(Mending.inShop() ? "shop" : "barn");
             mc.options.hideGui = !com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
         }
     }

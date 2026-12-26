@@ -386,6 +386,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | The lens and the people in the films | `client/reborn/LastNightFilm` |
 | The dome, the ribbons, the floor of light, the tear, the flare as a ceiling | `setpiece/LastNightArt`; the Earth from out there `LastNightSpace`; the plate, the candle and the shard `LastNightProps` |
 | What every game knows of the shield | `ShieldPayload`, `client/ShieldClient` |
+| The films' music, written to those beats (a changed one means playing it again) | `reborn/LastNightScore`; [audio.md](audio.md), "A piece for one scene" |
 | Tests | `reborn/LastNightGameTests`, `guynorman/GuyNightGameTests` |
 
 - **Each half waits for the other, and is told that it does.** His parts end at a floor of health until the shield has grown (`Shield.open`), and the shield doesn't grow until he is in that part
@@ -412,6 +413,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Every place, seat, beat and line of it | `reborn/MendGeometry` |
 | Guynorman in the barn for good, the hay, the stool, the empty chair, the crate; Theresa beside him | `reborn/Bedside` (what she says is in `turning/Theresa`) |
 | The lens, the people, Peter's hands as he sees them | `client/reborn/MendFilm`; the page, the plate, the jar, the blankets, the lamps and the scarred hand `MendProps` |
+| Its music, a piece to a half, written to those beats (a changed one means playing it again) | `reborn/MendScore`; [audio.md](audio.md), "A piece for one scene" |
 | Claire without her bandage | `Role.CLAIRE_MENDED`, which `ClaireBack` gives her from `MENDING` on |
 | A bench that takes a picture of any tick of it | `tools/mend-film.init.gradle`, `reborn/MendPreview`; all of it in the real town, `-Pwhole=true`, `reborn/SupperFilm` |
 | Tests | `reborn/MendingGameTests` |
