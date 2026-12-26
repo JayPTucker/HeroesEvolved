@@ -50,12 +50,15 @@ public final class SkillCatalog {
             if (power.equals("duplication")) return com.jayptucker.heroesevolved.duplication.DuplicationSkills.action(this);
             if (power.equals("mirage")) return com.jayptucker.heroesevolved.mirage.MirageSkills.action(this);
             if (power.equals("electrokinesis")) return com.jayptucker.heroesevolved.electro.ElectroSkills.action(this);
+            if (power.equals("pyrokinesis")) return com.jayptucker.heroesevolved.pyro.PyroSkills.action(this);
             if (power.equals("time_manipulation")) return com.jayptucker.heroesevolved.time.TimeNodes.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
             if (power.equals("shapeshifting")) return com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.action(this);
             if (power.equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.action(this);
+            if (power.equals("cryokinesis")) return com.jayptucker.heroesevolved.cryo.CryoSkills.action(this);
+            if (power.equals("phasing")) return com.jayptucker.heroesevolved.phasing.GeoSkills.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.action(this);
             if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
             if (power.equals("matter_assembly")) return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
@@ -69,20 +72,11 @@ public final class SkillCatalog {
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, mechanic))
                     .deactivateOnPress(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.running(c, mechanic))
                     .deactivate(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic))
-                    .followUp(c -> power.equals("cryokinesis") ? (mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.cryo.CryoCombatSkills.followUp(c, branch)
-                            : com.jayptucker.heroesevolved.cryo.CryoTechniqueService.followUp(c, mechanic))
-                            : power.equals("regeneration") && mechanic.equals("last_one_standing")
+                    .followUp(c -> power.equals("regeneration") && mechanic.equals("last_one_standing")
                             ? com.jayptucker.heroesevolved.regeneration.LastOneStanding.followUp(c.player())
                             : power.equals("regeneration") && mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.regeneration.RegenSkills.followUp(c, branch)
-                            : power.equals("phasing")
-                            ? com.jayptucker.heroesevolved.phasing.DensitySkills.followUp(c, branch, mechanic)
-                            : power.equals("quake") && !mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.quake.QuakeSkills.followUp(c, mechanic)
                             : power.equals("radiation") ? com.jayptucker.heroesevolved.radiation.RadiationSkills.followUp(c, mechanic)
-                            : power.equals("pyrokinesis") && !mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.pyro.PyroService.followUp(c, mechanic)
                             : power.equals("superspeed")
                             ? com.jayptucker.heroesevolved.speed.SpeedActives.followUp(c, mechanic)
                             : power.equals("invisibility")

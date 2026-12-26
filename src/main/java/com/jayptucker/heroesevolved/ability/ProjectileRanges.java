@@ -5,12 +5,11 @@ package com.jayptucker.heroesevolved.ability;
 public final class ProjectileRanges {
     private ProjectileRanges() {}
 
-    public static final double FIREBALL = 80, FIRE_SPEAR = 80, BLUE_LANCE = 96;
+    public static final double FIREBALL = 80, FIRE_SPEAR = 80;
     public static final double QUAKE_BLAST = 40;
-    public static final double ICE_STREAM = 24, ICE_BOLT = 48, CRYSTAL_LANCE = 64, ICE_SHARDS = 24;
+    public static final double ICE_STREAM = 24, CRYSTAL_LANCE = 64;
     public static final double CHAIN_LIGHTNING = 64, LIVE_CURRENT = 24, BALL_LIGHTNING = 64;
     public static final double VIBE_PALM = 48;
-    public static final double WATER_DAGGERS = 40, WATER_WAVE = 32;
     public static final double FORCE_PUSH = 24, HARD_FORCE_PUSH = 32;
     public static final double RADIATION_BEAM = 64, GAMMA_LANCE = 80;
     public static final double ARC_LANCE = 80, FOCUSED_SHRIEK = 80;

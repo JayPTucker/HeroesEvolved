@@ -41,16 +41,16 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SkillResetAdminGameTests {
-    private static final ResourceLocation QUAKE = ModAbilities.QUAKE_ID;
+    private static final ResourceLocation EARTH = ModAbilities.PHASING_ID;
 
-    /** Gives a body Quake, awake, at Level 10, with a class (Support) and {@code count} skills bought from its tree. */
+    /** Gives a body Geokinesis, awake, at Level 10, with a class (Support) and {@code count} skills bought from its tree. */
     private static List<String> learn(GameTestHelper helper, ServerPlayer body, int count) {
-        body.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(QUAKE).unlock(QUAKE));
+        body.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(EARTH).unlock(EARTH));
         PlayerProgressionService.setPowerLevel(body, 10);
-        var support = SkillCatalog.styles(QUAKE.getPath()).stream().filter(n -> n.role().equals("support")).findFirst().orElseThrow();
+        var support = SkillCatalog.styles(EARTH.getPath()).stream().filter(n -> n.role().equals("support")).findFirst().orElseThrow();
         helper.assertTrue(SkillTreeService.purchase(body, support.id()), "Fixture chooses a class");
         List<String> bought = new ArrayList<>();
-        for (var node : SkillCatalog.nodes(QUAKE.getPath()))
+        for (var node : SkillCatalog.nodes(EARTH.getPath()))
             if (bought.size() < count && SkillTreeService.purchase(body, node.id())) bought.add(node.id());
         helper.assertTrue(bought.size() == count, "Fixture learns " + count + " skills: " + bought);
         return bought;
@@ -65,10 +65,10 @@ public final class SkillResetAdminGameTests {
         return player;
     }
 
-    private static SkillTreeData.Build quake(ServerPlayer player) { return SkillTreeService.build(player, QUAKE); }
+    private static SkillTreeData.Build earth(ServerPlayer player) { return SkillTreeService.build(player, EARTH); }
 
     /** Everything a build's points are worth: levels and training (the build's own) plus notes, less any taken. */
-    private static int earned(ServerPlayer player) { return quake(player).earned() + SkillTreeService.storyPoints(player); }
+    private static int earned(ServerPlayer player) { return earth(player).earned() + SkillTreeService.storyPoints(player); }
 
     private static boolean onAKey(SkillTreeData.Build build, List<String> skills) {
         for (int key = 1; key <= Loadout.KEYS; key++) if (skills.contains(Loadout.binding(build, key))) return true;
@@ -82,7 +82,7 @@ public final class SkillResetAdminGameTests {
         var hero = hero(helper, "ResetOnline");
         try {
             var bought = learn(helper, hero, 4);
-            // Another power's saved tree, from before they held Quake: "all" reaches it too.
+            // Another power's saved tree, from before they held Geokinesis: "all" reaches it too.
             String pyro = ModAbilities.PYROKINESIS_ID.toString();
             var pyroNode = SkillCatalog.nodes(ModAbilities.PYROKINESIS_ID.getPath()).getFirst().id();
             hero.setData(ModDataAttachments.SKILL_TREES, hero.getData(ModDataAttachments.SKILL_TREES)
@@ -93,9 +93,9 @@ public final class SkillResetAdminGameTests {
                             && status.trees().getFirst().role().equals("Support"),
                     "The console shows each tree live: points and the nodes learned: " + (status == null ? "-" : status.trees()));
 
-            AdminService.handle(admin, new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "quake", 0));
-            var build = quake(hero);
-            var support = SkillCatalog.chosenStyle(QUAKE.getPath(), build);
+            AdminService.handle(admin, new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "phasing", 0));
+            var build = earth(hero);
+            var support = SkillCatalog.chosenStyle(EARTH.getPath(), build);
             helper.assertTrue(support.isPresent() && build.learned().equals(java.util.Set.of(support.get().id())),
                     "Every node comes off and the class stays: " + build.learned());
             helper.assertTrue(hero.getData(ModDataAttachments.SKILL_TREES).build(pyro).learned().contains(pyroNode),
@@ -106,7 +106,7 @@ public final class SkillResetAdminGameTests {
 
             for (String node : bought) helper.assertTrue(SkillTreeService.purchase(hero, node), "The points can be spent again: " + node);
             AdminService.handle(admin, new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "all", 1));
-            helper.assertTrue(quake(hero).learned().isEmpty(), "All trees and the class: nothing of Quake's is left");
+            helper.assertTrue(earth(hero).learned().isEmpty(), "All trees and the class: nothing of Geokinesis's is left");
             helper.assertTrue(hero.getData(ModDataAttachments.SKILL_TREES).build(pyro).learned().isEmpty(), "and the other power's tree is reset too");
             helper.succeed();
         } finally {
@@ -121,13 +121,13 @@ public final class SkillResetAdminGameTests {
         var hero = hero(helper, "ResetKeys");
         try {
             var bought = learn(helper, hero, 6);
-            var actives = bought.stream().filter(id -> SkillCatalog.find(QUAKE.getPath(), id).orElseThrow().active()).toList();
+            var actives = bought.stream().filter(id -> SkillCatalog.find(EARTH.getPath(), id).orElseThrow().active()).toList();
             helper.assertTrue(!actives.isEmpty(), "Fixture learned an active skill: " + bought);
             helper.assertTrue(SkillTreeService.bind(hero, 1, actives.getFirst()), "Fixture puts a skill on key 1");
-            helper.assertTrue(onAKey(quake(hero), actives), "Fixture: skills are on keys");
+            helper.assertTrue(onAKey(earth(hero), actives), "Fixture: skills are on keys");
 
             AdminService.handle(admin, new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "", 0));
-            var build = quake(hero);
+            var build = earth(hero);
             helper.assertTrue(!onAKey(build, bought), "No key keeps a skill they no longer have");
             helper.assertTrue(Loadout.binding(build, 1).equals(Loadout.defaultFor(1)), "Key 1 is back on its own move: " + Loadout.binding(build, 1));
             helper.succeed();
@@ -146,18 +146,18 @@ public final class SkillResetAdminGameTests {
             learn(helper, hero, 3);
             SkillTreeService.awardTraining(hero);
             hero.setData(journey, hero.getData(journey).discover("test_note").take(1));
-            int earned = earned(hero), level = PlayerProgressionService.getPowerLevel(hero), training = quake(hero).training();
+            int earned = earned(hero), level = PlayerProgressionService.getPowerLevel(hero), training = earth(hero).training();
             int notes = hero.getData(journey).storyPoints(), taken = hero.getData(journey).taken();
-            int spent = SkillCatalog.spent(QUAKE.getPath(), quake(hero));
+            int spent = SkillCatalog.spent(EARTH.getPath(), earth(hero));
             helper.assertTrue(spent > 0 && training > 0 && notes == 1, "Fixture has points from all three sources, and some spent");
 
-            String feedback = AdminService.request(server, admin, "op", new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "quake", 0));
+            String feedback = AdminService.request(server, admin, "op", new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "phasing", 0));
             helper.assertTrue(feedback.contains(spent + " point"), "The feedback says how many points came back: " + feedback);
             helper.assertTrue(earned(hero) == earned && PlayerProgressionService.getPowerLevel(hero) == level
-                            && quake(hero).training() == training && hero.getData(journey).storyPoints() == notes
+                            && earth(hero).training() == training && hero.getData(journey).storyPoints() == notes
                             && hero.getData(journey).taken() == taken,
                     "Points from levels, training and notes stay, and so do points taken");
-            helper.assertTrue(SkillCatalog.available(QUAKE.getPath(), quake(hero), SkillTreeService.storyPoints(hero)) == earned,
+            helper.assertTrue(SkillCatalog.available(EARTH.getPath(), earth(hero), SkillTreeService.storyPoints(hero)) == earned,
                     "Every earned point is free to spend again");
             helper.succeed();
         } finally {
@@ -174,7 +174,7 @@ public final class SkillResetAdminGameTests {
         UUID id = profile.getId();
         ServerPlayer joined = null;
         try {
-            // Their saved file: Quake at Level 10, a class and four skills, one on key 6.
+            // Their saved file: Geokinesis at Level 10, a class and four skills, one on key 6.
             var body = new FakePlayer(helper.getLevel(), profile);
             body.setPos(helper.absolutePos(new BlockPos(1, 2, 1)).getCenter());
             var bought = learn(helper, body, 4);
@@ -188,20 +188,20 @@ public final class SkillResetAdminGameTests {
             helper.assertTrue(listed != null && !listed.online() && !listed.trees().isEmpty() && listed.trees().getFirst().learned().size() == 4,
                     "The console reads their trees from the saved file: " + (listed == null ? "-" : listed.trees()));
 
-            String queued = AdminService.request(server, admin, "op", new AdminActionPayload(Action.RESET_SKILL_TREE, id, "quake", 0));
+            String queued = AdminService.request(server, admin, "op", new AdminActionPayload(Action.RESET_SKILL_TREE, id, "phasing", 0));
             helper.assertTrue(queued.contains("will apply when they join") && queued.contains("skill tree"), "The reset waits: " + queued);
             String unknown = AdminService.request(server, admin, "op", new AdminActionPayload(Action.RESET_SKILL_TREE, id, "no_such_power", 0));
             helper.assertTrue(unknown.startsWith("Unknown power"), "An unknown power is refused, not queued: " + unknown);
             var pending = OfflineEdits.get(server).pending(id);
-            helper.assertTrue(pending.size() == 1 && pending.getFirst().argument().equals(QUAKE.toString()),
+            helper.assertTrue(pending.size() == 1 && pending.getFirst().argument().equals(EARTH.toString()),
                     "The power is stored by its full id: " + pending);
             helper.assertTrue(Arrays.equals(before, Files.readAllBytes(OfflinePlayers.file(server, id))), "Their saved file is never written");
 
             joined = OfflineAdminGameTests.join(helper, profile);
-            helper.assertTrue(quake(joined).learned().containsAll(bought), "They load with their skills");
+            helper.assertTrue(earth(joined).learned().containsAll(bought), "They load with their skills");
             OfflineEdits.login(new PlayerEvent.PlayerLoggedInEvent(joined));
-            var build = quake(joined);
-            helper.assertTrue(build.learned().size() == 1 && SkillCatalog.chosenStyle(QUAKE.getPath(), build).isPresent(),
+            var build = earth(joined);
+            helper.assertTrue(build.learned().size() == 1 && SkillCatalog.chosenStyle(EARTH.getPath(), build).isPresent(),
                     "At login every node is refunded and the class kept: " + build.learned());
             helper.assertTrue(!onAKey(build, bought) && earned(joined) == earned, "No key keeps a lost skill, and every point earned is there");
             helper.assertTrue(!OfflineEdits.get(server).has(id) && OfflineEdits.applied(id).size() == 1, "Nothing is left waiting");
@@ -216,7 +216,7 @@ public final class SkillResetAdminGameTests {
             OfflineAdminGameTests.index(server).put(id, joined);
             OfflineAdminGameTests.listed(server).add(joined);
             OfflineEdits.login(new PlayerEvent.PlayerLoggedInEvent(joined));
-            helper.assertTrue(quake(joined).learned().isEmpty(), "and clears the class at their login");
+            helper.assertTrue(earth(joined).learned().isEmpty(), "and clears the class at their login");
             helper.succeed();
         } finally { OfflineAdminGameTests.cleanUp(server, profile, admin, joined); }
     }
@@ -229,11 +229,11 @@ public final class SkillResetAdminGameTests {
         var away = new GameProfile(UUID.randomUUID(), "ResetAwayPerm");
         try {
             var bought = learn(helper, hero, 3);
-            var before = quake(hero);
+            var before = earth(hero);
             helper.assertTrue(!AdminService.isAdmin(stranger), "Fixture is not an operator");
             AdminService.handle(stranger, new AdminActionPayload(Action.RESET_SKILL_TREE, hero.getUUID(), "all", 1));
             server.getCommands().performPrefixedCommand(stranger.createCommandSourceStack(), "heroesevolved player ResetVictim reset_skill_tree all clear_class");
-            helper.assertTrue(quake(hero).equals(before) && quake(hero).learned().containsAll(bought), "A client without permission resets nothing");
+            helper.assertTrue(earth(hero).equals(before) && earth(hero).learned().containsAll(bought), "A client without permission resets nothing");
 
             var body = new FakePlayer(helper.getLevel(), away);
             Files.createDirectories(OfflinePlayers.file(server, away.getId()).getParent());

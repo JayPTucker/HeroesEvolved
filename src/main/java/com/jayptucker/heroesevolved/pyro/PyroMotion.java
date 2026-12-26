@@ -48,6 +48,19 @@ public final class PyroMotion {
     /** The awakening's release: thrown open by here, let out into the deep stance by {@code AWAKE_SETTLED}. */
     public static final float AWAKE_OPEN = AWAKENED + 3, AWAKE_HELD = AWAKENED + 14, AWAKE_SETTLED = AWAKENED + 26;
 
+    // The breath itself (arms in client/PyroPoses): in, out, held, and thrown by what it does.
+
+    /** The long breath in is full by here (it is held for as long as it is sent); a puff is out by here. */
+    public static final float FILLED = 12, BLOWN_OUT = 1.5F;
+    /** An ember is pushed into the ground by here; the lid is shut by here; a fire is caught, and home at the hip. */
+    public static final float SNUFFED = 5, LIDDED = PyroGeometry.LID, CAUGHT = 2, HOME = 6;
+    /** Flashover: held crossed until here, flung wide by {@code WIDE_OPEN}, which is when they go. */
+    public static final float WIDE_HELD = PyroGeometry.FLASHOVER_WARNING - 3, WIDE_OPEN = PyroGeometry.FLASHOVER_WARNING;
+    /** Thrown by a burst: curled by here, uncurling from the top, open by {@code UNCURLED}. */
+    public static final float CURLED = 2, UNCURLS = 11, UNCURLED = 18;
+    /** Runaway breaks out of them here. Out of Puff, they're bent over by here (held). */
+    public static final float BURSTS = 7, BENT = 6;
+
     private PyroMotion() {}
 
     /** The fighting guard: side-on, the lead shoulder forward, a little sunk, the head up on the foe. */
@@ -63,7 +76,9 @@ public final class PyroMotion {
     private static final Beats CROSS = Beats
             .from(GUARD)
             .to(PUNCHED, BodyPose.torso(12, 26, 3).hips(0, .9).head(-6, .3).aim(1, 0), Ease.SNAP)
-            .hold(RETURNING)
+            .hold(PUNCHED + 1)
+            // Hauled back harder than it went, with the fire in it.
+            .to(RETURNING + .5F, BodyPose.torso(-7, -24, -4).hips(0, -.9).head(-4, .5).aim(1, 0), Ease.DRIVE)
             .to(RETURNED, BodyPose.torso(6, -6, 0).hips(0, -.1).head(-2, .2), Ease.SMOOTH);
 
     /** The lead fist: a short turn from the front shoulder, the weight staying back. */
@@ -183,6 +198,73 @@ public final class PyroMotion {
             .hold(AWAKE_HELD)
             .to(AWAKE_SETTLED, EXHALED, Ease.SMOOTH);
 
+    // The breath.
+
+    /** In: the chest up, the weight back on the rear foot, the chin lifting; held as long as there is room. */
+    private static final Beats IN = Beats
+            .from(BodyPose.torso(10, 0, 0).hips(0, .3).head(-4, 0).stand(1.5, -3, 1.5, 3.5))
+            .to(FILLED, BodyPose.torso(-13, 0, 0).hips(0, -.9).head(-10, 0).stand(1.5, -5, 1.5, 3.5), Ease.SMOOTH);
+    /** Out: from the back heel through the hips to the palm; the chest empties, and stays low a moment. */
+    private static final Beats PUFF = Beats
+            .from(INHALE)
+            .to(BLOWN_OUT, BodyPose.torso(17, 14, 0).hips(0, .9).head(-10, .3).stand(1.5, -4.5, 1.5, 4.5).aim(1, 0), Ease.SNAP)
+            .hold(5)
+            .to(12, EXHALED, Ease.SMOOTH);
+    /** The hold: very still, sunk over a shut fist. */
+    private static final Beats HOLD = Beats
+            .from(INHALE)
+            .to(5, BodyPose.torso(9, -8, 0).hips(0, -.4).head(-2, .4).stand(2, -3, 2, 3.5), Ease.SMOOTH);
+    /** Down on it with the flat of one hand. */
+    private static final Beats SNUFF = Beats
+            .from(INHALE)
+            .to(SNUFFED, BodyPose.torso(38, 10, 4).hips(0, -.4).head(-6, .2).lift(-3).stand(2, -4.5, 2, 4), Ease.DRIVE)
+            .hold(10)
+            .to(16, EXHALED, Ease.SMOOTH);
+    /** The lid: up on the toes, then all the weight down after the hands. */
+    private static final Beats LIDS = Beats
+            .from(INHALE)
+            .to(3, BodyPose.torso(-10, 0, 0).hips(0, -.2).head(-6, 0).lift(.6), Ease.SNAP)
+            .to(LIDDED, BodyPose.torso(27, 0, 0).hips(0, .2).head(-14, 0).lift(-2).stand(2.5, -3.5, 2.5, 3.5), Ease.DRIVE)
+            .hold(12)
+            .to(18, EXHALED, Ease.SMOOTH);
+    /** Flashover: shut in over it, then thrown open from the breastbone. */
+    private static final Beats WIDE = Beats
+            .from(INHALE)
+            .to(WIDE_HELD - 2, BodyPose.torso(20, 0, 0).hips(0, -.5).head(6, 0).stand(2, -3, 2, 3), Ease.SMOOTH)
+            .hold(WIDE_HELD)
+            .to(WIDE_OPEN, BodyPose.torso(-15, 0, 0).hips(0, .5).head(-10, 0).stand(2, -4, 2, 4), Ease.SNAP)
+            .hold(WIDE_OPEN + 5)
+            .to(WIDE_OPEN + 11, EXHALED, Ease.SMOOTH);
+    /** Snatched out of the air, and hauled home round the hips. */
+    private static final Beats SNATCH = Beats
+            .from(INHALE)
+            .to(CAUGHT, BodyPose.torso(13, 26, 0).hips(0, .9).head(-6, .3).stand(1.5, -4.5, 1.5, 4).aim(1, 0), Ease.SNAP)
+            .hold(CAUGHT + 1)
+            .to(HOME, BodyPose.torso(-6, -30, -3).hips(0, -.8).head(-2, .7).stand(1.5, -4, 1.5, 4), Ease.DRIVE)
+            .to(14, BodyPose.torso(5, -8, 0).head(-2, .3).stand(1.5, -3, 1.5, 3), Ease.SMOOTH);
+    /** The low run: chest nearly on the knees, the chin up out of it. */
+    private static final Beats LOW = Beats
+            .from(BodyPose.torso(12, 0, 0))
+            .to(3, BodyPose.torso(44, 0, 0).hips(0, -.5).head(-36, 0).lift(-2.5), Ease.SNAP);
+    /** Thrown: curled tight, then opened at the top to look for the ground. */
+    private static final Beats THROW = Beats
+            .from(BodyPose.torso(10, 0, 0))
+            .to(CURLED, BodyPose.torso(34, 0, 0).head(16, 0), Ease.SNAP)
+            .hold(UNCURLS)
+            .to(UNCURLED, BodyPose.torso(14, 10, 6).head(16, .3), Ease.SMOOTH);
+    /** Runaway: doubled over ribs that won't hold it; then it is out, and they are thrown open by it. */
+    private static final Beats RUNAWAY = Beats
+            .from(INHALE)
+            .to(BURSTS - 1, BodyPose.torso(26, 0, 0).hips(0, -.6).head(12, 0).stand(2, -2.5, 2, 2.5), Ease.SMOOTH)
+            .hold(BURSTS)
+            .to(BURSTS + 2.5F, BodyPose.torso(-20, 0, 0).hips(0, .6).head(-24, 0).stand(2.5, -4, 2.5, 4), Ease.SNAP)
+            .hold(18)
+            .to(26, EXHALED, Ease.SMOOTH);
+    /** Out of puff: hands on knees, the back heaving. */
+    private static final Beats PUFFED = Beats
+            .from(EXHALED)
+            .to(BENT, BodyPose.torso(52, 0, 0).hips(0, -1.4).head(-8, 0).lift(-1.5).stand(1.5, -1, 1.5, 1), Ease.SMOOTH);
+
     /** The body for one of these gestures at an age in ticks. */
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {
@@ -212,6 +294,17 @@ public final class PyroMotion {
                 yield AWAKEN.at(age).sway(Beats.wave(age, 24, breath) + Beats.wave(age, 1.9F, shake),
                         Beats.wave(age, 2.7F, shake), 0, 0, 0);
             }
+            case PYRO_INHALE -> IN.at(age).sway(Beats.wave(age, 9, 1) * Beats.settled(age, FILLED), 0, 0, 0, 0);
+            case PYRO_PUFF -> PUFF.at(age);
+            case PYRO_HOLD -> HOLD.at(age);
+            case PYRO_SNUFF -> SNUFF.at(age);
+            case PYRO_LID -> LIDS.at(age);
+            case PYRO_WIDE -> WIDE.at(age);
+            case PYRO_SNATCH -> SNATCH.at(age);
+            case PYRO_LOWRUN -> LOW.at(age).sway(0, Beats.wave(age, 7, 3), Beats.wave(age, 7, 3), 0, 0);
+            case PYRO_THROWN -> THROW.at(age);
+            case PYRO_RUNAWAY -> RUNAWAY.at(age).sway(Beats.wave(age, 1.9F, 1.5 * Beats.between(age, 0, BURSTS)), 0, 0, 0, 0);
+            case PYRO_PUFFED -> PUFFED.at(age).sway(Beats.wave(age, 13, 5) * Beats.settled(age, BENT), 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }

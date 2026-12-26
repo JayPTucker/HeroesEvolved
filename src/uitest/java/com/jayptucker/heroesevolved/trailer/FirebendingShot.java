@@ -78,7 +78,7 @@ final class FirebendingShot extends Shot {
             case 33 -> Stage.ON_CLIENT.add(() -> FilmCamera.shake(.08, 10));
             case 50 -> dodge(p, FightingStyles.Dodge.LEFT, tick);
             // The second combo burns blue.
-            case 58 -> PyroService.addHeat(p, 100);
+            case 58 -> com.jayptucker.heroesevolved.pyro.PyroPreviewLink.blue(p);
             case 78 -> { strike(p, tick); Stage.mark("blue-kick"); }
             case 81 -> Stage.ON_CLIENT.add(() -> FilmCamera.shake(.06, 8));
             case 92 -> Stage.ON_CLIENT.add(() -> FilmCamera.widen(16, 34));

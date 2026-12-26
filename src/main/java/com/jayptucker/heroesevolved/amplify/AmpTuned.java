@@ -43,7 +43,7 @@ import java.util.List;
  *   <li>Asked in the power's code: Fold Space's reach and Brave New World (Space-Time), Read Mind's reach (Telepathy),
  *   breach life, cost, worlds and overshoot (Vibe), Skyburst's charge and length (Flight), blue fire, Heat and white fire
  *   (Pyrokinesis), one more chain (Electrokinesis), free water and the sea's boost (Hydrokinesis), longer freezes
- *   (Cryokinesis), Strain and its power (Quake), Resonance, Ringing and shattering (Sonic Resonance), a longer Grip
+ *   (Cryokinesis), Resonance, Ringing and shattering (Sonic Resonance), a longer Grip
  *   (Telekinesis), a longer Stone Skin (Geokinesis), twice the Pressure (Invisibility), a stronger Rapid Mending (Regeneration),
  *   a faster-filling Core (Induced Radioactivity), an extra Shard (Matter Assembly), instant
  *   attunement and Echoes at full strength (Empathic Mimicry), and slower Suspicion (Shapeshifting).</li>
@@ -91,7 +91,7 @@ final class AmpTuned {
             case "vibe" -> tell(p, "vibe");
             case "flight" -> tell(p, "flight");
             case "electrokinesis" -> { b.count = STORM_BOLTS; b.mark = level.getGameTime(); }
-            case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.HydroService.fill(p, com.jayptucker.heroesevolved.hydro.HydroService.capacity(p));
+            case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.Tides.TIDES.topUp(p);
             case "cryokinesis" -> flashFreeze(p);
             case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100);
             case "aurora" -> com.jayptucker.heroesevolved.aurora.Lodes.LODES.fill(p);
@@ -127,7 +127,7 @@ final class AmpTuned {
                 if (b.count > 0 && (now - b.mark) % 20 == 0) storm(p, b);
             }
             case "hydrokinesis" -> {
-                if (now % 20 == 0) com.jayptucker.heroesevolved.hydro.HydroService.fill(p, com.jayptucker.heroesevolved.hydro.HydroService.capacity(p));
+                if (now % 20 == 0) com.jayptucker.heroesevolved.hydro.Tides.TIDES.topUp(p);
             }
             case "sonic_resonance" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100); }
             // The field hauls iron in as fast as it is thrown; the body drinks light from somewhere.
@@ -214,8 +214,6 @@ final class AmpTuned {
                 p.setTicksFrozen(Math.max(p.getTicksFrozen(), Math.round(130 * scale)));
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3 * ticks, 1));
             }
-            case "quake" -> com.jayptucker.heroesevolved.quake.QuakeKit.setStrain(p,
-                    Math.max(com.jayptucker.heroesevolved.quake.QuakeKit.strain(p), Math.round(90 * scale)));
             case "sonic_resonance" -> Amplification.lock(p, b.power, 4 * ticks);
             case "phasing" -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5 * ticks, 1));
             case "invisibility" -> PlayerEnergyService.consumeUpTo(p, Math.round(PlayerEnergyService.getEnergy(p) * scale));

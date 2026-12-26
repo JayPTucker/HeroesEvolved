@@ -359,9 +359,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Moving a `FakePlayer` in tests.** Its connection ignores teleports and motion payloads, so call `absMoveTo` (or
   `setPos`) as well, as `FlightRescue.drive` does. A `FakePlayer` refuses to ride anything,
   so anyone a test carries must be a real `ServerPlayer` on an `EmbeddedChannel` (`RescueGameTests.carriable`).
-<!-- from Quake -->
+<!-- from hurting a test player -->
 - **Test players keep three seconds of spawn protection** even when `isInvulnerableTo` is overridden: `ServerPlayer.hurt`
-  checks `spawnInvulnerableTime` itself. Zero it by reflection (`QuakeReworkGameTests.pressureSkin...`). Skeleton arrows
+  checks `spawnInvulnerableTime` itself. Zero it by reflection. Skeleton arrows
   also scale to nothing on the test server's difficulty; use an ownerless shot.
 <!-- from Shapeshifting -->
 - **Testing what a FakePlayer can't feel.** A game-test FakePlayer is invulnerable, so no damage event ever reaches it.

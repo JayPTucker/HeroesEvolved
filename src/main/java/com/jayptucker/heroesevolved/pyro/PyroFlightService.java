@@ -16,7 +16,6 @@ import com.jayptucker.heroesevolved.network.PyroStatePayload;
 import com.jayptucker.heroesevolved.network.SkyburstMotionPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
@@ -44,7 +43,7 @@ import java.util.UUID;
 public final class PyroFlightService {
     private static final ResourceLocation PERMISSION = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "pyro_flight");
     public static final int DIVE_WINDUP = 8;
-    private static final int AFTERBURNER_SPOOL = 5;
+    private static final int AFTERBURNER_SPOOL = 5, NIGHT = 80;
     private static final double MAX_JET_SPEED = 5.8;
     private static final Map<UUID, Jets> ACTIVE = new HashMap<>();
     private PyroFlightService() {}
@@ -59,6 +58,8 @@ public final class PyroFlightService {
         long lastInput;
         int age, diveAge, speedStep = 1, boostTicks, boostFuelUntil, takeoffTicks;
         boolean diving, boosted, airborne;
+        /** Jets off, gliding: no light and no sound. {@code quiet} is how long it has been. */
+        boolean dark; int quiet; Vec3 trail;
         double momentum, diveMomentum;
         Vec3 lastPosition;
         /** The velocity the jets set last tick, to tell vanilla's air friction from a real push; null when they set none. */
@@ -124,7 +125,7 @@ public final class PyroFlightService {
         // An Echo of Backdraft flies too (December 2026: it was refused, the owner alone could take off).
         return (PyroService.isPyrokinetic(player) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingPyrokinesis(player))
                 && com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID) >= 3
-                && PowerRules.canAct(player) && !player.isPassenger() && !player.isInWaterRainOrBubble()
+                && PowerRules.canAct(player) && !player.isPassenger() && !player.isInWaterOrBubble()
                 && !player.isFallFlying();
     }
 
@@ -149,27 +150,62 @@ public final class PyroFlightService {
         return true;
     }
 
-    /** Called before activation costs and cooldowns, so leaving the sky is always possible. */
-    public static boolean deactivate(ServerPlayer player) { return deactivate(player, player.isShiftKeyDown()); }
-    public static boolean deactivate(ServerPlayer player, boolean modifierHeld) {
+    /** Meteor Dive: a breath to turn over, then straight down. False if there isn't the strength for it. */
+    static boolean dive(ServerPlayer player) {
         Jets jets = ACTIVE.get(player.getUUID());
-        if (jets == null) return false;
-        if (modifierHeld && !jets.diving) {
-            if (player.onGround() || !canStart(player) || !PyroService.canStartCast(player)
-                    || !PlayerEnergyService.tryConsume(player, 16)) return true;
-            MasteryService.awardEnergySpent(player, 16);
-            jets.diving = true;
-            jets.diveAge = 0;
-            jets.diveMomentum = jets.momentum;
-            jets.momentum = 0;
-            jets.boosted = false;
-            push(player, Vec3.ZERO);
-            ArmPosePayload.show(player, ArmPose.FIRE_DIVE, DIVE_WINDUP + 46);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_CHARGE, SoundSource.PLAYERS, .7F, .62F);
-            player.displayClientMessage(Component.translatable("pyro.heroesevolved.meteor"), true);
-            sync(player);
-        } else stop(player, true);
+        if (jets == null || jets.diving || player.onGround() || !canStart(player) || !PyroMoves.free(player) || !PlayerEnergyService.tryConsume(player, 16)) return false;
+        MasteryService.awardEnergySpent(player, 16);
+        jets.dark = false;
+        jets.diving = true;
+        jets.diveAge = 0;
+        jets.diveMomentum = jets.momentum;
+        jets.momentum = 0;
+        jets.boosted = false;
+        PyroMoves.flag(player, PyroMoves.DARK_JETS, false);
+        push(player, Vec3.ZERO);
+        ArmPosePayload.show(player, ArmPose.FIRE_DIVE, DIVE_WINDUP + 46);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_CHARGE, SoundSource.PLAYERS, .7F, .62F);
+        player.displayClientMessage(Component.translatable("pyro.heroesevolved.meteor"), true);
+        sync(player);
         return true;
+    }
+
+    public static boolean isDark(ServerPlayer player) { Jets jets = ACTIVE.get(player.getUUID()); return jets != null && jets.dark; }
+
+    /** Breathing in as they fly: the jets go out, and it is only a glide. Nothing hears it and nothing sees it coming. */
+    static void dark(ServerPlayer player, boolean dark) {
+        Jets jets = ACTIVE.get(player.getUUID());
+        if (jets == null || jets.diving || jets.dark == dark) return;
+        jets.dark = dark;
+        jets.quiet = 0;
+        jets.boosted = false;
+        jets.boostTicks = 0;
+        jets.trail = null;
+        PyroMoves.flag(player, PyroMoves.DARK_JETS, dark);
+        player.serverLevel().playSound(null, player.blockPosition(), dark ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, dark ? .35F : 1, dark ? 1.6F : .8F);
+        sync(player);
+    }
+
+    /** A glide: it keeps what speed it has, and falls slowly; steeper buys speed. Night Flight is as fast dark as lit, for a while. */
+    private static void glide(Jets jets) {
+        ServerPlayer player = jets.player;
+        jets.quiet++;
+        double lit = FlightSpeedControl.speed(Math.max(1, jets.speedStep), COMMON.flightCruiseSpeed.get());
+        boolean night = PyroMoves.has(player, "night_flight") && jets.quiet <= NIGHT;
+        Vec3 look = player.getLookAngle(), was = FlightService.withoutFriction(player, player.getDeltaMovement(), jets.cruising);
+        double speed = night ? lit : Math.max(.28, Math.min(2.6, was.horizontalDistance() * .994 + Math.max(0, -look.y) * .05 - Math.max(0, look.y) * .04));
+        Vec3 flat = look.multiply(1, 0, 1);
+        flat = flat.lengthSqr() < 1e-4 ? Vec3.ZERO : flat.normalize();
+        double down = night ? Math.clamp(look.y, -.8, .5) * lit : Math.clamp(look.y * speed, -1.4, speed > .7 ? .25 : 0) - .07;
+        Vec3 next = was.lerp(flat.scale(speed).add(0, down, 0), .2);
+        next = next.lengthSqr() >= 1 ? sweep(player, next) : next;
+        push(player, next);
+        jets.cruising = next;
+        jets.lastPosition = player.position();
+        jets.momentum = Math.max(0, jets.momentum - .1);
+        if (jets.age % 10 == 0) for (net.minecraft.world.entity.Mob mob : jets.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(24),
+                m -> m.getTarget() == player && m.distanceToSqr(player) > 64 && !com.jayptucker.heroesevolved.newpower.Casts.boss(m))) mob.setTarget(null);
+        if (jets.age % 5 == 0) sync(player);
     }
 
     public static void input(ServerPlayer player, float forward, float strafe, boolean rise, boolean descend, boolean boost) {
@@ -185,13 +221,8 @@ public final class PyroFlightService {
 
     public static void tick(ServerPlayer player) {
         Jets jets = ACTIVE.get(player.getUUID());
-        if (jets == null) {
-            if (player.tickCount % 5 == 0 && PyroService.heated(player)) sync(player);
-            return;
-        }
+        if (jets == null) return;
         if (jets.level != player.serverLevel() || !canStart(player)) {
-            // Rain puts the jets out: a hiss and a puff of smoke from the palms as they go.
-            if (com.jayptucker.heroesevolved.ability.service.Elements.doused(player)) com.jayptucker.heroesevolved.ability.service.Elements.fizzle(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID, true);
             stop(player, true);
             return;
         }
@@ -217,6 +248,7 @@ public final class PyroFlightService {
             if (jets.age % 5 == 0) sync(player);
             return;
         }
+        if (jets.dark && !PyroCombat.isDodging(player)) { glide(jets); return; }
         if (PyroCombat.isDodging(player)) {
             // A jet step or backflip owns the body for a moment; cruise picks up again where it leaves off.
             jets.lastPosition = player.position();
@@ -225,7 +257,7 @@ public final class PyroFlightService {
         }
         boolean moving = Math.abs(jets.forward) + Math.abs(jets.strafe) > .01 || jets.rise || jets.descend;
         boolean wantsBoost = jets.boost && jets.forward > 0 && jets.speedStep > 0;
-        if (wantsBoost && jets.age >= jets.boostFuelUntil && PyroService.spendHeat(player, 8)) {
+        if (wantsBoost && jets.age >= jets.boostFuelUntil && com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, 8)) {
             jets.boostFuelUntil = jets.age + 20;
         }
         jets.boosted = wantsBoost && jets.age < jets.boostFuelUntil;
@@ -237,12 +269,10 @@ public final class PyroFlightService {
             CameraShakePayload.sendAround(jets.level, player.position(), 12, .22F, 7);
             sync(player);
         }
-        boolean pillar = SkillTreeService.has(player, "pyrokinesis_pillar_of_flame");
         if (jets.age % 20 == 0) {
-            int drain = moving ? 10 : pillar ? 4 : 6;
+            int drain = moving ? 10 : 6;
             if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, drain)) { stop(player, true); return; }
             if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, drain);
-            if (!jets.boosted) PyroService.addHeat(player, 2);
         }
         double displacement = player.position().distanceTo(jets.lastPosition);
         boolean gaining = jets.forward > 0 && jets.speedStep > 0 && displacement > .12 && displacement < MAX_JET_SPEED + 1
@@ -253,6 +283,11 @@ public final class PyroFlightService {
             Vec3 at = player.position().add(0, .9, 0);
             PyroGeometry.show(jets.level, Piece.PYRO_WAKE, jets.lastPosition.add(0, .9, 0), at,
                     Math.min(1, displacement / 4), PyroService.isBlue(player), null);
+        }
+        if (jets.age % com.jayptucker.heroesevolved.pyro.Jets.EVERY == 0) {
+            Vec3 at = player.position().add(0, .6, 0);
+            if (jets.trail != null) com.jayptucker.heroesevolved.pyro.Jets.trail(player, jets.trail, at);
+            jets.trail = at;
         }
         jets.lastPosition = player.position();
         Vec3 look = player.getLookAngle();
@@ -266,7 +301,7 @@ public final class PyroFlightService {
         double spool = Math.min(1, jets.boostTicks / (double) AFTERBURNER_SPOOL);
         double speed = cruise + spool * (cruise * .60 + .28 + jets.momentum * .007);
         double vertical = (jets.rise ? 1 : 0) - (jets.descend ? 1 : 0);
-        Vec3 desired = direction.scale(speed).add(0, vertical * (pillar ? .65 : .5), 0);
+        Vec3 desired = direction.scale(speed).add(0, vertical * .5, 0);
         if (!moving) {
             // Inexperienced jets hunt gently around equilibrium; level five holds steady.
             double instability = Math.clamp(5 - com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID), 0, 2) / 2.0;
@@ -324,19 +359,15 @@ public final class PyroFlightService {
     private static void impact(Jets jets) {
         ServerPlayer player = jets.player;
         Vec3 center = player.position();
-        int heat = PyroService.heat(player);
         boolean blue = PyroService.isBlue(player);
-        double radius = 4 + jets.tier * .3 + heat * .015 + jets.diveMomentum * .012;
-        float damage = (float) (5 + jets.tier + heat * .06 + jets.diveMomentum * .04);
-        for (LivingEntity target : jets.level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(radius), e -> PyroService.hostile(player, e)
-                        && Targeting.reachSqr(e, player) <= radius * radius && player.hasLineOfSight(e)).stream().limit(32).toList()) {
-            PyroService.burn(player, target, damage * (blue ? 1.5F : 1), 5);
-            Vec3 away = target.position().subtract(center).multiply(1, 0, 1).normalize();
-            target.setDeltaMovement(away.scale(.9).add(0, .45, 0));
-            target.hurtMarked = true;
-            if (target instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
-        }
+        double radius = 4 + jets.tier * .3 + jets.diveMomentum * .012;
+        double power = 5 + jets.tier + jets.diveMomentum * .04;
+        // They land as a backdraft themselves: whoever was dark goes with it, and the rest catch.
+        List<LivingEntity> near = jets.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius), e -> PyroService.hostile(player, e)
+                && Targeting.reachSqr(e, player) <= radius * radius && player.hasLineOfSight(e)).stream().limit(32).toList();
+        Embers.open(player, near);
+        Embers.blast(player, center, radius, power, blue, null);
+        for (LivingEntity target : near) if (Embers.dark(target) == null) PyroService.kindle(player, target, 5);
         for (int i = 0; i < 16; i++) {
             double angle = i * Math.PI / 8;
             BlockPos at = BlockPos.containing(center.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
@@ -345,7 +376,6 @@ public final class PyroFlightService {
         PyroGeometry.show(jets.level, Piece.PYRO_BURST, center, center, radius, blue, null);
         CameraShakePayload.sendAround(jets.level, center, radius * 3, .75F, 14);
         jets.level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.5F, .7F);
-        PyroService.spendHeat(player, Math.min(30, heat));
         stop(player, true);
         push(player, Vec3.ZERO);
     }
@@ -354,6 +384,7 @@ public final class PyroFlightService {
         Jets jets = ACTIVE.remove(player.getUUID());
         if (jets == null) return;
         if (jets.diving) ArmPosePayload.clear(player);
+        PyroMoves.flag(player, PyroMoves.DARK_JETS, false);
         var attribute = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (attribute != null) attribute.removeModifier(PERMISSION);
         player.getAbilities().flying = jets.priorFlying && player.mayFly();
@@ -368,7 +399,7 @@ public final class PyroFlightService {
     public static void forget(ServerPlayer player) { stop(player, false); STATE_SENT.remove(player.getUUID()); }
     public static void clear() { for (Jets jets : List.copyOf(ACTIVE.values())) stop(jets.player, false); STATE_SENT.clear(); }
 
-    /** The heat and flight telemetry last sent to a player, and when. */
+    /** The flight telemetry last sent to a player, and when. */
     private record StateSent(ServerPlayer player, PyroStatePayload state, long at) {}
     private static final Map<UUID, StateSent> STATE_SENT = new HashMap<>();
     /**
@@ -378,15 +409,14 @@ public final class PyroFlightService {
     private static final int STATE_HEARTBEAT = 10;
 
     public static void sync(ServerPlayer player) {
-        boolean heated = PyroService.heated(player), flying = isFlying(player), diving = isDiving(player), blue = PyroService.isBlue(player);
-        int heat = PyroService.heat(player);
-        PyroStatePayload state = new PyroStatePayload(heated, flying, diving, heat, blue,
+        boolean flying = isFlying(player), diving = isDiving(player), blue = PyroService.isBlue(player);
+        PyroStatePayload state = new PyroStatePayload(flying, flying, diving, 0, blue,
                 speedStep(player), (int) Math.round(momentum(player)), isBoosting(player));
         long now = player.serverLevel().getGameTime();
         StateSent last = STATE_SENT.get(player.getUUID());
         if (last == null || last.player != player || !last.state.equals(state) || now - last.at < 0 || now - last.at >= STATE_HEARTBEAT) {
             STATE_SENT.put(player.getUUID(), new StateSent(player, state, now));
-            PyroStatePayload.send(player, heated, flying, diving, heat, blue);
+            PyroStatePayload.send(player, flying, flying, diving, 0, blue);
         }
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }

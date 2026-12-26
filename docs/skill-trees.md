@@ -88,11 +88,7 @@ Flight has a fully redesigned eighteen-node tree: see [Flight](flight.md#purchas
 
 Telekinesis also replaces all eighteen nodes with interaction-based progression. See [Telekinesis](telekinesis.md) for physical fragments, aimed fields, projectile counterattacks and the Fine Manipulation, Kinetic Arsenal and Bastion branches. Its old blanket stat bonuses no longer apply.
 
-Cryokinesis uses Sculptor, Glacier and Winterbinder branches. Its roots and masteries change
-constructed ice, Glacier Ride and Frost/shatter interactions instead of applying the generic
-stat bonuses below. See [Cryokinesis](cryokinesis.md) for the complete connected kit.
-
-[Electrokinesis](electrokinesis.md#skill-tree) and [Vibe](vibe.md#skill-tree) were made again in December 2026 on the new powers'
+[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md), [Hydrokinesis](hydrokinesis.md) and [Cryokinesis](cryokinesis.md#skill-tree) were made again in December 2026 on the new powers'
 tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
 them.
 
@@ -104,13 +100,13 @@ node, at Level 10 for 3 points. They are not capstones, so taking one never bloc
 Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every power has one:
 [Blackout](electrokinesis.md#signature-blackout) (Electrokinesis, Groundkeeper),
 [Singularity](space-time-manipulation.md#signature-singularity) (Time Manipulation, Wayfinder),
-[Phoenix](pyrokinesis.md#signature-phoenix) (Pyrokinesis, Phoenix),
+[Phoenix](pyrokinesis.md) (Pyrokinesis, Phoenix),
 [Skyfall](telekinesis.md#signature-skyfall) (Telekinesis, Collision),
-[Absolute Zero](cryokinesis.md#signature-absolute-zero) (Cryokinesis, Winterbinder),
+[Absolute Zero](cryokinesis.md#skill-tree) (Cryokinesis, Winterbinder),
 [Last One Standing](regeneration.md#signature-last-one-standing) (Regeneration, Adaptation),
 [Rift Beast](vibe.md) (Vibe),
 [Apex Form](shapeshifting.md#skills-eighteen-nodes) (Shapeshifting, Beast),
-[Epicenter](quake.md#signature-epicenter) (Quake, Faultwright),
+[Epicenter](geokinesis.md) (Geokinesis, Fault),
 [Microburst](flight.md#signature-microburst) (Flight, Stormbreaker),
 [Puppeteer](telepathy.md#signature-puppeteer) (Telepathy, Puppet Master),
 [Fission Star](induced-radioactivity.md#signature-fission-star) (Induced Radioactivity, Meltdown),
@@ -164,9 +160,7 @@ free. Other costs round up to at least one.
 
 | Power | Control skill | Force skill | Survival skill |
 | --- | --- | --- | --- |
-| Quake | Seismic Lance | Aftershock | Fault Step |
 | Flight | Rescue Rush | Barrel Roll (innate) | Thermal Lance |
-| Cryokinesis | Crystal Lance | Frost Armor | Cold Snap |
 | Telekinesis | Vector Lance | Gravity Well | Vector Step |
 | Telepathy | Psychic Silence | Shared Focus | Terror Pulse |
 | Regeneration | Cauterize | Adrenal Rush | Transfusion |

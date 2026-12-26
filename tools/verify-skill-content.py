@@ -9,7 +9,7 @@ assets = resources / "assets/heroesevolved"
 trees = json.loads((resources / "data/heroesevolved/skill_trees.json").read_text(encoding="utf-8"))
 lang = json.loads((assets / "lang/en_us.json").read_text(encoding="utf-8"))
 sounds = json.loads((assets / "sounds.json").read_text(encoding="utf-8"))
-expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
+expected = {"flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
             "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
             "power_amplification", "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
@@ -25,7 +25,7 @@ NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "shade",
        "overgrowth", "entropy", "duplication", "mirage"}
 # Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
-REMADE = {"electrokinesis", "vibe", "time_manipulation"}
+REMADE = {"electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
@@ -112,7 +112,8 @@ for java in source.rglob("*.java"):
               "overgrowth": "overgrowth_",
               "entropy": "entropy_",
               "duplication": "duplication_",
-              "mirage": "mirage_", "electro": "electrokinesis_", "vibe": "vibe_",
+              "mirage": "mirage_", "electro": "electrokinesis_",
+              "pyro": "pyrokinesis_", "vibe": "vibe_",
               "time": "time_manipulation_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)

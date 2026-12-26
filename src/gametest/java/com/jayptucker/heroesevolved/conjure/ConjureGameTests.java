@@ -300,7 +300,7 @@ public final class ConjureGameTests {
             h.assertTrue(coat != null, "The coat resolves as a key");
             h.assertTrue(Loadout.resolve(p, ModAbilities.CRYOKINESIS_ID, "phasing_armor") == null, "Not another power's gift");
             h.assertTrue(ConjureActions.of(ModAbilities.PYROKINESIS_ID).size() == 1, "Pyrokinesis has a coat and no armour");
-            h.assertTrue(ConjureActions.of(ModAbilities.QUAKE_ID).isEmpty(), "Quake has neither");
+            h.assertTrue(ConjureActions.of(ModAbilities.FLIGHT_ID).isEmpty(), "Flight has neither");
             h.assertTrue(coat.definition().unlockLevel() == ConjureActions.IMBUE_TIER, "The coat opens at its tier");
             // Through the action: refused with nothing to coat, and a press while coated lets it go.
             var context = new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, false);

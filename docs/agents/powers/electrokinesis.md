@@ -296,7 +296,7 @@ Dead Trigger and Return to Sender are still there (Counterweight and Winchline a
   `bulletObstructed` also counts entities on the path and refused clean catches. A turned round is remembered so it is
   not caught twice, and its new course goes to clients with `TemporalProjectilePayload` (as `SylarProjectiles` does).
 - **Game-test arenas are walled.** `rewind_empty` is 12 x 6 x 12 inside a barrier. A test round started outside it is
-  rightly refused by the cover check; stage shots inside. Drive catch functions directly (as the Vibe and Quake tests
+  rightly refused by the cover check; stage shots inside. Drive catch functions directly (as the Vibe tests
   do) rather than waiting for a bare TaCZ round to tick.
 
 ## Three actives in place of three passives (December 2026)

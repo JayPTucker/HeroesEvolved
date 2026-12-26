@@ -200,7 +200,7 @@ public final class PowerAnswers {
                 default -> null;
             };
             // Decided: nothing of their own for these troubles (anyone's answers still stand).
-            case "quake", "vibe", "power_amplification", "power_absorption", "sunborn", "worldwalking", "redshift",
+            case "vibe", "power_amplification", "power_absorption", "sunborn", "worldwalking", "redshift",
                  "shade",
                     "overgrowth",
                  "entropy",

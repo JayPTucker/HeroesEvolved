@@ -9,8 +9,7 @@ import com.jayptucker.heroesevolved.gui.HudGauges;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.pyro.PyroService;
-import com.jayptucker.heroesevolved.quake.QuakeKit;
+import com.jayptucker.heroesevolved.pyro.Breaths;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -160,17 +159,17 @@ public final class MimicGaugePreview {
             case 10 -> server(mc, p -> { keep(p, ModAbilities.ELECTROKINESIS_ID); Rungs.RUNGS.glow(p, .6); });
             case 40 -> check("1-mimic-electro-rungs", true, false, false);
             // Pyrokinesis too: both rings.
-            case 50 -> server(mc, p -> { keep(p, ModAbilities.PYROKINESIS_ID); PyroService.addHeat(p, 45); Rungs.RUNGS.glow(p, .05); });
+            case 50 -> server(mc, p -> { keep(p, ModAbilities.PYROKINESIS_ID); Breaths.BREATHS.glow(p, .45); Rungs.RUNGS.glow(p, .05); });
             case 80 -> check("2-mimic-two-powers", true, true, false);
-            // And Quake, with Electrokinesis full: three rings, its arc flash ready the widest label.
-            case 90 -> server(mc, p -> { keep(p, ModAbilities.QUAKE_ID); QuakeKit.setStrain(p, 55); Rungs.RUNGS.glow(p, 1); PyroService.addHeat(p, 4); });
+            // And Geokinesis, with Electrokinesis full: three rings, its arc flash ready the widest label.
+            case 90 -> server(mc, p -> { keep(p, ModAbilities.PHASING_ID); Rungs.RUNGS.glow(p, 1); Breaths.BREATHS.glow(p, .04); });
             case 120 -> check("3-mimic-three-flash", true, true, true);
             // Let Electrokinesis go: its ring hides, the others stay.
             case 130 -> server(mc, p -> {
                 int slot = MimicryService.memory(p).powers().indexOf(ModAbilities.ELECTROKINESIS_ID);
                 MimicryService.forgetSlot(p, slot);
                 MimicryService.sync(p);
-                PyroService.addHeat(p, 2);
+                Breaths.BREATHS.glow(p, .02);
             });
             case 150 -> check("4-electro-let-go", false, true, true);
             // An electrokinetic of her own: her rungs as before, and no empath's rings.

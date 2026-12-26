@@ -88,20 +88,20 @@ public final class MimicSetGameTests {
     public static void aSetLevelsOnHalfItsOwnersCurveAndNeverPassesTheEmpath(GameTestHelper h) {
         ServerPlayer p = empath(h, 10);
         try {
-            fresh(p, ModAbilities.QUAKE_ID);
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 1, "A fresh copy starts at Set Level 1");
+            fresh(p, ModAbilities.PHASING_ID);
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 1, "A fresh copy starts at Set Level 1");
             h.assertTrue(MimicSets.threshold(3) == (long) Math.ceil(PowerLevels.masteryFor(3) * .5),
                     "Set Level 3 needs half the Mastery Power Level 3 does");
             PlayerProgressionService.awardMastery(p, MimicSets.threshold(3));
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 3,
-                    "The channeled set earns the Mastery its empath earns (" + MimicSets.level(p, ModAbilities.QUAKE_ID) + ")");
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 3,
+                    "The channeled set earns the Mastery its empath earns (" + MimicSets.level(p, ModAbilities.PHASING_ID) + ")");
             h.assertTrue(PlayerProgressionService.getPowerLevel(p) == 10, "The empath keeps every point too: mirrored, not split");
             PlayerProgressionService.awardMastery(p, 1);
-            long before = MimicSets.data(p).entry(ModAbilities.QUAKE_ID).mastery();
+            long before = MimicSets.data(p).entry(ModAbilities.PHASING_ID).mastery();
             PlayerProgressionService.setPowerLevel(p, 6);
             MimicSets.mirror(p, 10_000_000);
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 6, "A set never passes its empath's own Power Level");
-            h.assertTrue(MimicSets.data(p).entry(ModAbilities.QUAKE_ID).mastery() < MimicSets.threshold(7),
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 6, "A set never passes its empath's own Power Level");
+            h.assertTrue(MimicSets.data(p).entry(ModAbilities.PHASING_ID).mastery() < MimicSets.threshold(7),
                     "Held at the empath's Level, it waits just short of the next (" + before + ")");
             h.assertTrue(MimicSets.points(1) == 1 && MimicSets.points(6) == 4 && MimicSets.points(15) == 7
                     && MimicSets.points(18) == 7 && MimicSets.points(20) == 7, "A set's tree has half the points, at most 7");
@@ -113,17 +113,17 @@ public final class MimicSetGameTests {
     public static void anEchoOpensByItsSetsLevelNotTheEmpaths(GameTestHelper h) {
         ServerPlayer p = empath(h, 15);
         try {
-            fresh(p, ModAbilities.QUAKE_ID);
-            AbilityAction copied = AbilityRegistry.ABILITIES.get(ModAbilities.QUAKE_ID).actions().get(AbilitySlot.SECONDARY);
+            fresh(p, ModAbilities.PHASING_ID);
+            AbilityAction copied = AbilityRegistry.ABILITIES.get(ModAbilities.PHASING_ID).actions().get(AbilitySlot.TERTIARY);
             int needs = PowerLevels.levelForTier(copied.definition().unlockLevel());
-            h.assertTrue(needs > 1, "Quake's second move opens past Level 1");
-            h.assertTrue(MimicryService.echoLock(p, echo(AbilitySlot.SECONDARY)) == needs,
-                    "A Level 15 empath's fresh copy keeps Echo II locked until its Set Level " + needs);
+            h.assertTrue(needs > 1, "Geokinesis's third move opens past Level 1");
+            h.assertTrue(MimicryService.echoLock(p, echo(AbilitySlot.TERTIARY)) == needs,
+                    "A Level 15 empath's fresh copy keeps Echo III locked until its Set Level " + needs);
             h.assertTrue(MimicryService.echoLock(p, echo(AbilitySlot.PRIMARY)) == 0, "Its first move is open at once");
             var context = new com.jayptucker.heroesevolved.ability.AbilityUseContext(p, ModAbilities.MIMICRY_ID, 5, false);
-            h.assertTrue(!echo(AbilitySlot.SECONDARY).canUse(context), "Pressing a locked Echo performs nothing");
-            MimicSets.setLevel(p, ModAbilities.QUAKE_ID, needs);
-            h.assertTrue(MimicryService.echoLock(p, echo(AbilitySlot.SECONDARY)) == 0, "At that Set Level it opens");
+            h.assertTrue(!echo(AbilitySlot.TERTIARY).canUse(context), "Pressing a locked Echo performs nothing");
+            MimicSets.setLevel(p, ModAbilities.PHASING_ID, needs);
+            h.assertTrue(MimicryService.echoLock(p, echo(AbilitySlot.TERTIARY)) == 0, "At that Set Level it opens");
             h.succeed();
         } finally { MimicryService.forget(p); }
     }
@@ -133,7 +133,7 @@ public final class MimicSetGameTests {
         ServerPlayer p = empath(h, 15);
         ResourceLocation pyro = ModAbilities.PYROKINESIS_ID;
         try {
-            MimicryService.remember(p, ModAbilities.QUAKE_ID, 5);
+            MimicryService.remember(p, ModAbilities.PHASING_ID, 5);
             MimicryService.remember(p, pyro, 5);
             h.assertTrue(MimicSets.level(p, pyro) == 15 && pyro.equals(MimicryService.memory(p).current()), "A kept set at Set Level 15, channeled");
             SkillCatalog.Node skill = SkillCatalog.nodes("pyrokinesis").stream()
@@ -188,14 +188,14 @@ public final class MimicSetGameTests {
         ServerPlayer p = empath(h, 12);
         try {
             p.setData(ModDataAttachments.MIMIC_MEMORY, new MimicryService.Memory(Optional.empty(),
-                    java.util.List.of(new MimicryService.Imprint(ModAbilities.QUAKE_ID, "", Optional.empty(), "memory")), 0));
+                    java.util.List.of(new MimicryService.Imprint(ModAbilities.PHASING_ID, "", Optional.empty(), "memory")), 0));
             p.setData(ModDataAttachments.MIMIC_SETS, MimicSets.Data.empty());
             MimicSets.migrate(p);
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 12, "An old save's set stands at the empath's own Level");
-            h.assertTrue(MimicSets.build(p, ModAbilities.QUAKE_ID).learned().isEmpty(), "With nothing spent and no class");
-            MimicSets.reset(p, ModAbilities.QUAKE_ID);
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 12, "An old save's set stands at the empath's own Level");
+            h.assertTrue(MimicSets.build(p, ModAbilities.PHASING_ID).learned().isEmpty(), "With nothing spent and no class");
+            MimicSets.reset(p, ModAbilities.PHASING_ID);
             MimicSets.migrate(p);
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 1, "Once: a later login doesn't raise it again");
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 1, "Once: a later login doesn't raise it again");
             h.succeed();
         } finally { MimicryService.forget(p); }
     }
@@ -225,23 +225,23 @@ public final class MimicSetGameTests {
     public static void fromLevelFifteenALevelledSetIsRecalledOnceADay(GameTestHelper h) {
         ServerPlayer p = empath(h, 15);
         try {
-            MimicryService.remember(p, ModAbilities.QUAKE_ID, 5);
-            MimicSets.setLevel(p, ModAbilities.QUAKE_ID, 6);
+            MimicryService.remember(p, ModAbilities.PHASING_ID, 5);
+            MimicSets.setLevel(p, ModAbilities.PHASING_ID, 6);
             MimicryService.remember(p, ModAbilities.SONIC_RESONANCE_ID, 5);
             MimicSets.setLevel(p, ModAbilities.SONIC_RESONANCE_ID, 5);
             MimicryService.forgetSlot(p, MimicryService.memory(p).slots().indexOf(MimicryService.memory(p).kept().stream()
-                    .filter(i -> i.power().equals(ModAbilities.QUAKE_ID)).findFirst().orElseThrow()));
+                    .filter(i -> i.power().equals(ModAbilities.PHASING_ID)).findFirst().orElseThrow()));
             MimicryService.forgetSlot(p, MimicryService.memory(p).slots().indexOf(MimicryService.memory(p).kept().stream()
                     .filter(i -> i.power().equals(ModAbilities.SONIC_RESONANCE_ID)).findFirst().orElseThrow()));
-            h.assertTrue(!MimicryService.memory(p).powers().contains(ModAbilities.QUAKE_ID), "Quake was let go");
-            h.assertTrue(MimicSets.recallable(p).contains(ModAbilities.QUAKE_ID) && !MimicSets.recallable(p).contains(ModAbilities.SONIC_RESONANCE_ID),
+            h.assertTrue(!MimicryService.memory(p).powers().contains(ModAbilities.PHASING_ID), "Geokinesis was let go");
+            h.assertTrue(MimicSets.recallable(p).contains(ModAbilities.PHASING_ID) && !MimicSets.recallable(p).contains(ModAbilities.SONIC_RESONANCE_ID),
                     "Only a set raised to Set Level 6 can be recalled");
-            h.assertTrue(MimicryService.recallSet(p, ModAbilities.QUAKE_ID) && MimicryService.memory(p).powers().contains(ModAbilities.QUAKE_ID),
+            h.assertTrue(MimicryService.recallSet(p, ModAbilities.PHASING_ID) && MimicryService.memory(p).powers().contains(ModAbilities.PHASING_ID),
                     "It comes back without its owner");
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 6, "Where it was left");
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 6, "Where it was left");
             MimicryService.forgetSlot(p, MimicryService.memory(p).slots().indexOf(MimicryService.memory(p).kept().stream()
-                    .filter(i -> i.power().equals(ModAbilities.QUAKE_ID)).findFirst().orElseThrow()));
-            h.assertTrue(!MimicryService.recallSet(p, ModAbilities.QUAKE_ID), "Once per in-game day");
+                    .filter(i -> i.power().equals(ModAbilities.PHASING_ID)).findFirst().orElseThrow()));
+            h.assertTrue(!MimicryService.recallSet(p, ModAbilities.PHASING_ID), "Once per in-game day");
             h.succeed();
         } finally { MimicryService.forget(p); }
     }
@@ -251,13 +251,13 @@ public final class MimicSetGameTests {
         ServerPlayer p = empath(h, 15);
         register(p);
         try {
-            MimicryService.remember(p, ModAbilities.QUAKE_ID, 1);
-            AdminService.request(p.getServer(), null, "test", new AdminActionPayload(AdminActionPayload.Action.MIMIC_SET_LEVEL, p.getUUID(), "heroesevolved:quake", 9));
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 9, "The console puts a set at a Set Level");
-            h.assertTrue(AdminService.mimicSets(p).stream().anyMatch(s -> s.power().equals("heroesevolved:quake") && s.setLevel() == 9 && s.carried()),
+            MimicryService.remember(p, ModAbilities.PHASING_ID, 1);
+            AdminService.request(p.getServer(), null, "test", new AdminActionPayload(AdminActionPayload.Action.MIMIC_SET_LEVEL, p.getUUID(), "heroesevolved:phasing", 9));
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 9, "The console puts a set at a Set Level");
+            h.assertTrue(AdminService.mimicSets(p).stream().anyMatch(s -> s.power().equals("heroesevolved:phasing") && s.setLevel() == 9 && s.carried()),
                     "And shows it live");
-            AdminService.request(p.getServer(), null, "test", new AdminActionPayload(AdminActionPayload.Action.MIMIC_SET_RESET, p.getUUID(), "heroesevolved:quake", 1));
-            h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 1, "Reset set takes it back to Set Level 1");
+            AdminService.request(p.getServer(), null, "test", new AdminActionPayload(AdminActionPayload.Action.MIMIC_SET_RESET, p.getUUID(), "heroesevolved:phasing", 1));
+            h.assertTrue(MimicSets.level(p, ModAbilities.PHASING_ID) == 1, "Reset set takes it back to Set Level 1");
             h.succeed();
         } finally { MimicryService.forget(p); unregister(p); }
     }

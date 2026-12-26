@@ -1,54 +1,34 @@
 package com.jayptucker.heroesevolved.ability.types;
 
 import com.jayptucker.heroesevolved.ability.*;
+import com.jayptucker.heroesevolved.cryo.CryoMoves;
+import com.jayptucker.heroesevolved.cryo.CryoMoves.Move;
 import com.jayptucker.heroesevolved.cryo.CryoService;
-import com.jayptucker.heroesevolved.cryo.CryoBlastService;
-import com.jayptucker.heroesevolved.cryo.CryoKitService;
-import com.jayptucker.heroesevolved.cryo.CryoRideService;
-import net.minecraft.resources.ResourceLocation;
 import java.util.Map;
-import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 
-/** A connected ice-sculpting, glacier-riding and deliberate-shatter kit. Saved action IDs remain stable. */
+/**
+ * Cryokinesis: ice keeps the moment. What is frozen stops halfway through what it was doing, and finishes when the ice breaks, the
+ * way it has been turned. The action ids are the old ones, so loadouts and the balance table still match. Five moves, each read by
+ * how its key was pressed ({@link CryoMoves}): Ice Blast, Crystal Prison, Glacial Sculpt, Glacier Ride, Whiteout.
+ */
 public final class CryokinesisAbility implements Ability {
-    private static final AbilityDefinition DEFINITION = new AbilityDefinition(0,0,5,AbilityActivationType.INSTANT);
-    private static final Map<AbilitySlot,AbilityAction> ACTIONS = Map.of(
-            AbilitySlot.PRIMARY, new AbilityAction() {
-                private final AbilityActionDefinition definition = new AbilityActionDefinition(
-                        ResourceLocation.fromNamespaceAndPath("heroesevolved","cryo_frost_bolt"),"action.heroesevolved.cryo_frost_bolt",1,0,0);
-                @Override public AbilityActionDefinition definition(){return definition;}
-                @Override public int energyCost(int level){return COMMON.cryoBoltEnergyCost.get();}
-                @Override public int cooldownTicks(int level){return COMMON.cryoBoltCooldownTicks.get();}
-                @Override public boolean canUse(AbilityUseContext c){return !CryoBlastService.isStreaming(c.player());}
-                @Override public AbilityActivationResult activate(AbilityUseContext c){return CryoBlastService.start(c.player(),c.abilityLevel())?AbilityActivationResult.SUCCESS:AbilityActivationResult.REJECTED;}
-                @Override public void release(AbilityUseContext c){CryoBlastService.stop(c.player());}
-                @Override public boolean deactivate(AbilityUseContext c){return CryoBlastService.stop(c.player());}
-            },
-            AbilitySlot.SECONDARY, SimpleAction.builder("cryo_flash_freeze",2)
-                    .cost(COMMON.cryoWallEnergyCost::get,COMMON.cryoWallCooldownTicks::get)
-                    .activate(c->CryoKitService.sculpt(c.player(),c.abilityLevel(),c.modifierHeld()))
-                    .followUp(c->CryoKitService.reshape(c.player(),c.abilityLevel(),c.modifierHeld())).build(),
-            AbilitySlot.TERTIARY, SimpleAction.builder("cryo_ice_wall",3)
-                    .cost(()->25,()->100).canUse(c->CryoRideService.canStart(c.player()))
-                    .activate(c->CryoRideService.toggle(c.player(),c.abilityLevel()))
-                    .release(c->CryoRideService.release(c.player()))
-                    .deactivateOnPress(c->true).deactivate(c->{if(!CryoRideService.isRiding(c.player()))return false;CryoRideService.release(c.player());return true;}).build(),
-            AbilitySlot.QUATERNARY, SimpleAction.builder("cryo_glacial_spikes",4)
-                    .cost(COMMON.cryoFreezeEnergyCost::get,COMMON.cryoFreezeCooldownTicks::get)
-                    .activate(c->CryoKitService.prison(c.player(),c.abilityLevel()))
-                    .deactivateOnPress(c->CryoKitService.hasPrison(c.player()))
-                    .deactivate(c->CryoKitService.shatterPrison(c.player())).build(),
-            AbilitySlot.QUINARY, SimpleAction.builder("cryo_blizzard",5)
-                    .cost(COMMON.cryoBlizzardEnergyCost::get,COMMON.cryoBlizzardCooldownTicks::get)
-                    .canUse(c->!CryoKitService.hasWhiteout(c.player()))
-                    .activate(c->CryoKitService.whiteout(c.player(),c.abilityLevel()))
-                    .deactivate(c->CryoKitService.endWhiteout(c.player(),true)).build());
-    @Override public AbilityDefinition definition(){return DEFINITION;}
-    @Override public Map<AbilitySlot,AbilityAction> actions(){return ACTIONS;}
-    @Override public boolean canUse(AbilityUseContext context){return false;}
-    @Override public AbilityActivationResult activate(AbilityUseContext context){return AbilityActivationResult.REJECTED;}
-    @Override public void tick(AbilityUseContext context){CryoService.rimeWalk(context.player());}
-    @Override public void onRevoked(AbilityUseContext context){CryoService.stopAll(context.player());}
-    @Override public void onAwaken(AbilityUseContext context){com.jayptucker.heroesevolved.intro.PowerIntroService.acquired(context.player(),context.abilityId());}
-    @Override public void onOverexerted(AbilityUseContext context){CryoService.hypothermia(context.player());}
+    private static AbilityAction action(Move move, int tier, int energy, int cooldown) {
+        return SimpleAction.builder(move.key, tier).cost(() -> energy, () -> cooldown)
+                .canUse(c -> CryoMoves.canUse(c, move))
+                .activate(c -> CryoMoves.press(c, move))
+                .followUp(c -> CryoMoves.followUp(c, move))
+                .release(c -> CryoMoves.release(c.player(), move)).build();
+    }
+    private static final Map<AbilitySlot, AbilityAction> ACTIONS = Map.of(
+            AbilitySlot.PRIMARY, action(Move.BLAST, 1, 10, 20),
+            AbilitySlot.SECONDARY, action(Move.SCULPT, 2, 20, 60),
+            AbilitySlot.TERTIARY, action(Move.RIDE, 3, 25, 60),
+            AbilitySlot.QUATERNARY, action(Move.PRISON, 1, 6, 8),
+            AbilitySlot.QUINARY, action(Move.WHITEOUT, 4, 60, 20 * 30));
+    @Override public AbilityDefinition definition() { return new AbilityDefinition(0, 0, 5, AbilityActivationType.INSTANT); }
+    @Override public Map<AbilitySlot, AbilityAction> actions() { return ACTIONS; }
+    @Override public boolean canUse(AbilityUseContext c) { return false; }
+    @Override public AbilityActivationResult activate(AbilityUseContext c) { return AbilityActivationResult.REJECTED; }
+    @Override public void onAwaken(AbilityUseContext c) { com.jayptucker.heroesevolved.intro.PowerIntroService.acquired(c.player(), c.abilityId()); }
+    @Override public void onRevoked(AbilityUseContext c) { CryoService.stopAll(c.player()); }
 }

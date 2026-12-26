@@ -79,7 +79,7 @@ public final class SylarBulletGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.bullets_real", timeoutTicks = 300)
     public static void realNullifierAndRifleShotsNeverReachHimInTheDuel(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "bullets-duel");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "bullets-duel");
         List<ArmorStand> guns = new ArrayList<>();
         SylarEntity sylar;
         try {
@@ -131,7 +131,7 @@ public final class SylarBulletGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.bullets_rules", timeoutTicks = 100)
     public static void hisHandIsUpAtPointBlankHoweverManyComeAndWithHisGiftsShotOff(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "bullets-rules");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "bullets-rules");
         List<Projectile> shots = new ArrayList<>();
         try {
             SylarEntity sylar = duel(helper, player);
@@ -170,7 +170,7 @@ public final class SylarBulletGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.bullets_hall", timeoutTicks = 300)
     public static void inHisHallARoundLandsOnlyWhileHeReelsAndOpensNothingAfterIt(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "bullets-hall");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "bullets-hall");
         SylarEntity[] sylar = new SylarEntity[1];
         try { sylar[0] = open(helper, fighter); }
         catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }

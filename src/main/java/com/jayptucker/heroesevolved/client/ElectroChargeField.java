@@ -281,7 +281,7 @@ public final class ElectroChargeField {
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
             if (share(player, partial) <= 0 && !SunVeins.shows(player) && !VibeBands.shows(player) && !ShardBlade.shows(player)
                     && !ChalkArms.shows(player)
-                    && !BarkSkin.shows(player)
+                    && !BarkSkin.shows(player) && !StonePlates.shows(player) && !RimeBands.shows(player)
                     && !com.jayptucker.heroesevolved.render.LastDayGrimeLayer.shows(player)
                     && !com.jayptucker.heroesevolved.client.aged.AgeLayer.shows(player)) return;
             if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
@@ -301,6 +301,8 @@ public final class ElectroChargeField {
                 VibeBands.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 ShardBlade.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 ChalkArms.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
+                StonePlates.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
+                RimeBands.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 BarkSkin.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial, true);
             } finally {

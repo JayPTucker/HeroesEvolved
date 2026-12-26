@@ -47,14 +47,6 @@ public final class AbilityEffects {
         send(player.serverLevel(), kind, origin, origin.add(direction), scale, player.getId());
     }
 
-    public static void scan(ServerPlayer player, double radius) {
-        // Tremor Sense feels footsteps, seen or not.
-        com.jayptucker.heroesevolved.invisibility.InvisibilityService.revealAround(player.serverLevel(), player.position(), radius, 100);
-        // Tremor Sense is private, just like its existing revealed outlines.
-        PacketDistributor.sendToPlayer(player, new AbilityEffectPayload(Kind.TREMOR_SCAN,
-                player.position(), player.position(), (float) Math.min(64.0D, radius)));
-    }
-
     /** Called only after an action succeeds, including actions with no previous VFX. */
     public static void onAction(ServerPlayer player, ResourceLocation power, String action) {
         switch (power.getPath()) {
@@ -71,7 +63,7 @@ public final class AbilityEffects {
             // target mind is sent by TelepathyService itself.
             case "telepathy" -> at(player, Kind.MIND_PULSE,
                     action.equals("telepathy_nightmare") ? 3.0D : 1.4D);
-            // Quake's and Electrokinesis's cues are synchronized to the actual wave, bolt or strike.
+            // Electrokinesis's cues are synchronized to the actual wave, bolt or strike.
             default -> { }
         }
     }

@@ -56,7 +56,7 @@ public final class HeldWindGameTests {
     }
 
     private static void cleanup(ServerPlayer p) {
-        SpeedService.forget(p); FlightService.stopForPowerRemoval(p); HydroService.leave(p);
+        SpeedService.forget(p); FlightService.stopForPowerRemoval(p); HydroService.forget(p); com.jayptucker.heroesevolved.newpower.Press.forget(p);
         StaminaDrain.forget(p); OverexertionService.forget(p); PlayerEnergyService.forget(p); MasteryService.forgetPlayer(p.getUUID());
     }
 
@@ -123,13 +123,14 @@ public final class HeldWindGameTests {
     public static void maelstromPaysDuringItsWindupAndEndsItsDrainWithTheStorm(GameTestHelper h) {
         var p = player(h, ModAbilities.HYDROKINESIS_ID);
         try {
-            p.setXRot(50); p.setYRot(0); HydroService.fill(p, 100);
-            var c = new AbilityUseContext(p, ModAbilities.HYDROKINESIS_ID, 5, false);
-            h.assertTrue(HydroService.startMaelstrom(c), "Maelstrom starts over the arena floor");
+            p.setXRot(50); p.setYRot(0);
+            com.jayptucker.heroesevolved.hydro.HydroFixtures.spout(p);
+            h.assertTrue(HydroService.storming(p), "Held, the whirlpool stands up over the arena floor");
             paidSecond(h, p, PowerBalance.drain("hydro_maelstrom", 12));
-            HydroService.endMaelstrom(p);
+            com.jayptucker.heroesevolved.hydro.HydroFixtures.bringDown(p);
             h.assertTrue(!StaminaDrain.active(p, "hydro_maelstrom"), "Bringing the spout down clears its drain");
-            h.assertTrue(HydroService.startMaelstrom(c), "The storm can start again"); empty(p);
+            com.jayptucker.heroesevolved.hydro.HydroFixtures.spout(p);
+            h.assertTrue(HydroService.storming(p), "The storm can start again"); empty(p);
             h.assertTrue(!HydroService.storming(p) && !StaminaDrain.active(p), "Exhaustion ends Maelstrom and its drain");
             h.succeed();
         } finally { cleanup(p); }

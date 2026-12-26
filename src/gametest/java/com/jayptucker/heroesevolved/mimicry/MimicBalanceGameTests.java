@@ -185,7 +185,7 @@ public final class MimicBalanceGameTests {
         ServerPlayer p = mimic(h, 20, 3, "older-mimic");
         try {
             List<MimicryService.Imprint> four = java.util.stream.Stream.of(ModAbilities.PYROKINESIS_ID, ModAbilities.CRYOKINESIS_ID,
-                    ModAbilities.FLIGHT_ID, ModAbilities.QUAKE_ID).map(power -> new MimicryService.Imprint(power, "", Optional.empty(), "memory")).toList();
+                    ModAbilities.FLIGHT_ID, ModAbilities.PHASING_ID).map(power -> new MimicryService.Imprint(power, "", Optional.empty(), "memory")).toList();
             // An Evolved empath's memory from before December 2026: four kept sets, the oldest channeled.
             p.setData(ModDataAttachments.MIMIC_MEMORY, new MimicryService.Memory(Optional.empty(), four, 0));
             MimicryService.fit(p);

@@ -389,7 +389,9 @@ public final class VillagerMeltdownGameTests {
             int before = m.fuse();
             com.jayptucker.heroesevolved.cryo.CryoService.coldHit(cryo, him, 3);
             helper.assertTrue(m.fuse() == before, "Cold is not a blow: it takes no time off (" + m.fuse() + ")");
-            helper.onEachTick(() -> aimAt(cryo, him.getBoundingBox().getCenter()));
+            // Both feet on the ground: in the air the same key makes a floe.
+            helper.onEachTick(() -> { aimAt(cryo, him.getBoundingBox().getCenter()); cryo.setOnGround(true); });
+            cryo.setOnGround(true);
             aimAt(cryo, him.getBoundingBox().getCenter());
             helper.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(cryo,
                             com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY, false)
@@ -401,8 +403,8 @@ public final class VillagerMeltdownGameTests {
             try {
                 helper.assertTrue(com.jayptucker.heroesevolved.cryo.CryoBlastService.isStreaming(cryo),
                         "Held on him, Ice Blast doesn't stop at its usual eight seconds");
-                helper.assertTrue(VillagerMeltdown.critical(him) && m.fuse() >= fuse - 5,
-                        "While the stream is on him his countdown waits: " + m.fuse() + " of " + fuse);
+                helper.assertTrue(VillagerMeltdown.critical(him) && m.fuse() >= fuse - 10,
+                        "Once the stream is on him (a held breath first) his countdown waits: " + m.fuse() + " of " + fuse);
             } catch (RuntimeException e) { cleanup(cryo, him); throw e; }
         });
         helper.runAfterDelay(275, () -> {

@@ -346,7 +346,7 @@ The ones between the five from Redshift to Entropy are described in full in
 | --- | --- |
 | **Geokinesis** | That moves stone from a distance, and stands still to do it. Here your hands are on the thing, it weighs you down, and it can be anything: a zombie, a cart, a friend |
 | **Telekinesis** | That is a far hand with no body behind it. It throws a cow as easily as a stone. Heavyweight has to walk up to it, and feels every pound |
-| **Quake** | That sends a shake out through the ground from a blow. Heavyweight sends nothing. The ground gives way because something heavy landed on it, and only there. (Quake also has a meter called Strain, which is why the plan's "strain cracks" became chalk) |
+| **Geokinesis** | That opens the ground and shuts it on somebody. Heavyweight sends nothing. The ground gives way because something heavy landed on it, and only there. |
 | **Regeneration's brawler** | It gets hurt on purpose, and hits harder for it. Being hurt does nothing for Heavyweight. Being loaded does |
 | **Flight's carrying and Superspeed's Special Delivery** | They carry someone somewhere. Here, whoever you carry is part of how you fight |
 | **Matter Assembly** | That builds things out of nothing. Heavyweight can only use what's already there |

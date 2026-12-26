@@ -77,7 +77,6 @@ public final class AwakeningPreview {
             new Scene("cryokinesis", Danger.FIGHT, "Losing a fight"),
             new Scene("pyrokinesis", Danger.FIGHT, "Losing a fight"),
             new Scene("electrokinesis", Danger.FIGHT, "Losing a fight"),
-            new Scene("quake", Danger.FIGHT, "Losing a fight"),
             new Scene("telekinesis", Danger.FIGHT, "Losing a fight"),
             new Scene("telepathy", Danger.FIGHT, "Losing a fight: they turn on each other"),
             new Scene("sonic_resonance", Danger.FIGHT, "Losing a fight"),
@@ -97,7 +96,6 @@ public final class AwakeningPreview {
             new Scene("telepathy", Danger.ALLY, "Your wolf is going down: they turn on each other"),
             new Scene("hydrokinesis", Danger.ALLY, "Your wolf is going down: geysers"),
             new Scene("vibe", Danger.ALLY, "Your wolf is going down: a breach brings it to you"),
-            new Scene("quake", Danger.ALLY, "Your wolf is going down: the ground crushes them"),
             new Scene("cryokinesis", Danger.ALLY, "Your wolf is going down: everything round it freezes"),
             new Scene("sonic_resonance", Danger.ALLY, "Your wolf is going down: a circular blast"),
             new Scene("pyrokinesis", Danger.ALLY, "Your wolf is going down: a ring of fire round it"),
@@ -145,7 +143,7 @@ public final class AwakeningPreview {
             // Last: time stops, then the vision.
             new Scene("time_manipulation", Danger.BLAST, "A creeper is about to go off: time stops"));
 
-    /** Scenes stand in a line well away from the spawn bunker, each on fresh ground (Quake and Radiation leave craters). */
+    /** Scenes stand in a line well away from the spawn bunker, each on fresh ground (Radiation leaves craters). */
     private static final int ORIGIN = 400, SPACING = 64, GROUND = -60;
     private static final int SETTLE = 50, TIMEOUT = 20 * 30, RADIATION_TIMEOUT = 20 * 45, AFTER = 50;
 
@@ -261,7 +259,7 @@ public final class AwakeningPreview {
         }
         if (PowerIntroService.isActive(p) || TimeAwakening.stopping(p)) { quietFor = 0; return false; }
         // Its awakening has played: the stand-in only waits now, and an idle body would be beaten by whatever the
-        // release left standing (Quake's survivors, everything searching for an Invisible one when the fade ends).
+        // release left standing (Geokinesis's survivors, everything searching for an Invisible one when the fade ends).
         p.setInvulnerable(true);
         if (surging) { quietFor = 0; return false; }
         return ++quietFor > after(scene);
@@ -547,7 +545,6 @@ public final class AwakeningPreview {
             case "empathic_mimicry" -> com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED;
             case "pyrokinesis" -> com.jayptucker.heroesevolved.pyro.PyroMotion.AWAKENED;
             case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED;
-            case "quake" -> com.jayptucker.heroesevolved.quake.QuakeMotion.AWAKENED;
             case "cryokinesis" -> com.jayptucker.heroesevolved.cryo.CryoMotion.AWAKENED;
             case "telekinesis" -> com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED;
             case "regeneration" -> com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED;

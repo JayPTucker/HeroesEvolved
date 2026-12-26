@@ -27,7 +27,7 @@ import java.util.*;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SkillTreeGameTests {
-    private static final List<String> POWERS = List.of("quake", "flight", "cryokinesis", "electrokinesis", "telekinesis",
+    private static final List<String> POWERS = List.of("flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
             "power_amplification", "power_absorption");
@@ -84,7 +84,7 @@ public final class SkillTreeGameTests {
         try {
             h.assertTrue(SkillCatalog.available("sonic_resonance", SkillTreeService.build(p, id("sonic_resonance"))) == 3, "Awakening grants three points");
             h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_0_1"), "Cannot skip parent or level gate");
-            h.assertTrue(!SkillTreeService.purchase(p, "quake_0_0"), "Cannot buy another player's power tree");
+            h.assertTrue(!SkillTreeService.purchase(p, "cryokinesis_0_0"), "Cannot buy another player's power tree");
             h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_0_0"), "No skill can be learned before a class is chosen");
             h.assertTrue(SkillCatalog.styles("sonic_resonance").stream().allMatch(n -> n.level() == 1), "Classes open when the power wakes");
             ClassTestSupport.chooseClass(h, p);
@@ -103,8 +103,7 @@ public final class SkillTreeGameTests {
     }
     @GameTest(template="rewind_empty", batch="skills.budget")
     public static void spendingCannotExceedEarnedPointsAndDormantPlayersCannotBuy(GameTestHelper h) {
-        // Pyrokinesis: all three of its opening passives improve Level 1 moves, so all three open at Level 1 (1.3: Quake's
-        // improve Resonate, Vibration Shell and Fault Line, and open at 3 and 6).
+        // Pyrokinesis: all three of its opening passives improve Level 1 moves, so all three open at Level 1.
         var p = player(h, "pyrokinesis", 1);
         ClassTestSupport.chooseClass(h, p);
         for (int branch = 0; branch < 3; branch++) h.assertTrue(SkillTreeService.purchase(p, "pyrokinesis_" + branch + "_0"), "Each opening branch should cost one point");
@@ -135,18 +134,18 @@ public final class SkillTreeGameTests {
     }
     @GameTest(template="rewind_empty", batch="skills.loadout")
     public static void loadoutRejectsForgedNodesMovesOnceAndRestoresDefaults(GameTestHelper h) {
-        var p = player(h, "quake", 5);
-        h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "quake_0_1"), "Unlearned skill cannot equip");
+        var p = player(h, "sonic_resonance", 5);
+        h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "sonic_resonance_0_1"), "Unlearned skill cannot equip");
         ClassTestSupport.chooseClass(h, p);
-        SkillTreeService.purchase(p, "quake_0_0"); SkillTreeService.purchase(p, "quake_0_1");
-        h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "quake_0_0"), "Passive nodes cannot occupy active slots");
+        SkillTreeService.purchase(p, "sonic_resonance_0_0"); SkillTreeService.purchase(p, "sonic_resonance_0_1");
+        h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "sonic_resonance_0_0"), "Passive nodes cannot occupy active slots");
         h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "time_rewind"), "Cannot equip arbitrary action IDs");
-        SkillTreeService.equip(p, AbilitySlot.PRIMARY, "quake_0_1"); SkillTreeService.equip(p, AbilitySlot.SECONDARY, "quake_0_1");
-        var actions = SkillTreeService.actions(p, id("quake"));
-        h.assertTrue(actions.get(AbilitySlot.PRIMARY).definition().id().equals(ModAbilities.QUAKE.get().actions().get(AbilitySlot.PRIMARY).definition().id()), "Moving a skill restores its previous key");
-        h.assertTrue(actions.get(AbilitySlot.SECONDARY).definition().id().equals(id("quake_0_1")), "Moved skill must occupy chosen key");
+        SkillTreeService.equip(p, AbilitySlot.PRIMARY, "sonic_resonance_0_1"); SkillTreeService.equip(p, AbilitySlot.SECONDARY, "sonic_resonance_0_1");
+        var actions = SkillTreeService.actions(p, id("sonic_resonance"));
+        h.assertTrue(actions.get(AbilitySlot.PRIMARY).definition().id().equals(ModAbilities.SONIC_RESONANCE.get().actions().get(AbilitySlot.PRIMARY).definition().id()), "Moving a skill restores its previous key");
+        h.assertTrue(actions.get(AbilitySlot.SECONDARY).definition().id().equals(id("sonic_resonance_0_1")), "Moved skill must occupy chosen key");
         SkillTreeService.equip(p, AbilitySlot.SECONDARY, "");
-        h.assertTrue(SkillTreeService.actions(p, id("quake")).equals(ModAbilities.QUAKE.get().actions()), "Default restore must recover all original skills");
+        h.assertTrue(SkillTreeService.actions(p, id("sonic_resonance")).equals(ModAbilities.SONIC_RESONANCE.get().actions()), "Default restore must recover all original skills");
         h.succeed(); cleanup(p);
     }
     @GameTest(template="rewind_empty", batch="skills.activation")
@@ -176,7 +175,7 @@ public final class SkillTreeGameTests {
     }
     @GameTest(template="rewind_empty", batch="skills.bonuses")
     public static void skillBonusesApplyToCostsCooldownsAndAttacks(GameTestHelper h) {
-        // Superspeed keeps the generic stat nodes; Electrokinesis, Quake, Sonic and others traded theirs for interactions.
+        // Superspeed keeps the generic stat nodes; Electrokinesis, Sonic and others traded theirs for interactions.
         var p = player(h, "superspeed", 5); var victim = target(h, p);
         try {
             ClassTestSupport.chooseClass(h, p);
@@ -195,7 +194,7 @@ public final class SkillTreeGameTests {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
             // Space-Time's open at different Levels, and each is pressed in SpaceTimeActivesGameTests and SpaceTimeTreeGameTests.
-            if (Set.of("time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis").contains(power)) continue;
+            if (Set.of("time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {
@@ -214,8 +213,7 @@ public final class SkillTreeGameTests {
                     }
                     var context = new AbilityUseContext(p, id(power), 5, settingAnchor);
                     h.assertTrue(SkillActionService.canUse(context, branch) && SkillActionService.activate(context, branch), "Optional skill must activate: " + power + "/" + branch);
-                    // Seismic Lance's column bursts up a beat after its warning (QuakeReworkGameTests checks it lands).
-                    if (branch == 0 && !power.equals("flight") && !power.equals("regeneration") && !power.equals("telepathy") && !power.equals("time_manipulation") && !power.equals("superspeed") && !power.equals("quake"))
+                    if (branch == 0 && !power.equals("flight") && !power.equals("regeneration") && !power.equals("telepathy") && !power.equals("time_manipulation") && !power.equals("superspeed"))
                         h.assertTrue(victim.getHealth() < before, "Aimed attack must damage its target: " + power);
                     if (branch == 0 && power.equals("time_manipulation")) h.assertTrue(com.jayptucker.heroesevolved.time.SpaceTimeService.isSuspended(victim), "Selective Stasis must pause its target");
                     if (power.equals("regeneration") && branch == 0) h.assertTrue(p.getHealth() < 10, "Bloodletting must cut her palm");

@@ -27,7 +27,6 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Empathic Mimicry | a sung chord with echoes (an Echo also sounds like the power it borrows); taking a set is a soft amethyst chime and a faint heartbeat (14 dB under the old take; a keep from Level 10 is 7 dB under) |
 | Geokinesis | the phasing-era cues (flanged whooshes and very dense thuds) under each move's own stone, gravel and deepslate sounds; to be re-voiced as grinding rock |
 | Pyrokinesis | fire whooshes, roars, crackle, flame jets |
-| Quake | thumps, rumbling, grinding and cracking rock |
 | Induced Radioactivity | a Geiger counter over a reactor hum |
 | Regeneration | heartbeats under a warm chord, wet blows |
 | Shapeshifting | rippling plates, a brass clank, a growl when the body changes |

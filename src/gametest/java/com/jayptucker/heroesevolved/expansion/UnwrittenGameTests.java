@@ -51,34 +51,34 @@ public final class UnwrittenGameTests {
     private static void clear(ServerPlayer p) { ExpansionSkills.forget(p); com.jayptucker.heroesevolved.cryo.CryoService.releaseEntity(p); }
     @GameTest(template="rewind_empty", batch="unwritten.migration")
     public static void legacySavesRetainPurchasesAndNewTrainingDefaultsToZero(GameTestHelper h) {
-        var json = JsonParser.parseString("{\"heroesevolved:quake\":{\"highest_level\":5,\"learned\":[\"quake_0_0\",\"quake_0_1\"],\"slots\":{\"PRIMARY\":\"quake_0_1\"}}}");
-        var data = SkillTreeData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(); var b = data.build("heroesevolved:quake");
+        var json = JsonParser.parseString("{\"heroesevolved:sonic_resonance\":{\"highest_level\":5,\"learned\":[\"sonic_resonance_0_0\",\"sonic_resonance_0_1\"],\"slots\":{\"PRIMARY\":\"sonic_resonance_0_1\"}}}");
+        var data = SkillTreeData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(); var b = data.build("heroesevolved:sonic_resonance");
         h.assertTrue(b.training() == 0 && b.highestLevel() == 15 && b.earned() == com.jayptucker.heroesevolved.progression.PowerLevels.points(15)
-                && SkillCatalog.spent("quake", b) == 3, "A legacy Level 5 is Power Level 15: purchases kept, the new points added");
-        h.assertTrue(SkillCatalog.find("quake", b.slots().get("PRIMARY")).orElseThrow().active(), "Legacy equipped ID still resolves");
-        var core = SkillCatalog.nodes("quake").stream().filter(n -> !n.signature()).toList();
+                && SkillCatalog.spent("sonic_resonance", b) == 3, "A legacy Level 5 is Power Level 15: purchases kept, the new points added");
+        h.assertTrue(SkillCatalog.find("sonic_resonance", b.slots().get("PRIMARY")).orElseThrow().active(), "Legacy equipped ID still resolves");
+        var core = SkillCatalog.nodes("sonic_resonance").stream().filter(n -> !n.signature()).toList();
         h.assertTrue(core.size() == 18 && core.stream().mapToInt(SkillCatalog.Node::tier).max().orElse(0) == 5,
                 "Expanded tree has two pages and stable old IDs (its signature sits beside them)"); h.succeed();
     }
     @GameTest(template="rewind_empty", batch="unwritten.capstones")
     public static void namedPrerequisitesCapstonesAndRespecializationAreEnforced(GameTestHelper h) {
-        var p = player(h, "quake"); var power = ResourceLocation.fromNamespaceAndPath("heroesevolved", "quake");
+        var p = player(h, "sonic_resonance"); var power = ResourceLocation.fromNamespaceAndPath("heroesevolved", "sonic_resonance");
         try {
             com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-            h.assertTrue(!SkillTreeService.purchase(p, "quake_fault_script"), "Named action needs its explicit parent");
-            for (String id : List.of("quake_0_0", "quake_fault_script", "quake_liquefaction")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
+            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_shatter_note"), "Named action needs its explicit parent");
+            for (String id : List.of("sonic_resonance_0_0", "sonic_resonance_shatter_note", "sonic_resonance_supersonic")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
             // 1.2: capstones open at Power Level 18, past the tiers, and Evolving (20) opens a second.
-            h.assertTrue(!SkillTreeService.purchase(p, "quake_undertow"), "A capstone waits for Level 18 at Level 15");
+            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_resonant_breaker"), "A capstone waits for Level 18 at Level 15");
             PlayerProgressionService.setPowerLevel(p, 18);
-            h.assertTrue(PlayerProgressionService.getLevel(p) == 5 && SkillTreeService.purchase(p, "quake_undertow"), "At 18 (still tier 5) the capstone is bought");
+            h.assertTrue(PlayerProgressionService.getLevel(p) == 5 && SkillTreeService.purchase(p, "sonic_resonance_resonant_breaker"), "At 18 (still tier 5) the capstone is bought");
             SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p);
-            for (String id : List.of("quake_1_0", "quake_counterforce", "quake_shake_loose")) h.assertTrue(SkillTreeService.purchase(p, id), "Second branch purchase");
-            h.assertTrue(!SkillTreeService.purchase(p, "quake_stolen_thunder"), "Only one capstone before Evolving");
+            for (String id : List.of("sonic_resonance_1_0", "sonic_resonance_echo_map", "sonic_resonance_deep_echo")) h.assertTrue(SkillTreeService.purchase(p, id), "Second branch purchase");
+            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_cartographer"), "Only one capstone before Evolving");
             PlayerProgressionService.setPowerLevel(p, 20);
-            h.assertTrue(SkillTreeService.purchase(p, "quake_stolen_thunder"), "Evolving opens a second capstone");
+            h.assertTrue(SkillTreeService.purchase(p, "sonic_resonance_cartographer"), "Evolving opens a second capstone");
             h.assertTrue(SkillCatalog.capstones(20) == 2 && SkillCatalog.capstones(19) == 1, "Two at most, Evolved");
             int earned = SkillTreeService.build(p, power).earned();
-            h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().stream().allMatch(id -> SkillCatalog.find("quake", id).map(SkillCatalog.Node::style).orElse(false)),
+            h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().stream().allMatch(id -> SkillCatalog.find("sonic_resonance", id).map(SkillCatalog.Node::style).orElse(false)),
                     "Respecialization refunds purchases without minting points, and keeps only the class");
             p.setData(ModDataAttachments.PLAYER_COMBAT, new com.jayptucker.heroesevolved.combat.PlayerCombatData(p.level().getGameTime()));
             h.assertTrue(!SkillTreeService.respecialize(p), "Cannot respecialize immediately after damage"); h.succeed();
@@ -98,11 +98,11 @@ public final class UnwrittenGameTests {
     }
     @GameTest(template="rewind_empty", batch="unwritten.reactions")
     public static void frozenReactionsConsumeTheSetupAndCannotRepeat(GameTestHelper h) {
-        var p = player(h, "quake"); var first = enemy(h, p.position().add(0, 0, 3)); var second = enemy(h, first.position().add(0, 0, 2));
+        var p = player(h, "phasing"); var first = enemy(h, p.position().add(0, 0, 3)); var second = enemy(h, first.position().add(0, 0, 2));
         try {
             com.jayptucker.heroesevolved.cryo.CryoService.freezeSolid(first, 100, null);
-            h.assertTrue(PowerReactions.quake(p, first) && second.getHealth() < 100, "Brittle fan damages a real enemy behind its frozen origin");
-            h.assertTrue(!PowerReactions.quake(p, first), "Consuming the frozen setup prevents recursive or repeated reactions");
+            h.assertTrue(PowerReactions.earth(p, first) && second.getHealth() < 100, "Brittle fan damages a real enemy behind its frozen origin");
+            h.assertTrue(!PowerReactions.earth(p, first), "Consuming the frozen setup prevents recursive or repeated reactions");
             var third = enemy(h, p.position().add(2, 0, 3));
             try { com.jayptucker.heroesevolved.cryo.CryoService.freezeSolid(third, 100, null); second.invulnerableTime = 0; float before = second.getHealth();
                 h.assertTrue(PowerReactions.electric(p, third) && second.getHealth() < before, "Frozen conductors release a bounded electrical arc");
@@ -110,22 +110,10 @@ public final class UnwrittenGameTests {
             h.succeed();
         } finally { first.discard(); second.discard(); clear(p); }
     }
-    @GameTest(template="rewind_empty", batch="unwritten.fault", timeoutTicks=160)
-    public static void faultHasARealDelayAndDamagesAnEnemyOnce(GameTestHelper h) {
-        var p = player(h, "quake"); p.setYRot(0); var t = enemy(h, p.position().add(0, -1, 4));
-        h.assertTrue(ExpansionSkills.activate(context(p, "quake"), "fault_script"), "Fault should find nearby supported ground");
-        h.runAfterDelay(20, () -> h.assertTrue(t.getHealth() == 100, "Fault is visibly armed before damage"));
-        // Nearby tests can pause entity ticks (a time stop), so wait for the wave, then make sure it hit only once.
-        h.runAfterDelay(60, () -> h.succeedWhen(() -> {
-            h.assertTrue(t.getHealth() <= 94, "The wave arrives");
-            h.assertTrue(t.getHealth() == 94, "One wave hits the same enemy once");
-            t.discard(); clear(p);
-        }));
-    }
     @GameTest(template="rewind_empty", batch="unwritten.cocoon", timeoutTicks=100)
     public static void preservationRestrictsActionsReducesDamageAndReleasesNormally(GameTestHelper h) {
         var p = player(h, "cryokinesis"); p.setShiftKeyDown(true); p.setHealth(10);
-        h.assertTrue(ExpansionSkills.activate(context(p, "cryokinesis"), "stillheart"), "Self preservation should activate even though the caster resists ordinary freezing");
+        h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoFixtures.node(p, "cryokinesis_stillheart", true), "Self preservation should activate even though the caster resists ordinary freezing");
         h.assertTrue(!PowerRules.canAct(p) && ExpansionSkills.preserved(p), "Preserved players cannot use abilities");
         p.hurt(p.damageSources().generic(), 10);
         h.assertTrue(p.getHealth() >= 7.9F && p.getHealth() < 10, "Cocoon reduces rather than cancels ordinary damage");

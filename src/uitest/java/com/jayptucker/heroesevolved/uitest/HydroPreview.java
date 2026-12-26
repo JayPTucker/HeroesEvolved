@@ -54,8 +54,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Photographs Hydrokinesis (flag {@code heroes.preview.hydro}: the kit, waterbending, the tree and the classes) or
- * Electrokinesis's lightning style (flag {@code heroes.preview.lightning}) in a flat world well away from the spawn
+ * Photographs the fighting styles (flag {@code heroes.preview.fighting}) or Electrokinesis's lightning style (flag {@code heroes.preview.lightning}) in a flat world well away from the spawn
  * bunker, from behind, the front, the side and first person. Shots go to {@code build/<name>-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -66,7 +65,6 @@ public final class HydroPreview {
     private static String capture;
     private static Vec3 anchor = Vec3.ZERO;
 
-    private static boolean hydro() { return Boolean.getBoolean("heroes.preview.hydro"); }
     private static boolean lightning() { return Boolean.getBoolean("heroes.preview.lightning"); }
     private static boolean styles() { return Boolean.getBoolean("heroes.preview.fighting"); }
 
@@ -77,7 +75,7 @@ public final class HydroPreview {
     }
 
     private static AbilityUseContext context(ServerPlayer p, boolean shift) {
-        return new AbilityUseContext(p, hydro() ? ModAbilities.HYDROKINESIS_ID : ModAbilities.ELECTROKINESIS_ID, 5, shift);
+        return new AbilityUseContext(p, ModAbilities.ELECTROKINESIS_ID, 5, shift);
     }
 
     /**
@@ -108,7 +106,6 @@ public final class HydroPreview {
         FightingStyles.forget(player);
         CooldownService.clearAll(player);
         PlayerEnergyService.restore(player, 999);
-        HydroService.fill(player, 200);
         ACTORS.forEach(Mob::discard);
         ACTORS.clear();
         world(player).setDayTime(6000);
@@ -168,7 +165,7 @@ public final class HydroPreview {
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
-        if (!hydro() && !lightning() && !styles()) return;
+        if (!lightning() && !styles()) return;
         var mc = Minecraft.getInstance();
         if (!started && ++startup >= 35 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
@@ -194,8 +191,7 @@ public final class HydroPreview {
         if (age == 110) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
-            ResourceLocation power = hydro() ? ModAbilities.HYDROKINESIS_ID
-                    : styles() ? (STYLE_POWERS.length > 0 ? STYLE_POWERS[0] : INPUT_POWERS[0]) : ModAbilities.ELECTROKINESIS_ID;
+            ResourceLocation power = styles() ? (STYLE_POWERS.length > 0 ? STYLE_POWERS[0] : INPUT_POWERS[0]) : ModAbilities.ELECTROKINESIS_ID;
             server(mc, p -> {
                 CryoChamberService.release(p);
                 p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power).unlock(power));
@@ -211,264 +207,10 @@ public final class HydroPreview {
         if (age < 170) return;
         if (age % 20 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
 
-        if (hydro()) hydroScript(mc, age - 40);
-        else if (styles() && !held().isBlank()) heldScript(mc, age - 40);
+        if (styles() && !held().isBlank()) heldScript(mc, age - 40);
         else if (styles() && input()) inputScript(mc, age - 40);
         else if (styles()) stylesScript(mc, age - 40);
         else lightningScript(mc, age - 40);
-    }
-
-    // ------------------------------------------------------------------
-    // Hydrokinesis
-    // ------------------------------------------------------------------
-
-    /** A dry bender with a water bucket in hand. */
-    private static void bucket(ServerPlayer p) {
-        HydroService.fill(p, -200);
-        p.getInventory().setItem(p.getInventory().selected, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
-    }
-
-    /** A dry bender with a water bottle in hand. */
-    private static void bottle(ServerPlayer p) {
-        HydroService.fill(p, -200);
-        p.getInventory().setItem(p.getInventory().selected, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
-                net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER));
-    }
-
-    /** A move that needs 10 water with none carried: the bottle in hand is poured in. */
-    private static void sip(ServerPlayer p) {
-        HydroService.Draw draw = HydroService.draw(p, 10);
-        boolean emptied = p.getMainHandItem().is(net.minecraft.world.item.Items.GLASS_BOTTLE);
-        log("bottle " + (!draw.thin() && HydroService.water(p) == HydroGeometry.BOTTLE_WATER - 10 && emptied ? "PASS" : "FAIL")
-                + " thin=" + draw.thin() + " water=" + HydroService.water(p) + " hand=" + p.getMainHandItem());
-    }
-
-    /** The reservoir set to {@code water}, and the client told at once. */
-    private static void level(ServerPlayer p, int water) {
-        HydroService.fill(p, -200);
-        HydroService.fill(p, water);
-        HydroService.sync(p, true);
-        log("water now " + HydroService.water(p));
-    }
-
-    /** A move that needs 25 water with none carried: the bucket in hand is poured in first. */
-    private static void pour(ServerPlayer p) {
-        HydroService.Draw draw = HydroService.draw(p, 25);
-        boolean emptied = p.getMainHandItem().is(net.minecraft.world.item.Items.BUCKET);
-        log("pour " + (!draw.thin() && HydroService.water(p) == HydroGeometry.BUCKET_WATER - 25 && emptied ? "PASS" : "FAIL")
-                + " thin=" + draw.thin() + " water=" + HydroService.water(p) + " hand=" + p.getMainHandItem());
-    }
-
-    private static void hydroScript(Minecraft mc, int age) {
-        switch (age) {
-            // The carried water, idle, behind and in front
-            case 130 -> server(mc, p -> reset(p, 210, 0));
-            case 140 -> capture = "01-carried-back.png";
-            case 142 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            case 146 -> capture = "02-carried-front.png";
-            // Water Whip from behind, and from the side
-            case 160 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> { reset(p, 230, 0); actor(p, 1.5, 7); look(p); });
-            }
-            case 170 -> server(mc, p -> log("whip " + HydroService.whip(context(p, false))));
-            case 172 -> capture = "03-whip-unroll.png";
-            case 174 -> capture = "04-whip-crack.png";
-            case 178 -> capture = "05-whip-retract.png";
-            case 190 -> { server(mc, p -> { reset(p, 250, 0); actor(p, 0, 7); look(p); }); side(5, 1.6, 3.5, 0, 1.2, 3.5); }
-            case 200 -> server(mc, p -> log("whip " + HydroService.whip(context(p, false))));
-            case 201 -> capture = "06-whip-side-wind.png";
-            case 203 -> capture = "07-whip-side-crack.png";
-            // The snare
-            case 220 -> server(mc, p -> { reset(p, 270, 0); actor(p, 1, 7); look(p); });
-            case 230 -> server(mc, p -> log("snare " + HydroService.whip(context(p, true))));
-            case 233 -> capture = "08-snare.png";
-            case 238 -> capture = "09-snare-haul.png";
-            // Crashing Wave, behind and from the side
-            case 255 -> server(mc, p -> { reset(p, 290, 0); actor(p, -1, 7); actor(p, 1.5, 10); });
-            case 265 -> server(mc, p -> log("wave " + HydroService.crashingWave(context(p, false))));
-            case 268 -> capture = "10-wave-rise.png";
-            case 273 -> capture = "11-wave-roll.png";
-            case 278 -> capture = "12-wave-catch.png";
-            case 290 -> capture = "13-wave-break.png";
-            case 305 -> { server(mc, p -> { reset(p, 320, 0); actor(p, 0, 9); }); side(10, 3, 6, 0, 1, 7); }
-            case 312 -> server(mc, p -> log("wave " + HydroService.crashingWave(context(p, false))));
-            case 318 -> capture = "14-wave-side.png";
-            case 323 -> capture = "15-wave-side-late.png";
-            case 335 -> { server(mc, p -> { reset(p, 345, 0); actor(p, 0, 9); }); side(-1, 2.5, 16, 0, 1, 5); }
-            case 342 -> server(mc, p -> log("wave " + HydroService.crashingWave(context(p, false))));
-            case 350 -> capture = "16-wave-front.png";
-            // Octopus Form
-            // Nobody stands straight ahead: the front camera would end up inside them.
-            case 370 -> server(mc, p -> { reset(p, 370, 0); actor(p, 2.8, 1); actor(p, -2.8, 2); actor(p, 1.8, -2.6); });
-            case 375 -> server(mc, p -> log("octopus " + HydroService.startOctopus(context(p, false))));
-            case 386 -> capture = "17-octopus-back.png";
-            case 390 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            case 396 -> capture = "18-octopus-front.png";
-            case 400 -> side(6, 2.5, 2, 0, 1.2, 0);
-            case 404 -> capture = "19-octopus-side.png";
-            case 408 -> server(mc, p -> log("burst " + HydroService.octopusBurst(context(p, false))));
-            case 410 -> capture = "20-octopus-burst.png";
-            case 414 -> capture = "21-octopus-burst-late.png";
-            // Wave Rider, behind, front and side, and the leap
-            case 430 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> reset(p, 400, 0));
-            }
-            case 435 -> server(mc, p -> log("ride " + HydroService.startRide(context(p, false))));
-            case 444 -> capture = "22-surf-back.png";
-            case 447 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            case 452 -> capture = "23-surf-front.png";
-            case 454 -> server(mc, p -> side(-6, 2, 14, 0, 1, 14));
-            case 457 -> capture = "24-surf-side.png";
-            case 460 -> server(mc, p -> log("leap " + HydroService.leap(context(p, false))));
-            case 464 -> capture = "25-leap.png";
-            case 485 -> capture = "26-leap-landing.png";
-            // Maelstrom: the whirlpool, the spout, the Deluge
-            case 505 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> { reset(p, 450, 14); actor(p, 2, 11); actor(p, -2, 13); actor(p, 3, 9); });
-            }
-            case 512 -> server(mc, p -> log("maelstrom " + HydroService.startMaelstrom(context(p, false))));
-            case 528 -> capture = "27-whirlpool.png";
-            case 548 -> capture = "28-spout-rising.png";
-            case 570 -> capture = "29-spout.png";
-            case 575 -> side(-16, 7, -6, 0, 6, 12);
-            case 580 -> capture = "30-spout-far.png";
-            case 600 -> server(mc, p -> log("deluge " + HydroService.endMaelstrom(p)));
-            case 603 -> capture = "31-deluge.png";
-            case 609 -> capture = "32-deluge-late.png";
-            // Waterbending: the combo
-            case 630 -> server(mc, p -> { reset(p, 500, 0); actor(p, 1.5, 6); look(p); });
-            case 640 -> server(mc, p -> log("strike " + HydroCombat.next(p) + " " + HydroCombat.strike(p)));
-            case 642 -> capture = "33-lash.png";
-            case 646 -> server(mc, p -> log("strike " + HydroCombat.next(p) + " " + HydroCombat.strike(p)));
-            case 648 -> capture = "34-backhand.png";
-            case 652 -> server(mc, p -> log("strike " + HydroCombat.next(p) + " " + HydroCombat.strike(p)));
-            case 654 -> capture = "35-daggers.png";
-            case 656 -> capture = "36-daggers-landing.png";
-            case 670 -> { server(mc, p -> { reset(p, 520, 0); actor(p, 0, 6); look(p); }); side(5, 1.6, 2.5, 0, 1.2, 2.5); }
-            case 680 -> server(mc, p -> HydroCombat.strike(p));
-            case 681 -> capture = "37-lash-side.png";
-            case 686 -> server(mc, p -> HydroCombat.strike(p));
-            case 687 -> capture = "38-backhand-side.png";
-            case 692 -> server(mc, p -> HydroCombat.strike(p));
-            case 694 -> capture = "39-daggers-side.png";
-            // Water Wheel, crouched
-            case 710 -> server(mc, p -> { reset(p, 540, 25); actor(p, 2.5, .5); actor(p, -2.5, 1.5); actor(p, .5, 3.2); });
-            case 715 -> mc.options.keyShift.setDown(true);
-            case 722 -> server(mc, p -> log("wheel " + HydroCombat.next(p) + " " + HydroCombat.strike(p)));
-            case 725 -> capture = "40-wheel.png";
-            case 729 -> capture = "41-wheel-late.png";
-            case 735 -> mc.options.keyShift.setDown(false);
-            // Flow Step and Geyser Vault
-            case 750 -> server(mc, p -> reset(p, 560, 0));
-            case 758 -> server(mc, p -> log("flow " + HydroCombat.dodge(p, Dodge.LEFT)));
-            case 760 -> capture = "42-flow.png";
-            case 764 -> capture = "43-flow-late.png";
-            case 780 -> server(mc, p -> { reset(p, 580, 0); actor(p, .5, 1.6); });
-            case 785 -> side(6, 2, 0, 0, 1.5, 0);
-            case 790 -> server(mc, p -> log("vault " + HydroCombat.dodge(p, Dodge.BACK)));
-            case 793 -> capture = "44-vault.png";
-            case 796 -> capture = "45-vault-mid.png";
-            case 800 -> capture = "46-vault-late.png";
-            // Skills: Geyser, Pressure Jet, Tide Wall, Water Spout, Healing Water, Rain Call
-            case 820 -> server(mc, p -> { reset(p, 600, 22); actor(p, 0, 4.5); });
-            case 826 -> server(mc, p -> log("geyser " + useNode(p, "hydro_0_1")));
-            case 832 -> capture = "47-geyser-mark.png";
-            case 843 -> capture = "48-geyser-burst.png";
-            case 848 -> capture = "49-geyser-late.png";
-            case 865 -> server(mc, p -> { reset(p, 620, 0); actor(p, 0, 7); look(p); });
-            case 870 -> server(mc, p -> log("jet " + useNode(p, "hydro_pressure_jet")));
-            case 880 -> capture = "50-jet.png";
-            case 884 -> side(5, 1.8, 3, 0, 1.4, 3);
-            case 888 -> capture = "51-jet-side.png";
-            case 910 -> server(mc, p -> reset(p, 640, 0));
-            case 914 -> server(mc, p -> log("wall " + useNode(p, "hydro_1_1")));
-            case 922 -> capture = "52-tide-wall.png";
-            case 925 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            case 930 -> capture = "53-tide-wall-front.png";
-            case 945 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> reset(p, 660, 0));
-            }
-            case 950 -> server(mc, p -> log("spout " + useNode(p, "hydro_water_spout")));
-            case 975 -> capture = "54-spout.png";
-            case 978 -> side(7, 4, 3, 0, 4, 0);
-            case 982 -> capture = "55-spout-side.png";
-            case 1000 -> server(mc, p -> {
-                reset(p, 680, 0);
-                Mob friend = actor(p, EntityType.VILLAGER, 0, 3);
-                friend.setHealth(100);
-                look(p);
-            });
-            case 1003 -> side(4.5, 1.8, 1.5, 0, 1, 2);
-            case 1008 -> server(mc, p -> log("heal " + useNode(p, "hydro_2_1")));
-            case 1012 -> capture = "56-healing-water.png";
-            case 1020 -> capture = "57-healing-water-late.png";
-            case 1035 -> server(mc, p -> { reset(p, 700, 0); actor(p, 4, 4); });
-            case 1040 -> server(mc, p -> log("rain " + useNode(p, "hydro_rain_call")));
-            case 1050 -> side(-9, 4, -6, 0, 3, 2);
-            case 1054 -> capture = "58-rain-call.png";
-            // First person
-            case 1185 -> {
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
-                server(mc, p -> { reset(p, 800, 0); actor(p, 1.5, 7); look(p); });
-            }
-            case 1195 -> server(mc, p -> HydroService.whip(context(p, false)));
-            case 1197 -> capture = "63-whip-first-person.png";
-            case 1199 -> capture = "64-whip-crack-first-person.png";
-            case 1210 -> server(mc, p -> HydroCombat.strike(p));
-            case 1211 -> capture = "65-lash-first-person.png";
-            case 1216 -> server(mc, p -> HydroCombat.strike(p));
-            case 1217 -> capture = "66-backhand-first-person.png";
-            case 1222 -> server(mc, p -> HydroCombat.strike(p));
-            case 1224 -> capture = "67-daggers-first-person.png";
-            case 1240 -> server(mc, p -> HydroService.crashingWave(context(p, false)));
-            case 1246 -> capture = "68-wave-first-person.png";
-            case 1265 -> server(mc, p -> HydroService.startOctopus(context(p, false)));
-            case 1275 -> capture = "69-octopus-first-person.png";
-            case 1280 -> server(mc, p -> HydroService.endOctopus(p));
-            case 1290 -> server(mc, p -> reset(p, 830, 30));
-            case 1295 -> capture = "70-carried-first-person.png";
-            // A water bucket poured in when a move runs short: from the side, then first person
-            case 1300 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> { reset(p, 850, 0); bucket(p); });
-                side(-2.4, 1.5, 2.2, 0, 1.1, .3);
-            }
-            case 1310 -> server(mc, HydroPreview::pour);
-            case 1312 -> capture = "71-pour-spill.png";
-            case 1315 -> capture = "72-pour-arc.png";
-            case 1319 -> capture = "73-pour-ring.png";
-            case 1330 -> {
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
-                server(mc, p -> { reset(p, 870, 25); bucket(p); });
-            }
-            case 1340 -> server(mc, HydroPreview::pour);
-            case 1342 -> capture = "74-pour-first-person.png";
-            case 1346 -> capture = "75-pour-first-person-ring.png";
-            // A water bottle: a small pour from the hand
-            case 1350 -> {
-                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                server(mc, p -> { reset(p, 890, 0); bottle(p); });
-                side(-2.4, 1.5, 2.2, 0, 1.1, .3);
-            }
-            case 1360 -> server(mc, HydroPreview::sip);
-            case 1364 -> capture = "76-bottle-pour.png";
-            // The water round the waist as it empties: full, forty, eight (shorter, thinner and fainter)
-            case 1380 -> {
-                server(mc, p -> { reset(p, 910, 0); level(p, 100); });
-                side(-2.2, 1.3, 2.0, 0, 1.0, 0);
-            }
-            case 1400 -> capture = "77-water-full.png";
-            case 1402 -> server(mc, p -> level(p, 40));
-            case 1425 -> capture = "78-water-forty.png";
-            case 1427 -> server(mc, p -> level(p, 8));
-            case 1450 -> capture = "79-water-eight.png";
-            case 1460 -> PreviewQuiet.quit();
-            default -> { }
-        }
     }
 
     // ------------------------------------------------------------------
@@ -477,7 +219,7 @@ public final class HydroPreview {
 
     /** Every style, or only those named in heroes.preview.fighting.only (comma-separated power paths). */
     private static final ResourceLocation[] STYLE_POWERS = java.util.stream.Stream.of(ModAbilities.SUPERSPEED_ID,
-            ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID,
+            ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID,
             ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID)
             .filter(id -> System.getProperty("heroes.preview.fighting.only", "").isBlank()
                     || java.util.List.of(System.getProperty("heroes.preview.fighting.only").split(",")).contains(id.getPath()))
@@ -498,7 +240,7 @@ public final class HydroPreview {
     // ------------------------------------------------------------------
 
     private static ResourceLocation[] INPUT_POWERS = {ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID,
-            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID,
+            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID,
             ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
             ModAbilities.VIBE_ID};
     static {
@@ -846,7 +588,7 @@ public final class HydroPreview {
     }
 
     @SubscribeEvent public static void hud(RenderGuiEvent.Pre event) {
-        if (age >= 100 && (hydro() || lightning() || styles())) event.setCanceled(true);
+        if (age >= 100 && (lightning() || styles())) event.setCanceled(true);
     }
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {

@@ -1,48 +1,202 @@
 # Cryokinesis
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](cryokinesis-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
+## The idea: ice keeps the moment
 
-Cryokinesis draws on Killer Frost's heat absorption. Ice Blast builds **Frost** while it draws
-energy out of flames and unstable reactors. Solid ice construction, Glacier Ride and deliberate
-shatters let you turn that cold into cover, movement and burst damage.
+**What you freeze stops halfway through what it was doing, and finishes when the ice breaks.** Freeze a ravager in the middle of its
+charge, and the charge is still in there. Turn the ice round, step aside, and crack it. **Off it goes, the way you pointed it.**
 
-The five base action IDs and all eighteen purchased skill IDs stay compatible with existing
-saves and loadouts. Their displayed names and controls have been redesigned.
+A frozen thing is called a **still**.
 
-## Frost and counterplay
+- **Catch.** One breath of cold takes hold of anything that's moving: a shot, a thrown thing, a falling block, lit TNT, or the arm
+  that's swinging at you. A whole foe takes a second and a half of it, and stops in mid-step.
+- **It's all still in there.** A coral streak hangs in the ice, long for a fast thing and short for a slow one. A line of rime on
+  the ground shows which way it'll go.
+- **Turn.** Hold Crystal Prison and the still turns to face where you look. Shove it and it slides, until it meets something.
+- **Break.** Any blow of yours breaks it. It carries on at the speed it had, along the line, and whoever's in the way is hit with
+  **what it would have done to you (20 at most), and half your Level more.** It doesn't mind whose side they were on.
+- **You can have three stills** at Level 1, five at 10 and seven at 20. Catch one more, and the oldest melts.
+- **It melts.** A foe is held for 4 seconds and a thing for 8. The motion melts out with the ice, and nothing happens. So you have
+  to use it. In snow and cold places they keep half as long again; in deserts and the Nether, half as long. Fire melts one at a lick.
+- **A foe who's doing nothing has nothing in it.** That's clear ice. It breaks for 3, and you've wasted a breath.
+- **A player is never frozen whole.** You catch the arm that's swinging. They can walk, but they can't hit, for 2 seconds, or until
+  they've shaken it off with Jump and Attack. Their blow stays hanging where it was, and it's yours.
+- **A boss** is the same: never whole. One blow at a time, once every 8 seconds, and that one blow is yours to aim.
 
-Cold slows a target before enough accumulated Frost forms a brittle shell. Frost uses the
-existing chill system, including vanilla frost overlay, shivering and a transient movement
-penalty. It starts settling after cold is no longer applied. Bosses chill rather than being
-held indefinitely, and cold-immune creatures resist the freeze.
+**Three colours** always mean the same thing. **Rime** is cold on its way. **Deep ice** has something in it. **Coral** is the motion
+itself, and it's the only warm thing in the picture.
 
-- Ice Blast builds Frost on the first enemy in its path. Release to stop the blast.
-- Crystal Prison primes an unprepared target with Frost; prepared cold forms a solid shell.
-- Physical hits can shatter frozen targets. The caster can deliberately shatter their own
-  prepared prison with its follow-up key press.
-- Frozen players can press **Jump or Attack** to crack the shell. Accepted presses are rate
-  limited, and stronger casters require more deliberate struggles. An on-screen fracture
-  display and visible cracks show progress.
-- Heat thaws the ice, and a teammate can break a prison with a strike. A short thaw grace
-  prevents a player being immediately locked into another freeze.
-- **A frozen player's voice is muffled.** On Simple Voice Chat their voice comes from inside the
-  ice: the bright part of speech is gone (everything above about 1 kHz), what is left sounds boxed
-  in by the shell, a little quieter and shivering. Everyone hears it that way: nearby, in a voice
-  chat group, over a Simple Radio and through Far Hearing. The ice closes over a sentence in about a
-  tenth of a second and lets it go over a third of a second after the thaw, so nothing clicks. A
-  telepathic link (Mind Link, Hive Link, Mind Network, the inner voice) still carries the words
-  clearly: the ice is round the mouth, not the mind.
-- The caster and allies are excluded from the deliberate hostile shatter burst.
+## How it plays: wait, catch, point it
 
-## Cold against fuses, flames and shots
+1. **Wait.** You want them to commit. An archer who's drawn, a creeper that's hissing, anything at a run.
+2. **Catch it.** A tap for a shot or a swing. The stream for a whole foe, if you've got a second and a half.
+3. **Point it.** Look at the line on the ground. Turn it, or walk round so that you needn't.
+4. **Break it, or save it.** Each still is a shot you haven't fired yet. But they're all melting.
+
+What beats you: fire, patient foes, and four things happening at once when you can only look at one.
+
+## Dead Calm (the overcharge)
+
+Have as many stills as you're allowed. Then press Ice Blast and Crystal Prison together.
+
+- **For 8 seconds nothing gets to you.** Whatever comes within 6 blocks stops in the air by itself, and hangs there: arrows, claws,
+  fireballs, the foes themselves. You can have as many as come. When it ends, they all break together, outward.
+- **The price:** your hands are numb. No moves for 2 seconds, and one more for each you stayed past 8. You can still walk.
+- **Somebody can bring you back.** A friend with fire, or a torch, or a campfire, warms them up there and then.
+
+## A body that grows
+
+| Level | How Cryokinesis looks |
+| --- | --- |
+| 1 | Three bands of rime on each sleeve, wrist to elbow. One has a thread of coral in it for each still you've got |
+| 10 | Five, to above the elbow |
+| 20 | Seven, to the shoulder |
+
+## The five core moves
+
+Each move changes with how you press it.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Ice Blast** | One breath. It catches the next blow or shot in front of you, and hangs it in the air | The stream. A second and a half on one foe, and it stops in mid-step | Straight down. A floe catches your feet, and your fall's kept inside it | A fan of cold that stops every shot ahead of you | Careful cold, for things: TNT, a boat, a falling block, the ground | The blow you just dodged hangs where you stood, still swinging |
+| 1 | **Crystal Prison** | Break the one you're looking at, from up to 12 blocks away | Turn it to face where you look. Let go, and it breaks | You drop on it. It goes off straight down, and you go up | Shoulder it. It slides until it meets something | Thaw it gently. The motion's gone, and nobody's hurt | You swing it round between you, and break it in their face |
+| 3 | **Glacial Sculpt** | A wall. Whatever runs into it sticks, still running | It keeps growing where you look, as a wall or a ramp | A slide, from your feet to the ground you're looking at | A ramp comes up ahead of you, and you go straight up it | A stair, one block at a time | A wall shuts over the blow that missed, and keeps it |
+| 6 | **Glacier Ride** | One long glide, 8 blocks | The ride you know: lean, leap, brake | Your blades find the nearest wall, and run along it | You start at full speed | You stop dead. Your speed stays behind you in a block of ice. Touch it, and you've got it back. So has anyone | One lap round them, and they've been turned to face the other way |
+| 10 | **Whiteout** | Everything you've got breaks at once | Snow, 10 blocks across. Everything in it slows, and then it sticks | The snow comes down with you, and it sticks where you land | A front of snow rolls ahead of you, 16 blocks | Everything you've got turns to face one spot. Tap to break it | Only the ones who struck at you are caught |
+
+- **What the stream does besides** is under "Heat", "Fuses, flames and shots" and "Freezing terrain" below.
+- **A creeper's fuse is a moment too.** Freeze one in mid-hiss, slide it somewhere useful, and break it. It goes off there.
+
+## Ice Skater: the fighting style
+
+With no weapon or tool in hand you fight like a figure skater: long slow lines, and then perfectly still.
+
+| Move | How | What happens |
+| --- | --- | --- |
+| **Outside Edge** | Attack | A long low cut as you glide past |
+| **Inside Edge** | Attack again | Back the other way, with the other foot |
+| **Toe-Pick** | Attack a third time | You stop dead on one toe with a palm out, and their own swing freezes in front of it. The next thing you hit, it hits too |
+| **Ring** | Crouch and attack | One turn on the spot, blade out: everybody round you is cut and sent sliding |
+| **Glide** | Movement and any direction | One long glide. It leaves a strip of ice, and they slide on it |
+| **Hard Freeze** | Take a blow in a glide | The blow that missed hangs there. Your next strike sends it home |
+
+Any strike breaks a still in its reach, so the next thing hit is hit by that too. `fightingStyleStrikes` and `fightingStyleDodges` in
+the client config switch the style off. The rules every style shares are in [fighting-styles.md](fighting-styles.md).
+
+## Getting around
+
+- **Water's a road (Level 1).** It freezes under you as you run, and thaws when you've gone. Sneak, and it doesn't.
+- **Glacier Ride (Level 6).** Hold it to ride a ribbon of ice that lays itself ahead of you. Look and the movement keys steer, **Space**
+  climbs, **Shift** goes down, and a **double tap of Space** leaps. At speed, letting go launches you.
+- **Speed you left behind (Level 6).** Sneak with Glacier Ride and you stop dead. Your speed's in a block of ice for as long as a
+  minute; you can leave one of these. Come back, touch it, and you're off at full tilt.
+
+| On the ride | What happens |
+| --- | --- |
+| **Momentum** | Holding a straight line builds speed for about four seconds, up to 55% faster than your speed step; going downhill (Shift) builds it faster, climbing spends it, and hard carves bleed some (half as much with Sure Footing). A thin frost gauge under the crosshair fills with it, with a pip for each speed step. |
+| **Coast and brake** | Let go of Forward and you glide on, slowing over about a second. Back brakes hard and spends the momentum. |
+| **Leap** (double-tap Space) | 6 stamina. The ice flicks up under your skates and throws you into an arc about two and a half blocks high, turning you once round in the air. A frost ring marks where you will come down, and the glacier rises to catch you there at your take-off height, or on the ground if it is higher (a roof, a hill). Hold Shift in the air to come down to the ground below instead. Frost runs out from the landing and chills whatever was attacking you within 2.5 blocks. |
+| **Ram** | At speed (the two top steps, or the first with momentum built), anything attacking you that is in your lane is struck aside and chilled: 2 damage, up to 5 with full momentum, at most once a second for each foe, and 2 stamina for each point. Villagers and animals that aren't attacking you are passed by. |
+| **Launch** | Let go at speed and the end of the ribbon curls into a lip that throws you on and up. You sail down under Slow Falling. |
+
+The controls are shown under the crosshair for the first few seconds of each ride. The view widens a little as
+momentum builds (scaled by the FOV Effects setting).
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
+| --- | --- | --- | --- |
+| 10 | Ice Blast | **Black Ice:** What you catch goes on sliding in its block, the way it was going, until it meets something. | **Deep Freeze:** Everything you catch keeps for twice as long. |
+| 10 | Crystal Prison | **Ricochet:** A thing you have let go breaks the next still it hits, and that one goes the way it was pointing. | **Double Take:** What you break does what it was doing twice. The second time is half as hard. |
+| 10 | Whiteout | **Snowblind:** Nobody in the snow can see out, and they hit whoever is nearest. | **Snowed In:** Every shot that comes into the snow stops, turns round, and points back out. |
+| 14 | Glacial Sculpt | **Halfpipe:** The wall curls over at the top. Whoever runs into it goes up, over, and back the way they came. | **Glass House:** The ice is clear. You see through it, and your side's shots go through it. Theirs stick. |
+| 14 | Glacier Ride | **Figure Eight:** Close a loop with your trail, and everyone inside it sticks. | **Follow the Leader:** A friend who steps on your ice goes as fast as you do, right behind you. |
+
+## Skill tree
+
+All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat
+bonus. Any earlier skill in the same branch opens the next.
+
+### Sculptor (what you make)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Architectural Memory** | Passive | What sticks in your wall stays there as long as the wall does. Break the wall, and all of it goes back out of the front. |
+| 3 | **Crystal Lance** | Active | A spear of ice, 64 blocks. It takes the first foe it meets along with it for up to 10, and pins them to whatever is behind. |
+| 6 | **Fracture Lines** | Passive | Break one piece of your ice, and the crack runs on to the next, up to 5 blocks away, a moment later. |
+| 10 | **Black Ice / Deep Freeze** | Evolution | See above |
+| 10 | **Frost Wheel** | Active | A wheel of ice goes out 16 blocks and comes home, cutting everyone it passes both ways. It picks up every still on its way and lays them down in front of you. Press again to call it back early. |
+| 14 | **Halfpipe / Glass House** | Evolution | See above |
+| 14 | **Rime Loom** | Active | A road of ice grows where you look, 16 blocks of it. Press again while it grows to bend it. A still that is put on it slides along to the far end, corners and all. |
+| 18 | **Suspension Stitch** | Capstone | The line is yours to bend. Look, and what you have let go curves after you, round corners and up into the air. Rime Loom climbs where you look, and goes half as far again. |
+
+### Glacier (what you keep)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Sure Footing** | Passive | You are quicker on your own ice, and you don't lose speed in the turns. |
+| 3 | **Frost Armor** | Active | Six plates turn round you for 8 seconds. Each one stops a blow, and keeps it. Press again, and every blow they have kept goes out the way you look. |
+| 6 | **Cold Wake** | Passive | The ice you leave behind on a ride stays for 4 seconds. A foe who steps on it can't stop. |
+| 10 | **Cold Storage** | Passive | A shove that would have thrown you doesn't. It is in a block by your foot instead, and it's yours. Once every 8 seconds. |
+| 10 | **Stillheart Cocoon** | Active | You, or the friend you look at, shut in ice for up to 3 seconds. It takes four fifths of whatever hits it. Press again to open it, and what it took goes out as cold. Sneak to shut yourself in. |
+| 14 | **Figure Eight / Follow the Leader** | Evolution | See above |
+| 14 | **Floe Step** | Active | A floe forms under your feet and throws you up. Press again in the air, twice more. Each floe stays behind for 5 seconds with a jump in it, and whoever steps on it next goes up. |
+| 18 | **Second Spring** | Capstone | Stillheart keeps how they were. Whoever comes out of it has the health they went in with, if that was more, and 3 hearts besides. Nothing harmful comes out with them. |
+
+### Winterbinder (what they do to each other)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Hoarfrost** | Passive | The stream takes 1 second to stop a foe, not a second and a half. |
+| 3 | **Icicles** | Passive | The ice is yours too. When a still breaks, the shards go with it, and scratch everyone within 3 blocks. |
+| 6 | **Brittle Constellation** | Active | Four foes share a star for 10 seconds. Break one of them out of the ice, and what was in it goes through all four. |
+| 10 | **Ricochet / Double Take** | Evolution | See above |
+| 10 | **Snowblind / Snowed In** | Evolution | See above |
+| 10 | **Absolute Zero** | Signature | Raise both palms and, for a second and a half, draw the warmth out of every foe within 12 blocks. Then the cold shuts: each takes 4 + tier and stops for 3 seconds with what it was doing still in it, however many there are, and you get back 4 stamina for each. Turn them to face each other, and break one. Bosses are too big to stop; they only take the cold. |
+| 10 | **Echoing Fracture** | Passive | When a still breaks, everyone within 4 blocks slows for a second, so the next one is easier to catch. |
+| 14 | **Not My Fault** | Passive | A blow you let go still counts as theirs. Whoever it hits turns round and goes for them. |
+| 18 | **Shattered Sky** | Capstone | Break three or more at once, and it all goes up together. Two seconds later it comes down as one, 5 blocks wide, where you are looking. |
+
+## Classes and Ultimates
+
+| Class | Ultimate | What it does |
+| --- | --- | --- |
+| Offense | **Glacier Fall** | Frost climbs the foe and seals it in a prism of ice. You leap, a glacier assembles overhead, and both arms bring it down. The last blow that foe threw at you is in it: 21 damage, up to 10 more for that blow, and 6 to everyone near the impact. The foe is held the whole time and can't hurt you. |
+| Defense | **Winter Citadel** | A ring of ice walls grows round you for 12 seconds. Shots stay in the walls, foes who press against them are chilled and pushed back out, and a third of every blow that finds you goes into the ice instead. When it ends the walls burst outward, and give it all back. |
+| Support | **Hibernation** | Snow falls over 10 blocks for 12 seconds. Friends in it are armored in frost (extra hearts, no burning, a little less harm). What would have dropped one of them stops an inch away, once each, and hangs there for you to use. A friend hurt badly is mended in a cocoon, once. |
+
+## Hidden techniques
+
+Found by experimenting, not bought. The journal of skills shows a blank row for each until you find it; once found, it is yours for good.
+
+| Technique | How it is found, and what it does |
+| --- | --- |
+| **Return to Sender** | Turn a shot to face whoever shot it, and break it. It hits them twice as hard. |
+| **Newton's Cradle** | Line up three or more stills, touching, and break the first. It goes in at one end and comes out of the other. |
+| **Encore** | Break one in the last half-second before it melts. It does it half as hard again. |
+| **Snow Angel** | Fall into your own snow from more than 8 blocks up. You're not hurt, and your fall is still lying there for the next one to step on it. |
+| **Face-Off** | You and a friend shove the same still back and forth. It's faster every time, up to five. |
+| **Skipping Stone** | Shove a still out over water. It freezes what it touches, and leaves you a bridge. |
+| **Cold Start** | Sit in a boat or a minecart you froze while it was moving, and break it. It goes twice as fast as it did. |
+
+## With other powers
+
+- **With Hydrokinesis: Frozen Wave.** Breathe on a friend's wave as it breaks and it stops where it is, with everybody in it. Turn it if
+  you like. Then crack it, and it goes on breaking.
+- **With Superspeed: Flying Start.** Breathe on a friend who's running flat out and their speed stops in a block of ice, and they don't.
+  Whoever touches it has it for 3 seconds, even if they've never run in their life.
+
+## Fuses, flames and shots
 
 - **Creepers.** Cold puts a creeper's fuse out. One pulse of Ice Blast runs a hissing creeper's fuse back to nothing
-  and snuffs a fuse lit with flint and steel; while it stays chilled its fuse can't catch again. Freezing it solid
-  puts the fuse out for good.
-- **Primed TNT** caught in the Ice Blast stream goes out and drops as a block of TNT where it was.
+  and snuffs a fuse lit with flint and steel; while it stays chilled its fuse can't catch again. Stopping it whole
+  keeps the fuse in the ice instead, and breaking it sets it off.
+- **Primed TNT** caught by a breath hangs there with its fuse in it. In the stream it goes out, and drops as a block of TNT.
 - **Arrows** fired by enemies freeze as they cross the stream: they stop dead and drop, and can't hurt anyone they
   fall on. Blaze and ghast fireballs are put out. Your own and your allies' shots pass through.
 - **Undead in daylight still freeze.** Burning in sunlight (or from a flaming arrow) used to melt the cold every
@@ -70,8 +224,7 @@ blocks take longer (the cold a block needs is 20 + 8 × √hardness):
 | Stone, dirt, wood | about a second and a half | about three seconds |
 | Obsidian | about four seconds | about eight seconds (one full Ice Blast) |
 
-Crystal Lance and Frost Armor shards also spread cold on impact. A Lance adds three times as
-much as a shard. Unfinished frost and its cracks fade four seconds after the last cold hit,
+Crystal Lance also spreads cold on impact. Unfinished frost and its cracks fade four seconds after the last cold hit,
 and the block starts again from nothing.
 
 Solid blocks turn into brittle ice you can break by hand. Break it within twelve
@@ -89,7 +242,7 @@ waterlogged blocks are ineligible.
 
 A thawed stair or slab comes back exactly as it was, facing the same way.
 
-## Heat absorption
+## Heat
 
 - **Keep a safe distance.** Near the end of a meltdown its lethal near-field reaches 12 blocks. Ice Blast reaches 24 blocks, so
   emergency cooling can begin from outside that field. Entering the field still requires a full radiation or velocity
@@ -107,206 +260,24 @@ A thawed stair or slab comes back exactly as it was, facing the same way.
 - **Pyrokinesis.** Ice Blast on a hostile Pyro user or a solid freeze snuffs their active
   Breath, flight jets, and ongoing fire attacks. Ice Blast also puts out exposed fire and
   soul fire in its path where you can edit blocks.
-- **Shatter payoff.** Stealing heat refunds some stamina. Absorb enough in one cast or finish
-  a reactor rescue to empower your next Crystal Prison shatter for 12 seconds. The burst
-  reaches 4.5 blocks and deals 12 base damage, up from 3 blocks and 8 base damage.
+- **It pays you back.** Stealing heat gives back some stamina. Take enough in one cast, or finish a reactor rescue, and the next thing
+  you break within 12 seconds goes half as hard again.
 
-## Base actions
+## A voice in the ice
 
-These are the default keys; optional learned skills can replace them as usual.
+**A frozen player's voice is muffled.** On Simple Voice Chat their voice comes from inside the
+ice: the bright part of speech is gone (everything above about 1 kHz), what is left sounds boxed
+in by the shell, a little quieter and shivering. Everyone hears it that way: nearby, in a voice
+chat group, over a Simple Radio and through Far Hearing. The ice closes over a sentence in about a
+tenth of a second and lets it go over a third of a second after the thaw, so nothing clicks. A
+telepathic link (Mind Link, Hive Link, Mind Network, the inner voice) still carries the words
+clearly: the ice is round the mouth, not the mind.
 
-| Key | Level | Action | Behavior |
-| --- | --- | --- | --- |
-| G | 1 | **Ice Blast** | Hold to aim a two-handed, 12-block stream of ice. It uses stamina while held and lasts up to eight seconds per cast. |
-| H | 2 | **Glacial Sculpt** | Aim at a clear surface to grow a faceted frost wall. **Shift + H** makes a three-block-wide staircase you can walk up. Aiming at an owned construct reshapes it for eight stamina, with a two-second settling time, even while the new-wall cast is recovering. |
-| Z | 3 | **Glacier Ride** | Hold to skate on a ribbon of ice that grows ahead of you; let go to step off. Look and movement keys steer. Speed builds the longer you hold a line. Hold **Space** to climb or **Shift** to descend; **double-tap Space** to leap. Let go of **W** to coast, **S** brakes, Sprint and the scroll wheel go faster. At speed you ram what attacks you, and letting go launches you. |
-| X | 4 | **Crystal Prison** | Concentrate cold around a target within twelve blocks. An unprepared cast adds Frost; prepared Frost forms a prison. Press again to shatter that shell, with a short hostile burst around it. |
-| V | 5 | **Whiteout** | Aim a growing winter field. A one-second wind-up precedes Frost, snow and rising ice spires. **Shift + V** deliberately collapses the prepared ice and frozen enemies after the wind-up. |
+## What is put back
 
-Glacier Ride begins on a supported surface and crosses limited gaps. The ribbon forms
-half-block steps ahead of the skater on climbs and descents. It follows their momentum through turns and can widen into
-a route for companions. Solid obstructions, exhausted stamina, loss of the power and invalid
-terrain end the ride safely. There is no fixed four-second cutoff: a paid hold continues until you release it.
-Frozen creatures keep a still pose, including their legs.
-
-| On the ride | What happens |
-| --- | --- |
-| **Momentum** | Holding a straight line builds speed for about four seconds, up to 55% faster than your speed step; going downhill (Shift) builds it faster, climbing spends it, and hard carves bleed some (half as much with Sure Footing). A thin frost gauge under the crosshair fills with it, with a pip for each speed step. |
-| **Coast and brake** | Let go of Forward and you glide on, slowing over about a second. Back brakes hard and spends the momentum. |
-| **Leap** (double-tap Space) | 6 stamina. The ice flicks up under your skates and throws you into an arc about two and a half blocks high, turning you once round in the air. A frost ring marks where you will come down, and the glacier rises to catch you there at your take-off height, or on the ground if it is higher (a roof, a hill). Hold Shift in the air to come down to the ground below instead. Frost runs out from the landing and chills whatever was attacking you within 2.5 blocks. |
-| **Ram** | At speed (the two top steps, or the first with momentum built), anything attacking you that is in your lane is struck aside and chilled: 2 damage, up to 5 with full momentum, at most once a second for each foe, and 2 stamina for each point. Villagers and animals that aren't attacking you are passed by. |
-| **Launch** | Let go at speed and the end of the ribbon curls into a lip that throws you on and up. You sail down under Slow Falling. |
-
-The controls are shown under the crosshair for the first few seconds of each ride. The view widens a little as
-momentum builds (scaled by the FOV Effects setting).
-
-A combat sequence is **Ice Blast → Glacial Sculpt → Glacier Ride → Crystal Prison → shatter**.
-Whiteout prepares a larger battlefield: cold links the ice, the field grows, and the final
-collapse spends what has been built.
-
-## Fighting style: Ice Skater
-
-With no weapon or tool in hand you fight in the Ice Skater style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#ice-skater-cryokinesis)): chilling frost jabs (a Soaked foe freezes at once), an ice-spike uppercut, a frost ring, skates that leave lingering strips of ice, a spinning back glide, and Hard Freeze, which freezes whoever you evaded as both your hands close on them. You move like a skater: a slow turn away, one long line through, then perfectly still on the last shape. Your awakening hunches you round the cold, shivering, until it throws you open.
-
-## Three skill branches
-
-The branches unlock interactions; their roots and masteries no longer silently apply the
-old blanket cost, damage or cooldown bonuses.
-
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Architectural Memory opens at Level 3 with Glacial Sculpt. Sure Footing opens at Level 3 too: standing on your own sculpted ice quickens you, and once Glacier Ride comes at 6 it steadies your skating as well. Echoing Fracture opens at 10 with Crystal Prison.
-
-| Branch | Opening → active → mastery | Technique → upgrade → capstone |
-| --- | --- | --- |
-| **Sculptor** | **Architectural Memory:** longer-lived sculpted ice → **Crystal Lance:** forge and launch a physical spear → **Fracture Lines:** collapsing constructed ice spreads Frost | **Rime Loom:** grow and guide a physical path → **Frost Wheel:** a thrown wheel of ice that cuts out and back → **Suspension Stitch:** longer weave with bounded rising stairs |
-| **Glacier** | **Sure Footing:** your own sculpted ice quickens your step; steadier skating that keeps its speed through carves → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Floe Step:** step off floes of ice in the air → **Second Spring:** stronger opening recovery and nearby healing |
-| **Winterbinder** | **Hoarfrost:** faster stream buildup → **Cold Snap:** expanding cold front → **Echoing Fracture:** deliberate prison shatters spread Frost | **Brittle Constellation:** share Frost through crystal stars → **Permafrost:** a closing ring that freezes feet to the ground → **Shattered Sky:** stronger staged fractures that refreeze prepared surviving mobs |
-
-**Rank rewards.** Double Weave, Sterile Ice and Long Winter are no longer on the tree (December 2026): each only made
-one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
-three new actives: Frost Wheel, Floe Step and Permafrost. A save that had bought one gets its point back. The move's
-card says what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
-| --- | --- | --- |
-| **Double Weave** | Rime Loom | The growing path is three blocks wide, and Glacier Ride lays a wider ribbon for companions. |
-| **Sterile Ice** | Stillheart Cocoon | The cocoon removes harmful effects as its shell forms. |
-| **Long Winter** | Brittle Constellation | The crystal network lasts ten seconds instead of six. |
-
-### Nine active sub-abilities
-
-These are separate learned actions and can be bound to any ability key. Their
-existing purchase IDs remain compatible with saved characters.
-
-- **Crystal Lance:** Forge a faceted spear for 0.6 seconds, adjusting aim during the wind-up.
-  It then flies up to forty blocks with actual swept collision. Its impact builds Frost;
-  prepared targets freeze and frozen targets fracture, splashing cold to nearby visible foes.
-  A wall or another body can intercept the spear after it has been launched.
-- **Frost Armor:** Six thick plates orbit for up to eight seconds. Each catches one hostile
-  projectile or absorbs part of a physical impact, then breaks. Fire melts two plates and
-  receives less protection. Caught impacts store cold. **Press again** to spend the remaining
-  plates as an aimed ten-block shard fan; stored cold strengthens those shots. Exhausted
-  armor leaves no lingering Resistance or Fire Resistance potion shield.
-- **Cold Snap:** A raised ice front expands across seven blocks over 0.6 seconds. Each enemy
-  meets it once. Fresh enemies gain Frost, prepared targets freeze, and frozen targets
-  shatter. The front respects cover, giving its position and timing a real combat role.
-- **Rime Loom:** A temporary path grows one physical segment every three ticks, filling inside
-  corners so its turns stay walkable. **Aim and
-  press again while it grows** to bend its remaining course. At Rank III (Double Weave) it
-  grows three blocks wide; Suspension Stitch extends it to twenty-four segments and permits bounded
-  half-block stairs. Each segment remembers its original terrain and lasts twelve seconds.
-- **Stillheart Cocoon:** Shelter yourself or a friendly/consenting creature in a layered
-  pressure-bearing shell. It catches up to 80% of ordinary damage within a finite reservoir;
-  an exhausted shell opens. **Press again** to open early, recover health and spend stored
-  impacts in a Frost pulse that leaves allies unharmed. Players remain inside for at most
-  three seconds and mobs six. Shift targets the caster. Stored pressure strengthens recovery;
-  Second Spring also heals nearby visible friends; at Rank III (Sterile Ice) the shell also
-  cleanses harmful effects as it forms. Revocation or invalid cleanup grants no
-  healing. A self-preserved caster can open only this cocoon; other powers stay locked.
-- **Brittle Constellation:** Mark up to four visible enemies with rotating crystal stars.
-  Formation adds a little Frost rather than an instant solid freeze. Further Frost applied
-  to one star shares a bounded amount with its visible partners. Physically shattering a
-  frozen star consumes the network and sends a staged fracture along its links, one hop
-  every four ticks. Cover breaks the travelling chain, and it cannot recursively trigger
-  itself. At Rank III (Long Winter) the network lasts ten seconds; Shattered Sky's stronger fractures
-  briefly refreeze prepared surviving mobs.
-
-
-The three actives of December 2026, each in the slot under its branch's technique:
-
-| Active | Branch | Stamina, cooldown | What it does |
-| --- | --- | --- | --- |
-| **Frost Wheel** | Sculptor (after Rime Loom) | 24, 8 s | A wheel of ice forms on your palm, edge by edge, for 0.6 seconds, then you throw it. It spins out up to 16 blocks, cutting every enemy it passes, and wheels back to your hand, cutting them again. **Press again** while it flies (free) to call it home at once; a wall turns it back early and leaves a little rime on it. Each cut deals 2 + half a point per level and builds Frost; a frozen enemy shatters. |
-| **Floe Step** | Glacier (after Stillheart Cocoon) | 18, 8 s | A floe of ice forms under your feet and throws you about four blocks up. **Press again** in the air, up to twice, each within two and a half seconds of the last (free), to kick off a new floe toward where you look. Each floe bursts as you leave it and chills enemies up to six blocks below it, and you land without fall damage. Not while riding Glacier Ride, flying or mounted. |
-| **Permafrost** | Winterbinder (after Brittle Constellation) | 25, 12 s | Press a palm to the ground: frost races to where you aim (an enemy, or the ground, up to 20 blocks), where a ring of rime six blocks across shows at once and closes over 0.7 seconds, so enemies can step out. Every enemy still inside takes 3 damage, gains Frost and is frozen to the ground by the feet for three seconds (two for a player): it can't walk or jump, but can still strike what it reaches. A boss is only struck and chilled. With nothing solid in reach, it won't cast. |
-
-Only one capstone may be learned at a time (two once Evolved), from Power Level 18.
-
-### Signature: Absolute Zero
-
-Under Winterbinder, after Echoing Fracture. Raise both palms and, for a second and a half, **draw the warmth out of every
-foe within 12 blocks**: an ember (the only warm colour in your kit) leaves each one and runs along a thread to your
-hands while frost rims creep over it, fires near them go out, and they slow to a crawl. Then the cold closes: every
-drained foe takes 4 + tier and **freezes solid for three seconds**, a hexagonal frost wave races out over the ground,
-and the heat comes back to you as stamina, 4 for each foe (up to 24). Strike a frozen foe to shatter it, as with Crystal
-Prison. Bosses are too big to freeze; they take the cold as damage.
-
-## Three-dimensional ice and restoration
-
-Sculpt walls, stairs and bridges draw faceted frost meshes over their temporary collision
-shapes. Adjacent sections share an edge, and players can walk up the half-block stairs.
-Placement does not replace
-containers, permanent obstacles or occupied space, and the caster's build permissions and
-protection hooks apply. Ice is created and removed under bounded work budgets.
-
-Each temporary block remembers its exact original state. Melting restores that state unless a
-player has deliberately changed the block since placement. Repeated frosting extends the expiry
-while preserving the first original state. The chunk stores recovery information, so unloading
-or restarting does not turn a temporary bridge into permanent terrain. Unloaded chunks are not
-forced; recovery resumes when they load. Server shutdown restores loaded temporary ice.
-
-The shared system retains its four-thousand-block cap, ninety-six-write thaw budget and soft
-two-millisecond allowance. Large patches melt gradually rather than restoring every block in a
-single expensive tick.
-
-## Effects and controls
-
-- Both palms brace and spray rolling frost clouds full of tumbling ice chips. The spray widens
-  as it travels, then disperses into powder at impact. Amber flecks drift back toward the
-  caster while cooling a reactor. Snuffed fire breaks into ice chips and fades into mist.
-- When Glacial Sculpt builds or reshapes a wall or ramp, the caster sprays frost from both
-  hands across the growing ice. Rime Loom and Glacier Ride direct the spray at new sections
-  of the deck. The deck stays pale and clear so players can see where to step.
-- Short palm bursts form Crystal Prison, the lance, armor, Cold Snap, the Stillheart shell,
-  and the first star in Brittle Constellation. Whiteout casts frost into the storm and feeds
-  its growing spires. The Ultimates (Glacier Fall, Winter Citadel, Hibernation) open with the same frost spray.
-- Glacier Ride skates like a speed skater: pulling away you push off each foot in turn with the arms swinging against
-  the legs; as momentum builds you fold into a tuck with a hand behind your back; in a carve you bank into the turn
-  with the inside hand trailing toward the ice. The blades cut two grooves that glow as they are cut, a thin line of
-  rime runs ahead to where the ribbon is about to grow, and at speed ice sprays off the blades and the cold cuts the
-  air in front of your shins. A leap flicks the ice up in crystal blades, dots out the arc and rings the landing; you
-  turn once round in the air and land on one foot forward and one back. The launch curls the ribbon's end into a lip
-  of real ice that shatters behind you. The blades hiss louder and higher with speed, and each push crunches.
-- Prison cracks become more pronounced as a trapped player fights the shell.
-- Shattered ice breaks into tumbling fragments that dissolve into snow.
-- Whiteout expands before its cold takes hold, with growing spires, linked Frost veins and a
-  readable collapse. Reduced particle settings retain the important boundaries and growth.
-
-## Compatibility and verification
-
-The underlying freeze, shatter and thaw services remain available for existing story moments,
-awakening, power reactions and borrowed actions. Legacy Blizzard and the larger awakening dome
-still use their bounded terrain sweep and restoration system; the new Whiteout is the base
-ultimate rather than a renaming of that old instant dome.
-
-The isolated Cryo rework tests cover held Frost buildup and release, emergency reactor cooling,
-Pyro cancellation, extinguishing fire without reaching through cover, solid build-permitted
-construction, walking up a ramp without jumping, prepared prison/shatter, player struggle rate limits, heat thaw, Whiteout wind-up
-and collapse, physical skating and its rising ceiling, safe quick-reshape dispatch, gravity
-cleanup, and preserved eighteen-node identities. Dedicated combat/technique tests also cover
-physical lance travel and interception, finite armor and explicit countershots, conditional
-Cold Snap, guided construction, pressure recovery, safe self-cocoon input, shared Frost and
-staged nonrecursive crystal fractures.
-The existing freeze, terrain recovery, reaction, story and compatibility regressions remain.
-
-Run the live visual/control preview with Java 21:
-
-```sh
-./gradlew runClient --offline --init-script tools/cryo-preview.init.gradle
-```
-
-It uses actual survival controls and captures Ice Blast, solid walls and ramps, the riding
-ribbon and carve, prison/shatter, and the stages of Whiteout. It also plays through a
-reactor rescue, a Pyro quench, and walking up the ramp and across a woven bridge. The preview
-and GameTest code are excluded from the release JAR.
-
-The six optional skills have their own live control and mesh preview:
-
-```sh
-./gradlew runClient --offline --init-script tools/cryo-skills-preview.init.gradle
-```
-
-It photographs forging and flying lances, armor plate loss/countershots, the travelling cold
-front, a guided rising weave, pressure-bearing cocoon release and the staged crystal network.
+Walls, ramps and roads are real blocks for as long as they stand, laid only where you may build and never over a container or a body.
+Each one remembers what was there and brings it back, block for block, even after a restart. A block somebody has changed since is
+left alone.
 
 ## Frost Edge and Rime Mail
 
@@ -329,7 +300,3 @@ shares are in [power-combos.md](power-combos.md).
 | **Ice Storm** | Electrokinesis | You throw the cold up into a hail cloud over the foe; the electrokinetic lights it from inside and three bolts come out of it into the foe. |
 | **Snowslide** | Vibe | Vibe tears a breach open over the foe onto a far snowfield; you break the snow loose and it pours through, burying the foe. |
 | **Glass Choir** | Sonic Resonance | You glaze the foe in a shell of ice that rings like glass; the sonic's notes crack it, and the high cry shatters it. |
-
-## Damage and stamina
-
-Crystal Lance hits for 8 + tier, Cold Snap for 5, and Brittle Constellation fractures for 6 (9 with its stronger chain upgrade), before freezing and shattering bonuses. Frost Wheel cuts each enemy twice (out and back) for 2 + tier/2 a cut, and Permafrost deals 3 to each enemy it closes on. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

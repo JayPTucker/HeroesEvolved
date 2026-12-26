@@ -233,8 +233,8 @@ public final class EclipseArmourGameTests {
             h.assertTrue(Math.abs(plainPower - 10) < 1.0E-3, "Without a power the armour adds nothing to a blow: " + plainPower);
             hero.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
                     com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
-                            .assignDormant(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID)
-                            .unlock(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
+                            .assignDormant(com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID)
+                            .unlock(com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID));
             float power = hit(target, level.damageSources().source(net.minecraft.world.damagesource.DamageTypes.GENERIC, hero));
             h.assertTrue(Math.abs(power - 10 * (1 + EclipseArmour.POWER_BONUS)) < 1.0E-3, "A power's hit lands 15% harder: " + power);
             hero.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));

@@ -30,7 +30,7 @@ Pushing a power past an empty stamina bar costs your body instead (December 2026
 
 - **Held powers keep going.** Anything you switch on and keep up (Flight and Tempest, Flame Flight, Between Seconds,
   Freeze, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the
-  Meltdown Beam, the lightning stream, the palm flame, Quake's blast, the sonic channel, the cold stream, the ice ride,
+  Meltdown Beam, the lightning stream, the palm flame, the sonic channel, the cold stream, the ice ride,
   Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, a large or boss form, and an absorber's draw)
   keeps running when the bar is empty. Your body pays instead.
 - **A heart and a half at a time, faster and faster.** The first goes a second and a half after the bar empties,
@@ -136,13 +136,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Skill | Power | Opens at | Waits for |
 | --- | --- | --- | --- |
-| Architectural Memory (`cryokinesis_0_0`) | cryokinesis | 3 | Glacial Sculpt (3) |
-| Sure Footing (`cryokinesis_1_0`) | cryokinesis | 3 | Glacial Sculpt (3) |
-| Echoing Fracture (`cryokinesis_2_2`) | cryokinesis | 10 | Crystal Prison's shatter (10) |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
-| Pressure Skin (`quake_1_0`) | quake | 3 | Vibration Shell (3), Counterforce or Quake Blast |
-| Sympathetic Frequency (`quake_2_0`) | quake | 3 | Resonate (3) |
 | Fallout Boots (`radiation_2_0`) | radiation | 3 | Fission Leap (3) |
 | Shared Blood (`regeneration_0_0`) | regeneration | 3 | Blood Gift (3) or Bloodletting |
 | Natural Weapons (`shapeshifting_1_0`) | shapeshifting | 3 | Instinct (3) |
@@ -156,21 +151,14 @@ that would do nothing yet opens when its move does, with everything under it. Th
 ## Damage that changed
 
 - **speed_cyclone**: Cyclone's wind: 2 + 0.5/tier every half second -> 1.2 + 0.3/tier (SpeedKit). It hit ultimate numbers (about 21 per target at Level 6) from a slot-4 key.
-- **quake_0_1**: 7+tier -> 10+tier; airborne x2. Weighted damage at unlock: 6.75 -> 9; budget 10 from 23 stamina. Code: `quake/QuakeSkills#land`.
-- **quake_liquefaction**: 2+tier to everyone in a 3.5-block zone as it sets, after 0.6 s of warning and up to 3 s of slurry. Weighted damage at unlock: 0 -> 4.5; budget 5.25 from 27 stamina. Code: `quake/Liquefaction#set`.
-- **quake_shake_loose**: 2+tier/2 as the weapon tears loose; 4 s disarmed, its blows and shots at half. Weighted damage at unlock: 0 -> 4; budget 4.75 from 21 stamina. Code: `quake/ShakeLoose#snap`.
-- **quake_skipping_stone**: 4+tier/2, half again per skip (two at most): 6 straight, 9 after one skip, 12 after two. Weighted damage at unlock: 1.5 -> 7.5; budget 8 from 16 stamina. Code: `quake/SkippingStone#strike`.
 - **flight_2_1**: 2 -> 6 on the single updraft; second pulse needs an upgrade. Weighted damage at unlock: 1.5 -> 4.5; budget 4.57 from 23 stamina. Code: `flight/FlightSkillService#tickThermal`.
 - **flight_thunderclap**: 4+Momentum*.05 -> 7+Momentum*.05. Weighted damage at unlock: 3 -> 5.25; budget 4.89 from 28 stamina. Code: `flight/FlightSkillService#tickVacuum`.
 - **flight_cutback**: three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Weighted damage at unlock: 0 -> 10.5; budget 9.75 from 24 stamina. Code: `flight/Cutback#cut`.
 - **flight_wind_shear**: 5+tier to each foe on a 22-block line, once; thrown aside. Weighted damage at unlock: 0 -> 8; budget 7.46 from 23 stamina. Code: `flight/WindShear#cut`.
-- **cryokinesis_0_1**: 6+tier -> 8+tier; one forged lance. Weighted damage at unlock: 6 -> 7.5; budget 9 from 24 stamina. Code: `cryo/CryoCombatSkills#tickForge`.
-- **cryokinesis_2_1**: 2 -> 5 in Cold Snap's single wave. Weighted damage at unlock: 1.5 -> 3.75; budget 3.89 from 26 stamina. Code: `cryo/CryoCombatSkills#tick`.
-- **cryokinesis_brittle_constellation**: 4 -> 6 per unique hop (strong: 7 -> 9). Weighted damage at unlock: 3.4 -> 5.1; budget 5.28 from 27 stamina. Code: `cryo/CryoTechniqueService#tickStars`.
-- **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
-- **cryokinesis_permafrost**: 3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players). Weighted damage at unlock: 0 -> 3; budget 3.19 from 25 stamina. Code: `cryo/Permafrost#close`.
+- **cryokinesis_0_1**: 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there. Weighted damage at unlock: 6 -> 9; budget 9.75 from 24 stamina. Code: `cryo/CryoNodes#fly`.
+- **cryokinesis_brittle_constellation**: the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Weighted damage at unlock: 3.4 -> 5.95; budget 5.28 from 27 stamina. Code: `cryo/CryoNodes#broke`.
+- **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
 - **regeneration_last_one_standing**: 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Weighted damage at unlock: 0 -> 8; budget 8.67 from 52 stamina. Code: `regeneration/LastOneStanding#release`.
-- **quake_epicenter**: 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; dragged in and slowed. Weighted damage at unlock: 0 -> 10; budget 10.3 from 52 stamina. Code: `quake/Epicenter#heave`.
 - **flight_microburst**: 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond. Weighted damage at unlock: 0 -> 10; budget 11.8 from 52 stamina. Code: `flight/Microburst#slam`.
 - **telepathy_puppeteer**: 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Weighted damage at unlock: 0 -> 7; budget 9.19 from 52 stamina. Code: `telepathy/Puppeteer#cut`.
 - **radiation_fission_star**: 8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone. Weighted damage at unlock: 0 -> 12; budget 12.8 from 52 stamina. Code: `radiation/FissionStar#detonate`.
@@ -180,10 +168,10 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **phasing_mountain_armor**: 5+tier within 5 when the plates blast off. Weighted damage at unlock: 0 -> 9; budget 10 from 52 stamina. Code: `phasing/MountainArmor#blast`.
 - **empathic_mimicry_chorus**: five bolts of 2+tier/2 at the nearest foe, then one 2+tier/4 bolt per voice (3 at least). Weighted damage at unlock: 0 -> 20.3; budget 18.6 from 52 stamina. Code: `mimicry/Chorus#sing`.
 - **matter_assembly_ballista**: six bolts of 2+tier/2, one a second, at the nearest foe within 18. Weighted damage at unlock: 0 -> 24; budget 26 from 52 stamina. Code: `assembly/Ballista#tick`.
-- **hydrokinesis_leviathan**: three telegraphed bites of 4+tier/2 at the nearest foe within 10 of the pool. Weighted damage at unlock: 0 -> 16.2; budget 17.1 from 52 stamina. Code: `hydro/Leviathan#bite`.
+- **hydrokinesis_leviathan**: three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was. Weighted damage at unlock: 0 -> 16.2; budget 17.1 from 52 stamina. Code: `hydro/Leviathan#bite`.
 - **power_amplification_overdrive**: 4+tier per fork, one fork per linked body (3 alone). Weighted damage at unlock: 0 -> 8; budget 8.89 from 52 stamina. Code: `amplify/Overdrive#discharge`.
 - **power_absorption_heartstrings**: five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Weighted damage at unlock: 0 -> 13.5; budget 11.4 from 55 stamina. Code: `absorption/Heartstrings#beads,tearAll`.
-- **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
+- **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
 - **electrokinesis_opposites_attract**: 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. Weighted damage at unlock: 0 -> 6; budget 6 from 24 stamina. Code: `electro/OppositesAttract#meet`.
 - **electrokinesis_circuit_breaker**: 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Weighted damage at unlock: 0 -> 7; budget 6.75 from 23 stamina. Code: `electro/CircuitBreaker#trip`.
 - **telekinesis_0_1**: Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. Weighted damage at unlock: 10 -> 6; budget 7 from 23 stamina. Code: `telekinesis/TelekinesisSkillService#land`.
@@ -206,18 +194,19 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
 - **superspeed_special_delivery**: 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Weighted damage at unlock: 0 -> 6; budget 5.95 from 24 stamina. Code: `speed/SpecialDelivery#cast`.
 - **superspeed_delayed_reaction**: three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Weighted damage at unlock: 0 -> 12; budget 12 from 24 stamina. Code: `speed/DelayedReaction#land`.
-- **pyrokinesis_1_1**: 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning. Weighted damage at unlock: 13.2 -> 6.48; budget 6.43 from 26 stamina. Code: `pyro/PyroService#tickMantles`.
-- **pyrokinesis_blue_lance**: (8+tier)*1.5 + up to four 2.5 trails -> (3+.5*tier)*1.5 + up to four .5 trails; 6 s burn. Weighted damage at unlock: 30.1 -> 12.3; budget 10 from 28 stamina. Code: `pyro/PyroService#blueLance,tickLances`.
-- **pyrokinesis_flashover**: 2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn. Weighted damage at unlock: 1.8 -> 7.8; budget 7.5 from 27 stamina. Code: `pyro/Flashover#burst`.
-- **pyrokinesis_searing_glare**: 2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s). Weighted damage at unlock: 1.2 -> 4.7; budget 4.69 from 25 stamina. Code: `pyro/SearingGlare#flash`.
+- **pyrokinesis_0_1**: 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. Weighted damage at unlock: 3 -> 7; budget 8.1 from 23 stamina. Code: `pyro/PyroNodes#lash`.
+- **pyrokinesis_ember_mine**: 6 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too. Weighted damage at unlock: 2.4 -> 6.9; budget 7.5 from 21 stamina. Code: `pyro/Mines#tick`.
+- **pyrokinesis_1_1**: no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark (4 s burn) on the next breath out. Weighted damage at unlock: 3 -> 4.5; budget 6.07 from 25 stamina. Code: `pyro/PyroNodes.Mantle`.
+- **pyrokinesis_flashover**: every burning foe in sight within 16 (up to 8) goes dark, and 0.6 s later bursts: 5 + .6 a second put out, 60% to those by it. Weighted damage at unlock: 4.08 -> 9.18; budget 7.78 from 28 stamina. Code: `pyro/PyroNodes#flashover`.
 - **pyrokinesis_wingbeat**: 2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out. Weighted damage at unlock: 1.8 -> 4.8; budget 5.06 from 25 stamina. Code: `pyro/Wingbeat#burst`.
 - **invisibility_cloak_field**: (6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s. Weighted damage at unlock: 12.4 -> 1.48; budget 1.86 from 28 stamina. Code: `invisibility/ForceFieldService#kineticShell,finishCrush`.
 - **invisibility_skipping_lens**: 4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home. Weighted damage at unlock: 0 -> 6; budget 6.67 from 24 stamina. Code: `invisibility/SkippingLens#strike`.
 - **invisibility_pressure_mine**: (5+tier)*(1-.35*d/4) within 4 after a 10-tick telegraph; thrown up and out. Weighted damage at unlock: 0 -> 4.95; budget 5.64 from 23 stamina. Code: `invisibility/PressureMine#burst`.
-- **phasing_phase_carry**: five*(5+tier) -> five*(.8+.2*tier). Weighted damage at unlock: 34 -> 5.95; budget 6.11 from 25 stamina. Code: `phasing/Stones#damage,avalanche`.
-- **phasing_rockfall**: 4+tier/2 to all within 3 of the marked spot; knocked back, 1.5 s Slowness II. Weighted damage at unlock: 0 -> 6; budget 6.19 from 25 stamina. Code: `phasing/Rockfall#land`.
-- **phasing_landslip**: slide into the bowl + 2 s Slowness II; free second press: 3+tier/2, thrown up. Weighted damage at unlock: 0 -> 5; budget 5.17 from 24 stamina. Code: `phasing/Landslip#heaveNow`.
-- **phasing_burrowing_fang**: 3+tier/2 per fang, one fang per felt foe (up to 3), thrown up. Weighted damage at unlock: 0 -> 5; budget 5.92 from 24 stamina. Code: `phasing/BurrowingFang#burst`.
+- **phasing_phase_carry**: five boulders of 1.6, each its own hit; five holes that join up. Weighted damage at unlock: 34 -> 6.8; budget 6.11 from 25 stamina. Code: `phasing/GeoNodes#avalanche`.
+- **phasing_burrowing_fang**: 3+tier/2 per fang, one fang per felt foe (up to 3), thrown up; out of the nearest hole. Weighted damage at unlock: 0 -> 5; budget 5.92 from 24 stamina. Code: `phasing/BurrowingFang#burst`.
+- **phasing_fault_line**: 5 to each foe along 14 blocks, once, thrown up; it bends to their holes and joins them. Weighted damage at unlock: 0 -> 5; budget 5.92 from 24 stamina. Code: `phasing/Mountains.Crack`.
+- **phasing_epicenter**: 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; then a star of trenches. Weighted damage at unlock: 0 -> 10; budget 10.3 from 52 stamina. Code: `phasing/Epicenter#heave`.
+- **phasing_earthquake**: six waves of 2.5 within 16, one a second; every hole a block wider each time, then all shut. Weighted damage at unlock: 0 -> 7.5; budget 5.77 from 32 stamina. Code: `phasing/GeoNodes#earthquake`.
 - **matter_assembly_felled_span**: 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. Weighted damage at unlock: 0 -> 5.25; budget 5.56 from 24 stamina. Code: `assembly/FelledSpan#strike`.
 - **matter_assembly_round_trip**: 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Weighted damage at unlock: 0 -> 6.75; budget 6.39 from 23 stamina. Code: `assembly/RoundTrip#cut`.
 - **matter_assembly_breakaway**: 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Weighted damage at unlock: 0 -> 3.5; budget 3.5 from 23 stamina. Code: `assembly/Breakaway#struck`.
@@ -226,7 +215,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **vibe_kickback**: 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. Weighted damage at unlock: 0 -> 5.1; budget 4.93 from 20 stamina. Code: `vibe/Kickback#release; vibe/VibeService#shortWave`.
 - **vibe_same_wavelength**: pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. Weighted damage at unlock: 0 -> 6; budget 6.07 from 23 stamina. Code: `vibe/SameWavelength#pluck,land`.
 - **shapeshifting_feral_hand**: three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Weighted damage at unlock: 0 -> 10.5; budget 10.5 from 24 stamina. Code: `shapeshift/FeralHand#strike`.
-- **hydro_pressure_jet**: 19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38. Weighted damage at unlock: 28.5 -> 12; budget 12.5 from 25 stamina. Code: `hydro/HydroSkills#tickJet`.
+- **hydro_0_1**: 6 to each foe within 2.2 of the one it comes up under, 0.7 s after the ring; thrown up. Weighted damage at unlock: 0 -> 4.5; budget 6.38 from 21 stamina. Code: `hydro/HydroNodes#geyser`.
+- **hydro_water_spout**: 8 on the landing; no damage from the rising pillar. Weighted damage at unlock: 0 -> 6; budget 6.14 from 24 stamina. Code: `hydro/HydroNodes.Spout`.
 - **amp_1_1**: 6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each. Weighted damage at unlock: 8 -> 0; budget 0 from 20 stamina. Code: `amplify/AmpSkills#vanFull`.
 - **amp_doorbuster**: 3 -> 1.5 around the broken door; three-second stun. Weighted damage at unlock: 3 -> 1.5; budget 1.5 from 18 stamina. Code: `amplify/AmpSkills#doorbuster`.
 - **aurora_rail_line**: 3 to each foe on the line, once, and dragged along. Weighted damage at unlock: 0 -> 3; budget 2.61 from 17 stamina. Code: `aurora/AuroraNodes.Rail`.
@@ -270,15 +260,14 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **mirage_fata_morgana**: 8.5 a step of belief, to whoever is still under it, and off balance for 2 s. Weighted damage at unlock: 0 -> 16.5; budget 13.3 from 58 stamina. Code: `mirage/FataMorgana#falls`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
-- **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
+- **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it, and up to 10 for the last blow it threw at them (conditional); 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
 - **electrokinesis_tesla_spire**: five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; ElectroUltimates.Thunderhead`.
 - **flight_tempest_drill**: 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. Weighted damage at unlock: 0 -> 27.9; budget 34.2 from 88 stamina. Code: `combat/Ultimates; FlightUltimates.Stratosphere`.
 - **hydro_tsunami**: six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. Weighted damage at unlock: 0 -> 34.7; budget 35.8 from 88 stamina. Code: `combat/Ultimates; HydroUltimates.RiptideBarrel`.
 - **invisibility_shadow_strike**: four slams of 2.5, 12 as the box bursts; shards 6 within 5. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ForceUltimates.CrushBox`.
 - **empathic_mimicry_prismatic_overflow**: one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. Weighted damage at unlock: 0 -> 26.9; budget 35.8 from 88 stamina. Code: `combat/Ultimates; MimicUltimates.EverythingAtOnce`.
-- **phasing_phase_eruption**: 8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4. Weighted damage at unlock: 0 -> 29; budget 35.8 from 88 stamina. Code: `combat/Ultimates; DensityUltimates.EarthsEmbrace`.
-- **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
-- **quake_fissure_maw**: seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; QuakeUltimates.Heartquake`.
+- **phasing_phase_eruption**: 8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4. Weighted damage at unlock: 0 -> 35.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; DensityUltimates.EarthsEmbrace`.
+- **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
 - **radiation_ground_zero**: five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. Weighted damage at unlock: 0 -> 29.5; budget 35.8 from 88 stamina. Code: `combat/Ultimates; RadiationUltimates.PointOfNoReturn`.
 - **regeneration_vital_burst**: six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. Weighted damage at unlock: 0 -> 28.5; budget 36.5 from 88 stamina. Code: `combat/Ultimates; RegenUltimates.CantStopMe`.
 - **shapeshifting_many_hands**: 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. Weighted damage at unlock: 0 -> 30.4; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ShapeUltimates.ApexPredator`.
@@ -299,30 +288,26 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **mirage_nothing_under_them**: 5 s of falling, then 16+2.6*tier as the ground comes true. Weighted damage at unlock: 0 -> 24.6; budget 19.9 from 88 stamina. Code: `mirage/MirageUltimates.NothingUnderThem`.
 - **entropy_everything_goes**: all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. Weighted damage at unlock: 0 -> 24.2; budget 24.4 from 88 stamina. Code: `entropy/EntropyUltimates.EverythingGoes`.
 - **duplication_pile_on**: 12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near. Weighted damage at unlock: 0 -> 40; budget 39.5 from 88 stamina. Code: `duplication/DuplicationUltimates.PileOn`.
-- **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
-- **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
-- **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
+- **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark). Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
+- **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark). Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
+- **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it). Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_low**: unlock-tier low strike 3.5 -> 0.8. Weighted damage at unlock: 5.3 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
 - **style_electrokinesis_lead**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `electro/ElectroCombat`.
 - **style_electrokinesis_rear**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `electro/ElectroCombat`.
 - **style_electrokinesis_flourish**: unlock-tier finisher 5 -> 1.2. Weighted damage at unlock: 5 -> 1.2; budget 1.11 from 5 stamina. Code: `electro/ElectroCombat`.
 - **style_electrokinesis_low**: unlock-tier low strike 3.5 -> 1.2. Weighted damage at unlock: 3.5 -> 1.2; budget 1.11 from 5 stamina. Code: `electro/ElectroCombat`.
-- **style_hydrokinesis_lead**: 2+.4*tier -> .8+.2*tier; full-water baseline. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `hydro/HydroCombat`.
-- **style_hydrokinesis_rear**: 2+.4*tier -> .8+.2*tier; full-water baseline. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `hydro/HydroCombat`.
-- **style_hydrokinesis_flourish**: 5 daggers*(1.5+.3*tier) -> 5*(.35+.08*tier); all five may hit one body. Weighted damage at unlock: 8.92 -> 2.17; budget 2.5 from 5 stamina. Code: `hydro/HydroCombat`.
+- **style_hydrokinesis_lead**: 2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `hydro/HydroCombat`.
+- **style_hydrokinesis_rear**: 2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `hydro/HydroCombat`.
+- **style_hydrokinesis_flourish**: 5 daggers*(1.5+.3*tier) -> 2.4 to each it goes through on the way home, as it freezes. Weighted damage at unlock: 8.92 -> 2.17; budget 2.5 from 5 stamina. Code: `hydro/HydroCombat`.
 - **style_hydrokinesis_low**: unlock-tier low strike 3.5 -> 1.2. Weighted damage at unlock: 3.5 -> 1.2; budget 1.39 from 5 stamina. Code: `hydro/HydroCombat`.
 - **style_superspeed_lead**: 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_rear**: 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_flourish**: unlock-tier finisher 5 -> 1.2. Weighted damage at unlock: 5 -> 1.2; budget 1.25 from 5 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_low**: unlock-tier low strike 3 -> 1. Weighted damage at unlock: 3 -> 1; budget 1.11 from 5 stamina. Code: `speed/SpeedStyle`.
-- **style_quake_lead**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `quake/QuakeStyle`.
-- **style_quake_rear**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `quake/QuakeStyle`.
-- **style_quake_flourish**: unlock-tier finisher 5 -> 1.6. Weighted damage at unlock: 5 -> 1.6; budget 1.67 from 6 stamina. Code: `quake/QuakeStyle`.
-- **style_quake_low**: unlock-tier low strike 3.5 -> 1.6. Weighted damage at unlock: 3.5 -> 1.6; budget 1.67 from 6 stamina. Code: `quake/QuakeStyle`.
-- **style_cryokinesis_lead**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
-- **style_cryokinesis_rear**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
-- **style_cryokinesis_flourish**: unlock-tier finisher 6 -> 2. Weighted damage at unlock: 6 -> 2; budget 1.75 from 5 stamina. Code: `cryo/CryoStyle`.
-- **style_cryokinesis_low**: unlock-tier low strike 2.8 -> 1. Weighted damage at unlock: 2.8 -> 1; budget 1.11 from 5 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_lead**: unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1.1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_rear**: unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1.1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_flourish**: unlock-tier finisher 6 -> 1.9. Weighted damage at unlock: 6 -> 1.9; budget 1.75 from 5 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_low**: unlock-tier low strike 2.8 -> 0.9. Weighted damage at unlock: 2.8 -> 0.9; budget 1.11 from 5 stamina. Code: `cryo/CryoStyle`.
 - **style_phasing_lead**: 2.4+.35*tier -> .7+.15*tier, times Root. Weighted damage at unlock: 2.75 -> 0.85; budget 1 from 2 stamina. Code: `phasing/EarthStyle`.
 - **style_phasing_rear**: (2.4+.35*tier)*1.4 -> (.7+.15*tier)*1.4; the rear hand always wears its gauntlet, times Root. Weighted damage at unlock: 3.85 -> 1.19; budget 1 from 2 stamina. Code: `phasing/EarthStyle`.
 - **style_phasing_flourish**: unlock-tier finisher 6.5 -> 1.2. Weighted damage at unlock: 6.5 -> 1.2; budget 1.11 from 5 stamina. Code: `phasing/EarthStyle`.
@@ -344,19 +329,17 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_vibe_flourish**: unlock-tier finisher 5.5 -> 2.5. Weighted damage at unlock: 5.5 -> 2.5; budget 2.5 from 5 stamina. Code: `vibe/VibeStyle`.
 - **style_vibe_low**: unlock-tier low strike 3.5 -> 1.2. Weighted damage at unlock: 3.5 -> 1.2; budget 1.11 from 5 stamina. Code: `vibe/VibeStyle`.
 - **radiation_1_1**: repeated doses stacking to amplifier 5 -> stage-I dose only when not already sick; at most 13 s stage I including tail. Weighted damage at unlock: 21.6 -> 3.9; budget 3.5 from 23 stamina. Code: `radiation/RadiationSkills#onHurt`.
-- **phasing_2_1**: 6+tier -> 3+tier on surfacing; Uproot doubles a previously embedded target. Weighted damage at unlock: 8 -> 5; budget 4.61 from 19 stamina. Code: `phasing/DensityService#surface`.
 - **style_pyrokinesis_counter**: loaded (.8+.2*tier)*2.2; ignition 5 -> 1 s (normal strike's old base 2+.4*tier). Weighted damage at unlock: 8.28 -> 2.8; budget 2.16 from 8 stamina. Code: `pyro/PyroCombat`.
 - **style_electrokinesis_counter**: loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread. Weighted damage at unlock: 7.07 -> 2.76; budget 2.21 from 8 stamina. Code: `electro/ElectroCombat`.
-- **style_hydrokinesis_counter**: loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.6, plus a short pull. Weighted damage at unlock: 3.84 -> 1.6; budget 1.82 from 8 stamina. Code: `hydro/HydroCombat`.
+- **style_hydrokinesis_counter**: loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull. Weighted damage at unlock: 3.84 -> 1.6; budget 1.82 from 8 stamina. Code: `hydro/HydroCombat`.
 - **style_superspeed_counter**: 6*(.9+.3*tier) -> 6*(.18+.06*tier). Weighted damage at unlock: 6.12 -> 1.22; budget 1.12 from 6 stamina. Code: `speed/SpeedStyle`.
-- **style_quake_counter**: Rebound 4+tier -> .8+.2*tier PLUS a loaded 1.8x palm. Weighted damage at unlock: 9.32 -> 2.8; budget 2.3 from 8 stamina. Code: `quake/QuakeStyle`.
-- **style_cryokinesis_counter**: loaded (2+.4*tier)*1.6*2 -> (.8+.2*tier)*1.2*2; hitting shatters and ENDS the 40-tick freeze. Weighted damage at unlock: 7.68 -> 2.4; budget 2.15 from 8 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_counter**: loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them. Weighted damage at unlock: 7.68 -> 2.67; budget 2.15 from 8 stamina. Code: `cryo/CryoStyle`.
 - **style_phasing_counter**: pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional. Weighted damage at unlock: 7.77 -> 2.48; budget 2.39 from 8 stamina. Code: `phasing/EarthStyle`.
 - **style_invisibility_counter**: five shards*(2+.4*tier) -> five*(.4+.1*tier), StyleHits resets invulnerability for each. Weighted damage at unlock: 10.2 -> 2.12; budget 2.3 from 8 stamina. Code: `invisibility/ForceStyle`.
 - **style_telekinesis_counter**: loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip. Weighted damage at unlock: 7.57 -> 2.18; budget 2.15 from 8 stamina. Code: `telekinesis/KineticStyle`.
 - **style_vibe_counter**: 4+tier -> 1.5+.5*tier, from a tear behind the attacker. Weighted damage at unlock: 5 -> 2; budget 2.37 from 8 stamina. Code: `vibe/VibeStyle`.
 - **style_pyrokinesis_back_dodge**: flip 3+.6*tier -> 1+.3*tier; ignition 3 -> 1 s. Weighted damage at unlock: 6 -> 2.2; budget 2.65 from 11 stamina. Code: `pyro/PyroCombat`.
-- **style_hydrokinesis_back_dodge**: Geyser Vault 3+.6*tier -> 1.5+.25*tier. Weighted damage at unlock: 4.2 -> 2; budget 1.9 from 11 stamina. Code: `hydro/HydroCombat`.
+- **style_hydrokinesis_back_dodge**: Geyser Vault 3+.6*tier -> 1.6 (times the Level's growth). Weighted damage at unlock: 4.2 -> 2; budget 1.9 from 11 stamina. Code: `hydro/HydroCombat`.
 - **style_aurora_lead**: jab .7+.1*tier, pulling the foe onto the next. Weighted damage at unlock: 0 -> 0.8; budget 1 from 2 stamina. Code: `aurora/LodestoneStyle`.
 - **style_aurora_rear**: jab .7+.1*tier, pulling the foe onto the next. Weighted damage at unlock: 0 -> 0.8; budget 1 from 2 stamina. Code: `aurora/LodestoneStyle`.
 - **style_aurora_flourish**: kick 1.1+.2*tier; 1.5+.2*tier more on the wall it meets (conditional). Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `aurora/LodestoneStyle`.
@@ -509,11 +492,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `hydro_water_whip` | 1 | 10 | 0.75s | 10 / 0.7s, Level 1 | 4 + tier along your aim |
-| 2 | `hydro_crashing_wave` | 1 | 22 | 6.5s | 26 / 6s, Level 1 | 5 + tier to what it carries |
-| 3 | `hydro_octopus_form` | 3 | 30 | 14s | 30 / 14s, Level 3 | 10 s: arms lash (6 + tier), shots swallowed, a third off blows |
-| 4 | `hydro_wave_rider` | 6 | 20 | 6s | 22 / 8s, Level 6 | 6 s of surfing |
-| 5 | `hydro_maelstrom` | 15 | 79 + 12/s | 59s | 95 / 75s, Level 15 | a waterspout that drags and drowns; 12/s while the storm runs |
+| 1 | `hydro_water_whip` | 1 | 10 | 0.75s | 10 / 0.7s, Level 1 | 5 where it cracks, and there it lies; held, it drags them back |
+| 2 | `hydro_wave_rider` | 1 | 15 | 4.5s | 22 / 8s, Level 6 | Call the Tide: 5.5 to everyone between it and you, once each; sprinting, it is ridden (pays as it goes) |
+| 3 | `hydro_crashing_wave` | 3 | 22 | 6.5s | 26 / 6s, Level 1 | 6 to what it carries, 16 blocks; held, up to 10.2; sneaking, a wall that eats shots |
+| 4 | `hydro_octopus_form` | 6 | 30 | 14s | 30 / 14s, Level 3 | 5 s of eight arms wherever it lies, or 10 s worn: shots eaten, a third off blows |
+| 5 | `hydro_maelstrom` | 10 | 79 + 12/s | 59s | 95 / 75s, Level 15 | a whirl that pulls in and ends (9), or a waterspout that drags and drowns; 12/s while the spout runs |
 
 ### Power Amplification
 
@@ -539,21 +522,21 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `pyro_flare` | 1 | 16 | 1.25s | 14 / 1.25s, Level 1 | 4 + tier and 4 s burning, splashing nearby |
-| 2 | `pyro_flame_palm` | 1 | 8 | 3s | 12 / 4s, Level 1 | held cone; 12 a second while breathing |
-| 3 | `pyro_ring_of_fire` | 3 | 27 | 12s | 35 / 15s, Level 3 | an 8 s wall of flame (4 + tier) that draws burning foes in |
+| 1 | `pyro_flare` | 1 | 16 | 1.25s | 14 / 1.25s, Level 1 | a spear of 4 that sets one foe alight; drawn out, up to 8 through three. Sneaking, a fire snatched and thrown back |
+| 2 | `pyro_flame_palm` | 1 | 9 + 12/s | 2s | 12 / 4s, Level 1 | a puff that opens what is dark (its price is most of a burst); held, the cone, 1.4 four times a second (12 a second); sneaking, the long breath in |
+| 3 | `pyro_ring_of_fire` | 3 | 27 | 12s | 35 / 15s, Level 3 | a ring that lights whoever it lands round (3) and stands 5.5 s; sneaking, all in it go dark |
 | 4 | `pyro_backdraft` | 6 | 12 | 4s | 25 / 5s, Level 6 | Flame Flight toggle; 6-10 a second |
-| 5 | `pyro_inferno` | 15 | 68 | 51s | 76 / 48s, Level 15 | Sunfall: a charged sun on the marked area |
+| 5 | `pyro_inferno` | 10 | 61 | 46s | 76 / 48s, Level 15 | Sunfall: 11 where it is dropped, up to 18 once it has drunk what burns; sneaking, the black sun |
 
 ### Cryokinesis
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `cryo_frost_bolt` | 1 | 8 | 1s | 14 / 1s, Level 1 | held stream; pulses pay as they go |
-| 2 | `cryo_flash_freeze` | 3 | 18 | 5.5s | 35 / 15s, Level 3 | an ice wall or ramp |
-| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5) |
-| 4 | `cryo_glacial_spikes` | 10 | 27 | 12s | 30 / 10s, Level 10 | Crystal Prison: a hold, then a shatter (5 + tier) |
-| 5 | `cryo_blizzard` | 15 | 79 | 59s | 88 / 72s, Level 15 | Whiteout |
+| 1 | `cryo_frost_bolt` | 1 | 6 | 0.5s | 14 / 1s, Level 1 | Ice Blast: a breath hangs one blow or shot in the air; held, 1.4 s on a foe stops it for 4 s |
+| 4 | `cryo_glacial_spikes` | 1 | 16 | 1.25s | 30 / 10s, Level 10 | Crystal Prison: break one still, and it finishes what it was doing (a zombie's run is 3 + Level/2) |
+| 2 | `cryo_flash_freeze` | 3 | 18 | 5.5s | 35 / 15s, Level 3 | Glacial Sculpt: a wall whatever runs into sticks in, a slide, a ramp or a stair |
+| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride: a glide of 8; held, a ride at 4-8 a second, 6 a leap, 2 a point of ram damage (2-5) |
+| 5 | `cryo_blizzard` | 10 | 55 | 41s | 88 / 72s, Level 15 | Whiteout: snow 10 across that slows and then stops whoever is in it; or everything they have, broken at once |
 
 ### Empathic Mimicry
 
@@ -591,11 +574,11 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `phasing_shift` | 1 | 10 | 4s | 4 / 0.3s, Level 1 | Earth Stamp: 2 x Root to foes within 3.5 blocks, a shove and a second's slow, and Root filled at once; every 4 s (Trello, December 2026: Horse Stance, a held toggle, was removed). Shift: Seismic Stomp |
-| 2 | `phasing_reach` | 1 | 14 | 2s | 16 / 3s, Level 1 | Rock Strike: lift a stone (6 + tier) or hold for a boulder; the punch is free |
-| 3 | `phasing_embed` | 3 | 19 | 5.75s | 24 / 10s, Level 3 | Earth Shackle: a 3 + tier s hold, 50% more taken; Crush (4 + tier) is free |
-| 4 | `phasing_sink` | 6 | 20 | 3s | 20 / 2s, Level 6 | Pillar (4 + tier and a throw, or a lift for you) or a wall that stops shots and shoves (5 + tier) |
-| 5 | `phasing_hollow` | 15 | 80 | 60s | 60 / 45s, Level 15 | Rising Mountain: a telegraphed lift and slam, 8 + 2/tier to all on it |
+| 1 | `phasing_shift` | 1 | 12 | 1s | 4 / 0.3s, Level 1 | Earth Stamp: the nearest hole shuts on whoever is in it (4 + Level/2, thrown out); held, all of them |
+| 2 | `phasing_reach` | 1 | 16 | 2.5s | 16 / 3s, Level 1 | Rock Strike: a stone (7), or held a boulder (11), and the hole it came from: whoever steps in is stuck 3 s |
+| 4 | `phasing_sink` | 3 | 21 | 6.25s | 20 / 2s, Level 6 | Pillar: 3 high (5 and a throw, down into its shaft); held, up to 8 with you on it; sneaking, a wall that stops shots |
+| 3 | `phasing_embed` | 6 | 16 | 4.75s | 24 / 10s, Level 3 | Earth Shackle: to the knees for 4 s, half as much again taken; held, to the chin for 3; tunnel, surf and listen |
+| 5 | `phasing_hollow` | 10 | 71 | 53s | 60 / 45s, Level 15 | Rising Mountain: a warned disc 7 across lifts everyone on it and slams back into its own hole (11) |
 
 ### Time Manipulation
 
@@ -618,16 +601,6 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `sonic_wall` | 6 | 22 | 10s | 23 / 11.25s, Level 6 | 5 s that turns shots back |
 | 4 | `sonic_vault` | 10 | 16 | 2.5s | 25 / 4s, Level 10 | a leap and a safe landing |
 | 5 | `sonic_crescendo` | 15 | 68 | 51s | 48 / 48s, Level 15 | a charged cone, 6 + 10 x charge + tier, after up to 3 s of build |
-
-### Quake
-
-| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `quake_shockwave` | 1 | 13 | 1s | 15 / 1.5s, Level 1 | 3 + 1.5/tier, a throw, shots shaken to dust |
-| 2 | `quake_resonate` | 3 | 24 | 7.25s | 18 / 8s, Level 3 | 3 s of shaking (1.5 + tier/2 a pulse), a stagger |
-| 3 | `quake_fault_line` | 6 | 28 | 8.5s | 30 / 4.8s, Level 6 | a racing crack: (4 + tier) and a launch |
-| 4 | `quake_blast` | 10 | 10 | 0s | 10 / 0s, Level 10 | held beam; it drains per second |
-| 5 | `quake_earthquake` | 15 | 81 | 61s | 102 / 78s, Level 15 | seconds of shaking, then an aftershock |
 
 ### Aurora
 
@@ -776,19 +749,6 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 | Power | Skill | Kind | Stamina | Cooldown |
 | --- | --- | --- | --- | --- |
-| quake | Seismic Lance | skill | 23 (was 24) | 4.5s |
-| quake | Fault Script | skill | 20 (was 18) | 4s |
-| quake | Liquefaction | skill | 27 (was 28) | 13s |
-| quake | Epicenter | skill | 52 | 35s |
-| quake | Vibration Shell | skill | 26 (was 30) | 12s |
-| quake | Counterforce | skill | 17 (was 14) | 3.5s (was 1s) |
-| quake | Shake Loose | skill | 21 (was 20) | 10s |
-| quake | Pressure Step | skill | 21 (was 22) | 5s |
-| quake | Surgical Fracture | skill | 21 (was 20) | 6s |
-| quake | Skipping Stone | skill | 16 (was 12) | 5s |
-| quake | Heartquake | super:offense | free | a full Super meter |
-| quake | Pressure Barrier | super:defense | free | a full Super meter |
-| quake | Groundswell | super:support | free | a full Super meter |
 | flight | Rescue Rush | skill | 20 | 6s |
 | flight | Wind Sanctuary | skill | 27 (was 28) | 12s |
 | flight | Windbreak | skill | 23 (was 22) | 12s |
@@ -803,14 +763,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | flight | Eye of the Storm | super:defense | free | a full Super meter |
 | flight | Airlift | super:support | free | a full Super meter |
 | cryokinesis | Crystal Lance | skill | 24 (was 26) | 5s |
-| cryokinesis | Rime Loom | skill | 24 | 7s |
 | cryokinesis | Frost Wheel | skill | 24 | 8s |
+| cryokinesis | Rime Loom | skill | 24 | 7s |
 | cryokinesis | Frost Armor | skill | 26 (was 30) | 13s |
 | cryokinesis | Stillheart Cocoon | skill | 25 (was 26) | 12s |
 | cryokinesis | Floe Step | skill | 18 (was 16) | 8s |
-| cryokinesis | Cold Snap | skill | 26 (was 32) | 9s |
 | cryokinesis | Brittle Constellation | skill | 27 (was 28) | 9s |
-| cryokinesis | Permafrost | skill | 25 (was 26) | 12s |
 | cryokinesis | Absolute Zero | skill | 52 | 35s |
 | cryokinesis | Glacier Fall | super:offense | free | a full Super meter |
 | cryokinesis | Winter Citadel | super:defense | free | a full Super meter |
@@ -912,16 +870,14 @@ power's Offense Super deals less than its Signature or any of its skills.
 | superspeed | Around the World | super:offense | free | a full Super meter |
 | superspeed | Between Heartbeats | super:defense | free | a full Super meter |
 | superspeed | Rescue Run | super:support | free | a full Super meter |
-| pyrokinesis | Ember Lash | skill | 21 (was 22) | 4.25s (was 4s) |
+| pyrokinesis | Ember Lash | skill | 23 (was 22) | 6s |
 | pyrokinesis | Ember Mine | skill | 21 (was 20) | 5s |
-| pyrokinesis | Flashover | skill | 27 (was 28) | 12s |
-| pyrokinesis | Heat Mantle | skill | 26 (was 28) | 12s |
-| pyrokinesis | Searing Glare | skill | 25 (was 26) | 14s |
-| pyrokinesis | Blue Lance | skill | 28 (was 30) | 8s |
+| pyrokinesis | Flashover | skill | 28 (was 30) | 14s |
+| pyrokinesis | Heat Mantle | skill | 25 (was 26) | 15s |
 | pyrokinesis | Cauterizing Flame | skill | 23 (was 24) | 15s |
 | pyrokinesis | Fire Shepherd | skill | 14 (was 10) | 6s |
-| pyrokinesis | Wingbeat | skill | 25 (was 26) | 11s |
 | pyrokinesis | Phoenix | skill | 54 (was 55) | 30s |
+| pyrokinesis | Wingbeat | skill | 25 (was 26) | 11s |
 | pyrokinesis | Rising Sun | super:offense | free | a full Super meter |
 | pyrokinesis | Living Flame | super:defense | free | a full Super meter |
 | pyrokinesis | Bonfire Vigil | super:support | free | a full Super meter |
@@ -938,16 +894,16 @@ power's Offense Super deals less than its Signature or any of its skills.
 | invisibility | Crush Box | super:offense | free | a full Super meter |
 | invisibility | Mirror Skin | super:defense | free | a full Super meter |
 | invisibility | Vanishing Act | super:support | free | a full Super meter |
-| phasing | Earth Gauntlet | skill | 21 (was 22) | 8s |
+| phasing | Earth Gauntlet | skill | 23 (was 22) | 8s |
 | phasing | Avalanche | skill | 25 (was 26) | 10s |
-| phasing | Rockfall | skill | 25 (was 26) | 10s |
+| phasing | Swallow | skill | 18 (was 16) | 14.5s (was 15s) |
 | phasing | Stone Skin | skill | 20 | 15s |
-| phasing | Quicksand | skill | 27 (was 28) | 15s |
-| phasing | Landslip | skill | 24 | 12s |
 | phasing | Mountain Armor | skill | 52 | 35s |
-| phasing | Tunnel | skill | 19 (was 18) | 12s |
-| phasing | Earth Surf | skill | 23 (was 22) | 10s |
+| phasing | Foxhole | skill | 25 (was 26) | 20s |
+| phasing | Fault Line | skill | 24 | 10s |
+| phasing | Epicenter | skill | 52 | 35s |
 | phasing | Burrowing Fang | skill | 24 | 9s |
+| phasing | Earthquake | skill | 32 (was 64) | 25.5s (was 45s) |
 | phasing | Earth's Embrace | super:offense | free | a full Super meter |
 | phasing | Stone Fortress | super:defense | free | a full Super meter |
 | phasing | Mountain Hall | super:support | free | a full Super meter |
@@ -996,11 +952,10 @@ power's Offense Super deals less than its Signature or any of its skills.
 | shapeshifting | Apex Predator | super:offense | free | a full Super meter |
 | shapeshifting | Living Fortress | super:defense | free | a full Super meter |
 | shapeshifting | Many Faces | super:support | free | a full Super meter |
-| hydrokinesis | Geyser | skill | 20 | 4.5s |
-| hydrokinesis | Pressure Jet | skill | 25 (was 26) | 7s |
+| hydrokinesis | Geyser | skill | 21 (was 20) | 4.5s |
 | hydrokinesis | Leviathan | skill | 52 | 35s |
-| hydrokinesis | Tide Wall | skill | 19 (was 18) | 6s |
 | hydrokinesis | Water Spout | skill | 24 | 8s |
+| hydrokinesis | Change Places | skill | 21 (was 20) | 15s |
 | hydrokinesis | Healing Water | skill | 17 (was 16) | 5s |
 | hydrokinesis | Rain Call | skill | 28 (was 30) | 20s |
 | hydrokinesis | Riptide Barrel | super:offense | free | a full Super meter |
@@ -1139,7 +1094,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 360 tree actives, signatures and Ultimates, and 154 fighting-style moves across all 20 powers.
+Checked 342 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1154,15 +1109,6 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 
 | Move | Tier | Stamina | Targets | Control (s) | Utility / travel | Weighted damage / budget | Result | Formula and code |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `quake_0_1` | 2 | 23 | 1 | 1 | 0 / 0 blocks | 9 / 10 | changed | 7+tier -> 10+tier; airborne x2 (`quake/QuakeSkills#land`) |
-| `quake_fault_script` | 3 | 20 | 3 | 0.25 | 0 / 0 blocks | 4.5 / 5.18 | within 30% | 6, once per UUID along the entire fault (`expansion/ExpansionSkills#fault`) |
-| `quake_counterforce` | 3 | 17 | 2 | 0 | 8 / 0 blocks | 3 / 3.21 | within 30% | min(16,stored+3); cap 24 with Stolen Thunder. Stored incoming damage is earned by bracing; it is not a flat 16 damage cast. (`expansion/ExpansionSkills#release`) |
-| `quake_2_1` | 2 | 21 | 2 | 0 | 3 / 6 blocks | 5 / 4.96 | within 30% | 4+tier/2 (`quake/QuakeSkills#step`) |
-| `quake_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vibration Shell deflects shots (`quake/QuakeSkills; expansion/ExpansionSkills`) |
-| `quake_seamfinder` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: fractures blocks, no creature damage (`quake/QuakeSkills; expansion/ExpansionSkills`) |
-| `quake_liquefaction` | 4 | 27 | 3 | 1.5 | 0 / 0 blocks | 4.5 / 5.25 | changed | 2+tier to everyone in a 3.5-block zone as it sets, after 0.6 s of warning and up to 3 s of slurry. Slurry is heavy Slowness and no jumping for 3 s, then held 1 s; telegraphed and fixed at the cast, so walking out beats it. Bosses take the blow only. (`quake/Liquefaction#set`) |
-| `quake_shake_loose` | 4 | 21 | 1 | 0.5 | 10 / 0 blocks | 4 / 4.75 | changed | 2+tier/2 as the weapon tears loose; 4 s disarmed, its blows and shots at half. A mob's weapon comes back after 4 s; players keep theirs and are only numbed; a boss keeps its weapon, numbed 2 s. (`quake/ShakeLoose#snap`) |
-| `quake_skipping_stone` | 4 | 16 | 1 | 0 | 0 / 0 blocks | 7.5 / 8 | changed | 4+tier/2, half again per skip (two at most): 6 straight, 9 after one skip, 12 after two. The extra counts one skip half the time: a banked shot is the move's point, but it needs a wall at the right angle. (`quake/SkippingStone#strike`) |
 | `flight_2_1` | 2 | 23 | 2 | 1 | 6 / 0 blocks | 4.5 / 4.57 | changed | 2 -> 6 on the single updraft; second pulse needs an upgrade (`flight/FlightSkillService#tickThermal`) |
 | `flight_thunderclap` | 3 | 28 | 3 | 1 | 5 / 0 blocks | 5.25 / 4.89 | changed | 4+Momentum*.05 -> 7+Momentum*.05 (`flight/FlightSkillService#tickVacuum`) |
 | `flight_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rush to and rescue a friend (`flight/FlightSkillService`) |
@@ -1172,17 +1118,14 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `flight_windbreak` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Windbreak: 1.5 s sheet across your front; shots go back at their shooter, front blows on you or a friend behind are cancelled and the striker thrown back (`flight/Windbreak`) |
 | `flight_cutback` | 3 | 24 | 1 | 0.5 | 3 / 0 blocks | 10.5 / 9.75 | changed | three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown. (`flight/Cutback#cut`) |
 | `flight_wind_shear` | 3 | 23 | 2 | 0.5 | 0 / 0 blocks | 8 / 7.46 | changed | 5+tier to each foe on a 22-block line, once; thrown aside. A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown. (`flight/WindShear#cut`) |
-| `cryokinesis_0_1` | 2 | 24 | 1 | 0 | 6 / 0 blocks | 7.5 / 9 | changed | 6+tier -> 8+tier; one forged lance (`cryo/CryoCombatSkills#tickForge`) |
-| `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability. Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional. (`cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit`) |
-| `cryokinesis_2_1` | 2 | 26 | 3 | 0 | 12 / 0 blocks | 3.75 / 3.89 | changed | 2 -> 5 in Cold Snap's single wave. Cold buildup has a utility reserve; a 2/3-second solid freeze requires existing frost. (`cryo/CryoCombatSkills#tick`) |
-| `cryokinesis_brittle_constellation` | 3 | 27 | 3 | 0 | 8 / 0 blocks | 5.1 / 5.28 | changed | 4 -> 6 per unique hop (strong: 7 -> 9) (`cryo/CryoTechniqueService#tickStars`) |
-| `cryokinesis_rime_loom` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: lays rime and chills; no direct hit (`cryo/CryoTechniqueService`) |
-| `cryokinesis_stillheart` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: heals and protects in a cocoon (`cryo/CryoTechniqueService`) |
-| `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
-| `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each floe chills foes below it (`cryo/FloeStep`) |
-| `cryokinesis_permafrost` | 4 | 25 | 3 | 2.5 | 0 / 0 blocks | 3 / 3.19 | changed | 3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players). The ring is fixed and shown on the press, so foes can step out; a boss is only chilled. (`cryo/Permafrost#close`) |
+| `cryokinesis_0_1` | 2 | 24 | 1 | 1.5 | 0 / 0 blocks | 9 / 9.75 | changed | 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there (`cryo/CryoNodes#fly`) |
+| `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six plates stop a blow each; .6 of each kept blow goes out 8 blocks, and Level/4. What goes back out was earned by being struck, so it is conditional: the budget counts a plate or two of a zombie's blows. (`cryo/CryoNodes#plate,giveBack`) |
+| `cryokinesis_brittle_constellation` | 3 | 27 | 3 | 0 | 8 / 0 blocks | 5.95 / 5.28 | changed | the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Counted for a common foe's blow of 3 at Level 8; it needs one of the four caught first. (`cryo/CryoNodes#broke`) |
+| `cryokinesis_rime_loom` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: a road of ice that carries stills to its far end; no direct hit (`cryo/CryoTechniqueService`) |
+| `cryokinesis_stillheart` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: heals and protects in a cocoon (`cryo/CryoTechniqueService`) |
+| `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
+| `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up (`cryo/FloeStep`) |
 | `regeneration_last_one_standing` | 4 | 52 | 3 | 2 | 10 / 0 blocks | 8 / 8.67 | changed | 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional. (`regeneration/LastOneStanding#release`) |
-| `quake_epicenter` | 4 | 52 | 4 | 1 | 0 / 0 blocks | 10 / 10.3 | changed | 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; dragged in and slowed (`quake/Epicenter#heave`) |
 | `flight_microburst` | 4 | 52 | 3 | 1 | 4 / 0 blocks | 10 / 11.8 | changed | 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond (`flight/Microburst#slam`) |
 | `telepathy_puppeteer` | 4 | 52 | 3 | 3.5 | 0 / 0 blocks | 7 / 9.19 | changed | 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Foes turned on each other is soft control: their own blows are the payoff, and one with nobody to fight only hangs still. (`telepathy/Puppeteer#cut`) |
 | `radiation_fission_star` | 4 | 52 | 3 | 0 | 6 / 0 blocks | 12 / 12.8 | changed | 8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone (`radiation/FissionStar#detonate`) |
@@ -1192,10 +1135,10 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `phasing_mountain_armor` | 4 | 52 | 3 | 0 | 16 / 0 blocks | 9 / 10 | changed | 5+tier within 5 when the plates blast off. Eight seconds of +10 armor, +4 toughness and no knockback is the utility; the punch bonus is conditional on landing blows. (`phasing/MountainArmor#blast`) |
 | `empathic_mimicry_chorus` | 4 | 52 | 2 | 0 | 0 / 0 blocks | 20.3 / 18.6 | changed | five bolts of 2+tier/2 at the nearest foe, then one 2+tier/4 bolt per voice (3 at least). Each bolt picks the nearest foe in sight at that moment, so the total spreads; voices add small riders. (`mimicry/Chorus#sing`) |
 | `matter_assembly_ballista` | 4 | 52 | 1 | 0 | 0 / 0 blocks | 24 / 26 | changed | six bolts of 2+tier/2, one a second, at the nearest foe within 18. Also spends 6 Matter, all returned when it folds. (`assembly/Ballista#tick`) |
-| `hydrokinesis_leviathan` | 4 | 52 | 2 | 1 | 0 / 0 blocks | 16.2 / 17.1 | changed | three telegraphed bites of 4+tier/2 at the nearest foe within 10 of the pool (`hydro/Leviathan#bite`) |
+| `hydrokinesis_leviathan` | 4 | 52 | 2 | 1 | 0 / 0 blocks | 16.2 / 17.1 | changed | three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was (`hydro/Leviathan#bite`) |
 | `power_amplification_overdrive` | 4 | 52 | 3 | 0 | 20 / 0 blocks | 8 / 8.89 | changed | 4+tier per fork, one fork per linked body (3 alone). Eight seconds of Surge and 4 stamina a second for every linked friend is the utility. (`amplify/Overdrive#discharge`) |
 | `power_absorption_heartstrings` | 4 | 55 | 3 | 1.5 | 6 / 0 blocks | 13.5 / 11.4 | changed | five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility. (`absorption/Heartstrings#beads,tearAll`) |
-| `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do. (`cryo/AbsoluteZero#release`) |
+| `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Returns 4 stamina per foe drained (capped 24); what each finishes when it is broken is the foe's own strength. (`cryo/AbsoluteZero#release`) |
 | `electrokinesis_blackout` | 4 | 47 | 3 | 0 | 20 / 0 blocks | 6.75 / 7.5 | within 30% | 5+tier; one release after windup. Machines are shut down and every rung comes home; darkness/slow are utility, not hard control. (`electro/BlackoutService#release`) |
 | `electrokinesis_kill_switch` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kill Switch stops one machine for 5 s (`electro/ElectroNodes`) |
 | `electrokinesis_lightning_rod` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lightning Rod takes every shot and bolt within 16 blocks for 8 s (`electro/ElectroNodes`) |
@@ -1262,15 +1205,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `superspeed_special_delivery` | 4 | 24 | 1 | 1.5 | 0 / 16 blocks | 6 / 5.95 | changed | 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow. (`speed/SpecialDelivery#cast`) |
 | `superspeed_delayed_reaction` | 4 | 24 | 1 | 0 | 0 / 0 blocks | 12 / 12 | changed | three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet. (`speed/DelayedReaction#land`) |
 | `superspeed_close_call` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back (`speed/CloseCall`) |
-| `pyrokinesis_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | 11 / 10.5 | within 30% | 6+tier plus 5 s burn; lash movement itself does no second hit (`pyro/PyroService#skill`) |
-| `pyrokinesis_ember_mine` | 3 | 21 | 2 | 0 | 0 / 0 blocks | 9.75 / 7.5 | within 30% | 6+tier plus 5 s burn; exactly 30% high, retained (`pyro/PyroService#detonate`) |
-| `pyrokinesis_1_1` | 2 | 26 | 2 | 0 | 8 / 0 blocks | 6.48 / 6.43 | changed | 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning (`pyro/PyroService#tickMantles`) |
-| `pyrokinesis_blue_lance` | 3 | 28 | 2 | 0 | 0 / 0 blocks | 12.3 / 10 | changed | (8+tier)*1.5 + up to four 2.5 trails -> (3+.5*tier)*1.5 + up to four .5 trails; 6 s burn. Blue Lance is ALWAYS blue, including at zero Heat; its 1.5 multiplier must be counted. Thirteen-tick trail pulses on global ticks divisible by four (three or four pulses). (`pyro/PyroService#blueLance,tickLances`) |
-| `pyrokinesis_phoenix` | 4 | 54 | 3 | 0 | 10 / 0 blocks | 11.8 / 12.2 | within 30% | 7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn. Hunts different UUIDs; cannot repeatedly strike one foe. Blue Heat multiplies direct damage by 1.25; return heals the owner. (`pyro/PhoenixService#strike,graze`) |
-| `pyrokinesis_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cauterizing Flame heals/cleanses (`pyro/PyroService`) |
-| `pyrokinesis_fire_shepherd` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fire Shepherd retrieves existing fire as Heat (`pyro/PyroService`) |
-| `pyrokinesis_flashover` | 4 | 27 | 3 | 0 | 0 / 0 blocks | 7.8 / 7.5 | changed | 2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn. Needs foes already burning (Ember Lash, Ember Mine, Dragon's Breath): the bonus shown is a typical 2 of its 4. Each foe is hit once, by its largest ring; also touches off armed Ember Mines, which pay for themselves. (`pyro/Flashover#burst`) |
-| `pyrokinesis_searing_glare` | 3 | 25 | 3 | 1.5 | 0 / 0 blocks | 4.7 / 4.69 | changed | 2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s). Blinding is soft control: a creature loses its target and cannot take one, but still moves, and anyone who looks away is spared. (`pyro/SearingGlare#flash`) |
+| `pyrokinesis_0_1` | 3 | 23 | 1 | 0.6 | 5 / 0 blocks | 7 / 8.1 | changed | 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. The burst of a dark foe (5 + .6 a second put out) is paid for by whatever opens it. (`pyro/PyroNodes#lash`) |
+| `pyrokinesis_ember_mine` | 4 | 21 | 2 | 0 | 0 / 0 blocks | 6.9 / 7.5 | changed | 6 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too (`pyro/Mines#tick`) |
+| `pyrokinesis_1_1` | 3 | 25 | 2 | 0 | 8 / 0 blocks | 4.5 / 6.07 | changed | no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark (4 s burn) on the next breath out (`pyro/PyroNodes.Mantle`) |
+| `pyrokinesis_phoenix` | 4 | 54 | 3 | 0 | 10 / 0 blocks | 11.8 / 12.2 | within 30% | 7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn; one dive for every dark foe held, each opened. Hunts different UUIDs; cannot repeatedly strike one foe. The return heals the owner, twice as much if every dark foe was opened. (`pyro/PhoenixService#strike,graze`) |
+| `pyrokinesis_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cauterizing Flame heals/cleanses (`pyro/PyroNodes`) |
+| `pyrokinesis_fire_shepherd` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fire Shepherd calls in what is burning, and heals by it (`pyro/PyroNodes`) |
+| `pyrokinesis_flashover` | 4 | 28 | 3 | 0 | 0 / 0 blocks | 9.18 / 7.78 | changed | every burning foe in sight within 16 (up to 8) goes dark, and 0.6 s later bursts: 5 + .6 a second put out, 60% to those by it. Needs foes already burning, and what they had left to burn is what the burst is made of. (`pyro/PyroNodes#flashover`) |
 | `pyrokinesis_wingbeat` | 4 | 25 | 3 | 0.5 | 0 / 6 blocks | 4.8 / 5.06 | changed | 2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out. Mostly movement: about five blocks up with a cushioned drift, and a free second beat in the air that carries you on. A boss is burned but never thrown. (`pyro/Wingbeat#burst`) |
 | `invisibility_2_1` | 2 | 16 | 1 | 0.5 | 0 / 0 blocks | 8 / 7.25 | within 30% | 6+tier; launches a foe (`invisibility/ForceFieldService#pinpoint`) |
 | `invisibility_cloak_field` | 3 | 28 | 4 | 3 | 0 / 0 blocks | 1.48 / 1.86 | changed | (6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s. Representative crush after 3 s; core Bubble keeps its own damage. Tight Seal and Unseen Force are optional multipliers. (`invisibility/ForceFieldService#kineticShell,finishCrush`) |
@@ -1281,14 +1222,15 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `invisibility_blindfold` | 4 | 21 | 1 | 3 | 0 / 0 blocks | — | utility / conditional | 0: one foe can't see the caster or friends for 6 s (a boss 2 s); a free step behind it. A blind foe still moves and fights anyone else, so its 6 s count as half that of control; the step behind is free. (`invisibility/Blindfold#cast,step`) |
 | `invisibility_skipping_lens` | 4 | 24 | 3 | 0 | 0 / 0 blocks | 6 / 6.67 | changed | 4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home. One strike a foe, so a lone foe takes one; a boss is struck but not thrown. (`invisibility/SkippingLens#strike`) |
 | `invisibility_pressure_mine` | 3 | 23 | 3 | 0.5 | 0 / 0 blocks | 4.95 / 5.64 | changed | (5+tier)*(1-.35*d/4) within 4 after a 10-tick telegraph; thrown up and out. Damage at half its reach; the fuse flares for everyone, even with Unseen Constructs. (`invisibility/PressureMine#burst`) |
-| `phasing_0_1` | 2 | 21 | 1 | 2.5 | 0 / 0 blocks | 6 / 6.75 | within 30% | 4+tier; one gauntlet grabs or pins (`phasing/Stones#damage,gauntlet`) |
-| `phasing_phase_carry` | 3 | 25 | 3 | 0 | 3 / 0 blocks | 5.95 / 6.11 | changed | five*(5+tier) -> five*(.8+.2*tier). Five boulders have independent hit sets: one body can be hit five times. Root/material are conditional multipliers. (`phasing/Stones#damage,avalanche`) |
-| `phasing_1_1` | 2 | 20 | 2 | 0 | 8 / 0 blocks | 4 / 4.29 | within 30% | min(18,4+.6*stored); 4 before receiving blows. Stone Skin's stored damage is paid by receiving blows; its shield gets a utility reserve. (`phasing/DensitySkills#rebound`) |
-| `phasing_phase_fall` | 3 | 23 | 2 | 0 | 4 / 12 blocks | 4.5 / 4.57 | within 30% | 3+.5*tier once per UUID over the entire surf (`phasing/Earthworks#tickSurf`) |
-| `phasing_phase_lock` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quicksand roots; no direct hit (`phasing/DensitySkills; phasing/DensityService`) |
-| `phasing_rockfall` | 4 | 25 | 3 | 0.5 | 0 / 0 blocks | 6 / 6.19 | changed | 4+tier/2 to all within 3 of the marked spot; knocked back, 1.5 s Slowness II. Telegraphed for 1.3 s at a spot fixed at the press; moving off it beats it. Root and molten rock are conditional multipliers. (`phasing/Rockfall#land`) |
-| `phasing_landslip` | 4 | 24 | 3 | 1 | 0 / 0 blocks | 5 / 5.17 | changed | slide into the bowl + 2 s Slowness II; free second press: 3+tier/2, thrown up. 0.6 s warning at a fixed spot; a boss never slides. The heave hits only who is in the bowl's middle (2.6 blocks). (`phasing/Landslip#heaveNow`) |
-| `phasing_burrowing_fang` | 4 | 24 | 3 | 0.5 | 0 / 0 blocks | 5 / 5.92 | changed | 3+tier/2 per fang, one fang per felt foe (up to 3), thrown up. Each fang strikes one foe once; a foe off the ground when it arrives is missed. Root is a conditional multiplier. (`phasing/BurrowingFang#burst`) |
+| `phasing_0_1` | 3 | 23 | 1 | 2.5 | 0 / 0 blocks | 6 / 7.75 | within 30% | 6 as it takes hold; dragged back over every open hole on the way (`phasing/GeoNodes#gauntlet`) |
+| `phasing_phase_carry` | 4 | 25 | 3 | 0 | 3 / 0 blocks | 6.8 / 6.11 | changed | five boulders of 1.6, each its own hit; five holes that join up. Five boulders have independent hit sets: one body can be hit five times. Planted is a conditional multiplier. (`phasing/GeoNodes#avalanche`) |
+| `phasing_1_1` | 2 | 20 | 2 | 0 | 8 / 0 blocks | 4 / 4.29 | within 30% | min(18,4+.6*stored); 4 before receiving blows. Stone Skin's stored damage is paid by receiving blows; its shield grows with each open hole. (`phasing/DensitySkills#rebound`) |
+| `phasing_burrowing_fang` | 4 | 24 | 3 | 0.5 | 0 / 0 blocks | 5 / 5.92 | changed | 3+tier/2 per fang, one fang per felt foe (up to 3), thrown up; out of the nearest hole. Each fang strikes one foe once; a foe off the ground when it arrives is missed. Planted is a conditional multiplier. (`phasing/BurrowingFang#burst`) |
+| `phasing_fault_line` | 3 | 24 | 3 | 0.5 | 0 / 0 blocks | 5 / 5.92 | changed | 5 to each foe along 14 blocks, once, thrown up; it bends to their holes and joins them (`phasing/Mountains.Crack`) |
+| `phasing_epicenter` | 4 | 52 | 4 | 1 | 0 / 0 blocks | 10 / 10.3 | changed | 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; then a star of trenches (`phasing/Epicenter#heave`) |
+| `phasing_earthquake` | 5 | 32 | 4 | 1 | 0 / 0 blocks | 7.5 / 5.77 | changed | six waves of 2.5 within 16, one a second; every hole a block wider each time, then all shut. A foe is off the ground for half of each second, so most take three of the six. (`phasing/GeoNodes#earthquake`) |
+| `phasing_swallow` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Swallow takes the next shot and gives it back out of a hole (`phasing/GeoNodes`) |
+| `phasing_foxhole` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Foxhole hides a friend for 4 s and mends 6 (`phasing/GeoNodes`) |
 | `empathic_mimicry_0_1` | 2 | 21 | 1 | 0 | 2 / 0 blocks | 8 / 9.5 | within 30% | 6+tier; one Borrowed Strike, plus the channelled power's touch (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider (`mimicry/MimicSkills#borrowedStrike`) |
 | `empathic_mimicry_sense_powers` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: detects powers (`mimicry/MimicSkills`) |
 | `empathic_mimicry_1_1` | 2 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empathic Surge: Strength for friends within 8 (`mimicry/MimicSkills`) |
@@ -1320,12 +1262,11 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `shapeshifting_empty_skin` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empty Skin: for 1.5 s the next enemy blow or shot is cancelled; the attacker is confused 2 s, hunters lose you, you step out behind it (`shapeshift/EmptySkin`) |
 | `shapeshifting_feral_hand` | 3 | 24 | 1 | 1 | 0 / 0 blocks | 10.5 / 10.5 | changed | three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Each strike after the first is a free press; a boss is struck but never thrown or held. (`shapeshift/FeralHand#strike`) |
 | `shapeshifting_pecking_order` | 3 | 23 | 1 | 2.5 | 0 / 0 blocks | — | utility / conditional | 0: one creature a chicken for 5 s: no target, no blows; any hurt ends it. A player is only confused 2 s and a boss 1 s; breaking on any hurt makes it soft control. (`shapeshift/PeckingOrder#land`) |
-| `hydro_0_1` | 2 | 20 | 2 | 0.75 | 0 / 0 blocks | 6 / 6.02 | within 30% | 6+tier; one marked Geyser (`hydro/HydroSkills#burst`) |
-| `hydro_pressure_jet` | 4 | 25 | 1 | 0 | 0 / 0 blocks | 12 / 12.5 | changed | 19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38. The 40-tick endpoint exits before hitting. Water depletion can weaken it; full water is the baseline. (`hydro/HydroSkills#tickJet`) |
-| `hydro_water_spout` | 4 | 24 | 2 | 0 | 2 / 8 blocks | 6.75 / 6.14 | within 30% | 5+tier on the landing; no damage from the rising pillar (`hydro/HydroSkills#tickSpout`) |
-| `hydro_1_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Tide Wall swallows shots (`hydro/HydroSkills`) |
-| `hydro_2_1` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Healing Water heals/cleanses (`hydro/HydroSkills`) |
-| `hydro_rain_call` | 4 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Rain Call refills water and wets the area (`hydro/HydroSkills`) |
+| `hydro_0_1` | 3 | 21 | 2 | 0.75 | 0 / 0 blocks | 4.5 / 6.38 | changed | 6 to each foe within 2.2 of the one it comes up under, 0.7 s after the ring; thrown up (`hydro/HydroNodes#geyser`) |
+| `hydro_water_spout` | 3 | 24 | 2 | 0 | 2 / 8 blocks | 6 / 6.14 | changed | 8 on the landing; no damage from the rising pillar (`hydro/HydroNodes.Spout`) |
+| `hydro_change_places` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Change Places: to where the water lies, and the next blow hits what is left (`hydro/HydroNodes`) |
+| `hydro_2_1` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Healing Water heals/cleanses, then guards (`hydro/HydroNodes`) |
+| `hydro_rain_call` | 4 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Rain Call makes the water a whale and wets the area (`hydro/HydroNodes`) |
 | `amp_1_1` | 2 | 20 | 2 | 5 | 0 / 0 blocks | 0 / 0 | changed | 6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each. The five-second area stun already uses the 20-stamina budget. Extra damage now needs spent Charge; nonlethal health-1 cap remains. (`amplify/AmpSkills#vanFull`) |
 | `amp_doorbuster` | 4 | 18 | 1 | 3 | 6 / 0 blocks | 1.5 / 1.5 | changed | 3 -> 1.5 around the broken door; three-second stun (`amplify/AmpSkills#doorbuster`) |
 | `amp_0_1` | 2 | 13 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Partner bonds an ally (`amplify/AmpSkills`) |
@@ -1420,15 +1361,14 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `mirage_fata_morgana` | 5 | 58 | 3 | 1.5 | 2 / 0 blocks | 16.5 / 13.3 | changed | 8.5 a step of belief, to whoever is still under it, and off balance for 2 s. It has to be looked at first, its shadow is down for a second, and walking out from under it beats it. (`mirage/FataMorgana#falls`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
-| `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
+| `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it, and up to 10 for the last blow it threw at them (conditional); 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
 | `electrokinesis_tesla_spire` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ElectroUltimates.Thunderhead`) |
 | `flight_tempest_drill` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
 | `hydro_tsunami` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 34.7 / 35.8 | changed | six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; HydroUltimates.RiptideBarrel`) |
 | `invisibility_shadow_strike` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | four slams of 2.5, 12 as the box bursts; shards 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ForceUltimates.CrushBox`) |
 | `empathic_mimicry_prismatic_overflow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |
-| `phasing_phase_eruption` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
-| `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
-| `quake_fissure_maw` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; QuakeUltimates.Heartquake`) |
+| `phasing_phase_eruption` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 35.6 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
+| `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
 | `radiation_ground_zero` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
 | `regeneration_vital_burst` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
 | `shapeshifting_many_hands` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 30.4 / 36.5 | changed | 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ShapeUltimates.ApexPredator`) |
@@ -1475,8 +1415,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `amp_got_your_back` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everyone, Now: 12 s Surge for every friend within 14 (`combat/Ultimates (Defense and Support)`) |
 | `matter_assembly_bulwark_lattice` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shell of Twelve: each panel stops shots from its side; halves blows once whole (`combat/Ultimates (Defense and Support)`) |
 | `matter_assembly_mending_lattice` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots (`combat/Ultimates (Defense and Support)`) |
-| `cryokinesis_crystal_bastion` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends (`combat/Ultimates (Defense and Support)`) |
-| `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
+| `cryokinesis_crystal_bastion` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls keep shots, chill and repel; blows a third lighter; what they kept goes out as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, one killing blow each stopped and left hanging, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
 | `electrokinesis_faraday_cage` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `electrokinesis_jumpstart` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up (`combat/Ultimates (Defense and Support)`) |
 | `flight_gale_wall` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1489,10 +1429,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `empathic_mimicry_kindred_light` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s (`combat/Ultimates (Defense and Support)`) |
 | `phasing_dense_bulwark` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `phasing_phase_field` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm (`combat/Ultimates (Defense and Support)`) |
-| `pyrokinesis_ember_shroud` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers ignited and thrown; a ring of fire as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `pyrokinesis_hearthfire` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning (`combat/Ultimates (Defense and Support)`) |
-| `quake_stone_rampart` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pressure Barrier: shots turned back, strikers blown away for 2, a third less harm; 3 as it pops (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `quake_bedrock_stance` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Groundswell: friends can't be knocked down, take less harm, and their blows carry a shockwave (`combat/Ultimates (Defense and Support)`) |
+| `pyrokinesis_ember_shroud` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers put out and thrown; all of them opened as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `pyrokinesis_hearthfire` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning, and dark if they burned already (`combat/Ultimates (Defense and Support)`) |
 | `radiation_containment_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lead Heart: shots swallowed, blows 40% lighter and banked as heat; the blast is 2 + banked/3, at most 10 (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `radiation_reactor_hearth` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cherenkov Hearth: 15 s of mending, a layer of hearts, faster stamina and cured sickness; foes close are dosed (`combat/Ultimates (Defense and Support)`) |
 | `regeneration_undying` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Unkillable: the last heart can't be taken, blows halved and banked, a heart a second; the banked burst is conditional (`combat/Ultimates (Defense and Support)`) |
@@ -1511,9 +1449,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `time_manipulation_borrowed_time` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back, cooldowns halved, a second each; foes slowed (`combat/Ultimates (Defense and Support)`) |
 | `vibe_mirror` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Worlds: blows pass through you, shots go back out beside the shooter (`combat/Ultimates (Defense and Support)`) |
 | `vibe_sanctuary` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Safe Harbor: friends brought through breaches to your side and hidden from hunters while they mend (`combat/Ultimates (Defense and Support)`) |
-| `style_pyrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
-| `style_pyrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
-| `style_pyrokinesis_flourish` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition (`pyro/PyroCombat`) |
+| `style_pyrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark) (`pyro/PyroCombat`) |
+| `style_pyrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark) (`pyro/PyroCombat`) |
+| `style_pyrokinesis_flourish` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | 3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it) (`pyro/PyroCombat`) |
 | `style_pyrokinesis_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | unlock-tier low strike 3.5 -> 0.8 (`pyro/PyroCombat`) |
 | `style_pyrokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | side step 0; back flip 3+.6*tier + 1 s ignition (was 3 s); counter loads a 2.2x rear fist. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`pyro/PyroCombat`) |
 | `style_electrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`electro/ElectroCombat`) |
@@ -1521,29 +1459,23 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_electrokinesis_flourish` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1.2 / 1.11 | changed | unlock-tier finisher 5 -> 1.2 (`electro/ElectroCombat`) |
 | `style_electrokinesis_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1.2 / 1.11 | changed | unlock-tier low strike 3.5 -> 1.2 (`electro/ElectroCombat`) |
 | `style_electrokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | side step 0; Flashback 3+.6*tier; counter 1.6x spark + three .7x chain hops. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`electro/ElectroCombat`) |
-| `style_hydrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier -> .8+.2*tier; full-water baseline (`hydro/HydroCombat`) |
-| `style_hydrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier -> .8+.2*tier; full-water baseline (`hydro/HydroCombat`) |
-| `style_hydrokinesis_flourish` | 2 | 5 | 1 | 0 | 0 / 0 blocks | 2.17 / 2.5 | changed | 5 daggers*(1.5+.3*tier) -> 5*(.35+.08*tier); all five may hit one body (`hydro/HydroCombat`) |
+| `style_hydrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them (`hydro/HydroCombat`) |
+| `style_hydrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them (`hydro/HydroCombat`) |
+| `style_hydrokinesis_flourish` | 2 | 5 | 1 | 0 | 0 / 0 blocks | 2.17 / 2.5 | changed | 5 daggers*(1.5+.3*tier) -> 2.4 to each it goes through on the way home, as it freezes (`hydro/HydroCombat`) |
 | `style_hydrokinesis_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.2 / 1.39 | changed | unlock-tier low strike 3.5 -> 1.2 (`hydro/HydroCombat`) |
-| `style_hydrokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | Flow Step 0; back Geyser 3+.6*tier; counter 1.6x lash and pull. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`hydro/HydroCombat`) |
+| `style_hydrokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | Flow Step 0; back Geyser 1.6; the counter brings home what was left standing. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`hydro/HydroCombat`) |
 | `style_superspeed_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.994 / 1 | changed | 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land (`speed/SpeedStyle`) |
 | `style_superspeed_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.994 / 1 | changed | 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land (`speed/SpeedStyle`) |
 | `style_superspeed_flourish` | 2 | 5 | 1 | 0 | 2.5 / 0 blocks | 1.2 / 1.25 | changed | unlock-tier finisher 5 -> 1.2 (`speed/SpeedStyle`) |
 | `style_superspeed_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1 / 1.11 | changed | unlock-tier low strike 3 -> 1 (`speed/SpeedStyle`) |
 | `style_superspeed_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.9+.3*tier). Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
 | `style_superspeed_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.9+.3*tier). Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
-| `style_quake_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`quake/QuakeStyle`) |
-| `style_quake_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`quake/QuakeStyle`) |
-| `style_quake_flourish` | 2 | 6 | 3 | 0 | 0 / 0 blocks | 1.6 / 1.67 | changed | unlock-tier finisher 5 -> 1.6 (`quake/QuakeStyle`) |
-| `style_quake_low` | 2 | 6 | 3 | 0 | 0 / 0 blocks | 1.6 / 1.67 | changed | unlock-tier low strike 3.5 -> 1.6 (`quake/QuakeStyle`) |
-| `style_quake_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; Rebound (.8+.2*tier)*power plus a loaded 1.8x palm. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`quake/QuakeStyle`) |
-| `style_quake_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; Rebound (.8+.2*tier)*power plus a loaded 1.8x palm. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`quake/QuakeStyle`) |
-| `style_cryokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
-| `style_cryokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
-| `style_cryokinesis_flourish` | 2 | 5 | 1 | 0.5 | 0 / 0 blocks | 2 / 1.75 | changed | unlock-tier finisher 6 -> 2 (`cryo/CryoStyle`) |
-| `style_cryokinesis_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1 / 1.11 | changed | unlock-tier low strike 2.8 -> 1 (`cryo/CryoStyle`) |
-| `style_cryokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; counter freezes one attacker and loads a 2.4x shatter jab. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
-| `style_cryokinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; counter freezes one attacker and loads a 2.4x shatter jab. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
+| `style_cryokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.1 / 1 | changed | unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
+| `style_cryokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.1 / 1 | changed | unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
+| `style_cryokinesis_flourish` | 2 | 5 | 1 | 0.5 | 0 / 0 blocks | 1.9 / 1.75 | changed | unlock-tier finisher 6 -> 1.9 (`cryo/CryoStyle`) |
+| `style_cryokinesis_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 0.9 / 1.11 | changed | unlock-tier low strike 2.8 -> 0.9 (`cryo/CryoStyle`) |
+| `style_cryokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; the counter hangs the blow that missed, for the next strike to send home. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
+| `style_cryokinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; the counter hangs the blow that missed, for the next strike to send home. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
 | `style_phasing_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | 2.4+.35*tier -> .7+.15*tier, times Root (`phasing/EarthStyle`) |
 | `style_phasing_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.19 / 1 | changed | (2.4+.35*tier)*1.4 -> (.7+.15*tier)*1.4; the rear hand always wears its gauntlet, times Root (`phasing/EarthStyle`) |
 | `style_phasing_flourish` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1.2 / 1.11 | changed | unlock-tier finisher 6.5 -> 1.2 (`phasing/EarthStyle`) |
@@ -1576,20 +1508,18 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_vibe_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | hop 0; Fold Back 3+.6*tier; counter from behind 1.5+.5*tier. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`vibe/VibeStyle`) |
 | `radiation_glowing_path` | 3 | 27 | 2 | 0 | 0 / 0 blocks | 11.7 / 9.64 | within 30% | 8 s laying 5 s patches; sickness capped at amplifier 2 (1.5/s); overlapping patches do not deal separate direct hits. Upper bound 13 s including the last patch's sickness tail; first stages are weaker. Half-Life/Catastrophe are optional upgrades. (`radiation/RadiationSkills#tick; radiation/RadiationService#tick; radiation/RadiationSickness#applyEffectTick`) |
 | `radiation_1_1` | 2 | 23 | 1 | 0 | 16 / 0 blocks | 3.9 / 3.5 | changed | repeated doses stacking to amplifier 5 -> stage-I dose only when not already sick; at most 13 s stage I including tail. Retaliation no longer refreshes its own pulse timer on every melee blow or climbs to stage VI. Lead Skin still protects its owner. (`radiation/RadiationSkills#onHurt`) |
-| `phasing_2_1` | 2 | 19 | 2 | 0.5 | 4 / 0 blocks | 5 / 4.61 | changed | 6+tier -> 3+tier on surfacing; Uproot doubles a previously embedded target (`phasing/DensityService#surface`) |
 | `style_pyrokinesis_counter` | 2 | 8 | 1 | 0 | 0 / 4.8 blocks | 2.8 / 2.16 | changed | loaded (.8+.2*tier)*2.2; ignition 5 -> 1 s (normal strike's old base 2+.4*tier). Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`pyro/PyroCombat`) |
 | `style_electrokinesis_counter` | 2 | 8 | 1 | 0 | 0 / 4.5 blocks | 2.76 / 2.21 | changed | loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`electro/ElectroCombat`) |
-| `style_hydrokinesis_counter` | 2 | 8 | 1 | 0.25 | 0 / 4.6 blocks | 1.6 / 1.82 | changed | loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.6, plus a short pull. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`hydro/HydroCombat`) |
+| `style_hydrokinesis_counter` | 2 | 8 | 1 | 0.25 | 0 / 4.6 blocks | 1.6 / 1.82 | changed | loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`hydro/HydroCombat`) |
 | `style_superspeed_counter` | 2 | 6 | 1 | 0 | 0 / 5 blocks | 1.22 / 1.12 | changed | 6*(.9+.3*tier) -> 6*(.18+.06*tier). Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`speed/SpeedStyle`) |
-| `style_quake_counter` | 2 | 8 | 1 | 0 | 0 / 4 blocks | 2.8 / 2.3 | changed | Rebound 4+tier -> .8+.2*tier PLUS a loaded 1.8x palm. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`quake/QuakeStyle`) |
-| `style_cryokinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.4 / 2.15 | changed | loaded (2+.4*tier)*1.6*2 -> (.8+.2*tier)*1.2*2; hitting shatters and ENDS the 40-tick freeze. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`cryo/CryoStyle`) |
+| `style_cryokinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.67 / 2.15 | changed | loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`cryo/CryoStyle`) |
 | `style_phasing_counter` | 2 | 8 | 1 | 0 | 0 / 3.5 blocks | 2.48 / 2.39 | changed | pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`phasing/EarthStyle`) |
 | `style_invisibility_counter` | 2 | 8 | 1 | 0 | 0 / 4 blocks | 2.12 / 2.3 | changed | five shards*(2+.4*tier) -> five*(.4+.1*tier), StyleHits resets invulnerability for each. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`invisibility/ForceStyle`) |
 | `style_telekinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.18 / 2.15 | changed | loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`telekinesis/KineticStyle`) |
 | `style_vibe_counter` | 2 | 8 | 1 | 0 | 0 / 3.6 blocks | 2 / 2.37 | changed | 4+tier -> 1.5+.5*tier, from a tear behind the attacker. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`vibe/VibeStyle`) |
 | `style_pyrokinesis_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4.5 blocks | 2.2 / 2.65 | changed | flip 3+.6*tier -> 1+.3*tier; ignition 3 -> 1 s. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`pyro/PyroCombat`) |
 | `style_electrokinesis_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4.5 blocks | 3.15 / 2.65 | within 30% | Flashback 3+.6*tier after a delayed public static burst. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`electro/ElectroCombat`) |
-| `style_hydrokinesis_back_dodge` | 2 | 11 | 2 | 0.5 | 0 / 4.5 blocks | 2 / 1.9 | changed | Geyser Vault 3+.6*tier -> 1.5+.25*tier. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`hydro/HydroCombat`) |
+| `style_hydrokinesis_back_dodge` | 2 | 11 | 2 | 0.5 | 0 / 4.5 blocks | 2 / 1.9 | changed | Geyser Vault 3+.6*tier -> 1.6 (times the Level's growth). The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`hydro/HydroCombat`) |
 | `style_vibe_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4 blocks | 3.15 / 2.71 | within 30% | Fold Back 3+.6*tier after its 12-tick warning. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`vibe/VibeStyle`) |
 | `style_aurora_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.8 / 1 | changed | jab .7+.1*tier, pulling the foe onto the next (`aurora/LodestoneStyle`) |
 | `style_aurora_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.8 / 1 | changed | jab .7+.1*tier, pulling the foe onto the next (`aurora/LodestoneStyle`) |

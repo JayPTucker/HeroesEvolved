@@ -81,7 +81,7 @@ public final class AmpPreview {
 
     static {
         SCENES.add(new Scene("surge", ModAbilities.PYROKINESIS_ID, (p, ally) -> AmpService.surge(p, ally), new int[]{2, 8, 24}, true));
-        SCENES.add(new Scene("overcharge", ModAbilities.QUAKE_ID, (p, ally) -> AmpService.overcharge(p, ally), new int[]{3, 30, 70}, false));
+        SCENES.add(new Scene("overcharge", ModAbilities.PHASING_ID, (p, ally) -> AmpService.overcharge(p, ally), new int[]{3, 30, 70}, false));
         SCENES.add(new Scene("ball-and-beam", null, (p, ally) -> AmpService.gather(context(p)), new int[]{12, 30}, false));
         SCENES.add(new Scene("bolt", null, (p, ally) -> AmpService.gather(context(p)), new int[]{4}, false));
         SCENES.add(new Scene("van-full", null, (p, ally) -> AmpSkills.vanFull(p), new int[]{2, 5, 10}, false));
@@ -133,7 +133,7 @@ public final class AmpPreview {
         // Overcharge lands and a second and a half into it. AmplificationGameTests checks the same twenty by rule.
         for (ResourceLocation power : List.of(ModAbilities.SUPERSPEED_ID, ModAbilities.TIME_MANIPULATION_ID, ModAbilities.TELEPATHY_ID,
                 ModAbilities.VIBE_ID, ModAbilities.FLIGHT_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID,
-                ModAbilities.HYDROKINESIS_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.QUAKE_ID, ModAbilities.SONIC_RESONANCE_ID,
+                ModAbilities.HYDROKINESIS_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.SONIC_RESONANCE_ID,
                 ModAbilities.TELEKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.REGENERATION_ID,
                 ModAbilities.RADIATION_ID, ModAbilities.MATTER_ASSEMBLY_ID, ModAbilities.MIMICRY_ID,
                 ModAbilities.SHAPESHIFTING_ID))
@@ -141,7 +141,7 @@ public final class AmpPreview {
                 AmpService.surge(p, ally);
                 AmpService.overcharge(p, ally);
             }, new int[]{3, 30}, false));
-        // -Ponly=boost shoots only the boosted powers; -Ponly=boost-quake,storm picks scenes by name.
+        // -Ponly=boost shoots only the boosted powers; -Ponly=boost-cryo,storm picks scenes by name.
         String only = System.getProperty("heroes.preview.amp.only", "");
         if (!only.isBlank()) {
             List<String> wanted = List.of(only.split(","));

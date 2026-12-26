@@ -11,7 +11,6 @@ public enum Piece {
     // Pyrokinesis
     // Cryokinesis
     // Electrokinesis
-    // Quake
     // Flight
     // Telekinesis's first class pieces, retired for KINETIC_CLENCH, KINETIC_WARD and KINETIC_GATHER (kept: ordinals)
     IMPLOSION(44), DEBRIS_HALO(160), GATHERING_HAND(34),
@@ -46,15 +45,13 @@ public enum Piece {
     PYRO_COLLAPSE(8), PYRO_BURST(24), PYRO_SUN_CHARGE(7), PYRO_SUN_DROP(12), PYRO_LASH(6),
     PYRO_MANTLE(8), PYRO_CAUTERIZE(26), PYRO_MINE_ARM(24), PYRO_MINE_WARN(8), PYRO_LANCE(9),
     PYRO_SHEPHERD(16), PYRO_TAKEOFF(20), PYRO_PHOENIX(3), PYRO_WAKE(12),
-    // Pyrokinesis's actives added December 2026 (pyro/Flashover, SearingGlare, Wingbeat; BLUE_SCALE added for blue fire).
+    // Pyrokinesis's actives added December 2026 (pyro/PyroNodes, Wingbeat; BLUE_SCALE added for blue fire).
     // PYRO_FLASHOVER: one marked foe, origin the casting hand, target where it stood (fixed): an ember thrown there by
     // FLASHOVER_THROWN, then a ring (scale its radius) filling until it bursts on FLASHOVER_WARNING (the burst is PYRO_BURST).
-    // PYRO_GLARE: Searing Glare, bound to the caster, origin the hand, target the cone's far end along the fixed aim (scale its
-    // reach): a point of fire gathering between the palms for GLARE_WINDUP, then the white flash down the cone.
-    // PYRO_GLARE_HIT: a seared foe (bound to it; origin its eyes, target the light; scale its height). PYRO_WINGBEAT: bound to
-    // the caster, origin the marked ground, target a step along the aim; scale the ring's radius (0: the wings only).
+    // PYRO_WINGBEAT: bound to the caster, origin the marked ground, target a step along the aim; scale the ring's radius
+    // (0: the wings only). PYRO_GLARE and PYRO_GLARE_HIT are no longer sent or drawn: they keep the places of what follows.
     PYRO_FLASHOVER(com.jayptucker.heroesevolved.pyro.PyroGeometry.FLASHOVER_WARNING + 2),
-    PYRO_GLARE(com.jayptucker.heroesevolved.pyro.PyroGeometry.GLARE_WINDUP + 10), PYRO_GLARE_HIT(14), PYRO_WINGBEAT(18),
+    PYRO_GLARE(18), PYRO_GLARE_HIT(14), PYRO_WINGBEAT(18),
     // Induced Radioactivity: the heat cone, Fission Leap's launch and slam, contaminated ground, the EMP, the beam
     // (re-sent while held) and Critical Mass building
     RAD_HEAT(14), RAD_LEAP(26), RAD_SLAM(34), RAD_ZONE(12), RAD_EMP(22), RAD_BEAM(4), RAD_CHARGE(64),
@@ -151,23 +148,6 @@ public enum Piece {
     // re-sent every 10 ticks; scale the reach it covers friends to). SONIC_COUNTER_ANSWER: the answer, from the body that
     // was struck to whoever struck it (bound to the singer).
     SONIC_SUPERSONIC(32), SONIC_SLAPBACK(26), SONIC_COUNTERPOINT(12), SONIC_COUNTER_ANSWER(18),
-    // Quake, drawn by QuakeArt: a bullet shaken to dust, a Resonate collapsing, Seismic Lance's column, the Vibration Shell
-    // (re-sent; scale is its radius), Counterforce's brace (re-sent, bound; scale is how much is stored), Pressure Step,
-    // Surgical Fracture's cracks on a wall, and one step of a written fault (scale is its fuse in ticks)
-    QUAKE_DUST(14), QUAKE_SHATTER(16), QUAKE_LANCE(24), QUAKE_SHELL(12), QUAKE_BRACE(12), QUAKE_DASH(14), QUAKE_SEAM(30),
-    QUAKE_TRACE(40),
-    // Quake's actives added December 2026 (quake/Liquefaction, ShakeLoose, SkippingStone). QUAKE_LIQUEFY: the zone, from
-    // the warning ring to the slurry (origin its centre on the ground, target her feet where she stamped; scale its
-    // radius), replaced by QUAKE_LIQUEFY_SET as it sets (same origin and target; scale its radius, or under 1 when it
-    // only firms up because she let go). QUAKE_MIRE: slurry round one caught body's legs (bound; re-sent; scale its
-    // width). QUAKE_LOOSE: the frequency found in a weapon hand (bound to the foe; origin her palm; seed her entity id).
-    // QUAKE_LOOSE_SNAP: the weapon tearing loose and the arm left shaking (bound; origin the hand, target along the throw;
-    // scale the body's height). QUAKE_SKIP: one tick of the pellet's flight (origin to target; scale 1 + its skips; bound
-    // to her on the first step, which leaves her palm). QUAKE_SKIP_HIT: a skip off a face or the strike on a body (origin
-    // the point, target along the face's normal; scale 1 + skips off a wall, 10 + skips on a body, 0.5 spent).
-    QUAKE_LIQUEFY(com.jayptucker.heroesevolved.quake.QuakeGeometry.LIQUEFY_DELAY + com.jayptucker.heroesevolved.quake.QuakeGeometry.LIQUEFY_TICKS + 10),
-    QUAKE_LIQUEFY_SET(26), QUAKE_MIRE(12), QUAKE_LOOSE(com.jayptucker.heroesevolved.quake.QuakeGeometry.LOOSE_TUNE + 2),
-    QUAKE_LOOSE_SNAP(30), QUAKE_SKIP(6), QUAKE_SKIP_HIT(16),
     // Regeneration, drawn by RegenArt: Blood Stream's flow (re-sent while held, bound to Claire), Bloodletting's fan, a
     // Freefall landing, Pay It Back's burst, Play Dead's slowing heartbeat (re-sent, bound) and Revive's compressions
     REGEN_STREAM(5), REGEN_FAN(16), REGEN_IMPACT(24), REGEN_PAYBACK(24), REGEN_FEIGN(12), REGEN_CPR(20),
@@ -503,14 +483,12 @@ public enum Piece {
     // (bound to them, scale the radius): the cold gathering for the channel, then the freezing wave. EMBER: one foe's
     // warmth drawn out along a thread to the caster's palms while frost creeps over it (bound to the foe, seed the caster).
     CRYO_FX(30), CRYO_ZERO(64), CRYO_EMBER(34),
-    // Cryokinesis's actives added December 2026 (cryo/FrostWheel, FloeStep, Permafrost). WHEEL_FORGE: the wheel forged
+    // Cryokinesis's actives added December 2026 (cryo/FrostWheel, FloeStep). WHEEL_FORGE: the wheel forged
     // on the palm (bound to the caster, the throw's seed). WHEEL: one tick of the thrown wheel (origin and target the
     // segment it crossed, bound to the caster, the throw's seed); its scale says what: 1 out, 2 home, 3 the catch, 4 it
     // breaking up, 5 a cut (origin the struck face, target along the wheel's way). FLOE: a floe stepped off (origin where
-    // it formed, target along the throw, scale the step's number). PERMAFROST: the frost racing from the caster to the
-    // ring and the ring closing (origin its centre, target the caster's feet, bound to the caster, scale its radius).
-    // FETTER: ice round a rooted foe's feet (bound to it, scale how many ticks it holds).
-    CRYO_WHEEL_FORGE(14), CRYO_WHEEL(18), CRYO_FLOE(22), CRYO_PERMAFROST(40), CRYO_FETTER(64),
+    // it formed, target along the throw, scale the step's number).
+    CRYO_WHEEL_FORGE(14), CRYO_WHEEL(18), CRYO_FLOE(22),
     // Regeneration in one art class (RegenArt). FX: what the older short REGEN_* effects draw now, started on the client
     // (client/effects/RegenerationEffects) with the effect's ordinal in the seed's high bits. STAND: Last One Standing
     // round Claire (bound, re-sent while it lasts). TAUNT: a cord of blood from a foe she has drawn to her (bound to the
@@ -524,7 +502,7 @@ public enum Piece {
     // run of Pass It On's blood (bound to whoever it runs to; scale its travel in ticks; seed her id × 8 + the run's
     // number, 0 leaving her hand).
     REGEN_COVER(24), REGEN_TAKEN(16), REGEN_SHATTER(24), REGEN_PASS(44),
-    // The signatures run by expansion/Signatures, each drawn by its power's own art class. QUAKE_EPICENTER: the faults,
+    // The signatures run by expansion/Signatures, each drawn by its power's own art class. EARTH_EPICENTER: the faults,
     // the heave and the drop (origin the centre). FLIGHT_MICROBURST: the lid, the column, the outflow (origin the ground,
     // target the lid). TELEPATHY_STRINGS / SNIP: a marionette's cross over a strung foe, and the strings cut (bound to the
     // puppet, the telepath's id in the seed). RAD_STAR_CHARGE / STAR / STAR_BLAST: the core grown in cupped hands (bound),
@@ -537,7 +515,7 @@ public enum Piece {
     // together and one beat of it (seed 1 fires). HYDRO_LEVIATHAN_RISE / STRIKE / DIVE: the water serpent (origin the
     // pool; a strike's target is the spot, its index the seed). AMP_OVERDRIVE / DISCHARGE: a linked body held open (bound,
     // the amplifier's id in the seed) and one fork of the overflow.
-    QUAKE_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
+    EARTH_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
     RAD_STAR_CHARGE(32), RAD_STAR(3), RAD_STAR_BLAST(34), SONIC_STANDING(22), SONIC_STANDING_BREAK(26),
     SPEED_ROUND(10), SPEED_ROUND_HIT(8), FORCE_BASTION(22), FORCE_BASTION_BURST(24), DENSITY_ARMOR(28), DENSITY_ARMOR_BURST(26),
     MIMIC_CHORUS(22), MIMIC_VOICE(12), MATTER_BALLISTA(22), MATTER_TURRET(20),
@@ -582,10 +560,6 @@ public enum Piece {
     // FLIGHT_ULT_EYE: Eye of the Storm (re-sent each second, -1 the break; scale its radius). FLIGHT_ULT_WINGS: Airlift's
     // wings on a friend (bound; re-sent every three seconds; scale their height).
     FLIGHT_ULT_SKY(160), FLIGHT_ULT_EYE(24), FLIGHT_ULT_WINGS(64),
-    // Quake. QUAKE_ULT_HEART: Heartquake (bound to her, the foe's id in the seed, scale its height). QUAKE_ULT_BARRIER: the
-    // Pressure Barrier (re-sent each second, -1 the pop; scale its radius). QUAKE_ULT_RIPPLE: a ring across a blow (origin
-    // where, target from where; scale its size). QUAKE_ULT_SWELL: Groundswell on a friend (bound; re-sent every two seconds).
-    QUAKE_ULT_HEART(120), QUAKE_ULT_BARRIER(24), QUAKE_ULT_RIPPLE(12), QUAKE_ULT_SWELL(42),
     // Sonic Resonance. SONIC_ULT_FINAL: Final Movement (bound to her, the foe's id in the seed, scale its height).
     // SONIC_ULT_DEAD: Dead Air (re-sent each second, -1 the break; scale its radius); SONIC_ULT_HUSHED a shot dying in it.
     // SONIC_ULT_ANTHEM: the Anthem's stave (bound; re-sent each second; scale its reach).
@@ -1220,7 +1194,46 @@ public enum Piece {
     // The door of Peter's shop (worldwalking/ShopDoor; WorldwalkingDoorArt): origin the middle of its sill, target a block the way in, scale
     // ShopDoor.WHOLE or LIGHT (round the one that is really there). KEY: drawn in the air by the shards of whoever turns it (seed their
     // id), as long as it takes. DOOR: standing, told again while it does (seed for how many ticks it has). SHUT: gone.
-    WW_SHOP_KEY(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_TURNED + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_WAITS + 20), WW_SHOP_DOOR(16), WW_SHOP_SHUT(24);
+    WW_SHOP_KEY(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_TURNED + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_WAITS + 20), WW_SHOP_DOOR(16), WW_SHOP_SHUT(24),
+    // Pyrokinesis remade (pyro/Embers and the moves; drawn by EmberArt). DARK: a foe gone dark, bound to it, told again every ten ticks:
+    // target (how long it has been, when it turns blue, when it is out), scale its height, seed how often it was stoked. STARVE: a flame
+    // leaving origin for the mouth of whoever breathes in (bound to them; scale the size of what it left). OUT: it went out by itself.
+    // DRAG: the air dragged in round a burst, scale how far. BACKDRAFT: the burst (scale its radius, blue added).
+    PYRO_DARK(13), PYRO_STARVE(12), PYRO_OUT(20), PYRO_DRAG(10), PYRO_BACKDRAFT(26),
+    // INHALE: the long breath in, origin the mouth, target its far end, scale 2 all the way round. PUFF: a breath out that lights nothing.
+    // PIN: a spear stuck in somebody (bound). SPARK: one spark flying origin to target. HOOP: a ring of fire rolling on its edge. LID: shut.
+    PYRO_INHALE(8), PYRO_PUFF(12), PYRO_PIN(24), PYRO_SPARK(8), PYRO_HOOP(3), PYRO_ROLL(3), PYRO_LID(18),
+    // WALL: a length of standing fire origin to target (seed how long). BLACK_SUN: hung at origin over target, scale its reach, seed its age.
+    // TRAIL: exhaust hanging in the air, dark (scale 1) or going up (2). SMOULDER: a dark torch. SMOKE: what a burst leaves, scale its size.
+    PYRO_WALL(110), PYRO_BLACK_SUN(9), PYRO_TRAIL(120), PYRO_SMOULDER(22), PYRO_SMOKE(90),
+    // RUNAWAY, PUFFED: the overcharge starting and what it costs. FLUE: a burst gone up a shaft. SEEN: a foe seen by its cracks through the
+    // smoke, private. PILLAR: Pillar of Flame, going out and coming back.
+    PYRO_RUNAWAY(30), PYRO_PUFFED(40), PYRO_FLUE(28), PYRO_SEEN(12), PYRO_PILLAR(44),
+    // Hydrokinesis remade (hydro/Waters and the moves; drawn by WaterArt; scale 32 or more is thin water, HydroGeometry.THIN). CRACK: a
+    // rope of it thrown origin to target. PAST: a strike that goes past a foe and curls round (scale 2 the other way). HAUL: it has hold
+    // of them (bound) and draws back to origin. ROUND: all the way round whoever it is bound to, scale how wide.
+    HYDRO_CRACK(12), HYDRO_PAST(12), HYDRO_HAUL(18), HYDRO_ROUND(12),
+    // RING_MARK, RING: where it will break down, and breaking (scale the radius). BREAK: a wave falling over (scale half its width). SLICK: a wet
+    // way. DASHED: it has gone through somebody (bound). CAUGHT: it closes round somebody. SHATTER: ice let go. ICED: a blow that froze.
+    HYDRO_RING_MARK(10), HYDRO_RING(16), HYDRO_BREAK(18), HYDRO_SLICK(120), HYDRO_DASHED(12), HYDRO_CAUGHT(16), HYDRO_SHATTER(16), HYDRO_ICED(12),
+    // TIDE: High Tide coming in over the ground (scale how far; seed 1 while it lasts). EBB: out again. STEAM: some of it boiled off.
+    HYDRO_TIDE(30), HYDRO_EBB(26), HYDRO_STEAM(24),
+    // ARM: one arm's slap. ALL_ARMS: eight at once. INK: black water, scale its reach. FETCH: two long arms out and back (bound to what they fetch).
+    HYDRO_ARM(10), HYDRO_ALL_ARMS(16), HYDRO_INK(14), HYDRO_FETCH(24),
+    // DROWN: up to the neck in it (bound, scale the height). PLUG: down a hole at origin and up at target. MEND: it runs up a friend and off.
+    HYDRO_DROWN(62), HYDRO_PLUG(18), HYDRO_MEND(20),
+    // KNOT, ROPE: tied to the puddle. LIVE: lightning along it. SELF: water left standing in somebody's shape (seed them). SPIRIT: it closes
+    // over them and lets them up. TOWED: the way it takes them. TINT: something in the water (seed the colour). SKIP: a skip across a pond.
+    HYDRO_KNOT(16), HYDRO_ROPE(12), HYDRO_LIVE(9), HYDRO_SELF(100), HYDRO_SPIRIT(40), HYDRO_TOWED(16), HYDRO_TINT(20), HYDRO_SKIP(10),
+    // Geokinesis remade (phasing/Pits and the moves; drawn by EarthArt; the block's id in the seed; its holes are drawn live by PitArt).
+    // BROKEN: Broken Ground, everything round them in slabs (scale how far, and half more while it lasts). QUAKE: one wave of the
+    // Earthquake going out (scale how far).
+    EARTH_BROKEN(30), EARTH_QUAKE(24),
+    // Cryokinesis remade (cryo/Stills and the moves; drawn by StillArt; the stills themselves are drawn live from StillPayload).
+    // CALM: dead calm, everything near them stopped (bound, scale its radius; seed 1 for the end). BREATH: off two fingers, origin to
+    // target (scale how wide). KNOCK: one crack running origin to target. GROW: ice growing where it's told (origin to target). SNOW:
+    // it comes down round target (scale its radius). FRONT: a front of it rolling origin to target.
+    CRYO_CALM(20), CRYO_BREATH(12), CRYO_KNOCK(12), CRYO_GROW(14), CRYO_SNOW(20), CRYO_FRONT(26);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

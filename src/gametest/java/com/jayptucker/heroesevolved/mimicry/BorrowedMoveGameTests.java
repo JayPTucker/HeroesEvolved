@@ -190,18 +190,17 @@ public final class BorrowedMoveGameTests {
         } finally { SpeedService.forget(p); MimicryService.forget(p); }
     }
 
-    /** An empath carrying Hydrokinesis fills Water beside open water, as its owner does (it stayed empty for good). */
+    /** An empath carrying Hydrokinesis has a body of water of their own, round their waist until they send it somewhere. */
     @GameTest(template = "rewind_empty", batch = "borrowed.water")
-    public static void aBorrowedReservoirFillsNearWater(GameTestHelper h) {
+    public static void aBorrowedTideIsRoundTheirWaist(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.HYDROKINESIS_ID);
-        h.setBlock(new BlockPos(4, 2, 3), net.minecraft.world.level.block.Blocks.WATER);
         try {
-            h.assertTrue(PowerResources.borrowed(p, PowerResources.Resource.WATER), "Their Water is a borrowed reservoir");
-            int before = com.jayptucker.heroesevolved.hydro.HydroService.water(p);
-            for (int i = 0; i < 60; i++) { p.tickCount++; com.jayptucker.heroesevolved.hydro.HydroService.borrowedTick(p); }
-            h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.water(p) > before, "Water beside them filled the borrowed reservoir");
+            h.assertTrue(PowerResources.borrowed(p, PowerResources.Resource.WATER), "Their water is a borrowed one");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.home(p), "It starts round their waist");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroMoves.press(p, com.jayptucker.heroesevolved.hydro.HydroMoves.Move.WAVE, com.jayptucker.heroesevolved.newpower.Press.SNEAK)
+                    && com.jayptucker.heroesevolved.hydro.Waters.away(p), "And a wall of it stands where they put it");
             h.succeed();
-        } finally { MimicryService.forget(p); }
+        } finally { com.jayptucker.heroesevolved.hydro.HydroService.forget(p); MimicryService.forget(p); }
     }
 
     @GameTest(template = "rewind_empty", batch = "borrowed.rewind", timeoutTicks = 80)
@@ -246,7 +245,7 @@ public final class BorrowedMoveGameTests {
             AbilityAction jets = tap(h, p, AbilitySlot.QUATERNARY);
             PyroFlightService.tick(p);
             h.assertTrue(PyroFlightService.isFlying(p), "A borrowed Backdraft flies on its jets (it was refused: the owner alone could take off)");
-            h.assertTrue(jets.deactivateOnPress(context(p)), "A second press of the Echo lands, as it does for a pyrokinetic");
+            h.assertTrue(jets.followUp(context(p)) && !PyroFlightService.isFlying(p), "A second press of the Echo lands, as it does for a pyrokinetic");
             h.succeed();
         } finally { PyroFlightService.forget(p); MimicryService.forget(p); }
     }

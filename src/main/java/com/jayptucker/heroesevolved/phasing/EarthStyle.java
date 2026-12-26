@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Tiger and Crane, Geokinesis's earthbending fist after Hung Gar. Every blow pulls rock up out of the ground into the hand:
  * the jabs are <b>Tiger Claws</b> (the rear one lands in a stone gauntlet), the finisher is <b>Twin Slab</b> (both palms
- * push a slab out of the ground into the foe), crouching is a <b>Horse Stomp</b> (a ring of spikes round you). An
+ * push a slab out of the ground into the foe, and the trench it came out of stays open while there is a plate to spare), crouching is a <b>Horse Stomp</b> (a ring of spikes round you). An
  * earthbender doesn't hop out of the way: a side dodge is an <b>Earth Slide</b> (the ground under your feet carries you,
  * braced, so a blow is only partly taken), and the back dodge (from level 2) sinks into the floor and surfaces a few
  * blocks away. A blow taken in an Earth Slide is <b>Neutral Jing</b>: a pillar answers the attacker at once, and the next
@@ -33,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class EarthStyle extends ComboStyle {
     public static final EarthStyle STYLE = new EarthStyle();
     public static final double CLAW_REACH = 4, SLAB_REACH = 5, STOMP_RADIUS = 3.5, ANSWER_REACH = 10;
+    /** How far ahead the slab is cut out of the ground. */
+    public static final double TRENCH = 1.8;
     /** How long an Earth Slide holds you braced, and how much of a blow taken in it still lands. */
     public static final int SLIDE_TICKS = 8;
     public static final float BRACED = .5F;
@@ -69,7 +71,7 @@ public final class EarthStyle extends ComboStyle {
             float damage = (.7F + .15F * level) * (gauntlet ? 1.4F : 1) * (loaded ? 1.5F : 1) * DensityService.rooted(p);
             StyleHits.hurt(p, target, damage);
             StyleHits.shove(target, p.getLookAngle().multiply(1, 0, 1).normalize().scale(gauntlet ? .55 : .2).add(0, .06, 0));
-            Stones.dust(world(p), rock, target.getBoundingBox().getCenter(), 6, .25);
+            GeoMoves.dust(world(p), rock, target.getBoundingBox().getCenter(), 6, .25);
         }
         EarthGeometry.show(world(p), Piece.EARTH_CLAW, fist, target == null ? fist.add(p.getLookAngle()) : target.getBoundingBox().getCenter(),
                 gauntlet ? 1.4F : 1, p, rock);
@@ -89,11 +91,18 @@ public final class EarthStyle extends ComboStyle {
             if (to.multiply(1, 0, 1).normalize().dot(fwd) < .5) continue;
             StyleHits.hurt(p, target, (.8F + .2F * level) * DensityService.rooted(p));
             StyleHits.shove(target, fwd.scale(1.1).add(0, .35, 0));
+            DensitySkills.drive(p, target);
             // The slab is drawn stopping against the nearest body it struck.
             stop = Math.min(stop, Math.max(.4, to.horizontalDistance() - 1.6 - target.getBbWidth() * .5 - .2));
         }
         EarthGeometry.show(world(p), Piece.EARTH_SLAB, at, at.add(fwd.scale(stop)), 1, null, rock);
-        Stones.dust(world(p), rock, at, 12, .6);
+        GeoMoves.dust(world(p), rock, at, 12, .6);
+        // What it was cut from: three across, one step ahead. The fist never costs them a hole they meant.
+        if (DensityService.footing(p) != null && Pits.count(p) < GeoGeometry.allowed(GeoMoves.level(p))) {
+            BlockPos mid = BlockPos.containing(p.position().add(fwd.scale(TRENCH)).add(0, -.5, 0));
+            Direction across = Direction.getNearest(fwd.x, 0, fwd.z).getClockWise();
+            Pits.open(p, java.util.List.of(mid, mid.relative(across), mid.relative(across.getOpposite())), 1, GeoGeometry.TEAR);
+        }
         pose(p, ArmPose.EARTH_SHOVE, 12);
         StyleHits.sound(p, SoundEvents.DEEPSLATE_PLACE, 1, .5F);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8F, .7F);
@@ -160,8 +169,7 @@ public final class EarthStyle extends ComboStyle {
         if (source.getEntity() instanceof LivingEntity attacker && attacker != p && attacker.distanceTo(p) <= ANSWER_REACH) {
             BlockPos ground = EarthGeometry.ground(attacker.level(), attacker.position().add(0, .5, 0));
             if (ground != null && EarthGeometry.earth(attacker.level().getBlockState(ground), false))
-                Earthworks.pillarAt(p, ground.above(), Direction.UP, 2, attacker.level().getBlockState(ground),
-                        (.5F + DensityService.tier(p) * .2F) * DensityService.rooted(p));
+                Columns.rise(p, ground, 2, .5 + DensityService.tier(p) * .2);
         }
         pose(p, ArmPose.EARTH_RAISE, 8);
         say(p, "density.heroesevolved.neutral_jing");

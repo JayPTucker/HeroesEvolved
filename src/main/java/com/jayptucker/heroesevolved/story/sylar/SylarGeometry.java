@@ -51,7 +51,7 @@ public final class SylarGeometry {
             ModAbilities.CRYOKINESIS_ID,           // 2
             null,                                  // 3: kept for you
             ModAbilities.PYROKINESIS_ID,           // 4
-            ModAbilities.QUAKE_ID,                 // 5
+            ModAbilities.PHASING_ID,               // 5
             ModAbilities.RADIATION_ID,             // 6: Ted Sprague's, if he saw the light at 6:14
             null,                                  // 7: kept for you
             ModAbilities.SONIC_RESONANCE_ID,       // 8

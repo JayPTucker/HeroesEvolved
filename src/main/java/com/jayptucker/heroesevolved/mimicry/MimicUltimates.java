@@ -41,7 +41,7 @@ public final class MimicUltimates {
             case "cryokinesis" -> com.jayptucker.heroesevolved.cryo.CryoService.chill(t, 60, p);
             case "electrokinesis" -> com.jayptucker.heroesevolved.weapons.Jamming.jam(t, 60, p);
             case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.HydroService.soak(t, 120);
-            case "quake", "telekinesis", "phasing" -> StyleOps.push(t, new Vec3(0, .6, 0));
+            case "telekinesis", "phasing" -> StyleOps.push(t, new Vec3(0, .6, 0));
             case "sonic_resonance" -> StyleOps.effect(t, MobEffects.WEAKNESS, 80, 0);
             case "telepathy" -> StyleOps.effect(t, MobEffects.CONFUSION, 80, 0);
             case "time_manipulation", "superspeed" -> StyleOps.effect(t, MobEffects.MOVEMENT_SLOWDOWN, 80, 1);
@@ -58,7 +58,7 @@ public final class MimicUltimates {
             case "hydrokinesis" -> MobEffects.DOLPHINS_GRACE;
             case "regeneration" -> MobEffects.REGENERATION;
             case "electrokinesis", "time_manipulation" -> MobEffects.DIG_SPEED;
-            case "quake", "power_amplification", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
+            case "phasing", "power_amplification", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
             case "telepathy", "vibe", "sunborn" -> MobEffects.NIGHT_VISION;
             case "matter_assembly", "invisibility" -> MobEffects.ABSORPTION;
             // The new world's: what they lift, they weigh.

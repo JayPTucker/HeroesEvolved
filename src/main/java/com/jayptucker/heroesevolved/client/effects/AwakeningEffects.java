@@ -17,23 +17,6 @@ final class AwakeningEffects {
     static boolean play(ClientLevel level, Kind kind, Vec3 feet, float size, boolean detail, int density) {
         Vec3 chest = feet.add(0, 1, 0);
         switch (kind) {
-            case QUAKE_AWAKEN_CHARGE -> {
-                float radius = 0.8F + size * 2;
-                ring(level, feet.add(0, 0.08, 0), UP, radius, 0.35F, 12, 0, CYAN, 0.65F);
-                orbit(level, chest.add(-0.5, 0, 0), new Vec3(1, 0.2, 0), 0.25F + size * 0.25F, 10, WHITE, 0.35F, Vec3.ZERO);
-                orbit(level, chest.add(0.5, 0, 0), new Vec3(1, -0.2, 0), 0.25F + size * 0.25F, 10, CYAN, -0.35F, Vec3.ZERO);
-                if (detail) inward(level, chest, radius, CYAN, density / 2);
-            }
-            case QUAKE_AWAKEN_RELEASE -> {
-                for (int i = 0; i < (detail ? 3 : 1); i++) {
-                    ring(level, feet.add(0, 0.12 + i * 0.18, 0), UP, 0.4F, size,
-                            40, i * 3, i == 1 ? WHITE : CYAN, 0.85F - i * 0.18F);
-                }
-                ring(level, chest, new Vec3(1, 0, 0), 0.5F, size * 0.65F, 24, 0, WHITE, 0.35F);
-                ring(level, chest, new Vec3(0, 0, 1), 0.5F, size * 0.65F, 24, 0, CYAN, 0.35F);
-                spokes(level, feet.add(0, 0.3, 0), size, detail ? 24 : 10, CYAN, 34);
-                if (detail) burst(level, chest, UP, WHITE, density * 2, 0.3F);
-            }
             case FLIGHT_AWAKEN_CHARGE -> {
                 ring(level, feet.add(0, 0.05, 0), UP, 1.2F + size, 0.4F, 12, 0, WIND_CORE, 0.55F);
                 helix(level, feet, 0.8F + size * 0.6F, 2.5F + size * 2, VAPOR, detail ? 18 : 6, 14);

@@ -199,8 +199,8 @@ larger, in the middle (a broken one blinks while it can still come back).
 
 | Phase | Lock | What it looks like | Power answers | The slow answer | What answering it pays |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **The Seal** (shield) | Four knots at the altars, a chain from each to its body. While any stands it takes a share of every blow (all four: a quarter) and can't be brought below 70% | Break a knot with your blows (fire, quakes, sound, lightning, water, force, radiation, shapeshifting, density); sever, switch off, stop or overload one with an aimed use (telepathy, regeneration, mimicry, vibe, amplification, space-time) | Hit a knot with a sword or arrows (half) | Its chain snaps back and takes the plates it held with it. Break all four and it crashes out of the sky and lies stunned, and takes full damage for the rest of the phase. A broken knot re-forms in 30 s while a tower crystal stands |
-| 1 | **Starfall** (projectiles) | It rears in the air and shakes burning pieces of itself loose onto each fighter | Send them back (Wind Arms, Bullet Catch, slowed or stopped time, a force field, a quake's push, sound); wall them (ice, Foldwall, a flier's wing-shield, density) | Punch one back, or step off the mark | A returned shard hits the Dragon for 4% of its health past the Seal, and shatters any knot it hits |
+| 1 | **The Seal** (shield) | Four knots at the altars, a chain from each to its body. While any stands it takes a share of every blow (all four: a quarter) and can't be brought below 70% | Break a knot with your blows (fire, rock, sound, lightning, water, force, radiation, shapeshifting, density); sever, switch off, stop or overload one with an aimed use (telepathy, regeneration, mimicry, vibe, amplification, space-time) | Hit a knot with a sword or arrows (half) | Its chain snaps back and takes the plates it held with it. Break all four and it crashes out of the sky and lies stunned, and takes full damage for the rest of the phase. A broken knot re-forms in 30 s while a tower crystal stands |
+| 1 | **Starfall** (projectiles) | It rears in the air and shakes burning pieces of itself loose onto each fighter | Send them back (Wind Arms, Bullet Catch, slowed or stopped time, a force field, sound); wall them (ice, Foldwall, a flier's wing-shield, density) | Punch one back, or step off the mark | A returned shard hits the Dragon for 4% of its health past the Seal, and shatters any knot it hits |
 | 1, 2 | **Out of reach** | It hunts in the air, where it takes half of a power's blows and a quarter of a blade's | Reach it (flight, flame jets, Skywalk, a speedster up an updraft, a winged shape, a hop, a fold); hit it there (lightning, sound, water, radiation's beam); bring it down (telekinesis, density, frost on its wings, a force-field net, a mind's pull, slowed time) | Ride an updraft; wait for it to land | A reach or hit-there key's blows count in full or more in the air. Two strong or three good bring-downs drag it out of the sky: it lands hard where it is and fights on foot |
 | 2, 3 | **The feeding knot** (room weapon) | Before Severing Breath, a Riftdive pair, Undertow, a Rift Leap or The Unmaking, it drinks from the nearest knot: a rope of light to its chest while the move winds up | Break the knot (blows), or sever, switch off, stop or overload it with an aimed use | Hit the knot with a blade (half) | **Backfire**: the move is gone, it crashes stunned (spat back up out of the ground if it was under it), and takes a tenth of its health past the caps |
 | 2 | **Riftbrand** (curse) | Its breath and Scorch brand whoever they touch: a violet mark over you and a thread to its chest | Lift it (water, regeneration, rewound time, a mind, amplification) | Milk; or break its sight for three seconds | While branded and seen, the Seal drinks half a heart a second from you and mends itself (while a tower crystal stands) |
@@ -270,7 +270,7 @@ like what they are, small Dragons with no plates. They never touch you. Each cir
 They fly at a pace you can follow: they circle slower than you sprint (about 4.5 blocks a second), and never pass 9 on
 the way back up to it.
 
-- **Send a glob back** as you would a Starfall shard (a punch, Wind Arms, Bullet Catch, a quake's push, a force field):
+- **Send a glob back** as you would a Starfall shard (a punch, Wind Arms, Bullet Catch, a force field):
   it flies at the Dragon and hits it like a returned shard.
 - **Kill it before it flies home.** A Riftwing that lives 20 seconds flies back into the Dragon's jaw, a thread of light
   joining them as it goes, and mends 2% of the Dragon's health (never past the top of its phase). It is slow enough to
@@ -458,7 +458,7 @@ The light over his body is the Dragon's hide, and it is his guard. **Break it an
 taking half as much again. That is when he is really hurt.
 
 - Your blows wear it, most of all in the breath after a string ends. Plain steel wears it slowly, a power properly, and a
-  power that opens things (fire, quakes, sound, water, force and the rest) faster still. An aimed power wears it too.
+  power that opens things (fire, rock, sound, water, force and the rest) faster still. An aimed power wears it too.
 - Turning a blow with a raised shield, or slipping one as it lands, wears it as well. A heavy blow knocks a shield aside.
 - It mends if you leave him alone, and each time it breaks he learns, and the next one takes a little more.
 - **From the second phase he takes it back, once.** *"No. That didn't happen."* He runs his own last three seconds
@@ -731,7 +731,7 @@ light marks what yours can answer. In plain words:
 
 | What you bring | Against the Dragon | Against Sylar |
 | --- | --- | --- |
-| Something that hits hard (fire, quakes, lightning, water, radiation, sound, force) | Knots, then its open heart | His guard, then the light in his chest |
+| Something that hits hard (fire, rock, lightning, water, radiation, sound, force) | Knots, then its open heart | His guard, then the light in his chest |
 | Something that moves you (flight, speed, a jet, a fold) | Reach it in the air; slip The Unmaking | Slip his last blows, All the Endings and his grip; cut him out of the air |
 | Something that moves other things (telekinesis, Wind Arms, a force field, metal) | Send Starfall back; drag it out of the sky | Send his stones, his rocks and your own bullets back; drag him down |
 | Something that walls or holds (ice, stone, plants, a construct) | Wall off Starfall and Wing Gale; hold the brood | Take a blow on it; get cover between you and All the Endings |

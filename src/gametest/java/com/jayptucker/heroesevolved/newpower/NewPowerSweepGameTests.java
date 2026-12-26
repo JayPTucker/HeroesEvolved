@@ -54,14 +54,18 @@ public final class NewPowerSweepGameTests {
      * The old world's that were made again on the same kit ({@link Remade}): the same sweeps, a smaller tree. Rewrite the Moment is left
      * out: pressed here it would take every other test back with it ({@code time/SecondsGameTests} has its six).
      */
-    private static final Map<ResourceLocation, List<String>> REMADE = Map.of(
-            ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"),
-            ModAbilities.VIBE_ID, List.of("vibe_blast", "vibe_breach", "vibe_read", "vibe_breach_guard", "vibe_frequency_lock"),
-            ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_second_self"));
+    private static final Map<ResourceLocation, List<String>> REMADE = Map.ofEntries(
+            Map.entry(ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike")),
+            Map.entry(ModAbilities.PYROKINESIS_ID, List.of("pyro_flare", "pyro_flame_palm", "pyro_ring_of_fire", "pyro_backdraft", "pyro_inferno")),
+            Map.entry(ModAbilities.HYDROKINESIS_ID, List.of("hydro_water_whip", "hydro_wave_rider", "hydro_crashing_wave", "hydro_octopus_form", "hydro_maelstrom")),
+            Map.entry(ModAbilities.PHASING_ID, List.of("phasing_shift", "phasing_reach", "phasing_sink", "phasing_embed", "phasing_hollow")),
+            Map.entry(ModAbilities.CRYOKINESIS_ID, List.of("cryo_frost_bolt", "cryo_flash_freeze", "cryo_ice_wall", "cryo_glacial_spikes", "cryo_blizzard")),
+            Map.entry(ModAbilities.VIBE_ID, List.of("vibe_blast", "vibe_breach", "vibe_read", "vibe_breach_guard", "vibe_frequency_lock")),
+            Map.entry(ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_second_self")));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.ofEntries(Map.entry(NewPowers.AURORA, 37), Map.entry(NewPowers.SUNBORN, 37), Map.entry(NewPowers.WORLDWALKING, 33), Map.entry(NewPowers.REDSHIFT, 34),
             Map.entry(NewPowers.HEAVYWEIGHT, 34), Map.entry(NewPowers.SHADE, 32), Map.entry(NewPowers.OVERGROWTH, 36), Map.entry(NewPowers.ENTROPY, 32),
-            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.VIBE_ID, 26), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
+            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.PYROKINESIS_ID, 28), Map.entry(ModAbilities.HYDROKINESIS_ID, 29), Map.entry(ModAbilities.PHASING_ID, 30), Map.entry(ModAbilities.CRYOKINESIS_ID, 30), Map.entry(ModAbilities.VIBE_ID, 26), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
 
     private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
 
@@ -109,6 +113,14 @@ public final class NewPowerSweepGameTests {
         // A Rewrite wants a past to take back, and a trade with a thing wants the thing.
         if (power.equals(ModAbilities.TIME_MANIPULATION_ID)) hero.check(() -> com.jayptucker.heroesevolved.time.TimeFixtures.stage(hero, move, how));
         if (move.equals("electro_storm_surge")) hero.check(() -> com.jayptucker.heroesevolved.electro.Circuit.link(hero.p, foe, 1, false));
+        // A snatching hand wants a fire to take, and a lid wants a ring to go on.
+        if (power.equals(ModAbilities.PYROKINESIS_ID)) hero.check(() -> com.jayptucker.heroesevolved.pyro.PyroFixtures.stage(hero, foe, move, how));
+        // A tide has to be out before it is called.
+        if (power.equals(ModAbilities.HYDROKINESIS_ID)) hero.check(() -> com.jayptucker.heroesevolved.hydro.HydroFixtures.stage(hero, foe, move, how));
+        // Everything of Geokinesis wants ground to lift.
+        if (power.equals(ModAbilities.PHASING_ID)) hero.check(() -> com.jayptucker.heroesevolved.phasing.GeoFixtures.stage(hero, foe, move, how));
+        // Something in the ice to let go of, and a wall to ride.
+        if (power.equals(ModAbilities.CRYOKINESIS_ID)) hero.check(() -> com.jayptucker.heroesevolved.cryo.CryoFixtures.stage(hero, foe, move, how));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
             // Redshift: they have run here, past the foe, and their light is still behind them.
@@ -162,9 +174,11 @@ public final class NewPowerSweepGameTests {
         hero.release("overgrowth_tendril");
     }
 
-    private static Wolf wolf(NewHero hero) {
+    private static Wolf wolf(NewHero hero) { return friend(hero, -2.5, 3); }
+    /** A tame wolf of theirs, {@code x} to the side and {@code z} ahead: a friend a move can find. */
+    public static Wolf friend(NewHero hero, double x, double z) {
         Wolf wolf = EntityType.WOLF.create(hero.h.getLevel());
-        wolf.moveTo(hero.p.getX() - 2.5, hero.p.getY(), hero.p.getZ() + 3, 0, 0);
+        wolf.moveTo(hero.p.getX() + x, hero.p.getY(), hero.p.getZ() + z, 0, 0);
         wolf.setTame(true, false);
         wolf.setOwnerUUID(hero.p.getUUID());
         wolf.setNoAi(true);
@@ -215,10 +229,16 @@ public final class NewPowerSweepGameTests {
                     com.jayptucker.heroesevolved.grid.TestMachines.consumer(h.getBlockEntity(cell), 10_000, 0);
                     foe.setPos(hero.p.position().add(3, 0, 5)); hero.look(h.absolutePos(cell).getCenter());
                 }
+                case "hydro_change_places" -> com.jayptucker.heroesevolved.hydro.HydroFixtures.lay(hero.p, hero.p.position().add(-2, 0, 5));
+                case "phasing_foxhole" -> { com.jayptucker.heroesevolved.phasing.GeoFixtures.stage(hero, foe, node, Press.TAP); wolf(hero).setOnGround(true); hero.look(hero.p.position().add(-2.5, .6, 3)); }
+                // One star is no constellation.
+                case "cryokinesis_brittle_constellation" -> { hero.foe(2, 5, true); hero.look(Casts.centre(foe)); }
+                case "pyrokinesis_flashover" -> foe.setRemainingFireTicks(200);
                 // One string takes two.
                 case "vibe_same_wavelength" -> { hero.foe(2, 5, true); hero.look(Casts.centre(foe)); }
                 default -> { if (power.equals(NewPowers.MIRAGE)) com.jayptucker.heroesevolved.mirage.MirageFixtures.active(hero, foe, node); else hero.look(Casts.centre(foe)); }
             }
+            if (power.equals(ModAbilities.PHASING_ID) && !node.equals("phasing_foxhole")) com.jayptucker.heroesevolved.phasing.GeoFixtures.stage(hero, foe, node, Press.TAP);
             if (node.equals("overgrowth_knot")) return;
             AbilityUseResult result = hero.press(node);
             h.assertTrue(result == AbilityUseResult.SUCCESS, node + " casts: " + result);
@@ -249,7 +269,7 @@ public final class NewPowerSweepGameTests {
     public static void aTreeOpensByItsOwnRules(GameTestHelper h) {
         for (ResourceLocation power : MOVES.keySet()) {
             String path = power.getPath();
-            h.assertTrue(PowerLevels.top(path) == 30 && PowerLevels.top("quake") == 20, "A power of the new world climbs to 30, an old one to 20");
+            h.assertTrue(PowerLevels.top(path) == 30 && PowerLevels.top("phasing") == 20, "A power of the new world climbs to 30, an old one to 20");
             NewHero hero = new NewHero(h, power, 30);
             hero.check(() -> {
                 var p = hero.p;
@@ -316,7 +336,7 @@ public final class NewPowerSweepGameTests {
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
                 || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")
-                || pose.name().startsWith("OG_") || pose.name().startsWith("DUP_") || pose.name().startsWith("ELECTRO_") || pose.name().startsWith("TIME_")) {
+                || pose.name().startsWith("OG_") || pose.name().startsWith("DUP_") || pose.name().startsWith("ELECTRO_") || pose.name().startsWith("PYRO_") || pose.name().startsWith("WATER_") || pose.name().startsWith("TIME_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

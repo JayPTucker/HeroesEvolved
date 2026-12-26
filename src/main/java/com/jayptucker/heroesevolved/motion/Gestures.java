@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.motion;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
-import com.jayptucker.heroesevolved.quake.QuakeMotion;
+import com.jayptucker.heroesevolved.phasing.QuakeMotion;
 import com.jayptucker.heroesevolved.regeneration.RegenMotion;
 import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
@@ -27,11 +27,10 @@ public final class Gestures {
             ArmPose.KINETIC_GATHER, ArmPose.KINETIC_HOLD, ArmPose.FIRE_FORGE, ArmPose.FIRE_BREATH, ArmPose.FIRE_SUN,
             ArmPose.CRYO_WEAVE, ArmPose.CRYO_WHITEOUT, ArmPose.CRYO_SURF, ArmPose.CRYO_LANCE, ArmPose.CRYO_LOOM,
             ArmPose.CRYO_SHELTER, ArmPose.SONIC_SCREAM, ArmPose.SONIC_GATHER, ArmPose.SONIC_DIVE, ArmPose.SONIC_HUM,
-            ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BEAM, ArmPose.QUAKE_FLY, ArmPose.QUAKE_RUMBLE, ArmPose.QUAKE_TUNE,
-            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.MIMIC_AWAKEN, ArmPose.VIBE_AWAKEN, ArmPose.TELE_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
+            ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BRACE, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.MIMIC_AWAKEN, ArmPose.VIBE_AWAKEN, ArmPose.TELE_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
             ArmPose.VIBE_CHANNEL, ArmPose.VIBE_STREAM, ArmPose.VIBE_LISTEN, ArmPose.VIBE_SCOOP, ArmPose.VIBE_DIVE, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
             ArmPose.DENSITY_BRACE, ArmPose.EARTH_AWAKEN, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
-            ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_AWAKEN, ArmPose.RAD_AWAKEN, ArmPose.WATER_PUSH,
+            ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_AWAKEN, ArmPose.RAD_AWAKEN, ArmPose.WATER_PUSH, ArmPose.WATER_LEGS, ArmPose.WATER_TIDE, ArmPose.WATER_LOW,
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
             ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT,
@@ -84,10 +83,7 @@ public final class Gestures {
         return switch (pose) {
             case CRYO_COAT, FIRE_COAT, ELECTRO_COAT, EARTH_COAT, CRYO_MAIL, EARTH_MAIL ->
                     com.jayptucker.heroesevolved.conjure.ConjureMotion.body(pose, age);
-            case QUAKE_PALM, QUAKE_PALM_OFF, QUAKE_TUNE, QUAKE_CLENCH, QUAKE_PUNCH_DOWN, QUAKE_PLUNGE, QUAKE_UPHEAVAL,
-                    QUAKE_BEAM, QUAKE_FLY, QUAKE_RUMBLE, QUAKE_AFTERSHOCK, QUAKE_FEEL, QUAKE_FRACTURED, QUAKE_UPPERCUT,
-                    QUAKE_TRACE, QUAKE_SHELL, QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT,
-                    QUAKE_RECOIL, QUAKE_AWAKEN -> QuakeMotion.body(pose, age);
+            case QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT -> QuakeMotion.body(pose, age);
             case SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE,
                     SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH,
                     SONIC_CONDUCT, SONIC_SING, SONIC_AWAKEN -> SonicMotion.body(pose, age);
@@ -102,9 +98,9 @@ public final class Gestures {
                     KINETIC_FLING, KINETIC_SLAM, KINETIC_RELEASE, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_PLUCK,
                     KINETIC_BECKON, KINETIC_LIFT, KINETIC_BACKSTEP, KINETIC_SIDESTEP, KINETIC_JUGGLE,
                     KINETIC_AWAKEN -> KineticMotion.body(pose, age);
-            case CRYO_JAB, CRYO_CROSS, CRYO_UPPERCUT, CRYO_GROUND, CRYO_SPIN, CRYO_SURF, CRYO_LANCE, CRYO_SCULPT, CRYO_LOOM,
-                    CRYO_WEAVE, CRYO_WHITEOUT, CRYO_PRISON, CRYO_SNAP, CRYO_SHATTER, CRYO_GUARD, CRYO_SHELTER, CRYO_STARS,
-                    CRYO_AWAKEN -> CryoMotion.body(pose, age);
+            case CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_SPIN, CRYO_SURF, CRYO_LANCE, CRYO_SCULPT, CRYO_LOOM, CRYO_WEAVE,
+                    CRYO_WHITEOUT, CRYO_PRISON, CRYO_SNAP, CRYO_SHATTER, CRYO_GUARD, CRYO_SHELTER, CRYO_STARS, CRYO_AWAKEN,
+                    CRYO_BREATH, CRYO_CRACK, CRYO_TURN, CRYO_TOEPICK -> CryoMotion.body(pose, age);
             case ELECTRO_JAB, ELECTRO_CROSS, ELECTRO_CLAP, ELECTRO_SLAM, ELECTRO_STEP, ELECTRO_FLASH, ELECTRO_POINT,
                     ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_LANCE, ELECTRO_CALL, ELECTRO_CUP, ELECTRO_GROUND,
                     ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_RIDE, ELECTRO_OVERCHARGE, ELECTRO_HAUL,
@@ -131,12 +127,13 @@ public final class Gestures {
                     TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
-                    EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,
+                    EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,
                     DENSITY_PRESS, DENSITY_CLOSE,
                     DENSITY_GRASP -> com.jayptucker.heroesevolved.phasing.GeoMotion.body(pose, age);
-            case WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
+            case WATER_WHIP, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
                     WATER_LASH, WATER_BACKHAND, WATER_DAGGERS, WATER_WHEEL, WATER_FLOW, WATER_VAULT,
                     WATER_PUSH, WATER_RAISE, WATER_HEAL,
+                    WATER_SEND, WATER_GATHER, WATER_CATCH, WATER_LIFT, WATER_LAY, WATER_FLUNG, WATER_TOWED, WATER_LEGS, WATER_TIDE, WATER_LOW,
                     WATER_AWAKEN -> com.jayptucker.heroesevolved.hydro.HydroMotion.body(pose, age);
             case RAD_CUP, RAD_PALMS, RAD_FLARE, RAD_GRIP, RAD_RAISE, RAD_POINT, RAD_LAUNCH, RAD_DIVE,
                     RAD_AWAKEN -> com.jayptucker.heroesevolved.radiation.RadMotion.body(pose, age);
@@ -144,6 +141,7 @@ public final class Gestures {
                     AMP_AWAKEN -> com.jayptucker.heroesevolved.amplify.AmpMotion.body(pose, age);
             case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FIRE_PALM, FIRE_LASH, FIRE_FORGE,
                     FIRE_RELEASE, FIRE_BREATH, FIRE_SHEPHERD, FIRE_CAUTERIZE, FIRE_SUN, FIRE_SWEEP, FIRE_DIVE, FIRE_RISE,
+                    PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED,
                     FIRE_AWAKEN -> com.jayptucker.heroesevolved.pyro.PyroMotion.body(pose, age);
             case SHIFT_STUDY, SHIFT_SWEEP, SHIFT_LUNGE, SHIFT_TOUCH, SHIFT_SHED, SHIFT_REFLECT, SHIFT_GUARD, SHIFT_SLAM,
                     SHIFT_NIGHTMARE, SHIFT_AWAKEN -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);

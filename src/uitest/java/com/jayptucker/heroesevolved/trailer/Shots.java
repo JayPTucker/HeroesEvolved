@@ -6,7 +6,7 @@ import com.jayptucker.heroesevolved.assembly.Matter;
 import com.jayptucker.heroesevolved.flight.Microburst;
 import com.jayptucker.heroesevolved.hydro.Leviathan;
 import com.jayptucker.heroesevolved.phasing.MountainArmor;
-import com.jayptucker.heroesevolved.quake.Epicenter;
+import com.jayptucker.heroesevolved.phasing.Epicenter;
 import com.jayptucker.heroesevolved.radiation.FissionStar;
 import com.jayptucker.heroesevolved.sonic.StandingWave;
 import com.jayptucker.heroesevolved.speed.LightningRound;
@@ -66,8 +66,8 @@ final class Shots {
                     Stage.puppet(p, EntityType.PILLAGER, 3, 10);
                 }, p -> LightningRound.activate(p, 5), v(7, 4, -1), v(0, .5, 5), 9, 2, 22, .3, -1, null)
                         .frame(1.2, 1.0, 60, 54, 18),
-                // 13. Quake: Epicenter, foes in the ring; the faults warn, the plates heave, the ground drops back.
-                new SignatureShot("13-epicenter", ModAbilities.QUAKE_ID, "quake_epicenter", SUNSET, 58, p -> {
+                // 13. Geokinesis: Epicenter, foes in the ring; the faults warn, the plates heave, the ground drops back.
+                new SignatureShot("13-epicenter", ModAbilities.PHASING_ID, "phasing_epicenter", SUNSET, 58, p -> {
                     Stage.place(p, 0, 0);
                     Stage.puppet(p, EntityType.PILLAGER, 5, 2);
                     Stage.puppet(p, EntityType.VINDICATOR, -4, 4);

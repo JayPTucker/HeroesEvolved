@@ -21,9 +21,9 @@ give more. Put any ability on any of eight keys, or cast anything from the **abi
 Abilities rank up with use. Purchases and loadouts persist across death and relogging. See
 [Power Levels, keys and the ability wheel](docs/progression.md).
 
-All eighteen powers have trees: Quake, Flight, Cryokinesis, Electrokinesis,
+The powers have trees: Flight, Cryokinesis, Electrokinesis,
 Telekinesis, Telepathy, Regeneration, Time Manipulation, Radiation, Sonic
-Resonance, Superspeed, Pyrokinesis, Invisibility, Geokinesis (Phasing) and
+Resonance, Superspeed, Pyrokinesis, Invisibility, Geokinesis and
 Empathic Mimicry, Matter Assembly and [Vibe](docs/vibe.md). The new world of 2.0 brings powers of its own, which climb
 to Level 30: [Aurora](docs/aurora.md) (magnetism) and [Sunborn](docs/sunborn.md) (sunlight) are the first two. Sonic Resonance's cries are original synthesized sound design, including a
 positional sustained scream that stops when you release its key.
@@ -60,13 +60,9 @@ buffets and breaks the sound barrier. Blitz chains from enemy to enemy, Snatch t
 blink, Cyclone runs rings, and Lightspeed streaks through everything on the line. At 80 Momentum you
 vibrate through walls.
 
-See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: an Earth Stamp that fills your Root, rocks torn up
-and punched (held, a boulder), stone shackles, pillars and walls to stand on and shove, and a disc of
-ground lifted with everyone on it and slammed back down.
-
-See [Quake](docs/quake.md) for Daisy Johnson: Strain makes every quake hit harder until the bones in
-her arms crack. Resonate shakes one enemy apart from the inside, Fault Line tears a crack across the
-ground under every enemy on it, and crouching still lets her feel heartbeats through the walls.
+See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: every stone you lift leaves a hole its own shape, and
+a stamp shuts it on whoever fell in. Hold for a boulder, walls and pillars to stand on, a disc of ground lifted with
+everyone on it, and, since Quake was folded into it, faults that tear the floor open.
 
 See [Carrying](docs/carrying.md): sneak + use to pick up anything about your size. People are carried
 in your arms, a bridal carry.
@@ -80,10 +76,8 @@ and bursts on them, a Wall of Sound turns shots back, and Crescendo builds into 
 
 See [Flight](docs/flight.md) for the rebuilt aerial kit and all eighteen purchasable skills: Momentum, Skyburst, Meteor Drop, Skyhook, Tempest, plus the Sky Guard, Jetstream and Stormbreaker builds.
 
-See [Cryokinesis](docs/cryokinesis.md) for held Rime Stream, solid sculpted walls and ramps,
-Glacier Ride, breakable Crystal Prisons and Whiteout, with Sculptor, Glacier and Winterbinder progression.
-All six active sub-abilities now have physical projectiles, finite guards, travelling fronts, guided
-paths, pressure-bearing rescue shells or staged crystal networks.
+See [Cryokinesis](docs/cryokinesis.md): what you freeze stops halfway through what it was doing, and finishes when the ice breaks,
+the way you turned it. Breath, walls, roads and snow to catch things in, and Sculptor, Glacier and Winterbinder branches.
 
 See [Regeneration](docs/regeneration.md) for Claire Bennet's reworked kit: she can't be killed (she goes down and gets back up), limbs grow back from the bone out, and Regrowth, Blood Bond and Second Life.
 

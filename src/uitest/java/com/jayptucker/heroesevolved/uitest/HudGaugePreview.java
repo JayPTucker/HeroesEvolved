@@ -163,9 +163,6 @@ public final class HudGaugePreview {
             }
             case 195 -> power(mc, ModAbilities.SONIC_RESONANCE_ID);
             case 210 -> { call(com.jayptucker.heroesevolved.network.ClientResonance.class, "set", new Class<?>[] {int.class}, 65); capture = "07-sonic.png"; }
-            case 220 -> power(mc, ModAbilities.QUAKE_ID);
-            case 235 -> { call(com.jayptucker.heroesevolved.network.ClientStrain.class, "set", new Class<?>[] {int.class, boolean.class}, 58, false); capture = "08-quake.png"; }
-            case 238 -> { call(com.jayptucker.heroesevolved.network.ClientStrain.class, "set", new Class<?>[] {int.class, boolean.class}, 30, true); capture = "08-quake-fractured.png"; }
             case 250 -> power(mc, ModAbilities.PHASING_ID);
             case 265 -> { call(com.jayptucker.heroesevolved.network.ClientDensity.class, "set", new Class<?>[] {int.class, int.class}, -50, 40); capture = "09-density-ghost.png"; }
             case 268 -> { call(com.jayptucker.heroesevolved.network.ClientDensity.class, "set", new Class<?>[] {int.class, int.class}, 100, -1); capture = "09-density-dense.png"; }

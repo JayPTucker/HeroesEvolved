@@ -137,7 +137,7 @@ or one they made with a music service they subscribe to) is fine.
 - **Parts say what the music does from that item on:** `"part": "powers"` names an arranger in `compose.py`
   (prologue, light, years, bunker, odessa, awaken, powers, noticed, hunt, collects, finale, title, stinger).
   `"part": "finale@resume"` starts it at the shot's `resume` marker instead of its first frame.
-- **Sound effects:** `"sfx": [{"at": "impact", "shift": 3, "sound": "power/quake/heavy_1", "gain": 0.8}]` lays one
+- **Sound effects:** `"sfx": [{"at": "impact", "shift": 3, "sound": "power/phasing/heavy_1", "gain": 0.8}]` lays one
   of the mod's own sounds (a path under `assets/heroesevolved/sounds/`, no `.ogg`) at a marker or a frame number of
   the shot (or seconds into a card). Every power shot carries its `heavy_1` on its impact; the music ducks under them.
 - **Compose without rendering:** add `--score-only` after the edit file. It writes `build/trailer/work/score.wav` in

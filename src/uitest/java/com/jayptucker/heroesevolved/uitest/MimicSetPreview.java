@@ -131,9 +131,9 @@ public final class MimicSetPreview {
                 world.setChunkForced(1500 >> 4, 0, true);
                 p.teleportTo(world, 1500.5, -60, .5, 0, 10);
                 p.removeAllEffects();
-                // Quake was carried to Set Level 8, then let go: from Level 15 the wheel can recall it.
-                MimicryService.remember(p, ModAbilities.QUAKE_ID, 5);
-                MimicSets.setLevel(p, ModAbilities.QUAKE_ID, 8);
+                // Geokinesis was carried to Set Level 8, then let go: from Level 15 the wheel can recall it.
+                MimicryService.remember(p, ModAbilities.PHASING_ID, 5);
+                MimicSets.setLevel(p, ModAbilities.PHASING_ID, 8);
                 MimicryService.forgetSlot(p, 0);
                 MimicryService.remember(p, ModAbilities.CRYOKINESIS_ID, 5);
                 MimicSets.setLevel(p, ModAbilities.CRYOKINESIS_ID, 6);
@@ -161,7 +161,7 @@ public final class MimicSetPreview {
             case 290 -> pending = "s4-set-level15.png";
             case 294 -> { if (mc.screen instanceof PowersScreen s) s.page(com.jayptucker.heroesevolved.gui.screen.HeroScreen.Tab.LOADOUT); }
             case 302 -> pending = "s5-loadout-level15.png";
-            // The wheel at Level 15: a gifted villager 14 blocks off to pick, and the let-go Quake to recall.
+            // The wheel at Level 15: a gifted villager 14 blocks off to pick, and the let-go Geokinesis to recall.
             case 306 -> {
                 mc.setScreen(null);
                 onServer(mc, p -> { villager(p, 1500, 14, ModAbilities.FLIGHT_ID); });

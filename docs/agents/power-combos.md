@@ -23,8 +23,8 @@ On 2026-12-10 the user picked 21 more and asked for the Cryo, Space-Time, Electr
 first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Snowslide (Vibe + Cryo), Elsewhen (Vibe +
 Space-Time), Stormgate (Vibe + Electro). Second: Glass Choir (Cryo + Sonic), Railgun (Matter + Electro), Synapse
 (Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed). Third: Firewhirl (Speed + Pyro),
-Eruption (Geo + Pyro), Jawbreaker (Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
-Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
+Eruption (Geo + Pyro), Jawbreaker (two Geokinetics, once Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
+Geo; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Geo; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
 Sonic), Containment (Invisibility + Radiation), War Horn (Amplification + Sonic; pitched as Feedback, too near
 Amplification's Feedback Loop). Then Ground Zero (Regen + Radiation) and, the user's own idea, Bottled Sun (Speed +
 Radiation: the radioactive player goes critical beside the foe inside the speedster's funnel, which holds the blast).
@@ -229,9 +229,9 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   a ring: `yaw = angle + π/2` turns a block's local z inward, and a positive `pitch` leans its top in, so the rings
   close into a cone and the teeth into a jaw. Both halves read the shape from one function in the combo class
   (`Eruption.block`, `Jawbreaker.tooth`), so the fire in the seams and the cracks at the feet sit on the stone.
-- **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a quaker with a
+- **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a geokinetic with a
   Fault Line action and a Fault Line combo can't tell which is which. Before naming one, search `en_us.json` for
-  `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (Quake's action) became
+  `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (a Geokinesis move) became
   Jawbreaker, Skyfall (Telekinesis's) Earthfall and Pile Driver (a Geokinesis node) Drop Hammer. Search for the
   name inside longer names too: Feedback matched nothing exactly but Amplification's Ultimate is Feedback Loop, so it
   became War Horn. Search the docs and `power_balance.json` notes as well: Redline looked free but was a retired

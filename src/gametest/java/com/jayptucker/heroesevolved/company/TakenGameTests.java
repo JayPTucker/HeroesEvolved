@@ -119,7 +119,7 @@ public final class TakenGameTests {
         Villager was = EntityType.VILLAGER.create(level);
         if (was == null) throw new AssertionError("No villager");
         was.moveTo(spot(h, 1, 1));
-        Taken.Person person = Taken.add(level, was, ModAbilities.QUAKE_ID, at(h, 6, 6).offset(80, 0, 0), "Elmwood");
+        Taken.Person person = Taken.add(level, was, ModAbilities.PHASING_ID, at(h, 6, 6).offset(80, 0, 0), "Elmwood");
         ServerPlayer p = player(h, spot(h, 6, 6), "Wren");
         Mob asset = Taken.bring(level, null, person, spot(h, 3, 3), p);
         try {

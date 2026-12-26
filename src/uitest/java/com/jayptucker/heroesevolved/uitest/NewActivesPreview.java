@@ -50,7 +50,7 @@ import java.util.function.Consumer;
 
 /**
  * Photographs every tree active added in place of a rank reward (December 2026): the moves named in
- * {@code tools/rank-rewards/*.json}, or only the powers in {@code -Ppowers=quake,flight}. Each is cast through its key in
+ * {@code tools/rank-rewards/*.json}, or only the powers in {@code -Ppowers=phasing,flight}. Each is cast through its key in
  * a flat world with two pillagers ahead, from a fixed side camera (cast, mid, late, after a second press) and then in
  * first person. Photos: {@code build/new-actives-preview/screenshots/<power>-<move>-<shot>.png}.
  */

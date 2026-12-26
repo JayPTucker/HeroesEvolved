@@ -89,9 +89,6 @@ public final class BossLocks {
         put(ModAbilities.FLIGHT_ID, k(Lock.SHIELD, Role.REACH, G, HITS), k(Lock.PROJECTILES, Role.WALL, S, KIT),
                 k(Lock.BODIES, Role.HOLD, S, KIT), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED), k(Lock.WEAK_POINT, Role.REACH, S, HITS),
                 k(Lock.OUT_OF_REACH, Role.REACH, S, HITS));
-        put(ModAbilities.QUAKE_ID, k(Lock.SHIELD, Role.BREAK, S, HITS), k(Lock.PROJECTILES, Role.SEND_BACK, G, KIT),
-                k(Lock.BODIES, Role.CLEAR, S, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, S, HITS),
-                k(Lock.OUT_OF_REACH, Role.BRING_DOWN, G, AIMED));
         put(ModAbilities.SONIC_RESONANCE_ID, k(Lock.SHIELD, Role.BREAK, S, HITS), k(Lock.PROJECTILES, Role.SEND_BACK, G, KIT),
                 k(Lock.BODIES, Role.CLEAR, S, KIT), k(Lock.UNBLOCKABLE, Role.BRACE, S, KIT),
                 k(Lock.OUT_OF_REACH, Role.HIT_THERE, S, HITS));
@@ -110,7 +107,7 @@ public final class BossLocks {
         put(ModAbilities.REGENERATION_ID, k(Lock.SHIELD, Role.SEVER, S, AIMED), k(Lock.CURSE, Role.CLEANSE, S, AIMED),
                 k(Lock.ROOM_WEAPON, Role.SEVER, G, AIMED), k(Lock.UNBLOCKABLE, Role.OUTLAST, S, KIT));
         put(ModAbilities.PHASING_ID, k(Lock.SHIELD, Role.BREAK, S, HITS), k(Lock.PROJECTILES, Role.WALL, G, KIT),
-                k(Lock.BODIES, Role.HOLD, S, KIT), k(Lock.UNBLOCKABLE, Role.WALL, S, KIT), k(Lock.WEAK_POINT, Role.REACH, G, HITS),
+                k(Lock.BODIES, Role.HOLD, S, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, S, HITS), k(Lock.UNBLOCKABLE, Role.WALL, S, KIT), k(Lock.WEAK_POINT, Role.REACH, G, HITS),
                 k(Lock.OUT_OF_REACH, Role.BRING_DOWN, S, AIMED));
         put(ModAbilities.INVISIBILITY_ID, k(Lock.SHIELD, Role.BREAK, G, HITS), k(Lock.PROJECTILES, Role.SEND_BACK, S, KIT),
                 k(Lock.BODIES, Role.HOLD, S, KIT), k(Lock.UNBLOCKABLE, Role.BRACE, S, KIT),

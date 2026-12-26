@@ -736,7 +736,7 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
 - **Effects with their own clocks use `client/effects/EffectClock`:** the same pinned hold, for `LightningRenderer`'s
   strokes, `CryoMeshVisuals` (shards, ribbons) and `CryoSkillVisuals` (lances, snaps, looms). Each keeps one per
   piece, ticks it with its raw age and `EffectClock.rateAt` / `rateAlong`, and draws at `age(raw, partial)`. A new
-  renderer that keeps its own list of timed shapes does the same. Effects on a body (frozen ice, radiation glow, Quake's
+  renderer that keeps its own list of timed shapes does the same. Effects on a body (frozen ice, radiation glow, a mark's
   cracks) and server timers need nothing: the body and the server tick are held already.
 - **A held player is refused at every door, not one.** `StoppedTimeInputMixin` cancels the packets, but three ways in
   went round it: `FightingStyles.strikeInput` (its fallback is `player.attack`), `AttackEntityEvent`

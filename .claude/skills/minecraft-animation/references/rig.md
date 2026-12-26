@@ -267,7 +267,7 @@ the shoulder a long way:
 - **An effect that leaves the face** (a voice, a breath, a gaze) adds `BodyAnchors.neck` to where it would start on an
   upright body (`SonicGeometry.mouth`). The neck is carried round the hips like the shoulders; the head's own nod is
   left out, as the hand's reach is.
-- **Hand guesses from the eyes are still there,** and fit only an upright body: `CryoCombatSkills`, `Nullifier`,
+- **Hand guesses from the eyes are still there,** and fit only an upright body: `Nullifier`,
   `ForceFieldService` and `TelekinesisService.hand` (`MobMoves.hand` is for mobs, which don't bend). Move each onto
   `BodyAnchors` when its power's gestures first bend.
 

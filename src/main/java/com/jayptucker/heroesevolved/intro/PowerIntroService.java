@@ -78,7 +78,6 @@ public final class PowerIntroService {
 
     private record Spec(int chargeTicks, int releaseTicks, int color, ArmPose pose, Kind charge, Kind release) {}
     private static final Map<String, Spec> SPECS = Map.ofEntries(
-            Map.entry("quake", new Spec(com.jayptucker.heroesevolved.quake.QuakeMotion.AWAKENED, 40, 0xB1E9FA, ArmPose.QUAKE_AWAKEN, Kind.QUAKE_AWAKEN_CHARGE, Kind.QUAKE_AWAKEN_RELEASE)),
             // Flight and Superspeed charge fast: someone is going down, and their release is a rescue.
             Map.entry("flight", new Spec(com.jayptucker.heroesevolved.flight.FlightMotion.AWAKENED, 30, 0xF6F4EC, ArmPose.FLIGHT_AWAKEN, Kind.FLIGHT_AWAKEN_CHARGE, Kind.FLIGHT_AWAKEN_RELEASE)),
             Map.entry("electrokinesis", new Spec(com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED, 40, 0x60B5FF, ArmPose.ELECTRO_AWAKEN, Kind.ELECTRIC_AWAKEN_CHARGE, Kind.ELECTRIC_AWAKEN_RELEASE)),
@@ -299,8 +298,6 @@ public final class PowerIntroService {
             }
             if (age % 10 == 0) ArmPosePayload.show(player, spec.pose, 14);
             seize(session, age);
-            if (acts.equals("quake") && age % 12 == 0)
-                CameraShakePayload.sendAround(player.serverLevel(), player.position(), 18, age / 150.0F, 12);
             if (acts.equals("regeneration") && age % 6 == 0) player.heal(0.75F);
             if (acts.equals("telepathy")) chargeTelepathy(session, age);
             if (acts.equals("cryokinesis")) chargeCryokinesis(session, age);
@@ -342,7 +339,7 @@ public final class PowerIntroService {
         int beat = Math.max(4, Math.round(12 - 8 * build));
         if (age % beat == 0)
             player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 0.7F + 0.3F * build, 0.8F + 0.6F * build);
-        if (age % 10 == 0 && !path.equals("quake"))
+        if (age % 10 == 0)
             CameraShakePayload.sendAround(player.serverLevel(), player.position(), 6, 0.15F + 0.45F * build, 12);
         if (session.peril != null && age % 20 == 0)
             ScreenTintPayload.send(player, 0x50B00000, 16, ScreenTintPayload.Style.VIGNETTE);
@@ -401,7 +398,6 @@ public final class PowerIntroService {
         if (acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, true);
         if (acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, true);
         SoundEvent sound = switch (acts) {
-            case "quake" -> SoundEvents.WARDEN_SONIC_CHARGE;
             case "electrokinesis" -> SoundEvents.BEACON_POWER_SELECT;
             case "telekinesis" -> SoundEvents.BEACON_ACTIVATE;
             case "regeneration" -> SoundEvents.TOTEM_USE;
@@ -505,8 +501,7 @@ public final class PowerIntroService {
         camera(session, ward);
         if (session.spec.release != null && !acts.equals("radiation"))
             AbilityEffects.send(player.serverLevel(), session.spec.release, player.position(), player.getEyePosition(),
-                    acts.equals("quake") ? Crater.QUAKE_RADIUS
-                            : acts.equals("cryokinesis") ? ColdDomeService.AWAKENING_RADIUS
+                    acts.equals("cryokinesis") ? ColdDomeService.AWAKENING_RADIUS
                             : acts.equals("sonic_resonance") ? SONIC_REACH : 8);
         if (!acts.equals("radiation"))
             ScreenTintPayload.send(player, 0x55000000 | session.spec.color, 18, ScreenTintPayload.Style.FLASH);
@@ -518,17 +513,6 @@ public final class PowerIntroService {
             SOFT_LANDINGS.put(session.ward.getUUID(), 20 * 30);
         }
         switch (acts) {
-            case "quake" -> {
-                // The fracture would take the ground from under an ally standing in it; theirs gets a fault line instead.
-                if (!ward || session.ward.distanceToSqr(player) > 14 * 14)
-                    session.blast = Crater.quake(player.blockPosition());
-                // The same held gesture: it carries on into its release instead of starting again.
-                ArmPosePayload.show(player, ArmPose.QUAKE_AWAKEN, 40);
-                sound(player, SoundEvents.WARDEN_SONIC_BOOM, 2.2F, 0.55F);
-                sound(player, SoundEvents.GENERIC_EXPLODE.value(), 2.4F, 0.5F);
-                CameraShakePayload.sendAround(player.serverLevel(), player.position(), 36, 1.0F, 40);
-                repelEnemies(player, 12, 9, 1.7);
-            }
             case "flight" -> {
                 // The take-off blows a crater out of the ground and everything near it back, then the flyer swoops to
                 // whoever is going down and climbs away with them at Skyburst speed (or alone, away from it all).
@@ -679,7 +663,7 @@ public final class PowerIntroService {
     /** How far each release reaches, which its wide shot frames (capped, so the far edge of a cold dome is enough). */
     static double reach(String power) {
         return switch (power) {
-            case "quake", "telepathy" -> 12;
+            case "telepathy" -> 12;
             case "electrokinesis", "hydrokinesis", "power_amplification" -> 10;
             case "telekinesis" -> 16;
             // Out past the awakening's cold dome, or the view stands in its whiteout.

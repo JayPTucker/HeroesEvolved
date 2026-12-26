@@ -196,7 +196,7 @@ public final class AbsorptionGameTests {
     public static void killingTheAbsorberTakesItBackAndAnyoneElseLeavesItWithThem(GameTestHelper h) {
         ServerPlayer absorber = hero(h, "absorb-killed", ModAbilities.ABSORPTION_ID, 6, 0);
         ServerPlayer victim = hero(h, "absorb-avenger", ModAbilities.TELEKINESIS_ID, 6, 2);
-        ServerPlayer stranger = hero(h, "absorb-stranger", ModAbilities.QUAKE_ID, 6, 3);
+        ServerPlayer stranger = hero(h, "absorb-stranger", ModAbilities.PHASING_ID, 6, 3);
         pvpOn(h);
         try {
             h.assertTrue(AbsorptionService.takeAtOnce(absorber, victim) && AbsorptionService.taken(victim), "Taken: " + why(absorber, victim));

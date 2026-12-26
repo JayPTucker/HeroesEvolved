@@ -88,7 +88,6 @@ switches it all off, as it does every power.
 | Electrokinesis | Chain Lightning jumps once more. | **The storm:** once a second, a red-and-blue bolt falls from the sky on a foe within 12 blocks (six in all). *Backlash:* the last one finds you. |
 | Hydrokinesis | Moves cost no water, and the sea's boost goes with you wherever you stand. | **From the air itself:** the reservoir refills every second, even in a desert. *Backlash:* you end up Soaked and slowed. |
 | Cryokinesis | Freezing something solid lasts half again as long. | **Flash freeze:** every foe within six blocks freezes solid at once. *Backlash:* frostbite: frozen and slowed. |
-| Quake | Strain builds half as fast. | **Aftershock:** no Strain at all, and every move hits as hard as at full Strain. *Backlash:* all the Strain comes due at once (it fills to 90). |
 | Sonic Resonance | Resonance builds twice as fast, and every Cry leaves its targets Ringing. | **Glass-breaker:** Resonance stays full, and a Cry shatters glass, ice and soft stone where it lands. *Backlash:* your voice gives out for four seconds. |
 | Telekinesis | A Grip holds twice as long. | **Everything at once:** every foe in front, within ten blocks, rises off the ground for the Overcharge. *Backlash:* a nosebleed while it holds. |
 | Geokinesis | Stone Skin lasts twice as long. | **Shelter of ground:** friends within four blocks of you take no harm. *Backlash:* your legs turn to stone and drag (slowed). |
@@ -214,7 +213,7 @@ backlash. Take it down first.
 - `amplify/AmplificationGameTests`: a Surge's damage, cost, cooldown and drain; never yourself and no stacking; too-soon
   hurts and a backlash locks; a hold without Charge is a Surge; red lightning knocks out (and kills with The Second
   Coming); Shock Therapy and Steady Hands; Jumpstart opens an iron door; Burnout and a misfire; Van Full's closed room;
-  A Thousand Times without backlash; Daphne's run; Brave New World; Hydro, Quake and Vibe's Tuned lines; Hold Hands and
+  A Thousand Times without backlash; Daphne's run; Brave New World; Hydro and Vibe's Tuned lines; Hold Hands and
   Breakthrough.
 - **Every power boosted by us.** One test per power, `boosted.<power>` (generated from `AmplificationGameTests.BOOSTED`,
   each in its own batch): the ally is Surged (a quarter more damage, cost and cooldown a quarter less, drains halved,
@@ -226,5 +225,5 @@ backlash. Take it down first.
   SUCCESSFUL, or names each failure.
 - `./gradlew runClient --init-script tools/amp-preview.init.gradle` photographs the kit and every power overcharged
   (`amp-boost-<power>-t3/t30.png`) into `build/amp-preview/screenshots/`, then closes. `"-Ponly=boost"` shoots only the
-  boosted powers; `"-Ponly=boost-quake,storm"` picks scenes by name. It ends in `AMP_PREVIEW_RESULT PASS` and BUILD
+  boosted powers; `"-Ponly=boost-cryo,storm"` picks scenes by name. It ends in `AMP_PREVIEW_RESULT PASS` and BUILD
   SUCCESSFUL when every scene ran and every photo was saved.

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyrokinesis plan</title>
+<meta name="claude:search" content="The design plan for a rework of Pyrokinesis, a fire power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#ff9a4d;--mark:#8fc0ff;--edge:#7a2a10;--deep:#2a0f0a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone breathes in, and three burning monsters go black and smoking. They breathe out, and the first bursts, then the second, then the third."></canvas>
+<div>
+<h1>Pyrokinesis</h1>
+<p>Fire needs air. Breathe in, and whoever's burning goes dark. Breathe out, and they burst, one after another.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. It's built, and this is how it is in the game. What was chosen for you is at the end, and any of it is easy to change. <a href="pyrokinesis-rework.html">Watch the effect sketches</a> · <a href="pyrokinesis-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-fire-needs-air">The idea</a><a href="#in-and-out">In and out</a><a href="#how-it-plays-light-starve-open">How it plays</a><a href="#runaway-the-overcharge">Runaway</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-firebending">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-fire-needs-air">
+<h2>The idea: fire needs air <a class="watch" href="pyrokinesis-rework.html#starve">Watch it</a></h2>
+<p>Everybody knows fire goes out without air. Fewer people know what happens next. Shut a burning room up tight and the flames die down, and it goes black, and quiet. Then somebody opens the door.</p>
+<p>That's the whole power. <b>Breathe in, and a burning foe goes dark. Breathe out, and it bursts.</b> It used to make more fire. Now it decides when.</p>
+<ul><li><b>What it is for:</b> crowds, closed rooms, and anybody standing too near their friends. You win by waiting.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Orange</b> is burning. <b>Soot</b> is starved: black, with red still showing in the cracks. <b>Blue</b> is air getting in: the root of every burst.</li><li><b>Its shapes</b> are tongues of flame, torn black smoke, and air you can see moving, always in towards you or out away from you.</li><li><b>Element:</b> air. The fire is only what it does.</li><li><b>Never</b> a ball of light. When something bursts, you see the soot tear open and the fire come out of it.</li></ul>
+</section>
+<section class="part" id="in-and-out">
+<h2>In, and out <a class="watch" href="pyrokinesis-rework.html#blue">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Set it alight.</b> Your fire burns a foe a little at a time, as fire does.</li><li><b>Breathe in, and it goes dark.</b> The flame leaves the foe and comes to your mouth. What's left smoulders: it can't roar, sprint or call for help, and it isn't being burned. <b>Sneaking always breathes in,</b> whichever move you do it with.</li><li><b>Breathe out, and it bursts.</b> Any fire of yours that touches a dark foe lets the air back in. That's a <b>backdraft</b>: 4 blocks wide, and as strong as the burning you put out.</li><li><b>The chain.</b> A burst drags in the air from all round it, so a <i>burning</i> foe within 5 blocks goes dark as it happens. If it was dark <i>already</i>, it bursts too, half a second later. So put them all out, then light one.</li><li><b>Held long, it goes blue.</b> For the first 3 seconds the cracks are red. After that they turn blue, and the burst is half as big again. At 5 seconds it's simply out, and you get nothing.</li><li><b>Your own burst never hurts you. It throws you.</b> That's how you get about.</li><li><b>It's fair to be hit by.</b> A dark foe smokes, its cracks brighten, and you can hear it ticking. A player who has gone dark can step 5 blocks from their friends, get wet, or stand still and sneak for a second to pat it out.</li><li><b>A boss</b> goes dark for 2 seconds at most. The burst counts as one heavy hit. It isn't thrown.</li></ul>
+</section>
+<section class="part" id="how-it-plays-light-starve-open">
+<h2>How it plays: light, starve, open</h2>
+<ol><li><b>Light.</b> Spear, breath, or two punches.</li><li><b>Starve.</b> Sneak and breathe in. Now they're quiet, and close together, and very dangerous.</li><li><b>Open.</b> Blow on one of them.</li></ol>
+<p><b>Your ribs are the gauge.</b> They glow like the bars of a grate. Each fire you're holding dark lights one bar. You can hold three at Level 1, five at 10 and seven at 20. Breathe in with every bar lit and the oldest one goes out. This replaces the Heat bar.</p>
+</section>
+<section class="part" id="runaway-the-overcharge">
+<h2>Runaway (the overcharge) <a class="watch" href="pyrokinesis-rework.html#runaway">Watch it</a></h2>
+<p>Hold as many as you can, and take one breath more. Press Cinder Spear and Dragon's Breath together.</p>
+<ul><li><b>For 8 seconds nothing waits.</b> Whatever your fire touches goes dark and bursts by itself, a heartbeat later, and so does whatever's next to it. All of it is blue.</li><li><b>The price is your own air.</b> You're <b>Out of Puff</b>: bent over, hands on your knees. You can't sprint, breathe in or use a move for 2 seconds, and one more for each you stayed past 8. Any fire you have in the world goes out.</li><li><b>Somebody can bring you back.</b> A friend who stands next to you for a second gets your breath back.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="pyrokinesis-rework.html#ribs">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Pyrokinesis looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three bars of your ribs glow through your shirt. Your breath smokes</td></tr>
+<tr><td>10</td><td>Five. Your hands are black to the wrist, with red in the cracks</td></tr>
+<tr><td>20</td><td>Seven. Embers go in towards you when you breathe in, and out again when you breathe out</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Each changes with how you press it.</p>
+<section class="move"><h3>Cinder Spear <small>Level 1</small> <a class="watch" href="pyrokinesis-rework.html#spear">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A bolt that sets one foe alight, up to 80 blocks off</dd></div><div><dt>Hold</dt><dd>It grows as long as you are, and goes through three</dd></div><div><dt>In the air</dt><dd>Straight down: a ring of fire where it lands</dd></div><div><dt>Sprinting</dt><dd>Thrown off the shoulder. You don't slow</dd></div><div><dt>Sneaking</dt><dd>You snatch the fire off one foe, and hold it. It goes dark, and your next spear is that fire, thrown back</dd></div><div><dt>Right after a dodge</dt><dd>Point blank: alight and dark in one blow</dd></div></dl></section>
+<section class="move"><h3>Dragon's Breath <small>Level 1</small> <a class="watch" href="pyrokinesis-rework.html#breath">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One short puff. It lights nothing. It sets off whatever is dark</dd></div><div><dt>Hold</dt><dd>The cone, for as long as you've breath, 6 blocks growing to 10</dd></div><div><dt>In the air</dt><dd>It pushes you back and up</dd></div><div><dt>Sprinting</dt><dd>You run on ahead of it, and leave a wall of it behind you</dd></div><div><dt>Sneaking</dt><dd><b>The long breath in.</b> Every flame in front of you goes dark, and each foe is pulled a step closer</dd></div><div><dt>Right after a dodge</dt><dd>Round you in a ring, off the turn</dd></div></dl></section>
+<section class="move"><h3>Firestorm <small>Level 3</small> <a class="watch" href="pyrokinesis-rework.html#storm">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A ring of fire where you look, 4 blocks across</dd></div><div><dt>Hold</dt><dd>The ring climbs into walls. Whoever is inside starts to run short of air</dd></div><div><dt>In the air</dt><dd>It drops round you, and lands when you do</dd></div><div><dt>Sprinting</dt><dd>It rolls ahead of you like a hoop</dd></div><div><dt>Sneaking</dt><dd>Shut the lid: everything inside goes dark together</dd></div><div><dt>Right after a dodge</dt><dd>It closes round whoever just swung at you</dd></div></dl></section>
+<section class="move"><h3>Flame Flight <small>Level 6</small> <a class="watch" href="pyrokinesis-rework.html#flight">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Take off, or land, as now</dd></div><div><dt>Hold</dt><dd>The afterburner, as now</dd></div><div><dt>In the air</dt><dd>Meteor Dive: you land as a backdraft yourself</dd></div><div><dt>Sprinting</dt><dd>A low run. The ground behind you is alight</dd></div><div><dt>Sneaking</dt><dd>Dark: jets off, gliding. No light and no sound</dd></div><div><dt>Right after a dodge</dt><dd>One burst sideways. Where you were is on fire</dd></div></dl></section>
+<section class="move"><h3>Sunfall <small>Level 10</small> <a class="watch" href="pyrokinesis-rework.html#sun">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A small sun, dropped at once</dd></div><div><dt>Hold</dt><dd>It drinks every fire within 16 blocks, and grows with each</dd></div><div><dt>In the air</dt><dd>You ride it down</dd></div><div><dt>Sprinting</dt><dd>It rolls along the ground in front of you</dd></div><div><dt>Sneaking</dt><dd><b>The black sun.</b> It hangs there without air, and foes under it choke, until you let go</dd></div><div><dt>Right after a dodge</dt><dd>Straight down on the one who missed you</dd></div></dl></section>
+<ul><li><b>Friends</b> never go dark and never burn. Breathing in puts out a friend who's on fire.</li><li><b>Real fire</b> is lit by your moves, as now, and breathing in puts it out. A server can still switch it off.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-firebending">
+<h2>Movement and fighting: Firebending <a class="watch" href="pyrokinesis-rework.html#bending">Watch it</a></h2>
+<p>Firebending stays, on the shared engine, and its body motion is held to 2.0's standard. It gains the rule: <b>one, two, three is light, starve, open.</b></p>
+<ul><li><b>Three strikes:</b> a <b>jab</b> breathed out, which sets them alight; a <b>cross</b> that lands and pulls back hard, taking the fire with it; then the <b>roundhouse</b>, and they burst. The sweep kick stays: it takes the legs from under them all, and lights them.</li><li><b>The dodge is Jet Step,</b> as now, and Flip Kick backwards.</li><li><b>The counter:</b> you breathe in as the blow goes past, and the one who threw it goes dark. Your next punch is the open door.</li><li><b>At rest</b> you stand low and side-on, and you breathe. In for three, out for three. Everything near you that's burning leans with it.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The breath in</b></td><td>Chest up, weight back on the rear foot, elbows drawn in, chin lifting. The hands close last</td></tr>
+<tr><td><b>The breath out</b></td><td>From the back heel, through the hips, to the open palm. The chest empties, and stays low for a moment</td></tr>
+<tr><td><b>The hold</b></td><td>Very still. One fist shut at the ribs, the other hand flat, as if keeping a lid down</td></tr>
+<tr><td><b>The blast</b></td><td>Knees up, arms in, thrown. You uncurl at the top, and look for where you'll land</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="pyrokinesis-rework.html#ride">Watch it</a></h2>
+<p>Outside the tree, for everyone with Pyrokinesis.</p>
+<ul><li><b>Ride the Blast (Level 1).</b> Any backdraft within 4 blocks throws you, away from it and up, about 6 blocks. It doesn't hurt. Jump as it goes off and it's 10. Nobody has to be in it: a dark torch or campfire will do. This is the one that takes practice.</li><li><b>Flame Flight (Level 6),</b> as now, with its throttle, its afterburner and its dive. A backdraft in the air throws you too.</li><li><b>No light (Level 6).</b> Breathe in while you fly and the jets go dark. You glide a long way, and nothing sees you coming.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="pyrokinesis-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Cinder Spear</td><td><b>Sparks Fly:</b> where it lands it throws three sparks, and each finds somebody who isn't alight</td><td><b>Pull the Pin:</b> it stays stuck in them. Call it back, and it brings their air with it</td></tr>
+<tr><td>10</td><td>Dragon's Breath</td><td><b>Long Draught:</b> the puff doesn't stop. It goes on for 24 blocks, and opens everything on the way</td><td><b>Full Lungs:</b> breathing in reaches all the way round you</td></tr>
+<tr><td>14</td><td>Firestorm</td><td><b>Kiln:</b> the ring can hold three more dark, and they don't use up your breath</td><td><b>Loose Ring:</b> kick it, and it rolls away by itself until it hits something</td></tr>
+<tr><td>14</td><td>Flame Flight</td><td><b>Contrail:</b> your exhaust hangs in the air for 6 seconds. Light one end</td><td><b>Night Flight:</b> dark, you're as fast as you are burning, for 4 seconds at a time</td></tr>
+<tr><td>14</td><td>Sunfall</td><td><b>Heavy Air:</b> the black sun pulls. Whoever's under it can't walk out</td><td><b>Two Suns:</b> one burning, one black. Bring them together</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="pyrokinesis-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Kindler (many)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Kindling</b></td><td>Passive</td><td>Now, on the rule: a burning foe sets light to anyone it touches</td></tr>
+<tr><td>3</td><td><b>Flashpoint</b></td><td>Passive</td><td>Now, on the rule: when a burst drags in air, it reaches 8 blocks, not 5</td></tr>
+<tr><td>6</td><td><b>Ember Lash</b></td><td>Active</td><td>Now: a rope of fire that reels one foe in. It arrives dark, on top of its friends if you aim it so</td></tr>
+<tr><td>10</td><td><b>Sparks Fly / Pull the Pin</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Ember Mine</b></td><td>Active</td><td>Now: two embers you hide in the ground, already dark. Any fire opens them, or any foot</td></tr>
+<tr><td>14</td><td><b>Flashover</b></td><td>Active</td><td>Now, on the rule: arms wide, and every burning foe you can see goes dark at once, then opens at once, 0.6 seconds later</td></tr>
+<tr><td>14</td><td><b>Kiln / Loose Ring</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Wildfire</b></td><td>Capstone</td><td>The last burst in a chain sets everyone still standing alight again. Breathe in</td></tr>
+</tbody></table>
+<h3>Blue Flame (one)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Stoke</b></td><td>Passive</td><td>Now, on the rule: hit a dark foe with anything that isn't fire, and its burst is a quarter stronger, up to three times</td></tr>
+<tr><td>3</td><td><b>Short of Air</b></td><td>Passive</td><td>A dark foe hits a third less hard</td></tr>
+<tr><td>6</td><td><b>Heat Mantle</b></td><td>Active</td><td>Now: shots burn up before they reach you. Each one is a breath you're holding</td></tr>
+<tr><td>10</td><td><b>Long Draught / Full Lungs</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>White Heat</b></td><td>Passive</td><td>Now, on the rule: they turn blue after 2 seconds, and stay dark for 8</td></tr>
+<tr><td>14</td><td><b>Heavy Air / Two Suns</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Flint's Fury</b></td><td>Capstone</td><td>Hold just one foe dark, with every breath you have. Its burst takes all of them</td></tr>
+</tbody></table>
+<h3>Phoenix (friends, and yourself)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Warm Blood</b></td><td>Passive</td><td>Now, on the rule: standing in fire gives your breath back</td></tr>
+<tr><td>3</td><td><b>Cauterizing Flame</b></td><td>Active</td><td>Now: a flame that closes a friend's wounds, or your own</td></tr>
+<tr><td>6</td><td><b>Fire Shepherd</b></td><td>Active</td><td>Now: call in every fire near you, off friends, walls and trees, and be healed by each</td></tr>
+<tr><td>10</td><td><b>Hearthkeeper</b></td><td>Passive</td><td>Now, on the rule: your bursts throw friends too, without hurting them, and they land softly</td></tr>
+<tr><td>10</td><td><b>Phoenix</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Wingbeat</b></td><td>Active</td><td>Now: wings of flame and one beat. What was under you opens</td></tr>
+<tr><td>14</td><td><b>Contrail / Night Flight</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Pillar of Flame</b></td><td>Capstone</td><td>Now, on the rule: fall while you're holding three breaths or more, and you go out, and come back burning, with 4 hearts. It takes every breath. Not in rain or water, and once every 10 minutes</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="pyrokinesis-rework.html#phoenix">Watch it</a></h2>
+<ul><li><b>Phoenix (Level 10, Phoenix).</b> You have this one now, and it stays: a bird of fire comes out of your chest and hunts. <b>What's new:</b> it comes out black, one feather for each breath you're holding, and dives on each foe you've put out. Every dive opens one. If it opened them all, it comes home burning blue and heals you.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="pyrokinesis-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Rising Sun</b></td><td>A knee, six blows, an axe kick. The first five put its fire out a little more. The sixth lets the air in</td></tr>
+<tr><td>Defense</td><td><b>Living Flame</b></td><td>For 12 seconds you are fire. Whoever strikes you goes dark on the spot. At the end you breathe out</td></tr>
+<tr><td>Support</td><td><b>Bonfire Vigil</b></td><td>A great fire where you stand. Friends by it mend, and can't fall. Foes who come near have the air taken from them</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="pyrokinesis-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Lights, Please</b></td><td>Breathe in, in a room with six torches or more</td><td>They all go dark, and so does the room. Breathe out and they come back, one after another</td></tr>
+<tr><td><b>Open Door</b></td><td>Leave a fire in a closed room, and go out</td><td>It starves in there. The next one to open the door opens the fire</td></tr>
+<tr><td><b>Up the Flue</b></td><td>Set off a backdraft at the foot of a shaft</td><td>All of it goes up. So does anybody standing in it</td></tr>
+<tr><td><b>Firebreak</b></td><td>Breathe in for 3 seconds at the edge of a burning forest</td><td>32 blocks of it go out at once</td></tr>
+<tr><td><b>Back in the Forge</b></td><td>Puff on a furnace</td><td>It finishes what's in it, straight away</td></tr>
+<tr><td><b>Breathe Together</b></td><td>Two people with Pyrokinesis: one breathes in, the other out</td><td>The burst belongs to both, and is twice as wide</td></tr>
+<tr><td><b>Chimney Sweep</b></td><td>Fight on in the smoke your bursts leave</td><td>You see everyone in it by their cracks. They can't see you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="pyrokinesis-rework.html#fresh">Watch it</a></h2>
+<p>Its four combos with friends stay as they are, and so does everything the old powers already do to each other. One is new:</p>
+<ul><li><b>Fresh Air, with Flight, Superspeed or Sonic Resonance.</b> Any gust a friend makes lets the air in. They can open what you've put out.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Rooms, caves and corridors: the burst has nowhere else to go, and reaches twice as far along them</td><td>Open plains: one burst, and the wind takes the rest</td></tr>
+<tr><td>Wood, wool, leaves and hay: what your own fire has lit goes dark, and opens too</td><td>Rain: nothing stays dark in it. It just goes out. Your fire still burns, half as strong</td></tr>
+<tr><td>Fire, lava and magma: breath comes back faster</td><td>Water: out at once. Nothing works under it</td></tr>
+<tr><td>Coal, and campfires: a dark one keeps for a minute</td><td>Snow and ice: they melt, and wet the ground</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Pyrokinesis there was</b></td><td>That one makes more fire. This one takes it away first</td></tr>
+<tr><td><b>Cryokinesis's rework</b></td><td>Ice keeps a foe's own movement. This keeps your fire. A dark foe can still walk about</td></tr>
+<tr><td><b>Electrokinesis's rework</b></td><td>It adds foes together and strikes once. This goes from one to the next, and where they stand decides how far</td></tr>
+<tr><td><b>Vibe's rework</b></td><td>It's about the exact moment. Here you've several seconds, and the question is who you leave until last</td></tr>
+<tr><td><b>Induced Radioactivity</b></td><td>Its core climbs whatever you do. This sits and waits for you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Flame Flight: its throttle, speeds, afterburner and dive. Fire not hurting you, and lava from Level 3. Pixel fire. Real fire and its rules. Flame Edge. The dodges. The four combos with friends. The awakening</td></tr>
+<tr><td><b>Changes</b></td><td>The five core moves get six presses each. Sneaking breathes in. The strikes are light, starve, open. The skills marked "now" are fitted to the rule. Blue means air, not a full bar</td></tr>
+<tr><td><b>Goes into something else</b></td><td>The Heat bar is the bars of your ribs. Fanning a Firestorm is lighting what's inside it. Detonating a burning foe is the backdraft</td></tr>
+<tr><td><b>Goes</b></td><td>Blue Lance and Searing Glare. Rain switching the whole power off</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back to spend again</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You left these to me, on what fits the mod and is fair. Any of them can still be changed.</p>
+<ol><li><b>Rain halves the fire, and nothing stays dark in it.</b> Losing your whole power to the weather is no fun. Losing its best trick for a while is a reason to find a roof.</li><li><b>Pillar of Flame isn't a free second life.</b> You need three breaths held, it takes all of them, and you come back with 4 hearts. Not in rain or water, and once every 10 minutes. Regeneration is still the power about not dying: it does it every time, and for nothing.</li><li><b>Blue Lance and Searing Glare go,</b> and their points come back. They were two more beams, and neither cared about air.</li><li><b>Blue is air getting in,</b> and nothing else. One colour, one meaning.</li><li><b>Real wood and leaves join in only where your own fire lit them,</b> and only if the server allows fire. A backdraft never breaks a block by itself.</li><li><b>The names stay</b> as they are here.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="pyrokinesis-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "starve", "from": 8, "still": 89}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

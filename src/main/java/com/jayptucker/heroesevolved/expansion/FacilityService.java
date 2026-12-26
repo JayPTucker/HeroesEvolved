@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public final class FacilityService {
     /** The discoveries that pay a point of training the first time. */
-    private static final Set<String> TRAINING = Set.of("brittle_fan", "rime_circuit", "seam_chorus", "thermal_shock", "steam_veil", "firestorm");
+    private static final Set<String> TRAINING = Set.of("brittle_fan", "rime_circuit", "thermal_shock", "steam_veil", "firestorm");
 
     private FacilityService() {}
 
@@ -34,7 +34,7 @@ public final class FacilityService {
 
     public static void onPowerUse(ServerPlayer p, String action) {
         if (!LastSignalService.atSite(p)) return;
-        String technique = action.startsWith("cryo_") ? "cold" : action.startsWith("electro_") ? "current" : action.startsWith("quake_") ? "fracture" : "";
+        String technique = action.startsWith("cryo_") ? "cold" : action.startsWith("electro_") ? "current" : action.startsWith("phasing_") ? "fracture" : "";
         if (!technique.isEmpty()) technique(p, ExpansionSkills.aim(p), technique);
     }
 }

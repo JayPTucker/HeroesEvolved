@@ -92,7 +92,7 @@ public final class GuardsGameTests {
     /** One for each old power: the first blow is answered as its kind says, and the next one, while it rests, lands. */
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.guards.each")
     public static void everyOldPowerAnswersABlow(GameTestHelper h) {
-        h.assertTrue(old().size() >= 19, "The old powers: " + old().size());
+        h.assertTrue(old().size() >= 18, "The old powers: " + old().size());
         for (ResourceLocation power : old()) {
             GuardGeometry.Kind kind = GuardGeometry.kind(power);
             h.assertTrue(kind != null, power + " has no answer to a blow");
@@ -182,15 +182,15 @@ public final class GuardsGameTests {
     /** An area blow for two who stand together, a reaching one for whoever is in the air, and nothing that would do no good. */
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.guards.read")
     public static void theyReadTheFight(GameTestHelper h) {
-        List<MobMoves.Move> quake = MobMoves.known(ModAbilities.QUAKE_ID, Rarity.RARE, false);
-        try (Bout b = new Bout(h, EntityType.ZOMBIE, ModAbilities.QUAKE_ID, Rarity.RARE, 5, 8, 5, true)) {
+        List<MobMoves.Move> earth = MobMoves.known(ModAbilities.PHASING_ID, Rarity.RARE, false);
+        try (Bout b = new Bout(h, EntityType.ZOMBIE, ModAbilities.PHASING_ID, Rarity.RARE, 5, 8, 5, true)) {
             b.player(b.p.position().add(0, 0, 1.5));
-            for (int i = 0; i < 12; i++) h.assertTrue(FightRead.pick(b.g, quake, b.p).id().equals("ground_pound"), "Two of them together: the ground");
+            for (int i = 0; i < 12; i++) h.assertTrue(FightRead.pick(b.g, earth, b.p).id().equals("ground_pound"), "Two of them together: the ground");
         }
-        try (Bout b = new Bout(h, EntityType.ZOMBIE, ModAbilities.QUAKE_ID, Rarity.RARE, 5, 8, 5, true)) {
+        try (Bout b = new Bout(h, EntityType.ZOMBIE, ModAbilities.PHASING_ID, Rarity.RARE, 5, 8, 5, true)) {
             b.p.setPos(b.p.position().add(0, 5, 0));
             b.p.setOnGround(false);
-            for (int i = 0; i < 12; i++) h.assertTrue(FightRead.pick(b.g, quake, b.p).id().equals("shockwave"), "One in the air: what reaches");
+            for (int i = 0; i < 12; i++) h.assertTrue(FightRead.pick(b.g, earth, b.p).id().equals("rock_throw"), "One in the air: what reaches");
         }
         try (Bout b = new Bout(h, EntityType.ZOMBIE, ModAbilities.REGENERATION_ID, Rarity.RARE, 5, 8, 5, true)) {
             h.assertTrue(!FightRead.useful(b.g, MobMoves.byId("blood_mend")), "Nothing to mend");

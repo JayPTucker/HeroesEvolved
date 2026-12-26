@@ -244,7 +244,7 @@ public final class FormulaGameTests {
             h.assertTrue(!PlayerAbilityService.getData(unlucky).hasAssignedPower(), "Rejection grants nothing");
 
             // Reserve every role but Telepathy, so the dose cannot pick a destructive awakening
-            // (Radiation's meltdown or Quake's blast) that would reach neighbouring tests.
+            // (Radiation's meltdown) that would reach neighbouring tests.
             var ownership = PowerOwnershipSavedData.get(h.getLevel().getServer());
             for (var power : AbilityRegistry.ABILITIES.keySet())
                 if (!power.equals(ModAbilities.TELEPATHY_ID)) ownership.claim(power, placeholder.getUUID());

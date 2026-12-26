@@ -230,7 +230,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ticket", timeoutTicks = 300)
     public static void theTicketTakesItsHolderAndFriendsInAndEveryoneHome(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer holder = player(helper, ModAbilities.QUAKE_ID, 4, "collection-holder");
+        ServerPlayer holder = player(helper, ModAbilities.PHASING_ID, 4, "collection-holder");
         ServerPlayer friend = player(helper, ModAbilities.CRYOKINESIS_ID, 7, "collection-friend");
         Vec3 home = holder.position(), friendHome = friend.position();
         SylarEntity[] sylar = new SylarEntity[1];
@@ -271,7 +271,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.knockout", timeoutTicks = 300)
     public static void aBlowThatWouldKillInTheHallKnocksOutAndSendsHomeWithEverything(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-knocked");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-knocked");
         fighter.getInventory().add(new ItemStack(Items.DIAMOND, 5));
         Vec3 home = fighter.position();
         SylarEntity[] sylar = new SylarEntity[1];
@@ -304,7 +304,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.rules", timeoutTicks = 300)
     public static void hitsAreCappedFallOffWithDistanceAndOnlyPlayersHurtHim(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-rules");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-rules");
         SylarEntity[] sylar = new SylarEntity[1];
         float[] before = new float[1];
         try {
@@ -356,7 +356,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.phases", timeoutTicks = 400)
     public static void thePhasesTurnAtTwoThirdsAndOneThirdAndChangeTheHall(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-phases");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-phases");
         SylarEntity[] sylar = new SylarEntity[1];
         try { sylar[0] = open(helper, fighter); }
         catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
@@ -394,7 +394,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.backfire", timeoutTicks = 300)
     public static void breakingTheCaseHeDrawsFromBackfiresAndALockedCaseMends(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-backfire");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-backfire");
         SylarEntity[] sylar = new SylarEntity[1];
         float[] before = new float[1];
         try { sylar[0] = open(helper, fighter); }
@@ -432,7 +432,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.moves", timeoutTicks = 300)
     public static void movesLandOnlyWhenTheirSchematicAssembles(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-moves");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-moves");
         SylarEntity[] sylar = new SylarEntity[1];
         float[] before = new float[1];
         try { sylar[0] = open(helper, fighter); }
@@ -477,7 +477,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.appraisal", timeoutTicks = 400)
     public static void appraisalPutsYourPowerInACaseAndBreakingItGivesItBack(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-appraised");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-appraised");
         SylarEntity[] sylar = new SylarEntity[1];
         try {
             sylar[0] = open(helper, fighter);
@@ -500,7 +500,7 @@ public final class SylarCollectionGameTests {
                     helper.assertTrue(!PowerRules.canActWithoutPreservation(fighter), "They can't use it while it's under his glass");
                     int h = SylarGeometry.EMPTY_CASES[0];
                     helper.assertTrue(sylar[0].caseWhole(h) && sylar[0].stolenColour(0) >= 0, "The first empty case lights with it");
-                    helper.assertTrue(sylar[0].collection().contains(ModAbilities.QUAKE_ID), "He holds it now");
+                    helper.assertTrue(sylar[0].collection().contains(ModAbilities.PHASING_ID), "He holds it now");
                     sylar[0].breakCase(h);
                     helper.assertTrue(!CollectionArena.stolen(fighter) && !sylar[0].caseWhole(h), "Breaking the case gives it back");
                     stand(fighter, floor(6, 8));
@@ -524,7 +524,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.hours", timeoutTicks = 400)
     public static void everyHourSparesTwoOppositeHours(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer caught = player(helper, ModAbilities.QUAKE_ID, 4, "collection-caught");
+        ServerPlayer caught = player(helper, ModAbilities.PHASING_ID, 4, "collection-caught");
         ServerPlayer spared = player(helper, ModAbilities.CRYOKINESIS_ID, 6, "collection-spared");
         SylarEntity[] sylar = new SylarEntity[1];
         float[] health = new float[2];
@@ -556,7 +556,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.light", timeoutTicks = 500)
     public static void theLightBurnsWhoeverItSeesAndThePillarsAreCover(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer open = player(helper, ModAbilities.QUAKE_ID, 4, "collection-in-the-open");
+        ServerPlayer open = player(helper, ModAbilities.PHASING_ID, 4, "collection-in-the-open");
         ServerPlayer covered = player(helper, ModAbilities.CRYOKINESIS_ID, 6, "collection-in-cover");
         SylarEntity[] sylar = new SylarEntity[1];
         float[] health = new float[2];
@@ -589,7 +589,7 @@ public final class SylarCollectionGameTests {
         reset(helper);
         AvenueData avenue = AvenueData.get(helper.getLevel().getServer());
         avenue.record(UUID.randomUUID(), 1, true);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-no-light");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-no-light");
         SylarEntity[] sylar = new SylarEntity[1];
         float[] health = new float[1];
         try {
@@ -619,7 +619,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.death", timeoutTicks = 500)
     public static void claireBringsHimBackUnlessHerCaseBreaksThenHeDiesAndLeavesHisWatch(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-winner");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-winner");
         fighter.getInventory().add(new ItemStack(ModItems.REPAIR_TICKET.get()));
         SylarEntity[] sylar = new SylarEntity[1];
         try {
@@ -670,7 +670,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.echoes", timeoutTicks = 300)
     public static void echoesAnswerThePhaseChangeAndFadeWithTheirCase(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-echoes");
+        ServerPlayer fighter = player(helper, ModAbilities.PHASING_ID, 4, "collection-echoes");
         SylarEntity[] sylar = new SylarEntity[1];
         int[] hour = {-1};
         float[] health = new float[1];
@@ -732,7 +732,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.story_wake")
     public static void aPowerWorthTakingWakesHimPutsDownTheHatchAndWritesTheList(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "collection-listed");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "collection-listed");
         try {
             // The test level stands in for the Overworld only if it is the Overworld: the story looks there.
             boolean overworld = player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD;
@@ -846,7 +846,7 @@ public final class SylarCollectionGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.story_level5", timeoutTicks = 500)
     public static void levelFiveKeepsHimBehindGlassAndTheLeverLetsHimOut(GameTestHelper helper) {
         reset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "collection-visitor");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "collection-visitor");
         SylarData data = wake(helper, player);
         var server = player.getServer();
         helper.assertTrue(LevelFive.level(server) != null, "Level 5's dimension must load from the datapack");
@@ -867,7 +867,7 @@ public final class SylarCollectionGameTests {
         Vec3 glass = LevelFive.glassMiddle();
         LevelFive.move(player, five, new Vec3(glass.x, LevelFive.arrival().y, glass.z + 2.5), 180, 0);
         helper.runAfterDelay(25, guard(() -> {
-            helper.assertTrue(SylarStory.talkKeys(player).contains("story.heroesevolved.sylar.prisoner.hint.quake"), "His first visit carries a hint for their power: "
+            helper.assertTrue(SylarStory.talkKeys(player).contains("story.heroesevolved.sylar.prisoner.hint.phasing"), "His first visit carries a hint for their power: "
                     + SylarStory.talkKeys(player));
             // The lever is stiff: one pull isn't enough, two are.
             SylarStory.lever(player);

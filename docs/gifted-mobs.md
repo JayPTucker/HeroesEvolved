@@ -38,7 +38,7 @@ When a villager's gift wakes, it goes one of two ways: three times in four a gua
   flash of green. `/kill`, the void, Sylar and a Drain still end them.
 - **A renegade.** The gift goes to their head. Crimson cracks climb them, a ring of crimson closes in on them, and they
   turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Geokinesis,
-  Regeneration, Quake, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
+  Regeneration, Geokinesis, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
   Vibe), a pillager for the rest. They keep a name ("Hollis the Ashen") and wear it overhead, glow for a minute, and
   wear a crown of crimson thorns. They carry no crossbow, axe or bow and cast no illager spells: a renegade fights only
   with its power, closing in until its moves can reach. Then they lay siege to their own village.
@@ -140,26 +140,25 @@ Level 20, on top of their rarity. Renegades (villagers whose gift turned) and fo
 ## How they fight
 
 Every power has two ordinary moves and a signature, cast from the mob the way the power looks on a player (the same
-effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
+effects: Pyrokinesis's fire, Electrokinesis's forks):
 
 | Power | Moves | Signature |
 | --- | --- | --- |
 | Telekinesis | throw, pin | storm (lifts everyone near, slams them down) |
 | Electrokinesis | chain lightning (each one it strikes goes on its **line**), thunderstrike (marked; it closes the line) | dead short: a ring on the ground, then everyone on the line is struck at once, harder the more there are |
-| Cryokinesis | ice lance (freezes), cold snap | blizzard |
-| Pyrokinesis | fire stream, fire bolt | firestorm (marked ring) |
+| Cryokinesis | ice lance (its blow stops in a block of ice beside you, turning to follow you; it keeps its line for half a second, then the ice breaks and it goes on), cold snap (its next hit from close by is caught the same way) | blizzard (blows left hanging all round you) |
+| Pyrokinesis | fire stream (if you're burning it breathes your fire **in** instead, and you go dark), fire bolt | firestorm: a marked ring, and everyone it holds dark bursts with it |
 | Induced Radioactivity | radiant heat, gamma lance | meltdown pulse (a long, loud charge: hit it to break it) |
-| Quake | ground pound, shockwave | fault line |
 | Superspeed | blitz (a flurry of blows), lightning throw | whirlwind |
 | Space-Time | fold behind you (its hand takes your next second: you stand still for most of one), slow time | still moment (you stop; it walks round you with a touch from each side, and both land at once when time goes on) |
 | Sonic Resonance | scream, burst | crescendo |
 | Flight | dive, gale | skyburst (dashes through you) |
 | Telepathy | dominate (monsters turn on you; a guardian turns monsters on each other), mind spike | mind crush |
 | Invisibility | vanish and strike from behind, force push | force bubble (held, then crushed) |
-| Geokinesis (earthbending) | rock throw (a stone torn from the ground), embed (sunk to the waist in the floor) | pillar ambush (a marked pillar of rock rises under you) |
+| Geokinesis (earthbending) | rock throw (a stone torn from the ground), embed (sunk to the waist in the floor), ground pound, fault line (a crack runs at you) | pillar ambush (a marked pillar of rock rises under you) |
 | Matter Assembly | crossfire (marked), shield | shard storm (marked) |
 | Regeneration | reckless lunge, blood mend (heals it and its side) | sever; and a mini-boss **gets back up once** (not while its power is switched off) |
-| Hydrokinesis | water whip (pulls), drench | geyser (marked) |
+| Hydrokinesis | water whip (and two seconds later the water comes home, through whoever is in between), drench | geyser (marked) |
 | Vibe | blast and blows on your **beat** (the third in time opens you: half as much again, and your power goes quiet for three seconds), breach step (through a door, out beside you) | rift fall: a marked ring, then the floor drops you out of a door in the sky |
 | Shapeshifting | beast lunge, terrify | Apex Form (grows half again its size) |
 | Empathic Mimicry | none of its own: it **copies the power of whoever it fights** (yours, or a guardian's) | |
@@ -169,9 +168,12 @@ nothing hurts until it closes. Get 13 blocks from the last one on it, put a wall
 finds your beat with its first blow; get clear of it and it has to start again. Both also **travel** their way: an electrokinetic
 turns to lightning to reach somebody it can't walk to, and a Vibe opens two doors, so watch the far one.
 
+**Dark and waiting.** A gifted pyrokinetic who breathes your fire in leaves you smouldering, red in the cracks, for two and a half
+seconds, and then you burst. Water puts it out for good; so does making the pyrokinetic reel, or getting 16 blocks away.
+
 **They read the fight.** Everything hostile with a power goes for the move that suits the moment: an area blow when two of you
 stand together, a reaching one when you're in the air, and nothing that would do no good. It walks to where that move works from,
-so a fire zombie keeps its distance and a quake one closes in. **While a power is ready it leaves its bow and its claws alone.** While
+so a fire zombie keeps its distance and a regenerating one closes in. **While a power is ready it leaves its bow and its claws alone.** While
 everything cools down it is a zombie or a skeleton again.
 
 **And each has one answer to a blow** (renegades have their ward instead). It uses it when you hit it, then has to rest about eleven seconds
@@ -182,7 +184,7 @@ everything cools down it is a zombie or a skeleton again.
 | Cryokinesis, Geokinesis, Matter Assembly | A **wall** of ice, stone or plates stands up in front of it | Walk round it, or break it |
 | Invisibility, Hydrokinesis, Induced Radioactivity, Shapeshifting | A **shell** closes all round it: a force field, water, light, scales | Break it. It holds about a quarter of the mob's health |
 | Superspeed, Space-Time, Flight, Telepathy, Vibe | It **isn't there any more**: a step aside, a fold, a leap | Hit it again |
-| Electrokinesis, Pyrokinesis, Quake, Sonic Resonance, Power Amplification | It takes half the blow and winds up a **burst** that throws off everyone near | Step out of the ring, or break the windup |
+| Electrokinesis, Pyrokinesis, Sonic Resonance, Power Amplification | It takes half the blow and winds up a **burst** that throws off everyone near | Step out of the ring, or break the windup |
 | Telekinesis | It **catches** the blow, and throws it back | Step aside, or break the windup |
 | Regeneration | Most of the wound **closes** again after two and a half seconds | Hit it once more before it does |
 

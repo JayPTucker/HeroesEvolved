@@ -339,7 +339,6 @@ Waiting for the other half to be built:
 | --- | --- |
 | **Induced Radioactivity** | Radiation is a dose that hurts for as long as you have it, from anywhere near. This does no harm at all until something is hit, starts only from a hand, and can be seen going from one piece to the next |
 | **Cryokinesis's shattering** | Ice freezes the whole of a foe, holds it still, and shatters it. This never holds anyone. They fight on with less and less |
-| **Quake** | Quake shakes a thing until it breaks, in one go, from a distance. Here nothing breaks until you choose, and the breaking isn't a shock but a collapse |
 | **Space-Time** | Nobody's time changes. A foe with old legs can't run because they're old legs, and it swings its sword as fast as ever, once |
 | **Electrokinesis's jammed guns** | Those are switched off for a moment, from across the street. A rusted gun has to be touched. It uses the same `Jamming` question, so the two never argue |
 | **The Ability Dampener** | It turns powers off. Entropy never touches a power, only the hand that points it |

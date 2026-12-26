@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
-import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import net.minecraft.core.BlockPos;
@@ -70,7 +69,7 @@ public final class CryoBlastService {
     public static boolean isStreaming(ServerPlayer player) { return STREAMS.containsKey(player.getUUID()); }
 
     public static boolean start(ServerPlayer player, int tier) {
-        if (!PowerRules.canAct(player) || !CryoKitService.authorized(player) || isStreaming(player)) return false;
+        if (!PowerRules.canAct(player) || !CryoMoves.authorized(player) || isStreaming(player)) return false;
         STREAMS.put(player.getUUID(), new Stream(player, tier));
         ArmPosePayload.show(player, ArmPose.CRYO_WEAVE, RESCUE_MAX_TICKS);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.POWDER_SNOW_BREAK,
@@ -95,7 +94,7 @@ public final class CryoBlastService {
             ServerPlayer player = stream.owner;
             long age = stream.level.getGameTime() - stream.began;
             if (age >= RESCUE_MAX_TICKS || player.level() != stream.level || player.isRemoved()
-                    || !PowerRules.canAct(player) || !CryoKitService.authorized(player)) {
+                    || !PowerRules.canAct(player) || !CryoMoves.authorized(player)) {
                 stop(player);
                 continue;
             }
@@ -228,8 +227,8 @@ public final class CryoBlastService {
                     target.clearFire();
                     absorbed += 4;
                 }
-                CryoService.coldHit(player, target, 1F + stream.tier * .2F);
-                CryoService.chill(target, 20 + (SkillTreeService.has(player, "cryokinesis_2_0") ? 8 : 0), player);
+                // Seven breaths of it and they stop (five with Hoarfrost), or half as many if they're wet.
+                CryoService.chill(target, (CryoMoves.has(player, CryoNodes.HOARFROST) ? 28 : 20) * (com.jayptucker.heroesevolved.hydro.HydroService.soaked(target) ? 2 : 1), player);
             } else if (target.isOnFire()) {
                 target.clearFire();
                 absorbed += 4;

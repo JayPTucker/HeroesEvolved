@@ -28,14 +28,12 @@ public final class PowerResources {
     public enum Resource {
         /** Electrokinesis: the rungs up its back ({@code electro/Rungs}, alive while a borrowed session lasts). */
         CHARGE(ModAbilities.ELECTROKINESIS_ID, true),
-        /** Pyrokinesis: Heat ({@code PyroService}); Echoes build it, and it cools for anyone. */
+        /** Pyrokinesis: breaths held, a bar in the ribs for every fire put out ({@code pyro/Breaths}, alive while a borrowed session lasts). */
         HEAT(ModAbilities.PYROKINESIS_ID, true),
         /** Induced Radioactivity: Critical Mass, the Core ({@code RadiationService}, a data attachment). */
         CORE(ModAbilities.RADIATION_ID, true),
         /** Sonic Resonance: Resonance ({@code SonicService}); a harmonic Echo spends it. */
         RESONANCE(ModAbilities.SONIC_RESONANCE_ID, true),
-        /** Quake: Strain ({@code QuakeKit}); a borrowed quake strains the empath's arms as it would hers. */
-        STRAIN(ModAbilities.QUAKE_ID, true),
         /** Geokinesis: Root and, underground, Breath ({@code DensityService}, alive while a borrowed session lasts). */
         ROOT(ModAbilities.PHASING_ID, true),
         /** Hydrokinesis: carried Water ({@code HydroService}). */

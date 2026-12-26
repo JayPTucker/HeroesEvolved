@@ -125,10 +125,10 @@ public final class SignaturesPreview {
         // Epicenter: foes in the ring; the faults warn, the plates heave, the ground drops back.
         d = 30 * i++;
         final double d0 = d;
-        s.add(new Scene("epicenter", ModAbilities.QUAKE_ID, "quake_epicenter", p -> {
+        s.add(new Scene("epicenter", ModAbilities.PHASING_ID, "phasing_epicenter", p -> {
             place(p, d0, 0, 0, 0);
             puppet(p, EntityType.PILLAGER, d0 + 5, 2); puppet(p, EntityType.VINDICATOR, d0 - 4, 4); puppet(p, EntityType.HUSK, d0 + 1, -6);
-            check("epicenter", com.jayptucker.heroesevolved.quake.Epicenter.activate(p, 5));
+            check("epicenter", com.jayptucker.heroesevolved.phasing.Epicenter.activate(p, 5));
         }, at(d0 + 11, 7, -10), at(d0, 0, 0), new int[] {14, 26, 40}, -1, null));
         // Microburst: the lid over a spot eight blocks out, the column, the outflow.
         d = 30 * i++;

@@ -748,7 +748,7 @@ final class CryoArt {
     }
 
     // ------------------------------------------------------------------
-    // The actives of December 2026 (cryo/FrostWheel, FloeStep, Permafrost)
+    // The actives of December 2026 (cryo/FrostWheel, FloeStep)
     // ------------------------------------------------------------------
 
     /** Two directions across a plane facing {@code normal}, and the normal itself. */
@@ -934,86 +934,6 @@ final class CryoArt {
             chips(c, at, new Vec3(0, -1, 0), 1.4F, age, alpha, seed);
             hexRing(c, at, UP, r + 1.8F * smooth(0, 8, age), .03F, spin, alpha * (1 - smooth(3, 10, age)));
         }
-    }
-
-    /**
-     * Permafrost ({@code CRYO_PERMAFROST}): frost pours from the palms to the ground and races to the ring with feathers
-     * growing off it; the ring's hexagon stands at its full size from the start (what to step out of), and rime closes
-     * in from its rim over {@code Permafrost.CLOSE} ticks; at the close a flash, teeth of ice snap up round the rim,
-     * chips fly and the rime lies white over the ground as it fades.
-     */
-    static void permafrost(Canvas c, Active a, float t) {
-        int close = com.jayptucker.heroesevolved.cryo.Permafrost.CLOSE;
-        Entity caster = a.bound(c);
-        float life = a.piece().ticks, alpha = fade(t, life, 1, 14), r = Math.max(1, a.scale());
-        Vec3 centre = a.origin().add(0, .04, 0), feet = a.target().add(0, .04, 0);
-        Vec3 toward = centre.subtract(feet).multiply(1, 0, 1);
-        Vec3 way = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-        Vec3 start = feet.add(way.scale(.7)), edge = centre.subtract(way.scale(r));
-        int seed = a.seed();
-        // From the palms to the ground, then along it to the ring.
-        if (caster instanceof Player p && t < close && c.glow()) {
-            float pour = 1 - smooth(close - 4, close, t);
-            for (int s = -1; s <= 1; s += 2) c.line(palm(c, p, s), start, .04F, ICE, alpha * pour * .7F, alpha * pour * .3F);
-        }
-        float reach = smooth(0, 6, t), line = alpha * (1 - smooth(close + 4, close + 16, t));
-        if (toward.lengthSqr() > (r + .7) * (r + .7)) {
-            frostLine(c, start, start.lerp(edge, reach), .05F, line, line);
-            int feathers = minimal() ? 3 : 6;
-            for (int i = 0; i < feathers; i++) {
-                float u = (i + .5F) / feathers;
-                if (u > reach) break;
-                feather(c, start.lerp(edge, u), UP, .45F, smooth(u * 6, u * 6 + 5, t), line * .7F, seed + i);
-            }
-        }
-        // The ring: its boundary, and the rime closing in from it.
-        float k = smooth(3, close, t), closed = smooth(close, close + 2, t), after = 1 - smooth(close + 8, life, t);
-        float pulse = .6F + .4F * Mth.sin((c.tick() % 2400 + c.tickPartial()) * .9F);
-        hexRing(c, centre, UP, r, .05F, 0, alpha * (t < close ? pulse : 1 - smooth(close, close + 8, t)));
-        if (c.soft() && k > 0) c.ring(centre, UP, r - r * k * .5F, r * k * .5F, 0, TWO_PI, RIME, alpha * .22F * (1 - closed * .4F));
-        for (int i = 0; i < 6 && k > 0; i++) {
-            Vec3 rim = centre.add(cos(i * TWO_PI / 6) * r * .92, 0, sin(i * TWO_PI / 6) * r * .92);
-            feather(c, rim, UP, r * .55F, k, alpha * after * .8F, seed + 10 + i);
-        }
-        if (t < close) return;
-        float age = t - close;
-        if (c.soft()) c.disc(centre, UP, r, RIME, alpha * .28F * after, alpha * .14F * after);
-        if (c.glow() && age < 4) c.glow(centre.add(0, .3, 0), r * (1 - age / 4), CORE, alpha);
-        hexRing(c, centre, UP, r + 1.2F * smooth(0, 8, age), .04F, .5F, alpha * (1 - smooth(3, 10, age)));
-        int teeth = minimal() ? 6 : 12;
-        for (int i = 0; i < teeth; i++) {
-            float ang = i * TWO_PI / teeth + hash(seed, i + 20) * .3F;
-            Vec3 root = centre.add(cos(ang) * r, 0, sin(ang) * r);
-            Vec3 tip = root.add(-cos(ang) * .25, .45 + .3 * hash(seed, i + 30), -sin(ang) * .25);
-            crystal(c, root, root.lerp(tip, Math.max(.05F, closed)), .07F, 4, ang, alpha * after);
-        }
-        chips(c, centre.add(0, .2, 0), UP, 2, age, alpha, seed);
-    }
-
-    /**
-     * A rooted foe's feet ({@code CRYO_FETTER}, bound; scale the ticks it holds): spikes of ice snap up round the ankles
-     * leaning in, with a flash as they close and a rim of frost at the feet, then crack and fall away as it lets go.
-     */
-    static void fetter(Canvas c, Active a, float t) {
-        Entity foe = a.bound(c);
-        if (foe == null) return;
-        float hold = Math.max(10, a.scale()), grow = smooth(0, 3, t);
-        float alpha = smooth(0, 1, t) * (1 - smooth(hold - 3, hold + 1, t));
-        Vec3 feet = foe.getPosition(c.partial);
-        float w = Math.max(.35F, foe.getBbWidth() * .6F), h = Math.min(.9F, Math.max(.4F, foe.getBbHeight() * .35F));
-        int seed = a.seed(), spikes = minimal() ? 4 : 6;
-        if (alpha > .01F) {
-            for (int i = 0; i < spikes; i++) {
-                float ang = i * TWO_PI / spikes + hash(seed, i) * .5F;
-                Vec3 root = feet.add(cos(ang) * w * 1.15, 0, sin(ang) * w * 1.15);
-                Vec3 tip = feet.add(cos(ang) * w * .5, h * (.8 + .4 * hash(seed, i + 9)), sin(ang) * w * .5);
-                crystal(c, root, root.lerp(tip, Math.max(.05F, grow)), .09F, 4, ang, alpha);
-            }
-            hexRing(c, feet.add(0, .05, 0), UP, w * 1.3F, .03F, hash(seed, 3), alpha * .7F);
-            if (c.soft()) c.disc(feet.add(0, .03, 0), UP, w * 1.3F, RIME, alpha * .25F, alpha * .1F);
-            if (c.glow() && t < 5) c.glow(feet.add(0, h * .4, 0), w * 1.6F * (1 - smooth(2, 5, t)), CORE, alpha);
-        }
-        if (t >= hold - 3) chips(c, feet.add(0, h * .5, 0), UP, 1.3F, t - (hold - 3), 1 - smooth(hold, hold + 12, t), seed);
     }
 
     // ------------------------------------------------------------------

@@ -11,8 +11,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.mimicry.MimicSkills;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.quake.QuakeKit;
-import com.jayptucker.heroesevolved.quake.QuakeSkills;
 import com.jayptucker.heroesevolved.regeneration.RegenSkills;
 import com.jayptucker.heroesevolved.regeneration.RegenerationService;
 import com.jayptucker.heroesevolved.sonic.SonicService;
@@ -51,7 +49,7 @@ import java.util.*;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class UnlockOrderGameTests {
-    private static final List<String> POWERS = List.of("quake", "flight", "cryokinesis", "electrokinesis", "telekinesis",
+    private static final List<String> POWERS = List.of("flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
             "power_amplification", "power_absorption");
@@ -105,10 +103,9 @@ public final class UnlockOrderGameTests {
         Map<String, Integer> openers = new LinkedHashMap<>();
         openers.put("electrokinesis/" + ElectroMachines.REMOTE_HAND, 1);
         openers.put("time_manipulation/" + SpaceTimeSkills.STILL_POINT, 1);
-        openers.put("quake/" + QuakeSkills.LIVE_FAULT, 1);
         openers.put("regeneration/" + RegenSkills.RECKLESS_ABANDON, 1);
         openers.put("empathic_mimicry/" + MimicSkills.LIGHT_HEART, 1);
-        openers.put("cryokinesis/cryokinesis_1_0", 3);
+        openers.put("cryokinesis/cryokinesis_1_0", 1);
         openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 3);
         openers.put("sonic_resonance/" + "sonic_resonance_2_0", 3);
         openers.forEach((key, level) -> {
@@ -157,22 +154,6 @@ public final class UnlockOrderGameTests {
                     "Light Heart pays half of the extra, got " + MimicryService.copyTax(light, echo));
             h.succeed();
         } finally { MimicryService.forget(light); MimicryService.forget(plain); gone(light, plain); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void liveFaultSplitsASecondShockwaveFromLevelOne(GameTestHelper h) {
-        ServerPlayer daisy = hero(h, ModAbilities.QUAKE_ID, 1, "live-fault", QuakeSkills.LIVE_FAULT),
-                plain = hero(h, ModAbilities.QUAKE_ID, 1, "no-fault");
-        Mob target = EntityType.PILLAGER.create(h.getLevel());
-        target.setNoAi(true); target.moveTo(daisy.getX(), daisy.getY(), daisy.getZ() + 4, 0, 0);
-        h.getLevel().addFreshEntity(target);
-        try {
-            h.assertFalse(QuakeKit.liveFault(plain, target) || QuakeKit.liveFault(plain, target), "Without the node, nothing splits");
-            h.assertFalse(QuakeKit.liveFault(daisy, target), "The first Shockwave only cracks the ground under them");
-            h.assertTrue(QuakeKit.liveFault(daisy, target), "The next one within 3 seconds splits it: thrown twice as high");
-            h.assertFalse(QuakeKit.liveFault(daisy, target), "The split closes the crack: a third blast starts a new one");
-            h.succeed();
-        } finally { target.discard(); QuakeKit.forget(daisy); QuakeKit.forget(plain); gone(daisy, plain); }
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")

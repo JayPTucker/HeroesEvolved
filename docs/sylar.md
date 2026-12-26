@@ -56,7 +56,7 @@ he talks, a line every seven seconds while you stay:
 
 | Visit | What he says |
 | --- | --- |
-| First | Who he is (Gabriel Gray, who fixed watches), and **something true about your power**: a real tip from its own page, such as Quake's "crouch between quakes" or Vibe's free aborted breach. Every power has one; no power gets "nothing in you yet" |
+| First | Who he is (Gabriel Gray, who fixed watches), and **something true about your power**: a real tip from its own page, such as Vibe's free aborted breach. Every power has one; no power gets "nothing in you yet" |
 | Later | A line of small talk, then the lever: two keys, the sign says, and the keys rusted away long ago |
 | Second to fourth | **What he wants, said plainly**, one piece a visit: to be more than the ordinary man his mother wanted him to be; the hunger (when he understands how something works, he has to have it, and every gift up there is a movement he hasn't opened yet); and his name, taken from a watch face |
 | Any | Each name crossed out since you last heard him, with its power, and what it means |
@@ -347,7 +347,7 @@ every fight, so whatever the last fight tore up, froze or broke is whole again.
 | 2 | Cryokinesis | Icefall |
 | 3, 7, 11 | empty | your power, if he takes it: Your Own |
 | 4 | Pyrokinesis | The Second Hand |
-| 5 | Quake | Fault Line |
+| 5 | Geokinesis | Fault Line |
 | 6 | Radiation (Sprague's), if he saw the light | The Light at 6:14 |
 | 8 | Sonic Resonance | Resonance |
 | 9 | Superspeed | Blur |

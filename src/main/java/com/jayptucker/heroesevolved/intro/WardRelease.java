@@ -110,18 +110,6 @@ final class WardRelease {
                 sound(level, ward, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.3F);
             }
             case "pyrokinesis" -> com.jayptucker.heroesevolved.pyro.PyroService.awaken(owner, ward.position());
-            case "quake" -> {
-                // A fault line runs from the owner to the ward and the ground closes on whatever is on them: the weak
-                // are crushed outright (the kill line), the rest take a heavy blow and are thrown.
-                fissure(owner, ward.position());
-                for (LivingEntity threat : Danger.threats(owner, ward, 8)) {
-                    if (!Danger.strike(owner, threat, owner.damageSources().playerAttack(owner), 9)) shove(threat, ward.position(), 1.2, 0.9);
-                    AbilityEffects.send(level, Kind.QUAKE_AWAKEN_RELEASE, threat.position(), threat.getEyePosition(), 1.5);
-                }
-                AbilityEffects.send(level, Kind.QUAKE_AWAKEN_RELEASE, ward.position(), ward.getEyePosition(), 6);
-                CameraShakePayload.sendAround(level, ward.position(), 32, 0.9F, 30);
-                sound(level, ward, SoundEvents.GENERIC_EXPLODE.value(), 2, 0.5F);
-            }
             case "electrokinesis" -> {
                 // Lightning leaves the hands, finds the first of their attackers and leaps on through every one of
                 // them, then comes home (chain).

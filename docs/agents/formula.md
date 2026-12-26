@@ -129,7 +129,7 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 - **A retry must not be a re-roll.** Anything a player can repeat to fish for a result (a dose, a draw) is decided by
   a seed fixed per player and per step (`FormulaService.next`), and only success moves the step. A random roll per try
   let players inject until they got the power they wanted.
-- **A test that awakens a power picks a quiet one.** Awakening intros of Radiation or Quake reach neighbouring tests.
+- **A test that awakens a power picks a quiet one.** Awakening intros of Radiation reach neighbouring tests.
   Claim every other power for a placeholder, or put the body's order at Telepathy
   (`FormulaHistory(bloodOrder.indexOf(TELEPATHY), -1)`), and set shared-power config explicitly, restoring it after.
 - **A fake player infected in a test keeps spreading.** Game-test players are never removed, so a body left infected

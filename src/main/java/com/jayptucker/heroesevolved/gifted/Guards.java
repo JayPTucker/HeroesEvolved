@@ -281,11 +281,10 @@ final class Guards {
             ElectroGeometry.show(l, Piece.ELECTRO_PULSE, at, at, r, null);
             sound = ModSounds.ELECTRO_BOLT.get();
         } else if (ModAbilities.PYROKINESIS_ID.equals(power)) {
-            AbilityEffects.send(l, Kind.FIRE_NOVA, at, at.add(0, 1, 0), r);
+            // A backdraft of its own, and whoever it had dark near it goes with it (MobEmber).
+            SetPiecePayload.send(l, Piece.PYRO_BACKDRAFT, at, at.add(0, 1, 0), (float) r, null);
+            for (LivingEntity e : MobMoves.foes(g, at, r)) MobEmber.open(g, e);
             sound = SoundEvents.BLAZE_SHOOT;
-        } else if (ModAbilities.QUAKE_ID.equals(power)) {
-            AbilityEffects.send(l, Kind.QUAKE_IMPACT, at, at, r);
-            sound = SoundEvents.MACE_SMASH_GROUND_HEAVY;
         } else if (ModAbilities.SONIC_RESONANCE_ID.equals(power)) {
             AbilityEffects.send(l, Kind.SONIC_BURST, at, at.add(0, 1, 0), r);
             sound = ModSounds.SONIC_CRY.get();
@@ -297,7 +296,7 @@ final class Guards {
         for (LivingEntity e : MobMoves.foes(g, at, r)) {
             MobMoves.hurt(g, e, 3 * p);
             MobMoves.push(e, MobMoves.flat(e.position().subtract(at)).scale(1.15).add(0, .4, 0));
-            if (ModAbilities.PYROKINESIS_ID.equals(power)) e.igniteForSeconds(2);
+            if (ModAbilities.PYROKINESIS_ID.equals(power)) e.igniteForSeconds(4);
             else if (ModAbilities.SONIC_RESONANCE_ID.equals(power)) e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0));
             else if (ModAbilities.AMPLIFICATION_ID.equals(power)) AmpService.stun(e, 10);
             else if (ModAbilities.ELECTROKINESIS_ID.equals(power)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2));

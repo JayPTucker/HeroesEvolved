@@ -87,7 +87,7 @@ independently of the player's particle settings and entity distance.
 
 Visitors can walk, look and climb. Damage, death, powers, mining, placement,
 item use, and trading are blocked during the visit. Active flight, carried
-entities, time fields, Quake, and telekinesis are stopped on entry. The scene
+entities, time fields and telekinesis are stopped on entry. The scene
 does not change inventories or game modes.
 
 ## The city

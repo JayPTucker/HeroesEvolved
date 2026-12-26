@@ -6,7 +6,7 @@
     py -3 tools/pose-audit.py --all        every gesture
     py -3 tools/pose-audit.py --check      fail on a gesture nothing shows, or one with no pose or first-person hands
     py -3 tools/pose-audit.py --names SPEED_ WIND_   just their names, comma-separated (for -Pgestures=)
-    py -3 tools/pose-audit.py --powers [quake]       what is left to rework: every gesture each power shows, from its
+    py -3 tools/pose-audit.py --powers [phasing]       what is left to rework: every gesture each power shows, from its
                                                      own code, its techniques, its awakening and the old pose table,
                                                      split into on the rig, whole body only and arms only, with the
                                                      ones it shares and any counter that shows no gesture at all
@@ -46,7 +46,7 @@ POSERS = [JAVA / "client" / name for name in
            "EntropyPoses.java",
            "DuplicationPoses.java",
            "MiragePoses.java",
-           "ElectroPoses.java", "VibePoses.java", "TimePoses.java",
+           "ElectroPoses.java", "PyroPoses.java", "HydroPoses.java", "CryoPoses.java", "VibePoses.java", "TimePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
@@ -225,7 +225,7 @@ def problems(names, info):
 
 # A power's id (as skill_trees.json and PowerIntroService name it), its name, and its packages.
 POWERS = {
-    "quake": ("Quake", ["quake"]), "sonic_resonance": ("Sonic Resonance", ["sonic"]),
+    "sonic_resonance": ("Sonic Resonance", ["sonic"]),
     "superspeed": ("Superspeed", ["speed"]), "flight": ("Flight", ["flight"]),
     "regeneration": ("Regeneration", ["regeneration"]), "telekinesis": ("Telekinesis", ["telekinesis"]),
     "vibe": ("Vibe", ["vibe"]), "telepathy": ("Telepathy", ["telepathy"]),

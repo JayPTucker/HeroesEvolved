@@ -91,7 +91,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_doors", timeoutTicks = 200)
     public static void noOtherModTakesHoldOfHimButAPowerDoes(GameTestHelper h) {
         reset(h);
-        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-doors");
+        ServerPlayer p = player(h, ModAbilities.PHASING_ID, 4, "unbound-doors");
         SylarEntity s;
         try {
             s = duel(h, p, 100_000);
@@ -132,7 +132,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_jar", timeoutTicks = 500)
     public static void aJarUsedOnHimSendsHimToSomebodyElseAndThrowsWhoeverUsedIt(GameTestHelper h) {
         reset(h);
-        ServerPlayer trapper = player(h, ModAbilities.QUAKE_ID, 4, "unbound-trapper"), friend = player(h, ModAbilities.QUAKE_ID, 7, "unbound-friend");
+        ServerPlayer trapper = player(h, ModAbilities.PHASING_ID, 4, "unbound-trapper"), friend = player(h, ModAbilities.PHASING_ID, 7, "unbound-friend");
         SylarEntity s;
         try {
             s = duel(h, trapper, 100_000);
@@ -178,7 +178,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_cage", timeoutTicks = 500)
     public static void walledInHeStepsOutUnlessTheWallsAreAPowers(GameTestHelper h) {
         reset(h);
-        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-cage");
+        ServerPlayer p = player(h, ModAbilities.PHASING_ID, 4, "unbound-cage");
         SylarEntity s;
         List<BlockPos> cage = new ArrayList<>();
         BlockPos feet;
@@ -219,7 +219,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_feet", timeoutTicks = 900)
     public static void whereHisFeetCannotSetOutHeStepsOutUnlessItIsAPowers(GameTestHelper h) {
         reset(h);
-        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-feet");
+        ServerPlayer p = player(h, ModAbilities.PHASING_ID, 4, "unbound-feet");
         SylarEntity s;
         BlockPos feet;
         List<BlockPos> ground = new ArrayList<>();
@@ -290,7 +290,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_stasis", timeoutTicks = 300)
     public static void aStasisFieldOfTheirsNeverStopsHisTime(GameTestHelper h) {
         reset(h);
-        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-stasis");
+        ServerPlayer p = player(h, ModAbilities.PHASING_ID, 4, "unbound-stasis");
         SylarEntity s;
         int[] ticked = new int[1];
         try {
@@ -316,7 +316,7 @@ public final class UnboundGameTests {
     public static void industrialForegoingsOwnTrapsDontHoldHim(GameTestHelper h) {
         if (!net.neoforged.fml.ModList.get().isLoaded("industrialforegoing")) { h.succeed(); return; }
         reset(h);
-        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-real");
+        ServerPlayer p = player(h, ModAbilities.PHASING_ID, 4, "unbound-real");
         var tool = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("industrialforegoing:mob_imprisonment_tool"));
         var chamber = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("industrialforegoing:stasis_chamber"));
         SylarEntity s;
@@ -363,7 +363,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_time", timeoutTicks = 700)
     public static void stoppedTimeHasHimForASecondAndASuperForItsWhole(GameTestHelper h) {
         reset(h);
-        ServerPlayer owner = player(h, ModAbilities.TIME_MANIPULATION_ID, 4, "unbound-time"), friend = player(h, ModAbilities.QUAKE_ID, 7, "unbound-stopped");
+        ServerPlayer owner = player(h, ModAbilities.TIME_MANIPULATION_ID, 4, "unbound-time"), friend = player(h, ModAbilities.PHASING_ID, 7, "unbound-stopped");
         owner.setData(ModDataAttachments.TIME_INTRO_SEEN, true); // or their own awakening calls them away in the middle of this
         SylarEntity s;
         try {
@@ -421,7 +421,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_admin", timeoutTicks = 200)
     public static void theConsoleShowsWhatHoldsHimAndDoesEachOfIt(GameTestHelper h) {
         reset(h);
-        ServerPlayer p = player(h, ModAbilities.QUAKE_ID, 4, "unbound-admin");
+        ServerPlayer p = player(h, ModAbilities.PHASING_ID, 4, "unbound-admin");
         var server = p.getServer();
         try {
             var before = row(server, p);
@@ -449,7 +449,7 @@ public final class UnboundGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.unbound_hall", timeoutTicks = 900)
     public static void inHisHallHeStepsOutOfACageToo(GameTestHelper h) {
         reset(h);
-        ServerPlayer trapper = player(h, ModAbilities.QUAKE_ID, 4, "unbound-hall"), friend = player(h, ModAbilities.QUAKE_ID, 7, "unbound-hall2");
+        ServerPlayer trapper = player(h, ModAbilities.PHASING_ID, 4, "unbound-hall"), friend = player(h, ModAbilities.PHASING_ID, 7, "unbound-hall2");
         SylarEntity[] s = new SylarEntity[1];
         List<BlockPos> cage = new ArrayList<>();
         try { s[0] = open(h, trapper); } catch (RuntimeException | AssertionError error) { over(h, trapper, friend); throw error; }

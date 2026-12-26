@@ -241,7 +241,7 @@ public final class Investigation extends CompanyOps.Op {
                 {"pyrokinesis", "Fire, out of their hands"}, {"cryokinesis", "Ice, out of nowhere"},
                 {"electrokinesis", "Lightning from their fingers"}, {"flight", "They flew right over the roofs"},
                 {"superspeed", "Too fast to see"}, {"radiation", "They glowed like the sun"},
-                {"quake", "The ground shook under us"}, {"hydrokinesis", "The water moved for them"},
+                {"hydrokinesis", "The water moved for them"},
                 {"telekinesis", "Things flew about on their own"}, {"sonic", "A sound that broke every window"},
                 {"time", "They were here, then they were there"}, {"phasing", "The earth stood up for them"}};
         for (String[] s : said) if (power.getPath().contains(s[0])) return s[1];

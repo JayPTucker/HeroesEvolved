@@ -76,7 +76,7 @@ public final class MobMoves {
 
     private static final ResourceLocation TK = ModAbilities.TELEKINESIS_ID, ELECTRO = ModAbilities.ELECTROKINESIS_ID,
             CRYO = ModAbilities.CRYOKINESIS_ID, PYRO = ModAbilities.PYROKINESIS_ID, RAD = ModAbilities.RADIATION_ID,
-            QUAKE = ModAbilities.QUAKE_ID, SPEED = ModAbilities.SUPERSPEED_ID, TIME = ModAbilities.TIME_MANIPULATION_ID,
+            SPEED = ModAbilities.SUPERSPEED_ID, TIME = ModAbilities.TIME_MANIPULATION_ID,
             SONIC = ModAbilities.SONIC_RESONANCE_ID, FLIGHT = ModAbilities.FLIGHT_ID, MIND = ModAbilities.TELEPATHY_ID,
             FORCE = ModAbilities.INVISIBILITY_ID, DENSITY = ModAbilities.PHASING_ID,
             MATTER = ModAbilities.MATTER_ASSEMBLY_ID, REGEN = ModAbilities.REGENERATION_ID, HYDRO = ModAbilities.HYDROKINESIS_ID,
@@ -171,68 +171,87 @@ public final class MobMoves {
                         MobCircuit.close(g, 8 * p, java.util.Set.of());
                     }),
 
-            // ---- Cryokinesis: lances, a cold snap, a whiteout ----
+            // ---- Cryokinesis: a blow left standing beside somebody, a snap that keeps the next one it is dealt, and one for everybody (MobStill) ----
             m("ice_lance", CRYO, 10, 110, 3, 20, true, Pose.POINT,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.GLASS_HIT, .8F, .6F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.CRYO_CHILL, hand(g.mob), hand(g.mob).add(0, .5, 0), .6),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.CRYO_BOLT, hand(g.mob), t.getEyePosition(), 1.2);
-                        hurt(g, t, 6 * p);
-                        com.jayptucker.heroesevolved.cryo.CryoService.freezeSolid(t, 30, null);
-                        sound(l, t.position(), SoundEvents.GLASS_BREAK, .8F, 1.4F);
+                        SetPiecePayload.send(l, Piece.CRYO_BREATH, hand(g.mob), chest(t), 1, g.mob);
+                        com.jayptucker.heroesevolved.cryo.CryoService.chill(t, 40);
+                        MobStill.hang(g, t, 0, 7 * p);
                     }),
             m("cold_snap", CRYO, 16, 220, 0, 6, false, Pose.SLAM,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.POWDER_SNOW_STEP, 1, .5F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.CRYO_CHILL, g.mob.position(), g.mob.position().add(0, 1, 0), 2),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.CRYO_CHILL, g.mob.position(), g.mob.position().add(0, 1, 0), 6);
+                        SetPiecePayload.send(l, Piece.CRYO_SNOW, g.mob.position(), g.mob.position(), 6, null);
                         for (LivingEntity e : foes(g, g.mob.position(), 6)) {
                             hurt(g, e, 4 * p);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
                             e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze(), e.getTicksFrozen() + 80));
                         }
+                        MobStill.guard(g);
                     }),
             sig("blizzard", CRYO, 30, 380, 0, 9, false, Pose.CAST,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.POWDER_SNOW_STEP, 1.2F, .4F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.CRYO_CHILL, g.mob.position(), g.mob.position().add(0, 1, 0), 3),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.CRYO_BLIZZARD, g.mob.position(), g.mob.position().add(0, 1, 0), 8);
+                        SetPiecePayload.send(l, Piece.CRYO_SNOW, g.mob.position(), g.mob.position(), 9, null);
+                        int side = 0;
                         for (LivingEntity e : foes(g, g.mob.position(), 9)) {
-                            hurt(g, e, 5 * p);
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
-                            e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze() + 40, e.getTicksFrozen() + 160));
-                            com.jayptucker.heroesevolved.cryo.CryoService.chill(e, 120);
+                            hurt(g, e, 3 * p);
+                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                            com.jayptucker.heroesevolved.cryo.CryoService.chill(e, 80);
+                            MobStill.hang(g, e, side++ % 2 == 0 ? .7 : -.7, 7 * p);
                         }
                         sound(l, g.mob.position(), SoundEvents.GLASS_BREAK, 1, .5F);
                     }),
 
-            // ---- Pyrokinesis: a stream, a bolt, a marked firestorm ----
-            m("fire_stream", PYRO, 10, 140, 1, 10, true, Pose.CAST,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.FIRECHARGE_USE, .8F, .6F),
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.FIRE_STREAM, hand(g.mob), hand(g.mob).add(g.mob.getLookAngle()), .5),
+            // ---- Pyrokinesis: it lights somebody, breathes in, and a while later breathes out (MobEmber) ----
+            m("fire_stream", PYRO, 14, 140, 1, 10, true, Pose.CAST,
+                    (g, l, t, p) -> {
+                        sound(l, g.mob.position(), SoundEvents.PLAYER_BREATH, 1, .6F);
+                        Vec3 from = hand(g.mob);
+                        // Somebody burning already: the air is going the other way.
+                        if (t.isOnFire()) SetPiecePayload.send(l, Piece.PYRO_INHALE, from, chest(t), 1, g.mob);
+                        else SetPiecePayload.send(l, Piece.PYRO_FORGE, from, from, .4F, g.mob);
+                    },
+                    NOTHING,
                     (g, l, t, p) -> {
                         Vec3 from = hand(g.mob), aim = t.getEyePosition().subtract(from).normalize();
-                        AbilityEffects.send(l, Kind.FIRE_STREAM, from, from.add(aim.scale(10)), 1.3);
-                        for (LivingEntity e : cone(g, from, aim, 10, .85)) { hurt(g, e, 5 * p); e.igniteForSeconds(4); }
+                        boolean dark = false;
+                        for (LivingEntity e : cone(g, from, aim, 10, .8)) if (e.isOnFire() && MobEmber.starve(g, e, 7 * p)) dark = true;
+                        if (dark) return;
+                        SetPiecePayload.send(l, Piece.PYRO_BREATH, from, from.add(aim.scale(10)), 1, g.mob);
+                        g.later(4, () -> SetPiecePayload.send(l, Piece.PYRO_BREATH, hand(g.mob), hand(g.mob).add(aim.scale(10)), 1, g.mob));
+                        for (LivingEntity e : cone(g, from, aim, 10, .85)) if (!MobEmber.open(g, e)) { hurt(g, e, 5 * p); e.igniteForSeconds(6); }
                         sound(l, from, SoundEvents.BLAZE_SHOOT, 1, .8F);
                     }),
             m("fire_bolt", PYRO, 10, 90, 3, 20, true, Pose.POINT,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.FIRECHARGE_USE, .7F, 1.2F),
-                    NOTHING,
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.FIRE_BOLT, hand(g.mob), chest(t), 1.2);
-                        hurt(g, t, 6 * p);
-                        t.igniteForSeconds(5);
+                        sound(l, g.mob.position(), SoundEvents.FIRECHARGE_USE, .7F, 1.2F);
+                        SetPiecePayload.send(l, Piece.PYRO_FORGE, hand(g.mob), hand(g.mob), .5F, g.mob);
+                    },
+                    (g, l, t, p) -> SetPiecePayload.send(l, Piece.PYRO_FORGE, hand(g.mob), hand(g.mob), .8F, g.mob),
+                    (g, l, t, p) -> {
+                        SetPiecePayload.send(l, Piece.PYRO_SPEAR, hand(g.mob), chest(t), 1, null);
+                        if (!MobEmber.open(g, t)) { hurt(g, t, 6 * p); t.igniteForSeconds(7); }
                         sound(l, t.position(), SoundEvents.BLAZE_SHOOT, .8F, 1.3F);
                     }),
             sig("firestorm", PYRO, 26, 360, 3, 20, true, Pose.CAST,
                     (g, l, t, p) -> { g.mark(t.position()); sound(l, t.position(), SoundEvents.BLAZE_AMBIENT, 1, .6F); },
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.FIRE_RING, g.mark(), g.mark().add(0, 1, 0), 4),
+                    (g, l, t, p) -> SetPiecePayload.send(l, Piece.PYRO_FIRESTORM_PRIME, g.mark(), g.mark(), 4.5F, null),
                     (g, l, t, p) -> {
+                        // The lid comes down: it burns everybody in it, and then it breathes in.
                         Vec3 at = g.mark();
-                        AbilityEffects.send(l, Kind.FIRE_NOVA, at, at.add(0, 1, 0), 4.5);
-                        for (LivingEntity e : foes(g, at, 4.5)) { hurt(g, e, 9 * p); e.igniteForSeconds(6); }
+                        SetPiecePayload.sendSeeded(l, Piece.PYRO_FIRESTORM, at, at, 4.5F, null, 0, 1);
                         sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), .8F, 1.2F);
+                        for (LivingEntity e : foes(g, at, 4.5)) if (!MobEmber.open(g, e)) { hurt(g, e, 6 * p); e.igniteForSeconds(6); }
+                        g.later(16, () -> {
+                            if (g.staggered() || !g.mob.isAlive()) return;
+                            SetPiecePayload.send(l, Piece.PYRO_LID, at, at.add(0, 1, 0), 4.5F, null);
+                            for (LivingEntity e : foes(g, at, 6)) if (e.isOnFire()) MobEmber.starve(g, e, 7 * p);
+                        });
                     }),
 
             // ---- Induced Radioactivity: heat, a gamma lance, and a meltdown pulse you must interrupt ----
@@ -282,8 +301,8 @@ public final class MobMoves {
                         g.mob.hurt(g.mob.damageSources().magic(), 4);
                     }),
 
-            // ---- Quake: a palm blast, a ground pound, a fault line ----
-            m("ground_pound", QUAKE, 20, 220, 0, 7, false, Pose.SLAM,
+            // ---- Geokinesis, the shaking half: a ground pound, a fault line (its stones are further down) ----
+            m("ground_pound", DENSITY, 20, 220, 0, 7, false, Pose.SLAM,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.WARDEN_DIG, .8F, 1.2F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_CHANNEL, g.mob.position(), g.mob.position().add(0, .5, 0), 1),
                     (g, l, t, p) -> {
@@ -292,25 +311,6 @@ public final class MobMoves {
                         for (LivingEntity e : foes(g, at, 7)) { hurt(g, e, 7 * p); push(e, flat(e.position().subtract(at)).scale(.6).add(0, .7, 0)); }
                         AbilityEffects.send(l, Kind.QUAKE_ERUPT, at, at.add(0, 1, 0), 2.5);
                         sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), .8F, .6F);
-                    }),
-            m("shockwave", QUAKE, 10, 140, 3, 14, true, Pose.POINT,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.WARDEN_SONIC_CHARGE, .7F, 1.6F),
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_RESONATE, hand(g.mob), hand(g.mob), .4),
-                    (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.QUAKE_RINGS, hand(g.mob), chest(t), 1.4);
-                        hurt(g, t, 6 * p);
-                        push(t, flat(t.position().subtract(g.mob.position())).scale(1.6).add(0, .45, 0));
-                        sound(l, g.mob.position(), SoundEvents.WARDEN_SONIC_BOOM, .6F, 1.6F);
-                    }),
-            sig("fault_line", QUAKE, 22, 360, 3, 16, true, Pose.SLAM,
-                    (g, l, t, p) -> { g.mark(t.position()); sound(l, g.mob.position(), SoundEvents.WARDEN_DIG, 1, .6F); },
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_CHANNEL, g.mob.position(), g.mob.position().add(0, .5, 0), 1.5),
-                    (g, l, t, p) -> {
-                        Vec3 from = g.mob.position(), end = from.add(flat(g.mark().subtract(from)).scale(16));
-                        AbilityEffects.send(l, Kind.QUAKE_FISSURE, from, end, 1.6);
-                        for (LivingEntity e : line(g, from, end, 1.8)) { hurt(g, e, 9 * p); push(e, new Vec3(0, 1.1, 0)); }
-                        CameraShakePayload.sendAround(l, from, 24, .8F, 12);
-                        sound(l, from, SoundEvents.GENERIC_EXPLODE.value(), 1, .5F);
                     }),
 
             // ---- Superspeed: a blitz of blows, a thrown bolt, a whirlwind ----
@@ -605,6 +605,16 @@ public final class MobMoves {
                         com.jayptucker.heroesevolved.phasing.DensityService.embed(t, g.mob, 50, false, .4);
                         com.jayptucker.heroesevolved.phasing.EarthGeometry.show(l, Piece.EARTH_SHACKLE, t.position(), g.mob.position(), t.getBbWidth(), t, null);
                     }),
+            m("fault_line", DENSITY, 22, 360, 3, 16, true, Pose.SLAM,
+                    (g, l, t, p) -> { g.mark(t.position()); sound(l, g.mob.position(), SoundEvents.WARDEN_DIG, 1, .6F); },
+                    (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_CHANNEL, g.mob.position(), g.mob.position().add(0, .5, 0), 1.5),
+                    (g, l, t, p) -> {
+                        Vec3 from = g.mob.position(), end = from.add(flat(g.mark().subtract(from)).scale(16));
+                        AbilityEffects.send(l, Kind.QUAKE_FISSURE, from, end, 1.6);
+                        for (LivingEntity e : line(g, from, end, 1.8)) { hurt(g, e, 9 * p); push(e, new Vec3(0, 1.1, 0)); }
+                        CameraShakePayload.sendAround(l, from, 24, .8F, 12);
+                        sound(l, from, SoundEvents.GENERIC_EXPLODE.value(), 1, .5F);
+                    }),
             sig("pillar_ambush", DENSITY, 20, 380, 2, 18, false, Pose.SLAM,
                     // The ground cracks in a ring under its target, fixed where it stood, while a jade arc fills: get off it.
                     (g, l, t, p) -> {
@@ -705,15 +715,16 @@ public final class MobMoves {
                         g.mob.heal(6);
                     }),
 
-            // ---- Hydrokinesis: a whip that pulls, a drenching, a geyser ----
+            // ---- Hydrokinesis: a whip that leaves its water lying at them, to come home through them (MobTide), a drenching, a geyser ----
             m("water_whip", HYDRO, 10, 120, 3, 14, true, Pose.POINT,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.PLAYER_SPLASH, .6F, 1.4F),
                     NOTHING,
                     (g, l, t, p) -> {
-                        SetPiecePayload.send(l, Piece.HYDRO_WHIP, hand(g.mob), chest(t), 1, null);
+                        SetPiecePayload.send(l, Piece.HYDRO_CRACK, hand(g.mob), chest(t), 1, g.mob);
                         hurt(g, t, 5 * p);
                         com.jayptucker.heroesevolved.hydro.HydroService.soak(t, 200);
-                        push(t, flat(g.mob.position().subtract(t.position())).scale(.9).add(0, .3, 0));
+                        push(t, flat(t.position().subtract(g.mob.position())).scale(.35).add(0, .2, 0));
+                        MobTide.leave(g, t.position(), 4 * p);
                         sound(l, t.position(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 1);
                     }),
             m("drench", HYDRO, Piece.GIFT_LANDING_MARK.ticks, 160, 2, 16, true, Pose.CAST,

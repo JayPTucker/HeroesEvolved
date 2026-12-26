@@ -51,7 +51,7 @@ public final class PowerOwnershipEvents {
 
     /**
      * A saved power that no longer exists ({@link RetiredPowers}) is swapped for the power that took it over when that one
-     * is unclaimed (Technopathy becomes Electrokinesis), and otherwise for a random unclaimed one (always, for
+     * is unclaimed (Technopathy becomes Electrokinesis; Quake becomes Geokinesis even when it is claimed, shared), and otherwise for a random unclaimed one (always, for
      * Precognition): awakened if the old one was, and Evolved if the old one was. Power Level and mastery are the
      * player's own and carry over unchanged; the new power's skill tree starts empty, with every point to spend.
      */
@@ -60,7 +60,8 @@ public final class PowerOwnershipEvents {
         boolean evolved = journey.isEvolved(old.getPath());
         PlayerAbilityService.removeAssignedAbility(player);
         ownership.release(old);
-        ResourceLocation power = RetiredPowers.successor(old)
+        ResourceLocation joined = RetiredPowers.joins(old) ? RetiredPowers.successor(old).orElse(null) : null;
+        ResourceLocation power = joined != null ? joined : RetiredPowers.successor(old)
                 .filter(AbilityRegistry.ABILITIES::containsKey)
                 .filter(successor -> ownership.available(successor, player.getUUID())).orElse(null);
         if (power == null) {
@@ -74,7 +75,7 @@ public final class PowerOwnershipEvents {
             }
             power = open.get(player.getRandom().nextInt(open.size()));
         }
-        boolean given = awake ? PlayerAbilityService.replaceWithAbility(player, power) : PlayerAbilityService.assignDormantAbility(player, power);
+        boolean given = joined != null && !ownership.available(joined, player.getUUID()) ? PlayerAbilityService.giveShared(player, power, awake) : awake ? PlayerAbilityService.replaceWithAbility(player, power) : PlayerAbilityService.assignDormantAbility(player, power);
         if (!given) return;
         if (evolved) player.setData(ModDataAttachments.POWER_JOURNEY, journey.evolve(power.getPath()));
         if (awake) PlayerPowerSyncService.sync(player);

@@ -130,7 +130,7 @@ public final class GiftedWork {
         if (power.equals(ModAbilities.REGENERATION_ID)) return Job.HEALER;
         if (power.equals(ModAbilities.ELECTROKINESIS_ID)) return Job.KEEPER;
         if (power.equals(ModAbilities.TELEKINESIS_ID) || power.equals(ModAbilities.MATTER_ASSEMBLY_ID)) return Job.HARVESTER;
-        if (power.equals(ModAbilities.QUAKE_ID) || power.equals(ModAbilities.PHASING_ID)) return Job.TILLER;
+        if (power.equals(ModAbilities.PHASING_ID)) return Job.TILLER;
         if (power.equals(ModAbilities.SONIC_RESONANCE_ID)) return Job.BELL;
         return Job.LOOKOUT;
     }
@@ -320,7 +320,7 @@ public final class GiftedWork {
         Vec3 hand = hand(v);
         switch (w.job) {
             case SMITH -> {
-                if (w.age % 6 == 1) AbilityEffects.send(level, Kind.FIRE_STREAM, hand, at, 0.7);
+                if (w.age % 6 == 1) com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, com.jayptucker.heroesevolved.styles.Piece.PYRO_BREATH, hand, at, .5F, null);
                 if (w.age == 2) level.playSound(null, w.target, SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.6F, 1.2F);
                 if (w.age == ACT / 2) light(level, w.target);
             }

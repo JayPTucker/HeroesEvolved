@@ -70,7 +70,6 @@ public final class PowerSounds {
             // Second Life's key only reports readiness; the revival has its own sounds.
             "regeneration_second_life", PowerCue.CAST,
             "speed_lightspeed", PowerCue.HEAVY,
-            "quake_earthquake", PowerCue.HEAVY,
             "flight_dive_bomb", PowerCue.HEAVY);
 
     /** Follow-ups that end something rather than strike. */
@@ -133,7 +132,6 @@ public final class PowerSounds {
             }
         }
         if (GAPS_ONLY.contains(powerId) && !silent) return;
-        if (path.equals("quake_seamfinder") && SkillTreeService.has(player, "quake_surgical_silence")) return;
         long now = player.serverLevel().getGameTime();
         PowerCue cue = switch (phase) {
             case PRESS -> {

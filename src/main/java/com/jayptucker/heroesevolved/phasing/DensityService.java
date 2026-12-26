@@ -65,21 +65,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Geokinesis, reworked as earthbending (the registry id stays {@code phasing} so saved worlds keep the power). The body is
- * built on Hung Gar: power comes up out of the ground through planted feet.
+ * What the ground does to a body, and what a geokinetic's own body does on it. The moves are {@link GeoMoves}'s and the holes are
+ * {@link Pits}'s; this is what both of them stand on:
  * <ul>
- *   <li><b>Earth Stamp</b> (G, {@link #stampKey}): the lead foot comes down and the ground jolts out round you, shoving
- *   and slowing foes, and Root fills at once. A press, not a held stance (Trello, December 2026: Horse Stance was
- *   removed). Shift + G is Seismic Stomp; underground, G brings you up.</li>
- *   <li><b>Root</b>: standing planted on earth fills it; leaving the ground empties it. Every earth move hits up to a
- *   quarter harder at full Root ({@link #root}).</li>
- *   <li><b>Footing</b>: rock comes from natural ground ({@link EarthGeometry#footing}).</li>
- *   <li><b>Earth Shackle</b> ({@link #embed}): stone climbs a foe's legs and holds them. The hold is the old Embed.</li>
- *   <li><b>Tunnel</b> ({@link #sink} and {@link #surface}, a skill and the style's back dodge): through the ground on
- *   your Breath.</li>
+ *   <li><b>Being held.</b> One hold for everything ({@link Embedded}): a hole ({@link #lower}), a shackle ({@link #embed}), a friend
+ *   hidden under a lid ({@link #hide}) or their own feet after Broken Ground ({@link #feet}). A body is let down into the ground and kept
+ *   there; it can still hit back, and whatever hits it lands half as hard again.</li>
+ *   <li><b>Planted</b> ({@link #root}): still on earth for two seconds, and stone closes over their boots. They hit a quarter harder and
+ *   nothing shoves them until they leave the ground.</li>
+ *   <li><b>Tunnel</b> ({@link #sink}, {@link #dive}, {@link #surface}): through the ground on their Breath.</li>
  * </ul>
- * The thrown rocks are {@link Stones}; pillars, walls and the Rising Mountain are {@link Earthworks}; the fighting style
- * is {@link EarthStyle}; the tree is {@link DensitySkills}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class DensityService {
@@ -100,9 +95,9 @@ public final class DensityService {
         boolean braceOn;
         Vec3 last;
         boolean sunk;
-        /** Earth Stamp: when the foot lands (or -1000), and where it was pressed. */
-        long stampAt = -1000;
-        Vec3 stampFrom;
+        /** Off the ground since then, and whether the knockback they don't take is on. */
+        int air;
+        boolean plantedOn;
         float breath = BREATH, root;
         Vec3 sunkSafe;
         double earthBank;
@@ -113,13 +108,15 @@ public final class DensityService {
     private static final class Embedded {
         final LivingEntity target;
         final Entity owner;
-        final Vec3 at;
-        final double depth;
+        Vec3 at;
+        double depth;
         long until;
         final boolean entombed;
-        /** Ticks Set in Stone has added to the hold; whether Crush has already squeezed it. */
+        /** Ticks added to the hold so far. */
         int extended;
-        boolean crushed;
+        /** The hole they are in, if that is what has them; there is no struggling out of one, nor out of a {@code fixed} hold. */
+        Pits.Pit pit;
+        boolean fixed, hidden;
         Embedded(LivingEntity target, Entity owner, Vec3 at, double depth, long until, boolean entombed) {
             this.target = target; this.owner = owner; this.at = at; this.depth = depth; this.until = until; this.entombed = entombed;
         }
@@ -150,21 +147,21 @@ public final class DensityService {
         State s = STATES.get(e.getUUID());
         return s != null && s.braceOn && e.getServer() != null && s.bracedUntil > now(e);
     }
-    /** True at a full Root (Pile Driver's punches, Six Feet's star). */
+    /** Planted: stone over their boots. */
     public static boolean fullRoot(Entity e) { return root(e) >= .999F; }
     /** Too heavy for anything to lift: braced, or standing on the ground at a full Root (a Supercell passes them by). */
     public static boolean anchored(Entity e) { return braced(e) || e.onGround() && fullRoot(e); }
 
-    /** A bender's Root, 0 to 1. */
+    /** How near they are to being Planted, 0 to 1 (at 1 they are). */
     public static float root(Entity e) { State s = STATES.get(e.getUUID()); return s == null ? 0 : s.root; }
-    /** Fills Root at once. */
+    /** Plants them at once. */
     public static void fillRoot(ServerPlayer p) { state(p).root = 1; }
-    /** The multiplier Root puts on a bender's earth. */
-    public static float rooted(Entity e) { return EarthGeometry.rooted(root(e)); }
+    /** What everything of theirs is multiplied by: a quarter more while they are Planted. */
+    public static float rooted(Entity e) { return fullRoot(e) ? GeoGeometry.PLANTED : 1; }
 
     /** The earth under a bender's feet (metal too, with Metalbending), or null. */
     public static BlockState footing(ServerPlayer p) {
-        return EarthGeometry.footing(p, SkillTreeService.has(p, DensitySkills.METAL));
+        return EarthGeometry.footing(p, SkillTreeService.has(p, GeoNodes.METAL));
     }
 
     /** True on both sides while a body travels under the ground (a synced, zero-strength attribute marker). */
@@ -187,9 +184,6 @@ public final class DensityService {
     public static Entity holder(Entity e) { Embedded held = EMBEDDED.get(e.getUUID()); return held == null ? null : held.owner; }
     /** True while the ground has closed right over a body (Entombed). */
     public static boolean buried(Entity e) { Embedded held = EMBEDDED.get(e.getUUID()); return held != null && held.depth >= e.getBbHeight(); }
-    /** True once Crush has squeezed a held body. */
-    public static boolean crushed(Entity e) { Embedded held = EMBEDDED.get(e.getUUID()); return held != null && held.crushed; }
-
     /** Holds an embedded body {@code ticks} longer, never past {@code max} added in all (Set in Stone). */
     public static boolean extend(Entity e, int ticks, int max) {
         Embedded held = EMBEDDED.get(e.getUUID());
@@ -202,51 +196,9 @@ public final class DensityService {
     /** Lets a body up out of the ground at once. */
     public static void release(Entity e) { Embedded held = EMBEDDED.get(e.getUUID()); if (held != null) free(held); }
 
-    /**
-     * Entombed: a body already held in the ground sinks right under it for {@code ticks}, taking damage every second.
-     * False (and it stays as it was) if there is no room under it.
-     */
-    public static boolean entomb(LivingEntity target, Entity owner, int ticks) {
-        Embedded held = EMBEDDED.remove(target.getUUID());
-        if (held == null) return false;
-        hold(target, held.at.add(0, held.depth, 0));
-        if (embed(target, owner, ticks, true, 1.05, 2.3)) return true;
-        EMBEDDED.put(target.getUUID(), held);
-        hold(target, held.at);
-        return false;
-    }
     public static float breath(ServerPlayer p) { State s = STATES.get(p.getUUID()); return s == null ? BREATH : s.breath; }
 
     static int tier(ServerPlayer p) { return Math.max(1, com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID)); }
-
-    // ------------------------------------------------------------------
-    // Earth Stamp
-    // ------------------------------------------------------------------
-
-    /**
-     * G, Earth Stamp: the lead foot rises and comes down {@link EarthGeometry#STAMP_WINDUP} ticks later, and the ground
-     * jolts out round the spot it was pressed ({@link #stamp}). Needs earth underfoot. Shift + G is Seismic Stomp
-     * ({@link DensitySkills#stomp}); underground, G brings you up (with the uppercut). Its four-second rest is the
-     * action's own cooldown, so the HUD shows it.
-     */
-    public static boolean stampKey(ServerPlayer p, boolean shift) {
-        State s = state(p);
-        if (s.sunk) return surface(p, true);
-        if (shift) return DensitySkills.stomp(p);
-        if (!p.onGround() || footing(p) == null) {
-            p.displayClientMessage(Component.translatable("density.heroesevolved.need_ground"), true);
-            return false;
-        }
-        ServerLevel level = p.serverLevel();
-        Vec3 feet = p.position();
-        s.stampAt = now(p) + EarthGeometry.STAMP_WINDUP;
-        s.stampFrom = feet;
-        ArmPosePayload.show(p, ArmPose.EARTH_STOMP, 14);
-        // The ring of ground it will shove fills while the foot rises.
-        DensityGeometry.show(level, Piece.EARTH_STAMP, feet, feet, (float) EarthGeometry.STAMP_RADIUS, p);
-        level.playSound(null, p.blockPosition(), SoundEvents.ROOTED_DIRT_PLACE, SoundSource.PLAYERS, .8F, .6F);
-        return true;
-    }
 
     /**
      * Stone plates hold a bender for {@code ticks} (Stone Skin, Stone Fortress): stone-hard skin, and nothing knocks
@@ -280,7 +232,7 @@ public final class DensityService {
                 Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.MOVEMENT_SPEED, Attributes.BLOCK_BREAK_SPEED,
                 Attributes.JUMP_STRENGTH)) {
             AttributeInstance instance = p.getAttribute(attribute);
-            if (instance != null) { instance.removeModifier(BRACED); instance.removeModifier(SUNK); instance.removeModifier(SUNK_SLOW); }
+            if (instance != null) { instance.removeModifier(BRACED); instance.removeModifier(ROOTED); instance.removeModifier(SUNK); instance.removeModifier(SUNK_SLOW); }
         }
     }
 
@@ -292,19 +244,27 @@ public final class DensityService {
     }
 
     /**
-     * Root: planted on earth it fills (half as fast on the move); in the air it drains. Sei Ping Ma fills it half again
-     * as fast and halves the drain.
+     * Planted: still on earth until it is full (twice as fast with Sei Ping Ma), and theirs from then on until they leave the ground;
+     * with Sei Ping Ma one jump doesn't lose it.
      */
     private static void tickRoot(ServerPlayer p, State s) {
-        boolean planted = p.onGround() && !p.isPassenger() && footing(p) != null;
-        boolean deep = SkillTreeService.has(p, DensitySkills.SEI_PING_MA);
-        if (planted) {
-            double moved = p.position().subtract(s.last).horizontalDistance();
-            float gain = EarthGeometry.ROOT_GAIN * (moved > .08 ? .5F : 1) * (deep ? 1.5F : 1);
-            s.root = Math.min(1, s.root + gain);
-        } else if (!p.onGround()) {
-            s.root = Math.max(0, s.root - EarthGeometry.ROOT_LOSS * (deep ? .5F : 1));
-        }
+        boolean deep = SkillTreeService.has(p, GeoNodes.SEI_PING_MA), was = s.root >= 1;
+        if (p.onGround() && !p.isPassenger() && footing(p) != null) {
+            s.air = 0;
+            boolean still = p.position().subtract(s.last).horizontalDistance() < .04;
+            if (!was) s.root = still ? Math.min(1, s.root + (deep ? 2F : 1F) / GeoGeometry.PLANTS) : 0;
+            if (!was && s.root >= 1) {
+                p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.DEEPSLATE_PLACE, SoundSource.PLAYERS, .6F, .6F);
+                Plates.PLATES.sync(p, true);
+            }
+        } else if (++s.air > (deep && was ? 18 : 3) || p.isPassenger()) s.root = 0;
+        plant(p, s, s.root >= 1);
+    }
+    private static final ResourceLocation ROOTED = id("density_planted");
+    private static void plant(ServerPlayer p, State s, boolean on) {
+        if (s.plantedOn == on) return;
+        s.plantedOn = on;
+        modifier(p, Attributes.KNOCKBACK_RESISTANCE, ROOTED, on ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
     }
 
     /** Earth moved counts toward the Evolved trial (rocks thrown, pillars raised, ground tunnelled or ridden). */
@@ -319,47 +279,57 @@ public final class DensityService {
     }
 
     // ------------------------------------------------------------------
-    // Earth Shackle
+    // Being held
     // ------------------------------------------------------------------
 
-    /** Z, Earth Shackle: stone climbs the legs of the enemy you look at and holds them, if they stand on earth. */
-    public static boolean shackle(ServerPlayer p, int tier, double range) {
-        LivingEntity target = Targeting.livingEntityInSight(p, range, t -> ExpansionSkills.hostile(p, t) && !embedded(t));
-        if (target == null) return false;
-        boolean metal = SkillTreeService.has(p, DensitySkills.METAL);
-        BlockState under = EarthGeometry.earthUnder(target.level(), target.position(), metal);
-        if (under == null) { p.displayClientMessage(Component.translatable("density.heroesevolved.no_earth_there"), true); return false; }
-        boolean mud = EarthGeometry.Material.of(under) == EarthGeometry.Material.MUD || com.jayptucker.heroesevolved.hydro.HydroService.soaked(target);
-        int ticks = Math.round((EarthGeometry.SHACKLE_TICKS + 20 * tier) * (mud ? EarthGeometry.MUD_HOLD : 1) * rooted(p));
-        ArmPosePayload.show(p, ArmPose.EARTH_STOMP, 12);
-        if (!embed(target, p, ticks, false, .45)) return false;
-        Vec3 ground = surfaceOf(target);
-        DensityGeometry.show(p.serverLevel(), Piece.EARTH_SHACKLE, ground, p.position(), target.getBbWidth() + (mud ? EarthGeometry.MUD_HOLD * 10 : 0), target);
-        p.serverLevel().playSound(null, target.blockPosition(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1, .5F);
-        bankEarth(p, 2);
+    /** Down into a hole of {@code p}'s, {@code depth} blocks under its edge at {@code surface}. */
+    static void lower(LivingEntity t, ServerPlayer p, Pits.Pit pit, Vec3 surface, double depth, int ticks) {
+        Embedded e = new Embedded(t, p, surface.subtract(0, depth, 0), depth, now(t) + ticks, false);
+        e.pit = pit;
+        put(e);
+    }
+    private static void put(Embedded e) {
+        EMBEDDED.put(e.target.getUUID(), e);
+        if (e.target instanceof ServerPlayer pinned) {
+            modifier(pinned, Attributes.MOVEMENT_SPEED, PINNED, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            modifier(pinned, Attributes.JUMP_STRENGTH, PINNED, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        }
+        hold(e.target, e.at);
+    }
+    /** Whoever is in this hole. */
+    static List<LivingEntity> in(Pits.Pit pit) { return EMBEDDED.values().stream().filter(e -> e.pit == pit).map(e -> e.target).toList(); }
+    /** One hole has become part of another. */
+    static void moved(Pits.Pit from, Pits.Pit to) { for (Embedded e : EMBEDDED.values()) if (e.pit == from) e.pit = to; }
+    /** Further down, to {@code fraction} of their height, and held for at least {@code ticks} more. False if they aren't held. */
+    static boolean deeper(LivingEntity t, double fraction, int ticks) {
+        Embedded e = EMBEDDED.get(t.getUUID());
+        if (e == null) return false;
+        double depth = Math.max(e.depth, t.getBbHeight() * fraction);
+        e.at = e.at.add(0, e.depth - depth, 0);
+        e.depth = depth;
+        e.until = Math.max(e.until, now(t) + ticks);
+        hold(t, e.at);
         return true;
     }
-
-    /**
-     * Earth Shackle's second press, free: Crush. The stone squeezes the body you hold, hurting it and holding it longer.
-     * With Entombed, a press on a body already crushed closes the ground right over it.
-     */
-    public static boolean crush(AbilityUseContext c) {
-        ServerPlayer p = c.player();
-        LivingEntity t = Targeting.livingEntityInSight(p, 16, e -> holder(e) == p && !buried(e));
-        if (t == null) return false;
-        Embedded held = EMBEDDED.get(t.getUUID());
-        if (held.crushed) return DensitySkills.entomb(p, t);
-        held.crushed = true;
-        held.until += EarthGeometry.CRUSH_HOLD;
-        t.invulnerableTime = 0;
-        t.hurt(p.damageSources().playerAttack(p), (EarthGeometry.CRUSH_DAMAGE + c.abilityLevel()) * rooted(p));
-        ArmPosePayload.show(p, ArmPose.EARTH_CRUSH, 10);
-        Vec3 ground = surfaceOf(t);
-        DensityGeometry.show(p.serverLevel(), Piece.EARTH_CRUSH, ground, ground, t.getBbWidth(), t);
-        p.serverLevel().playSound(null, t.blockPosition(), SoundEvents.DEEPSLATE_BRICKS_BREAK, SoundSource.PLAYERS, 1.1F, .5F);
-        p.serverLevel().playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, .8F, .6F);
+    static void atLeast(LivingEntity t, int ticks) { Embedded e = EMBEDDED.get(t.getUUID()); if (e != null) e.until = Math.max(e.until, now(t) + ticks); }
+    /** Right under, with no way out until it lets them. */
+    static boolean bury(LivingEntity t, ServerPlayer p, int ticks) {
+        if (!embed(t, p, ticks, true, 1.05, 2.3)) return false;
+        EMBEDDED.get(t.getUUID()).fixed = true;
         return true;
+    }
+    /** A friend, under a lid: nothing can touch them. */
+    static boolean hide(LivingEntity t, ServerPlayer p, int ticks) {
+        if (!embed(t, p, ticks, false, 1.08, 2.3)) return false;
+        Embedded e = EMBEDDED.get(t.getUUID());
+        e.fixed = e.hidden = true;
+        return true;
+    }
+    /** Their own feet, in the ground they broke. */
+    static void feet(ServerPlayer p, int ticks) {
+        release(p);
+        if (p.onGround() && embed(p, p, ticks, false, .16)) { EMBEDDED.get(p.getUUID()).fixed = true; return; }
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 6, false, false));
     }
 
     /**
@@ -384,13 +354,8 @@ public final class DensityService {
             if (state.getDestroySpeed(level, pos) < 0) return false;
             if (owner instanceof ServerPlayer p && !Passage.passable(p, pos)) return false;
         }
-        EMBEDDED.put(target.getUUID(), new Embedded(target, owner, at, depth, now(target) + ticks, entombed));
-        if (target instanceof ServerPlayer pinned) {
-            modifier(pinned, Attributes.MOVEMENT_SPEED, PINNED, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            modifier(pinned, Attributes.JUMP_STRENGTH, PINNED, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            pinned.displayClientMessage(Component.translatable("density.heroesevolved.embedded").withStyle(ChatFormatting.RED), true);
-        }
-        hold(target, at);
+        put(new Embedded(target, owner, at, depth, now(target) + ticks, entombed));
+        if (target instanceof ServerPlayer pinned && pinned != owner) pinned.displayClientMessage(Component.translatable("density.heroesevolved.embedded").withStyle(ChatFormatting.RED), true);
         AbilityEffects.send(level, Kind.DENSITY_EMBED, target.position().add(0, depth, 0), target.position().add(0, depth + 1, 0), target.getBbWidth());
         level.playSound(null, target.blockPosition(), SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1, 0.5F);
         return true;
@@ -409,14 +374,14 @@ public final class DensityService {
             LivingEntity t = e.target;
             if (!t.isAlive() || t.isRemoved() || now >= e.until || t.isPassenger()) { free(e); continue; }
             // Struggling: a player fighting the ground (or any mob, now and then) works loose sooner.
-            boolean set = e.owner instanceof ServerPlayer holder && SkillTreeService.has(holder, DensitySkills.SET_IN_STONE);
-            if (set) { /* Set in Stone: there is no working loose. */ }
+            boolean set = e.owner instanceof ServerPlayer holder && SkillTreeService.has(holder, GeoNodes.SET);
+            if (set || e.fixed || e.pit != null) { /* There is no working loose. */ }
             else if (t instanceof ServerPlayer player && player.position().distanceToSqr(e.at) > 0.09) e.until -= 3;
             else if (!(t instanceof ServerPlayer) && now % 20 == 0 && t.getRandom().nextInt(4) == 0) e.until -= 10;
             hold(t, e.at);
             if (e.entombed && now % 20 == 0 && t.level() instanceof ServerLevel)
                 t.hurt(e.owner instanceof LivingEntity owner ? PowerDamage.of(owner) : t.damageSources().magic(), 2);
-            if (now % 10 == 0 && t.level() instanceof ServerLevel level && e.depth < t.getBbHeight()) {
+            if (now % 10 == 0 && e.pit == null && t.level() instanceof ServerLevel level && e.depth < t.getBbHeight()) {
                 Vec3 ground = e.at.add(0, e.depth, 0);
                 AbilityEffects.send(level, Kind.DENSITY_EMBED, ground, ground.add(0, 1, 0), t.getBbWidth());
             }
@@ -434,7 +399,12 @@ public final class DensityService {
         }
         if (!t.isAlive() || t.isRemoved() || !(t.level() instanceof ServerLevel level)) return;
         Vec3 up = e.at.add(0, e.depth + 0.05, 0);
-        if (!SpeedService.safe(t, up)) up = openNear(t, up);
+        if (e.pit != null) {
+            Pits.safe(t);
+            // Out of an open one beside it; out of one that is shutting, off the top.
+            if (e.pit.open()) { Vec3 by = Pits.beside(e.pit, t, t.position()); if (by != null) up = by; }
+        }
+        if ((e.pit == null || e.pit.open()) && !SpeedService.safe(t, up)) up = openNear(t, up);
         if (up != null) {
             if (t instanceof ServerPlayer player) player.teleportTo(level, up.x, up.y, up.z, player.getYRot(), player.getXRot());
             else t.teleportTo(up.x, up.y, up.z);
@@ -479,6 +449,18 @@ public final class DensityService {
     }
 
     public static boolean sinking(ServerPlayer p) { State s = STATES.get(p.getUUID()); return s != null && s.sunk; }
+
+    /** From the air: straight down, under themselves. */
+    static boolean dive(ServerPlayer p) {
+        BlockPos under = GeoMoves.under(p, 6);
+        if (under == null) return GeoMoves.refuse(p, "density.heroesevolved.need_ground");
+        Vec3 on = new Vec3(p.getX(), under.getY() + 1, p.getZ());
+        if (!SpeedService.safe(p, on)) return GeoMoves.refuse(p, "phasing.heroesevolved.no_passage");
+        p.teleportTo(p.serverLevel(), on.x, on.y, on.z, p.getYRot(), p.getXRot());
+        p.setOnGround(true);
+        p.resetFallDistance();
+        return sink(p, tier(p));
+    }
 
     static boolean sink(ServerPlayer p, int tier) {
         State s = state(p);
@@ -534,20 +516,15 @@ public final class DensityService {
         level.playSound(null, p.blockPosition(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1, 0.8F);
         if (chosen) {
             final Vec3 landing = to;
-            int tier = tier(p);
-            boolean uproot = SkillTreeService.has(p, DensitySkills.UPROOT);
             for (LivingEntity above : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(2.5, 2.5, 2.5),
                     t -> ExpansionSkills.hostile(p, t) && Targeting.reachSqr(t, landing) < 2.5 * 2.5)) {
-                // Uproot: a body you hold in the ground is torn out of it, twice as hard and twice as high.
-                boolean torn = uproot && embedded(above);
-                if (torn) release(above);
-                above.invulnerableTime = 0;
-                above.hurt(p.damageSources().playerAttack(p), (3 + tier) * (torn ? 2 : 1));
-                if (!immovable(above)) { above.setDeltaMovement(above.getDeltaMovement().add(0, torn ? 2.0 : 1.0, 0)); above.hurtMarked = true; }
-                if (uproot) DensitySkills.uprooted(p, above, torn);
-                if (above instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
+                release(above);
+                com.jayptucker.heroesevolved.combat.StyleHits.hurt(p, above, GeoMoves.damage(p, 5));
+                if (!immovable(above)) com.jayptucker.heroesevolved.combat.StyleHits.shove(above, above.getDeltaMovement().add(0, 1, 0));
                 level.playSound(null, above.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1, 0.6F);
             }
+            // Where they came up is a hole.
+            Pits.open(p, List.of(BlockPos.containing(landing).below()), 1, 12);
             p.setDeltaMovement(0, 0.5, 0); p.hurtMarked = true;
             p.connection.send(new ClientboundSetEntityMotionPacket(p));
         }
@@ -601,11 +578,16 @@ public final class DensityService {
         return felt;
     }
 
+    /** One body's step, felt by {@code p} alone. */
+    static void feel(ServerPlayer p, LivingEntity t) {
+        if (p.connection != null) PacketDistributor.sendToPlayer(p, new AbilityEffectPayload(Kind.DENSITY_FOOTSTEP, surfaceOf(t), surfaceOf(t).add(0, 1, 0), 1.6F));
+    }
+
     // ------------------------------------------------------------------
     // Shockwaves
     // ------------------------------------------------------------------
 
-    /** Ground struck by something very heavy: everything nearby is hurt and thrown back (or, with Pile Driver, rooted). */
+    /** Ground struck by something very heavy: everything nearby is hurt and thrown back. */
     public static int shockwave(ServerPlayer p, Vec3 at, double radius, float damage) {
         ServerLevel level = p.serverLevel();
         int struck = 0;
@@ -614,7 +596,6 @@ public final class DensityService {
             t.invulnerableTime = 0;
             t.hurt(p.damageSources().playerAttack(p), (float) (damage * Math.max(0.4, falloff)));
             struck++;
-            if (DensitySkills.crater(p, t)) continue;
             Vec3 away = new Vec3(t.getX() - at.x, 0, t.getZ() - at.z);
             away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();
             t.setDeltaMovement(away.scale(0.9 * falloff + 0.3).add(0, 0.45, 0)); t.hurtMarked = true;
@@ -626,45 +607,6 @@ public final class DensityService {
                 24, radius * 0.4, 0.1, radius * 0.4, 0.15);
         return struck;
     }
-
-    /**
-     * Earth Stamp lands: the lead foot comes down and the ground jolts out round it. Foes within the ring are shoved
-     * back and slowed for a second, take {@link EarthGeometry#STAMP_DAMAGE} times Root, and the bender's Root fills at
-     * once. Bosses are hurt but never moved.
-     */
-    static int stamp(ServerPlayer p, State s) {
-        ServerLevel level = p.serverLevel();
-        Vec3 at = s.stampFrom == null ? p.position() : s.stampFrom;
-        double r = EarthGeometry.STAMP_RADIUS;
-        float damage = EarthGeometry.STAMP_DAMAGE * rooted(p);
-        int struck = 0;
-        for (LivingEntity t : ExpansionSkills.enemies(p, at, r)) {
-            double d = Math.sqrt(t.position().distanceToSqr(at)), falloff = 1 - d / (r + 1);
-            t.invulnerableTime = 0;
-            t.hurt(p.damageSources().playerAttack(p), damage);
-            struck++;
-            if (immovable(t)) continue;
-            Vec3 away = new Vec3(t.getX() - at.x, 0, t.getZ() - at.z);
-            away = away.lengthSqr() < 1.0E-4 ? p.getLookAngle().multiply(1, 0, 1).normalize() : away.normalize();
-            t.setDeltaMovement(away.scale(.75 * falloff + .35).add(0, .32, 0)); t.hurtMarked = true;
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0));
-            if (t instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
-        }
-        s.root = 1;
-        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(level, at, r + 4, .45F, 6);
-        level.playSound(null, BlockPos.containing(at), SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1, .55F);
-        level.playSound(null, BlockPos.containing(at), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, .9F, .5F);
-        return struck;
-    }
-
-    // ------------------------------------------------------------------
-    // Skill tree
-    // ------------------------------------------------------------------
-
-    /** The three branch actives and techniques live in {@link DensitySkills}. */
-    public static boolean skill(AbilityUseContext c, int branch) { return DensitySkills.skill(c, branch); }
-
-    public static boolean technique(AbilityUseContext c, String mechanic) { return DensitySkills.technique(c, mechanic); }
 
     // ------------------------------------------------------------------
     // Awakening, tick and events
@@ -688,14 +630,11 @@ public final class DensityService {
             else tickRoot(p, s);
             s.last = p.position();
             if (s.braceOn && now >= s.bracedUntil) braceBody(p, s, false);
-            if (s.stampAt > 0 && now >= s.stampAt) {
-                s.stampAt = -1000;
-                if (!s.sunk) stamp(p, s);
-            }
             sync(p, s);
-            if (!s.sunk && !s.braceOn && s.stampAt < 0 && s.root <= 0) STATES.remove(p.getUUID());
+            
         }
         tickEmbedded(now);
+        GeoMoves.tick(server);
         SEALED.values().removeIf(until -> until <= now);
     }
 
@@ -715,8 +654,13 @@ public final class DensityService {
         if (source.is(DamageTypes.IN_WALL) && embedded(hurt)) { event.setCanceled(true); return; }
         // A bender cannot suffocate in the earth they move.
         if (hurt instanceof ServerPlayer player && source.is(DamageTypes.IN_WALL) && isOwner(player)) { event.setCanceled(true); return; }
+        Embedded in = EMBEDDED.get(hurt.getUUID());
+        if (in != null && in.hidden) { event.setCanceled(true); return; }
+        if (source.getEntity() instanceof LivingEntity by && by != hurt && Stamps.over(by, now(hurt))) { event.setCanceled(true); return; }
+        if (hurt instanceof ServerPlayer player && Lifts.blocks(player, source)) { event.setCanceled(true); return; }
+        if (source.getEntity() instanceof LivingEntity by && by != hurt && GeoNodes.higher(by)) event.setAmount(event.getAmount() * GeoGeometry.PLANTED);
         // An enemy stuck in the ground cannot roll with a blow.
-        if (embedded(hurt) && source.getEntity() != null) event.setAmount(event.getAmount() * 1.5F);
+        if (embedded(hurt) && source.getEntity() != null) event.setAmount(event.getAmount() * GeoGeometry.STUCK);
     }
 
     @SubscribeEvent public static void heal(LivingHealEvent event) {
@@ -725,7 +669,7 @@ public final class DensityService {
 
     /** A pillar that throws its own bender up lets them down without a broken leg. */
     @SubscribeEvent public static void fall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && Earthworks.cushioned(p)) event.setDamageMultiplier(0);
+        if (event.getEntity() instanceof ServerPlayer p && (Earthworks.cushioned(p) || GeoHidden.landed(p, event.getDistance()))) event.setDamageMultiplier(0);
     }
 
     public static void forget(ServerPlayer player) {
@@ -740,7 +684,7 @@ public final class DensityService {
         Embedded held = EMBEDDED.get(player.getUUID());
         if (held != null) free(held);
         DensitySkills.drop(player);
-        Stones.forget(player);
+        GeoMoves.forget(player);
         Earthworks.forget(player);
     }
 
@@ -757,7 +701,7 @@ public final class DensityService {
     }
 
     @SubscribeEvent public static void changed(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) { Stones.forget(player); Earthworks.forget(player); DensitySkills.forgetActives(player); }
+        if (event.getEntity() instanceof ServerPlayer player) { GeoMoves.forget(player); Earthworks.forget(player); DensitySkills.forgetActives(player); }
     }
 
     @SubscribeEvent public static void death(LivingDeathEvent event) {
@@ -771,7 +715,7 @@ public final class DensityService {
         for (Embedded e : List.copyOf(EMBEDDED.values())) free(e);
         STATES.clear(); EMBEDDED.clear(); SEALED.clear();
         DensitySkills.clear();
-        Stones.clear();
+        GeoMoves.clear();
         Earthworks.clear();
     }
 }

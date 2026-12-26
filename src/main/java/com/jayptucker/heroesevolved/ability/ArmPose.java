@@ -107,18 +107,9 @@ public enum ArmPose {
      *  finger to the lips (Quiet Zone), a conductor's beat (Resonance Cascade) and arms opened in song. */
     SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE, SONIC_GATHER,
     SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING,
-    /** Quake. The core: a palm thrust out (Shockwave) and the other palm after it (Double Tap); a hand held out with the
-     *  fingers spread and trembling (Resonate) closing into a fist (Shatter); a fist driven into the ground (Fault Line,
-     *  a grounded Slam), both fists brought down from overhead (the airborne Slam) and both palms swept up (Upheaval);
-     *  both palms out and shaking (Quake Blast) or thrust down and back (Quake Blast flight); arms low and wide, palms
-     *  down (Earthquake) and both fists slammed down (its aftershock); a palm laid on the ground (Tremor Sense) and arms
-     *  clutched to the chest (a fracture). The skills: an uppercut (Seismic Lance), a hand trailed along the ground
-     *  (Fault Script), arms crossed then flung out (Vibration Shell), forearms crossed (Counterforce's brace) and a
-     *  double palm push (its release), palms flung back (Pressure Step) and a palm on the wall (Surgical Fracture). Last, a
-     *  wide, rooted stance. */
-    QUAKE_PALM, QUAKE_PALM_OFF, QUAKE_TUNE, QUAKE_CLENCH, QUAKE_PUNCH_DOWN, QUAKE_PLUNGE, QUAKE_UPHEAVAL, QUAKE_BEAM,
-    QUAKE_FLY, QUAKE_RUMBLE, QUAKE_AFTERSHOCK, QUAKE_FEEL, QUAKE_FRACTURED, QUAKE_UPPERCUT, QUAKE_TRACE, QUAKE_SHELL,
-    QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT,
+    /** Geokinesis, striking the ground itself (phasing/QuakeMotion): a fist driven into it, both palms sweeping it up,
+     *  forearms crossed and braced, and a stomp into a wide, rooted stance. */
+    QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT,
     /** Regeneration. The core: hands pressed to the wound, then flexed out (Rapid Mending); a palm offered up (Blood
      *  Gift) and held out with the other hand gripping the forearm (Blood Stream); chest out, arms spread low, daring it
      *  (Indestructible), arms flung up (Freefall) and fists driven down on landing; arms opened to draw friends in (Blood
@@ -184,7 +175,7 @@ public enum ArmPose {
      *  as the arms of water turn (Octopus Form); both arms flung out at once (the burst); a surfer's stance, arms out for
      *  balance (Wave Rider); arms thrown up as the body leaves the crest (leap); both arms raised and circling overhead
      *  (Maelstrom). */
-    WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
+    WATER_WHIP, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
     /** Waterbending. The lead hand flicks a lash from the hip up and out (lash); the rear hand sweeps a backhand across
      *  (backhand); both hands drawn back and thrust forward, fingers spread, throwing daggers (Ice Daggers); a low crouch,
      *  arms sweeping round (Water Wheel); one palm pushed down and back as the body skates (Flow Step); arms flung up and
@@ -194,7 +185,7 @@ public enum ArmPose {
      *  (Geyser, Tide Wall, Water Spout, Rain Call); hands cupped at the chest, then pressed out toward the target (Healing
      *  Water, Healing Spring). */
     WATER_PUSH, WATER_RAISE, WATER_HEAL,
-    /** Shared fighting-style poses (combat/ComboStyle), used by Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration,
+    /** Shared fighting-style poses (combat/ComboStyle), used by Superspeed, Cryokinesis, Geokinesis, Regeneration,
      *  Invisibility and Telekinesis, each with its own art: a lead jab and a rear cross from a guard; both fists pumping
      *  too fast to follow (flurry); a lead hook round the side; a rear haymaker swung from behind the shoulder; a rising
      *  uppercut; both palms driven out (double palm); a palm
@@ -203,7 +194,7 @@ public enum ArmPose {
      *  turn (spin); the head driven forward (headbutt); shoulder down, charging (tackle); forearms crossed, braced to
      *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
      *  raised to lift something unseen (lift). */
-    STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
+    STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, 
     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
     /** A palm of fire thrust out (Thermal Shock, the fire half): dropped into a low horse stance, the rear palm thrust
      *  out at the foe, the lead fist drawn back to the hip. */
@@ -277,9 +268,6 @@ public enum ArmPose {
     MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
     /** Telekinesis (client/KineticPoses): a hand held out at a foe closes on it, and it crumples (Crush). */
     KINETIC_CLENCH,
-    /** Quake (quake/QuakeMotion). Recoil: both palms fire a blast forward and it throws her back through the air.
-     *  Awaken: her first tremor, which she can't stop, then the release that throws her open. */
-    QUAKE_RECOIL, QUAKE_AWAKEN,
     /** Superspeed (speed/SpeedMotion). Cross: the other fist driven through after the lunge, everything behind it.
      *  Awaken: a sprinter's set, perfectly still, then already gone. (Her flurry and slide sit with the style poses.) */
     SPEED_AWAKEN,
@@ -325,7 +313,7 @@ public enum ArmPose {
     /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
      *  down from overhead (the shared hammer's arms); and its awakening, sinking into the ground with the palms pressed
      *  toward it until the earth comes up and the body rises with it. */
-    EARTH_CROSS, EARTH_AWAKEN,
+    EARTH_AWAKEN,
     /** Hydrokinesis (hydro/HydroMotion): its awakening, arms rising and circling as the body sways harder round its
      *  middle, calling the water up, until it bursts out round them and the chest is thrown open. */
     WATER_AWAKEN,
@@ -606,5 +594,17 @@ public enum ArmPose {
      *  (held); and the last of them, with the sword before their eyes (held). */
     END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST,
     /** Whoever came back, once it is done and everyone has seen them (endgame/PartingGeometry): walking in, looked to, answering for it, and going. */
-    END_PARTING
+    END_PARTING,
+    /** Pyrokinesis remade (pyro/PyroMotion, client/PyroPoses): the long breath in (held), a puff, the hold (held), an ember put out into
+     *  the ground, the lid shut, the arms flung wide, a fire snatched, a low run on the jets (held), thrown by their own burst, Runaway
+     *  starting, and out of puff with their hands on their knees (held). */
+    PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED,
+    /** Hydrokinesis remade (hydro/HydroMotion, client/HydroPoses). SEND: from the back foot through the hips and off the fingers.
+     *  GATHER: both hands reach out low, close and draw in to the hip. CATCH: half a turn and a step back as it arrives. LIFT: palms
+     *  up from the floor, knees first. LAY: pressed flat. FLUNG, TOWED: carried by it. LEGS: run on eight of them. TIDE, LOW: High
+     *  Tide coming in, and out. */
+    WATER_SEND, WATER_GATHER, WATER_CATCH, WATER_LIFT, WATER_LAY, WATER_FLUNG, WATER_TOWED, WATER_LEGS, WATER_TIDE, WATER_LOW,
+    /** Cryokinesis remade (cryo/CryoMotion). BREATH: shoulders up, chin down, off two fingers. CRACK: a knuckle, small and exact.
+     *  TURN: both hands swing the block round. TOEPICK: all of it stops at once on one toe, palm out. */
+    CRYO_BREATH, CRYO_CRACK, CRYO_TURN, CRYO_TOEPICK
 }

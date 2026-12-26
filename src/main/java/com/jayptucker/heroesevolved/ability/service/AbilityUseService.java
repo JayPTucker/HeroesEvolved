@@ -266,13 +266,6 @@ public final class AbilityUseService {
                 allowOverexertion
         );
 
-        // Water boils away in the Nether and rain puts fire out: a snuffed power fizzles, free, before anything runs.
-        // An empath's Echo (or an absorber's taken move) is the borrowed power, so it fizzles where that power would.
-        String actionPath = abilityAction.definition().id().getPath();
-        ResourceLocation element = actionPath.startsWith("mimicry_echo_") || actionPath.startsWith("power_absorption_taken_")
-                ? Elements.power(player) : powerId;
-        if (Elements.refuse(player, element)) return AbilityUseResult.CANNOT_USE;
-
         int mark = PowerSounds.mark();
         if (abilityAction.followUp(context)) {
             PowerSounds.used(player, powerId, abilityAction, PowerSounds.Phase.FOLLOW_UP, mark);
@@ -313,6 +306,10 @@ public final class AbilityUseService {
         // press is priced and cast, so the reach this press pays for and travels and the hits it lands while casting
         // all carry it; the Charge is spent only if the cast goes off (ChargeBoost.spend, below), and every refusal
         // from here on disarms it.
+        // An empath's Echo (or an absorber's taken move) counts as the borrowed power.
+        String actionPath = abilityAction.definition().id().getPath();
+        ResourceLocation element = actionPath.startsWith("mimicry_echo_") || actionPath.startsWith("power_absorption_taken_")
+                ? Elements.power(player) : powerId;
         com.jayptucker.heroesevolved.electro.ChargeBoost.arm(player, element);
 
         int energyCost = energyOf(player, powerId, priced, context);

@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.ability.types.FlightAbility;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.minecraft.resources.ResourceLocation;
 import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
-import com.jayptucker.heroesevolved.ability.types.QuakeAbility;
 
 public final class ModAbilities {
     public static final DeferredRegister<Ability> ABILITIES =
@@ -81,16 +80,6 @@ public final class ModAbilities {
             TIME_MANIPULATION_ID.getPath(),
             TimeManipulationAbility::new
     );
-
-    // QUAKE
-    public static final ResourceLocation QUAKE_ID =
-        ResourceLocation.fromNamespaceAndPath(
-                HeroesEvolved.MOD_ID,
-                "quake"
-        );
-
-    public static final DeferredHolder<Ability, QuakeAbility> QUAKE =
-            ABILITIES.register(QUAKE_ID.getPath(), QuakeAbility::new);
 
     // ELECTROKINESIS
     public static final ResourceLocation ELECTROKINESIS_ID =

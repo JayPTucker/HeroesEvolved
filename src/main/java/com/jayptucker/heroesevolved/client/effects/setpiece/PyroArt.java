@@ -25,16 +25,16 @@ import static net.minecraft.util.Mth.*;
  */
 public final class PyroArt {
     /** {@code row}: the palette's first row of tongues on the sheet; its ember row is {@link #EMBER_ROW} plus its index. */
-    private record Fire(float[] edge, float[] body, float[] gold, int row, int embers) {}
-    private static final Fire EMBER = new Fire(rgb(0xA32813), rgb(0xF76A13), rgb(0xFFBE42), 0, 0);
-    private static final Fire BLUE = new Fire(rgb(0x38409E), rgb(0x447EF4), rgb(0x74CCF3), 2, 1);
+    record Fire(float[] edge, float[] body, float[] gold, int row, int embers) {}
+    static final Fire EMBER = new Fire(rgb(0xA32813), rgb(0xF76A13), rgb(0xFFBE42), 0, 0);
+    static final Fire BLUE = new Fire(rgb(0x38409E), rgb(0x447EF4), rgb(0x74CCF3), 2, 1);
 
     /** The sheet the generator bakes: 8 frames of 16 by 24 pixels a row, two rows a palette, then the ember rows. */
     static final net.minecraft.resources.ResourceLocation SHEET = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
             com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "textures/effects/pyro_flames.png");
     private static final float SHEET_SIZE = 128, FRAME_W = 16, FRAME_H = 24, EMBER_CELL = 8, EMBER_ROW = 96;
     private static final int FRAMES = 8;
-    private static final float[] SOOT = rgb(0x493833);
+    static final float[] SOOT = rgb(0x493833);
 
     private PyroArt() {}
 
@@ -76,11 +76,10 @@ public final class PyroArt {
                 marker(c, at, size, phase, alpha, fire);
                 curtain(c, at, size * (1.22F - smooth(0, a.piece().ticks, t) * .22F), .7F, phase, alpha, fire);
             }
-            case PYRO_FIRESTORM -> curtain(c, at, size, 2.05F, phase, alpha, fire);
-            case PYRO_COLLAPSE -> {
-                marker(c, at, size, phase, alpha * .65F, fire);
-                curtain(c, at, size * (1 - .92F * smooth(0, PyroGeometry.COLLAPSE_WARNING, t)),
-                        1.2F + t * .20F, -phase * 1.5F, alpha, fire);
+            case PYRO_FIRESTORM -> {
+                // 1: climbed into walls. 2: kicked loose, and rolling.
+                if (a.seed() == 1) { curtain(c, at, size, 3.6F, phase, alpha, fire); curtain(c, at.add(0, 1.3, 0), size * .97F, 2.4F, -phase, alpha * .8F, fire); }
+                else curtain(c, at, size, a.seed() == 2 ? 1.5F : 2.05F, a.seed() == 2 ? phase * 2.4F : phase, alpha, fire);
             }
             case PYRO_BURST -> burst(c, at, size, t, alpha, phase, fire, a.seed());
             case PYRO_SUN_CHARGE -> {
@@ -88,7 +87,7 @@ public final class PyroArt {
                 marker(c, end, 4 + 6 * size, phase, alpha, fire);
                 orb(c, at, radius, phase, alpha, fire);
             }
-            case PYRO_SUN_DROP -> fall(c, at, end, size, PyroGeometry.SUN_FLIGHT, t, phase, alpha, fire);
+            case PYRO_SUN_DROP -> { if (a.seed() == PyroGeometry.DARK) EmberArt.blackFall(c, a, at, end, size, t, alpha); else fall(c, at, end, size, PyroGeometry.SUN_FLIGHT, t, phase, alpha, fire); }
             case PYRO_LASH -> {
                 if (a.bound(c) instanceof Player p) at = PyroGeometry.castingHand(p, c.partial);
                 // Two snaking edges wrap the same tether, which shortens with the pulled target.
@@ -113,11 +112,6 @@ public final class PyroArt {
             case PYRO_MINE_WARN -> {
                 marker(c, at, size, -phase, alpha, fire);
                 curtain(c, at, size * smooth(0, 5, t), .65F, phase, alpha, fire);
-            }
-            case PYRO_LANCE -> {
-                Vec3 front = at.lerp(end, smooth(0, 2.8F, t));
-                Vec3 trail = at.lerp(end, smooth(2, 8, t) * .92F);
-                billows(c, front, trail, .40F * size, .8F, -phase * 1.6F, alpha, fire, a.seed());
             }
             case PYRO_SHEPHERD -> {
                 if (a.bound(c) instanceof Player p) end = PyroGeometry.castingHand(p, c.partial);
@@ -157,6 +151,8 @@ public final class PyroArt {
                 flame(c, bird.head(), bird.body().getLast(), .34F, phase, visible, fire);
                 for (int i = 0; i < bird.feathers().size(); i += minimal() ? 3 : 1) {
                     var feather = bird.feathers().get(i);
+                    // A feather for every dark foe it is still to open: black, with the red in the crack.
+                    if (i < a.seed()) { EmberArt.sooty(c, feather.getFirst(), feather.getLast(), .16F, visible); continue; }
                     flame(c, feather.getFirst(), feather.getLast(), .22F, phase + i * .83F, visible, fire);
                 }
                 for (int i = 0; i < bird.tail().size(); i++) {
@@ -206,17 +202,15 @@ public final class PyroArt {
                 sparks(c, body, 1.8F, t, alpha, fire, a.seed());
             }
             case PYRO_FLASHOVER -> flashover(c, a, at, end, size, t, phase, fire);
-            case PYRO_GLARE -> glare(c, a, at, end, size, t, phase);
-            case PYRO_GLARE_HIT -> glareHit(c, a, at, end, size, t, phase);
             case PYRO_WINGBEAT -> wingbeat(c, a, at, end, size, t, phase, fire);
-            default -> { }
+            default -> EmberArt.draw(c, a, t, at, end, size, phase, alpha, fire);
         }
     }
 
-    private static final float[] WHITE_HOT = rgb(0xF4FBFF);
+    static final float[] WHITE_HOT = rgb(0xF4FBFF);
 
     /** A fist of flame: a muzzle flare at the knuckles, a tight head with a combed tail, then a splash where it lands. */
-    private static void jab(Canvas c, Active a, Vec3 at, Vec3 end, float size, float t, float phase, float alpha, Fire fire) {
+    static void jab(Canvas c, Active a, Vec3 at, Vec3 end, float size, float t, float phase, float alpha, Fire fire) {
         boolean blazing = size > 1.5F;
         float s = blazing ? 1.75F : 1, flight = PyroGeometry.JAB_FLIGHT * (blazing ? 1.35F : 1);
         Vec3 path = end.subtract(at);
@@ -250,13 +244,13 @@ public final class PyroArt {
      * {@code forward} and {@code lateral}, unrolled to {@code reveal} of its length. Each tongue trails back the way
      * the foot came, and a bright lip runs along the leading edge.
      */
-    private static void crescent(Canvas c, Vec3 center, Vec3 forward, Vec3 lateral, float radius, float from, float to,
+    static void crescent(Canvas c, Vec3 center, Vec3 forward, Vec3 lateral, float radius, float from, float to,
                                  float reveal, float width, float phase, float alpha, Fire fire, int seed) {
         crescent(c, center, forward, lateral, radius, from, to, reveal, width, .16F, phase, alpha, fire, seed);
     }
 
     /** {@code thickness}: how far the tongues stray out of the arc's plane, so an arc seen edge-on still has body. */
-    private static void crescent(Canvas c, Vec3 center, Vec3 forward, Vec3 lateral, float radius, float from, float to,
+    static void crescent(Canvas c, Vec3 center, Vec3 forward, Vec3 lateral, float radius, float from, float to,
                                  float reveal, float width, float thickness, float phase, float alpha, Fire fire, int seed) {
         if (alpha < .01F || reveal <= .01F) return;
         int count = minimal() ? 6 : detail() ? 16 : 11;
@@ -336,7 +330,7 @@ public final class PyroArt {
         smoke(c, at, t, alpha * .8F, a.seed());
     }
 
-    private static Vec3 flat(Vec3 v) {
+    static Vec3 flat(Vec3 v) {
         Vec3 level = new Vec3(v.x, 0, v.z);
         return level.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : level.normalize();
     }
@@ -351,7 +345,7 @@ public final class PyroArt {
         orb(c, head, .50F + radius * .08F, phase, alpha, fire);
     }
 
-    private static void burst(Canvas c, Vec3 at, float radius, float t, float alpha, float phase, Fire fire, int seed) {
+    static void burst(Canvas c, Vec3 at, float radius, float t, float alpha, float phase, Fire fire, int seed) {
         float p = smooth(0, 12, t);
         float r = radius * (.13F + .87F * p);
         curtain(c, at, r, 1.2F + radius * .31F * sin(PI * (.12F + p * .75F)), phase, alpha, fire);
@@ -363,7 +357,7 @@ public final class PyroArt {
         smoke(c, at, t, alpha, seed);
     }
 
-    private static void marker(Canvas c, Vec3 at, float radius, float phase, float alpha, Fire fire) {
+    static void marker(Canvas c, Vec3 at, float radius, float phase, float alpha, Fire fire) {
         Vec3 floor = at.add(0, .045, 0);
         if (c.soft()) c.ring(floor, radius, .13F, fire.edge, alpha * .63F);
         if (c.glow()) {
@@ -374,7 +368,7 @@ public final class PyroArt {
         }
     }
 
-    private static void curtain(Canvas c, Vec3 at, float radius, float height, float phase, float alpha, Fire fire) {
+    static void curtain(Canvas c, Vec3 at, float radius, float height, float phase, float alpha, Fire fire) {
         if (alpha < .005F || radius < .03F) return;
         int count = minimal() ? 7 : detail() ? 19 : 12;
         for (int i = 0; i < count; i++) {
@@ -387,7 +381,7 @@ public final class PyroArt {
     }
 
     /** A ball of fire: a heart of pixel flame with tongues licking out all round it and up off its crown. */
-    private static void orb(Canvas c, Vec3 at, float radius, float phase, float alpha, Fire fire) {
+    static void orb(Canvas c, Vec3 at, float radius, float phase, float alpha, Fire fire) {
         if (c.soft()) {
             // Tongues thrown out all round the heart, turning with it.
             int round = minimal() ? 4 : 7;
@@ -412,18 +406,12 @@ public final class PyroArt {
         }
     }
 
-    private static void smoke(Canvas c, Vec3 at, float t, float alpha, int seed) {
+    static void smoke(Canvas c, Vec3 at, float t, float alpha, int seed) {
         if (!c.soft() || !detail()) return;
-        for (int i = 0; i < 3; i++) {
-            float s = .30F + t * .045F;
-            Vec3 puff = at.add((hash(seed, i) - .5) * t * .15, .4 + t * .12, (hash(seed, i + 8) - .5) * t * .15);
-            // A puff rising through the camera would fill the view; it clears near the eye like the flames do.
-            c.cloud(puff, s, s * 1.25F, s, seed + i, t * .06F, alpha * .18F * smooth(1, 8, t) * cameraClearance(c, puff),
-                    Shades.smoke(c, SOOT, 0));
-        }
+        EmberArt.soot(c, at.add(0, .4 + t * .06, 0), .3F, t, 24, seed, 3, alpha * .45F);
     }
 
-    private static void sparks(Canvas c, Vec3 at, float radius, float t, float alpha, Fire fire, int seed) {
+    static void sparks(Canvas c, Vec3 at, float radius, float t, float alpha, Fire fire, int seed) {
         if (c.solid() || alpha < .01F || minimal()) return;
         float spread = smooth(0, 15, t);
         int count = detail() ? 18 : 9;
@@ -438,7 +426,7 @@ public final class PyroArt {
     }
 
     /** A stream of separate tongues that roll over one another and spread as they travel. */
-    private static void billows(Canvas c, Vec3 at, Vec3 end, float width, float spread, float phase,
+    static void billows(Canvas c, Vec3 at, Vec3 end, float width, float spread, float phase,
                                 float alpha, Fire fire, int seed) {
         Vec3 path = end.subtract(at);
         double length = path.length();
@@ -460,7 +448,7 @@ public final class PyroArt {
         }
     }
 
-    private static void jet(Canvas c, Vec3 at, Vec3 end, float width, float phase, float alpha,
+    static void jet(Canvas c, Vec3 at, Vec3 end, float width, float phase, float alpha,
                             Fire fire, int count, float spread) {
         Vec3 axis = end.subtract(at).normalize();
         if (axis.lengthSqr() < .01) return;
@@ -480,7 +468,7 @@ public final class PyroArt {
      * four of, narrowing toward the tip, each on its own frame of the loop, with an ember or two breaking off the top.
      * {@code width} is the old ribbon's measure: a card is about 4.4 times it across.
      */
-    private static void flame(Canvas c, Vec3 base, Vec3 tip, float width, float phase, float alpha, Fire fire) {
+    static void flame(Canvas c, Vec3 base, Vec3 tip, float width, float phase, float alpha, Fire fire) {
         Vec3 path = tip.subtract(base);
         double length = path.length();
         if (alpha < .005F || length < .02) return;
@@ -517,7 +505,7 @@ public final class PyroArt {
     }
 
     /** One ember from the sheet's ember row: a winking spark, {@code size} across. */
-    private static void ember(Canvas c, Vec3 at, float size, float frame, float alpha, Fire fire) {
+    static void ember(Canvas c, Vec3 at, float size, float frame, float alpha, Fire fire) {
         if (alpha < .01F || !c.soft()) return;
         int f = Math.floorMod((int) Math.floor(frame), FRAMES);
         float v0 = (EMBER_ROW + fire.embers * EMBER_CELL) / SHEET_SIZE;
@@ -525,7 +513,7 @@ public final class PyroArt {
                 (f + 1) * EMBER_CELL / SHEET_SIZE, v0 + EMBER_CELL / SHEET_SIZE, alpha);
     }
 
-    private static float cameraClearance(Canvas c, Vec3 point) {
+    static float cameraClearance(Canvas c, Vec3 point) {
         return smooth(.48F, 5.76F, (float) point.distanceToSqr(c.cx, c.cy, c.cz));
     }
 
@@ -533,14 +521,14 @@ public final class PyroArt {
      * How far a card of flame {@code size} blocks big shows at {@code point}: it fades out as the camera comes within
      * about its own size, so a flame the camera stands in never fills the screen with a few giant pixels.
      */
-    private static float cameraClearance(Canvas c, Vec3 point, float size) {
+    static float cameraClearance(Canvas c, Vec3 point, float size) {
         float near = .45F * size + .35F, far = 1.3F * size + 1.1F;
         return smooth(near * near, far * far, (float) point.distanceToSqr(c.cx, c.cy, c.cz));
     }
 
-    private static Vec3 side(Vec3 axis) { return (Math.abs(axis.y) > .93 ? new Vec3(0, 0, 1) : UP).cross(axis).normalize(); }
-    private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
-    private static boolean detail() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.ALL; }
+    static Vec3 side(Vec3 axis) { return (Math.abs(axis.y) > .93 ? new Vec3(0, 0, 1) : UP).cross(axis).normalize(); }
+    static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
+    static boolean detail() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.ALL; }
 
     static boolean live() {
         var level = Minecraft.getInstance().level;
@@ -564,7 +552,7 @@ public final class PyroArt {
         for (Player player : c.level.players()) {
             int id = player.getId();
             if (!ClientFlightVisualState.isPyroFlight(id) || !player.isAlive()
-                    || player.position().distanceToSqr(c.camera()) > 96 * 96) continue;
+                    || player.position().distanceToSqr(c.camera()) > 96 * 96 || EmberArt.darkJets(id)) continue;
             boolean posed = ClientFlightVisualState.isFlightActive(id), diving = ClientFlightVisualState.isPlunging(id);
             boolean boosted = ClientFlightVisualState.isPyroBoosting(id);
             boolean spooling = ClientFlightVisualState.isCharging(id);
@@ -599,7 +587,7 @@ public final class PyroArt {
     // Ultimates (pyro/PyroUltimates)
     // ------------------------------------------------------------------
 
-    private static float clock(Canvas c) { return (c.tick() % 2400 + c.tickPartial()) * .33F; }
+    static float clock(Canvas c) { return (c.tick() % 2400 + c.tickPartial()) * .33F; }
 
     /**
      * Rising Sun ({@code PyroUltimates.RisingSun}): the jet-step in, a crescent off the rising knee, a jet of fire from
@@ -797,7 +785,7 @@ public final class PyroArt {
     private static final float[] STEAM = rgb(0xE6ECF0);
 
     /** Where a pyrokinetic's palm is as the viewer sees it: in their own first-person view, in camera space. */
-    private static Vec3 palm(Canvas c, Player p, double reach) {
+    static Vec3 palm(Canvas c, Player p, double reach) {
         Minecraft mc = Minecraft.getInstance();
         if (p == mc.player && mc.options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON) {
             Vec3 look = p.getViewVector(c.partial), right = Vec3.directionFromRotation(0, p.getViewYRot(c.partial) + 90);
@@ -1104,7 +1092,7 @@ public final class PyroArt {
     // The tree's actives of December 2026 (pyro/Flashover, SearingGlare, Wingbeat)
     // ------------------------------------------------------------------
 
-    private static boolean firstPerson(Player p) {
+    static boolean firstPerson(Player p) {
         Minecraft mc = Minecraft.getInstance();
         return p == mc.player && mc.options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON;
     }
@@ -1114,7 +1102,7 @@ public final class PyroArt {
      * a tongue of flame runs round it, closing the circle exactly on {@code until}, while low flames along it rise toward
      * the burst. The burst itself is {@code PYRO_BURST}, which the server sends on that tick; the ring is gone with it.
      */
-    private static void fuse(Canvas c, Vec3 at, float radius, float t, float from, float until, float phase, float alpha, Fire fire) {
+    static void fuse(Canvas c, Vec3 at, float radius, float t, float from, float until, float phase, float alpha, Fire fire) {
         float a = alpha * (1 - smooth(until - .5F, until + 1.5F, t));
         if (a < .01F || radius < .05F) return;
         float filled = clamp((t - from) / Math.max(.5F, until - from), 0, 1), lit = smooth(from - 1, from + .5F, t);
@@ -1147,11 +1135,11 @@ public final class PyroArt {
 
     /**
      * Flashover, one marked foe: an ember thrown from the visible hand along a low arc with a hot tail lands where the foe
-     * stood by {@code FLASHOVER_THROWN}, snapping its ring in with a bright seam, and the ring's fuse burns round until it
+     * stood four ticks later, snapping its ring in with a bright seam, and the ring's fuse burns round until it
      * bursts on {@code FLASHOVER_WARNING}. Origin the hand, target the fixed spot, scale the ring's radius.
      */
     private static void flashover(Canvas c, Active a, Vec3 at, Vec3 end, float radius, float t, float phase, Fire fire) {
-        float flight = PyroGeometry.FLASHOVER_THROWN, until = PyroGeometry.FLASHOVER_WARNING;
+        float flight = 4, until = PyroGeometry.FLASHOVER_WARNING;
         if (t < flight + 1) {
             Vec3 hand = a.bound(c) instanceof Player p ? palm(c, p, .55) : at;
             Vec3 land = end.add(0, .3, 0);
@@ -1172,85 +1160,6 @@ public final class PyroArt {
             sparks(c, end, radius * .7F, t - flight, seam, fire, a.seed());
         }
         fuse(c, end, radius, t, flight, until, phase, 1, fire);
-    }
-
-    /**
-     * Searing Glare, the cast (bound to the caster): the cone's line faint from the press (the plan), a point of fire fed
-     * between the cupped palms that grows and whitens through {@code GLARE_WINDUP}, then the flash: a white heart at the
-     * palms, a ring thrown out across the aim, and rays running down the cone to its reach. Origin the hand at the press,
-     * target the cone's far end along the fixed aim, scale its reach.
-     */
-    private static void glare(Canvas c, Active a, Vec3 at, Vec3 end, float reach, float t, float phase) {
-        Fire fire = BLUE;
-        float windup = PyroGeometry.GLARE_WINDUP;
-        Vec3 aim = end.subtract(at);
-        if (aim.lengthSqr() < 1e-4) return;
-        aim = aim.normalize();
-        Player p = a.bound(c) instanceof Player b ? b : null;
-        boolean own = p != null && firstPerson(p);
-        Vec3 hand = p != null && t < windup + 1 ? palm(c, p, .42) : at;
-        // The plan: the cone's edges and its far arc, faint, fixed from the press.
-        float plan = smooth(0, 2, t) * (1 - smooth(windup, windup + 2, t));
-        if (plan > .01F && (c.glow() || c.soft())) {
-            Vec3 level = flat(aim), right = new Vec3(-level.z, 0, level.x);
-            float half = (float) Math.toRadians(PyroGeometry.GLARE_HALF_ANGLE), heading = (float) Math.atan2(level.z, level.x);
-            float[] color = c.glow() ? fire.gold : fire.edge;
-            for (int sign : new int[] {-1, 1}) {
-                Vec3 edge = level.scale(cos(half)).add(right.scale(sign * sin(half)));
-                c.line(at.add(edge.scale(.8)), at.add(edge.scale(reach)), .05F, color, plan * .35F, plan * .1F);
-            }
-            c.ring(at, UP, reach, .06F, heading - half, heading + half, color, plan * .3F);
-        }
-        if (t < windup) {
-            // Fire fed into a point between the palms: tongues drawn in from all round, the point growing and whitening.
-            float u = smooth(0, windup, t);
-            orb(c, hand, .05F + .13F * u, phase * 1.5F, .9F, fire);
-            if (c.soft() && !minimal()) for (int i = 0; i < 4; i++) {
-                float angle = i * HALF_PI + phase * .4F;
-                Vec3 out = new Vec3(cos(angle), .5 * sin(angle * 2), sin(angle)).normalize().scale(.45 * (1 - u) + .1);
-                flame(c, hand.add(out), hand, .07F, phase + i * 2, .7F * (1 - u * .5F), fire);
-            }
-            if (c.glow()) c.glow(hand, .12F + .3F * u, WHITE_HOT, .3F + .6F * u);
-            return;
-        }
-        // The flash: it burns white for an instant, then it is gone.
-        float age = t - windup, f = 1 - smooth(0, 5, age);
-        if (f < .01F) return;
-        if (c.glow()) {
-            c.glow(at, (own ? .9F : 2.8F) * (.6F + .4F * f), WHITE_HOT, f * (own ? .55F : .95F));
-            c.glow(at.add(aim.scale(2)), 1.6F * f, fire.gold, f * .35F);
-        }
-        Vec3 across = side(aim), over = aim.cross(across);
-        if (c.glow() || c.soft())
-            c.ring(at.add(aim.scale(.4)), aim, .2F + 1.6F * smooth(0, 3, age), .07F, 0, TWO_PI, c.glow() ? WHITE_HOT : fire.body, f * .7F);
-        int rays = minimal() ? 5 : detail() ? 13 : 9;
-        float half = (float) Math.toRadians(PyroGeometry.GLARE_HALF_ANGLE) * .9F, run = smooth(0, 2, age);
-        for (int i = 0; i < rays; i++) {
-            float spin = hash(a.seed(), i) * TWO_PI, open = half * sqrt(hash(a.seed(), i + rays));
-            Vec3 dir = aim.scale(cos(open)).add(across.scale(sin(open) * cos(spin))).add(over.scale(sin(open) * sin(spin)));
-            Vec3 from = at.add(dir.scale(own ? 1.2 : .4)), to = at.add(dir.scale(reach * (.55F + .45F * hash(a.seed(), i + 2 * rays)) * Math.max(.05F, run)));
-            if (c.glow()) c.line(from, to, .1F * f, WHITE_HOT, f * .7F, 0);
-            else if (c.soft()) c.line(from, to, .05F * f, fire.gold, f * .5F, 0);
-        }
-    }
-
-    /**
-     * Searing Glare, one seared foe (bound to it): a white flash on its face, a ring thrown out on the face's plane toward
-     * the light, chips of blue-white fire thrown off it, and a wisp of smoke after. Origin its eyes, target the light,
-     * scale its height.
-     */
-    private static void glareHit(Canvas c, Active a, Vec3 at, Vec3 light, float height, float t, float phase) {
-        Vec3 eyes = a.bound(c) instanceof net.minecraft.world.entity.LivingEntity e ? e.getEyePosition(c.partial) : at;
-        Vec3 toward = light.subtract(eyes);
-        toward = toward.lengthSqr() < 1e-4 ? UP : toward.normalize();
-        float scale = clamp(height / 1.8F, .5F, 3);
-        Vec3 face = eyes.add(toward.scale(.3 * scale));
-        float f = 1 - smooth(0, 5, t), ring = 1 - smooth(2, 9, t);
-        if (c.glow()) c.glow(face, (.5F + .35F * f) * scale, WHITE_HOT, f * .85F);
-        if (c.glow() || c.soft())
-            c.ring(face, toward, (.15F + .85F * smooth(0, 6, t)) * scale, .06F, 0, TWO_PI, c.glow() ? WHITE_HOT : BLUE.body, ring * .7F);
-        sparks(c, face.add(0, -.3, 0), .8F * scale, t, 1 - smooth(4, 13, t), BLUE, a.seed());
-        smoke(c, face.add(0, -.3, 0), t, .5F * (1 - smooth(7, 14, t)), a.seed());
     }
 
     /**

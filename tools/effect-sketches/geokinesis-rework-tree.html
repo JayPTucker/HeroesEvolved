@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geokinesis rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Geokinesis, an earth power in a Minecraft mod: ground seen from above at night with three cracks that open as you learn, each skill a stone lifted out of its own hole, and you in the middle, who can stamp them all shut and heave them up again">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a08;--panel:#171410;--line:#3e362b;--ink:#f3efe7;--dim:#bdb3a4;--hi:#58d69a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0a0907}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#100e0b;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#a9ecca}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#262019;border:1px solid #574b3b;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Geokinesis's skill tree</h1>
+<p>The same compass in the power's own art: ground with three cracks in it that open as you learn, and a stone lifted out of its own hole for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to stamp every hole shut, and again to heave them all back up. <a href="geokinesis-rework.html">Geokinesis's effect sketches</a> · <a href="geokinesis-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Geokinesis's skill tree drawn as ground with three cracks in it, where each skill learned is a stone lifted out of its own hole, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Stamp, or heave</button></div>
+<div id="count"></div>
+<h2>Geokinesis's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Every skill you've learned is a stone that's up, and under it is the hole it came from. Stamp, and they shut, nearest first. Heave, and they're up again.</li>
+<li><b>The plates on your arms</b> are how many holes you can keep open: three, five from Level 10, seven at 20. One lights for each.</li>
+<li><b>Earth, pit, jade</b> mean what they mean in a fight: the stone that's up, the hole it left, an edge that's about to move.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a square block</span>
+<b>Active</b><span>a square one, on its corner</span>
+<b>Signature</b><span>a peak, or a star. You keep one or the other</span>
+<b>Evolution</b><span>half a broken slab ("or"): only one half ever comes up</span>
+<b>Capstone</b><span>a stone on a stone</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'fault', name: 'Fault', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'boulder', name: 'Boulder', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'mountain', name: 'Mountain', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('boulder', 1, 'Stacked Stones', 'Passive', 'You have this now. You lift three thin discs instead of one stone, and each press throws one. The hole\'s as deep as you\'ve thrown.'),
+    N('boulder', 3, 'Know Your Stone', 'Passive', 'You have this now. Sand blinds, gravel bursts, deepslate hits harder and flies slower, mud holds longer.'),
+    N('boulder', 6, 'Earth Gauntlet', 'Active', 'You have this now. A glove of stone grabs one foe and drags them back to you, across every hole on the way.'),
+    N('boulder', 10, 'Homesick', 'Evolution', 'Rock Strike evolves: when it\'s hit someone, the stone goes back to its hole, through whoever\'s in between, and shuts it.', 'strike'),
+    N('boulder', 10, 'Rolling Stone', 'Evolution', 'Rock Strike evolves: it doesn\'t stop. It rolls on for 16 blocks, until it drops into a hole.', 'strike'),
+    N('boulder', 10, 'Avalanche', 'Active', 'You have this now. Five boulders, one after another, out of the ground in front of you. The five holes join up.'),
+    N('boulder', 14, 'Domino', 'Evolution', 'Pillar evolves: kick it, and it falls the way you\'re looking, 5 blocks of it.', 'pillar'),
+    N('boulder', 14, 'Jack-in-the-Box', 'Evolution', 'Pillar evolves: it goes back down and waits. The next one to stand there goes up with it.', 'pillar'),
+    N('boulder', 14, 'Swallow', 'Active', 'A hand of stone catches the next thing shot or thrown at you, and takes it under. Press again, and it comes out of any hole you look at.'),
+    N('boulder', 18, 'Metalbending', 'Capstone', 'You have this now. Metal counts as earth. Iron doors open, armour drags its wearer down, and a hole you open under someone in iron is twice as deep.'),
+    N('mountain', 1, 'Sei Ping Ma', 'Passive', 'You have this now. You\'re Planted in 1 second, not 2, and one jump doesn\'t lose it.'),
+    N('mountain', 3, 'Stone Skin', 'Active', 'You have this now. Plates of ground climb onto you, one for each open hole, and take the weight of what hits you. Press again, and it all goes back out.'),
+    N('mountain', 6, 'Pile Driver', 'Passive', 'You have this now. While you\'re Planted, your third blow drives them in to the knee. That\'s a hole, and it counts.'),
+    N('mountain', 10, 'Aftershock', 'Evolution', 'Earth Stamp evolves: a hole that shuts on someone knocks down everyone within 3 blocks of it.', 'stamp'),
+    N('mountain', 10, 'Entombed', 'Evolution', 'Earth Stamp evolves: whoever it shuts on stays under for 3 seconds, then comes up like a cork.', 'stamp'),
+    N('mountain', 10, 'Higher Ground', 'Passive', 'A friend standing on stone you raised is Planted too.'),
+    N('mountain', 10, 'Mountain Armor', 'Signature', 'You have this now, and it stays: you wear the mountain for 8 seconds, and then it blasts off. What\'s new is where it comes from. You\'re left standing on an island with a moat, and the blast knocks them into it.'),
+    N('mountain', 14, 'Set in Stone', 'Evolution', 'Earth Shackle evolves: nobody can struggle free, and each hit holds them a second longer, up to 4.', 'shackle'),
+    N('mountain', 14, 'Chain Gang', 'Evolution', 'Earth Shackle evolves: it takes the two nearest as well, and what hits one hurts them all by a third.', 'shackle'),
+    N('mountain', 14, 'Foxhole', 'Active', 'A hole opens under a friend, with a lid. For 4 seconds nothing can touch them, and they come up with 3 hearts more.'),
+    N('mountain', 18, 'Wait and Listen', 'Capstone', 'You have this now. Stand still for a second and a half, and the next blow never lands. A pillar answers it.'),
+    N('fault', 1, 'Loose Edges', 'Passive', 'The edge crumbles. A foe who stands beside a hole for a second goes in.'),
+    N('fault', 3, 'Seismic Sense', 'Passive', 'You have this now. Stand still, and footsteps show through walls. You feel it when one\'s about to step in a hole.'),
+    N('fault', 6, 'Fault Line', 'Active', 'From Quake. Punch the ground, and a crack runs 14 blocks, throwing up everyone on it. It turns toward your holes, and joins them into one trench.'),
+    N('fault', 10, 'Landslide', 'Evolution', 'Rising Mountain evolves: you tip it, and they all slide off the way you\'re looking.', 'mount'),
+    N('fault', 10, 'Pancake', 'Evolution', 'Rising Mountain evolves: you flip it like one. It lands upside down, with them under it.', 'mount'),
+    N('fault', 10, 'Burrowing Fang', 'Active', 'You have this now. Up to three fangs of rock go under the ground after three foes. They start from your holes, not from you.'),
+    N('fault', 10, 'Epicenter', 'Signature', 'From Quake. Both fists go into the ground, and eight faults run out to a ring. A second later everything between them tips up, and everyone on it goes with it. It leaves a star of eight trenches, and that counts as one hole.'),
+    N('fault', 14, 'Wrong Hole', 'Passive', 'A foe who falls into one hole comes up out of another, thrown, if you\'ve two or more open. You choose which by looking.'),
+    N('fault', 18, 'Earthquake', 'Capstone', 'From Quake. For 6 seconds the ground rolls in waves, and each wave makes every hole within 16 blocks a block wider. Then they all shut.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Geokinesis</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Rock Strike and Earth Stamp at 1, Pillar at 3, Earth Shackle at 6, Rising Mountain at 10. So does surfing the ground.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // earth is a stone that's up, the pit is where it came from, jade is an edge that's about to open or shut: the colours of the power itself
+  const TURF = [104, 150, 74], DIRT = [112, 80, 54], ROCK = [138, 131, 122], JADE = [88, 214, 154], PIT = [10, 7, 6], SOIL = [38, 36, 28], DUST = [190, 164, 128], NIGHT = [9, 8, 6];
+  const SIZE = { Passive: 8.5, Active: 9, Evolution: 8.5, Signature: 13, Capstone: 13 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const ring = (x, y, r, c, w) => { if (r <= 0) return; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+  const trace = (g, P, dx = 0, dy = 0) => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] + dx, p[1] + dy)); g.closePath(); };
+  /** Weight landing: a low skirt of dust, chips, and cracks. */
+  function thud(x, y, s, e, seed) {
+    if (e < 0 || e > 0.9) return; const k = 1 - (1 - Math.min(1, e / 0.45)) ** 3, a = 1 - smooth(0.2, 0.9, e);
+    for (let i = 0; i < 14; i++) { const g = (i + hash(seed, i)) / 14 * TAU, r = s * (1.1 + 1.6 * k); disc(x + Math.cos(g) * r, y + Math.sin(g) * r * 0.8, s * (0.25 + 0.45 * k), css(DUST, (s > 30 ? 0.13 : 0.32) * a)); }
+    for (let i = 0; i < 10; i++) { const g = hash(seed, i + 20) * TAU, r = s * (1 + 3.4 * k * (0.4 + 0.6 * hash(seed, i + 9))), q = s * 0.16 * a + 0.8, X = x + Math.cos(g) * r, Y = y + Math.sin(g) * r - s * 1.4 * Math.sin(Math.min(1, e / 0.7) * Math.PI); ctx.fillStyle = css(i % 2 ? ROCK : DIRT, a); ctx.fillRect(X - q, Y - q, q * 2, q * 2); }
+  }
+  /** The outline of a node's stone round 0,0, by its kind. */
+  function shapeOf(n, s) {
+    const poly = (k, r, a0, r2) => Array.from({ length: k }, (_, i) => { const a = a0 + i / k * TAU, q = r2 && i % 2 ? r2 : r; return [Math.cos(a) * q, Math.sin(a) * q]; });
+    if (n.kind === 'Active') return poly(4, s * 1.45, 0);
+    if (n.kind === 'Evolution') { const w = s * 0.62, h = s * 1.12, k = n.o < 0 ? 1 : -1, v = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, P = [[-w, -h], [w, -h * 0.75], [w * 0.55, -h * 0.1], [w, h * 0.35], [w * 0.7, h], [-w, h]].map(([x, y]) => [x * k, y]); return v ? P.map(([x, y]) => [y, x]) : P; }
+    if (n.name === 'Epicenter') return poly(16, s * 1.35, 0, s * 0.72);
+    if (n.name === 'Mountain Armor') return poly(6, s * 1.25, Math.PI / 6);
+    const q = s * (n.kind === 'Capstone' ? 1.15 : 1); return [[-q, -q], [q, -q], [q, q], [-q, q]];
+  }
+  /** A pit of that shape: dark, with the cut turf and earth showing on its far side. */
+  function pit(x, y, P, a, s) { if (a < 0.02) return; ctx.save(); trace(ctx, P, x, y); ctx.fillStyle = css(mix(DIRT, NIGHT, 0.55), a); ctx.fill(); ctx.clip(); trace(ctx, P, x, y + s * 0.42); ctx.fillStyle = css(PIT, a); ctx.fill(); ctx.strokeStyle = css(TURF, 0.75 * a); ctx.lineWidth = s * 0.24; trace(ctx, P, x, y); ctx.stroke(); ctx.restore(); }
+  /** A stone of that shape, its foot at y and lifted by h: turf, earth, then rock. */
+  function block(x, y, P, h, thick, top, s) {
+    const wall = (y0, y1, c) => { for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if (b[0] >= a[0]) continue; const m = 0.72 + 0.28 * Math.abs((a[0] - b[0]) / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1)); ctx.fillStyle = css(c.map(v => v * m)); ctx.beginPath(); ctx.moveTo(x + a[0], y + a[1] - y0); ctx.lineTo(x + b[0], y + b[1] - y0); ctx.lineTo(x + b[0], y + b[1] - y1); ctx.lineTo(x + a[0], y + a[1] - y1); ctx.fill(); } };
+    wall(h, h + thick * 0.5, ROCK); wall(h + thick * 0.45, h + thick * 0.85, DIRT); wall(h + thick * 0.82, h + thick, mix(TURF, NIGHT, 0.3)); trace(ctx, P, x, y - h - thick); ctx.fillStyle = css(top); ctx.fill(); ctx.strokeStyle = css(mix(top, [255, 255, 235], 0.45), 0.8); ctx.lineWidth = Math.max(1, s * 0.12); ctx.stroke();
+  }
+
+  // ---- stones up, or all shut. Stamping goes out from the middle, so the nearest hole shuts first
+  let down = false, struck = -99; const SPEED = 1.5;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nothing up to put down.'; show(picked); return; } down = !down; struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  /** How far up a node's stone is, 0 to 1, and how long since it landed. */
+  function height(n) { const e = now - struck - Math.hypot(n.x - cx, n.y - cy) / (R * SPEED) - 0.12, fell = 1 - clamp01(e / 0.16) ** 2, rose = 1 - (1 - clamp01(e / 0.4)) ** 3 + 0.1 * Math.sin(clamp01(e / 0.7) * Math.PI); return down ? [fell, e - 0.16] : [rose, 9]; }
+
+  // ---- the ground: blocks of it at night, with three cracks scored across, drawn once
+  let GROUND = null; const wide = r => R * 0.024 * (1.15 + 0.35 * Math.sin(r / R * 19)), jag = (b, r) => { const q = r / (R * 0.043), i = Math.floor(q), f = q - i, h = j => (hash(j, b.ang * 3 + 2) - 0.5) * R * 0.036; return (h(i) * (1 - f) + h(i + 1) * f) * smooth(R * 0.1, R * 0.2, r); };
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang), q = jag(b, r) + o; return [cx + ca * r - sa * q, cy + sa * r + ca * q]; };
+  const course = (b, r0, r1, w) => { const A = [], B = [], n = Math.max(3, Math.ceil((r1 - r0) / (R * 0.0215))); for (let i = 0; i <= n; i++) { const r = r0 + (r1 - r0) * i / n, q = w(r, i / n) * (0.75 + 0.5 * hash(i, b.ang + 1)); A.push(on(b, r, q)); B.push(on(b, r, -q)); } return [...A, ...B.reverse()]; };
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const T = Math.max(20, R * 0.086), ox = ((cx - T / 2) % T) - T, oy = ((cy - T / 2) % T) - T; for (let i = 0; ox + i * T < W; i++) for (let j = 0; oy + j * T < H; j++) { const x = ox + i * T, y = oy + j * T, v = hash(i, j), d = Math.min(1, Math.hypot(x - cx, y - cy) / (R * 1.5)), c = mix(mix([50, 62, 38], SOIL, 0.25 + 0.5 * v), NIGHT, 0.25 + 0.4 * d); g.fillStyle = css(c); g.fillRect(x + 0.6, y + 0.6, T - 1.2, T - 1.2); g.fillStyle = css(mix(c, [255, 255, 220], 0.09)); g.fillRect(x + 0.6, y + 0.6, T - 1.2, 1.5); for (let k = 0; k < 5; k++) { g.fillStyle = css(mix(c, k % 2 ? [150, 170, 100] : NIGHT, 0.2)); const p = T / 8; g.fillRect(x + Math.floor(hash(i * 7 + k, j) * 8) * p, y + Math.floor(hash(i, j * 5 + k) * 8) * p, p, p); } }
+    for (const b of BRS) { const P = [], far = out(b, b.k[b.k.length - 1]) + R * 0.02; for (let r = R * 0.08; r < far; r += R * 0.0215) P.push(on(b, r, 0)); for (const [c, w] of [[css(PIT, 0.7), R * 0.02], [css(PIT), R * 0.009]]) { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'miter'; g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.stroke(); } }
+  }
+  /** A branch that's open: the crack stands wide, and its far end is always the bit that's about to go. */
+  function rift(b, t) {
+    const far = topAt[b.id], r0 = R * 0.08; if (far < R * 0.13) return; const P = course(b, r0, far, (r, u) => wide(r) * Math.min(1, (1 - u) * 7 + 0.1)); pit(0, 0, P, 1, R * 0.022); trace(ctx, P); ctx.strokeStyle = css(JADE, 0.5); ctx.lineWidth = Math.max(1, R * 0.0035); ctx.stroke();
+    const e = now - struck, f = R * 0.1 + e * R * SPEED; if (e < 1.2 && f < far) { const Q = course(b, Math.max(r0, f - R * 0.13), f, r => wide(r) * 1.1); trace(ctx, Q); ctx.strokeStyle = css(JADE); ctx.lineWidth = 3; ctx.stroke(); }
+    for (let i = 0; i < 9; i++) { const r = r0 + (far - r0) * hash(i, 4), f0 = reduce ? 0.3 : (t * 0.35 + hash(i, 6)) % 1, [x, y] = on(b, r, (hash(i, 8) < 0.5 ? -1 : 1) * wide(r) * (1 - 0.8 * f0)), q = R * 0.0045 * (1 - f0); ctx.fillStyle = css(DIRT, 1 - f0); ctx.fillRect(x - q, y - q, q * 2, q * 2); }
+  }
+  /** The middle: you from above, on your own block, arms out, with a plate on them for each hole you can keep. Lit for each one that's open. */
+  const plates = () => (lv >= 20 ? 7 : lv >= 10 ? 5 : 3);
+  function middle(t) {
+    const r = R * 0.108, e = now - struck, dip = e < 0.5 ? Math.sin(clamp01(e / 0.5) * Math.PI) * 0.1 : 0, n = plates(), open = down ? 0 : Math.min(n, all().length), q = r * 0.86, B = [[-q, -q], [q, -q], [q, q], [-q, q]]; pit(cx, cy + r * 0.1, B.map(p => [p[0] * 1.13, p[1] * 1.13]), 1, r * 0.25); block(cx, cy + r * 0.12, B, 0, r * (0.24 - dip), mix(TURF, NIGHT, 0.25), r * 0.2);
+    ctx.save(); ctx.translate(cx, cy - r * (0.12 - dip)); ctx.fillStyle = css([26, 34, 46]); ctx.beginPath(); ctx.roundRect(-r * 0.4, -r * 0.17, r * 0.8, r * 0.34, r * 0.06); ctx.fill();
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(s * r * 0.34, 0); ctx.rotate(s * (down ? 0.95 : -0.18)); ctx.fillStyle = css([150, 108, 82]); ctx.fillRect(s > 0 ? 0 : -r * 0.78, -r * 0.1, r * 0.78, r * 0.2); for (let i = 0; i < n; i++) { const x = s * r * (0.78 - i * 0.105), w = r * 0.075; ctx.fillStyle = css(ROCK.map(v => v * (0.8 + 0.3 * hash(i, s + 2)))); ctx.fillRect(x - w / 2, -r * 0.15, w, r * 0.3); if (i < open) { ctx.fillStyle = css(JADE); ctx.fillRect(x - w / 2, -r * 0.18, w, r * 0.05); ctx.fillRect(x - w / 2, r * 0.13, w, r * 0.05); } } ctx.restore(); }
+    ctx.fillStyle = css([74, 48, 34]); ctx.beginPath(); ctx.roundRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4, r * 0.04); ctx.fill(); ctx.restore(); if (down) thud(cx, cy + r * 0.3, r * 0.55, e, 2);
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    for (const b of BRS) rift(b, t);
+    for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+    middle(t);
+  }
+  /** What ties a node to its crack: a smaller one. */
+  function spur(n, z) { const b = BR[n.b], L = lit(n), [x, y] = on(b, n.r - R * 0.03, 0), P = [[x, y]]; for (let i = 1; i < 6; i++) { const u = i / 6, k = (hash(i, n.o + n.r) - 0.5) * R * 0.026; P.push([x + (n.x - x) * u + k, y + (n.y - y) * u - k]); } P.push([n.x, n.y]); const run = u => { const m = u * (P.length - 1); ctx.beginPath(); P.forEach((p, i) => { if (i <= m) ctx[i ? 'lineTo' : 'moveTo'](...p); else if (i < m + 1) { const f = m - i + 1, a = P[i - 1]; ctx.lineTo(a[0] + (p[0] - a[0]) * f, a[1] + (p[1] - a[1]) * f); } }); ctx.stroke(); }; ctx.lineJoin = 'miter'; for (const [c, w, u] of [[css(PIT, 0.85), 3, 1], [css(JADE, 0.55), 9, L], [css(PIT), 7, L]]) { if (!u) continue; ctx.strokeStyle = c; ctx.lineWidth = w * z; run(u); } }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), P = shapeOf(n, s), [k, since] = height(n), up = L * k, bob = has(n) && !down && !reduce ? Math.sin(t * 1.3 + n.x) * s * 0.07 : 0, big = n.kind === 'Capstone' || n.kind === 'Signature', h = up * s * (big ? 1.15 : 0.95) + bob * up;
+    if (hover === n) { const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, s * 4); g.addColorStop(0, css(JADE, 0.4)); g.addColorStop(1, css(JADE, 0)); ctx.fillStyle = g; ctx.fillRect(n.x - s * 4, n.y - s * 4, s * 8, s * 8); }
+    if (L < 0.02) { trace(ctx, P.map(p => [p[0] * 1.22, p[1] * 1.22]), n.x, n.y); ctx.fillStyle = css(PIT, 0.9); ctx.fill(); trace(ctx, P, n.x, n.y); ctx.fillStyle = css(far ? [58, 56, 48] : [86, 84, 72]); ctx.fill(); ctx.strokeStyle = css(far ? [104, 100, 88] : [168, 164, 146]); ctx.lineWidth = 1.6 * z; ctx.stroke(); }
+    else { const Q = P.map(p => [p[0] * 1.16, p[1] * 1.16]); trace(ctx, Q, n.x, n.y); ctx.fillStyle = css(PIT); ctx.fill(); if (up > 0.08) pit(n.x, n.y, Q, 1, s * 0.8); trace(ctx, Q, n.x, n.y); ctx.strokeStyle = css(JADE, 0.45 + 0.55 * L); ctx.lineWidth = 2 * z; ctx.stroke(); block(n.x, n.y, P, h, s * (0.08 + 0.72 * Math.min(1, up * 1.6)), mix([86, 84, 72], TURF, L), s); if (n.kind === 'Capstone') block(n.x, n.y - h - s * (0.08 + 0.72 * Math.min(1, up * 1.6)), P.map(p => [p[0] * 0.55, p[1] * 0.55]), 0, s * 0.45 * up, mix(ROCK, TURF, 0.5), s); if (n.name === 'Mountain Armor') { const y = n.y - h - s * (0.08 + 0.72 * Math.min(1, up * 1.6)); ctx.fillStyle = css(ROCK); ctx.beginPath(); ctx.moveTo(n.x - s * 0.75, y + s * 0.4); ctx.lineTo(n.x - s * 0.05, y - s * 1.1 * L); ctx.lineTo(n.x + s * 0.1, y + s * 0.5); ctx.fill(); ctx.fillStyle = css(ROCK.map(v => v * 0.68)); ctx.beginPath(); ctx.moveTo(n.x + s * 0.1, y + s * 0.5); ctx.lineTo(n.x - s * 0.05, y - s * 1.1 * L); ctx.lineTo(n.x + s * 0.8, y + s * 0.35); ctx.fill(); } }
+    // you could lift this one now: jade runs round its edge
+    if (open) { trace(ctx, P.map(p => [p[0] * 1.42, p[1] * 1.42]), n.x, n.y); ctx.setLineDash([s * 0.9, s * 0.55]); ctx.lineDashOffset = reduce ? 0 : -t * s * 1.3; ctx.strokeStyle = css(JADE, reduce ? 0.9 : 0.7 + 0.3 * Math.sin(t * 3 + n.x)); ctx.lineWidth = 2 * z; ctx.stroke(); ctx.setLineDash([]); }
+    if (down && has(n)) thud(n.x, n.y, s * 1.2, since, n.x);
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(9,8,6,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(9,8,6,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : n.name === 'Higher Ground' ? 'up' : n.name === 'Burrowing Fang' ? -1 : Math.abs(n.o) < 1 ? (n.kind === 'Capstone' || n.name === 'Wrong Hole' ? 'down' : 'up') : n.b === 'fault' || n.lv === 10 ? 1 : -1),
+      colour: n => (has(n) ? '#f1ecdf' : !why(n) ? '#7fe3b4' : lv < n.lv ? 'rgba(172,164,148,0.95)' : 'rgba(208,200,184,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(172,164,148,0.95)' : '#ffffff'), dim: 'rgba(208,200,184,0.98)', steps: 'rgba(208,200,184,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Stacked Stones', 'Know Your Stone', 'Homesick', 'Loose Edges', 'Seismic Sense', 'Fault Line', 'Epicenter', 'Sei Ping Ma', 'Stone Skin']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

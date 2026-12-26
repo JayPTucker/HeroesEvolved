@@ -80,7 +80,7 @@ public final class RenegadeFightGameTests {
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "gifted.renegade.phases")
     public static void itRaisesAWardAtItsSecondPhaseThatOnlyPowersBreakWell(GameTestHelper h) {
-        Mob mob = renegade(h, ModAbilities.QUAKE_ID, Rarity.RARE);
+        Mob mob = renegade(h, ModAbilities.PHASING_ID, Rarity.RARE);
         GiftedMob g = GiftedMobs.of(mob);
         ServerPlayer plain = player(h, mob.position().add(3, 0, 0), null), gifted = player(h, mob.position().add(-3, 0, 0), ModAbilities.PYROKINESIS_ID);
         List<Entity> made = new ArrayList<>(List.of(mob, plain, gifted));
@@ -130,7 +130,7 @@ public final class RenegadeFightGameTests {
     /** A round lasts as long on a renegade as on a player, even when it is beaten past its phase line meanwhile. */
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "gifted.renegade.nullifier")
     public static void aNullifierRoundOutlastsItsPhaseChange(GameTestHelper h) {
-        Mob mob = renegade(h, ModAbilities.QUAKE_ID, Rarity.RARE);
+        Mob mob = renegade(h, ModAbilities.PHASING_ID, Rarity.RARE);
         GiftedMob g = GiftedMobs.of(mob);
         List<Entity> made = new ArrayList<>(List.of(mob));
         run(h, made, () -> {
@@ -407,7 +407,7 @@ public final class RenegadeFightGameTests {
     public static void aDampenedGiftedEvokerCantCastItsSpells(GameTestHelper h) {
         Evoker evoker = h.spawn(EntityType.EVOKER, new BlockPos(7, 2, 7));
         evoker.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
-        GiftedMobs.bestow(evoker, ModAbilities.QUAKE_ID, Rarity.RARE, true, Gift.Origin.RAID, null, "Test Champion");
+        GiftedMobs.bestow(evoker, ModAbilities.PHASING_ID, Rarity.RARE, true, Gift.Origin.RAID, null, "Test Champion");
         ServerPlayer p = player(h, evoker.position().add(4, 0, 0), null);
         List<Entity> made = new ArrayList<>(List.of(evoker, p));
         run(h, made, () -> {

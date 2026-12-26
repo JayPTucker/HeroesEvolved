@@ -52,7 +52,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 4. **Chalk shows it first.** A rough stroke or a palm print is on the spot before the hand is.
 5. **The hips move first and the load moves last.**
 
-Never Quake's pressure rings, Geokinesis's floating stone, or a glow on the fists. **No blue anywhere:** a struck foe
+Never Geokinesis's floating stone, or a glow on the fists. **No blue anywhere:** a struck foe
 flashes red, and red, white and blue is a flag (the user, December 22, 2026). The sketches it was built from are
 `tools/effect-sketches/heavyweight.html` and `heavyweight-tree.html`; `heavyweight-plan.html` is the design as it was
 approved, not what was built.

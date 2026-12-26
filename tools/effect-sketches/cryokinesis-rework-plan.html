@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryokinesis plan</title>
+<meta name="claude:search" content="The design plan for a rework of Cryokinesis, an ice power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#8fd4ee;--mark:#ff8d75;--edge:#33505f;--deep:#0f1b25}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Something huge charges. Someone stops it in mid-stride with a breath of cold, turns the block of ice round, and cracks it. The charge goes on, into two monsters."></canvas>
+<div>
+<h1>Cryokinesis</h1>
+<p>What you freeze stops halfway through what it was doing. Turn it, crack the ice, and it finishes, the way you pointed it.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="cryokinesis-rework.html">Watch the effect sketches</a> · <a href="cryokinesis-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-ice-keeps-the-moment">The idea</a><a href="#catch-turn-break">Catch, turn, break</a><a href="#how-it-plays-wait-catch-point-it">How it plays</a><a href="#dead-calm-the-overcharge">Dead Calm</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-ice-skater">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-ice-keeps-the-moment">
+<h2>The idea: ice keeps the moment <a class="watch" href="cryokinesis-rework.html#home">Watch it</a></h2>
+<p>Today cold is a bar you fill. Fill it, and they stop. Then you hit them, and that's that.</p>
+<p>Now <b>what you freeze stops halfway through what it was doing, and finishes when the ice breaks.</b> Freeze a ravager in the middle of its charge, and the charge is still in there. Turn the ice round, step aside, and crack it. <b>Off it goes, the way you pointed it.</b></p>
+<ul><li><b>What it is for:</b> using what they throw at you. You win by catching the right thing at the right moment.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Rime</b> is cold on its way. <b>Deep ice</b> has something in it. <b>Coral</b> is the motion itself, and it's the only warm thing in the picture.</li><li><b>Its shapes</b> are flat faces and hard corners. Ice grows from one point outward, and it breaks all at once.</li><li><b>Element:</b> stillness. Between one move and the next, nothing you own so much as sways.</li><li><b>Never</b> a blue cloud, and never ice with nothing in it standing about for show.</li></ul>
+</section>
+<section class="part" id="catch-turn-break">
+<h2>Catch, turn, break <a class="watch" href="cryokinesis-rework.html#who">Watch it</a></h2>
+<p>This is the rule the whole power is made of. A frozen thing is called a <b>still</b>.</p>
+<ul><li><b>Catch.</b> One breath of cold takes hold of anything that's moving: a shot, a thrown thing, a falling block, lit TNT, or the arm that's swinging at you. A whole foe takes a second and a half of it, and stops in mid-step.</li><li><b>It's all still in there.</b> A coral streak hangs in the ice, long for a fast thing and short for a slow one. A line of rime on the ground shows which way it'll go.</li><li><b>Turn.</b> Hit a corner and the still turns. Shove it and it slides, until it meets something.</li><li><b>Break.</b> Any blow of yours breaks it. It carries on at the speed it had, along the line, and whoever's in the way is hit with <b>what it would have done to you, and half your Level more.</b> It doesn't mind whose side they were on.</li><li><b>You can have three stills</b> at Level 1, five at 10 and seven at 20. Catch one more, and the oldest melts.</li><li><b>It melts.</b> A foe is held for 4 seconds and a thing for 8. The motion melts out with the ice, and nothing happens. So you have to use it.</li><li><b>A foe who's doing nothing has nothing in it.</b> That's clear ice. It breaks for 3, and you've wasted a breath.</li><li><b>A player is never frozen whole.</b> You catch the arm that's swinging. They can walk, but they can't hit, for 2 seconds, or until they've shaken it off with Jump and Attack, as now. Their blow stays hanging where it was, and it's yours.</li><li><b>A boss</b> is the same: never whole. One blow at a time, once every 8 seconds, and that one blow is yours to aim.</li></ul>
+</section>
+<section class="part" id="how-it-plays-wait-catch-point-it">
+<h2>How it plays: wait, catch, point it</h2>
+<ol><li><b>Wait.</b> You want them to commit. An archer who's drawn, a creeper that's hissing, anything at a run.</li><li><b>Catch it.</b> A tap for a shot or a swing. The stream for a whole foe, if you've got a second and a half.</li><li><b>Point it.</b> Look at the line on the ground. Turn it, or walk round so that you needn't.</li><li><b>Break it, or save it.</b> Each still is a shot you haven't fired yet. But they're all melting.</li></ol>
+<p>What beats you: fire, patient foes, and four things happening at once when you can only look at one.</p>
+</section>
+<section class="part" id="dead-calm-the-overcharge">
+<h2>Dead Calm (the overcharge) <a class="watch" href="cryokinesis-rework.html#calm">Watch it</a></h2>
+<p>Have as many stills as you're allowed. Then press Ice Blast and Crystal Prison together.</p>
+<ul><li><b>For 8 seconds nothing gets to you.</b> Whatever comes within 6 blocks stops in the air by itself, and hangs there: arrows, claws, fireballs, the foes themselves. You can have as many as come. When it ends, they all break together, outward.</li><li><b>The price:</b> your hands are numb. No moves for 2 seconds, and one more for each you stayed past 8. You can still walk.</li><li><b>Somebody can bring you back.</b> A friend with fire, or a torch, or a campfire, warms them up there and then.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="cryokinesis-rework.html#bands">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Cryokinesis looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three bands of rime on each sleeve, wrist to elbow. One has a thread of coral in it for each still you've got</td></tr>
+<tr><td>10</td><td>Five, to above the elbow. Your breath shows, even in summer</td></tr>
+<tr><td>20</td><td>Seven, to the shoulder. Snow that falls near you stops for a moment before it lands</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Crystal Prison comes at Level 1 now, not 10, because it's how you break things. Each move changes with how you press it.</p>
+<section class="move"><h3>Ice Blast <small>Level 1</small> <a class="watch" href="cryokinesis-rework.html#blast">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One breath. It catches the next blow or shot in front of you, and hangs it in the air</dd></div><div><dt>Hold</dt><dd>The stream. A second and a half on one foe, and it stops in mid-step</dd></div><div><dt>In the air</dt><dd>Straight down. A floe catches your feet, and your fall's kept inside it</dd></div><div><dt>Sprinting</dt><dd>A fan of cold that stops every shot ahead of you</dd></div><div><dt>Sneaking</dt><dd>Careful cold, for things: TNT, a boat, a falling block, the ground</dd></div><div><dt>Right after a dodge</dt><dd>The blow you just dodged hangs where you stood, still swinging</dd></div></dl></section>
+<section class="move"><h3>Crystal Prison <small>Level 1</small> <a class="watch" href="cryokinesis-rework.html#prison">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Break the one you're looking at, from up to 12 blocks away</dd></div><div><dt>Hold</dt><dd>Turn it to face where you look. Let go, and it breaks</dd></div><div><dt>In the air</dt><dd>You drop on it. It goes off straight down, and you go up</dd></div><div><dt>Sprinting</dt><dd>Shoulder it. It slides until it meets something</dd></div><div><dt>Sneaking</dt><dd>Thaw it gently. The motion's gone, and nobody's hurt</dd></div><div><dt>Right after a dodge</dt><dd>You swing it round between you, and break it in their face</dd></div></dl></section>
+<section class="move"><h3>Glacial Sculpt <small>Level 3</small> <a class="watch" href="cryokinesis-rework.html#sculpt">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A wall. Whatever runs into it sticks, still running</dd></div><div><dt>Hold</dt><dd>It keeps growing where you look, as a wall or a ramp</dd></div><div><dt>In the air</dt><dd>A slide, from your feet to the ground you're looking at</dd></div><div><dt>Sprinting</dt><dd>A ramp comes up ahead of you, and you go straight up it</dd></div><div><dt>Sneaking</dt><dd>A stair, one block at a time</dd></div><div><dt>Right after a dodge</dt><dd>A wall shuts over the blow that missed, and keeps it</dd></div></dl></section>
+<section class="move"><h3>Glacier Ride <small>Level 6</small> <a class="watch" href="cryokinesis-rework.html#ride">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One long glide, 8 blocks</dd></div><div><dt>Hold</dt><dd>The ride you know: lean, leap, brake</dd></div><div><dt>In the air</dt><dd>Your blades find the nearest wall, and run along it</dd></div><div><dt>Sprinting</dt><dd>You start at full speed</dd></div><div><dt>Sneaking</dt><dd>You stop dead. Your speed stays behind you in a block of ice. Touch it, and you've got it back. So has anyone</dd></div><div><dt>Right after a dodge</dt><dd>One lap round them, and they've been turned to face the other way</dd></div></dl></section>
+<section class="move"><h3>Whiteout <small>Level 10</small> <a class="watch" href="cryokinesis-rework.html#whiteout">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Everything you've got breaks at once</dd></div><div><dt>Hold</dt><dd>Snow, 10 blocks across. Everything in it slows, and then it sticks</dd></div><div><dt>In the air</dt><dd>The snow comes down with you, and it sticks where you land</dd></div><div><dt>Sprinting</dt><dd>A front of snow rolls ahead of you, 16 blocks</dd></div><div><dt>Sneaking</dt><dd>Everything you've got turns to face one spot. Tap to break it</dd></div><div><dt>Right after a dodge</dt><dd>Only the ones who struck at you are caught</dd></div></dl></section>
+<ul><li><b>Ice Blast still does its other jobs,</b> as now: it puts out fire, creepers and fuses, cools a reactor before it goes, and freezes water, lava and stone.</li><li><b>A creeper's fuse is a moment too.</b> Freeze one in mid-hiss, slide it somewhere useful, and break it. It goes off there.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-ice-skater">
+<h2>Movement and fighting: Ice Skater <a class="watch" href="cryokinesis-rework.html#style">Watch it</a></h2>
+<p>It keeps its name and its long slow lines, and gains the rule: <b>your blade cuts, and the third cut takes hold of what they were doing.</b></p>
+<ul><li><b>Three strikes:</b> an <b>outside edge</b>, a long low cut as you glide past; an <b>inside edge</b>, back the other way with the other foot; and then the <b>toe-pick.</b> You stop dead on one toe, with a palm out, and their own swing freezes in front of it. The next thing you hit, it hits too.</li><li><b>The dodge is a backward glide</b> on one skate, arms out. You leave a strip of ice, and they slide on it.</li><li><b>The counter is Hard Freeze.</b> The blow you dodged is hanging there. Your next strike sends it home.</li><li><b>At rest</b> you don't move at all. No bobbing, no breathing. Then your weight goes from one foot to the other, once.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The glide</b></td><td>One long push, then nothing. The free leg trails, and so does the arm on that side</td></tr>
+<tr><td><b>The stop</b></td><td>All of it at once, on one toe. Everything that was moving goes into the hand</td></tr>
+<tr><td><b>The breath</b></td><td>Shoulders up, chin down. The cold goes along the arm and off two fingers, never the whole fist</td></tr>
+<tr><td><b>The crack</b></td><td>Small. A knuckle, a heel, an elbow. You don't hit ice hard. You hit it in the right place</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="cryokinesis-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Cryokinesis.</p>
+<ul><li><b>Speed you left behind (Level 6).</b> Stop dead at the bottom of a hill, and your speed's there in a block of ice, for as long as a minute. You can leave one of these. Come back, touch it, and you're off at full tilt.</li><li><b>Glacier Ride (Level 6),</b> as now, with everything it can do now: the leap, the ram, the launch.</li><li><b>Water's a road (Level 1).</b> It freezes under you as you run, and thaws when you've gone.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="cryokinesis-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Ice Blast</td><td><b>Black Ice:</b> what you catch goes on sliding in its block, the way it was going, until it meets something</td><td><b>Deep Freeze:</b> it all keeps for twice as long</td></tr>
+<tr><td>10</td><td>Crystal Prison</td><td><b>Ricochet:</b> a thing you've let go breaks the next still it hits, and that one goes the way it was pointing</td><td><b>Double Take:</b> it does what it was doing twice. The second time's half as hard</td></tr>
+<tr><td>10</td><td>Whiteout</td><td><b>Snowblind:</b> nobody in the snow can see out. They hit whoever's nearest</td><td><b>Snowed In:</b> every shot that comes into the snow stops, turns round, and points back out</td></tr>
+<tr><td>14</td><td>Glacial Sculpt</td><td><b>Halfpipe:</b> the wall curls over at the top. Whatever runs into it goes up, over, and back the way it came</td><td><b>Glass House:</b> the ice is clear. You see through it, and your side's shots go through it. Theirs stick</td></tr>
+<tr><td>14</td><td>Glacier Ride</td><td><b>Figure Eight:</b> close a loop, and everyone inside it sticks</td><td><b>Follow the Leader:</b> a friend who steps on your ice goes as fast as you do, right behind you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="cryokinesis-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Cryokinesis has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Sculptor (what you make)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Architectural Memory</b></td><td>Passive</td><td>Now, on the rule: what sticks in your wall stays there as long as the wall does. Break the wall, and it all goes back out the front</td></tr>
+<tr><td>3</td><td><b>Crystal Lance</b></td><td>Active</td><td>Now, on the rule: a spear of ice, 40 blocks. It takes the first foe it hits along with it, and pins them to what's behind</td></tr>
+<tr><td>6</td><td><b>Fracture Lines</b></td><td>Passive</td><td>Now, on the rule: break one piece of your ice and the crack runs to the next, up to 5 blocks away, half a second later</td></tr>
+<tr><td>10</td><td><b>Black Ice / Deep Freeze</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Frost Wheel</b></td><td>Active</td><td>Now, on the rule: a wheel of ice goes out 16 blocks and comes back. It picks up every still on the way, and lays them down in front of you</td></tr>
+<tr><td>14</td><td><b>Halfpipe / Glass House</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Rime Loom</b></td><td>Active</td><td>Now, on the rule: a road of ice, growing where you look. A still that's put on it slides along to the far end, corners and all</td></tr>
+<tr><td>18</td><td><b>Suspension Stitch</b></td><td>Capstone</td><td>Now, on the rule: the line's yours to bend. Look, and it curves. What you let go follows it, round corners and up into the air</td></tr>
+</tbody></table>
+<h3>Glacier (what you keep)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Sure Footing</b></td><td>Passive</td><td>Now: you're quicker on your own ice, and you don't lose speed in the turns</td></tr>
+<tr><td>3</td><td><b>Frost Armor</b></td><td>Active</td><td>Now, on the rule: six plates turn round you. Each one stops a blow, and keeps it. Press again, and all six blows go out the way you look</td></tr>
+<tr><td>6</td><td><b>Cold Wake</b></td><td>Passive</td><td>Now, on the rule: the ice you leave behind stays for 4 seconds. A foe who steps on it can't stop</td></tr>
+<tr><td>10</td><td><b>Cold Storage</b></td><td>Passive</td><td>A shove that would've thrown you doesn't. It's in a block by your foot instead, and it's yours. Once every 8 seconds</td></tr>
+<tr><td>10</td><td><b>Stillheart Cocoon</b></td><td>Active</td><td>Now: you, or a friend, shut in ice for up to 3 seconds. It takes four fifths of what hits it. Press again to open it, and what it took goes out as cold</td></tr>
+<tr><td>14</td><td><b>Figure Eight / Follow the Leader</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Floe Step</b></td><td>Active</td><td>Now, on the rule: floes to jump off, three in a row. Each one keeps your jump. Whoever steps on it next, goes up</td></tr>
+<tr><td>18</td><td><b>Second Spring</b></td><td>Capstone</td><td>Now, on the rule: Stillheart keeps how you were. Whoever comes out of it has the health they went in with, if that was more, and 3 hearts besides</td></tr>
+</tbody></table>
+<h3>Winterbinder (what they do to each other)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Hoarfrost</b></td><td>Passive</td><td>Now: the stream takes one second to stop a foe, not a second and a half</td></tr>
+<tr><td>3</td><td><b>Icicles</b></td><td>Passive</td><td>The ice is yours too. When a still breaks, the shards go with it, and scratch everyone within 3 blocks</td></tr>
+<tr><td>6</td><td><b>Brittle Constellation</b></td><td>Active</td><td>Now, on the rule: four of them share a star. Break one, and what was in it goes through all four</td></tr>
+<tr><td>10</td><td><b>Ricochet / Double Take</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Snowblind / Snowed In</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Absolute Zero</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>10</td><td><b>Echoing Fracture</b></td><td>Passive</td><td>Now, on the rule: when a still breaks, everyone within 4 blocks slows for a second, so the next one's easier to catch</td></tr>
+<tr><td>14</td><td><b>Not My Fault</b></td><td>Passive</td><td>A blow you let go still counts as theirs. Whoever it hits turns round and goes for them</td></tr>
+<tr><td>18</td><td><b>Shattered Sky</b></td><td>Capstone</td><td>Now, on the rule: break three or more at once, and it all goes up together. Two seconds later it comes down as one, where you're looking, 5 blocks wide</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="cryokinesis-rework.html#signature">Watch it</a></h2>
+<p><b>Absolute Zero (Level 10, Winterbinder).</b> You have this one now, and it stays: both palms up, and for a second and a half you draw the warmth out of every foe within 12 blocks. Then the cold shuts, and they all stop for 3 seconds.</p>
+<p><b>What's new:</b> each of them keeps what it was doing, even the ones past your limit. Seven lines of rime run out over the ground, all at once, and you've got 3 seconds to walk round turning them to face each other. Then one crack does the lot.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="cryokinesis-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Glacier Fall</b></td><td>You seal them in a prism, leap, and bring a glacier down on it. The last blow they threw at you is in the glacier, and it lands with it</td></tr>
+<tr><td>Defense</td><td><b>Winter Citadel</b></td><td>A ring of ice walls for 12 seconds. Whatever hits them stays in them. When it ends they burst outward, and give it all back</td></tr>
+<tr><td>Support</td><td><b>Hibernation</b></td><td>Snow over 10 blocks for 12 seconds. Your friends are armoured in frost, and what would've dropped one of them stops an inch away, once each. It's still hanging there when they've moved</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="cryokinesis-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Return to Sender</b></td><td>Turn a shot to face whoever shot it, and break it</td><td>It hits them twice as hard</td></tr>
+<tr><td><b>Newton's Cradle</b></td><td>Line up three or more stills, touching, and break the first</td><td>It goes in at one end and comes out of the other. Only the last one moves, with all of it</td></tr>
+<tr><td><b>Encore</b></td><td>Break one in the last half-second before it melts</td><td>It does it half as hard again</td></tr>
+<tr><td><b>Snow Angel</b></td><td>Fall into your own snow from more than 8 blocks up</td><td>You're not hurt. Your shape's still there in the snow, with the fall in it. The next one to step on it gets it</td></tr>
+<tr><td><b>Face-Off</b></td><td>You and a friend shove the same still back and forth</td><td>It's faster every time, up to five. Then somebody has to miss</td></tr>
+<tr><td><b>Skipping Stone</b></td><td>Shove a still out over water</td><td>It freezes the water it touches, and leaves you a bridge</td></tr>
+<tr><td><b>Cold Start</b></td><td>Sit in a boat or a minecart you froze while it was moving, and break it</td><td>It goes twice as far as it would have</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="cryokinesis-rework.html#friends">Watch it</a></h2>
+<p>Its five combos stay as they are: Thermal Shock, Ice Age, Ice Storm, Snowslide and Glass Choir. Two are new:</p>
+<ul><li><b>With Hydrokinesis: Frozen Wave.</b> Their wave, stopped as it breaks, with everybody in it. It stands there as tall as a house. Turn it if you like. Then crack it, and it goes on breaking.</li><li><b>With Superspeed: Flying Start.</b> A runner's speed, left in a block of ice. Whoever touches it has it, for 3 seconds, even if they've never run in their life.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Anything that charges, shoots or explodes</td><td>Foes that stand and wait</td></tr>
+<tr><td>Snow and cold places: a still keeps for half as long again</td><td>Deserts and the Nether: half as long</td></tr>
+<tr><td>Rain and water: a soaked foe stops in half the time</td><td>Fire. One lick, and it's melted</td></tr>
+<tr><td>Slopes: a still slides down them by itself</td><td>Magma, strays, snow golems and polar bears: they don't freeze</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Cryokinesis there is now</b></td><td>There, ice stops things. Here it only holds them up. What they were doing is the whole point</td></tr>
+<tr><td><b>Space-Time</b></td><td>Its hanging cuts are your own blows, waiting. These are theirs, and you can pick one up and turn it round</td></tr>
+<tr><td><b>Hydrokinesis's rework</b></td><td>Water's always moving, and there's one of it. This is always still, and there are seven</td></tr>
+<tr><td><b>Telekinesis's rework</b></td><td>That moves things with your strength. This has none. All the strength was theirs</td></tr>
+<tr><td><b>Redshift</b></td><td>That's light arriving late. Nothing in the ice is late. It stopped</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Glacier Ride. Freezing the ground, water and lava. Cooling a reactor, putting out fires and fuses. Frost Edge and Rime Mail. The muffled voice in the ice. How a player shakes it off. The awakening and the five combos</td></tr>
+<tr><td><b>Changes</b></td><td>What's frozen keeps its motion. The five core moves get six presses each. Crystal Prison comes at Level 1. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Cold Snap is Whiteout at a sprint. Permafrost is Whiteout right after a dodge</td></tr>
+<tr><td><b>Goes</b></td><td>Frost as a number to fill. Freezing a foe in order to hit it for double</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>Players are never frozen whole.</b> Four seconds of standing there is no fun for anybody. You get their swing, and they keep their feet.</li><li><b>It hits with their strength, not yours.</b> So it's strong against strong things. A zombie's swing is worth a zombie's swing, plus half your Level.</li><li><b>It doesn't spare friends if you point it at them.</b> Your friends see the line on the ground too, half a second before it breaks. With player damage off, it passes through them.</li><li><b>Clear ice is nearly worthless.</b> Otherwise you'd freeze whatever's nearest and never have to watch what it's doing.</li><li><b>Breaking comes at Level 1.</b> Catching with no way to let go isn't a power yet.</li><li><b>A melted moment is gone.</b> Nothing builds up, and nothing's saved for the next fight. The one block with your speed in it is the exception, and it only moves you.</li><li><b>Permafrost and Cold Snap become presses,</b> because both were the same thing: snow that sticks.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="cryokinesis-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 66}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

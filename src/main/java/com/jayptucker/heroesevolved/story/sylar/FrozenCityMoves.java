@@ -546,7 +546,7 @@ final class FrozenCityMoves {
                 Vec3 a = feet(f), b = a.add(SylarEntity.flat(t.position().subtract(a)).scale(FAULT_LENGTH));
                 f.lines.clear();
                 f.lines.add(new Vec3[] {a, b});
-                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_FAULT_MARK, a, b, 1, null, 0, colour(ModAbilities.QUAKE_ID));
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_FAULT_MARK, a, b, 1, null, 0, colour(ModAbilities.PHASING_ID));
                 f.sound(a, SoundEvents.ROOTED_DIRT_BREAK, 1.2F, 0.4F);
                 return true;
             },

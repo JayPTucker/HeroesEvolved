@@ -177,8 +177,8 @@ public final class PowerComboGameTests {
         Mob foe = foe(h, EntityType.VINDICATOR, true);
         guarded(h, () -> {
             h.assertFalse(PowerCombos.press(pyro, foe.getId()), "Alone, the press does nothing");
-            ServerPlayer quake = player(h, ModAbilities.QUAKE_ID, 5, 3);
-            h.assertTrue(PowerCombos.match(pyro, quake) == null, "Pyrokinesis and Quake have no combo");
+            ServerPlayer mind = player(h, ModAbilities.TELEPATHY_ID, 5, 3);
+            h.assertTrue(PowerCombos.match(pyro, mind) == null, "Pyrokinesis and Telepathy have no combo");
             h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner whose power doesn't fit can't answer");
             ServerPlayer cryo = player(h, ModAbilities.CRYOKINESIS_ID, 2, 3);
             h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner below Power Level 3 can't answer");
@@ -758,7 +758,8 @@ public final class PowerComboGameTests {
         NeoForge.EVENT_BUS.addListener(ear);
         EARS.put(h, ear);
         guarded(h, () -> {
-            PowerCombos.Match m = PowerCombos.match(b, a);
+            // Asked the wrong way round, so it must put them in order; two of the same power (Jawbreaker) have none.
+            PowerCombos.Match m = c.first().equals(c.second()) ? PowerCombos.match(a, b) : PowerCombos.match(b, a);
             h.assertTrue(m != null && m.combo() == c && m.first() == a, id + " is these two powers' combo, " + c.first() + " first");
             PowerCombos.Run run = PowerCombos.start(m, foe);
             h.assertTrue(run.held && foe.isNoAi(), "An ordinary foe is held");

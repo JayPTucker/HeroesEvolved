@@ -31,10 +31,6 @@ import java.util.*;
 /** Bounded, short-lived techniques. No persistent AI flags or unbounded terrain scans. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ExpansionSkills {
-    private record Fault(ServerPlayer owner, ServerLevel level, List<Vec3> points, long at, Set<UUID> hit, boolean returning) {}
-    private static final List<Fault> FAULTS = new ArrayList<>();
-    private static final class Brace { final ServerPlayer owner; final long until; float stored; Brace(ServerPlayer p, long n) { owner = p; until = n + 100; } }
-    private static final Map<UUID, Brace> BRACES = new HashMap<>();
     private ExpansionSkills() {}
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     public static boolean hostile(ServerPlayer p, LivingEntity t) {
@@ -59,22 +55,13 @@ public final class ExpansionSkills {
         // Signature abilities: one of each at a time.
         return switch (mechanic) {
             case "blindfold", "skipping_lens", "pressure_mine" -> com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.canUse(c.player(), mechanic);
-            case "liquefaction", "shake_loose", "skipping_stone" -> com.jayptucker.heroesevolved.quake.QuakeSkills.canTechnique(c, mechanic);
             case "saw_it_coming" -> com.jayptucker.heroesevolved.telepathy.SawItComing.canUse(c.player());
             case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
             case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
             case "blowback", "fuel_rod", "quarantine" -> com.jayptucker.heroesevolved.radiation.RadiationSkills.canUse(c.player(), mechanic);
             case "special_delivery", "delayed_reaction", "close_call" -> com.jayptucker.heroesevolved.speed.SpeedActives.canUse(c.player(), mechanic);
-            case "phoenix" -> !com.jayptucker.heroesevolved.pyro.PhoenixService.active(c.player()) && !c.player().isInWaterOrBubble();
-            case "absolute_zero" -> com.jayptucker.heroesevolved.cryo.AbsoluteZero.canUse(c.player());
-            case "frost_wheel" -> com.jayptucker.heroesevolved.cryo.FrostWheel.canUse(c.player());
-            case "floe_step" -> com.jayptucker.heroesevolved.cryo.FloeStep.canUse(c.player());
-            case "permafrost" -> com.jayptucker.heroesevolved.cryo.Permafrost.canUse(c.player());
             case "last_one_standing" -> com.jayptucker.heroesevolved.regeneration.LastOneStanding.canUse(c.player());
             case "in_harms_way", "no_holding_back", "pass_it_on" -> com.jayptucker.heroesevolved.regeneration.RegenSkills.canTechnique(c.player(), mechanic);
-            case "flashover" -> com.jayptucker.heroesevolved.pyro.Flashover.canUse(c.player());
-            case "searing_glare" -> com.jayptucker.heroesevolved.pyro.SearingGlare.canUse(c.player());
-            case "wingbeat" -> com.jayptucker.heroesevolved.pyro.Wingbeat.canUse(c.player());
             default -> true;
         };
     }
@@ -90,136 +77,21 @@ public final class ExpansionSkills {
 
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
-            case "phoenix" -> { return com.jayptucker.heroesevolved.pyro.PhoenixService.activate(c.player(), c.abilityLevel()); }
-            case "absolute_zero" -> { return com.jayptucker.heroesevolved.cryo.AbsoluteZero.activate(c.player(), c.abilityLevel()); }
             case "last_one_standing" -> { return com.jayptucker.heroesevolved.regeneration.LastOneStanding.activate(c.player(), c.abilityLevel()); }
-            case "flashover", "searing_glare", "wingbeat" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
-            default -> { }
-        }
-        ServerPlayer p = c.player(); BlockPos target = aim(p);
-        switch (mechanic) {
-            case "fault_script" -> {
-                if (FAULTS.size() >= 24) return false;
-                List<Vec3> points = new ArrayList<>(); Vec3 direction = p.getLookAngle().multiply(1, 0, 1).normalize();
-                for (int i = 1; i <= 12; i++) {
-                    BlockPos step = BlockPos.containing(p.position().add(direction.scale(i)));
-                    for (int y = 1; y >= -3; y--) {
-                        BlockPos floor = step.offset(0, y - 1, 0);
-                        if (!p.serverLevel().hasChunkAt(floor)) break;
-                        if (p.level().getBlockState(floor).isFaceSturdy(p.level(), floor, Direction.UP) && p.level().getBlockState(floor.above()).getCollisionShape(p.level(), floor.above()).isEmpty()) {
-                            points.add(Vec3.atBottomCenterOf(floor.above())); break;
-                        }
-                    }
-                }
-                if (points.isEmpty()) return false;
-                int fuse = has(p, "quake_short_fuse") ? 20 : 40;
-                FAULTS.add(new Fault(p, p.serverLevel(), List.copyOf(points), now(p) + fuse, new HashSet<>(), false));
-                // A glowing seam is traced step by step along the ground, and burns until it answers.
-                Vec3 last = p.position();
-                for (Vec3 point : points) {
-                    com.jayptucker.heroesevolved.quake.QuakeGeometry.show(p.serverLevel(), Piece.QUAKE_TRACE, last, point, fuse, null);
-                    last = point;
-                }
-                ArmPosePayload.show(p, ArmPose.QUAKE_TRACE, 16);
-                message(p, fuse == 20 ? "Fault written. It answers in a second, or to a Shockwave." : "Fault written. It answers in two seconds, or to a Shockwave.");
-            }
-            case "counterforce" -> {
-                Brace b = BRACES.remove(p.getUUID());
-                if (b == null) {
-                    BRACES.put(p.getUUID(), new Brace(p, now(p)));
-                    ArmPosePayload.show(p, ArmPose.QUAKE_BRACE, 100);
-                    com.jayptucker.heroesevolved.quake.QuakeGeometry.show(p.serverLevel(), Piece.QUAKE_BRACE, p.position(), p.position(), 0, p);
-                    message(p, "Brace: the next impacts become your counterwave. Cast again, or throw a Shockwave, to release.");
-                }
-                else release(b);
-            }
-            case "seamfinder" -> {
-                int count = 0, maximum = has(p, "quake_seam_sight") ? 12 : 6;
-                for (int y = 0; y < 4; y++) for (int x = -1; x <= 1; x++) {
-                    BlockPos pos = target.offset(x, y, 0);
-                    var state = p.level().getBlockState(pos); float hardness = state.getDestroySpeed(p.level(), pos);
-                    if (++count > maximum) break;
-                    PowerReactions.resonate(p.serverLevel(), pos, now(p) + 200);
-                    if (!state.isAir() && hardness >= 0 && hardness <= (has(p, "quake_surgical_silence") ? 4 : 2)
-                            && p.level().getBlockEntity(pos) == null && WorldMutationPolicy.canEdit(p, p.serverLevel(), pos)) p.serverLevel().destroyBlock(pos, true, p);
-                }
-                FacilityService.technique(p, target, "fracture");
-                // A palm laid on the wall, and cracks run out from it along the seam.
-                var face = p.level().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(), p.getEyePosition().add(p.getLookAngle().scale(24)),
-                        net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
-                Vec3 contact = face.getType() == HitResult.Type.BLOCK ? face.getLocation() : Vec3.atCenterOf(target);
-                Vec3 normal = face.getType() == HitResult.Type.BLOCK ? Vec3.atLowerCornerOf(face.getDirection().getNormal()) : p.getLookAngle().reverse();
-                com.jayptucker.heroesevolved.quake.QuakeGeometry.show(p.serverLevel(), Piece.QUAKE_SEAM, contact, contact.add(normal),
-                        maximum > 6 ? 1.5 : 1, null);
-                ArmPosePayload.show(p, ArmPose.QUAKE_TOUCH, 14);
-            }
-            case "rime_loom", "stillheart", "brittle_constellation", "frost_wheel", "floe_step", "permafrost" -> { return CryoTechniqueService.activate(c, mechanic); }
-            case "ember_mine", "blue_lance", "fire_shepherd" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
             case "smoke_and_mirrors", "pickpocket", "cloak_field", "blindfold", "skipping_lens", "pressure_mine" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.technique(c, mechanic); }
-            case "phase_carry", "phase_lock", "phase_fall", "rockfall", "landslip", "burrowing_fang" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.technique(c, mechanic); }
             case "sense_powers", "overcharge", "absorb_pain" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.technique(c, mechanic); }
             case "persuasion", "memory_walk", "hive_link", "own_worst_enemy", "saw_it_coming", "daydream" -> {
                 return com.jayptucker.heroesevolved.telepathy.TelepathySkills.technique(c, mechanic);
             }
             default -> { return AdvancedTechniques.activate(c, mechanic); }
         }
-        return true;
     }
     public static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
     public static boolean preserved(Entity entity) { return CryoTechniqueService.preserved(entity); }
-    public static int activeFields() { return FAULTS.size() + CryoTechniqueService.activeFields(); }
-    /** The conductors connected to {@code start}: {@code electro/Conduction} is the one question (Trello #233). */
-    /**
-     * A Shockwave thrown while braced lets the stored force out through the palm instead: the brace ends and its stored
-     * damage is returned, to be added to the blast.
-     */
-    public static float drainBrace(ServerPlayer p) {
-        Brace b = BRACES.remove(p.getUUID());
-        if (b == null) return 0;
-        ArmPosePayload.clear(p);
-        return Math.min(has(p, "quake_stolen_thunder") ? 24 : 16, b.stored);
-    }
-
-    public static boolean braced(ServerPlayer p) { return BRACES.containsKey(p.getUUID()); }
-
-    /** A blast along a written fault sets it off at once. */
-    public static void igniteFaults(ServerPlayer p, Vec3 origin, Vec3 direction, double length) {
-        long time = now(p);
-        for (int i = 0; i < FAULTS.size(); i++) {
-            Fault f = FAULTS.get(i);
-            if (f.owner != p || f.returning || time >= f.at) continue;
-            for (Vec3 point : f.points) {
-                Vec3 to = point.add(0, .5, 0).subtract(origin);
-                double along = to.dot(direction);
-                if (along < 0 || along > length + 1 || to.subtract(direction.scale(along)).length() > 2) continue;
-                FAULTS.set(i, new Fault(f.owner, f.level, f.points, time, f.hit, false));
-                break;
-            }
-        }
-    }
-
-    private static void release(Brace b) {
-        if (!PowerRules.canAct(b.owner)) return;
-        ArmPosePayload.show(b.owner, ArmPose.QUAKE_RELEASE, 12);
-        Vec3 direction = b.owner.getLookAngle();
-        for (var t : enemies(b.owner, b.owner.position(), 8)) if (t.position().subtract(b.owner.position()).normalize().dot(direction) > .3) {
-            t.hurt(b.owner.damageSources().playerAttack(b.owner), Math.min(has(b.owner, "quake_stolen_thunder") ? 24 : 16, b.stored + 3));
-            t.push(direction.x, .35, direction.z); t.hurtMarked = true;
-        }
-        if (has(b.owner, "quake_stolen_thunder") && b.stored > 0) {
-            b.owner.push(direction.scale(-Math.min(1.5, b.stored / 10)).add(0, .4, 0)); b.owner.hurtMarked = true;
-            b.owner.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(b.owner));
-        }
-        AbilityEffects.at(b.owner, Kind.QUAKE_PULSE, 8);
-    }
+    public static int activeFields() { return CryoTechniqueService.activeFields(); }
     @SubscribeEvent(priority = EventPriority.HIGH) public static void damage(LivingIncomingDamageEvent e) {
         if (e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-        if (CryoTechniqueService.damage(e)) return;
-        Brace b = BRACES.get(e.getEntity().getUUID());
-        if (b != null && PowerRules.canAct(b.owner) && now(b.owner) < b.until) {
-            float absorbed = e.getAmount() * (has(b.owner, "quake_counter_balance") ? .7F : .5F);
-            b.stored = Math.min(16, b.stored + absorbed); e.setAmount(e.getAmount() - absorbed);
-        }
+        CryoTechniqueService.damage(e);
     }
     @SubscribeEvent public static void pause(EntityTickEvent.Pre e) {
         if (e.getEntity() instanceof Mob && preserved(e.getEntity())) e.setCanceled(true);
@@ -227,41 +99,12 @@ public final class ExpansionSkills {
     @SubscribeEvent public static void tick(ServerTickEvent.Post e) { tick(e.getServer()); }
     public static void tick(MinecraftServer server) {
         CryoTechniqueService.tick(server);
-        long time = server.overworld().getGameTime();
-        for (Fault f : List.copyOf(FAULTS)) {
-            if (f.level != f.owner.level() || !PowerRules.canAct(f.owner)) { FAULTS.remove(f); continue; }
-            int step = (int) (time - f.at);
-            if (step < 0) continue;
-            if (step >= f.points.size()) {
-                FAULTS.remove(f);
-                if (!f.returning && has(f.owner, "quake_undertow")) {
-                    List<Vec3> reverse = new ArrayList<>(f.points); Collections.reverse(reverse);
-                    FAULTS.add(new Fault(f.owner, f.level, reverse, time + 10, new HashSet<>(), true));
-                }
-                continue;
-            }
-            Vec3 point = f.points.get(step); AbilityEffects.send(f.level, Kind.QUAKE_IMPACT, point, point.add(0, 1, 0), 2);
-            FacilityService.technique(f.owner, BlockPos.containing(point).below(), "fracture");
-            for (LivingEntity t : enemies(f.owner, point, 2)) if (f.hit.add(t.getUUID())) {
-                PowerReactions.quake(f.owner, t); t.hurt(f.owner.damageSources().playerAttack(f.owner), 6); t.push(0, .4, 0);
-                // Undertow's return pass drags them back toward the one who wrote it.
-                if (f.returning) { Vec3 in = f.owner.position().subtract(t.position()).multiply(1, 0, 1); if (in.lengthSqr() > 1) t.push(in.normalize().scale(.7)); }
-                t.hurtMarked = true;
-            }
-        }
-        for (Brace b : BRACES.values()) if ((b.until - time) % 10 == 0 && time < b.until)
-            com.jayptucker.heroesevolved.quake.QuakeGeometry.show(b.owner.serverLevel(), Piece.QUAKE_BRACE, b.owner.position(), b.owner.position(),
-                    b.stored / 16F, b.owner);
-        for (Brace b : List.copyOf(BRACES.values())) if (time >= b.until || !PowerRules.canAct(b.owner)) {
-            BRACES.remove(b.owner.getUUID()); if (b.stored > 0 && PowerRules.canAct(b.owner)) release(b);
-        }
     }
     public static void forget(ServerPlayer p) {
-        FAULTS.removeIf(f -> f.owner == p); BRACES.remove(p.getUUID());
         CryoTechniqueService.forget(p);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) forget(p); }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent e) { if (e.getEntity() instanceof ServerPlayer p) forget(p); }
-    @SubscribeEvent public static void stopping(ServerStoppingEvent e) { FAULTS.clear(); BRACES.clear(); CryoTechniqueService.clear(); }
+    @SubscribeEvent public static void stopping(ServerStoppingEvent e) { CryoTechniqueService.clear(); }
     private static void message(ServerPlayer p, String text) { p.displayClientMessage(net.minecraft.network.chat.Component.literal(text), true); }
 }

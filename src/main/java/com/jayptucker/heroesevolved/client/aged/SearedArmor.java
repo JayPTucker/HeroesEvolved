@@ -362,7 +362,7 @@ public final class SearedArmor {
     // ---- Letting go of it
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) { forget(PAINTS); forget(SOOT); forget(SKIN); ScorchedSkin.tick(); BurntQuads.tick(); }
+    public static void tick(ClientTickEvent.Post event) { forget(PAINTS); forget(SOOT); forget(SKIN); ScorchedSkin.tick(); DarkSkin.tick(); BurntQuads.tick(); }
     static void forget(Map<Key, Paint> paints) {
         if (paints.isEmpty()) return;
         var level = Minecraft.getInstance().level;

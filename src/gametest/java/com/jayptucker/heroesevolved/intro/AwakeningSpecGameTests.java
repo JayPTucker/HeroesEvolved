@@ -321,26 +321,6 @@ public final class AwakeningSpecGameTests {
         });
     }
 
-    /** Quake's fracture breaks the ground and drops nothing. */
-    @GameTest(template = "rewind_empty", timeoutTicks = 180, batch = "AwakeningSpecGameTests.quake")
-    public static void quakesFractureDropsNothing(GameTestHelper helper) {
-        ServerPlayer quaker = player(helper, "quaker", 6, 6);
-        BlockPos stone = quaker.blockPosition().offset(3, 0, 0);
-        helper.getLevel().setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
-        PlayerAbilityService.grantAbility(quaker, ModAbilities.QUAKE_ID);
-        int after = com.jayptucker.heroesevolved.quake.QuakeMotion.AWAKENED + Crater.QUAKE_TICKS + 6;
-        helper.runAfterDelay(after, () -> {
-            try {
-                helper.assertTrue(helper.getLevel().getBlockState(stone).isAir(), "The fracture breaks the stone");
-                // Only what the fracture could have dropped: items younger than the release.
-                List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                        new AABB(quaker.blockPosition()).inflate(14), item -> item.getAge() <= Crater.QUAKE_TICKS + 10);
-                helper.assertTrue(drops.isEmpty(), "Nothing drops from the fracture (" + drops.size() + ")");
-                helper.succeed();
-            } finally { remove(quaker); }
-        });
-    }
-
     /** Flight's take-off blows a small crater out of the ground, and its blocks drop. */
     @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "AwakeningSpecGameTests.takeoff", skyAccess = true)
     public static void flightsTakeoffCraterDropsItsBlocks(GameTestHelper helper) {

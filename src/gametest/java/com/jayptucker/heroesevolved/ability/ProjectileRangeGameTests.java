@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.ability;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.cryo.CryoCombatSkills;
+import com.jayptucker.heroesevolved.cryo.CryoFixtures;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
@@ -11,10 +11,8 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.invisibility.ForceFieldService;
-import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
-import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.radiation.RadiationSkills;
 import com.jayptucker.heroesevolved.vibe.VibeService;
@@ -118,10 +116,9 @@ public final class ProjectileRangeGameTests {
             h.runAfterDelay(ticks, () -> { try { assertion.run(); h.succeed(); } finally { close(); } });
         }
         @Override public void close() {
-            PyroService.forget(player); CryoCombatSkills.forget(player); CryoService.stopAll(player);
-            ElectroMoves.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
+            PyroService.forget(player); CryoService.stopAll(player);
+            ElectroMoves.forget(player); VibeService.forget(player);
             ForceFieldService.forget(player); RadiationService.stopAll(player);
-            HydroService.forget(player);
             targets.forEach(LivingEntity::discard);
             blocks.forEach(pos -> h.getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
             for (int z = 62; z <= 69; z++) h.getLevel().setChunkForced(chunkX, z, false);
@@ -130,31 +127,34 @@ public final class ProjectileRangeGameTests {
         }
     }
 
+    private static void spear(ServerPlayer p) {
+        com.jayptucker.heroesevolved.pyro.PyroMoves.press(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR, com.jayptucker.heroesevolved.newpower.Press.SPRINT);
+    }
+
     @GameTest(template = "rewind_empty", batch = "projectile.range00", timeoutTicks = 240)
     public static void fireballHitsAtSeventyNineButStopsAtEighty(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.PYROKINESIS_ID);
-        lane.ready(() -> { try (lane) {
-            LivingEntity near = lane.target(79);
-            PyroService.flare(lane.player, 1);
-            h.assertTrue(near.getHealth() < near.getMaxHealth(), "A novice's fireball reaches 79 blocks");
-            near.discard();
-            LivingEntity beyond = lane.target(82);
-            PyroService.flare(lane.player, 1);
-            h.assertTrue(beyond.getHealth() == beyond.getMaxHealth() && !beyond.isOnFire(), "Fireball has a finite 80-block reach");
-            h.succeed();
-        } });
+        Lane near = new Lane(h, ModAbilities.PYROKINESIS_ID), far = new Lane(h, ModAbilities.PYROKINESIS_ID);
+        near.ready(() -> {
+            LivingEntity hit = near.target(79);
+            spear(near.player);
+            h.runAfterDelay(9, () -> { try (near) { h.assertTrue(hit.getHealth() < hit.getMaxHealth(), "A spear reaches 79 blocks"); } });
+        });
+        far.ready(() -> {
+            LivingEntity beyond = far.target(82);
+            spear(far.player);
+            far.later(12, () -> h.assertTrue(beyond.getHealth() == beyond.getMaxHealth() && !beyond.isOnFire(), "and has a finite 80-block reach"));
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range01", timeoutTicks = 240)
     public static void fireballStopsAtWaterBeforeADistantEnemy(GameTestHelper h) {
         Lane lane = new Lane(h, ModAbilities.PYROKINESIS_ID);
-        lane.ready(() -> { try (lane) {
+        lane.ready(() -> {
             LivingEntity target = lane.target(65);
             lane.wall(30, true);
-            PyroService.flare(lane.player, 1);
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "Fire quenches on the first water, not a body beyond it");
-            h.succeed();
-        } });
+            spear(lane.player);
+            lane.later(9, () -> h.assertTrue(target.getHealth() == target.getMaxHealth(), "Fire quenches on the first water, not a body beyond it"));
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range02", timeoutTicks = 240)
@@ -162,25 +162,11 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.PYROKINESIS_ID);
         LivingEntity target = lane.target(78);
         lane.ready(() -> { try {
-            h.assertTrue(PyroService.startSpear(lane.player, 5), "Spear starts charging");
-            lane.later(23, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The charged spear reaches a distant body"));
+            var key = com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR;
+            com.jayptucker.heroesevolved.newpower.Press.down(lane.player, key.key);
+            h.assertTrue(com.jayptucker.heroesevolved.pyro.PyroMoves.press(lane.player, key, com.jayptucker.heroesevolved.newpower.Press.TAP), "Spear starts charging");
+            lane.later(34, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The charged spear reaches a distant body"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "projectile.range03", timeoutTicks = 240)
-    public static void quakeBlastReachesFortyAndStopsAtCover(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.QUAKE_ID);
-        lane.ready(() -> { try (lane) {
-            LivingEntity target = lane.target(39), beyond = lane.target(43);
-            QuakeService.shockwave(lane.player, 1);
-            h.assertTrue(target.getHealth() < target.getMaxHealth(), "Even an early Quake blast reaches 39 blocks");
-            h.assertTrue(beyond.getHealth() == beyond.getMaxHealth(), "Quake stops at 40 blocks");
-            target.setHealth(target.getMaxHealth()); target.invulnerableTime = 0;
-            lane.wall(30, false);
-            QuakeService.shockwave(lane.player, 1);
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "Quake cannot hit through a wall");
-            h.succeed();
-        } });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range04", timeoutTicks = 240)
@@ -213,7 +199,7 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.CRYOKINESIS_ID);
         LivingEntity target = lane.target(60);
         lane.ready(() -> { try {
-            h.assertTrue(CryoCombatSkills.activate(lane.context(), 0), "Crystal Lance forges");
+            h.assertTrue(CryoFixtures.lance(lane.player), "Crystal Lance forges");
             lane.later(52, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "A forged lance collides at 60 blocks"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
@@ -223,10 +209,10 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.CRYOKINESIS_ID);
         LivingEntity beyond = lane.target(67);
         lane.ready(() -> { try {
-            h.assertTrue(CryoCombatSkills.activate(lane.context(), 0), "Crystal Lance forges");
+            h.assertTrue(CryoFixtures.lance(lane.player), "Crystal Lance forges");
             lane.later(52, () -> {
                 h.assertTrue(beyond.getHealth() == beyond.getMaxHealth(), "Crystal Lance cannot exceed 64 blocks");
-                h.assertTrue(CryoCombatSkills.activeShots(lane.player) == 0, "The expired lance is removed");
+                h.assertTrue(!CryoFixtures.flying(lane.player), "The expired lance is removed");
             });
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
@@ -299,20 +285,6 @@ public final class ProjectileRangeGameTests {
             h.assertTrue(target.getHealth() < target.getMaxHealth(), "Gamma Lance reaches 78 blocks");
             h.succeed();
         } });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "projectile.water", timeoutTicks = 240)
-    public static void crashingWaveTravelsThirtyBlocks(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.HYDROKINESIS_ID);
-        LivingEntity target = lane.target(30);
-        lane.ready(() -> {
-            BlockPos start = lane.player.blockPosition().below();
-            for (BlockPos cell : BlockPos.betweenClosed(start.offset(-4, 0, -2), start.offset(4, 0, 38))) {
-                lane.blocks.add(cell.immutable()); h.getLevel().setBlock(cell, Blocks.STONE.defaultBlockState(), 2);
-            }
-            HydroService.crashingWave(lane.context());
-            lane.later(32, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The Crashing Wave reaches 30 blocks"));
-        });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range10", timeoutTicks = 240)

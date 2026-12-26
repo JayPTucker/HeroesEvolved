@@ -293,7 +293,7 @@ public final class ClientKeyEvents {
                     new ActionInputPayload(key, "", true, allowOverexertion)
             );
         } else if (!isDown && wasDown) {
-            // Held abilities (Quake Blast) end when the key is let go.
+            // Held abilities end when the key is let go.
             // Everything else simply ignores the release.
             PacketDistributor.sendToServer(
                     new ActionInputPayload(key, "", false, false)

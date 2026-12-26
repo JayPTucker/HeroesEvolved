@@ -16,7 +16,7 @@ in [docs/power-amplification.md](../../../docs/power-amplification.md).
 
 - **A power that changes every other power asks one question in one place.** `Amplification.surged(entity)` and
   `overcharged(entity)` are all the other powers call, each in its own code where it already decides the number (Fold
-  Space's range, Pyrokinesis's `isBlue`, Hydrokinesis's `draw`, Quake's `strain`, Sonic's `addResonance` and so on).
+  Space's range, Pyrokinesis's `isBlue`, Hydrokinesis's `draw`, Sonic's `addResonance` and so on).
   The amplifier's state never leaks into them. A new power that should feel amplified adds one line where it decides
   its own number, and a row in the doc's table.
 - **Shared bonuses live in the shared paths, not in twenty powers.** The Surge's 25% is three hooks: damage on

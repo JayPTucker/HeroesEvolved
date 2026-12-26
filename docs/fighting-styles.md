@@ -4,7 +4,7 @@ Twenty-one powers fight hand to hand on the same controls.
 
 - **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy,
   Duplication and Mirage, first on this page.
-- **The old world's (1.0):** Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
+- **The old world's (1.0):** Superspeed, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
   them. Pyrokinesis (firebending), Electrokinesis (the lightning style), Hydrokinesis (waterbending) and Vibe have theirs on
   their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
   [electrokinesis.md](electrokinesis.md), [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style) and
@@ -216,30 +216,19 @@ short slide, with dust and sparks thrown up where your hand drags, a gold streak
 stop gust when you halt (two scorched skid marks behind you, dust billowing on). The evasion window and counter are the
 same as every style's.
 
-## Pressure Palm (Quake)
-
-Daisy doesn't punch; she pushes the air. Every palm adds Strain, and a palm on someone frozen solid shatters the ice for
-double.
-
-| Move | What happens |
-| --- | --- |
-| **Palm** (lead, rear) | An open palm drives a short tube of pressure rings into the foe in front, 5 blocks, harder the more Strain she carries. |
-| **Double Palm** (finisher) | Both palms at once: a wide shove (6 blocks, 38° each side) that sends a crowd flying. |
-| **Ground Punch** (low) | A fist into the ground; a small fault cracks open round her (4 blocks) and throws everyone up. |
-| **Air Kick** (side) | She kicks off the air itself, leaving a ring where she pushed. |
-| **Recoil Leap** (back) | A shockwave fired forward throws her back. |
-| **Rebound** (counter) | The evaded blow goes straight back into the attacker, and her next palm is heavier. |
-
 ## Ice Skater (Cryokinesis)
 
+Long slow lines, and then perfectly still. The blade cuts, and the third cut takes hold of what they were doing
+(see [cryokinesis.md](cryokinesis.md)). Any strike breaks a frozen moment in its reach, so the next thing hit is hit by that too.
+
 | Move | What happens |
 | --- | --- |
-| **Frost Jab** (lead, rear) | An ice-cased fist that chills, 4.5 blocks. A Soaked foe freezes solid at once. |
-| **Ice Uppercut** (finisher) | A spike of ice drives up under the foe in front (6 blocks) and throws them. |
-| **Frost Ring** (low) | A ring of frost pressed into the ground slows everyone within 4 blocks. |
-| **Skate** (side) | You skate sideways on a strip of glittering ice that lingers for three seconds and chills any foe standing on it. |
-| **Spin Glide** (back) | A spinning backward glide that throws frost as it turns. |
-| **Hard Freeze** (counter) | The attacker freezes solid, and the next jab shatters them for double. |
+| **Outside Edge** (lead) | A long low cut as you glide past, 4 blocks. |
+| **Inside Edge** (rear) | Back the other way, with the other foot. |
+| **Toe-Pick** (finisher) | You stop dead on one toe, palm out, and shove them (4.5 blocks). Their own swing freezes in front of it. |
+| **Ring** (low) | One turn on the spot: everyone within 3.5 blocks is cut and sent sliding. |
+| **Glide** (side, back) | One long glide that leaves a strip of ice for three seconds, and foes slide on it. |
+| **Hard Freeze** (counter) | The blow that missed hangs there. Your next strike sends it home. |
 
 ## Tiger and Crane (Geokinesis)
 

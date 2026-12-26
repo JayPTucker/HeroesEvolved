@@ -200,7 +200,7 @@ public final class FlightSkillGameTests {
                         "A missing friend or ground point must reject before payment: " + id);
                 h.assertTrue(PlayerEnergyService.getEnergy(p) == before, "Rejected actions cannot spend stamina");
             }
-            h.assertTrue(!FlightSkillService.canUse(p, "flight_unknown") && !FlightSkillService.canUse(p, "quake_0_1"),
+            h.assertTrue(!FlightSkillService.canUse(p, "flight_unknown") && !FlightSkillService.canUse(p, "phasing_0_1"),
                     "Unknown and foreign action IDs must not activate Flight skill state");
             h.succeed();
         } finally { cleanup(p); }
@@ -508,7 +508,7 @@ public final class FlightSkillGameTests {
         ServerPlayer p = player(h);
         ServerPlayer other = player(h);
         other.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty()
-                .assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
+                .assignDormant(ModAbilities.PHASING_ID).unlock(ModAbilities.PHASING_ID));
         try {
             double full = PlayerEnergyService.getStamina(p);
             h.assertTrue(FlightSkillService.requestRoll(p, 1) == AbilityUseResult.CANNOT_USE && !FlightService.hasActiveSession(p),

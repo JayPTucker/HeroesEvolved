@@ -1,178 +1,195 @@
 # Hydrokinesis
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](hydrokinesis-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md). Numbers are configurable starting values.
 
-See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
+## The idea: one body of water
 
-Water bent the way the sea's own children bend it in the old myths, and fought with the flowing forms of the Water
-Tribes' benders: whips and waves, an armour of arms, a ride on a cresting wave, a waterspout you can steer. Water heals
-you, carries you and makes you stronger; without it, you pull what you can out of the air.
+You have **one body of water, about the size of a cow, and it's always somewhere.** Everybody can see where. Throw it, and that's
+where it is now: over there, behind them. **Every move starts from the water, not from you.** And whenever you like, you can call it
+home. It comes in a straight line, through everyone in between.
 
-## Passive: the water you carry
+- **It stays where you leave it.** Round your waist, lying in a puddle, or standing up as a wall.
+- **The next move starts there.** A whip cracks out of the puddle. A wave stands up out of it. So every move is two moves: what it
+  does, and where it leaves your water.
+- **Call it, and it comes home.** The ground between you darkens for half a second, then it comes, and it soaks and hits everyone on
+  that line once. It goes round corners and under doors, but not through walls.
+- **While it's away, your waist is bare.** You've nothing to strike with unless it's lying within 5 blocks of them, and nothing
+  softens a blow. Everyone can see that too.
+- **32 blocks is as far as it goes.** Walk further, and it gets up and comes after you by itself, hurting nobody.
+- **Soaked.** Soaked foes slip, can't burn, freeze easily, and lightning hits them half as hard again.
+- **It's fair to be hit by.** Your water can't hide. It ripples while it lies in wait, the dark strip shows where it's about to go,
+  and a step to the side is enough. Fire or lava dries it by one size. Ice stops it where it is for 3 seconds.
+- **A boss** isn't carried or knocked down. Each trip counts as one hit.
 
-- You **carry water**, seen as a stream flowing round your waist: a short arc when you have little, a full loop and a
-  second, tilted strand when you are full. Below about a third it also turns fainter, until the last of it thins
-  away to nothing. Up to 100 (150 with Water Skin).
-- The **WATER ring** in the row of rings by your ability keys counts it: teal while you carry some, pale foam and
-  FULL when the reservoir is full (when "Your water is full" appears), grey and DRY when it is empty.
-- It **fills** quickly while you stand or swim in water (10 a second), more slowly in rain (5 a second) and a little
-  when open water is close by.
-- **No water in the Nether.** The heat boils water off before it can gather, so Hydrokinesis does nothing there. Every
-  move, waterbending strike, dodge and combo **fizzles** instead (a hiss and a puff of steam from the palms, free:
-  no stamina, no cooldown), held moves (Octopus Form, Wave Rider, Maelstrom, jets, spouts) end, and the water you
-  carry boils away the moment you arrive. Steam keeps rising off you while you stay. Back in the Overworld or the End
-  the reservoir fills as usual.
-- Every move **spends some**. With too little carried, the move pulls its water thin out of the air instead: it is
-  drawn paler and thinner, hits 30% softer, and the effort costs a little stamina. Standing in water you never run out.
-- **Water buckets and water bottles top it up.** When a move needs more than you carry, water from your inventory is
-  poured in first: it spills from your hand and rings into your waist. A bucket gives 50 and is left empty; a water
-  bottle gives 15 and is left a glass bottle (in creative both stay full). A bottle is used first when it covers what
-  the move is missing, so a whole bucket isn't spent on a sip. One at a time, only when a move runs short, so none are
-  spent while your water lasts; brewed potions are never poured. Octopus Form pours one in too when its water runs
-  out. Not in the Nether: it boils away.
-- **The sea strengthens its own.** In water every move hits 25% harder, you heal 0.75 health a second and your
-  stamina recovers 2 a second faster; you also breathe underwater and swim with Dolphin's Grace. In rain every move
-  hits 10% harder, you heal 0.5 a second and stamina recovers 1 a second faster. Sea's Blessing doubles the healing.
-- **Soaked.** Your water drenches what it hits (a status with a drop icon, six seconds). A soaked creature can't stay
-  on fire, takes **half again as much from lightning** (Electrokinesis), turns **part of every burn into steam**
-  (Pyrokinesis: the burn is blunted and doesn't catch, and the soaking boils off), and can be frozen solid by Ice
-  Daggers with Brine Edge. A soaked pyrokinetic loses their Heat.
+**Three colours** always mean the same thing. **River blue** is your water. **Deep** is where it's lying still and waiting. **Foam** is
+the edge that hits.
 
-## Actions
+## How it plays: send, step round, call
 
-| Key | Level | Action | What happens | Stamina / cooldown |
-| --- | --- | --- | --- | --- |
-| G | 1 | **Water Whip** | A whip of water cracks out from your hand along your aim, up to 10 blocks: 4 + level damage to the first enemy, who is driven back and soaked. Missing, it splashes out fires where it lands. **Shift** snares instead: the whip coils round the first enemy's waist and hauls them to you. | 10 / 0.7 s |
-| H | 1 | **Crashing Wave** | You heave a wave up out of the ground and roll it 32 blocks forward, following the ground. It carries away whatever it catches (5 + level), swallows arrows, puts out fires and hardens lava (where you may build). | 26 / 6 s |
-| Z | 2 | **Octopus Form** | Water wraps round you in a clear shell with eight arms. For up to ten seconds (water drains while it lasts) two arms lash at the nearest enemies within 5 blocks every 0.4 s, shots that come near are swallowed, and blows against you lose a third. **Press again** to throw every arm out at once (6 + level, everyone within 6 blocks hurled away); **Shift** to let it fall. | 30 / 14 s |
-| X | 3 | **Wave Rider** | A cresting wave rises under your feet and you surf it for six seconds, steering with your look: faster on water, climbing single steps, knocking enemies in the way aside and soaking them. **Press again** to leap off the crest; the landing is cushioned and splashes everyone near (4 + level / 2). **Shift** steps off. | 22 / 8 s |
-| V | 5 | **Maelstrom** | A whirlpool opens where you look (up to 28 blocks) and, after a second and a half, rises as a **waterspout** for eight seconds. It drifts toward wherever you look, drags enemies in, whirls them up its wall and drowns them. When it ends, or when you press **Shift**, it comes down as a **Deluge**: everything it held is slammed to the ground (8 + level) and a ring of water runs out. | 95 / 75 s |
+1. **Send it.** Any move will do. It doesn't have to hit.
+2. **Step round,** until they're in the middle. Or let them do that for you, by chasing you.
+3. **Call.** Then do it again from the other side.
 
-## How you move
+**The size of the water is the gauge.** It never runs out, and it never locks a key.
 
-Water never quite stops, and neither do you. Your waist winds up before your arm and follows through after it, so a
-whip cracks out from your hips; a heave scoops you low and lifts you up behind the wave; healing bows you over cupped
-hands before you press them out. While you hold a move (Octopus Form, calling water) your body keeps turning slowly
-round its middle. Your awakening raises your arms apart above your head, circling as you sway harder, until the water
-bursts out round you and throws your arms out wide.
+| Size | When | What it means |
+| --- | --- | --- |
+| **A dog** | No water within 24 blocks, or something has dried it | Hits a third less hard, and reaches 6 blocks |
+| **A cow** | Most of the time. A bottle or a bucket brings it back to this at once | The numbers on this page |
+| **A small whale** | In rain, in a river, by the sea | Half as wide again, and carries twice as many |
+
+In the Nether it's always a dog, and if it's left lying for 5 seconds it boils away: you wait 10 for more. A bucket or a water bottle
+in your pack is used by itself when your water is down to a dog, and the empty comes back to you.
+
+## High Tide
+
+Each foe you hit on the way home fills the ring under your ability keys, and so does drinking in rain or a river. When it's full, press
+Water Whip and Call the Tide together.
+
+- **For 8 seconds it's everywhere at once.** The ground for 16 blocks round shines wet, and every move can start from any of it.
+- **The price is low tide.** You've no water for 4 seconds, and one more for each you stayed past 8. Then it drips back, a dog first.
+- **Somebody can bring it back.** A friend who empties a bucket or a bottle over you ends it there and then.
+
+## A body that grows
+
+| Level | How Hydrokinesis looks |
+| --- | --- |
+| 1 | One rope of water round your waist, and wet cuffs |
+| 10 | Two, crossing. When it's away it stands up a little, and faces you |
+| 20 | Three, and small fish swim in it, made of the same water. When you stand still, it comes and lies at your feet |
+
+## The five core moves
+
+Each changes with how you press it: a tap, a hold, in the air, sprinting, sneaking, or right after a dodge.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Water Whip** | It cracks from the water at whatever you look at, up to 10 blocks from it. That's where it lies now | It takes hold, and drags them back to where the water was | It loops round you and flings you over to where it is | It swings all the way round you, wide and low, and ends at your waist | It lies down flat, wherever you look. The first foe to step in it goes over | It cracks from behind the one who swung at you |
+| 1 | **Call the Tide** | Home, straight, through everyone | It comes slowly, as a swell, and pushes them all in front of it | It comes up under you, and you land in it | It meets you as you run, and you ride it | It goes to a friend instead, and washes them: fire, poison, the lot | It comes home between the attacker's legs, and takes them with it |
+| 3 | **Crashing Wave** | It stands up and rolls the way you point, for 16 blocks | It climbs for as long as you hold it, up to 5 blocks high. Let go, and it breaks | It breaks straight down, in a ring | You're on top of it | It stays where it is: a wall. Shots sink into it | It goes through you, not over you, and takes them away |
+| 6 | **Octopus Form** | Eight arms come up out of the water, wherever that is, and swat for 5 seconds | You wear it: arms all round you, and blows land a third softer | Arms catch you and put you down | You run on eight legs of water, up walls 3 blocks high and over gaps | Two long arms fetch and carry: a friend, a boat, whatever's lying about | Every arm at once, at the one who missed |
+| 10 | **Maelstrom** | It starts to turn, and pulls in everyone within 7 blocks | It stands up into the waterspout, and goes where you look | You're at the top of it | It walks the way you run | A quiet pool. Friends who stand in it mend | Only the one who swung goes under, up to the neck, for 3 seconds |
+
+- **Friends** are never hit. It goes round them, and puts out any fire on them as it passes.
+- **Real water** isn't used up and isn't placed. Your water puts out fires and hardens lava, where you may build.
 
 ## Waterbending: the fighting style
 
-With no weapon or tool in hand, a hydrokinetic fights with the water they carry, built on Pyrokinesis's firebending (see
-[pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges)). Clicking a block still digs it; holding an item
-fights the ordinary way. Each strike takes a little water; with none, the water is pulled thin and hits softer.
+With no weapon or tool in hand you fight with your water. **One, two, three is out, round, home.**
 
-### Strikes (left-click with no weapon or tool in hand)
+| Move | How | What happens |
+| --- | --- | --- |
+| **Lash** | Attack | It goes out from the hip, and on past them |
+| **Backhand** | Attack again | It curls round, and is behind them now |
+| **Ice Daggers** | Attack a third time | Both hands draw back to the hip, and it comes home through them, freezing as it does |
+| **Water Wheel** | Crouch and attack | It goes once round you, and hits everyone near |
+| **Flow Step** | Movement and left or right | You skate aside on a wet sheet, and leave the water where you stood |
+| **Geyser Vault** | Movement and back | It throws you up and back, and hits who was in front |
+| **Counter** | Dodge through a blow | They've swung through your water. Your next click brings it home, through them |
 
-| Strike | Level | What happens | Stamina |
+With the water away, your blows are thrown by the water itself if it's within 5 blocks of the foe. If it isn't, you've only got your
+hands. `fightingStyleStrikes` and `fightingStyleDodges` in the client config switch the style off. The rules every style shares are in
+[fighting-styles.md](fighting-styles.md).
+
+## Getting around
+
+- **Tow (Level 1).** Hold Movement and press forward. The water goes ahead and takes you with it, low over the ground, for 12 blocks. If
+  it's away already, it takes you to where it is, up to 32.
+- **Riding (Level 1).** Sprint and press Call the Tide. You stand on it for as long as you've stamina, faster on real water. Press again
+  to step off.
+- **At home in it (Level 1).** In a river or the sea you swim as fast as a boat, breathe, and go up waterfalls. Water and rain mend you
+  and give stamina back.
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| **Lash** | 1 | The lead hand flicks a lash of water up from the hip and out along your aim, 7 blocks: 0.8 + 0.2 × level damage, and it soaks. | 2 |
-| **Backhand** | 1 | The rear hand sweeps a lash across from the far shoulder. Lashes alternate while you keep clicking. | 2 |
-| **Ice Daggers** | 2 | The third click of a combo. Both hands draw back and thrust out, freezing the water into five daggers thrown in a fan, 40 blocks: 0.35 + 0.08 × level each, and they slow. (Three daggers when pulled from the air.) | 5 |
-| **Water Wheel** | 2 | **Crouch and click.** A ring of water whirled round your waist in one full turn, 4 blocks: everyone in reach is knocked away and soaked, and nearby fires go out. | 5 |
+| 10 | Water Whip | **Fork:** the end of it splits, and finds two more | **Knot:** it ties them to the puddle. For 4 seconds they can't get more than 4 blocks from it |
+| 10 | Call the Tide | **All Aboard:** whoever it hits comes home with it, and is put down in front of you | **Overshoot:** it doesn't stop at you. It goes on past, as far again, through whoever's behind |
+| 14 | Crashing Wave | **Seventh Wave:** when it breaks it rolls back again, the way it came | **Breakwater:** the wall stands for 20 seconds, and you can use half your water meanwhile |
+| 14 | Octopus Form | **Suckers:** an arm that hits holds on, three foes at a time | **Ink:** the water goes black. Whoever's in it can't see out |
+| 14 | Maelstrom | **Deep End:** the floor goes. Foes sink to the waist, and wade | **Plughole:** it ends all at once, and everyone comes up somewhere else: wherever you're looking |
 
-### Dodges (Movement + a direction)
+## Skill tree
 
-| Dodge | Level | What happens | Stamina |
+All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat
+bonus. Any earlier skill in the same branch opens the next.
+
+### Tides (out and home)
+
+| Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| **Flow Step** | 1 | **Hold Movement (Left Alt) and press left or right.** You skate about 5 blocks sideways on a sheet of water, low and fast, throwing a fan of spray. | 8 |
-| **Geyser Vault** | 2 | **Hold Movement and press back.** A geyser bursts up where you stand and throws you up and over backward. Anyone on it or just in front is launched with the column (1.5 + 0.25 × level). At level 1, back is a plain Flow Step. | 11 |
+| 1 | **Undertow** | Passive | Coming home, it pulls everyone within 3 blocks into its path |
+| 3 | **Riptide** | Passive | Whoever a wave picks up goes all the way with it, and is put down hard |
+| 6 | **Geyser** | Active | Your water goes into the ground where it is, and comes up under any foe you can see |
+| 10 | **Fork / Knot** | Evolution | See above |
+| 10 | **Leviathan** | Signature | See "Signature" |
+| 10 | **Brine Edge** | Passive | Daggers freeze a Soaked foe for a second. The next blow on it counts twice |
+| 14 | **Gathering Way** | Passive | Each foe it goes through makes it hit the next a fifth harder, up to double |
+| 14 | **Seventh Wave / Breakwater** | Evolution | See above |
+| 18 | **Tsunami Heart** | Capstone | When it's been through five foes on one trip, it doesn't lie down. It stands up behind you as tall as a house, and goes back |
 
-- **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you. Your landing is
-  cushioned for two seconds.
-- **Turn the Tide:** the first blow you evade gives you a little water and sets water swirling in your rear hand. Your
-  next click within two seconds is a free backhand that snares the one who threw it, wherever they are within 16
-  blocks, and hauls them in at 60% more damage.
+### Currents (getting about, and water you leave standing)
 
-The controls can be switched off with `fightingStyleStrikes` and `fightingStyleDodges` in the client config (shared with
-the other fighting styles). Every number is under `hydrokinesis` in the common config.
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Slipstream** | Passive | The way it went stays wet for 6 seconds. You and your friends run a third faster along it. Foes slip |
+| 3 | **Return Current** | Passive | Shots that sink into your water come home with it, out of the front, point first |
+| 6 | **Water Spout** | Active | Ride a pillar of it, up to 8 blocks high |
+| 10 | **Child of the Sea** | Passive | Standing in a river or the sea, all of it within 16 blocks counts as your water. Any move can start anywhere in it |
+| 10 | **All Aboard / Overshoot** | Evolution | See above |
+| 14 | **Change Places** | Active | You go to water, and come together where yours was. It's left standing where you were, in your shape, and the next blow hits that |
+| 14 | **Suckers / Ink** | Evolution | See above |
+| 18 | **Endless Tide** | Capstone | You have two. One can stay at home while the other's away, or you can call both at once |
 
-## Look and feel
+### Healing (friends, and yourself)
 
-Hydrokinesis has one visual idea: **living water**. Everything is glassy, sun-lit water, deep sea-blue in its body and
-teal where it thins, with a white foam lip wherever it curls or breaks and spray thrown in arcs that fall. It is drawn as
-water, not light: only thin glints sparkle.
-
-- **Water Whip** unrolls from the hand in an arc, a pulse of water running ahead to the tip, straightens as it cracks
-  (a flash and a little crown of splash at the tip), then snaps back into the hand. A snare cinches a coil round its
-  catch with a taut line back to you.
-- **Crashing Wave** is a curling sheet that rises from the ground behind, crests and throws its lip forward in a line of
-  foam. Its edges trail behind its middle, it climbs and drops with the ground, a wet sheen spreads behind it, spray
-  tears off the crest, and at the end it collapses forward into foam.
-- **Octopus Form** is a clear, rippling shell with eight arms reaching out of it, each curling and swaying on its own
-  beat. Lashing arms shoot out to their targets and recoil with a splash. In your own first-person view the shell is
-  left out (you are inside it) and you see the arms reaching round you.
-- **Wave Rider** carries you on a small curling wave whose lip rises behind your heels, spray fans off its edges and a
-  white wake trails behind. You stand sideways like a surfer, leaning into turns.
-- **Maelstrom** opens with foam spirals winding faster and faster into a darkening eye, rings closing on it as a warning.
-  The waterspout is the same tornado Superspeed and Flight raise, in water's colours: a funnel of spinning sea-blue
-  water and white spray, foam bands spiralling up its wall, a crown of spray at its foot. The Deluge drops a column of
-  water and runs a breaking ring out over the ground.
-- **The carried water** flows round your waist all the time, longer, thicker and clearer the more you carry; low on
-  water it fades to a faint wisp.
-- **Waterbending** keeps the same shapes small: lashes bow out to their hand's side, daggers are spinning blades of ice
-  that shatter into glints, the wheel is a ring with a foaming leading edge flung outward at the end of its turn, a
-  Flow Step leaves a wet sheet along the ground, and a vault is a geyser column with a crown of spray.
-
-The body moves with the water. Every gesture swings from the shoulder in an arc and follows through, never a straight
-jab. The whip arm is drawn up over the shoulder and cracked down while the body winds away and turns through. A heave
-scoops low, leans back, then drives forward. The octopus holds the arms out, turning slow circles with the arms of
-water. Lashes flick up from the hip, daggers draw back to the shoulders and thrust, the wheel spins the whole body once
-on a low stance, and the vault is a backflip. Calls raise both arms and circle them overhead.
-
-## Skill tree (18 nodes)
-
-**Tides** (offense)
-
-| Node | Level | What it does |
-| --- | --- | --- |
-| Undertow | 1 | Water Whip's crack drags its target a step toward you instead of away, and every whip hits Soaked enemies 25% harder. |
-| **Geyser** (active) | 2 | Mark a spot up to 22 blocks away; rings close in on it and bubbles break the surface, then a column of water bursts up, throwing everyone on it skyward (6 + level). A Crashing Wave that rolls over the mark sets it off at once. |
-| Riptide | 2 | Crashing Wave carries everything it catches all the way to the end of its run and slams them down there. |
-| Brine Edge | 3 | Ice Daggers freeze Soaked enemies solid for a second, and a lash that strikes a frozen enemy hits twice as hard. |
-| **Pressure Jet** (active) | 4 | A thin, hard jet of water from both palms for two seconds, braced and trembling: it hurts and shoves whatever it touches and puts out fire. Shift stops it. |
-| Tsunami Heart | 5 | Standing in water, your Crashing Wave rises twice as wide and tall, and Maelstrom's Deluge sends a wave rolling out in every direction. |
-
-**Currents** (movement and defense)
-
-| Node | Level | What it does |
-| --- | --- | --- |
-| Slipstream | 1 | Flow Steps leave a slick of water for three seconds that slows and soaks enemies on it, and your next lash reaches half again as far. |
-| **Tide Wall** (active) | 2 | A bowed wall of standing water two blocks ahead for five seconds, foam along its top, water running down its face. It swallows shots, soaks and slows enemies who walk through it, and a Water Whip cast through it is twice as thick and reaches farther. |
-| Child of the Sea | 2 | See clearly underwater, Octopus Form's arms reach twice as far in water, and Wave Rider runs half again as fast and twice as long on water. |
-| Return Current | 3 | Shots your Octopus Form or Tide Wall swallow are flung back at whoever fired them. |
-| **Water Spout** (active) | 4 | Ride a spiralling pillar of water up to eight blocks high for six seconds, drifting where you look and knocking enemies from its foot. Press again to crash down in a splash (5 + level). |
-| Endless Tide | 5 | Wave Rider refills your water as you ride, and leaping off its crest lands as a Crashing Wave rolling on the way you rode. |
-
-**Healing** (support)
-
-| Node | Level | What it does |
-| --- | --- | --- |
-| Sea's Blessing | 1 | Water and rain heal you twice as fast, and each second in water washes away one harmful effect. |
-| **Healing Water** (active) | 2 | Water glows in your cupped hands, arcs to a friend you aim at within six blocks (or stays with you) and spirals up their body: 6 + level healing over three seconds, and one harmful effect washed away at once. |
-| Water Skin | 2 | You carry half again as much water (150), and come back from death with it full. |
-| Soothing Tide | 3 | Healing Water spreads to every friend within four blocks of the one you heal, at half strength. |
-| **Rain Call** (active) | 4 | A dark cloud gathers over you for twenty seconds, ten blocks across, raining: friends under it heal and stop burning, enemies are Soaked, fires go out and your water fills. |
-| Spirit Water | 5 | Once every five minutes, with at least 30 water carried, a killing blow is turned aside: the water closes your wounds, leaving you at 8 health, and is spent. |
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Sea's Blessing** | Passive | Standing in your own water mends you, and washes off one harmful effect a second |
+| 3 | **Healing Water** | Active | It goes to a friend, mends them, and stays round their waist until you call it. The next blow on them lands a third softer |
+| 6 | **Soothing Tide** | Passive | On its way home it mends every friend it goes through |
+| 10 | **Water Skin** | Passive | While it's at home, one blow in every 8 seconds lands on the water first, and is halved |
+| 14 | **Rain Call** | Active | 20 seconds of rain, 10 blocks across. Your water is a small whale for all of it |
+| 14 | **Deep End / Plughole** | Evolution | See above |
+| 18 | **Spirit Water** | Capstone | Fall while your water's at home, and it closes over you. You stand up with 4 hearts, and it's gone for 20 seconds. Once every 10 minutes |
 
 ### Signature: Leviathan
 
-Under Tides, after Riptide. Open a pool on a spot up to 20 blocks away and a **serpent of water rises
-out of it**, glassy and thick at the water, a foam crest down its back. It **strikes three times**, each at the nearest
-foe within 10 blocks of the pool: it **rears back while a ring of water fills on the spot** it will hit (step off it to
-dodge), then **lunges** for **4 + tier/2**, dragging whoever it bites toward the pool, slowing them and putting out fires.
-Then it dives back down. **Press again** to send it down after the strike in progress.
+A serpent of water that strikes three times, with a ring filling where each strike will land. It rises wherever your water is, and
+wherever its third strike lands is where your water lies afterwards. Call it during a strike and it lets go, and comes home mouth open.
 
 ### Classes
 
-Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md) for how they work):
+The rules every class shares are on the [Classes](classes.md) page.
 
-| Ultimate | Role | What it does |
+| Class | Super | What it does |
 | --- | --- | --- |
-| **Riptide Barrel** | Offense | Ride a wave in and curl its lip over the foe in front of you: it tumbles round inside the barrel, a geyser throws it clear, and two whips wrap it and slam it into a whirlpool. 25 damage; the wave and the whirlpool soak and hit everyone near. The foe is held the whole time. |
-| **Undertow Dome** | Defense | A dome of moving water six blocks across stands round you for 12 seconds. Shots slow and sink in it, foes who wade in are swept out and soaked, and everyone inside is put out, mends and takes a third less harm. |
-| **Monsoon** | Support | Rain falls over 14 blocks for 15 seconds: friends under it mend, are put out and cleansed; foes are soaked and slowed. Twice, a spring bursts up under every friend and heals them. |
+| Offense | **Riptide Barrel** | You ride in, and the lip curls over them. Round and round inside, out on a geyser, wrapped in two whips, and into the whirlpool |
+| Defense | **Undertow Dome** | For 12 seconds your water is a dome, 6 blocks across. Shots sink in it, foes who wade in are swept out, and everyone inside mends |
+| Support | **Monsoon** | 15 seconds of rain over 14 blocks. Friends mend, foes are Soaked, and twice a spring comes up under every friend |
+
+## What nobody tells you
+
+A few things this power does are never explained in the game. They're found by trying, and once found they're yours for good.
+
+<details><summary>The seven of them (spoilers)</summary>
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Something in the Water** | Throw a splash potion into it | On its next trip, everyone it goes through gets a dose, friend or foe |
+| **Bottled** | Use an empty bottle on it, and hand the bottle to a friend | Wherever they throw it, that's where your water is |
+| **Under the Door** | Send it at a shut door | It goes under, and opens it from the other side |
+| **Skipping Stone** | Crack a whip low across a pond | It skips five times, and hits something each time |
+| **Gone Fishing** | Leave it in a river for a minute | It comes home with a fish |
+| **Fire Brigade** | Put out ten fires on one trip | For a minute, it goes to any fire near you by itself |
+| **Two Rivers Meet** | Two people with Hydrokinesis let theirs touch | It's one, twice the size, and either of you can call it |
+
+</details>
 
 ## Awakening
 
@@ -182,9 +199,9 @@ grant or the Formula far from water waits until you are near some. A whirlpool o
 gathers. Alone, three streams of water spiral up round you and break outward as one wave to ten blocks: everything
 it reaches is thrown back and drenched, and anything with less than 30 health left drowns. For a friend, a geyser's
 mark opens under each thing attacking them and the geysers throw them into the air a moment later. You wake with
-your water full.
+your water round you.
 
-**Evolution trial:** carry 60 enemies away on your waves.
+**Evolution trial:** hit 60 enemies with your water on its way home.
 
 ## Power combos
 
@@ -197,13 +214,24 @@ shares are in [power-combos.md](power-combos.md).
 |---|---|---|
 | **Live Water** | Electrokinesis | You close a sphere of water round the foe; the electrokinetic drives a lance of lightning into it, it bursts over everyone near, and the current runs on through every soaked foe. |
 
-## Verification
+## With a friend
 
-- Game tests: `HydroGameTests` (the reservoir, every core move, waterbending, the tree's actives, the classes and
-  Spirit Water) and `ElectroCombatGameTests.lightningHitsTheSoakedHarder`.
-- Photographs: `./gradlew runClient --init-script tools/hydro-preview.init.gradle` saves every move into
-  `build/hydro-preview/screenshots/`.
+| With | How | Result |
+| --- | --- | --- |
+| **Electrokinesis: Live Wire** | Their lightning touches your water | It runs to everyone the water is touching, and all along the wet line it left |
+| **Cryokinesis: Hold That** | They freeze your water where it stands | A wave becomes a wall for 20 seconds. Call it, and it breaks and comes home as ice |
 
-## Damage and stamina
+## The world feeds it
 
-Maelstrom costs its startup stamina plus **12 stamina per second**, from the windup until it ends. Past an empty bar it [over-exertion](stamina-balance.md#over-exertion)s; it ends when your body gives out. Pressure Jet deals 0.65 + 0.1 per tier on each of its 19 tenth-second contacts. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+| Stronger | Weaker |
+| --- | --- |
+| Rivers, rain and the sea: a small whale | Deserts, and deep under the ground: a dog |
+| Open ground: a clear line home | Corridors with doors and corners: it goes round, so it's slow |
+| Buckets and bottles | The Nether: a dog, and it boils if you leave it lying |
+
+It puts out fires and hardens lava where you may build. It never places water, and real water isn't used up.
+
+## Others who have it
+
+Gifted villagers, illagers and renegades with Hydrokinesis play by the same rule. Their whip leaves the water lying at whoever it
+cracked, and two seconds later they call it home. Step off the dark strip, or make them reel and it sinks into the ground.

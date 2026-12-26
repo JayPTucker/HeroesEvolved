@@ -74,6 +74,43 @@ public final class RemadeMovesGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.ember")
+    public static void itBreathesInAndThenOut(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.PYROKINESIS_ID, 2, 7);
+        Mob lit = foe(h, 7, 7), near = foe(h, 9, 7), wet = foe(h, 6, 5);
+        g.land(MobMoves.byId("fire_bolt"), lit);
+        h.assertTrue(lost(lit) > 0 && lit.isOnFire() && !MobEmber.dark(lit), "The bolt burns it");
+        wet.igniteForSeconds(6);
+        g.land(MobMoves.byId("fire_stream"), lit);
+        h.assertTrue(MobEmber.dark(lit) && !lit.isOnFire() && lost(near) == 0, "Somebody burning goes dark, and nothing has burst");
+        h.assertTrue(MobEmber.starve(g, wet, 5) || MobEmber.dark(wet), "So does the other");
+        float before = lost(lit), soaked = lost(wet);
+        BlockPos water = wet.blockPosition();
+        h.getLevel().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        wet.setPos(wet.position());
+        // Gone again before it can run as far as the other one.
+        h.runAfterDelay(4, () -> h.getLevel().setBlockAndUpdate(water, Blocks.AIR.defaultBlockState()));
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(MobEmber.dark(lit) && !MobEmber.dark(wet) && lost(lit) == before, "Water puts one out for good; the other still waits");
+        });
+        h.runAfterDelay(MobEmber.WAITS + 6, () -> {
+            h.assertTrue(!MobEmber.dark(lit) && lost(lit) > before && lost(near) > 0, "It breathes out, and whoever stood by them pays too");
+            MobEmber.dropAll();
+            done(h, g, lit, near, wet);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.ember.reel")
+    public static void makingItReelPutsItOut(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.PYROKINESIS_ID, 2, 7);
+        Mob lit = foe(h, 7, 7);
+        lit.igniteForSeconds(6);
+        h.assertTrue(MobEmber.starve(g, lit, 9), "Dark");
+        float before = lost(lit);
+        h.runAfterDelay(10, () -> g.falter(60));
+        h.runAfterDelay(MobEmber.WAITS + 6, () -> { h.assertTrue(!MobEmber.dark(lit) && lost(lit) == before, "Its breath is gone, and so is the fire"); done(h, g, lit); });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "gifted.remade.short")
     public static void aDeadShortLetsGoPastItsRing(GameTestHelper h) {
         GiftedMob g = caster(h, ModAbilities.ELECTROKINESIS_ID, 1, 1);
@@ -181,6 +218,58 @@ public final class RemadeMovesGameTests {
             h.assertTrue(Math.abs(falls.getY() - floor) < .1 && lost(falls) > 0, "It is back on the ground, and hurt");
             h.assertTrue(lost(leaves) == 0, "Whoever stepped off the floor is untouched");
             done(h, g, falls, leaves);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.tide")
+    public static void itsWaterStaysAndComesHomeThroughThem(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.HYDROKINESIS_ID, 2, 7);
+        Mob whipped = foe(h, 8, 7), between = foe(h, 5, 7), aside = foe(h, 5, 3);
+        g.land(MobMoves.byId("water_whip"), whipped);
+        h.assertTrue(lost(whipped) > 0 && MobTide.away(g) && lost(between) == 0, "It cracks one, and the water stays there");
+        h.runAfterDelay(MobTide.LIES + 5, () -> h.assertTrue(lost(between) == 0, "The ground goes dark first"));
+        h.runAfterDelay(MobTide.LIES + 24, () -> {
+            h.assertTrue(lost(between) > 0 && com.jayptucker.heroesevolved.hydro.HydroService.soaked(between) && lost(aside) == 0, "It comes home through whoever is between, and nobody else");
+            h.assertTrue(!MobTide.away(g), "And is back");
+            done(h, g, whipped, between, aside);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.tide.reel")
+    public static void makingItReelLosesTheWater(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.HYDROKINESIS_ID, 2, 7);
+        Mob between = foe(h, 5, 7);
+        MobTide.leave(g, h.absoluteVec(new net.minecraft.world.phys.Vec3(8.5, 2, 7.5)), 5);
+        h.runAfterDelay(10, () -> g.falter(60));
+        h.runAfterDelay(MobTide.LIES + 24, () -> { h.assertTrue(lost(between) == 0 && !MobTide.away(g), "It sank into the ground"); done(h, g, between); });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.still")
+    public static void aBlowIsLeftStandingAndGoesOnWhereItWasPointed(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.CRYOKINESIS_ID, 2, 7);
+        Mob stays = foe(h, 7, 5), moves = foe(h, 7, 10);
+        g.land(MobMoves.byId("ice_lance"), stays);
+        g.land(MobMoves.byId("ice_lance"), moves);
+        h.assertTrue(MobStill.of(g) == 2 && lost(stays) == 0, "Two blows stand there, and nobody is hurt yet");
+        h.runAfterDelay(MobStill.FIXED + 2, () -> moves.setPos(moves.position().add(0, 0, 3)));
+        h.runAfterDelay(MobStill.WAITS + 4, () -> {
+            h.assertTrue(MobStill.of(g) == 0 && lost(stays) > 0, "The ice broke, and whoever stood still has it: " + lost(stays));
+            h.assertTrue(lost(moves) == 0, "Whoever stepped aside doesn't: " + lost(moves));
+            done(h, g, stays, moves);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.still.guard")
+    public static void afterAColdSnapTheNextBlowIsKeptAndGivenBack(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.CRYOKINESIS_ID, 5, 7);
+        Mob foe = foe(h, 7, 7);
+        g.land(MobMoves.byId("cold_snap"), foe);
+        float had = g.mob.getHealth(), before = lost(foe);
+        h.assertTrue(!g.mob.hurt(foe.damageSources().mobAttack(foe), 6) && g.mob.getHealth() == had && MobStill.of(g) == 1, "The ice has it");
+        h.runAfterDelay(MobStill.WAITS + 4, () -> {
+            h.assertTrue(lost(foe) > before, "And they have it back");
+            g.falter(60);
+            done(h, g, foe);
         });
     }
 }

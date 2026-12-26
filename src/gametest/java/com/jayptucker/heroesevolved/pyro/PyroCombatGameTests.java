@@ -87,22 +87,22 @@ public final class PyroCombatGameTests {
             h.assertTrue(PyroCombat.next(p) == PyroCombat.Strike.JAB, "A fresh combo opens with the jab");
             float full = foe.getHealth();
             h.assertTrue(PyroCombat.strike(p) == 1, "An empty-handed click throws fire");
-            h.assertTrue(Math.abs(full - foe.getHealth() - (.8F + .2F * 2)) < .01F && !foe.isOnFire(),
-                    "An ordinary jab deals its balanced direct hit; ignition belongs to kicks and the loaded counter");
+            h.assertTrue(Math.abs(full - foe.getHealth() - (.8F + .2F * 2)) < .01F && foe.isOnFire(),
+                    "The jab deals its balanced direct hit, and lights them");
             h.assertTrue(PyroCombat.strike(p) == 0, "A second click straight away is too soon");
             h.assertTrue(PyroCombat.next(p) == PyroCombat.Strike.CROSS, "The rear fist follows the jab");
         } catch (RuntimeException | AssertionError e) { PyroService.forget(p); throw e; }
         later(h, p, PyroCombat.JAB_GAP + 1, () -> {
             float before = foe.getHealth();
             h.assertTrue(PyroCombat.strike(p) == 1, "The cross is thrown inside the combo window");
-            h.assertTrue(foe.getHealth() < before, "The cross lands");
+            h.assertTrue(foe.getHealth() < before && Embers.dark(p, foe), "The cross lands, and pulls the fire back out of them");
             h.assertTrue(PyroCombat.next(p) == PyroCombat.Strike.ROUNDHOUSE, "From level 2 the combo ends in a kick");
         });
         later(h, p, 2 * PyroCombat.JAB_GAP + 2, () -> {
             float before = foe.getHealth();
             foe.setDeltaMovement(Vec3.ZERO);
             h.assertTrue(PyroCombat.strike(p) == 1, "The roundhouse is thrown");
-            h.assertTrue(foe.getHealth() < before && foe.isOnFire(), "The kicked crescent hits and ignites the foe");
+            h.assertTrue(before - foe.getHealth() > 2.5 && Embers.dark(foe) == null, "The kicked crescent is the open door");
             h.assertTrue(foe.getDeltaMovement().z > .3, "The crescent throws the foe away");
             h.assertTrue(PyroCombat.next(p) == PyroCombat.Strike.JAB, "After the kick the combo starts again");
             PyroService.forget(p);
@@ -131,11 +131,11 @@ public final class PyroCombatGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "pyro.firebending_sweep")
-    public static void crouchingSweepTripsEveryoneRoundAndFansTheFirestorm(GameTestHelper h) {
+    public static void crouchingSweepTripsEveryoneRound(GameTestHelper h) {
         ServerPlayer p = fighter(h, 2);
         LivingEntity front = foe(h, p, 2.5, 0), behind = foe(h, p, -2.5, 0), far = foe(h, p, 0, 6);
         try {
-            h.assertTrue(PyroService.ringOfFire(p, 2), "A Firestorm to fan");
+            h.assertTrue(PyroMoves.press(p, PyroMoves.Move.STORM, com.jayptucker.heroesevolved.newpower.Press.TAP), "A Firestorm to fan");
         } catch (RuntimeException | AssertionError e) { PyroService.forget(p); throw e; }
         later(h, p, PyroGeometry.STORM_WARNING + 2, () -> {
             float frontHealth = front.getHealth(), behindHealth = behind.getHealth(), farHealth = far.getHealth();
@@ -148,7 +148,6 @@ public final class PyroCombatGameTests {
                     "The ring of fire reaches in front and behind");
             h.assertTrue(front.getDeltaMovement().y > .3 && behind.getDeltaMovement().y > .3, "Both are tripped up");
             h.assertTrue(far.getHealth() == farHealth, "Nothing beyond the ring is touched");
-            h.assertTrue(PyroService.isFed(p), "A kick through your own Firestorm fans it");
             PyroService.forget(p);
             h.succeed();
         });
@@ -167,14 +166,13 @@ public final class PyroCombatGameTests {
             h.assertTrue(!PyroCombat.dodge(p, com.jayptucker.heroesevolved.combat.FightingStyles.Dodge.RIGHT), "Dodges have a cooldown");
             p.hurt(source, 6);
             h.assertTrue(p.getHealth() == health, "A blow during the step misses");
-            h.assertTrue(PyroCombat.isLoaded(p) && PyroService.heat(p) >= PyroCombat.COUNTER_HEAT,
-                    "The dodged blow loads a Counterflame and Heat");
+            h.assertTrue(PyroCombat.isLoaded(p) && Embers.dark(p, foe),
+                    "They breathe in as it goes past: whoever threw it is dark, and the fist is loaded");
             h.assertTrue(PyroCombat.next(p) == PyroCombat.Strike.CROSS, "The loaded rear fist is next");
             float full = foe.getHealth();
             h.assertTrue(PyroCombat.strike(p) == 1, "The counter is thrown");
             float dealt = full - foe.getHealth();
-            h.assertTrue(Math.abs(dealt - (.8F + .2F * 2) * 2.2F) < .01F,
-                    "A Counterflame cross keeps its 2.2x multiplier on the balanced jab, " + dealt);
+            h.assertTrue(dealt > 2 + (.8F + .2F * 2) * 2.2F, "The loaded fist is the open door: its own blow and the burst, " + dealt);
             h.assertTrue(!PyroCombat.isLoaded(p), "Throwing it spends the Counterflame");
         } catch (RuntimeException | AssertionError e) { PyroService.forget(p); throw e; }
         later(h, p, PyroCombat.EVADE_TICKS + 2, () -> {

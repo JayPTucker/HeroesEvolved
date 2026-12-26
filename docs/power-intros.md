@@ -14,7 +14,7 @@ the power's own way. "Threats" below are monsters near the ward, anything target
 the ward or the owner, and whoever last hurt either of them, another player included.
 
 **One kill line.** Where a release "cuts down the weak" (Superspeed's lap, Hydrokinesis's
-wave, Quake's crush, Electrokinesis's chain), anything with less than 30 health left
+wave, Electrokinesis's chain), anything with less than 30 health left
 (absorption counted) dies outright; anything tougher, any boss and any player takes the
 release's normal blow instead (`Danger.LETHAL`, `Danger.strike`).
 
@@ -100,11 +100,10 @@ a blast, a fall, fire or water), it keeps fighting through its owner for about f
 once the intro ends (`intro/Surge`). The owner only watches: their body turns to each attacker
 in turn, the edges of sight pulse red, and the power's own moves come out.
 
-- **Powers with a fighting style** (Pyrokinesis, Electrokinesis, Hydrokinesis, Quake,
+- **Powers with a fighting style** (Pyrokinesis, Electrokinesis, Hydrokinesis,
   Cryokinesis, Geokinesis, Invisibility, Telekinesis) lunge across to the nearest
   attacker within 24 blocks and throw that style's real combo at them (whatever is in your hand), three strikes, then turn
-  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, Pressure
-  Palm, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer.
+  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer.
 - **The rest fire their own kit**, one move at each attacker in turn: Sonic Resonance four
   tapped Cries, Telepathy a Nightmare and two Suggestions (planted for you, no menu: each
   attacker is told to Leave and walks away), Matter Assembly three Shard Lances and
@@ -191,7 +190,6 @@ across to an ally ward (`intro/WardRelease`):
 | Radiation | Doesn't wake for an ally. Alone, its thirty-second heat burns anything attacking a nearby ally (3 every half second, and a dose). |
 | Sonic Resonance | A circular blast round them throws everything within fourteen blocks back and turns incoming shots around; every mob in it reels (Nausea). |
 | Pyrokinesis | The ring of fire rises round the ward instead. |
-| Quake | The ground heaves under their attackers and crushes them: anything under the kill line dies, the rest take 9 and are thrown. The owner's terrain fracture is skipped if the ward stands within fourteen blocks of it. |
 | Electrokinesis | Lightning leaves the owner's hands, leaps through every one of their attackers in turn (anything under the kill line dies, the rest take 8) and comes back to the hands. Visual lightning: nothing catches fire. |
 | Hydrokinesis | A geyser's mark under each of their attackers, and the geysers a moment later throw them into the air (6 damage). |
 | Vibe | A breach opens flat in the ground under them, and they drop through it and out of another overhead, beside the owner. Whatever was hunting them loses them. |
@@ -239,7 +237,6 @@ All of them answer a lost fight and a blast only: none can do anything about a f
 | Radiation | Thirty seconds of uncontrolled heat, during which the owner is shielded and the air around them is lethal. | A nuclear shockwave; the ground stays radioactive. |
 | Sonic Resonance | Two seconds of vibrating air. | A full-strength circular burst that throws everything within fourteen blocks back and turns incoming shots; every threat in it reels (Nausea), and those within eight take 6 damage. |
 | Pyrokinesis | Two and a half seconds of smoke and heat. | A ring of fire bursts outward, real fire catching in rings at five and eight blocks, burning threats within eight for 14 and throwing them back. |
-| Quake | Three seconds of increasing tremor, inward pressure rings, and energy gathering around both hands. | A spherical terrain fracture advances to twelve blocks over two seconds, with three pressure fronts, radial streaks, block fragments, debris, a sonic boom and camera shake. Its blocks are gone, not dropped. |
 | Flight | One second of wind gathering underfoot and spiralling up the body (only under open sky). | The take-off above: a crater blown out of the ground, everything near thrown back, and a straight climb away at Skyburst speed (with the ward, after a swoop and a Skyhook carry), ending in real flight. |
 | Electrokinesis | Two and a half seconds of electrical arcs feeding a rotating blue/white corona. | A central lightning strike, then three follow-up strikes a beat apart on the nearest threats (6 damage each), then the discharge: expanding rings that throw back and hurt everything within ten blocks. Visual lightning: nothing catches fire. |
 | Telekinesis | Two seconds of inward motes and a concentrating violet field. | Mobs, loose items and primed TNT within twenty blocks float up, then everything is pushed outward: threats are hurled hard (5 damage), everything else is set aside with a brief slow fall. |
@@ -281,23 +278,6 @@ as their eyes blink open and shut and their head slowly steadies. Controls, pose
 the previous camera mode return when recovery ends or the intro is interrupted.
 See [Induced Radioactivity](induced-radioactivity.md#awakening-and-stress).
 
-## Quake terrain behaviour
-
-This is actual block destruction, not a cosmetic explosion. The advancing sphere
-processes at most 768 candidate positions per server tick and does not load new
-chunks. It breaks ordinary blocks without dropping them (a container's contents
-still spill, so nothing anyone kept is lost) and leaves a small footing below the
-owner. Flight's take-off crater (`intro/Crater`, the same class) is small and does
-drop its blocks. Blocks with negative destroy speed,
-fluids, spawn protection, world borders, and canceled NeoForge block-break events
-are respected. Direct destruction is limited to twelve blocks. Normal neighbour
-updates, unsupported blocks and flowing fluids can react afterward.
-
-The city and Temporal Snapshot dimensions do not permit this terrain fracture.
-Destruction goes through the normal world block API, so existing Time Rewind
-journals can record it. Intros do not charge a new activation cost; Flight Skyburst
-enters the existing flight session, with its normal subsequent flight upkeep.
-
 ## Verification
 
 ```text
@@ -310,7 +290,7 @@ The isolated server suite includes the dangers (`PerilGameTests`: a creeper abou
 running an ally out, a speedster watching their own awakening from outside (the charge's camera path, then the
 run's, starting where the first ends and staying on the gust) and the view coming home when it is cut short, a flyer carrying one into the sky, Flight staying asleep under a
 roof, and allies out of reach or still standing going unanswered), first-grant and dormant-unlock routing,
-duplicate callback handling, Quake charge timing, actual stone destruction,
+duplicate callback handling, Geokinesis charge timing, the ground left whole,
 radius limits, bedrock, footing, canceled block breaks, persisted history,
 one-time regrants, interrupted charges, regeneration and nearby healing, real
 Flight Skyburst, non-burning cinematic lightning, and actual telekinetic item

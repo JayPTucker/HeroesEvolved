@@ -184,7 +184,7 @@ public final class AmplificationGameTests {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h);
             ServerPlayer other = amplifier(h);
-            ServerPlayer ally = player(h, ModAbilities.QUAKE_ID, 1.5);
+            ServerPlayer ally = player(h, ModAbilities.PHASING_ID, 1.5);
             h.assertFalse(AmpService.surge(amp, amp), "Red lightning never amplifies its own hands");
             h.assertFalse(Amplification.surged(amp), "The amplifier stays unamplified");
             AmpService.surge(amp, ally);
@@ -267,7 +267,7 @@ public final class AmplificationGameTests {
     public static void shockTherapyClearsMindControlAndStuns(GameTestHelper h) {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h);
-            ServerPlayer ally = player(h, ModAbilities.QUAKE_ID, 1.5);
+            ServerPlayer ally = player(h, ModAbilities.PHASING_ID, 1.5);
             ally.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
             ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 2));
             ally.addEffect(new MobEffectInstance(ModItems.DAMPENED, 200, 0));
@@ -357,7 +357,7 @@ public final class AmplificationGameTests {
     public static void aThousandTimesOverchargesEveryoneNearWithoutBacklash(GameTestHelper h) {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h);
-            ServerPlayer a = findable(h, ModAbilities.QUAKE_ID, 1.5);
+            ServerPlayer a = findable(h, ModAbilities.PHASING_ID, 1.5);
             ServerPlayer b = findable(h, ModAbilities.TELEPATHY_ID, -1.5);
             int count = AmpService.thousandRelease(amp);
             h.assertTrue(count >= 2, "Both allies are overcharged, got " + count);
@@ -396,7 +396,7 @@ public final class AmplificationGameTests {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h);
             ServerPlayer traveller = player(h, ModAbilities.TIME_MANIPULATION_ID, 1.5);
-            ServerPlayer friend = findable(h, ModAbilities.QUAKE_ID, 3);
+            ServerPlayer friend = findable(h, ModAbilities.PHASING_ID, 3);
             AmpService.overcharge(amp, traveller);
             Vec3 from = traveller.position(), to = from.add(0, 0, 5);
             int folded = AmpTuned.folded(traveller, from, to);
@@ -413,16 +413,8 @@ public final class AmplificationGameTests {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h);
             ServerPlayer bender = player(h, ModAbilities.HYDROKINESIS_ID, 1.5);
-            com.jayptucker.heroesevolved.hydro.HydroService.fill(bender, 30);
             AmpService.surge(amp, bender);
-            com.jayptucker.heroesevolved.hydro.HydroService.draw(bender, 25);
-            com.jayptucker.heroesevolved.hydro.HydroService.Draw draw = com.jayptucker.heroesevolved.hydro.HydroService.draw(bender, 25);
-            h.assertFalse(draw.thin(), "A surged hydrokinetic's moves cost no water");
-            ServerPlayer quake = player(h, ModAbilities.QUAKE_ID, -1.5);
-            AmpService.overcharge(amp, quake);
-            com.jayptucker.heroesevolved.quake.QuakeKit.strain(quake, 40);
-            h.assertTrue(com.jayptucker.heroesevolved.quake.QuakeKit.strain(quake) == 0, "Overcharged, Quake builds no Strain");
-            h.assertTrue(com.jayptucker.heroesevolved.quake.QuakeKit.power(quake) == 1.5F, "and hits as if at full Strain");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.size(bender) == com.jayptucker.heroesevolved.hydro.HydroGeometry.WHALE, "A surged hydrokinetic has a small whale of water");
             ServerPlayer vibe = player(h, ModAbilities.VIBE_ID, 3);
             AmpService.addCharge(amp, 100);
             AmpService.overcharge(amp, vibe);
@@ -437,7 +429,7 @@ public final class AmplificationGameTests {
     public static void holdHandsSharesAPartnersSurge(GameTestHelper h) {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h, AmpSkills.PARTNER, AmpSkills.HOLD_HANDS, AmpSkills.BREAKTHROUGH);
-            ServerPlayer partner = findable(h, ModAbilities.QUAKE_ID, 1.5);
+            ServerPlayer partner = findable(h, ModAbilities.PHASING_ID, 1.5);
             ServerPlayer friend = findable(h, ModAbilities.FLIGHT_ID, 3.2);
             AmpService.bond(amp, partner);
             AmpService.surge(amp, partner);
@@ -501,26 +493,13 @@ public final class AmplificationGameTests {
             boosted(ModAbilities.ELECTROKINESIS_ID, NONE, NONE,
                     both(hurtFoe("The storm"), (h, a, f, b) -> h.assertTrue(a.getHealth() < a.getMaxHealth(), "Backlash: the last bolt finds you"))),
             boosted(ModAbilities.HYDROKINESIS_ID,
-                    (h, a, f, b) -> {
-                        com.jayptucker.heroesevolved.hydro.HydroService.fill(a, 30);
-                        com.jayptucker.heroesevolved.hydro.HydroService.draw(a, 25);
-                        h.assertFalse(com.jayptucker.heroesevolved.hydro.HydroService.draw(a, 25).thin(), "A surged hydrokinetic's moves cost no water");
-                    },
-                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.water(a)
-                            >= com.jayptucker.heroesevolved.hydro.HydroService.capacity(a), "From the air itself: the reservoir fills"),
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.size(a) == com.jayptucker.heroesevolved.hydro.HydroGeometry.WHALE, "A surged hydrokinetic has a small whale of water"),
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.home(a), "From the air itself: there is water round the waist"),
                     both((h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.soaked(a), "Backlash: you end up Soaked"),
                             effect(MobEffects.MOVEMENT_SLOWDOWN, "and slowed"))),
             boosted(ModAbilities.CRYOKINESIS_ID, NONE,
                     (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(f), "Flash freeze: the foe freezes solid"),
                     both((h, a, f, b) -> h.assertTrue(a.getTicksFrozen() > 0, "Backlash: frostbite"), effect(MobEffects.MOVEMENT_SLOWDOWN, "and slowed"))),
-            boosted(ModAbilities.QUAKE_ID,
-                    (h, a, f, b) -> {
-                        com.jayptucker.heroesevolved.quake.QuakeKit.strain(a, 40);
-                        int strain = com.jayptucker.heroesevolved.quake.QuakeKit.strain(a);
-                        h.assertTrue(strain == 20, "Surged, Strain builds half as fast: 40 became " + strain);
-                    },
-                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.quake.QuakeKit.power(a) == 1.5F, "Aftershock: every move hits as at full Strain"),
-                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.quake.QuakeKit.strain(a) >= 89, "Backlash: all the Strain comes due")),
             boosted(ModAbilities.SONIC_RESONANCE_ID, NONE,
                     (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.sonic.SonicService.resonance(a) >= 100, "Glass-breaker: Resonance is full"),
                     locked(ModAbilities.SONIC_RESONANCE_ID, "your voice gives out")),

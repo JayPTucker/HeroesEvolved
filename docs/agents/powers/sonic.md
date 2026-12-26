@@ -38,7 +38,7 @@ interactions (`sonic/SonicSkills`). What the player sees is in [docs/sonic-reson
   refresh restarts the gesture from frame one.
 - **Delegate the whole branch.** `SkillActionService` returns `SonicSkills.skill(c, branch)` directly.
 - **Taking a power off the stat-bonus list breaks tests that used its stat nodes.** A stamina-discount test bought
-  `sonic_resonance_0_0`; it now uses Empathic Mimicry (see [quake.md](quake.md)). Search the tests for a power's `_0_0`/`_1_0`/`_2_0` nodes when you add it
+  `sonic_resonance_0_0`; it now uses Empathic Mimicry. Search the tests for a power's `_0_0`/`_1_0`/`_2_0` nodes when you add it
   to `SkillTreeService.bonus`'s list.
 - **Photographs:** `tools/sonic-kit-preview.init.gradle` (`uitest/SonicKitPreview`) shoots every move, skill and
   style into `build/sonic-kit-preview/screenshots/`.

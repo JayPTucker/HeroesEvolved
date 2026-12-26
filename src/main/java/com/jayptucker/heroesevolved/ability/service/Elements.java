@@ -34,19 +34,12 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The elements' own limits. Water boils away in the Nether's heat, so Hydrokinesis does nothing there; rain puts fire
- * out, so Pyrokinesis does nothing under it (a roof keeps you dry). Every press, strike, dodge and combo of a
- * snuffed power fizzles instead, held moves end, and the stored Heat or water goes up in steam.
+ * The elements' own limits. In the Nether ({@link #dried}) Hydrokinesis's water is never more than a little and boils if it is left lying
+ * ({@code hydro/Waters}); rain only halves Pyrokinesis's fire, and nothing it puts out stays dark in it ({@code pyro/Embers}). Also what
+ * a fast body's wind and a loud noise do to flames and glass.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Elements {
-    /** How often a press may fizzle again; mashing a key doesn't stack the puffs. */
-    static final int FIZZLE_GAP = 6;
-    /** A snuffed bender gives off a wisp of steam this often, so the reason is visible while they stand there. */
-    static final int WISP_EVERY = 40;
-
-    private static final Map<UUID, Long> LAST_FIZZLE = new HashMap<>();
-    private static final Set<UUID> SNUFFED = new HashSet<>();
 
     private Elements() {}
 
@@ -136,112 +129,9 @@ public final class Elements {
         return own.get().getKey();
     }
 
-    /** Is {@code power} put out where this player stands? */
-    public static boolean snuffed(ServerPlayer player, ResourceLocation power) {
-        if (ModAbilities.HYDROKINESIS_ID.equals(power)) return dried(player);
-        if (ModAbilities.PYROKINESIS_ID.equals(power)) return doused(player);
-        return false;
-    }
-
-    /** Is the power this player is working put out where they stand? */
-    public static boolean snuffed(ServerPlayer player) { return snuffed(player, power(player)); }
-
-    /**
-     * A press of a snuffed power: it fizzles and says why. True when the press was refused. Call this before any
-     * cost or cooldown, so a fizzle is free.
-     */
-    public static boolean refuse(ServerPlayer player, ResourceLocation power) {
-        if (!snuffed(player, power)) return false;
-        fizzle(player, power, false);
-        PowerFeedback.explain(player, reason(power));
-        return true;
-    }
-
-    public static Component reason(ResourceLocation power) {
-        return Component.translatable(ModAbilities.HYDROKINESIS_ID.equals(power)
-                ? "power.heroesevolved.fizzle.hydro" : "power.heroesevolved.fizzle.pyro");
-    }
-
-    /**
-     * The fizzle: a puff from both palms (smoke and steam for fire put out, a hiss of steam for water boiled off) and an
-     * extinguishing hiss. {@code big} is the moment the element goes out, and ignores the throttle.
-     */
-    public static void fizzle(ServerPlayer player, ResourceLocation power, boolean big) {
-        long now = player.serverLevel().getGameTime();
-        if (!big && now - LAST_FIZZLE.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) < FIZZLE_GAP) return;
-        LAST_FIZZLE.put(player.getUUID(), now);
-        ServerLevel level = player.serverLevel();
-        boolean water = ModAbilities.HYDROKINESIS_ID.equals(power);
-        int puff = big ? 10 : 5;
-        for (boolean main : new boolean[] {true, false}) {
-            Vec3 hand = PyroGeometry.hand(player, 1, main);
-            if (water) {
-                level.sendParticles(ParticleTypes.CLOUD, hand.x, hand.y, hand.z, puff, .08, .06, .08, .03);
-                level.sendParticles(ParticleTypes.FALLING_WATER, hand.x, hand.y, hand.z, puff / 2, .1, .05, .1, 0);
-            } else {
-                level.sendParticles(ParticleTypes.SMOKE, hand.x, hand.y, hand.z, puff + 2, .06, .05, .06, .02);
-                level.sendParticles(ParticleTypes.WHITE_SMOKE, hand.x, hand.y, hand.z, puff / 2, .05, .05, .05, .02);
-            }
-        }
-        if (big) {
-            level.sendParticles(water ? ParticleTypes.CLOUD : ParticleTypes.LARGE_SMOKE, player.getX(),
-                    player.getY() + player.getBbHeight() * .55, player.getZ(), 14, .3, .45, .3, .02);
-        }
-        level.playSound(null, player.getX(), player.getY() + 1, player.getZ(), SoundEvents.FIRE_EXTINGUISH,
-                SoundSource.PLAYERS, big ? .7F : .45F, water ? .9F + level.random.nextFloat() * .2F : 1.5F + level.random.nextFloat() * .3F);
-    }
-
-    /** A thin wisp off the shoulders while the bender stands where their element can't live. */
-    private static void wisp(ServerPlayer player, ResourceLocation power) {
-        boolean water = ModAbilities.HYDROKINESIS_ID.equals(power);
-        player.serverLevel().sendParticles(water ? ParticleTypes.CLOUD : ParticleTypes.SMOKE, player.getX(),
-                player.getY() + player.getBbHeight() * .8, player.getZ(), 4, .22, .12, .22, .01);
-    }
-
-    /**
-     * Once a check for one player: going out (Heat and water lost, a big fizzle and one line), and the wisps while it
-     * stays out. Tests call it directly for players outside the player list.
-     */
-    public static void check(ServerPlayer player) {
-        ResourceLocation power = power(player);
-        boolean out = snuffed(player, power);
-        UUID id = player.getUUID();
-        if (!out) { SNUFFED.remove(id); return; }
-        boolean lost = false;
-        if (ModAbilities.PYROKINESIS_ID.equals(power) && PyroService.heat(player) > 0) {
-            PyroService.quench(player);
-            lost = true;
-        }
-        if (ModAbilities.HYDROKINESIS_ID.equals(power) && HydroService.water(player) > 0) {
-            HydroService.fill(player, -HydroService.capacity(player));
-            lost = true;
-        }
-        if (SNUFFED.add(id) || lost) {
-            fizzle(player, power, true);
-            player.displayClientMessage(reason(power).copy().withStyle(ChatFormatting.GRAY), true);
-        } else if (player.serverLevel().getGameTime() % WISP_EVERY < 5) {
-            wisp(player, power);
-        }
-    }
-
-    @SubscribeEvent
-    public static void tick(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
-        if (server.getTickCount() % 5 != 0) return;
-        for (ServerPlayer player : server.getPlayerList().getPlayers())
-            if (player.isAlive() && !player.isSpectator()) check(player);
-    }
-
-    @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LAST_FIZZLE.remove(event.getEntity().getUUID());
-        SNUFFED.remove(event.getEntity().getUUID());
-    }
-
     @SubscribeEvent
     public static void stopping(ServerStoppingEvent event) {
-        LAST_FIZZLE.clear(); SNUFFED.clear();
-        // The rewind lock (PowerRules.rewinding) must not outlive the world: in one game session the next world's player
+                // The rewind lock (PowerRules.rewinding) must not outlive the world: in one game session the next world's player
         // has the same id (its clear() was never called before December 2026).
         PowerRules.clear();
     }

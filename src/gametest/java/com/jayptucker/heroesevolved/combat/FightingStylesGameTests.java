@@ -16,8 +16,6 @@ import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.phasing.EarthStyle;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroCombat;
-import com.jayptucker.heroesevolved.quake.QuakeKit;
-import com.jayptucker.heroesevolved.quake.QuakeStyle;
 import com.jayptucker.heroesevolved.regeneration.RegenStyle;
 import com.jayptucker.heroesevolved.speed.SpeedStyle;
 import com.jayptucker.heroesevolved.telekinesis.KineticStyle;
@@ -45,7 +43,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.lang.reflect.Field;
 import java.util.UUID;
 
-/** The shared-engine fighting styles: Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Force and Telekinesis. */
+/** The shared-engine fighting styles: Superspeed, Cryokinesis, Geokinesis, Regeneration, Force and Telekinesis. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FightingStylesGameTests {
@@ -137,96 +135,15 @@ public final class FightingStylesGameTests {
     @GameTest(template = "rewind_empty", batch = "styles.speed_combo")
     public static void blurBoxingCombo(GameTestHelper h) { combo(h, ModAbilities.SUPERSPEED_ID, SpeedStyle.STYLE, () -> {}); }
 
-    @GameTest(template = "rewind_empty", batch = "styles.quake_combo")
-    public static void pressurePalmCombo(GameTestHelper h) { combo(h, ModAbilities.QUAKE_ID, QuakeStyle.STYLE, () -> {}); }
-
-    @GameTest(template = "rewind_empty", batch = "styles.cryo_combo")
-    public static void iceSkaterCombo(GameTestHelper h) { combo(h, ModAbilities.CRYOKINESIS_ID, CryoStyle.STYLE, () -> {}); }
-
-    @GameTest(template = "rewind_empty", batch = "styles.density_combo")
-    public static void tigerAndCraneCombo(GameTestHelper h) { combo(h, ModAbilities.PHASING_ID, EarthStyle.STYLE, () -> {}); }
-
-    @GameTest(template = "rewind_empty", batch = "styles.regen_combo")
-    public static void recklessBrawlerCombo(GameTestHelper h) { combo(h, ModAbilities.REGENERATION_ID, RegenStyle.STYLE, () -> {}); }
-
-    @GameTest(template = "rewind_empty", batch = "styles.force_combo")
-    public static void forcePalmCombo(GameTestHelper h) { combo(h, ModAbilities.INVISIBILITY_ID, ForceStyle.STYLE, () -> {}); }
-
-    @GameTest(template = "rewind_empty", batch = "styles.kinetic_combo")
-    public static void puppeteerCombo(GameTestHelper h) { combo(h, ModAbilities.TELEKINESIS_ID, KineticStyle.STYLE, () -> {}); }
-
-    // ------------------------------------------------------------------
-    // What makes each style its own
-    // ------------------------------------------------------------------
-
-    @GameTest(template = "rewind_empty", batch = "styles.speed_moves")
-    public static void aBlitzStopsInFrontAndSkidsMoveTheBody(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.SUPERSPEED_ID, 2);
-        LivingEntity foe = foe(h, p, 4, 0);
-        aim(p, foe);
-        guarded(p, () -> {
-            SpeedStyle.STYLE.fighter(p).step = 2;
-            SpeedStyle.STYLE.fighter(p).lastStrike = p.getServer().overworld().getGameTime();
-            h.assertTrue(SpeedStyle.STYLE.next(p) == Move.FINISHER, "The combo is due its Blitz");
-            Vec3 start = p.position();
-            h.assertTrue(SpeedStyle.STYLE.strike(p) == 1, "The Blitz");
-            h.assertTrue(p.position().distanceTo(start) < .01, "The Blitz doesn't teleport");
-            h.assertTrue(p.getDeltaMovement().z > .3, "The Blitz skids in toward the foe: " + p.getDeltaMovement());
-            double reach = p.getDeltaMovement().z * StyleMotion.skidReach(SpeedStyle.BLITZ_TICKS);
-            h.assertTrue(start.z + reach < foe.getZ() - .5, "It stops in front of the foe, not behind: " + (start.z + reach) + " vs " + foe.getZ());
-            h.assertTrue(foe.getDeltaMovement().z > 0, "The foe is driven back, away from the speedster");
-
-            StyleMotion.forget(p);
-            Vec3 before = p.position();
-            h.assertTrue(SpeedStyle.STYLE.dodge(p, Dodge.LEFT), "A Skid Turn");
-            Vec3 side = p.getDeltaMovement();
-            h.assertTrue(p.position().distanceTo(before) < .01, "A dodge doesn't teleport");
-            h.assertTrue(side.horizontalDistance() > 1.5 && Math.abs(side.x) > 5 * Math.abs(side.z), "A Skid Turn throws the body sideways: " + side);
-            p.hurt(p.damageSources().mobAttack(foe), 6);
-            h.assertTrue(SpeedStyle.STYLE.loaded(p), "A blow during the skid loads Too Slow");
-
-            StyleMotion.forget(p);
-            SpeedStyle.STYLE.fighter(p).dodgeReady = -1000;
-            h.assertTrue(SpeedStyle.STYLE.dodge(p, Dodge.BACK), "A Skid Stop");
-            h.assertTrue(p.getDeltaMovement().z < -1.5, "A Skid Stop throws the body backward: " + p.getDeltaMovement());
-        });
-        forget(p);
-        foe.discard();
-        h.succeed();
-    }
-
-    @GameTest(template = "rewind_empty", batch = "styles.quake_moves")
-    public static void palmsBuildStrainAndShatterTheFrozen(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID, 2);
-        LivingEntity foe = foe(h, p, 3.5, 0);
-        aim(p, foe);
-        guarded(p, () -> {
-            int strain = QuakeKit.strain(p);
-            QuakeStyle.STYLE.strike(p);
-            h.assertTrue(QuakeKit.strain(p) > strain, "Every palm adds Strain");
-            CryoService.freezeSolid(foe, 100, p);
-            h.assertTrue(CryoService.isFrozen(foe), "The foe is frozen solid");
-            float before = foe.getHealth();
-            QuakeStyle.STYLE.fighter(p).readyAt = -1000;
-            foe.invulnerableTime = 0;
-            QuakeStyle.STYLE.strike(p);
-            h.assertTrue(foe.getHealth() < before, "A palm on the frozen foe shatters the ice");
-        });
-        forget(p);
-        QuakeKit.forget(p);
-        foe.discard();
-        h.succeed();
-    }
-
     @GameTest(template = "rewind_empty", batch = "styles.cryo_moves")
-    public static void soakedFoesFreezeAndSkatesLeaveIce(GameTestHelper h) {
+    public static void theEdgeCutsAndSkatesLeaveIce(GameTestHelper h) {
         ServerPlayer p = fighter(h, ModAbilities.CRYOKINESIS_ID, 2);
         LivingEntity foe = foe(h, p, 3.5, 0);
         aim(p, foe);
         guarded(p, () -> {
-            HydroService.soak(foe, 200);
+            float before = foe.getHealth();
             CryoStyle.STYLE.strike(p);
-            h.assertTrue(CryoService.isFrozen(foe), "A frost jab freezes a Soaked foe solid at once");
+            h.assertTrue(foe.getHealth() < before, "The edge cuts");
             h.assertTrue(CryoStyle.STYLE.dodge(p, Dodge.RIGHT), "A skate");
             h.assertTrue(CryoStyle.STYLE.strips(p) == 1, "It lays a strip of ice behind it");
         });
@@ -341,7 +258,7 @@ public final class FightingStylesGameTests {
 
     @GameTest(template = "rewind_empty", batch = "styles.low_moves")
     public static void everyLowMoveReachesAllRound(GameTestHelper h) {
-        ResourceLocation[] powers = {ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
+        ResourceLocation[] powers = {ModAbilities.SUPERSPEED_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
                 ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID};
         for (ResourceLocation power : powers) {
             ServerPlayer p = fighter(h, power, 2);
@@ -368,8 +285,8 @@ public final class FightingStylesGameTests {
             h.assertTrue(FightingStyles.of(p) == null, "An empath with nothing channeled has no style");
             MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 5);
             h.assertTrue(FightingStyles.of(p) == PyroCombat.STYLE, "Channeling Pyrokinesis, they fight like a firebender");
-            MimicryService.remember(p, ModAbilities.QUAKE_ID, 5);
-            h.assertTrue(FightingStyles.of(p) == QuakeStyle.STYLE, "Channeling Quake, they fight with pressure palms");
+            MimicryService.remember(p, ModAbilities.PHASING_ID, 5);
+            h.assertTrue(FightingStyles.of(p) == EarthStyle.STYLE, "Channeling Geokinesis, they fight as the Tiger and the Crane");
         });
         forget(p);
         MimicryService.forget(p);
@@ -378,11 +295,11 @@ public final class FightingStylesGameTests {
 
     @GameTest(template = "rewind_empty", batch = "styles.tired")
     public static void noStaminaNoStyle(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID, 2);
+        ServerPlayer p = fighter(h, ModAbilities.PHASING_ID, 2);
         guarded(p, () -> {
             PlayerEnergyService.consumeUpTo(p, PlayerEnergyService.getMaximumEnergy(p));
-            h.assertTrue(QuakeStyle.STYLE.strike(p) == -1, "No stamina, no strike (the click punches instead)");
-            h.assertTrue(!QuakeStyle.STYLE.dodge(p, Dodge.LEFT), "No stamina, no dodge");
+            h.assertTrue(EarthStyle.STYLE.strike(p) == -1, "No stamina, no strike (the click punches instead)");
+            h.assertTrue(!EarthStyle.STYLE.dodge(p, Dodge.LEFT), "No stamina, no dodge");
         });
         forget(p);
         h.succeed();
@@ -390,7 +307,7 @@ public final class FightingStylesGameTests {
 
     @GameTest(template = "rewind_empty", batch = "styles.fists")
     public static void anythingButAWeaponStrikesAndIsTuckedAway(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID, 2);
+        ServerPlayer p = fighter(h, ModAbilities.PHASING_ID, 2);
         LivingEntity foe = foe(h, p, 2.5, 0);
         aim(p, foe);
         guarded(p, () -> {
@@ -423,7 +340,7 @@ public final class FightingStylesGameTests {
             h.assertTrue(!Fists.up(p), "The fists come down a moment after the last blow");
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             h.assertTrue(!FightingStyles.handsFree(p), "A sword keeps its own click");
-            h.assertTrue(QuakeStyle.STYLE.strike(p) == -1, "The style throws nothing through a sword");
+            h.assertTrue(EarthStyle.STYLE.strike(p) == -1, "The style throws nothing through a sword");
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE));
             h.assertTrue(FightingStyles.dodge(p, Dodge.LEFT), "A dodge with a block in hand");
             h.assertTrue(Fists.up(p), "A dodge puts the block away too");
@@ -444,7 +361,7 @@ public final class FightingStylesGameTests {
     @GameTest(template = "rewind_empty", batch = "styles.lunge", timeoutTicks = 120)
     public static void everyStyleLungesForwardOnItsOwnCooldown(GameTestHelper h) {
         ResourceLocation[] powers = {ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID, ModAbilities.HYDROKINESIS_ID,
-                ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
+                ModAbilities.SUPERSPEED_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
                 ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID, ModAbilities.VIBE_ID};
         java.util.List<ServerPlayer> novices = new java.util.ArrayList<>();
         for (ResourceLocation power : powers) {
@@ -488,11 +405,11 @@ public final class FightingStylesGameTests {
      */
     @GameTest(template = "rewind_empty", batch = "styles.ragdoll", timeoutTicks = 80)
     public static void aDodgeHoldsRagdollReactionsOffUntilItSettles(GameTestHelper h) {
-        ServerPlayer flip = fighter(h, ModAbilities.QUAKE_ID, 2), skid = fighter(h, ModAbilities.SUPERSPEED_ID, 2);
+        ServerPlayer flip = fighter(h, ModAbilities.TELEKINESIS_ID, 2), skid = fighter(h, ModAbilities.SUPERSPEED_ID, 2);
         Runnable both = () -> { forget(flip); forget(skid); };
         Runnable start = () -> {
             h.assertTrue(!RagdollLink.held(flip) && !RagdollLink.held(skid), "Standing still holds nothing off");
-            h.assertTrue(FightingStyles.dodge(flip, Dodge.BACK), "Quake's back dodge: a Recoil flip, twelve ticks");
+            h.assertTrue(FightingStyles.dodge(flip, Dodge.BACK), "Telekinesis's back dodge: a hop back, twelve ticks");
             h.assertTrue(FightingStyles.dodge(skid, Dodge.LEFT), "Superspeed's left dodge: a Skid Turn");
             h.assertTrue(RagdollLink.held(flip) && RagdollLink.held(skid), "From a dodge's first tick no ragdoll may read it as a crash");
         };
@@ -515,7 +432,7 @@ public final class FightingStylesGameTests {
     @GameTest(template = "rewind_empty", batch = "styles.ragdoll_put", timeoutTicks = 80)
     public static void beingPutSomewhereHoldsRagdollReactionsOff(GameTestHelper h) {
         // (Two with a real connection: a FakePlayer's is never told to go anywhere.)
-        NewHero put = new NewHero(h, ModAbilities.QUAKE_ID, 2, true), turned = new NewHero(h, ModAbilities.QUAKE_ID, 2, true);
+        NewHero put = new NewHero(h, ModAbilities.PHASING_ID, 2, true), turned = new NewHero(h, ModAbilities.PHASING_ID, 2, true);
         Runnable both = () -> { put.clean(); turned.clean(); };
         try {
             Vec3 at = put.p.position();

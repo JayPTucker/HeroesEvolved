@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.electro.Rungs;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
-import com.jayptucker.heroesevolved.quake.QuakeKit;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -82,7 +81,6 @@ public final class MimicGaugeGameTests {
     private static void done(ServerPlayer... players) {
         for (ServerPlayer p : players) {
             ElectroMoves.forget(p);
-            QuakeKit.forget(p);
             MimicryService.forget(p);
             p.setData(ModDataAttachments.MIMIC_MEMORY, MimicryService.Memory.empty());
             p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
@@ -108,35 +106,33 @@ public final class MimicGaugeGameTests {
                 ModAbilities.REGENERATION_ID);
         try {
             h.assertTrue(client(p, Resource.CHARGE) && client(p, Resource.HEAT), "Electrokinesis and Pyrokinesis carried: both rings show");
-            h.assertTrue(PowerResources.holds(p, Resource.CHARGE) && PyroService.heated(p),
+            h.assertTrue(PowerResources.holds(p, Resource.CHARGE) && PowerResources.holds(p, Resource.HEAT),
                     "...and the server keeps both (Pyrokinesis's state reaches the empath's HUD)");
             h.assertTrue(ModAbilities.REGENERATION_ID.equals(MimicryService.memory(p).current()), "The newest set is channelled");
             h.assertFalse(PowerResources.holds(p, Resource.REGROWTH) || client(p, Resource.REGROWTH),
                     "Regrowth is gathered only from an owner's own wounds: a copy shows no ring it could never fill");
-            h.assertFalse(client(p, Resource.MOMENTUM) || client(p, Resource.STRAIN), "Powers not carried show nothing");
+            h.assertFalse(client(p, Resource.MOMENTUM) || client(p, Resource.ROOT), "Powers not carried show nothing");
             h.succeed();
         } finally { done(p); }
     }
 
     @GameTest(template = "rewind_empty", batch = "mimicry.gauges", timeoutTicks = 120)
     public static void lettingACopyGoHidesItsRingAndTakesItsStore(GameTestHelper h) {
-        ServerPlayer p = mimic(h, 1, "swap-mimic", ModAbilities.ELECTROKINESIS_ID, ModAbilities.QUAKE_ID);
-        QuakeKit.strain(p, 30);
+        ServerPlayer p = mimic(h, 1, "swap-mimic", ModAbilities.ELECTROKINESIS_ID, ModAbilities.PHASING_ID);
         h.runAfterDelay(5, () -> {
-            h.assertTrue(QuakeKit.strain(p) > 0, "A borrowed quake's Strain is kept while Quake is carried, got " + QuakeKit.strain(p));
-            h.assertTrue(client(p, Resource.STRAIN), "...and shows");
+            h.assertTrue(client(p, Resource.ROOT), "A borrowed Geokinesis shows its ring while it is carried");
             // Let Electrokinesis go: the wheel's Shift + right-click on its place (kept sets follow the near place, if any).
             int slot = MimicryService.memory(p).slots().stream().map(MimicryService.Imprint::power).toList()
                     .indexOf(ModAbilities.ELECTROKINESIS_ID);
             h.assertTrue(MimicryService.forgetSlot(p, slot), "The empath lets Electrokinesis go");
             h.assertFalse(PowerResources.holds(p, Resource.CHARGE) || client(p, Resource.CHARGE), "Its ring hides at once");
-            h.assertTrue(client(p, Resource.STRAIN), "The set still carried keeps its ring");
+            h.assertTrue(client(p, Resource.ROOT), "The set still carried keeps its ring");
             h.assertTrue(rungs(p) < 0, "A copy let go takes its rungs with it");
-            slot = MimicryService.memory(p).slots().stream().map(MimicryService.Imprint::power).toList().indexOf(ModAbilities.QUAKE_ID);
-            h.assertTrue(MimicryService.forgetSlot(p, slot), "...then Quake");
+            slot = MimicryService.memory(p).slots().stream().map(MimicryService.Imprint::power).toList().indexOf(ModAbilities.PHASING_ID);
+            h.assertTrue(MimicryService.forgetSlot(p, slot), "...then Geokinesis");
             h.runAfterDelay(3, () -> {
                 try {
-                    h.assertTrue(QuakeKit.strain(p) == 0 && !client(p, Resource.STRAIN), "Quake let go: its Strain and ring go too");
+                    h.assertTrue(!client(p, Resource.ROOT), "Geokinesis let go: its ring goes too");
                     h.succeed();
                 } finally { done(p); }
             });
@@ -150,7 +146,7 @@ public final class MimicGaugeGameTests {
         try {
             h.assertTrue(PowerResources.holds(sparky, Resource.CHARGE) && !PowerResources.borrowed(sparky, Resource.CHARGE)
                     && client(sparky, Resource.CHARGE), "An electrokinetic holds the rungs as their own, and sees it");
-            h.assertFalse(client(sparky, Resource.HEAT) || client(sparky, Resource.STRAIN), "...and no other power's ring");
+            h.assertFalse(client(sparky, Resource.HEAT) || client(sparky, Resource.ROOT), "...and no other power's ring");
             Rungs.RUNGS.pool(sparky).amount = 2;
             double left = rungs(sparky);
             h.assertTrue(left >= 2 && left < 2.1, "They keep what they have, and it climbs back: " + left);

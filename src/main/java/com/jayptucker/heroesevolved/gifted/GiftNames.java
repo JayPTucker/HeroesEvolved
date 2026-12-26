@@ -18,7 +18,7 @@ public final class GiftNames {
     /** Each power's display name (the client's lang file has the same) and three epithets. */
     private static final Map<String, String> NAMES = Map.ofEntries(
             Map.entry("regeneration", "Regeneration"), Map.entry("flight", "Flight"),
-            Map.entry("time_manipulation", "Space-Time Manipulation"), Map.entry("quake", "Quake"),
+            Map.entry("time_manipulation", "Space-Time Manipulation"),
             Map.entry("electrokinesis", "Electrokinesis"), Map.entry("telekinesis", "Telekinesis"),
             Map.entry("radiation", "Induced Radioactivity"), Map.entry("cryokinesis", "Cryokinesis"),
             Map.entry("telepathy", "Telepathy"), Map.entry("sonic_resonance", "Sonic Resonance"),
@@ -41,7 +41,6 @@ public final class GiftNames {
             Map.entry("regeneration", new String[]{"the Unkillable", "Bloodmend", "the Undying"}),
             Map.entry("flight", new String[]{"Skystrider", "the Gale", "Windborne"}),
             Map.entry("time_manipulation", new String[]{"the Hourless", "Clockbreaker", "the Late"}),
-            Map.entry("quake", new String[]{"the Faultmaker", "Groundbreaker", "the Tremor"}),
             Map.entry("electrokinesis", new String[]{"Stormcaller", "the Arc", "Thunderhand", "the Tinker", "Wirewhisper", "the Machinist"}),
             Map.entry("telekinesis", new String[]{"the Unseen Hand", "Mindhand", "the Lifter"}),
             Map.entry("radiation", new String[]{"the Glowing", "Half-Life", "the Reactor"}),
@@ -51,7 +50,7 @@ public final class GiftNames {
             Map.entry("superspeed", new String[]{"the Blur", "Quickstep", "the Streak"}),
             Map.entry("pyrokinesis", new String[]{"the Ashen", "Emberhand", "the Kindler"}),
             Map.entry("invisibility", new String[]{"the Unseen", "Glasswalker", "the Veil"}),
-            Map.entry("phasing", new String[]{"the Mountain", "Stonehand", "the Unmoved"}),
+            Map.entry("phasing", new String[]{"the Mountain", "Stonehand", "the Unmoved", "the Faultmaker", "Groundbreaker"}),
             Map.entry("empathic_mimicry", new String[]{"the Mirror", "Echo", "the Borrower"}),
             Map.entry("matter_assembly", new String[]{"the Shaper", "Shardsmith", "the Maker"}),
             Map.entry("vibe", new String[]{"the Breacher", "Riftseer", "the Tuned"}),

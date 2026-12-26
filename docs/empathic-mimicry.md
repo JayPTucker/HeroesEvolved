@@ -137,11 +137,11 @@ your kept sets follow, then the empty places still to fill, then the Level that 
 - **On the HUD**, a small tile after your ability keys shows the memory wheel's key, the emblem of the power you are
   channeling and a dot for each power you carry.
 - **Borrowed resources show too.** Every power you carry that keeps a resource shows its ring under your keys, as
-  it does for its owner: Electrokinesis's Charge, Pyrokinesis's Heat, Induced Radioactivity's Core, Sonic Resonance's
-  Resonance, Quake's Strain, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter, Flight's Momentum
+  it does for its owner: Electrokinesis's Charge, Pyrokinesis's held breaths, Induced Radioactivity's Core, Sonic Resonance's
+  Resonance, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter, Flight's Momentum
   and Superspeed's Momentum.
   What your Echoes build stays with you while you carry the power, fades as it would for its owner (Critical Mass
-  bleeds away, a borrowed quake's Strain eases), and goes when you let the power go, ring and all. Regeneration's
+  bleeds away), and goes when you let the power go, ring and all. Regeneration's
   Regrowth and an amplifier's Charge belong to their owners alone, and so does a speedster's Overrun.
 
 ## Gifted villagers
@@ -205,7 +205,7 @@ power is involved where it lands. Each has its own gesture, in third and first p
 
 | Skill | What it does | What you see |
 | --- | --- | --- |
-| **Borrowed Strike** (active) | Strikes an enemy you aim at, up to 40 blocks away, for 6 + level, with a **touch of the power you are channelling**: fire burns (3 s), cold slows (2 s), lightning jumps to one more foe within 4 blocks for half, radiation sickens, and a far hand, Quake or Flight shoves it away. Other powers (or none) add nothing. | Your rear hand goes to your heart and the lead hand is thrown open at the foe like the crack of a whip. A gold thread whips out of the palm with a wave rolling along it and pulls straight as it lands; the foe blooms in the channelled power's colour (your gold with none), a ring on the plane of the blow, chips thrown back. |
+| **Borrowed Strike** (active) | Strikes an enemy you aim at, up to 40 blocks away, for 6 + level, with a **touch of the power you are channelling**: fire burns (3 s), cold slows (2 s), lightning jumps to one more foe within 4 blocks for half, radiation sickens, and a far hand, Geokinesis or Flight shoves it away. Other powers (or none) add nothing. | Your rear hand goes to your heart and the lead hand is thrown open at the foe like the crack of a whip. A gold thread whips out of the palm with a wave rolling along it and pulls straight as it lands; the foe blooms in the channelled power's colour (your gold with none), a ring on the plane of the blow, chips thrown back. |
 | **Empathic Surge** (active) | You and every friend within 8 blocks (allied players and your pets) get Strength for eight seconds. | Both arms flung wide. Two heartbeats, lub and dub, ring out from your chest and across the ground; a gold thread snaps tight to each friend, a bead of light runs down it on each beat, and their chest blooms when it arrives. |
 | **Calm** (active) | Every harmful effect on you and on friends within 6 blocks is lifted. What helps is left. | A hand flat on your heart, the other palm pressed slowly down. A soft gold ring settles outward across the ground; each lifted effect rises off its body as motes in its own colour that arc into your heart, turning gold as they near. |
 | **Sense Powers** (technique) | Everyone with a power within 48 blocks (players, gifted villagers, Sylar) glows for you for eight seconds. | A hand on your heart, listening. Two heartbeats race out along the ground; as the ring passes each person it found, a ring in their power's colour flares round their chest and a thin thread of light rises off them. Only you see whom you found. |
@@ -217,7 +217,7 @@ power is involved where it lands. Each has its own gesture, in third and first p
 Under Resonance, after Kindred Echo. Let every power you remember speak at once. A **ring of
 voices** circles you, one in each remembered power's colour (at least three: the echoes that come easiest fill any gaps),
 for six seconds. **Every second the next voice leaps** at the nearest foe within 16 blocks for **2 + tier/2**, with a touch
-of its own power: fire burns, cold slows, lightning jumps to a second foe, radiation sickens, a far hand (or Quake, or
+of its own power: fire burns, cold slows, lightning jumps to a second foe, radiation sickens, a far hand (or Geokinesis, or
 Flight) shoves. When it ends, or when you **press again**, they **all speak together**, one bolt each for **2 + tier/4**.
 
 ## Older saves
