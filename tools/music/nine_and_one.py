@@ -29,12 +29,12 @@ import how_it_ends as before  # noqa: E402
 
 RATE = P.RATE
 human = before.human
-LOWERS, WAIT, KNOCKS, WHERE, NOBODY, STILL, OH, REACHES, HAS, GOES, TENTH, TEN, DAD, EMPTY, NOT_NINE, LEAVES, THOUGH, PINNED, BLACK, FILM_ENDS = 3.95, 8.25, [28.7, 29.1], 41.5, 44.2, 47.6, 48.5, 49.5, 50.3, 51.6, 53.7, 59.0, 61.6, 63.9, 65.7, 67.1, 67.8, 70.25, 74.15, 75.45
+LOWERS, WAIT, KNOCKS, WHERE, NOBODY, STILL, OH, REACHES, HAS, GOES, TENTH, TEN, DAD, EMPTY, NOT_NINE, LEAVES, THOUGH, PINNED, BLACK, FILM_ENDS = 3.9, 8.2, [28.6, 29.0], 41.35, 44.05, 47.45, 48.35, 49.35, 50.15, 51.45, 53.55, 58.9, 61.5, 63.8, 65.6, 67.0, 67.7, 70.15, 74.05, 75.35
 # When each page comes in before the lens, when it goes aside, and when it is ticked.
-UP = [7.85, 14.9, 19.55, 21.85, 23.7, 27.75, 31.05, 34.95, 37.25, 53.7, 61.6]
-OFF = [9.65, 16.1, 20.45, 22.55, 24.4, 29.45, 31.85, 35.7, 38.65, 58.1, 63.9]
-TICKS = [13.8, 18.3, 21.15, 23.1, 26.65, 30.3, 33.85, 36.45, 59.6]
-EIGHTH, FROM = .25, .13
+UP = [7.8, 14.85, 19.5, 21.8, 23.65, 27.65, 30.95, 34.85, 37.15, 53.55, 61.5]
+OFF = [9.6, 16.05, 20.4, 22.5, 24.35, 29.35, 31.75, 35.6, 38.55, 58.0, 63.8]
+TICKS = [13.75, 18.25, 21.1, 23.05, 26.55, 30.2, 33.75, 36.35, 59.5]
+EIGHTH, FROM = .25, .07
 LENGTH = 82.0
 FRAMES = int(LENGTH * RATE)
 
@@ -90,8 +90,8 @@ def round_to(page):
 
 ROUNDS = [q for page in range(10) for q in round_to(page)] + [q for q in round_to(10) if not q[3]]
 # As she goes home with hers; what somebody tries, with the pencil in the air; and the note that wasn't there.
-SHE = [(HAS + .05, "D5", .95, .02), (51.3, "B4", .5, -.02), (51.8, "G4", .5, -.02), (52.3, "A4", 1.3, 0)]
-TRIES = [(66.75, "E4", .45, -.08), (67.2, "F#4", .5, -.08), (67.7, "G4", 1.6, -.06)]
+SHE = [(HAS + .05, "D5", .95, .02), (51.15, "B4", .5, -.02), (51.65, "G4", .5, -.02), (52.15, "A4", 1.3, 0)]
+TRIES = [(66.65, "E4", .45, -.08), (67.1, "F#4", .5, -.08), (67.6, "G4", 1.6, -.06)]
 LAST = [(PINNED + .05, "D4", 3.5, .04)]
 # The strings: a note to a face, all through the film.
 SUNG = [(at(a), P.midi(HERS[i][0]), (at(b) if b else NOBODY + 3) - at(a)) for i, (a, b) in enumerate(zip(FACES[:9], FACES[1:9] + [None]))]

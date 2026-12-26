@@ -26,11 +26,11 @@ public final class LighthouseScore {
     public static final class Counted {
         private Counted() {}
         /** When each page goes aside, and there is somebody behind it: the nine, the tenth, and nobody. Each of them has a note of Lily's tune. */
-        static final double[] OFF = {9.65, 16.1, 20.45, 22.55, 24.4, 29.45, 31.85, 35.7, 38.65, 58.1, 63.9};
-        static final double[] TICKS = {13.8, 18.3, 21.15, 23.1, 26.65, 30.3, 33.85, 36.45, 59.6};
+        static final double[] OFF = {9.6, 16.05, 20.4, 22.5, 24.35, 29.35, 31.75, 35.6, 38.55, 58.0, 63.8};
+        static final double[] TICKS = {13.75, 18.25, 21.1, 23.05, 26.55, 30.2, 33.75, 36.35, 59.5};
         /** The first page goes down; "Where is she?"; nobody answers; she goes home with hers; the tenth page, and the last; "He's missing, though"; he is back up on the wall; it is dark. */
-        public static final double LOWERS = 3.95, WHERE = 41.5, NOBODY = 44.2, STILL = 47.6, GOES = 51.6, TENTH = 53.7, LAST = 61.6, THOUGH = 67.8, PINNED = 70.25, BLACK = 74.15;
-        public static final double FILM_ENDS = 75.45, END = 82;
+        public static final double LOWERS = 3.9, WHERE = 41.35, NOBODY = 44.05, STILL = 47.45, GOES = 51.45, TENTH = 53.55, LAST = 61.5, THOUGH = 67.7, PINNED = 70.15, BLACK = 74.05;
+        public static final double FILM_ENDS = 75.35, END = 82;
         public static final FilmMarks MARKS = new FilmMarks(new double[0], new double[] {OFF[0], OFF[4], OFF[8], OFF[9], PINNED});
     }
 }
