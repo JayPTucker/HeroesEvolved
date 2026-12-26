@@ -333,6 +333,9 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 - **`Radiance` only draws in the soft pass.** Asked for inside `if (c.glow())` it draws nothing and says nothing. `Radiance.lamp` is what lights the road and whoever stands on it; a glow only
   lights the air.
 - **A drawn door is lit from in front of it.** Lit as a block, its edge beside the wall takes the light from inside the wall: a black stripe down the picture (`BlockRenderer.renderSingleBlock` with one light).
+- **No two towns are the same, and a beat that waits for a place must not wait for a perfect one.** `NightTown.of` once wanted level pavement in front of Peter's door and a house
+  farther down across the street. Where the street climbs there is half a block of step there, so there was no town, no night, and nothing said why: the story stood still
+  (four real games found it; the test town is flat). Now Peter's door is always one of them and the first door is the best there is. A new beat that asks a place of the town needs the same fallback.
 - **Time stands still for whoever plays it, not only on their screens:** `NightCall.hold` sets every world's clock back to three once a second, and whoever sleeps that night is woken at three (`SleepFinishedTimeEvent`).
 
 ## Chapter Two: the lighthouse

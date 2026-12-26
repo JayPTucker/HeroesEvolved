@@ -20,6 +20,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -158,6 +160,29 @@ public final class NightCallGameTests {
                     return true;
                 });
         s.play(h, steps);
+    }
+
+    /** No two towns are the same: where the street climbs there is a step before Peter's door, and his can be the last house on it. There is a night in those too (played with four, there was none). */
+    @GameTest(template = "rewind_empty", batch = "reborn.night.streets", timeoutTicks = 4000)
+    public static void everyStreetHasANight(GameTestHelper h) {
+        BeamGameTests.Told s = begin(h);
+        s.server.overworld().setDayTime(30 * Days.DAY + 9_000);
+        s.play(h, List.of(() -> OldPeter.actor() != null && NightTown.of(s.world) != null, () -> {
+            java.util.Map<BlockPos, BlockState> was = new java.util.LinkedHashMap<>();
+            java.util.function.BiConsumer<BlockPos, BlockState> puts = (at, is) -> { was.putIfAbsent(at, s.world.getBlockState(at)); s.world.setBlock(at, is, 2 | 16); };
+            MainStreet street = MainStreet.of(s.world);
+            MainStreet.Door his = street.doors(s.world).stream().filter(d -> d.is().equals(Tour.Stop.SHOP.building)).findFirst().orElseThrow();
+            try {
+                for (Block step : List.of(Blocks.SMOOTH_STONE_SLAB, Blocks.SMOOTH_STONE)) {
+                    for (int far = 2; far <= 4; far++) puts.accept(his.at().relative(his.out(), far), step.defaultBlockState());
+                    h.assertTrue(NightTown.of(s.world) != null, "A step up to the street, of " + step + ": there is room for him all the same");
+                }
+                for (MainStreet.Door d : street.doors(s.world)) if (d.right() * his.right() < 0 && d.down() > his.down()) puts.accept(d.at(), Blocks.AIR.defaultBlockState());
+                NightTown last = NightTown.of(s.world);
+                h.assertTrue(last != null && last.doors.getFirst().right() * his.right() < 0, "Nobody across the street lives farther on than Peter: he begins across the street all the same");
+            } finally { List.copyOf(was.entrySet()).reversed().forEach(e -> s.world.setBlock(e.getKey(), e.getValue(), 2 | 16)); }
+            return true;
+        }));
     }
 
     /** The console's way through it, and out of the middle of it: then it hasn't happened, and he comes again. */
