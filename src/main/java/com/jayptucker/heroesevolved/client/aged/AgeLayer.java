@@ -51,7 +51,10 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float limbSwing, float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
         if (BurntBodies.busy()) { BurntBodies.body(e, getParentModel(), getTextureLocation(e), pose, buffers, light); return; }
-        if (e instanceof AbstractClientPlayer) SearedArmor.soot(e, getParentModel(), getTextureLocation(e), pose, buffers, light);
+        if (e instanceof AbstractClientPlayer) {
+            ScorchedSkin.draw(e, getParentModel(), getTextureLocation(e), pose, buffers, light);
+            SearedArmor.soot(e, getParentModel(), getTextureLocation(e), pose, buffers, light);
+        }
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() && !(e instanceof AbstractClientPlayer && ClientReserves.get(e.getId(), "entropy") != null)) return;
         if (e.isInvisible() && !AshBodies.busy()) return;
         if (!AshBodies.busy() && e instanceof AbstractClientPlayer player && getParentModel() instanceof net.minecraft.client.model.HumanoidModel<?> body && ScrapBlade.shows(player)) {

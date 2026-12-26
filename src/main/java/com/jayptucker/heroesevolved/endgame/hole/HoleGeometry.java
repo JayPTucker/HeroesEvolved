@@ -37,10 +37,10 @@ public final class HoleGeometry {
     /** How far from the island's middle it may hang (inside the arena's ring). */
     public static final double FARTHEST = 96;
 
-    /** How far it has opened {@code age} ticks after it began to tear, 0 to 1 with a little overshoot as it settles. */
+    /** How far it has opened {@code age} ticks after it began to tear, 0 to 1: there at once, small and whole, and then wider, with a little overshoot as it settles. */
     public static float opened(float age) {
-        float k = Mth.clamp(age / OPEN_TICKS, 0, 1);
-        return k < .75F ? (k / .75F) * (k / .75F) * 1.06F : Mth.lerp((k - .75F) / .25F, 1.06F, 1);
+        float k = Mth.clamp(age / OPEN_TICKS, 0, 1), first = 1 - Mth.clamp(age / 8, 0, 1);
+        return k < .4F ? Math.max(.17F * (1 - first * first * first), (k / .75F) * (k / .75F) * 1.06F) : k < .75F ? (k / .75F) * (k / .75F) * 1.06F : Mth.lerp((k - .75F) / .25F, 1.06F, 1);
     }
 
     /** Where it hangs when Sylar dies at {@code died}: over where he fell, never too low, too high or off the island. */
@@ -76,8 +76,8 @@ public final class HoleGeometry {
     // ------------------------------------------------------------------
 
     /**
-     * Ticks after it begins to tear that it begins to eat the End: as it takes Sylar (EndGeometry.SWALLOWED is about this
-     * long after the hole opens).
+     * Ticks after it begins to tear that it begins to eat the End: about as it turns on everyone (it had Sylar as it opened,
+     * EndGeometry.SWALLOWED).
      */
     public static final int EAT_FROM = 60;
     /**
@@ -121,8 +121,8 @@ public final class HoleGeometry {
     // ------------------------------------------------------------------
 
     /**
-     * Ticks after it opens that everyone in his death's scene turns from it and fights its pull (it has just taken him,
-     * EndGeometry.SWALLOWED); from {@link #SWEEP_FROM} it sweeps them off their feet one after another, at most
+     * Ticks after it opens that everyone in his death's scene turns from it and fights its pull (it had him as it
+     * opened, EndGeometry.SWALLOWED); from {@link #SWEEP_FROM} it sweeps them off their feet one after another, at most
      * {@link #SWEEP_GAP} apart and all within {@link #SWEEP_SPREAD}, each into its heart in {@link #SWEEP_TICKS}. It begins
      * to eat the End as the first goes.
      */

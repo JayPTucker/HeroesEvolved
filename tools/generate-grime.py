@@ -3,12 +3,13 @@ Dirt and blood worn by a body on the player's 64 by 64 skin layout (render/LastD
 the Last Day's wave has gone over them, and on whoever falls into the new world for a day after they land.
 
     py -3 tools/generate-grime.py              writes textures/entity/grime_*.png
-    py -3 tools/generate-grime.py --look DIR   and lays each on two skins, front and back, to look at
+    py -3 tools/generate-grime.py --look DIR   and lays each on two skins, front and back, to look at (--worn: with that one more)
 
 Two dirts, each in two patterns (grime_<dirt>_0 and _1) and painted by where a pixel sits on the body and not by where it sits on the sheet, so a patch goes on round
 a corner and from the shirt to the sleeve: "concrete" (the city's pale dust) and "earth" (the crater's soil, with soot).
 It lies on what faces up, cakes the feet, marks the knees, elbows and hands, and is thick down the back, which they lay
-on; the eyes stay clear. Four sets of cuts, drawn by hand below, so people standing together are rarely marked alike. The
+on; the eyes stay clear. Four sets of cuts, drawn by hand below, so people standing together are rarely marked alike, and one
+more laid over them (grime_cuts_worn) on whoever has been through the end of the world 2,473 times. The
 skin's outer layer (hat, jacket, sleeves, trouser legs) gets the same marks as the body under it.
 """
 import math, pathlib, sys
@@ -123,8 +124,9 @@ def dirt(seed, pale, mid, dark, soot, scorched):
     return sheet
 
 
-# Blood: # an open cut, o blood round it, | a run down from it, : soaked in, or where a run ends, / a scratch.
-INK = {"#": (74, 5, 9, 245), "o": (140, 16, 19, 205), "|": (118, 11, 15, 190), ":": (104, 14, 16, 104), "/": (140, 32, 28, 165)}
+# Blood: # an open cut, o blood round it, | a run down from it, : soaked in, or where a run ends, / a scratch, B wet and thick.
+INK = {"#": (74, 5, 9, 245), "o": (140, 16, 19, 205), "|": (118, 11, 15, 190), ":": (104, 14, 16, 104), "/": (140, 32, 28, 165),
+       "B": (132, 4, 9, 240)}
 CUTS = [
     {   # Over the eye, and down the side of the face; the ribs; the forearm; a knee.
         "head front": ["", "     :o", "     :#", "", "       |", "       |", "       :"],
@@ -163,6 +165,22 @@ CUTS = [
         "left_leg left": ["", "", "", "", "", "", "", "  /", " /", " :", ""],
     },
 ]
+# (Thick enough to be red still in a fire's light: out of the hair, past the eye and off the chin; the nose and a split lip; the ear;
+# both hands; the ribs; a knee.)
+WORN = {
+    "head top": ["", "", "", "", "", "", "    :o", "    B#"],
+    "head front": ["    BB", "    #B", "    B", "    B:", "    B", "o   B", ": :B|", "   oB"],
+    "head left": ["", "", ":", "o", "B:", "B", "|", ":"],
+    "head right": ["", "", "    :", "    o", "    B", "    :"],
+    "body front": ["", " :", " Bo", " B", " |", "", "    o:", "   :B#", "    BB", "     B", "     |", "     :"],
+    "body back": ["", "", " :o", "  B#", "   |", "   :"],
+    "right_arm front": ["", "", "", "", "", "", "", "", " :", "o B", "BoB:", "oB#o"],
+    "right_arm right": ["", "", "", "", "", "", "", "", "", "  o", " :B", "oB"],
+    "left_arm front": ["", "", "", "", " :o", "  #o", "  B", "  |", "  :", " o", ":B o", "B#oB"],
+    "left_arm left": ["", "", "", "", "", ":", "", "", "", "", "o:", "Bo"],
+    "left_leg front": ["", "", "", "", " :o", " B#:", "  B", "  B", "  |", "  :"],
+    "right_leg front": ["", "", "", " o:", " B", " |", " :"],
+}
 
 
 def cuts(marks):
@@ -203,7 +221,7 @@ def look(where, sheets, skins):
     big, across = 9, 12
     page = Image.new("RGB", (across * 18 * big, math.ceil(len(views) / across) * 34 * big), (128, 158, 178))
     for n, (s, d, c, f) in enumerate(views):
-        shot = figure(s, [sheets[f"grime_{d}_{c % 2}"], sheets[f"grime_cuts_{c}"]], f).resize((18 * big, 34 * big), 0)
+        shot = figure(s, [sheets[f"grime_{d}_{c % 2}"], sheets[f"grime_cuts_{c}"]] + ([sheets["grime_cuts_worn"]] if "--worn" in sys.argv else []), f).resize((18 * big, 34 * big), 0)
         page.paste(shot, (n % across * 18 * big, n // across * 34 * big), shot)
     page.save(where)
 
@@ -213,6 +231,7 @@ if __name__ == "__main__":
         **{f"grime_concrete_{n}": dirt(seed, (186, 180, 168), (140, 134, 124), (92, 86, 78), (48, 44, 42), .35) for n, seed in enumerate((41, 67))},
         **{f"grime_earth_{n}": dirt(seed, (164, 146, 118), (112, 90, 66), (66, 50, 36), (32, 28, 27), .8) for n, seed in enumerate((17, 29))},
         **{f"grime_cuts_{n}": cuts(c) for n, c in enumerate(CUTS)},
+        "grime_cuts_worn": cuts(WORN),
     }
     for name, sheet in sheets.items():
         sheet.save(OUT / f"{name}.png")

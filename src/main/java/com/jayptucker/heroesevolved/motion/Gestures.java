@@ -38,7 +38,8 @@ public final class Gestures {
             ArmPose.TIME_GRIP, ArmPose.TIME_HANG, ArmPose.TIME_FAINT, ArmPose.TIME_REACH, ArmPose.TIME_FEED, ArmPose.TIME_RIDE, ArmPose.TIME_FACE_OFF,
             ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT, ArmPose.END_RUSH, ArmPose.END_TEND, ArmPose.END_STEADY, ArmPose.END_STAND_BY,
             ArmPose.END_LIMP, ArmPose.END_CLING, ArmPose.END_DIG_IN, ArmPose.END_SPENT, ArmPose.END_HUNG,
-            ArmPose.END_ONSET, ArmPose.END_HURLED, ArmPose.END_BRACED, ArmPose.END_WITNESS, ArmPose.END_STAYS, ArmPose.END_BACKSTAB,
+            ArmPose.END_ONSET, ArmPose.END_HURLED, ArmPose.END_BRACED, ArmPose.END_WITNESS, ArmPose.END_STAYS, ArmPose.END_BACKSTAB, ArmPose.END_PARTING,
+            ArmPose.END_TELLS, ArmPose.END_HEARS, ArmPose.END_SITS, ArmPose.END_MARKS, ArmPose.END_RAGES, ArmPose.END_LAST,
             ArmPose.AURORA_REEL, ArmPose.AURORA_AIM, ArmPose.AURORA_HOVER, ArmPose.AURORA_FIELD,
             ArmPose.AURORA_DOME, ArmPose.AURORA_GATHER, ArmPose.AURORA_SPIN, ArmPose.AURORA_GUARD,
             ArmPose.AURORA_SWING, ArmPose.AURORA_SLIDE, ArmPose.AURORA_AWAKEN, ArmPose.SUN_AIM,
@@ -151,7 +152,8 @@ public final class Gestures {
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
             case END_SPENT, END_SPENT_UP, END_HUNG -> com.jayptucker.heroesevolved.endgame.SpentMotion.body(pose, age);
-            case END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB -> com.jayptucker.heroesevolved.endgame.UndoneMotion.body(pose, age);
+            case END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB, END_PARTING -> com.jayptucker.heroesevolved.endgame.UndoneMotion.body(pose, age);
+            case END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST -> com.jayptucker.heroesevolved.endgame.TriesMotion.body(pose, age);
             case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_RISE, END_RUSH, END_TEND, END_STEADY, END_STAND_BY,
                     END_LIMP, END_CLING, END_DIG_IN, END_HALT, END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
             case KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW,

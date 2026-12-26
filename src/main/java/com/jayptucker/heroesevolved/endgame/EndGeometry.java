@@ -67,17 +67,24 @@ public final class EndGeometry {
     /** The reveal line said {@code age} ticks into the change, or -1. */
     public static int reveal(int age){for(int i=0;i<REVEAL_AT.length;i++)if(REVEAL_AT[i]==age)return i;return -1;}
     /**
-     * His death after his last words (docs/the-living-seal.md, "His death"): his last line at {@link #HOLE_LINE}, still
-     * in Peter's grip if he came; the wave that breaks it at {@link #WAVE}, a breath after the line's last word; his way
-     * up into the sky ({@link GripGeometry}); the hole tearing open over him at {@link #HOLE_OPEN}, and the hole taking
-     * him at {@link #SWALLOWED}; the win is paid as he goes ({@link #PAID}), and everyone in the End is pulled in after him.
+     * His death after his last words (docs/the-living-seal.md, "His death"), and none of it is his doing (the user, December 25,
+     * 2026: "when sylar blasts them back, it's out of his control. More cracks come from his body"): still in Peter's grip if he came,
+     * it gets away from him at {@link #WAVE}; he isn't healing, and says so at {@link #PANICS}; he has one more thing to tell Peter at
+     * {@link #HAUNTS}; it takes him up into the sky ({@link GripGeometry}), and more of it goes with every one of {@link #WAVES};
+     * from {@link #IMPLODES} all of it turns round, he goes into the middle of himself, and by {@link #HOLE_OPEN} that is the black hole,
+     * which has him at once ({@link #SWALLOWED}). The win is paid at {@link #PAID}, and everyone in the End is pulled in after him.
      */
-    public static final int STRIKE_LAND=12, HOLE_LINE=26, WAVE=84, HOLE_OPEN=158, SWALLOWED=220, PAID=224, END_TICKS=250;
+    public static final int STRIKE_LAND=12, WAVE=56, PANICS=100, HAUNTS=184, IMPLODES=324, HOLE_OPEN=340, SWALLOWED=342, PAID=406, END_TICKS=250;
+    /** Every wave that goes out of him; and every time he splits further, the light standing wider in him after each. */
+    public static final int[] WAVES={WAVE,258,282,304}, SPLITS={22,WAVE,96,146,236,258,282,304};
+    /** How many of {@link #SPLITS} there have been {@code a} ticks on the victory's clock; and how long since the last of them (or below 0 before any). */
+    public static int splits(float a){int n=0;for(int at:SPLITS)if(a>=at)n++;return n;}
+    public static float sinceSplit(float a){int n=splits(a);return n==0?-1:a-SPLITS[n-1];}
     /**
      * His last words, before the dying strike (docs/the-living-seal.md, "His death and the black hole"): the victory's
      * clock starts this many ticks below zero, he kneels with light leaking through him, and his four lines come at these
      * ticks of it, each when the one before has had its time in the box (see {@link #CHANGE_TICKS}); the strike comes at
-     * zero, and {@link #HOLE_LINE} after it the box is free for his last line.
+     * zero, and by {@link #PANICS} the box is free again.
      */
     public static final int WORDS_TICKS=480;
     public static final int[] WORD_AT={10,127,274,397};

@@ -116,12 +116,12 @@ public final class UndoneActors {
             // That voice, at his ear.
             .to(CALLS - RETURN + 7, shape().arms(-.95F, -.36F, .2F, -.8F, .44F, -.2F).legs(-.24F, .12F, .3F, -.12F).knees(.34F, .38F)
                     .body(BodyPose.torso(4, 12, 0)).head(4, 44), Ease.SMOOTH)
-            .to(GOES - RETURN, shape().arms(-.95F, -.4F, .18F, -.82F, .46F, -.18F).legs(-.24F, .12F, .3F, -.12F).knees(.36F, .4F)
+            .to(PULLS - RETURN, shape().arms(-.95F, -.4F, .18F, -.82F, .46F, -.18F).legs(-.24F, .12F, .3F, -.12F).knees(.36F, .4F)
                     .body(BodyPose.torso(8, 10, 0)).head(8, 36).drop(.05F), Ease.SMOOTH)
             // It goes out of him, and there is nothing holding him up.
-            .to(GOES - RETURN + 13, shape().arms(-1.0F, -.66F, .06F, -.2F, .1F, -.4F).legs(-.55F, .1F, .46F, -.1F).knees(.6F, .5F)
+            .to(PULLS - RETURN + 12, shape().arms(-1.0F, -.66F, .06F, -.2F, .1F, -.4F).legs(-.55F, .1F, .46F, -.1F).knees(.6F, .5F)
                     .body(BodyPose.torso(32, -7, 3).hips(0, -1.6)).head(18, 0).drop(.09F), Ease.SMOOTH)
-            .to(NEVER - RETURN + 4, shape().arms(-1.05F, -.72F, .04F, -.1F, .1F, -.32F).legs(-.42F, .1F, .4F, -.1F).knees(.42F, .36F)
+            .to(CLEAR - RETURN + 17, shape().arms(-1.05F, -.72F, .04F, -.1F, .1F, -.32F).legs(-.42F, .1F, .4F, -.1F).knees(.42F, .36F)
                     .body(BodyPose.torso(20, -8, 2).hips(0, -1)).head(-6, 0).drop(.06F), Ease.SMOOTH)
             .to(LEAD - RETURN + LastCutGeometry.BLINK_IN - 2, shape().arms(-1.0F, -.66F, .06F, -.12F, .1F, -.34F).legs(-.36F, .1F, .36F, -.1F).knees(.34F, .3F)
                     .body(BodyPose.torso(15, -6, 2).hips(0, -.6)).head(-4, 0).drop(.05F), Ease.SMOOTH)
@@ -141,7 +141,7 @@ public final class UndoneActors {
         if (again) {
             out.add(HEAD, (float) Beats.wave(u, 4.3F, .02)).add(BODY, rad(Beats.wave(u, 26, 1.8)));
             // Every breath catches on it.
-            float has = Beats.between(u, STABS + 4, STABS + 10) * (1 - Beats.between(u, GOES, GOES + 8));
+            float has = Beats.between(u, STABS + 4, STABS + 10) * (1 - Beats.between(u, PULLS, PULLS + 8));
             return out.add(BODY, rad(Beats.wave(u, 3.1F, 1.2 * has))).v;
         }
         if (s < GRAB) {

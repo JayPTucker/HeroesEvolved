@@ -23,6 +23,10 @@ blade broke just off the guard and its pieces went into whoever held it, so only
 jagged stub of blade above the collar, painted the same way, its broken end raw steel. (The item keeps the id
 hiro_sword_shards.)
 
+Snapped (December 2026, endgame/TriesGeometry): how the sword ended up one of the other times they tried, broken off a third of
+the way up the blade. No item: a model on the whole sword's own texture, which hiro_sword_shards shows with custom model data 1, and only
+on the bodies that film makes (client/hole/TriesFilm).
+
 The sheath (December 2026, from the user's second photo: black lacquer, two riveted leather collars, a wide strap with
 punched holes and a silver roller buckle) is worn on the back by whoever carries the sword (client/SwordBackLayer). It is
 built in the sword's own space along the same bowing centreline, its mouth just under the guard, so the sword drawn with the
@@ -30,7 +34,7 @@ same matrix is in it, and sliding the sword along +Y takes it out. It is not an 
 is a flat texture the layer lays over the chest and shoulder.
 
 Run: py -3 tools/generate-hiro-sword.py
-Writes textures/item/hiro_sword.png and models/item/hiro_sword.json, the hilt's hiro_sword_shards.png and .json, and the
+Writes textures/item/hiro_sword.png and models/item/hiro_sword.json, the hilt's hiro_sword_shards.png and .json, hiro_sword_snapped.json, and the
 sheath's hiro_sword_sheath.png and .json with textures/entity/hiro_sword_strap.png.
 Deterministic: regenerating changes nothing.
 """
@@ -47,6 +51,7 @@ TEX = ASSETS / "textures/item/hiro_sword.png"
 MODEL = ASSETS / "models/item/hiro_sword.json"
 SHARDS_TEX = ASSETS / "textures/item/hiro_sword_shards.png"
 SHARDS_MODEL = ASSETS / "models/item/hiro_sword_shards.json"
+SNAPPED_MODEL = ASSETS / "models/item/hiro_sword_snapped.json"
 SHEATH_TEX = ASSETS / "textures/item/hiro_sword_sheath.png"
 SHEATH_MODEL = ASSETS / "models/item/hiro_sword_sheath.json"
 STRAP_TEX = ASSETS / "textures/entity/hiro_sword_strap.png"
@@ -478,6 +483,29 @@ def shard_parts():
     return boxes
 
 
+SNAPS_AT = 7                         # the last blade segment there is any of
+
+
+def snapped_parts(boxes):
+    """The whole sword ({@code boxes}, packed and so with its texture's places) broken off in the middle of a segment: the flat a
+    long splinter over the edge, and the bright steel of the break the spine's own."""
+    out, was = [], {b.name: b for b in boxes}
+    for b in boxes:
+        if b.name.startswith("tip ") or b.name.startswith("blade ") and b.name != "blade collar" and int(b.name.split()[1].strip(",")) > SNAPS_AT:
+            continue
+        if b.name.startswith("blade %d," % SNAPS_AT):
+            left = .95 if b.name.endswith("flat") else .25
+            lo, hi, uv = b.lo, (b.hi[0], b.lo[1] + left * (b.hi[1] - b.lo[1]), b.hi[2]), {}
+            for face, (u0, v0, u1, v1) in b.uv.items():
+                uv[face] = (u0, v1 - left * (v1 - v0), u1, v1)
+            u0, v0, u1, v1 = was["blade %d, flat" % SNAPS_AT].uv["north"]
+            uv["up"] = (u0, v0, u1, v0 + .25 * (v1 - v0))
+            b = Box(b.name, lo, hi, dict(b.faces, up=broken), shade=False, seg=b.seg)
+            b.uv = uv
+        out.append(b)
+    return out
+
+
 # ---------------------------------------------------------------- the sheath
 SHEATH_Y0, SHEATH_Y1 = 7.62, 26.7       # its mouth, against the guard, and its foot, a finger past the point
 SHEATH_SEGMENTS = 14
@@ -726,13 +754,18 @@ def main():
     MODEL.write_text(json.dumps(model(boxes), indent=2) + "\n", encoding="utf-8", newline="\n")
     quads = sum(len(b.faces) for b in boxes)
     print("wrote %s and %s: %d boxes, %d faces" % (TEX.relative_to(ROOT), MODEL.relative_to(ROOT), len(boxes), quads))
+    broken_off = snapped_parts(boxes)
+    SNAPPED_MODEL.write_text(json.dumps(model(broken_off, credit="Heroes Evolved: Hiro Nakamura's sword as it ended up one of the other times (endgame/TriesGeometry), "
+        "broken off a third of the way up, written by tools/generate-hiro-sword.py on the whole sword's texture."), indent=2) + "\n", encoding="utf-8", newline="\n")
+    print("wrote %s: %d boxes" % (SNAPPED_MODEL.relative_to(ROOT), len(broken_off)))
     shards = shard_parts()
     img = paint(shards, pack(shards))
     img.save(SHARDS_TEX, optimize=True)
-    SHARDS_MODEL.write_text(json.dumps(model(shards, "hiro_sword_shards",
+    hilt = model(shards, "hiro_sword_shards",
         "Heroes Evolved: Hiro Nakamura's sword after Sylar's last cut, written by tools/generate-hiro-sword.py with its "
-        "texture from the sword's own parts: the hilt, the blade broken off just above the collar."),
-        indent=2) + "\n", encoding="utf-8", newline="\n")
+        "texture from the sword's own parts: the hilt, the blade broken off just above the collar.")
+    hilt["overrides"] = [{"predicate": {"custom_model_data": 1}, "model": "heroesevolved:item/hiro_sword_snapped"}]
+    SHARDS_MODEL.write_text(json.dumps(hilt, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("wrote %s and %s: %d boxes" % (SHARDS_TEX.relative_to(ROOT), SHARDS_MODEL.relative_to(ROOT), len(shards)))
     sheath = sheath_parts()
     img = paint(sheath, pack(sheath))

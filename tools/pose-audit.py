@@ -38,7 +38,7 @@ BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
           ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ConjurePoses.java",
-           "AbsorbPoses.java", "CutPoses.java", "UndonePoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
+           "AbsorbPoses.java", "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
            "RedshiftPoses.java",
            "HeavyweightPoses.java",
            "ShadePoses.java",

@@ -803,8 +803,8 @@ public final class MultiplayerCheckClient {
         }
         if (cut != null) {
             int c = (int) com.jayptucker.heroesevolved.client.hole.LastCutClient.t(0);
-            // (He goes down as much later as the others here take with the one he threw.)
-            int knelt = com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT + cut.tend();
+            // (He goes down as much later as the others here take with the one he threw, and whoever came back with their parting.)
+            int knelt = com.jayptucker.heroesevolved.endgame.LastCutGeometry.KNELT + cut.held();
             int[] beats = {com.jayptucker.heroesevolved.endgame.LastCutGeometry.THRUST + 4, com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST - 6,
                     com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 3, com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + 40,
                     com.jayptucker.heroesevolved.endgame.LastCutGeometry.TEND_AT + 114, knelt - 4};

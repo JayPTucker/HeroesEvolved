@@ -511,6 +511,52 @@ public final class ActorMotion {
     }
 
     static {
+        // His death once more (endgame/PartingGeometry, EndGeometry.WAVES) -------------------------------------------------
+
+        // "W- what did you do?!": back off it, both hands coming up empty; then the one of them out at whoever did it, and all of him after
+        // it. "You can't step on a butterfly...": it has nothing left to point at. It comes back to his own head, and he folds round it.
+        TRACKS.put(Pose.AGHAST, new Track(shape().arms(.05F, 0, .08F, .05F, 0, -.08F).body(BodyPose.torso(2, 0, 0)).head(0, 0))
+                .to(6, shape().arms(-.55F, .1F, .5F, -.5F, -.1F, -.48F).body(BodyPose.torso(-10, 5, 0).hips(0, -1).stand(1, 1.6, 1, -1.2)).head(-3, 0), Ease.SNAP)
+                .to(11, shape().arms(-.5F, .1F, .44F, -.62F, -.1F, -.4F).body(BodyPose.torso(-7, -8, 0).hips(0, -.8).stand(1, 1.6, 1, -1.2)).head(0, 0), Ease.SMOOTH)
+                .to(16, shape().arms(-1.42F, -.1F, .26F, -.2F, 0, -.36F).body(BodyPose.torso(13, 15, 0).hips(0, 1).stand(1, 2, 1, -1.4)).head(4, 0), Ease.SNAP)
+                .to(27, shape().arms(-1.34F, .02F, .34F, -.16F, 0, -.32F).body(BodyPose.torso(11, 11, 0).hips(0, .8).stand(1, 2, 1, -1.4)).head(2, 0), Ease.SMOOTH)
+                .to(37, shape().arms(-1.0F, .05F, .3F, -.3F, 0, -.26F).body(BodyPose.torso(6, 3, 0).hips(0, .2).stand(1, 1.6, 1, -1.2)).head(7, 0), Ease.SMOOTH)
+                .to(52, shape().arms(-2.72F, -.12F, -.3F, -.42F, .1F, -.2F).body(BodyPose.torso(11, -5, 2).stand(1, 1.6, 1, -1.2)).head(15, 0), Ease.SMOOTH)
+                .to(74, shape().arms(-2.66F, -.14F, -.32F, -.24F, .06F, -.14F).body(BodyPose.torso(15, -4, 2).stand(1, 1.6, 1, -1.2)).head(12, 0), Ease.SMOOTH)
+                .to(104, shape().arms(-.4F, -.1F, .1F, -.1F, 0, -.12F).body(BodyPose.torso(9, 0, 0).stand(1, 1.6, 1, -1.2)).head(4, 0), Ease.SMOOTH));
+
+        // Up off the knee into it, the arm across the eyes and the other hand out at it; and every wave of it that comes down on them
+        // throws them open, back on their heels, and they get the arm up again. The last look is at him, with nothing in the way.
+        Shape into = shape().arms(-2.0F, -.72F, .08F, -.95F, .3F, -.42F).legs(-.38F, .1F, .42F, -.1F).knees(.42F, .3F)
+                .body(BodyPose.torso(24, -10, 0).hips(0, 1.2)).head(6, 0).drop(.04F);
+        Track buffeted = new Track(shape().arms(-.95F, -.3F, .1F, -.35F, .1F, -.22F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F).knees(FOLD_FRONT, FOLD_BACK)
+                .body(BodyPose.torso(17, -8, 0)).head(-3, 0).drop(KNEE_DROP))
+                .to(9, shape().arms(-1.0F, -.2F, .12F, -.5F, .1F, -.3F).legs(-.8F, .1F, .2F, -.08F).knees(.85F, .8F).body(BodyPose.torso(27, -8, 0)).head(-14, 0).drop(.12F), Ease.SMOOTH)
+                .to(18, into, Ease.SMOOTH);
+        for (int i = 1; i < com.jayptucker.heroesevolved.endgame.EndGeometry.WAVES.length; i++) {
+            int hit = com.jayptucker.heroesevolved.endgame.EndGeometry.WAVES[i] + GripGeometry.REACHED - GripGeometry.RISE_FROM;
+            float hard = .8F + .1F * i;
+            buffeted.to(hit - 1, into, Ease.SMOOTH)
+                    .to(hit + 2, shape().arms(-.7F, 0, 1.25F * hard, -.8F, 0, -1.35F * hard).legs(-.62F, .16F, .2F, -.16F).knees(.25F, .75F)
+                            .body(BodyPose.torso(-17 * hard, 9, 4)).head(-18 * hard, 9).drop(.05F), Ease.SNAP)
+                    .to(hit + 8, shape().arms(-1.35F, -.2F, .5F, -.75F, .1F, -.85F).legs(.3F, .12F, -.5F, -.12F).knees(.5F, .4F)
+                            .body(BodyPose.torso(6, -4, -2)).head(2, 0).drop(.05F), Ease.SMOOTH)
+                    .to(hit + 13, i < 3 ? into : shape().arms(-.7F, -.15F, .3F, -.6F, .1F, -.36F).legs(-.25F, .1F, .3F, -.1F).knees(.25F, .2F)
+                            .body(BodyPose.torso(10, 0, 0)).head(-9, 0).drop(.02F), Ease.SMOOTH);
+        }
+        TRACKS.put(Pose.BUFFETED, buffeted);
+
+        // Both hands at once to her mouth, and her back a hand's breadth from it; and there she stops, her eyes the only thing over
+        // them. "HOLY-": they come an inch away for it.
+        TRACKS.put(Pose.GASPS, new Track(shape().arms(-.7F, -.15F, .3F, -.6F, .1F, -.36F).body(BodyPose.torso(8, 0, 0)).head(-6, 0))
+                .to(5, shape().arms(-1.88F, -.6F, .02F, -1.94F, .66F, -.02F).body(BodyPose.torso(-12, 0, 0).hips(0, -1).stand(1, 1.4, 1, -1.6)).head(-4, 0), Ease.SNAP)
+                .to(12, shape().arms(-1.9F, -.6F, .02F, -1.96F, .66F, -.02F).body(BodyPose.torso(-4, 0, 0).hips(0, -.6).stand(1, 1.4, 1, -1.6)).head(-1, 0), Ease.SMOOTH)
+                .to(17, shape().arms(-1.89F, -.6F, .02F, -1.95F, .66F, -.02F).body(BodyPose.torso(-2, 0, 0).hips(0, -.5).stand(1, 1.4, 1, -1.6)).head(-2, 0), Ease.SMOOTH)
+                .to(21, shape().arms(-1.62F, -.46F, .12F, -1.68F, .52F, -.12F).body(BodyPose.torso(-6, 0, 0).hips(0, -.7).stand(1, 1.4, 1, -1.6)).head(-9, 0), Ease.SNAP)
+                .to(40, shape().arms(-1.58F, -.44F, .14F, -1.64F, .5F, -.14F).body(BodyPose.torso(-6, 0, 0).hips(0, -.7).stand(1, 1.4, 1, -1.6)).head(-10, 0), Ease.SMOOTH));
+    }
+
+    static {
         // The day the sun is struck (reborn/Girders) -----------------------------------------------------------------------
 
         // Out of the flinch the hands forget what they were doing and sink; the weight goes back on the heels with the face to
@@ -782,7 +828,7 @@ public final class ActorMotion {
             case STRIKE, BOLT, HIT, THROW -> 1.5F;
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
             case PINNED, DEAD, CRATER, CRY, LIMP, DEFY, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES -> 8;
-            case STAB, IMPALED, BLOWN -> 1.5F;
+            case STAB, IMPALED, BLOWN, GASPS -> 1.5F;
             case CLENCH, UNSTEADY -> 2;
             case IDLE, CARRIED -> 6;
             default -> 4;
@@ -959,6 +1005,14 @@ public final class ActorMotion {
                 s.add(RIGHT_ARM, wave(age, 2.3F, hard)).add(RIGHT_ARM + 1, wave(age, 3.1F, hard * .8)).add(BODY + 1, wave(age, 19, .02) * grips + wave(age, 2.7F, hard * .3))
                         .add(HEAD, wave(age, 2.9F, hard * .35)).add(BODY, (float) Math.toRadians(breath) * grips).add(LEFT_ARM, pose == Pose.STRAIN ? -wave(age, 2.6F, hard) : wave(age, 34, .03));
             }
+            // His head going from side to side at it, no, and his breath coming short.
+            case AGHAST -> {
+                float no = Beats.between(age, 24, 32) * (1 - Beats.between(age, 84, 100));
+                s.add(HEAD + 1, wave(age, 15, .13) * no).add(BODY, (float) Math.toRadians(wave(age, 17, 1.8))).add(RIGHT_ARM, wave(age, 2.9F, .025)).add(LEFT_ARM, wave(age, 17, .04));
+            }
+            case BUFFETED -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 11, 4))).add(BODY, (float) Math.toRadians(wave(age, 7, 1.6))).add(RIGHT_ARM, wave(age, 3.1F, .03)).add(LEFT_ARM, wave(age + 1, 2.7F, .05));
+            // She isn't breathing, and her hands shake.
+            case GASPS -> s.add(RIGHT_ARM, wave(age, 2.6F, .018)).add(LEFT_ARM, wave(age + 1, 2.9F, .018)).add(HEAD, wave(age, 3.3F, .008));
             // Down, the breath knocked out of them; up on their elbows, it comes back.
             case BLOWN -> {
                 float down = Beats.settled(age, GripGeometry.SLID), knee = Beats.settled(age, GripGeometry.KNELT);

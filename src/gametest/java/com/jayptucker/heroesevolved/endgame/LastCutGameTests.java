@@ -289,7 +289,7 @@ public final class LastCutGameTests {
             lastHit(e, p);
             var runs = e.cut.runs;
             h.assertTrue(runs.size() == 2 && runs.stream().noneMatch(r -> r.who() == p.getId()), "Both of the others run to them: " + runs);
-            h.assertTrue(e.cut.tend() == LastCutGeometry.TEND && e.stageAge == -(UndoneGeometry.LEAD + LastCutGeometry.CUT_TICKS + LastCutGeometry.TEND + EndGeometry.WORDS_TICKS),
+            h.assertTrue(e.cut.tend() == LastCutGeometry.TEND && e.stageAge == -(UndoneGeometry.LEAD + LastCutGeometry.CUT_TICKS + LastCutGeometry.TEND + PartingGeometry.TICKS + EndGeometry.WORDS_TICKS),
                     "His death waits for it: " + e.stageAge);
             Vec3 land = e.cut.land;
             for (var run : runs) {
@@ -305,7 +305,7 @@ public final class LastCutGameTests {
                 h.assertTrue(other.position().subtract(land).horizontalDistance() < 3.5, "Beside them, whatever their own game did: " + other.position());
             }
             h.assertTrue(e.sylar.castPose() == SylarEntity.Pose.CRACKING, "He hasn't gone down yet");
-            while (e.stageAge + e.before() <= LastCutGeometry.KNELT + LastCutGeometry.TEND) e.tick();
+            while (e.stageAge + e.before() <= LastCutGeometry.KNELT + LastCutGeometry.TEND + PartingGeometry.TICKS) e.tick();
             h.assertTrue(e.sylar.castPose() == SylarEntity.Pose.KNEEL, "Then he cracks and goes down on one knee, as he always did");
             while (e.stageAge < 0) e.tick();
             h.assertTrue(e.words == EndGeometry.WORD_AT.length, "With all of his last words");
@@ -358,13 +358,15 @@ public final class LastCutGameTests {
                 was = at;
             }
         }
-        float before = 0;
-        for (float t = 0; t < LastCutGeometry.CUT_TICKS + LastCutGeometry.TEND; t += .5F) {
-            float c = LastCutGeometry.cut(t, LastCutGeometry.TEND);
-            h.assertTrue(c >= before && c - before <= .5F && LastCutGeometry.cut(t, 0) == t, "Never back, never ahead: " + c + " at " + t);
-            before = c;
+        for (int held : new int[]{LastCutGeometry.TEND, PartingGeometry.TICKS, LastCutGeometry.TEND + PartingGeometry.TICKS}) {
+            float before = 0;
+            for (float t = 0; t < LastCutGeometry.CUT_TICKS + held; t += .5F) {
+                float c = LastCutGeometry.cut(t, held);
+                h.assertTrue(c >= before && c - before <= .5F && LastCutGeometry.cut(t, 0) == t, "Never back, never ahead: " + c + " at " + t);
+                before = c;
+            }
+            h.assertTrue(LastCutGeometry.cut(LastCutGeometry.CUT_TICKS + held, held) == LastCutGeometry.CUT_TICKS, "Over as much later as they took");
         }
-        h.assertTrue(LastCutGeometry.cut(LastCutGeometry.CUT_TICKS + LastCutGeometry.TEND, LastCutGeometry.TEND) == LastCutGeometry.CUT_TICKS, "Over as much later as they took");
         h.succeed();
     }
 }
