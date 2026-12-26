@@ -262,6 +262,7 @@ final class GuyMoves {
     /** A blow comes down there: on everybody in its circle, and what it breaks flies. */
     private static void round(GuyFight f, Vec3 at, double wide, float hurt, boolean twice) {
         f.sound(at, SoundEvents.WARDEN_ATTACK_IMPACT, 2.5F, twice ? .5F : .7F);
+        f.sound(at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 3, twice ? .5F : .62F);
         f.sound(at, SoundEvents.DEEPSLATE_BREAK, 3, .5F);
         if (twice) f.sound(at, SoundEvents.AMETHYST_CLUSTER_BREAK, 2, .5F);
         CameraShakePayload.sendAround(f.level, at, 26, twice ? .45F : .32F, twice ? 9 : 6);
