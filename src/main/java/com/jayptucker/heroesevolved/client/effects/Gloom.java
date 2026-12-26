@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects;
 
+import com.jayptucker.heroesevolved.compat.iris.IrisLink;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -24,6 +25,11 @@ public final class Gloom {
     private static final int ROUND = 40;
     /** The colour it goes down to. */
     private static final int NIGHT = 0x05060E;
+    /**
+     * As dark as it gets under a shader pack. There it goes over the finished picture, and whoever the film draws for itself is under it with
+     * the rest; and a pack's rooms are darker than the game's own. (Theresa asking whether Guynorman can be mended was a black shape.)
+     */
+    private static final float PACKS = .55F;
 
     private Gloom() {}
 
@@ -34,6 +40,7 @@ public final class Gloom {
      * @param near  how dark it is at the light, 0 to 1, and {@code far} away from it
      */
     public static void draw(float x, float y, float wide, float pool, float near, float far) {
+        if (IrisLink.shadersOn()) { near = Math.min(near, PACKS); far = Math.min(far, PACKS); }
         if (near <= .004F && far <= .004F) return;
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(new Matrix4f(), VertexSorting.ORTHOGRAPHIC_Z);

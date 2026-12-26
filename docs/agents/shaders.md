@@ -141,6 +141,11 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   off round the scene (`setShaderFogStart`/`End` to `Float.MAX_VALUE`, put back after). Without a pack nothing shows
   either mistake, so photograph such a scene with one on. When a scene is missing under a pack, log the mask, the depth
   function, the bound framebuffer and a `glReadPixels` of the depth before guessing at the cause.
+- **A dark laid under a film's own people goes over them under a pack.** Without one, `effects/Gloom` darkens the world and the film draws its
+  people on top. A pack has a picture only once it is done, so there the dark is drawn from `MomentFilm.Reel.grade` and covers everybody. `Gloom`
+  goes no darker than half there (`PACKS`; the pack's rooms are dark already), and a face far from the lamp needs the pool of light put round it
+  (`MendFilm.dark`, Theresa's close-up, December 26, 2026). Look at every close-up of a dark film with a pack on: `tools/mend-film.init.gradle
+  -Pshots=... -Pfps=4` with the shaders script takes one about every twenty seconds.
 - **Blended and glowing passes are lifted under a pack** (`EffectShaders.lift()`, 1.35, through
   `RenderSystem.setShaderColor`; `SetPieceClient` does it for its SOFT and GLOW passes). The pack's sky is brighter
   than vanilla's and its tonemap pulls whites down: Flight's light-grey vapour matched the haze and read grey, and the
