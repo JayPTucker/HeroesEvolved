@@ -404,11 +404,12 @@ public final class OldPeter {
         });
         if (RebornData.get(server).flag(Aftermath.TOLD) && !Notebook.has(p)) topic(options, asked, back, "Can I see his notebook?", then ->
                 then.say("I've copied it out, one for each of you. Twenty years selling paper, and I've finally used some.", () -> Notebook.give(leads(p, him))));
-        if (RebornData.get(server).flag(Aftermath.TOLD)) topic(options, asked, back, "What do you think is down there?", then -> {
+        if (RebornData.get(server).flag(Aftermath.TOLD) && Reborn.beat(server).before(Beat.HOME)) topic(options, asked, back, "What do you think is down there?", then -> {
             then.say("Whatever he wanted a drop of my blood for. I said no. I've been asked for it before, by better liars.");
             then.say("But he wrote down that he knows what to do about the sun. And he's not here to ask. So when he comes home, we ask him.");
         });
-        if (Reborn.from(server, Beat.AFTER)) topic(options, asked, back, "Where did Guynorman go?", then ->
+        if (Reborn.from(server, Beat.HOME)) guynorman(server, options, asked, back);
+        else if (Reborn.from(server, Beat.AFTER)) topic(options, asked, back, "Where did Guynorman go?", then ->
                 then.say("Out past the mill, the last anybody saw. He took a lamp, and he didn't take a coat. He'll walk till the oil runs out. Then he'll come back for more oil."));
         else topic(options, asked, back, "What's wrong with Guynorman?", then -> {
             then.say("Maybe nothing. He's kind. He's funny. I've sold him nails for twenty years. But there's a light under his floor at three in the morning, and if you ask him, there's no downstairs. He asked me for a drop of blood once. For a survey.");
@@ -426,6 +427,25 @@ public final class OldPeter {
         });
         options.add(Dialogue.option("Goodbye.", then -> then.say(him.isPassenger() ? "Night. Mind the step." : "Mind the step. And shut the door, the bell goes on by itself.")));
         s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
+    }
+    /** How things stand up at the lab, once Guynorman has come home to it. */
+    private static void guynorman(MinecraftServer server, List<Dialogue.Option> options, Set<String> asked, Consumer<Dialogue.Script> back) {
+        switch (Reborn.beat(server)) {
+            case HOME -> topic(options, asked, back, "Guynorman's back?", then -> {
+                then.say("He came in for candles this morning. He's laying the table for her.");
+                then.say("I couldn't say it. I sold him the candles.");
+            });
+            case QUIET -> topic(options, asked, back, "What's Guynorman doing in there?", then -> {
+                then.say("Hammering. He hasn't been in for nails. He's always been in for nails.");
+                then.say("I leave a loaf on his step every morning, and every night it's still there. Give him time.");
+            });
+            case DOWN -> topic(options, asked, back, "Have you been in to see him?", then -> {
+                then.say("I got as far as the gate. The door's wide open and there isn't one clock ticking.");
+                then.say("I'll be on the radio. Tell me what you see. Don't tell me what you think I want to hear.");
+            });
+            default -> topic(options, asked, back, "Where do you think he is?", then ->
+                    then.say("You said the bricks were on the outside. ...He's five foot eight. I open his jars for him. I've left my back door on the latch, anyway."));
+        }
     }
     private static void topic(List<Dialogue.Option> options, Set<String> asked, Consumer<Dialogue.Script> back, String question, Consumer<Dialogue.Script> answer) {
         if (!asked.contains(question)) options.add(Dialogue.option(question, then -> { asked.add(question); answer.accept(then); back.accept(then); }));

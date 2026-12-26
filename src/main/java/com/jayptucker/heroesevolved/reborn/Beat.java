@@ -37,10 +37,15 @@ public enum Beat {
     FALL("Where it came down", "Something came down in the night, past the ridge. Just the one light. The trees are still smoking. Go and see what it is.", "Follow the smoke", Spot.CRASH),
     CLAIRE("Claire", "It's Claire. Take her to Peter. The hilt opens his door from anywhere, so it will open it from the middle of a wood. Or you can walk her home.",
             "Take Claire to Peter", Spot.SHOP),
-    HOME("Claire is home", "Claire is home. That hand needs stitches, and there's only one man in town who can do it. He isn't back yet.", "", Spot.NONE);
+    HOME("Claire is home", "Claire is home, and her hand needs stitches. There's only one man in town who can do it, and his lamp is lit again. Take her to him. He'll want to know where Lily is.",
+            "Take Claire to Guynorman", Spot.LAB),
+    QUIET("Thrown out", "Guynorman threw all of you out and bolted his door, and there's hammering in there all night. Give him time. Peter is on his bench at dusk, if you'd sooner not be by yourselves.",
+            "Give Guynorman time", Spot.SHOP),
+    DOWN("It has gone quiet", "The hammering has stopped, and Guynorman's front door is standing open. Somebody ought to look in on him.", "Look in on Guynorman", Spot.LAB),
+    PLAN("What he left", "Guynorman isn't down there. Whatever got up out of that chair was too big for the ladder, so it went out through the wall. He left clocks in rows, and a drawing of the two who could stop it.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = HOME;
+    public static final Beat BUILT = PLAN;
 
     /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), or to where the light came down ({@link CrashSite}). */
     public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH }

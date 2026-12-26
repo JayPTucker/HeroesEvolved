@@ -24,7 +24,10 @@ public enum Deed {
     REACH("reborn_reach", Beat.RUN, 400, Beat.AFTER),
     /** Whoever stood at the end of the furrow when nothing was left listening there. */
     CRASH("reborn_crash", Beat.FALL, 600, Beat.CLAIRE),
-    BELL("reborn_bell", Beat.CLAIRE, 400, Beat.HOME);
+    BELL("reborn_bell", Beat.CLAIRE, 400, Beat.HOME),
+    /** Whoever sat at his table when he was told, and whoever read what he left on the walls under it. */
+    SUPPER("reborn_supper", Beat.HOME, 300, Beat.QUIET),
+    BELOW("reborn_below", Beat.DOWN, 400, Beat.PLAN);
 
     /** The objective it does, or "". */
     public final String objective;

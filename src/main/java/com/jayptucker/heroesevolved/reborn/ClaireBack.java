@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
@@ -103,7 +104,13 @@ public final class ClaireBack {
         if (!Reborn.on(server) || Reborn.beat(server).before(Beat.FALL) || Reborn.at(server, Beat.FALL) && !Listeners.won(server)) { if (doing != Doing.NOTHING) stop(); leave(); return; }
         switch (Reborn.beat(server)) {
             case FALL -> behind(world);
-            case CLAIRE -> { if (talk == null) with(world); }
+            case CLAIRE -> { if (talk == null) with(world, world.players()); }
+            case HOME -> {
+                // (To Guynorman's, with whoever of them is in the town; and while nobody is, she is at Peter's.)
+                List<ServerPlayer> there = world.players().stream().filter(p -> Reborn.waitsFor(server, p.getUUID()) && FirstTown.inTown(world, p.blockPosition())).toList();
+                if (talk != null) break;
+                if (there.isEmpty()) home(world); else with(world, there);
+            }
             default -> { if (talk == null) home(world); }
         }
     }
@@ -201,9 +208,9 @@ public final class ClaireBack {
         return best;
     }
 
-    private static void with(ServerLevel world) {
+    private static void with(ServerLevel world, List<ServerPlayer> among) {
         StoryActorEntity her = actor();
-        ServerPlayer lead = lead(world, her == null ? null : her.position(), world.players());
+        ServerPlayer lead = lead(world, her == null ? null : her.position(), among);
         if (lead == null) { if (her != null && !world.isPositionEntityTicking(her.blockPosition())) leave(); return; }
         if (her == null) {
             Vec3 by = beside(world, lead);
@@ -298,7 +305,7 @@ public final class ClaireBack {
     public static void interact(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof StoryActorEntity who) || !who.getTags().contains(TAG)) return;
         // (She walks at their elbow: whoever has the hilt in their hand is turning it in the air in front of her, not talking to her.)
-        if (Hilt.is(event.getEntity().getItemInHand(event.getHand())) && event.getEntity() instanceof ServerPlayer p && Reborn.at(p.server, Beat.CLAIRE) && ShopDoor.knows(p)) return;
+        if (Hilt.is(event.getEntity().getItemInHand(event.getHand())) && event.getEntity() instanceof ServerPlayer p && (Reborn.at(p.server, Beat.CLAIRE) || Reborn.at(p.server, Beat.HOME)) && ShopDoor.knows(p)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator() || lent || Dialogue.of(p) != null || Reborn.at(p.server, Beat.FALL)) return;
@@ -310,9 +317,11 @@ public final class ClaireBack {
     static Dialogue.Script script(ServerPlayer p, StoryActorEntity her) {
         Dialogue.Script s = new Dialogue.Script();
         if (Reborn.from(p.server, Beat.HOME)) {
+            boolean sewn = Reborn.from(p.server, Beat.QUIET);
             menu(s, her.isPassenger() ? "He says this is the good bit of the day. We just sit here. It's actually kind of nice." : "Don't tell him, but I can't eat any more eggs.", new HashSet<>(), "I'll let you get on.",
                     her.isPassenger() ? "Get on with what? I'm sitting on a bench." : "Mind the step! ...Oh my God. I work here.",
-                    topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
+                    sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
+                            : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
                     topic("What's it like, seeing him?", "This morning he was hauling me out of a hole in the sky. Now he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
                     topic("Forty-one years.", "I know. He keeps saying it like it's nothing. He painted my name on a sign. I'd only been gone a second."),
                     topic("Do you remember any of it?", "Falling? No. It was loud, and then it was trees."));

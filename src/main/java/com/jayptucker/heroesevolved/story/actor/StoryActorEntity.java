@@ -141,7 +141,13 @@ public final class StoryActorEntity extends PathfinderMob {
          * what he had in them let go of, and nothing else moving; WEEPS is a hand over his eyes, on his feet; EMBRACE is both arms round
          * her and IN_ARMS hers round his neck; GIVES is her arm held out to him, and TAKES her hand turned over in both of his.
          */
-        BAT, HAND, WINDS, DROPS, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES
+        BAT, HAND, WINDS, DROPS, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES,
+        /**
+         * Guynorman, told about Lily (reborn/Supper): GLANCES is his hands closing on each other while he looks at something he
+         * shouldn't; LEANS is both of them flat on the table and his head down between his shoulders; SWEEPS clears the table with
+         * the whole of him, roars, and is left hanging on the edge of it.
+         */
+        GLANCES, LEANS, SWEEPS
     }
 
     private Vec3 walkTarget;

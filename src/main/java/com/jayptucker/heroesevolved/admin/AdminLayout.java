@@ -271,9 +271,18 @@ public final class AdminLayout {
                     line("bell", 13, "Claire and Peter", "She goes where they go, until she is in his shop: through the hilt's door, or on foot.", List.of(film(Cutscene.REUNION)), just("bell", "", "", RebornAdmin.ROW, 25)).at(
                             begins("With Claire, in the wood", "They are at the crash site, by day, and Claire is with them."),
                             stop("shop", "With Claire, at his door", "They are outside Peter's shop, by day, and Claire is with them.")),
-                    line("masts", 14, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
+                    line("supper", 14, "Supper at Guynorman's", "His lamp is lit again, and Claire's hand wants stitches. He asks where Lily is.", List.of(film(Cutscene.SUPPER)), just("supper", "", "", RebornAdmin.ROW, 27)).at(
+                            begins("With Claire, at his door", "They are outside the lab, by day, and Claire is with them."),
+                            stop("table", "Round his table", "They are in his kitchen with Claire, and he begins.")),
+                    line("quiet", 15, "Three quiet nights", "His door is bolted, and there is hammering under it from dusk to dawn. The Endborn stay away.", List.of(), just("quiet", "", "", RebornAdmin.ROW, 28)).at(
+                            begins("Thrown out", "They are outside his bolted door, at dusk on the first of the three nights."),
+                            stop("bench", "Peter's bench", "The third evening: they are by the bench outside Peter's shop, just before he sits down on it.")),
+                    line("below", 16, "Under his kitchen", "It has gone quiet, and his front door is open. What there is to find is read by looking at it, and Peter answers on the radio.", List.of(), just("below", "", "", RebornAdmin.ROW, 29)).at(
+                            begins("The open door", "They are outside the lab, by day, and his door is standing open."),
+                            stop("rooms", "The rooms under it", "They are at the foot of the ladder, with a radio each.")),
+                    line("masts", 17, "The three masts", "Guynorman's plan, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
                             begins("A mast", "They stand at the nearest relay mast, and Guynorman has his plan.")),
-                    line("flare", 15, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
+                    line("flare", 18, "Stopping the flare", "At Noonday, by day, with the masts turned: the push, and the clock it runs against. The Director comes first if he hasn't been beaten.", List.of(), some("push", "Under the dome", "turning", 6, 4, 5, 7), some("clock", "The flare's clock", "meridian", 6, 3, 4)).at(
                             begins("The Director first", "At Noonday, by day, with the masts turned: the dome goes up, and the Director fights them."),
                             stop("push", "The push", "At Noonday, by day, past the Director: the flare is turned aside.")))));
 

@@ -318,6 +318,8 @@ public final class Reborn {
         if (beat.from(Beat.FAR)) out.append(" She was on a wreck called the Halcyon Drift, and they were a minute too late.");
         if (beat.from(Beat.AFTER)) out.append(" They got her out at Noonday. She shut the reactor's door from the inside.");
         if (beat.from(Beat.CLAIRE)) out.append(" Then one more light came down, and it was Claire.");
+        if (beat.from(Beat.QUIET)) out.append(" They told Guynorman. He threw all of them out and bolted his door.");
+        if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
         return out.toString();
     }
 

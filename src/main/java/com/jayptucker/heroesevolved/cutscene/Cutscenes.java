@@ -116,6 +116,7 @@ public final class Cutscenes {
             case DOOR -> new com.jayptucker.heroesevolved.reborn.IronDoor.Showing();
             case FELT -> new com.jayptucker.heroesevolved.nights.Felt.Showing();
             case REUNION -> new com.jayptucker.heroesevolved.reborn.Reunion.Showing();
+            case SUPPER -> new com.jayptucker.heroesevolved.reborn.Supper.Showing();
         };
     }
 
