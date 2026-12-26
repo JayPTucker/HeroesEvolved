@@ -48,6 +48,9 @@ public final class PyroGeometry {
     /** A backdraft's radius, how far it drags air in from (Flashpoint: further), and the ticks between two links of a chain. */
     public static final double BURST_RADIUS = 2, DRAG = 5, DRAG_FAR = 8;
     public static final int LINK = 10;
+    /** What a fist sets alight burns three seconds, and its burst is a third of a spear's. */
+    public static final int FIST_FIRE = 60;
+    public static final double FIST_BURST = .33, FIST_REACH = .8;
     /** A burst throws its owner when they're this near it: about six blocks, ten when they jump as it goes off. */
     public static final double THROWN_FROM = 4, THROW = .78, THROW_JUMPED = 1.05;
     /** A player who has gone dark pats it out by sneaking still for this long. */
@@ -83,9 +86,9 @@ public final class PyroGeometry {
     public static final double FLASHOVER_RANGE = 16;
     public static final int FLASHOVER_SPOTS = 8, FLASHOVER_WARNING = 12;
 
-    /** Wingbeat: the first beat's lift and forward push, the second's, the ring's radius, Pillar of Flame's extra lift. */
-    public static final double WING_LIFT = .95, WING_PUSH = .3, WING_AGAIN_LIFT = .7, WING_AGAIN_PUSH = .6, WING_RADIUS = 3.5,
-            WING_PILLAR = 1.2;
+    /** Wingbeat: the first beat's lift and forward push, the second's, the ring's radius. */
+    public static final double WING_LIFT = .95, WING_PUSH = .3, WING_AGAIN_LIFT = .7, WING_AGAIN_PUSH = .6, WING_RADIUS = 3.5;
+
     /**
      * Wingbeat's ring bursts {@code WING_WARNING} ticks after the beat; the drift (and the second beat's window) lasts
      * {@code WING_DRIFT}; the ground is looked for up to {@code WING_GROUND} blocks below; the burn is in seconds.

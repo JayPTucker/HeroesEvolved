@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
-import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -72,8 +71,7 @@ public final class Wingbeat {
         Vec3 spot = FlightService.ground(level, p.position(), 1, PyroGeometry.WING_GROUND);
         Beat beat = new Beat(p, spot, PyroMoves.damage(p, PyroGeometry.wingDamage(tier)), blue, now);
         BEATS.put(p.getUUID(), beat);
-        double lift = PyroGeometry.WING_LIFT * (SkillTreeService.has(p, "pyrokinesis_pillar_of_flame") ? PyroGeometry.WING_PILLAR : 1);
-        beat(p, PyroGeometry.WING_PUSH, lift);
+        beat(p, PyroGeometry.WING_PUSH, PyroGeometry.WING_LIFT);
         // The wings and the downdraft follow the body; the ring is marked on the ground at once and fills until it bursts.
         Vec3 at = spot != null ? spot : p.position();
         PyroGeometry.show(level, Piece.PYRO_WINGBEAT, at, at.add(PyroGeometry.level(p.getLookAngle(), p.getYRot())),

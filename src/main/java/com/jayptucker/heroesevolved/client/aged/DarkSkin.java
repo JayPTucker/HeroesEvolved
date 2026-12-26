@@ -83,7 +83,7 @@ public final class DarkSkin {
         draw.with(pose, buffers.getBuffer(clothes ? AgedSkin.over(p.soot) : AgedSkin.type(p.soot)), light, FastColor.ARGB32.color(Math.round(255 * dark.soot()), 0xFFFFFF));
         if (dark.lit() < .02F) return;
         int col = Ageing.mix(Ageing.mix(RED, HOT, Mth.clamp(dark.lit() * 1.4F - .7F, 0, 1)), BLUE, dark.blue());
-        draw.with(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(p.cracks)), 0xF000F0, FastColor.ARGB32.color(Math.round(255 * Mth.clamp(dark.lit(), 0, 1)), col));
+        draw.with(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(p.cracks)), 0xF000F0, FastColor.ARGB32.color(Math.round(255 * Mth.clamp(.3F * dark.soot() + .85F * dark.lit(), 0, 1)), col));
     }
 
     private static Paint paint(Key key, Model model, LivingEntity e) {
@@ -128,7 +128,7 @@ public final class DarkSkin {
             if (d < one) { two = one; one = d; } else if (d < two) two = d;
         }
         // A pixel of the skin is a sixteenth of a block: the seam is one of them wide, wherever it runs.
-        return Mth.clamp(1.25F - (two - one) / (fine / 16 * 1.5F), 0, 1);
+        return Mth.clamp(1.3F - (two - one) / (fine / 16 * .85F), 0, 1);
     }
 
     static void tick() {

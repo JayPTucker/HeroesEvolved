@@ -434,6 +434,10 @@ public final class AdminEvents {
                         + " / cancel: every line let go, whole server",
                 com.jayptucker.heroesevolved.electro.ElectroAdmin.status(server), com.jayptucker.heroesevolved.electro.ElectroAdmin.active(), player,
                 com.jayptucker.heroesevolved.electro.ElectroAdmin.STARTS));
+        out.add(entry("embers", "Gone dark (Pyrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every waiting fire put out, whole server",
+                com.jayptucker.heroesevolved.pyro.PyroAdmin.status(server), com.jayptucker.heroesevolved.pyro.PyroAdmin.active(), player,
+                com.jayptucker.heroesevolved.pyro.PyroAdmin.STARTS));
         out.add(entry("beats", "Beats and doors (Vibe)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: every door shut and every beat forgotten, whole server",
                 com.jayptucker.heroesevolved.vibe.VibeAdmin.status(), com.jayptucker.heroesevolved.vibe.VibeAdmin.active(), player,
@@ -734,6 +738,7 @@ public final class AdminEvents {
             case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.start(target, variant);
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.act(target, variant);
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.start(target, variant);
+            case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.start(target, variant);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.start(target, variant);
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
@@ -1000,6 +1005,7 @@ public final class AdminEvents {
             case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.reset(server);
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.cancel(server);
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.reset();
+            case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.reset();
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.reset();
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
             case "sylarultimatum" -> {

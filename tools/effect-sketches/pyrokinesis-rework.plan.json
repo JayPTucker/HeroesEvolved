@@ -1,0 +1,94 @@
+{
+  "name": "Pyrokinesis",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Fire needs air. Breathe in, and whoever's burning goes dark. Breathe out, and they burst, one after another.",
+  "search": "The design plan for a rework of Pyrokinesis, a fire power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone breathes in, and three burning monsters go black and smoking. They breathe out, and the first bursts, then the second, then the third.",
+  "play": {
+    "id": "starve",
+    "from": 8,
+    "still": 89
+  },
+  "colours": {
+    "main": "#ff9a4d",
+    "mark": "#8fc0ff",
+    "edge": "#7a2a10",
+    "deep": "#2a0f0a"
+  },
+  "sketch": {
+    "The idea: fire needs air": "starve",
+    "In, and out": "blue",
+    "Runaway (the overcharge)": "runaway",
+    "A body that grows": "ribs",
+    "Movement and fighting: Firebending": "bending",
+    "Getting around": "ride",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "phoenix",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "fresh",
+    "Cinder Spear": "spear",
+    "Dragon's Breath": "breath",
+    "Firestorm": "storm",
+    "Flame Flight": "flight",
+    "Sunfall": "sun"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-fire-needs-air"
+    ],
+    [
+      "In and out",
+      "in-and-out"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-light-starve-open"
+    ],
+    [
+      "Runaway",
+      "runaway-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-firebending"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices you left to me are settled at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

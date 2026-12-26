@@ -206,10 +206,10 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
 - **superspeed_special_delivery**: 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Weighted damage at unlock: 0 -> 6; budget 5.95 from 24 stamina. Code: `speed/SpecialDelivery#cast`.
 - **superspeed_delayed_reaction**: three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Weighted damage at unlock: 0 -> 12; budget 12 from 24 stamina. Code: `speed/DelayedReaction#land`.
-- **pyrokinesis_1_1**: 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning. Weighted damage at unlock: 13.2 -> 6.48; budget 6.43 from 26 stamina. Code: `pyro/PyroService#tickMantles`.
-- **pyrokinesis_blue_lance**: (8+tier)*1.5 + up to four 2.5 trails -> (3+.5*tier)*1.5 + up to four .5 trails; 6 s burn. Weighted damage at unlock: 30.1 -> 12.3; budget 10 from 28 stamina. Code: `pyro/PyroService#blueLance,tickLances`.
-- **pyrokinesis_flashover**: 2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn. Weighted damage at unlock: 1.8 -> 7.8; budget 7.5 from 27 stamina. Code: `pyro/Flashover#burst`.
-- **pyrokinesis_searing_glare**: 2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s). Weighted damage at unlock: 1.2 -> 4.7; budget 4.69 from 25 stamina. Code: `pyro/SearingGlare#flash`.
+- **pyrokinesis_0_1**: 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. Weighted damage at unlock: 3 -> 7; budget 8.1 from 23 stamina. Code: `pyro/PyroNodes#lash`.
+- **pyrokinesis_ember_mine**: 6 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too. Weighted damage at unlock: 2.4 -> 6.9; budget 7.5 from 21 stamina. Code: `pyro/Mines#tick`.
+- **pyrokinesis_1_1**: no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark (4 s burn) on the next breath out. Weighted damage at unlock: 3 -> 4.5; budget 6.07 from 25 stamina. Code: `pyro/PyroNodes.Mantle`.
+- **pyrokinesis_flashover**: every burning foe in sight within 16 (up to 8) goes dark, and 0.6 s later bursts: 5 + .6 a second put out, 60% to those by it. Weighted damage at unlock: 4.08 -> 9.18; budget 7.78 from 28 stamina. Code: `pyro/PyroNodes#flashover`.
 - **pyrokinesis_wingbeat**: 2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out. Weighted damage at unlock: 1.8 -> 4.8; budget 5.06 from 25 stamina. Code: `pyro/Wingbeat#burst`.
 - **invisibility_cloak_field**: (6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s. Weighted damage at unlock: 12.4 -> 1.48; budget 1.86 from 28 stamina. Code: `invisibility/ForceFieldService#kineticShell,finishCrush`.
 - **invisibility_skipping_lens**: 4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home. Weighted damage at unlock: 0 -> 6; budget 6.67 from 24 stamina. Code: `invisibility/SkippingLens#strike`.
@@ -277,7 +277,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **invisibility_shadow_strike**: four slams of 2.5, 12 as the box bursts; shards 6 within 5. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ForceUltimates.CrushBox`.
 - **empathic_mimicry_prismatic_overflow**: one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. Weighted damage at unlock: 0 -> 26.9; budget 35.8 from 88 stamina. Code: `combat/Ultimates; MimicUltimates.EverythingAtOnce`.
 - **phasing_phase_eruption**: 8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4. Weighted damage at unlock: 0 -> 29; budget 35.8 from 88 stamina. Code: `combat/Ultimates; DensityUltimates.EarthsEmbrace`.
-- **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
+- **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
 - **quake_fissure_maw**: seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; QuakeUltimates.Heartquake`.
 - **radiation_ground_zero**: five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. Weighted damage at unlock: 0 -> 29.5; budget 35.8 from 88 stamina. Code: `combat/Ultimates; RadiationUltimates.PointOfNoReturn`.
 - **regeneration_vital_burst**: six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. Weighted damage at unlock: 0 -> 28.5; budget 36.5 from 88 stamina. Code: `combat/Ultimates; RegenUltimates.CantStopMe`.
@@ -299,9 +299,9 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **mirage_nothing_under_them**: 5 s of falling, then 16+2.6*tier as the ground comes true. Weighted damage at unlock: 0 -> 24.6; budget 19.9 from 88 stamina. Code: `mirage/MirageUltimates.NothingUnderThem`.
 - **entropy_everything_goes**: all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. Weighted damage at unlock: 0 -> 24.2; budget 24.4 from 88 stamina. Code: `entropy/EntropyUltimates.EverythingGoes`.
 - **duplication_pile_on**: 12 of them at .7+.06*tier as they land, then 10+2*tier as it folds; 5+.6*tier to those near. Weighted damage at unlock: 0 -> 40; budget 39.5 from 88 stamina. Code: `duplication/DuplicationUltimates.PileOn`.
-- **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
-- **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
-- **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
+- **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark). Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
+- **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark). Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
+- **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it). Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_low**: unlock-tier low strike 3.5 -> 0.8. Weighted damage at unlock: 5.3 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
 - **style_electrokinesis_lead**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `electro/ElectroCombat`.
 - **style_electrokinesis_rear**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `electro/ElectroCombat`.
@@ -539,11 +539,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `pyro_flare` | 1 | 16 | 1.25s | 14 / 1.25s, Level 1 | 4 + tier and 4 s burning, splashing nearby |
-| 2 | `pyro_flame_palm` | 1 | 8 | 3s | 12 / 4s, Level 1 | held cone; 12 a second while breathing |
-| 3 | `pyro_ring_of_fire` | 3 | 27 | 12s | 35 / 15s, Level 3 | an 8 s wall of flame (4 + tier) that draws burning foes in |
+| 1 | `pyro_flare` | 1 | 16 | 1.25s | 14 / 1.25s, Level 1 | a spear of 4 that sets one foe alight; drawn out, up to 8 through three. Sneaking, a fire snatched and thrown back |
+| 2 | `pyro_flame_palm` | 1 | 9 + 12/s | 2s | 12 / 4s, Level 1 | a puff that opens what is dark (its price is most of a burst); held, the cone, 1.4 four times a second (12 a second); sneaking, the long breath in |
+| 3 | `pyro_ring_of_fire` | 3 | 27 | 12s | 35 / 15s, Level 3 | a ring that lights whoever it lands round (3) and stands 5.5 s; sneaking, all in it go dark |
 | 4 | `pyro_backdraft` | 6 | 12 | 4s | 25 / 5s, Level 6 | Flame Flight toggle; 6-10 a second |
-| 5 | `pyro_inferno` | 15 | 68 | 51s | 76 / 48s, Level 15 | Sunfall: a charged sun on the marked area |
+| 5 | `pyro_inferno` | 10 | 61 | 46s | 76 / 48s, Level 15 | Sunfall: 11 where it is dropped, up to 18 once it has drunk what burns; sneaking, the black sun |
 
 ### Cryokinesis
 
@@ -912,16 +912,14 @@ power's Offense Super deals less than its Signature or any of its skills.
 | superspeed | Around the World | super:offense | free | a full Super meter |
 | superspeed | Between Heartbeats | super:defense | free | a full Super meter |
 | superspeed | Rescue Run | super:support | free | a full Super meter |
-| pyrokinesis | Ember Lash | skill | 21 (was 22) | 4.25s (was 4s) |
+| pyrokinesis | Ember Lash | skill | 23 (was 22) | 6s |
 | pyrokinesis | Ember Mine | skill | 21 (was 20) | 5s |
-| pyrokinesis | Flashover | skill | 27 (was 28) | 12s |
-| pyrokinesis | Heat Mantle | skill | 26 (was 28) | 12s |
-| pyrokinesis | Searing Glare | skill | 25 (was 26) | 14s |
-| pyrokinesis | Blue Lance | skill | 28 (was 30) | 8s |
+| pyrokinesis | Flashover | skill | 28 (was 30) | 14s |
+| pyrokinesis | Heat Mantle | skill | 25 (was 26) | 15s |
 | pyrokinesis | Cauterizing Flame | skill | 23 (was 24) | 15s |
 | pyrokinesis | Fire Shepherd | skill | 14 (was 10) | 6s |
-| pyrokinesis | Wingbeat | skill | 25 (was 26) | 11s |
 | pyrokinesis | Phoenix | skill | 54 (was 55) | 30s |
+| pyrokinesis | Wingbeat | skill | 25 (was 26) | 11s |
 | pyrokinesis | Rising Sun | super:offense | free | a full Super meter |
 | pyrokinesis | Living Flame | super:defense | free | a full Super meter |
 | pyrokinesis | Bonfire Vigil | super:support | free | a full Super meter |
@@ -1139,7 +1137,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 360 tree actives, signatures and Ultimates, and 154 fighting-style moves across all 20 powers.
+Checked 358 tree actives, signatures and Ultimates, and 154 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1262,15 +1260,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `superspeed_special_delivery` | 4 | 24 | 1 | 1.5 | 0 / 16 blocks | 6 / 5.95 | changed | 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow. (`speed/SpecialDelivery#cast`) |
 | `superspeed_delayed_reaction` | 4 | 24 | 1 | 0 | 0 / 0 blocks | 12 / 12 | changed | three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet. (`speed/DelayedReaction#land`) |
 | `superspeed_close_call` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back (`speed/CloseCall`) |
-| `pyrokinesis_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | 11 / 10.5 | within 30% | 6+tier plus 5 s burn; lash movement itself does no second hit (`pyro/PyroService#skill`) |
-| `pyrokinesis_ember_mine` | 3 | 21 | 2 | 0 | 0 / 0 blocks | 9.75 / 7.5 | within 30% | 6+tier plus 5 s burn; exactly 30% high, retained (`pyro/PyroService#detonate`) |
-| `pyrokinesis_1_1` | 2 | 26 | 2 | 0 | 8 / 0 blocks | 6.48 / 6.43 | changed | 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning (`pyro/PyroService#tickMantles`) |
-| `pyrokinesis_blue_lance` | 3 | 28 | 2 | 0 | 0 / 0 blocks | 12.3 / 10 | changed | (8+tier)*1.5 + up to four 2.5 trails -> (3+.5*tier)*1.5 + up to four .5 trails; 6 s burn. Blue Lance is ALWAYS blue, including at zero Heat; its 1.5 multiplier must be counted. Thirteen-tick trail pulses on global ticks divisible by four (three or four pulses). (`pyro/PyroService#blueLance,tickLances`) |
-| `pyrokinesis_phoenix` | 4 | 54 | 3 | 0 | 10 / 0 blocks | 11.8 / 12.2 | within 30% | 7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn. Hunts different UUIDs; cannot repeatedly strike one foe. Blue Heat multiplies direct damage by 1.25; return heals the owner. (`pyro/PhoenixService#strike,graze`) |
-| `pyrokinesis_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cauterizing Flame heals/cleanses (`pyro/PyroService`) |
-| `pyrokinesis_fire_shepherd` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fire Shepherd retrieves existing fire as Heat (`pyro/PyroService`) |
-| `pyrokinesis_flashover` | 4 | 27 | 3 | 0 | 0 / 0 blocks | 7.8 / 7.5 | changed | 2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn. Needs foes already burning (Ember Lash, Ember Mine, Dragon's Breath): the bonus shown is a typical 2 of its 4. Each foe is hit once, by its largest ring; also touches off armed Ember Mines, which pay for themselves. (`pyro/Flashover#burst`) |
-| `pyrokinesis_searing_glare` | 3 | 25 | 3 | 1.5 | 0 / 0 blocks | 4.7 / 4.69 | changed | 2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s). Blinding is soft control: a creature loses its target and cannot take one, but still moves, and anyone who looks away is spared. (`pyro/SearingGlare#flash`) |
+| `pyrokinesis_0_1` | 3 | 23 | 1 | 0.6 | 5 / 0 blocks | 7 / 8.1 | changed | 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. The burst of a dark foe (5 + .6 a second put out) is paid for by whatever opens it. (`pyro/PyroNodes#lash`) |
+| `pyrokinesis_ember_mine` | 4 | 21 | 2 | 0 | 0 / 0 blocks | 6.9 / 7.5 | changed | 6 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too (`pyro/Mines#tick`) |
+| `pyrokinesis_1_1` | 3 | 25 | 2 | 0 | 8 / 0 blocks | 4.5 / 6.07 | changed | no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark (4 s burn) on the next breath out (`pyro/PyroNodes.Mantle`) |
+| `pyrokinesis_phoenix` | 4 | 54 | 3 | 0 | 10 / 0 blocks | 11.8 / 12.2 | within 30% | 7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn; one dive for every dark foe held, each opened. Hunts different UUIDs; cannot repeatedly strike one foe. The return heals the owner, twice as much if every dark foe was opened. (`pyro/PhoenixService#strike,graze`) |
+| `pyrokinesis_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cauterizing Flame heals/cleanses (`pyro/PyroNodes`) |
+| `pyrokinesis_fire_shepherd` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fire Shepherd calls in what is burning, and heals by it (`pyro/PyroNodes`) |
+| `pyrokinesis_flashover` | 4 | 28 | 3 | 0 | 0 / 0 blocks | 9.18 / 7.78 | changed | every burning foe in sight within 16 (up to 8) goes dark, and 0.6 s later bursts: 5 + .6 a second put out, 60% to those by it. Needs foes already burning, and what they had left to burn is what the burst is made of. (`pyro/PyroNodes#flashover`) |
 | `pyrokinesis_wingbeat` | 4 | 25 | 3 | 0.5 | 0 / 6 blocks | 4.8 / 5.06 | changed | 2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out. Mostly movement: about five blocks up with a cushioned drift, and a free second beat in the air that carries you on. A boss is burned but never thrown. (`pyro/Wingbeat#burst`) |
 | `invisibility_2_1` | 2 | 16 | 1 | 0.5 | 0 / 0 blocks | 8 / 7.25 | within 30% | 6+tier; launches a foe (`invisibility/ForceFieldService#pinpoint`) |
 | `invisibility_cloak_field` | 3 | 28 | 4 | 3 | 0 / 0 blocks | 1.48 / 1.86 | changed | (6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s. Representative crush after 3 s; core Bubble keeps its own damage. Tight Seal and Unseen Force are optional multipliers. (`invisibility/ForceFieldService#kineticShell,finishCrush`) |
@@ -1427,7 +1423,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `invisibility_shadow_strike` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | four slams of 2.5, 12 as the box bursts; shards 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ForceUltimates.CrushBox`) |
 | `empathic_mimicry_prismatic_overflow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |
 | `phasing_phase_eruption` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
-| `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
+| `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
 | `quake_fissure_maw` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; QuakeUltimates.Heartquake`) |
 | `radiation_ground_zero` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
 | `regeneration_vital_burst` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
@@ -1489,8 +1485,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `empathic_mimicry_kindred_light` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s (`combat/Ultimates (Defense and Support)`) |
 | `phasing_dense_bulwark` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `phasing_phase_field` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm (`combat/Ultimates (Defense and Support)`) |
-| `pyrokinesis_ember_shroud` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers ignited and thrown; a ring of fire as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `pyrokinesis_hearthfire` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning (`combat/Ultimates (Defense and Support)`) |
+| `pyrokinesis_ember_shroud` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers put out and thrown; all of them opened as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `pyrokinesis_hearthfire` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning, and dark if they burned already (`combat/Ultimates (Defense and Support)`) |
 | `quake_stone_rampart` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pressure Barrier: shots turned back, strikers blown away for 2, a third less harm; 3 as it pops (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `quake_bedrock_stance` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Groundswell: friends can't be knocked down, take less harm, and their blows carry a shockwave (`combat/Ultimates (Defense and Support)`) |
 | `radiation_containment_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lead Heart: shots swallowed, blows 40% lighter and banked as heat; the blast is 2 + banked/3, at most 10 (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1511,9 +1507,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `time_manipulation_borrowed_time` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back, cooldowns halved, a second each; foes slowed (`combat/Ultimates (Defense and Support)`) |
 | `vibe_mirror` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Worlds: blows pass through you, shots go back out beside the shooter (`combat/Ultimates (Defense and Support)`) |
 | `vibe_sanctuary` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Safe Harbor: friends brought through breaches to your side and hidden from hunters while they mend (`combat/Ultimates (Defense and Support)`) |
-| `style_pyrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
-| `style_pyrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
-| `style_pyrokinesis_flourish` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition (`pyro/PyroCombat`) |
+| `style_pyrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark) (`pyro/PyroCombat`) |
+| `style_pyrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark) (`pyro/PyroCombat`) |
+| `style_pyrokinesis_flourish` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | 3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it) (`pyro/PyroCombat`) |
 | `style_pyrokinesis_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | unlock-tier low strike 3.5 -> 0.8 (`pyro/PyroCombat`) |
 | `style_pyrokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | side step 0; back flip 3+.6*tier + 1 s ignition (was 3 s); counter loads a 2.2x rear fist. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`pyro/PyroCombat`) |
 | `style_electrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`electro/ElectroCombat`) |

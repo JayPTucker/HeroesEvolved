@@ -94,16 +94,23 @@ final class EmberArt {
     private static Vec3 mouth(Canvas c, Player p) { return PyroGeometry.breathOrigin(p, c.partial).add(0, firstPerson(p) ? -.2 : 0, 0); }
 
     /** A burst of torn soot rolling up and thinning, {@code life} ticks long. */
-    private static void soot(Canvas c, Vec3 at, float size, float t, float life, int seed, int puffs, float alpha) {
-        if (!c.soft()) return;
-        float k = alpha * smooth(0, 2.5F, t) * (1 - smooth(life * .4F, life, t));
+    static void soot(Canvas c, Vec3 at, float size, float t, float life, int seed, int puffs, float alpha) {
+        if (!c.soft() || t < 0 || t >= life) return;
+        // It isn't faded away, it is eaten: the sheet's frames are one puff's whole life.
+        float k = clamp(alpha * 1.8F, 0, .94F) * smooth(0, 1.5F, t) * (1 - smooth(life * .85F, life, t));
         if (k < .01F) return;
         for (int i = 0; i < (minimal() ? 1 : puffs); i++) {
-            float grow = size * (.6F + .9F * smooth(0, life, t)) * (.7F + .5F * hash(seed, i));
-            Vec3 puff = at.add((hash(seed, i + 20) - .5) * size * 2 * (1 + t * .04), t * .035 + i * size * .4, (hash(seed, i + 40) - .5) * size * 2 * (1 + t * .04));
-            c.cloud(puff, grow, grow * .85F, grow, seed + i, t * .05F + i, k * cameraClearance(c, puff), Shades.smoke(c, ASH, 0));
+            // Each a little ahead of the one before it, so they never tear together.
+            float u = clamp(t / life * (.8F + .35F * hash(seed, i + 60)), 0, .999F);
+            float grow = size * (.7F + .8F * smooth(0, 1, u)) * (.75F + .5F * hash(seed, i)) * 2.5F;
+            Vec3 puff = at.add((hash(seed, i + 20) - .5) * size * 2.4 * (1 + t * .05), t * .045 + i * size * .4, (hash(seed, i + 40) - .5) * size * 2.4 * (1 + t * .05));
+            int frame = (int) (u * 8), row = hash(seed, i + 80) < .5F ? 0 : 1;
+            boolean turned = hash(seed, i + 90) < .5F;
+            c.sprite(SMOKE, puff.add(0, -grow * .5, 0), new Vec3(0, 1, 0), grow, grow, (turned ? frame + 1 : frame) / 8F, row * .5F, (turned ? frame : frame + 1) / 8F, row * .5F + .5F,
+                    k * PyroArt.cameraClearance(c, puff, grow));
         }
     }
+    private static final net.minecraft.resources.ResourceLocation SMOKE = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "textures/effects/pyro_smoke.png");
 
     /** One thin thread of smoke, winding up out of a spot for as long as it is asked for. */
     private static void wisp(Canvas c, Vec3 at, float time, int seed, float width, float alpha) {
@@ -379,7 +386,9 @@ final class EmberArt {
         for (int i = 0; i < n; i++) {
             float angle = i * 2.4F + t * .008F, r = radius * sqrt((i + .5F) / n) * .8F, s = radius * (.3F + .16F * hash(a.seed(), i));
             Vec3 puff = at.add(cos(angle) * r, .35 + .55 * hash(a.seed(), i + 9) + .1 * sin(t * .05F + i), sin(angle) * r);
-            c.cloud(puff, s, s * .7F, s, a.seed() + i, t * .012F + i, k * .55F * cameraClearance(c, puff, s), Shades.smoke(c, ASH, 0));
+            // Whole near its middle, and torn at its edge; it is all eaten through as it goes.
+            int frame = (int) clamp(5F * i / n * .7F + 6 * smooth(50, 90, t), 0, 7);
+            c.sprite(SMOKE, puff.add(0, -s, 0), new Vec3(0, 1, 0), s * 2.6F, s * 2, frame / 8F, (i % 2) * .5F, (frame + 1) / 8F, (i % 2) * .5F + .5F, k * .9F * PyroArt.cameraClearance(c, puff, s * 2));
         }
     }
 
@@ -408,7 +417,7 @@ final class EmberArt {
             if (detail()) for (int i = 0; i < 5; i++) {
                 float angle = i * 1.26F + age * .03F;
                 Vec3 rag = at.add(cos(angle) * radius * .8, .3 * radius * sin(age * .05F + i * 2), sin(angle) * radius * .8);
-                c.cloud(rag, radius * .45F, radius * .4F, radius * .45F, i, age * .02F, alpha * .5F, Shades.smoke(c, ASH, 0));
+                c.sprite(SMOKE, rag.add(0, -radius * .5, 0), new Vec3(0, 1, 0), radius, radius, ((i + (int) (age * .1F)) % 5) / 8F, (i % 2) * .5F, ((i + (int) (age * .1F)) % 5 + 1) / 8F, (i % 2) * .5F + .5F, alpha * .8F);
             }
         }
         if (!c.glow()) return;
@@ -490,6 +499,12 @@ final class EmberArt {
     }
 
     // ---- What is there as long as they are
+
+    /** Jets off: they glide, and there is no fire to see them by. */
+    static boolean darkJets(int entity) {
+        for (ClientReserves.Held held : ClientReserves.of("pyrokinesis")) if (held.entity == entity) return held.flag(PyroMoves.DARK_JETS);
+        return false;
+    }
 
     static boolean live() { return ClientReserves.any("pyrokinesis"); }
 

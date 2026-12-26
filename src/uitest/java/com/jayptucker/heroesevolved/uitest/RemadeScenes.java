@@ -307,15 +307,15 @@ final class RemadeScenes {
 
     private static void fail(String scene, Enum<?> move) { PreviewQuiet.report("NEW_POWERS FAIL " + scene + ": " + move + " was refused"); }
     /** A tree's own key, with that skill learned. */
-    private static Scene node(String name, Lens lens, int level, String node) { return new Scene(name, lens).with(level, node).tap(node); }
-    private static void again(ServerPlayer p, String move) { com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p); press(p, "again", move); release(p, move); }
+    static Scene node(String name, Lens lens, int level, String node) { return new Scene(name, lens).with(level, node).tap(node); }
+    static void again(ServerPlayer p, String move) { com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p); press(p, "again", move); release(p, move); }
     /** A far mouth marked, a near one opened ahead of them, then a run at it from two blocks off, {@code slant} degrees across. */
     private static Scene walked(String name, String breach, java.util.function.Consumer<ServerPlayer> mark, float slant, java.util.function.Consumer<ServerPlayer> build) {
         Scene s = new Scene(name, FIRST).with(20).run(34, 80).tap(breach).at(12, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 0, 0))
                 .at(14, p -> press(p, name, breach)).at(26, p -> release(p, breach)).at(30, p -> p.teleportTo(p.serverLevel(), p.getX() + Math.tan(Math.toRadians(slant)) * 2, p.getY(), p.getZ(), slant, 0)).shoot(32, 40, 44, 48, 52);
         return s.set(p -> { if (build != null) build.accept(p); mark.accept(p); });
     }
-    private static Scene strikes(String name, int time) {
+    static Scene strikes(String name, int time) {
         Scene s = new Scene(name, SIDE).time(time).with(20).set(p -> foe(p, 0, 2.6, false));
         for (int i = 0; i < 6; i++) s.at(i * 10, NewPowersPreview::strike);
         return s.shoot(1, 3, 6, 11, 13, 16, 21, 23, 26, 31, 41, 51, 56);
@@ -327,9 +327,9 @@ final class RemadeScenes {
             block(p, x, y, z, made);
         }
     }
-    private static void cliff(ServerPlayer p, int z, int high) { fill(p, -5, 5, z, z + 9, high); }
-    private static void ledge(ServerPlayer p, int z0, int z1, int high) { fill(p, -4, 4, z0, z1, high); }
-    private static void trees(ServerPlayer p) { for (int[] at : new int[][] {{-4, 10}, {4, 16}, {-5, 24}, {5, 32}}) for (int y = 0; y < 6; y++) block(p, at[0], y, at[1], Blocks.OAK_LOG.defaultBlockState()); }
+    static void cliff(ServerPlayer p, int z, int high) { fill(p, -5, 5, z, z + 9, high); }
+    static void ledge(ServerPlayer p, int z0, int z1, int high) { fill(p, -4, 4, z0, z1, high); }
+    static void trees(ServerPlayer p) { for (int[] at : new int[][] {{-4, 10}, {4, 16}, {-5, 24}, {5, 32}}) for (int y = 0; y < 6; y++) block(p, at[0], y, at[1], Blocks.OAK_LOG.defaultBlockState()); }
     /** Standing somewhere other than the stage's own floor. */
     private static void from(ServerPlayer p, Vec3 feet, Vec3 at) {
         Vec3 stand = anchor.add(feet), way = anchor.add(at).subtract(stand.add(0, p.getEyeHeight(), 0));

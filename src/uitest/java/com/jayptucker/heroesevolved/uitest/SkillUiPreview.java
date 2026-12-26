@@ -73,7 +73,7 @@ public final class SkillUiPreview {
                         true, com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(node.level()), node.energy(), node.cooldown(), 0, 1, 3));
         com.jayptucker.heroesevolved.network.ClientLoadout.update(new com.jayptucker.heroesevolved.network.LoadoutPayload(10, 640, 800, false,
                 "Defeat 60 enemies with your power", 0, 60, 2, entries,
-                java.util.List.of("base:PRIMARY", "base:SECONDARY", "base:TERTIARY", "base:QUATERNARY", "base:QUINARY", "pyrokinesis_blue_lance", "", ""),
+                java.util.List.of("base:PRIMARY", "base:SECONDARY", "base:TERTIARY", "base:QUATERNARY", "base:QUINARY", "pyrokinesis_flashover", "", ""),
                 "pyrokinesis", java.util.List.of()));
     }
 
@@ -90,36 +90,36 @@ public final class SkillUiPreview {
         if (frames == 6) abilities(mc, Set.of(), Map.of(), "pyrokinesis_0_0");
         if (frames == 10) capture(mc, "abilities-fresh.png");
         // One branch partly learned down its technique path, and the technique on a key.
-        if (frames == 11) abilities(mc, Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_white_heat"), Map.of("QUATERNARY", "pyrokinesis_blue_lance"), "pyrokinesis_blue_lance");
+        if (frames == 11) abilities(mc, Set.of("pyrokinesis_1_0", "pyrokinesis_flashover", "pyrokinesis_white_heat"), Map.of("QUATERNARY", "pyrokinesis_flashover"), "pyrokinesis_flashover");
         if (frames == 15) capture(mc, "abilities-one-branch.png");
         // A wider build: both paths of one branch and the roots of the others.
-        if (frames == 16) abilities(mc, Set.of("pyrokinesis_0_0", "pyrokinesis_0_1", "pyrokinesis_ember_mine", "pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_2_0"),
-                Map.of("QUATERNARY", "pyrokinesis_blue_lance"), "pyrokinesis_1_1");
+        if (frames == 16) abilities(mc, Set.of("pyrokinesis_0_0", "pyrokinesis_0_1", "pyrokinesis_ember_mine", "pyrokinesis_1_0", "pyrokinesis_flashover", "pyrokinesis_2_0"),
+                Map.of("QUATERNARY", "pyrokinesis_flashover"), "pyrokinesis_1_1");
         if (frames == 20) capture(mc, "abilities-scale2.png");
         if (frames == 21) { mc.options.guiScale().set(3); mc.resizeDisplay(); }
         if (frames == 25) capture(mc, "abilities-scale3.png");
         // The eight key chips, for a Level 10 Pyrokinetic with two learned skills.
         if (frames == 26) { mc.options.guiScale().set(2); mc.resizeDisplay(); }
         if (frames == 27) {
-            loadout(Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_ember_mine"));
-            abilities(mc, Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_ember_mine"), Map.of("KEY6", "pyrokinesis_blue_lance"), "pyrokinesis_blue_lance");
+            loadout(Set.of("pyrokinesis_1_0", "pyrokinesis_flashover", "pyrokinesis_ember_mine"));
+            abilities(mc, Set.of("pyrokinesis_1_0", "pyrokinesis_flashover", "pyrokinesis_ember_mine"), Map.of("KEY6", "pyrokinesis_flashover"), "pyrokinesis_flashover");
         }
         if (frames == 31) capture(mc, "abilities-keys.png");
         // The Loadout and Class pages for a Level 10 Pyrokinetic who chose Offense (Sunfall) and put it on key 7.
-        Set<String> chose = Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_ember_mine", "pyrokinesis_sunfall");
+        Set<String> chose = Set.of("pyrokinesis_1_0", "pyrokinesis_flashover", "pyrokinesis_ember_mine", "pyrokinesis_sunfall");
         if (frames == 42) {
             loadout(chose);
             mc.setScreen(new PowersScreen());
-            abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance", "KEY7", "pyrokinesis_sunfall"), "core:PRIMARY");
+            abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover", "KEY7", "pyrokinesis_sunfall"), "core:PRIMARY");
         }
         if (frames == 46) capture(mc, "hero-loadout.png");
-        if (frames == 47) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance", "KEY7", "pyrokinesis_sunfall"), "pyrokinesis_sunfall");
+        if (frames == 47) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover", "KEY7", "pyrokinesis_sunfall"), "pyrokinesis_sunfall");
         if (frames == 51) capture(mc, "hero-class.png");
         if (frames == 52) { mc.options.guiScale().set(3); mc.resizeDisplay(); }
         if (frames == 56) capture(mc, "hero-class-scale3.png");
-        if (frames == 57) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance", "KEY7", "pyrokinesis_sunfall"), "core:PRIMARY");
+        if (frames == 57) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover", "KEY7", "pyrokinesis_sunfall"), "core:PRIMARY");
         if (frames == 61) capture(mc, "hero-loadout-scale3.png");
-        if (frames == 62) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance", "KEY7", "pyrokinesis_sunfall"), "pyrokinesis_1_1");
+        if (frames == 62) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover", "KEY7", "pyrokinesis_sunfall"), "pyrokinesis_1_1");
         if (frames == 66) capture(mc, "hero-tree-scale3.png");
         if (frames == 67) {
             mc.options.guiScale().set(2); mc.resizeDisplay();
@@ -144,7 +144,7 @@ public final class SkillUiPreview {
         if (frames == 86) capture(mc, "journal-signal-scale3.png");
         if (frames == 87) {
             // Loadout's keys (no ability wheel): Blue Lance learned onto key 6.
-            abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance"), "core:PRIMARY");
+            abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover"), "core:PRIMARY");
         }
         if (frames == 91) capture(mc, "hero-keys-scale3.png");
         if (frames == 92) { mc.options.guiScale().set(2); mc.resizeDisplay(); }

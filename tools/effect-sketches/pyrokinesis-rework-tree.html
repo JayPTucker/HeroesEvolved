@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pyrokinesis rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Pyrokinesis, a fire power in a Minecraft mod: three trails of burning coals on a hearth, a chest with glowing ribs in the middle that breathes every flame in so the whole tree goes black, and breathes out so each learned skill bursts, one to the next">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d090a;--panel:#171011;--line:#3d2a26;--ink:#f7efe9;--dim:#c0aca2;--hi:#ff9a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0a0708}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0f0a0b;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#8fc0ff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2a1a16;border:1px solid #5a3a2e;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Pyrokinesis's skill tree</h1>
+<p>The same compass in the power's own art: three trails of coal that catch as you learn. Hover a node to read it, click to learn it, move the Level to see what opens. Then click the chest in the middle to breathe in, and again to breathe out. <a href="pyrokinesis-rework.html">Pyrokinesis's effect sketches</a> · <a href="pyrokinesis-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Pyrokinesis's skill tree drawn as three trails of coal that burn as skills are learned, with a chest and glowing ribs in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Breathe in, or out</button></div>
+<div id="count"></div>
+<h2>Pyrokinesis's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Breathe in and everything you've learned goes dark. Wait three seconds and the cracks turn blue. Breathe out, and they open, one to the next.</li>
+<li><b>The ribs are your gauge.</b> Three bars, five from Level 10, seven at 20.</li>
+<li><b>Orange, soot, blue</b> mean what they mean in a fight: burning, starved, air getting in.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a round coal</span>
+<b>Active</b><span>a square one, on its corner</span>
+<b>Signature</b><span>a bird</span>
+<b>Evolution</b><span>a pair of tongs ("or"): only one jaw is ever hot</span>
+<b>Capstone</b><span>a coal inside a ring, with the tallest flame</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'blueflame', name: 'Blue Flame', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'kindler', name: 'Kindler', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'phoenix', name: 'Phoenix', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('kindler', 1, 'Kindling', 'Passive', 'You have this now. A burning foe sets light to anyone it touches.'),
+    N('kindler', 3, 'Flashpoint', 'Passive', 'You have this now. When a burst drags the air in, it reaches 8 blocks, not 5.'),
+    N('kindler', 6, 'Ember Lash', 'Active', 'You have this now. A rope of fire that reels one foe in. It arrives dark.'),
+    N('kindler', 10, 'Sparks Fly', 'Evolution', 'Cinder Spear evolves: where it lands it throws three sparks, and each finds somebody who isn\'t alight.', 'spear'),
+    N('kindler', 10, 'Pull the Pin', 'Evolution', 'Cinder Spear evolves: it stays stuck in them. Call it back, and it brings their air with it.', 'spear'),
+    N('kindler', 10, 'Ember Mine', 'Active', 'You have this now. Two embers hidden in the ground, already dark. Any fire opens them, or any foot.'),
+    N('kindler', 14, 'Flashover', 'Active', 'You have this now. Arms wide: every burning foe you can see goes dark at once, then opens at once.'),
+    N('kindler', 14, 'Kiln', 'Evolution', 'Firestorm evolves: the ring can hold three more dark, and they don\'t use up your breath.', 'storm'),
+    N('kindler', 14, 'Loose Ring', 'Evolution', 'Firestorm evolves: kick it, and it rolls away by itself until it hits something.', 'storm'),
+    N('kindler', 18, 'Wildfire', 'Capstone', 'The last burst in a chain sets everyone still standing alight again. Breathe in.'),
+    N('blueflame', 1, 'Stoke', 'Passive', 'You have this now. Hit a dark foe with anything that isn\'t fire, and its burst is a quarter stronger, up to three times.'),
+    N('blueflame', 3, 'Short of Air', 'Passive', 'A dark foe hits a third less hard.'),
+    N('blueflame', 6, 'Heat Mantle', 'Active', 'You have this now. Shots burn up before they reach you, and each one is a breath you\'re holding.'),
+    N('blueflame', 10, 'Long Draught', 'Evolution', 'Dragon\'s Breath evolves: the puff goes on for 24 blocks, and opens everything on the way.', 'breath'),
+    N('blueflame', 10, 'Full Lungs', 'Evolution', 'Dragon\'s Breath evolves: breathing in reaches all the way round you.', 'breath'),
+    N('blueflame', 14, 'White Heat', 'Passive', 'You have this now. They turn blue after 2 seconds, and stay dark for 8.'),
+    N('blueflame', 14, 'Heavy Air', 'Evolution', 'Sunfall evolves: the black sun pulls. Whoever\'s under it can\'t walk out.', 'sun'),
+    N('blueflame', 14, 'Two Suns', 'Evolution', 'Sunfall evolves: one burning, one black. Bring them together.', 'sun'),
+    N('blueflame', 18, 'Flint\'s Fury', 'Capstone', 'Hold just one foe dark, with every breath you have. Its burst takes all of them.'),
+    N('phoenix', 1, 'Warm Blood', 'Passive', 'You have this now. Standing in fire gives your breath back.'),
+    N('phoenix', 3, 'Cauterizing Flame', 'Active', 'You have this now. A flame that closes a friend\'s wounds, or your own.'),
+    N('phoenix', 6, 'Fire Shepherd', 'Active', 'You have this now. Call in every fire near you, off friends, walls and trees, and be healed by each.'),
+    N('phoenix', 10, 'Hearthkeeper', 'Passive', 'You have this now. Your bursts throw friends too, without hurting them, and they land softly.'),
+    N('phoenix', 10, 'Phoenix', 'Signature', 'You have this now, and it stays. What\'s new is that it comes out black, one feather for each breath you\'re holding, and opens each foe you\'ve put out. If it opened them all, it comes home blue and heals you.'),
+    N('phoenix', 14, 'Wingbeat', 'Active', 'You have this now. Wings of flame and one beat. What was under you opens.'),
+    N('phoenix', 14, 'Contrail', 'Evolution', 'Flame Flight evolves: your exhaust hangs in the air for 6 seconds. Light one end.', 'flight'),
+    N('phoenix', 14, 'Night Flight', 'Evolution', 'Flame Flight evolves: dark, you\'re as fast as you are burning, for 4 seconds at a time.', 'flight'),
+    N('phoenix', 18, 'Pillar of Flame', 'Capstone', 'You have this now. Fall while you\'re holding three breaths or more, and you go out, and come back burning with 4 hearts. It takes every breath. Not in rain or water, and once every 10 minutes.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 ? 1.45 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.66 : H * 0.78); R = Math.max(120, Math.min(W / 2 - 40, H * 0.76 - 30)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Pyrokinesis</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Cinder Spear and Dragon\'s Breath at 1, Firestorm at 3, Flame Flight at 6, Sunfall at 10. So does riding your own blast.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // orange is burning, soot is starved with red in the cracks, blue is air getting in: the colours of the power itself
+  const FIRE = [255, 122, 30], RED = [190, 48, 16], GOLD = [255, 214, 130], SOOT = [24, 18, 19], ASH = [104, 92, 88], CRACK = [255, 74, 28], BLUE = [79, 157, 255], AIR = [207, 230, 255], NIGHT = [10, 7, 8];
+  const SIZE = { Passive: 7.5, Active: 8.5, Evolution: 7.5, Signature: 11, Capstone: 11 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  function gleam(x, y, r, a, c = FIRE) { if (a <= 0.01) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, css(c, a)); g.addColorStop(0.45, css(c, a * 0.3)); g.addColorStop(1, css(c, 0)); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; }
+  const ring = (x, y, r, c, w) => { if (r <= 0) return; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+
+  // ---- the breath. Breathing in puts every flame on the chart out, nearest first. Breathing out opens them, one to the next.
+  let dark = false, inAt = -99, outAt = -99;
+  const reach = n => Math.hypot(n.x - cx, n.y - cy), LINK = 0.5;
+  function breathe() { if (dark) { dark = false; outAt = now; } else if (now - outAt > 2.2) { dark = true; inAt = now; } }
+  document.getElementById('act').addEventListener('click', breathe);
+  /** How starved something r out from the middle is, 0 to 1. */
+  function starved(r) { const step = r / R; if (dark) return smooth(0, 0.35, now - inAt - step * 0.8); return now - outAt < step * 2 * LINK + 0.01 ? 1 : 0; }
+  /** Seconds since the air got to it. */
+  const since = r => (dark ? 99 : now - outAt - r / R * 2 * LINK);
+  const held = () => (dark ? smooth(3, 3.6, now - inAt) : 0);   // red cracks go blue after three seconds
+  let wasHeld = 0;
+
+  // ---- the ground: a bed of coal, drawn once
+  let BED = null; const COALS = [];
+  function art() {
+    BED = document.createElement('canvas'); BED.width = Math.round(W * dpr); BED.height = Math.round(H * dpr); const g = BED.getContext('2d'); g.scale(dpr, dpr);
+    const bg = g.createRadialGradient(cx, cy, R * 0.05, cx, cy, Math.max(W, H) * 0.7); bg.addColorStop(0, '#241513'); bg.addColorStop(0.5, '#140d0e'); bg.addColorStop(1, '#0a0708'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const step = 30; for (let y = -step; y < H + step; y += step * 0.8) for (let x = -step; x < W + step; x += step) { const i = x * 1.7 + y * 3.1, px = x + (hash(i, 1) - 0.5) * step, py = y + (hash(i, 2) - 0.5) * step, s = step * (0.45 + 0.35 * hash(i, 3)), v = 20 + 14 * hash(i, 4); g.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * TAU + hash(i, 5), q = s * (0.75 + 0.4 * hash(i, j + 6)); g[j ? 'lineTo' : 'moveTo'](px + Math.cos(a) * q, py + Math.sin(a) * q); } g.closePath(); g.fillStyle = `rgba(${v + 6},${v},${v},0.55)`; g.fill(); }
+    // the coals that lie along each branch and light as it's learned
+    COALS.length = 0; for (const b of BRS) { const ca = Math.cos(b.ang), sa = Math.sin(b.ang), far = out(b, b.k[b.k.length - 1]); for (let r = R * 0.13, i = 0; r < far; r += R * 0.021, i++) for (let j = 0; j < 2; j++) { const o = (hash(i, j + 3) - 0.5) * R * 0.075, q = r + (hash(i, j + 9) - 0.5) * R * 0.02; COALS.push({ b, r: q, x: cx + ca * q - sa * o, y: cy + sa * q + ca * o, s: R * (0.012 + 0.012 * hash(i, j + 5)), h: hash(i, j + 7) }); } }
+  }
+  /** Tongues of flame standing at x, y. blue 0 to 1: how much air is at the root. */
+  function flame(x, y, w, h, a, t, seed, blue = 0) {
+    if (a <= 0.02) return; ctx.globalAlpha = a; for (const [q, c0, c1] of [[1, mix(RED, [30, 70, 190], blue), mix(FIRE, BLUE, blue)], [0.62, mix(FIRE, BLUE, blue), mix(GOLD, AIR, blue)]]) for (let i = 0; i < 3; i++) {
+      const o = (i - 1) * w * 0.55 * q, hh = h * q * (i === 1 ? 1 : 0.68) * (reduce ? 0.9 : 0.82 + 0.22 * Math.sin(t * 7 + i * 2.1 + seed)), sway = reduce ? 0 : Math.sin(t * 4.3 + i * 1.7 + seed) * w * 0.35, ww = w * 0.5 * q, g = ctx.createLinearGradient(0, y - hh, 0, y); g.addColorStop(0, css(c0, 0)); g.addColorStop(0.35, css(c0, 0.9)); g.addColorStop(1, css(c1)); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(x + o, y + w * 0.25); ctx.quadraticCurveTo(x + o - ww * 1.5, y - hh * 0.25, x + o + sway, y - hh); ctx.quadraticCurveTo(x + o + ww * 1.5, y - hh * 0.25, x + o, y + w * 0.25); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  function smoke(x, y, s, a, t, seed) { if (a <= 0.02) return; for (let i = 0; i < 4; i++) { const f = ((reduce ? 0.3 : t * 0.35) + i / 4 + hash(seed, i) * 0.2) % 1, px = x + Math.sin(f * 5 + i + seed) * s * 0.5, py = y - f * s * 4.4, r = s * (0.4 + 0.7 * f), w = f * 2 + i; ctx.fillStyle = `rgba(62,54,54,${(0.5 * a * Math.sin(Math.min(1, f * 5) * 1.57) * (1 - f)).toFixed(3)})`; ctx.beginPath(); for (let j = 0; j < 5; j++) { const q = r * (0.7 + 0.5 * hash(i + seed, j)); ctx[j ? 'lineTo' : 'moveTo'](px + Math.cos(w + j * 1.26) * q, py + Math.sin(w + j * 1.26) * q); } ctx.fill(); } }
+  /** The backdraft: soot torn off, and tongues running out from it. */
+  function burst(x, y, s, e, blue, seed) {
+    if (e < -0.25 || e > 0.9) return;
+    if (e < 0) { const k = 1 + e / 0.25; ctx.strokeStyle = css(AIR, 0.7 * k); ctx.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + seed, r0 = s * (3.4 - 2.4 * k), r1 = r0 + s * 1.1 * (1 - k) + 2; ctx.lineWidth = 2.6 * (1 - k) + 0.8; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a + 0.2) * r1, y + Math.sin(a + 0.2) * r1); ctx.stroke(); } return; }
+    const k = 1 - (1 - Math.min(1, e / 0.45)) ** 3, a = 1 - smooth(0.3, 0.9, e), b = Math.max(blue, 1 - smooth(0.05, 0.22, e)); for (let i = 0; i < 11; i++) { const g = i / 11 * TAU + seed, r = s * 3 * k * (0.8 + 0.3 * hash(seed, i)); flame(x + Math.cos(g) * r, y + Math.sin(g) * r * 0.9 + s * 0.5, s * 0.75, s * (2.4 - 1.2 * k), a, now + i, i, b); }
+    ctx.fillStyle = css(SOOT, a); for (let i = 0; i < 8; i++) { const g = hash(seed, i) * TAU, r = s * (1 + 3.4 * k * hash(seed, i + 9)), q = s * 0.34 * (1.4 - k * 0.6), w = g + e * 6, px = x + Math.cos(g) * r, py = y + Math.sin(g) * r - s * k; ctx.beginPath(); for (let j = 0; j < 3; j++) ctx[j ? 'lineTo' : 'moveTo'](px + Math.cos(w + j * 2.1) * q, py + Math.sin(w + j * 2.1) * q); ctx.fill(); }
+  }
+  /** Red cracks across a dark coal of size s. */
+  function cracks(x, y, s, a, col, seed, t) { if (a <= 0.02) return; ctx.strokeStyle = css(col, a * (reduce ? 0.9 : 0.75 + 0.25 * Math.sin(t * 5 + seed))); ctx.lineWidth = Math.max(1.2, s * 0.17); ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const g = i * 2.1 + seed; ctx.beginPath(); ctx.moveTo(x + Math.cos(g) * s * 0.15, y + Math.sin(g) * s * 0.15); ctx.lineTo(x + Math.cos(g + 0.35) * s * 0.55, y + Math.sin(g + 0.35) * s * 0.55); ctx.lineTo(x + Math.cos(g) * s * 0.95, y + Math.sin(g) * s * 0.95); ctx.stroke(); } }
+
+  /** The chest in the middle: a grate with one bar for each breath you could hold, lit while everything is dark. */
+  const bars = () => (lv >= 20 ? 7 : lv >= 10 ? 5 : 3);
+  function middle(t, z) {
+    const r = R * 0.108, k = dark ? smooth(0, 0.9, now - inAt) : 1 - smooth(0, 0.5, now - outAt), n = bars(), swell = 1 + 0.07 * k + (reduce ? 0 : 0.02 * Math.sin(t * 1.6));
+    gleam(cx, cy, r * 2.6, 0.2 + 0.35 * k, held() > 0.5 ? BLUE : FIRE); disc(cx, cy, r * swell, css(NIGHT, 0.95)); ring(cx, cy, r * swell, css(mix(ASH, held() > 0.5 ? BLUE : FIRE, 0.35 + 0.65 * k)), 2.4);
+    ctx.lineCap = 'round'; for (let i = 0; i < n; i++) { const v = (i - (n - 1) / 2) / Math.max(3, n) * 1.5, y = cy + v * r, w = r * Math.sqrt(Math.max(0.05, 1 - v * v)) * 0.68, on = k * n > i ? Math.min(1, k * n - i) : 0; for (const s of [-1, 1]) { const line = (c, lw) => { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx + s * r * 0.08, y - r * 0.04); ctx.quadraticCurveTo(cx + s * w * 0.7, y - r * 0.09, cx + s * w, y + r * 0.08); ctx.stroke(); }; line(css(mix(RED, held() > 0.5 ? BLUE : FIRE, on), 0.55 + 0.45 * on), r * 0.115); if (on > 0.05) line(css(held() > 0.5 ? AIR : GOLD, on), r * 0.05); } }
+    // air going in
+    const e = now - inAt; if (dark && e < 1.3) for (let i = 0; i < 18; i++) { const g = i / 18 * TAU + hash(i) * 0.3, f = Math.min(1, Math.max(0, e / 1.1 - hash(i, 2) * 0.25)), q = R * (0.95 - 0.84 * f * f), L = R * 0.14 * (1 - f) + 2; if (f <= 0 || f >= 1) continue; ctx.strokeStyle = css(FIRE, 0.65 * Math.sin(f * Math.PI)); ctx.lineWidth = 5 * (1 - f) + 1.2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(g) * q, cy + Math.sin(g) * q); ctx.quadraticCurveTo(cx + Math.cos(g + 0.06) * (q + L * 0.5), cy + Math.sin(g + 0.06) * (q + L * 0.5), cx + Math.cos(g + 0.16) * (q + L), cy + Math.sin(g + 0.16) * (q + L)); ctx.stroke(); }
+    // and out
+    const o = now - outAt; if (!dark && o < 1.3) { const q = o / (2 * LINK) * R; for (const [d, a] of [[0, 0.5], [12, 0.25]]) ring(cx, cy, r + q - d, css(AIR, a * (1 - o / 1.3)), 5 - d / 6); }
+  }
+
+  function paint(t, dt) {
+    if (dark) wasHeld = held(); ctx.drawImage(BED, 0, 0, W, H);
+    const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const c of COALS) { const live = clamp01((topAt[c.b.id] - c.r) / (R * 0.05) + 1) * (topAt[c.b.id] > R * 0.125 ? 1 : 0), d = starved(c.r), e = since(c.r), pulse = reduce ? 0.8 : 0.72 + 0.28 * Math.sin(t * 2.2 + c.h * 20), flare = e > 0 && e < 0.6 ? 1 - e / 0.6 : 0; disc(c.x, c.y, c.s * 1.25, css(NIGHT, 0.7)); disc(c.x, c.y, c.s, css(mix(mix([46, 38, 38], FIRE, live * pulse * (1 - d * 0.86)), AIR, flare * live))); if (live > 0.5 && c.h > 0.62 && d < 0.5) flame(c.x, c.y, c.s * 1.1, c.s * 4.2, 0.75 * live * (1 - d), t, c.h * 40, flare); if (live > 0.5 && d > 0.5 && c.h > 0.8) smoke(c.x, c.y, c.s * 1.2, d, t, c.h * 30); }
+    for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, t, z);
+    for (const n of NODES) nodeArt(n, t, z);
+    middle(t, z);
+    for (const n of NODES) if (has(n)) burst(n.x, n.y, sizeOf(n) * (n.kind === 'Capstone' || n.kind === 'Signature' ? 1.25 : 1), since(reach(n)), wasHeld, n.x);
+  }
+  /** What ties a node to its branch: a bent poker, or for two evolutions a pair of tongs, only one of whose jaws is hot. */
+  function spur(n, t, z) { const b = BR[n.b], L = lit(n), ca = Math.cos(b.ang), sa = Math.sin(b.ang), r = n.r - R * 0.075, x = cx + ca * r, y = cy + sa * r, mx = cx + ca * r - sa * n.o * 0.9, my = cy + sa * r + ca * n.o * 0.9, hot = L * (1 - starved(reach(n)) * 0.8); for (const [c, w] of [[css(NIGHT, 0.9), 7], [css(mix(ASH, FIRE, hot), 0.65 + 0.35 * L), 3.2], [css(GOLD, 0.8 * hot), 1.2]]) { ctx.strokeStyle = c; ctx.lineWidth = w * z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, n.x, n.y); ctx.stroke(); } }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), d = L * starved(reach(n)), burn = L * (1 - d), seed = n.x * 0.13, e = has(n) ? now - learned.get(n) : 9, dim = far && L < 0.1 ? 0.7 : 1;
+    if (hover === n) gleam(n.x, n.y, s * 4.5, 0.5, open ? BLUE : FIRE); if (burn > 0) gleam(n.x, n.y, s * 3.4, 0.4 * burn, FIRE);
+    const edge = mix(open ? mix(ASH, GOLD, 0.45) : ASH, FIRE, burn), shape = q => { ctx.beginPath(); if (n.kind === 'Active') { for (let j = 0; j < 4; j++) { const a = j / 4 * TAU; ctx[j ? 'lineTo' : 'moveTo'](n.x + Math.cos(a) * s * 1.35 * q, n.y + Math.sin(a) * s * 1.35 * q); } ctx.closePath(); } else if (n.kind === 'Signature') { ctx.moveTo(n.x, n.y + s * 1.2 * q); ctx.quadraticCurveTo(n.x - s * 0.5 * q, n.y + s * 0.1, n.x - s * 2 * q, n.y - s * 0.9 * q); ctx.quadraticCurveTo(n.x - s * 0.8 * q, n.y - s * 0.7 * q, n.x, n.y - s * 0.25 * q); ctx.quadraticCurveTo(n.x + s * 0.8 * q, n.y - s * 0.7 * q, n.x + s * 2 * q, n.y - s * 0.9 * q); ctx.quadraticCurveTo(n.x + s * 0.5 * q, n.y + s * 0.1, n.x, n.y + s * 1.2 * q); ctx.closePath(); } else ctx.arc(n.x, n.y, s * (n.kind === 'Capstone' ? 1.35 : 1.05) * q, 0, TAU); };
+    if (burn > 0.05 && n.kind !== 'Signature') flame(n.x, n.y - s * 0.4, s * 0.95, s * (n.kind === 'Capstone' ? 4.4 : 3.3), burn, t, seed);
+    shape(1.35); ctx.fillStyle = css(NIGHT, 0.9); ctx.fill(); shape(1); ctx.fillStyle = css(mix(mix([38, 30, 30], mix(FIRE, GOLD, 0.35), burn), SOOT, d)); ctx.fill(); ctx.strokeStyle = css(edge, dim); ctx.lineWidth = 2.4 * z; ctx.stroke();
+    if (n.kind === 'Capstone') { ring(n.x, n.y, s * 0.72, css(mix(edge, [255, 255, 255], 0.3 * burn), dim), 2 * z); } if (burn > 0.3 && n.kind !== 'Signature') disc(n.x, n.y, s * 0.42, css([255, 246, 220], burn));
+    if (n.kind === 'Signature' && burn > 0.1) { flame(n.x - s * 1.2, n.y - s * 0.5, s * 0.5, s * 1.7, burn, t, 1); flame(n.x + s * 1.2, n.y - s * 0.5, s * 0.5, s * 1.7, burn, t, 4); disc(n.x, n.y + s * 0.2, s * 0.3, css([255, 246, 220], burn)); }
+    if (d > 0.05) { cracks(n.x, n.y, s, d, mix(CRACK, BLUE, held()), seed, t); smoke(n.x, n.y - s, s * 0.9, d, t, seed); }
+    // you could light it now: a little air moves round it
+    if (open) { const a = reduce ? 0 : t * 1.4; ctx.strokeStyle = css(BLUE, 0.9); ctx.lineWidth = 2 * z; for (const o of [0, Math.PI]) { ctx.beginPath(); ctx.arc(n.x, n.y, s * 1.95, a + o, a + o + 1.7); ctx.stroke(); } }
+    if (e >= 0 && e < 0.7) { gleam(n.x, n.y, s * 5 * (1 - e), 0.7 * (1 - e / 0.7), GOLD); flame(n.x, n.y, s * 1.6, s * 6 * (1 - e / 0.8), 1 - e / 0.7, t, seed + 3); }
+  }
+
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(10,6,7,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(10,6,7,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * 1.5,
+      colour: n => (has(n) ? '#ffe2c4' : !why(n) ? '#a9cfff' : lv < n.lv ? 'rgba(172,154,146,0.95)' : 'rgba(208,190,180,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(172,154,146,0.95)' : '#ffffff'), dim: 'rgba(208,190,180,0.98)', steps: 'rgba(208,190,180,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) breathe(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Kindling', 'Flashpoint', 'Ember Lash', 'Sparks Fly', 'Stoke', 'Heat Mantle', 'Warm Blood', 'Fire Shepherd', 'Phoenix']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

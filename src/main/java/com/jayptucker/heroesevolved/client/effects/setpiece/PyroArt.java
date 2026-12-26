@@ -408,13 +408,7 @@ public final class PyroArt {
 
     static void smoke(Canvas c, Vec3 at, float t, float alpha, int seed) {
         if (!c.soft() || !detail()) return;
-        for (int i = 0; i < 3; i++) {
-            float s = .30F + t * .045F;
-            Vec3 puff = at.add((hash(seed, i) - .5) * t * .15, .4 + t * .12, (hash(seed, i + 8) - .5) * t * .15);
-            // A puff rising through the camera would fill the view; it clears near the eye like the flames do.
-            c.cloud(puff, s, s * 1.25F, s, seed + i, t * .06F, alpha * .18F * smooth(1, 8, t) * cameraClearance(c, puff),
-                    Shades.smoke(c, SOOT, 0));
-        }
+        EmberArt.soot(c, at.add(0, .4 + t * .06, 0), .3F, t, 24, seed, 3, alpha * .45F);
     }
 
     static void sparks(Canvas c, Vec3 at, float radius, float t, float alpha, Fire fire, int seed) {
@@ -558,7 +552,7 @@ public final class PyroArt {
         for (Player player : c.level.players()) {
             int id = player.getId();
             if (!ClientFlightVisualState.isPyroFlight(id) || !player.isAlive()
-                    || player.position().distanceToSqr(c.camera()) > 96 * 96) continue;
+                    || player.position().distanceToSqr(c.camera()) > 96 * 96 || EmberArt.darkJets(id)) continue;
             boolean posed = ClientFlightVisualState.isFlightActive(id), diving = ClientFlightVisualState.isPlunging(id);
             boolean boosted = ClientFlightVisualState.isPyroBoosting(id);
             boolean spooling = ClientFlightVisualState.isCharging(id);

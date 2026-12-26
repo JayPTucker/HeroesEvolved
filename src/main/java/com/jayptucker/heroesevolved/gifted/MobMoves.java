@@ -206,33 +206,51 @@ public final class MobMoves {
                         sound(l, g.mob.position(), SoundEvents.GLASS_BREAK, 1, .5F);
                     }),
 
-            // ---- Pyrokinesis: a stream, a bolt, a marked firestorm ----
-            m("fire_stream", PYRO, 10, 140, 1, 10, true, Pose.CAST,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.FIRECHARGE_USE, .8F, .6F),
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.FIRE_STREAM, hand(g.mob), hand(g.mob).add(g.mob.getLookAngle()), .5),
+            // ---- Pyrokinesis: it lights somebody, breathes in, and a while later breathes out (MobEmber) ----
+            m("fire_stream", PYRO, 14, 140, 1, 10, true, Pose.CAST,
+                    (g, l, t, p) -> {
+                        sound(l, g.mob.position(), SoundEvents.PLAYER_BREATH, 1, .6F);
+                        Vec3 from = hand(g.mob);
+                        // Somebody burning already: the air is going the other way.
+                        if (t.isOnFire()) SetPiecePayload.send(l, Piece.PYRO_INHALE, from, chest(t), 1, g.mob);
+                        else SetPiecePayload.send(l, Piece.PYRO_FORGE, from, from, .4F, g.mob);
+                    },
+                    NOTHING,
                     (g, l, t, p) -> {
                         Vec3 from = hand(g.mob), aim = t.getEyePosition().subtract(from).normalize();
-                        AbilityEffects.send(l, Kind.FIRE_STREAM, from, from.add(aim.scale(10)), 1.3);
-                        for (LivingEntity e : cone(g, from, aim, 10, .85)) { hurt(g, e, 5 * p); e.igniteForSeconds(4); }
+                        boolean dark = false;
+                        for (LivingEntity e : cone(g, from, aim, 10, .8)) if (e.isOnFire() && MobEmber.starve(g, e, 7 * p)) dark = true;
+                        if (dark) return;
+                        SetPiecePayload.send(l, Piece.PYRO_BREATH, from, from.add(aim.scale(10)), 1, g.mob);
+                        g.later(4, () -> SetPiecePayload.send(l, Piece.PYRO_BREATH, hand(g.mob), hand(g.mob).add(aim.scale(10)), 1, g.mob));
+                        for (LivingEntity e : cone(g, from, aim, 10, .85)) if (!MobEmber.open(g, e)) { hurt(g, e, 5 * p); e.igniteForSeconds(6); }
                         sound(l, from, SoundEvents.BLAZE_SHOOT, 1, .8F);
                     }),
             m("fire_bolt", PYRO, 10, 90, 3, 20, true, Pose.POINT,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.FIRECHARGE_USE, .7F, 1.2F),
-                    NOTHING,
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.FIRE_BOLT, hand(g.mob), chest(t), 1.2);
-                        hurt(g, t, 6 * p);
-                        t.igniteForSeconds(5);
+                        sound(l, g.mob.position(), SoundEvents.FIRECHARGE_USE, .7F, 1.2F);
+                        SetPiecePayload.send(l, Piece.PYRO_FORGE, hand(g.mob), hand(g.mob), .5F, g.mob);
+                    },
+                    (g, l, t, p) -> SetPiecePayload.send(l, Piece.PYRO_FORGE, hand(g.mob), hand(g.mob), .8F, g.mob),
+                    (g, l, t, p) -> {
+                        SetPiecePayload.send(l, Piece.PYRO_SPEAR, hand(g.mob), chest(t), 1, null);
+                        if (!MobEmber.open(g, t)) { hurt(g, t, 6 * p); t.igniteForSeconds(7); }
                         sound(l, t.position(), SoundEvents.BLAZE_SHOOT, .8F, 1.3F);
                     }),
             sig("firestorm", PYRO, 26, 360, 3, 20, true, Pose.CAST,
                     (g, l, t, p) -> { g.mark(t.position()); sound(l, t.position(), SoundEvents.BLAZE_AMBIENT, 1, .6F); },
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.FIRE_RING, g.mark(), g.mark().add(0, 1, 0), 4),
+                    (g, l, t, p) -> SetPiecePayload.send(l, Piece.PYRO_FIRESTORM_PRIME, g.mark(), g.mark(), 4.5F, null),
                     (g, l, t, p) -> {
+                        // The lid comes down: it burns everybody in it, and then it breathes in.
                         Vec3 at = g.mark();
-                        AbilityEffects.send(l, Kind.FIRE_NOVA, at, at.add(0, 1, 0), 4.5);
-                        for (LivingEntity e : foes(g, at, 4.5)) { hurt(g, e, 9 * p); e.igniteForSeconds(6); }
+                        SetPiecePayload.sendSeeded(l, Piece.PYRO_FIRESTORM, at, at, 4.5F, null, 0, 1);
                         sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), .8F, 1.2F);
+                        for (LivingEntity e : foes(g, at, 4.5)) if (!MobEmber.open(g, e)) { hurt(g, e, 6 * p); e.igniteForSeconds(6); }
+                        g.later(16, () -> {
+                            if (g.staggered() || !g.mob.isAlive()) return;
+                            SetPiecePayload.send(l, Piece.PYRO_LID, at, at.add(0, 1, 0), 4.5F, null);
+                            for (LivingEntity e : foes(g, at, 6)) if (e.isOnFire()) MobEmber.starve(g, e, 7 * p);
+                        });
                     }),
 
             // ---- Induced Radioactivity: heat, a gamma lance, and a meltdown pulse you must interrupt ----

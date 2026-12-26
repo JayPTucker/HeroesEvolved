@@ -101,12 +101,14 @@ public final class ProjectileRangePreview {
                 scene(p, ModAbilities.PYROKINESIS_ID, 78);
             });
             case 185 -> { mc.options.hideGui = true; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); side(); }
-            case 200 -> server(p -> PyroService.flare(p, 1));
-            case 203 -> pending = "01-fireball-80-side.png";
+            case 200 -> server(p -> com.jayptucker.heroesevolved.pyro.PyroPreviewLink.press(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR, com.jayptucker.heroesevolved.newpower.Press.TAP));
+            case 201 -> server(p -> com.jayptucker.heroesevolved.pyro.PyroPreviewLink.release(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR));
+            case 205 -> pending = "01-fireball-80-side.png";
             case 217 -> report("fireball-78");
             case 225 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); }
-            case 235 -> server(p -> { scene(p, ModAbilities.PYROKINESIS_ID, 78); PyroService.flare(p, 1); });
-            case 238 -> pending = "02-fireball-80-first-person.png";
+            case 235 -> server(p -> { scene(p, ModAbilities.PYROKINESIS_ID, 78); com.jayptucker.heroesevolved.pyro.PyroPreviewLink.press(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR, com.jayptucker.heroesevolved.newpower.Press.TAP); });
+            case 236 -> server(p -> com.jayptucker.heroesevolved.pyro.PyroPreviewLink.release(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR));
+            case 240 -> pending = "02-fireball-80-first-person.png";
             case 255 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); side(); server(p -> scene(p, ModAbilities.QUAKE_ID, 39)); }
             case 270 -> server(p -> QuakeService.shockwave(p, 1));
             case 274 -> pending = "03-quake-40-side.png";

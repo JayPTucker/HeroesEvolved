@@ -388,8 +388,6 @@
   "pyrokinesis": {
     "color": "#FF9951",
     "variants": {
-      "pyrokinesis_blue_lance": "#7EAFFF",
-      "pyrokinesis_searing_glare": "#DCEBFF",
       "pyrokinesis_white_heat": "#C3D9FF",
       "pyrokinesis_flints_fury": "#8CA6FF"
     },
@@ -403,27 +401,33 @@
       "pyrokinesis_0_1": "trail/flame",
       "pyrokinesis_0_2": "burst/flame",
       "pyrokinesis_ember_mine": "mine/flame",
-      "pyrokinesis_long_fuse": "bomb/clock",
       "pyrokinesis_flashover": "target/flame",
       "pyrokinesis_wildfire": "wave/flame",
       "pyrokinesis_1_0": "up/flame",
       "pyrokinesis_1_1": "armor/flame",
-      "pyrokinesis_1_2": "door/flame",
-      "pyrokinesis_searing_glare": "eye/sun",
-      "pyrokinesis_blue_lance": "beam/ice",
       "pyrokinesis_white_heat": "star/flame",
       "pyrokinesis_flints_fury": "fist/flame",
       "pyrokinesis_2_0": "drop/flame",
       "pyrokinesis_2_1": "hand/heart",
       "pyrokinesis_2_2": "shield/heart",
       "pyrokinesis_fire_shepherd": "people/flame",
-      "pyrokinesis_thaw": "drop/ice",
       "pyrokinesis_wingbeat": "feather/flame",
       "pyrokinesis_pillar_of_flame": "pillar/flame",
       "pyrokinesis_phoenix": "bird/flame",
       "pyrokinesis_sunfall": "impact/sun",
       "pyrokinesis_ember_shroud": "mask/flame",
-      "pyrokinesis_hearthfire": "heart/flame"
+      "pyrokinesis_hearthfire": "heart/flame",
+      "pyrokinesis_short_of_air": "cloud/skull",
+      "pyrokinesis_sparks_fly": "spark/people",
+      "pyrokinesis_pull_the_pin": "pin/burst",
+      "pyrokinesis_long_draught": "waves/up",
+      "pyrokinesis_full_lungs": "flask/flame",
+      "pyrokinesis_kiln": "door/flame",
+      "pyrokinesis_loose_ring": "loop/flame",
+      "pyrokinesis_heavy_air": "anvil/sun",
+      "pyrokinesis_two_suns": "sun/moon",
+      "pyrokinesis_contrail": "trail/wing",
+      "pyrokinesis_night_flight": "wing/moon"
     }
   },
   "invisibility": {

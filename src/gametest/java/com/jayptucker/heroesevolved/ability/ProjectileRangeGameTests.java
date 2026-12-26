@@ -130,31 +130,34 @@ public final class ProjectileRangeGameTests {
         }
     }
 
+    private static void spear(ServerPlayer p) {
+        com.jayptucker.heroesevolved.pyro.PyroMoves.press(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR, com.jayptucker.heroesevolved.newpower.Press.SPRINT);
+    }
+
     @GameTest(template = "rewind_empty", batch = "projectile.range00", timeoutTicks = 240)
     public static void fireballHitsAtSeventyNineButStopsAtEighty(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.PYROKINESIS_ID);
-        lane.ready(() -> { try (lane) {
-            LivingEntity near = lane.target(79);
-            PyroService.flare(lane.player, 1);
-            h.assertTrue(near.getHealth() < near.getMaxHealth(), "A novice's fireball reaches 79 blocks");
-            near.discard();
-            LivingEntity beyond = lane.target(82);
-            PyroService.flare(lane.player, 1);
-            h.assertTrue(beyond.getHealth() == beyond.getMaxHealth() && !beyond.isOnFire(), "Fireball has a finite 80-block reach");
-            h.succeed();
-        } });
+        Lane near = new Lane(h, ModAbilities.PYROKINESIS_ID), far = new Lane(h, ModAbilities.PYROKINESIS_ID);
+        near.ready(() -> {
+            LivingEntity hit = near.target(79);
+            spear(near.player);
+            h.runAfterDelay(9, () -> { try (near) { h.assertTrue(hit.getHealth() < hit.getMaxHealth(), "A spear reaches 79 blocks"); } });
+        });
+        far.ready(() -> {
+            LivingEntity beyond = far.target(82);
+            spear(far.player);
+            far.later(12, () -> h.assertTrue(beyond.getHealth() == beyond.getMaxHealth() && !beyond.isOnFire(), "and has a finite 80-block reach"));
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range01", timeoutTicks = 240)
     public static void fireballStopsAtWaterBeforeADistantEnemy(GameTestHelper h) {
         Lane lane = new Lane(h, ModAbilities.PYROKINESIS_ID);
-        lane.ready(() -> { try (lane) {
+        lane.ready(() -> {
             LivingEntity target = lane.target(65);
             lane.wall(30, true);
-            PyroService.flare(lane.player, 1);
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "Fire quenches on the first water, not a body beyond it");
-            h.succeed();
-        } });
+            spear(lane.player);
+            lane.later(9, () -> h.assertTrue(target.getHealth() == target.getMaxHealth(), "Fire quenches on the first water, not a body beyond it"));
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range02", timeoutTicks = 240)
@@ -162,8 +165,10 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.PYROKINESIS_ID);
         LivingEntity target = lane.target(78);
         lane.ready(() -> { try {
-            h.assertTrue(PyroService.startSpear(lane.player, 5), "Spear starts charging");
-            lane.later(23, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The charged spear reaches a distant body"));
+            var key = com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR;
+            com.jayptucker.heroesevolved.newpower.Press.down(lane.player, key.key);
+            h.assertTrue(com.jayptucker.heroesevolved.pyro.PyroMoves.press(lane.player, key, com.jayptucker.heroesevolved.newpower.Press.TAP), "Spear starts charging");
+            lane.later(34, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The charged spear reaches a distant body"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
 

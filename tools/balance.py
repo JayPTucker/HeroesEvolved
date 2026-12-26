@@ -618,10 +618,10 @@ reviewed("superspeed_delayed_reaction", "speed/DelayedReaction#land", "three str
          0, 3 * (2 + .5 * 4), note="Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet.")
 utility_reviews("speed/CloseCall", [("superspeed_close_call",
     "Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back")])
-reviewed("pyrokinesis_0_1", "pyro/PyroNodes#lash", "4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst", 0, 4, ctrl=.6, util=5,
+reviewed("pyrokinesis_0_1", "pyro/PyroNodes#lash", "4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst", 0, 4, extra=5*.6, ctrl=.6, util=5,
          note="The burst of a dark foe (5 + .6 a second put out) is paid for by whatever opens it.")
-reviewed("pyrokinesis_ember_mine", "pyro/Mines#tick", "5 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too", 0, 5, n=2, factor=.75, extra=5*.6)
-reviewed("pyrokinesis_1_1", "pyro/PyroNodes.Mantle", "no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark on the next breath out", 0, 1.5, n=2, factor=.6, extra=5*.6, util=8)
+reviewed("pyrokinesis_ember_mine", "pyro/Mines#tick", "6 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too", 0, 6, n=2, factor=.75, extra=4*.6)
+reviewed("pyrokinesis_1_1", "pyro/PyroNodes.Mantle", "no damage by itself; foes within 2.5 are kept alight, and each shot eaten flies out as a 1.5 spark (4 s burn) on the next breath out", 0, 1.5, n=2, extra=5*.6, util=8)
 reviewed("pyrokinesis_phoenix", "pyro/PhoenixService#strike,graze", "7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn; one dive for every dark foe held, each opened", 11, n=3, factor=.75, extra=6*.6, util=10,
          note="Hunts different UUIDs; cannot repeatedly strike one foe. The return heals the owner, twice as much if every dark foe was opened.")
 utility_reviews("pyro/PyroNodes", [("pyrokinesis_2_1", "Cauterizing Flame heals/cleanses"), ("pyrokinesis_fire_shepherd", "Fire Shepherd calls in what is burning, and heals by it")])
@@ -978,7 +978,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
                        ((.4*.4), (.4*1.3)) if power == "vibe" else (0, 0)
     for hand in ("lead", "rear"):
         reviewed(f"style_{power}_{hand}", source, {
-            "pyrokinesis":"2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains",
+            "pyrokinesis":"2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark)",
             "hydrokinesis":"2+.4*tier -> .8+.2*tier; full-water baseline",
             "superspeed":"3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land",
             "telekinesis":"2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe",
@@ -990,7 +990,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     fin_n = 1 if power in ("superspeed","cryokinesis","regeneration","telekinesis","vibe","hydrokinesis") else 3
     low_n = 1 if power == "regeneration" else 3
     reviewed(f"style_{power}_flourish", source, {
-        "pyrokinesis":"3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition",
+        "pyrokinesis":"3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it)",
         "hydrokinesis":"5 daggers*(1.5+.3*tier) -> 5*(.35+.08*tier); all five may hit one body",
         "telekinesis":"lift 1.5+.2*tier + slam 4+tier -> .4+.1*tier + .8+.2*tier; hangs 9 ticks",
     }.get(power, f"unlock-tier finisher {fin_old:g} -> {fin_new:g}"), fin_old, fin_new,

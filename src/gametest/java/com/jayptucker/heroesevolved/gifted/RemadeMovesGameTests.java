@@ -74,6 +74,43 @@ public final class RemadeMovesGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.ember")
+    public static void itBreathesInAndThenOut(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.PYROKINESIS_ID, 2, 7);
+        Mob lit = foe(h, 7, 7), near = foe(h, 9, 7), wet = foe(h, 6, 5);
+        g.land(MobMoves.byId("fire_bolt"), lit);
+        h.assertTrue(lost(lit) > 0 && lit.isOnFire() && !MobEmber.dark(lit), "The bolt burns it");
+        wet.igniteForSeconds(6);
+        g.land(MobMoves.byId("fire_stream"), lit);
+        h.assertTrue(MobEmber.dark(lit) && !lit.isOnFire() && lost(near) == 0, "Somebody burning goes dark, and nothing has burst");
+        h.assertTrue(MobEmber.starve(g, wet, 5) || MobEmber.dark(wet), "So does the other");
+        float before = lost(lit), soaked = lost(wet);
+        BlockPos water = wet.blockPosition();
+        h.getLevel().setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        wet.setPos(wet.position());
+        // Gone again before it can run as far as the other one.
+        h.runAfterDelay(4, () -> h.getLevel().setBlockAndUpdate(water, Blocks.AIR.defaultBlockState()));
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(MobEmber.dark(lit) && !MobEmber.dark(wet) && lost(lit) == before, "Water puts one out for good; the other still waits");
+        });
+        h.runAfterDelay(MobEmber.WAITS + 6, () -> {
+            h.assertTrue(!MobEmber.dark(lit) && lost(lit) > before && lost(near) > 0, "It breathes out, and whoever stood by them pays too");
+            MobEmber.dropAll();
+            done(h, g, lit, near, wet);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.ember.reel")
+    public static void makingItReelPutsItOut(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.PYROKINESIS_ID, 2, 7);
+        Mob lit = foe(h, 7, 7);
+        lit.igniteForSeconds(6);
+        h.assertTrue(MobEmber.starve(g, lit, 9), "Dark");
+        float before = lost(lit);
+        h.runAfterDelay(10, () -> g.falter(60));
+        h.runAfterDelay(MobEmber.WAITS + 6, () -> { h.assertTrue(!MobEmber.dark(lit) && lost(lit) == before, "Its breath is gone, and so is the fire"); done(h, g, lit); });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "gifted.remade.short")
     public static void aDeadShortLetsGoPastItsRing(GameTestHelper h) {
         GiftedMob g = caster(h, ModAbilities.ELECTROKINESIS_ID, 1, 1);

@@ -50,6 +50,8 @@ public final class CompassTreePreview {
             {"mirage", 30, 2, 33, "fata_morgana", 0, 0}, {"mirage", 30, 4, 33, "straight_face", 0, 0}, {"mirage", 16, 4, 12, "red_handed", 52, 70},
             {"electrokinesis", 1, 3, 0, "twitch", 0, 0}, {"electrokinesis", 10, 3, 9, "blackout", 45, 60}, {"electrokinesis", 14, 3, 14, "slow_blow", 30, 35}, {"electrokinesis", 20, 3, 28, "spare_fuse", 0, 0},
             {"electrokinesis", 20, 2, 28, "beach_ball", 0, 0}, {"electrokinesis", 20, 4, 28, "opposites_attract", 0, 0},
+            {"pyrokinesis", 1, 3, 0, "short_of_air", 0, 0}, {"pyrokinesis", 10, 3, 9, "flashover", 45, 60}, {"pyrokinesis", 14, 3, 14, "white_heat", 30, 35}, {"pyrokinesis", 20, 3, 28, "pillar_of_flame", 0, 0},
+            {"pyrokinesis", 20, 2, 28, "wildfire", 0, 0}, {"pyrokinesis", 20, 4, 28, "two_suns", 0, 0},
             {"vibe", 1, 3, 0, "sand_on_a_plate", 0, 0}, {"vibe", 10, 3, 9, "left_humming", 45, 60}, {"vibe", 14, 3, 14, "second_sight", 30, 35}, {"vibe", 20, 3, 28, "friends_on_the_dial", 0, 0},
             {"vibe", 20, 2, 28, "wide_load", 0, 0}, {"vibe", 20, 4, 28, "somewhere_else", 0, 0}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");

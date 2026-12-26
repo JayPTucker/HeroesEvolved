@@ -317,8 +317,7 @@ public final class CryoPreview {
                 scene(p,1800.5,0,0);
                 p.serverLevel().setDayTime(13000);
                 stageSubject(p, ModAbilities.PYROKINESIS_ID, "Pyro");
-                PyroService.addHeat(subject, 75);
-                if (!PyroService.startPalm(subject, 5)) throw new AssertionError("The Pyro stand-in must breathe fire");
+                if (!com.jayptucker.heroesevolved.pyro.PyroPreviewLink.press(subject, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.BREATH, com.jayptucker.heroesevolved.newpower.Press.TAP)) throw new AssertionError("The Pyro stand-in must breathe fire");
             });
             case 940 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 941 -> pending="cryo-16-pyro-before.png";
@@ -327,9 +326,9 @@ public final class CryoPreview {
             case 956 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 961 -> ModKeyMappings.ABILITY_1.setDown(false);
             case 969 -> server(mc,p->{
-                boolean extinguished = PyroService.heat(subject) == 0 && !PyroService.stopPalm(subject);
+                boolean extinguished = com.jayptucker.heroesevolved.pyro.PyroMoves.free(subject);
                 removeSubject();
-                if (!extinguished) throw new AssertionError("Ice Blast must quench the fire channel and drain Heat");
+                if (!extinguished) throw new AssertionError("Ice Blast must quench the breath");
                 System.out.println("CRYO_CLIENT_PYRO PASS");
             });
             case 983 -> {

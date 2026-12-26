@@ -103,6 +103,8 @@ final class Storms {
             }
             if (age <= PyroGeometry.STORM_WARNING) {
                 if (on != null && on.isAlive() && age < 6) at = on.position();
+                // The mark stands until the fire does, with no gap between them.
+                if (age == 5) shown();
                 if (age == PyroGeometry.STORM_WARNING) {
                     scorch(p, at, radius, 14);
                     PyroMoves.sound(p, at, SoundEvents.BLAZE_SHOOT, 1.3F, .65F);
@@ -124,7 +126,7 @@ final class Storms {
                 walls = true; radius = PyroGeometry.WALLS;
                 PyroMoves.sound(p, at, SoundEvents.FIRECHARGE_USE, 1.3F, .45F);
             }
-            if (age % 8 == 1) PyroMoves.show(p, Piece.PYRO_FIRESTORM, at, at, PyroMoves.hue(p, radius), null, walls ? 1 : 0);
+            if ((age - PyroGeometry.STORM_WARNING) % 8 == 1) PyroMoves.show(p, Piece.PYRO_FIRESTORM, at, at, PyroMoves.hue(p, radius), null, walls ? 1 : 0);
             if (age % 4 == 0) {
                 for (LivingEntity t : inside(.6)) {
                     double out = t.position().subtract(at).horizontalDistance();

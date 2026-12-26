@@ -430,17 +430,19 @@ public final class CryoReworkGameTests {
     @GameTest(template="rewind_empty", batch="cryo.rework_pyro_quench")
     public static void solidFreezeCancelsPyroChannelsAndHeat(GameTestHelper h) {
         ServerPlayer caster = player(h, 3, true), pyro = player(h, 5, false);
+        var foe = net.minecraft.world.entity.EntityType.PILLAGER.create(h.getLevel());
         try {
             assign(pyro, ModAbilities.PYROKINESIS_ID);
-            h.assertTrue(PyroService.ringOfFire(pyro, 5) && PyroService.startPalm(pyro, 5),
-                    "A Pyro user must be able to maintain a storm and a breath channel");
-            PyroService.addHeat(pyro, 85);
+            foe.setNoAi(true); foe.setPos(pyro.position().add(0, 0, 3)); foe.setRemainingFireTicks(100);
+            h.getLevel().addFreshEntity(foe);
+            h.assertTrue(com.jayptucker.heroesevolved.pyro.Embers.starve(pyro, foe) && com.jayptucker.heroesevolved.pyro.Embers.breaths(pyro) == 1,
+                    "A Pyro user must be able to hold a fire dark");
             h.assertTrue(CryoService.freezeSolid(pyro, 45, caster), "The Cryo shell must form around the Pyro user");
-            h.assertTrue(PyroService.heat(pyro) == 0 && !PyroService.stopPalm(pyro)
-                            && !PyroService.collapseRing(pyro, 5) && !PyroService.startPalm(pyro, 5),
-                    "Freezing must immediately quench Heat and cancel active flames");
+            h.assertTrue(com.jayptucker.heroesevolved.pyro.Embers.breaths(pyro) == 0 && !com.jayptucker.heroesevolved.pyro.PyroMoves.free(pyro),
+                    "Freezing must immediately put out everything they held, and hold them");
             h.succeed();
         } finally {
+            foe.discard();
             PyroService.forget(pyro);
             clean(caster, pyro);
         }

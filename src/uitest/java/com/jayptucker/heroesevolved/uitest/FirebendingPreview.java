@@ -210,7 +210,7 @@ public final class FirebendingPreview {
             case 426 -> capture = "20-fireball.png";
             case 428 -> capture = "21-fireball-landing.png";
             // ---------------------------------------------------------- Blue fire
-            case 445 -> server(mc, p -> { reset(p, 420, 0); actor(p, 3, 6); look(p); PyroService.addHeat(p, 100); });
+            case 445 -> server(mc, p -> { reset(p, 420, 0); actor(p, 3, 6); look(p); com.jayptucker.heroesevolved.pyro.PyroPreviewLink.blue(p); });
             case 455 -> server(mc, FirebendingPreview::strike);
             case 457 -> capture = "22-blue-jab.png";
             case 461 -> server(mc, FirebendingPreview::strike);

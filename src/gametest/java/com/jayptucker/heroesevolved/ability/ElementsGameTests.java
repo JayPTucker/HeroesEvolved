@@ -65,38 +65,33 @@ public final class ElementsGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "elements.rain", skyAccess = true)
-    public static void pyrokinesisFizzlesInTheRain(GameTestHelper h) {
+    public static void rainHalvesPyrokinesis(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer p = player(level, ModAbilities.PYROKINESIS_ID,
                 Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5))));
         level.setWeatherParameters(0, 6000, true, false);
         level.setRainLevel(1);
+        var foe = net.minecraft.world.entity.EntityType.PILLAGER.create(level);
         try {
             h.assertTrue(Elements.doused(p), "The test needs rain falling on the player");
-            h.assertTrue(Elements.snuffed(p), "Pyrokinesis is snuffed in the rain");
-            h.assertFalse(PyroService.canStartCast(p), "No flame can start in the rain");
-            PyroService.addHeat(p, 50);
-            h.assertTrue(PyroService.heat(p) > 0, "The pyro starts with Heat");
-
-            double stamina = PlayerEnergyService.getStamina(p);
-            for (AbilitySlot slot : AbilitySlot.values()) {
-                AbilityUseResult result = AbilityUseService.activateAssignedAction(p, slot, false);
-                h.assertTrue(result == AbilityUseResult.CANNOT_USE, slot + " must fizzle in the rain, was " + result);
-            }
-            h.assertTrue(PlayerEnergyService.getStamina(p) == stamina, "A fizzle costs no stamina");
-            h.assertFalse(FightingStyles.dodge(p, FightingStyles.Dodge.LEFT), "Firebending dodges fizzle too");
-
-            Elements.check(p);
-            h.assertTrue(PyroService.heat(p) == 0, "The rain puts the Heat out, had " + PyroService.heat(p));
-
+            h.assertFalse(Elements.snuffed(p), "Rain doesn't take fire away from them");
+            h.assertTrue(com.jayptucker.heroesevolved.pyro.PyroMoves.free(p), "They can still cast");
+            foe.setNoAi(true); foe.setPos(p.position().add(0, 0, 3)); foe.setRemainingFireTicks(100);
+            level.addFreshEntity(foe);
+            h.assertFalse(com.jayptucker.heroesevolved.pyro.Embers.starve(p, foe) || foe.isOnFire(), "but it puts a fire out: there is nothing left to breathe in");
+            PyroService.burn(p, foe, 4, 0);
+            float wet = foe.getMaxHealth() - foe.getHealth();
             level.setWeatherParameters(6000, 0, false, false);
             level.setRainLevel(0);
-            h.assertFalse(Elements.snuffed(p), "Out of the rain, fire burns again");
-            h.assertTrue(PyroService.canStartCast(p), "A dry pyro can cast");
+            foe.setHealth(foe.getMaxHealth()); foe.invulnerableTime = 0;
+            PyroService.burn(p, foe, 4, 0);
+            float dry = foe.getMaxHealth() - foe.getHealth();
+            h.assertTrue(wet > 0 && Math.abs(dry - 2 * wet) < .1, "and it burns half as hot: " + wet + " in the rain, " + dry + " out of it");
             h.succeed();
         } finally {
             level.setWeatherParameters(6000, 0, false, false);
             level.setRainLevel(0);
+            foe.discard();
             PyroService.forget(p);
         }
     }

@@ -6,6 +6,8 @@ import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.team.Allies;
 import net.minecraft.resources.ResourceLocation;
@@ -57,6 +59,8 @@ public final class Embers {
         final int fire;
         final boolean boss, free;
         int age, stoked, patted;
+        /** How much of a burst is in it: a fire a fist lit is a small one. */
+        double size = 1;
         long stokedAt = -1000;
         /** Ticks until it opens by itself (Runaway, Flashover), or -1. */
         int due = -1;
@@ -77,6 +81,8 @@ public final class Embers {
         final List<Link> links = new ArrayList<>();
         final double reach;
         int count;
+        /** The last to go was a fist's fire: too small to throw anybody who set it off, so a combo is never its own way out. */
+        boolean small;
         Chain(ServerPlayer owner, double reach) { this.owner = owner; this.level = owner.serverLevel(); this.reach = reach; }
     }
     private static final class Link { final LivingEntity body; int in; Link(LivingEntity body, int in) { this.body = body; this.in = in; } }
@@ -98,6 +104,8 @@ public final class Embers {
         for (Ember e : DARK.values()) if (e.owner == owner) out.add(e);
         return out;
     }
+    /** Everybody dark, whoever's they are. */
+    static int total() { return DARK.size(); }
     /** How many of the bars in {@code owner}'s ribs are lit. */
     public static int breaths(ServerPlayer owner) { int n = 0; for (Ember e : DARK.values()) if (e.owner == owner && !e.free) n++; return n; }
 
@@ -108,6 +116,11 @@ public final class Embers {
 
     /** Takes the fire off {@code body}: it goes dark. Nothing if it isn't burning, or it is raining on it: then it is just out. */
     public static boolean starve(ServerPlayer owner, LivingEntity body) { return starve(owner, body, body.getRemainingFireTicks(), false); }
+
+    /** Firebending's: a fire no bigger than a fist lights ({@link PyroGeometry#FIST_FIRE}) goes off in proportion. */
+    static void punched(ServerPlayer owner, LivingEntity body, int fire) {
+        if (starve(owner, body, fire, false) && fire <= PyroGeometry.FIST_FIRE) dark(body).size = PyroGeometry.FIST_BURST;
+    }
 
     static boolean starve(ServerPlayer owner, LivingEntity body, int fire, boolean free) {
         if (fire <= 0 || !body.isAlive() || dark(body) != null || !PyroService.hostile(owner, body) || PyroService.fireborn(body)) return false;
@@ -193,11 +206,13 @@ public final class Embers {
         ServerPlayer owner = chain.owner;
         free(e);
         boolean blue = e.isBlue();
-        double power = PyroGeometry.burst(e.fire) * (blue ? 1.5 : 1) * (1 + .25 * Math.min(3, e.stoked)) * (e.boss ? 1.6 : 1);
+        double power = PyroGeometry.burst(e.fire) * e.size * (blue ? 1.5 : 1) * (1 + .25 * Math.min(3, e.stoked)) * (e.boss ? 1.6 : 1);
         // Flint's Fury: the only one held has had every breath there is.
         if (PyroMoves.has(owner, "flints_fury") && chain.count == 0 && chain.links.isEmpty() && breaths(owner) == 0) power *= 1 + .25 * (PyroGeometry.ribs(PyroMoves.level(owner)) - 1);
         Vec3 at = body.position();
         double radius = PyroGeometry.BURST_RADIUS * chain.reach * confined(chain.level, Casts.centre(body));
+        chain.small = e.size < 1;
+        if (chain.small) radius *= PyroGeometry.FIST_REACH;
         chain.count++;
         PyroService.strike(owner, body, PyroMoves.damage(owner, power), 0);
         if (body.isAlive()) { chain.standing.add(body); if (!e.boss) Casts.move(body, body.getDeltaMovement().add(0, .42, 0)); }
@@ -242,8 +257,9 @@ public final class Embers {
             Vec3 out = t.position().subtract(at).multiply(1, 0, 1);
             Casts.move(t, (out.lengthSqr() < 1e-3 ? owner.getLookAngle().multiply(1, 0, 1) : out).normalize().scale(.55).add(0, .34, 0));
         }
-        ride(owner, owner, at);
-        if (PyroMoves.has(owner, "2_2")) for (LivingEntity friend : Casts.friends(owner, at, PyroGeometry.THROWN_FROM, false)) ride(owner, friend, at);
+        boolean throwsYou = !(chained instanceof Chain c) || !c.small;
+        if (throwsYou) ride(owner, owner, at);
+        if (throwsYou && PyroMoves.has(owner, "2_2")) for (LivingEntity friend : Casts.friends(owner, at, PyroGeometry.THROWN_FROM, false)) ride(owner, friend, at);
         PyroMoves.show(owner, Piece.PYRO_BACKDRAFT, at, at.add(0, 1, 0), radius + (blue ? PyroGeometry.BLUE_SCALE : 0), null);
         PyroMoves.sound(owner, at, SoundEvents.GENERIC_EXPLODE.value(), .9F, blue ? 1.25F : 1.05F);
         PyroMoves.sound(owner, at, SoundEvents.FIRECHARGE_USE, 1.1F, .6F);
@@ -325,12 +341,18 @@ public final class Embers {
             if (e != null && PyroMoves.has(e.owner, "short_of_air")) event.setAmount(event.getAmount() * .667F);
         }
         Ember hit = dark(event.getEntity());
+        // Fresh Air: a friend who moves the air, and strikes them, lets it back in.
+        if (hit != null && event.getSource().getEntity() instanceof ServerPlayer friend && friend != hit.owner && Allies.allied(friend, hit.owner) && movesAir(friend)) { hit.due = 1; return; }
         if (hit == null || PyroService.fiery(event.getSource()) || !PyroMoves.has(hit.owner, "1_0") || hit.stoked >= 3) return;
         long now = hit.level.getGameTime();
         if (now - hit.stokedAt < 8) return;
         hit.stokedAt = now; hit.stoked++;
         PyroMoves.sound(hit.owner, hit.body.position(), SoundEvents.BLAZE_HURT, .4F, .6F + .2F * hit.stoked);
         shown(hit);
+    }
+
+    private static boolean movesAir(ServerPlayer p) {
+        return NewPowers.wields(p, ModAbilities.FLIGHT_ID) || NewPowers.wields(p, ModAbilities.SUPERSPEED_ID) || NewPowers.wields(p, ModAbilities.SONIC_RESONANCE_ID);
     }
 
     /** No breath to roar with. */

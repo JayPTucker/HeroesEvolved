@@ -270,9 +270,8 @@ public final class PyroFlightService {
             CameraShakePayload.sendAround(jets.level, player.position(), 12, .22F, 7);
             sync(player);
         }
-        boolean pillar = SkillTreeService.has(player, "pyrokinesis_pillar_of_flame");
         if (jets.age % 20 == 0) {
-            int drain = moving ? 10 : pillar ? 4 : 6;
+            int drain = moving ? 10 : 6;
             if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, drain)) { stop(player, true); return; }
             if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, drain);
         }
@@ -303,7 +302,7 @@ public final class PyroFlightService {
         double spool = Math.min(1, jets.boostTicks / (double) AFTERBURNER_SPOOL);
         double speed = cruise + spool * (cruise * .60 + .28 + jets.momentum * .007);
         double vertical = (jets.rise ? 1 : 0) - (jets.descend ? 1 : 0);
-        Vec3 desired = direction.scale(speed).add(0, vertical * (pillar ? .65 : .5), 0);
+        Vec3 desired = direction.scale(speed).add(0, vertical * .5, 0);
         if (!moving) {
             // Inexperienced jets hunt gently around equilibrium; level five holds steady.
             double instability = Math.clamp(5 - com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID), 0, 2) / 2.0;

@@ -182,12 +182,12 @@ public final class PyroCombat {
             // Light, starve, open. The jab sets them alight; the cross lands and pulls back hard, and takes the fire with it.
             // A loaded fist is the open door for whoever threw the blow.
             if (rear && !loaded && !Embers.dark(player, target)) {
-                boolean burning = target.isOnFire();
+                int burning = target.getRemainingFireTicks();
                 PyroService.strike(player, target, damage, 0);
-                if (burning) Embers.starve(player, target);
+                if (burning > 0) Embers.punched(player, target, burning);
                 PyroService.push(target, aim.scale(-.16).add(0, .06, 0));
             } else {
-                PyroService.burn(player, target, damage, loaded ? 5 : 4);
+                PyroService.burn(player, target, damage, loaded ? 5 : PyroGeometry.FIST_FIRE / 20);
                 PyroService.push(target, aim.scale(loaded ? .75 : .18).add(0, loaded ? .26 : .06, 0));
             }
         } else if (hit.getType() == HitResult.Type.BLOCK && PyroService.quenching(world, hit.getBlockPos())) {
@@ -225,7 +225,7 @@ public final class PyroCombat {
             if (struck.size() >= 8) break;
         }
         // Thrown first, then the air gets in: a burst throws them further.
-        PyroService.burn(player, struck, damage, 4);
+        PyroService.burn(player, struck, damage, 2);
         Storms.kicked(player, hip, PyroGeometry.KICK_REACH);
         PyroGeometry.show(world, Piece.PYRO_KICK, hip, hip.add(forward.scale(PyroGeometry.KICK_REACH)), 1,
                 PyroService.isBlue(player), player);
@@ -251,7 +251,7 @@ public final class PyroCombat {
             PyroService.push(target, out.scale(.6).add(0, .42, 0));
             if (struck.size() >= 12) break;
         }
-        PyroService.burn(player, struck, damage, 4);
+        PyroService.burn(player, struck, damage, 2);
         Storms.kicked(player, feet, radius);
         PyroGeometry.show(world, Piece.PYRO_SWEEP_KICK, feet, feet, radius, PyroService.isBlue(player), player);
         ArmPosePayload.show(player, ArmPose.FIRE_SWEEP_KICK, 14);
@@ -319,7 +319,7 @@ public final class PyroCombat {
                     PyroGeometry.FLIP_HALF_ANGLE, target.position())
                     || box.maxY < hip.y - 1.4 || box.minY > hip.y + 3
                     || !PyroService.exposed(player, hip, box.getCenter())) continue;
-            PyroService.burn(player, target, damage, 4);
+            PyroService.burn(player, target, damage, 2);
             PyroService.push(target, forward.scale(.3).add(0, .72, 0));
             if (++struck >= 8) break;
         }
@@ -331,7 +331,7 @@ public final class PyroCombat {
     /** They breathe in as the blow goes past, and whoever threw it goes dark: the next punch is the open door. */
     private static void counterflame(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
         if (source != null && source.getEntity() instanceof LivingEntity by && by.distanceToSqr(player) < 144)
-            Embers.starve(player, by, Math.max(80, by.getRemainingFireTicks()), false);
+            Embers.punched(player, by, Math.max(PyroGeometry.FIST_FIRE, by.getRemainingFireTicks()));
         Fighter fighter = fighter(player);
         fighter.loadedUntil = now(player) + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, LOADED_TICKS);
         // The rear fist carries the fire, so the counter is always the cross.

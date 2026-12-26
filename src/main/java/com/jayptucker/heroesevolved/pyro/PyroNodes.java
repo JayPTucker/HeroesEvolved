@@ -202,7 +202,7 @@ public final class PyroNodes {
     }
 
     /** Pillar of Flame: they fall with three breaths held or more, go out, and come back burning. */
-    @SubscribeEvent(priority = EventPriority.LOW)
+    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void died(LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator() || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || !PyroMoves.mine(p) || !PyroMoves.has(p, "pillar_of_flame") || Embers.breaths(p) < PILLAR_NEEDS

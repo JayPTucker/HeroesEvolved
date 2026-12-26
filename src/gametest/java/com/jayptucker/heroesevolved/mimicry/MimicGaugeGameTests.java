@@ -108,7 +108,7 @@ public final class MimicGaugeGameTests {
                 ModAbilities.REGENERATION_ID);
         try {
             h.assertTrue(client(p, Resource.CHARGE) && client(p, Resource.HEAT), "Electrokinesis and Pyrokinesis carried: both rings show");
-            h.assertTrue(PowerResources.holds(p, Resource.CHARGE) && PyroService.heated(p),
+            h.assertTrue(PowerResources.holds(p, Resource.CHARGE) && PowerResources.holds(p, Resource.HEAT),
                     "...and the server keeps both (Pyrokinesis's state reaches the empath's HUD)");
             h.assertTrue(ModAbilities.REGENERATION_ID.equals(MimicryService.memory(p).current()), "The newest set is channelled");
             h.assertFalse(PowerResources.holds(p, Resource.REGROWTH) || client(p, Resource.REGROWTH),

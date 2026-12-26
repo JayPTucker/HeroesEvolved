@@ -237,7 +237,7 @@ public final class PeterMoves {
             Map.entry("tk_throw", ArmPose.KINETIC_FLING), Map.entry("tk_pin", ArmPose.KINETIC_PIN), Map.entry("tk_storm", ArmPose.KINETIC_STORM),
             Map.entry("chain_lightning", ArmPose.ELECTRO_CAST), Map.entry("thunderstrike", ArmPose.ELECTRO_CALL), Map.entry("storm_surge", ArmPose.ELECTRO_COIL),
             Map.entry("ice_lance", ArmPose.CRYO_LANCE), Map.entry("cold_snap", ArmPose.CRYO_GROUND), Map.entry("blizzard", ArmPose.CRYO_WHITEOUT),
-            Map.entry("fire_stream", ArmPose.FIRE_RELEASE), Map.entry("fire_bolt", ArmPose.FIRE_PALM), Map.entry("firestorm", ArmPose.FIRE_SUN),
+            Map.entry("fire_stream", ArmPose.PYRO_INHALE), Map.entry("fire_bolt", ArmPose.FIRE_PALM), Map.entry("firestorm", ArmPose.FIRE_SUN),
             Map.entry("radiant_heat", ArmPose.RAD_PALMS), Map.entry("gamma_lance", ArmPose.RAD_POINT), Map.entry("meltdown_pulse", ArmPose.RAD_FLARE),
             Map.entry("ground_pound", ArmPose.QUAKE_PUNCH_DOWN), Map.entry("shockwave", ArmPose.QUAKE_PALM), Map.entry("fault_line", ArmPose.QUAKE_UPHEAVAL),
             Map.entry("blitz", ArmPose.SPEED_FLURRY), Map.entry("lightning_throw", ArmPose.SPEED_THROW), Map.entry("whirlwind", ArmPose.SPEED_FLURRY),

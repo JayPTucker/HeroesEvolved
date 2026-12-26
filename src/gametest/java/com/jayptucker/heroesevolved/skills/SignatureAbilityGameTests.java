@@ -36,7 +36,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class SignatureAbilityGameTests {
     /** Signature id, its power, and the branch Mastery it hangs under. (Blackout and Singularity are in trees that open by their own rules now.) */
     private static final String[][] SIGNATURES = {
-            {"pyrokinesis_phoenix", "pyrokinesis", "pyrokinesis_2_2"}};
+            {"pyrokinesis_phoenix", "pyrokinesis", ""}};
 
     private static ServerPlayer player(GameTestHelper h, ResourceLocation power) { return GridGameTests.player(h, power, 5); }
 
@@ -49,13 +49,13 @@ public final class SignatureAbilityGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "signature.catalog")
-    public static void signatureAbilitiesHangUnderTheirBranchMastery(GameTestHelper h) {
+    public static void signatureAbilitiesAreSignatures(GameTestHelper h) {
         for (String[] signature : SIGNATURES) {
             String id = signature[0], power = signature[1], parent = signature[2];
             var node = SkillCatalog.find(power, id).orElse(null);
             h.assertTrue(node != null, "Missing signature node " + id);
             h.assertTrue(node.signature() && node.active() && !node.capstone(), id + " must be an active signature, not a capstone");
-            h.assertTrue(node.prerequisite().equals(parent) && node.level() == 4 && node.cost() == 3, id + " sits under its branch Mastery at Level 10");
+            h.assertTrue(node.prerequisite().equals(parent) && node.level() == 4 && node.cost() == 3, id + " opens at Level 10 for three points");
             h.assertTrue(node.action() != null && !node.mechanic().isEmpty(), id + " must have a working action");
         }
         h.succeed();

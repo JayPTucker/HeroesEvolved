@@ -683,18 +683,19 @@
     "base_energy": 14,
     "base_cooldown": 25,
     "role": "basic",
-    "note": "4 + tier and 4 s burning, splashing nearby"
+    "note": "a spear of 4 that sets one foe alight; drawn out, up to 8 through three. Sneaking, a fire snatched and thrown back"
   },
   {
     "power": "pyrokinesis",
     "action": "pyro_flame_palm",
     "unlock": 1,
-    "energy": 8,
-    "cooldown": 60,
+    "energy": 9,
+    "cooldown": 40,
     "base_energy": 12,
     "base_cooldown": 80,
-    "role": "skill",
-    "note": "held cone; 12 a second while breathing"
+    "drain": 12,
+    "role": "quick",
+    "note": "a puff that opens what is dark (its price is most of a burst); held, the cone, 1.4 four times a second (12 a second); sneaking, the long breath in"
   },
   {
     "power": "pyrokinesis",
@@ -705,7 +706,7 @@
     "base_energy": 35,
     "base_cooldown": 300,
     "role": "heavy",
-    "note": "an 8 s wall of flame (4 + tier) that draws burning foes in"
+    "note": "a ring that lights whoever it lands round (3) and stands 5.5 s; sneaking, all in it go dark"
   },
   {
     "power": "pyrokinesis",
@@ -721,13 +722,13 @@
   {
     "power": "pyrokinesis",
     "action": "pyro_inferno",
-    "unlock": 5,
-    "energy": 68,
-    "cooldown": 1020,
+    "unlock": 4,
+    "energy": 61,
+    "cooldown": 920,
     "base_energy": 94,
     "base_cooldown": 1600,
     "role": "ultimate",
-    "note": "Sunfall: a charged sun on the marked area"
+    "note": "Sunfall: 11 where it is dropped, up to 18 once it has drunk what burns; sneaking, the black sun"
   },
   {
     "power": "cryokinesis",

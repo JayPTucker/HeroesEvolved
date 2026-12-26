@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroPreviewLink;
+import com.jayptucker.heroesevolved.pyro.PyroPreviewLink;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.duplication.DuplicationPreviewLink;
@@ -1499,6 +1500,7 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.full(p);
         else if (power().equals(NewPowers.MIRAGE)) MiragePreviewLink.hot(p);
         else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.ready(p);
+        else if (power().equals(ModAbilities.PYROKINESIS_ID)) PyroPreviewLink.ready(p);
         else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.bands(p, 9, true);
         else if (power().equals(ModAbilities.TIME_MANIPULATION_ID)) TimePreviewLink.seconds(p, 13);
         else WorldwalkingPreviewLink.crack(p);
@@ -1717,6 +1719,9 @@ public final class NewPowersPreview {
         // Whatever a move took out of the world or put in it is back first, or it would come back over a later scene.
         com.jayptucker.heroesevolved.cryo.TemporaryBlocks.meltAll();
         BLOCKS.forEach(b -> world.removeBlock(b, false)); BLOCKS.clear();
+        // Real fire spreads from one scene's ground to the next one's.
+        if (power().equals(ModAbilities.PYROKINESIS_ID)) for (BlockPos b : BlockPos.betweenClosed(STAGE - 40, floor(), STAGE - 40, STAGE + 2 * SPOT + 40, floor() + 3, STAGE + 2 * SPOT + 40))
+            if (world.getBlockState(b).is(net.minecraft.tags.BlockTags.FIRE)) world.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
         CooldownService.clearAll(p);
         int slot = number % 9;
         anchor = new Vec3(STAGE + (slot % 3) * SPOT + .5, floor(), STAGE + (slot / 3) * SPOT + .5);
@@ -1741,6 +1746,7 @@ public final class NewPowersPreview {
         else if (power().equals(NewPowers.DUPLICATION)) DuplicationPreviewLink.reset(p);
         else if (power().equals(NewPowers.MIRAGE)) { Mates.leave(p); MiragePreviewLink.reset(p); }
         else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.reset(p);
+        else if (power().equals(ModAbilities.PYROKINESIS_ID)) PyroPreviewLink.reset(p);
         else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.reset(p);
         else if (power().equals(ModAbilities.TIME_MANIPULATION_ID)) TimePreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
@@ -1792,7 +1798,7 @@ public final class NewPowersPreview {
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
-                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
+                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.PYROKINESIS_ID) ? PyroScenes.all() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
                     : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.MIRAGE) ? mirage() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : power().equals(ModAbilities.TIME_MANIPULATION_ID) ? time() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();

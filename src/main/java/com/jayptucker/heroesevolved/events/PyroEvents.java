@@ -65,7 +65,8 @@ public final class PyroEvents {
                 && PyroService.isPyrokinetic(attacker)
                 && PlayerProgressionService.getLevel(attacker) >= BURNING_TOUCH_LEVEL) {
             LivingEntity target = event.getEntity();
-            if (!PyroService.hostile(attacker, target)) return;
+            // Whoever is dark is only stoked by a plain blow: a sword is not a way in for the air.
+            if (!PyroService.hostile(attacker, target) || com.jayptucker.heroesevolved.pyro.Embers.dark(target) != null) return;
             PyroService.kindle(attacker, target, 4);
         }
     }

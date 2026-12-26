@@ -152,10 +152,14 @@ public final class PyroMoves {
     /** How big a piece's fire is, with its blue in it: everything of theirs is blue in Runaway. */
     static double hue(ServerPlayer p, double size) { return size + (PyroService.isBlue(p) ? PyroGeometry.BLUE_SCALE : 0); }
     static Vec3 hand(ServerPlayer p) { return PyroGeometry.castingHand(p, 1); }
-    /** Whoever slipped past them just now, or the foe they look at. */
+    /** Whoever slipped past them just now, or the foe they look at, or whoever is nearest. */
     static LivingEntity attacker(ServerPlayer p, double reach) {
         LivingEntity foe = Press.evaded(p);
-        return foe != null && foe.distanceToSqr(p) <= reach * reach ? foe : StyleHits.aimed(p, reach, 1);
+        if (foe != null && foe.distanceToSqr(p) <= reach * reach) return foe;
+        foe = StyleHits.aimed(p, reach, 1);
+        // A step to one side takes your eye off them: then it is whoever is nearest.
+        return foe != null ? foe : StyleHits.foes(p, p.position().add(0, .9, 0), reach).stream().filter(t -> PyroService.exposed(p, p.getEyePosition(), Casts.centre(t)))
+                .min(java.util.Comparator.comparingDouble(t -> t.distanceToSqr(p))).orElse(null);
     }
 
     // ---- The world ticking

@@ -246,7 +246,7 @@ public final class BorrowedMoveGameTests {
             AbilityAction jets = tap(h, p, AbilitySlot.QUATERNARY);
             PyroFlightService.tick(p);
             h.assertTrue(PyroFlightService.isFlying(p), "A borrowed Backdraft flies on its jets (it was refused: the owner alone could take off)");
-            h.assertTrue(jets.deactivateOnPress(context(p)), "A second press of the Echo lands, as it does for a pyrokinetic");
+            h.assertTrue(jets.followUp(context(p)) && !PyroFlightService.isFlying(p), "A second press of the Echo lands, as it does for a pyrokinetic");
             h.succeed();
         } finally { PyroFlightService.forget(p); MimicryService.forget(p); }
     }

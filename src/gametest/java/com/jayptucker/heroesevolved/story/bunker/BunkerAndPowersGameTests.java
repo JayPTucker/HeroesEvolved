@@ -676,10 +676,13 @@ public final class BunkerAndPowersGameTests {
             float health = victim.getHealth();
             h.assertTrue(echo.canUse(context) && echo.activate(context) == AbilityActivationResult.SUCCESS, "Echo I charges the borrowed Cinder Spear");
             echo.release(context);
-            h.assertTrue(victim.getHealth() < health, "The borrowed fire actually burns");
             h.assertTrue(MimicryService.memory(p).powers().size() == 1, "Memories are kept");
-            h.succeed();
-        } finally { victim.discard(); MimicryService.forget(p); com.jayptucker.heroesevolved.pyro.PyroService.forget(p); }
+            // The spear is in the air for a moment.
+            h.runAfterDelay(6, () -> {
+                try { h.assertTrue(victim.getHealth() < health, "The borrowed fire actually burns"); h.succeed(); }
+                finally { victim.discard(); MimicryService.forget(p); com.jayptucker.heroesevolved.pyro.PyroService.forget(p); }
+            });
+        } catch (RuntimeException | AssertionError e) { victim.discard(); MimicryService.forget(p); com.jayptucker.heroesevolved.pyro.PyroService.forget(p); throw e; }
     }
 
     /** Every technique in every tree can be cast without error, with an enemy and a friend nearby. */

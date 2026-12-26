@@ -67,7 +67,7 @@ final class Mines {
                 double radius = 2.5 * Embers.confined(m.level, m.at.add(0, 1, 0));
                 List<LivingEntity> near = StyleHits.foes(m.owner, m.at.add(0, .8, 0), radius);
                 Embers.open(m.owner, near);
-                Embers.blast(m.owner, m.at, radius, 8, PyroService.isBlue(m.owner), null);
+                Embers.blast(m.owner, m.at, radius, 6, PyroService.isBlue(m.owner), null);
                 for (LivingEntity t : near) if (Embers.dark(t) == null) PyroService.kindle(m.owner, t, 4);
             } else if (m.age() >= ARMS) {
                 if (StyleHits.foes(m.owner, m.at.add(0, .5, 0), 1.6).stream().anyMatch(t -> PyroService.visibleFrom(m.level, m.at, t))) warn(m);
