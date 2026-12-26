@@ -27,7 +27,7 @@ public final class EndingScore {
     public static final double LANDED = TRIES + 239.45, TITLE = LANDED + NewWorldGeometry.AFTER / 20.0, THRONE = TRIES + 272.25, ORDERED = TRIES + 285.75, END = TRIES + 286.4;
 
     /** The great downbeats, in order: the music is in step by each of these, and one that is jumped to is begun on, not faded into. */
-    public static final double[] BLOWS = {16.1, 42.8, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE, STRIKE + 4.2, STRIKE + 8, STRIKE + 27.29, STRIKE + 37.18, LEAP, LANDED, THRONE, ORDERED};
+    public static final double[] BLOWS = {16.1, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE, STRIKE + 4.2, STRIKE + 8, STRIKE + 27.29, STRIKE + 37.18, LEAP, LANDED, THRONE, ORDERED};
 
     /** Four bars that go round for as long as the new world takes to load: the same place in the bar at both ends of them. */
     public static final double WAIT_FROM = TRIES + 213.88, WAIT_TO = TRIES + 230.2;
