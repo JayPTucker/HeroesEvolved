@@ -56,15 +56,16 @@ final class PeterLand {
      * a new power wake. {@code lit}: old powers are about in monsters. {@code ship}: the story is past the ship; {@code free}: nothing drags
      * at the compasses. {@code wall}: they have come up against a wall of force and not torn it. {@code houses}: something they built has
      * come down after them. {@code door}: somebody has learned what Hiro's hilt opens ({@link HiltLesson}). {@code home}: Claire is home, and they have told him how. {@code page}: he has read them what the masts are for.
+     * {@code back}: the shield has pushed it back out of half of the sky.
      * {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
      */
-    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, boolean home, boolean page, Stage sun) {
+    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, boolean home, boolean page, boolean back, Stage sun) {
         static Know of(MinecraftServer server) {
             boolean story = Reborn.on(server);
             return new Know(RebornData.get(server).flag(Reborn.TOLD_PETER) || Reborn.from(server, Beat.CALL), !story || Reborn.from(server, Beat.GIRDERS),
                     !story || Reborn.from(server, Beat.TRACKER), Reborn.from(server, Beat.FAR), Dungeons.pull(server).isEmpty(),
                     QuestWalls.puzzling(server), Builds.get(server).all().stream().anyMatch(Builds.Build::fell),
-                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), Reborn.from(server, Beat.HOME), Reborn.from(server, Beat.MASTS), FlareNews.stage(server));
+                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), Reborn.from(server, Beat.HOME), Reborn.from(server, Beat.MASTS), Reborn.from(server, Beat.WORN), FlareNews.stage(server));
         }
         /** The sun has been struck, and nobody has mended it. */
         boolean struck() { return sun != Stage.QUIET && sun != Stage.TURNED; }
@@ -149,7 +150,9 @@ final class PeterLand {
                     "And there's a syringe that takes the heat off for a few minutes. Watch the clock, if it's that."), held(SUITS)),
             new Topic(About.NEED, "How's the sun?", k -> k.sun == Stage.TURNED, k -> List.of(
                     "It's only the sun. I stood out in it for an hour, the day after, and I burnt my nose. I've never been so pleased with a nose."), held()),
-            new Topic(About.NEED, "Why doesn't it get dark any more?", k -> k.sun == Stage.LAST_DAY, k -> List.of(
+            new Topic(About.NEED, "Why doesn't it get dark any more?", k -> k.sun == Stage.LAST_DAY, k -> k.back ? List.of(
+                    "It does, a bit. Claire's been out counting stars. But it's still wider than we are, and what goes past us stands round the edge of everything till morning.",
+                    "It's stopped where it is. Don't ask me for how long. Hat on till sundown, and don't sit in a wooden shed at noon.") : List.of(
                     "It's wider than we are now. What goes past us stands round the edge of everything till morning. I can read my own prices at midnight, and they're terrible.",
                     "It moves, and then it hangs there. Don't ask me what it's waiting for. Hat on till sundown, and don't sit in a wooden shed at noon."), held()),
 

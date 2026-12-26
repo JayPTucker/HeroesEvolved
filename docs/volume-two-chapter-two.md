@@ -224,7 +224,9 @@ The other six belong to powers your group may not have, so they stay out of the 
 | **The Endborn** | The big bad of Chapter Three (decided). As the shield passes over the land it bends round a huge dark shape, folded into the sky: their home (new). Tomas can take you in. |
 | **The First** | Their leader has never been fought. What it doesn't want you to find out: that you have powers of your own, and could wake them. The Endborn know the crossing changed your DNA, and never thought you'd come through with nothing. |
 | **The people in the pods** | About thirty are still up there. |
-| **The flare and Claire** | Stopped for good by the three of them in Chapter Three or Four (decided). Peter knows, and isn't telling. |
+| **The flare and Claire** | Claire gives her life to stop the flare and save this world, in Chapter Three or Four (decided). Peter knows, and isn't telling. |
+| **What holds the flare until then** | Lily's light did, until the last night, and then the big mirror burst. Aurora's ability that slows the flare is saved for Chapter Three (decided), and could be the answer (new). |
+| **Earth 2** | This world is another Earth, with its own versions of people: the user's word, December 26, 2026. Guynorman is already one of them. Later you can meet its own Claire Bennet and its own Peter, and maybe others from the show. Nothing of that is built. Peter looked for his Claire for nine years and nobody had seen her, and that was over thirty years ago, so this world's Claire can be someone born since (new). |
 | **Guynorman** | Asleep in the barn, and a cure to find. |
 | **The old world** | After Volume Two, through the broken sword (decided). |
 
@@ -444,6 +446,36 @@ She's pleased about it. Peter isn't.
 That night, Peter alone with Guynorman's page: two people, their arms held out, and the gap. He puts a finger in it. He looks at
 Claire, asleep in the chair by the window, under the lamp he kept lit for her. He opens the stove. No words. Then the title of
 Chapter Three, "The Catalyst" (the user's name for it, December 26, 2026).
+
+### Between the scenes
+
+**New** (December 26, 2026, from reading both chapters through): people you can talk to at any time keep up with the story. Every line is a draft to change.
+
+**Peter at his counter.** He can't stop smiling on the day Claire is home, and only then. After that:
+
+| When | What he opens with |
+| --- | --- |
+| Guynorman has bolted his door | "Come in. He was at it till it got light. ...What do you need?" |
+| It has gone quiet in there | "It's stopped. I didn't like it when it was going, and I like this less. ...What do you need?" |
+| You have seen what is under the kitchen | "Stay close tonight. All of you. What do you need, before it gets dark?" |
+| Guynorman will be back tonight | "Is everybody in one piece? ...Good. What do you need? He'll be back when it's dark." |
+| Sunborn has been taken | "I've counted again. It comes out the same. ...What do you need for out there? Take it." |
+| The nine are on their way home | "I've put every cup I own out on the counter. It isn't enough cups. What do you need?" |
+
+**Theresa, in her own town.** Lily doesn't come on the cart any more. Peter wrote to her.
+
+> "The cart came, and she wasn't on it. There was a letter, from Peter, at the shop. He'd started it four times. You could see where he'd rubbed it out."
+> "He says she shut a door, and there were people on the other side of it. ...That'd be her. She never could leave a door."
+
+Before Guynorman comes to town, she hasn't heard from him:
+
+> "Not a word. I've written to him twice. I put, are you eating."
+> "Eleven years I was married to that man, and that's all I could think to put."
+
+After it, she knows, and this is why there is a radio in her hand on the last night:
+
+> "Peter's written and told me what he's done to himself. I read it standing up. He'd had supper on, it says. ...Eleven years, and he never once had supper on."
+> "There was a radio in with it. In case he'll listen to somebody, Peter says. I said, he never has yet."
 
 ## The crash site and the reunion, as built
 

@@ -46,10 +46,10 @@ public final class FlareNews {
             {"It's true about the sun. Somebody got into a government place and read their own papers. There's a flare coming.",
                     "They knew. The survey people knew from the day it was hit, and they told us it was the weather.", "Anyone who can dig a cellar in {town}, come and see the mayor.",
                     "This is {town}. If you're reading the sky, read it to us too. We'd sooner know.", "My radio's nothing but hiss at noon now. That'll be it, won't it? The sun."},
-            // The last week.
+            // The last week. (In the story Guynorman is out looking for his daughter by now, or has bolted his door: nobody says that he is in, or that he has a plan.)
             {"This is {town}. Under a week, going by those papers. If you've a cellar and room in it, say so on this band.", "You can see it now, round the sun. Like surf. I wish I hadn't looked.",
                     "Fill your baths. Fill your buckets. Fill the boots you don't wear.", "The road out of {town} was carts end to end this morning. Where do they think they're going? It's the same sun.",
-                    "There's a fellow at the observatory says it can be done something about. He says it very fast."},
+                    "If anybody runs into that fellow from the observatory, ask him what's to be done about it. He says it very fast, so take a pencil."},
             // The last three days.
             {"{town} here. The grocer's locked up and gone, and there's people carrying shelves out of the door.", "Please. If anybody has room underground, two children, one's small.",
                     "They say there's days. It fills half the sky, how can there be days?", "Whoever took the pump handle off the green, bring it back. We all still have to drink.",
@@ -75,7 +75,7 @@ public final class FlareNews {
                     "I thought the lights in the sky were pretty. Now I draw the curtains.", "We're putting blankets and water in the hall's cellar. If you know more than we do, say so.",
                     "Those purple lights, the hole in the sky, and now the sun. What did we ever do?", "My radio hisses at noon, every noon. I used to thump it. Poor thing was only telling me."},
             {"You can see it. Hold your hand over the sun and look at the edges.", "Half of our road's packed up and gone. I'd go too, if there was a where.", "I've been in the cellar twice this week just to see if I could stand it.",
-                    "The man at the observatory says there may be something in it, turning it. I've known him years. He once turned a cartwheel in church."},
+                    "If anybody can think of something, it's the man from the observatory. I've known him years. He once turned a cartwheel in church."},
             {"Take what you want from the shops, everyone else has.", "I'm out of things to say to the children.", "Days. That's what's left. I painted my fence this morning. I don't know why."},
             {"Get indoors! What are you doing out here?", "It's today. Get under a roof!"},
             {"Don't go out by day. Not for anything.", "It's cooler after dark. That's when we fetch things."},

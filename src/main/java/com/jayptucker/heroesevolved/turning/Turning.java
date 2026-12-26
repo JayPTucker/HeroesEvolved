@@ -56,7 +56,15 @@ public final class Turning {
     public static String lead(MinecraftServer server, ServerPlayer p) {
         TurningData data = TurningData.get(server);
         // (In the story there is one person who could say, and he has gone to look for his daughter: nobody is sent to ask. That he has is on his door, for them to find.)
-        if (!data.plan && Reborn.from(server, Beat.RUN)) return Reborn.from(server, Beat.DONE) ? "Guynorman would know what can be done about it, and he isn't home." : "Guynorman would know what can be done about it.";
+        if (!data.plan && Reborn.from(server, Beat.RUN)) return "Guynorman would know what can be done about it" + switch (Reborn.beat(server)) {
+            case RUN, AFTER -> ".";
+            case HOME -> ", and his lamp is lit again.";
+            case QUIET -> ", and he has bolted his door.";
+            case DOWN -> ", and it has gone quiet in there.";
+            // (They have read his wall, and seen what he is now: there is only the drawing to go by, until Peter turns it over.)
+            case PLAN, NIGHT, TAKEN, MORNING, COUNTED -> ". All there is of it so far is his drawing: two people, with a shield round the whole Earth.";
+            default -> ", and he isn't home.";
+        };
         if (!data.plan) return "Somebody who knows the sky might see a way out in the Bureau's readings: ask people in any town who would know about it.";
         int left = Masts.NEEDED - data.masts.size();
         if (Reborn.running(server) && Reborn.from(server, Beat.MASTS)) return left > 0 ? "Guynorman's second page: " + (left == 1 ? "one more" : left + (data.masts.isEmpty() ? "" : " more"))
