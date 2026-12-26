@@ -343,12 +343,14 @@ public final class ReckoningPreview {
             shot(talk + lines[i].at() + 9, tag + "0" + (i + 1) + "a-" + lines[i].key() + ".png");
             shot(talk + lines[i].at() + 62, tag + "0" + (i + 1) + "b-" + lines[i].key() + ".png");
         }
-        // The whole scene from outside it, and their bodies head to foot (the lens fixed over the film's).
+        // The whole scene from outside it, and their bodies head to foot (the lens fixed over the film's). With neither of them here nobody talks to him.
         Vec3 s = cut.ground(), f = cut.facing(), to = cut.company().to();
-        int mid = talk + lines[1].at() + 24;
-        lens(mid, () -> new Vec3[]{s.add(f.scale(6.4)).add(to.scale(-.6)).add(0, 2.2, 0), s.add(f.scale(1)).add(to.scale(1.1)).add(0, .9, 0)});
-        shot(mid + 2, tag + "0x-side-bodies.png");
-        lens(mid + 4, () -> null);
+        if (lines.length > 1) {
+            int mid = talk + lines[1].at() + 24;
+            lens(mid, () -> new Vec3[]{s.add(f.scale(6.4)).add(to.scale(-.6)).add(0, 2.2, 0), s.add(f.scale(1)).add(to.scale(1.1)).add(0, .9, 0)});
+            shot(mid + 2, tag + "0x-side-bodies.png");
+            lens(mid + 4, () -> null);
+        }
         int words = cut.words();
         shot(words + 40, tag + "10-last-words.png");
         shot(words + EndGeometry.WORD_AT[1] + 20, tag + "10a-listening.png");

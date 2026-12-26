@@ -726,6 +726,10 @@ hole.  Claire would cover her mouth, 'HOLY-' but before she can finish the sente
 - **An implosion is seen from inside.** From far off he was a dot with rings round it. With the lens under him, everything he let go comes back in past it, and
   then the lens is thrown back as the hole opens. Nothing of the old white seam: he is what it opens from.
 - **Shove people along the line the lens looks down and one is always behind the other.** The lens goes round with the two of them (`shoved`), to the side of their line.
+- **What a pose hides comes back when the pose ends.** He is a thirtieth of his size as he goes in, by the frame his death's motion draws; that motion ended two ticks before the server took
+  his body away, and he stood in the hole again, whole and unhurt. The renderer draws nothing of him from `HOLE_OPEN`. Look at the ticks on both sides of every hand-over between two ways of drawing a body.
+- **The server and the film say the same about a head.** Peter's and Claire's eyes were lifted to him on every screen while the server went on sending "level", so whichever came last won. `Reckoning` sends the lifted
+  eyes too, and keeps them on the hole until it has hold of them.
 - **Cut someone's word off on the action.** Her hands, the word, and the cut to the side view four ticks into her being lifted, so the move carries over the cut;
   the box goes with her.
 

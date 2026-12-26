@@ -299,6 +299,7 @@ public final class ReckoningGameTests {
             for (int since = 1; since <= whole; since++) {
                 Reckoning.pull(e.level, since);
                 int at = since - HoleGeometry.INRUSH_FROM;
+                if (at == ReckoningGeometry.GASPS - 4) h.assertTrue(peter.getXRot() < -25 && claire.getXRot() < -25, "They look up at it, not at where he stood: " + peter.getXRot() + ", " + claire.getXRot());
                 if (at == ReckoningGeometry.HOLY + 1) h.assertTrue(claire.pose() == Pose.GASPS && heard(p, claire, "reckoning.holy"), "Claire's hands are at her mouth, and she says as much of it as she gets to");
                 if (at == ReckoningGeometry.LIFT + 2) h.assertTrue(claire.pose() == Pose.HELD || claire.pose() == Pose.HOLD_ON, "and it has her off the ground: " + claire.pose());
                 if (at == 40) {

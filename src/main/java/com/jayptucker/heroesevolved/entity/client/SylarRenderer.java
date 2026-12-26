@@ -261,6 +261,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         }
         away = elsewhere(entity, partial);
         if (away) return;
+        // (Gone into the middle of himself: he is the hole now, however long the server still has a body in it. He stood there whole again for it.)
+        if (entity.inheritance() && EndClientState.view().stage() >= EndBattle.VICTORY && EndClientState.age(partial) >= EndGeometry.HOLE_OPEN) return;
         // (Before the fight he has only one thing of these to do: taking the charge out of their suits, endgame/FreeEnergy.)
         boolean reveal = entity.inheritance() && EndClientState.view().stage() == EndBattle.CHANGE;
         // (And anywhere, getting out of a trap: story/sylar/Unbound. With nothing of ours to play it answers null.)

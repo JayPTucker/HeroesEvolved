@@ -405,7 +405,8 @@ public final class Reckoning {
         // Up off their knees into it, and every wave of it shoves them further off.
         for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet()) {
             Vec3 at = rest(level, GripGeometry.buffeted(cast, e.getKey(), lands.get(e.getKey()), hold, core, a));
-            e.getValue().hang(at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing)), 0);
+            // (Their eyes up at him as the film has them: sent as level, their heads went down and up again whenever the server's word came late.)
+            e.getValue().hang(at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing)), -Math.min(steep(at, GripGeometry.rising(cast, ground, core, a).add(0, 1.4, 0)), 64));
             e.getValue().pose(StoryActorEntity.Pose.BUFFETED);
             for (int i = 1; i < EndGeometry.WAVES.length; i++) {
                 int x = a - EndGeometry.WAVES[i] - GripGeometry.REACHED;
@@ -476,6 +477,11 @@ public final class Reckoning {
         // (Round over a few ticks, not in one.)
         if (who == Who.CLAIRE && h >= ReckoningGeometry.LIFT && h < ReckoningGeometry.LIFT + TURNED) yaw = LastCutGeometry.yaw(in) + 180F * (h + 1 - ReckoningGeometry.LIFT) / TURNED;
         if (shouting) yaw = Mth.rotLerp(Mth.clamp((h + 1 - ReckoningGeometry.shouts(cast)) / 6F, 0, 1), yaw, LastCutGeometry.yaw(LastCutGeometry.facing(at, called(), look)));
+        // Until it has hold of them they look up at it, where the film had their faces on him; and she comes back down from it behind her hands.
+        if (!flying && !held && h < ReckoningGeometry.LIFT) {
+            float steep = steep(at, core);
+            pitch = gasps ? -Math.min(steep, OVER_HER_HANDS) : -Math.min(steep, UP_AT_IT) * Mth.clamp((ReckoningGeometry.LIFT - h) / 8F, 0, 1);
+        }
         actor.hang(at, yaw, shouting ? 0 : pitch);
         actor.pose(gasps ? StoryActorEntity.Pose.GASPS : cast == Cast.BOTH
                 ? who == Who.CLAIRE ? h >= ReckoningGeometry.LIFT ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.BRACE
@@ -488,6 +494,14 @@ public final class Reckoning {
                 : who == Who.CLAIRE ? StoryActorEntity.Pose.BRACE : StoryActorEntity.Pose.HOLD_BACK);
     }
 
+    /** How far up (degrees) {@code to} is for somebody standing at {@code at}. */
+    private static float steep(Vec3 at, Vec3 to) {
+        Vec3 up = to.subtract(at.add(0, 1.52, 0));
+        return (float) Math.toDegrees(Math.atan2(up.y, up.horizontalDistance()));
+    }
+
+    /** How far up at the hole they look before it has them (degrees), and how far of that with her hands over her mouth, which are where a level head has it. */
+    private static final float UP_AT_IT = 42, OVER_HER_HANDS = 12;
     /** How long it takes to have her round, feet to it and face to him. */
     private static final int TURNED = 6;
 
