@@ -116,7 +116,8 @@ hold than the Navigator: [the ship the needle points at](the-new-world.md#the-sh
 
 **Finding her.** Hold an ordinary compass anywhere in the new world and it isn't pointing home: her magnets drag the
 needle round to her, wherever you stand. (One tuned to a lodestone isn't dragged.) She lies 450 to 850 blocks from the
-first person to come down in the new world, at least 430 from the first town, and it stops once the Navigator is beaten.
+first person to come down in the new world, at least 430 from the first town and clear of every other town, relay station and
+Noonday. The pull stops once the Navigator is beaten.
 
 | Room | What happens |
 | --- | --- |

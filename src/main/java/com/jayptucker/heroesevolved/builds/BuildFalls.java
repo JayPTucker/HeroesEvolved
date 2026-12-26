@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
@@ -31,6 +32,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -371,10 +373,12 @@ public final class BuildFalls {
     }
 
     /** Whether a build lies, or is about to come down, within {@code r} blocks of {@code at}: nobody lands there. */
-    public static boolean near(ServerLevel level, BlockPos at, int r) {
+    public static boolean near(ServerLevel level, BlockPos at, int r) { return near(level, new BoundingBox(at), r); }
+    /** The same of all of {@code ground} (its heights don't matter): nothing is built over one. */
+    public static boolean near(ServerLevel level, BoundingBox ground, int r) {
         List<BuildGround.Taken> taken = wrecks(level);
         for (Fall f : FALLS) if (f.level == level && f.spot() != null) taken.add(new BuildGround.Taken(f.spot().x, f.spot().z, f.round()));
-        return taken.stream().anyMatch(t -> Math.hypot(at.getX() - t.x(), at.getZ() - t.z()) < t.round() + r);
+        return taken.stream().anyMatch(t -> Math.hypot(t.x() - Math.clamp(t.x(), ground.minX(), ground.maxX()), t.z() - Math.clamp(t.z(), ground.minZ(), ground.maxZ())) < t.round() + r);
     }
 
     private static void again(Fall f) { f.let(); f.land = null; f.stage = Stage.LOOK; }
@@ -382,12 +386,12 @@ public final class BuildFalls {
     /** The rest of its ground as it loads, for one that didn't wait for it. */
     private static void hold(Fall f) { if (f.ground != null) while (!f.ground.over() && f.ground.next() != null); }
 
-    /** Whether nobody, no other build on its way, and nothing of the first town's is where {@code f} would come down. */
-    private static boolean free(Fall f, BlockPos at) {
+    /** Whether nobody, no other build on its way, nothing of the first town's and no dungeon, built yet or not, is where {@code f} would come down. */
+    static boolean free(Fall f, BlockPos at) {
         int r = f.round(), nobody = f.nobody();
         for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
         for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + BuildGround.BESIDE) return false;
-        return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r);
+        return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r) && !Dungeons.near(f.level, at, r + BuildGround.BESIDE);
     }
 
     private static void launch(Fall f) {
