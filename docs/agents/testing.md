@@ -522,7 +522,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     and then: `atTheStabTheOwnerKneelsAndHolds...` failed one run in ten when his Throw took the kneeling holder off the
     ground ("Still for a moment, they kneel again"). Call `FrozenCityGameTests.quiet()` once his fight is on.
   - *The story moved on by the console.* `RebornAdmin.to` turns all three masts past the night at the third one, and nothing turns them back, so a later
-    test found Noonday under a dome. A story test puts back what it found (`reborn/Turned`, held by `BeamGameTests.Told` and `NoonGameTests.Story`).
+    test found Noonday under a dome. And past
+    the quiet nights Guynorman's lab is broken up once it is loaded: the next test's story had forgotten that, and four of his lamps were gone. A story test puts back what it found (`reborn/Found`, held by `BeamGameTests.Told` and `NoonGameTests.Story`).
   - *Passing for another reason.* The keeper's test asked only that somebody was hurt in the end. He had called Endborn up the light instead of reaching, and they
     had usually hurt them by then, not always. Assert what he is doing as well as what came of it.
   - *Judging one random draw.* Where a falling town is torn is chance, and one fall in twenty leaves a corner nearly bare:
