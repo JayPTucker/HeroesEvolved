@@ -299,13 +299,11 @@ public final class ShadeBody {
             Laid l = laid(c, t, e, cast);
             Rows rows = less(l.polys, eaten == null ? null : holes(l.long_, eaten, p), step(c, l.on.foot), 110);
             if (eaten != null) { rot(c, l.polys, l.on, l.long_, eaten, p, a); if (pack && hot <= .01F) continue; }
+            // Anybody's own shadow, as the light makes it; and when a Shade has hold of it, black, with the moon on its edge.
             boolean lamp = t.spread > .01;
-            double fades = lamp ? 15 : 60, plain = a * strong * (c.daylight > .7 ? .5 : lamp ? .72 : .5);
-            if (hot > .01F) {
-                double k = hot, lit = Math.max(.45, strong);
-                for (int s = -1; s <= 1; s += 2) fill(c, rows, l.on, MOON, null, null, (u, v) -> 1 - smooth(5, 12, v), .8 * k * lit * a, s * .06, -.04, 9);
-                fill(c, rows, l.on, INK, null, null, (u, v) -> 1 - smooth(8, 15, v), mixN(plain, .93 * a, k), 0, 0, 9);
-            } else fill(c, rows, l.on, PLAIN, null, null, lamp ? (u, v) -> 1 - smooth(fades * .45, fades, v) : null, plain, 0, 0, 9);
+            double fades = lamp ? 15 : 60, k = Math.clamp(hot, 0, 1), reach = mixN(fades, Math.min(fades, 15), k);
+            ink(c, rows, l.on, new Ink().ink(PLAIN).a(mixN(a * strong, a, k)).body(mixN(c.daylight > .7 ? .52 : lamp ? .72 : .55, .93, k)).soft(softer(.03, .075, lamp ? .5 : .24)).alpha((u, v) -> 1 - smooth(reach * .45, reach, v))
+                    .rim(.75 * k).w(.055).blue(.5).deep(.33 * k).fine(.018));
         }
     }
 
@@ -348,7 +346,9 @@ public final class ShadeBody {
         if (ClientArmPoseState.get(t.id) != ArmPose.SHADE_POUNCE || e.onGround()) return false;
         Vec3 at = foot(t, e, c.partial);
         double high = e.getPosition(c.partial).y - at.y, big = mixN(2.5, .8, smooth(1, 14, high)), k = smooth(0, 5, ClientArmPoseState.ageTicks(t.id));
-        ink(c, handRows(.9, 1, 1, 0), (u, v, o) -> { double x = u * big, z = (v - .5) * big; ground(c, at).at(x, z, o); }, new Ink().a(k).rim(.9).deep((u, v) -> .8 - .5 * Math.hypot(u, v - .5)));
+        ink(c, handRows(.9, 1, 1, 0), (u, v, o) -> { double x = u * big, z = (v - .5) * big; ground(c, at).at(x, z, o); },
+                // A hand's shadow from high up is all edge; it draws together as they come down.
+                new Ink().a(k).rim(.55).w(.05).soft(mixN(.05, .2, smooth(1, 14, high))).deep((u, v) -> .5 - .4 * Math.hypot(u, v - .5)).fine(.012).most(280));
         return true;
     }
 
@@ -363,11 +363,11 @@ public final class ShadeBody {
         }
         a *= 1 - stood(t.id, p);
         float owl = h.eased(ShadeService.GLIDING, p);
-        if (owl > .02F) { Vec3 at = foot(t, e, p); wings(c, owl, ground(c, at, side(yaw(e, p)), yaw(e, p)), .85 * owl, .7); a *= 1 - owl; }
+        if (owl > .02F) { Vec3 at = foot(t, e, p); ink(c, open(owl), ground(c, at, side(yaw(e, p)), yaw(e, p)), new Ink().kept(1).a(.8 * owl).rim(0).soft(.16).fine(.018)); a *= 1 - owl; }
         if (a <= .01) return;
         boolean self = e == Minecraft.getInstance().player;
         double strong = t.strong(p), lit = smooth(.05, .4, strong), fold = Mth.lerp(p, t.foldWas, t.fold), time = c.time();
-        double base = Math.atan2(t.along(p).z, t.along(p).x), cot = t.cot(p), dist = Math.sqrt(e.distanceToSqr(c.cx, c.cy, c.cz));
+        double base = Math.atan2(t.along(p).z, t.along(p).x), cot = t.cot(p);
         Vec3 foot = foot(t, e, p);
         int up = h.growth >= 3 && fold < .5 && !e.isSprinting() ? 2 : 0, n = Math.min(FAN.length, Mth.ceil(h.shown - .02F));
         for (int j = Math.min(n, FAN.length - up) - 1; j >= 0; j--) {
@@ -384,10 +384,8 @@ public final class ShadeBody {
             double length = Math.min(17, cast.top * slope);
             Rows rows = less(polys, rots ? holes(length, eaten, p) : null, step(c, foot), 110);
             Lay lay = away > .01 ? (u, v, o) -> on.at(u, v + 2.4 * away * away, o) : on;
-            Ink ink = new Ink().a(here).w(.055).light(.75, -.65).deep((u, v) -> .1 + .6 * smooth(.6, 4, v));
-            if (dist > 14) ink.cheap();
             if (j > 0 && fold > .9) continue;
-            if (lit > .5) ink(c, rows, lay, ink.rim(j == 0 ? .8 : .72));
+            if (lit > .5) ink(c, rows, lay, Ink.fallen().a(here).rim(.3 + .4 * Math.min(1, away * 1.5)));
             // In the dark there is no telling one shadow from the rest of it: a hint of an edge, for the one who owns it.
             else edge(c, cast.thrown(along, slope, 0, 17), lay, here * mixN(self ? .3 : .1, .7, lit), here * mixN(.3, .9, lit), step(c, foot));
             if (rots && j == 0) rot(c, polys, lay, length, eaten, p, here);
@@ -395,8 +393,7 @@ public final class ShadeBody {
     }
     /** Nothing but the moonlit side of a shape, and hardly any body. */
     static void edge(Canvas c, List<double[]> polys, Lay lay, double rim, double body, double step) {
-        if (rim > .01) fill(c, less(move(polys, .05, -.045, 1, 0), polys, step, 110), lay, MOON, rim);
-        if (body > .01) fill(c, rows(polys, step), lay, INK, body);
+        ink(c, rows(polys, step), lay, new Ink().body(body).rim(rim).w(.045).light(.75, -.65).soft(.05).deep(.15).fine(.016));
     }
 
     /** What lies flat on whatever {@code face} of the world {@code at} is on, with its head along {@code heading}. */
@@ -447,7 +444,7 @@ public final class ShadeBody {
     static Vec3 foot(Entity e, float p) { return e.getPosition(p); }
 
     static void lone(Canvas c, List<double[]> polys, Lay lay, double lit, double seen, double a, Vec3 at) {
-        if (lit > .5) ink(c, rows(polys, step(c, at)), lay, new Ink().a(a).rim(mixN(.42, .95, lit)).w(.06).light(.8, -.4).deep((u, v) -> .75 * smooth(.2, 1.4, v)));
+        if (lit > .5) ink(c, rows(polys, step(c, at)), lay, new Ink().a(a).rim(mixN(.35, .5, lit)).w(.055).light(.8, -.4).soft(v -> .03 + .05 * Math.abs(v - 1.1)).fine(.016).deep((u, v) -> .08 + .35 * smooth(.3, 1, v) * (1 - smooth(1.2, 1.9, v))));
         else edge(c, polys, lay, a * .6 * seen, a * .45 * Math.min(1, seen * 2), step(c, at));
     }
 
@@ -464,16 +461,16 @@ public final class ShadeBody {
         Fallen on = new Fallen(c, foot, along, 1 / cot, Math.min(17, cast.top * cot + 1.2));
         List<double[]> polys = cast.thrown(along, cot, 0, 17);
         boolean self = body == Minecraft.getInstance().player;
-        if (lit > .5) ink(c, rows(polys, step(c, foot)), on, new Ink().a(.95).rim(.75).light(.75, -.65).deep((u, v) -> .5 * smooth(.6, 3, v)));
+        if (lit > .5) ink(c, rows(polys, step(c, foot)), on, Ink.fallen().a(.95).rim(.4));
         else edge(c, polys, on, self ? .4 : .14, .4, step(c, foot));
     }
 
-    /** A hole deep enough to go into: midnight blue in the middle, a moonlit lip. */
+    /** A hole deep enough to go into: black, with midnight blue a long way down in the middle. */
     static void pool(Canvas c, Vec3 at, double r, int seed, double a) {
         if (r <= .05) return;
         double[] q = new double[56];
         for (int i = 0; i < 28; i++) { double th = i * TAU / 28, w = r * (1 + .05 * Math.sin(th * 3 + seed + c.time() * .07) + .035 * Math.sin(th * 5 - c.time() * .05)); q[i * 2] = w * Math.cos(th); q[i * 2 + 1] = w * Math.sin(th); }
-        ink(c, rows(List.of(q), Math.max(.06, r / 26)), ground(c, at), new Ink().a(a).rim(1).w(.07).wide(.5).light(.7, .7).deep((u, v) -> 1.1 - 1.25 * Math.hypot(u, v) / r));
+        ink(c, rows(List.of(q), Math.max(.06, r / 26)), ground(c, at), Ink.depth(r).a(a));
     }
 
     /** The ones that got up: Turnabout's, the pair behind a grown Shade, a double, a foe's own. */
@@ -490,7 +487,8 @@ public final class ShadeBody {
             if (owl > .02F) glide(c, e, owl, self);
             if (k > .01F && !self) {
                 double big = 1 + .75 * k;
-                figure(c, tall(cast.standing(away, 1)), at, away, 1.5 * k, big, smooth(0, .15, k), h.burning() ? 1 : 0);
+                Thrown t = THROWN.get(h.entity);
+                ShadeFlesh.figure(c, cast, at, t == null ? away : t.along(p), yaw(e, p), 1.5 * k, big, smooth(0, .15, k), h.burning() ? 1 : 0, true);
             }
             if (h.growth < 3 || k > .01F || self || e.isCrouching() || h.spent() || h.shown < 7) continue;
             float still = Math.clamp(1 - (float) e.getDeltaMovement().multiply(1, 0, 1).length() * 7, 0, 1);
@@ -498,8 +496,8 @@ public final class ShadeBody {
             Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), side = new Vec3(-back.z, 0, back.x);
             for (int s = -1; s <= 1; s += 2) {
                 if (Math.min(1, h.shown - (s < 0 ? 6 : 7)) <= .02F) continue;
-                Vec3 b = at.add(back.scale(.5 + .12 * s)).add(side.scale(s * .9)), look = level(b.subtract(c.camera()));
-                figure(c, tall(cast.standing(look, 1)), b, look, mixN(.5, 1.38, still) + .03 * Math.sin(c.time() * .06 + s), 1.42, .96 * Math.min(1, h.shown - (s < 0 ? 6 : 7)), 0);
+                Vec3 b = at.add(back.scale(.85 + .12 * s)).add(side.scale(s * 1.25));
+                ShadeFlesh.figure(c, cast, b, back, back.scale(-1), mixN(.5, 1.42, still) + .03 * Math.sin(c.time() * .06 + s), 1.42, Math.min(1, h.shown - (s < 0 ? 6 : 7)), 0, true);
             }
         }
         for (ClientShade.Mark m : ClientShade.marks()) {
@@ -508,7 +506,8 @@ public final class ShadeBody {
             float in = m.in(p);
             if (cast == null || cast.empty() || in <= .01F) continue;
             Vec3 at = m.at(p), away = level(at.subtract(c.camera()));
-            figure(c, tall(cast.standing(away, 1)), at, away, 1.46 * smooth(0, 1, in), m.what == Marks.DOUBLE ? 1.12 : .5 + .55 * Math.max(.4, m.value), smooth(0, .3, in), 0);
+            Thrown t = THROWN.get(m.body);
+            ShadeFlesh.figure(c, cast, at, t == null ? away : t.along(p), c.level.getEntity(m.body) instanceof LivingEntity e ? yaw(e, p) : away, 1.5 * smooth(0, 1, in), m.what == Marks.DOUBLE ? 1.12 : .5 + .55 * Math.max(.4, m.value), smooth(0, .3, in), 0, m.what == Marks.LOOSE);
         }
         nightEyes(c);
     }
@@ -531,25 +530,16 @@ public final class ShadeBody {
         out.add(round(0, .92, .38, 20));
         return out;
     }
-    private static void wings(Canvas c, double k, Lay on, double a, double rim) { ink(c, rows(owl(k), .07), on, new Ink().a(a).rim(rim).w(.05).light(0, .9).wide(.4).deep((u, v) -> .75 * smooth(.6, 2.6, Math.abs(u)))); }
+    private static Rows open(double k) { Rows rows = rows(owl(k), .07); if (k > .995) rows.key = "owl"; return rows; }
     /** The Owl: open over their back, and not a sound from it. */
     private static void glide(Canvas c, LivingEntity e, float k, boolean first) {
         Vec3 f = yaw(e, c.partial), s = side(f), at = e.getPosition(c.partial).add(0, first ? 1.02 : e.getBbHeight() * .62, 0);
         double flap = .14 * Math.sin(c.time() * .13) + .1;
         Lay on = (u, v, o) -> { double up = flap * Math.pow(Math.abs(u), 1.35) * .7 - .05 * v; o[0] = at.x + s.x * u + f.x * (v + .1); o[1] = at.y + up; o[2] = at.z + s.z * u + f.z * (v + .1); };
-        wings(c, k, on, k, 1);
-        if (k > .8) fill(c, rows(List.of(round(-.15, 1.05, .06, 12), round(.15, 1.05, .06, 12)), .02), (u, v, o) -> { on.at(u, v, o); o[1] += .012; }, MOON, 1);
+        ShadeFlesh.dark(c, ShadeFlesh.owl(k).over(on), new ShadeFlesh.Look().a(smooth(0, .4, k)).most(400));
     }
 
     static Vec3 level(Vec3 v) { v = v.multiply(1, 0, 1); return v.lengthSqr() < 1e-5 ? new Vec3(1, 0, 0) : v.normalize(); }
-    /** A flat figure that has stood {@code angle} up from the ground, seen flat on. {@code wild}: it has stopped listening, and won't keep still. */
-    static void figure(Canvas c, List<double[]> polys, Vec3 at, Vec3 away, double angle, double k, double a, double wild) {
-        double t = c.time();
-        Lay on = hinge(at, away, angle, k);
-        ink(c, rows(polys, step(c, at) * .85, 120), (u, v, o) -> on.at(u + .03 * Math.sin(t * .08) * v + wild * .05 * v * Math.sin(t * .9 + v * 2), v, o),
-                new Ink().a(a).rim(1).w(.03).light(-.8, .55).deep((u, v) -> .8 * (1 - smooth(0, 1.1, v))));
-    }
-
     private static float eyes(LocalPlayer self, float p) { Held h = ClientReserves.get(self.getId(), "shade"); return h == null ? 0 : h.eased(ShadeService.NIGHT_EYES, p); }
     private static List<LivingEntity> eyed(ClientLevel level, LocalPlayer self) {
         List<LivingEntity> out = level.getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(18, 8, 18), e -> e != self && casts(e) && self.hasLineOfSight(e) && !Shadows.lit(level, e.position()));
@@ -566,7 +556,7 @@ public final class ShadeBody {
             if (cast == null || cast.empty()) continue;
             Vec3 at = e.getPosition(c.partial), away = level(at.subtract(c.camera()));
             List<double[]> polys = cast.standing(away, 1);
-            fill(c, less(move(polys, .045, .035, 1, 0), polys, .05, 70), upright(at.add(away.scale(.1)), new Vec3(-away.z, 0, away.x), 1), MOON, .55 * k * (1 - smooth(11, 18, Math.sqrt(e.distanceToSqr(self)))));
+            ink(c, less(move(polys, .045, .035, 1, 0), polys, .05, 70), upright(at.add(away.scale(.1)), new Vec3(-away.z, 0, away.x), 1), new Ink().ink(MOON).a(.7 * k * (1 - smooth(11, 18, Math.sqrt(e.distanceToSqr(self))))).body(.9).soft(.03).rim(0).blue(0).deep(0));
         }
     }
 
@@ -579,7 +569,7 @@ public final class ShadeBody {
             Vec3 at = d.was.lerp(d.at, c.partial);
             double r = d.radius * d.open(now);
             if (r < .1 || at.distanceToSqr(c.cx, c.cy, c.cz) > (90 + r) * (90 + r)) continue;
-            // A dark that somebody drew: its rim is fingers, drawn in from all round.
+            // A dark that somebody drew: its rim is fingers, drawn in from all round, and as soft as a cloud's shadow.
             int n = Math.clamp((int) (r * 7), 40, 120);
             double[] q = new double[n * 2];
             for (int i = 0; i < n; i++) {
@@ -587,10 +577,7 @@ public final class ShadeBody {
                 q[i * 2] = r * w * Math.cos(th); q[i * 2 + 1] = r * w * Math.sin(th);
             }
             Rows rows = rows(List.of(q), Math.max(.2, r / 34));
-            double a = day ? .86 : .62, open = d.open(now);
-            Lay lay = ground(c, at);
-            fill(c, rows, lay, MOON, null, null, null, (day ? .7 : .35) * open, .13, .13, 1);
-            fill(c, rows, lay, INK, DEEP, (u, v) -> .34 + .56 * smooth(.45, 1, Math.hypot(u, v) / r), null, a * open, 0, 0, 1);
+            ink(c, rows, ground(c, at), new Ink().a(d.open(now)).body(day ? .76 : .62).rim(0).blue(.2).soft(Math.min(1.3, .12 + .09 * r)).fine(.03).most(300).wide(Math.max(.4, r / 20)).deep((u, v) -> .1 + .15 * smooth(.45, 1, Math.hypot(u, v) / r)));
         }
     }
 

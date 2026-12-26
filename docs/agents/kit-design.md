@@ -354,7 +354,7 @@ the code patterns behind it, 2.0's first.
 | A star, plasma, glass, caustics, cast light, an aurora curtain, a mark on the ground, polished metal | `Radiance`, one per-pixel shader with every look in it, and baked tiles under a shader pack | [shaders.md](shaders.md), "Light worked out per pixel"; `SunbornArt`, `AuroraArt` |
 | Light that reads at noon | a deeper body in SOFT scaled by daylight, the light in GLOW, every bright edge faded | [new-powers.md](new-powers.md), "Reusable patterns" |
 | A real thing changed (aged, rusted, cracked), not a picture over it | repaint its own texture: `client/aged` (`AgedSkin`, `AgedTiles`) | [powers/entropy.md](powers/entropy.md), "How the ageing is painted" |
-| A body's true shadow or silhouette | `ShadeOutline`, `ShadeShapes`; where light and shade are is one question, `Shadows` | [powers/shade.md](powers/shade.md) |
+| A body's true shadow or silhouette, and a body made of darkness | `ShadeOutline`, `ShadeShapes`, `ShadeFlesh`; where light and shade are is one question, `Shadows` | [powers/shade.md](powers/shade.md) |
 | Something big and still (a tree, a hedge, a wall of parts) | `Canvas.Recording`, bent by a `Warp` for wind or walking | [powers/overgrowth.md](powers/overgrowth.md), `OvergrowthPlants` |
 | The player where they were, or are about to be | the real player model, posed: `BodyCopies`; light that arrives late, `redshift/Arrival` | [powers/redshift.md](powers/redshift.md), "The look" |
 | The whole view bent or tinted for a state | `client/effects/RedshiftView`, after the level | [powers/redshift.md](powers/redshift.md), "The bent view" |
