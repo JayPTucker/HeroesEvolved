@@ -525,6 +525,8 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   - Blood and dust (the user: "like how we will have after the fall into the 2.0 world"; "when he gets done going through all the possible timelines"): `UndoneFilm.filthy`,
     asked by `LastDayGrimeLayer` (skin) and `SearedArmor` (what they wear, which the fall's own layer leaves clean). On the last of them and on who they come back as;
     not on the one that was said to, until the blade bursts and they come down in the dust, and then to the end.
+    The fall's small cuts went brown and were lost in the light of the fire: wounds seen in gold light need whole runs of nearly opaque deep red, two pixels wide at
+    their widest (`grime_cuts_worn`, in `tools/generate-grime.py`), and one of them down the middle of the face, where the camera looks.
   - The music is written to these beats (`endgame/EndingScore`): move one and both have to move.
 - **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
   `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never

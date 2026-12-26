@@ -61,6 +61,8 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
     private static final ResourceLocation VILLAGER_DUST = texture("last_day_dust_villager"), VILLAGER_BLOOD = texture("last_day_blood_villager");
     private static final ResourceLocation[] CONCRETE = {texture("grime_concrete_0"), texture("grime_concrete_1")},
             EARTH = {texture("grime_earth_0"), texture("grime_earth_1")}, CUTS = {texture("grime_cuts_0"), texture("grime_cuts_1"), texture("grime_cuts_2"), texture("grime_cuts_3")};
+    /** One more over those, on whoever has been through the end 2,473 times: thick enough to be red still in the light of the fire. */
+    private static final ResourceLocation WORN = texture("grime_cuts_worn");
 
     /** How thick the dust is at its thickest: enough to grey them over, not to bury their clothes. */
     private static final float DUST = 0.95F, VILLAGER = 0.7F;
@@ -120,8 +122,8 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
         int pick = Math.floorMod(body instanceof StoryActorEntity actor ? actor.role().ordinal() : who.hashCode() >> 7, 2 * CUTS.length);
         ResourceLocation cuts = CUTS[pick % CUTS.length];
         if (body instanceof Player) {
-            // (All of that has been worse for them than one fall: the cuts they will have from it, and one more across the brow.)
-            if (UndoneFilm.filthy(body)) return new Grime(1, 1, .1F, EARTH[pick / CUTS.length], cuts, CUTS[pick % CUTS.length == 3 ? 0 : 3]);
+            // (All of that has been worse for them than one fall: the cuts they will have from it, and far more over them.)
+            if (UndoneFilm.filthy(body)) return new Grime(1, 1, 0, EARTH[pick / CUTS.length], cuts, WORN);
             float age = GrimeClient.age(body, partial);
             return age < 0 ? null : new Grime(com.jayptucker.heroesevolved.newworld.Grime.dirt(age), com.jayptucker.heroesevolved.newworld.Grime.blood(age),
                     com.jayptucker.heroesevolved.newworld.Grime.dry(age), EARTH[pick / CUTS.length], cuts);
