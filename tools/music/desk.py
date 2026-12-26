@@ -126,6 +126,8 @@ class Score:
         x = self.load("voice").mean(axis=1)
         hop = 441
         level = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1))
+        if not (level > 1e-5).any():                                           # (nobody sings near in this one)
+            return np.zeros(len(x))
         top = self.fixed["calling"] if self.fixed else np.percentile(level[level > 1e-5], 85)
         level = np.clip(level / (top + 1e-12), 0, 1) ** .7
         level = gaussian_filter1d(maximum_filter1d(level, 25), 18)

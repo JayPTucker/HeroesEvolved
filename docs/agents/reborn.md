@@ -283,7 +283,7 @@ Beats `HOME` (supper), `QUIET` (three nights), `DOWN` (his door is open) and `PL
 
 | Built | Where |
 | --- | --- |
-| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, who is at the table in each of the nine evenings `client/reborn/SupperEvenings`, the drawer's light, the candles and the scarf `client/effects/setpiece/SupperArt` |
+| Supper, and how it ends | `reborn/Supper`, its beats, lines, places and what is on the table in `SupperGeometry`; film `client/reborn/SupperFilm`, who is at the table in each of the nine evenings `client/reborn/SupperEvenings`, the drawer's light, the candles and the scarf `client/effects/setpiece/SupperArt`; its music is written to those beats (`SupperScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The three nights: the hammering, his bolted doors, Peter's bench, Tomas, and which half of the lab is broken up when | `reborn/Hammering`; the Endborn's nights ask `Hammering.quiet` |
 | The lab as he leaves it | `town/LabWreck` lays `town/landmarks/lab_wrecked` and `town/below/lab_wrecked` over the lab, and takes them off again. Both are drawn as changes to the lab's own drawing (`Changes` in `tools/generate-town-buildings.py`) |
 | What is found by looking at it, and Peter on the radio | `reborn/Underneath`: one `Find` each, by its marker in those drawings, with its text in `reborn.heroesevolved.below.*` |

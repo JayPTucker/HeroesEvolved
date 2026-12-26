@@ -2,7 +2,9 @@ package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
+import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
 import com.jayptucker.heroesevolved.reborn.ReunionScore;
+import com.jayptucker.heroesevolved.reborn.SupperScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -23,7 +25,8 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 public final class SceneMusic {
     /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
     private static final List<Scene> SCENES = List.of(
-            new Scene("the_name_on_the_sign", ReunionScore.MARKS, () -> ReunionFilm.t(0), ReunionScore.FILM_ENDS, ReunionScore.END));
+            new Scene("the_name_on_the_sign", ReunionScore.MARKS, () -> ReunionFilm.t(0), ReunionScore.FILM_ENDS, ReunionScore.END),
+            new Scene("nine_evenings", SupperScore.MARKS, () -> SupperFilm.t(0), SupperScore.FILM_ENDS, SupperScore.END));
 
     private SceneMusic() {}
 

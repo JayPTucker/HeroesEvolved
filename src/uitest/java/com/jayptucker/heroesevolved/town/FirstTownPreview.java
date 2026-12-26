@@ -783,6 +783,7 @@ public final class FirstTownPreview {
     /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
     private static void supper() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         step(LabStage::home);
         time(3_000);
         step(p -> { at(p, 7.4, 1.07, 22.7, 7, 2.6, 26.6); return true; });

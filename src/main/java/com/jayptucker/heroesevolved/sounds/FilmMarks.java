@@ -3,7 +3,8 @@ package com.jayptucker.heroesevolved.sounds;
 /**
  * How a recording is kept to the film it was written for ({@code client/sound/FilmScore} plays it): {@code blows} are the great beats
  * it may come in on hard, to be on them, and {@code beats} the moments it should be right under, for which it crosses over beforehand if
- * it is a little out. Both are in seconds into the recording, in order. {@code endgame/EndingScore} and {@code reborn/ReunionScore} have theirs.
+ * it is a little out. Both are in seconds into the recording, in order. {@code endgame/EndingScore}, {@code reborn/ReunionScore} and
+ * {@code reborn/SupperScore} have theirs.
  */
 public record FilmMarks(double[] blows, double[] beats) {
     /** What to do about being where it is: go on, cross over to where it should be, or come in hard on a blow. */

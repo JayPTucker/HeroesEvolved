@@ -274,6 +274,10 @@ again. Rules from it:
   everything round it; it is 4 dB over it now. **A quiet scene's one great moment gets 4 to 5 dB, not 10:** what makes it great is who joins in, not how loud. Turning down one stretch of
   a mix they like: a gain curve on the finished mix (`SOFTER`, given to `SCORE.main`), and prove that the rest is the same to the sample. Mixing it again to the same
   loudness would have turned everything else up.
+- **The second of them is the supper at Guynorman's** (`nine_evenings.py`, `reborn/SupperScore`; December 26, 2026). Its film cuts faster than any bar can, so there are no bars:
+  every note is on one of the film's own ticks, the chord changes with each evening and the strings climb a step with each clock. A film with its own ticking and
+  breaking keeps the top of the sound for those: no wood in the music. The film's chime was a half step off the tune and sings its first note now (`SupperFilm.heard`):
+  **look for the notes among a film's effects** (note blocks, bells, amethyst) and put them in the music's key, or the music in theirs. `desk.held` is the low strings holding a list of chords.
 - **What each part of it is there for:** wood ticks from the moment she is told that she can be hurt, because that is a clock; the tune stops one note short of home as he
   sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
