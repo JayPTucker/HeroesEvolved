@@ -243,7 +243,7 @@ clear air and violet light between them. They never join. The hilt is what makes
 | Step Aside | Out of a seam you can see | **Worldcut:** hold to choose, release to cut a door to a waymark in any dimension, or to the new world's Nether or End once you have been there. The place you went to last hangs straight ahead. It stays open 10 seconds for anyone. If there is nowhere left to stand on the other side, the door doesn't open |
 | Sheathe | Every shard comes home | **Rend:** one great turning cut all round you; every seam you've left shuts with it |
 | Exile | A foe or a shot sent in | **Turn Aside:** hold the pieces across you; blows stop on the steel, and shots go in between them and come out of a seam you look at |
-| Borrowed Ground | A piece of the old land | **Waymark:** drive the point into the ground and leave it standing there to mark the place. One at Level 20, two at 25, three at 30 |
+| Borrowed Ground | A piece of the old land | **Waymark:** drive the point into the ground and leave it standing there to mark the place. One at Level 20, two at 25, three at 30. If Worldwalking passes to somebody else, yours go out with it, and stand again if it comes back |
 
 ## Move evolutions
 

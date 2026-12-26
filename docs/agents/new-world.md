@@ -18,6 +18,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
 | Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
 | The landing picked and its land made while the films play | `newworld/LandingAhead` |
+| Anybody else put somewhere nobody has been (the console's buttons and jumps, the freighter's ground) | `newworld/LandFirst` |
 | The town's land made, kept and sent for the title's flight | `newworld/TitleLand` (on `story/prologue/FilmChunks`) |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
 | The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE over the first town at dusk) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
@@ -79,6 +80,14 @@ eyes, slower and from `EYES_DROP` higher, so the outside fall that follows is ex
 - **`hasChunk` doesn't mean the chunk is there.** It says yes from the tick a ticket holds it, long before it is made, and whoever then reads a block
   there stops the server until it is. To wait for land, ask `VillageTickets.there`. The crossing (`LandingAhead.made`, which the black hole waits for too),
   Peter's barn and the console's showings of the fall did it wrong.
+- **Whoever ends a fall early puts its player on the ground** (`Landfall.endAll`, the console's **Cancel**). It dug the crater and let them go where they
+  hung, 350 blocks up: they fell to their deaths, or were kicked for flying once `Airborne`'s five seconds were over.
+- **A trip to land nobody has seen goes through `LandFirst`.** Every "Go to" button and jump of the console put people down first and let the server
+  make the ground under them: 35 seconds for the freighter's 137 blocks and 48 for the town's street, and everyone on the server was timed out.
+  `LandFirst.go(player, level, from, to, action)` does the action at once if the land is made, and otherwise answers that it will and does it once it
+  is; a step that is asked again and again (`Stages`) returns `LandFirst.MAKING` until `LandFirst.made`. A film the console
+  shows says where it is put on (`Rehearsal.where`), and `Cutscenes.play` waits for that. The freighter herself is only built once
+  `made` says so, and has her land made from 220 blocks off. Previews with one player call the `...Now` versions, which stop and wait.
 - **Whoever changes worlds stands on nothing** (`Crossing.changedWorld`). Minecraft keeps the place of the block somebody stood on
   (`mainSupportingBlockPos`) and asks the *new* world for it before they first move, which made land at the old world's coordinates, behind everything
   the landings were having made: a minute's stop, and four players timed out.

@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.endportal.PlungeRehearsal;
 import com.jayptucker.heroesevolved.flare.SolarFlare;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.story.bunker.BunkerService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
@@ -21,6 +22,7 @@ import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroVisit;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -133,6 +135,15 @@ public final class Cutscenes {
             String refused = rehearsal(c).refuses(p);
             if (refused != null) return "Can't show " + name + " " + c.title + ": " + refused + ".";
         }
+        // (Taken to a street nobody had been in, they stopped the server until it was made.)
+        ServerLevel world = NewWorld.world(p.getServer());
+        List<BlockPos> stages = scenes.stream().map(c -> rehearsal(c).where(p)).filter(java.util.Objects::nonNull).toList();
+        java.util.function.BooleanSupplier made = () -> {
+            boolean all = true;
+            for (BlockPos at : stages) all &= LandFirst.made(world, List.of(at), 16);
+            return all;
+        };
+        if (!made.getAsBoolean()) return LandFirst.go(p, made, name + " is shown it", () -> play(p, scenes));
         Show show = new Show(p);
         show.next.addAll(scenes);
         for (AdvancementHolder a : p.getServer().getAdvancements().getAllAdvancements())

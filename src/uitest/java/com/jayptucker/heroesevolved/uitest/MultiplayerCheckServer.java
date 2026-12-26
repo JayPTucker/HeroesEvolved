@@ -43,6 +43,7 @@ public final class MultiplayerCheckServer {
     private static final TreeMap<Integer, List<Runnable>> PLAN = new TreeMap<>();
     private static final List<Mob> FOES = new ArrayList<>();
     private static ServerPlayer player;
+    private static long stepped;
     /**
      * The other players a run waits for before it starts (-PcheckPlayers=N on the server run: N-1 more clients, each
      * started with its own -PcheckName). The lead is the client named {@link #LEAD}; the hole step takes the others
@@ -107,6 +108,10 @@ public final class MultiplayerCheckServer {
             }
             return;
         }
+        // A server catching up on a stop ticks far faster than the client, whose own screens (its first 200 ticks) then came up over the first step's.
+        long now = System.nanoTime();
+        if (clock < 300 && now - stepped < 45_000_000L) return;
+        stepped = now;
         List<Runnable> steps = PLAN.remove(clock++);
         if (steps != null) steps.forEach(Runnable::run);
         if (PLAN.isEmpty()) finish(server);

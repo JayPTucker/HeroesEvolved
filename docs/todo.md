@@ -18,36 +18,11 @@ the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`
 Planned on December 20, 2026: Sylar revealed as the Dragon, the black hole into a new world, ten new power sets, and
 stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
 
-### Do next: what waking the new powers left
-
-Waking the new powers went to `main` on December 22, 2026 ([the-new-world.md](the-new-world.md#a-new-power),
-[agents/new-powers.md](agents/new-powers.md), "How they wake"). In this order:
-
-1. **Take a woken 2.0 power from someone who can't play any more and give it to somebody else, in the admin menu** (the user,
-   December 22, 2026). It can't be done today, by reading the code: **Remove power** on an offline player waits for their
-   login, which never comes, and until then **Give awake** refuses everybody else, because the saved file still holds it
-   (`AdminService.givePower`, `PowerOwnershipSavedData.holds`). It has to act at once, and they must not have the power back
-   if they do return. Worldwalking also carries the blade's shards (`worldwalking/Bearer`), so try that one too. Keep the
-   control plain and beside the others: its place is **Who gets which**, on the new world's Powers page ([admin-menu.md](admin-menu.md)).
-2. **A clean full test run on `main`.** The final merge passed the 1,368 tests of this work, not the whole suite. Four tests
-   have failed in full runs and passed in smaller ones: `aGiftOverloadsIntoItsStorm`,
-   `aPartyNobodyIsNearMovesOnAndLeftoversAreTurnedAway`, `takenPeterComesHomeFollowingTheSpaceTimeOwner` and
-   `atTheStabTheOwnerKneelsAndHoldsAndEveryShareOfTheBarSlipsTheGrip` (the stab did so on `main` before this work too). The
-   likeliest cause of the first two is another test's player left standing in the test world: the overload's countdown was
-   longer by the walk of somebody 200 to 350 blocks away (`EmergencyBand.grace`). To find who, log every `ServerPlayer`
-   joining and leaving a level through one full run. Also check that the End fight's own fix holds
-   (`InheritanceGameTests`).
-3. **Small ones:** [the-new-world.md](the-new-world.md) has two
-   sections called "Towns"; a blood sample that survives the fall can still be brewed into a Formula that does nothing there.
+### What waking the new powers left
 
 **For the user to say:** may someone who joins just after an Eclipse wait up to twenty days for a power
 ([2.0-plan.md](2.0-plan.md), "Open questions" 5)? And are the four waking scenes (Heavyweight, Shade, Overgrowth, Entropy)
 right? Their details are Claude's.
-
-### Being built: Electrokinesis and Vibe (not part of 2.0)
-
-Both are old-world powers and stay there ([1.0-powers.md](1.0-powers.md)). They were designed again on December 24, 2026,
-because the user asked, and the user said to finish them.
 
 ### Where 2.0 stands
 

@@ -46,6 +46,11 @@ public final class ColdFilm {
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return told == null ? null : ColdFilm.looks(t); }
         @Override public float quick(Player who, int t) { return t < 2 ? 1 : .16F; }
+        // (The Navigator is the first of them.)
+        @Override public @Nullable Vec3 placed(Player who) {
+            int i = told == null ? -1 : told.people().indexOf(who.getId());
+            return i < 1 ? null : at(ShipGeometry.mark(i - 1));
+        }
     };
 
     private ColdFilm() {}

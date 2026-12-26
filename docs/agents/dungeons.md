@@ -46,7 +46,8 @@ way through, and the fights are the Endborn's.
   rewound, nobody counts as gone while their death can still be undone, and `Run.end` settles the room, so no rewind
   reaches back across a win for its prizes.
 - **Siting costs one look a tick.** `Dungeons.search` asks the world's generator about 40 places 450 to 850 blocks out, a
-  tick each (about 26 ms), with no chunk made; it is built when someone comes within 150 blocks (37 to 51 ms).
+  tick each (about 26 ms), with no chunk made; it is built when someone comes within 150 blocks (37 to 51 ms)
+  and all the land under it is made, which begins 220 blocks off (`newworld/LandFirst`).
 
 ## The freighter
 
