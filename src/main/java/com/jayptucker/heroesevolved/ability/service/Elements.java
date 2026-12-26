@@ -34,8 +34,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The elements' own limits. Water boils away in the Nether's heat, so Hydrokinesis does nothing there; rain puts fire
- * out, so Pyrokinesis does nothing under it (a roof keeps you dry). Every press, strike, dodge and combo of a
+ * The elements' own limits. Water boils away in the Nether's heat, so Hydrokinesis does nothing there; rain only
+ * halves Pyrokinesis's fire, and nothing it puts out stays dark in it ({@code pyro/Embers}). Every press, strike, dodge and combo of a
  * snuffed power fizzles instead, held moves end, and the stored Heat or water goes up in steam.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -139,7 +139,6 @@ public final class Elements {
     /** Is {@code power} put out where this player stands? */
     public static boolean snuffed(ServerPlayer player, ResourceLocation power) {
         if (ModAbilities.HYDROKINESIS_ID.equals(power)) return dried(player);
-        if (ModAbilities.PYROKINESIS_ID.equals(power)) return doused(player);
         return false;
     }
 
@@ -208,10 +207,6 @@ public final class Elements {
         UUID id = player.getUUID();
         if (!out) { SNUFFED.remove(id); return; }
         boolean lost = false;
-        if (ModAbilities.PYROKINESIS_ID.equals(power) && PyroService.heat(player) > 0) {
-            PyroService.quench(player);
-            lost = true;
-        }
         if (ModAbilities.HYDROKINESIS_ID.equals(power) && HydroService.water(player) > 0) {
             HydroService.fill(player, -HydroService.capacity(player));
             lost = true;

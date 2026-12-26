@@ -373,7 +373,7 @@ public final class SetPieceClient {
         if (!solid && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
-                && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
+                && !PyroArt.live() && !EmberArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
@@ -552,6 +552,7 @@ public final class SetPieceClient {
             RewindArt.drawLive(c);
             FlightArt.drawLive(c);
             PyroArt.drawLive(c);
+            EmberArt.drawLive(c);
             ShapeArt.drawLive(c);
             HydroArt.drawLive(c);
             AssemblyArt.drawLive(c);

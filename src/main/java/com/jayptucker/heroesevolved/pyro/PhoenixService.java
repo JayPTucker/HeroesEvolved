@@ -60,7 +60,7 @@ public final class PhoenixService {
     private static final class Bird {
         final ServerPlayer owner;
         final ServerLevel level;
-        final int powerLevel, strikes;
+        final int powerLevel, strikes, feathers;
         final boolean blue, contained;
         final long born;
         final Set<UUID> struck = new HashSet<>(), grazed = new HashSet<>();
@@ -70,7 +70,9 @@ public final class PhoenixService {
         int phaseTicks, hits;
         Bird(ServerPlayer owner, int powerLevel) {
             this.owner = owner; this.level = owner.serverLevel(); this.powerLevel = powerLevel;
-            this.strikes = powerLevel >= 5 ? 4 : 3;
+            // One feather for each breath they are holding; with none, it hunts whoever it finds.
+            this.feathers = Embers.breaths(owner);
+            this.strikes = Math.max(feathers, powerLevel >= 5 ? 4 : 3);
             this.blue = PyroService.isBlue(owner);
             this.contained = PyroFlightService.isContainingFire(owner);
             this.born = level.getGameTime();
@@ -88,7 +90,7 @@ public final class PhoenixService {
     public static int count() { return BIRDS.size(); }
 
     public static boolean activate(ServerPlayer player, int powerLevel) {
-        if (BIRDS.containsKey(player.getUUID()) || BIRDS.size() >= MAX_ACTIVE || !PyroService.canStartCast(player)) return false;
+        if (BIRDS.containsKey(player.getUUID()) || BIRDS.size() >= MAX_ACTIVE || !PyroMoves.free(player)) return false;
         if (player.isInWaterOrBubble()) {
             player.displayClientMessage(Component.literal("The water smothers it before it can take wing.").withStyle(ChatFormatting.GRAY), true);
             return false;
@@ -112,10 +114,9 @@ public final class PhoenixService {
             if (bird.level.getServer() != server) continue;
             ServerPlayer owner = bird.owner;
             if (owner.isRemoved() || !owner.isAlive() || owner.serverLevel() != bird.level || !PowerRules.canAct(owner)
-                    || !PyroService.isPyrokinetic(owner)
+                    || !PyroMoves.mine(owner)
                     || bird.age() >= LIFETIME || !bird.level.isLoaded(BlockPos.containing(bird.position))
-                    || bird.level.getFluidState(BlockPos.containing(bird.position)).is(FluidTags.WATER)
-                    || com.jayptucker.heroesevolved.ability.service.Elements.raining(bird.level, bird.position) || com.jayptucker.heroesevolved.ability.service.Elements.doused(owner)) {
+                    || bird.level.getFluidState(BlockPos.containing(bird.position)).is(FluidTags.WATER)) {
                 BIRDS.remove(owner.getUUID());
                 dissolve(bird, false);
                 continue;
@@ -125,7 +126,7 @@ public final class PhoenixService {
             // One small description a tick: where it is, which way it faces, and how hard it is diving.
             double dive = bird.phase == Phase.HUNTING ? 1.4 : bird.phase == Phase.RETURNING ? 1.15 : 1.0;
             Vec3 travel = bird.velocity.lengthSqr() < 1.0E-4 ? new Vec3(.02, 0, 0) : bird.velocity;
-            PyroGeometry.show(bird.level, Piece.PYRO_PHOENIX, bird.position, bird.position.add(travel), dive, bird.blue, null);
+            PyroMoves.show(owner, Piece.PYRO_PHOENIX, bird.position, bird.position.add(travel), PyroMoves.hue(owner, dive), null, Math.max(0, bird.feathers - bird.hits));
             if (bird.age() % 8 == 0) bird.level.playSound(null, bird.position.x, bird.position.y, bird.position.z,
                     SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.5F, 1.6F + bird.level.getRandom().nextFloat() * 0.3F);
             if (bird.age() % 5 == 0) bird.level.playSound(null, bird.position.x, bird.position.y, bird.position.z,
@@ -210,7 +211,7 @@ public final class PhoenixService {
                         target -> PyroService.hostile(bird.owner, target) && !bird.struck.contains(target.getUUID())
                                 && !PyroService.fireborn(target) && Targeting.reachSqr(target, bird.owner) <= SEEK_RANGE * SEEK_RANGE && sees(bird, target))
                 .stream().min(Comparator.comparingDouble(target -> target.distanceToSqr(bird.position)
-                        * (target.isOnFire() ? .55 : 1))).orElse(null);
+                        * (Embers.dark(bird.owner, target) ? .02 : target.isOnFire() ? .55 : 1))).orElse(null);
     }
 
     private static boolean sees(Bird bird, LivingEntity target) {
@@ -262,9 +263,11 @@ public final class PhoenixService {
         PyroGeometry.show(bird.level, Piece.PYRO_BURST, bird.position, bird.position, home ? 1.6 : 1, bird.blue, null);
         bird.level.playSound(null, bird.position.x, bird.position.y, bird.position.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 0.7F);
         if (!home || !owner.isAlive()) return;
-        float healed = 2.0F + 2.0F * bird.hits;
+        // It opened every one they had put out: it comes home burning blue.
+        boolean all = bird.feathers > 0 && bird.hits > 0 && Embers.breaths(owner) == 0;
+        if (all) PyroGeometry.show(bird.level, Piece.PYRO_BURST, owner.position(), owner.position(), 2.6, true, null);
+        float healed = (2.0F + 2.0F * bird.hits) * (all ? 2 : 1);
         owner.heal(healed);
-        PyroService.addHeat(owner, 5 + bird.hits * 5);
         owner.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
         owner.clearFire();
         bird.level.playSound(null, owner.blockPosition(), SoundEvents.BLAZE_AMBIENT, SoundSource.PLAYERS, 0.8F, 1.6F);

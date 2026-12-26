@@ -54,7 +54,7 @@ public enum Piece {
     // PYRO_GLARE_HIT: a seared foe (bound to it; origin its eyes, target the light; scale its height). PYRO_WINGBEAT: bound to
     // the caster, origin the marked ground, target a step along the aim; scale the ring's radius (0: the wings only).
     PYRO_FLASHOVER(com.jayptucker.heroesevolved.pyro.PyroGeometry.FLASHOVER_WARNING + 2),
-    PYRO_GLARE(com.jayptucker.heroesevolved.pyro.PyroGeometry.GLARE_WINDUP + 10), PYRO_GLARE_HIT(14), PYRO_WINGBEAT(18),
+    PYRO_GLARE(18), PYRO_GLARE_HIT(14), PYRO_WINGBEAT(18),
     // Induced Radioactivity: the heat cone, Fission Leap's launch and slam, contaminated ground, the EMP, the beam
     // (re-sent while held) and Critical Mass building
     RAD_HEAT(14), RAD_LEAP(26), RAD_SLAM(34), RAD_ZONE(12), RAD_EMP(22), RAD_BEAM(4), RAD_CHARGE(64),
@@ -1215,7 +1215,21 @@ public enum Piece {
     // The door of Peter's shop (worldwalking/ShopDoor; WorldwalkingDoorArt): origin the middle of its sill, target a block the way in, scale
     // ShopDoor.WHOLE or LIGHT (round the one that is really there). KEY: drawn in the air by the shards of whoever turns it (seed their
     // id), as long as it takes. DOOR: standing, told again while it does (seed for how many ticks it has). SHUT: gone.
-    WW_SHOP_KEY(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_TURNED + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_WAITS + 20), WW_SHOP_DOOR(16), WW_SHOP_SHUT(24);
+    WW_SHOP_KEY(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_TURNED + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_WAITS + 20), WW_SHOP_DOOR(16), WW_SHOP_SHUT(24),
+    // Pyrokinesis remade (pyro/Embers and the moves; drawn by EmberArt). DARK: a foe gone dark, bound to it, told again every ten ticks:
+    // target (how long it has been, when it turns blue, when it is out), scale its height, seed how often it was stoked. STARVE: a flame
+    // leaving origin for the mouth of whoever breathes in (bound to them; scale the size of what it left). OUT: it went out by itself.
+    // DRAG: the air dragged in round a burst, scale how far. BACKDRAFT: the burst (scale its radius, blue added).
+    PYRO_DARK(13), PYRO_STARVE(12), PYRO_OUT(20), PYRO_DRAG(10), PYRO_BACKDRAFT(26),
+    // INHALE: the long breath in, origin the mouth, target its far end, scale 2 all the way round. PUFF: a breath out that lights nothing.
+    // PIN: a spear stuck in somebody (bound). SPARK: one spark flying origin to target. HOOP: a ring of fire rolling on its edge. LID: shut.
+    PYRO_INHALE(8), PYRO_PUFF(12), PYRO_PIN(24), PYRO_SPARK(8), PYRO_HOOP(3), PYRO_ROLL(3), PYRO_LID(18),
+    // WALL: a length of standing fire origin to target (seed how long). BLACK_SUN: hung at origin over target, scale its reach, seed its age.
+    // TRAIL: exhaust hanging in the air, dark (scale 1) or going up (2). SMOULDER: a dark torch. SMOKE: what a burst leaves, scale its size.
+    PYRO_WALL(110), PYRO_BLACK_SUN(9), PYRO_TRAIL(120), PYRO_SMOULDER(22), PYRO_SMOKE(90),
+    // RUNAWAY, PUFFED: the overcharge starting and what it costs. FLUE: a burst gone up a shaft. SEEN: a foe seen by its cracks through the
+    // smoke, private. PILLAR: Pillar of Flame, going out and coming back.
+    PYRO_RUNAWAY(30), PYRO_PUFFED(40), PYRO_FLUE(28), PYRO_SEEN(12), PYRO_PILLAR(44);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

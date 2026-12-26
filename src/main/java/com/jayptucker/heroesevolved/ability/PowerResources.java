@@ -28,7 +28,7 @@ public final class PowerResources {
     public enum Resource {
         /** Electrokinesis: the rungs up its back ({@code electro/Rungs}, alive while a borrowed session lasts). */
         CHARGE(ModAbilities.ELECTROKINESIS_ID, true),
-        /** Pyrokinesis: Heat ({@code PyroService}); Echoes build it, and it cools for anyone. */
+        /** Pyrokinesis: breaths held, a bar in the ribs for every fire put out ({@code pyro/Breaths}, alive while a borrowed session lasts). */
         HEAT(ModAbilities.PYROKINESIS_ID, true),
         /** Induced Radioactivity: Critical Mass, the Core ({@code RadiationService}, a data attachment). */
         CORE(ModAbilities.RADIATION_ID, true),

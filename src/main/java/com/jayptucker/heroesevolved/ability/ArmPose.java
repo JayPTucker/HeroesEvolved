@@ -606,5 +606,9 @@ public enum ArmPose {
      *  (held); and the last of them, with the sword before their eyes (held). */
     END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST,
     /** Whoever came back, once it is done and everyone has seen them (endgame/PartingGeometry): walking in, looked to, answering for it, and going. */
-    END_PARTING
+    END_PARTING,
+    /** Pyrokinesis remade (pyro/PyroMotion, client/PyroPoses): the long breath in (held), a puff, the hold (held), an ember put out into
+     *  the ground, the lid shut, the arms flung wide, a fire snatched, a low run on the jets (held), thrown by their own burst, Runaway
+     *  starting, and out of puff with their hands on their knees (held). */
+    PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED
 }

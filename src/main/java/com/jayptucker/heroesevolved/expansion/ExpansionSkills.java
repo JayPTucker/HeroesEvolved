@@ -65,16 +65,12 @@ public final class ExpansionSkills {
             case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
             case "blowback", "fuel_rod", "quarantine" -> com.jayptucker.heroesevolved.radiation.RadiationSkills.canUse(c.player(), mechanic);
             case "special_delivery", "delayed_reaction", "close_call" -> com.jayptucker.heroesevolved.speed.SpeedActives.canUse(c.player(), mechanic);
-            case "phoenix" -> !com.jayptucker.heroesevolved.pyro.PhoenixService.active(c.player()) && !c.player().isInWaterOrBubble();
             case "absolute_zero" -> com.jayptucker.heroesevolved.cryo.AbsoluteZero.canUse(c.player());
             case "frost_wheel" -> com.jayptucker.heroesevolved.cryo.FrostWheel.canUse(c.player());
             case "floe_step" -> com.jayptucker.heroesevolved.cryo.FloeStep.canUse(c.player());
             case "permafrost" -> com.jayptucker.heroesevolved.cryo.Permafrost.canUse(c.player());
             case "last_one_standing" -> com.jayptucker.heroesevolved.regeneration.LastOneStanding.canUse(c.player());
             case "in_harms_way", "no_holding_back", "pass_it_on" -> com.jayptucker.heroesevolved.regeneration.RegenSkills.canTechnique(c.player(), mechanic);
-            case "flashover" -> com.jayptucker.heroesevolved.pyro.Flashover.canUse(c.player());
-            case "searing_glare" -> com.jayptucker.heroesevolved.pyro.SearingGlare.canUse(c.player());
-            case "wingbeat" -> com.jayptucker.heroesevolved.pyro.Wingbeat.canUse(c.player());
             default -> true;
         };
     }
@@ -90,10 +86,8 @@ public final class ExpansionSkills {
 
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
-            case "phoenix" -> { return com.jayptucker.heroesevolved.pyro.PhoenixService.activate(c.player(), c.abilityLevel()); }
             case "absolute_zero" -> { return com.jayptucker.heroesevolved.cryo.AbsoluteZero.activate(c.player(), c.abilityLevel()); }
             case "last_one_standing" -> { return com.jayptucker.heroesevolved.regeneration.LastOneStanding.activate(c.player(), c.abilityLevel()); }
-            case "flashover", "searing_glare", "wingbeat" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
             default -> { }
         }
         ServerPlayer p = c.player(); BlockPos target = aim(p);
@@ -154,7 +148,6 @@ public final class ExpansionSkills {
                 ArmPosePayload.show(p, ArmPose.QUAKE_TOUCH, 14);
             }
             case "rime_loom", "stillheart", "brittle_constellation", "frost_wheel", "floe_step", "permafrost" -> { return CryoTechniqueService.activate(c, mechanic); }
-            case "ember_mine", "blue_lance", "fire_shepherd" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
             case "smoke_and_mirrors", "pickpocket", "cloak_field", "blindfold", "skipping_lens", "pressure_mine" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.technique(c, mechanic); }
             case "phase_carry", "phase_lock", "phase_fall", "rockfall", "landslip", "burrowing_fang" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.technique(c, mechanic); }
             case "sense_powers", "overcharge", "absorb_pain" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.technique(c, mechanic); }

@@ -27,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +42,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  * fist, then (from level 2) a roundhouse whose kick throws a crescent of fire. Crouching turns the click into a
  * spinning sweep kick. Movement (Left Alt) with left or right is a Jet Step; back is a backflip whose feet kick an arc of fire
  * up in front (level 2; a back step before that). A blow that lands during a dodge's first ticks is evaded, and the
- * first one each dodge is a Counterflame: Heat, and a loaded rear fist whose next cross is a fireball.</p>
+ * first one each dodge is a Counterflame: whoever threw the blow goes dark, and a loaded rear fist whose next cross is a fireball.</p>
  *
  * <p>Strikes never place fire blocks, so they are safe to throw anywhere; the kit's casts still do.</p>
  */
@@ -55,7 +56,7 @@ public final class PyroCombat {
     /** Ticks before the next strike: after a jab or cross, after a roundhouse, after a sweep. */
     static final int JAB_GAP = 5, KICK_RECOVERY = 12, SWEEP_RECOVERY = 14;
     /** A dodge evades blows for EVADE_TICKS, cushions falls for CUSHION_TICKS, and a Counterflame stays loaded LOADED_TICKS. */
-    static final int EVADE_TICKS = 8, CUSHION_TICKS = 40, LOADED_TICKS = 40, COUNTER_HEAT = 10;
+    static final int EVADE_TICKS = 8, CUSHION_TICKS = 40, LOADED_TICKS = 40;
 
     private static final class Fighter {
         int step;
@@ -75,7 +76,7 @@ public final class PyroCombat {
             return PyroService.hostile(player, target) && !PyroService.fireborn(target);
         }
         @Override public boolean dodge(ServerPlayer player, Dodge dodge) { return PyroCombat.dodge(player, dodge); }
-        @Override public void counter(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) { counterflame(player); }
+        @Override public void counter(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) { counterflame(player, source); }
         @Override public void tick(MinecraftServer server) { PyroCombat.tick(server); }
         @Override public void forget(ServerPlayer player) { FIGHTERS.remove(player.getUUID()); }
         @Override public void clear() { FIGHTERS.clear(); }
@@ -94,9 +95,7 @@ public final class PyroCombat {
     /** Bending needs the power in hand, dry hands, and no held cast or dive already using the body. */
     static boolean canFight(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && FightingStyles.fights(player, STYLE) && PowerRules.canAct(player)
-                && !player.isInWaterOrBubble() && !com.jayptucker.heroesevolved.ability.service.Elements.doused(player)
-                && !PyroFlightService.isDiving(player) && !PyroService.isChanneling(player)
-                && !PyroService.isChargingSpear(player) && !PyroService.isCharging(player);
+                && PyroMoves.free(player);
     }
 
     public static boolean isDodging(ServerPlayer player) { return StyleMotion.dashing(player); }
@@ -179,16 +178,18 @@ public final class PyroCombat {
         boolean blue = PyroService.isBlue(player);
         Vec3 end = target != null ? target.getBoundingBox().getCenter() : hit.getLocation();
         if (target != null) {
-            boolean burning = target.isOnFire();
             float damage = PyroService.scaled(player, .8F + .2F * level) * (loaded ? 2.2F : 1);
-            PyroService.burn(player, target, damage, loaded ? 1 : 0);
-            PyroService.push(target, aim.scale(loaded ? .75 : .22).add(0, loaded ? .26 : .06, 0));
-            if (loaded && burning) {
-                for (LivingEntity nearby : PyroService.enemies(player, target.position(), 2.5))
-                    if (nearby != target && target.hasLineOfSight(nearby)) PyroService.burn(player, nearby, damage * .5F, 3);
-                PyroGeometry.show(world, Piece.PYRO_BURST, target.position(), target.position(), 2.5, blue, null);
+            // Light, starve, open. The jab sets them alight; the cross lands and pulls back hard, and takes the fire with it.
+            // A loaded fist is the open door for whoever threw the blow.
+            if (rear && !loaded && !Embers.dark(player, target)) {
+                boolean burning = target.isOnFire();
+                PyroService.strike(player, target, damage, 0);
+                if (burning) Embers.starve(player, target);
+                PyroService.push(target, aim.scale(-.16).add(0, .06, 0));
+            } else {
+                PyroService.burn(player, target, damage, loaded ? 5 : 4);
+                PyroService.push(target, aim.scale(loaded ? .75 : .18).add(0, loaded ? .26 : .06, 0));
             }
-            PyroService.addHeat(player, 2);
         } else if (hit.getType() == HitResult.Type.BLOCK && PyroService.quenching(world, hit.getBlockPos())) {
             PyroService.steam(player, world, hit.getLocation());
         }
@@ -203,7 +204,6 @@ public final class PyroCombat {
         } else {
             sound(player, SoundEvents.BLAZE_SHOOT, .5F, rear ? 1.5F : 1.72F);
         }
-        PyroService.addHeat(player, 3);
     }
 
     /** The rear leg swung round at hip height throws a crescent of fire across everything in front. */
@@ -211,26 +211,27 @@ public final class PyroCombat {
         ServerLevel world = player.serverLevel();
         Vec3 hip = PyroGeometry.hip(player, 1), forward = PyroGeometry.level(player.getLookAngle(), player.getYRot());
         float damage = PyroService.scaled(player, .4F + .2F * level);
-        int struck = 0;
+        List<LivingEntity> struck = new ArrayList<>();
         for (LivingEntity target : PyroService.enemies(player, hip, PyroGeometry.KICK_REACH + 1)) {
             AABB box = target.getBoundingBox();
             if (!PyroGeometry.inCrescent(hip, forward, PyroGeometry.KICK_REACH + target.getBbWidth() * .5,
                     PyroGeometry.KICK_HALF_ANGLE, target.position())
                     || box.maxY < hip.y - 1.2 || box.minY > hip.y + 1.6
                     || !PyroService.exposed(player, hip, box.getCenter())) continue;
-            PyroService.burn(player, target, damage, 1);
+            struck.add(target);
             Vec3 out = target.position().subtract(player.position()).multiply(1, 0, 1);
             out = out.lengthSqr() < 1e-4 ? forward : out.normalize();
             PyroService.push(target, out.scale(.75).add(forward.scale(.2)).add(0, .28, 0));
-            if (++struck >= 8) break;
+            if (struck.size() >= 8) break;
         }
-        PyroService.fan(player, hip, PyroGeometry.KICK_REACH);
+        // Thrown first, then the air gets in: a burst throws them further.
+        PyroService.burn(player, struck, damage, 4);
+        Storms.kicked(player, hip, PyroGeometry.KICK_REACH);
         PyroGeometry.show(world, Piece.PYRO_KICK, hip, hip.add(forward.scale(PyroGeometry.KICK_REACH)), 1,
                 PyroService.isBlue(player), player);
         ArmPosePayload.show(player, ArmPose.FIRE_KICK, 12);
         sound(player, SoundEvents.BLAZE_SHOOT, .9F, .82F);
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, .9F, .7F);
-        PyroService.addHeat(player, 6 + Math.min(4, struck * 2));
     }
 
     /** Dropped low, one leg swept through a full turn: a ring of fire along the ground trips everyone round you. */
@@ -239,23 +240,23 @@ public final class PyroCombat {
         Vec3 feet = player.position();
         double radius = PyroGeometry.SWEEP_RADIUS;
         float damage = PyroService.scaled(player, .4F + .2F * level);
-        int struck = 0;
+        List<LivingEntity> struck = new ArrayList<>();
         for (LivingEntity target : PyroService.enemies(player, feet, radius + 1)) {
             if (Math.abs(target.getY() - feet.y) > 1.5
                     || target.position().subtract(feet).horizontalDistance() > radius + target.getBbWidth() * .5
                     || !PyroService.exposed(player, feet.add(0, .4, 0), target.getBoundingBox().getCenter())) continue;
-            PyroService.burn(player, target, damage, 1);
+            struck.add(target);
             Vec3 out = target.position().subtract(feet).multiply(1, 0, 1);
             out = out.lengthSqr() < 1e-4 ? PyroGeometry.level(player.getLookAngle(), player.getYRot()) : out.normalize();
             PyroService.push(target, out.scale(.6).add(0, .42, 0));
-            if (++struck >= 12) break;
+            if (struck.size() >= 12) break;
         }
-        PyroService.fan(player, feet, radius);
+        PyroService.burn(player, struck, damage, 4);
+        Storms.kicked(player, feet, radius);
         PyroGeometry.show(world, Piece.PYRO_SWEEP_KICK, feet, feet, radius, PyroService.isBlue(player), player);
         ArmPosePayload.show(player, ArmPose.FIRE_SWEEP_KICK, 14);
         sound(player, SoundEvents.BLAZE_SHOOT, .8F, .66F);
         sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, .6F);
-        PyroService.addHeat(player, 6 + Math.min(6, struck * 2));
     }
 
     // ------------------------------------------------------------------
@@ -304,7 +305,6 @@ public final class PyroCombat {
         ArmPosePayload.show(player, flip ? ArmPose.FIRE_FLIP : ArmPose.FIRE_STEP, flip ? PyroGeometry.FLIP_SPIN + 2 : 10);
         sound(player, SoundEvents.FIRECHARGE_USE, .7F, 1.55F);
         sound(player, SoundEvents.BLAZE_SHOOT, .45F, 1.9F);
-        PyroService.addHeat(player, 4);
         return true;
     }
 
@@ -319,24 +319,25 @@ public final class PyroCombat {
                     PyroGeometry.FLIP_HALF_ANGLE, target.position())
                     || box.maxY < hip.y - 1.4 || box.minY > hip.y + 3
                     || !PyroService.exposed(player, hip, box.getCenter())) continue;
-            PyroService.burn(player, target, damage, 1);
+            PyroService.burn(player, target, damage, 4);
             PyroService.push(target, forward.scale(.3).add(0, .72, 0));
             if (++struck >= 8) break;
         }
         PyroGeometry.show(player.serverLevel(), Piece.PYRO_FLIP, hip, hip.add(forward.scale(PyroGeometry.FLIP_REACH)), 1,
                 PyroService.isBlue(player), player);
         sound(player, SoundEvents.BLAZE_SHOOT, .85F, 1.05F);
-        PyroService.addHeat(player, Math.min(6, struck * 2));
     }
 
-    private static void counterflame(ServerPlayer player) {
+    /** They breathe in as the blow goes past, and whoever threw it goes dark: the next punch is the open door. */
+    private static void counterflame(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
+        if (source != null && source.getEntity() instanceof LivingEntity by && by.distanceToSqr(player) < 144)
+            Embers.starve(player, by, Math.max(80, by.getRemainingFireTicks()), false);
         Fighter fighter = fighter(player);
         fighter.loadedUntil = now(player) + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, LOADED_TICKS);
         // The rear fist carries the fire, so the counter is always the cross.
         fighter.step = 1;
         fighter.lastStrike = now(player);
         fighter.readyAt = Math.min(fighter.readyAt, now(player));
-        PyroService.addHeat(player, COUNTER_HEAT);
         PyroGeometry.show(player.serverLevel(), Piece.PYRO_COUNTER, player.position(), player.position(), 1,
                 PyroService.isBlue(player), player);
         sound(player, SoundEvents.BLAZE_SHOOT, .8F, 1.95F);

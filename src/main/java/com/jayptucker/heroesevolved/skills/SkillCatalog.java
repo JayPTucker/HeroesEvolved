@@ -50,6 +50,7 @@ public final class SkillCatalog {
             if (power.equals("duplication")) return com.jayptucker.heroesevolved.duplication.DuplicationSkills.action(this);
             if (power.equals("mirage")) return com.jayptucker.heroesevolved.mirage.MirageSkills.action(this);
             if (power.equals("electrokinesis")) return com.jayptucker.heroesevolved.electro.ElectroSkills.action(this);
+            if (power.equals("pyrokinesis")) return com.jayptucker.heroesevolved.pyro.PyroSkills.action(this);
             if (power.equals("time_manipulation")) return com.jayptucker.heroesevolved.time.TimeNodes.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
@@ -81,8 +82,6 @@ public final class SkillCatalog {
                             : power.equals("quake") && !mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.quake.QuakeSkills.followUp(c, mechanic)
                             : power.equals("radiation") ? com.jayptucker.heroesevolved.radiation.RadiationSkills.followUp(c, mechanic)
-                            : power.equals("pyrokinesis") && !mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.pyro.PyroService.followUp(c, mechanic)
                             : power.equals("superspeed")
                             ? com.jayptucker.heroesevolved.speed.SpeedActives.followUp(c, mechanic)
                             : power.equals("invisibility")

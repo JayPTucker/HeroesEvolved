@@ -25,14 +25,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Wingbeat (Phoenix, December 2026; it took Thaw's place, now Fire Shepherd's Rank III reward): wings of flame burst
+ * Wingbeat (Phoenix): wings of flame burst
  * from the back and beat once. The beat throws you up ({@link PyroGeometry#WING_LIFT}, more with Pillar of Flame) and
  * you drift down on Slow Falling with the landing cushioned. The downbeat drives fire into the ground where you stood:
  * that ring ({@link PyroGeometry#WING_RADIUS}) is fixed and marked at once and bursts {@link PyroGeometry#WING_WARNING}
- * ticks later ({@link PyroGeometry#wingDamage}, three seconds of burning, thrown out; never a boss). A free second press
+ * ticks later ({@link PyroGeometry#wingDamage}, three seconds of burning, thrown out; never a boss; whoever was dark opens). A free second press
  * in the air within {@link PyroGeometry#WING_DRIFT} ticks beats again, lifting you and carrying you along your aim.
  *
- * <p>Held state keeps its {@code ServerPlayer} and ticks from {@code PyroService.tick}.
+ * <p>Held state keeps its {@code ServerPlayer} and ticks from {@code PyroNodes.tick}.
  */
 public final class Wingbeat {
     private static final class Beat {
@@ -61,7 +61,7 @@ public final class Wingbeat {
 
     /** Not while Flame Flight carries you (its jets steer every tick), nor in water. */
     public static boolean canUse(ServerPlayer p) {
-        return !PyroFlightService.isFlying(p) && !p.isInWaterOrBubble() && PyroService.canStartCast(p);
+        return !PyroFlightService.isFlying(p) && !p.isInWaterOrBubble() && PyroMoves.free(p);
     }
 
     static boolean cast(ServerPlayer p, int tier) {
@@ -70,7 +70,7 @@ public final class Wingbeat {
         long now = now(p);
         boolean blue = PyroService.isBlue(p);
         Vec3 spot = FlightService.ground(level, p.position(), 1, PyroGeometry.WING_GROUND);
-        Beat beat = new Beat(p, spot, PyroService.scaled(p, PyroGeometry.wingDamage(tier)), blue, now);
+        Beat beat = new Beat(p, spot, PyroMoves.damage(p, PyroGeometry.wingDamage(tier)), blue, now);
         BEATS.put(p.getUUID(), beat);
         double lift = PyroGeometry.WING_LIFT * (SkillTreeService.has(p, "pyrokinesis_pillar_of_flame") ? PyroGeometry.WING_PILLAR : 1);
         beat(p, PyroGeometry.WING_PUSH, lift);
@@ -80,7 +80,6 @@ public final class Wingbeat {
                 spot != null ? PyroGeometry.WING_RADIUS : 0, blue, p);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, .8F, 1.4F);
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, .9F, .8F);
-        PyroService.addHeat(p, 8);
         return true;
     }
 
@@ -128,16 +127,19 @@ public final class Wingbeat {
         Vec3 spot = beat.spot;
         if (!beat.level.hasChunkAt(BlockPos.containing(spot))) return;
         double radius = PyroGeometry.WING_RADIUS;
+        // What was under them opens: those already dark go together, as one chain.
+        List<LivingEntity> dark = new java.util.ArrayList<>();
         for (LivingEntity t : beat.level.getEntitiesOfClass(LivingEntity.class, new AABB(spot, spot).inflate(radius, 2.5, radius),
                 t -> t != p && PyroService.hostile(p, t)).stream().limit(24).toList()) {
             Vec3 out = t.position().subtract(spot).multiply(1, 0, 1);
             if (out.lengthSqr() > radius * radius || !PyroService.visibleFrom(beat.level, spot, t)) continue;
-            PyroService.burn(p, t, beat.damage, PyroGeometry.WING_BURN);
+            if (Embers.dark(p, t)) dark.add(t); else PyroService.burn(p, t, beat.damage, PyroGeometry.WING_BURN);
             if (!Signatures.boss(t) && t.isAlive()) {
                 Vec3 away = out.lengthSqr() < 1e-4 ? PyroGeometry.level(p.getLookAngle(), p.getYRot()) : out.normalize();
                 PyroService.push(t, away.scale(.85).add(0, .38, 0));
             }
         }
+        Embers.open(p, dark);
         PyroGeometry.show(beat.level, Piece.PYRO_BURST, spot, spot, radius, beat.blue, null);
         beat.level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1, .7F);
         CameraShakePayload.sendAround(beat.level, spot, radius * 3, .25F, 7);
