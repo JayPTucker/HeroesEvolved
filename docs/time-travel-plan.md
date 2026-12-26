@@ -923,7 +923,7 @@ In the dialogue box with his portrait, each line moving on by itself or clicked 
 ### Peter in the present
 
 - **His look:** his own skin, patched up: bandages wrapped round his chest, the shirt torn where the sword went
-  through. Skins come from `tools/GenerateStoryActorTextures.java`.
+  through. Skins come from `tools/GenerateStoryActorTextures.java` (Theresa's from `tools/generate-companion-skins.py`).
 - **He asks for a player's bed.** He follows whoever took him, as the Last Signal's sleepers do, until they show him
   one. "Whoever took him" is the Space-Time owner, who held him through the jump (decided, December 13, 2026: he must
   follow the right player); if they are offline, the next of the party who voted to take him, and he waits by the

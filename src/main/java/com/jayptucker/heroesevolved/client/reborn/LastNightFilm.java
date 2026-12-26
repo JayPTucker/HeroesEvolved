@@ -119,9 +119,9 @@ public final class LastNightFilm {
     /** Ticks into the third while it is out in space, or -1. */
     public static float space(float partial) {
         float t = which() == Film.HOLDS ? t(partial) : -1;
-        return t >= Holds.ROUND && t < Holds.HANDS ? t : -1;
+        return t >= Holds.ROUND && t < Holds.HANDS || t >= Holds.FAR && t < Holds.NIGHT ? t : -1;
     }
-    /** How far the flare has gone out of the sky at the end of it, 0 to 1: behind it there is a night, with nothing in it but what a night has ({@code client/FlareClient}). */
+    /** How far the flare has gone back at the end of it, 0 to 1: to how it stands in the nights after this one ({@code client/FlareClient}). */
     public static float night(float partial) {
         float t = which() == Film.HOLDS ? t(partial) : -1;
         return t < 0 ? 0 : (float) Holds.back(t);
@@ -302,8 +302,12 @@ public final class LastNightFilm {
             return s;
         }
         double torn = Holds.torn(t), back = Holds.back(t);
-        s.high = Mth.lerp(back, 62, 520);
-        s.fire = (float) (1 - back);
+        s.high = Mth.lerp(back, 62, 300);
+        // (It never goes: it stands round the edge of the night, as it does in the ones after.)
+        s.fire = (float) (1 - .3 * back);
+        s.edge = (float) back;
+        s.up = k(t, Holds.RISES, Holds.RISES + 22);
+        s.strength = 1 - .75F * k(t, Holds.TEARS, Holds.LEANS + 20) - .25F * k(t, Holds.BURSTS - 4, Holds.BURSTS + 4);
         s.out = LastNightGeometry.OUT[2];
         s.strong = (float) ((1 - .45 * torn) * (1 - k(t, Holds.BURSTS - 2, Holds.BURSTS + 12)) + .5 * Holds.push(t));
         s.fresh = k(t, Holds.RISES, Holds.RISES + 30) * (1 - k(t, Holds.ROUND, Holds.CLOSED)) * .8F + (float) Holds.push(t) * .6F;
@@ -341,7 +345,7 @@ public final class LastNightFilm {
         // Up the wall over it, and over the edge.
         if (t < Pulls.CROWN) { float in = k(t, Pulls.WALL - 14, Pulls.CROWN); return shot(of(9.5 + 2.4 * in, UP + 1.6 + 14.6 * in, 53.9 - 5.9 * in), of(14.6 + 5.8 * in, UP + 3.2 + 13.2 * in, 54.5 - 3.6 * in)); }
         // Who put it there.
-        if (t < Pulls.YARD) { float in = k(t, Pulls.CROWN, Pulls.YARD); Vec3 head = bone(Pulls.CROWN, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(3 - .5 * in, -1.5 + .8 * in, -1.5 + .7 * in)), head.add(dir(-.05, .1, .05))); }
+        if (t < Pulls.YARD) { float in = k(t, Pulls.CROWN, Pulls.YARD); Vec3 head = bone(Pulls.CROWN, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(5.6 - 2.5 * in, .9 - .6 * in, -.3 + .4 * in)), head.add(dir(-.2, .1 * in, .5 - .4 * in))); }
         // And the ones who have come for him, a long way down.
         if (t < Pulls.STIRS) { float in = k(t, Pulls.YARD, Pulls.STIRS); return shot(of(22.6 - .7 * in, YARD + 1.15, -.6 + .5 * in), of(20.4, YARD + 14 + 4 * in, 40)); }
         // Up you get.
@@ -420,7 +424,8 @@ public final class LastNightFilm {
         if (t < Holds.TWO) { float in = k(t, Holds.CAUGHT + 8, Holds.TWO); return shot(of(4.3 - .1 * in, YARD + 1.6, 42.2 + .5 * in), of(3.3, YARD + 1.2, 47)); }
         // Two people with their arms held out.
         if (t < Holds.RISES) { float in = k(t, Holds.TWO, Holds.RISES); return shot(of(3.4 + .7 * in, UP + 1.55, 54.5), of(11, UP + 1.7, 54.5)); }
-        if (t < Holds.ROUND) { float in = k(t, Holds.RISES, Holds.ROUND); return shot(of(3 - 38 * in * in, UP + 2.4 + 34 * in * in, 54.5 - 24 * in * in), of(12 + 3 * in, UP + 3 + 9 * in, 54.5)); }
+        // It leaves their hands, and the lens goes up after it.
+        if (t < Holds.ROUND) { float in = k(t, Holds.RISES + 2, Holds.ROUND - 6); return shot(of(4.1 - 1.6 * in, UP + 1.55 - .7 * in, 54.5), of(11 - 1.5 * in, UP + 1.7 + 15 * in * in, 54.5)); }
         // From out there. (Which way the scene looks; it has an eye of its own.)
         if (t < Holds.HANDS) { Vec3 from = of(3, UP + 30, 54.5); return shot(from, from.add(LastNightSpace.look(t).scale(10))); }
         // As far as either of them reaches.
@@ -434,9 +439,11 @@ public final class LastNightFilm {
         if (t < Holds.HE - 20) { float in = k(t, Holds.SHE + 4, Holds.HE - 20); return shot(of(21.15 - .1 * in, YARD + 1.5, 3.9 - .4 * in), of(20.7, YARD + 1.58, 1.5)); }
         if (t < Holds.PUSH - 6) { float in = k(t, Holds.HE - 20, Holds.PUSH); return shot(of(20.9, YARD + 1.62, 2.75 - .25 * in), of(19.2, YARD + 1.52, .9)); }
         // All of it, once.
-        if (t < Holds.SLIDES + 20) { float in = k(t, Holds.PUSH - 6, Holds.SLIDES); Vec3 off = shaken(t - Holds.BURSTS, .6); return shot(of(-16 - 3 * in, YARD + 3, 26 - 3 * in).add(off), of(19, UP + 14 + 3 * in, 53).add(off)); }
-        // And then it is only night.
-        if (t < Holds.KNEES - 10) { float in = k(t, Holds.SLIDES + 20, Holds.NIGHT + 30); return shot(of(-1.5, UP + 1.6, 54.5), of(13, UP + 15 - 11.5 * in, 54.5)); }
+        if (t < Holds.FAR) { float in = k(t, Holds.PUSH - 6, Holds.SLIDES); Vec3 off = shaken(t - Holds.BURSTS, .6); return shot(of(-16 - 3 * in, YARD + 3, 26 - 3 * in).add(off), of(19, UP + 14 + 3 * in, 53).add(off)); }
+        // How far off that is.
+        if (t < Holds.NIGHT) { Vec3 from = of(3, UP + 30, 54.5); return shot(from, from.add(LastNightSpace.look(t).scale(10))); }
+        // A night with stars in it; and round the edge of that, all the way, what has not gone.
+        if (t < Holds.KNEES - 10) { float in = k(t, Holds.NIGHT, Holds.KNEES - 10); return shot(of(-1.5, UP + 1.6, 54.5), of(13, UP + 12 - 8.5 * in, 54.5)); }
         if (t < Holds.CANDLE) { float in = k(t, Holds.KNEES - 10, Holds.CANDLE); return shot(of(5.6 + 1.1 * in, UP + 1.1 - .15 * in, 54.5), of(11.5, UP + 1.05 - .2 * in, 54.5)); }
         // With one light left, between them.
         float in = k(t, Holds.CANDLE, Holds.BLACK);
@@ -452,7 +459,7 @@ public final class LastNightFilm {
             case CLIMBS -> t < Climbs.GOES + 12 ? 42 : t < Climbs.WALL ? 56 : t < Climbs.OVER - 12 ? 62 : t < Climbs.SPREADS - 2 ? 64 : 54;
             case HOLDS -> t < Holds.RADIO ? 46 : t < Holds.PLATE - 8 ? 40 : t < Holds.LOOK - 6 ? 48 : t < Holds.LILY - 6 ? 50 : t < Holds.LILY + 44 ? 66 : t < Holds.STEPS ? 40 : t < Holds.OUT + 34 ? 46 : t < Holds.FALLS - 4 ? 52 : t < Holds.CAUGHT + 8 ? 64
                     : t < Holds.TWO ? 48 : t < Holds.RISES ? 48 : t < Holds.ROUND ? 62 : t < Holds.HANDS ? 60 : t < Holds.TEARS - 4 ? 40 : t < Holds.SAID - 2 ? 78 : t < Holds.LEANS ? 62 : t < Holds.SHE + 4 ? 64 : t < Holds.HE - 20 ? 36 : t < Holds.PUSH - 6 ? 34
-                    : t < Holds.SLIDES + 20 ? 62 : t < Holds.KNEES - 10 ? 60 : 44;
+                    : t < Holds.FAR ? 62 : t < Holds.KNEES - 10 ? 60 : 44;
         });
     }
 
@@ -507,6 +514,7 @@ public final class LastNightFilm {
         if (at == Holds.RISES) { MomentFilm.play(SoundEvents.BEACON_ACTIVATE, 1, .5F); MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .5F); }
         // Out there there is nothing to hear but what it is like.
         if (at == Holds.ROUND) MomentFilm.play(SoundEvents.CONDUIT_AMBIENT, .8F, .5F);
+        if (at == Holds.MEET) { MomentFilm.play(SoundEvents.BEACON_POWER_SELECT, .8F, .5F); MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, .9F, .7F); }
         if (at == Holds.CLOSED) MomentFilm.play(SoundEvents.AMETHYST_BLOCK_CHIME, 1, .5F);
         if (at == Holds.BREAKS) MomentFilm.play(SoundEvents.WARDEN_SONIC_BOOM, .7F, .5F);
         if (at == Holds.BREAKS + 20) MomentFilm.play(SoundEvents.FIRE_AMBIENT, .8F, .5F);
@@ -517,6 +525,8 @@ public final class LastNightFilm {
         if (at == Holds.PUSH) { MomentFilm.play(SoundEvents.BEACON_POWER_SELECT, 1, .5F); MomentFilm.play(SoundEvents.TRIDENT_RIPTIDE_3.value(), .6F, .5F); }
         if (at == Holds.BURSTS) { MomentFilm.play(SoundEvents.GLASS_BREAK, 1, .5F); MomentFilm.play(SoundEvents.GENERIC_EXPLODE.value(), 1, .5F); MomentFilm.play(SoundEvents.AMETHYST_CLUSTER_BREAK, 1, .5F); }
         if (at == Holds.BURSTS + 14) MomentFilm.play(SoundEvents.BEACON_DEACTIVATE, 1, .5F);
+        if (at == Holds.FAR + 4) MomentFilm.play(SoundEvents.CONDUIT_AMBIENT, .6F, .5F);
+        if (at == Holds.FAR + 40 || at == Holds.NIGHT + 6) MomentFilm.play(SoundEvents.FIRE_AMBIENT, .35F, .5F);
         if (at == Holds.KNEES + 3) MomentFilm.play(SoundEvents.ARMOR_EQUIP_LEATHER.value(), .9F, .6F);
         if (at == Holds.KNEES + 5) MomentFilm.play(SoundEvents.IRON_GOLEM_STEP, .3F, .7F);
         if (at == Holds.CANDLE - 20 || at == Holds.CANDLE + 30) MomentFilm.play(SoundEvents.CANDLE_AMBIENT, 1.6F, .9F);

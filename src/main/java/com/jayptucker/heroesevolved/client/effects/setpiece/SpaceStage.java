@@ -37,10 +37,13 @@ final class SpaceStage {
      * {@code lens} degrees high, turned as the game's camera is (so the scene gives its turn as a
      * {@code TempestCamera.Shot}). Any real blocks on it are lit by {@code light} (packed). Call it at AFTER_LEVEL.
      */
-    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set) { stage(event, eye, lens, t, light, set, null); }
+    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set) { stage(event, eye, lens, 0, t, light, set, null); }
 
     /** The same, with real bodies on it: {@code bodies} draws them once its solid shapes and blocks are down, from an eye at zero. */
-    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set, @org.jetbrains.annotations.Nullable java.util.function.IntConsumer bodies) {
+    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float t, int light, java.util.function.Consumer<Canvas> set, @org.jetbrains.annotations.Nullable java.util.function.IntConsumer bodies) { stage(event, eye, lens, 0, t, light, set, bodies); }
+
+    /** The same, with the lens turned about the way it looks by {@code roll}, in radians: there is no up in space but what a shot says is. */
+    static void stage(RenderLevelStageEvent event, Vec3 eye, float lens, float roll, float t, int light, java.util.function.Consumer<Canvas> set, @org.jetbrains.annotations.Nullable java.util.function.IntConsumer bodies) {
         Minecraft mc = Minecraft.getInstance();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Canvas c = CANVAS;
@@ -59,7 +62,7 @@ final class SpaceStage {
         RenderSystem.setProjectionMatrix(new Matrix4f().setPerspective(fovy, aspect, .5F, 6000F), VertexSorting.DISTANCE_TO_ORIGIN);
         Matrix4fStack view = RenderSystem.getModelViewStack();
         view.pushMatrix();
-        view.set(event.getModelViewMatrix());
+        view.set(new Matrix4f().rotateZ(roll).mul(event.getModelViewMatrix()));
         RenderSystem.applyModelViewMatrix();
         // No fog in space. A shader pack has finished its picture by now, so the shader it has us use is vanilla's own
         // lightning again, which fades with the world's fog.
@@ -90,6 +93,12 @@ final class SpaceStage {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             pass(c, Canvas.Pass.SOFT, set);
+            // Light worked out pixel by pixel, as in the world. Its looks are made for things a few blocks across, so a stage that wants them is built that small.
+            Radiance.flush(c);
+            RenderSystem.enableDepthTest();
+            RenderSystem.disableCull();
+            RenderSystem.depthMask(false);
+            RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             pass(c, Canvas.Pass.GLOW, set);
         } catch (RuntimeException broken) {

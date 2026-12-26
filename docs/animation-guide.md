@@ -256,6 +256,9 @@ far. Like all of our cut scenes need to be this good and creative with storytell
 - **Big, then small, then big.** An island burning, and then one person sighing at a sword. The large things are large because of the small ones between them.
 - **Sound tells it with the picture off.** Time stops with one short cue and then nothing. Music, where there is any, is written to the beat list; the beats are numbers in one geometry class, and once the music
   is on them they don't move without whoever writes it being told.
+- **An arm before the lens is the game's own.** The user, December 26, 2026, of two films with hands that had fingers: "they need to be just normal minecraft hands ... just make them default minecraft ones and dont ever make them
+  stretch." So it is the plain 4 x 4 x 12 box in its owner's skin, slim where they are slim, whole, at one size along all of its length, with no fingers and no thumb: `client/reborn/Held.arms` and its `Pen.arm`. It is drawn big enough
+  for its shoulder end to lie outside the picture. A thing is held by lying against the end of it, as in the game; what the hand *does* is told by where the arm goes.
 - **It never takes anything from the player.** Nobody in it is really hurt or moved, it plays the same for whoever watches, it is right with anyone missing (Peter, Claire, friends, the one it is about), and it keeps to
   reduced flashing and the shake setting.
 

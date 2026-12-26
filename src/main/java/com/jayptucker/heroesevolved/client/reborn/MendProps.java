@@ -13,9 +13,8 @@ import net.minecraft.world.phys.Vec3;
  * jar with what was in Guynorman in it, blankets, a plate, a bandage, and the door of a stove.
  */
 final class MendProps {
-    static final int HIS = 0xFFD9AE8C, CUFF = 0xFF7D7466, HERS = 0xFFECC8A6, DENIM = 0xFF5B6F8E;
     private static final int IRON = 0xFF35323A, BRASS = 0xFFB08A46, LINEN = 0xFFE9E0CC, CHINA = 0xFFEDE7DA, EDGE = 0xFF6C8FB4, MEAT = 0xFF7A4326, GRAVY = 0xFF4B2615, POTATO = 0xFFD9B25E, PEA = 0xFF5E9A34,
-            VIOLET = 0xFF9A5CFF, LILAC = 0xFFDCC4FF, STOVE = 0xFF2A282D, SCAR = 0xFFC46F66;
+            VIOLET = 0xFF9A5CFF, LILAC = 0xFFDCC4FF, STOVE = 0xFF2A282D;
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
     private MendProps() {}
@@ -169,32 +168,29 @@ final class MendProps {
 
     // ------------------------------------------------------------------ her arm
 
-    /** Her forearm from {@code elbow} to {@code wrist}, {@code up} being the top of it; and its bandage, {@code off} of it off (0 to 1), the end of it at {@code pulls}. */
-    static void arm(Pen pen, Vec3 elbow, Vec3 wrist, Vec3 up, float off, Vec3 pulls) {
-        Vec3 way = wrist.subtract(elbow), dir = way.normalize(), side = dir.cross(up).normalize(), top = side.cross(dir).normalize();
-        pen.taper(elbow, wrist, top, .12F, .11F, .092F, .08F, HERS);
-        // Her sleeve, pushed up; and her hand, which is open.
-        pen.box(elbow.add(dir.scale(-.12)), elbow.add(dir.scale(.05)), top, .15F, .14F, 0xFF2E3B50);
-        pen.box(elbow.add(dir.scale(.035)), elbow.add(dir.scale(.065)), top, .158F, .148F, 0xFF3D4C64);
-        pen.hand(Flat.of(wrist.add(dir.scale(.052)), dir, top), true, new float[] {.22F, .26F, .32F, .4F, .3F}, elbow, HERS, HERS);
-        // It is long, and it has healed: that is what a scar is.
-        Vec3[] cut = new Vec3[7];
-        for (int i = 0; i < 7; i++) cut[i] = elbow.add(way.scale(.3 + .085 * i)).add(side.scale(.012 * Math.sin(i * 2.1) + .02 - .006 * i)).add(top.scale(.0515 - .0018 * i));
-        for (int i = 0; i < 6; i++) pen.box(cut[i], cut[i + 1], top, .013F - .001F * Math.abs(i - 2.5F), .006F, i % 2 == 0 ? SCAR : 0xFFD48A7C);
-        for (int i = 1; i < 6; i++) pen.box(cut[i].add(side.scale(-.017)), cut[i].add(side.scale(.017)), top, .005F, .005F, 0xFFCC8478);
-        int turns = 9;
+    /** A pixel of somebody's, as big as it is on them in the world. */
+    static final double PX = .9375 / 16;
+
+    /**
+     * Her right arm, held out from her own {@code shoulder} that {@code way}, {@code top} being the top of it, where what will scar is; and its bandage, {@code off} of it
+     * off (0 to 1), the end of it at {@code pulls}.
+     */
+    static void arm(Pen pen, Vec3 shoulder, Vec3 way, Vec3 top, float off, Vec3 pulls) {
+        Vec3 side = way.cross(top).normalize(), over = side.cross(way).normalize();
+        // (The shoulder is two pixels down it, as on anybody.)
+        pen.arm(Held.arms("claire_mended", true), true, shoulder.add(way.scale(10 * PX)), shoulder, side, (float) (PX / Held.PIXEL));
+        int turns = 7;
         float left = turns * (1 - off);
-        for (int i = 0; i < turns; i++) {
-            if (i >= left) break;
-            double k = .2 + .072 * i;
-            Vec3 at = elbow.add(way.scale(k)), lean = dir.scale(.036).add(side.scale(i % 2 == 0 ? .008 : -.008));
-            pen.box(at.subtract(lean), at.add(lean), top, .134F - .003F * i, .122F - .003F * i, i % 2 == 0 ? LINEN : 0xFFD9CDB4);
+        java.util.function.IntFunction<Vec3> on = i -> shoulder.add(way.scale((3.3 + .85 * i) * PX));
+        for (int i = 0; i < Math.min(turns, left); i++) {
+            Vec3 lean = way.scale(.47 * PX).add(side.scale((i % 2 == 0 ? .1 : -.1) * PX));
+            pen.box(on.apply(i).subtract(lean), on.apply(i).add(lean), over, (float) (3.5 * PX), (float) (4.5 * PX), i % 2 == 0 ? LINEN : 0xFFD9CDB4);
         }
         if (off <= 0 || off >= 1) return;
         // What is off of it, from the last turn that is on, round and up to his hand.
         double turn = (left - Math.floor(left)) * Math.PI * 2;
-        Vec3 from = elbow.add(way.scale(.2 + .072 * Math.max(0, Math.floor(left)))).add(side.scale(.07 * Math.cos(turn))).add(top.scale(.065 * Math.sin(turn)));
-        strip(pen, from, pulls, dir, .05F, .1 + .1 * off);
+        Vec3 from = on.apply((int) left).add(side.scale(1.8 * PX * Math.cos(turn))).add(over.scale(2.3 * PX * Math.sin(turn)));
+        strip(pen, from, pulls, way, .05F, .1 + .1 * off);
     }
     /** Cloth between two places, with a belly in it. */
     static void strip(Pen pen, Vec3 from, Vec3 to, Vec3 wide, float w, double sags) {

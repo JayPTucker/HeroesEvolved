@@ -108,6 +108,9 @@ public final class RebornPoses {
                         done = move(t, BURST + 14, BURST + 44, Ease.SMOOTH), down = move(t, DOWN - 4, DOWN + 6, Ease.DRIVE), shake = Mth.sin(time * 2.6F) * .05F * (pose == ArmPose.RB_HOLDS ? .3F : carries(t));
                 float x = Mth.lerp(burst, -.12F * up + .3F * on + .42F * torn - .5F * push, .5F), out = Mth.lerp(burst, up * (1.5F - .16F * on - .12F * torn + .22F * push), 1.05F);
                 x = Mth.lerp(down, Mth.lerp(done, x, .05F), -.34F); out = Mth.lerp(down, Mth.lerp(done, out, .5F), .56F);
+                // Both hands up over their heads as it leaves them; and back out under it before it is hit.
+                float sends = pose == ArmPose.RB_HOLDS ? 0 : move(t, SENDS - 5, SENDS + 1, Ease.DRIVE) * (1 - move(t, ON_IT - 40, ON_IT - 12, Ease.SMOOTH));
+                x = Mth.lerp(sends, x, -2.86F); out = Mth.lerp(sends, out, .2F);
                 set(main, x + shake, 0, -in * (out + shake + breath));
                 set(off, x - shake, 0, in * (out - shake + breath));
             }

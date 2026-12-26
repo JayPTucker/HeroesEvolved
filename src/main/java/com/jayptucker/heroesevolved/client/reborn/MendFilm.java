@@ -70,7 +70,6 @@ public final class MendFilm {
     /** Chapter Three, "The Catalyst" (tools/generate-volume-title.py). */
     private static final ResourceLocation NAMED = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effect/the_catalyst.png");
     private static final int HIS_ID = -73_071;
-    private static final int SKIN = MendProps.HIS, CUFF = MendProps.CUFF;
     /** How high the page is, as he holds it, and how wide; and how far before his eyes. */
     private static final float HIGH = .3F, WIDE = HIGH * DrawnPage.W / DrawnPage.H;
     private static final double BEFORE = .62;
@@ -255,15 +254,21 @@ public final class MendFilm {
     private static double[] sees(float t) { return barn() ? barnSees(t) : shopSees(t); }
     private static double[] barnSees(float t) {
         if (t < JAR) { double k = k(t, MATCH, JAR - 34); return mix(mix(HAND, ELBOW, k), mix(ELBOW, FACE_OF_HIM, k), k); }
-        if (t < BLANKET) return mix(new double[] {4.42, 2.98, 12.95, 4.42, 2.14, 14.4, 48}, new double[] {4.42, 2.9, 13.1, 4.44, 2.14, 14.4, 44}, k(t, JAR, BLANKET));
-        if (t < HER) return mix(new double[] {6.3, 3.75, 9.7, 6.32, 1.9, 12.3, 54}, new double[] {6.25, 4.0, 10.6, 6.2, 2.75, 13.3, 50}, k(t, BLANKET + 6, HER - 16));
+        // (He bends to put it down: an arm is no longer than it is.)
+        if (t < BLANKET) return mix(mix(new double[] {4.42, 2.98, 12.95, 4.42, 2.14, 14.4, 48}, new double[] {4.42, 2.74, 13.58, 4.44, 2.1, 14.45, 50}, k(t, JAR, JAR + 42)), new double[] {4.42, 2.8, 13.4, 4.44, 2.12, 14.42, 46}, k(t, JAR + 60, BLANKET));
+        if (t < HER) {
+            // Up with the edge of it, over him; and then off him, to see him under it.
+            Vec3 edge = MendProps.edge(k(t, BLANKET + 14, HER - 20), 0);
+            double[] over = {6.3, edge.y + .8, edge.z - .72, 6.3, edge.y - .1, edge.z + .35, 54};
+            return mix(mix(new double[] {6.3, 3.75, 9.7, 6.32, 1.9, 12.3, 54}, over, k(t, BLANKET - 2, BLANKET + 14)), new double[] {6.25, 3.72, 11.3, 6.2, 3.1, 14, 50}, k(t, HER - 20, HER));
+        }
         if (t < HANDS) return mix(new double[] {5.05, 2.62, 11.7, 3.5, 2.5, 12.5, 40}, new double[] {4.88, 2.62, 11.78, 3.5, 2.52, 12.5, 37}, k(t, HER, HANDS));
         if (t < PLATE) return mix(new double[] {4.75, 2.98, 12.5, 4.5, 2.12, 13.8, 48}, new double[] {4.72, 2.9, 12.62, 4.5, 2.12, 13.8, 44}, k(t, HANDS, PLATE));
         if (t < EMPTY + 2) return round(t);
         if (t < CLOSES - 12) return mix(new double[] {2.6, 3.62, 13.75, 4.9, 2.4, 10.45, 54}, new double[] {2.72, 3.58, 13.6, 4.92, 2.44, 10.5, 50}, k(t, EMPTY, BANDAGE));
         // "And you did.": she has her back to him.
         if (t < BANDAGE) return mix(new double[] {6.55, 3.92, 10.8, 5.7, 3.5, 13.4, 42}, new double[] {6.5, 3.9, 11.05, 5.7, 3.55, 13.4, 39}, k(t, CLOSES - 12, BANDAGE + 10));
-        if (t < CLAIRE) return mix(new double[] {4.3, 2.42, 7.62, 3.62, 1.5, 7.05, 50}, new double[] {4.24, 2.36, 7.56, 3.62, 1.5, 7.05, 46}, k(t, BANDAGE, CLAIRE));
+        if (t < CLAIRE) return mix(new double[] {4.04, 1.99, 7.78, 3.46, 1.74, 6.95, 59}, new double[] {3.98, 1.95, 7.72, 3.46, 1.73, 6.95, 55}, k(t, BANDAGE, CLAIRE));
         if (t < BETWEEN) return mix(new double[] {4.6, 1.74, 7.66, 3.25, 1.92, 6.78, 42}, new double[] {4.5, 1.76, 7.6, 3.25, 1.93, 6.78, 38}, k(t, CLAIRE, BETWEEN));
         return mix(new double[] {5.75, 2.16, 8.42, 3.25, 1.74, 6.8, 60}, new double[] {5.3, 2.1, 8.13, 3.25, 1.78, 6.8, 57}, k(t, BETWEEN, BARN_END));
     }
@@ -280,8 +285,14 @@ public final class MendFilm {
         if (t < PAGE) return mix(new double[] {9.0, 7.66, 5.1, 12.4, 7.0, 4.5, 54}, new double[] {11.05, 7.36, 5.42, 12.95, 7.16, 4.5, 52}, k(t, 0, LAMP + 34));
         if (t < FACE) return mix(eye(EYES, her.add(0, -.03, 0), 46), eye(EYES.add(.1, 0, 0), her.add(0, -.03, 0), 30), k(t, OPEN - 6, SHADOW + 20));
         if (t < STOVE) return mix(new double[] {5.4, 7.32, 4.1, 3.6, 7.3, 4.5, 42}, new double[] {5.22, 7.32, 4.14, 3.6, 7.32, 4.5, 38}, k(t, FACE, STOVE));
-        if (t < COVERS) return mix(new double[] {3.62, 7.12, 6.5, 3.5, 6.52, 8.05, 50}, new double[] {3.56, 6.82, 6.95, 3.5, 6.48, 8.05, 42}, k(t, IN, BURNT - 30));
-        if (t < WINDOW) return mix(new double[] {10.8, 7.56, 3.7, 12.3, 7.17, 4.5, 54}, new double[] {10.92, 7.52, 3.78, 12.25, 7.18, 4.42, 47}, k(t, COVERS + 10, HELD_FAST + 30));
+        // (He leans in as far as he has to reach.)
+        if (t < COVERS) return mix(mix(new double[] {3.62, 7.12, 6.5, 3.5, 6.52, 8.05, 50}, new double[] {3.6, 6.99, 6.84, 3.5, 6.46, 8.05, 51}, k(t, DOOR, IN)), new double[] {3.56, 6.82, 6.95, 3.5, 6.48, 8.05, 42}, k(t, IN + 14, BURNT - 30));
+        if (t < WINDOW) {
+            // With the hem as it goes up, and never so high that all there is of her is her hair.
+            double up = k(t, COVERS + 8, HOLDS - 14);
+            Vec3 hem = MendProps.hem(up, 0);
+            return mix(new double[] {hem.x - .72 - .14 * up, hem.y + .6 - .4 * up, hem.z - .36 - .06 * up, hem.x + .12, hem.y - .04 * up, hem.z, 60}, new double[] {11.05, 7.6, 3.9, 12.12, 6.98, 4.42, 53}, k(t, HOLDS - 14, HOLDS + 12));
+        }
         return mix(new double[] {8.6, 6.4, -7.2, 10.5, 7.5, 2, 46}, new double[] {10.4, 7.55, -4.0, 11.1, 7.7, 2.5, 32}, k(t, WINDOW - 10, SHOP_BLACK + 10));
     }
     private static Vec3 @Nullable [] lens(float t) {
@@ -351,7 +362,14 @@ public final class MendFilm {
     // ------------------------------------------------------------------ the barn
 
     private static int lit(Vec3 in) { return LevelRenderer.getLightColor(where, BlockPos.containing(at(in))); }
-    private static Vec3 elbow(float t, boolean right) { return view(t, right ? .36 : -.36, -.62, .3).at(); }
+    /** As big as an arm of his is: at this it is out of the picture before it ends, wherever he reaches to. Nearer to him than that it is drawn smaller, as the game draws yours. */
+    private static final float LIFE = (float) (MendProps.PX / Held.PIXEL);
+    /** One of Peter's own arms, as he sees it: up from under the picture, and the end of it at {@code to}. */
+    private static void arm(Pen pen, float t, boolean right, Vec3 to, float big) { arm(pen, t, right, to, view(t, right ? .4 : -.4, -.62, .3).at(), big); }
+    private static void arm(Pen pen, float t, boolean right, Vec3 to, Vec3 from, float big) {
+        Flat v = view(t, 0, 0, 1);
+        pen.arm(Held.arms("peter_old", false), right, to, from, v.right().scale(right ? 1 : -1).add(v.up().scale(.6)), big);
+    }
 
     private static void inBarn(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) {
         Vec3 ring = ring(t), flame = MendProps.flame(ring, size(t));
@@ -402,8 +420,7 @@ public final class MendFilm {
     /** By its ring, before him. */
     private static void carries(Pen pen, float t, Vec3 ring) {
         Flat v = view(t, 0, 0, 1);
-        Flat hand = Flat.of(ring.add(v.up().scale(.066)).add(v.right().scale(.02)), v.right().scale(-.55).add(v.out().scale(-.75)), v.up().add(v.right().scale(.25)));
-        pen.hand(hand, true, Held.curls(1.25F, 1.1F), elbow(t, true), SKIN, CUFF);
+        arm(pen, t, true, ring.add(v.up().scale(.05)).add(v.right().scale(-.01)), 1.15F);
     }
 
     /** Where the jar is: in his hands, and then by his head. */
@@ -419,9 +436,8 @@ public final class MendFilm {
         if (off >= 1) return;
         Flat v = view(t, 0, 0, 1);
         for (int s = -1; s <= 1; s += 2) {
-            Vec3 at = jar.add(0, .13, 0).add(v.right().scale(s * (.125 + .1 * off))).add(v.out().scale(.03 + .3 * off)).add(0, -.16 * off, 0);
-            Flat hand = Flat.of(at, v.out().scale(-.8).add(v.up().scale(.5)).add(v.right().scale(-.12 * s)), v.right().scale(s).add(v.out().scale(.25)));
-            pen.hand(hand, s > 0, Held.curls(.42F - .3F * off, .35F), elbow(t, s > 0), SKIN, CUFF);
+            Vec3 at = jar.add(0, .15, 0).add(v.right().scale(s * (.15 + .1 * off))).add(v.out().scale(-.02 + .3 * off)).add(0, -.16 * off, 0);
+            arm(pen, t, s > 0, at, LIFE);
         }
     }
 
@@ -433,9 +449,8 @@ public final class MendFilm {
         for (int s = -1; s <= 1; s += 2) {
             // (The picture's right is his left, and the drawing's west.)
             Vec3 edge = at(MendProps.edge(up, 0)).add(v.right().scale(s * .33));
-            Vec3 at = edge.add(0, .05 + .1 * off + .2 * (1 - on), 0).add(along.scale(-.05 - .28 * off - .3 * (1 - on)));
-            Flat hand = Flat.of(at, along.scale(.85).add(0, .35, 0).add(v.right().scale(-.2 * s)), new Vec3(0, 1, 0));
-            pen.hand(hand, s > 0, Held.curls(Mth.lerp(off, 1.15F, .3F), .9F), elbow(t, s > 0), SKIN, CUFF);
+            Vec3 at = edge.add(0, .06 + .1 * off + .2 * (1 - on), 0).add(along.scale(.02 - .28 * off - .3 * (1 - on)));
+            arm(pen, t, s > 0, at, LIFE);
         }
     }
 
@@ -443,12 +458,8 @@ public final class MendFilm {
     private static void hands(Pen pen, float t) {
         float holds = k(t, START.at() - 14, START.at() - 2), shake = (1 - .92F * holds) * k(t, HANDS, HANDS + 8);
         double jx = .0045 * shake * Mth.sin(t * 2.1F), jy = .005 * shake * Mth.sin(t * 2.9F + 1);
-        Flat v = view(t, -.035 + jx, -.075 + jy, .52);
-        Flat left = Flat.of(v.at(), v.right().scale(.42).add(v.up().scale(.8)).add(v.out().scale(-.3)), v.out().scale(.8).add(v.up().scale(.4))).turned(.05F * shake * Mth.sin(t * 2.5F), 0, 0);
-        pen.hand(left, false, Held.curls(.28F + .05F * shake * Mth.sin(t * 2.7F) + .1F * holds, .3F), elbow(t, false), SKIN, CUFF);
-        Flat w = view(t, Mth.lerp(holds, .17, .025), Mth.lerp(holds, -.15, -.062), Mth.lerp(holds, .53, .455));
-        Flat right = Flat.of(w.at(), w.right().scale(-.62 - .2 * holds).add(w.up().scale(.62)).add(w.out().scale(-.25)), w.out().scale(.85).add(w.up().scale(.35)));
-        pen.hand(right, true, Held.curls(.25F + .5F * holds, .3F + .3F * holds), elbow(t, true), SKIN, CUFF);
+        arm(pen, t, false, view(t, -.05 + jx, -.03 + jy, .56).at(), .9F);
+        arm(pen, t, true, view(t, Mth.lerp(holds, .16, -.03) - jx, Mth.lerp(holds, -.07, -.05) + jy * .6, Mth.lerp(holds, .56, .44)).at(), view(t, Mth.lerp(holds, .4, .55), Mth.lerp(holds, -.62, -.42), .3).at(), .9F);
     }
 
     private static void supper(Pen pen, float t) {
@@ -463,8 +474,7 @@ public final class MendFilm {
             float off = k(t, PLATE + 14, PLATE + 26);
             Vec3 has = at(plate(Math.min(t, PLATE + 18), all));
             for (int s = -1; s <= 1; s += 2) {
-                Vec3 p = has.add(v.right().scale(s * .27)).add(0, -.02 - .25 * off, 0).add(v.out().scale(.04 + .1 * off));
-                pen.hand(Flat.of(p, v.out().scale(-.75).add(v.right().scale(-.45 * s)).add(v.up().scale(.1)), new Vec3(0, -1, 0).add(v.right().scale(.35 * s))), s < 0, Held.curls(.3F, .2F), elbow(t, s > 0), SKIN, CUFF);
+                arm(pen, t, s > 0, has.add(v.right().scale(s * .27)).add(0, .02 - .25 * off, 0).add(v.out().scale(.02 + .1 * off)), 1.2F);
             }
         }
         if (t >= BANDAGE && t < CLAIRE) bandage(pen, t);
@@ -473,18 +483,22 @@ public final class MendFilm {
     /** Round and round, and off; and what is under it. */
     private static void bandage(Pen pen, float t) {
         float off = k(t, BANDAGE + 6, OFF - 6), gone = k(t, OFF - 4, OFF + 10);
-        Flat e = view(t, -.25, -.085, .74), w = view(t, .1, -.045, .7);
-        Vec3 up = e.out().scale(.72).add(e.up().scale(.62)).normalize();
-        double a = off * Math.PI * 7 + .6, r = .115;
-        Vec3 pulls = view(t, .02 + .1 * off + r * .7 * Math.cos(a), .03 + r * .55 * Math.sin(a), .6).at().add(e.right().scale(.3 * gone)).add(0, -.3 * gone, 0);
-        MendProps.arm(pen, e.at(), w.at(), up, off, pulls);
-        // One has her by the wrist; and the other goes round.
-        Flat l = view(t, .075, -.125, .69);
-        pen.hand(Flat.of(l.at(), l.up().scale(.8).add(l.right().scale(-.5)).add(l.out().scale(-.2)), l.right().scale(.6).add(l.out().scale(.5))), true, Held.curls(.75F, .9F), view(t, .42, -.6, .35).at(), SKIN, CUFF);
-        if (gone < 1) {
-            Vec3 at = pulls.add(e.up().scale(.045)).add(e.right().scale(-.03));
-            pen.hand(Flat.of(at, e.right().scale(.72).add(e.up().scale(-.35)).add(e.out().scale(-.3)), e.up().scale(.7).add(e.out().scale(.6))), false, Held.curls(1.1F, 1), view(t, -.45, -.5, .32).at(), SKIN, CUFF);
-        }
+        // Her own arm, held across to him from her own shoulder.
+        Flat v = view(t, 0, 0, 1);
+        Vec3 fore = at(MIDDLE).subtract(at(seat(CLAIRES))).normalize(), side = fore.cross(new Vec3(0, 1, 0));
+        Vec3 shoulder = shoulder(CLAIRES, SITTING), way = fore.scale(.6).subtract(side.scale(.8)).add(0, -.12, 0).normalize(), top = v.out().scale(.8).add(v.up().scale(.6)).normalize();
+        // What is off of it is in his left hand, and that goes round and up her arm with the end of it.
+        double a = off * Math.PI * 7 + .6, along = MendProps.PX * (3.3 + .85 * 7 * (1 - off)) - .1 * off;
+        Vec3 pulls = shoulder.add(way.scale(along + .06 * Math.cos(a) - .15 * gone)).add(v.out().scale(.16)).add(v.up().scale(-.1 + .1 * Math.sin(a) - .4 * gone));
+        MendProps.arm(pen, shoulder, way, top, off, pulls);
+        // And his right one is under her wrist.
+        arm(pen, t, true, shoulder.add(way.scale(MendProps.PX * 9.5)).add(v.up().scale(-.13)), LIFE);
+        if (gone < 1) arm(pen, t, false, pulls, view(t, -.55, -.6, .3).at(), LIFE);
+    }
+    /** Where the arm of whoever sits at {@code round} is on them, their right one: {@code eyes} is how high their eyes are. */
+    private static Vec3 shoulder(float round, double eyes) {
+        Vec3 sits = seat(round), way = MIDDLE.subtract(sits).multiply(1, 0, 1).normalize(), right = way.cross(new Vec3(0, 1, 0));
+        return at(sits.add(0, eyes - .35, 0).add(right.scale(.29)).add(way.scale(.09)));
     }
 
     // ------------------------------------------------------------------ the shop
@@ -526,11 +540,8 @@ public final class MendFilm {
         Flat v = view(t, 0, 0, 1);
         float lets = k(t, LAMP + 26, LAMP + 34), knob = k(t, TURNS_DOWN - 8, TURNS_DOWN), off = k(t, TURNS_DOWN + 24, TURNS_DOWN + 38);
         if (off >= 1) return;
-        Vec3 by = ring.add(v.up().scale(.066)).add(v.right().scale(.02)), at = MendProps.flame(ring, size(t)).add(0, -.02, 0).add(v.right().scale(.18)).add(v.out().scale(.04));
-        Flat holds = Flat.of(by, v.right().scale(-.55).add(v.out().scale(-.75)), v.up().add(v.right().scale(.25)));
-        Flat turns = Flat.of(at, v.right().scale(-.9).add(v.out().scale(-.3)), v.out().scale(.6).add(v.up().scale(.7))).turned(.5F * k(t, TURNS_DOWN, TURNS_DOWN + 20), 0, 0);
-        Flat hand = holds.to(turns, knob).moved(.12 * off, -.5 * off, .2 * off);
-        pen.hand(hand, true, Held.curls(Mth.lerp(lets, 1.25F, .8F), 1.1F - .3F * lets), elbow(t, true), SKIN, CUFF);
+        Vec3 by = ring.add(v.up().scale(.05)).add(v.right().scale(-.01 + .06 * lets)), at = MendProps.flame(ring, size(t)).add(0, -.06 + .02 * k(t, TURNS_DOWN, TURNS_DOWN + 20), 0).add(v.right().scale(.17)).add(v.out().scale(.04));
+        arm(pen, t, true, by.lerp(at, knob).add(v.right().scale(.12 * off)).add(v.up().scale(-.5 * off)).add(v.out().scale(.2 * off)), 1.4F);
     }
 
     /** The page, as he has it. The middle of it is over the middle of the picture where nobody is on it. */
@@ -549,13 +560,9 @@ public final class MendFilm {
         grips(pen, t, on, false, 0);
         if (points <= 0) grips(pen, t, on, true, 0);
         else {
-            // One finger. It fits.
-            Vec3 tip = on.on((DrawnPage.GAP_X - .5) * WIDE, (.5 - DrawnPage.GAP_Y) * HIGH + .004, .012);
-            Vec3 way = on.right().scale(-.5).add(on.up().scale(.86)).normalize(), back = on.out().scale(.96).add(on.up().scale(.2));
-            Flat hand = Flat.of(tip, way, back);
-            hand = hand.moved(.0335, -.108, .012);
-            Flat away = hand.moved(.1, -.2, .05);
-            pen.hand(away.to(hand, points), true, new float[] {.06F, 1.35F, 1.45F, 1.5F, 1.1F}, elbow(t, true), SKIN, CUFF);
+            // He puts his hand to it. It fits.
+            Vec3 tip = on.on((DrawnPage.GAP_X - .5) * WIDE + .022, (.5 - DrawnPage.GAP_Y) * HIGH - .03, .035), away = on.on(WIDE / 2 + .08, -.24, .06);
+            arm(pen, t, true, away.lerp(tip, points), .62F);
         }
     }
     /** Folded once across the middle, {@code open} so far. */
@@ -580,18 +587,10 @@ public final class MendFilm {
             for (int i = 0; i < 4; i++) { int n = flip ? 3 - i : i; pen.vertex(to, at[n], c, side == 0 ? uv[n][0] : .02F + .05F * uv[n][0], side == 0 ? uv[n][1] : .3F + .1F * uv[n][1]); }
         }
     }
-    /** By its edge: a thumb on it, and the rest behind. */
+    /** By its edge, as anybody has a map. */
     private static void grips(Pen pen, float t, Flat on, boolean right, float off) {
         float s = right ? 1 : -1;
-        double x = s * WIDE / 2, y = -.07 - .1 * off;
-        Vec3 wrist = on.on(x + s * .066, y - .07, -.012);
-        pen.box(on.on(x - s * .016, y + .02, .011), on.on(x + s * .05, y - .035, .004), on.out(), .027F, .02F, SKIN);
-        for (int i = 0; i < 4; i++) pen.box(on.on(x - s * .022, y + .05 - .022 * i, -.016), on.on(x + s * .045, y + .02 - .022 * i, -.02), on.out(), .02F, .02F, i % 2 == 0 ? SKIN : Held.times(SKIN, .95F));
-        pen.box(on.on(x + s * .025, y + .02, -.018), wrist, on.out(), .082F, .036F, SKIN);
-        Vec3 elbow = view(t, s * .34, -.55, .42).at(), arm = elbow.subtract(wrist).normalize();
-        pen.box(wrist.subtract(arm.scale(.01)), wrist.add(arm.scale(.05)), on.out(), .064F, .046F, SKIN);
-        pen.box(wrist.add(arm.scale(.04)), wrist.add(arm.scale(.07)), on.out(), .096F, .082F, Held.times(CUFF, .8F));
-        pen.taper(wrist.add(arm.scale(.065)), elbow, on.out(), .09F, .074F, .115F, .1F, CUFF);
+        arm(pen, t, right, on.on(s * (WIDE / 2 + .008), -.045 - .1 * off, -.03), .75F);
     }
     /** Before him on the table, while he looks up from it. */
     private static void lies(Pen pen, PoseStack pose, MultiBufferSource.BufferSource buffers) {
@@ -618,14 +617,14 @@ public final class MendFilm {
         Flat v = view(t, 0, 0, 1);
         if (lets < 1 && t >= DOOR - 4) {
             Vec3 at = on.on(WIDE * .5 + .05, -.02, 0).add(front.scale(.42 * lets)).add(0, -.3 * lets, 0);
-            pen.hand(Flat.of(at, front.scale(-.75).add(v.right().scale(-.55)).add(v.up().scale(.2)), v.right().scale(.8).add(v.up().scale(.5))), true, Held.curls(.55F, .8F), elbow(t, true), SKIN, CUFF);
+            arm(pen, t, true, at, LIFE);
         }
         float pulls = k(t, DOOR - 6, DOOR + 12), away = k(t, DOOR + 14, DOOR + 26);
         if (t < DOOR + 26) {
             double a = pulls * 2.05;
             Vec3 across = front.cross(new Vec3(0, 1, 0)), knob = at(STOVES.getX() + .5, UP + .47, STOVES.getZ() + .5).add(across.scale(.31 - .57 * Math.cos(a))).add(front.scale(.42 + .57 * Math.sin(a) + .09));
             Vec3 at = knob.add(v.out().scale(.05 + .3 * away)).add(0, .02 - .3 * away, 0).add(v.right().scale(-.04 - .2 * away));
-            pen.hand(Flat.of(at, v.out().scale(-.8).add(v.right().scale(.35)).add(v.up().scale(.25)), v.up().scale(.8).add(v.right().scale(-.4))), false, Held.curls(1.05F, .9F), elbow(t, false), SKIN, CUFF);
+            arm(pen, t, false, at, LIFE);
         }
     }
 
@@ -635,15 +634,14 @@ public final class MendFilm {
         Flat v = view(t, 0, 0, 1);
         if (off < 1) for (int s = -1; s <= 1; s += 2) {
             Vec3 edge = at(MendProps.hem(up, 0)).add(at(0, 0, 0).subtract(at(0, 0, 1)).scale(s * -.3)), at = edge.add(v.out().scale(.04 + .22 * off + .2 * (1 - on))).add(0, .02 - .2 * off, 0);
-            pen.hand(Flat.of(at, v.out().scale(-.45).add(0, .8, 0).add(v.right().scale(-.2 * s)), v.out().add(0, .35, 0)), s > 0, Held.curls(1.1F, .9F), elbow(t, s > 0), SKIN, CUFF);
+            arm(pen, t, s > 0, at, LIFE);
         }
         // Hers is on top of it, the scar up.
-        Vec3 elbow = at(12.28, UP + .98, 4.08), wrist = at(11.98, UP + .87, 4.28);
-        MendProps.arm(pen, elbow, wrist, new Vec3(0, 1, 0).add(v.out().scale(.5)).normalize(), 1, wrist);
+        Vec3 shoulder = at(ASLEEP.add(-.06, 1.02, -.3)), way = at(ASLEEP.add(-.6, .8, -.14)).subtract(shoulder).normalize(), top = new Vec3(0, 1, 0).add(v.out().scale(.5)).normalize();
+        MendProps.arm(pen, shoulder, way, top, 1, shoulder);
         if (takes > 0) {
-            Vec3 dir = wrist.subtract(elbow).normalize(), hers = wrist.add(dir.scale(.06));
-            Vec3 over = hers.add(v.out().scale(.03)).add(0, .05, 0), from = over.add(v.out().scale(.35)).add(0, -.25, 0).add(v.right().scale(.15));
-            pen.hand(Flat.of(from.lerp(over, takes), v.right().scale(-.35).add(v.out().scale(-.75)).add(0, .1, 0), new Vec3(0, 1, 0).add(v.out().scale(.4))), true, Held.curls(.25F + .5F * k(t, HELD_FAST - 6, HELD_FAST + 8), .5F), elbow(t, true), SKIN, CUFF);
+            Vec3 over = shoulder.add(way.scale(MendProps.PX * 9)).add(0, .1, 0).add(v.out().scale(.03)), from = over.add(v.out().scale(.35)).add(0, -.25, 0).add(v.right().scale(.15));
+            arm(pen, t, true, from.lerp(over, takes), view(t, .5, -.5, .35).at(), LIFE);
         }
     }
 

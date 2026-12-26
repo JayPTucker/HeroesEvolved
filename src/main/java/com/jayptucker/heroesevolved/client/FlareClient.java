@@ -51,9 +51,9 @@ public final class FlareClient {
     /** How strong the auroras are, 0 to 1: the storm's, and in the new world, never less than the signs on this night. */
     public static float auroras(float partial) {
         var level = Minecraft.getInstance().level;
-        float storm = signs() ? 0 : FlareGeometry.storm(progress(partial));
+        float storm = signs() ? 0 : FlareGeometry.storm(back(partial));
         // A night belongs to the day it began on, so it doesn't change at midnight.
-        return (scarred() && level != null ? Math.max(storm, FlareGeometry.signs((level.getDayTime() - 6000) / 24000)) : storm) * (1 - LastNightFilm.night(partial));
+        return (scarred() && level != null ? Math.max(storm, FlareGeometry.signs((level.getDayTime() - 6000) / 24000)) : storm);
     }
 
     /** Ticks of the world's day it has come, run on from the last word. */
@@ -66,6 +66,11 @@ public final class FlareClient {
 
     /** 0 at its start to 1 at its arrival; -1 with no flare. */
     public static float progress(float partial) { return active() ? (float) (elapsed(partial) / length) : -1; }
+
+    /** How far it has come with 18 of its hours left, which is where the last night at Noonday puts it ({@code flare/FlareWatch}). */
+    private static final float PUT_BACK = FlareGeometry.realTime(FlareGeometry.LAST_DAY * 18 / 24, FlareGeometry.LAST_DAY * 7);
+    /** {@link #progress}, but as the end of that night shows it going back. */
+    private static float back(float partial) { float now = progress(partial), night = LastNightFilm.night(partial); return night <= 0 || now < 0 ? now : Mth.lerp(night, now, PUT_BACK); }
 
     public static long remaining() { return active() ? Math.max(0, length - (long) elapsed(0)) : -1; }
 
@@ -115,7 +120,7 @@ public final class FlareClient {
     public static final float STARS_GONE = .85F;
     /** How light it makes the nights here, 0 to 1 ({@link FlareGeometry#night}): the new world's only. */
     public static float night(float partial) {
-        return scarred() && overhead() ? FlareGeometry.night(progress(partial)) * (1 - TurningClient.thrown(partial)) * (1 - LastNightFilm.night(partial)) : 0;
+        return scarred() && overhead() ? Mth.lerp(LastNightFilm.night(partial), FlareGeometry.night(progress(partial)), FlareGeometry.night(PUT_BACK)) * (1 - TurningClient.thrown(partial)) : 0;
     }
     /** How much of a night it is where this client stands, 0 to 1. */
     private static float dark(float partial) {
