@@ -168,6 +168,8 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   - **step the numbers that make a tile** (`canon`, `paint`), or a changing one asks for a new texture every frame;
   - glass bends nothing, lamps are left to the pack's bloom, and iron falls back to plain bars;
   - `dust` is matter, not light: it is drawn after what is laid on the ground and before the stars, so a glow shows through it.
+    Under a pack it is blended card by card: laying all the cover first and then adding all the light, as the other looks do, burnt a
+    column twenty cards deep out to white.
 - **A picture of ours laid in a pack's sky as it is: vanilla's glint shader.** `render/StruckSun` works the sun out per pixel
   with our own core shader (`heroes_sun`), into a 1024 picture in `RenderFrameEvent.Pre`, and lays that in the sky at
   `AFTER_PARTICLES`. Which vanilla getter lays it was found by trying each under Complementary (December 23, 2026):

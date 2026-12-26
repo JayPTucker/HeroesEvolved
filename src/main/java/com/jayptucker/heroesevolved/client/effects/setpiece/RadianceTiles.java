@@ -35,7 +35,7 @@ import java.util.Map;
  * drawn with our shader into a small texture of its own before the world is (once a frame, so it still boils and
  * streams), and the frame's shapes are then drawn with those through vanilla's {@code position_tex_color}, which the
  * pack keeps. A tile's lower half is the light and its upper half how much it covers: the cover is laid first, in black,
- * and the light added over it, which comes to the same thing as the shader's own blend.
+ * and the light added over it, which comes to the same thing as the shader's own blend. Dust is laid card by card instead.
  *
  * <p>There is no copy of the frame or its depth here, so glass keeps its lit rim and glints but bends nothing, marks on
  * the ground lie flat on it, and lamps are left to the pack's own bloom.</p>
@@ -138,7 +138,7 @@ final class RadianceTiles {
             if (of.isEmpty()) continue;
             if (cloth == Cloth.GLASS) { glass(c, of); continue; }
             boolean laid = cloth == Cloth.DUSK || cloth == Cloth.DRAIN || cloth == Cloth.SCAR || cloth == Cloth.RIFT || cloth == Cloth.FIELD || cloth == Cloth.CAUSTIC;
-            boolean covers = laid || cloth == Cloth.STAR || cloth == Cloth.DUST || cloth == Cloth.ECLIPSE;
+            boolean covers = laid || cloth == Cloth.STAR || cloth == Cloth.ECLIPSE;
             Map<Key, java.util.ArrayList<int[]>> groups = new LinkedHashMap<>();
             for (int b = 0; b < of.size(); b++) {
                 Batch q = of.get(b);
@@ -162,6 +162,12 @@ final class RadianceTiles {
                 RenderSystem.enableBlend();
                 RenderSystem.setShaderColor(1, 1, 1, 1);
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+                if (cloth == Cloth.DUST) {
+                    // Matter, many cards deep: each covers the last. All the cover and then all the light would add up to white.
+                    RenderSystem.setShaderColor(lift, lift, lift, 1);
+                    shapes(c, cloth, false, of, g.getValue(), false, 1);
+                    continue;
+                }
                 shapes(c, cloth, laid, of, g.getValue(), true, covers || cloth == Cloth.VEIL ? 1 : day / .92F);
                 // A pack blooms whatever is bright, and a curtain is many sheets deep.
                 float held = lift * (cloth == Cloth.VEIL ? .40F : cloth == Cloth.FIELD ? .50F : 1);
@@ -243,8 +249,9 @@ final class RadianceTiles {
                     default -> { s = u * .5F + .5F; t = w * .5F + .5F; }
                 }
                 t = base + .5F * Math.clamp(t, .004F, .996F);
-                float lit = cover ? 1 : a;
-                out.addVertex(x, y, z).setUv(s, t).setColor(lit, lit, lit, cover ? a * strength : 1);
+                boolean whole = cover || cloth == Cloth.DUST;
+                float lit = whole ? 1 : a;
+                out.addVertex(x, y, z).setUv(s, t).setColor(lit, lit, lit, whole ? a * strength : 1);
             }
         }
         MeshData mesh = out.build();

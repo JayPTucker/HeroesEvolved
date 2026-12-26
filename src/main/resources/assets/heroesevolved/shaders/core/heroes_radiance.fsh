@@ -867,10 +867,12 @@ void main() {
     else c = dusk();
     if (Flat == 0 && max(max(c.r, c.g), max(c.b, c.a)) < 0.002) discard;
     // Baked: light in the lower half, how much it covers in the upper (Radiance.bake).
+    // (Dust keeps its colour and its cover together in the lower half: see RadianceTiles.draw.)
     // (A field's light has its strength in its alpha: a pack lays its fog over the whole of a tile, and would add that between the lines.)
     if (Flat == 1) {
         float most = max(max(c.r, c.g), max(c.b, 1e-3));
-        c = Half == 1 ? vec4(0.0, 0.0, 0.0, c.a) : Cloth == 18 ? vec4(c.rgb / most, min(most, 1.0)) : vec4(c.rgb, 1.0);
+        c = Half == 1 ? vec4(0.0, 0.0, 0.0, c.a) : Cloth == 18 ? vec4(c.rgb / most, min(most, 1.0))
+                : Cloth == 20 ? vec4(c.rgb / max(c.a, 1e-3), c.a) : vec4(c.rgb, 1.0);
     }
     fragColor = c * ColorModulator;
 }
