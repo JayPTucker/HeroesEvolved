@@ -64,6 +64,8 @@ public final class RebornData extends SavedData {
         if (news) setDirty();
         return news;
     }
+    /** The one thing that happened whose name begins so, or null. */
+    @org.jetbrains.annotations.Nullable String flagged(String begins) { return flags.stream().filter(flag -> flag.startsWith(begins)).findFirst().orElse(null); }
     /** {@code at} was {@code is} before it is changed. (Changed twice, it is still what it was the first time.) */
     void keep(net.minecraft.core.BlockPos at, net.minecraft.world.level.block.state.BlockState is) { if (kept.putIfAbsent(at.immutable(), is) == null) setDirty(); }
     /** What was at {@code at}, which is about to be there again; null if nothing of it was changed. */

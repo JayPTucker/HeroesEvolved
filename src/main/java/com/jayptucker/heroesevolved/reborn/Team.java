@@ -33,7 +33,9 @@ public final class Team {
         /** Chapter Two: the seam at the crash site, and the door home from it. */
         CRASH(false, NewPowers.WORLDWALKING),
         /** The night Guynorman comes to town: somebody isn't there at the end of it. */
-        NIGHT(false, NewPowers.SUNBORN);
+        NIGHT(false, NewPowers.SUNBORN),
+        /** The lighthouse, from both ends of it: Sunborn is in its cellar. */
+        LIGHTHOUSE(false, NewPowers.SUNBORN);
 
         final boolean wakes;
         final List<ResourceLocation> powers;
@@ -104,6 +106,7 @@ public final class Team {
             case FAR, NOONDAY, HALL, RUN -> Quest.NOONDAY;
             case FALL -> Quest.CRASH;
             case PLAN, NIGHT -> Quest.NIGHT;
+            case TAKEN -> Quest.LIGHTHOUSE;
             default -> null;
         };
     }

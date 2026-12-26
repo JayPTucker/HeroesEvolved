@@ -37,6 +37,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.NAVIGATOR.get(), EndbornRenderer::new);
         // The freighter's coils: drawn as set-piece geometry by FreighterArt.
         event.registerEntityRenderer(ModEntities.FREIGHTER_COIL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIGHTHOUSE_MIRROR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         // The seam at the crash site: CrashArt.
         event.registerEntityRenderer(ModEntities.ENDBORN_SEAM.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAL_KNOT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -64,6 +65,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.GUYNORMAN.get(), GuyRenderer::new);
         // Drawn with him, or by client/effects/setpiece/GuyArt.
         event.registerEntityRenderer(ModEntities.GUYNORMAN_PIECE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIGHTHOUSE_KEEPER.get(), KeeperRenderer::new);
         event.registerEntityRenderer(ModEntities.COMPANION.get(), CompanionRenderer::new);
         event.registerEntityRenderer(ModEntities.EMP_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.SHANTI_STRAIN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);

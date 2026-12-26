@@ -36,6 +36,7 @@ import java.util.function.Supplier;
  *     <li>{@link Relic#HAITIAN_NECKLACE}: the first man in the gray suit (a present-day Company Suppressor) killed in
  *     the world drops it: his quiet was the necklace's.</li>
  *     <li>{@link Relic#SHIPS_COMPASS}: held by the Navigator, the freighter's keeper (dungeon/Freighter).</li>
+ *     <li>{@link Relic#LIGHTHOUSE_LENS}: held by the keeper of the lighthouse with no sea (dungeon/Lighthouse).</li>
  *     <li>{@link Relic#HIRO_SWORD}: the first duel against Sylar won in the world; he leaves it in the ground.</li>
  * </ul>
  */
@@ -46,7 +47,8 @@ public final class Relics extends SavedData {
     public enum Relic {
         HIRO_SWORD("hiro_sword", ModItems.HIRO_SWORD::get),
         HAITIAN_NECKLACE("haitian_necklace", ModItems.HAITIAN_NECKLACE::get),
-        SHIPS_COMPASS("ships_compass", ModItems.SHIPS_COMPASS::get);
+        SHIPS_COMPASS("ships_compass", ModItems.SHIPS_COMPASS::get),
+        LIGHTHOUSE_LENS("lighthouse_lens", ModItems.LIGHTHOUSE_LENS::get);
 
         public final String id;
         private final Supplier<? extends Item> item;
@@ -98,7 +100,7 @@ public final class Relics extends SavedData {
     }
 
     /** What a relic in {@code player}'s hands adds to their longest stamina, if it is their power's own (each lends the same). */
-    public static int stamina(ServerPlayer player) { return Math.max(HiroSwordItem.stamina(player), ShipsCompassItem.stamina(player)); }
+    public static int stamina(ServerPlayer player) { return Math.max(HiroSwordItem.stamina(player), Math.max(ShipsCompassItem.stamina(player), LighthouseLensItem.stamina(player))); }
 
     /** Whether {@code stack} is one of a kind: nothing takes it out of a pack by chance. */
     public static boolean is(ItemStack stack) {

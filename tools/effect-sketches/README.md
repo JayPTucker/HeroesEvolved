@@ -123,3 +123,7 @@ mode, with no title. If the version has moved, another set was added first: read
 A rework of an old power ([docs/1.0-powers.md](../../docs/1.0-powers.md)) is designed the same way, but it isn't part of 2.0 and
 goes on a page of its own: `old-powers.html` is that page's front (`index.html` once it's up), its links are in `old-powers.js`,
 and its plan's `<power>.plan.json` says so with `"list": "old-powers.js"`. Its tree has three branches and stops at Level 20.
+
+`keeper.html` is the lighthouse with no sea and its keeper. `keeper-model.js` is the lamp room, his body, his lamp and its light: `beam` and `halo` stop at whatever stands in them, so
+every shadow on the floor is a real one, and `seen` is the same question the fight will ask. A post between the camera and the middle is cut off low (`pillars`). Its last scene moves its own
+camera (`view`), cut like the film it is. The page also loads `guynorman-model.js` and `guynorman.js`, for their helpers (`GUY`).

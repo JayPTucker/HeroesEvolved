@@ -1,12 +1,8 @@
 package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.combat.BossRematch;
-import com.jayptucker.heroesevolved.combat.MobScaling;
 import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.dampener.Dampening;
-import com.jayptucker.heroesevolved.gifted.Gift;
-import com.jayptucker.heroesevolved.gifted.GiftedMobs;
-import com.jayptucker.heroesevolved.gifted.Rarity;
 import com.jayptucker.heroesevolved.item.Relics;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
@@ -14,7 +10,6 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.reborn.ColdRoom;
 import com.jayptucker.heroesevolved.reborn.ShipGeometry;
-import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -186,44 +181,6 @@ public final class Freighter extends Dungeon {
     }
 
     // ------------------------------------------------------------------ what every room shares
-
-    /** A room's Endborn: what it made, who is left, and that they go with it. */
-    private abstract static class Fought implements Fight {
-        final Run run;
-        final int room;
-        final List<EndbornEntity> foes = new ArrayList<>();
-        int ticks;
-        Fought(Run run, int room) { this.run = run; this.room = room; }
-
-        EndbornEntity spawn(BlockPos at, EndbornEntity.Kind kind, boolean lurks) {
-            EndbornEntity e = ModEntities.ENDBORN.get().create(run.level);
-            if (e == null) return null;
-            e.kind(kind).of(NAME);
-            Vec3 to = Vec3.atBottomCenterOf(at);
-            e.moveTo(to.x, to.y, to.z, run.level.random.nextFloat() * 360, 0);
-            e.setPersistenceRequired();
-            MobScaling.keepPace(e);
-            if (lurks) e.act(EndbornEntity.Act.LURK);
-            else {
-                List<ServerPlayer> near = run.fighters(room);
-                if (!near.isEmpty()) e.setTarget(near.get(run.level.random.nextInt(near.size())));
-                SetPiecePayload.sendSeeded(run.level, Piece.ENDBORN_SEAM, to, to, 1, e, 0, 1);
-                run.level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1, .6F);
-            }
-            run.level.addFreshEntity(e);
-            foes.add(e);
-            return e;
-        }
-        /** One with a power: one the hole tore out of somebody here, if it can. */
-        void gift(EndbornEntity e) {
-            if (e != null) GiftedMobs.bestow(e, DungeonData.get(run.level.getServer()).lost(run.level.random), Rarity.RARE, true, Gift.Origin.WILD, null, null);
-        }
-        int standing() { foes.removeIf(e -> e.isRemoved() || !e.isAlive()); return foes.size(); }
-        /** One more for every two people past the first. */
-        int extra() { return Math.max(0, run.fighters(room).size() - 1) / 2 + (run.fighters(room).size() > 1 ? 1 : 0); }
-        void say(String key) { for (ServerPlayer p : run.fighters(room)) p.displayClientMessage(Component.translatable("dungeon.heroesevolved.freighter." + key).withStyle(ChatFormatting.AQUA), true); }
-        @Override public void stop() { for (EndbornEntity e : List.copyOf(foes)) e.discard(); foes.clear(); }
-    }
 
     /** Whether an Ability Dampener's field is over the room's machinery, so it sleeps. */
     static boolean calmed(Run run, String machine) {

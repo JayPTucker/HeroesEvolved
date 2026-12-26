@@ -1,4 +1,4 @@
-# One of a kind: the necklace, Hiro's sword and the Ship's Compass
+# One of a kind: the necklace, Hiro's sword, the Ship's Compass and the Lighthouse Lens
 
 Three things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
 come out, no second one ever will. Neither can be crafted.
@@ -93,6 +93,14 @@ either hand:
 - **If your power is Aurora,** it adds **100 to your maximum stamina** while you hold it (the bar gets longer; the extra
   stamina recovers as the rest does), and the **Lodes you throw fly home twice as fast**.
 - **For anyone,** its needle points to your nearest teammate in the same world. With no teammate there, it drifts.
+
+## The Lighthouse Lens
+
+Sunborn's relic, kept by the blind keeper of [the lighthouse with no sea](the-lighthouse.md). Hold it in either hand:
+
+- **If your power is Sunborn,** it adds **100 to your maximum stamina** while you hold it, and it is **a second bar of Daylight**. While you carry it, held or not, the sun fills it once
+  your own bar is full. In your hand it pours back as you spend. Its tooltip says how much is in it.
+- **For anyone,** it lights the dark where you look.
 
 ## They can't be lost
 

@@ -27,7 +27,9 @@ public final class BossBars {
         /** The Director at Noonday: a brass sextant's arc, the noon line through a sun behind the shutters. */
         DIRECTOR,
         /** Guynorman, as the arm has him: the arm laid down, the split alight, its five blades standing out of it. */
-        GUYNORMAN
+        GUYNORMAN,
+        /** The lighthouse's keeper: his pole laid down, and the lamp over it, lit as far as it is turned to you. */
+        KEEPER
     }
 
     private BossBars() {}
@@ -49,6 +51,7 @@ public final class BossBars {
                 || key.equals("endgame.heroesevolved.release") || key.equals("endgame.heroesevolved.complete")) return Look.SYLAR_INHERITANCE;
         if (key.startsWith("turning.heroesevolved.director.")) return Look.DIRECTOR;
         if (key.equals("entity.heroesevolved.guynorman")) return Look.GUYNORMAN;
+        if (key.equals("dungeon.heroesevolved.lighthouse.keeper.bar")) return Look.KEEPER;
         return null;
     }
 }

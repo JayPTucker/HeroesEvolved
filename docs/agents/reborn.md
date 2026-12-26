@@ -335,6 +335,24 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 - **A drawn door is lit from in front of it.** Lit as a block, its edge beside the wall takes the light from inside the wall: a black stripe down the picture (`BlockRenderer.renderSingleBlock` with one light).
 - **Time stands still for whoever plays it, not only on their screens:** `NightCall.hold` sets every world's clock back to three once a second, and whoever sleeps that night is woken at three (`SleepFinishedTimeEvent`).
 
+## Chapter Two: the lighthouse
+
+The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse) and the bosses skill. What follows is the story's.
+
+| What | Where |
+| --- | --- |
+| Who it has, waking them, the light, the iron, what is down there | `reborn/Undercroft`; the flags all begin `lighthouse:` |
+| How the keeper ends, for everybody up there | `reborn/Morning`, `client/reborn/MorningFilm` |
+| The nine counted in, from Peter's radio call to dawn | `reborn/CountedIn`, its beats, lines and places in `CountedGeometry`, `client/reborn/CountedFilm`, the pages in `client/reborn/DrawnPage` |
+| Tests | `dungeon/LighthouseGameTests`, `reborn/ChapterTwoGameTests` |
+
+- **`TAKEN` waits for the keeper, `MORNING` for them to come to Peter's door, `COUNTED` is how it stands.** Whoever has Sunborn when `TAKEN` begins is taken; with nobody who has it, nobody is, and the team rule keeps the last stair shut.
+- **A film with one player in it who may not be there.** `CountedGeometry.shows` runs past the tenth page when nobody was the tenth, so there is one list of beats and not two; both sides ask `has` before a beat happens.
+- **Nine people who aren't in the world.** They are only on the screens (`CountedFilm`: civilians with ids below nought), moved a tick ahead of the game with `lerpTo`, which makes them walk by the game's own legs.
+- **A drawing of somebody is made from their skin** (`DrawnPage`): the colours of the face, with its real eyes and brows rubbed out and drawn again by a child. Whoever changes `CountedGeometry.LOOKS` changes both, and the pod they sleep in.
+- **`PAGES` is in the order they come up, `NAMES` in the order of the nine.** The first cut mixed the two, and Little Mae stood behind Dorrie's page.
+- **Faces in the dark at noon.** The game lights people from north and south, so in a street that runs east and west everybody's face is grey. `MomentFilm.Reel.light` gives a film its own two lights for whoever is in it.
+
 ## Rules for its words
 
 - A beat's `lead` is one instruction and at most 260 characters: it goes beside what the Journal says of a missing power, and

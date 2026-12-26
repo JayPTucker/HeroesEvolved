@@ -85,6 +85,8 @@ public final class CutscenePreview {
             case REUNION -> com.jayptucker.heroesevolved.client.reborn.ReunionFilm.playing();
             case SUPPER -> com.jayptucker.heroesevolved.client.reborn.SupperFilm.playing();
             case NIGHT, SIX -> com.jayptucker.heroesevolved.client.reborn.NightFilm.playing();
+            case MORNING -> com.jayptucker.heroesevolved.client.reborn.MorningFilm.playing();
+            case COUNTED -> com.jayptucker.heroesevolved.client.reborn.CountedFilm.playing();
             case GIRDERS -> com.jayptucker.heroesevolved.client.reborn.GirdersFilm.playing();
             case LEAVING -> com.jayptucker.heroesevolved.client.reborn.LeavingFilm.playing();
             case TRACKER -> com.jayptucker.heroesevolved.client.reborn.BeamFilm.playing();

@@ -56,7 +56,7 @@ public final class Daylight extends Reserve {
         Sky sky = skies.get(p.getUUID());
         if (sky != null && now - sky.at < 10 && now >= sky.at) return sky;
         boolean beacon = beacon(p);
-        sky = new Sky(beacon || SunbornNodes.lit(p) ? 1 : read(p), beacon, now);
+        sky = new Sky(beacon || SunbornNodes.lit(p) ? 1 : Math.max(read(p), com.jayptucker.heroesevolved.reborn.Undercroft.light(p)), beacon, now);
         skies.put(p.getUUID(), sky);
         return sky;
     }
@@ -84,6 +84,9 @@ public final class Daylight extends Reserve {
         }
         return light;
     }
+
+    /** The sun itself, and no lamp, beacon or anything else that will do for it: how much of it is on {@code p}, 0 to 1 or so. */
+    public static double outdoors(ServerPlayer p) { return sky(p.serverLevel(), p); }
 
     /** In the light of an active beacon: it drinks like noon, day or night. */
     private static boolean beacon(ServerPlayer p) {

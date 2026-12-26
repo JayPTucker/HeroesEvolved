@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.dungeon.NeedlePayload;
 import com.jayptucker.heroesevolved.dungeon.SealedPayload;
 import com.jayptucker.heroesevolved.entity.client.EndbornModel;
+import com.jayptucker.heroesevolved.item.LighthouseLensItem;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
@@ -32,6 +33,7 @@ public final class DungeonClient {
             event.enqueueWork(() -> {
                 ItemProperties.register(Items.COMPASS, ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> compass(level, stack)));
                 ItemProperties.register(ModItems.SHIPS_COMPASS.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> NeedlePayload.points().orElse(null)));
+                ItemProperties.register(ModItems.LIGHTHOUSE_LENS.get(), ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "light"), (stack, level, entity, seed) -> LighthouseLensItem.light(stack));
                 ItemProperties.register(ModItems.LILYS_TRACKER.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> {
                     var to = stack.get(DataComponents.LODESTONE_TRACKER);
                     return to == null ? null : to.target().orElse(null);

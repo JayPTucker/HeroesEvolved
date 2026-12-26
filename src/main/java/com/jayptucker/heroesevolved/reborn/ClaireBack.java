@@ -340,7 +340,10 @@ public final class ClaireBack {
                     her.isPassenger() ? "Get on with what? I'm sitting on a bench." : "Mind the step! ...Oh my God. I work here.",
                     Reborn.at(p.server, Beat.NIGHT) ? topic("Did you see him?", "It was his face. It was just his normal face, all the way up there.", "He looked so sorry to bother us.")
                             : Reborn.at(p.server, Beat.TAKEN) ? topic("Are you okay?", "I was counting. That's what you do now, you count. And then the last light came on, and it was just road.",
-                            "I've been the one who's missing. Go and get them. And don't take forty-one years.") : null,
+                            "I've been the one who's missing. Go and get them. And don't take forty-one years.")
+                            : Reborn.at(p.server, Beat.COUNTED) ? topic("What did Dorrie say to you?", "She asked me where Lily was. And I always say something. I always, always say something. And I just stood there.",
+                                    "She figured it out from my face. She was really nice about it. That was worse.") : null,
+                    Reborn.at(p.server, Beat.COUNTED) ? topic("Can he draw?", "No! It's a potato! It's got arms!", "...He's done me one as well. I've got three fingers. I put it up over my bed.") : null,
                     sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
                             : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
                     topic("What's it like, seeing him?", "This morning he was hauling me out of a hole in the sky. Now he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),

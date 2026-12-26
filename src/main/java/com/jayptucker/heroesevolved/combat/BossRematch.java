@@ -31,7 +31,8 @@ public final class BossRematch {
         SYLAR("sylar", "Sylar in his Collection"),
         RENEGADE("renegade", "renegades"),
         NAVIGATOR("navigator", "the Navigator"),
-        DIRECTOR("director", "the Director");
+        DIRECTOR("director", "the Director"),
+        KEEPER("keeper", "the lighthouse's keeper");
 
         public final String id, title;
         Boss(String id, String title) { this.id = id; this.title = title; }

@@ -66,7 +66,14 @@ public final class BossBarPreview {
     private static final List<Integer> KNOTS_WARDING = List.of(SealView.WARDING, SealView.WARDING, SealView.NONE, SealView.WARDING),
             KNOTS_FEEDING = List.of(SealView.DORMANT, SealView.FEEDING, SealView.NONE, SealView.DORMANT), NO_KNOTS = List.of();
 
-    private static final List<Scene> SCENES = List.of(
+    private static final String KEEPER = "dungeon.heroesevolved.lighthouse.keeper.bar";
+    /** Every one of them, or those whose names match {@code -Pscenes}. */
+    private static final List<Scene> SCENES = java.util.stream.Stream.of(
+            // The lighthouse's keeper: one light goes round behind his name, and it goes down with him.
+            new Scene("keeper-full", List.of(bar(KEEPER, BossEvent.BossBarColor.YELLOW, .92F)), NO_KNOTS, true),
+            new Scene("keeper-half", List.of(bar(KEEPER, BossEvent.BossBarColor.YELLOW, .5F)), NO_KNOTS, true),
+            new Scene("keeper-low", List.of(bar(KEEPER, BossEvent.BossBarColor.YELLOW, .16F)), NO_KNOTS, true),
+            new Scene("keeper-day", List.of(bar(KEEPER, BossEvent.BossBarColor.YELLOW, .7F)), NO_KNOTS, false),
             // The Wither beside each, for comparison.
             new Scene("compare-wither-sylar", List.of(bar("entity.heroesevolved.rift_wither", BossEvent.BossBarColor.GREEN, .8F),
                     bar("story.heroesevolved.sylar.bar.1", BossEvent.BossBarColor.PURPLE, .9F, 9)), NO_KNOTS, false),
@@ -103,7 +110,8 @@ public final class BossBarPreview {
                     new Bar(Component.literal("Mara").withStyle(ChatFormatting.GOLD).append(Component.literal("  Champion Pyrokinesis").withStyle(ChatFormatting.GRAY)),
                             BossEvent.BossBarColor.RED, .7F, false)), NO_KNOTS, false),
             new Scene("vanilla-claire", List.of(bar("wither.heroesevolved.phase.2", BossEvent.BossBarColor.PURPLE, .6F),
-                    new Bar(Component.translatable("wither.heroesevolved.claire.bar").withStyle(ChatFormatting.GOLD), BossEvent.BossBarColor.YELLOW, .75F, false)), NO_KNOTS, false));
+                    new Bar(Component.translatable("wither.heroesevolved.claire.bar").withStyle(ChatFormatting.GOLD), BossEvent.BossBarColor.YELLOW, .75F, false)), NO_KNOTS, false))
+            .filter(s -> s.name().matches(System.getProperty("heroes.preview.scenes", ".*"))).toList();
 
     private static final int SCENE_TICKS = 30;
 

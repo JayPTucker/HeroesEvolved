@@ -37,7 +37,7 @@ The masts push the flare back a little. The two of them are worn out for two day
 | 4. Three quiet nights | Hammering from the dome. And no Endborn: they come every dry night, and now they won't go near the town. Something in it scares them. | New |
 | 5. Downstairs | The destroyed lab, blood on the floor, the empty dish where the shard was, and his plan for the flare on the wall. Peter reads it out: the two of you could put a shield round the whole Earth. | Decided. What else is down there: new |
 | 6. The night he comes to town | Guynorman comes up the street, knocking on doors, asking if Lily's in. It's the first time you see what he is. You can't beat him here, only keep people alive until the town clock strikes six. Then he stops, and goes home for supper. When it's quiet, somebody is missing: the Endborn used the noise to take Sunborn. | New |
-| 7. The lighthouse with no sea | You go and get Sunborn back, free nine people from pods, and come home with the lens. | New |
+| 7. The lighthouse with no sea | You go and get Sunborn back, free nine people from pods, and come home with the lens. | **Built** |
 | 8. Three masts | Turn them, as built. At the third, Guynorman comes for the light: a short fight that shows you his trick before it counts. | Masts: built. Him: new |
 | 9. The last night | Two halves at once, at Noonday. The shield goes up, and it can't hold. | The split, the shield and its failing: decided. The details: new |
 | 10. Supper | Guynorman is unconscious in Peter's barn, and Peter starts on a cure. Aurora and Sunborn can hardly stand. Then Peter, alone, with a page from the lab. | The cure and the two worn-out days: decided. The page: new |
@@ -199,7 +199,7 @@ It stands on dry land, miles from any water, with its lamp lit. The Endborn find
 | Chapter | Relic | Whose | How you get it | State |
 | --- | --- | --- | --- | --- |
 | One | Ship's Compass | Aurora | Aboard the freighter | Built |
-| Two | Lighthouse Lens | Sunborn | Top of the lighthouse | New |
+| Two | Lighthouse Lens | Sunborn | Top of the lighthouse | Built |
 | Two | Hiro's hilt | Worldwalking | They carry it, and Peter teaches the door early on. The 100 stamina comes after the last night | The door: decided. The stamina: new |
 | Three | Red Signal Lamp | Redshift | One of the nine people from the lighthouse knows where it is | New |
 
@@ -549,6 +549,28 @@ part (the lighthouse) is where.
 **New since the plan, for you to change:** the bell. The plan says the town clock strikes six. No clock in this street goes (Guynorman mended them all), so the players do it for him.
 Also what he says at a door where nobody is, what people say when they are woken, and what Peter and Claire say about it afterwards.
 
+## The lighthouse with no sea, as built
+
+What is in it, its keeper and its lens are in [the-lighthouse.md](the-lighthouse.md). This is the story's half.
+
+**When.** As soon as the street has its lamps back. Whoever has Sunborn is in a pod under a lighthouse, in the dark, with frost on the inside of the glass and no Daylight left. Everybody else has
+Peter's word for a second light that goes round in the night, slowly, and the wrong way. The last stair stays shut until whoever is under the floor is up. If they die, leave or log off, that pod
+is where they come back to.
+
+**In the pod.** "Are you real? Knock if you're real." You knock. Then the others knock back, one after another round the room, and that is how you learn how many there are. The door gives at the third blow.
+
+**How the keeper ends** is a film without a word. It is getting light. He goes to the glass by feel, and sits down in front of it, and the sun comes in over the floor as far as his feet, and then his
+face. Then there is a coat, and a hat put down with care, and the lens with the morning in it.
+
+**The nine come home** is the other film, and it is one shot. Somebody has taken Lily's drawings down off the board in the town hall. Claire holds them up one at a time and Peter has a red
+pencil, and each page goes aside for the face it was drawn from: Mr. Dell, who thinks it is Tuesday; Marguerite, who counts; Odell; Pru; Barney, who looks at the sun; Cass, who knocks on hers; Little Mae, who is
+further down; Hugh, who doesn't stop. Then Dorrie, who says "That's hers," and asks where she is, to thank her for the nose. Nobody answers. She looks at the two of them, and takes the page home.
+The tenth page is on lined paper, and Peter drew it: it is whoever was under the floor with them ("Is it a potato?" "That's ten."). The last one says DAD. There is nobody behind it. The pencil comes down
+to it and stops. "He wasn't one of the nine." "He's missing, though." It goes back up on the wall by itself.
+
+**New since the plan, for you to change:** the nine have names and Lily drew all of them; the board they were on is the town hall's; Peter is told over the radio that they are walking. What Peter and Claire say
+when they are asked about it afterwards. "Log of the Light" and "Below Stairs", the two things to read in there.
+
 ## Build order
 
 Each line is its own piece of work, and the user sees it before it goes in.
@@ -558,7 +580,7 @@ Each line is its own piece of work, and the user sees it before it goes in.
 3. Guynorman's door, the quiet nights and downstairs. **Built** (December 25, 2026): [above](#at-guynormans-as-built).
 4. Guynorman himself: his body, five blades and three parts. **Built** (December 25, 2026): [guynorman.md](guynorman.md).
 5. The night he comes to town. **Built** (December 26, 2026): [above](#the-night-he-comes-to-town-as-built).
-6. The lighthouse and its keeper. Large.
+6. The lighthouse and its keeper. **Built** (December 26, 2026): [above](#the-lighthouse-with-no-sea-as-built).
 7. The masts, with him at the third. Small.
 8. The flare moving with the story, the last night, the shield and the two worn-out days. Large.
 9. The barn, supper, the page and the title. Small.

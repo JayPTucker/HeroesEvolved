@@ -5,6 +5,7 @@
     "heroesevolved:rift_wither",
     "heroesevolved:navigator",
     "heroesevolved:freighter_coil",
+    "heroesevolved:lighthouse_mirror",
     "heroesevolved:endborn_seam",
     "heroesevolved:hunger_heart",
     "heroesevolved:claire_spool",
@@ -13,6 +14,7 @@
     "heroesevolved:director",
     "heroesevolved:noon_mirror",
     "heroesevolved:guynorman",
-    "heroesevolved:guynorman_piece"
+    "heroesevolved:guynorman_piece",
+    "heroesevolved:lighthouse_keeper"
   ]
 }

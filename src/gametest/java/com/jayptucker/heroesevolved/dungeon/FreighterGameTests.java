@@ -398,8 +398,8 @@ public final class FreighterGameTests {
     public static void whatClientsAreToldArrivesWhole(GameTestHelper h) {
         ServerLevel level = level(h);
         var home = java.util.Optional.of(net.minecraft.core.GlobalPos.of(level.dimension(), new BlockPos(-512, 63, 30_000_000)));
-        SealedPayload sealed = new SealedPayload(List.of(new Sealed.Area(Freighter.NAME, level.dimension(), Dungeons.ALL.getFirst().blueprint(), ORIGIN)), home);
-        for (SealedPayload sent : List.of(sealed, new SealedPayload(List.of(), java.util.Optional.empty()))) {
+        SealedPayload sealed = new SealedPayload(List.of(new Sealed.Area(Freighter.NAME, level.dimension(), Dungeons.ALL.getFirst().blueprint(), ORIGIN)), home, home);
+        for (SealedPayload sent : List.of(sealed, new SealedPayload(List.of(), java.util.Optional.empty(), java.util.Optional.empty()))) {
             var wire = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
             SealedPayload.STREAM_CODEC.encode(wire, sent);
             SealedPayload got = SealedPayload.STREAM_CODEC.decode(wire);

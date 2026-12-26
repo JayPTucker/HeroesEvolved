@@ -25,7 +25,8 @@ final class LampArt {
 
     static boolean live() { return FirstTownClient.town() != null && lit() > 0; }
 
-    private static float lit() {
+    /** How bright a lamp that is seen from far off burns now, 0 by day. */
+    static float lit() {
         var level = Minecraft.getInstance().level;
         return level == null ? 0 : LabGeometry.lit(level.getDayTime());
     }
@@ -40,16 +41,21 @@ final class LampArt {
         if (!c.soft()) return;
         streets(c, town, lit);
         if (town.dark()) return;   // he is out, and so is his lamp (reborn/Aftermath)
-        Vec3 lamp = Vec3.atCenterOf(town.lamp()), eye = c.camera();
+        // (The volume's title has it come round to the lens in time to be seen.)
+        Double film = com.jayptucker.heroesevolved.client.newworld.VolumeTitle.lamp(c.partial());
+        round(c, Vec3.atCenterOf(town.lamp()), film != null ? film : LabGeometry.angle(mc.level.getGameTime(), c.partial()), .2, BEAM, lit, 41);
+    }
+
+    /** The beam of a lamp at {@code lamp} going round in the night, now looking {@code turn} radians round and {@code up} above level, for any eye however far off. */
+    static void round(Canvas c, Vec3 lamp, double turn, double up, float[] tint, float lit, int seed) {
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 eye = c.camera();
         double far = lamp.distanceTo(eye);
         // Past what the game draws, all of it is drawn nearer and as much smaller, so that it looks the same.
         double most = mc.gameRenderer.getRenderDistance() * 2.4, near = Math.min(1, most / (far + LabGeometry.BEAM));
         Vec3 at = eye.add(lamp.subtract(eye).scale(near));
         float s = (float) near, faint = lit * (float) Mth.clamp(1.15 - far / SEEN, 0, 1);
-        // (The volume's title has it come round to the lens in time to be seen.)
-        Double film = com.jayptucker.heroesevolved.client.newworld.VolumeTitle.lamp(c.partial());
-        double turn = film != null ? film : LabGeometry.angle(mc.level.getGameTime(), c.partial());
-        Vec3 way = new Vec3(Math.cos(turn), .2, Math.sin(turn)).normalize(), to = eye.subtract(lamp).normalize();
+        Vec3 way = new Vec3(Math.cos(turn), up, Math.sin(turn)).normalize(), to = eye.subtract(lamp).normalize();
         // Thicker the farther off it is seen from, or it would be a hair.
         float wide = (float) (1 + far / 420);
         // In short lengths: it widens so much along each that a dozen showed their seams, slantwise, as it came round to the eye.
@@ -62,10 +68,10 @@ final class LampArt {
             w[i] = s * wide * (.55F + 7.5F * k);
             a[i] = faint * .62F * (1 - k) * (1 - k * .4F);
         }
-        Radiance.column(c, line, w, a, BEAM, .25F, 41);
+        Radiance.column(c, line, w, a, tint, .25F, seed);
         // The lamp itself, brighter for the moment the beam comes round to you.
         float square = (float) Math.pow(Math.max(0, way.dot(to)), 60), flash = VisualComfort.reduceFlashing() ? .15F : 1;
-        Radiance.glow(c, at, s * wide * (1.5F + 2.2F * square * flash), BEAM, faint * (.55F + .4F * square * flash), .5F, .12F, 42);
+        Radiance.glow(c, at, s * wide * (1.5F + 2.2F * square * flash), tint, faint * (.55F + .4F * square * flash), .5F, .12F, seed + 1);
     }
 
     /** The town's street lamps past what the game draws of it: each fades in as the lantern itself is lost to sight. */
