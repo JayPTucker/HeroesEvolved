@@ -15,7 +15,7 @@ Cells code reads (markers):
   @pod:N           the lower half of pod N (0 to 8 theirs, 9 Sunborn's)
   @burn:N          the plates Sunborn burns through, in the roof of cellar floor N
   @mirror:N        the foot of the mirror on floor N of the house; @lampmirror:N the three in the lamp room
-  @lid             the way down out of the lamp room, shut while he fights
+  @rung:N          the last of the ladder under each: the code puts one more over it once the plate is gone
   @spawn:hall, @spawn:bunks, @spawn:watch, @spawn:store, @spawn:works, @spawn:keeper
   @chest:<table>   chests filled each time it is built
 """
@@ -473,6 +473,9 @@ for n, (floor, deg, r) in enumerate(BURN):
                 if abs(dx) < 2 and abs(dz) < 2 and get(x0 + dx, floor + 8 + min(up, 3), z0 + dz) not in (".", "_"):
                     put(x0 + dx, floor + 8 + min(up, 3), z0 + dz, ".")
             put(x0 + dx, floor + 8, z0 + dz, f"waxed_exposed_cut_copper @burn:{n}" if abs(dx) < 2 and abs(dz) < 2 else "polished_andesite" if floor == 16 else "polished_deepslate")
+    for up in range(1, 8):                                  # an old ladder to a hatch somebody shut for good
+        put(x0, floor + up, z0 - 2, "polished_basalt[axis=y]")
+        put(x0, floor + up, z0 - 1, "ladder[facing=south]" + (f" @rung:{n}" if up == 7 else ""))
 
 # --- the marks the fights read
 for n, (floor, deg) in enumerate(((24, 90), (38, 180), (52, 300))):

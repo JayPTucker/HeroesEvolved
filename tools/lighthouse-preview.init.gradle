@@ -1,0 +1,30 @@
+// The client photographs the lighthouse with no sea with dungeon/LighthousePreview: where it stands, every floor of the house, its mirrors
+// turning, Sunborn's half in the cellar ("cellar" by itself: it wants the first town and its story, which take a while to choose), and the
+// keeper; into build/lighthouse-preview/screenshots/. "-Pscenes=(outside|rooms)" picks scenes; -Pgame=<name> runs beside another.
+def scenes = startParameter.projectProperties.getOrDefault('scenes', '.*')
+def game = startParameter.projectProperties.getOrDefault('game', 'lighthouse-preview')
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('lighthousePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/${game}")
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.lighthouse', 'true')
+                        systemProperty('heroes.preview.scenes', scenes)
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('lighthousePreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

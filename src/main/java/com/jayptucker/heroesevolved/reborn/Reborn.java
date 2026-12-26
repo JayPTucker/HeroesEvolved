@@ -342,6 +342,7 @@ public final class Reborn {
         if (plan == null || spot == Beat.Spot.NONE) return null;
         if (spot == Beat.Spot.LILY) return Tour.to();
         if (spot == Beat.Spot.CRASH) return CrashSite.crater(world);
+        if (spot == Beat.Spot.LIGHT) return Undercroft.door(world);
         if (placed != plan) {
             PLACES.clear();
             placed = plan;

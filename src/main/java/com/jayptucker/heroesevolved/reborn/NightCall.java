@@ -148,6 +148,7 @@ public final class NightCall {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        Undercroft.clock(server);
         if (scene != null && !scene.show) {
             if (server.getTickCount() % 20 == 0) hold(server);
             if (step(scene)) played(server);
@@ -443,6 +444,7 @@ public final class NightCall {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (there.contains(p.getUUID())) Reborn.credit(p, Deed.SIX);
         for (ServerPlayer p : all) if (!p.hasDisconnected()) { Reborn.credit(p, Deed.SIX); tells(p, saved, hurt, missing); }
         Reborn.go(server, Beat.TAKEN);
+        if (missing != null && !missing.hasDisconnected()) Undercroft.takes(missing);
     }
     private static void tells(ServerPlayer p, int saved, int hurt, @Nullable ServerPlayer missing) {
         p.sendSystemMessage(Component.translatable("reborn.heroesevolved.night.over", saved, hurt).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

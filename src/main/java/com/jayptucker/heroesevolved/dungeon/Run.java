@@ -102,6 +102,7 @@ public final class Run {
 
     void tick() {
         tickGates();
+        plan.tick(this);
         if (cleared()) return;
         int room = site.open;
         List<ServerPlayer> here = fighters(room);

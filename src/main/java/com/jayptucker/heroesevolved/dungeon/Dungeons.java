@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
+import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import net.minecraft.ChatFormatting;
@@ -50,7 +51,7 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Dungeons {
-    public static final List<Dungeon> ALL = List.of(new Freighter());
+    public static final List<Dungeon> ALL = List.of(new Freighter(), new Lighthouse());
 
     /** How far from the first person in the world a dungeon goes, and how many places are looked at (one a tick). */
     static final int NEAREST = 450, FURTHEST = 850, TRIES = 40;
@@ -60,6 +61,8 @@ public final class Dungeons {
     private static final double MAKE_WITHIN = 220;
     /** How much ground there is at least between a dungeon and what a town or one of the Bureau's places takes up, its banks of earth included: the story's walls of force reach 24. */
     static final int BESIDE = 16;
+    /** And between one dungeon and the next. */
+    static final int APART = 160;
     /** How long rooms already won stay won with nobody in it, and how long a cleared one sleeps. */
     static final long FORGETS = 24_000, WAKES_AGAIN = 72_000;
     /** How far round a dungeon someone's last good spot is remembered. */
@@ -79,7 +82,7 @@ public final class Dungeons {
     /** Where each person near a dungeon last rightly stood, and the ticks they have been somewhere they shouldn't. */
     private static final Map<UUID, Vec3> GOOD = new HashMap<>();
     private static final Map<UUID, Integer> WRONG = new HashMap<>();
-    private static final Set<UUID> WELCOMED = new HashSet<>();
+    private static final Set<String> WELCOMED = new HashSet<>();
     /** Who has been told what they are looking at, by the place off a room they found it in ({@link Dungeon.Side}). */
     private static final Set<String> FOUND = new HashSet<>();
 
@@ -212,6 +215,14 @@ public final class Dungeons {
         DungeonData.Site site = DungeonData.get(server).sites.get(Freighter.NAME);
         return site == null ? null : GlobalPos.of(byName(Freighter.NAME).dimension(), site.origin.offset(FreighterGeometry.LENGTH / 2, 0, FreighterGeometry.WIDTH / 2));
     }
+    /** Where the one called {@code name} has its door, or will; null before it has a place. */
+    public static @org.jetbrains.annotations.Nullable BlockPos door(ServerLevel level, String name) {
+        Dungeon plan = byName(name);
+        DungeonData.Site site = DungeonData.get(level.getServer()).sites.get(name);
+        if (site == null || !plan.dimension().equals(level.dimension())) return null;
+        Blueprint blue = Blueprint.load(plan.blueprint());
+        return site.origin.offset(-blue.anchorX, -blue.anchorY, -blue.anchorZ).offset(BlockPos.containing(plan.doorstep()));
+    }
     /** What drags at every compass in the new world: the freighter's, until it is out of her. */
     public static java.util.Optional<GlobalPos> pull(MinecraftServer server) {
         return com.jayptucker.heroesevolved.item.Relics.available(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS) ? java.util.Optional.ofNullable(freighter(server)) : java.util.Optional.empty();
@@ -268,15 +279,27 @@ public final class Dungeons {
         if (level == null || level.players().isEmpty()) return;
         DungeonData data = DungeonData.get(server);
         DungeonData.Site site = data.sites.get(plan.name());
-        if (site == null) { search(level, plan, data, level.players().getFirst().position()); return; }
-        if (server.getTickCount() % 20 != 0) return;
+        if (site == null) { search(level, plan, data, plan.about(level)); return; }
+        if (server.getTickCount() % 20 != 0 || !plan.stands(level)) return;
         AABB ground = ground(plan, site.origin);
         Vec3 middle = ground.getCenter();
         double near = Double.MAX_VALUE;
         for (ServerPlayer p : level.players()) near = Math.min(near, Math.hypot(p.getX() - middle.x, p.getZ() - middle.z));
         // (Built on land that wasn't made yet, she stopped the server until it was.)
-        if (near <= MAKE_WITHIN && LandFirst.made(level, BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition())) && near <= BUILD_WITHIN)
+        boolean wanted = plan.wanted(level);
+        if ((near <= MAKE_WITHIN || wanted) && LandFirst.made(level, BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition())) && (near <= BUILD_WITHIN || wanted)) {
+            // Somebody has built there since the place was chosen: it goes somewhere else.
+            if (somebodys(level, box(plan, site.origin))) { remove(server, plan.name()); return; }
             build(level, plan, site.origin);
+        }
+    }
+
+    /** Whether players have put down more than a torch or two in {@code box}. */
+    private static boolean somebodys(ServerLevel level, BoundingBox box) {
+        int[] n = {0};
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++)
+            PlayerBuilt.each(level.getChunk(cx, cz), cell -> { BlockPos at = BlockPos.of(cell); if (box.isInside(at) && !level.getBlockState(at).isAir()) n[0]++; });
+        return n[0] > 3;
     }
 
     /** What {@code plan} takes up, with its anchor at {@code origin}. */
@@ -347,6 +370,11 @@ public final class Dungeons {
     static boolean clear(ServerLevel level, Dungeon plan, BlockPos origin, List<BoundingBox> standing) {
         BoundingBox box = box(plan, origin), wide = box.inflatedBy(BESIDE);
         for (BoundingBox b : standing) if (b.intersects(wide.minX(), wide.minZ(), wide.maxX(), wide.maxZ())) return false;
+        // Nor two of them within sight of each other: another has its place long before it is built.
+        for (DungeonData.Site other : DungeonData.get(level.getServer()).sites.values()) {
+            Dungeon there = other.name.equals(plan.name()) ? null : byName(other.name);
+            if (there != null && box(there, other.origin).inflatedBy(APART).intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ())) return false;
+        }
         return !BuildFalls.near(level, box, BESIDE);
     }
     /** {@link #ground} in whole blocks. */
@@ -385,9 +413,9 @@ public final class Dungeons {
         if (right) {
             GOOD.put(p.getUUID(), p.position());
             WRONG.remove(p.getUUID());
-            if (room == 0 && WELCOMED.add(p.getUUID())) p.sendSystemMessage(run.plan.welcome().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             BlockPos cell = p.blockPosition().subtract(run.corner);
             Dungeon.Side side = room < 0 ? null : run.plan.side(cell.getX(), cell.getY(), cell.getZ());
+            if (room == 0 && side == null && WELCOMED.add(p.getUUID() + run.plan.name())) p.sendSystemMessage(run.plan.welcome().copy().withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             if (side != null && FOUND.add(p.getUUID() + side.id())) p.sendSystemMessage(Component.translatable("dungeon.heroesevolved." + side.id() + ".found").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return true;
         }

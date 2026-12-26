@@ -1024,6 +1024,9 @@ public enum Piece {
     // a coil's thread to her (seed 1: snapping), her second half, her end; a coil struck (scale; seed 1 burst).
     NAV_BEARING(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.BEARING_STRIKES + 16), NAV_DEADFALL(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.DEADFALL_LANDS + 24),
     NAV_NORTH(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.NORTH_STRIKES + 26), NAV_THREAD(14), NAV_PHASE(40), NAV_DEATH(100), COIL_HIT(16),
+    // The lighthouse's watch room (dungeon/Lighthouse, drawn by LighthouseArt): a round of light going over the boards (origin to target,
+    // scale its radius, seed the ticks it takes), and what comes down where it has found somebody (target the glass it comes through, seed its windup).
+    LAMP_SPOT(420), LAMP_HAND(com.jayptucker.heroesevolved.dungeon.LighthouseGeometry.SPOT_STRIKES + 24),
     // The Director at Noonday and the push after him (turning/NoonFight, NoonMoves; drawn by NoonArt with NoonGeometry's
     // numbers). Marks carry their windup in the seed's low 12 bits, and bit 12 if they are his (gone if he is broken off).
     // RING_MARK: the Bureau's sign closing on the ground (scale its radius; bound to whoever carries it, for the last of

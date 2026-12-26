@@ -56,7 +56,7 @@ public final class Daylight extends Reserve {
         Sky sky = skies.get(p.getUUID());
         if (sky != null && now - sky.at < 10 && now >= sky.at) return sky;
         boolean beacon = beacon(p);
-        sky = new Sky(beacon || SunbornNodes.lit(p) ? 1 : read(p), beacon, now);
+        sky = new Sky(beacon || SunbornNodes.lit(p) ? 1 : Math.max(read(p), com.jayptucker.heroesevolved.reborn.Undercroft.light(p)), beacon, now);
         skies.put(p.getUUID(), sky);
         return sky;
     }

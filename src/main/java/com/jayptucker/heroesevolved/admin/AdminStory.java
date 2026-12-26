@@ -211,7 +211,8 @@ public final class AdminStory {
             case QUIET -> 15;
             case DOWN -> 16;
             case PLAN, NIGHT -> 17;
-            case TAKEN -> 18;
+            case TAKEN, MORNING -> 18;
+            case COUNTED -> 19;
         };
     }
 
