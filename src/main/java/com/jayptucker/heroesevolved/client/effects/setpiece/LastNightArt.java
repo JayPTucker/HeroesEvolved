@@ -3,10 +3,12 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.client.FlareWatchClient;
 import com.jayptucker.heroesevolved.client.ShieldClient;
 import com.jayptucker.heroesevolved.client.TurningClient;
+import com.jayptucker.heroesevolved.client.BodyTrace;
 import com.jayptucker.heroesevolved.client.reborn.LastNightFilm;
 import com.jayptucker.heroesevolved.guynorman.GuyAct;
 import com.jayptucker.heroesevolved.guynorman.GuyEntity;
 import com.jayptucker.heroesevolved.guynorman.GuyRig;
+import com.jayptucker.heroesevolved.network.LastNightPayload;
 import com.jayptucker.heroesevolved.network.ShieldPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
@@ -67,6 +69,10 @@ public final class LastNightArt {
         /** The floor of light, 0 to 1; the two rings; Lily's light in the mirror; and how much of that is drawn out of it to {@code hand}. */
         public float floor, rings = 1, light = 1, pulled;
         public @Nullable Vec3 hand;
+        /** How far it has gone back: to standing round the edge of the night, and no higher. */
+        public float edge;
+        /** How far up out of their hands the light of the two of them has come, 0 to 1, and how strong it is ({@link #beams}). */
+        public float up, strength;
         /** The mast at this place among them gives its light to {@code held}, and how much; or none does. */
         public int ribbon = -1;
         public float has;
@@ -149,6 +155,7 @@ public final class LastNightArt {
         if (s.out > 1) dome(c, s, s.out, 1, 1, 1);
         if (s.going > .01F && s.was > 1) dome(c, s, s.was, 1, 1, .55F * s.going);
         if (s.hangs > .01F) hangs(c, s);
+        if (s.up > 0 && s.strength > .01F) beams(c, s);
         Vec3 mirror = NoonGeometry.tower(s.site);
         if (mirror.distanceTo(c.camera()) > 420) return;
         mirror(c, s, mirror);
@@ -212,8 +219,16 @@ public final class LastNightArt {
                 // Where it is lifted off the land it breaks.
                 heat += .5F * (1 - Math.abs(on * 2 - 1));
             }
+            float thick = Mth.lerp(on, .94F, .62F);
+            if (s.edge > 0) {
+                // Gone back, it is what the edge of the land stands in front of: tongues of it a third of the way up, that never quite come down.
+                float sx = Mth.cos(az), sz = Mth.sin(az), high = .3F + .5F * fbm(sx * 3.1F + 5, sz * 3.1F, time * .0035F, 3), m = fbm(sx * 8 + 3, sz * 8 - 5, el * 5 - time * .009F, 3), run = 1 - Math.min(1, Math.abs(m - .5F) * 6);
+                float left = 1 - Mth.clamp(Math.max(0, el) / high, 0, 1);
+                heat = Mth.lerp(s.edge, heat, .12F + .52F * left * left + .34F * run * run * left);
+                thick = Mth.lerp(s.edge, thick, .96F * smooth(0, .62F, left));
+            }
             HEAT[i][j] = heat;
-            THICK[i][j] = Mth.lerp(on, .94F, .62F) * smooth(-.03F, .045F, el);
+            THICK[i][j] = thick * smooth(-.03F, .045F, el);
         }
         for (int i = 0; i <= ROWS; i++) { HEAT[i][COLS] = HEAT[i][0]; THICK[i][COLS] = THICK[i][0]; }
         float strong = s.fire * (c.soft() ? 1 : .55F);
@@ -355,6 +370,72 @@ public final class LastNightArt {
             }
             c.ribbon(p, w, hers ? c.soft() ? TEAL : GREEN : c.soft() ? SUN : GOLD, a);
         }
+    }
+
+    // ------------------------------------------------------------------
+    // The light of the two of them
+    // ------------------------------------------------------------------
+
+    /**
+     * Straight up out of their hands and through the fire, hers green and theirs gold, each a little toward the other's: where they meet is too high to be seen from
+     * here ({@link LastNightSpace}). Both palms give their own, and those are one over their head.
+     */
+    private static void beams(Canvas c, Sky s) {
+        float time = c.time(), k = s.strength * (.94F + .06F * Mth.sin(time * .9F));
+        double far = far(), rise = 420 * Math.pow(s.up, 1.6);
+        Vec3 hers = hands(c, s, true, 0).lerp(hands(c, s, true, 1), .5), theirs = hands(c, s, false, 0).lerp(hands(c, s, false, 1), .5), mid = hers.lerp(theirs, .5);
+        for (int who = 0; who < 2; who++) {
+            boolean green = who == 0;
+            float[] tint = green ? GREEN : SUN, pale = green ? PALE : CREAM;
+            Vec3 left = hands(c, s, green, 0), right = hands(c, s, green, 1), join = left.lerp(right, .5).add(0, 1.5, 0), way = mid.add(0, 900, 0).subtract(join).normalize();
+            int n = 30;
+            for (Vec3 palm : new Vec3[] {left, right}) {
+                Vec3[] p = new Vec3[9];
+                float[] w = new float[9], a = new float[9];
+                for (int i = 0; i < 9; i++) {
+                    float u = i / 8F;
+                    p[i] = palm.lerp(palm.add(0, 1.1, 0), u).lerp(join.add(way.scale(1.4)), u * u);
+                    w[i] = .1F + .06F * u; a[i] = k;
+                }
+                Radiance.plasma(c, p, w, a, tint, .3F, .8F, who * 3 + (palm == left ? 0 : 1.3F));
+                Radiance.glow(c, palm, .34F, pale, k, .7F, .4F, who);
+            }
+            Vec3[] p = new Vec3[n + 1], wound = new Vec3[n + 1];
+            float[] haze = new float[n + 1], body = new float[n + 1], heart = new float[n + 1], thread = new float[n + 1], a = new float[n + 1];
+            Vec3 side = way.cross(new Vec3(1, 0, 0)).normalize(), over = way.cross(side);
+            for (int i = 0; i <= n; i++) {
+                float u = i / (float) n;
+                double up = rise * u * u;
+                Vec3 at = join.add(way.scale(up));
+                // (However high it is, it can be seen.)
+                float wide = (float) Math.max(1, at.distanceTo(c.camera()) * .055);
+                p[i] = near(c, at, far);
+                wound[i] = near(c, at.add(side.scale(Math.cos(up * .5 - time * .35) * .3 * wide)).add(over.scale(Math.sin(up * .5 - time * .35) * .3 * wide)), far);
+                haze[i] = .8F * wide; body[i] = .26F * wide; heart[i] = .1F * wide; thread[i] = .1F * wide;
+                a[i] = k * Math.min(1, u * 6 + .35F) * (s.up < 1 ? Math.min(1, (n - i) / 2F) : 1);
+            }
+            Radiance.column(c, p, haze, scaled(a, .5F), tint, 1, who * 1.7F);
+            Radiance.plasma(c, p, body, a, tint, .3F, .75F, 2 + who * 2.3F);
+            Radiance.plasma(c, wound, thread, scaled(a, .8F), pale, .3F, .6F, 5 + who * 1.1F);
+            Radiance.column(c, p, heart, a, pale, .5F, who * 2.9F);
+            if (s.up < 1) Radiance.glow(c, p[n], (float) p[n].distanceTo(c.camera()) * .09F, pale, k, .6F, .4F, who);
+            // The fire over them has a hole in it.
+            float open = s.strength * smooth(.55F, 1, s.up);
+            if (open <= .01F || s.fire < .1F) continue;
+            Vec3 hole = c.camera().add(join.add(way.scale(420)).subtract(c.camera()).normalize().scale(far)), aim = hole.subtract(c.camera()).normalize();
+            float r = (float) far * .1F * open;
+            Radiance.halo(c, hole, aim, r, r * .7F, tint, .9F * open, 0, .5F, who * 2.1F);
+            Radiance.glow(c, hole, r * 1.3F, pale, .75F * open, .3F, .5F, 7 + who);
+        }
+    }
+    private static float[] scaled(float[] a, float by) { float[] out = new float[a.length]; for (int i = 0; i < a.length; i++) out[i] = a[i] * by; return out; }
+    /** One of the hands of either of the two, as it is drawn; or where it would be. */
+    private static Vec3 hands(Canvas c, Sky s, boolean aurora, int side) {
+        var body = LastNightFilm.player(aurora ? LastNightPayload.AURORA : LastNightPayload.SUNBORN);
+        BodyTrace.Limbs l = body == null ? null : BodyTrace.of(body);
+        if (l != null) return l.hand[side];
+        Vec3 feet = body == null ? LastNightGeometry.at(s.site, aurora ? LastNightGeometry.HERS : LastNightGeometry.THEIRS) : body.getPosition(c.partial());
+        return feet.add(0, 2, 0).add(s.north().scale(side == 0 ? .3 : -.3));
     }
 
     // ------------------------------------------------------------------

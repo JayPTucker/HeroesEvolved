@@ -192,8 +192,8 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
 
     @Override public void render(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         Role role = actor.role();
-        // Claire's and Lily's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
-        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.CLAIRE_FALLEN || role == Role.CLAIRE_MENDED || role == Role.LILY || role == Role.LILY_BARE
+        // Claire's, Lily's and Theresa's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
+        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.CLAIRE_FALLEN || role == Role.CLAIRE_MENDED || role == Role.LILY || role == Role.LILY_BARE || role == Role.THERESA
                 || role == Role.TRAVELER && skin(actor).model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
         model.rightArm.visible = model.rightSleeve.visible = !actor.armHeld;
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.

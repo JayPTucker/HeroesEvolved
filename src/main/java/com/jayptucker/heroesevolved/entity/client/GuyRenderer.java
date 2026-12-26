@@ -66,7 +66,7 @@ public final class GuyRenderer extends EntityRenderer<GuyEntity> {
         Vec3 at = him.getPosition(partial);
         poses.pushPose();
         poses.mulPose(Axis.YP.rotationDegrees(-him.facing(partial)));
-        mesh.draw(poses, buffers, pose(him, partial, at), him.gone(), light, OverlayTexture.pack(0, him.hurtTime > 0));
+        mesh.draw(poses, buffers, pose(him, partial, at), him.gone(), him.asleep(partial), light, OverlayTexture.pack(0, him.hurtTime > 0));
         poses.popPose();
         if (him.played == null && him.act() == GuyAct.SLEEPS) BedsideArt.draw(him, at, partial, poses, buffers, light);
         // His own fist where he struck, and his blades in the ground.

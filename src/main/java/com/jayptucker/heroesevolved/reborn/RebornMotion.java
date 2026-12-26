@@ -96,15 +96,16 @@ public final class RebornMotion {
 
     // ---- the last night
 
-    /** By {@link ArmPose#RB_GIVES}' own clock, which starts as the film comes to the two of them: the flare is on it, it tears, what comes down leans, the masts push, the mirror goes, it is dark, and they go down. */
-    public static final float ON_IT = LastNightGeometry.Holds.BREAKS - LastNightGeometry.Holds.TWO, TEARS = LastNightGeometry.Holds.TEARS - LastNightGeometry.Holds.TWO, PUSHED = LastNightGeometry.Holds.PUSH - LastNightGeometry.Holds.TWO,
+    /** By {@link ArmPose#RB_GIVES}' own clock, which starts as the film comes to the two of them: it leaves their hands, the flare is on it, it tears, what comes down leans, the masts push, the mirror goes, it is dark, and they go down. */
+    public static final float SENDS = LastNightGeometry.Holds.RISES - LastNightGeometry.Holds.TWO, ON_IT = LastNightGeometry.Holds.BREAKS - LastNightGeometry.Holds.TWO, TEARS = LastNightGeometry.Holds.TEARS - LastNightGeometry.Holds.TWO, PUSHED = LastNightGeometry.Holds.PUSH - LastNightGeometry.Holds.TWO,
             BURST = LastNightGeometry.Holds.BURSTS - LastNightGeometry.Holds.TWO, DOWN = LastNightGeometry.Holds.KNEES - LastNightGeometry.Holds.TWO;
     /** By {@link ArmPose#RB_TAKE}'s, which starts as they step up to him: the hand is in, and it is out; and it is looked at. */
     public static final float HAND_IN = LastNightGeometry.Holds.IN - LastNightGeometry.Holds.STEPS, IT_IS_OUT = LastNightGeometry.Holds.OUT - LastNightGeometry.Holds.STEPS, IN_THEIR_HAND = IT_IS_OUT + 16;
 
     /** Both feet planted under it; it comes down on them; it goes, and they are what is left between it and everybody; and there is nothing left in them. */
     private static final BodyPose HOLDING = BodyPose.torso(-4, 0, 0).hips(0, -.6).stand(1.8, -1.2, 1.8, 1.6).head(-6, 0);
-    private static final Beats GIVES = Beats.from(BodyPose.torso(3, 0, 0)).to(14, HOLDING, Ease.SMOOTH).hold(ON_IT - 1)
+    private static final Beats GIVES = Beats.from(BodyPose.torso(3, 0, 0)).to(14, HOLDING, Ease.SMOOTH).hold(SENDS - 15)
+                    .to(SENDS - 5, BodyPose.torso(14, 0, 0).hips(0, -1.8).stand(2.2, -2.6, 2.2, 2.6).head(6, 0), Ease.SMOOTH).to(SENDS + 1, BodyPose.torso(-12, 0, 0).hips(0, .6).stand(2, -1.6, 2, 2).head(-24, 0), Ease.SNAP).hold(ON_IT - 40).to(ON_IT - 12, HOLDING, Ease.SMOOTH).hold(ON_IT - 1)
                     .to(ON_IT + 3, BodyPose.torso(17, 0, 0).hips(0, -1).stand(2.4, -3.8, 2.4, 3.6).head(10, 0), Ease.SNAP).to(ON_IT + 22, BodyPose.torso(6, 0, 0).hips(0, -.4).stand(2.4, -3.2, 2.4, 3.2).head(-8, 0), Ease.SMOOTH).hold(TEARS - 1)
                     .to(TEARS + 4, BodyPose.torso(-13, 0, 5).hips(.4, -1.8).stand(2.5, -4.6, 2.4, 3.4).head(-14, 0), Ease.SNAP).to(TEARS + 30, BodyPose.torso(13, 0, -4).hips(0, -.6).stand(2.8, -5.4, 2.8, 4.6).head(-10, 0), Ease.SMOOTH).hold(PUSHED)
                     .to(PUSHED + 26, BodyPose.torso(-10, 0, 0).hips(0, 1).stand(2.2, -4, 2.2, 3).head(-20, 0), Ease.SMOOTH).hold(BURST)

@@ -384,7 +384,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Every place, number, beat and line of it | `reborn/LastNightGeometry`, which the server, the lens and the drawing all read |
 | His half of the fight | `guynorman/GuyNight`: the head of a `GuyFight`, as `GuyKite` is; it asks `GuyNight.Shield` for everything of the other half |
 | The lens and the people in the films | `client/reborn/LastNightFilm` |
-| The dome, the ribbons, the floor of light, the tear, the flare as a ceiling | `setpiece/LastNightArt`; the Earth from out there `LastNightSpace`; the plate, the candle and the shard `LastNightProps` |
+| The dome, the ribbons, the floor of light, the tear, the flare as a ceiling and as the edge of a night, the two beams | `setpiece/LastNightArt`; the Earth from out there `LastNightSpace` (the beams meet, the one light goes round, the shield opens; and once more as the flare stands off); the plate, the candle and the shard `LastNightProps` |
 | What every game knows of the shield | `ShieldPayload`, `client/ShieldClient` |
 | The films' music, written to those beats (a changed one means playing it again) | `reborn/LastNightScore`; [audio.md](audio.md), "A piece for one scene" |
 | Tests | `reborn/LastNightGameTests`, `guynorman/GuyNightGameTests` |
@@ -425,7 +425,13 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 - **What a film needs in a place and an admin's showing hasn't got there is lent to that one screen** (`MendFilm.lends` and `back`): the hay, the chair, and light blocks. Nothing is put in the world for it.
 - **Dropped items lie on the floor of a film.** Three "guns" at supper were item entities; `hides` takes `ItemEntity` too.
 - **Wait for a drawing to stand before anything is laid in it.** The barn goes up when somebody first comes near. Hay that was put there a second before was built over (`FirstTown.barnUp`).
-- **A hand the film draws itself** takes the entity's own away with `StoryActorEntity.armHeld`, on that screen.
+- **A hand the film draws itself** takes the entity's own away with `StoryActorEntity.armHeld`, on that screen. It is always the game's own arm in that person's skin (`Held.arms`, `Pen.arm`; `MendProps.arm` for one that lies in the world): never fingers, never
+  stretched (the user, December 26, 2026). At its real size beside a thing 0.3 across it is `MendFilm.LIFE`; any smaller and its shoulder end floats in the picture.
+  It is 0.7 of a block long, so whoever reaches leans in: the lens comes to within 1.1 blocks of what is held (`barnSees`, the jar and the
+  blankets), or the arm ends in mid-air. Work out where its other end falls in the picture before photographing: it has to be under the edge.
+- **A stage in space has the good light too** (`SpaceStage.stage` flushes `Radiance` between its soft and glowing passes), but its looks are made for things a few blocks across: build the stage that small (`LastNightSpace`: the Earth is 8 blocks) and set
+  `c.daylight = 0`. A lens there can be turned about the way it looks (`roll`), so "up" can be away from the ground in one shot and north in the next.
+- **What is brighter than everything has nothing brighter behind it.** The shield was a white ball with the flare going past before and behind it: the streams are thinned where they cross it on the screen (`LastNightSpace.flare`), and it is green and gold again.
 
 ## Rules for its words
 

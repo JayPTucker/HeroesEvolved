@@ -110,6 +110,8 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     public GuyAct act() { return played != null ? played.act : GuyAct.values()[entityData.get(ACT) & 63]; }
     /** How many times he has begun something: another number is another blow. */
     public int count() { return played != null ? played.act.ordinal() : entityData.get(ACT) >> 6 & 1023; }
+    /** In Peter's barn, and with his arm round the light until they come for him ({@code GuyMotion.hugs}): his eyes are shut. */
+    public boolean asleep(float partial) { return act() == GuyAct.SLEEPS || act() == GuyAct.HUGS && drawn(partial) < com.jayptucker.heroesevolved.reborn.LastNightGeometry.Pulls.STIRS + 6; }
     public int windup() { return entityData.get(ACT) >> 16; }
     public int part() { return entityData.get(PART); }
     public int gone() { return entityData.get(GONE); }

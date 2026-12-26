@@ -107,6 +107,63 @@ public final class NightsFilm {
     private static volatile int clock = -1;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.lastfilm"); }
+
+    // ---- The bench: any tick of the films, a picture each, and it stays open for more ({@code -Pshots=}, {@code -Pask=}). The third film's (from the two of them on: where everybody
+    // stands is put for that) are plain numbers; the first's and the second's have a p or a c before them.
+    private static final String SHOTS = System.getProperty("heroes.preview.lastfilm.shots", ""), ASK = System.getProperty("heroes.preview.lastfilm.ask", "");
+    private static final boolean BENCH = !SHOTS.isEmpty() || !ASK.isEmpty();
+    /** How long before the tick that is asked for the film begins: what moves in it has moved there. */
+    private static final int LEAD = 24;
+    private static final java.util.ArrayDeque<Integer> ASKED = new java.util.ArrayDeque<>();
+    private static volatile int shot = -1;
+    private static int shotOf;
+    private static long began;
+    private static int taken;
+    private static void ask(String what) {
+        for (String each : what.trim().split("[,\\s]+")) {
+            if (each.isEmpty()) continue;
+            int film = each.charAt(0) == 'p' ? 1 : each.charAt(0) == 'c' ? 2 : 0;
+            String[] range = (film > 0 ? each.substring(1) : each).split("[-/]");
+            int from = Integer.parseInt(range[0]), to = range.length > 1 ? Integer.parseInt(range[1]) : from, step = range.length > 2 ? Integer.parseInt(range[2]) : 20;
+            for (int t = from; t <= to; t += step) ASKED.add(film * 10_000 + t);
+        }
+    }
+    /** The story taken to her door, and the four of them kept where the film has them from there. */
+    private static void bench(int now) {
+        if (now == 0) { LastNight.to(level.getServer(), Beat.NOON); you(true).run(); }
+        if (now < 90) { if (now % 3 == 1 && LastNight.part() != LastNight.Part.HOLDS) to(LastNight.Part.HOLDS); return; }
+        Vec3[] at = {LastNightGeometry.UNDER, LastNightGeometry.aside(0), LastNightGeometry.HERS, LastNightGeometry.THEIRS};
+        for (int i = 0; i < 4; i++) {
+            ServerPlayer p = FOUR.get(i).p;
+            p.setPos(LastNightGeometry.at(site, at[i]));
+            p.setOnGround(true);
+            if (i >= HERS) { p.lookAt(EntityAnchorArgument.Anchor.EYES, LastNightGeometry.at(site, at[i].add(-20, 9, 0))); p.setYHeadRot(p.getYRot()); p.setYBodyRot(p.getYRot()); }
+        }
+        if (now % 1200 == 90) for (int i = HERS; i <= THEIRS; i++) com.jayptucker.heroesevolved.network.ArmPosePayload.show(FOUR.get(i).p, com.jayptucker.heroesevolved.ability.ArmPose.RB_GIVES, 4000);
+    }
+    private static void next(Minecraft mc) {
+        if (ASKED.isEmpty() && !ASK.isEmpty()) try {
+            java.nio.file.Path file = java.nio.file.Path.of(ASK);
+            if (!java.nio.file.Files.exists(file)) return;
+            String what = java.nio.file.Files.readString(file);
+            java.nio.file.Files.delete(file);
+            if (!what.contains("quit")) { ask(what); return; }
+        } catch (java.io.IOException | RuntimeException error) { PreviewQuiet.report("LASTFILM WARN " + error); return; }
+        if (ASKED.isEmpty()) { ended = true; FilmRoll.cut(); System.out.println("LASTFILM done"); PreviewQuiet.quit(); return; }
+        shotOf = ASKED.poll();
+        int at = shotOf % 10_000;
+        LastNightGeometry.Film film = shotOf < 10_000 ? LastNightGeometry.Film.HOLDS : shotOf < 20_000 ? LastNightGeometry.Film.PULLS : LastNightGeometry.Film.CLIMBS;
+        began = mc.level.getGameTime() + LEAD - at;
+        com.jayptucker.heroesevolved.client.reborn.LastNightFilm.told(new com.jayptucker.heroesevolved.network.LastNightPayload(film.ordinal(), began, site.origin(), site.turn().ordinal(),
+                FOUR.stream().map(f -> f.p.getId()).toList(), List.of(FOUR.get(HERS).p.getId(), FOUR.get(THEIRS).p.getId(), FOUR.get(WALKER).p.getId(), FOUR.get(REDSHIFT).p.getId())));
+        shot = at;
+    }
+    private static void shoots(Minecraft mc) {
+        if (shot < 0 || mc.level == null || mc.level.getGameTime() - began < shot) return;
+        FilmRoll.shoot(mc, String.format(java.util.Locale.ROOT, "%s%05d.jpg", shotOf < 10_000 ? "h" : shotOf < 20_000 ? "p" : "c", shot), "last-" + shot + ".png");
+        System.out.println("LASTFILM took " + shot + " (" + ++taken + ", " + ASKED.size() + " to go)");
+        shot = -1;
+    }
     private static Vec3 spot(double x, double y, double z) { return LastNightGeometry.at(site, x, y, z); }
     private static float yaw(Vec3 from, Vec3 to) { return (float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z)); }
     private static LivingEntity him() { return GuyFight.now() == null ? null : GuyFight.now().him(); }
@@ -224,6 +281,7 @@ public final class NightsFilm {
     @SubscribeEvent public static void tick(ServerTickEvent.Pre e) {
         if (!on() || state != 4 || clock < 0) return;
         int now = clock;
+        if (BENCH) { bench(now); clock = now + 1; return; }
         for (Scene s : SCENES) {
             int in = now - s.began;
             if (in < 0 || in >= s.length) continue;
@@ -282,7 +340,7 @@ public final class NightsFilm {
         for (Fighter f : FOUR) board.addPlayerToTeam(f.p.getScoreboardName(), team);
         board.addPlayerToTeam(you.getScoreboardName(), team);
         you.setGameMode(GameType.SPECTATOR);
-        script();
+        if (BENCH) ask(SHOTS); else script();
         int from = 0;
         for (Scene s : SCENES) { s.began = from; from += s.length; }
         FilmRoll.level(server);
@@ -354,6 +412,12 @@ public final class NightsFilm {
             if (wait == 200) { state = 3; server.execute(() -> { FilmRoll.level(server); clock = 0; state = 4; }); }
         }
         if (state == 4 && clock >= 0 && !FilmRoll.rolling()) FilmRoll.roll("LASTFILM");
+        if (BENCH && state == 4 && FilmRoll.rolling()) {
+            mc.options.hideGui = false;
+            FilmRoll.mark("bench");
+            if (clock > 130 && shot < 0) next(mc);
+            return;
+        }
         if (state == 4 && FilmRoll.rolling()) {
             Scene s = scene();
             if (s == null) { ended = true; FilmRoll.cut(); System.out.println("LASTFILM done"); PreviewQuiet.quit(); return; }
@@ -367,6 +431,7 @@ public final class NightsFilm {
     private static Scene scene() { double t = seconds(); for (Scene s : SCENES) if (t < s.began + s.length) return s; return null; }
 
     @SubscribeEvent public static void looks(RenderFrameEvent.Pre e) {
+        if (on() && BENCH && com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()) TempestCamera.fix(null, null);
         if (!on() || state < 2 || SCENES.isEmpty()) return;
         Scene s = scene();
         if (s == null) return;
@@ -381,5 +446,5 @@ public final class NightsFilm {
         Vec3 eye = l.eye.lerp(l.eyeTo, k), at = l.at.lerp(l.atTo, k), breath = new Vec3(.03 * Math.sin(in * .09), .025 * Math.sin(in * .13 + 1), .03 * Math.cos(in * .07));
         TempestCamera.fix(spot(eye.x, eye.y, eye.z).add(breath), spot(at.x, at.y, at.z));
     }
-    @SubscribeEvent public static void render(RenderFrameEvent.Post e) { if (on() && state >= 2) FilmRoll.frame(); }
+    @SubscribeEvent public static void render(RenderFrameEvent.Post e) { if (on() && state >= 2) { if (BENCH) shoots(Minecraft.getInstance()); FilmRoll.frame(); } }
 }

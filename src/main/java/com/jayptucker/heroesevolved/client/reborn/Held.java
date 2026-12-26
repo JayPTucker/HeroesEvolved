@@ -14,9 +14,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * What a film holds up before its lens, or puts down in front of it: paper, boxes, and the hands that have them. Drawn with the world's own people
- * ({@code MomentFilm.Reel#stage}), and lit as the film says ({@link Shade}).
+ * What a film holds up before its lens, or puts down in front of it: paper, boxes, and the arms that have them, which are the game's own (the user, December 26,
+ * 2026: "just make them default minecraft ones and dont ever make them stretch"). Drawn with the world's own people ({@code MomentFilm.Reel#stage}), and lit as
+ * the film says ({@link Shade}).
  */
 final class Held {
     private Held() {}
@@ -120,33 +125,79 @@ final class Held {
             }
         }
         /**
-         * A hand and the arm it is on: the middle of its palm is at {@code on}, its fingers go up that, and its back looks out of it.
-         * {@code curl}: how far each finger is bent at each of its joints, from the first to the little one, and then how far the thumb is in.
+         * Somebody's arm, as the game has it: four pixels by four by twelve ({@code of}), its hand's end at {@code to}, and straight on from there the way of
+         * {@code from}, never as far as there. {@code out}: what the outside of it looks to, as nearly as that lets it. {@code big}: it is this much of the size of
+         * what it holds (1: a pixel is {@link #PIXEL}).
          */
-        void hand(Flat on, boolean right, float[] curl, Vec3 elbow, int skin, int sleeve) {
-            float s = right ? 1 : -1;
-            box(on.on(0, -.046, 0), on.on(0, .04, 0), on.out(), .088F, .036F, skin);
-            for (int i = 0; i < 4; i++) {
-                float a = curl[i], x = s * (-.0335F + i * .0223F), l1 = i == 3 ? .028F : .036F, l2 = i == 3 ? .024F : .032F;
-                Vec3 root = on.on(x, .038, .004), knuckle = root.add(bent(on, a).scale(l1)), tip = knuckle.add(bent(on, a * 2.1F).scale(l2));
-                Vec3 over = on.right().cross(bent(on, a));
-                int c = i % 2 == 0 ? skin : times(skin, .955F);
-                box(root, knuckle.add(bent(on, a).scale(.006)), over, .0205F, .025F, c);
-                box(knuckle, tip, on.right().cross(bent(on, a * 2.1F)), .0195F, .022F, c);
+        void arm(Arm of, boolean right, Vec3 to, Vec3 from, Vec3 out, float big) {
+            Vec3 down = to.subtract(from).normalize(), outer = out.subtract(down.scale(out.dot(down)));
+            if (outer.lengthSqr() < 1e-6) outer = down.cross(new Vec3(0, 0, 1));
+            Vec3 r = outer.normalize().scale(right ? 1 : -1), front = r.cross(down);
+            double px = PIXEL * big;
+            for (int layer = 0; layer < 2; layer++) {
+                int[][] side = of.sides[right ? 0 : 1][layer];
+                // (What stands off it stands a quarter of a pixel off it, as on anybody.)
+                double grow = layer * .25, w = (of.wide / 2.0 + grow) * px, d = (2 + grow) * px, end = grow * px, whole = (12 + 2 * grow) * px;
+                Vec3 heart = to.subtract(down.scale(6 * px)), foot = to.add(down.scale(end)), top = foot.subtract(down.scale(whole));
+                sheet(side[0], of.wide, 12, top.add(r.scale(w)).add(front.scale(d)), r.scale(-2 * w), down.scale(whole), front);
+                sheet(side[1], of.wide, 12, top.subtract(r.scale(w)).subtract(front.scale(d)), r.scale(2 * w), down.scale(whole), front.scale(-1));
+                sheet(side[2], 4, 12, top.add(r.scale(w)).subtract(front.scale(d)), front.scale(2 * d), down.scale(whole), r);
+                sheet(side[3], 4, 12, top.subtract(r.scale(w)).add(front.scale(d)), front.scale(-2 * d), down.scale(whole), r.scale(-1));
+                sheet(side[4], of.wide, 4, foot.add(r.scale(w)).subtract(front.scale(d)), r.scale(-2 * w), front.scale(2 * d), down);
+                sheet(side[5], of.wide, 4, top.add(r.scale(w)).subtract(front.scale(d)), r.scale(-2 * w), front.scale(2 * d), down.scale(-1));
             }
-            float in = curl[4];
-            Vec3 root = on.on(-s * .036, -.02, -.004), joint = root.add(on.right().scale(-s * .034 * Mth.cos(in))).add(on.up().scale(.026)).add(on.out().scale(-.036 * Mth.sin(in)));
-            Vec3 tip = joint.add(on.right().scale(-s * .008 * Mth.cos(in * 1.5F))).add(on.up().scale(.03)).add(on.out().scale(-.018 * Mth.sin(in)));
-            box(root, joint, on.out(), .03F, .029F, skin);
-            box(joint, tip, on.out(), .025F, .025F, times(skin, .97F));
-            Vec3 wrist = on.on(0, -.04, 0), arm = elbow.subtract(wrist).normalize();
-            box(wrist, wrist.add(arm.scale(.06)), on.out(), .066F, .046F, skin);
-            box(wrist.add(arm.scale(.045)), wrist.add(arm.scale(.075)), on.out(), .098F, .082F, times(sleeve, .8F));
-            taper(wrist.add(arm.scale(.07)), elbow, on.out(), .09F, .074F, .115F, .1F, sleeve);
         }
-        private static Vec3 bent(Flat on, float a) { return on.up().scale(Mth.cos(a)).add(on.out().scale(-Mth.sin(a))); }
+        /** One side of it, pixel by pixel, each in the light where it is: {@code across} and {@code along} are all of its width and its height. */
+        private void sheet(int[] colours, int wide, int high, Vec3 corner, Vec3 across, Vec3 along, Vec3 out) {
+            VertexConsumer to = buffers.getBuffer(RenderType.entityCutoutNoCull(plain()));
+            Vec3 dx = across.scale(1.0 / wide), dy = along.scale(1.0 / high);
+            for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) {
+                int c = colours[y * wide + x];
+                if (c >>> 24 < 128) continue;
+                Vec3 a = corner.add(dx.scale(x)).add(dy.scale(y)), b = a.add(dx), e = b.add(dy), d = a.add(dy);
+                int lit = shade.of(a.add(e).scale(.5), out, c | 0xFF000000);
+                // (All of it from one grain of the paper: it has a picture of its own.)
+                vertex(to, a, lit, .03F, .03F); vertex(to, b, lit, .03F, .03F); vertex(to, e, lit, .03F, .03F); vertex(to, d, lit, .03F, .03F);
+            }
+        }
     }
 
-    static float[] curls(float all, float thumb) { return new float[] {all, all, all, all, thumb}; }
-    static float[] curls(float[] a, float[] b, float k) { float[] out = new float[5]; for (int i = 0; i < 5; i++) out[i] = Mth.lerp(k, a[i], b[i]); return out; }
+    /** How big a pixel of an arm is before the lens. */
+    static final double PIXEL = .034;
+
+    /** The arms of whoever has {@code skin}: right and left, what is on them and what stands off that, and the six sides of each (front, back, right, left, hand, shoulder). */
+    static final class Arm {
+        final int wide;
+        final int[][][][] sides = new int[2][2][6][];
+
+        private Arm(NativeImage skin, boolean slim) {
+            wide = slim ? 3 : 4;
+            int[][][] at = {{{40, 16}, {40, 32}}, {{32, 48}, {48, 48}}};
+            for (int arm = 0; arm < 2; arm++) for (int layer = 0; layer < 2; layer++) {
+                int x = at[arm][layer][0], y = at[arm][layer][1];
+                sides[arm][layer] = new int[][] {cut(skin, x + 4, y + 4, wide, 12), cut(skin, x + 8 + wide, y + 4, wide, 12), cut(skin, x, y + 4, 4, 12), cut(skin, x + 4 + wide, y + 4, 4, 12),
+                        cut(skin, x + 4 + wide, y, wide, 4), cut(skin, x + 4, y, wide, 4)};
+            }
+        }
+        private static int[] cut(NativeImage from, int x, int y, int w, int h) {
+            int[] out = new int[w * h];
+            // (The game keeps its pictures blue first.)
+            for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) { int c = from.getPixelRGBA(x + i, y + j); out[j * w + i] = c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255; }
+            return out;
+        }
+    }
+    private static final Map<String, Arm> ARMS = new HashMap<>();
+    /** The arms of the one whose skin is {@code textures/entity/<name>.png}. */
+    static Arm arms(String name, boolean slim) {
+        return ARMS.computeIfAbsent(name, n -> {
+            try (var in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/" + n + ".png")); NativeImage skin = NativeImage.read(in)) {
+                return new Arm(skin, slim);
+            } catch (IOException gone) {
+                HeroesEvolved.LOGGER.warn("No skin for the arms of {}", n, gone);
+                NativeImage bare = new NativeImage(64, 64, false);
+                bare.fillRect(0, 0, 64, 64, 0xFF8CAED9);
+                try (bare) { return new Arm(bare, slim); }
+            }
+        });
+    }
 }

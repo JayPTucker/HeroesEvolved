@@ -190,10 +190,12 @@ public final class LastNightGeometry {
     public static final class Holds {
         /** At the door; the radio; the plate; he looks up; the hand goes in; it is out; he goes over; caught; laid down. */
         public static final int RADIO = 62, EAT = 112, PLATE = 168, LOOK = 252, LILY = 330, STEPS = 404, IN = 436, OUT = 470, SHARD = 512, FALLS = 540, CAUGHT = 580, LAID = 624;
-        /** The two of them; the sky over Noonday, the land; from out there: it goes round, and closes, and the flare breaks on it. */
-        public static final int TWO = 660, RISES = 706, ROUND = 760, CLOSED = 868, BREAKS = 884;
-        /** Their hands; the gap; it tears; what comes down leans; Claire; Peter; the masts give what they have; the mirror goes; the first night in weeks; they go down; the candle; it is over. */
-        public static final int HANDS = 952, TEARS = 1006, SAID = 1034, LEANS = 1086, SHE = 1112, HE = 1196, PUSH = 1262, BURSTS = 1300, SLIDES = 1318, NIGHT = 1392, KNEES = 1452, CANDLE = 1524, BLACK = 1604, END = 1622;
+        /** The two of them; their light goes up; from out there: it comes up out of the air, and is one, and has gone round the Earth, and the flare breaks on it. */
+        public static final int TWO = 660, RISES = 706, ROUND = 760, MEET = ROUND + 26, CLOSED = 868, BREAKS = 884;
+        /** Their hands; the gap; it tears; what comes down leans; Claire; Peter; the masts give what they have; the mirror goes. */
+        public static final int HANDS = 952, TEARS = 1006, SAID = 1034, LEANS = 1086, SHE = 1112, HE = 1196, PUSH = 1262, BURSTS = 1300, SLIDES = 1318;
+        /** From out there again: it is further off, and it has not gone; the first night in weeks, with it standing in that; they go down; the candle; it is over. */
+        public static final int FAR = SLIDES + 20, NIGHT = FAR + 108, KNEES = NIGHT + 60, CANDLE = KNEES + 72, BLACK = CANDLE + 80, END = BLACK + 18;
 
         public static final Line ME = new Line(RADIO, Who.THERESA, "Guy. It's me."), HAD = new Line(EAT, Who.THERESA, "Have you had anything to eat?"),
                 SUPPER = new Line(PLATE + 22, Who.GUYNORMAN, "...I had supper on."),
@@ -203,21 +205,24 @@ public final class LastNightGeometry {
                 HOLDING = new Line(BREAKS + 6, Who.PETER, "It's holding. It's holding, you've got it, you've..."),
                 TOLD = new Line(SAID, Who.PETER, "I told them they could. It said they could.", true),
                 LEANING = new Line(SHE + 26, Who.CLAIRE, "Peter? Why's it leaning?", true),
-                NOTHING = new Line(HE + 14, Who.PETER, "...I didn't see anything.", true);
-        public static final List<Line> LINES = List.of(ME, HAD, SUPPER, KNOW, SORRY, ONLY, HOLDING, TOLD, LEANING, NOTHING);
+                NOTHING = new Line(HE + 14, Who.PETER, "...I didn't see anything.", true),
+                GONE = new Line(FAR + 14, Who.CLAIRE, "Is it gone?"),
+                FURTHER = new Line(FAR + 58, Who.PETER, "No. It's only further off.");
+        public static final List<Line> LINES = List.of(ME, HAD, SUPPER, KNOW, SORRY, ONLY, HOLDING, TOLD, LEANING, NOTHING, GONE, FURTHER);
 
         /** How far he has gone from her door, backwards: to where there was a floor; and how far he has fallen. */
         public static double steps(double t) { return k(SHARD, FALLS + 4, t); }
         public static double fallen(double t) { double x = Mth.clamp((t - FALLS) / (CAUGHT + 6 - FALLS), 0, 1); return x * x; }
         /** The floor of light, which goes up to where it is needed. */
         public static double floor(double t) { return 1 - k(FALLS - 16, FALLS + 6, t); }
-        /** How far round the Earth it is, 0 to 1; how much of it has gone again; and how far what is left leans to her. */
-        public static double round(double t) { return k(ROUND, CLOSED, t); }
+        /** How far up the two of them have come to where they are one, 0 to 1; how far round the Earth that is, 0 to 1; how much of it has gone again; and how far what is left leans to her. */
+        public static double rises(double t) { double x = Mth.clamp((t - ROUND + 14) / (MEET - ROUND + 14D), 0, 1); return x * (1.6 - .6 * x); }
+        public static double round(double t) { double x = Mth.clamp((t - MEET) / (CLOSED - MEET), 0, 1); return x * (.6 + .4 * x); }
         public static double torn(double t) { return k(TEARS, LEANS + 40, t); }
         public static double leans(double t) { return k(LEANS, SHE + 10, t) * (1 - k(PUSH - 6, PUSH + 10, t)); }
         /** How bright the masts' last push is; how far the flare has slid back out of the sky. */
         public static double push(double t) { return k(PUSH, BURSTS, t) * (1 - k(BURSTS, BURSTS + 8, t)); }
-        public static double back(double t) { return k(SLIDES, NIGHT + 20, t); }
+        public static double back(double t) { return k(SLIDES, FAR + 60, t); }
         private Holds() {}
     }
 

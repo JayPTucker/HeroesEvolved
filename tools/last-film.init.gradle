@@ -1,5 +1,6 @@
 // The last night at Noonday as four players live it: its three films, the yard and the floor of light, filmed in one go (reborn/NightsFilm, FilmRoll): build/last-film/film/.
 // -Ponly=pulls,yard,ribbon,grows,climbs,light,holds: only those scenes. -Pfps, -Psize; -Plive=true -Psound=true -Pwave=<file>: its sound.
+// -Pshots=706,760-900/10,p140,c60: a bench: only those ticks of the third film (from 660 on), of the first (p) or the second (c), a picture each (h00706.jpg, p00140.jpg); with -Pask=<file> it stays open and takes the ticks written to that file, until it says quit.
 // Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
@@ -17,7 +18,7 @@ allprojects {
                         def size = (project.findProperty('size') ?: '1280x800').toString().split('x')
                         programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.lastfilm', 'true')
-                        ['only', 'time'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.lastfilm.' + it, project.property(it)) }
+                        ['only', 'time', 'shots', 'ask'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.lastfilm.' + it, project.property(it)) }
                         ['distance', 'fps', 'every', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                     }
                 }

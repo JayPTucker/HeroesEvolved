@@ -186,6 +186,15 @@ def head_face(i):
     return X, Y, 8, 8
 
 
+def lid_face(i):
+    """His eyes when they are shut: skin, and the lashes along the bottom of it."""
+    X, Y = room(2, 2)
+    for x in range(2):
+        put(base, X + x, Y, FACE[26 if i == 4 else 27])
+        put(base, X + x, Y + 1, FACE[22])
+    return X, Y, 2, 2
+
+
 # ---- his bones, each with its boxes
 
 MESH = {}
@@ -216,6 +225,8 @@ def box(bone, w, h, d, x, y, z, kind, **o):
         across, up = (d, h) if i < 2 else (w, d) if i < 4 else (w, h)
         if kind == 'head':
             X, Y, W, H = head_face(i)
+        elif kind == 'lid':
+            X, Y, W, H = lid_face(i)
         else:
             X, Y, W, H = face(across, up, kind, {**o, 'torn': 0, 'cracks': 1 if o.get('cracks', 0) > 1 else 0} if i in (2, 3) else o)
         n, (u, v) = AXES[i], ACROSS[i]
@@ -313,6 +324,9 @@ def build():
     box('tip', 3.6, 5, 3, 0, -10.5, 1, 'steel', v=1)
     box('thumb', 7, 13, 7, 0, -5, 0, 'flesh')
     box('thumb', 3.6, 5, 3, 0, -13, 0, 'steel', v=1)
+    # (On his head, and only while he is asleep: a pixel of his own face is 1.35 of these.)
+    for x in (-2.7, 2.7):
+        box('lids', 2.75, 1.4, .3, x, 4.675, 8.4, 'lid')
 
 
 def still():
