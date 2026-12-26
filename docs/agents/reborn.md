@@ -322,7 +322,7 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 | The night: asked over, first film, his round, the bell, second film, dawn | `reborn/NightCall` (`Part` IN, ROUND, SIX), its beats, lines and places in `NightGeometry` |
 | The street: doors and lamps broken and mended, people woken and sent, the bell's strokes | `reborn/NightTown`; what it has taken down is in `RebornData.kept` until it is back, also over a restart |
 | Him from door to door | `guynorman/GuyErrand`, the head of a `GuyFight` that can't be won; what a door is and what is said there is its `Night`, so it is tested without a town |
-| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt` |
+| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt`; their music is written to those beats (`NightScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The console | `RebornAdmin` button 29 (`night`): he comes, the film is over, it strikes six, he has gone home |
 | Tests | `reborn/NightCallGameTests`, `guynorman/GuyErrandGameTests` |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=nightcall` (`,six` begins at the round, `,film` every tick), moved along by `reborn/CallStage` |
@@ -347,6 +347,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Who it has, waking them, the light, the iron, what is down there | `reborn/Undercroft`; the flags all begin `lighthouse:` |
 | How the keeper ends, for everybody up there | `reborn/Morning`, `client/reborn/MorningFilm` |
 | The nine counted in, from Peter's radio call to dawn | `reborn/CountedIn`, its beats, lines and places in `CountedGeometry`, `client/reborn/CountedFilm`, the pages in `client/reborn/DrawnPage` |
+| Their music, written to those beats (a changed one means playing it again) | `reborn/LighthouseScore`; [audio.md](audio.md), "A piece for one scene" |
 | Tests | `dungeon/LighthouseGameTests`, `reborn/ChapterTwoGameTests` |
 
 - **`TAKEN` waits for the keeper, `MORNING` for them to come to Peter's door, `COUNTED` is how it stands.** Whoever has Sunborn when `TAKEN` begins is taken; with nobody who has it, nobody is, and the team rule keeps the last stair shut.
@@ -364,6 +365,7 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Both films and the fight between them, on the server | `reborn/ThirdMast`; beats, lines and places in `KiteGeometry` |
 | The fight | `guynorman/GuyKite`: the head of a `GuyFight`, as `GuyErrand` is for the night in town |
 | The lens, and the Guynorman in the films | `client/reborn/KiteFilm` |
+| The films' music, written to those beats (a changed one means playing it again) | `reborn/KiteScore`; [audio.md](audio.md), "A piece for one scene" |
 | The light as a string, and as an arc over the hills | `setpiece/KiteArt`; where the arcs come down is `TurningPayload.meet` |
 | Tests | `guynorman/GuyKiteGameTests`, `reborn/ChapterTwoGameTests.theSecondPageSendsThemToTheMasts` |
 

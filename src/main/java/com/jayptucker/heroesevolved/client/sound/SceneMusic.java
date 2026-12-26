@@ -1,8 +1,15 @@
 package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.reborn.CountedFilm;
+import com.jayptucker.heroesevolved.client.reborn.KiteFilm;
+import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
+import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
 import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
+import com.jayptucker.heroesevolved.reborn.KiteScore;
+import com.jayptucker.heroesevolved.reborn.LighthouseScore;
+import com.jayptucker.heroesevolved.reborn.NightScore;
 import com.jayptucker.heroesevolved.reborn.ReunionScore;
 import com.jayptucker.heroesevolved.reborn.SupperScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
@@ -26,7 +33,13 @@ public final class SceneMusic {
     /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
     private static final List<Scene> SCENES = List.of(
             new Scene("the_name_on_the_sign", ReunionScore.MARKS, () -> ReunionFilm.t(0), ReunionScore.FILM_ENDS, ReunionScore.END),
-            new Scene("nine_evenings", SupperScore.MARKS, () -> SupperFilm.t(0), SupperScore.FILM_ENDS, SupperScore.END));
+            new Scene("nine_evenings", SupperScore.MARKS, () -> SupperFilm.t(0), SupperScore.FILM_ENDS, SupperScore.END),
+            new Scene("is_she_in", NightScore.In.MARKS, () -> NightFilm.first() ? NightFilm.t(0) : -1, NightScore.In.FILM_ENDS, NightScore.In.END),
+            new Scene("six_oclock", NightScore.Six.MARKS, () -> NightFilm.first() ? -1 : NightFilm.t(0), NightScore.Six.FILM_ENDS, NightScore.Six.END),
+            new Scene("all_of_it", LighthouseScore.Dawn.MARKS, () -> MorningFilm.t(0), LighthouseScore.Dawn.FILM_ENDS, LighthouseScore.Dawn.END),
+            new Scene("nine_and_one", LighthouseScore.Counted.MARKS, () -> CountedFilm.t(0), LighthouseScore.Counted.FILM_ENDS, LighthouseScore.Counted.END),
+            new Scene("come_down_love", KiteScore.Comes.MARKS, () -> KiteFilm.goes() ? -1 : KiteFilm.t(0), KiteScore.Comes.FILM_ENDS, KiteScore.Comes.END),
+            new Scene("over_there", KiteScore.Goes.MARKS, () -> KiteFilm.goes() ? KiteFilm.t(0) : -1, KiteScore.Goes.FILM_ENDS, KiteScore.Goes.END));
 
     private SceneMusic() {}
 

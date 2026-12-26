@@ -189,7 +189,7 @@ public final class MastFilm {
             }
         }
         // The story's own again: he goes after it.
-        scene("goes", KiteGeometry.Goes.END + 10).lens(0, 10, 8.6, 1, 1.4, 15, 5, 5.6, 8.6, 1, 1.4, 15, 5, 5.6);
+        scene("goes", KiteGeometry.Goes.END + (FilmRoll.LIVE ? 160 : 10)).lens(0, 10, 8.6, 1, 1.4, 15, 5, 5.6, 8.6, 1, 1.4, 15, 5, 5.6);
     }
 
     // ------------------------------------------------------------------
@@ -307,7 +307,7 @@ public final class MastFilm {
             mc.options.renderDistance().set(Integer.getInteger("heroes.preview.distance", 10));
             mc.options.fov().set(62);
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(FilmRoll.LIVE ? 1D : 0D); // (both films have music: client/sound/SceneMusic)
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
