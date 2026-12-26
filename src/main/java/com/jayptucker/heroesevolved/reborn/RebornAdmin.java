@@ -165,6 +165,7 @@ public final class RebornAdmin {
         if (beat.before(Beat.AFTER)) RebornData.get(server).flag(Aftermath.TOLD, false);
         // And he hasn't called about the tracker moving, nor marked Noonday for them.
         if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }
+        if (beat.before(Beat.SHOP)) BarnNight.again(server);
         // Lily hasn't shown them anything yet.
         if (!beat.from(Beat.GIRDERS)) RebornData.get(server).stop = 0;
         ServerLevel world = NewWorld.world(server);

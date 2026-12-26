@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.network.WaymarkPayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
@@ -14,6 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -67,6 +70,15 @@ public final class Waymarks {
         if (seen != null) for (ServerPlayer viewer : server.getPlayerList().getPlayers()) if (seen.contains(viewer.getUUID()) && viewer.connection != null)
             PacketDistributor.sendToPlayer(viewer, new WaymarkPayload(id, BlockPos.ZERO, false, true));
     }
+    /**
+     * Whether {@code bearer}'s points stand: as long as the power is theirs, here ({@code p}) or not. Once it has gone from them nobody could pull them up
+     * again, so nobody sees them; they are kept, for if it comes back.
+     */
+    static boolean stand(MinecraftServer server, UUID bearer, @Nullable ServerPlayer p) {
+        if (p != null) return NewPowers.wields(p, NewPowers.WORLDWALKING) || p.getData(ModDataAttachments.PLAYER_ABILITIES).hasAbility(NewPowers.WORLDWALKING);
+        PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(server);
+        return owners.owner(NewPowers.WORLDWALKING).filter(bearer::equals).isPresent() || owners.shares(NewPowers.WORLDWALKING, bearer);
+    }
     /** A client forgets its marks when it changes level: they are sent again. */
     private static void unseen(net.minecraft.world.entity.player.Player viewer) { for (Set<UUID> seen : SEEN.values()) seen.remove(viewer.getUUID()); Doors.unseen(viewer.getUUID()); }
     @SubscribeEvent public static void joined(PlayerEvent.PlayerLoggedInEvent event) { unseen(event.getEntity()); }
@@ -77,10 +89,14 @@ public final class Waymarks {
         long now = server.overworld().getGameTime();
         if (now % 10 == 0) {
             WalkerData data = WalkerData.get(server);
-            for (WalkerData.Walker w : data.all().values()) for (WalkerData.Mark m : w.marks) {
-                ServerLevel level = server.getLevel(m.level());
-                if (level != null) for (ServerPlayer viewer : level.players()) show(viewer, m, false);
-            }
+            data.all().forEach((id, w) -> {
+                boolean stand = w.marks.isEmpty() || stand(server, id, server.getPlayerList().getPlayer(id));
+                for (WalkerData.Mark m : w.marks) {
+                    ServerLevel level = server.getLevel(m.level());
+                    if (!stand) gone(server, m.id());
+                    else if (level != null) for (ServerPlayer viewer : level.players()) show(viewer, m, false);
+                }
+            });
         }
         if (now % 40 == 0) for (Reserve.Pool pool : Shards.SHARDS.pools()) {
             ServerPlayer p = pool.player;

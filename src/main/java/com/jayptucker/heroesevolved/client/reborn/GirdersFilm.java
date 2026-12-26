@@ -77,6 +77,12 @@ public final class GirdersFilm {
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return GirdersFilm.looks(who, t); }
         @Override public float quick(Player who, int t) { return t < 2 || t == FACES || t == SLOW || runs(who, t) ? 1 : t >= BANG && t < QUAKE ? .22F : .35F; }
+        @Override public @Nullable Vec3 placed(Player who) {
+            int i = told == null || spot == null ? -1 : told.people().indexOf(who.getId());
+            if (i < 0) return null;
+            Vec3 in = GirdersGeometry.mark(theOne(who) ? 0 : i + 1);
+            return at(in.x, in.y, in.z);
+        }
         // (The run takes the runner from their mark, on whatever feet they have.)
         @Override public @Nullable Vec3 stands(Player who, int t) { return theOne(who) && t >= RUN ? null : FilmBodies.spot(who); }
     };

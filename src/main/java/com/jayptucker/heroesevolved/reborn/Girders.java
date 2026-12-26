@@ -595,6 +595,7 @@ public final class Girders {
             ServerLevel world = NewWorld.world(p.server);
             return world == null || PictureHouse.spot(world) == null ? "this world has no first town" : playing() ? "it is happening now" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return BlockPos.containing(Girders.at(PictureHouse.spot(NewWorld.world(p.server)), mark(0))); }
         @Override public void set(ServerPlayer p) {
             ServerLevel world = NewWorld.world(p.server);
             PictureHouse.Spot spot = PictureHouse.spot(world);

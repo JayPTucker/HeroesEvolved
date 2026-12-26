@@ -33,7 +33,8 @@ public final class EndBattleMusic {
         if(v.stage()!=lastStage){
             // MUSIC HOOK (the user's own cue): the victory chord as the Dragon falls (the old false-victory cue's opening for now).
             if(v.stage()==EndBattle.FALL){fade();playing=0;mc.getMusicManager().stopPlaying();chord=SimpleSoundInstance.forMusic(sound("end_false_victory"));mc.getSoundManager().play(chord);}
-            if(v.stage()==EndBattle.VICTORY){fade();mc.getSoundManager().play(SimpleSoundInstance.forMusic(sound("end_last_light")));}
+            // (His death's film has the ending's own music, EndingMusic: this is for when it is off.)
+            if(v.stage()==EndBattle.VICTORY){fade();if(com.jayptucker.heroesevolved.client.hole.LastCutClient.cut()==null)mc.getSoundManager().play(SimpleSoundInstance.forMusic(sound("end_last_light")));}
             lastStage=v.stage();
         }
         // The chord breaks off mid-swell, and nothing plays under the laugh or the change.

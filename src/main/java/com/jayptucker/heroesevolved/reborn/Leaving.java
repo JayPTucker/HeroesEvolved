@@ -270,6 +270,7 @@ public final class Leaving {
             ServerLevel world = NewWorld.world(p.server);
             return world == null || PictureHouse.spot(world) == null ? "this world has no first town" : FirstTown.barn(world) == null ? "this town has no barn" : playing() || Girders.playing() ? "it is happening now" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return BlockPos.containing(PictureHouse.spot(NewWorld.world(p.server)).at(8.5, 1, 1.5)); }
         @Override public void set(ServerPlayer p) {
             ServerLevel world = NewWorld.world(p.server);
             PictureHouse.Spot spot = PictureHouse.spot(world);

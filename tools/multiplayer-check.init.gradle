@@ -83,6 +83,7 @@ allprojects {
                         if (findProperty('checkMismatch')) systemProperty('heroes.check.mismatch', 'true')
                         if (!only.isEmpty()) systemProperty('heroes.check.only', only)
                         if (!onePower.isEmpty()) systemProperty('heroes.check.power', onePower)
+                        if (findProperty('checkFrom')) systemProperty('heroes.check.from', findProperty('checkFrom').toString())
                     }
                 }
             }

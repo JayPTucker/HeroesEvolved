@@ -480,7 +480,7 @@ public final class FreighterPreview {
                 long from = System.nanoTime();
                 Dungeons.placeNow(level, Dungeons.ALL.getFirst(), p.position());
                 PreviewQuiet.report(TAG + " a place chosen in " + (System.nanoTime() - from) / 1_000_000 + " ms");
-                PreviewQuiet.report(TAG + " " + DungeonAdmin.go(p, Dungeons.ALL.getFirst()) + " (" + (System.nanoTime() - from) / 1_000_000 + " ms)");
+                PreviewQuiet.report(TAG + " " + DungeonAdmin.goNow(p, Dungeons.ALL.getFirst()) + " (" + (System.nanoTime() - from) / 1_000_000 + " ms)");
                 run = Dungeons.run(Freighter.NAME);
                 long again = System.nanoTime();
                 Dungeons.reset(run);

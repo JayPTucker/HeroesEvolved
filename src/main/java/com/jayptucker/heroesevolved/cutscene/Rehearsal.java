@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.cutscene;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,6 +11,9 @@ import org.jetbrains.annotations.Nullable;
 public interface Rehearsal {
     /** Why it can't be put on now, in words for the console, or null if it can. */
     default @Nullable String refuses(ServerPlayer p) { return null; }
+
+    /** Where in the new world it is put on, or null (nowhere there, or it sees to its own land): the land is made before anybody is taken to it. */
+    default @Nullable BlockPos where(ServerPlayer p) { return null; }
 
     /** The screen is dark: whatever has to be there first is set up (they may be moved to it now). */
     default void set(ServerPlayer p) {}

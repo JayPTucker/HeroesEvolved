@@ -377,8 +377,8 @@ public final class UndoneFilm {
 
     /**
      * Everything it sounds like, played here and not by the server: the film moves this client's ears the length of the island
-     * and back, and the server would only send them what is near where everybody really is. (Its lines are the server's.) No
-     * music: MUSIC HOOKs are on the beats.
+     * and back, and the server would only send them what is near where everybody really is. (Its lines are the server's.) Its
+     * music is the whole ending's (client/sound/EndingMusic).
      */
     private static void sounds(LastCutPayload cut, float u) {
         float from = heard;
@@ -409,7 +409,6 @@ public final class UndoneFilm {
         if (now(from, u, SHOUT)) shake(.25F, 12);
         // It gathers in him; and comes off him, wave after wave.
         if (now(from, u, GLOW)) { play(him, ModSounds.NUCLEAR_CHARGE.get(), 4, .8F); play(him, SoundEvents.BEACON_ACTIVATE, 4, .5F); }
-        // MUSIC HOOK (the user's own cue): the first wave.
         for (int i = 0; i < WAVES; i++) if (now(from, u, WAVE + i * EVERY)) {
             play(him, SoundEvents.WARDEN_SONIC_BOOM, 5, .5F + .06F * i);
             play(there, ModSounds.VIBE_PULSE.get(), .5F, .5F + .05F * i);
@@ -417,7 +416,6 @@ public final class UndoneFilm {
         }
         if (now(from, u, BLAST - 9)) play(there, SoundEvents.WARDEN_SONIC_CHARGE, 1.2F, .6F);
         if (now(from, u, BLAST)) {
-            // MUSIC HOOK (the user's own cue): he goes off.
             play(there, ModSounds.NUCLEAR_BLAST.get(), 1.4F, .55F);
             play(there, SoundEvents.GENERIC_EXPLODE.value(), 1.6F, .5F);
             play(there, ModSounds.TIME_SLOW_START.get(), 1, .8F);

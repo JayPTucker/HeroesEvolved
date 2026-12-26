@@ -16,6 +16,7 @@ import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.LandingAhead;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
@@ -404,7 +405,7 @@ public final class ChapterCheck {
     /** {@code x} along the ship's own drawing, off her bow, on the ground there: building her first if nobody has been near. */
     private static Vec3 ship(ServerPlayer p, double x) {
         Run run = Dungeons.run(Freighter.NAME);
-        if (run == null) { line.accept(DungeonAdmin.go(p, Dungeons.ALL.getFirst())); return null; }
+        if (run == null) { if (!LandFirst.waiting(p)) line.accept(DungeonAdmin.go(p, Dungeons.ALL.getFirst())); return null; }
         return ground(run.level, run.world(x, 3, FreighterGeometry.WIDTH / 2.0));
     }
     private static Vec3 noon(ServerLevel world, double x, double z) {
