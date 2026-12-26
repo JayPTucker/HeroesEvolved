@@ -95,7 +95,7 @@ public final class GuynormanGameTests {
             h.assertTrue(thrown(i, HANGS + HUNG / 2F).y > TOP + .1 || on.x > 8, "It hangs over the table: " + thrown(i, HANGS + HUNG / 2F));
             h.assertTrue(lands(i) > SWEEP && lands(i) < SPENT && off.y < FLOOR + .1 && off.x > 2.5 && off.x < 13 && off.z > 20 && off.z < 24, "On his kitchen floor by " + lands(i) + ": " + off);
         }
-        h.assertTrue(hers == 2 && glows(DRAWER) > .5F && glows(0) == 0 && glows(SWEEP) == 0, "Her soup and her bread; and the drawer answers him");
+        h.assertTrue(hers == 2 && glows(DRAWER + 6) > .5F && glows(0) == 0 && glows(BACK + 16) == 0, "Her soup and her bread; and the drawer answers him");
         h.assertTrue(glows(ANSWERS) == 0 && glows(TURNS) > .5F && creeps(ANSWERS) == 0 && creeps(REACHED) == 1, "and once he is alone it doesn't stop");
         for (int i = 0; i < STANDS.size(); i++) h.assertTrue(falls(i) < SPENT && stood(i, falls(i)).y < FLOOR + .2, "His candles, and the dish: " + stood(i, falls(i)));
         h.succeed();

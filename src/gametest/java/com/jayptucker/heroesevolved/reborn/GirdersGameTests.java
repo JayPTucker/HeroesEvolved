@@ -304,9 +304,17 @@ public final class GirdersGameTests {
                         com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("{}", why);
                     }
                     if (t > COMES && t <= HERE && OldPeter.actor() != null) {
-                        // Out of his own shop and along the ground: a step at the most, and never off anybody's roof.
+                        // Out of his own shop and along the ground: a step up at the most, never off anybody's roof, and with the ground under him.
+                        // (A street isn't always whole: where the land has eaten some of it he goes down into the hole and up again.)
                         Vec3 him = OldPeter.actor().position(), drawn = spot.at(peter(t).x, 1, peter(t).z);
-                        h.assertTrue(Math.abs(him.y - drawn.y) <= 1.01 && him.subtract(drawn).horizontalDistance() < 2.6, "Peter runs down the street: " + him + ", drawn at " + drawn + " at " + t);
+                        boolean stands = !world.noCollision(OldPeter.actor(), OldPeter.actor().getBoundingBox().expandTowards(0, -1.01, 0));
+                        h.assertTrue(stands && him.y - drawn.y <= 1.01 && him.y - drawn.y >= -3 && him.subtract(drawn).horizontalDistance() < 2.6,
+                                "Peter runs down the street: " + him + ", drawn at " + drawn + " at " + t + ", on " + world.getBlockState(OldPeter.actor().blockPosition().below()));
+                        if (him.y - drawn.y < -1.01) {
+                            StringBuilder hole = new StringBuilder("A hole in the street at " + him + ":");
+                            for (int y = 2; y >= -4; y--) hole.append(' ').append(world.getBlockState(net.minecraft.core.BlockPos.containing(drawn).above(y)).getBlock());
+                            com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("{}", hole);
+                        }
                         if (t == COMES + 6) h.assertTrue(world.getBlockState(spot.cell(DOOR.getX(), DOOR.getY(), DOOR.getZ())).getOptionalValue(net.minecraft.world.level.block.DoorBlock.OPEN).orElse(true), "through his door, which is open");
                     }
                     if (t > IRON + 2 && !seen[1]) {

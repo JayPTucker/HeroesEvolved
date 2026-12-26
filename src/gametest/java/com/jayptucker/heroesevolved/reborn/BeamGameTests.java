@@ -134,13 +134,16 @@ public final class BeamGameTests {
             NewWorldTestHelp.land(s.left, s.town.plan.bell().offset(500, 0, 0));
             h.assertTrue(OldPeter.here(s.server) == fell, "Whether he is in this world");
             boolean named = false;
-            for (Beat beat = Beat.GIRDERS; beat != beat.step(1); beat = beat.step(1)) {
+            // (Chapter Two is Peter's to begin: without him it doesn't.)
+            for (Beat beat = Beat.GIRDERS; beat.before(Beat.SMOKE); beat = beat.step(1)) {
                 s.data.beat = beat;
                 String lead = String.valueOf(Reborn.lead(s.left)), track = String.valueOf(Reborn.track(s.left).line());
                 named |= (lead + track).contains("Peter");
                 h.assertTrue(fell || !(lead + track).contains("Pete"), beat + ": " + lead + " / " + track);
             }
             h.assertTrue(named == fell, "With him there they are");
+            s.data.beat = Beat.DONE;
+            h.assertTrue(String.valueOf(Smoke.holds(s.server)).contains("never came") != fell, "and the next chapter waits for him: " + Smoke.holds(s.server));
         }
         for (String l : List.of(RadioCalls.ALONE, RadioCalls.HELP)) h.assertTrue(!l.contains("Pete"), l);
         EndBattleGameTests.clean(h);

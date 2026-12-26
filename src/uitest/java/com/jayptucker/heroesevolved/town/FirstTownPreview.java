@@ -1913,7 +1913,10 @@ public final class FirstTownPreview {
         now = com.jayptucker.heroesevolved.client.reborn.ReunionFilm.t(partial);
         if (now >= 0 && now >= reunion) { take(String.format(Locale.ROOT, "%s-t%04d.png", reunions, (int) now)); reunion = (int) now + REUNION; }
         now = com.jayptucker.heroesevolved.client.reborn.SupperFilm.t(partial);
-        if (now >= 0 && now >= supper) { take(String.format(Locale.ROOT, "g-supper-film-t%04d.png", (int) now)); supper = (int) now + Math.min(REUNION, 7); }
+        // (A run for its sound alone, -Psound=true -Pwave=<file>: how much of it there is at each tick of the film.)
+        String wave = System.getProperty("heroes.preview.wave", "");
+        if (now >= 0 && !wave.isEmpty()) { if (now > supper || supper == 0) { supper = (int) now; PreviewQuiet.report("SUPPER_SOUND " + (int) now + " " + new java.io.File(wave).length()); } }
+        else if (now >= 0 && now >= supper) { take(String.format(Locale.ROOT, "g-supper-film-t%04d.png", (int) now)); supper = (int) now + Math.min(REUNION, 7); }
         if (!BURST.isEmpty() && age - bursting >= (int) BURST.getFirst()[0]) take((String) BURST.removeFirst()[1]);
         if (pending == null) return;
         take(pending);
