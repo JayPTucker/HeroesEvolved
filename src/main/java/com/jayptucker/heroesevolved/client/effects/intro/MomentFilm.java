@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.client.effects.intro;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -75,6 +77,11 @@ public final class MomentFilm {
         default boolean hides(Entity e, float t) { return false; }
         /** What only this film has, drawn with the world's own people: {@code cam} is where the lens is. */
         default void stage(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) {}
+        /**
+         * The two ways light comes from onto whoever is in the picture (both the same strength), or null for the world's own: that one is
+         * fixed, with north and south bright, so in a street that runs east and west everybody's face is in the dark at noon.
+         */
+        default Vec3 @Nullable [] light(float t) { return null; }
         /** What is done to the picture once the world is drawn, under the letterbox. */
         default void grade(GuiGraphics g, float t) {}
         /** This player has skipped it (a film the server ends early once everyone has says so here). */
@@ -249,10 +256,23 @@ public final class MomentFilm {
         float t = t(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         return t >= 0 && reel.hides(e, t);
     }
-    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void others(RenderLivingEvent.Pre<?, ?> event) { if (hides(event.getEntity())) event.setCanceled(true); }
+    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void others(RenderLivingEvent.Pre<?, ?> event) {
+        if (hides(event.getEntity())) { event.setCanceled(true); return; }
+        float t = lit || reel == null ? -1 : t(event.getPartialTick());
+        Vec3[] from = t < 0 ? null : reel.light(t);
+        if (from == null) return;
+        lit = true;
+        RenderSystem.setShaderLights(from[0].toVector3f(), from[1].toVector3f());
+    }
+    /** The people of this frame are lit by the film's own light ({@link Reel#light}); it is the world's again once they are drawn. */
+    private static boolean lit;
 
     @SubscribeEvent public static void stage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        if (lit) {
+            lit = false;
+            if (Minecraft.getInstance().level.effects().constantAmbientLight()) Lighting.setupNetherLevel(); else Lighting.setupLevel();
+        }
         float t = t(event.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (t >= 0) reel.stage(event.getCamera().getPosition(), t, event.getPoseStack(), Minecraft.getInstance().renderBuffers().bufferSource());
     }

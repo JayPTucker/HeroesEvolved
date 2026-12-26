@@ -46,13 +46,16 @@ public enum Beat {
             "Stay near Peter's tonight", Spot.SHOP),
     NIGHT("He comes to town", "Guynorman is going from door to door, asking for Lily. You can't stop him. Get people out of their beds and over to Peter's before he gets to them. In his head it is always a few minutes to six.",
             "Get people to Peter's", Spot.SHOP),
-    TAKEN("Somebody is missing", "He has gone home for his supper, and nobody died. But when the lamps came on again there was one of you nobody could find.", "", Spot.NONE);
+    TAKEN("Somebody is missing", "He has gone home for his supper, and nobody died. But when the lamps came on again there was one of you nobody could find. Peter saw a second light going round in the night, slowly, and the wrong way. There's no sea for two hundred miles.",
+            "Follow the second light", Spot.LIGHT),
+    MORNING("It's morning", "There were nine others down there. They've been up on the board in the town hall for years. See them home.", "See them home", Spot.SHOP),
+    COUNTED("Everybody is counted", "All nine of them are home, and somebody has taken their faces down off the board.", "", Spot.NONE);
 
     /** The last beat that can be played so far: past it the story has nowhere to go, so nothing waits for it. */
-    public static final Beat BUILT = TAKEN;
+    public static final Beat BUILT = COUNTED;
 
-    /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), or to where the light came down ({@link CrashSite}). */
-    public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH }
+    /** Where the tracker points: a place in the first town, to Lily wherever she is ({@link Tour}), to where the light came down ({@link CrashSite}), or to the lighthouse. */
+    public enum Spot { NONE, LAB, SHOP, BARN, LILY, CRASH, LIGHT }
 
     /** How the console names it. */
     public final String says;

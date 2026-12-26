@@ -180,6 +180,7 @@ public final class FirstTownPreview {
         if (wants("bell")) bell();
         if (wants("mainstreet")) mainStreet();
         if (wants("nightcall")) nightCall();
+        if (wants("counted")) counted();
         if (wants("supper")) supper();
         if (wants("quiet")) quiet();
         if (wants("under")) under();
@@ -865,6 +866,35 @@ public final class FirstTownPreview {
         SCRIPT.add(new Shot("n-after"));
         step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
     }
+    /** The nine from under the lighthouse come home, filmed frame by frame ({@link FilmRoll}); {@code ,nobody}: with nobody who was the tenth. */
+    private static void counted() {
+        landed();
+        time(23_600);
+        step(CallStage::ready);
+        step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(50, 3, .2); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return true; });
+        SCRIPT.add(160);
+        step(CallStage::there);
+        step(p -> {
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            String[] names = {"Robin", "Ash", "Morgan"};
+            for (int i = 0; i < 3; i++) friend(p, names[i], CallStage.peters(p.serverLevel(), 2.5, i - 1, .1), worn[i]);
+            if (!wants("nobody")) CallStage.sunborn(FRIENDS.get(1));
+            return true;
+        });
+        // (Whoever was the tenth has only just been given their gift for this: that has to be over.)
+        SCRIPT.add(460);
+        look(false);
+        step(p -> { Minecraft.getInstance().execute(() -> { Minecraft.getInstance().options.guiScale().set(0); Minecraft.getInstance().resizeDisplay(); }); return true; });
+        step(p -> { FilmRoll.level(p.getServer()); return true; });
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::clock); return true; });
+        SCRIPT.add(10);
+        step(p -> { List<ServerPlayer> all = new ArrayList<>(List.of(p)); all.addAll(FRIENDS); return CallStage.counts(all); });
+        step(p -> { if (!com.jayptucker.heroesevolved.client.reborn.CountedFilm.playing()) return false; Minecraft.getInstance().execute(() -> { FilmRoll.roll("COUNTED"); FilmRoll.mark("counted"); }); return true; });
+        step(CallStage::counted);
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
+        step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
+    }
+
     /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
     private static void supper() {
         landed();

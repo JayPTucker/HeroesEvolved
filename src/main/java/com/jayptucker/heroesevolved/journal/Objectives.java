@@ -131,6 +131,8 @@ public final class Objectives {
             told(Deed.SUPPER, "minecraft:mushroom_stew", 80, r("cooked_beef", 12), r("candle", 4)),
             told(Deed.BELOW, "minecraft:ladder", 150, r("clock", 1), r("golden_apple", 2)),
             told(Deed.SIX, "minecraft:bell", 200, r("golden_apple", 3), r("emerald", 24)),
+            told(Deed.KEEPER, "minecraft:sea_lantern", 240, r("diamond", 5), r("golden_apple", 2)),
+            told(Deed.COUNTED, "minecraft:paper", 120, r("emerald", 18), r("cake", 1)),
             // Growing into the gift.
             new Objective(AWAKEN, Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
                     Objectives::awake),

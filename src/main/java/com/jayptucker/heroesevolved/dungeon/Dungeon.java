@@ -73,6 +73,17 @@ public abstract class Dungeon {
      */
     public @org.jetbrains.annotations.Nullable Vec3 bars(Run run, net.minecraft.server.level.ServerPlayer p, @org.jetbrains.annotations.Nullable Vec3 good) { return null; }
 
+    /** Something it does all the time somebody is near, whether or not a room is being fought: called every tick, before the rooms'. */
+    public void tick(Run run) {}
+    /** Whether Endborn of it may be about now: with nothing going on in it, they go. */
+    public boolean busy(Run run) { return run.fight() != null; }
+    /** Whether it may stand yet: until then its place is only kept for it, and there is nothing there to be seen. */
+    public boolean stands(ServerLevel level) { return true; }
+    /** Whether the story wants it standing though nobody has come near it yet. */
+    public boolean wanted(ServerLevel level) { return false; }
+    /** What its place is looked for round: the first person in its world, unless it has something better. */
+    public Vec3 about(ServerLevel level) { return level.players().getFirst().position(); }
+
     /** Who is fought in it, in a sentence ("the fight with ... is over"). */
     public abstract Component title();
     /** Said once to someone who walks in. */

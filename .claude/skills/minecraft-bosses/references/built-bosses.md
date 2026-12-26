@@ -1508,6 +1508,24 @@ Volume Two, Chapter Two's fight (`guynorman/`: `GuyFight` the parts and rules, `
   nothing): post the death with `CommonHooks.onLivingDeath`.
 - **Filming four players without four games** (`uitest/GuynormanFilm`): server players with no line to anywhere, moved by the script, and thrown by reading the speed a blow gave them.
 
+## The lighthouse's keeper: reusable patterns (December 2026)
+
+Volume Two, Chapter Two's dungeon boss (`keeper/`: `KeeperFight` everything he does, `KeeperAct` every act with its length and how open it leaves him, `KeeperGeometry` every number,
+`KeeperLamp` the light, `KeeperRig`/`KeeperMotion` the body; art in `client/effects/setpiece/KeeperArt`, body in `client/KeeperRenderer` and `KeeperMesh`, bar in `client/KeeperBossBar`). Player page:
+[the-lighthouse.md](../../../../docs/the-lighthouse.md). Sketches: `tools/effect-sketches/keeper.html`.
+
+- **One rule, asked once.** He sees what his light touches, he can reach whatever it touches, he knows nothing else. `KeeperFight.looks` is the only place that asks who is lit, and every move begins from its answer. Ten powers got
+  an answer of their own for nothing: late light (Redshift), no light (Shade), a lie or a copy in the light (`BossAnswers.lies`, `bodies`), light sent back (Worldwalking, Aurora).
+- **A light that moves is one small record.** `KeeperLamp` is where it looked, how fast it turns, how wide, how bright, and since when; both sides work out where it is now from the level's clock. It is only sent when it
+  changes, so the beam on the screen and the beam that strikes are the same one.
+- **A miss is the reward.** Every blow lands where the light *had* them, so whatever puts the light in the wrong place leaves his arm in the boards and him open. No move needed a weak window of its own.
+- **Take the boss's own weapon through the parts:** on its foot, in his arm, and out. Each part keeps the rule and moves the light, and the last one hands it to a player.
+- **He isn't killed.** `BossGear.unstoppable` and the last blow both go to `falls`, and the film (`reborn/Morning`) takes him from there. The room is won when the film ends, so nobody walks through it.
+- **A seat, a stair and a film:** the first cut of the ending sat him over the open stairwell, and stopped because the driver had him `staged`. Look for the nearest whole floor (`Morning`), and have a film clear whatever the
+  preview set.
+- **A boss lit from behind** by his own lamp is a black shape. `KeeperRenderer` gives him the light that falls on him from the lens, and a dark room a little of its own (`LightBlock`s at the glass) until he puts it out.
+- **For previews:** `stage(true)` (he thinks of nothing by himself), `stands` (him, the lamp and its turn, at once), `cast` and `nextPart`. The tests use the same four.
+
 ## From the retired fights
 
 The Watchmaker's and the lightning duel's lessons now live in the skill's own rules (the arena, moves and fight rules in

@@ -148,6 +148,7 @@ public final class NightCall {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        Undercroft.clock(server);
         if (scene != null && !scene.show) {
             if (server.getTickCount() % 20 == 0) hold(server);
             if (step(scene)) played(server);
@@ -172,9 +173,9 @@ public final class NightCall {
         if (town == null) return;
         begin(town, Gathering.round(world, door, REACH + 4), Reborn.at(server, Beat.PLAN));
     }
-    private static Component name(Role role) { return Component.literal(role.display).withStyle(role.color); }
-    private static int voice(Role role) { return role == Role.PETER_OLD ? 88 : 82; }
-    private static Vec3 porch(ServerLevel world, OldPeter.Shop shop, int i) {
+    static Component name(Role role) { return Component.literal(role.display).withStyle(role.color); }
+    static int voice(Role role) { return role == Role.PETER_OLD ? 88 : 82; }
+    static Vec3 porch(ServerLevel world, OldPeter.Shop shop, int i) {
         Vec3 out = Vec3.atLowerCornerOf(shop.out().getNormal()), along = Vec3.atLowerCornerOf(shop.out().getClockWise().getNormal());
         double[] at = NightGeometry.porch(i);
         Vec3 on = Vec3.atBottomCenterOf(shop.doorway()).add(out.scale(at[0] - .5)).add(along.scale(at[1]));
@@ -191,14 +192,14 @@ public final class NightCall {
     // It begins
     // ------------------------------------------------------------------
 
-    private static @Nullable StoryActorEntity peter(NightTown town) {
+    static @Nullable StoryActorEntity peter(NightTown town) {
         OldPeter.lend(true);
         OldPeter.open(town.world, true);
         StoryActorEntity him = OldPeter.actor() != null ? OldPeter.actor() : OldPeter.bring(town.world, town.shop.doorway());
         if (him != null) { Dialogue.Talk talk = Dialogue.with(him); if (talk != null) Dialogue.end(talk); him.stopRiding(); him.pose(Pose.IDLE); }
         return him;
     }
-    private static @Nullable StoryActorEntity claire(NightTown town) {
+    static @Nullable StoryActorEntity claire(NightTown town) {
         ClaireBack.lend(true);
         StoryActorEntity her = ClaireBack.actor() != null ? ClaireBack.actor() : ClaireBack.bring(town.world, Vec3.atBottomCenterOf(town.shop.doorway()), 0);
         if (her != null) { Dialogue.Talk talk = Dialogue.with(her); if (talk != null) Dialogue.end(talk); her.stopRiding(); her.pose(Pose.IDLE); }
@@ -443,6 +444,7 @@ public final class NightCall {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (there.contains(p.getUUID())) Reborn.credit(p, Deed.SIX);
         for (ServerPlayer p : all) if (!p.hasDisconnected()) { Reborn.credit(p, Deed.SIX); tells(p, saved, hurt, missing); }
         Reborn.go(server, Beat.TAKEN);
+        if (missing != null && !missing.hasDisconnected()) Undercroft.takes(missing);
     }
     private static void tells(ServerPlayer p, int saved, int hurt, @Nullable ServerPlayer missing) {
         p.sendSystemMessage(Component.translatable("reborn.heroesevolved.night.over", saved, hurt).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

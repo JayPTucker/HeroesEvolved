@@ -80,6 +80,37 @@ public final class ChapterTwoGameTests {
     }
     private static final int NEVER_AT = ReunionGeometry.NEVER.at();
 
+    /** The nine counted in: every line read before the next, one page before the lens at a time, each of the nine behind their own, and all of it still in order with nobody who was the tenth. */
+    @GameTest(template = "rewind_empty", batch = "reborn.two.counted", timeoutTicks = 40)
+    public static void theNineAreCountedInOneAtATime(GameTestHelper h) {
+        List<CountedGeometry.Line> lines = CountedGeometry.lines();
+        for (int i = 1; i < lines.size(); i++) h.assertTrue(lines.get(i).at() >= lines.get(i - 1).said(), "Said before the next: " + lines.get(i).text());
+        lines.forEach(l -> said(h, l.text()));
+        List<Integer> seen = new ArrayList<>();
+        for (int i = 0; i < CountedGeometry.PAGES.size(); i++) {
+            CountedGeometry.Page p = CountedGeometry.PAGES.get(i);
+            seen.add(p.who());
+            h.assertTrue(p.up() < p.off() && p.off() < p.gone() && (p.tick() < 0 || p.tick() >= p.off() && p.tick() + CountedGeometry.TICKS <= p.gone() + CountedGeometry.AWAY), "Up, aside, ticked and away: " + p);
+            if (i > 0) h.assertTrue(p.up() >= CountedGeometry.PAGES.get(i - 1).gone(), "One at a time: " + p);
+            if (p.who() < 9) {
+                double[] at = CountedGeometry.walks(p.who(), p.off() + CountedGeometry.ASIDE);
+                h.assertTrue(at != null && at[0] < 3.5 && Math.abs(at[1]) < 2.5, CountedGeometry.NAMES.get(p.who()) + " is behind their own page");
+            }
+        }
+        for (int i = 0; i <= 10; i++) h.assertTrue(seen.contains(i), "Page " + i + " is shown");
+        for (boolean tenth : new boolean[] {true, false}) {
+            float last = -1;
+            for (int t = 0; t <= CountedGeometry.end(tenth); t++) {
+                float s = CountedGeometry.shows(t, tenth);
+                h.assertTrue(s > last, "It only goes on: " + t);
+                last = s;
+            }
+            h.assertTrue(last == CountedGeometry.END, "and to the end: " + last);
+        }
+        h.assertTrue(!CountedGeometry.has(CountedGeometry.POTATO.at(), false) && CountedGeometry.has(CountedGeometry.NOT_NINE.at(), false), "Nobody was the tenth: his page isn't in it, and the last one is");
+        h.succeed();
+    }
+
     /** The furrow is one: it runs down into the crater, and nobody the story puts there stands in it or in anybody else. */
     @GameTest(template = "rewind_empty", batch = "reborn.two.ground", timeoutTicks = 40)
     public static void nobodyStandsInTheFurrow(GameTestHelper h) {

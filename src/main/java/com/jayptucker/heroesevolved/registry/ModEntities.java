@@ -121,6 +121,11 @@ public final class ModEntities {
             ENTITY_TYPES.register("freighter_coil", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.CoilEntity>of(
                     com.jayptucker.heroesevolved.dungeon.CoilEntity::new, MobCategory.MISC)
                     .sized(1.2F, 2.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
+    /** The lighthouse's mirrors, and the rusted plates over its cellar floors. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.dungeon.MirrorEntity>> LIGHTHOUSE_MIRROR =
+            ENTITY_TYPES.register("lighthouse_mirror", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.MirrorEntity>of(
+                    com.jayptucker.heroesevolved.dungeon.MirrorEntity::new, MobCategory.MISC)
+                    .sized(1.3F, 2.3F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.reborn.SeamEntity>> ENDBORN_SEAM =
             ENTITY_TYPES.register("endborn_seam", id -> EntityType.Builder.<com.jayptucker.heroesevolved.reborn.SeamEntity>of(
                     com.jayptucker.heroesevolved.reborn.SeamEntity::new, MobCategory.MISC)
@@ -215,6 +220,12 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.guynorman.GuyPiece::new, MobCategory.MISC)
                     .sized(1.7F, 1.9F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(1).build(id.toString()));
 
+    /** The keeper of the lighthouse with no sea (keeper/KeeperFight). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.keeper.KeeperEntity>> LIGHTHOUSE_KEEPER =
+            ENTITY_TYPES.register("lighthouse_keeper", id -> EntityType.Builder.<com.jayptucker.heroesevolved.keeper.KeeperEntity>of(
+                    com.jayptucker.heroesevolved.keeper.KeeperEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 3.6F).eyeHeight(3.2F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(1).build(id.toString()));
+
     /** The Bureau of Meridian Survey's guards at Noonday, in the new world (outpost/MeridianGuard). Saved; summonable. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.outpost.MeridianGuard>> MERIDIAN_GUARD =
             ENTITY_TYPES.register("meridian_guard", id -> EntityType.Builder.<com.jayptucker.heroesevolved.outpost.MeridianGuard>of(
@@ -270,6 +281,7 @@ public final class ModEntities {
         event.put(ENDBORN.get(), com.jayptucker.heroesevolved.dungeon.EndbornEntity.createAttributes().build());
         event.put(NAVIGATOR.get(), com.jayptucker.heroesevolved.dungeon.NavigatorEntity.createAttributes().build());
         event.put(FREIGHTER_COIL.get(), com.jayptucker.heroesevolved.dungeon.CoilEntity.createAttributes().build());
+        event.put(LIGHTHOUSE_MIRROR.get(), com.jayptucker.heroesevolved.dungeon.MirrorEntity.createAttributes().build());
         event.put(ENDBORN_SEAM.get(), com.jayptucker.heroesevolved.reborn.SeamEntity.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
         event.put(RIFTWING.get(), com.jayptucker.heroesevolved.endgame.Riftwing.createAttributes().build());
@@ -284,6 +296,7 @@ public final class ModEntities {
         event.put(DIRECTOR.get(), com.jayptucker.heroesevolved.turning.DirectorEntity.createAttributes().build());
         event.put(NOON_MIRROR.get(), com.jayptucker.heroesevolved.turning.NoonMirror.createAttributes().build());
         event.put(GUYNORMAN.get(), com.jayptucker.heroesevolved.guynorman.GuyEntity.createAttributes().build());
+        event.put(LIGHTHOUSE_KEEPER.get(), com.jayptucker.heroesevolved.keeper.KeeperEntity.createAttributes().build());
         event.put(GUYNORMAN_PIECE.get(), com.jayptucker.heroesevolved.guynorman.GuyPiece.createAttributes().build());
         event.put(MERIDIAN_GUARD.get(), com.jayptucker.heroesevolved.outpost.MeridianGuard.createAttributes().build());
         event.put(COMPANION.get(), com.jayptucker.heroesevolved.story.companion.CompanionEntity.createAttributes().build());

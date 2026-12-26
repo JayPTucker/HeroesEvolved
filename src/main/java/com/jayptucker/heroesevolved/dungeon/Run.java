@@ -46,7 +46,7 @@ public final class Run {
     private int empty;
     /** Everyone who has fought in the room that is awake, by id: a death undone gives them a new body. */
     private final Set<UUID> fought = new HashSet<>();
-    Set<UUID> fought() { return Set.copyOf(fought); }
+    public Set<UUID> fought() { return Set.copyOf(fought); }
     /** Gates drawing up: the room each belongs to, and its age. */
     private final Map<Integer, Integer> rising = new HashMap<>();
 
@@ -102,6 +102,7 @@ public final class Run {
 
     void tick() {
         tickGates();
+        plan.tick(this);
         if (cleared()) return;
         int room = site.open;
         List<ServerPlayer> here = fighters(room);

@@ -23,7 +23,7 @@ round it warped. That thing is the relic, and the place is its dungeon.
 | Power | Relic | Dungeon | What it changes for its power | For anyone else | State |
 | --- | --- | --- | --- | --- | --- |
 | Aurora | **Ship's Compass** | A freighter lying on dry land, its magnets turning the ceiling into the floor | Thrown Lodes fly home twice as fast | Its needle finds your nearest teammate | **Built** |
-| Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the way ahead | Planned |
+| Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the dark where you look | **Built** |
 | Worldwalking | **Hiro's hilt** (they already carry it) | None: the pieces answering the hilt, from Level 20, is the quest | With its pieces drawn it gives its 100 stamina again. The sword is never whole again | Nothing | Planned |
 | Redshift | **Red Signal Lamp** | A railway tunnel with a train still running in it | Stop for three seconds without losing speed | Warns of what is coming at you | Planned |
 | Heavyweight | **Wrecker's Chain** | A quarry with its crusher running | Grabs foes one size bigger | Hauls heavy things | Planned |
@@ -127,6 +127,11 @@ Noonday. The pull stops once the Navigator is beaten.
 | **The Engine Room** | Haulers, with cargo to throw, and another Gifted. Steam bursts from the pipes on marked lines |
 | **The After Hold** | The bridge has fallen in here, and the compass with it. **The Navigator** is holding it |
 
+### The lighthouse with no sea: built
+
+A tower with a jetty that leads out over grass, and a lamp that goes round the wrong way. Whoever has Sunborn is under its floor, and the others are over it: each mirror
+they turn sends the lamp's light down, until the two halves meet. Its blind keeper sees only what the light touches. All of it is in [the-lighthouse.md](the-lighthouse.md).
+
 ### The throne room
 
 Up the stair, over the Crew Deck: the hall you saw as you landed ([the new world](the-new-world.md)), from a runner's end of it. The doors they ran in by are barred now, there
@@ -197,7 +202,7 @@ Dayglass takes the place of the meteor showers, as what the sky brings.
 
 ## Admin controls
 
-`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the admin menu's Fights page (New world), under **The Navigator and the ship**:
+`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the admin menu's Fights page (New world), under **The Navigator and the ship** and **The lighthouse and its keeper**. `<name>` is `freighter` or `lighthouse`:
 
 | Command | What it does |
 | --- | --- |

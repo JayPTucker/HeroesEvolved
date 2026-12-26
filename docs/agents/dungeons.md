@@ -1,7 +1,7 @@
 # Dungeons, their relics and the Endborn: notes for agents
 
-What the player sees: [relics-and-dungeons.md](../relics-and-dungeons.md) (the design of all ten; the freighter is
-built) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `dungeon/`, `item/ShipsCompassItem`,
+What the player sees: [relics-and-dungeons.md](../relics-and-dungeons.md) (the design of all ten; the freighter and the lighthouse are
+built), [the-lighthouse.md](../the-lighthouse.md) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `dungeon/`, `item/ShipsCompassItem`,
 `client/DungeonClient`, `client/OverturnedView`, `client/NavigatorBossBar`, `client/effects/setpiece/FreighterArt`,
 `entity/client/EndbornModel` and `EndbornRenderer`; the chart room is `landfalls/` and `client/landfalls/`.
 
@@ -22,8 +22,8 @@ way through, and the fights are the Endborn's.
 4. **A relic** is an item like `ShipsCompassItem`: a `Relics.Relic` value, `stamina(player)` for the owner of its power
    (`PlayerEnergyService` asks it), one move changed at that move's own class (`LodeVolley`), one small use for anyone.
 5. Whoever dies anywhere inside it keeps everything, with nothing to add ([missions.md](missions.md)).
-6. The console and `/heroesevolved dungeon` find it by its name with no more work (`DungeonAdmin`), except the row's
-   buttons, which act on `ALL.getFirst()` until there is a second.
+6. `/heroesevolved dungeon` finds it by its name with no more work. The console's row wants its own buttons (`DungeonAdmin.STARTS`, one block of
+   variants a dungeon) and a place in `AdminLayout`'s fights.
 
 ## How it holds
 
@@ -77,6 +77,23 @@ way through, and the fights are the Endborn's.
 - **The town's story runs through her** ([reborn.md](reborn.md#the-ship)): `Dungeons` asks `Ship.bars` where a player may stand, and
   `Freighter.AfterHold` holds the Navigator back (`waits`) while `ColdRoom.due`. With no story there is none of it.
 
+## The lighthouse
+
+`dungeon/Lighthouse` (its three floors and the lamp room), `LighthouseGeometry` (every number), `tools/draft-lighthouse.py` (its blueprint; the marks are listed at
+its top), `MirrorEntity`, `reborn/Undercroft` (Sunborn's half and the story), `LighthouseBooks`, `client/.../LighthouseArt`. Its keeper is `keeper/`
+(the bosses skill's `built-bosses.md`, "The lighthouse's keeper").
+
+- **Rooms can be on top of each other.** A room wakes once somebody is three blocks past the west of its box (the freighter is walked from west to east), so up
+  here each box begins out in the wall, and a room wakes as soon as anybody stands on its floor.
+- **Anything a hand, a blow and a power should all be able to work is one `MirrorEntity`:** a creature with a `BossLocks` lock, so every power reaches it, and
+  a `Turned` callback that says what a notch means (a mirror goes round, iron melts, the lamp is pushed). Copy it for the next lever that isn't a block.
+- **Two halves, one run.** The cellar isn't a room of the dungeon: `Dungeon.bars` lets the story keep people out of it, and `Undercroft.tick` runs it for whoever is down there. What is burned through is a
+  flag of the story's (`RebornData`), so it is still open after a restart; `built` puts the iron back.
+- **Somebody the story has isn't always near it.** `Undercroft.clock` (every tick, from `NightCall`) takes them and puts them back however they left: dead, out of the world, or carried off. `tick` only runs
+  while somebody is near the tower.
+- **It isn't there until its night** (`Dungeon.stands`), and by the end of that night it has to be, whoever is near it (`wanted`). Its place is kept clear of the crater and the town (`free`).
+- **The beam is drawn from the same numbers the cellar is lit by** (`Undercroft.strength`): each mirror is a step brighter and one plate further.
+
 ## The throne room
 
 - **A `Dungeon.Side` is a place off a room with nothing to fight in it.** Its hatch is shut and drawn up with the gate of the room it is `after`, and it counts as the room past that one, so `Dungeons.watch` puts back
@@ -122,6 +139,8 @@ way through, and the fights are the Endborn's.
   that one's line, then 135°), waits there, and comes in as it casts or after `FLANK_WAITS`. Test: `GuardsGameTests.endbornComeRoundTheSides`.
 
 ## Generators
+
+- `tools/draft-lighthouse.py`: the lighthouse. `tools/generate-keeper-bar.py`: its keeper's bar.
 
 | Script | Writes |
 | --- | --- |
