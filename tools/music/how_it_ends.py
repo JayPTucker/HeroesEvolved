@@ -44,17 +44,20 @@ import what_the_sky_let_go as sky  # noqa: E402
 RATE = P.RATE
 
 
-MORE = 25.0                                                                    # how long the tries take, inside stopped time: everything after them is this much later
+# Parts put into the scene after the rest was written: (where, on the clock the rest is written in; how long). Everything after one of them is that much later.
+# The tries, inside stopped time; what Peter and the one who stabbed him have to say; and Sylar not healing, and rising.
+MORE, PLEA, RISE = 25.0, 0.0, 0.0
+PUT_IN = [(28.7, MORE), (52.4, PLEA), (130.6, RISE)]
 
 
 def late(seconds):
-    """A time after the tries, as it was before there were any."""
-    return seconds + MORE
+    """A time on the clock the rest is written in, as it is with the parts that were put in."""
+    return seconds + sum(length for where, length in PUT_IN if seconds >= where - 1e-6)
 
 
 def G(seconds):
     """A time in the second film (from his last line on), on the whole ending's clock."""
-    return late(126.65) + seconds
+    return late(126.65 + seconds)
 
 
 # The beats, in seconds.
@@ -73,33 +76,33 @@ LENGTH = FALLING + 9.0                                                         #
 
 
 class Bars:
-    """A stretch of equal bars: at(bar, beat) in seconds."""
+    """A stretch of equal bars, from and to a time on the clock the rest is written in (`put_in`: a stretch of a part that was put in): at(bar, beat) in seconds."""
 
-    def __init__(self, start, end, count, tries=99):
-        """`tries`: the bar before which MORE seconds go by outside these bars."""
-        self.start, self.count, self.tries, self.bar = start, count, tries, (end - start - (MORE if tries < count else 0)) / count
+    def __init__(self, start, end, count, put_in=False):
+        self.start, self.count, self.put_in, self.bar = start, count, put_in, (end - start) / count
 
     def at(self, bar, beat=0.0):
-        return self.start + (bar + beat / 4) * self.bar + (MORE if bar + beat / 4 >= self.tries - 1e-6 else 0)
+        t = self.start + (bar + beat / 4) * self.bar
+        return t if self.put_in else late(t)
 
     def beats(self, count):
         return count * self.bar / 4
 
 
-A = Bars(0, OFF, 4)                  # all of them on him; he has them; it builds in him
-B = Bars(OFF, STAB, 4, tries=3)      # he goes off; bar 2 is where time stops, and the tries; bar 3 is the way back
-T = Bars(ALL, ONE, 1)                # every one of him there is, for one bar of the tune
-C = Bars(STAB, BURST, 2)             # the one behind him; the last cut
-D = Bars(BURST, TALK, 4)             # the blade bursts; is it over?
-E = Bars(TALK, WORDS, 14)            # what they have to say to him
-F = Bars(WORDS, STRIKE, 6)           # what he has to say to them: one beat a second, near enough
-H = Bars(STRIKE, HOLE, 2)            # his last line, and the wave
-I = Bars(HOLE, SLIP, 8)              # the hole
-J = Bars(SLIP, CLOCK, 1)             # she slips
-K = Bars(CLOCK, GONE, 2)             # stop time, now
-L = Bars(GONE, LEAP, 1)              # NO!
-M = Bars(LEAP, SPACE, 11)            # he goes after her; and the island
-N = Bars(SPACE, FALLING, 5)          # adrift, and the loading fall
+A = Bars(0, 16.1, 4)                 # all of them on him; he has them; it builds in him
+B = Bars(16.1, 32.96, 4)            # he goes off; bar 2 is where time stops, and the tries; bar 3 is the way back
+T = Bars(ALL, ONE, 1, put_in=True)   # every one of him there is, for one bar of the tune
+C = Bars(32.96, 42.02, 2)            # the one behind him; the last cut
+D = Bars(42.02, 55.93, 4)            # the blade bursts; is it over?
+E = Bars(55.93, 102.6, 14)           # what they have to say to him
+F = Bars(102.6, 126.65, 6)           # what he has to say to them: one beat a second, near enough
+H = Bars(126.65, 134.65, 2)          # his last line, and the wave
+I = Bars(134.65, 153.94, 8)          # the hole
+J = Bars(153.94, 159.42, 1)          # she slips
+K = Bars(159.42, 163.83, 2)          # stop time, now
+L = Bars(163.83, 166.25, 1)          # NO!
+M = Bars(166.25, 210.65, 11)         # he goes after her; and the island
+N = Bars(210.65, 231.05, 5)          # adrift, and the loading fall
 
 SCORE_FRAMES = int(LENGTH * RATE)
 
