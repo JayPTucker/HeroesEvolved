@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
-import com.jayptucker.heroesevolved.cryo.CryoCombatSkills;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
@@ -53,7 +52,7 @@ public final class ProjectileRangePreview {
         });
     }
     private static void scene(ServerPlayer p, ResourceLocation power, double distance) {
-        PyroService.forget(p); CryoCombatSkills.forget(p); VibeService.forget(p);
+        PyroService.forget(p); VibeService.forget(p);
         if (target != null) target.discard();
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power).unlock(power));
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
@@ -110,7 +109,7 @@ public final class ProjectileRangePreview {
             case 240 -> pending = "02-fireball-80-first-person.png";
             case 255 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); side(); }
             case 300 -> server(p -> scene(p, ModAbilities.CRYOKINESIS_ID, 60));
-            case 315 -> server(p -> CryoCombatSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, false), 0));
+            case 315 -> server(p -> com.jayptucker.heroesevolved.cryo.CryoPreviewLink.lance(p));
             case 338 -> pending = "04-crystal-lance-flight.png";
             case 365 -> report("crystal-lance-60");
             case 380 -> server(p -> scene(p, ModAbilities.VIBE_ID, 45));

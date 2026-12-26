@@ -136,9 +136,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Skill | Power | Opens at | Waits for |
 | --- | --- | --- | --- |
-| Architectural Memory (`cryokinesis_0_0`) | cryokinesis | 3 | Glacial Sculpt (3) |
-| Sure Footing (`cryokinesis_1_0`) | cryokinesis | 3 | Glacial Sculpt (3) |
-| Echoing Fracture (`cryokinesis_2_2`) | cryokinesis | 10 | Crystal Prison's shatter (10) |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
 | Fallout Boots (`radiation_2_0`) | radiation | 3 | Fission Leap (3) |
@@ -158,11 +155,9 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **flight_thunderclap**: 4+Momentum*.05 -> 7+Momentum*.05. Weighted damage at unlock: 3 -> 5.25; budget 4.89 from 28 stamina. Code: `flight/FlightSkillService#tickVacuum`.
 - **flight_cutback**: three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Weighted damage at unlock: 0 -> 10.5; budget 9.75 from 24 stamina. Code: `flight/Cutback#cut`.
 - **flight_wind_shear**: 5+tier to each foe on a 22-block line, once; thrown aside. Weighted damage at unlock: 0 -> 8; budget 7.46 from 23 stamina. Code: `flight/WindShear#cut`.
-- **cryokinesis_0_1**: 6+tier -> 8+tier; one forged lance. Weighted damage at unlock: 6 -> 7.5; budget 9 from 24 stamina. Code: `cryo/CryoCombatSkills#tickForge`.
-- **cryokinesis_2_1**: 2 -> 5 in Cold Snap's single wave. Weighted damage at unlock: 1.5 -> 3.75; budget 3.89 from 26 stamina. Code: `cryo/CryoCombatSkills#tick`.
-- **cryokinesis_brittle_constellation**: 4 -> 6 per unique hop (strong: 7 -> 9). Weighted damage at unlock: 3.4 -> 5.1; budget 5.28 from 27 stamina. Code: `cryo/CryoTechniqueService#tickStars`.
-- **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
-- **cryokinesis_permafrost**: 3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players). Weighted damage at unlock: 0 -> 3; budget 3.19 from 25 stamina. Code: `cryo/Permafrost#close`.
+- **cryokinesis_0_1**: 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there. Weighted damage at unlock: 6 -> 9; budget 9.75 from 24 stamina. Code: `cryo/CryoNodes#fly`.
+- **cryokinesis_brittle_constellation**: the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Weighted damage at unlock: 3.4 -> 5.95; budget 5.28 from 27 stamina. Code: `cryo/CryoNodes#broke`.
+- **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
 - **regeneration_last_one_standing**: 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Weighted damage at unlock: 0 -> 8; budget 8.67 from 52 stamina. Code: `regeneration/LastOneStanding#release`.
 - **flight_microburst**: 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond. Weighted damage at unlock: 0 -> 10; budget 11.8 from 52 stamina. Code: `flight/Microburst#slam`.
 - **telepathy_puppeteer**: 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Weighted damage at unlock: 0 -> 7; budget 9.19 from 52 stamina. Code: `telepathy/Puppeteer#cut`.
@@ -176,7 +171,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **hydrokinesis_leviathan**: three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was. Weighted damage at unlock: 0 -> 16.2; budget 17.1 from 52 stamina. Code: `hydro/Leviathan#bite`.
 - **power_amplification_overdrive**: 4+tier per fork, one fork per linked body (3 alone). Weighted damage at unlock: 0 -> 8; budget 8.89 from 52 stamina. Code: `amplify/Overdrive#discharge`.
 - **power_absorption_heartstrings**: five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Weighted damage at unlock: 0 -> 13.5; budget 11.4 from 55 stamina. Code: `absorption/Heartstrings#beads,tearAll`.
-- **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
+- **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
 - **electrokinesis_opposites_attract**: 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. Weighted damage at unlock: 0 -> 6; budget 6 from 24 stamina. Code: `electro/OppositesAttract#meet`.
 - **electrokinesis_circuit_breaker**: 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Weighted damage at unlock: 0 -> 7; budget 6.75 from 23 stamina. Code: `electro/CircuitBreaker#trip`.
 - **telekinesis_0_1**: Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. Weighted damage at unlock: 10 -> 6; budget 7 from 23 stamina. Code: `telekinesis/TelekinesisSkillService#land`.
@@ -265,7 +260,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **mirage_fata_morgana**: 8.5 a step of belief, to whoever is still under it, and off balance for 2 s. Weighted damage at unlock: 0 -> 16.5; budget 13.3 from 58 stamina. Code: `mirage/FataMorgana#falls`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
-- **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
+- **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it, and up to 10 for the last blow it threw at them (conditional); 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
 - **electrokinesis_tesla_spire**: five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; ElectroUltimates.Thunderhead`.
 - **flight_tempest_drill**: 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. Weighted damage at unlock: 0 -> 27.9; budget 34.2 from 88 stamina. Code: `combat/Ultimates; FlightUltimates.Stratosphere`.
 - **hydro_tsunami**: six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. Weighted damage at unlock: 0 -> 34.7; budget 35.8 from 88 stamina. Code: `combat/Ultimates; HydroUltimates.RiptideBarrel`.
@@ -309,10 +304,10 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_superspeed_rear**: 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_flourish**: unlock-tier finisher 5 -> 1.2. Weighted damage at unlock: 5 -> 1.2; budget 1.25 from 5 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_low**: unlock-tier low strike 3 -> 1. Weighted damage at unlock: 3 -> 1; budget 1.11 from 5 stamina. Code: `speed/SpeedStyle`.
-- **style_cryokinesis_lead**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
-- **style_cryokinesis_rear**: unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
-- **style_cryokinesis_flourish**: unlock-tier finisher 6 -> 2. Weighted damage at unlock: 6 -> 2; budget 1.75 from 5 stamina. Code: `cryo/CryoStyle`.
-- **style_cryokinesis_low**: unlock-tier low strike 2.8 -> 1. Weighted damage at unlock: 2.8 -> 1; budget 1.11 from 5 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_lead**: unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1.1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_rear**: unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1.1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_flourish**: unlock-tier finisher 6 -> 1.9. Weighted damage at unlock: 6 -> 1.9; budget 1.75 from 5 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_low**: unlock-tier low strike 2.8 -> 0.9. Weighted damage at unlock: 2.8 -> 0.9; budget 1.11 from 5 stamina. Code: `cryo/CryoStyle`.
 - **style_phasing_lead**: 2.4+.35*tier -> .7+.15*tier, times Root. Weighted damage at unlock: 2.75 -> 0.85; budget 1 from 2 stamina. Code: `phasing/EarthStyle`.
 - **style_phasing_rear**: (2.4+.35*tier)*1.4 -> (.7+.15*tier)*1.4; the rear hand always wears its gauntlet, times Root. Weighted damage at unlock: 3.85 -> 1.19; budget 1 from 2 stamina. Code: `phasing/EarthStyle`.
 - **style_phasing_flourish**: unlock-tier finisher 6.5 -> 1.2. Weighted damage at unlock: 6.5 -> 1.2; budget 1.11 from 5 stamina. Code: `phasing/EarthStyle`.
@@ -338,7 +333,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_electrokinesis_counter**: loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread. Weighted damage at unlock: 7.07 -> 2.76; budget 2.21 from 8 stamina. Code: `electro/ElectroCombat`.
 - **style_hydrokinesis_counter**: loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull. Weighted damage at unlock: 3.84 -> 1.6; budget 1.82 from 8 stamina. Code: `hydro/HydroCombat`.
 - **style_superspeed_counter**: 6*(.9+.3*tier) -> 6*(.18+.06*tier). Weighted damage at unlock: 6.12 -> 1.22; budget 1.12 from 6 stamina. Code: `speed/SpeedStyle`.
-- **style_cryokinesis_counter**: loaded (2+.4*tier)*1.6*2 -> (.8+.2*tier)*1.2*2; hitting shatters and ENDS the 40-tick freeze. Weighted damage at unlock: 7.68 -> 2.4; budget 2.15 from 8 stamina. Code: `cryo/CryoStyle`.
+- **style_cryokinesis_counter**: loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them. Weighted damage at unlock: 7.68 -> 2.67; budget 2.15 from 8 stamina. Code: `cryo/CryoStyle`.
 - **style_phasing_counter**: pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional. Weighted damage at unlock: 7.77 -> 2.48; budget 2.39 from 8 stamina. Code: `phasing/EarthStyle`.
 - **style_invisibility_counter**: five shards*(2+.4*tier) -> five*(.4+.1*tier), StyleHits resets invulnerability for each. Weighted damage at unlock: 10.2 -> 2.12; budget 2.3 from 8 stamina. Code: `invisibility/ForceStyle`.
 - **style_telekinesis_counter**: loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip. Weighted damage at unlock: 7.57 -> 2.18; budget 2.15 from 8 stamina. Code: `telekinesis/KineticStyle`.
@@ -537,11 +532,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `cryo_frost_bolt` | 1 | 8 | 1s | 14 / 1s, Level 1 | held stream; pulses pay as they go |
-| 2 | `cryo_flash_freeze` | 3 | 18 | 5.5s | 35 / 15s, Level 3 | an ice wall or ramp |
-| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5) |
-| 4 | `cryo_glacial_spikes` | 10 | 27 | 12s | 30 / 10s, Level 10 | Crystal Prison: a hold, then a shatter (5 + tier) |
-| 5 | `cryo_blizzard` | 15 | 79 | 59s | 88 / 72s, Level 15 | Whiteout |
+| 1 | `cryo_frost_bolt` | 1 | 6 | 0.5s | 14 / 1s, Level 1 | Ice Blast: a breath hangs one blow or shot in the air; held, 1.4 s on a foe stops it for 4 s |
+| 4 | `cryo_glacial_spikes` | 1 | 16 | 1.25s | 30 / 10s, Level 10 | Crystal Prison: break one still, and it finishes what it was doing (a zombie's run is 3 + Level/2) |
+| 2 | `cryo_flash_freeze` | 3 | 18 | 5.5s | 35 / 15s, Level 3 | Glacial Sculpt: a wall whatever runs into sticks in, a slide, a ramp or a stair |
+| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride: a glide of 8; held, a ride at 4-8 a second, 6 a leap, 2 a point of ram damage (2-5) |
+| 5 | `cryo_blizzard` | 10 | 55 | 41s | 88 / 72s, Level 15 | Whiteout: snow 10 across that slows and then stops whoever is in it; or everything they have, broken at once |
 
 ### Empathic Mimicry
 
@@ -768,14 +763,12 @@ power's Offense Super deals less than its Signature or any of its skills.
 | flight | Eye of the Storm | super:defense | free | a full Super meter |
 | flight | Airlift | super:support | free | a full Super meter |
 | cryokinesis | Crystal Lance | skill | 24 (was 26) | 5s |
-| cryokinesis | Rime Loom | skill | 24 | 7s |
 | cryokinesis | Frost Wheel | skill | 24 | 8s |
+| cryokinesis | Rime Loom | skill | 24 | 7s |
 | cryokinesis | Frost Armor | skill | 26 (was 30) | 13s |
 | cryokinesis | Stillheart Cocoon | skill | 25 (was 26) | 12s |
 | cryokinesis | Floe Step | skill | 18 (was 16) | 8s |
-| cryokinesis | Cold Snap | skill | 26 (was 32) | 9s |
 | cryokinesis | Brittle Constellation | skill | 27 (was 28) | 9s |
-| cryokinesis | Permafrost | skill | 25 (was 26) | 12s |
 | cryokinesis | Absolute Zero | skill | 52 | 35s |
 | cryokinesis | Glacier Fall | super:offense | free | a full Super meter |
 | cryokinesis | Winter Citadel | super:defense | free | a full Super meter |
@@ -1101,7 +1094,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 344 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
+Checked 342 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1125,15 +1118,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `flight_windbreak` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Windbreak: 1.5 s sheet across your front; shots go back at their shooter, front blows on you or a friend behind are cancelled and the striker thrown back (`flight/Windbreak`) |
 | `flight_cutback` | 3 | 24 | 1 | 0.5 | 3 / 0 blocks | 10.5 / 9.75 | changed | three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown. (`flight/Cutback#cut`) |
 | `flight_wind_shear` | 3 | 23 | 2 | 0.5 | 0 / 0 blocks | 8 / 7.46 | changed | 5+tier to each foe on a 22-block line, once; thrown aside. A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown. (`flight/WindShear#cut`) |
-| `cryokinesis_0_1` | 2 | 24 | 1 | 0 | 6 / 0 blocks | 7.5 / 9 | changed | 6+tier -> 8+tier; one forged lance (`cryo/CryoCombatSkills#tickForge`) |
-| `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability. Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional. (`cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit`) |
-| `cryokinesis_2_1` | 2 | 26 | 3 | 0 | 12 / 0 blocks | 3.75 / 3.89 | changed | 2 -> 5 in Cold Snap's single wave. Cold buildup has a utility reserve; a 2/3-second solid freeze requires existing frost. (`cryo/CryoCombatSkills#tick`) |
-| `cryokinesis_brittle_constellation` | 3 | 27 | 3 | 0 | 8 / 0 blocks | 5.1 / 5.28 | changed | 4 -> 6 per unique hop (strong: 7 -> 9) (`cryo/CryoTechniqueService#tickStars`) |
-| `cryokinesis_rime_loom` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: lays rime and chills; no direct hit (`cryo/CryoTechniqueService`) |
-| `cryokinesis_stillheart` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: heals and protects in a cocoon (`cryo/CryoTechniqueService`) |
-| `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
-| `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each floe chills foes below it (`cryo/FloeStep`) |
-| `cryokinesis_permafrost` | 4 | 25 | 3 | 2.5 | 0 / 0 blocks | 3 / 3.19 | changed | 3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players). The ring is fixed and shown on the press, so foes can step out; a boss is only chilled. (`cryo/Permafrost#close`) |
+| `cryokinesis_0_1` | 2 | 24 | 1 | 1.5 | 0 / 0 blocks | 9 / 9.75 | changed | 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there (`cryo/CryoNodes#fly`) |
+| `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six plates stop a blow each; .6 of each kept blow goes out 8 blocks, and Level/4. What goes back out was earned by being struck, so it is conditional: the budget counts a plate or two of a zombie's blows. (`cryo/CryoNodes#plate,giveBack`) |
+| `cryokinesis_brittle_constellation` | 3 | 27 | 3 | 0 | 8 / 0 blocks | 5.95 / 5.28 | changed | the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Counted for a common foe's blow of 3 at Level 8; it needs one of the four caught first. (`cryo/CryoNodes#broke`) |
+| `cryokinesis_rime_loom` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: a road of ice that carries stills to its far end; no direct hit (`cryo/CryoTechniqueService`) |
+| `cryokinesis_stillheart` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: heals and protects in a cocoon (`cryo/CryoTechniqueService`) |
+| `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
+| `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up (`cryo/FloeStep`) |
 | `regeneration_last_one_standing` | 4 | 52 | 3 | 2 | 10 / 0 blocks | 8 / 8.67 | changed | 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional. (`regeneration/LastOneStanding#release`) |
 | `flight_microburst` | 4 | 52 | 3 | 1 | 4 / 0 blocks | 10 / 11.8 | changed | 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond (`flight/Microburst#slam`) |
 | `telepathy_puppeteer` | 4 | 52 | 3 | 3.5 | 0 / 0 blocks | 7 / 9.19 | changed | 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Foes turned on each other is soft control: their own blows are the payoff, and one with nobody to fight only hangs still. (`telepathy/Puppeteer#cut`) |
@@ -1147,7 +1138,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `hydrokinesis_leviathan` | 4 | 52 | 2 | 1 | 0 / 0 blocks | 16.2 / 17.1 | changed | three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was (`hydro/Leviathan#bite`) |
 | `power_amplification_overdrive` | 4 | 52 | 3 | 0 | 20 / 0 blocks | 8 / 8.89 | changed | 4+tier per fork, one fork per linked body (3 alone). Eight seconds of Surge and 4 stamina a second for every linked friend is the utility. (`amplify/Overdrive#discharge`) |
 | `power_absorption_heartstrings` | 4 | 55 | 3 | 1.5 | 6 / 0 blocks | 13.5 / 11.4 | changed | five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility. (`absorption/Heartstrings#beads,tearAll`) |
-| `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do. (`cryo/AbsoluteZero#release`) |
+| `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Returns 4 stamina per foe drained (capped 24); what each finishes when it is broken is the foe's own strength. (`cryo/AbsoluteZero#release`) |
 | `electrokinesis_blackout` | 4 | 47 | 3 | 0 | 20 / 0 blocks | 6.75 / 7.5 | within 30% | 5+tier; one release after windup. Machines are shut down and every rung comes home; darkness/slow are utility, not hard control. (`electro/BlackoutService#release`) |
 | `electrokinesis_kill_switch` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kill Switch stops one machine for 5 s (`electro/ElectroNodes`) |
 | `electrokinesis_lightning_rod` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lightning Rod takes every shot and bolt within 16 blocks for 8 s (`electro/ElectroNodes`) |
@@ -1370,7 +1361,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `mirage_fata_morgana` | 5 | 58 | 3 | 1.5 | 2 / 0 blocks | 16.5 / 13.3 | changed | 8.5 a step of belief, to whoever is still under it, and off balance for 2 s. It has to be looked at first, its shadow is down for a second, and walking out from under it beats it. (`mirage/FataMorgana#falls`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
-| `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
+| `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it, and up to 10 for the last blow it threw at them (conditional); 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
 | `electrokinesis_tesla_spire` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ElectroUltimates.Thunderhead`) |
 | `flight_tempest_drill` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
 | `hydro_tsunami` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 34.7 / 35.8 | changed | six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; HydroUltimates.RiptideBarrel`) |
@@ -1424,8 +1415,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `amp_got_your_back` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everyone, Now: 12 s Surge for every friend within 14 (`combat/Ultimates (Defense and Support)`) |
 | `matter_assembly_bulwark_lattice` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shell of Twelve: each panel stops shots from its side; halves blows once whole (`combat/Ultimates (Defense and Support)`) |
 | `matter_assembly_mending_lattice` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots (`combat/Ultimates (Defense and Support)`) |
-| `cryokinesis_crystal_bastion` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends (`combat/Ultimates (Defense and Support)`) |
-| `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
+| `cryokinesis_crystal_bastion` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls keep shots, chill and repel; blows a third lighter; what they kept goes out as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, one killing blow each stopped and left hanging, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
 | `electrokinesis_faraday_cage` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `electrokinesis_jumpstart` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up (`combat/Ultimates (Defense and Support)`) |
 | `flight_gale_wall` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1479,12 +1470,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_superspeed_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1 / 1.11 | changed | unlock-tier low strike 3 -> 1 (`speed/SpeedStyle`) |
 | `style_superspeed_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.9+.3*tier). Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
 | `style_superspeed_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.9+.3*tier). Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
-| `style_cryokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
-| `style_cryokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 2.4 -> 1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
-| `style_cryokinesis_flourish` | 2 | 5 | 1 | 0.5 | 0 / 0 blocks | 2 / 1.75 | changed | unlock-tier finisher 6 -> 2 (`cryo/CryoStyle`) |
-| `style_cryokinesis_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1 / 1.11 | changed | unlock-tier low strike 2.8 -> 1 (`cryo/CryoStyle`) |
-| `style_cryokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; counter freezes one attacker and loads a 2.4x shatter jab. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
-| `style_cryokinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; counter freezes one attacker and loads a 2.4x shatter jab. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
+| `style_cryokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.1 / 1 | changed | unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
+| `style_cryokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.1 / 1 | changed | unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
+| `style_cryokinesis_flourish` | 2 | 5 | 1 | 0.5 | 0 / 0 blocks | 1.9 / 1.75 | changed | unlock-tier finisher 6 -> 1.9 (`cryo/CryoStyle`) |
+| `style_cryokinesis_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 0.9 / 1.11 | changed | unlock-tier low strike 2.8 -> 0.9 (`cryo/CryoStyle`) |
+| `style_cryokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; the counter hangs the blow that missed, for the next strike to send home. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
+| `style_cryokinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; the counter hangs the blow that missed, for the next strike to send home. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`cryo/CryoStyle`) |
 | `style_phasing_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | 2.4+.35*tier -> .7+.15*tier, times Root (`phasing/EarthStyle`) |
 | `style_phasing_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.19 / 1 | changed | (2.4+.35*tier)*1.4 -> (.7+.15*tier)*1.4; the rear hand always wears its gauntlet, times Root (`phasing/EarthStyle`) |
 | `style_phasing_flourish` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1.2 / 1.11 | changed | unlock-tier finisher 6.5 -> 1.2 (`phasing/EarthStyle`) |
@@ -1521,7 +1512,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_electrokinesis_counter` | 2 | 8 | 1 | 0 | 0 / 4.5 blocks | 2.76 / 2.21 | changed | loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`electro/ElectroCombat`) |
 | `style_hydrokinesis_counter` | 2 | 8 | 1 | 0.25 | 0 / 4.6 blocks | 1.6 / 1.82 | changed | loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`hydro/HydroCombat`) |
 | `style_superspeed_counter` | 2 | 6 | 1 | 0 | 0 / 5 blocks | 1.22 / 1.12 | changed | 6*(.9+.3*tier) -> 6*(.18+.06*tier). Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`speed/SpeedStyle`) |
-| `style_cryokinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.4 / 2.15 | changed | loaded (2+.4*tier)*1.6*2 -> (.8+.2*tier)*1.2*2; hitting shatters and ENDS the 40-tick freeze. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`cryo/CryoStyle`) |
+| `style_cryokinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.67 / 2.15 | changed | loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`cryo/CryoStyle`) |
 | `style_phasing_counter` | 2 | 8 | 1 | 0 | 0 / 3.5 blocks | 2.48 / 2.39 | changed | pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`phasing/EarthStyle`) |
 | `style_invisibility_counter` | 2 | 8 | 1 | 0 | 0 / 4 blocks | 2.12 / 2.3 | changed | five shards*(2+.4*tier) -> five*(.4+.1*tier), StyleHits resets invulnerability for each. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`invisibility/ForceStyle`) |
 | `style_telekinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.18 / 2.15 | changed | loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`telekinesis/KineticStyle`) |

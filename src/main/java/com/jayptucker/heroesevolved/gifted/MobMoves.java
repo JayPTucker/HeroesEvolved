@@ -171,37 +171,38 @@ public final class MobMoves {
                         MobCircuit.close(g, 8 * p, java.util.Set.of());
                     }),
 
-            // ---- Cryokinesis: lances, a cold snap, a whiteout ----
+            // ---- Cryokinesis: a blow left standing beside somebody, a snap that keeps the next one it is dealt, and one for everybody (MobStill) ----
             m("ice_lance", CRYO, 10, 110, 3, 20, true, Pose.POINT,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.GLASS_HIT, .8F, .6F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.CRYO_CHILL, hand(g.mob), hand(g.mob).add(0, .5, 0), .6),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.CRYO_BOLT, hand(g.mob), t.getEyePosition(), 1.2);
-                        hurt(g, t, 6 * p);
-                        com.jayptucker.heroesevolved.cryo.CryoService.freezeSolid(t, 30, null);
-                        sound(l, t.position(), SoundEvents.GLASS_BREAK, .8F, 1.4F);
+                        SetPiecePayload.send(l, Piece.CRYO_BREATH, hand(g.mob), chest(t), 1, g.mob);
+                        com.jayptucker.heroesevolved.cryo.CryoService.chill(t, 40);
+                        MobStill.hang(g, t, 0, 7 * p);
                     }),
             m("cold_snap", CRYO, 16, 220, 0, 6, false, Pose.SLAM,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.POWDER_SNOW_STEP, 1, .5F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.CRYO_CHILL, g.mob.position(), g.mob.position().add(0, 1, 0), 2),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.CRYO_CHILL, g.mob.position(), g.mob.position().add(0, 1, 0), 6);
+                        SetPiecePayload.send(l, Piece.CRYO_SNOW, g.mob.position(), g.mob.position(), 6, null);
                         for (LivingEntity e : foes(g, g.mob.position(), 6)) {
                             hurt(g, e, 4 * p);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
                             e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze(), e.getTicksFrozen() + 80));
                         }
+                        MobStill.guard(g);
                     }),
             sig("blizzard", CRYO, 30, 380, 0, 9, false, Pose.CAST,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.POWDER_SNOW_STEP, 1.2F, .4F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.CRYO_CHILL, g.mob.position(), g.mob.position().add(0, 1, 0), 3),
                     (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.CRYO_BLIZZARD, g.mob.position(), g.mob.position().add(0, 1, 0), 8);
+                        SetPiecePayload.send(l, Piece.CRYO_SNOW, g.mob.position(), g.mob.position(), 9, null);
+                        int side = 0;
                         for (LivingEntity e : foes(g, g.mob.position(), 9)) {
-                            hurt(g, e, 5 * p);
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
-                            e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze() + 40, e.getTicksFrozen() + 160));
-                            com.jayptucker.heroesevolved.cryo.CryoService.chill(e, 120);
+                            hurt(g, e, 3 * p);
+                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                            com.jayptucker.heroesevolved.cryo.CryoService.chill(e, 80);
+                            MobStill.hang(g, e, side++ % 2 == 0 ? .7 : -.7, 7 * p);
                         }
                         sound(l, g.mob.position(), SoundEvents.GLASS_BREAK, 1, .5F);
                     }),

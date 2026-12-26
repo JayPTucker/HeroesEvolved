@@ -104,13 +104,13 @@ public final class CryoGameTests {
         player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "CryoGameTests.flashFreezeHoldsThroughContactDamageThenShatters")
-    public static void flashFreezeHoldsThroughContactDamageThenShatters(GameTestHelper helper) {
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "CryoGameTests.aFrozenBodyHoldsUntilSomethingHitsIt")
+    public static void aFrozenBodyHoldsUntilSomethingHitsIt(GameTestHelper helper) {
         ServerPlayer player = player(helper, 15);
         Cow cow = target(helper, EntityType.COW, player.position().add(0, 0, 9));
         aim(player, cow);
-        helper.assertTrue(CryoService.flashFreeze(player, 1), "Flash Freeze must reach nine blocks (old reach was six)");
-        helper.assertTrue(CryoService.isFrozen(cow), "Its own initial damage must not shatter the freeze");
+        helper.assertTrue(CryoService.freezeSolid(cow, 100, player), "It freezes");
+        helper.assertTrue(CryoService.isFrozen(cow), "And stays frozen");
         Vec3 position = cow.position();
         helper.runAfterDelay(25, () -> {
             try {
@@ -169,50 +169,6 @@ public final class CryoGameTests {
                 "Cleanup must remove only the cryo movement penalty");
         remove(player, cow);
         helper.succeed();
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "CryoGameTests.frostBoltReachesThirtyBlocksButStopsAtWalls")
-    public static void frostBoltReachesThirtyBlocksButStopsAtWalls(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 35);
-        Cow cow = target(helper, EntityType.COW, player.position().add(0, 0, 30));
-        cow.setNoAi(true);
-        try {
-            aim(player, cow);
-            CryoService.frostBolt(player, 1);
-            helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && cow.getTicksFrozen() >= 95,
-                    "Frost Bolt must damage and chill beyond its old twenty-block limit");
-            BlockPos wall = player.blockPosition().offset(0, 0, 10);
-            for (int y = 0; y < 3; y++) helper.getLevel().setBlock(wall.above(y), Blocks.STONE.defaultBlockState(), 3);
-            helper.assertTrue(Targeting.livingEntityInSight(player, 20, entity -> entity == cow) == null,
-                    "Longer reach must still stop at solid walls");
-            helper.assertTrue(CryoService.onFrozenHit(cow, 2, true) == 2, "Cold damage must not gain shatter damage");
-            for (int y = 0; y < 3; y++) helper.getLevel().removeBlock(wall.above(y), false);
-            helper.succeed();
-        } finally { remove(player, cow); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "CryoGameTests.blizzardFreezesWithoutItsPulsesShatteringTargets")
-    public static void blizzardFreezesWithoutItsPulsesShatteringTargets(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 45);
-        register(player);
-        Cow inside = target(helper, EntityType.COW, player.position().add(3, 0, 0));
-        Cow outside = target(helper, EntityType.COW, player.position().add(21, 0, 0));
-        inside.setNoAi(true);
-        outside.setNoAi(true);
-        CryoService.blizzard(player, 1);
-        helper.runAfterDelay(65, () -> {
-            try {
-                helper.assertTrue(CryoService.isFrozen(inside), "Storm must hold a fully chilled mob through later damage pulses");
-                helper.assertTrue(inside.getHealth() >= inside.getMaxHealth() - 4,
-                        "Sixty-five storm ticks must deal at most four one-damage pulses, without shatter bonuses");
-                helper.assertTrue(!CryoService.isFrozen(outside) && outside.getTicksFrozen() == 0,
-                        "Storm must stop beyond its expanded twenty-block radius");
-                CryoService.stopAll(player);
-                helper.assertTrue(!CryoService.hasBlizzard(player) && !CryoService.isFrozen(inside),
-                        "Stopping a storm must clear its fog state and owned freezes");
-                helper.succeed();
-            } finally { remove(player, inside, outside); }
-        });
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "CryoGameTests.frozenVillagersKeepTelepathyStoryProgress")
@@ -379,27 +335,6 @@ public final class CryoGameTests {
             remove(player);
         }
     }
-    @GameTest(template = "rewind_empty", batch = "cryo.large_dome")
-    public static void blizzardImmediatelyFreezesPassiveAndHostileMobsInLargeDome(GameTestHelper helper) {
-        BlockPos at = helper.absolutePos(new BlockPos(3, 95, 2));
-        LoadedGround.hold(helper, at, at.offset(18, 0, 0), at.offset(0, 0, 18), at.offset(20, 0, 0), at.offset(21, 0, 0));
-        ServerPlayer player = player(helper, 95);
-        Cow passive = target(helper, EntityType.COW, player.position().add(18, 0, 0));
-        Creeper hostile = target(helper, EntityType.CREEPER, player.position().add(0, 0, 18));
-        Villager edge = target(helper, EntityType.VILLAGER, player.position().add(20, 0, 0));
-        Cow outside = target(helper, EntityType.COW, player.position().add(21, 0, 0));
-        Cow above = target(helper, EntityType.COW, player.position().add(0, 21, 0));
-        try {
-            CryoService.blizzard(player, 1);
-            helper.assertTrue(CryoService.isFrozen(passive) && CryoService.isFrozen(hostile) && CryoService.isFrozen(edge),
-                    "Activation must freeze passive, hostile and boundary mobs immediately beyond the old radius");
-            helper.assertTrue(!CryoService.isFrozen(outside) && !CryoService.isFrozen(above) && !CryoService.isFrozen(player),
-                    "The caster and targets beyond the dome must remain unfrozen");
-            helper.assertTrue(!passive.isNoAi(), "Freezing cannot persist a NoAI flag");
-            helper.succeed();
-        } finally { remove(player, passive, hostile, edge, outside, above); }
-    }
-
     @GameTest(template = "rewind_empty", timeoutTicks = 70, batch = "cryo.reversible_surface")
     public static void surfaceFrostRestoresWaterAndPropertiesWithoutLosingContainersOrEdits(GameTestHelper helper) {
         ServerPlayer player = player(helper, 105);

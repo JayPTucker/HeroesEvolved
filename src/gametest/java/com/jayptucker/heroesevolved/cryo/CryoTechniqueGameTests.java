@@ -66,12 +66,12 @@ public final class CryoTechniqueGameTests {
     @GameTest(template="cryo_rework_arena",batch="cryo.technique_loom")
     public static void aLoomGrowsOverTimeCanBendAndRestoresItsFoundation(GameTestHelper h) {
         ServerPlayer p=player(h,true,8);Vec3 start=p.position();
-        h.assertTrue(CryoTechniqueService.activate(context(p),"rime_loom"),"A clear foundation starts the weave");
+        h.assertTrue(CryoTechniqueService.startLoom(p),"A clear foundation starts the weave");
         h.assertTrue(CryoTechniqueService.loomBlocks(p).size()==1,"The first cell is real, while the rest is still growing");
         h.runAfterDelay(9,()->{
             int count=CryoTechniqueService.loomBlocks(p).size();
             h.assertTrue(count>1&&count<16,"Rime Loom grows in timed segments rather than appearing instantly");
-            p.setYRot(-90);h.assertTrue(CryoTechniqueService.followUp(context(p),"rime_loom"),"An explicit second press guides the unfinished weave");
+            p.setYRot(-90);h.assertTrue(CryoTechniqueService.guide(p),"An explicit second press guides the unfinished weave");
         });
         h.runAfterDelay(40,()->{
             try {
@@ -86,7 +86,7 @@ public final class CryoTechniqueGameTests {
     public static void loomCannotBuildWithoutTerrainPermission(GameTestHelper h) {
         ServerPlayer p=player(h,true,8);p.setGameMode(GameType.ADVENTURE);
         try {
-            h.assertTrue(!CryoTechniqueService.activate(context(p),"rime_loom")&&CryoTechniqueService.loomBlocks(p).isEmpty(),"A denied cast does not schedule future ice through build protection");h.succeed();
+            h.assertTrue(!CryoTechniqueService.startLoom(p)&&CryoTechniqueService.loomBlocks(p).isEmpty(),"A denied cast does not schedule future ice through build protection");h.succeed();
         }finally{clean(p);}
     }
     @GameTest(template="cryo_rework_arena",batch="cryo.technique_native_ice")
@@ -99,9 +99,9 @@ public final class CryoTechniqueGameTests {
             originals.put(pos,state);h.getLevel().setBlock(pos,state,3);
         }
         p.setGameMode(GameType.ADVENTURE);
-        h.assertTrue(!CryoTechniqueService.activate(context(p),"rime_loom"),"Native ice still respects the caster's build permission");
+        h.assertTrue(!CryoTechniqueService.startLoom(p),"Native ice still respects the caster's build permission");
         p.setGameMode(GameType.SURVIVAL);
-        h.assertTrue(CryoTechniqueService.activate(context(p),"rime_loom")&&CryoTechniqueService.isWeaving(p),"An existing ice floor can start a growing weave");
+        h.assertTrue(CryoTechniqueService.startLoom(p)&&CryoTechniqueService.isWeaving(p),"An existing ice floor can start a growing weave");
         h.runAfterDelay(50,()->{
             try {
                 h.assertTrue(!CryoTechniqueService.isWeaving(p)&&CryoTechniqueService.loomBlocks(p).isEmpty(),"The weave can finish over all native ice types without taking ownership");
@@ -118,7 +118,7 @@ public final class CryoTechniqueGameTests {
         var board=p.getScoreboard();var team=board.addPlayerTeam("ice-"+UUID.randomUUID().toString().substring(0,8));
         board.addPlayerToTeam(p.getScoreboardName(),team);board.addPlayerToTeam(friend.getScoreboardName(),team);
         try {
-            h.assertTrue(CryoTechniqueService.activate(context(p),"stillheart"),"Stillheart shelters its caster");
+            h.assertTrue(CryoTechniqueService.startCocoon(p,5,false),"Stillheart shelters its caster");
             p.hurt(p.damageSources().generic(),10);
             h.assertTrue(Math.abs(CryoTechniqueService.cocoonPressure(p)-8)<.01&&p.getHealth()>7.9F,"The shell catches eighty percent of a real impact as finite pressure");
             float friendHealth=friend.getHealth(),enemyHealth=hostile.getHealth();
@@ -131,7 +131,7 @@ public final class CryoTechniqueGameTests {
     public static void revokedCocoonDoesNotAwardReleaseHealing(GameTestHelper h) {
         ServerPlayer p=player(h,true,12);p.setHealth(10);p.setShiftKeyDown(true);
         try {
-            CryoTechniqueService.activate(context(p),"stillheart");p.hurt(p.damageSources().generic(),10);float before=p.getHealth();
+            CryoTechniqueService.startCocoon(p,5,false);p.hurt(p.damageSources().generic(),10);float before=p.getHealth();
             p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty());CryoTechniqueService.tick(h.getLevel().getServer());
             h.assertTrue(!CryoTechniqueService.preserved(p)&&p.getHealth()==before,"Loss of the power removes the shell without a healing or Frost reward");h.succeed();
         }finally{clean(p);}
@@ -146,12 +146,12 @@ public final class CryoTechniqueGameTests {
                 new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(15,java.util.Set.of("cryokinesis_second_spring"),java.util.Map.of())));
         aim(p,recipient.getEyePosition());
         try {
-            h.assertTrue(CryoTechniqueService.activate(context(p),"stillheart")&&CryoTechniqueService.preserved(recipient),"A willing friendly mob receives the rescue shell");
+            h.assertTrue(CryoTechniqueService.startCocoon(p,5,false)&&CryoTechniqueService.preserved(recipient),"A willing friendly mob receives the rescue shell");
             recipient.hurt(recipient.damageSources().generic(),10);
             h.assertTrue(CryoTechniqueService.cocoonPressure(recipient)>0&&CryoTechniqueService.releaseCocoon(p),"An actual impact supplies cold for the rescue release");
-            h.assertTrue(recipient.getHealth()>8&&friend.getHealth()>10,"Second Spring restores the recipient and nearby friendly mobs");
+            h.assertTrue(recipient.getHealth()>=16&&friend.getHealth()==10,"Second Spring gives back what they went in with and three hearts, and nobody else is touched");
             h.assertTrue(CryoService.frostAmount(recipient)==0&&CryoService.frostAmount(friend)==0&&!CryoService.isFrozen(recipient)&&!CryoService.isFrozen(friend),
-                    "The rescued mob and healed neighbors are excluded from the release Frost pulse");
+                    "The rescued mob and their neighbors are excluded from the release Frost pulse");
             h.assertTrue(CryoService.frostAmount(enemy)>0,"The same release still chills a nearby hostile mob");h.succeed();
         }finally{recipient.discard();friend.discard();enemy.discard();clean(p);}
     }
@@ -159,7 +159,7 @@ public final class CryoTechniqueGameTests {
     public static void earlyOpeningCannotBypassAnIndependentRewindLock(GameTestHelper h) {
         ServerPlayer p=player(h,true,12);p.setShiftKeyDown(true);
         try {
-            CryoTechniqueService.activate(context(p),"stillheart");PowerRules.rewinding(p,true);
+            CryoTechniqueService.startCocoon(p,5,false);PowerRules.rewinding(p,true);
             h.assertTrue(!CryoTechniqueService.canReleaseCocoon(p)&&!CryoTechniqueService.releaseCocoon(p),"Only the cocoon's own action lock may be bypassed by its release");h.succeed();
         }finally{clean(p);}
     }
@@ -181,40 +181,5 @@ public final class CryoTechniqueGameTests {
                     ==com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS&&!CryoTechniqueService.preserved(p)&&PlayerEnergyService.getEnergy(p)==energy,
                     "A second cocoon key press opens its own lock without charging again");h.succeed();
         }finally{clean(p);}
-    }
-    @GameTest(template="cryo_rework_arena",batch="cryo.technique_frost_network")
-    public static void constellationMarksFreshTargetsAndSharesNewFrostOnce(GameTestHelper h) {
-        ServerPlayer p=player(h,true,12);Mob first=enemy(h,p.position().add(0,0,4)),second=enemy(h,p.position().add(2,0,4));aim(p,first.getEyePosition());
-        try {
-            h.assertTrue(CryoTechniqueService.activate(context(p),"brittle_constellation"),"Visible enemies can be connected");
-            h.assertTrue(CryoTechniqueService.linkedCount(p)==2&&!CryoService.isFrozen(first)&&!CryoService.isFrozen(second),"Fresh marks begin with Frost instead of instantly freezing every target");
-            int before=CryoService.frostAmount(second);CryoService.chill(first,60,p);
-            h.assertTrue(CryoService.frostAmount(second)>before&&CryoService.frostAmount(second)<=before+15,"A new Frost application shares a bounded portion without recursively duplicating itself");h.succeed();
-        }finally{first.discard();second.discard();clean(p);}
-    }
-    @GameTest(template="cryo_rework_arena",batch="cryo.technique_staged_chain")
-    public static void aFrozenStarSendsOneDelayedFractureAlongItsLinks(GameTestHelper h) {
-        ServerPlayer p=player(h,true,12);Mob first=enemy(h,p.position().add(0,0,4)),second=enemy(h,p.position().add(2,0,4));aim(p,first.getEyePosition());
-        CryoTechniqueService.activate(context(p),"brittle_constellation");CryoService.freezeSolid(first,80,p);
-        float before=second.getHealth();first.hurt(p.damageSources().playerAttack(p),6);
-        h.assertTrue(second.getHealth()==before&&CryoTechniqueService.chainCount()>0,"Shattering a star creates a travelling fracture rather than immediate extra hits");
-        h.runAfterDelay(2,()->h.assertTrue(second.getHealth()==before,"The connection has a real visible travel delay"));
-        h.runAfterDelay(12,()->{
-            try {
-                h.assertTrue(second.getHealth()==before-6&&CryoTechniqueService.chainCount()==0&&CryoTechniqueService.linkedCount(p)==0,"The staged fracture deals six damage exactly once and spends its network");h.succeed();
-            }finally{first.discard();second.discard();clean(p);}
-        });
-    }
-    @GameTest(template="cryo_rework_arena",batch="cryo.technique_chain_cover")
-    public static void newSolidCoverBreaksTheTravellingFracture(GameTestHelper h) {
-        ServerPlayer p=player(h,true,12);Mob first=enemy(h,p.position().add(0,0,4)),second=enemy(h,p.position().add(2,0,4));aim(p,first.getEyePosition());
-        CryoTechniqueService.activate(context(p),"brittle_constellation");CryoService.freezeSolid(first,80,p);
-        float before=second.getHealth();first.hurt(p.damageSources().playerAttack(p),6);
-        BlockPos wall=first.blockPosition().east();for(int y=0;y<3;y++)h.getLevel().setBlock(wall.above(y),Blocks.STONE.defaultBlockState(),3);
-        h.runAfterDelay(8,()->{
-            try {
-                h.assertTrue(second.getHealth()==before&&CryoTechniqueService.chainCount()==0,"A physical wall breaks the link before its pulse arrives");h.succeed();
-            }finally{first.discard();second.discard();clean(p);}
-        });
     }
 }

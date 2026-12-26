@@ -67,6 +67,7 @@ public final class CompassTree {
         ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI),
         PYRO(0xFFFFE2C4, 0xFFA9CFFF, 0xFFB8A49C, 0xF80A0607, -HALF_PI),
         GEO(0xFFE6EED6, 0xFF8FE6B8, 0xFFB4B2A2, 0xF8090806, -HALF_PI),
+        CRYO(0xFFF2F9FC, 0xFFA5E2F7, 0xFFA4B6C2, 0xF805090F, -HALF_PI),
         HYDRO(0xFFD5F2F6, 0xFF8FDCF0, 0xFF9FB4BC, 0xF8081015, -HALF_PI),
         VIBE(0xFFE6FFFB, 0xFFFFC48C, 0xFFA2B2CE, 0xF8070F1E, -HALF_PI),
         TIME(0xFFFFF1D6, 0xFFFFD58A, 0xFFB9B0D6, 0xF80A0915, -HALF_PI);
@@ -87,6 +88,7 @@ public final class CompassTree {
                 case "pyrokinesis" -> PYRO;
                 case "hydrokinesis" -> HYDRO;
                 case "phasing" -> GEO;
+                case "cryokinesis" -> CRYO;
                 case "vibe" -> VIBE;
                 case "time_manipulation" -> TIME;
                 default -> AURORA;
@@ -210,7 +212,7 @@ public final class CompassTree {
             case MIRAGE -> new float[] {1.6F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
             case PYRO -> new float[] {1.35F, 1.42F, 1.5F, 1.35F};
-            case GEO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
+            case GEO, CRYO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case HYDRO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
             case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
@@ -229,7 +231,7 @@ public final class CompassTree {
             case DUPLICATION -> side(branch) ? .055F : .13F;
             case MIRAGE -> side(branch) ? .09F : .075F;
             case ELECTRO, PYRO -> .035F;
-            case HYDRO, GEO -> .055F;
+            case HYDRO, GEO, CRYO -> .055F;
             case VIBE -> .04F;
             case TIME -> .03F;
         };
@@ -274,6 +276,7 @@ public final class CompassTree {
         if (look == Look.VIBE && VibeCompass.onDrum(this, mouseX, mouseY)) return VibeCompass::tap;
         if (look == Look.TIME && TimeCompass.onClock(this, mouseX, mouseY)) return TimeCompass::take;
         if (look == Look.GEO && GeoCompass.onYou(this, mouseX, mouseY)) return GeoCompass::stamp;
+        if (look == Look.CRYO && CryoCompass.onYou(this, mouseX, mouseY)) return CryoCompass::crack;
         if (look == Look.HYDRO && HydroCompass.onYou(this, mouseX, mouseY)) return HydroCompass::send;
         if (look == Look.PYRO && PyroCompass.onChest(this, mouseX, mouseY)) return PyroCompass::breathe;
         return look == Look.ELECTRO && ElectroCompass.onGlobe(this, mouseX, mouseY) ? ElectroCompass::close : null;
@@ -336,6 +339,7 @@ public final class CompassTree {
         else if (look == Look.ELECTRO) ElectroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.PYRO) PyroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.GEO) GeoCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.CRYO) CryoCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.HYDRO) HydroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.VIBE) VibeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.TIME) TimeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);

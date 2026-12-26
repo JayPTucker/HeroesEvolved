@@ -351,6 +351,7 @@ public final class PowerArmPoses {
                 || EntropyPoses.owns(pose)
                 || DuplicationPoses.owns(pose)
                 || MiragePoses.owns(pose)
+                || CryoPoses.owns(pose)
                 || PyroPoses.owns(pose)
                 || HydroPoses.owns(pose)
                 || ElectroPoses.owns(pose) || VibePoses.owns(pose) || TimePoses.owns(pose)) {
@@ -360,6 +361,7 @@ public final class PowerArmPoses {
             else if (RedshiftPoses.owns(pose)) RedshiftPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ShadePoses.owns(pose)) ShadePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (MiragePoses.owns(pose)) MiragePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (CryoPoses.owns(pose)) CryoPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (PyroPoses.owns(pose)) PyroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (HydroPoses.owns(pose)) HydroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ElectroPoses.owns(pose)) ElectroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -947,8 +949,8 @@ public final class PowerArmPoses {
                     firebend(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
-                    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
+            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP,
+                    KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
@@ -1967,13 +1969,6 @@ public final class PowerArmPoses {
                         inward * .35F * (1 - recover));
                 set(main, -1.5F, inward * .5F, -inward * .1F);
                 stance(lead, rear, inward, .3F, .1F * swing, 0);
-            }
-            case CRYO_UPPERCUT -> {
-                // Up through the spike on the press (the server grows it then), from low at the side.
-                float rise = move(age, -.8F, 1.5F, Ease.SNAP), recover = smooth((age - 7) / 4F);
-                set(main, Mth.lerp(recover, Mth.lerp(rise, .25F, -2.55F), -1.2F), inward * .3F, 0);
-                set(off, -1.4F, -inward * .45F, inward * .1F);
-                stance(lead, rear, inward, .3F, 0, 0);
             }
             case VIBE_GROUND -> {
                 // Seam Sweep: a palm flat on the ground under the folded body (VibeMotion), the other forearm across

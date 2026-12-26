@@ -8,10 +8,8 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | --- | ---: |
 | Fire bolt / charged Cinder Spear / Counterflame fireball | 80 |
 | Skipping Stone | 36 travelled, skips included |
-| Held Ice Blast | 24 |
-| Frost Bolt | 48 |
+| One breath of Ice Blast / held | 8 / 24 |
 | Crystal Lance | 64 |
-| Frost Armor's shard fan | 24 |
 | Chain Lightning's first target | 64 |
 | Live Current | 24 |
 | Ball Lightning | 64 travelled |
@@ -27,7 +25,7 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 
 Travelling shots stop on cover and expire when their distance is spent. Ball Lightning counts the length of its
 curving path, rather than relying only on a timer. Its lifetime allows the full trip; swept collision finds the first
-body before a wall instead of checking only the next position. Crystal Lances and armor shards also use the shared
+body before a wall instead of checking only the next position. Crystal Lances also use the shared
 nearest-body sweep, and a casting hand pressed through cover cannot spawn its lance beyond it.
 
 Fire and frost check the same range and liquids for creatures and terrain. Fire quenches on water before it can hit a

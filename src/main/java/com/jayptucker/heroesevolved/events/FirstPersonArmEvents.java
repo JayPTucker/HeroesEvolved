@@ -177,6 +177,8 @@ public final class FirstPersonArmEvents {
             com.jayptucker.heroesevolved.client.ChalkArms.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // A geokinetic's plates, up the forearm.
             com.jayptucker.heroesevolved.client.StonePlates.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // A cryokinetic's bands of rime.
+            com.jayptucker.heroesevolved.client.RimeBands.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // An Overgrowth's rings of bark.
             com.jayptucker.heroesevolved.client.BarkSkin.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // The grey in an Entropy's, and the rust on one an Entropy has touched.

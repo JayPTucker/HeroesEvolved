@@ -136,14 +136,14 @@ public final class FightingStylesGameTests {
     public static void blurBoxingCombo(GameTestHelper h) { combo(h, ModAbilities.SUPERSPEED_ID, SpeedStyle.STYLE, () -> {}); }
 
     @GameTest(template = "rewind_empty", batch = "styles.cryo_moves")
-    public static void soakedFoesFreezeAndSkatesLeaveIce(GameTestHelper h) {
+    public static void theEdgeCutsAndSkatesLeaveIce(GameTestHelper h) {
         ServerPlayer p = fighter(h, ModAbilities.CRYOKINESIS_ID, 2);
         LivingEntity foe = foe(h, p, 3.5, 0);
         aim(p, foe);
         guarded(p, () -> {
-            HydroService.soak(foe, 200);
+            float before = foe.getHealth();
             CryoStyle.STYLE.strike(p);
-            h.assertTrue(CryoService.isFrozen(foe), "A frost jab freezes a Soaked foe solid at once");
+            h.assertTrue(foe.getHealth() < before, "The edge cuts");
             h.assertTrue(CryoStyle.STYLE.dodge(p, Dodge.RIGHT), "A skate");
             h.assertTrue(CryoStyle.STYLE.strips(p) == 1, "It lays a strip of ice behind it");
         });

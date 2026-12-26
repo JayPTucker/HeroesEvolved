@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.ability;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.cryo.CryoCombatSkills;
+import com.jayptucker.heroesevolved.cryo.CryoFixtures;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
@@ -116,7 +116,7 @@ public final class ProjectileRangeGameTests {
             h.runAfterDelay(ticks, () -> { try { assertion.run(); h.succeed(); } finally { close(); } });
         }
         @Override public void close() {
-            PyroService.forget(player); CryoCombatSkills.forget(player); CryoService.stopAll(player);
+            PyroService.forget(player); CryoService.stopAll(player);
             ElectroMoves.forget(player); VibeService.forget(player);
             ForceFieldService.forget(player); RadiationService.stopAll(player);
             targets.forEach(LivingEntity::discard);
@@ -199,7 +199,7 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.CRYOKINESIS_ID);
         LivingEntity target = lane.target(60);
         lane.ready(() -> { try {
-            h.assertTrue(CryoCombatSkills.activate(lane.context(), 0), "Crystal Lance forges");
+            h.assertTrue(CryoFixtures.lance(lane.player), "Crystal Lance forges");
             lane.later(52, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "A forged lance collides at 60 blocks"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
@@ -209,10 +209,10 @@ public final class ProjectileRangeGameTests {
         Lane lane = new Lane(h, ModAbilities.CRYOKINESIS_ID);
         LivingEntity beyond = lane.target(67);
         lane.ready(() -> { try {
-            h.assertTrue(CryoCombatSkills.activate(lane.context(), 0), "Crystal Lance forges");
+            h.assertTrue(CryoFixtures.lance(lane.player), "Crystal Lance forges");
             lane.later(52, () -> {
                 h.assertTrue(beyond.getHealth() == beyond.getMaxHealth(), "Crystal Lance cannot exceed 64 blocks");
-                h.assertTrue(CryoCombatSkills.activeShots(lane.player) == 0, "The expired lance is removed");
+                h.assertTrue(!CryoFixtures.flying(lane.player), "The expired lance is removed");
             });
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }

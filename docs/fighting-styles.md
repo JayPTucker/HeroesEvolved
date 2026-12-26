@@ -218,14 +218,17 @@ same as every style's.
 
 ## Ice Skater (Cryokinesis)
 
+Long slow lines, and then perfectly still. The blade cuts, and the third cut takes hold of what they were doing
+(see [cryokinesis.md](cryokinesis.md)). Any strike breaks a frozen moment in its reach, so the next thing hit is hit by that too.
+
 | Move | What happens |
 | --- | --- |
-| **Frost Jab** (lead, rear) | An ice-cased fist that chills, 4.5 blocks. A Soaked foe freezes solid at once. |
-| **Ice Uppercut** (finisher) | A spike of ice drives up under the foe in front (6 blocks) and throws them. |
-| **Frost Ring** (low) | A ring of frost pressed into the ground slows everyone within 4 blocks. |
-| **Skate** (side) | You skate sideways on a strip of glittering ice that lingers for three seconds and chills any foe standing on it. |
-| **Spin Glide** (back) | A spinning backward glide that throws frost as it turns. |
-| **Hard Freeze** (counter) | The attacker freezes solid, and the next jab shatters them for double. |
+| **Outside Edge** (lead) | A long low cut as you glide past, 4 blocks. |
+| **Inside Edge** (rear) | Back the other way, with the other foot. |
+| **Toe-Pick** (finisher) | You stop dead on one toe, palm out, and shove them (4.5 blocks). Their own swing freezes in front of it. |
+| **Ring** (low) | One turn on the spot: everyone within 3.5 blocks is cut and sent sliding. |
+| **Glide** (side, back) | One long glide that leaves a strip of ice for three seconds, and foes slide on it. |
+| **Hard Freeze** (counter) | The blow that missed hangs there. Your next strike sends it home. |
 
 ## Tiger and Crane (Geokinesis)
 

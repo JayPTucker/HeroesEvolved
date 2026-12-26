@@ -110,6 +110,10 @@ public final class FirstPersonArmGeometry {
             MiragePoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (CryoPoses.owns(pose)) {
+            CryoPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (HydroPoses.owns(pose)) {
             HydroPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -250,10 +254,9 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
-                    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
-                    SPEED_SKID_BACK, SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT,
-                    SPEED_WALL_FLIP -> true;
+            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP,
+                    KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT, SPEED_SKID_BACK,
+                    SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -1634,12 +1637,6 @@ public final class FirstPersonArmGeometry {
                     spread = .55F - .4F * swing; height = -.4F + .05F * swing; depth = -.25F - .2F * swing;
                     yaw = side * (-10 + 50 * swing); roll = side * (4 - 40 * swing); pitch = -80;
                 } else { spread = .47F; height = -.48F; pitch = -74; yaw = side * 10; roll = side * 10; }
-            }
-            case CRYO_UPPERCUT -> {
-                if (main) {
-                    float rise = Beats.move(age, -.8F, 1.5F, Ease.SNAP) * (1 - smooth((age - 7) / 4F));
-                    spread = .32F; height = -.65F + .45F * rise; depth = -.3F - .1F * rise; pitch = -50 - 50 * rise;
-                } else { spread = .47F; height = -.48F; pitch = -74; }
             }
             case SPEED_SKID_BACK -> {
                 // The lead hand drops toward the ground ahead; the rear arm is flung back out of view.

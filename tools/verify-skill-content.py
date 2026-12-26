@@ -25,7 +25,7 @@ NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "shade",
        "overgrowth", "entropy", "duplication", "mirage"}
 # Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
-REMADE = {"electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing"}
+REMADE = {"electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0

@@ -243,4 +243,33 @@ public final class RemadeMovesGameTests {
         h.runAfterDelay(10, () -> g.falter(60));
         h.runAfterDelay(MobTide.LIES + 24, () -> { h.assertTrue(lost(between) == 0 && !MobTide.away(g), "It sank into the ground"); done(h, g, between); });
     }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.still")
+    public static void aBlowIsLeftStandingAndGoesOnWhereItWasPointed(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.CRYOKINESIS_ID, 2, 7);
+        Mob stays = foe(h, 7, 5), moves = foe(h, 7, 10);
+        g.land(MobMoves.byId("ice_lance"), stays);
+        g.land(MobMoves.byId("ice_lance"), moves);
+        h.assertTrue(MobStill.of(g) == 2 && lost(stays) == 0, "Two blows stand there, and nobody is hurt yet");
+        h.runAfterDelay(MobStill.FIXED + 2, () -> moves.setPos(moves.position().add(0, 0, 3)));
+        h.runAfterDelay(MobStill.WAITS + 4, () -> {
+            h.assertTrue(MobStill.of(g) == 0 && lost(stays) > 0, "The ice broke, and whoever stood still has it: " + lost(stays));
+            h.assertTrue(lost(moves) == 0, "Whoever stepped aside doesn't: " + lost(moves));
+            done(h, g, stays, moves);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.still.guard")
+    public static void afterAColdSnapTheNextBlowIsKeptAndGivenBack(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.CRYOKINESIS_ID, 5, 7);
+        Mob foe = foe(h, 7, 7);
+        g.land(MobMoves.byId("cold_snap"), foe);
+        float had = g.mob.getHealth(), before = lost(foe);
+        h.assertTrue(!g.mob.hurt(foe.damageSources().mobAttack(foe), 6) && g.mob.getHealth() == had && MobStill.of(g) == 1, "The ice has it");
+        h.runAfterDelay(MobStill.WAITS + 4, () -> {
+            h.assertTrue(lost(foe) > before, "And they have it back");
+            g.falter(60);
+            done(h, g, foe);
+        });
+    }
 }

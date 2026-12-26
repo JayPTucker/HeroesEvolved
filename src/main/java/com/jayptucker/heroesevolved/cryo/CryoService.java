@@ -73,8 +73,6 @@ public final class CryoService {
     private static final Map<UUID, Shell> SHELLS = new HashMap<>();
     private static final class Shell { int attempts; long last; final int required;
         Shell(int required,long now){this.required=required;last=now-4;} }
-    private static final Map<UUID, Blizzard> BLIZZARDS = new HashMap<>();
-    private static final List<Delayed> DELAYED = new ArrayList<>();
 
     private CryoService() {
     }
@@ -101,9 +99,12 @@ public final class CryoService {
         target.setTicksFrozen(amount);
         slow(target, amount);
         coolFuse(target, ticks);
-        CryoTechniqueService.shareFrost(caster, target, ticks);
-        if (amount >= target.getTicksRequiredToFreeze() && !target.getType().is(Tags.EntityTypes.BOSSES))
-            freezeSolid(target, target instanceof ServerPlayer ? 45 : 80, caster);
+        if (amount < target.getTicksRequiredToFreeze() || target.getType().is(Tags.EntityTypes.BOSSES)) return;
+        // A cryokinetic's cold keeps the moment (Stills); anybody else's only stops them.
+        if (caster != null && CryoMoves.mine(caster)) {
+            Stills.foe(caster, target);
+            if (target instanceof ServerPlayer) { CHILLED.remove(target.getUUID()); slow(target, 0); target.setTicksFrozen(0); }
+        } else freezeSolid(target, target instanceof ServerPlayer ? 45 : 80, caster);
     }
 
     /**
@@ -142,6 +143,7 @@ public final class CryoService {
         if (!(target instanceof net.minecraft.world.entity.monster.Creeper creeper)) return;
         var fuse = (com.jayptucker.heroesevolved.mixin.CreeperSwellAccess) creeper;
         boolean burning = creeper.isIgnited() || fuse.heroesEvolved$swell() > 0;
+        if (burning) Stills.hissed(creeper);
         creeper.getEntityData().set(com.jayptucker.heroesevolved.mixin.CreeperSwellAccess.heroesEvolved$ignited(), false);
         if (cold >= fuse.heroesEvolved$swell()) com.jayptucker.heroesevolved.intro.Danger.rewind(creeper);
         else {
@@ -209,6 +211,14 @@ public final class CryoService {
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.GLASS_STEP, SoundSource.PLAYERS, .5F, .8F + progress * .006F);
         if (shell.attempts >= shell.required) releaseEntity(player);
         return true;
+    }
+
+    /** Moves somebody in the ice, ice and all. */
+    static void carry(LivingEntity target, Vec3 at) {
+        Frozen f = FROZEN.get(target.getUUID());
+        if (f != null) FROZEN.put(target.getUUID(), new Frozen(target, at, f.until, f.casterId, f.dimension));
+        target.setPos(at);
+        target.hasImpulse = true;
     }
 
     public static boolean isFrozen(Entity entity) {
@@ -318,6 +328,8 @@ public final class CryoService {
         if (frozen == null || !isFrozen(target) || freezingDamage || amount <= 0) {
             return amount;
         }
+        // Somebody's still: what is in it is worth having, and hitting it isn't.
+        if (Stills.holding(target) != null) return amount;
 
         thaw(frozen, true);
         FROZEN.remove(target.getUUID());
@@ -351,263 +363,7 @@ public final class CryoService {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Frost Bolt
-    // ------------------------------------------------------------------
-
-    /** A lance of cold. It chills, and freezes the water it skims. */
-    public static void frostBolt(ServerPlayer player, int powerLevel) {
-        ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        double range = ProjectileRanges.ICE_BOLT;
-        // The bolt flies past allies to whatever is behind them.
-        LivingEntity target = Targeting.livingEntityInRange(player, range, ClipContext.Fluid.ANY,
-                entity -> !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
-
-        BlockHitResult blockHit = level.clip(new ClipContext(eye, eye.add(look.scale(range)),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
-        Vec3 end = target != null ? target.getBoundingBox().getCenter()
-                : blockHit.getLocation();
-
-        CryoCastEffects.spray(player, end, .75F);
-
-        if (target != null) {
-            coldHit(player, target, 3.0F + powerLevel);
-            chill(target, 80 + powerLevel * 15, player);
-        } else if (blockHit.getType() == HitResult.Type.BLOCK) {
-            // Skimming water leaves a small raft of ice behind.
-            BlockPos hit = blockHit.getBlockPos();
-            for (BlockPos pos : BlockPos.betweenClosed(hit.offset(-1, 0, -1), hit.offset(1, 0, 1))) {
-                TemporaryBlocks.freezeWater(level, pos.immutable(), player);
-            }
-        }
-
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.POWDER_SNOW_BREAK, SoundSource.PLAYERS, 1.0F, 1.6F);
-        MasteryService.markPowerUse(player, ModAbilities.CRYOKINESIS_ID);
-    }
-
-    // ------------------------------------------------------------------
-    // Flash Freeze
-    // ------------------------------------------------------------------
-
-    /** Tracy's touch: whatever she reaches freezes solid where it stands. */
-    public static boolean flashFreeze(ServerPlayer player, int powerLevel) {
-        LivingEntity target = Targeting.livingEntityInSight(player, 6.0D,
-                entity -> !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
-        if (target == null) {
-            player.displayClientMessage(Component.literal(
-                    "You need to be close enough to touch them."), true);
-            return false;
-        }
-
-        // Players are held for less time, to keep fights fair.
-        int duration = target instanceof ServerPlayer
-                ? 40 + powerLevel * 6
-                : 60 + powerLevel * 10;
-        // Apply the contact hit before installing the shell. It must not shatter its own freeze.
-        coldHit(player, target, 2.0F);
-        if (freezeSolid(target, duration, player))
-            CryoCastEffects.burst(player, target.getBoundingBox().getCenter(), .8F);
-        MasteryService.markPowerUse(player, ModAbilities.CRYOKINESIS_ID);
-        return true;
-    }
-
-    // ------------------------------------------------------------------
-    // Ice Wall
-    // ------------------------------------------------------------------
-
-    /** A wall of packed ice rises row by row in front of you. */
-    public static boolean iceWall(ServerPlayer player, int powerLevel) {
-        ServerLevel level = player.serverLevel();
-        Vec3 flat = player.getLookAngle().multiply(1.0D, 0.0D, 1.0D);
-        if (flat.lengthSqr() < 0.01D) {
-            flat = Vec3.directionFromRotation(0.0F, player.getYRot());
-        }
-        flat = flat.normalize();
-        Vec3 right = new Vec3(-flat.z, 0.0D, flat.x);
-        Vec3 base = player.position().add(flat.scale(3.0D));
-        int duration = 20 * (12 + 2 * powerLevel);
-        int halfWidth = powerLevel >= 5 ? 3 : 2;
-
-        int placed = 0;
-        long now = level.getGameTime();
-        for (int row = 0; row < 3; row++) {
-            int height = row;
-            for (int column = -halfWidth; column <= halfWidth; column++) {
-                BlockPos pos = BlockPos.containing(base.add(right.scale(column)))
-                        .above(height);
-                placed++;
-                // Rows rise two ticks apart, so the wall grows from the ground.
-                DELAYED.add(new Delayed(player, level, now + height * 2L, () -> {
-                    if (TemporaryBlocks.place(level, pos, Blocks.PACKED_ICE.defaultBlockState(),
-                            duration, player)) {
-                        AbilityEffects.send(level, Kind.CRYO_ICE_GROWTH, Vec3.atBottomCenterOf(pos),
-                                Vec3.atBottomCenterOf(pos.above()), 0.8);
-                        level.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5D,
-                                pos.getY() + 0.5D, pos.getZ() + 0.5D, 4, 0.3D, 0.3D, 0.3D, 0.02D);
-                    }
-                }));
-            }
-        }
-        if (placed == 0) {
-            return false;
-        }
-
-        CryoCastEffects.burst(player, base.add(0, .65, 0), 1.1F);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1.2F, 0.6F);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
-        MasteryService.markPowerUse(player, ModAbilities.CRYOKINESIS_ID);
-        return true;
-    }
-
-    // ------------------------------------------------------------------
-    // Glacial Spikes
-    // ------------------------------------------------------------------
-
-    /** A line of ice spikes bursts from the ground toward where you look. */
-    public static void glacialSpikes(ServerPlayer player, int powerLevel) {
-        ServerLevel level = player.serverLevel();
-        Vec3 flat = player.getLookAngle().multiply(1.0D, 0.0D, 1.0D);
-        if (flat.lengthSqr() < 0.01D) {
-            flat = Vec3.directionFromRotation(0.0F, player.getYRot());
-        }
-        flat = flat.normalize();
-        int length = AbilityRanges.ranged(12 + powerLevel);
-        long now = level.getGameTime();
-        float damage = 5.0F + powerLevel;
-
-        for (int step = 2; step <= length; step++) {
-            Vec3 point = player.position().add(flat.scale(step));
-            int height = 1 + (step % 3 == 0 ? 1 : 0);
-            DELAYED.add(new Delayed(player, level, now + step, () ->
-                    eruptSpike(player, point, height, damage)));
-        }
-
-        CryoCastEffects.spray(player, player.position().add(flat.scale(3)).add(0, .2, 0), .95F);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.POWDER_SNOW_BREAK, SoundSource.PLAYERS, 1.2F, 0.5F);
-        MasteryService.markPowerUse(player, ModAbilities.CRYOKINESIS_ID);
-    }
-
-    private static void eruptSpike(ServerPlayer player, Vec3 point, int height, float damage) {
-        if (!player.isAlive()) {
-            return;
-        }
-        ServerLevel level = player.serverLevel();
-        BlockPos ground = surfaceNear(level, BlockPos.containing(point), 3);
-        if (ground == null) {
-            return;
-        }
-
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(ground.above()).inflate(0.8D, 1.0D, 0.8D),
-                entity -> entity != player && entity.isAlive() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity))) {
-            coldHit(player, entity, damage);
-            chill(entity, 80, player);
-            if (!isFrozen(entity)) push(entity, new Vec3(0.0D, 0.9D, 0.0D));
-        }
-
-        for (int y = 1; y <= height; y++) {
-            BlockState state = y == height
-                    ? Blocks.BLUE_ICE.defaultBlockState()
-                    : Blocks.PACKED_ICE.defaultBlockState();
-            TemporaryBlocks.place(level, ground.above(y), state, 30 + y * 4, player);
-        }
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,
-                        Blocks.PACKED_ICE.defaultBlockState()),
-                ground.getX() + 0.5D, ground.getY() + 1.2D, ground.getZ() + 0.5D,
-                12, 0.3D, 0.4D, 0.3D, 0.15D);
-        AbilityEffects.send(level, Kind.CRYO_ICE_GROWTH, Vec3.atBottomCenterOf(ground.above()),
-                Vec3.atBottomCenterOf(ground.above(height + 1)), 0.9);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, ground.getX() + 0.5D,
-                ground.getY() + 1.5D, ground.getZ() + 0.5D, 6, 0.3D, 0.5D, 0.3D, 0.05D);
-        level.playSound(null, ground.above(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS,
-                0.7F, 0.8F + level.getRandom().nextFloat() * 0.5F);
-        CameraShakePayload.sendAround(level, Vec3.atCenterOf(ground), 8.0D, 0.5F, 5);
-    }
-
-    // ------------------------------------------------------------------
-    // Blizzard
-    // ------------------------------------------------------------------
-
-    public static boolean hasBlizzard(ServerPlayer player) {
-        return BLIZZARDS.containsKey(player.getUUID());
-    }
-
-    /**
-     * A storm that follows Tracy: snow piles up, water freezes, everyone
-     * else in it chills toward frozen. When it ends, anything frozen
-     * through is frozen solid.
-     */
-    public static void blizzard(ServerPlayer player, int powerLevel) {
-        int duration = 20 * (10 + powerLevel);
-        BLIZZARDS.put(player.getUUID(), new Blizzard(
-                player.serverLevel().getGameTime() + duration, powerLevel));
-        ColdDomeService.start(player, (int) BLIZZARD_RADIUS, duration, true);
-        CryoCastEffects.burst(player, CryoCastEffects.localFrost(player, 2, .45), 1.3F);
-        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.5F, 1.6F);
-        player.displayClientMessage(Component.literal(
-                "The temperature plummets.").withStyle(ChatFormatting.AQUA), true);
-        MasteryService.markPowerUse(player, ModAbilities.CRYOKINESIS_ID);
-    }
-
-    public static void endBlizzard(ServerPlayer player) {
-        Blizzard blizzard = BLIZZARDS.remove(player.getUUID());
-        if (blizzard == null) {
-            return;
-        }
-        ColdDomeService.stop(player);
-        // Deep Freeze: anything frozen through by the storm locks solid.
-        for (LivingEntity entity : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(BLIZZARD_RADIUS),
-                entity -> entity != player && entity.isAlive() && entity.isFullyFrozen() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity)
-                        && ColdDomeShape.contains(player.position(), entity.position(), BLIZZARD_RADIUS))) {
-            freezeSolid(entity, 60, player);
-        }
-    }
-
-    private static final double BLIZZARD_RADIUS = ColdDomeService.BLIZZARD_RADIUS;
-
-    private static void tickBlizzard(ServerPlayer player, Blizzard blizzard, long gameTime) {
-        ServerLevel level = player.serverLevel();
-        RandomSource random = level.getRandom();
-        Vec3 center = player.position();
-        if (gameTime % 8 == 0) {
-            AbilityEffects.send(level, Kind.CRYO_BLIZZARD, center, center.add(player.getDeltaMovement()), BLIZZARD_RADIUS);
-        }
-
-        if (gameTime % 10 == 0) {
-            for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
-                    player.getBoundingBox().inflate(BLIZZARD_RADIUS),
-                    entity -> entity != player && entity.isAlive() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity)
-                            && ColdDomeShape.contains(center, entity.position(), BLIZZARD_RADIUS))) {
-                chill(entity, 45 + blizzard.powerLevel * 5, player);
-                if (gameTime % 20 == 0) {
-                    coldHit(player, entity, 1.0F);
-                }
-                if (entity instanceof ServerPlayer caught) {
-                    ScreenTintPayload.send(caught, 0x60E8F6FF, 14, ScreenTintPayload.Style.HOLD);
-                }
-            }
-            ScreenTintPayload.send(player, 0x28E8F6FF, 14, ScreenTintPayload.Style.EDGE);
-            level.playSound(null, center.x + random.nextGaussian() * 5, center.y,
-                    center.z + random.nextGaussian() * 5, SoundEvents.POWDER_SNOW_STEP,
-                    SoundSource.WEATHER, 1.0F, 0.5F);
-        }
-
-        // ColdDomeService spreads and restores exposed terrain under a shared tick budget.
-    }
-
-    // ------------------------------------------------------------------
-    // Passives, intro hooks, overexertion
-    // ------------------------------------------------------------------
-
-    /** Rime Walk: still water freezes under Tracy's feet as she walks. */
+    /** Water's a road: it freezes under a cryokinetic as they run, and thaws when they've gone. */
     public static void rimeWalk(ServerPlayer player) {
         if (player.isShiftKeyDown() || player.isSpectator() || CryoRideService.isRiding(player)) {
             return;
@@ -618,39 +374,6 @@ public final class CryoService {
                 TemporaryBlocks.freezeWater(player.serverLevel(), pos.immutable(), player);
             }
         }
-    }
-
-    /** Overexertion: the cold turns inward. */
-    public static void hypothermia(ServerPlayer player) {
-        player.setTicksFrozen(MAXIMUM_CHILL_TICKS);
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 2));
-        player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 200, 1));
-        ScreenTintPayload.send(player, 0x80B8E8FF, 100, ScreenTintPayload.Style.PULSE);
-        player.sendSystemMessage(Component.literal(
-                "Your own cold turns inward. You can't stop shivering.")
-                .withStyle(ChatFormatting.DARK_AQUA));
-    }
-
-    public static void stopAll(ServerPlayer player) {
-        CryoKitService.forget(player);
-        ColdDomeService.stop(player);
-        DELAYED.removeIf(task -> task.owner == player);
-        BLIZZARDS.remove(player.getUUID());
-        FROZEN.values().removeIf(frozen -> {
-            if (frozen.target == player || player.getUUID().equals(frozen.casterId)) {
-                thaw(frozen, false);
-                return true;
-            }
-            return false;
-        });
-        CHILLED.values().removeIf(chilled -> {
-            if (chilled.target == player || player.getUUID().equals(chilled.casterId)) {
-                slow(chilled.target, 0);
-                chilled.target.setTicksFrozen(0);
-                return true;
-            }
-            return false;
-        });
     }
 
     /** The topmost sturdy block within a few blocks of a height. */
@@ -669,29 +392,30 @@ public final class CryoService {
         return null;
     }
 
-    // ------------------------------------------------------------------
-    // Ticking
-    // ------------------------------------------------------------------
+    public static void stopAll(ServerPlayer player) {
+        CryoMoves.forget(player);
+        ColdDomeService.stop(player);
+        FROZEN.values().removeIf(frozen -> {
+            if (frozen.target == player || player.getUUID().equals(frozen.casterId)) {
+                thaw(frozen, false);
+                return true;
+            }
+            return false;
+        });
+        CHILLED.values().removeIf(chilled -> {
+            if (chilled.target == player || player.getUUID().equals(chilled.casterId)) {
+                slow(chilled.target, 0);
+                chilled.target.setTicksFrozen(0);
+                return true;
+            }
+            return false;
+        });
+    }
 
     public static void tick(MinecraftServer server) {
         THAW_GRACE.values().removeIf(until -> until <= server.overworld().getGameTime());
         ColdDomeService.tick(server);
-        CryoKitService.tick(server);
-        long gameTime = server.overworld().getGameTime();
-
-        Iterator<Delayed> delayed = DELAYED.iterator();
-        List<Runnable> due = new ArrayList<>();
-        while (delayed.hasNext()) {
-            Delayed task = delayed.next();
-            if (!task.owner.isAlive() || task.owner.isRemoved() || task.owner.level() != task.level
-                    || EclipseService.arePowersSuppressed(task.owner)) {
-                delayed.remove();
-            } else if (task.level.getGameTime() >= task.at) {
-                due.add(task.action);
-                delayed.remove();
-            }
-        }
-        due.forEach(Runnable::run);
+        CryoMoves.tick(server);
 
         Iterator<Chilled> chilled = CHILLED.values().iterator();
         while (chilled.hasNext()) {
@@ -766,18 +490,6 @@ public final class CryoService {
             }
         }
         publishVoices();
-
-        for (Map.Entry<UUID, Blizzard> entry : List.copyOf(BLIZZARDS.entrySet())) {
-            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-            if (player == null) {
-                BLIZZARDS.remove(entry.getKey());
-            } else if (gameTime >= entry.getValue().until
-                    || EclipseService.arePowersSuppressed(player)) {
-                endBlizzard(player);
-            } else {
-                tickBlizzard(player, entry.getValue(), gameTime);
-            }
-        }
     }
 
     /** Tells the voice chat whose mouths are in the ice ({@link IcedVoice}); it never reads entities itself. */
@@ -790,7 +502,7 @@ public final class CryoService {
 
     public static void clear() {
         IcedVoice.clear();
-        CryoKitService.clear();
+        CryoMoves.clear();
         ColdDomeService.clear();
         List.copyOf(FROZEN.values()).forEach(entry -> thaw(entry, false));
         FROZEN.clear();
@@ -799,20 +511,9 @@ public final class CryoService {
             entry.target.setTicksFrozen(0);
         }
         CHILLED.clear();
-        BLIZZARDS.clear();
-        DELAYED.clear();
         coldDamageDepth = shatterDamageDepth = 0;
         SHELLS.clear();
         THAW_GRACE.clear();
-    }
-
-    private static void push(Entity entity, Vec3 velocity) {
-        entity.setDeltaMovement(velocity);
-        if (entity instanceof ServerPlayer player) {
-            player.connection.send(new ClientboundSetEntityMotionPacket(player));
-        } else {
-            entity.hurtMarked = true;
-        }
     }
 
     private record Frozen(
@@ -836,9 +537,5 @@ public final class CryoService {
         }
     }
 
-    private record Blizzard(long until, int powerLevel) {
-    }
 
-    private record Delayed(ServerPlayer owner, ServerLevel level, long at, Runnable action) {
-    }
 }

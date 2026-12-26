@@ -14,9 +14,9 @@ Discovering each shared reaction for the first time grants two training points t
 
 ### Cryokinesis
 
-- **Rime Loom:** weave a sixteen-block temporary ice path. Double Weave (its Rank III reward) makes it three blocks wide. Suspension Stitch reaches twenty-four blocks and makes ascending stairs when aimed upward. The ice lasts twelve seconds and uses existing terrain restoration.
-- **Stillheart Cocoon:** preserve yourself or a friendly creature; players must be teammates or crouching to consent. The occupant cannot act, takes 80% less ordinary damage, and heals when the shell opens. Players are held for three seconds, other creatures for six. Shift targets yourself. Sterile Ice (its Rank III reward) removes harmful effects. Second Spring increases occupant healing to six and gives visible friends within five blocks a small recovery pulse. It does not prevent administrative or other invulnerability-bypassing deaths.
-- **Brittle Constellation:** connect up to four visible enemies near the aimed area and briefly freeze them. Hitting a linked target while it is frozen sends damage through the other links. Long Winter (its Rank III reward) extends the link window; another cold attack can re-prime a thawed link. Shattered Sky increases the fracture and re-crystallizes surviving mobs. Player thaw protection still applies.
+- **Rime Loom:** weave a sixteen-block temporary ice path. Suspension Stitch reaches twenty-four blocks and makes ascending stairs when aimed upward. The ice lasts twelve seconds and uses existing terrain restoration.
+- **Stillheart Cocoon:** preserve yourself or a friendly creature; players must be teammates or crouching to consent. The occupant cannot act, takes 80% less ordinary damage, and heals when the shell opens. Players are held for three seconds, other creatures for six. Shift targets yourself. Second Spring gives back the health they went in with and six more, and nothing harmful comes out with them. It does not prevent administrative or other invulnerability-bypassing deaths.
+- **Brittle Constellation:** four foes share a star. Break one of them out of the ice, and what was in it goes through all four.
 
 ### Electrokinesis
 

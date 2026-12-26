@@ -105,7 +105,7 @@ public final class UnlockOrderGameTests {
         openers.put("time_manipulation/" + SpaceTimeSkills.STILL_POINT, 1);
         openers.put("regeneration/" + RegenSkills.RECKLESS_ABANDON, 1);
         openers.put("empathic_mimicry/" + MimicSkills.LIGHT_HEART, 1);
-        openers.put("cryokinesis/cryokinesis_1_0", 3);
+        openers.put("cryokinesis/cryokinesis_1_0", 1);
         openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 3);
         openers.put("sonic_resonance/" + "sonic_resonance_2_0", 3);
         openers.forEach((key, level) -> {

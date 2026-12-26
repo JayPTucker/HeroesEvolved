@@ -483,14 +483,12 @@ public enum Piece {
     // (bound to them, scale the radius): the cold gathering for the channel, then the freezing wave. EMBER: one foe's
     // warmth drawn out along a thread to the caster's palms while frost creeps over it (bound to the foe, seed the caster).
     CRYO_FX(30), CRYO_ZERO(64), CRYO_EMBER(34),
-    // Cryokinesis's actives added December 2026 (cryo/FrostWheel, FloeStep, Permafrost). WHEEL_FORGE: the wheel forged
+    // Cryokinesis's actives added December 2026 (cryo/FrostWheel, FloeStep). WHEEL_FORGE: the wheel forged
     // on the palm (bound to the caster, the throw's seed). WHEEL: one tick of the thrown wheel (origin and target the
     // segment it crossed, bound to the caster, the throw's seed); its scale says what: 1 out, 2 home, 3 the catch, 4 it
     // breaking up, 5 a cut (origin the struck face, target along the wheel's way). FLOE: a floe stepped off (origin where
-    // it formed, target along the throw, scale the step's number). PERMAFROST: the frost racing from the caster to the
-    // ring and the ring closing (origin its centre, target the caster's feet, bound to the caster, scale its radius).
-    // FETTER: ice round a rooted foe's feet (bound to it, scale how many ticks it holds).
-    CRYO_WHEEL_FORGE(14), CRYO_WHEEL(18), CRYO_FLOE(22), CRYO_PERMAFROST(40), CRYO_FETTER(64),
+    // it formed, target along the throw, scale the step's number).
+    CRYO_WHEEL_FORGE(14), CRYO_WHEEL(18), CRYO_FLOE(22),
     // Regeneration in one art class (RegenArt). FX: what the older short REGEN_* effects draw now, started on the client
     // (client/effects/RegenerationEffects) with the effect's ordinal in the seed's high bits. STAND: Last One Standing
     // round Claire (bound, re-sent while it lasts). TAUNT: a cord of blood from a foe she has drawn to her (bound to the
@@ -1230,7 +1228,12 @@ public enum Piece {
     // Geokinesis remade (phasing/Pits and the moves; drawn by EarthArt; the block's id in the seed; its holes are drawn live by PitArt).
     // BROKEN: Broken Ground, everything round them in slabs (scale how far, and half more while it lasts). QUAKE: one wave of the
     // Earthquake going out (scale how far).
-    EARTH_BROKEN(30), EARTH_QUAKE(24);
+    EARTH_BROKEN(30), EARTH_QUAKE(24),
+    // Cryokinesis remade (cryo/Stills and the moves; drawn by StillArt; the stills themselves are drawn live from StillPayload).
+    // CALM: dead calm, everything near them stopped (bound, scale its radius; seed 1 for the end). BREATH: off two fingers, origin to
+    // target (scale how wide). KNOCK: one crack running origin to target. GROW: ice growing where it's told (origin to target). SNOW:
+    // it comes down round target (scale its radius). FRONT: a front of it rolling origin to target.
+    CRYO_CALM(20), CRYO_BREATH(12), CRYO_KNOCK(12), CRYO_GROW(14), CRYO_SNOW(20), CRYO_FRONT(26);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

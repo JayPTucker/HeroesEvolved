@@ -76,10 +76,8 @@ and bursts on them, a Wall of Sound turns shots back, and Crescendo builds into 
 
 See [Flight](docs/flight.md) for the rebuilt aerial kit and all eighteen purchasable skills: Momentum, Skyburst, Meteor Drop, Skyhook, Tempest, plus the Sky Guard, Jetstream and Stormbreaker builds.
 
-See [Cryokinesis](docs/cryokinesis.md) for held Rime Stream, solid sculpted walls and ramps,
-Glacier Ride, breakable Crystal Prisons and Whiteout, with Sculptor, Glacier and Winterbinder progression.
-All six active sub-abilities now have physical projectiles, finite guards, travelling fronts, guided
-paths, pressure-bearing rescue shells or staged crystal networks.
+See [Cryokinesis](docs/cryokinesis.md): what you freeze stops halfway through what it was doing, and finishes when the ice breaks,
+the way you turned it. Breath, walls, roads and snow to catch things in, and Sculptor, Glacier and Winterbinder branches.
 
 See [Regeneration](docs/regeneration.md) for Claire Bennet's reworked kit: she can't be killed (she goes down and gets back up), limbs grow back from the bone out, and Regrowth, Blood Bond and Second Life.
 

@@ -1749,6 +1749,7 @@ public final class NewPowersPreview {
         else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.reset(p);
         else if (power().equals(ModAbilities.PYROKINESIS_ID)) PyroPreviewLink.reset(p);
         else if (power().equals(ModAbilities.HYDROKINESIS_ID)) com.jayptucker.heroesevolved.hydro.HydroPreviewLink.reset(p);
+        else if (power().equals(ModAbilities.CRYOKINESIS_ID)) com.jayptucker.heroesevolved.cryo.CryoPreviewLink.reset(p);
         else if (power().equals(ModAbilities.PHASING_ID)) com.jayptucker.heroesevolved.phasing.GeoPreviewLink.reset(p);
         else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.reset(p);
         else if (power().equals(ModAbilities.TIME_MANIPULATION_ID)) TimePreviewLink.reset(p);
@@ -1801,7 +1802,7 @@ public final class NewPowersPreview {
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
-                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.PYROKINESIS_ID) ? PyroScenes.all() : power().equals(ModAbilities.PHASING_ID) ? GeoScenes.all() : power().equals(ModAbilities.HYDROKINESIS_ID) ? HydroScenes.all() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
+                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.PYROKINESIS_ID) ? PyroScenes.all() : power().equals(ModAbilities.PHASING_ID) ? GeoScenes.all() : power().equals(ModAbilities.CRYOKINESIS_ID) ? CryoScenes.all() : power().equals(ModAbilities.HYDROKINESIS_ID) ? HydroScenes.all() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
                     : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.MIRAGE) ? mirage() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : power().equals(ModAbilities.TIME_MANIPULATION_ID) ? time() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();

@@ -67,9 +67,6 @@ public final class PowerCompatibilityGameTests {
                 new SkillTreeData.Build(5, Set.of(ids), Map.of(), 6)));
     }
     /** {@code move} used to Rank III, so the passive that is now its rank reward is earned (RankPerks). */
-    private static void rankThree(ServerPlayer p, ResourceLocation power, String move) {
-        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses(power.getPath(), move, AbilityRanks.RANK_THREE));
-    }
     private static AbilityUseContext context(ServerPlayer p) { return new AbilityUseContext(p, ModAbilities.MIMICRY_ID, 5, false); }
     private static AbilityAction echo(AbilitySlot slot) { return AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID).actions().get(slot); }
     private static void cast(GameTestHelper h, ServerPlayer p, AbilityAction action) {
@@ -233,15 +230,13 @@ public final class PowerCompatibilityGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "compat.cryo_loom")
-    public static void doubleWeaveAndSuspensionStitchChangeTheActualIceBridge(GameTestHelper h) {
+    public static void suspensionStitchClimbsAndGoesFurther(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.CRYOKINESIS_ID);
-        // Double Weave is Rime Loom's Rank III reward (December 2026).
         learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_rime_loom", "cryokinesis_suspension_stitch");
-        rankThree(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_rime_loom");
         p.setXRot(-30);
         for (int i = 1; i <= 24; i++) for (int side = -1; side <= 1; side++)
             h.getLevel().getChunkAt(BlockPos.containing(p.position().add(side, -1 + i / 4, i)));
-        h.assertTrue(ExpansionSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, false), "rime_loom"), "The learned loom starts growing a bridge");
+        h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoFixtures.node(p, "cryokinesis_rime_loom", false), "The learned loom starts growing a bridge");
         h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoTechniqueService.loomBlocks(p).size() <= 3,
                 "Loom starts with one woven segment rather than materializing its entire length");
         h.runAfterDelay(80, () -> {
@@ -252,53 +247,25 @@ public final class PowerCompatibilityGameTests {
                 int high = cells.stream().mapToInt(BlockPos::getY).max().orElseThrow();
                 h.assertTrue(farZ >= p.blockPosition().getZ() + 24 && high > low,
                         "Suspension Stitch extends the actual growing path and raises bounded stairs");
-                long lastRow = cells.stream().filter(pos -> pos.getZ() == farZ
-                        && com.jayptucker.heroesevolved.cryo.FrostConstructBlock.isFrost(h.getLevel().getBlockState(pos))).count();
-                h.assertTrue(lastRow == 3, "Double Weave grows a real three-block-wide endpoint");
                 h.succeed();
             } finally { cleanup(p); }
         });
     }
 
     @GameTest(template = "rewind_empty", batch = "compat.cryo_healing", timeoutTicks = 90)
-    public static void sterileIceAndSecondSpringCleanseAndHealWhenTheCocoonOpens(GameTestHelper h) {
+    public static void stillheartAndSecondSpringCleanseAndHealWhenTheCocoonOpens(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.CRYOKINESIS_ID); p.setShiftKeyDown(true); p.setHealth(10);
         LivingEntity friend = target(h, p.position().add(2, 0, 0), true); friend.setHealth(10);
-        // Sterile Ice is Stillheart's Rank III reward.
         learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_stillheart", "cryokinesis_second_spring");
-        rankThree(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_stillheart");
         p.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
-        h.assertTrue(ExpansionSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, true), "stillheart"), "The cocoon can shelter its owner");
-        h.assertTrue(!p.hasEffect(MobEffects.POISON), "Sterile Ice removes harmful effects as the cocoon forms");
+        h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoFixtures.node(p, "cryokinesis_stillheart", true), "The cocoon can shelter its owner");
+        h.assertTrue(!p.hasEffect(MobEffects.POISON), "The cocoon removes harmful effects as the cocoon forms");
         h.runAfterDelay(65, () -> {
             try {
-                h.assertTrue(p.getHealth() == 16 && friend.getHealth() == 12, "Second Spring heals its recipient six health and nearby friends two when the shell opens");
+                h.assertTrue(p.getHealth() == 16 && friend.getHealth() == 10, "Second Spring heals whoever comes out by six: " + p.getHealth() + ", and nobody else: " + friend.getHealth());
                 h.succeed();
             } finally { cleanup(p, friend); }
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "compat.cryo_constellation", timeoutTicks = 160)
-    public static void longWinterAndShatteredSkyKeepAndStrengthenTheFrozenLink(GameTestHelper h) {
-        ServerPlayer p = player(h, ModAbilities.CRYOKINESIS_ID);
-        LivingEntity first = target(h, p.position().add(0, 0, 6), false), second = target(h, p.position().add(2, 0, 7), false);
-        // Long Winter is Brittle Constellation's Rank III reward.
-        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_brittle_constellation", "cryokinesis_shattered_sky");
-        rankThree(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_brittle_constellation");
-        h.assertTrue(ExpansionSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, false), "brittle_constellation"), "The constellation records real nearby foes");
-        h.runAfterDelay(130, () -> {
-            try {
-                CryoService.freezeSolid(first, 40, p); CryoService.chill(second, 60, p); second.invulnerableTime = 0;
-                float before = second.getHealth(); first.hurt(p.damageSources().playerAttack(p), 1);
-                h.assertTrue(before == second.getHealth(), "The crystal fracture travels along its link instead of striking every star instantly");
-                h.runAfterDelay(12, () -> {
-                    try {
-                        h.assertTrue(before - second.getHealth() >= 7 && CryoService.isFrozen(second),
-                                "Long Winter retains the network; Shattered Sky's staged hit refreezes a prepared surviving mob; lost " + (before - second.getHealth()) + " frozen " + CryoService.isFrozen(second) + " second: age " + second.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(second.blockPosition()) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
-                        h.succeed();
-                    } finally { cleanup(p, first, second); }
-                });
-            } catch (RuntimeException | AssertionError ex) { cleanup(p, first, second); throw ex; }
-        });
-    }
 }

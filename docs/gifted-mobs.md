@@ -146,7 +146,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks):
 | --- | --- | --- |
 | Telekinesis | throw, pin | storm (lifts everyone near, slams them down) |
 | Electrokinesis | chain lightning (each one it strikes goes on its **line**), thunderstrike (marked; it closes the line) | dead short: a ring on the ground, then everyone on the line is struck at once, harder the more there are |
-| Cryokinesis | ice lance (freezes), cold snap | blizzard |
+| Cryokinesis | ice lance (its blow stops in a block of ice beside you, turning to follow you; it keeps its line for half a second, then the ice breaks and it goes on), cold snap (its next hit from close by is caught the same way) | blizzard (blows left hanging all round you) |
 | Pyrokinesis | fire stream (if you're burning it breathes your fire **in** instead, and you go dark), fire bolt | firestorm: a marked ring, and everyone it holds dark bursts with it |
 | Induced Radioactivity | radiant heat, gamma lance | meltdown pulse (a long, loud charge: hit it to break it) |
 | Superspeed | blitz (a flurry of blows), lightning throw | whirlwind |

@@ -207,11 +207,17 @@ act("pyro_ring_of_fire", "pyrokinesis", 2, "heavy", "a ring that lights whoever 
 act("pyro_backdraft", "pyrokinesis", 3, "quick", "Flame Flight toggle; 6-10 a second", fixed=12, cd=4)
 act("pyro_inferno", "pyrokinesis", 4, "ultimate", "Sunfall: 11 where it is dropped, up to 18 once it has drunk what burns; sneaking, the black sun", dmg=14 * .75, n=4, ult=True)
 # --- Cryokinesis
-act("cryo_frost_bolt", "cryokinesis", 1, "basic", "held stream; pulses pay as they go", fixed=8, cd=1)
-act("cryo_flash_freeze", "cryokinesis", 2, "skill", "an ice wall or ramp", util=18)
-act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)", fixed=12, cd=4)
-act("cryo_glacial_spikes", "cryokinesis", 4, "heavy", "Crystal Prison: a hold, then a shatter (5 + tier)", ctrl=3, dmg=9)
-act("cryo_blizzard", "cryokinesis", 5, "ultimate", "Whiteout", dmg=10, n=4, ctrl=3, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/cryokinesis.md): what is frozen keeps what it was doing. Catching pays for the
+# control; breaking is cheap, because the strength was theirs (min(their blow, 20) + Level/2, and only if somebody is in the way of it).
+act("cryo_frost_bolt", "cryokinesis", 1, "basic", "Ice Blast: a breath hangs one blow or shot in the air; held, 1.4 s on a foe stops it for 4 s",
+    ctrl=1.5, util=1)
+act("cryo_glacial_spikes", "cryokinesis", 1, "basic", "Crystal Prison: break one still, and it finishes what it was doing (a zombie's run is 3 + Level/2)",
+    dmg=5)
+act("cryo_flash_freeze", "cryokinesis", 2, "skill", "Glacial Sculpt: a wall whatever runs into sticks in, a slide, a ramp or a stair",
+    ctrl=2, util=12)
+act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride: a glide of 8; held, a ride at 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)", fixed=12, cd=4)
+act("cryo_blizzard", "cryokinesis", 4, "ultimate", "Whiteout: snow 10 across that slows and then stops whoever is in it; or everything they have, broken at once",
+    dmg=5, n=3, ctrl=4, ult=True)
 # --- Empathic Mimicry: an Echo pays the copied move's balanced cost (MimicryService), so the table passes it through,
 # times the copy tax. December 2026: with the tree's old blanket nodes a full Echo build paid about 0.6 of what the
 # power's owner pays, hit harder and, overcharged, recovered in about half the time. Now an Echo costs COPY_ENERGY times
@@ -457,21 +463,18 @@ reviewed("flight_cutback", "flight/Cutback#cut", "three passes of 2+tier/2 withi
          0, 3 * (2 + .5 * 3), ctrl=.5, util=3, note="Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown.")
 reviewed("flight_wind_shear", "flight/WindShear#cut", "5+tier to each foe on a 22-block line, once; thrown aside", 0, 5 + 3, n=2, ctrl=.5,
          note="A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown.")
-reviewed("cryokinesis_0_1", "cryo/CryoCombatSkills#tickForge", "6+tier -> 8+tier; one forged lance", 8, 10, factor=.75, util=6)
-reviewed("cryokinesis_1_1", "cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit", "six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability", 3, n=2, factor=.75, util=20,
-         note="Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional.")
-reviewed("cryokinesis_2_1", "cryo/CryoCombatSkills#tick", "2 -> 5 in Cold Snap's single wave", 2, 5, n=3, factor=.75, util=12,
-         note="Cold buildup has a utility reserve; a 2/3-second solid freeze requires existing frost.")
-reviewed("cryokinesis_brittle_constellation", "cryo/CryoTechniqueService#tickStars", "4 -> 6 per unique hop (strong: 7 -> 9)", 4, 6, n=3, factor=.85, util=8)
-utility_reviews("cryo/CryoTechniqueService", [("cryokinesis_rime_loom", "lays rime and chills; no direct hit"), ("cryokinesis_stillheart", "heals and protects in a cocoon")])
+reviewed("cryokinesis_0_1", "cryo/CryoNodes#fly", "8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there", 8, 12, factor=.75, ctrl=1.5)
+reviewed("cryokinesis_1_1", "cryo/CryoNodes#plate,giveBack", "six plates stop a blow each; .6 of each kept blow goes out 8 blocks, and Level/4", 3, n=2, factor=.75, util=20,
+         note="What goes back out was earned by being struck, so it is conditional: the budget counts a plate or two of a zombie's blows.")
+reviewed("cryokinesis_brittle_constellation", "cryo/CryoNodes#broke", "the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s", 4, 7, n=3, factor=.85, util=8,
+         note="Counted for a common foe's blow of 3 at Level 8; it needs one of the four caught first.")
+utility_reviews("cryo/CryoTechniqueService", [("cryokinesis_rime_loom", "a road of ice that carries stills to its far end; no direct hit"), ("cryokinesis_stillheart", "heals and protects in a cocoon")])
 # December 2026: the three actives that took the places of Double Weave, Sterile Ice and Long Winter (now Rank III rewards).
-reviewed("cryokinesis_frost_wheel", "cryo/FrostWheel#strike", "two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each",
+reviewed("cryokinesis_frost_wheel", "cryo/FrostWheel#strike", "two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home",
          0, 2 * (2 + .5 * 4), n=3, factor=.75, util=4,
          note="Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early.")
 utility_reviews("cryo/FloeStep", [("cryokinesis_floe_step",
-    "Floe Step: up to three floes to step off in the air, no fall damage; each floe chills foes below it")])
-reviewed("cryokinesis_permafrost", "cryo/Permafrost#close", "3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players)",
-         0, 3, n=3, ctrl=2.5, note="The ring is fixed and shown on the press, so foes can step out; a boss is only chilled.")
+    "Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up")])
 reviewed("regeneration_last_one_standing", "regeneration/LastOneStanding#release", "4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16)", 0, 8,
          n=3, ctrl=2, util=10, note="Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional.")
 reviewed("flight_microburst", "flight/Microburst#slam", "6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond", 0, 10, n=3, ctrl=1, util=4)
@@ -495,8 +498,8 @@ reviewed("power_amplification_overdrive", "amplify/Overdrive#discharge", "4+tier
          note="Eight seconds of Surge and 4 stamina a second for every linked friend is the utility.")
 reviewed("power_absorption_heartstrings", "absorption/Heartstrings#beads,tearAll", "five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes", 0, 18,
          n=3, factor=.75, ctrl=1.5, util=6, note="Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility.")
-reviewed("cryokinesis_absolute_zero", "cryo/AbsoluteZero#release", "4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze", 0, 8,
-         n=4, ctrl=3, note="Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do.")
+reviewed("cryokinesis_absolute_zero", "cryo/AbsoluteZero#release", "4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it", 0, 8,
+         n=4, ctrl=3, note="Returns 4 stamina per foe drained (capped 24); what each finishes when it is broken is the foe's own strength.")
 reviewed("electrokinesis_blackout", "electro/BlackoutService#release", "5+tier; one release after windup", 9, n=3, factor=.75, util=20,
          note="Machines are shut down and every rung comes home; darkness/slow are utility, not hard control.")
 utility_reviews("electro/ElectroNodes", [("electrokinesis_kill_switch", "Kill Switch stops one machine for 5 s"),
@@ -817,7 +820,7 @@ reviewed("mirage_fata_morgana", "mirage/FataMorgana#falls", "8.5 a step of belie
 for action, held, splash, ctrl, formula in [
     ("amp_lightning_cannon", 21.5, 5, 5, "five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near (AmpUltimates.FeedbackLoop)"),
     ("matter_assembly_forge_cannon", 20, 6, 5.5, "2 as the cage shuts, 18 from the hammer; shards 6 within 6 (AssemblyUltimates.GrandDesign)"),
-    ("cryokinesis_hailstorm", 21, 6, 5, "3 as the prism seals, 18 as the glacier shatters it; 6 within the impact (CryoUltimates.GlacierFall)"),
+    ("cryokinesis_hailstorm", 21, 6, 5, "3 as the prism seals, 18 as the glacier shatters it, and up to 10 for the last blow it threw at them (conditional); 6 within the impact (CryoUltimates.GlacierFall)"),
     ("electrokinesis_tesla_spire", 22, 4, 5.5, "five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near (ElectroUltimates.Thunderhead)"),
     ("flight_tempest_drill", 21, 6, 6.5, "2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
     ("hydro_tsunami", 25, 9, 5.5, "six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near (HydroUltimates.RiptideBarrel)"),
@@ -886,8 +889,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("amp_got_your_back", "Everyone, Now: 12 s Surge for every friend within 14"),
     ("matter_assembly_bulwark_lattice", "Shell of Twelve: each panel stops shots from its side; halves blows once whole"),
     ("matter_assembly_mending_lattice", "Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots"),
-    ("cryokinesis_crystal_bastion", "Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends"),
-    ("cryokinesis_aurora_veil", "Hibernation: frost armour, a mending cocoon once, chill on foes"),
+    ("cryokinesis_crystal_bastion", "Winter Citadel: walls keep shots, chill and repel; blows a third lighter; what they kept goes out as it ends (conditional)"),
+    ("cryokinesis_aurora_veil", "Hibernation: frost armour, one killing blow each stopped and left hanging, a mending cocoon once, chill on foes"),
     ("electrokinesis_faraday_cage", "Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional)"),
     ("electrokinesis_jumpstart", "Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up"),
     ("flight_gale_wall", "Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional)"),
@@ -940,7 +943,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
-    ("cryokinesis",2.4,1,6,2,2.8,1),
+    ("cryokinesis",2.4,1.1,6,1.9,2.8,.9),
     ("phasing",2.75,.85,6.5,1.2,2.8,1), ("regeneration",3.5,1,6,2,4,1.6),
     ("invisibility",2.4,1,5,1.2,3.5,1.2), ("telekinesis",2.3,.6,7.9,1.8,2.3,1.2),
     ("vibe",2.4,.75,5.5,2.5,3.5,1.2),
@@ -982,7 +985,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
             "electrokinesis":"side step 0; Flashback 3+.6*tier; counter 1.6x spark + three .7x chain hops",
             "hydrokinesis":"Flow Step 0; back Geyser 1.6; the counter brings home what was left standing",
             "superspeed":"skids deal 0; conditional Too Slow is 6*(.9+.3*tier)",
-            "cryokinesis":"dodges deal 0; counter freezes one attacker and loads a 2.4x shatter jab",
+            "cryokinesis":"dodges deal 0; the counter hangs the blow that missed, for the next strike to send home",
             "phasing":"slides deal 0; Neutral Jing pillar (PILLAR_DAMAGE+tier)*Root, then a 1.5x claw",
             "regeneration":"braces deal 0; Payback adds .8*banked incoming damage",
             "invisibility":"dodges deal 0; counter fires five shards (.8+.2*tier each)",
@@ -1011,7 +1014,7 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
     ("electrokinesis", 2.4*1.6*1.84, 1*1.5*1.84, 1, 0, 0, 0, 4.5),
     ("hydrokinesis", 2.4*1.6, 1*1.6, 1, 0, 0, .25, 4.6),
     ("superspeed", 6*1.2, 6*.24, .85, 0, 0, 0, 5),
-    ("cryokinesis", 2.4*1.6*2, 1*1.2*2, 1, 0, 0, .1, 4),
+    ("cryokinesis", 2.4*1.6*2, .9*1.3+3*.5, 1, 0, 0, .1, 4),
     ("phasing", 2+2.75*1.4*1.5, .7+.85*1.4*1.5, 1, 0, 0, 0, 3.5),
     ("invisibility", 5*2.4, 5*.5, .85, 0, 0, 0, 4),
     ("telekinesis", 4.6+1.5+.4*4.6*.8, 1.2+.6+.4*1.2*.8, 1, 0, 0, .1, 4),
@@ -1022,7 +1025,7 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
         "electrokinesis":"loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread",
         "hydrokinesis":"loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull",
         "superspeed":"6*(.9+.3*tier) -> 6*(.18+.06*tier)",
-        "cryokinesis":"loaded (2+.4*tier)*1.6*2 -> (.8+.2*tier)*1.2*2; hitting shatters and ENDS the 40-tick freeze",
+        "cryokinesis":"loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them",
         "phasing":"pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional",
         "invisibility":"five shards*(2+.4*tier) -> five*(.4+.1*tier), StyleHits resets invulnerability for each",
         "telekinesis":"loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip",
@@ -1220,7 +1223,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1250,9 +1253,6 @@ DESCRIPTION_EDITS = {
 DESCRIPTION_DETAILS = {
     "flight_2_1": "The updraft deals 6 damage.",
     "flight_thunderclap": "The burst deals 7 + 0.05 per Momentum spent.",
-    "cryokinesis_0_1": "The lance deals 8 + tier damage.",
-    "cryokinesis_2_1": "The front deals 5 damage before shattering bonuses.",
-    "cryokinesis_brittle_constellation": "Each fracture deals 6 damage, or 9 with the stronger chain upgrade.",
     "time_manipulation_singularity": "Core tears deal 0.6 + 0.1 per tier each half-second; collapse deals 3 + 0.5 per tier before falloff.",
     "radiation_heat_vent": "The hit deals 1.5 + Core vented / 30, plus four seconds of burning.",
     "amp_doorbuster": "The blast deals 1.5 damage.",
@@ -1357,6 +1357,7 @@ def normalize_skills(trees):
 # A node can rely on a tree node only if that node is above it (its "requires" chain) or under it (then both open
 # together). A node that names a skill in another path is an error: it could be learned without it.
 USES = {
+    "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telekinesis_2_0": ["telekinesis_2_1"],
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
     "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
@@ -1371,7 +1372,6 @@ USES = {
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
     "time_manipulation_return_to_sender": ["~time_manipulation_stopped_clock"],
-    "cryokinesis_1_0": ["~cryo_ice_wall"],
     "regeneration_1_0": ["regeneration_rapid_mending|regeneration_indestructible"],
     "sonic_resonance_2_0": ["sonic_wall|sonic_resonance_2_1"],
     # The new world's powers: a skill in the same branch isn't above another (no lines), so what one names is optional here.
@@ -1384,7 +1384,6 @@ USES = {
 }
 # Words that name a move without its name, by power. Gates are things a kit has from a Power Level without a key.
 ALIASES = {
-    "cryokinesis": {"prison shatter": "cryo_glacial_spikes"},
     "telepathy": {"possessed": "telepathy_puppet"},
     "regeneration": {"Reckless": "regeneration_indestructible"},
     "empathic_mimicry": {"Switching sets": "gate:second_set"},
@@ -1403,9 +1402,6 @@ SUPER_LEVEL = 15  # SuperMeter.UNLOCK
 # change the node, or add it here, with the move it waits for (nodes under a raised one follow it). The generated
 # doc lists them.
 OPENS_LATE = {
-    "cryokinesis_0_0": (3, "Glacial Sculpt (3)"),
-    "cryokinesis_1_0": (3, "Glacial Sculpt (3)"),
-    "cryokinesis_2_2": (10, "Crystal Prison's shatter (10)"),
     "telekinesis_2_0": (3, "Vector Step (3)"),
     "telepathy_0_0": (3, "Suggestion (3)"),
     "telepathy_0_2": (10, "Puppet's release (10)"),

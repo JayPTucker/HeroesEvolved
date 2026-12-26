@@ -239,6 +239,29 @@ public final class Waters {
         Body b = OWNS.isEmpty() || by == null ? null : near(level, Vec3.atCenterOf(pos), 1.8);
         if (b != null) freeze(b, b.owner == by || com.jayptucker.heroesevolved.team.Allies.allied(by, b.owner) ? HydroGeometry.HOLD_THAT : HydroGeometry.FROZEN);
     }
+    /** The water {@code by} is looking at within {@code reach}, theirs to stop or to break: their own or a friend's. */
+    private static @Nullable Body looked(ServerPlayer by, double reach, boolean frozen) {
+        Vec3 eye = by.getEyePosition(), aim = by.getLookAngle();
+        for (Own own : OWNS.values()) for (Body b : own.bodies) {
+            if (!b.away() || b.level != by.level() || b.shape == Shape.GONE || b.shape == Shape.GUEST || b.shape == Shape.FROZEN != frozen || b.owner != by && !com.jayptucker.heroesevolved.team.Allies.allied(by, b.owner)) continue;
+            Vec3 to = b.at.add(0, b.shape == Shape.WAVE || frozen ? 1 : .2, 0).subtract(eye);
+            double along = Math.clamp(to.dot(aim), 0, reach);
+            if (to.length() <= reach + 1 && to.subtract(aim.scale(along)).length() < 2) return b;
+        }
+        return null;
+    }
+    /** A cryokinetic's breath on a wave of theirs or a friend's: it stops as it breaks, and stands there. */
+    public static boolean hold(ServerPlayer by, double reach) { Body b = looked(by, reach, false); return b != null && (b.shape == Shape.WAVE || b.shape == Shape.WALL || b.shape == Shape.CLIMB) && freeze(b, HydroGeometry.HOLD_THAT); }
+    /** Whether they are looking at one they can crack. */
+    public static boolean held(ServerPlayer by, double reach) { return looked(by, reach, true) != null; }
+    /** Cracked, a frozen one goes on breaking, the way whoever cracked it is looking. */
+    public static boolean crack(ServerPlayer by, double reach) {
+        Body b = looked(by, reach, true);
+        if (b == null) return false;
+        HydroMoves.show(b.owner, com.jayptucker.heroesevolved.styles.Piece.HYDRO_SHATTER, b.at, b.at.add(0, 1, 0), HydroMoves.wide(b.owner), null);
+        Swells.roll(b.owner, b, b.at, HydroGeometry.level(by.getLookAngle(), by.getYRot()), Swells.REACH, 1.3, Swells.BLOW * 1.3);
+        return true;
+    }
     /** Whoever's water lies within {@code reach} of a place. */
     public static @Nullable Body near(ServerLevel level, Vec3 at, double reach) {
         for (Own own : OWNS.values()) for (Body b : own.bodies)

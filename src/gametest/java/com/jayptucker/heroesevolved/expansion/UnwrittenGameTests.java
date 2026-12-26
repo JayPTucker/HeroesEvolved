@@ -113,7 +113,7 @@ public final class UnwrittenGameTests {
     @GameTest(template="rewind_empty", batch="unwritten.cocoon", timeoutTicks=100)
     public static void preservationRestrictsActionsReducesDamageAndReleasesNormally(GameTestHelper h) {
         var p = player(h, "cryokinesis"); p.setShiftKeyDown(true); p.setHealth(10);
-        h.assertTrue(ExpansionSkills.activate(context(p, "cryokinesis"), "stillheart"), "Self preservation should activate even though the caster resists ordinary freezing");
+        h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoFixtures.node(p, "cryokinesis_stillheart", true), "Self preservation should activate even though the caster resists ordinary freezing");
         h.assertTrue(!PowerRules.canAct(p) && ExpansionSkills.preserved(p), "Preserved players cannot use abilities");
         p.hurt(p.damageSources().generic(), 10);
         h.assertTrue(p.getHealth() >= 7.9F && p.getHealth() < 10, "Cocoon reduces rather than cancels ordinary damage");

@@ -94,6 +94,7 @@ public final class ModPayloads {
             .playToClient(ComboRunPayload.TYPE, ComboRunPayload.STREAM_CODEC, ComboRunPayload::handle)
             .playToClient(UltimateCameraPayload.TYPE, UltimateCameraPayload.STREAM_CODEC, UltimateCameraPayload::handle)
             .playToClient(PitPayload.TYPE, PitPayload.STREAM_CODEC, PitPayload::handle)
+            .playToClient(StillPayload.TYPE, StillPayload.STREAM_CODEC, StillPayload::handle)
             .playToClient(WaterPayload.TYPE, WaterPayload.STREAM_CODEC, WaterPayload::handle)
             .playToClient(MatterStatePayload.TYPE, MatterStatePayload.STREAM_CODEC, MatterStatePayload::handle)
             .playToClient(CircuitPayload.TYPE, CircuitPayload.STREAM_CODEC, CircuitPayload::handle)

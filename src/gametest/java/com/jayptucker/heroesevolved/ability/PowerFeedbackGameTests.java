@@ -27,13 +27,13 @@ public final class PowerFeedbackGameTests {
     @GameTest(template = "rewind_empty", batch = "feedback.locked")
     public static void lockedActionNamesItsUnlockLevel(GameTestHelper helper) {
         ServerPlayer player = player(helper, ModAbilities.CRYOKINESIS_ID, 1);
-        AbilityUseResult result = press(player, AbilitySlot.QUATERNARY, false);
+        AbilityUseResult result = press(player, AbilitySlot.QUINARY, false);
         String message = PowerFeedback.lastMessage(player);
-        helper.assertTrue(result == AbilityUseResult.ACTION_LOCKED, "Glacial Spikes is a tier 4 (Level 10) skill");
+        helper.assertTrue(result == AbilityUseResult.ACTION_LOCKED, "Whiteout is a tier 4 (Level 10) skill");
         helper.assertTrue(message != null && message.contains("unlocks at Level 10")
                 && message.contains("Level 1"), "Locked feedback must name both levels: " + message);
         // It never names the move: a locked ability is a mystery until its Level.
-        helper.assertTrue(message.startsWith("This move unlocks") && !message.contains("glacial") && !message.contains("Glacial"),
+        helper.assertTrue(message.startsWith("This move unlocks") && !message.toLowerCase(java.util.Locale.ROOT).contains("whiteout"),
                 "Locked feedback must not name the locked move: " + message);
         helper.succeed();
     }
