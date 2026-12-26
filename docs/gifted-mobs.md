@@ -159,7 +159,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Geokinesis (earthbending) | rock throw (a stone torn from the ground), embed (sunk to the waist in the floor) | pillar ambush (a marked pillar of rock rises under you) |
 | Matter Assembly | crossfire (marked), shield | shard storm (marked) |
 | Regeneration | reckless lunge, blood mend (heals it and its side) | sever; and a mini-boss **gets back up once** (not while its power is switched off) |
-| Hydrokinesis | water whip (pulls), drench | geyser (marked) |
+| Hydrokinesis | water whip (and two seconds later the water comes home, through whoever is in between), drench | geyser (marked) |
 | Vibe | blast and blows on your **beat** (the third in time opens you: half as much again, and your power goes quiet for three seconds), breach step (through a door, out beside you) | rift fall: a marked ring, then the floor drops you out of a door in the sky |
 | Shapeshifting | beast lunge, terrify | Apex Form (grows half again its size) |
 | Empathic Mimicry | none of its own: it **copies the power of whoever it fights** (yours, or a guardian's) | |

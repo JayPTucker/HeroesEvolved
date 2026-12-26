@@ -17,7 +17,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   one unlike both its neighbours: photographs are a few frames of hundreds, so a view that flashes slips between them.
   Add `-Pagain=12` to run each scene twelve times when a fault comes only now and then. A foe there has no goals, so
   push it (`Scene.each`); `getNavigation().moveTo` does nothing.
-- **The remade old powers** (`-Ppower=electrokinesis`, `vibe` in `uitest/RemadeScenes`, `pyrokinesis` in `uitest/PyroScenes`) use the same driver: `a` to `e` the
+- **The remade old powers** (`-Ppower=electrokinesis`, `vibe` in `uitest/RemadeScenes`, `pyrokinesis` in `uitest/PyroScenes`, `hydrokinesis` in `uitest/HydroScenes`) use the same driver: `a` to `e` the
   five moves by press, `f` and on the skills and getting about, `m0x` what Peter, raiders and gifted mobs do with them.
   `TICKRATE`-style slowing (`-Dheroes.preview.tickrate=8`) gives a frame a tick in a container. Old shots stay in the folder: check
   a file's date before calling a frame wrong. Vibe's `walk-` scenes run `uitest/BreachWalkMeter`, which prints how far
@@ -131,7 +131,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Stage in the overworld, 50 or more blocks from spawn.** A new preview player starts in the Last Day's city, which is
   another dimension, and near spawn the bunker's walls trap the player. Call `PrologueService.skip` and then
   `CryoChamberService.release`, teleport into `server.overworld()` explicitly, force-load the staging chunks, and keep
-  every scene inside that one small area. `HydroPreview.stage` and `reset` are the pattern to copy: a few force-loaded
+  every scene inside that one small area. `RemadeScenes` and its link class are the pattern to copy: a few force-loaded
   chunks about 150 blocks out, nine spots 12 apart, and per scene a reset that forgets the power's state, clears
   cooldowns and effects, refills stamina, discards the last actors and fixes the time of day.
 - **Log the dimension and the block underfoot** before trusting any shot (`HYDRO_PREVIEW staged in ... on ...`). A
@@ -176,7 +176,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the player's own section is never built, and the loading screen waits until its 30-second give-up. Fixed tick numbers
   then race the loading screen: time shots in a new world from the tick it is first drawn (`mc.screen == null` and the
   new dimension), not from the teleport.
-- **Queue a fixed camera behind the scene's reset on the server thread** (`HydroPreview.side`): the reset clears the
+- **Queue a fixed camera behind the scene's reset on the server thread**: the reset clears the
   camera, and with any server lag a clear sent in the same tick, or a few ticks later, lands after the fix.
 - **A front camera sits on the far side of anyone in front of the player**, and inside a standing mob: move the player
   clear first, or use a child villager (`setBaby(true)`) to see over them. A back camera hides whatever the player
@@ -534,7 +534,6 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `flight-speed-preview.init.gradle` | Flight at speed from the side: the barrier breaking (`boom-1` to `boom-10`), the top cruise with its contrails and vapor cone, the wheel spammed at the top, a banked turn, first-person wind lines, a Skyburst release, a slow cruise under the barrier and dusk | `FLIGHT_SPEED_PREVIEW ... PASS/FAIL`: one boom through the scroll spam and the Skyburst, the top cruise really flown faster than 2.7 (the old top flew 2.2), none at the slow cruise; `speed` lines log the real speed, step and how far ahead the world has loaded |
 | `flight-strike-preview.init.gradle` | Flight's cruise strikes past husks rooted in place (movement speed 0, so each shot shows who was in reach) from fixed side cameras (`uitest/FlightStrikePreview`): the collar of a boom to come and the shockwave throwing husks aside, a ram through a line of them, a steep dive's mark on the ground and its strike, and a hard low turn's wingtip vortices drawing husks in | `FLIGHT_STRIKE_PREVIEW ... PASS/FAIL`: one boom, the collar before it, husks staggered and unhurt; at least two of three rammed and no vortex on the straight; the dive ends the flight and hurts the ring of husks but not the far one; two or three vortices standing, a husk drawn in |
 | `flight-carry-preview.init.gradle` | Villagers and pigs carried through hover, acceleration, horizontal cruise, turns, first person, Skyburst and braking | Checks horizontal cruise and retained carry links; 16 photographs |
-| `hydro-preview.init.gradle` | Hydrokinesis: kit, waterbending, tree, classes, a carried water bucket poured into the reservoir when a move runs short (`71` to `75`, side and first person), a water bottle poured (`76`), and the waist water at 100, 40 and 8 (`77` to `79`, fading as it empties) | The pour logs `HYDRO_PREVIEW pour PASS` when the move drew at full strength and the bucket in hand is left empty, and `bottle PASS` when a bottle gave 15 and was left a glass bottle |
 | `invisibility-preview.init.gradle` | Fade and the force fields, the diagonal Force Bridge as stairs and level, each from both sides (`force-19-*`), a Lens Shield worn by blows and shattered (`force-20-*`), a shelter taking TNT, worn by more and shattered (`force-21-*`) | `FORCE_GUARD ... PASS` lines: the lens worn and shattered, the shelter taking TNT whole, worn and shattered |
 | `mimicry-preview.init.gradle` | attunement, touch, switching, the memory wheel, then each of the empath's own skills from the side (Borrowed Strike also in first person) | prints `MIMIC_SKILL PASS/FAIL` |
 | `mimicry-sets-preview.init.gradle` | an empath's copied sets (`MimicSets`): the Build page arrows, a copied Pyrokinesis at Set Level 1 and 15 on the Build and Loadout pages, the wheel's Level 10 pick and Level 15 recall | prints `SETS PASS/FAIL` |

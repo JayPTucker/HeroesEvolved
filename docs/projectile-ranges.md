@@ -17,7 +17,6 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | Live Current | 24 |
 | Ball Lightning | 64 travelled |
 | Vibe Blast | 24, farther with bands on |
-| Waterbending's Ice Daggers | 40 |
 | Crashing Wave | 32 from the wave's leading starting position |
 | Force Push / Hard Push | 24 / 32 |
 | Meltdown Beam / Gamma Lance | 64 / 80 |

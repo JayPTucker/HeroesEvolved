@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.gui;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.PowerResources.Resource;
-import com.jayptucker.heroesevolved.client.ClientHydroState;
 import com.jayptucker.heroesevolved.client.MorphClient;
 import com.jayptucker.heroesevolved.client.OpticalClient;
 import com.jayptucker.heroesevolved.client.PyroFlightClient;
@@ -109,7 +108,6 @@ public final class AbilitySlotHudOverlay {
         strain(gauges);
         regrowth(gauges);
         flight(gauges);
-        com.jayptucker.heroesevolved.client.ClientHydroState.gauges(gauges, holds(Resource.WATER));
         matter(gauges);
         com.jayptucker.heroesevolved.client.FlightRollClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.PyroFlightClient.gauges(gauges);
@@ -276,11 +274,16 @@ public final class AbilitySlotHudOverlay {
             // H holds both since Trello #271: lit while time is slowed or still.
             case "time_slow" -> ClientStamina.betweenSeconds() || ClientStamina.stillWorld();
             case "invisibility_fade" -> OpticalClient.faded();
-            case "hydro_octopus_form" -> ClientHydroState.octopus(entity);
-            case "hydro_wave_rider" -> ClientHydroState.riding(entity);
+            case "hydro_octopus_form" -> water(entity, com.jayptucker.heroesevolved.hydro.HydroMoves.OCTOPUS);
+            case "hydro_wave_rider" -> water(entity, com.jayptucker.heroesevolved.hydro.HydroMoves.RIDING);
             case "shapeshift_morph" -> MorphClient.form(entity) != null;
             default -> false;
         };
+    }
+
+    private static boolean water(int entity, int flag) {
+        var held = com.jayptucker.heroesevolved.client.ClientReserves.get(entity, "hydrokinesis");
+        return held != null && held.flag(flag);
     }
 
     private static boolean holds(Resource resource) {

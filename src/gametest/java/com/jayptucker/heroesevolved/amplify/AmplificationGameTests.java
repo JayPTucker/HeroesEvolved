@@ -413,11 +413,8 @@ public final class AmplificationGameTests {
         guarded(h, () -> {
             ServerPlayer amp = amplifier(h);
             ServerPlayer bender = player(h, ModAbilities.HYDROKINESIS_ID, 1.5);
-            com.jayptucker.heroesevolved.hydro.HydroService.fill(bender, 30);
             AmpService.surge(amp, bender);
-            com.jayptucker.heroesevolved.hydro.HydroService.draw(bender, 25);
-            com.jayptucker.heroesevolved.hydro.HydroService.Draw draw = com.jayptucker.heroesevolved.hydro.HydroService.draw(bender, 25);
-            h.assertFalse(draw.thin(), "A surged hydrokinetic's moves cost no water");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.size(bender) == com.jayptucker.heroesevolved.hydro.HydroGeometry.WHALE, "A surged hydrokinetic has a small whale of water");
             ServerPlayer quake = player(h, ModAbilities.QUAKE_ID, -1.5);
             AmpService.overcharge(amp, quake);
             com.jayptucker.heroesevolved.quake.QuakeKit.strain(quake, 40);
@@ -501,13 +498,8 @@ public final class AmplificationGameTests {
             boosted(ModAbilities.ELECTROKINESIS_ID, NONE, NONE,
                     both(hurtFoe("The storm"), (h, a, f, b) -> h.assertTrue(a.getHealth() < a.getMaxHealth(), "Backlash: the last bolt finds you"))),
             boosted(ModAbilities.HYDROKINESIS_ID,
-                    (h, a, f, b) -> {
-                        com.jayptucker.heroesevolved.hydro.HydroService.fill(a, 30);
-                        com.jayptucker.heroesevolved.hydro.HydroService.draw(a, 25);
-                        h.assertFalse(com.jayptucker.heroesevolved.hydro.HydroService.draw(a, 25).thin(), "A surged hydrokinetic's moves cost no water");
-                    },
-                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.water(a)
-                            >= com.jayptucker.heroesevolved.hydro.HydroService.capacity(a), "From the air itself: the reservoir fills"),
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.size(a) == com.jayptucker.heroesevolved.hydro.HydroGeometry.WHALE, "A surged hydrokinetic has a small whale of water"),
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.home(a), "From the air itself: there is water round the waist"),
                     both((h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.soaked(a), "Backlash: you end up Soaked"),
                             effect(MobEffects.MOVEMENT_SLOWDOWN, "and slowed"))),
             boosted(ModAbilities.CRYOKINESIS_ID, NONE,

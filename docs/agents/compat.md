@@ -209,8 +209,7 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   `CompatPreviewJei` and `CompatPreviewJade`, touched only when the mod is loaded, so `-PnoJei -PnoJade` runs the same
   scenes without them.
 - **Stage in the overworld.** The first run staged in the Last Day's dimension (a new player starts there) and Jade
-  targeted nothing in every scene; the driver now skips the prologue and releases the player first, as
-  `HydroPreview` does.
+  targeted nothing in every scene; the driver now skips the prologue and releases the player first.
 - **Keep a meltdown far from other subjects.** Even on a 20-minute fuse a melting villager's heat kills whatever
   stands a few blocks away and burns the walls; a hidden villager and then a hidden sheep beside it vanished from the
   client, which made Jade's look-through pass for the wrong reason. The preview now checks the subject is on the

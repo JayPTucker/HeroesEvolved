@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.ability.service.Elements;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
@@ -172,10 +171,7 @@ public final class FightingStyles {
         // vanilla attack on one of them, or on a boat/item frame. The fallback below still checks ordinary reach.
         boolean punch = target != null && (target instanceof ArmorStand || !(target instanceof LivingEntity living)
                 || style != null && !style.canStrike(player, living));
-        // A rained-out firebender or a waterbender in the Nether only fizzles, then throws a plain punch.
-        boolean snuffed = style != null && Elements.snuffed(player, style.power());
-        if (snuffed) Elements.fizzle(player, style.power(), false);
-        int thrown = style == null || snuffed || punch ? -1 : style.strike(player);
+        int thrown = style == null || punch ? -1 : style.strike(player);
         if (thrown == 1) com.jayptucker.heroesevolved.sounds.PowerSounds.strike(player, style.power());
         if (thrown == 1) Fists.raise(player);
         if (thrown >= 0) return;
@@ -190,10 +186,6 @@ public final class FightingStyles {
         // A dodge (and the counter it may earn) is the fighter's own too: a cast's Charge boost ends with it.
         com.jayptucker.heroesevolved.electro.ChargeBoost.end(player);
         Style style = of(player);
-        if (style != null && Elements.snuffed(player, style.power())) {
-            Elements.fizzle(player, style.power(), false);
-            return false;
-        }
         if (style == null) return false;
         boolean lunge = dodge == Dodge.FORWARD;
         if (lunge && lungeWait(player) > 0) return false;

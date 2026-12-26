@@ -1,0 +1,94 @@
+{
+  "name": "Hydrokinesis",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "You have one body of water, and it's always somewhere. Call it home, and it comes through everyone in between.",
+  "search": "The design plan for a rework of Hydrokinesis, a water power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone throws a body of water past two monsters. It lies in a pool behind them. Then it comes home, straight through both.",
+  "play": {
+    "id": "home",
+    "from": 4,
+    "still": 82
+  },
+  "colours": {
+    "main": "#5cc3e0",
+    "mark": "#d9f3f4",
+    "edge": "#1c5a70",
+    "deep": "#0a2430"
+  },
+  "sketch": {
+    "The idea: one body of water": "home",
+    "How it plays: send, step round, call": "size",
+    "High Tide (the overcharge)": "high",
+    "A body that grows": "waist",
+    "Movement and fighting: Waterbending": "bending",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "leviathan",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Water Whip": "whip",
+    "Call the Tide": "tide",
+    "Crashing Wave": "wave",
+    "Octopus Form": "octopus",
+    "Maelstrom": "maelstrom"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-one-body-of-water"
+    ],
+    [
+      "Out and home",
+      "out-and-home"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-send-step-round-call"
+    ],
+    [
+      "High Tide",
+      "high-tide-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-waterbending"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

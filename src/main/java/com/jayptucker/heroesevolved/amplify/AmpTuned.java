@@ -91,7 +91,7 @@ final class AmpTuned {
             case "vibe" -> tell(p, "vibe");
             case "flight" -> tell(p, "flight");
             case "electrokinesis" -> { b.count = STORM_BOLTS; b.mark = level.getGameTime(); }
-            case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.HydroService.fill(p, com.jayptucker.heroesevolved.hydro.HydroService.capacity(p));
+            case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.Tides.TIDES.topUp(p);
             case "cryokinesis" -> flashFreeze(p);
             case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100);
             case "aurora" -> com.jayptucker.heroesevolved.aurora.Lodes.LODES.fill(p);
@@ -127,7 +127,7 @@ final class AmpTuned {
                 if (b.count > 0 && (now - b.mark) % 20 == 0) storm(p, b);
             }
             case "hydrokinesis" -> {
-                if (now % 20 == 0) com.jayptucker.heroesevolved.hydro.HydroService.fill(p, com.jayptucker.heroesevolved.hydro.HydroService.capacity(p));
+                if (now % 20 == 0) com.jayptucker.heroesevolved.hydro.Tides.TIDES.topUp(p);
             }
             case "sonic_resonance" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100); }
             // The field hauls iron in as fast as it is thrown; the body drinks light from somewhere.

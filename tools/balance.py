@@ -175,11 +175,13 @@ act("telekinesis_bullet_stop", "telekinesis", 3, "heavy", "catches every shot, t
 act("telekinesis_disarm", "telekinesis", 4, "skill", "plucks a weapon away; a free second press flings it back", util=16)
 act("telekinesis_storm", "telekinesis", 5, "ultimate", "lifts and slams everyone round you", dmg=10, n=4, ctrl=3, ult=True)
 # --- Hydrokinesis
-act("hydro_water_whip", "hydrokinesis", 1, "basic", "4 + tier along your aim", dmg=5)
-act("hydro_crashing_wave", "hydrokinesis", 1, "skill", "5 + tier to what it carries", dmg=6, n=3)
-act("hydro_octopus_form", "hydrokinesis", 2, "heavy", "10 s: arms lash (6 + tier), shots swallowed, a third off blows", util=30)
-act("hydro_wave_rider", "hydrokinesis", 3, "skill", "6 s of surfing", blocks=30, util=8)
-act("hydro_maelstrom", "hydrokinesis", 5, "ultimate", "a waterspout that drags and drowns; 12/s while the storm runs", dmg=10, n=4, ctrl=3, ult=True, drain=12)
+# Made again on the new powers' kit in December 2026 (docs/hydrokinesis.md): one body of water that is always somewhere. A send costs
+# what it does; the call home is where most of the hits are, so it costs as a skill that goes through two. A dog of it hits a third softer.
+act("hydro_water_whip", "hydrokinesis", 1, "basic", "5 where it cracks, and there it lies; held, it drags them back", dmg=5)
+act("hydro_wave_rider", "hydrokinesis", 1, "skill", "Call the Tide: 5.5 to everyone between it and you, once each; sprinting, it is ridden (pays as it goes)", dmg=5.5, n=2)
+act("hydro_crashing_wave", "hydrokinesis", 2, "skill", "6 to what it carries, 16 blocks; held, up to 10.2; sneaking, a wall that eats shots", dmg=6, n=3)
+act("hydro_octopus_form", "hydrokinesis", 3, "heavy", "5 s of eight arms wherever it lies, or 10 s worn: shots eaten, a third off blows", util=30)
+act("hydro_maelstrom", "hydrokinesis", 4, "ultimate", "a whirl that pulls in and ends (9), or a waterspout that drags and drowns; 12/s while the spout runs", dmg=10, n=4, ctrl=3, ult=True, drain=12)
 # --- Power Amplification
 act("amp_supercharge", "power_amplification", 1, "skill", "15 s Surge on an ally (+25% harm, -25% cost and cooldowns); held, an Overcharge (50 Charge)",
     util=14)
@@ -509,7 +511,7 @@ reviewed("empathic_mimicry_chorus", "mimicry/Chorus#sing", "five bolts of 2+tier
          note="Each bolt picks the nearest foe in sight at that moment, so the total spreads; voices add small riders.")
 reviewed("matter_assembly_ballista", "assembly/Ballista#tick", "six bolts of 2+tier/2, one a second, at the nearest foe within 18", 0, 24, n=1,
          note="Also spends 6 Matter, all returned when it folds.")
-reviewed("hydrokinesis_leviathan", "hydro/Leviathan#bite", "three telegraphed bites of 4+tier/2 at the nearest foe within 10 of the pool", 0, 18, n=2, ctrl=1, factor=.9)
+reviewed("hydrokinesis_leviathan", "hydro/Leviathan#bite", "three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was", 0, 18, n=2, ctrl=1, factor=.9)
 reviewed("power_amplification_overdrive", "amplify/Overdrive#discharge", "4+tier per fork, one fork per linked body (3 alone)", 0, 8, n=3, util=20,
          note="Eight seconds of Surge and 4 stamina a second for every linked friend is the utility.")
 reviewed("power_absorption_heartstrings", "absorption/Heartstrings#beads,tearAll", "five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes", 0, 18,
@@ -694,11 +696,9 @@ reviewed("shapeshifting_feral_hand", "shapeshift/FeralHand#strike", "three strik
          0, 3 * (2 + .5 * 3), ctrl=1, note="Each strike after the first is a free press; a boss is struck but never thrown or held.")
 reviewed("shapeshifting_pecking_order", "shapeshift/PeckingOrder#land", "0: one creature a chicken for 5 s: no target, no blows; any hurt ends it",
          0, 0, ctrl=2.5, note="A player is only confused 2 s and a boss 1 s; breaking on any hurt makes it soft control.")
-reviewed("hydro_0_1", "hydro/HydroSkills#burst", "6+tier; one marked Geyser", 8, n=2, factor=.75, ctrl=.75)
-reviewed("hydro_pressure_jet", "hydro/HydroSkills#tickJet", "19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38", 47.5, 19.95, n=1, factor=.6,
-         note="The 40-tick endpoint exits before hitting. Water depletion can weaken it; full water is the baseline.")
-reviewed("hydro_water_spout", "hydro/HydroSkills#tickSpout", "5+tier on the landing; no damage from the rising pillar", 9, n=2, factor=.75, blocks=8, util=2)
-utility_reviews("hydro/HydroSkills", [("hydro_1_1", "Tide Wall swallows shots"), ("hydro_2_1", "Healing Water heals/cleanses"), ("hydro_rain_call", "Rain Call refills water and wets the area")])
+reviewed("hydro_0_1", "hydro/HydroNodes#geyser", "6 to each foe within 2.2 of the one it comes up under, 0.7 s after the ring; thrown up", 0, 6, n=2, factor=.75, ctrl=.75)
+reviewed("hydro_water_spout", "hydro/HydroNodes.Spout", "8 on the landing; no damage from the rising pillar", 0, 8, n=2, factor=.75, blocks=8, util=2)
+utility_reviews("hydro/HydroNodes", [("hydro_change_places", "Change Places: to where the water lies, and the next blow hits what is left"), ("hydro_2_1", "Healing Water heals/cleanses, then guards"), ("hydro_rain_call", "Rain Call makes the water a whale and wets the area")])
 reviewed("amp_1_1", "amplify/AmpSkills#vanFull", "6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each", 8, 0, n=2, ctrl=5,
          note="The five-second area stun already uses the 20-stamina budget. Extra damage now needs spent Charge; nonlethal health-1 cap remains.")
 reviewed("amp_doorbuster", "amplify/AmpSkills#doorbuster", "3 -> 1.5 around the broken door; three-second stun", 3, 1.5, n=1, ctrl=3, util=6)
@@ -979,7 +979,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     for hand in ("lead", "rear"):
         reviewed(f"style_{power}_{hand}", source, {
             "pyrokinesis":"2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark)",
-            "hydrokinesis":"2+.4*tier -> .8+.2*tier; full-water baseline",
+            "hydrokinesis":"2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them",
             "superspeed":"3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land",
             "telekinesis":"2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe",
             "vibe":"2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40%",
@@ -991,7 +991,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     low_n = 1 if power == "regeneration" else 3
     reviewed(f"style_{power}_flourish", source, {
         "pyrokinesis":"3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it)",
-        "hydrokinesis":"5 daggers*(1.5+.3*tier) -> 5*(.35+.08*tier); all five may hit one body",
+        "hydrokinesis":"5 daggers*(1.5+.3*tier) -> 2.4 to each it goes through on the way home, as it freezes",
         "telekinesis":"lift 1.5+.2*tier + slam 4+tier -> .4+.1*tier + .8+.2*tier; hangs 9 ticks",
     }.get(power, f"unlock-tier finisher {fin_old:g} -> {fin_new:g}"), fin_old, fin_new,
              n=fin_n, factor=.85 if power in ("hydrokinesis","telekinesis") else 1,
@@ -1006,7 +1006,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
         reviewed(f"style_{power}_{move}", source, {
             "pyrokinesis":"side step 0; back flip 3+.6*tier + 1 s ignition (was 3 s); counter loads a 2.2x rear fist",
             "electrokinesis":"side step 0; Flashback 3+.6*tier; counter 1.6x spark + three .7x chain hops",
-            "hydrokinesis":"Flow Step 0; back Geyser 3+.6*tier; counter 1.6x lash and pull",
+            "hydrokinesis":"Flow Step 0; back Geyser 1.6; the counter brings home what was left standing",
             "superspeed":"skids deal 0; conditional Too Slow is 6*(.9+.3*tier)",
             "quake":"dodges deal 0; Rebound (.8+.2*tier)*power plus a loaded 1.8x palm",
             "cryokinesis":"dodges deal 0; counter freezes one attacker and loads a 2.4x shatter jab",
@@ -1050,7 +1050,7 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
     amended_review(f"style_{power}_counter", STYLE_FILES[power], {
         "pyrokinesis":"loaded (.8+.2*tier)*2.2; ignition 5 -> 1 s (normal strike's old base 2+.4*tier)",
         "electrokinesis":"loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread",
-        "hydrokinesis":"loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.6, plus a short pull",
+        "hydrokinesis":"loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull",
         "superspeed":"6*(.9+.3*tier) -> 6*(.18+.06*tier)",
         "quake":"Rebound 4+tier -> .8+.2*tier PLUS a loaded 1.8x palm",
         "cryokinesis":"loaded (2+.4*tier)*1.6*2 -> (.8+.2*tier)*1.2*2; hitting shatters and ENDS the 40-tick freeze",
@@ -1068,7 +1068,7 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
     amended_review(f"style_{power}_back_dodge", STYLE_FILES[power], {
         "pyrokinesis":"flip 3+.6*tier -> 1+.3*tier; ignition 3 -> 1 s",
         "electrokinesis":"Flashback 3+.6*tier after a delayed public static burst",
-        "hydrokinesis":"Geyser Vault 3+.6*tier -> 1.5+.25*tier",
+        "hydrokinesis":"Geyser Vault 3+.6*tier -> 1.6 (times the Level's growth)",
         "vibe":"Fold Back 3+.6*tier after its 12-tick warning",
     }[power], old, new, n=2, factor=factor, extra=extra, old_extra=old_extra, ctrl=ctrl, blocks=blocks, cost=11,
          note="The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately.")
@@ -1251,7 +1251,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1289,13 +1289,12 @@ DESCRIPTION_DETAILS = {
     "time_manipulation_singularity": "Core tears deal 0.6 + 0.1 per tier each half-second; collapse deals 3 + 0.5 per tier before falloff.",
     "radiation_heat_vent": "The hit deals 1.5 + Core vented / 30, plus four seconds of burning.",
     "phasing_2_1": "The uppercut deals 3 + tier damage.",
-    "hydro_pressure_jet": "Each tenth-second contact deals 0.65 + 0.1 per tier damage.",
     "amp_doorbuster": "The blast deals 1.5 damage.",
 }
 CORE_DESCRIPTION_DETAILS = {
     "speed_cyclone": "Cyclone and Wind Arms drain %s stamina per second from the start; an anchored tornado keeps charging until it ends. Past an empty bar it over-exerts until your body gives out.",
     "flight_cyclone": "Tempest drains %s stamina per second, including its windup; past an empty bar it over-exerts until your body gives out.",
-    "hydro_maelstrom": "Maelstrom drains %s stamina per second, including its windup; past an empty bar it over-exerts until your body gives out.",
+    "hydro_maelstrom": "The waterspout drains %s stamina per second; past an empty bar it over-exerts until your body gives out.",
 }
 
 

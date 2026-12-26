@@ -1227,7 +1227,23 @@ public enum Piece {
     PYRO_WALL(110), PYRO_BLACK_SUN(9), PYRO_TRAIL(120), PYRO_SMOULDER(22), PYRO_SMOKE(90),
     // RUNAWAY, PUFFED: the overcharge starting and what it costs. FLUE: a burst gone up a shaft. SEEN: a foe seen by its cracks through the
     // smoke, private. PILLAR: Pillar of Flame, going out and coming back.
-    PYRO_RUNAWAY(30), PYRO_PUFFED(40), PYRO_FLUE(28), PYRO_SEEN(12), PYRO_PILLAR(44);
+    PYRO_RUNAWAY(30), PYRO_PUFFED(40), PYRO_FLUE(28), PYRO_SEEN(12), PYRO_PILLAR(44),
+    // Hydrokinesis remade (hydro/Waters and the moves; drawn by WaterArt; scale 32 or more is thin water, HydroGeometry.THIN). CRACK: a
+    // rope of it thrown origin to target. PAST: a strike that goes past a foe and curls round (scale 2 the other way). HAUL: it has hold
+    // of them (bound) and draws back to origin. ROUND: all the way round whoever it is bound to, scale how wide.
+    HYDRO_CRACK(12), HYDRO_PAST(12), HYDRO_HAUL(18), HYDRO_ROUND(12),
+    // RING_MARK, RING: where it will break down, and breaking (scale the radius). BREAK: a wave falling over (scale half its width). SLICK: a wet
+    // way. DASHED: it has gone through somebody (bound). CAUGHT: it closes round somebody. SHATTER: ice let go. ICED: a blow that froze.
+    HYDRO_RING_MARK(10), HYDRO_RING(16), HYDRO_BREAK(18), HYDRO_SLICK(120), HYDRO_DASHED(12), HYDRO_CAUGHT(16), HYDRO_SHATTER(16), HYDRO_ICED(12),
+    // TIDE: High Tide coming in over the ground (scale how far; seed 1 while it lasts). EBB: out again. STEAM: some of it boiled off.
+    HYDRO_TIDE(30), HYDRO_EBB(26), HYDRO_STEAM(24),
+    // ARM: one arm's slap. ALL_ARMS: eight at once. INK: black water, scale its reach. FETCH: two long arms out and back (bound to what they fetch).
+    HYDRO_ARM(10), HYDRO_ALL_ARMS(16), HYDRO_INK(14), HYDRO_FETCH(24),
+    // DROWN: up to the neck in it (bound, scale the height). PLUG: down a hole at origin and up at target. MEND: it runs up a friend and off.
+    HYDRO_DROWN(62), HYDRO_PLUG(18), HYDRO_MEND(20),
+    // KNOT, ROPE: tied to the puddle. LIVE: lightning along it. SELF: water left standing in somebody's shape (seed them). SPIRIT: it closes
+    // over them and lets them up. TOWED: the way it takes them. TINT: something in the water (seed the colour). SKIP: a skip across a pond.
+    HYDRO_KNOT(16), HYDRO_ROPE(12), HYDRO_LIVE(9), HYDRO_SELF(100), HYDRO_SPIRIT(40), HYDRO_TOWED(16), HYDRO_TINT(20), HYDRO_SKIP(10);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

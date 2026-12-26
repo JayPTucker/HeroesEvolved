@@ -224,6 +224,8 @@ public final class ElectroService {
         } finally {
             powerDamageDepth--;
         }
+        // Standing in a friend's water, everyone in it has it too.
+        com.jayptucker.heroesevolved.hydro.Undertows.shocked(player, target.position(), amount);
         // Dead Trigger: the current fries the gun in their hand.
         ElectroMachines.jolted(player, target);
         // Standing on or touching metal, they pass it on: it surges through the metal to everyone else touching it.

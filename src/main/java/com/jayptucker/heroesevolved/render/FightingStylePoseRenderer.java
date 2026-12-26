@@ -113,7 +113,7 @@ public final class FightingStylePoseRenderer {
             // drives forward, the wheel spins once, the vault flips over backward, the surfer stands sideways on the
             // wave and leans into each turn.
             // The whip, snare, heave, lash, backhand, daggers and call wind and fold at the waist on the rig
-            // (hydro/HydroMotion), with the feet where they are; only the whole-body spin, flip, skate and ride are here.
+            // (hydro/HydroMotion); only the whole-body spin, flip, skate and ride are here.
             case WATER_WHEEL -> {
                 float spin = Mth.clamp(age / com.jayptucker.heroesevolved.hydro.HydroGeometry.WHEEL_SPIN, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
@@ -133,6 +133,8 @@ public final class FightingStylePoseRenderer {
                 roll = -turn * settle;
                 drop = (.12F + .04F * Mth.sin(age * .21F)) * settle;
             }
+            // Taken off their feet by it, they turn over once in its grip.
+            case WATER_FLUNG -> { pitch = 360 * smooth(age / 13F); roll = 20 * Mth.sin(Mth.PI * Mth.clamp(age / 16F, 0, 1)); }
             case WATER_LEAP -> pitch = 16 * Mth.sin(Mth.PI * Mth.clamp(age / 14F, 0, 1));
             // The shared styles: the shoulders turn into every blow, the haymaker and hook twist the hips, the hammer and
             // headbutt pitch forward into the target, the slide drops onto a hip leaning back, the spin turns once, the

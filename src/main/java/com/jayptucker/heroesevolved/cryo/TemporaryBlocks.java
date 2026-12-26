@@ -112,6 +112,7 @@ public final class TemporaryBlocks {
 
     private static boolean place(ServerLevel level, BlockPos pos, BlockState state, int durationTicks,
                                  ServerPlayer player, boolean freezeSolid, boolean anyGround, int flags) {
+        com.jayptucker.heroesevolved.hydro.Waters.iced(level, pos, player);
         Key key = new Key(level, pos.immutable());
         if ((PLACED.size() >= MAXIMUM_PLACED && !PLACED.containsKey(key)) || !level.isLoaded(pos)
                 || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
@@ -264,6 +265,7 @@ public final class TemporaryBlocks {
     static boolean frostSurface(ServerLevel level, BlockPos pos, int duration, ServerPlayer owner, BlockState ice) {
         if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)
                 || !owner.mayBuild() || !level.mayInteract(owner, pos)) return false;
+        com.jayptucker.heroesevolved.hydro.Waters.iced(level, pos, owner);
         Key key = new Key(level, pos.immutable());
         Placed previous = PLACED.get(key);
         BlockState original = level.getBlockState(pos);

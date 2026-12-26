@@ -220,4 +220,27 @@ public final class RemadeMovesGameTests {
             done(h, g, falls, leaves);
         });
     }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.tide")
+    public static void itsWaterStaysAndComesHomeThroughThem(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.HYDROKINESIS_ID, 2, 7);
+        Mob whipped = foe(h, 8, 7), between = foe(h, 5, 7), aside = foe(h, 5, 3);
+        g.land(MobMoves.byId("water_whip"), whipped);
+        h.assertTrue(lost(whipped) > 0 && MobTide.away(g) && lost(between) == 0, "It cracks one, and the water stays there");
+        h.runAfterDelay(MobTide.LIES + 5, () -> h.assertTrue(lost(between) == 0, "The ground goes dark first"));
+        h.runAfterDelay(MobTide.LIES + 24, () -> {
+            h.assertTrue(lost(between) > 0 && com.jayptucker.heroesevolved.hydro.HydroService.soaked(between) && lost(aside) == 0, "It comes home through whoever is between, and nobody else");
+            h.assertTrue(!MobTide.away(g), "And is back");
+            done(h, g, whipped, between, aside);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "gifted.remade.tide.reel")
+    public static void makingItReelLosesTheWater(GameTestHelper h) {
+        GiftedMob g = caster(h, ModAbilities.HYDROKINESIS_ID, 2, 7);
+        Mob between = foe(h, 5, 7);
+        MobTide.leave(g, h.absoluteVec(new net.minecraft.world.phys.Vec3(8.5, 2, 7.5)), 5);
+        h.runAfterDelay(10, () -> g.falter(60));
+        h.runAfterDelay(MobTide.LIES + 24, () -> { h.assertTrue(lost(between) == 0 && !MobTide.away(g), "It sank into the ground"); done(h, g, between); });
+    }
 }

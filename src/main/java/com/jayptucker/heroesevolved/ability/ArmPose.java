@@ -184,7 +184,7 @@ public enum ArmPose {
      *  as the arms of water turn (Octopus Form); both arms flung out at once (the burst); a surfer's stance, arms out for
      *  balance (Wave Rider); arms thrown up as the body leaves the crest (leap); both arms raised and circling overhead
      *  (Maelstrom). */
-    WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
+    WATER_WHIP, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
     /** Waterbending. The lead hand flicks a lash from the hip up and out (lash); the rear hand sweeps a backhand across
      *  (backhand); both hands drawn back and thrust forward, fingers spread, throwing daggers (Ice Daggers); a low crouch,
      *  arms sweeping round (Water Wheel); one palm pushed down and back as the body skates (Flow Step); arms flung up and
@@ -610,5 +610,10 @@ public enum ArmPose {
     /** Pyrokinesis remade (pyro/PyroMotion, client/PyroPoses): the long breath in (held), a puff, the hold (held), an ember put out into
      *  the ground, the lid shut, the arms flung wide, a fire snatched, a low run on the jets (held), thrown by their own burst, Runaway
      *  starting, and out of puff with their hands on their knees (held). */
-    PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED
+    PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED,
+    /** Hydrokinesis remade (hydro/HydroMotion, client/HydroPoses). SEND: from the back foot through the hips and off the fingers.
+     *  GATHER: both hands reach out low, close and draw in to the hip. CATCH: half a turn and a step back as it arrives. LIFT: palms
+     *  up from the floor, knees first. LAY: pressed flat. FLUNG, TOWED: carried by it. LEGS: run on eight of them. TIDE, LOW: High
+     *  Tide coming in, and out. */
+    WATER_SEND, WATER_GATHER, WATER_CATCH, WATER_LIFT, WATER_LAY, WATER_FLUNG, WATER_TOWED, WATER_LEGS, WATER_TIDE, WATER_LOW
 }

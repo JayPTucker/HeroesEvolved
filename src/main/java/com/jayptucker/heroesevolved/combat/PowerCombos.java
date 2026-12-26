@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.combat;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
-import com.jayptucker.heroesevolved.ability.service.Elements;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -495,7 +494,6 @@ public final class PowerCombos {
         // The first press: a foe in reach with a partner near it.
         if (!(aimed instanceof LivingEntity target) || !near(player, target, SLACK) || !comboable(player, target)
                 || !sees(player, target)) return false;
-        if (snuffed(player)) return false;
         List<ServerPlayer> partners = partnersNear(player, target);
         if (partners.isEmpty()) {
             player.displayClientMessage(Component.translatable("combo.heroesevolved.alone").withStyle(ChatFormatting.GRAY), true);
@@ -540,21 +538,10 @@ public final class PowerCombos {
                 && ready(invite.starter) && near(invite.starter, invite.target, SLACK + 4);
     }
 
-    private static boolean snuffed(ServerPlayer player) {
-        for (Combo c : COMBOS) for (ResourceLocation power : List.of(c.first(), c.second()))
-            if (wields(player, power) && Elements.snuffed(player, power)) {
-                Elements.fizzle(player, power, false);
-                player.displayClientMessage(Elements.reason(power), true);
-                return true;
-            }
-        return false;
-    }
-
     /** The second press: both pay, and the combo starts. */
     private static boolean join(Invite invite, ServerPlayer joiner) {
         Match m = match(invite.starter, joiner);
         if (m == null) return false;
-        if (snuffed(joiner)) return false;
         int cost = cost(m.combo());
         // Too tired to pay: the joiner is turned away and the window stays open for another partner (a tired press
         // closing it let one player shut every window near them); a starter who can no longer pay closes it.

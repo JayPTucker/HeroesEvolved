@@ -28,40 +28,23 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.lang.reflect.Field;
 import java.util.UUID;
 
-/** Water boils away in the Nether and rain puts fire out: those powers fizzle, free, and their held state goes. */
+/** What the Nether does to water, and rain to fire. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class ElementsGameTests {
     @GameTest(template = "rewind_empty", batch = "elements.nether")
-    public static void hydrokinesisFizzlesInTheNether(GameTestHelper h) {
+    public static void inTheNetherTheirWaterIsADogAndHitsSofter(GameTestHelper h) {
         ServerLevel nether = h.getLevel().getServer().getLevel(Level.NETHER);
         h.assertTrue(nether != null, "The test server must have a Nether");
         ServerPlayer p = player(nether, ModAbilities.HYDROKINESIS_ID, new Vec3(0.5, 80, 0.5));
-        ServerPlayer home = player(h.getLevel(), ModAbilities.HYDROKINESIS_ID,
-                Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))));
         try {
-            HydroService.fill(p, 200);
-            h.assertTrue(HydroService.water(p) > 0, "The bender starts with water");
-            h.assertTrue(Elements.snuffed(p), "Hydrokinesis is snuffed in the Nether");
-            h.assertFalse(Elements.snuffed(home), "Hydrokinesis works in the Overworld");
-            h.assertFalse(HydroService.canBend(p), "Nothing can be bent in the Nether");
-            h.assertTrue(HydroService.canBend(home), "Water bends in the Overworld");
-
-            double stamina = PlayerEnergyService.getStamina(p);
-            for (AbilitySlot slot : AbilitySlot.values()) {
-                AbilityUseResult result = AbilityUseService.activateAssignedAction(p, slot, false);
-                h.assertTrue(result == AbilityUseResult.CANNOT_USE, slot + " must fizzle in the Nether, was " + result);
-            }
-            h.assertTrue(PlayerEnergyService.getStamina(p) == stamina, "A fizzle costs no stamina");
-            h.assertFalse(FightingStyles.dodge(p, FightingStyles.Dodge.BACK), "Waterbending dodges fizzle too");
-
-            Elements.check(p);
-            h.assertTrue(HydroService.water(p) == 0, "The carried water boils away, had " + HydroService.water(p));
+            p.getInventory().setItem(2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+            h.assertTrue(HydroService.canBend(p), "Water still answers in the Nether");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroMoves.press(p, com.jayptucker.heroesevolved.hydro.HydroMoves.Move.WHIP, com.jayptucker.heroesevolved.newpower.Press.SPRINT), "And a whip goes round");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.size(p) == com.jayptucker.heroesevolved.hydro.HydroGeometry.DOG, "There is only a dog of it");
+            h.assertTrue(p.getInventory().getItem(2).is(net.minecraft.world.item.Items.WATER_BUCKET), "And no bucket is wasted on it: it would boil");
             h.succeed();
-        } finally {
-            HydroService.forget(p);
-            HydroService.forget(home);
-        }
+        } finally { HydroService.forget(p); }
     }
 
     @GameTest(template = "rewind_empty", batch = "elements.rain", skyAccess = true)
@@ -74,7 +57,6 @@ public final class ElementsGameTests {
         var foe = net.minecraft.world.entity.EntityType.PILLAGER.create(level);
         try {
             h.assertTrue(Elements.doused(p), "The test needs rain falling on the player");
-            h.assertFalse(Elements.snuffed(p), "Rain doesn't take fire away from them");
             h.assertTrue(com.jayptucker.heroesevolved.pyro.PyroMoves.free(p), "They can still cast");
             foe.setNoAi(true); foe.setPos(p.position().add(0, 0, 3)); foe.setRemainingFireTicks(100);
             level.addFreshEntity(foe);

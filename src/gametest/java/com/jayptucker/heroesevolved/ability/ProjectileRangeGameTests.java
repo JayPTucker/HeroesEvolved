@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.invisibility.ForceFieldService;
-import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import com.jayptucker.heroesevolved.quake.QuakeService;
@@ -121,7 +120,6 @@ public final class ProjectileRangeGameTests {
             PyroService.forget(player); CryoCombatSkills.forget(player); CryoService.stopAll(player);
             ElectroMoves.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
             ForceFieldService.forget(player); RadiationService.stopAll(player);
-            HydroService.forget(player);
             targets.forEach(LivingEntity::discard);
             blocks.forEach(pos -> h.getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
             for (int z = 62; z <= 69; z++) h.getLevel().setChunkForced(chunkX, z, false);
@@ -304,20 +302,6 @@ public final class ProjectileRangeGameTests {
             h.assertTrue(target.getHealth() < target.getMaxHealth(), "Gamma Lance reaches 78 blocks");
             h.succeed();
         } });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "projectile.water", timeoutTicks = 240)
-    public static void crashingWaveTravelsThirtyBlocks(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.HYDROKINESIS_ID);
-        LivingEntity target = lane.target(30);
-        lane.ready(() -> {
-            BlockPos start = lane.player.blockPosition().below();
-            for (BlockPos cell : BlockPos.betweenClosed(start.offset(-4, 0, -2), start.offset(4, 0, 38))) {
-                lane.blocks.add(cell.immutable()); h.getLevel().setBlock(cell, Blocks.STONE.defaultBlockState(), 2);
-            }
-            HydroService.crashingWave(lane.context());
-            lane.later(32, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The Crashing Wave reaches 30 blocks"));
-        });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range10", timeoutTicks = 240)

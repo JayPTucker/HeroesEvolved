@@ -117,7 +117,7 @@ next one:
 | A rule between two powers | one line where the damage is dealt | [fighting-styles.md](fighting-styles.md) (lightning style, shared styles) |
 | A status other powers can read | a real `MobEffect` | [powers/hydrokinesis.md](powers/hydrokinesis.md) (Soaked), [weapons-and-dampener.md](weapons-and-dampener.md) (Dampened) |
 | A resource the player can see on the body | a small state payload and live drawing | [powers/hydrokinesis.md](powers/hydrokinesis.md) |
-| A resource that never locks the kit | a weaker move instead of a refusal | [powers/hydrokinesis.md](powers/hydrokinesis.md) ("thin from the air") |
+| A resource that never locks the kit | a weaker move instead of a refusal | [powers/hydrokinesis.md](powers/hydrokinesis.md) (its size: a dog, a cow, a whale) |
 | A place an element can't work | `ability/service/Elements` | [powers/hydrokinesis.md](powers/hydrokinesis.md) |
 | One power acting on another | a small API on the other power | [power-interactions.md](power-interactions.md) |
 | A defence another power provides | a map of power to shield | [power-interactions.md](power-interactions.md) (`NuclearShields`) |
@@ -160,7 +160,7 @@ next one:
 | A route through caves | bounded breadth-first search | [awakenings.md](awakenings.md) |
 | Carrying | `CarryAnchorEntity` | [powers/flight.md](powers/flight.md) |
 | A chain of teleports behind targets | a ticked sequence | [powers/time.md](powers/time.md) (Moment's Edge) |
-| A vortex, whirlpool or storm | a new style of the shared tornado | [powers/flight.md](powers/flight.md), [powers/hydrokinesis.md](powers/hydrokinesis.md) (Maelstrom) |
+| A vortex, whirlpool or storm | a new style of the shared tornado | [powers/flight.md](powers/flight.md) |
 
 ## Stamina: how it is built
 

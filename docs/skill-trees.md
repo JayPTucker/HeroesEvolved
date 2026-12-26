@@ -92,7 +92,7 @@ Cryokinesis uses Sculptor, Glacier and Winterbinder branches. Its roots and mast
 constructed ice, Glacier Ride and Frost/shatter interactions instead of applying the generic
 stat bonuses below. See [Cryokinesis](cryokinesis.md) for the complete connected kit.
 
-[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree) and [Pyrokinesis](pyrokinesis.md) were made again in December 2026 on the new powers'
+[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md) and [Hydrokinesis](hydrokinesis.md) were made again in December 2026 on the new powers'
 tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
 them.
 

@@ -32,6 +32,7 @@ public final class Techniques {
             Map.entry(NewPowers.MIRAGE, List.of("beware_of_the_dog", "oasis", "in_the_picture", "eyes_up", "cock_crow", "two_liars", "make_yourself_at_home")),
             // The old powers made again on this kit (Remade).
             Map.entry(ModAbilities.PYROKINESIS_ID, List.of("lights_please", "open_door", "up_the_flue", "firebreak", "back_in_the_forge", "breathe_together", "chimney_sweep")),
+            Map.entry(ModAbilities.HYDROKINESIS_ID, List.of("something_in_the_water", "bottled", "under_the_door", "skipping_stone", "gone_fishing", "fire_brigade", "two_rivers_meet")),
             Map.entry(ModAbilities.ELECTROKINESIS_ID, List.of("kite_day", "carpet_shock", "bad_idea", "fulgurite", "party_line", "tightrope", "merry_go_round")),
             Map.entry(ModAbilities.VIBE_ID, List.of("house_band", "opera", "mind_the_gap", "faster_and_faster", "long_arm", "handshake", "sleepwalk")),
             Map.entry(ModAbilities.TIME_MANIPULATION_ID, List.of("twice_a_day", "cut_the_fuse", "turn_it_round", "rush_order", "loophole", "ten_paces", "late_again")));

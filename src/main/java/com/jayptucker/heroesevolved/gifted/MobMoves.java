@@ -723,15 +723,16 @@ public final class MobMoves {
                         g.mob.heal(6);
                     }),
 
-            // ---- Hydrokinesis: a whip that pulls, a drenching, a geyser ----
+            // ---- Hydrokinesis: a whip that leaves its water lying at them, to come home through them (MobTide), a drenching, a geyser ----
             m("water_whip", HYDRO, 10, 120, 3, 14, true, Pose.POINT,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.PLAYER_SPLASH, .6F, 1.4F),
                     NOTHING,
                     (g, l, t, p) -> {
-                        SetPiecePayload.send(l, Piece.HYDRO_WHIP, hand(g.mob), chest(t), 1, null);
+                        SetPiecePayload.send(l, Piece.HYDRO_CRACK, hand(g.mob), chest(t), 1, g.mob);
                         hurt(g, t, 5 * p);
                         com.jayptucker.heroesevolved.hydro.HydroService.soak(t, 200);
-                        push(t, flat(g.mob.position().subtract(t.position())).scale(.9).add(0, .3, 0));
+                        push(t, flat(t.position().subtract(g.mob.position())).scale(.35).add(0, .2, 0));
+                        MobTide.leave(g, t.position(), 4 * p);
                         sound(l, t.position(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 1);
                     }),
             m("drench", HYDRO, Piece.GIFT_LANDING_MARK.ticks, 160, 2, 16, true, Pose.CAST,

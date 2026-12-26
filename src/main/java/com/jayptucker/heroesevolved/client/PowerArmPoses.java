@@ -17,7 +17,6 @@ import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.phasing.GeoMotion;
-import com.jayptucker.heroesevolved.hydro.HydroMotion;
 import com.jayptucker.heroesevolved.pyro.PyroMotion;
 import com.jayptucker.heroesevolved.shapeshift.ShapeMotion;
 import com.jayptucker.heroesevolved.assembly.AssemblyMotion;
@@ -353,6 +352,7 @@ public final class PowerArmPoses {
                 || DuplicationPoses.owns(pose)
                 || MiragePoses.owns(pose)
                 || PyroPoses.owns(pose)
+                || HydroPoses.owns(pose)
                 || ElectroPoses.owns(pose) || VibePoses.owns(pose) || TimePoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -361,6 +361,7 @@ public final class PowerArmPoses {
             else if (ShadePoses.owns(pose)) ShadePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (MiragePoses.owns(pose)) MiragePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (PyroPoses.owns(pose)) PyroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (HydroPoses.owns(pose)) HydroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ElectroPoses.owns(pose)) ElectroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (VibePoses.owns(pose)) VibePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (TimePoses.owns(pose)) TimePoses.third(model, pose, id, aimX, aimY, main, other, inward);
@@ -954,12 +955,6 @@ public final class PowerArmPoses {
             case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
                     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
-                    WATER_LASH, WATER_BACKHAND, WATER_DAGGERS, WATER_WHEEL, WATER_FLOW, WATER_VAULT,
-                    WATER_PUSH, WATER_RAISE, WATER_HEAL, WATER_AWAKEN ->
-                    waterbend(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case SHIFT_STUDY -> {
@@ -2071,194 +2066,6 @@ public final class PowerArmPoses {
             }
             default -> { }
         }
-    }
-
-    /**
-     * Hydrokinesis and waterbending, with the conventions of {@link #firebend} ({@code main} the rear arm, {@code off}
-     * the lead). Water moves in arcs, so every gesture swings from the shoulder through a curve and follows through,
-     * never a straight jab: a whip drawn overhead and cracked down, a heave from the hips, arms circling with the
-     * octopus's, a surfer's balance.
-     */
-    private static void waterbend(PlayerModel<?> model, LivingEntity entity, ArmPose pose, ModelPart main, ModelPart off,
-                                  ModelPart rear, ModelPart lead, float inward, float aimX, float aimY, float age) {
-        switch (pose) {
-            case WATER_WHIP -> {
-                // Drawn up and back over the shoulder, then cracked down along the aim and followed through low.
-                float wind = move(age, 0, HydroMotion.WOUND, Ease.SMOOTH), crack = move(age, HydroMotion.WOUND, HydroMotion.CRACKED, Ease.SNAP),
-                        follow = move(age, HydroMotion.CRACKED + .4F, HydroMotion.FOLLOWED, Ease.SMOOTH),
-                        recover = move(age, HydroMotion.SETTLING, HydroMotion.SETTLED, Ease.SMOOTH);
-                float x = Mth.lerp(crack, Mth.lerp(wind, -.4F, -2.85F), aimX + .1F) + .45F * follow;
-                set(main, Mth.lerp(recover, x, -.3F), inward * Mth.lerp(crack, -.15F, .2F) + aimY * crack, -inward * .25F * (1 - crack));
-                set(off, -.7F - .2F * wind, -inward * .35F, inward * (.15F + .25F * crack));
-                set(lead, -.3F * (1 - recover), 0, inward * .06F);
-                set(rear, .25F * (1 - recover), 0, -inward * .06F);
-            }
-            case WATER_SNARE -> {
-                // Flung out to throw, then hauled back hand over fist to the chest.
-                float throwOut = move(age, -.8F, HydroMotion.THROWN, Ease.SNAP), haul = move(age, HydroMotion.HAULING, HydroMotion.HAULED, Ease.SMOOTH);
-                set(main, Mth.lerp(haul, Mth.lerp(throwOut, -1.2F, aimX), -1.25F), Mth.lerp(haul, aimY, inward * .7F), -inward * .1F);
-                set(off, Mth.lerp(haul, -.9F, -1.4F), -inward * Mth.lerp(haul, .3F, .5F), inward * .12F);
-                set(lead, -.35F * (1 - haul) + .1F * haul, 0, inward * .06F);
-                set(rear, .2F + .25F * haul, 0, -inward * .06F);
-            }
-            case WATER_HEAVE -> {
-                // Both arms swept low and back, then heaved up and forward together as the wave rises.
-                float scoop = move(age, 0, HydroMotion.SCOOPED, Ease.SMOOTH), heave = move(age, HydroMotion.SCOOPED, HydroMotion.HEAVED, Ease.SNAP),
-                        recover = move(age, 9, 14, Ease.SMOOTH);
-                float x = Mth.lerp(heave, Mth.lerp(scoop, -.2F, .55F), aimX - .45F);
-                x = Mth.lerp(recover, x, -.25F);
-                set(main, x, inward * .1F * heave, -inward * (.25F - .15F * heave));
-                set(off, x, -inward * .1F * heave, inward * (.25F - .15F * heave));
-                set(lead, -.4F * heave * (1 - recover), 0, inward * .1F);
-                set(rear, .35F * heave * (1 - recover), 0, -inward * .1F);
-            }
-            case WATER_OCTOPUS -> {
-                // Arms held out from the sides, palms open, turning slow circles with the arms of water.
-                float open = smooth(age / 4F);
-                float circle = Mth.sin(age * .16F) * .18F, lift = Mth.cos(age * .16F) * .12F;
-                set(main, -.45F * open + circle, inward * .1F, -inward * (1.15F * open + lift));
-                set(off, -.45F * open - circle, -inward * .1F, inward * (1.15F * open - lift));
-                set(lead, -.12F * open, 0, inward * .18F * open);
-                set(rear, .12F * open, 0, -inward * .18F * open);
-            }
-            case WATER_BURST -> {
-                // Every arm thrown out at once: both arms flung wide and up.
-                float fling = move(age, -.8F, HydroMotion.FLUNG, Ease.SNAP)
-                        * (1 - move(age, HydroMotion.BURST_SETTLING, HydroMotion.BURST_SETTLED, Ease.SMOOTH));
-                set(main, -.9F * fling, 0, -inward * 1.6F * fling);
-                set(off, -.9F * fling, 0, inward * 1.6F * fling);
-                set(lead, -.2F * fling, 0, inward * .2F * fling);
-                set(rear, .2F * fling, 0, -inward * .2F * fling);
-            }
-            case WATER_SURF -> {
-                // A surfer's stance: lead arm out ahead, rear arm out behind, knees soft and swaying with the wave.
-                float settle = smooth(age / 4F), sway = Mth.sin(age * .21F);
-                set(off, (-.95F + .1F * sway) * settle, -inward * .25F, inward * (.85F + .1F * sway) * settle);
-                set(main, (.45F - .1F * sway) * settle, inward * .2F, -inward * (.95F - .1F * sway) * settle);
-                set(lead, -.45F * settle, inward * .15F, inward * .12F);
-                set(rear, (.4F + .05F * sway) * settle, -inward * .15F, -inward * .12F);
-            }
-            case WATER_LEAP -> {
-                // Thrown off the crest: arms up, knees drawn in, then reaching down to land.
-                float up = smooth(age / 2F), land = smooth((age - 9) / 5F);
-                set(main, Mth.lerp(land, -2.75F * up, -.6F), 0, -inward * .3F);
-                set(off, Mth.lerp(land, -2.75F * up, -.6F), 0, inward * .3F);
-                float tuck = Mth.sin(Mth.PI * Mth.clamp(age / 12F, 0, 1));
-                set(lead, -1.1F * tuck, 0, inward * .08F);
-                set(rear, -.9F * tuck, 0, -inward * .08F);
-            }
-            case WATER_CALL -> {
-                // Both arms raised high and circling, calling the water up.
-                float raise = move(age, 0, HydroMotion.SET + 1, Ease.SMOOTH), circle = Mth.sin(age * .2F) * .3F;
-                set(main, -2.65F * raise, inward * circle * raise, -inward * (.4F + .1F * Mth.cos(age * .2F)) * raise);
-                set(off, -2.65F * raise, inward * circle * raise, inward * (.4F - .1F * Mth.cos(age * .2F)) * raise);
-                set(lead, -.15F * raise, 0, inward * .15F * raise);
-                set(rear, .15F * raise, 0, -inward * .15F * raise);
-            }
-            case WATER_LASH -> {
-                // The lead hand flicks a lash from down by the hip, up and out along the aim, and back.
-                float flick = move(age, -.8F, HydroMotion.FLICKED, Ease.SNAP) * (1 - move(age, HydroMotion.RETURNING, HydroMotion.RETURNED, Ease.SMOOTH));
-                set(off, Mth.lerp(flick, .25F, aimX + .1F), Mth.lerp(flick, -inward * .45F, aimY - inward * .15F), inward * .2F * (1 - flick));
-                set(main, -1.0F, inward * .3F, -inward * .1F);
-                set(lead, -.3F - .08F * flick, 0, inward * .05F);
-                set(rear, .3F, 0, -inward * .05F);
-            }
-            case WATER_BACKHAND -> {
-                // The rear hand starts across the chest and sweeps out to its own side along the aim.
-                float sweep = move(age, -.8F, HydroMotion.FLICKED, Ease.SNAP)
-                        * (1 - move(age, HydroMotion.RETURNING + .5F, HydroMotion.RETURNED + .5F, Ease.SMOOTH));
-                set(main, Mth.lerp(sweep, -1.3F, aimX + .05F), Mth.lerp(sweep, inward * .95F, aimY - inward * .3F), -inward * .15F * sweep);
-                set(off, -1.0F, -inward * .3F, inward * .1F);
-                set(lead, -.28F, 0, inward * .05F);
-                set(rear, .32F + .1F * sweep, 0, -inward * .05F);
-            }
-            case WATER_DAGGERS -> {
-                // Both hands drawn back to the shoulders, then thrust out together, fingers spread, throwing the ice.
-                float draw = move(age, 0, HydroMotion.DRAWN, Ease.SMOOTH), thrust = move(age, HydroMotion.DRAWN, HydroMotion.THROWN_OUT, Ease.SNAP),
-                        recover = move(age, HydroMotion.SETTLING, 12, Ease.SMOOTH);
-                float x = Mth.lerp(thrust, Mth.lerp(draw, -.6F, -1.9F), aimX);
-                x = Mth.lerp(recover, x, -.4F);
-                set(main, x, inward * Mth.lerp(thrust, .15F, -.08F) + aimY * thrust, -inward * .2F * (1 - thrust));
-                set(off, x, -inward * Mth.lerp(thrust, .15F, -.08F) + aimY * thrust, inward * .2F * (1 - thrust));
-                set(lead, -.35F * (1 - recover), 0, inward * .06F);
-                set(rear, .3F * (1 - recover), 0, -inward * .06F);
-            }
-            case WATER_WHEEL -> {
-                // Low, both arms swept out to the sides as the body turns, carrying the ring of water round.
-                float out = smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
-                set(main, -.5F * out, inward * .1F, -inward * 1.35F * out);
-                set(off, -.5F * out, -inward * .1F, inward * 1.35F * out);
-                set(lead, -.75F * out, 0, inward * .2F * out);
-                set(rear, .3F * out, 0, -inward * .25F * out);
-            }
-            case WATER_FLOW -> {
-                // Skating on water: the trailing palm pushes down and back against the flow, the other arm forward.
-                Vec3 travel = entity instanceof Player player
-                        ? com.jayptucker.heroesevolved.flight.FlightVisualGeometry.travel(player) : entity.getDeltaMovement();
-                float yaw = entity.yBodyRot * Mth.DEG_TO_RAD;
-                double sideways = travel.x * -Math.cos(yaw) + travel.z * -Math.sin(yaw);
-                float settle = 1 - smooth((age - 5) / 5F);
-                boolean towardRight = sideways > 0;
-                ModelPart push = towardRight ? model.leftArm : model.rightArm;
-                ModelPart near = towardRight ? model.rightArm : model.leftArm;
-                float out = towardRight ? -1 : 1;
-                set(push, .5F * settle, 0, out * .9F * settle);
-                set(near, -1.1F * settle, out * .4F * settle, out * .15F);
-                set(model.rightLeg, -.3F * settle, 0, .18F * settle);
-                set(model.leftLeg, .2F * settle, 0, -.18F * settle);
-            }
-            case WATER_VAULT -> {
-                // The geyser throws the body over backward: arms up and back, knees in, then straight to land.
-                float throwUp = smooth(age / 2.5F) * (1 - smooth((age - 10) / 4F));
-                float tuck = Mth.sin(Mth.PI * Mth.clamp(age / 12F, 0, 1));
-                set(main, -2.85F * throwUp, 0, -inward * .45F * throwUp);
-                set(off, -2.85F * throwUp, 0, inward * .45F * throwUp);
-                set(rear, -1.3F * tuck, 0, -inward * .1F);
-                set(lead, -1.45F * tuck, 0, inward * .1F);
-            }
-            case WATER_PUSH -> {
-                // Both palms pushed straight out together along the aim, braced, trembling with the pressure.
-                float brace = move(age, 0, HydroMotion.SET - 1, Ease.SMOOTH), shake = Mth.sin(age * 2.3F) * .02F;
-                set(main, Mth.lerp(brace, -.6F, aimX) + shake, aimY + inward * .16F * brace, 0);
-                set(off, Mth.lerp(brace, -.6F, aimX) - shake, aimY - inward * .16F * brace, 0);
-                set(lead, -.4F * brace, 0, inward * .1F);
-                set(rear, .45F * brace, 0, -inward * .1F);
-            }
-            case WATER_RAISE -> {
-                // Palms turned up and lifted, raising the water from the ground.
-                float lift = move(age, 0, HydroMotion.RAISED, Ease.SMOOTH), recover = move(age, HydroMotion.LOWERING, HydroMotion.LOWERED, Ease.SMOOTH);
-                float x = Mth.lerp(lift, -.45F, -1.95F) * (1 - recover) - .3F * recover;
-                set(main, x, inward * .12F, -inward * .28F);
-                set(off, x, -inward * .12F, inward * .28F);
-                set(lead, -.12F * lift, 0, inward * .12F * lift);
-                set(rear, .12F * lift, 0, -inward * .12F * lift);
-            }
-            case WATER_HEAL -> {
-                // Hands cupped together at the chest, then pressed gently out toward the one being healed.
-                float cup = move(age, 0, HydroMotion.CUPPED, Ease.SMOOTH), press = move(age, HydroMotion.PRESSING, HydroMotion.PRESSED, Ease.SMOOTH),
-                        recover = move(age, HydroMotion.HEAL_SETTLING, HydroMotion.HEAL_SETTLED, Ease.SMOOTH);
-                float x = Mth.lerp(press, -1.15F, aimX + .2F) * cup;
-                set(main, Mth.lerp(recover, x, -.3F), inward * Mth.lerp(press, .6F, .22F) * cup, 0);
-                set(off, Mth.lerp(recover, x, -.3F), -inward * Mth.lerp(press, .6F, .22F) * cup, 0);
-            }
-            case WATER_AWAKEN -> {
-                // Both arms rising high and circling, calling the water up, shaking harder; then flung out wide and up as
-                // it bursts out round them, and held there.
-                float raise = move(age, 0, 8, Ease.SMOOTH), circle = Mth.sin(age * .45F) * .3F;
-                float burst = move(age, HydroMotion.AWAKENED, HydroMotion.AWAKENED + 2, Ease.SNAP);
-                float shake = Mth.sin(age * 2.6F) * .05F * Beats.between(age, 0, HydroMotion.AWAKENED) * (1 - burst);
-                // Apart above the head, never in front of the face; the burst throws them out wide and up.
-                set(main, Mth.lerp(burst, -2.9F * raise, -2.2F) + shake, inward * circle * raise * (1 - burst),
-                        inward * Mth.lerp(burst, .3F * raise, 1.1F));
-                set(off, Mth.lerp(burst, -2.9F * raise, -2.2F) - shake, inward * circle * raise * (1 - burst),
-                        -inward * Mth.lerp(burst, .3F * raise, 1.1F));
-                set(lead, -.15F * raise, 0, inward * .15F * raise);
-                set(rear, .15F * raise, 0, -inward * .15F * raise);
-            }
-            default -> { }
-        }
-        model.rightPants.copyFrom(model.rightLeg);
-        model.leftPants.copyFrom(model.leftLeg);
     }
 
     /**

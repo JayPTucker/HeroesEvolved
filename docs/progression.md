@@ -214,7 +214,7 @@ Level 20 needs the Mastery **and** a feat:
 | Electrokinesis | Unleash 25 Overcharged powers |
 | Entropy | Break 60 things you have made old: what foes hold, wear or stand on |
 | Geokinesis | Move 2,000 blocks of earth ([what counts](geokinesis.md)) |
-| Hydrokinesis | Carry 60 enemies away on your waves |
+| Hydrokinesis | Hit 60 enemies with your water on its way home |
 | Induced Radioactivity | Cancel your own Nuclear Detonation 3 times at Critical Core |
 | Matter Assembly | Strike enemies 40 times with assembled Shards (hits from Round Trip and Felled Span count too) |
 | Power Absorption | Draw 15 powers out of people and creatures |

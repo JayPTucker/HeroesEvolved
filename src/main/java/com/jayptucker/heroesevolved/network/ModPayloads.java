@@ -93,7 +93,7 @@ public final class ModPayloads {
             .playToClient(ComboWindowPayload.TYPE, ComboWindowPayload.STREAM_CODEC, ComboWindowPayload::handle)
             .playToClient(ComboRunPayload.TYPE, ComboRunPayload.STREAM_CODEC, ComboRunPayload::handle)
             .playToClient(UltimateCameraPayload.TYPE, UltimateCameraPayload.STREAM_CODEC, UltimateCameraPayload::handle)
-            .playToClient(HydroStatePayload.TYPE, HydroStatePayload.STREAM_CODEC, HydroStatePayload::handle)
+            .playToClient(WaterPayload.TYPE, WaterPayload.STREAM_CODEC, WaterPayload::handle)
             .playToClient(MatterStatePayload.TYPE, MatterStatePayload.STREAM_CODEC, MatterStatePayload::handle)
             .playToClient(CircuitPayload.TYPE, CircuitPayload.STREAM_CODEC, CircuitPayload::handle)
             .playToClient(BeatPayload.TYPE, BeatPayload.STREAM_CODEC, BeatPayload::handle)
