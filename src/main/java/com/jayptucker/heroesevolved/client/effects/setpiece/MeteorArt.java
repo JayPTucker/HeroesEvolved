@@ -1,9 +1,11 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.ClientMeteors;
+import com.jayptucker.heroesevolved.client.FilmClock;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.core.BlockPos;
@@ -71,51 +73,357 @@ final class MeteorArt {
 
     static void drawLive(Canvas c) {
         if (ClientMeteors.starfall()) streaks(c);
-        for (ClientMeteors.View v : ClientMeteors.views()) meteor(c, v);
+        for (ClientMeteors.View v : ClientMeteors.views()) { if (v.end) island(c, v); else meteor(c, v); }
     }
 
     // ------------------------------------------------------------------
     // The night sky
     // ------------------------------------------------------------------
 
-    /** Streaks of light crossing the sky far off, a few at a time, each a short-lived tapering line. */
+    /** How far off the shower is drawn, how long a bright one's train hangs after it, and how often new ones are rolled (ticks). */
+    private static final double SKY = 260;
+    private static final int TRAIN = 60, WINDOW = 5;
+
+    /**
+     * The shower. Every star runs out from one point high in the sky, as a real shower's do: short near it, longer the
+     * further off. Most are quick and thin; one in twelve is a fireball, brighter as it goes until it bursts, and its
+     * train hangs in the air after it, widening and drifting as it fades.
+     */
     private static void streaks(Canvas c) {
         if (!c.glow()) return;
         // Only against a dark sky.
         float night = 1 - smooth(0.25F, 0.6F, c.daylight);
         if (night <= 0.01F) return;
-        float time = c.time();
-        Vec3 cam = c.camera();
-        // A sky full of them: up to a dozen at once, now and then a bright one.
-        int window = 5, slots = minimal() ? 3 : 8;
-        long now = (long) Math.floor(time / window);
-        for (long w = now - 4; w <= now; w++)
+        // Never the level's own time: the server sets that once a second, and every star in the sky hopped with it.
+        double now = FilmClock.now(c.partial());
+        // Half a pixel and a bit, that far off.
+        float thin = (float) (1.3 * SKY / (RenderSystem.getProjectionMatrix().m11() * Math.max(1, Minecraft.getInstance().getMainRenderTarget().height)));
+        int tonight = (int) (c.level.getDayTime() / 24_000L), slots = minimal() ? 4 : 13;
+        float az = hash(tonight, 71) * TWO_PI, el = 0.85F + 0.3F * hash(tonight, 72);
+        Vec3 from = new Vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
+        Vec3 u = from.cross(UP).normalize(), w = u.cross(from);
+        long window = (long) Math.floor(now / WINDOW);
+        for (long i = window - 21; i <= window; i++)
             for (int s = 0; s < slots; s++) {
-                int seed = (int) (w * 31 + s * 7);
+                int seed = (int) (i * 31 + s * 7);
                 if (hash(seed, 1) < 0.3F) continue;
-                float age = time - (w * window + hash(seed, 2) * window), life = 14 + 16 * hash(seed, 3);
-                if (age < 0 || age > life) continue;
-                float az = hash(seed, 4) * TWO_PI, el = 0.3F + 0.85F * hash(seed, 5);
-                float heading = az + (hash(seed, 6) - 0.5F) * 1.4F;
-                Vec3 dir = new Vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
-                Vec3 across = new Vec3(cos(heading), -0.45, sin(heading)).normalize();
-                double r = 260;
-                boolean bright = hash(seed, 8) < 0.15F;
-                float k = age / life, span = (40 + 50 * hash(seed, 7)) * (bright ? 1.6F : 1), size = bright ? 1.8F : 1;
-                Vec3 head = cam.add(dir.scale(r)).add(across.scale(span * k));
-                Vec3 tail = head.subtract(across.scale(span * 0.6F));
-                float f = night * sin(k * PI);
-                c.line(tail, head, 0.9F * size, TEAL, 0, f * 0.4F);
-                c.line(tail, head, 0.28F * size, PALE, 0, f * 0.95F);
-                c.glow(head, 2.4F * size, WHITE, f * 0.7F);
+                boolean bright = hash(seed, 8) < 0.08F;
+                float age = (float) (now - i * WINDOW) - hash(seed, 2) * WINDOW, life = (bright ? 26 : 11) + (bright ? 14 : 11) * hash(seed, 3);
+                if (age < 0 || age > (bright ? life + TRAIN : life)) continue;
+                star(c, from, u, w, seed, age, life, bright, night, thin);
             }
     }
+
+    /**
+     * One of them: out from {@code from} along its own great circle ({@code u} and {@code w} are across the sky there).
+     * No line of it is narrower than {@code thin}, or it breaks into dots that crawl as it moves; it is fainter instead.
+     */
+    private static void star(Canvas c, Vec3 from, Vec3 u, Vec3 w, int seed, float age, float life, boolean bright, float night, float thin) {
+        float roll = hash(seed, 4) * TWO_PI, off = 0.14F + 1.5F * (float) Math.sqrt(hash(seed, 5));
+        Vec3 way = u.scale(cos(roll)).add(w.scale(sin(roll)));
+        float run = (bright ? 0.5F + 0.35F * hash(seed, 7) : 0.16F + 0.24F * hash(seed, 7)) * (0.35F + 0.65F * sin(Math.min(off, PI / 2)));
+        float k = Math.min(1, age / life), head = 1 - (1 - k) * (float) Math.sqrt(1 - k), size = bright ? 1.5F : 0.6F + 0.6F * hash(seed, 9);
+        int n = bright ? 16 : 8;
+        Vec3[] p = new Vec3[n + 1];
+        float[] wide = new float[n + 1], faint = new float[n + 1], lit = new float[n + 1], far = new float[n + 1];
+        if (k < 1) {
+            // Its light: up as it bites into the air, brightest late, gone at the end (a fireball bursts there instead).
+            float f = night * smooth(0, 0.15F, k) * (bright ? 0.45F + 0.55F * k : 1 - smooth(0.7F, 1, k));
+            float tail = Math.max(0, head - (bright ? 0.55F : 0.7F));
+            for (int i = 0; i <= n; i++) {
+                float q = i / (float) n;
+                p[i] = sky(c, from, way, off + run * Mth.lerp(q, tail, head));
+                float low = horizon(c, p[i]);
+                wide[i] = size * (0.12F + 0.88F * q * q);
+                lit[i] = f * q * q * low;
+                faint[i] = f * 0.45F * q * low;
+                far[i] = f * 0.5F * sin(q * PI) * (1 - q) * low;
+            }
+            c.ribbon(p, scale(wide, 2.6F), TEAL, scale(faint, 0.6F));
+            if (bright) c.ribbon(p, scale(wide, 1.9F), VIOLET, far);
+            fine(c, p, wide, CRYSTAL, faint, thin);
+            fine(c, p, scale(wide, 0.4F), WHITE, lit, thin);
+            float low = horizon(c, p[n]);
+            c.glow(p[n], size * 4.2F, TEAL, f * 0.4F * low);
+            c.glow(p[n], size * 1.5F, WHITE, f * low);
+        }
+        if (!bright) return;
+        // The train: what it burned off, hanging along the way it came.
+        float hang = night * 0.34F * (1 - smooth(0, TRAIN, age - life)) * smooth(life * 0.3F, life, age), old = Math.max(0, age - life * 0.5F);
+        if (hang > 0.004F) {
+            for (int i = 0; i <= n; i++) {
+                float q = i / (float) n * head;
+                p[i] = sky(c, from, way, off + run * q).add(u.scale(old * 0.03 * sin(q * 5 + seed)));
+                wide[i] = 0.5F + old * 0.035F;
+                faint[i] = hang * sin(i * PI / n) * horizon(c, p[i]);
+            }
+            c.ribbon(p, scale(wide, 2), DEEP, faint);
+            c.ribbon(p, wide, TEAL, scale(faint, 0.7F));
+        }
+        // The burst at its end, and three pieces going on out of it.
+        float after = age - life + 2;
+        if (after > 0 && after < 16) {
+            Vec3 at = sky(c, from, way, off + run);
+            float low = horizon(c, at) * night, flash = 1 - smooth(0, 9, after);
+            c.glow(at, 7 + 5 * flash, TEAL, flash * 0.6F * low);
+            c.glow(at, 3.2F, WHITE, flash * low);
+            for (int i = 0; i < 3; i++) {
+                Vec3 lean = way.add(from.cross(way).scale((i - 1) * 0.35 + 0.2 * (hash(seed, 30 + i) - 0.5))).normalize();
+                float a = off + run, out = 0.075F * (0.6F + 0.4F * hash(seed, 34 + i)) * (1 - (1 - after / 16) * (1 - after / 16));
+                Vec3 ahead = sky(c, from, lean, a + out).add(at).subtract(sky(c, from, lean, a)), behind = at.lerp(ahead, 0.45);
+                c.line(behind, ahead, 0.5F, PALE, 0, (1 - after / 16) * low);
+            }
+        }
+    }
+
+    /** A line no narrower than {@code thin}: what is thinner is drawn that wide and as much fainter. */
+    private static void fine(Canvas c, Vec3[] p, float[] wide, float[] tint, float[] alpha, float thin) {
+        float[] w = wide.clone(), a = alpha.clone();
+        for (int i = 0; i < w.length; i++) if (w[i] < thin) { a[i] *= w[i] / thin; w[i] = thin; }
+        c.ribbon(p, w, tint, a);
+    }
+
+    /** The point of the sky {@code angle} from {@code from} along {@code way}. */
+    private static Vec3 sky(Canvas c, Vec3 from, Vec3 way, float angle) {
+        return c.camera().add(from.scale(Math.cos(angle) * SKY)).add(way.scale(Math.sin(angle) * SKY));
+    }
+
+    /** Stars go out before they reach the land. */
+    private static float horizon(Canvas c, Vec3 at) { return smooth(0.03F, 0.2F, (float) ((at.y - c.camera().y) / SKY)); }
 
     // ------------------------------------------------------------------
     // A meteor
     // ------------------------------------------------------------------
 
+    /** Its light by what has been done to it: teal, or fire once a firebender has struck it (MeteorAnswerArt's palette). */
     private static void meteor(Canvas c, ClientMeteors.View v) {
+        float partial = c.partial(), fallen = v.fallen(partial), time = c.time();
+        Vec3 cam = c.camera(), head = v.sky(partial);
+        double dist = head.distanceTo(cam);
+        // Far off, drawn nearer and smaller in proportion.
+        double k = dist > FAR ? FAR / dist : 1;
+        boolean big = v.great, few = minimal();
+        Vec3 at = cam.add(head.subtract(cam).scale(k));
+        // Never smaller than a bright point: far off its light is drawn at least a set share of its distance across.
+        float rock = Math.max(v.rock() * (float) k, (float) (Math.min(dist, FAR) * (big ? 0.012 : 0.006)));
+        float in = smooth(0, 0.04F, fallen);
+        int seed = v.id * 13;
+        float[] halo = v.hot ? MeteorAnswerArt.FIRE : TEAL, body = v.hot ? MeteorAnswerArt.GOLD : CRYSTAL, core = v.hot ? MeteorAnswerArt.WHITE_HOT : WHITE,
+                deep = v.hot ? MeteorAnswerArt.EMBER : VIOLET;
+        // Held back by far hands it burns less brightly, and the hands read against it.
+        float lit = in * (v.grips.isEmpty() ? 1 : 0.45F);
+        // The trail: back along its path, its points crowded near the rock where it is brightest.
+        int n = few ? 10 : 24;
+        Vec3[] trail = new Vec3[n + 1];
+        float[] width = new float[n + 1], alpha = new float[n + 1], late = new float[n + 1];
+        float back = Math.min(fallen, big ? 0.42F : 0.26F);
+        for (int i = 0; i <= n; i++) {
+            float q = i / (float) n;
+            trail[i] = cam.add(v.behind(partial, back * q * (0.35F + 0.65F * q)).subtract(cam).scale(k));
+            // Swelling out behind the rock, then drawn to a point.
+            width[i] = rock * (0.95F + 1.5F * smooth(0, 0.16F, q)) * (1 - q) + 0.02F;
+            alpha[i] = lit * (1 - q) * (1 - q);
+            late[i] = lit * sin(q * PI) * (1 - q);
+        }
+        Vec3 way = at.subtract(trail[Math.min(2, n)]);
+        way = way.lengthSqr() < 1e-6 ? new Vec3(0, -1, 0) : way.normalize();
+        Vec3 behind = at.subtract(way.scale(rock * 0.9));
+        if (c.soft()) {
+            // Dark vapour under the light, so it has a body by day.
+            c.ribbon(trail, scale(width, 1.3F), v.hot ? MeteorAnswerArt.EMBER : DEEP, scale(alpha, 0.3F * c.daylight));
+            // Flame dragged back off it, braided and torn, and the white line down its middle.
+            Radiance.plasma(c, trail, scale(width, 1.25F), scale(alpha, 0.85F), halo, 0.9F, 0.8F, seed * 0.13F % 1);
+            Radiance.column(c, trail, scale(width, 0.6F), scale(alpha, 0.75F), body, 1, seed * 0.29F % 1);
+            // The blaze stands behind the rock, so the rock is seen dark against its own fire.
+            Radiance.glow(c, behind, rock * 4.6F, halo, lit * 0.95F, 0.35F, 0.8F, seed * 0.17F % 1);
+            // Near the ground it lights everything under it.
+            float reach = big ? 64 : 24, high = (float) (head.y - v.landing(partial).y);
+            if (!few && k == 1 && high < reach) Radiance.lamp(c, head, reach, halo, (big ? 2.6F : 1.8F) * lit * (1 - smooth(reach * 0.3F, reach, high)), true, 0, 0);
+        }
+        if (c.glow()) {
+            c.ribbon(trail, scale(width, 2.4F), halo, scale(alpha, 0.24F));
+            c.ribbon(trail, scale(width, 1.7F), deep, scale(late, 0.5F));
+            c.glow(behind, rock * 7, halo, lit * 0.26F);
+            // Air crushed white-hot ahead of it.
+            c.glow(at.add(way.scale(rock * 0.75)), rock * 1.25F, core, lit * 0.4F);
+            if (v.held) {
+                // Held in stopped time: a violet clock round it.
+                float spin = time * 0.02F;
+                c.ring(at, UP, rock * 2.6F, rock * 0.12F, spin, spin + TWO_PI * 0.85F, CLOCK, in * 0.8F);
+            }
+        }
+        shed(c, v, partial, rock / v.rock(), k, lit, body, core, few);
+        // What powers have done to it: white-hot, ringing, held in far hands (MeteorAnswerArt).
+        MeteorAnswerArt.live(c, v, at, rock, in, seed);
+        if (c.solid()) {
+            float hot = v.hot ? 0.75F + 0.25F * sin(time * 0.3F) : 0;
+            rock(c, at, rock, way, time * (big ? 0.022F : 0.06F) + seed, seed, v.cracked(), hot, halo, core, rock / Math.max(1, (float) at.distanceTo(cam)) > 0.012F);
+            // Pieces of its crust keep it company, tumbling in its wake.
+            for (int i = 0; big && !few && i < 6; i++) {
+                float a = i * 2.4F + time * 0.012F, r = rock * (1.15F + 0.5F * hash(seed, i + 30));
+                Vec3[] b = AuroraShapes.across(way);
+                Vec3 p = AuroraShapes.on(at, b, a, r).subtract(way.scale(rock * (0.5 + 2.2 * hash(seed, i + 40))));
+                rock(c, p, rock * (0.1F + 0.12F * hash(seed, i + 50)), way, time * 0.09F + i, seed + i, 0.4F, hot, halo, core, false);
+            }
+        }
+        ring(c, v, fallen);
+    }
+
+    /**
+     * What it leaves in the air: sparks shaken off it, and a great one's smoke. Each is let go at its own moment of the
+     * fall and stays where it was let go, so the meteor is seen to leave it behind (smoke hung at set places along the trail
+     * slid down the sky with the rock). {@code size} is how much bigger than life it is drawn.
+     */
+    private static void shed(Canvas c, ClientMeteors.View v, float partial, float size, double k, float lit, float[] body, float[] core, boolean few) {
+        float now = v.ticks(partial), rock = v.rock() * size;
+        Vec3 cam = c.camera();
+        Vec3 land = v.landing(partial);
+        if (c.glow()) {
+            float every = (v.great ? 1.1F : 1.7F) * (few ? 3 : 1), most = v.great ? 64 : 42;
+            for (int j = Math.max(0, (int) ((now - most) / every)); j * every < now; j++) {
+                int seed = v.id * 131 + j;
+                float age = now - j * every, life = most * (0.45F + 0.55F * hash(seed, 1));
+                if (age >= life) continue;
+                float a = hash(seed, 2) * TWO_PI, b = (hash(seed, 3) - 0.5F) * PI, q = age / life, out = rock * (0.5F + 2.3F * (1 - (1 - q) * (1 - q)) * hash(seed, 4));
+                Vec3 p = MeteorGeometry.position(v.start, land, j * every / v.fall, false)
+                        .add(cos(a) * cos(b) * out / k, sin(b) * out / k - 0.0012 * age * age, sin(a) * cos(b) * out / k);
+                p = cam.add(p.subtract(cam).scale(k));
+                float f = lit * (1 - q) * smooth(0, 4, age) * (0.7F + 0.3F * sin(age * 0.9F + seed));
+                float s = rock * (v.great ? 0.09F : 0.16F) * (0.5F + hash(seed, 5)) * (1 - 0.5F * q);
+                c.glow(p, s * 2.6F, body, f * 0.55F);
+                c.glow(p, s, core, f);
+            }
+        }
+        if (c.soft() && v.great && !few) {
+            float every = 7, most = 170;
+            for (int j = Math.max(0, (int) ((now - most) / every)); j * every < now; j++) {
+                float age = now - j * every, q = age / most;
+                if (q >= 1) continue;
+                Vec3 p = MeteorGeometry.position(v.start, land, j * every / v.fall, false).add(0, age * 0.02, 0);
+                float s = rock * (1.1F + 2.6F * (float) Math.sqrt(q)) * (0.8F + 0.4F * hash(v.id, j));
+                // Let go behind the rock, never over it.
+                Radiance.dust(c, cam.add(p.subtract(cam).scale(k)), s, SMOKE, lit * 0.5F * (1 - q) * smooth(10, 34, age), 0.5F * (1 - smooth(20, 70, age)), 1, j % 97 + 0.3F);
+            }
+        }
+    }
+
+    /** Scratch for {@link #rock}: each corner's place, and how brightly the fire in it shows there. */
+    private static final double[] RX = new double[162], RY = new double[162], RZ = new double[162];
+    private static final float[] HEAT = new float[162];
+
+    /**
+     * The rock: a broken lump of black crust in flat facets, turning over as it falls. Its leading face glows where the
+     * air burns it, and light shows in its hollows: a little when it is whole, and from more of it the more it is
+     * {@code cracked}. {@code hot} (0 to 1) is how molten a firebender has left it.
+     */
+    private static void rock(Canvas c, Vec3 at, float r, Vec3 way, float turn, int seed, float cracked, float hot, float[] halo, float[] core, boolean fine) {
+        CloudMesh.Sphere ball = fine ? CloudMesh.FINE : CloudMesh.COARSE;
+        float[] v = ball.v(), bump = ball.bumps()[Math.floorMod(seed, CloudMesh.VARIANTS)];
+        float cs = cos(turn), sn = sin(turn), lean = 0.5F + hash(seed, 3), cl = cos(lean), sl = sin(lean);
+        for (int i = 0; i < bump.length; i++) {
+            float x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2], d = r * (1 + 1.5F * bump[i] + 0.12F * (hash(seed, i + 200) - 0.5F));
+            // Turned about its own axis, and that leaned over.
+            float x1 = x * cs - z * sn, z1 = x * sn + z * cs, y1 = y * cl - x1 * sl, x2 = y * sl + x1 * cl;
+            RX[i] = at.x + x2 * d; RY[i] = at.y + y1 * d; RZ[i] = at.z + z1 * d;
+            float front = (float) (x2 * way.x + y1 * way.y + z1 * way.z), hollow = -bump[i] - 0.11F + 0.2F * cracked;
+            HEAT[i] = Mth.clamp(0.75F * smooth(0.25F, 1.05F, front) + (0.7F + 0.5F * cracked) * smooth(0, 0.12F, hollow) + 0.75F * hot, 0, 1);
+        }
+        int[] tris = ball.tris();
+        float[] col = new float[3];
+        for (int t = 0; t < tris.length; t += 3) {
+            int i = tris[t], j = tris[t + 1], l = tris[t + 2];
+            double ux = RX[j] - RX[i], uy = RY[j] - RY[i], uz = RZ[j] - RZ[i], wx = RX[l] - RX[i], wy = RY[l] - RY[i], wz = RZ[l] - RZ[i];
+            double nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, size = Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12;
+            // Outward, whichever way its corners run.
+            if (nx * (RX[i] - at.x) + ny * (RY[i] - at.y) + nz * (RZ[i] - at.z) < 0) size = -size;
+            c.lit((float) (nx / size), (float) (ny / size), (float) (nz / size), mix(ROCK, CRUST, hash(seed, t + 7)), col);
+            corner(c, i, col, halo, core); corner(c, j, col, halo, core); corner(c, l, col, halo, core);
+        }
+    }
+
+    private static void corner(Canvas c, int i, float[] crust, float[] halo, float[] core) {
+        float h = HEAT[i], g = smooth(0, 0.6F, h), w = smooth(0.55F, 1, h);
+        c.v(RX[i], RY[i], RZ[i], Mth.lerp(w, Mth.lerp(g, crust[0], halo[0]), core[0]), Mth.lerp(w, Mth.lerp(g, crust[1], halo[1]), core[1]),
+                Mth.lerp(w, Mth.lerp(g, crust[2], halo[2]), core[2]), 1);
+    }
+
+    /**
+     * The dust of a landing on dry ground: a skirt of it rolling out under the ring and settling where that stops, a thick
+     * rim while the crater is dug, and a column climbing out of it and spreading, lit teal from below while what lies at the
+     * bottom is hot. In cards ({@link Radiance#dust}): as solid billows it read as boulders and cost every frame up to a
+     * tenth of a million corners.
+     */
+    private static void dust(Canvas c, Vec3 o, boolean great, float crater, float front, float shock, float spread, float settle, float gone,
+                             float life, float t, int seed, boolean few) {
+        float hot = 1 - smooth(life * 0.1F, life * 0.5F, t);
+        int puffs = few ? (great ? 14 : 8) : great ? 56 : 22;
+        for (int row = 0; row < (few ? 1 : 2); row++)
+            for (int i = 0; i < puffs; i++) {
+                int k = row * 97 + i;
+                float ang = (i + hash(seed, k) + row * 0.5F) * TWO_PI / puffs, reach = shock * (0.86F + 0.14F * hash(seed, k + 20));
+                float r = Math.min(front, reach) * (row == 0 ? 0.95F + 0.05F * hash(seed, k + 40) : 0.76F + 0.1F * hash(seed, k + 40));
+                float size = (great ? 5 : 1.9F) * (0.7F + 0.6F * hash(seed, k + 60)) * (0.45F + 0.55F * spread + 0.7F * settle);
+                double x = o.x + cos(ang) * r, z = o.z + sin(ang) * r;
+                Radiance.dust(c, new Vec3(x, ground(x, z, o.y) + size * 0.32F, z), size, DUST, (row == 0 ? 0.5F : 0.36F) * gone * (1 - 0.55F * settle),
+                        0.5F * (1 - spread), 1, k % 89 + hash(seed, k));
+            }
+        int rim = few ? 6 : great ? 18 : 10;
+        for (int i = 0; i < rim; i++) {
+            float ang = (i + hash(seed, i + 80)) * TWO_PI / rim, r = crater * (1 + 0.3F * hash(seed, i + 90)) * (0.6F + 0.4F * spread);
+            float size = crater * (great ? 0.62F : 0.85F) * (0.8F + 0.4F * hash(seed, i + 100)) * (0.7F + 0.3F * spread + 0.4F * settle);
+            double x = o.x + cos(ang) * r, z = o.z + sin(ang) * r;
+            Radiance.dust(c, new Vec3(x, ground(x, z, o.y) + size * 0.45F, z), size, mix(SMOKE, DUST, 0.6F), 0.7F * gone, 0.55F * hot, 1, i + 0.5F);
+        }
+        float height = MeteorGeometry.column(great) * Math.max(0.5F, crater / MeteorGeometry.crater(great));
+        float rise = 1 - (float) Math.pow(1 - Mth.clamp(t / (great ? 70 : 30), 0, 1), 2), wide = 1 + 0.7F * t / life;
+        int levels = few ? 5 : great ? 13 : 8, round = few ? 2 : 4;
+        for (int i = 0; i < levels; i++) {
+            float q = (i + 0.5F) / levels, w = crater * (0.5F + 0.25F * q + 0.85F * smooth(0.6F, 1, q)) * wide;
+            double y = height * q * rise - crater * 0.25F;
+            float alpha = 0.62F * gone * (1 - 0.45F * q) * smooth(0, 0.15F, rise - q * 0.6F + 0.15F);
+            for (int j = 0; j <= round; j++) {
+                float ang = j * TWO_PI / round + i * 0.9F + t * 0.006F, r = j == 0 ? 0 : w * 0.5F, s = w * (j == 0 ? 0.95F : 0.75F) * (0.85F + 0.3F * hash(seed, i * 7 + j + 200));
+                Radiance.dust(c, o.add(cos(ang) * r, y + (hash(seed, i * 7 + j + 220) - 0.3F) * w * 0.35F, sin(ang) * r), s, mix(SMOKE, DUST, 0.25F + 0.75F * q), alpha,
+                        0.8F * hot * (1 - smooth(0, 0.55F, q)), 1, i * 5 + j + 0.7F);
+            }
+        }
+    }
+
+    /**
+     * The fire of a landing, over its dust: a burst that lights the country round it with every shadow thrown away from
+     * it, a wall of plasma running out behind the ring, and burning pieces thrown up in arcs, each with its own tail.
+     */
+    private static void blaze(Canvas c, Vec3 o, boolean great, float blast, float crater, float t, int seed, boolean few, boolean wet) {
+        float life = great ? 70 : 34;
+        if (t > life) return;
+        float flash = 1 - smooth(0, great ? 14 : 8, t), glow = 1 - smooth(0, life, t);
+        Radiance.glow(c, o.add(0, 1 + crater * 0.3, 0), blast * (0.9F + 0.5F * (1 - flash)), TEAL, flash * 0.6F, 0.5F, 0.6F, seed * 0.11F % 1);
+        if (!few) Radiance.lamp(c, o.add(0, 2 + crater * 0.5, 0), Math.min(64, blast * 2.6F), CRYSTAL, 3.2F * flash + 1.1F * glow, true, 0, 0);
+        if (!c.glow() || wet) return;
+        int pieces = few ? 8 : great ? 44 : 16;
+        float g = great ? 0.035F : 0.04F;
+        for (int i = 0; i < pieces; i++) {
+            float a = (i + hash(seed, i + 700)) * TWO_PI / pieces, out = (great ? 0.85F : 0.36F) * (0.35F + 0.75F * hash(seed, i + 720)),
+                    up = (great ? 1.25F : 0.65F) * (0.45F + 0.65F * hash(seed, i + 740)), most = life * (0.55F + 0.45F * hash(seed, i + 760));
+            if (t >= most) continue;
+            Vec3[] arc = new Vec3[5];
+            float[] w = new float[5], al = new float[5];
+            boolean down = up * t - g * t * t / 2 < 0;
+            if (down) continue;
+            float s = (great ? 0.4F : 0.15F) * (0.5F + hash(seed, i + 780)), f = 1 - smooth(most * 0.4F, most, t);
+            for (int j = 0; j < 5; j++) {
+                float at = Math.max(0, t - j * (great ? 1.6F : 1.1F)), q = 1 - j / 4F;
+                arc[j] = o.add(cos(a) * (crater * 0.3 + out * at), 0.3 + up * at - g * at * at / 2, sin(a) * (crater * 0.3 + out * at));
+                w[j] = s * (0.2F + 0.8F * q); al[j] = f * q * q;
+            }
+            c.ribbon(arc, scale(w, 2.2F), TEAL, scale(al, 0.5F));
+            c.ribbon(arc, w, PALE, al);
+            c.glow(arc[0], s * 1.3F, WHITE, f * 0.8F);
+        }
+    }
+
+    /** A piece of the End coming down: a chunk of island in its own light, shedding pale dust. */
+    private static void island(Canvas c, ClientMeteors.View v) {
         float partial = c.partial(), fallen = v.fallen(partial), time = c.time();
         Vec3 cam = c.camera();
         Vec3 head = v.sky(partial);
@@ -205,7 +513,7 @@ final class MeteorArt {
     /** Its blast's ring on the ground, filling exactly as it falls, brighter at its middle as it nears. */
     private static void ring(Canvas c, ClientMeteors.View v, float fallen) {
         if (!c.glow() && !c.soft()) return;
-        Vec3 o = v.land.add(0, 0.08, 0);
+        Vec3 o = v.landing(c.partial()).add(0, 0.08, 0);
         if (o.distanceToSqr(c.camera()) > 192 * 192) return;
         float r = v.blast(), in = smooth(0, 0.02F, fallen);
         if (c.soft()) {
@@ -267,11 +575,13 @@ final class MeteorArt {
         if (seatless && com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on()) return;
         if (c.glow()) {
             float flash = Mth.clamp(1 - t / 8, 0, 1);
-            c.glow(o.add(0, 1, 0), blast * (0.5F + flash), tint.white(), flash * 0.9F);
-            c.glow(o.add(0, 1, 0), blast * 2, tint.glow(), flash * 0.5F);
+            // (Its own light ends at the ground: a glow sliced by it is a hard line.)
+            double floor = tint == HELIXITE ? o.y : -1e9;
+            c.glow(o.add(0, 1, 0), blast * (0.5F + flash), tint.white(), flash * (tint == HELIXITE ? 0.5F : 0.9F), floor);
+            c.glow(o.add(0, 1, 0), blast * 2, tint.glow(), flash * 0.5F, floor);
             // The air shocked into a dome, seen at its rim, gone before the ring stops.
             float dome = 1 - smooth(0, 0.55F, spread);
-            if (dome > 0) c.shell(o, front * 0.95F, front * 0.42F, front * 0.95F, PI / 2, tint.pale(), dome * 0.32F, 0, Canvas.PLAIN, 0);
+            if (dome > 0 && tint != HELIXITE) c.shell(o, front * 0.95F, front * 0.42F, front * 0.95F, PI / 2, tint.pale(), dome * 0.32F, 0, Canvas.PLAIN, 0);
             shockRing(c, o, front, 1 - smooth(0.72F, 1, spread), great, few, tint);
             // Its light from inside the dust while the crater is fresh, then the meteorite glowing at the bottom.
             float inside = 1 - smooth(4, dust * 0.3F, t);
@@ -282,7 +592,8 @@ final class MeteorArt {
             if (wet) c.disc(o.add(0, 0.1, 0), UP, crater * 1.1F, tint.glow(), seated * 0.4F, 0);
             else c.glow(o.add(0, 0.6 - crater * 0.55, 0), great ? 5 : 1.6F, tint.body(), seated * 0.65F);
         }
-        if (c.soft()) {
+        if (c.soft() && tint == HELIXITE && !wet) dust(c, o, great, crater, front, shock, spread, settle, gone, dust, t, seed, few);
+        else if (c.soft()) {
             CloudMesh.Shade plain = Shades.smoke(c, wet ? FOAM : DUST, 0);
             // The skirt: dust thrown up where the ring passes, a low bank of it rolling out with it and settling where it
             // stops: wide, flat and thin enough to see through (round and thick, a row of it read as boulders), a thinner
@@ -300,7 +611,7 @@ final class MeteorArt {
                     double x = o.x + cos(ang) * r, z = o.z + sin(ang) * r;
                     double y = ground(x, z, o.y) + size * (0.15F + 0.2F * settle);
                     float alpha = (row == 0 ? 0.42F : 0.28F) * gone * (1 - 0.5F * settle);
-                    c.cloud(new Vec3(x, y, z), size * 1.35F, size * 0.5F, size * 1.35F, k, ang + t * 0.01F, alpha, plain);
+                    c.cloud(new Vec3(x, y, z), size * 1.35F, size * 0.5F, size * 1.35F, k, ang + t * 0.01F, alpha, plain, CloudMesh.FINE);
                 }
             // The rim: a thick ring of dust while the crater is dug under it (in water, the crown instead).
             int rim = wet ? 0 : few ? (great ? 6 : 4) : great ? 16 : 8;
@@ -308,10 +619,11 @@ final class MeteorArt {
                 float ang = (i + hash(seed, i + 80)) * TWO_PI / rim, r = crater * (1 + 0.3F * hash(seed, i + 90)) * (0.6F + 0.4F * spread);
                 float size = crater * (great ? 0.42F : 0.7F) * (0.8F + 0.4F * hash(seed, i + 100)) * (1 + 0.5F * settle);
                 double x = o.x + cos(ang) * r, z = o.z + sin(ang) * r;
-                c.cloud(new Vec3(x, ground(x, z, o.y) + size * 0.5F, z), size, size * 0.75F, size, i + 7, ang, 0.8F * gone, plain);
+                c.cloud(new Vec3(x, ground(x, z, o.y) + size * 0.5F, z), size, size * 0.75F, size, i + 7, ang, 0.8F * gone, plain, CloudMesh.FINE);
             }
             column(c, o, great, crater, t, dust, gone, seed, few, wet);
         }
+        if (tint == HELIXITE) blaze(c, o, great, blast, crater, t, seed, few, wet);
         if (wet) {
             splash(c, o, great, crater, t, dust, gone, seed, few);
             return;
@@ -327,7 +639,8 @@ final class MeteorArt {
                 if (y < -0.5 && t > 2) continue;
                 Vec3 p = o.add(cos(ang) * speed * t, Math.max(0, y) + 0.3, sin(ang) * speed * t);
                 float s = (great ? 0.45F : 0.2F) * (0.5F + hash(seed, i + 160));
-                c.box(p, s, s * 0.8F, s, t * 0.3F + i, t * 0.2F, i, i % 2 == 0 ? tint.body() : tint.rock(), 1);
+                if (tint == HELIXITE) rock(c, p, s * 1.3F, UP, t * 0.3F + i, seed + i, i % 2 == 0 ? 1 : 0.2F, 0, TEAL, PALE, false);
+                else c.box(p, s, s * 0.8F, s, t * 0.3F + i, t * 0.2F, i, i % 2 == 0 ? tint.body() : tint.rock(), 1);
             }
         }
     }
@@ -374,7 +687,7 @@ final class MeteorArt {
                 float ang = j * TWO_PI / round + i * 0.9F + t * 0.004F, r = j == 0 ? 0 : w * 0.55F;
                 float s = w * (j == 0 ? 0.8F : 0.62F) * (0.85F + 0.3F * hash(seed, i * 7 + j + 200));
                 c.cloud(o.add(cos(ang) * r, y - o.y + hash(seed, i * 7 + j + 220) * w * 0.2F, sin(ang) * r), s, s * 0.8F, s,
-                        i * 5 + j, ang, alpha, shade);
+                        i * 5 + j, ang, alpha, shade, CloudMesh.ULTRA);
             }
         }
     }
@@ -606,7 +919,7 @@ final class MeteorArt {
                 float speed = rock * (0.12F + 0.22F * hard) * (0.6F + 0.8F * hash(seed, i + 40));
                 Vec3 p = at.add(dir.scale(speed * t)).add(0, -0.012 * rock * t * t, 0);
                 float s = rock * (0.06F + 0.07F * hash(seed, i + 60)) * (0.7F + 0.6F * hard);
-                c.box(p, s, s * 0.8F, s, t * 0.4F + i, t * 0.3F, i, i % 3 == 0 ? CRYSTAL : i % 2 == 0 ? ROCK : CRUST, f);
+                rock(c, p, s * 1.3F * f, dir, t * 0.4F + i, seed + i, i % 3 == 0 ? 1 : 0.2F, 0, TEAL, PALE, false);
             }
         }
     }
@@ -631,7 +944,7 @@ final class MeteorArt {
                 Vec3 dir = new Vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
                 Vec3 p = at.add(dir.scale(rock * 0.4F * t));
                 float s = rock * 0.25F * (0.6F + hash(seed, i + 40));
-                c.box(p, s, s, s, t * 0.2F + i, t * 0.3F, i, i % 3 == 0 ? CRYSTAL : ROCK, 1);
+                rock(c, p, s * 1.4F * f, dir, t * 0.2F + i, seed + i, i % 3 == 0 ? 1 : 0.4F, 0, TEAL, WHITE, false);
             }
         }
         if (c.glow()) for (int i = 0; i < 8; i++) {

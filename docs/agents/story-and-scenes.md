@@ -990,7 +990,9 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   million ticks old that float only holds every second tick, so cameras moved ten times a second. And the server's time
   packet, once a second, sets the client's clock to wherever a busy server has got to, so a film hopped back and forth.
   `FilmClock.since(start, partial)` keeps the time in a double and works a correction off smoothly (`cutscene/SteadyClock`:
-  never backwards, at most a little faster or slower), and `FilmClock.tick()` is the tick to note as a start. Test a film in
+  never backwards, at most a little faster or slower). **NeoForge sends the time in its own packet** (`ClientboundCustomSetTimePayload`),
+  so `FilmClockPayloadMixin` watches that one: with only vanilla's `handleSetTime` watched, the clock never heard a correction and
+  smoothed nothing, silently (`require = 0`), until December 26, 2026. `FilmClock.tick()` is the tick to note as a start. Test a film in
   an old world: a new test world hides the first fault entirely (`tools/modpack-check.py --films` starts at 26,112,551).
 - **Someone watching a film can't be hurt, by an event, not invulnerability flags.** `SolarFlare.spared` cancels
   `LivingIncomingDamageEvent` for anyone in `WATCHING` (until a server tick, kept as the `ServerPlayer`'s UUID with an

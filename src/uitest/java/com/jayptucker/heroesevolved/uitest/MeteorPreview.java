@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.client.ClientMeteors;
+import com.jayptucker.heroesevolved.client.FilmClock;
 import com.jayptucker.heroesevolved.client.MeteorBooms;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
@@ -58,12 +59,14 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class MeteorPreview {
-    private static final int PHOTOS = 19;
+    private static final int PHOTOS = 21;
     private static boolean started, aiming, cracking;
     private static int ticks, age, photos;
     private static String pending;
     private static Meteor meteor;
     private static float rumbleEarly;
+    private static double starClock, levelClock;
+    private static int starsBack, levelBack;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.meteor"); }
 
@@ -353,6 +356,11 @@ public final class MeteorPreview {
                 camera(mc, new Vec3(940.5, -59, -10.5), new Vec3(940.5, -20, 40));
             });
             case 580 -> shot("15-starfall-sky-c");
+            // ---- From the side, where the whole trail shows: a falling star, then a great one ----
+            case 582 -> server(mc, p -> side(mc, p, false, 0.32F, 34));
+            case 590 -> shot("16-star-side");
+            case 591 -> server(mc, p -> { Meteors.cancelAll(); side(mc, p, true, 0.7F, 62); });
+            case 599 -> shot("17-great-side");
             case 600 -> server(mc, p -> { Starfall.force(p.getServer(), false); Meteors.cancelAll(); });
             // ---- Heard from far away: a falling star landing 300 blocks off is heard about 17 ticks late ----
             case 605 -> server(mc, p -> Meteors.drop(p.serverLevel(), new Vec3(p.getX() + 300, -60, p.getZ()), false, 30, 0, null));
@@ -364,6 +372,8 @@ public final class MeteorPreview {
                     PreviewQuiet.report("METEOR_PREVIEW FAIL a far landing isn't heard late by its distance: " + heard);
             }
             case 680 -> {
+                System.out.println("METEOR_PREVIEW the level's clock went back " + levelBack + " times, the stars' " + starsBack);
+                if (starsBack > 0) PreviewQuiet.report("METEOR_PREVIEW FAIL the falling stars went backwards " + starsBack + " times");
                 System.out.println("METEOR_PREVIEW_RESULT " + (photos >= PHOTOS ? "PASS" : "FAIL") + ": " + photos + " photos");
                 if (photos < PHOTOS) PreviewQuiet.report("METEOR_PREVIEW FAIL only " + photos + " photos");
                 PreviewQuiet.quit();
@@ -381,6 +391,14 @@ public final class MeteorPreview {
         System.out.println("METEOR_PREVIEW strike " + took + ": rock " + Math.round(meteor.mass() * 100) + "%");
     }
 
+    /** A meteor {@code fallen} of the way down, seen across its path from {@code off} blocks away. */
+    private static void side(Minecraft mc, ServerPlayer p, boolean great, float fallen, double off) {
+        meteor = Meteors.drop(p.serverLevel(), new Vec3(948.5, -60, 22.5), great, great ? 1600 : 400, 1.0, null);
+        Meteors.fallen(meteor, fallen);
+        Vec3 from = from(meteor), side = new Vec3(-from.z, 0, from.x), sky = meteor.sky();
+        camera(mc, sky.add(side.scale(off)).add(from.scale(off * 0.35)).add(0, -off * 0.2, 0), sky.add(from.scale(off * 0.35)).add(0, off * 0.15, 0));
+    }
+
     /** Which way along the ground the meteor comes from, from where it lands. */
     private static Vec3 from(Meteor m) { return m.start().subtract(m.land()).multiply(1, 0, 1).normalize(); }
 
@@ -392,7 +410,18 @@ public final class MeteorPreview {
         return out.length() == 0 ? "NONE" : out.toString();
     }
 
+    /** The sky's stars run on {@link FilmClock}: it must never go back, however often the server's word sets the level's clock. */
+    private static void steady(Minecraft mc, float partial) {
+        if (!on() || mc.level == null || age < 1) return;
+        double now = FilmClock.now(partial), level = mc.level.getGameTime() + (double) partial;
+        if (now < starClock - 1e-6) starsBack++;
+        if (level < levelClock - 1e-6) levelBack++;
+        starClock = now;
+        levelClock = level;
+    }
+
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        steady(Minecraft.getInstance(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (pending == null) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

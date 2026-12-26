@@ -205,6 +205,7 @@
     "OnboardingDingMixin",
     "DepthCopyMixin",
     "FilmClockMixin",
+    "FilmClockPayloadMixin",
     "UndoneStillMixin",
     "FilmUnmovedMixin"
   ],

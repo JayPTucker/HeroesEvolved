@@ -205,6 +205,25 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
 - **One path, read by both sides.** A meteor's place in the sky is `MeteorGeometry.position(start, land, fallen)`: the
   server's body and the client's drawn rock use it, and its warning ring fills by the same `fallen`. The client runs
   `fallen` forward itself between packets (`ClientMeteors`), so a five-tick sync is smooth.
+- **"Very low frame rate" was mostly motion, not frames** (December 2026, a player on the shower). Three things read as a
+  stutter at any frame rate; look for them before cutting detail:
+  - **a rumble made of repeated shakes.** Re-sending a fading shake every 8 ticks lurched two and a half times a second
+    for 25 seconds. A lasting tremor is `ClientCameraShakeState.rumble(strength, gameTime)`, told once a tick, eased
+    between ticks and drawn as slow sways. `CameraShake` is for blows;
+  - **a clock that snaps to the server's.** `ClientMeteors.View` now runs a little fast or slow until it agrees
+    (`SLACK`), and jumps only when `SNAP` ticks out. The landing count is eased between ticks as well;
+  - **the sky's stars on the level's clock** (`c.now()`, `c.time()`). The server sets that clock once a second, so on any
+    busy server every star hopped together, often backwards: this was the choppiness the player meant. They run on
+    `FilmClock` now. `MeteorPreview` counts both clocks' steps back and fails if the stars' has any;
+  - **lines thinner than a pixel,** which break into crawling dots as they move. `MeteorArt.fine` keeps them a pixel wide and
+    makes them fainter instead;
+  - **a shape rolled again every few ticks.** Cracks picked anew ten times a second flickered. The seams are fixed on
+    the rock (`MeteorArt.rock`) and spread as it breaks.
+- **What a falling thing sheds stays where it was let go** (`MeteorArt.shed`): each ember and puff is placed on the path
+  at the moment it left and only drifts from there. Carried along with the rock they looked glued on, with no speed.
+- **Landing dust is `Radiance.dust`,** soft cards worked out per pixel. The old `Canvas.cloud` meshes were rebuilt on the
+  processor each frame: drawing a great landing took a median of 2.0 to 3.7 ms a frame, and 0.4 to 0.65 ms after
+  (software-rendered machine, drawing code only). Where a cloud mesh must stay, cap its detail with `cloud`'s `most`.
 - **A path with time in reach.** The first path (`start.lerp(land, u²)`) left a great meteor within 48 blocks of the
   ground for six seconds of its eighty: nothing could fight it. The path has two legs now: a long approach that slows
   into an entry point `ENTRY` of the way back from the ring, then a final descent that takes `1 - SPLIT` of the fall and

@@ -38,7 +38,19 @@ public final class CameraShakeEvents {
         float strength = ClientCameraShakeState.getStrength(
                 minecraft.level.getGameTime(), partialTick
         );
-        strength *= com.jayptucker.heroesevolved.client.VisualComfort.shakeScale();
+        float comfort = com.jayptucker.heroesevolved.client.VisualComfort.shakeScale();
+        strength *= comfort;
+        // A long rumble is slow and low (two to five sways a second): the shake's own fifth of a turn a frame, kept up for
+        // half a minute, looked like a game short of frames.
+        float rumble = ClientCameraShakeState.getRumble(
+                minecraft.level.getGameTime(), partialTick
+        ) * comfort;
+        if (rumble > 0.0F) {
+            double sway = minecraft.level.getGameTime() % 24000L + (double) partialTick;
+            event.setYaw(event.getYaw() + rumble * (float) (Math.sin(sway * 0.71D) * 0.7D + Math.sin(sway * 1.57D) * 0.3D));
+            event.setPitch(event.getPitch() + rumble * (float) (Math.cos(sway * 0.93D) * 0.7D + Math.sin(sway * 1.49D) * 0.35D));
+            event.setRoll(event.getRoll() + rumble * 0.6F * (float) Math.sin(sway * 0.59D));
+        }
         if (strength <= 0.0F) {
             return;
         }
