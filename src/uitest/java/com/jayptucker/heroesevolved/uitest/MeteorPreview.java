@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.client.ClientMeteors;
+import com.jayptucker.heroesevolved.client.FilmClock;
 import com.jayptucker.heroesevolved.client.MeteorBooms;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
@@ -64,6 +65,8 @@ public final class MeteorPreview {
     private static String pending;
     private static Meteor meteor;
     private static float rumbleEarly;
+    private static double starClock, levelClock;
+    private static int starsBack, levelBack;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.meteor"); }
 
@@ -369,6 +372,8 @@ public final class MeteorPreview {
                     PreviewQuiet.report("METEOR_PREVIEW FAIL a far landing isn't heard late by its distance: " + heard);
             }
             case 680 -> {
+                System.out.println("METEOR_PREVIEW the level's clock went back " + levelBack + " times, the stars' " + starsBack);
+                if (starsBack > 0) PreviewQuiet.report("METEOR_PREVIEW FAIL the falling stars went backwards " + starsBack + " times");
                 System.out.println("METEOR_PREVIEW_RESULT " + (photos >= PHOTOS ? "PASS" : "FAIL") + ": " + photos + " photos");
                 if (photos < PHOTOS) PreviewQuiet.report("METEOR_PREVIEW FAIL only " + photos + " photos");
                 PreviewQuiet.quit();
@@ -405,7 +410,18 @@ public final class MeteorPreview {
         return out.length() == 0 ? "NONE" : out.toString();
     }
 
+    /** The sky's stars run on {@link FilmClock}: it must never go back, however often the server's word sets the level's clock. */
+    private static void steady(Minecraft mc, float partial) {
+        if (!on() || mc.level == null || age < 1) return;
+        double now = FilmClock.now(partial), level = mc.level.getGameTime() + (double) partial;
+        if (now < starClock - 1e-6) starsBack++;
+        if (level < levelClock - 1e-6) levelBack++;
+        starClock = now;
+        levelClock = level;
+    }
+
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        steady(Minecraft.getInstance(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (pending == null) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

@@ -212,6 +212,11 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
     between ticks and drawn as slow sways. `CameraShake` is for blows;
   - **a clock that snaps to the server's.** `ClientMeteors.View` now runs a little fast or slow until it agrees
     (`SLACK`), and jumps only when `SNAP` ticks out. The landing count is eased between ticks as well;
+  - **the sky's stars on the level's clock** (`c.now()`, `c.time()`). The server sets that clock once a second, so on any
+    busy server every star hopped together, often backwards: this was the choppiness the player meant. They run on
+    `FilmClock` now. `MeteorPreview` counts both clocks' steps back and fails if the stars' has any;
+  - **lines thinner than a pixel,** which break into crawling dots as they move. `MeteorArt.fine` keeps them a pixel wide and
+    makes them fainter instead;
   - **a shape rolled again every few ticks.** Cracks picked anew ten times a second flickered. The seams are fixed on
     the rock (`MeteorArt.rock`) and spread as it breaks.
 - **What a falling thing sheds stays where it was let go** (`MeteorArt.shed`): each ember and puff is placed on the path

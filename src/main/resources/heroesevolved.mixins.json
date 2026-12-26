@@ -204,6 +204,7 @@
     "OnboardingDingMixin",
     "DepthCopyMixin",
     "FilmClockMixin",
+    "FilmClockPayloadMixin",
     "UndoneStillMixin"
   ],
   "injectors": {

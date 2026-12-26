@@ -1,9 +1,11 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.ClientMeteors;
+import com.jayptucker.heroesevolved.client.FilmClock;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.core.BlockPos;
@@ -92,7 +94,10 @@ final class MeteorArt {
         // Only against a dark sky.
         float night = 1 - smooth(0.25F, 0.6F, c.daylight);
         if (night <= 0.01F) return;
-        double now = c.now();
+        // Never the level's own time: the server sets that once a second, and every star in the sky hopped with it.
+        double now = FilmClock.now(c.partial());
+        // Half a pixel and a bit, that far off.
+        float thin = (float) (1.3 * SKY / (RenderSystem.getProjectionMatrix().m11() * Math.max(1, Minecraft.getInstance().getMainRenderTarget().height)));
         int tonight = (int) (c.level.getDayTime() / 24_000L), slots = minimal() ? 4 : 13;
         float az = hash(tonight, 71) * TWO_PI, el = 0.85F + 0.3F * hash(tonight, 72);
         Vec3 from = new Vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
@@ -105,12 +110,15 @@ final class MeteorArt {
                 boolean bright = hash(seed, 8) < 0.08F;
                 float age = (float) (now - i * WINDOW) - hash(seed, 2) * WINDOW, life = (bright ? 26 : 11) + (bright ? 14 : 11) * hash(seed, 3);
                 if (age < 0 || age > (bright ? life + TRAIN : life)) continue;
-                star(c, from, u, w, seed, age, life, bright, night);
+                star(c, from, u, w, seed, age, life, bright, night, thin);
             }
     }
 
-    /** One of them: out from {@code from} along its own great circle ({@code u} and {@code w} are across the sky there). */
-    private static void star(Canvas c, Vec3 from, Vec3 u, Vec3 w, int seed, float age, float life, boolean bright, float night) {
+    /**
+     * One of them: out from {@code from} along its own great circle ({@code u} and {@code w} are across the sky there).
+     * No line of it is narrower than {@code thin}, or it breaks into dots that crawl as it moves; it is fainter instead.
+     */
+    private static void star(Canvas c, Vec3 from, Vec3 u, Vec3 w, int seed, float age, float life, boolean bright, float night, float thin) {
         float roll = hash(seed, 4) * TWO_PI, off = 0.14F + 1.5F * (float) Math.sqrt(hash(seed, 5));
         Vec3 way = u.scale(cos(roll)).add(w.scale(sin(roll)));
         float run = (bright ? 0.5F + 0.35F * hash(seed, 7) : 0.16F + 0.24F * hash(seed, 7)) * (0.35F + 0.65F * sin(Math.min(off, PI / 2)));
@@ -133,8 +141,8 @@ final class MeteorArt {
             }
             c.ribbon(p, scale(wide, 2.6F), TEAL, scale(faint, 0.6F));
             if (bright) c.ribbon(p, scale(wide, 1.9F), VIOLET, far);
-            c.ribbon(p, wide, CRYSTAL, faint);
-            c.ribbon(p, scale(wide, 0.4F), WHITE, lit);
+            fine(c, p, wide, CRYSTAL, faint, thin);
+            fine(c, p, scale(wide, 0.4F), WHITE, lit, thin);
             float low = horizon(c, p[n]);
             c.glow(p[n], size * 4.2F, TEAL, f * 0.4F * low);
             c.glow(p[n], size * 1.5F, WHITE, f * low);
@@ -166,6 +174,13 @@ final class MeteorArt {
                 c.line(behind, ahead, 0.5F, PALE, 0, (1 - after / 16) * low);
             }
         }
+    }
+
+    /** A line no narrower than {@code thin}: what is thinner is drawn that wide and as much fainter. */
+    private static void fine(Canvas c, Vec3[] p, float[] wide, float[] tint, float[] alpha, float thin) {
+        float[] w = wide.clone(), a = alpha.clone();
+        for (int i = 0; i < w.length; i++) if (w[i] < thin) { a[i] *= w[i] / thin; w[i] = thin; }
+        c.ribbon(p, w, tint, a);
     }
 
     /** The point of the sky {@code angle} from {@code from} along {@code way}. */
