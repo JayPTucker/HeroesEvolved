@@ -44,7 +44,7 @@ public final class RebornClient {
         g.fill(x, y, x + w, y + h, 0x88000000);
         g.fill(x, y, x + 2, y + h, TEAL);
         int ty = y + 5;
-        g.drawString(font, Component.translatable("reborn.heroesevolved.tracker").withStyle(ChatFormatting.ITALIC), x + 6, ty, 0xFF8FB8B4, false);
+        g.drawString(font, Component.translatable("reborn.heroesevolved.tracker" + (known.chapter() == 2 ? ".two" : "")).withStyle(ChatFormatting.ITALIC), x + 6, ty, 0xFF8FB8B4, false);
         ty += 10;
         for (FormattedCharSequence line : lines) { g.drawString(font, line, x + 6, ty, 0xFFFFFFFF, true); ty += 10; }
         if (way != null) g.drawString(font, way, x + 6, ty, 0xFFC8C8C8, false);

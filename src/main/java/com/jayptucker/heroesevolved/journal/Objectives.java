@@ -61,7 +61,9 @@ public final class Objectives {
     /** {@code tracked} values: follow the next open objective, or hide the tracker. */
     public static final String AUTO = "", HIDDEN = "-";
 
-    public enum Part { STORY, REBORN, GROWTH, WORLD, FIGHTS;
+    public enum Part { STORY, REBORN, TRUTH, GROWTH, WORLD, FIGHTS;
+        /** Volume Two's story: only for whoever crossed, and each once the story has got to it. */
+        public boolean volumeTwo() { return this == REBORN || this == TRUTH; }
         public String key() { return "objective.heroesevolved.part." + name().toLowerCase(java.util.Locale.ROOT); }
     }
 
@@ -92,7 +94,7 @@ public final class Objectives {
 
     /** One of Volume Two's, which the story reports and remembers. */
     private static Objective told(Deed deed, String icon, int xp, Reward... rewards) {
-        return new Objective(deed.objective, Part.REBORN, icon, List.of(rewards), xp, p -> Reborn.did(p, deed));
+        return new Objective(deed.objective, deed.from.chapter() == 2 ? Part.TRUTH : Part.REBORN, icon, List.of(rewards), xp, p -> Reborn.did(p, deed));
     }
 
     /** Every objective, in the order the tracker follows them. Keep ids: saves, the advancement and FTB Quests use them. */
@@ -108,7 +110,7 @@ public final class Objectives {
                     p -> com.jayptucker.heroesevolved.progression.StoryDiscoveries.recovered(p).size() >= 5),
             new Objective("signal", Part.STORY, "minecraft:lightning_rod", List.of(r("diamond", 3), r("golden_carrot", 12)), 120,
                     p -> com.jayptucker.heroesevolved.story.LastSignalService.phase(p) == com.jayptucker.heroesevolved.story.LastSignalService.Phase.COMPLETE),
-            // Volume Two, Chapter One, for those who crossed (reborn/Deed): in the order the story meets them.
+            // Volume Two, for those who crossed (reborn/Deed): in the order the story meets them.
             told(Deed.TOWN, "minecraft:white_glazed_terracotta", 20, r("bread", 12), r("torch", 16), r("white_bed", 1)),
             told(Deed.TOGETHER, "minecraft:ender_eye", 40, r("ender_pearl", 4)),
             told(Deed.TOUR, "minecraft:cake", 30, r("cooked_beef", 12), r("heroesevolved:town_map", 1)),
@@ -123,6 +125,9 @@ public final class Objectives {
             told(Deed.YARD, "minecraft:sunflower", 150, r("golden_apple", 4)),
             told(Deed.CASE, "minecraft:written_book", 60, r("spyglass", 1)),
             told(Deed.REACH, "minecraft:iron_door", 200, r("heroesevolved:aerolite_ingot", 6)),
+            // Chapter Two.
+            told(Deed.CRASH, "minecraft:campfire", 200, r("ender_pearl", 8), r("golden_apple", 2)),
+            told(Deed.BELL, "minecraft:string", 120, r("emerald", 16), r("cake", 1)),
             // Growing into the gift.
             new Objective(AWAKEN, Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
                     Objectives::awake),
@@ -207,7 +212,7 @@ public final class Objectives {
     public static boolean listed(ServerPlayer player, Objective o) {
         if (progress(player).done().contains(o.id())) return true;
         boolean crossed = NewWorld.crossed(player);
-        if (o.part() == Part.REBORN) {
+        if (o.part().volumeTwo()) {
             // (Not while the story keeps it asleep: nothing they do would wake it.)
             if (o.id().equals(WAKE) && com.jayptucker.heroesevolved.reborn.Holding.holds(player, com.jayptucker.heroesevolved.events.AwakeningService.dormantPower(player))) return false;
             Deed deed = Deed.doing(o.id());

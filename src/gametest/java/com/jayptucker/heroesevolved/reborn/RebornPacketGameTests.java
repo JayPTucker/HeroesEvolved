@@ -36,7 +36,7 @@ public final class RebornPacketGameTests {
         there(h, GirdersPayload.STREAM_CODEC.cast(), GirdersPayload.STOP);
         there(h, SunStrikePayload.STREAM_CODEC.cast(), SunStrikePayload.OFF);
         there(h, SunStrikePayload.STREAM_CODEC.cast(), new SunStrikePayload(true, Long.MAX_VALUE));
-        for (int film = GirdersPayload.GIRDERS; film <= GirdersPayload.FELT; film++) {
+        for (int film = GirdersPayload.GIRDERS; film <= GirdersPayload.REUNION; film++) {
             there(h, GirdersPayload.STREAM_CODEC.cast(), new GirdersPayload(film, Long.MAX_VALUE, at, 3, -1, 40, two, true, false, List.of(at, at.above(), at.below())));
             there(h, GirdersPayload.STREAM_CODEC.cast(), new GirdersPayload(film, 5, at, 0, 12, -1, List.of(), false, true, List.of()));
         }
@@ -50,7 +50,7 @@ public final class RebornPacketGameTests {
         for (byte stage = NoonLightPayload.SHINES; stage <= NoonLightPayload.COOLS; stage++) there(h, NoonLightPayload.STREAM_CODEC.cast(), new NoonLightPayload(stage, at, (byte) 3));
         for (boolean open : new boolean[] {true, false}) there(h, com.jayptucker.heroesevolved.network.TurningPayload.STREAM_CODEC, new com.jayptucker.heroesevolved.network.TurningPayload(List.of(at, at.above()), 3, at, 3, 40_000, .25F, 1, open));
         there(h, RebornLeadPayload.STREAM_CODEC, RebornLeadPayload.NOTHING);
-        for (Beat beat : Beat.values()) there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload(beat.track, Optional.of(at)));
+        for (Beat beat : Beat.values()) there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload(beat.track, Optional.of(at), beat.chapter()));
         there(h, StoryJournalPayload.STREAM_CODEC, journal("Go on.", "", List.of("+Mia", "-Tom")));
         StoryJournalPayload full = there(h, StoryJournalPayload.STREAM_CODEC, journal("é".repeat(900), "—".repeat(3_000), IntStream.range(0, 100).mapToObj(i -> "+Player" + i).toList()));
         h.assertTrue(full.lead().length() == StoryJournalPayload.LEAD && full.sofar().length() == StoryJournalPayload.SOFAR && full.roll().size() == StoryJournalPayload.ROLL, "Too much is cut, never refused");

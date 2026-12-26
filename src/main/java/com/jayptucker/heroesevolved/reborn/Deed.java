@@ -1,8 +1,8 @@
 package com.jayptucker.heroesevolved.reborn;
 
 /**
- * Something Volume Two, Chapter One remembers a player for: the Journal's objective it marks ({@code journal/Objectives},
- * by the same id) and the story's Mastery for it (docs/volume-two-chapter-one.md, "Pace"). Given by
+ * Something Volume Two remembers a player for: the Journal's objective it marks ({@code journal/Objectives},
+ * by the same id) and the story's Mastery for it (docs/volume-two-chapter-one.md, "Pace"; from {@link #CRASH} on, Chapter Two's). Given by
  * {@link Reborn#credit}, once each, and kept until their new power is awake to learn from it.
  */
 public enum Deed {
@@ -21,7 +21,10 @@ public enum Deed {
     /** (The fight pays for itself: a skill point, and his Glass.) */
     YARD("reborn_yard", Beat.NOONDAY, 200, Beat.HALL),
     CASE("reborn_case", Beat.HALL, 200, Beat.RUN),
-    REACH("reborn_reach", Beat.RUN, 400, Beat.AFTER);
+    REACH("reborn_reach", Beat.RUN, 400, Beat.AFTER),
+    /** Whoever stood at the end of the furrow when nothing was left listening there. */
+    CRASH("reborn_crash", Beat.FALL, 600, Beat.CLAIRE),
+    BELL("reborn_bell", Beat.CLAIRE, 400, Beat.HOME);
 
     /** The objective it does, or "". */
     public final String objective;

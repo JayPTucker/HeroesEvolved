@@ -844,6 +844,19 @@ public final class AdminJump {
                 to.add(stand(j, "To Peter's shop", () -> Stages.counter(world(j), j.who())));
                 to.add(new Step("Peter", 30, () -> Stages.peter(world(j), j.who())));
             }
+            case "crash" -> {
+                to.add(day(j));
+                if (stop.isEmpty()) { to.add(stand(j, "Outside Peter's shop", () -> Stages.shop(world(j), j.who()))); break; }
+                to.add(new Step("Where it came down", 240, () -> Stages.crash(server)));
+                if (stop.equals("claire")) to.add(new Step("The Endborn there", 30, () -> Stages.quiet(server)));
+                to.add(stand(j, "Into the wood", () -> Stages.furrow(world(j), j.who(), stop.equals("claire"))));
+            }
+            case "bell" -> {
+                to.add(day(j));
+                if (stop.isEmpty()) to.add(new Step("Where it came down", 240, () -> Stages.crash(server)));
+                to.add(stand(j, stop.isEmpty() ? "Into the wood" : "Outside Peter's shop", () -> stop.isEmpty() ? Stages.furrow(world(j), j.who(), true) : Stages.shop(world(j), j.who())));
+                to.add(new Step("Claire", 60, () -> Stages.claire(world(j), j.who())));
+            }
             case "masts" -> to.add(stand(j, "To the nearest mast", () -> TurningCommands.foot(j.who())));
             case "flare" -> {
                 to.add(stand(j, "To Noonday", () -> Stages.ring(server, j.who())));

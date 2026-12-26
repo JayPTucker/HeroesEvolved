@@ -467,7 +467,7 @@ public class EndbornEntity extends Monster {
     // ------------------------------------------------------------------ its blows
 
     protected boolean foe(Entity e) {
-        return e instanceof LivingEntity l && l.isAlive() && !(e instanceof EndbornEntity) && !(e instanceof CoilEntity)
+        return e instanceof LivingEntity l && l.isAlive() && !(e instanceof EndbornEntity) && !(e instanceof CoilEntity) && !(e instanceof com.jayptucker.heroesevolved.reborn.SeamEntity)
                 && (e instanceof Player p ? !p.isCreative() && !p.isSpectator() : e == getTarget() || !(e instanceof net.minecraft.world.entity.monster.Enemy) && e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame());
     }
     protected List<LivingEntity> foes(Vec3 at, double radius) {

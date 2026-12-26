@@ -187,7 +187,7 @@ public final class AdminStoryGameTests {
             RebornAdmin.start(server, null, 2);
             for (ServerPlayer who : List.of(p, friend)) NewWorldTestSupport.crossed(server, who.getUUID(), who.getGameProfile().getName(), null);
             h.assertTrue(stands(server, Side.NEW, p).equals("town"), "At its start: " + stands(server, Side.NEW, p));
-            List<Line> lines = AdminLayout.lines(Side.NEW).stream().filter(l -> l.number() > 0 && l.number() <= 12).toList();
+            List<Line> lines = AdminLayout.lines(Side.NEW).stream().filter(l -> l.number() > 0 && l.number() <= AdminStory.MASTS).toList();
             for (int i = 1; i < lines.size(); i++) {
                 put(h, server, p, lines.get(i));
                 // He bars the gate until the line after it, and nobody has read the date before the run.
@@ -196,7 +196,7 @@ public final class AdminStoryGameTests {
             }
             // It comes after the old one's end, which nobody here has lived.
             h.assertTrue(EndData.get(server).completed && TimeCrack.cracked(server) && !BlackHole.open(server) && PeterData.get(server).crossed() && ClaireData.get(server).crossed(), "The old world's story is over");
-            h.assertTrue(Reborn.at(server, Beat.DONE) && turning.plan && turning.masts.isEmpty(), "Chapter One is over, and he has his plan");
+            h.assertTrue(Reborn.at(server, Beat.HOME) && turning.plan && turning.masts.isEmpty(), "Claire is home, and he has his plan");
             turning.charge.put(new BlockPos(9, 0, 0), .5F);
             AdminStory.go(server, p, "masts");
             h.assertTrue(turning.plan && turning.charge.isEmpty() && turning.beaten > 0, "A mast begun is not begun at the start of its own line");
@@ -214,7 +214,7 @@ public final class AdminStoryGameTests {
             h.assertTrue(Reborn.at(server, Beat.TOWN) && !turning.plan && turning.beaten == 0 && !FlareWatch.revealed(server), "Back at the start, nobody knows of any flare");
             // Every beat is on a line, and none is on an earlier line than the beat before it.
             int last = 1;
-            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminStory.LAST + 1, beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
+            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminStory.MASTS, beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
 
             // Who has to be there.
             Member ben = member(server, friend);

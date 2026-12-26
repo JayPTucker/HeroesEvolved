@@ -51,6 +51,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case THERESA -> "theresa";
                 case PETER_WORN -> "peter_worn";
                 case CLAIRE_REFUGE -> "claire_refuge";
+                case CLAIRE_FALLEN -> "claire_fallen";
                 case PETER_BANDAGED -> "peter_bandaged";
                 case PETER_MENDING -> "mending_clothes";
                 case LILY -> "lily";
@@ -191,7 +192,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     @Override public void render(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         Role role = actor.role();
         // Claire's and Lily's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
-        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.LILY || role == Role.LILY_BARE
+        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.CLAIRE_FALLEN || role == Role.LILY || role == Role.LILY_BARE
                 || role == Role.TRAVELER && skin(actor).model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.
         if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && !IntroScene.isStill() && TimeIntroService.isCity(actor.level())
