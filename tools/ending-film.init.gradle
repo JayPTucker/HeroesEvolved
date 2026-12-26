@@ -15,7 +15,7 @@ allprojects {
                         def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
                         programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.ending', 'true')
-                        ['fps', 'every', 'live', 'view', 'settle', 'seed', 'sound', 'wave', 'at', 'from', 'to', 'friends', 'cast', 'down', 'seen', 'gone', 'worn'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                        ['fps', 'every', 'live', 'view', 'settle', 'seed', 'sound', 'music', 'wave', 'at', 'from', 'to', 'friends', 'cast', 'down', 'seen', 'gone', 'worn'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                     }
                 }
             }
