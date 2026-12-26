@@ -11,19 +11,21 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.DoubleUnaryOperator;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
-import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.mix;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.rgb;
 
 /**
- * What everything Shade draws is made of: flat shapes, filled in rows, laid on whatever is there. The rules (docs/shade.md):
- * ink is the shadow, midnight blue is deep enough to go into, moonlight is the edge that faces the light; flat always; hands
- * and people, never blobs.
+ * What everything Shade draws on the ground is made of: flat shapes laid on whatever is there. The rules (docs/shade.md): ink
+ * is the shadow, its edge as soft as a real one's; midnight blue is the half light round it, and wherever it is deep enough to
+ * go into; moonlight is a thin line inside the side that faces the light, when it is up to something; flat where it lies, and
+ * a body ({@link ShadeFlesh}) where it stands; hands and people, never blobs.
  *
  * <p>A shape is a list of polygons in (u, v), {@code {u, v, u, v, ...}}, which may overlap: {@link #rows} joins them, so a
- * see-through shadow never darkens twice where an arm crosses a body. {@link #fill} lays the rows on anything a {@link Lay}
- * describes: the ground ({@link Ground}), a wall, a sheet that is peeling up ({@link #sheet}).
+ * see-through shadow never darkens twice where an arm crosses a body. {@link #ink} lays it on anything a {@link Lay}
+ * describes: the ground ({@link Ground}), a wall, a sheet that is peeling up ({@link #sheet}). It goes by way of a small
+ * picture ({@link ShadeFilm}). {@link #fill} is for what is not a shadow: an eye, a mark, rust.
  */
 final class ShadeShapes {
     static final float[] INK = {.012F, .014F, .034F}, DEEP = rgb(0x1D2C70), MOON = rgb(0xF4EBCF);
@@ -46,10 +48,24 @@ final class ShadeShapes {
 
     // ---- Rows
 
-    /** Six numbers a row: v0, v1, then the span at v0 and the span at v1. */
+    /** A shape: its polygons, whatever is cut out of them, and the box it fits in. As rows only once it is asked for ({@link #cut}). */
     static final class Rows {
-        double[] r = new double[6 * 64];
+        final List<double[]> polys, dark;
+        /** How far apart it is worth bending it over the ground. */
+        final double step;
+        private final int most;
+        double u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+        /** Which kept shape this is, or null. */
+        Object key;
+        /** Six numbers a row: v0, v1, then the span at v0 and the span at v1. */
+        double[] r;
         int n;
+        Rows(List<double[]> polys, List<double[]> dark, double step, int most) {
+            this.polys = polys; this.dark = dark; this.step = step; this.most = most;
+            for (double[] q : polys) for (int i = 0; i < q.length; i += 2) { u0 = Math.min(u0, q[i]); u1 = Math.max(u1, q[i]); v0 = Math.min(v0, q[i + 1]); v1 = Math.max(v1, q[i + 1]); }
+        }
+        boolean empty() { return u1 <= u0 || v1 <= v0; }
+        Rows cut() { if (r == null) { r = new double[6 * 64]; cutUp(this, step, most); } return this; }
         void add(double v0, double v1, double a0, double a1, double b0, double b1) {
             if ((n + 1) * 6 > r.length) r = Arrays.copyOf(r, r.length * 2);
             int i = n++ * 6;
@@ -57,8 +73,9 @@ final class ShadeShapes {
         }
     }
     /** Spans across one line of a shape. Two of them, kept, so that a frame's thousands of lines make no garbage. */
-    private static final class Spans {
-        double[] s = new double[64], x = new double[32];
+    static final class Spans {
+        double[] s = new double[64];
+        private double[] x = new double[32];
         int n;
         void add(double a, double b) { if (n * 2 + 2 > s.length) s = Arrays.copyOf(s, s.length * 2); s[n * 2] = a; s[n++ * 2 + 1] = b; }
         /** Sorted and joined. */
@@ -119,20 +136,21 @@ final class ShadeShapes {
     }
     private static final Spans A = new Spans(), B = new Spans(), C = new Spans();
 
-    static Rows rows(List<double[]> polys, double step, int most) { return less(polys, null, step, most); }
-    static Rows rows(List<double[]> polys, double step) { return less(polys, null, step, 110); }
+    static Rows rows(List<double[]> polys, double step, int most) { return new Rows(polys, null, step, most); }
+    static Rows rows(List<double[]> polys, double step) { return new Rows(polys, null, step, 110); }
+    /** {@code polys} with {@code dark} cut out of them. */
+    static Rows less(List<double[]> polys, List<double[]> dark, double step, int most) { return new Rows(polys, dark, step, most); }
 
     /**
-     * The rows of {@code polys} with {@code dark} cut out of them. Cut at every corner and wherever two edges cross, so an edge
+     * Cuts a shape into rows: at every corner and wherever two edges cross, so an edge
      * is as straight as it was given: even cuts made stairs of every slope, and combs of a shadow's fingers. {@code step} only
      * says how tall a row may be, for the ground it bends over.
      */
-    static Rows less(List<double[]> polys, List<double[]> dark, double step, int most) {
+    private static void cutUp(Rows out, double step, int most) {
+        List<double[]> polys = out.polys, dark = out.dark;
         int e = edges(dark, edges(polys, 0));
-        double lo = 1e9, hi = -1e9;
-        for (double[] q : polys) for (int i = 1; i < q.length; i += 2) { lo = Math.min(lo, q[i]); hi = Math.max(hi, q[i]); }
-        Rows out = new Rows();
-        if (hi <= lo) return out;
+        double lo = out.v0, hi = out.v1;
+        if (hi <= lo) return;
         cuts = 0;
         cut(lo); cut(hi);
         boolean exact = e <= 260;
@@ -155,7 +173,6 @@ final class ShadeShapes {
             for (int k = 0; k < n; k++) row(out, polys, dark, from + (to - from) * k / n, from + (to - from) * (k + 1) / n, exact);
             from = to;
         }
-        return out;
     }
     /** Every edge that is not level, lower end first: {@code u, v, u, v} and whose it is. And the heights to cut at. */
     private static double[] E = new double[640], V = new double[256];
@@ -210,7 +227,7 @@ final class ShadeShapes {
     /** Lays the rows down in one colour, or between two where {@code deep} says so. {@code wide}: cut across, for a map that bends sideways. */
     static void fill(Canvas c, Rows rows, Lay map, float[] col, float[] into, Field deep, Field alpha, double a, double du, double dv, double wide) {
         if (a <= .003) return;
-        double[] r = rows.r;
+        double[] r = rows.cut().r;
         float[] tint = new float[4], al = new float[4];
         for (int i = 0; i < rows.n; i++) {
             int o = i * 6;
@@ -239,40 +256,58 @@ final class ShadeShapes {
     }
     static void fill(Canvas c, Rows rows, Lay map, float[] col, double a) { fill(c, rows, map, col, null, null, null, a, 0, 0, 9); }
 
-    /** How one piece of ink is laid: see {@link #ink}. */
+    /** How one piece of ink is laid: see {@link #ink}. All sizes are in the shape's own blocks. */
     static final class Ink {
-        double a = 1, rim = .85, w = .055, du = .8, dv = -.6, body = .985, wide = 9;
-        Field deep, alpha;
-        boolean cheap;
+        /** How much of it there is; how much moonlight is on its edge, and how wide that is; which way the light is, in (u, v); how much light it takes. */
+        double a = 1, rim = .68, w = .07, du = .8, dv = -.6, body = .88;
+        /** How far apart it is cut to bend over whatever it lies on, sideways and along (0: as the shape says); the dark it leaves in the air round it, standing; the finest a texel may be; how blue its edge is. */
+        double wide = .3, tall, halo, fine = .012, blue = .55;
+        int most = ShadeFilm.EACH, look;
+        /** How blue it is inside, 0 to 1; how much of it there is; where the moonlight may be. */
+        Field deep = (u, v) -> .1, alpha, rimAt, lit;
+        /** How wide its edge is, by v. */
+        DoubleUnaryOperator soft = v -> .03;
+        float[] ink = INK;
         Ink a(double v) { a = v; return this; }
-        Ink rim(double v) { rim = v; return this; }
+        Ink rim(double v) { rim = v * .8; return this; }
+        Ink rimAt(Field f) { rimAt = f; return this; }
+        /** Light lying on it, 0 to 1: for what is no shadow on the ground but the hide of something. */
+        Ink lit(Field f) { lit = f; return this; }
         Ink w(double v) { w = v; return this; }
         Ink light(double u, double v) { du = u; dv = v; return this; }
         Ink body(double v) { body = v; return this; }
         Ink wide(double v) { wide = v; return this; }
+        Ink tall(double v) { tall = v; return this; }
         Ink deep(Field f) { deep = f; return this; }
         Ink deep(double v) { deep = (x, y) -> v; return this; }
         Ink alpha(Field f) { alpha = f; return this; }
-        /** One edge instead of two: for the many, and the far off. */
-        Ink cheap() { cheap = true; return this; }
+        Ink soft(double v) { soft = x -> v; return this; }
+        Ink soft(DoubleUnaryOperator f) { soft = f; return this; }
+        Ink halo(double v) { halo = v; return this; }
+        Ink fine(double v) { fine = v; return this; }
+        Ink blue(double v) { blue = v; return this; }
+        Ink ink(float[] v) { ink = v; return this; }
+        /** Large and looked at closely: more texels. */
+        Ink most(int v) { most = v; return this; }
+        /** The shape has a key and always looks like this ({@code look}: which way of looking, not 0), so it is painted once. */
+        Ink kept(int look) { this.look = look; return this; }
+
+        /** The shadow of a body, falling: sharp at the feet, softer the further out. */
+        static Ink fallen() { return new Ink().soft(softer(.02, .06, .2)).rim(.3).w(.06).light(.75, -.65).fine(.016).deep((u, v) -> .1 + .4 * smooth(.4, 3, v)); }
+        /** A place in the ground deep enough to go into, {@code r} across: black, and blue a long way down in the middle. */
+        static Ink depth(double r) { return new Ink().soft(.2 * Math.min(1.4, r)).rim(.3).w(.12).light(.7, .6).fine(.018).deep((u, v) -> 1.15 - 1.5 * Math.hypot(u, v) / r); }
     }
+    /** How wide the edge of a shadow is {@code v} blocks out from the feet that throw it. */
+    static DoubleUnaryOperator softer(double near, double per, double most) { return v -> Math.min(most, near + per * Math.max(0, v)); }
 
     /**
-     * A flat piece of Shade's own shadow. The same shape in moonlight goes down first, a little toward the light, and the ink
-     * over it: what is left showing is a crescent, wide on the side that faces the light and gone on the other.
+     * A flat piece of Shade's own shadow: more light gone than any shadow should take, and its edge as soft as the light makes
+     * it. Its moonlight, where it has any, is a thin line inside the side that faces the light, never an outline round it.
      */
     static void ink(Canvas c, Rows rows, Lay map, Ink o) {
-        if (!c.soft() || o.a <= .01) return;
-        boolean day = c.daylight > .7;
-        // A piece that fades loses its edge first, or it goes grey.
-        double edge = o.rim * o.a * o.a;
-        if (edge > .01) {
-            if (!o.cheap) fill(c, rows, map, MOON, null, null, o.alpha, edge * (day ? .5 : .34), o.du * o.w * 1.7, o.dv * o.w * 1.7, o.wide);
-            fill(c, rows, map, MOON, null, null, o.alpha, edge * (day ? .95 : .8), o.du * o.w * .8, o.dv * o.w * .8, o.wide);
-        }
-        fill(c, rows, map, o.deep == null ? NIGHT : INK, DEEP, o.deep, o.alpha, o.a * o.body, 0, 0, o.wide);
+        if (o.tall == 0) o.tall = Math.max(.04, rows.step);
+        ShadeFilm.lay(c, rows, map, o);
     }
-    private static final float[] NIGHT = mix(INK, DEEP, .1F);
 
     // ---- The ground
 
@@ -366,11 +401,6 @@ final class ShadeShapes {
 
     // ---- Flat things that get up
 
-    /** A flat thing hinged on the ground at its foot line: {@code angle} is how far it has stood up, {@code k} its size. */
-    static Lay hinge(Vec3 at, Vec3 dir, double angle, double k) {
-        double cs = Math.cos(angle) * k, sn = Math.sin(angle) * k;
-        return (u, v, out) -> { out[0] = at.x - dir.z * u * k + dir.x * v * cs; out[1] = at.y + Math.max(.025, .025 + v * sn); out[2] = at.z + dir.x * u * k + dir.z * v * cs; };
-    }
     /** A flat thing standing upright in the plane of {@code dir}: u along it, v up. */
     static Lay upright(Vec3 at, Vec3 dir, double k) {
         return (u, v, out) -> { out[0] = at.x + dir.x * u * k; out[1] = at.y + Math.max(.02, v * k); out[2] = at.z + dir.z * u * k; };
@@ -408,14 +438,41 @@ final class ShadeShapes {
     }
     private static int point(double[] o, int n, double u, double v, double dx, double dy, double sx, double sy, double on, double w) { o[n * 2] = u + dx * on + sx * w; o[n * 2 + 1] = v + dy * on + sy * w; return n + 1; }
 
-    /** An open hand, wrist at v = 0, fingers along v, about 1.15 long. {@code open}: how far the fingers spread; {@code length}: how long they are. */
+    /** A finger with bones in it: three of them, each turned a little further than the last ({@code curl}), thicker at the joints and running out to a point. */
+    private static double[] boned(double u, double v, double angle, double length, double w, double curl) {
+        int n = 14;
+        double[] out = new double[(n + 1) * 4];
+        for (int i = 0; i <= n; i++) {
+            double k = i / (double) n, a = angle + curl * (.75 * smooth(.34, .5, k) + .6 * smooth(.64, .8, k)), end = Math.max(0, (k - .8) / .2);
+            double q = w * (1 - .3 * k) * (1 + .13 * bell(k, .42, .07) + .1 * bell(k, .72, .06) - .1 * bell(k, .22, .12)) * Math.sqrt(Math.max(0, 1 - Math.pow(end, 1.7)));
+            int j = (2 * n + 1 - i) * 2;
+            out[i * 2] = u - Math.cos(a) * q; out[i * 2 + 1] = v + Math.sin(a) * q; out[j] = u + Math.cos(a) * q; out[j + 1] = v - Math.sin(a) * q;
+            u += Math.sin(a) * length / n; v += Math.cos(a) * length / n;
+        }
+        return out;
+    }
+    static double bell(double x, double at, double wide) { double k = (x - at) / wide; return Math.exp(-k * k); }
+    /** An open hand, wrist at v = 0, fingers along v, about 1.2 long. {@code open}: how far the fingers spread; {@code length}: how long they are. */
     static List<double[]> hand(double open, double length, int side) {
-        double f = .55 + .45 * length;
+        double f = .58 + .45 * length, curl = .16 + .12 * open;
+        double[] palm = {-.092, -.04, -.1, .04, -.15, .12, -.2, .24, -.208, .38, -.2, .5, -.12, .545, 0, .555, .11, .535, .19, .47, .2, .34, .172, .18, .112, .05, .092, -.04};
+        for (int i = 0; i < palm.length; i += 2) palm[i] *= side;
         List<double[]> out = new ArrayList<>();
-        out.add(new double[]{-.115, -.02, -.2, .18, -.235, .4, -.225, .56, .225, .56, .235, .36, .19, .14, .115, -.02});
-        out.add(finger(side * -.172, .5, side * (-.3 * open - .02), .4 * f, .064, .042)); out.add(finger(side * -.06, .52, side * -.09 * open, .54 * f, .066, .043));
-        out.add(finger(side * .058, .52, side * .1 * open, .5 * f, .066, .043)); out.add(finger(side * .17, .48, side * (.32 * open + .02), .36 * f, .06, .04));
-        out.add(finger(side * -.17, .17, side * (-.75 - .35 * open), .42 * f, .08, .048));
+        out.add(palm);
+        out.add(boned(side * -.15, .45, side * (-.26 * open - .03), .43 * f, .056, side * curl)); out.add(boned(side * -.052, .49, side * -.085 * open, .53 * f, .058, side * curl * .5));
+        out.add(boned(side * .055, .485, side * (.1 * open + .01), .49 * f, .056, side * -curl * .5)); out.add(boned(side * .15, .42, side * (.32 * open + .03), .37 * f, .049, side * -curl));
+        out.add(boned(side * -.13, .16, side * (-.72 - .36 * open), .45 * f, .068, side * .42));
+        return out;
+    }
+    /** What a hand is on the end of, back to v = {@code -wrist}: narrow at the wrist, fuller below it, and wide where it comes out of the ground. */
+    private static double[] forearm(double wrist) {
+        int n = 10;
+        double[] out = new double[(n + 1) * 4];
+        for (int i = 0; i <= n; i++) {
+            double x = i / (double) n * wrist, root = smooth(.55, 1, i / (double) n), w = .093 + .035 * smooth(0, .5, x) + .03 * smooth(.45, 1.1, x) + .16 * root * root;
+            int j = (2 * n + 1 - i) * 2;
+            out[i * 2] = -w; out[i * 2 + 1] = .01 - x; out[j] = w; out[j + 1] = .01 - x;
+        }
         return out;
     }
     static List<double[]> move(List<double[]> polys, double du, double dv, double k, double turn) {
@@ -444,9 +501,10 @@ final class ShadeShapes {
         int o = (int) Math.round(Math.clamp(open, 0, 1.4) * 12), l = (int) Math.round(length * 12), w = (int) Math.round(wrist * 12);
         return HANDS.computeIfAbsent((o * 64 + l) * 128 + w * 2 + (side > 0 ? 1 : 0), k -> {
             List<double[]> p = hand(o / 12.0, l / 12.0, side);
-            double wr = w / 12.0;
-            if (w > 0) p.add(new double[]{-.115 - .07 * wr, -wr, -.115, 0, .115, 0, .115 + .07 * wr, -wr});
-            return rows(p, .045);
+            if (w > 0) p.add(forearm(w / 12.0));
+            Rows rows = rows(p, .045);
+            rows.key = k;
+            return rows;
         });
     }
 
@@ -472,9 +530,23 @@ final class ShadeShapes {
         double lies = Math.PI - (Math.PI - o.stand) * k;
         // Two joints, the knuckles and halfway along the fingers, and both of them fold toward dir. Its root is under their feet: it goes out behind them, then up.
         Lay m = sheet(at.add(dir.scale(.4 * size)), dir, s -> { double x = s / size; return mixN(Math.PI, lies, smooth(-.1, .4, x)) - (smooth(o.wrist + .38, o.wrist + .6, x) * (.2 + 1.05 * shut) + smooth(o.wrist + .68, o.wrist + .86, x) * (.1 + 1.15 * shut)) * k; }, length, 48);
-        double wrist = o.wrist;
-        ink(c, handRows(o.open < 0 ? .85 - .2 * shut : o.open, o.length, o.side, wrist), (u, v, out) -> m.at(u * size, (v + wrist) * size, out),
-                new Ink().a(o.a * smooth(0, .25, up)).rim(o.rim).w(.05).light(o.du, .35).deep((u, v) -> .7 * smooth(.2, -wrist, v)));
+        // The arm, up along its bend; then a palm, and fingers that carry the bend on, each joint its own share.
+        int n = 8;
+        double[] p = new double[n * 3], r = new double[n], s = new double[n], q = new double[3], w = new double[3];
+        for (int i = 0; i < n; i++) {
+            double x = i / (n - 1.0);
+            m.at(0, o.wrist * x * size, q);
+            System.arraycopy(q, 0, p, i * 3, 3);
+            r[i] = size * (.075 + .05 * Math.sin(Math.PI * Math.clamp(x * .85 + .25, 0, 1)) + .2 * Math.pow(1 - x, 5)); s[i] = mixN(.75, .16, smooth(0, .8, x));
+        }
+        m.at(0, (o.wrist + .05) * size, q); m.at(0, (o.wrist - .05) * size, w);
+        double on = (q[0] - w[0]) * dir.x + (q[2] - w[2]) * dir.z, high = q[1] - w[1], far = Math.max(1e-6, Math.hypot(on, high));
+        Vec3 way = new Vec3(dir.x * on / far, high / far, dir.z * on / far), face = new Vec3(dir.x * high / far, -on / far, dir.z * high / far);
+        ShadeFlesh.Bones b = new ShadeFlesh.Bones().chain(0, 1, p, r, s);
+        ShadeFlesh.grasp(b, new Vec3(p[n * 3 - 3], p[n * 3 - 2], p[n * 3 - 1]), new Vec3(-dir.z * o.side, 0, dir.x * o.side), way, face, size, o.open < 0 ? .85 - .2 * shut : o.open, (.3 + 2.2 * shut) * k, o.length);
+        double a = o.a * smooth(0, .25, up);
+        ShadeFlesh.seated(c, b, new Vec3(p[0], at.y, p[2]), .34 * size * k, a, 1);
+        ShadeFlesh.dark(c, b, new ShadeFlesh.Look().a(a).ground(at.y).melt(.32 * size * Math.min(1, o.wrist)).rim(o.rim));
     }
     static void riser(Canvas c, Vec3 at, Vec3 dir, double up, double shut, double size) { riser(c, at, dir, up, shut, size, new Riser()); }
 
@@ -488,10 +560,11 @@ final class ShadeShapes {
         if (full < .05) return;
         double length = Math.max(.25, full * k), hand = Math.min(size, length * .8), arm = Math.max(.05, length - hand);
         Vec3 d = new Vec3((b.x - a.x) / full, 0, (b.z - a.z) / full), s = new Vec3(-d.z, 0, d.x);
-        int n = 14;
+        int n = 18;
         double[] edge = new double[(n + 1) * 4];
         for (int i = 0; i <= n; i++) {
-            double x = i / (double) n, q = mixN(w, .115 * hand, 1 - Math.pow(1 - x, 1.6)) + .02 * Math.sin(x * 9 + c.time() * .3) * (1 - x);
+            // An arm and not a ribbon: full at the shoulder, thinner to the elbow, fuller again below it, and narrow at the wrist.
+            double x = i / (double) n, q = mixN(w * .8, .093 * hand, smooth(0, 1, x)) + .07 * hand * bell(x, .62, .16) * Math.min(1, arm / 2.5) + .018 * Math.sin(x * 7 + c.time() * .22) * (1 - x);
             edge[i * 2] = -q; edge[i * 2 + 1] = arm * x;
             int j = (2 * n + 1 - i) * 2;
             edge[j] = q; edge[j + 1] = arm * x;
@@ -504,7 +577,7 @@ final class ShadeShapes {
             double x = Math.clamp(v / full, 0, 1), sw = bow * Math.sin(Math.PI * x), px = a.x + d.x * v + s.x * (u + sw), pz = a.z + d.z * v + s.z * (u + sw), py = top + drop * x;
             double g = c.level == null ? py : height(c.level, px, py + .05, pz);
             out[0] = px; out[1] = (Double.isNaN(g) ? py : g) + lift(c, px, py, pz) + .004; out[2] = pz;
-        }, new Ink().a(alpha).rim(.9).light(.85, .3).wide(.6).deep((u, v) -> .6 * smooth(0, length, v)));
+        }, new Ink().a(alpha).soft(v -> mixN(.2, .016, smooth(0, Math.max(.6, arm), v))).rim(.42).rimAt((u, v) -> smooth(arm * .7, arm + .3, v)).w(.05).light(.85, .3).wide(.5).fine(.014).deep((u, v) -> .1 + .4 * smooth(0, length, v)));
     }
 
     // ---- Marks
@@ -524,25 +597,24 @@ final class ShadeShapes {
     static void crescent(Canvas c, Vec3 at, Vec3 axis, double r, double mid, double span, double w, double a, float[] col) {
         if (c.solid() || a <= .003 || r <= 0) return;
         Vec3 n = faced(c, at, axis.normalize()), u = (Math.abs(n.y) > .9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(n).normalize(), v = n.cross(u);
-        int of = 22;
-        float al = (float) (a * (c.soft() ? .75 : .55));
-        double[] was = null;
+        int of = 26;
+        float al = (float) (a * (c.soft() ? .62 : .5));
+        double[] was = null, now = new double[12];
         float old = 0;
         for (int i = 0; i <= of; i++) {
             double x = i / (double) of * 2 - 1, th = mid + x * span / 2, q = Math.sqrt(Math.max(0, 1 - x * x)), cs = Math.cos(th), sn = Math.sin(th);
-            double[] now = {at.x + (u.x * cs + v.x * sn) * r, at.y + (u.y * cs + v.y * sn) * r, at.z + (u.z * cs + v.z * sn) * r,
-                    at.x + (u.x * cs + v.x * sn) * (r - w * q), at.y + (u.y * cs + v.y * sn) * (r - w * q), at.z + (u.z * cs + v.z * sn) * (r - w * q),
-                    at.x + (u.x * cs + v.x * sn) * (r + w * .3 * q), at.y + (u.y * cs + v.y * sn) * (r + w * .3 * q), at.z + (u.z * cs + v.z * sn) * (r + w * .3 * q)};
+            // Four lines along it: nothing at the inner one, faint, bright, and nothing again at the outer. No edge anywhere.
+            for (int k = 0; k < 4; k++) { double out = r + w * q * BAND[k]; now[k * 3] = at.x + (u.x * cs + v.x * sn) * out; now[k * 3 + 1] = at.y + (u.y * cs + v.y * sn) * out; now[k * 3 + 2] = at.z + (u.z * cs + v.z * sn) * out; }
             // The end that sweeps past the eye would fill half the view: it is gone before it gets there.
-            float here = al * (float) smooth(.9, 2.1, c.camera().distanceTo(new Vec3(now[0], now[1], now[2])));
-            if (was != null) {
-                four(c, was, 3, was, 0, now, 0, now, 3, col, old * .15F, old, here, here * .15F);
-                four(c, was, 0, was, 6, now, 6, now, 0, col, old, 0, 0, here);
-            }
-            was = now;
+            float here = al * (float) (Math.pow(1 - x * x, .7) * smooth(.9, 2.1, c.camera().distanceTo(new Vec3(now[6], now[7], now[8]))));
+            if (was != null) for (int k = 0; k < 3; k++) four(c, was, k * 3, was, k * 3 + 3, now, k * 3 + 3, now, k * 3, col, old * BRIGHT[k], old * BRIGHT[k + 1], here * BRIGHT[k + 1], here * BRIGHT[k]);
+            double[] next = was == null ? new double[12] : was;
+            was = now; now = next;
             old = here;
         }
     }
+    private static final double[] BAND = {-.95, -.42, -.06, .32};
+    private static final float[] BRIGHT = {0, .3F, 1, 0};
     static void crescent(Canvas c, Vec3 at, Vec3 axis, double r, double mid, double span, double w, double a) { crescent(c, at, axis, r, mid, span, w, a, MOON); }
     private static void four(Canvas c, double[] p, int i, double[] q, int j, double[] r, int k, double[] s, int l, float[] col, float a, float b, float d, float e) {
         c.v(p[i], p[i + 1], p[i + 2], col, a); c.v(q[j], q[j + 1], q[j + 2], col, b); c.v(r[k], r[k + 1], r[k + 2], col, d);
@@ -550,28 +622,49 @@ final class ShadeShapes {
     }
     static void quad(Canvas c, Vec3 p, Vec3 q, Vec3 r, Vec3 s, float[] col, float a, float b, float d, float e) { c.tri(p, q, r, col, a, b, d); c.tri(p, r, s, col, a, d, e); }
 
-    /** Every hit answers: a crescent sweeps through on the shadow's side, and scraps of ink come away and drift down like burnt paper. */
+    /** Every hit answers: a crescent sweeps through on the shadow's side, and bits of shadow come away from it. */
     static void answer(Canvas c, Vec3 at, Vec3 dir, double e, double size, int seed) {
         if (e < 0 || e > 34 || c.solid()) return;
         Vec3 side = dir.cross(Canvas.UP);
         side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
         if (e < 8) crescent(c, at, side, (.6 + .05 * e) * size, mixN(-1.2, 1.5, easeOut(e / 6)), 2.5, .3 * size, Math.pow(1 - e / 8, 1.4));
-        if (c.glow() && e < 5) c.glow(at, (float) (.75 * size), MOON, (float) (.42 * (1 - e / 5)));
-        if (c.soft()) scraps(c, at, dir, e, size, seed, 9);
+        if (c.glow() && e < 5) c.glow(at, (float) (.5 * size), MOON, (float) (.3 * (1 - e / 5)));
+        if (c.soft()) scraps(c, at, dir, e, size, seed, 13);
     }
+    /** Bits of the shadow that was hit, torn long the way they fly, curling, and gone before they come down. */
     static void scraps(Canvas c, Vec3 at, Vec3 dir, double e, double size, int seed, int n) {
-        double q = 1 - Math.exp(-e / 6);
+        ShadeFlesh.Bones b = new ShadeFlesh.Bones();
+        double[] p = new double[18], r = new double[6];
         for (int i = 0; i < n; i++) {
             double out = .03 + .1 * hash(seed, i), vx = dir.x * out + .09 * (hash(seed, i + 20) - .5), vy = dir.y * out + .05 + .07 * hash(seed, i + 40), vz = dir.z * out + .09 * (hash(seed, i + 60) - .5);
-            Vec3 p = at.add(vx * 7 * q, vy * 9 * q - .0022 * e * e, vz * 7 * q);
-            scrap(c, p, (.05 + .07 * hash(seed, i + 80)) * size, e * .16 * (1 + hash(seed, i + 90)) + i, i % 4 == 0 ? DEEP : INK, .95 * bump(e, -1, 0, 22, 34));
+            double q = 1 - Math.exp(-e / 6), on = Math.exp(-e / 6) / 6 * 1.2, dx = vx * 7 * on, dy = vy * 9 * on - .0053 * e, dz = vz * 7 * on, far = Math.sqrt(dx * dx + dy * dy + dz * dz), g = (i + e * .09) * 2.1;
+            if (far < 1e-4) { dy = far = 1e-4; }
+            double w = (.03 + .055 * hash(seed, i + 80)) * size * (1 - .6 * e / 34), l = w * (2.2 + 26 * Math.min(.12, far)) / far;
+            for (int j = 0; j < 6; j++) {
+                double x = SCRAP[j], side = w * 1.1 * Math.cos(x * 1.5);
+                p[j * 3] = at.x + vx * 7 * q + dx * l * x + Math.cos(g) * side; p[j * 3 + 1] = at.y + vy * 9 * q - .0022 * e * e + dy * l * x; p[j * 3 + 2] = at.z + vz * 7 * q + dz * l * x + Math.sin(g) * side;
+                r[j] = w * SCRAP[j + 6];
+            }
+            b.chain(i, .9 * bump(e, -1, 0, 16, 30), p, r, .7);
         }
+        ShadeFlesh.dark(c, b, new ShadeFlesh.Look().rim(.7).most(240));
     }
-    static void scrap(Canvas c, Vec3 p, double s, double th, float[] col, double a) {
-        Vec3 u = new Vec3(Math.cos(th) * s, Math.sin(th * .7) * s * .5, Math.sin(th) * s), w = new Vec3(-Math.sin(th) * s * .7, s * .6 * Math.cos(th * 1.3), Math.cos(th) * s * .7);
+    private static final double[] SCRAP = {-1, -.6, -.2, .2, .55, .8, .08, .4, .75, .9, .65, .15};
+    /** One scrap of shadow going the way of {@code v}: long, thin, and with no edge anywhere. */
+    static void wisp(Canvas c, Vec3 p, Vec3 v, double s, double a, float[] col) {
         // One of these against the eye is a sheet across the whole view.
         float al = (float) (a * smooth(.5, 1.3, c.camera().distanceTo(p)));
-        if (al > .01F) quad(c, p.add(u), p.add(w), p.subtract(u), p.subtract(w), col, al, al, al, al);
+        if (al <= .01F) return;
+        double far = v.length();
+        Vec3 d = far < 1e-4 ? Canvas.UP : v.scale(1 / far), w = d.cross(c.camera().subtract(p)), x = w.lengthSqr() < 1e-8 ? new Vec3(1, 0, 0) : w.normalize();
+        Vec3 along = d.scale(s * 1.3 + Math.min(.3, far * 1.1)), wide = x.scale(s), last = null;
+        int n = 10;
+        for (int i = 0; i <= n; i++) {
+            double g = i * TAU / n;
+            Vec3 now = along.scale(Math.cos(g)).add(wide.scale(Math.sin(g)));
+            if (last != null) { c.tri(p, p.add(last.scale(.45)), p.add(now.scale(.45)), col, al, al * .75F, al * .75F); quad(c, p.add(last.scale(.45)), p.add(last), p.add(now), p.add(now.scale(.45)), col, al * .75F, 0, 0, al * .75F); }
+            last = now;
+        }
     }
     /** Rings running out over the ground from where someone went in or came up. */
     static void ripple(Canvas c, Vec3 at, double yaw, double e) {
@@ -582,7 +675,7 @@ final class ShadeShapes {
         }
     }
 
-    // ---- Beasts, cut out of the dark, in profile
+    // ---- A beast on a wall, cut out of the dark, in profile (one that stands has a body: ShadeFlesh)
 
     /** A thick line through points as one outline: {@code w} is its half width at each point. */
     static double[] limb(double[] p, double... w) {
@@ -619,18 +712,6 @@ final class ShadeShapes {
     /** A shape and the eye in it, which is moonlight. */
     record Beast(List<double[]> polys, List<double[]> eye) {}
 
-    /** Jaws hinged low on the left, looking along +u. {@code open}: 0 shut to 1. */
-    static Beast crocodile(double open) {
-        List<double[]> up = new ArrayList<>(), low = new ArrayList<>();
-        up.add(new double[]{-.55, .42, -.45, .95, -.05, 1.12, .3, 1, .42, 1.14, .68, 1.12, .82, .92, 1.6, .72, 2.3, .7, 2.5, .82, 2.72, .76, 2.78, .55, 2.7, .42});
-        for (int i = 0; i < 7; i++) up.add(tooth(.75 + .3 * i, .45, .1, -.2 - .07 * (i % 2)));
-        low.add(new double[]{-.6, .45, 2.62, .42, 2.66, .28, 1.8, .1, .5, 0, -.6, 0});
-        for (int i = 0; i < 6; i++) low.add(tooth(.9 + .3 * i, .4, .09, .17 + .06 * (i % 2)));
-        List<double[]> out = new ArrayList<>(spin(up, 0, .42, .02 + .95 * open));
-        out.addAll(spin(low, 0, .42, -.03 * open));
-        out.add(new double[]{-.45, 1.05, -.3, 0, -1.6, 0, -2.6, .02, -1.5, .45});
-        return new Beast(out, spin(List.of(round(.5, 1, .075, 14)), 0, .42, .02 + .95 * open));
-    }
     /** A running stag. {@code gait}: where in its stride; {@code toss}: how far the head is down (-) or thrown up (+). */
     static Beast stag(double gait, double toss) {
         List<double[]> out = new ArrayList<>(), head = new ArrayList<>();
@@ -655,34 +736,6 @@ final class ShadeShapes {
         double a = .75 * Math.sin(ph), kx = x + .55 * Math.sin(a), ky = 1.15 - .55 * Math.cos(a), b = a - (.35 + .45 * Math.max(0, Math.cos(ph)));
         return limb(new double[]{x, 1.25, kx, ky, kx + .6 * Math.sin(b), ky - .6 * Math.cos(b)}, .15, .075, .05);
     }
-    /** A heron on its legs; {@code jab}: 0 drawn back, 1 beak out as far as it goes. */
-    static Beast heron(double jab) {
-        double[] neck = curve(6, mixN(.18, .3, jab), mixN(1.72, 1.75, jab), mixN(.62, .85, jab), mixN(2.1, 1.85, jab), mixN(.22, 1.35, jab), mixN(2.55, 1.72, jab), mixN(.5, 1.95, jab), mixN(2.98, 1.5, jab));
-        int n = neck.length / 2;
-        double hx = neck[n * 2 - 2], hy = neck[n * 2 - 1], a = mixN(-.12, -.3, jab);
-        double[] w = new double[n];
-        for (int i = 0; i < n; i++) w[i] = .15 - .07 * Math.sin(Math.PI * i / n);
-        List<double[]> out = new ArrayList<>();
-        out.add(hull(-1.15, 1.2, -.7, 1.62, 0, 1.95, .4, 1.85, .42, 1.6, 0, 1.35, -.5, 1.28));
-        out.add(limb(new double[]{-.12, 1.45, -.02, .75, -.12, .05, .18, .02}, .06, .045, .045, .035));
-        out.add(limb(new double[]{-.35, 1.4, .1, 1, -.12, .72}, .055, .045, .035));
-        out.add(limb(neck, w)); out.add(round(hx, hy, .17, 14));
-        out.addAll(spin(List.of(new double[]{hx + .08, hy + .12, hx + 1.15, hy - .03, hx + .08, hy - .1}), hx, hy, a));
-        out.addAll(spin(List.of(new double[]{hx - .05, hy + .14, hx - .75, hy + .06, hx - .1, hy + .02}), hx, hy, a - .2));
-        return new Beast(out, List.of(round(hx + .05, hy + .04, .04, 10)));
-    }
-    /** One of those shapes, standing on the ground in the plane of {@code dir}, unrolling from its feet as {@code k} goes 0 to 1. */
-    static void beast(Canvas c, Beast s, Vec3 at, Vec3 dir, double size, double k, double a) {
-        if (!c.soft() || k <= .01) return;
-        double g = smooth(0, 1, k), lay = (1 - g) * 1.45, grow = mixN(.6, 1, g), sn = Math.sin(lay) * .8, cs = Math.cos(lay);
-        Lay map = (u, v, out) -> {
-            double y = v * size;
-            out[0] = at.x + dir.x * u * size * grow - dir.z * y * sn; out[1] = at.y + Math.max(.025, y * cs); out[2] = at.z + dir.z * u * size * grow + dir.x * y * sn;
-        };
-        ink(c, rows(s.polys, .05, 90), map, new Ink().a(a * smooth(0, .2, k)).rim(1).w(.045).light(-.75, .6).deep((u, v) -> .85 * (1 - smooth(0, 1.6, v))));
-        if (k > .6) fill(c, rows(s.eye, .02), map, MOON, a * smooth(.6, .9, k));
-    }
-
     // ---- People
 
     /** Somebody from the front, feet at v = 0: arms and legs as angles out from hanging down. For a shadow with no body to take it from. */
@@ -696,12 +749,6 @@ final class ShadeShapes {
             out.addAll(move(hand(.7, 1.15, s), sx + dx * .55, 1.34 + dy * .55, .5, Math.atan2(dx, dy)));
             out.add(limb(new double[]{s * .125, .75, s * .125 + s * Math.sin(l) * .75, .75 - Math.cos(l) * .75}, .12));
         }
-        return out;
-    }
-    /** The way someone gets longer in the leg when it is their shadow that stands up. */
-    static List<double[]> tall(List<double[]> polys) {
-        List<double[]> out = new ArrayList<>(polys.size());
-        for (double[] q : polys) { double[] p = q.clone(); for (int i = 1; i < p.length; i += 2) p[i] = p[i] < .75 ? p[i] * 1.35 : p[i] + .26; out.add(p); }
         return out;
     }
 }

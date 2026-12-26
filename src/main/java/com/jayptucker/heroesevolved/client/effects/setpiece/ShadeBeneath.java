@@ -239,7 +239,7 @@ final class ShadeBeneath {
         double[] r;
         int rows;
         if (cut.isEmpty() && poly.length == 8) { r = new double[]{0, 0, 0, 0, 0, 0}; rows = -1; }
-        else { Rows of = less(List.of(poly), cut.isEmpty() ? null : cut, .5, 24); r = of.r; rows = of.n; }
+        else { Rows of = less(List.of(poly), cut.isEmpty() ? null : cut, .5, 24).cut(); r = of.r; rows = of.n; }
         double[][] q = new double[4][2];
         for (int i = 0; i < Math.abs(rows); i++) {
             if (rows < 0) for (int k = 0; k < 4; k++) { q[k][0] = poly[k * 2]; q[k][1] = poly[k * 2 + 1]; }
@@ -263,7 +263,7 @@ final class ShadeBeneath {
             if (cast == null || cast.empty() || e.distanceToSqr(self) > 24 * 24) continue;
             ShadeBody.Laid l = ShadeBody.laid(c, t, e, cast);
             Lay on = (u, v, o) -> { l.on().at(u, v, o); o[1] -= .05; };
-            for (int s = -1; s <= 1; s += 2) fill(c, less(move(l.polys(), .05 * s, .045 * s, 1, 0), l.polys(), .07, 90), on, MOON, .9);
+            for (int s = -1; s <= 1; s += 2) ink(c, less(move(l.polys(), .05 * s, .045 * s, 1, 0), l.polys(), .07, 90), on, new Ink().ink(MOON).body(.9).soft(.06).rim(0).blue(0).deep(0).fine(.014).wide(.6));
         }
     }
 
@@ -278,11 +278,15 @@ final class ShadeBeneath {
         if (k > .01) for (int s = 1; s >= -1; s -= 2) {
             boolean swims = dn > 0;
             double w = t * (self.input.hasForwardImpulse() || Minecraft.getInstance().options.keyUp.isDown() ? .34 : .13), pull = swims ? .5 - .5 * Math.cos(w) : .12 + .05 * Math.sin(t * .1 + s);
-            Vec3 at = eye.add(f.scale(.62 + .1 * Math.sin(w) * (swims ? 1 : .2))).add(side.scale(s * (.32 + .2 * pull))).add(up.scale(-.42 - .55 * (1 - k)));
-            Vec3 across = side.add(f.scale(.15 * s)).scale(.27), along = f.scale(.25).add(up.scale(.15));
-            int hand = s;
-            ink(c, handRows(.35 + .3 * pull, swims ? 1.1 : 1.25, hand, 1), (u, v, o) -> { o[0] = at.x + across.x * u + along.x * v; o[1] = at.y + across.y * u + along.y * v; o[2] = at.z + across.z * u + along.z * v; },
-                    new Ink().rim(.95).w(.05).light(-s * .7, .7).deep((u, v) -> .55 * smooth(.4, -1, v)));
+            Vec3 at = eye.add(f.scale(.62 + .1 * Math.sin(w) * (swims ? 1 : .2))).add(side.scale(s * (.32 + .2 * pull))).add(up.scale(-.35 - .6 * (1 - k)));
+            Vec3 way = f.scale(.27).add(up.scale(.13)).normalize(), out = side.add(f.scale(.15 * s)), face;
+            out = out.subtract(way.scale(out.dot(way))).normalize(); face = way.cross(out);
+            if (face.dot(up) > 0) face = face.scale(-1);
+            double[] pts = new double[15];
+            for (int i = 0; i < 5; i++) { double q = -.3 * (1 - i / 4.0); pts[i * 3] = at.x + way.x * q; pts[i * 3 + 1] = at.y + way.y * q; pts[i * 3 + 2] = at.z + way.z * q; }
+            ShadeFlesh.Bones b = new ShadeFlesh.Bones().chain(0, 1, pts, new double[]{.05, .042, .036, .03, .023}, .9, .7, .4, .25, .16);
+            // The thumb is on the inside.
+            ShadeFlesh.dark(c, ShadeFlesh.grasp(b, at, out.scale(s), way, face, .3, .35 + .3 * pull, .8, swims ? 1.1 : 1.25), new ShadeFlesh.Look().fine(.002).rim(swims ? 1.8 : 1.2));
         }
         double through = down > 0 && down < 1 ? Math.max(0, 1 - Math.abs(down - .5) * 3.2) : 0;
         if (through > .01) {

@@ -27,8 +27,8 @@ falls where, and how much bright grass lies in the way.
   round, and you choose which lights stay lit.
 - **Palette:** three colours that always mean the same thing. **Ink** is your shadow. **Midnight blue** is where a shadow
   is deep enough to go into. **Moonlight**, a pale cream, is the edge that faces the light, and the mark of a touch.
-- **Its shapes** are flat: real outlines thrown on the ground, long-armed hands, and crescents. Nothing Shade makes has
-  any thickness. It lies on whatever is there, or peels up off it.
+- **Its shapes** lie flat on the ground, soft-edged like any shadow, with the grass showing through: real outlines and
+  long-armed hands. What gets up has a body: round and dark, with the light of the place on it, and it melts into the ground at its foot.
 - **Element:** shadow. See "Reactions".
 - **Never** smoke, never violet, never glowing eyes in the dark.
 
@@ -97,7 +97,7 @@ Going under isn't going dark. It's the other way up.
 Touch foes who never saw you, or cover lights, and your shadow swells: its edge starts to lift off the ground. When it is
 sitting up, press Underhand and Go Under together.
 
-- **You change places.** Your shadow stands up, twice your height, flat as a cut-out, and you lie down where it was. For 8
+- **You change places.** Your shadow stands up, twice your height, long-armed and ragged at the hem, and you lie down where it was. For 8
   seconds you move as it: it strikes twice as far, your moves use no shadows, and blows go straight through it.
 - **The risk is lying at its feet.** You're the dark shape on the ground now. Anyone who thinks to look down can hit you.
 - **Lay it down while it still listens** (both keys again) and nothing is lost. It grows restless 2 seconds before the end,
@@ -118,7 +118,7 @@ The best part and the price are the same thing: your shadow has found out what i
 | 1 | You cast two shadows. The second falls where no light can explain it |
 | 10 | Four, fanned round your feet. They do things a moment before you do |
 | 20 | Six. Their hands are too long, and where they meet a wall they climb it |
-| 30 | Eight. Stand still and two of them won't lie down: they stand behind your shoulders, flat, twice your height |
+| 30 | Eight. Stand still and two of them won't lie down: they stand behind your shoulders, twice your height |
 
 Sneak, and they all fold into one.
 
@@ -323,7 +323,7 @@ The ones between the five from Redshift to Entropy are described in full in
 | **Geokinesis** | Tunnel swims through solid earth and comes up under feet; its hands are stone. Shade goes through nothing. It lies on top of floors, walls, water and ceilings alike, and stops where the light starts |
 | **Redshift** | A late image is where you were. A shadow is where the light puts it, now |
 | **Aurora's ribbons, Telekinesis** | They hold from the caster's hand. Here the foe's own shadow does the holding, so moving the light frees it |
-| **Duplication** | A shadow that stands up is flat, does only what you or its owner does, and is never a second fighter |
+| **Duplication** | A shadow that stands up does only what you or its owner does, and is never a second fighter |
 | **Eclipse and Blackout** | They darken the world for everyone. Lights Out darkens a room, and puts it back |
 
 ## The story
