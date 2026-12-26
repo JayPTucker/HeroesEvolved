@@ -6,6 +6,8 @@ import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.reborn.Noonday;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
+import com.jayptucker.heroesevolved.newworld.Starts;
+import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.turning.TurningData;
 import net.minecraft.core.BlockPos;
@@ -476,5 +478,54 @@ public final class FirstTownGameTests {
         h.assertTrue(LabWall.set(world, LabWall.State.WHOLE) && !world.isEmptyBlock(hit) && world.isEmptyBlock(hit.relative(out)), "and whole again");
         var found = TownAudit.of(world, plan);
         h.assertTrue(found.isEmpty(), "as it was built: " + found);
+    }
+
+    /**
+     * The barn, its wheat and the way there are no part of the town's structure, so the sets' own distances don't keep anything off them: a
+     * relay station could stand in the wheat (December 2026).
+     */
+    @GameTest(template = "rewind_empty", batch = "firsttown.wheat", timeoutTicks = 400)
+    public static void nothingIsBegunInPetersWheatNorOnTheWayThere(GameTestHelper h) {
+        ServerLevel world = world(h);
+        try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
+            FirstTown.Data d = FirstTown.Data.of(world);
+            Barn.Spot was = d.barn;
+            try {
+                for (var which : List.of(OutpostStructure.RELAY, OutpostStructure.NOONDAY, TownStructure.TOWN)) {
+                    d.barn = null;
+                    FirstTown.publish(world, d);
+                    ChunkPos chunk = null;
+                    BoundingBox stood = null;
+                    for (ChunkPos c : Starts.places(world, new BoundingBox(town.plan.bell()), 3000)) {
+                        if (c.equals(d.chunk) || (stood = begun(world, which, c)) == null) continue;
+                        chunk = c;
+                        break;
+                    }
+                    h.assertTrue(stood != null, "One stands somewhere: " + which.location());
+                    BlockPos middle = stood.getCenter().atY(70);
+                    // In the wheat; and across the way, the barn itself far off.
+                    for (Barn.Spot barn : List.of(new Barn.Spot(middle, net.minecraft.world.level.block.Rotation.NONE, middle.offset(0, 0, -300), middle.offset(0, 0, -280)),
+                            new Barn.Spot(middle.offset(0, 0, 400), net.minecraft.world.level.block.Rotation.NONE, middle.offset(0, 0, -300), middle.offset(0, 0, -280)))) {
+                        h.assertTrue(barn.meets(stood, 0) && !barn.meets(stood.moved(1000, 0, 0), FirstTown.BARN_CLEAR), "It would have stood in the way");
+                        d.barn = barn;
+                        FirstTown.publish(world, d);
+                        BoundingBox now = begun(world, which, chunk);
+                        h.assertTrue(now == null || !barn.meets(now, 0), which.location() + " isn't begun there: " + now + " by the barn at " + barn.origin());
+                    }
+                }
+            } finally {
+                d.barn = was;
+                FirstTown.publish(world, d);
+            }
+        }
+        h.succeed();
+    }
+    /** What {@code which} would take up if it were begun in {@code c}, or null: asked of the generator, no chunk is told. */
+    private static BoundingBox begun(ServerLevel world, net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> which, ChunkPos c) {
+        var structure = world.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(which);
+        var chunks = world.getChunkSource();
+        var start = structure.generate(world.registryAccess(), chunks.getGenerator(), chunks.getGenerator().getBiomeSource(), chunks.randomState(), world.getStructureManager(),
+                chunks.getGeneratorState().getLevelSeed(), c, 0, world, structure.biomes()::contains);
+        return start.isValid() ? start.getBoundingBox() : null;
     }
 }

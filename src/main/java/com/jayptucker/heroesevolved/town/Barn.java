@@ -77,6 +77,19 @@ public final class Barn {
             if (at.getX() >= field.minX() && at.getX() <= field.maxX() && at.getZ() >= field.minZ() && at.getZ() <= field.maxZ()) return true;
             return off(at.getX(), at.getZ()) < r + WAY;
         }
+        /** Whether its field, or the way to it, comes within {@code r} blocks of {@code lot} (its heights don't matter). */
+        boolean meets(BoundingBox lot, int r) {
+            BoundingBox wide = lot.inflatedBy(r), field = land(this);
+            return wide.intersects(field.minX(), field.minZ(), field.maxX(), field.maxZ()) || crosses(lamp, bend, wide) || crosses(bend, door(), wide);
+        }
+        private static boolean crosses(BlockPos a, BlockPos b, BoundingBox box) {
+            int steps = Math.max(1, Math.max(Math.abs(b.getX() - a.getX()), Math.abs(b.getZ() - a.getZ())));
+            for (int i = 0; i <= steps; i++) {
+                int x = a.getX() + (b.getX() - a.getX()) * i / steps, z = a.getZ() + (b.getZ() - a.getZ()) * i / steps;
+                if (box.intersects(x, z, x, z)) return true;
+            }
+            return false;
+        }
         /** Whether the column {@code x, z} is on the level ground it stands on, two blocks round it. */
         boolean under(int x, int z) {
             BlockPos in = new BlockPos(x, 0, z).subtract(origin.atY(0)).rotate(TownPlan.back(turn));

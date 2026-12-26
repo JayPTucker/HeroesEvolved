@@ -94,6 +94,24 @@ public final class ChapterTwoGameTests {
         h.succeed();
     }
 
+    /** Bamboo and giant mushrooms are no ground: people stood on top of a jungle's bamboo, and Claire never heard them (GitHub, December 26, 2026). */
+    @GameTest(template = "rewind_empty", batch = "reborn.two.bamboo", timeoutTicks = 40)
+    public static void nobodyStandsOnTheBamboo(GameTestHelper h) {
+        BlockPos cane = h.absolutePos(new BlockPos(1, 2, 1)), stem = h.absolutePos(new BlockPos(5, 2, 5));
+        net.minecraft.server.level.ServerLevel world = h.getLevel();
+        for (BlockPos at : BlockPos.betweenClosed(cane.offset(-1, -1, -1), stem.offset(2, -1, 2))) world.setBlock(at, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        for (int up = 0; up < 12; up++) world.setBlock(cane.above(up), Blocks.BAMBOO.defaultBlockState(), 2);
+        for (int up = 0; up < 5; up++) world.setBlock(stem.above(up), Blocks.MUSHROOM_STEM.defaultBlockState(), 2);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) world.setBlock(stem.offset(x, 5, z), Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState(), 2);
+        h.assertTrue(CrashSite.floor(world, cane.getX(), cane.getZ()) == cane.getY(), "Under the bamboo: " + CrashSite.floor(world, cane.getX(), cane.getZ()) + ", not " + cane.getY());
+        h.assertTrue(CrashSite.floor(world, stem.getX(), stem.getZ()) == stem.getY(), "Under the mushroom: " + CrashSite.floor(world, stem.getX(), stem.getZ()) + ", not " + stem.getY());
+        CrashSite.cut(world, cane.getX(), cane.getZ());
+        CrashSite.cut(world, stem.getX(), stem.getZ());
+        for (int up = 0; up < 12; up++) h.assertTrue(world.getBlockState(cane.above(up)).isAir() && world.getBlockState(stem.offset(up < 6 ? 0 : 2, Math.min(up, 5), 0)).isAir(), "All of it is gone: " + up);
+        h.assertTrue(world.getBlockState(cane.below()).is(Blocks.GRASS_BLOCK) && world.getBlockState(stem.below()).is(Blocks.GRASS_BLOCK), "and none of the ground");
+        h.succeed();
+    }
+
     /** Everything Claire says on the way and at home, and what Peter says at his window. */
     @GameTest(template = "rewind_empty", batch = "reborn.two.words", timeoutTicks = 100)
     public static void nobodySaysWhatIsToCome(GameTestHelper h) {

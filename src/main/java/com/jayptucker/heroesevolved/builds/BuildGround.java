@@ -1,22 +1,13 @@
 package com.jayptucker.heroesevolved.builds;
 
-import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
-import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
+import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
-import com.jayptucker.heroesevolved.town.TownStructure;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.server.level.ChunkLevel;
-import net.minecraft.server.level.ChunkResult;
-import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -24,24 +15,17 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -134,7 +118,7 @@ public final class BuildGround {
             Arrays.sort(heights);
             bad += (heights[k * 9 / 10] - heights[k / 10]) / (8 + across * .04) + 5.0 * sunk / k;
             // (Rather where nothing would have to give way to it.)
-            if (bad < worst) bad += .3 * places(level, x, z, round).size();
+            if (bad < worst) bad += .3 * Starts.places(level, new BoundingBox(new BlockPos(x, 0, z)), round).size();
             if (bad >= worst) continue;
             worst = bad;
             best = new Found(new BlockPos(x, heights[k / 2], z), tries);
@@ -148,29 +132,12 @@ public final class BuildGround {
         return known.computeIfAbsent(BlockPos.asLong(gx, 0, gz), c -> LandingSpots.height(level, gx * step, gz * step));
     }
 
-    /** How far a town, or a relay station or Noonday, reaches from the middle of the chunk it is begun in, at most. */
-    private static final int TOWN = 132, OUTPOST = 72;
-
-    /** Where a town or one of the Bureau's places would be begun that could reach within {@code round} of {@code x, z}. */
-    private static List<ChunkPos> places(ServerLevel level, int x, int z, int round) {
-        List<ChunkPos> out = new ArrayList<>();
-        var state = level.getChunkSource().getGeneratorState();
-        for (Holder<StructureSet> set : only(level)) {
-            int reach = round + (set.value().structures().stream().anyMatch(e -> e.structure().value() instanceof TownStructure) ? TOWN : OUTPOST);
-            for (int cx = x - reach >> 4; cx <= x + reach >> 4; cx++) for (int cz = z - reach >> 4; cz <= z + reach >> 4; cz++)
-                if (Math.hypot(cx * 16 + 8 - x, cz * 16 + 8 - z) < reach && set.value().placement().isStructureChunk(state, cx, cz)) out.add(new ChunkPos(cx, cz));
-        }
-        return out;
-    }
-
-    private static Iterable<Holder<StructureSet>> only(ServerLevel level) { return level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getTagOrEmpty(NewWorld.ONLY_HERE); }
-
     /** Where nothing is to be begun just now, for the threads that make the world. */
     private static final Set<Taken> CLAIMED = ConcurrentHashMap.newKeySet();
     /** Whether {@code chunk} is where a great build is about to come down: no town, relay station or Noonday is begun there. */
     public static boolean taken(ChunkPos chunk) {
         if (CLAIMED.isEmpty()) return false;
-        for (Taken t : CLAIMED) if (Math.hypot(chunk.getMiddleBlockX() - t.x, chunk.getMiddleBlockZ() - t.z) < t.round) return true;
+        for (Taken t : CLAIMED) if (Starts.reaches(chunk.getMiddleBlockX() - t.x, chunk.getMiddleBlockZ() - t.z, Starts.TOWN + 16, t.round)) return true;
         return false;
     }
 
@@ -180,46 +147,25 @@ public final class BuildGround {
      * world being made all round, they took a second.)
      */
     static final class Claim {
-        private static final TicketType<ChunkPos> CLAIM = TicketType.create(HeroesEvolved.MOD_ID + ":build_claim", Comparator.comparingLong(ChunkPos::toLong));
-        private static final int LEVEL = ChunkLevel.byStatus(FullChunkStatus.FULL) - ChunkLevel.byStatus(ChunkStatus.STRUCTURE_STARTS);
-
         final BlockPos at;
-        private final ServerLevel level;
         private final int round;
         private final Taken around;
-        private final List<ChunkPos> places;
-        private final List<CompletableFuture<ChunkResult<ChunkAccess>>> asked = new ArrayList<>();
+        private final Starts starts;
         private boolean let;
 
         Claim(ServerLevel level, BlockPos at, int round) {
-            this.level = level; this.at = at; this.round = round;
-            CLAIMED.add(around = new Taken(at.getX(), at.getZ(), round + TOWN + 16));
-            places = places(level, at.getX(), at.getZ(), round);
-            for (ChunkPos c : places) { level.getChunkSource().addRegionTicket(CLAIM, c, LEVEL, c); asked.add(ask(c)); }
-        }
-
-        /** (Asked on this thread, it would wait.) */
-        private CompletableFuture<ChunkResult<ChunkAccess>> ask(ChunkPos c) {
-            return CompletableFuture.supplyAsync(() -> level.getChunkSource().getChunkFuture(c.x, c.z, ChunkStatus.STRUCTURE_STARTS, true), Util.backgroundExecutor()).thenCompose(f -> f);
+            this.at = at; this.round = round;
+            CLAIMED.add(around = new Taken(at.getX(), at.getZ(), round));
+            starts = new Starts(level, new BoundingBox(at), round);
         }
 
         /** Whether every one of them has answered. */
-        boolean done() {
-            boolean all = true;
-            for (int i = 0; i < asked.size(); i++) {
-                if (!asked.get(i).isDone()) all = false;
-                else if (asked.get(i).isCompletedExceptionally() || !asked.get(i).join().isSuccess()) { asked.set(i, ask(places.get(i))); all = false; }
-            }
-            return all;
-        }
+        boolean done() { return starts.done(); }
 
         /** False if one of them stands there already. */
         boolean free() {
-            for (var one : asked) for (StructureStart start : one.join().orElseThrow(IllegalStateException::new).getAllStarts().values()) {
-                if (!start.isValid() || !ours(level, start.getStructure())) continue;
-                BoundingBox b = start.getBoundingBox();
+            for (BoundingBox b : starts.boxes())
                 if (Math.hypot(at.getX() - Mth.clamp(at.getX(), b.minX(), b.maxX()), at.getZ() - Mth.clamp(at.getZ(), b.minZ(), b.maxZ())) < round + 8) return false;
-            }
             return true;
         }
 
@@ -227,13 +173,8 @@ public final class BuildGround {
             if (let) return;
             let = true;
             CLAIMED.remove(around);
-            for (ChunkPos c : places) level.getChunkSource().removeRegionTicket(CLAIM, c, LEVEL, c);
+            starts.let();
         }
-    }
-
-    private static boolean ours(ServerLevel level, Structure structure) {
-        for (Holder<StructureSet> set : only(level)) if (set.value().structures().stream().anyMatch(e -> e.structure().value() == structure)) return true;
-        return false;
     }
 
     /**
@@ -245,7 +186,7 @@ public final class BuildGround {
         int x = chunk.getPos().getMinBlockX(), z = chunk.getPos().getMinBlockZ(), ground = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + 8, z + 8);
         if (chunk.getAllReferences().values().stream().allMatch(l -> l.isEmpty())) return true;
         BoundingBox here = new BoundingBox(x, ground - 8, z, x + 15, level.getMaxBuildHeight(), z + 15);
-        for (StructureStart start : level.structureManager().startsForStructure(chunk.getPos(), s -> !great || ours(level, s)))
+        for (StructureStart start : level.structureManager().startsForStructure(chunk.getPos(), s -> !great || Starts.ours(level, s)))
             if (start.isValid()) for (StructurePiece piece : start.getPieces()) if (piece.getBoundingBox().intersects(here)) return false;
         return true;
     }
