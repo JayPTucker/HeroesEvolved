@@ -713,6 +713,7 @@ public final class LastCut {
             CameraShakePayload.sendAround(level, at, 120, .38F + .1F * i, 12);
         }
         if (a == EndGeometry.IMPLODES) {
+            // All of it turns round.
             level.playSound(null, core.x, core.y, core.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 6, 1.4F);
             level.playSound(null, core.x, core.y, core.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 5, .3F);
             CameraShakePayload.sendAround(level, core, 120, .3F, EndGeometry.HOLE_OPEN - EndGeometry.IMPLODES);
