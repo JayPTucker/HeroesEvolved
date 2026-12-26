@@ -44,7 +44,7 @@ public final class RebornAdmin {
             "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
             "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf",
             "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over",
-            "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left"};
+            "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
@@ -80,7 +80,8 @@ public final class RebornAdmin {
         String holds = Smoke.holds(server);
         if (Reborn.at(server, Beat.DONE)) return "Chapter Two: " + (holds == null ? "it hasn't begun" : holds) + ".";
         return "Where it came down: " + CrashSite.describe(server) + "." + (Reborn.at(server, Beat.FALL) ? " The Endborn there: " + Listeners.describe(server) + "." : "")
-                + (Reborn.from(server, Beat.FALL) ? " Claire: " + ClaireBack.describe(server) + "." : "") + (Reunion.playing() ? " She is at his door." : "") + (Supper.playing() ? " They are at Guynorman's table." : "") + (Hammering.shut(server) ? " Guynorman: " + Hammering.describe(server) + "." : "");
+                + (Reborn.from(server, Beat.FALL) ? " Claire: " + ClaireBack.describe(server) + "." : "") + (Reunion.playing() ? " She is at his door." : "") + (Supper.playing() ? " They are at Guynorman's table." : "") + (Hammering.shut(server) ? " Guynorman: " + Hammering.describe(server) + "." : "")
+                + (NightCall.describe().isEmpty() ? "" : " In the street: " + NightCall.describe() + ".");
     }
     /** Who has it, and isn't here. */
     private static String away(MinecraftServer server, net.minecraft.resources.ResourceLocation power) {
@@ -147,6 +148,7 @@ public final class RebornAdmin {
             case 26 -> Supper.skip(server);
             case 27 -> Hammering.skip(server);
             case 28 -> Underneath.skip(server);
+            case 29 -> NightCall.skip(server);
             case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
             default -> {
                 d.off = !d.off;
@@ -172,6 +174,7 @@ public final class RebornAdmin {
         Listeners.stop();
         Reunion.stop();
         Supper.stop();
+        NightCall.stop();
         ClaireBack.stop();
         Hammering.stop(server, beat);
         Underneath.stop(server, beat);
@@ -233,7 +236,7 @@ public final class RebornAdmin {
                             MinecraftServer server = c.getSource().getServer();
                             return reply(c.getSource(), !can(server) ? status(server) : !Beat.byId(id).id().equals(id) ? "No beat called " + id + "." : to(server, Beat.byId(id)));
                         })));
-        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below"};
+        String[] words = {"next", "back", "restart", null, null, "whoisaway", "switch", "table", "stop", null, "girders", "barn", "night", "call", "tracker", null, "anyone", "ship", "coldroom", null, "hall", "door", null, "lamp", "crash", "bell", "supper", "quiet", "below", "night"};
         for (int i = 0; i < words.length; i++) {
             int variant = i;
             if (words[i] != null) row.then(Commands.literal(words[i]).executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, ROW, variant))));

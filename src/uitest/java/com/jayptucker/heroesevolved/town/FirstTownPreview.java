@@ -772,7 +772,7 @@ public final class FirstTownPreview {
     private static void mainStreet() {
         landed();
         time(18_000);
-        step(p -> { p.setGameMode(GameType.SPECTATOR); ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(40, 0, 0); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y + 30, at.z, 0, 0)); return true; });
+        step(p -> { p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().options.hideGui = true; ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(40, 0, 0); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y + 30, at.z, 0, 0)); return true; });
         SCRIPT.add(200);
         step(p -> {
             MainStreet s = MainStreet.of(p.serverLevel());
@@ -782,16 +782,29 @@ public final class FirstTownPreview {
             s.doors(p.serverLevel()).forEach(d -> PreviewQuiet.report("STREET door " + d.is() + " down " + d.down() + " right " + d.right() + " room " + d.room() + " up " + (d.at().getY() - s.view.high(d.down())) + " " + d.at()));
             return true;
         });
-        shot("n-street-0", 60, w -> MainStreet.of(w).view.at(0, 0, 2.6), w -> MainStreet.of(w).view.at(60, 0, 3));
-        shot("n-street-1", 30, w -> MainStreet.of(w).view.at(40, 0, 2.6), w -> MainStreet.of(w).view.at(100, 0, 3));
-        shot("n-street-2", 60, w -> MainStreet.of(w).view.at(40, 0, 60), w -> MainStreet.of(w).view.at(41, 0, 0));
-        time(6_000);
-        shot("n-street-3", 60, w -> MainStreet.of(w).view.at(40, 0, 60), w -> MainStreet.of(w).view.at(41, 0, 0));
-        for (int i = 0; i < 24; i++) {
-            int n = i;
-            Function<ServerLevel, MainStreet.Door> door = w -> { var all = MainStreet.of(w).doors(w); return all.get(Math.min(n, all.size() - 1)); };
-            shot("n-street-door-" + (char) ('a' + i), 14, w -> door.apply(w).sill().add(door.apply(w).way().scale(8)).add(0, 3, 0), w -> door.apply(w).sill().add(0, 2.2, 0));
-        }
+        // The lens the street is seen through at the start and at the end: how far back it can stand, and how high.
+        time(21_000);
+        SCRIPT.add(300);
+        fov(30);
+        double[][] lenses = {{2, 0, 3}, {-6, 0, 3}, {-10, 0, 3}, {-10, 1.5, 3}, {-10, -1.5, 3}, {-10, 0, 6}, {-16, 0, 3.5}};
+        for (int i = 0; i < lenses.length; i++) { double[] l = lenses[i]; shot("n-street-lens-" + i, 30, w -> MainStreet.of(w).view.at(l[0], l[1], l[2]), w -> MainStreet.of(w).view.at(70, 0, 3)); }
+        shot("n-street-lens-back", 30, w -> MainStreet.of(w).view.at(70, 0, 3), w -> MainStreet.of(w).view.at(-10, 0, 3));
+        fov(60);
+        // The first house he knocks at, from in there; Peter's door, and the way from there across to that house.
+        Function<ServerLevel, MainStreet.Door> house = w -> MainStreet.of(w).doors(w).stream().filter(d -> d.is().endsWith("walkup_tan")).findFirst().orElse(MainStreet.of(w).doors(w).getFirst()),
+                shop = w -> MainStreet.of(w).doors(w).stream().filter(d -> d.is().endsWith("general_store")).findFirst().orElseThrow();
+        for (int i = 1; i <= 5; i++) { double in = i; shot("n-street-in-" + i, 14, w -> house.apply(w).sill().add(house.apply(w).way().scale(-in)).add(0, 1.7, 0), w -> house.apply(w).sill().add(0, 1.4, 0)); }
+        shot("n-street-in-back", 14, w -> house.apply(w).sill().add(house.apply(w).way().scale(-1.2)).add(0, 1.7, 0), w -> house.apply(w).sill().add(house.apply(w).way().scale(-6)).add(0, 1.2, 0));
+        shot("n-street-front", 14, w -> house.apply(w).sill().add(house.apply(w).way().scale(9)).add(0, 1, 0), w -> house.apply(w).sill().add(0, 3, 0));
+        shot("n-street-side", 14, w -> house.apply(w).sill().add(house.apply(w).way().scale(1.6)).add(MainStreet.of(w).view.way().scale(-3)).add(0, 1.7, 0), w -> house.apply(w).sill().add(0, 1.6, 0));
+        shot("n-street-other-side", 14, w -> house.apply(w).sill().add(house.apply(w).way().scale(1.6)).add(MainStreet.of(w).view.way().scale(3)).add(0, 1.7, 0), w -> house.apply(w).sill().add(0, 1.6, 0));
+        shot("n-street-peter", 14, w -> shop.apply(w).sill().add(shop.apply(w).way().scale(5)).add(0, 1.6, 0), w -> shop.apply(w).sill().add(0, 1.5, 0));
+        shot("n-street-across", 14, w -> shop.apply(w).sill().add(shop.apply(w).way().scale(1.5)).add(0, 2, 0), w -> house.apply(w).sill().add(house.apply(w).way().scale(2.9)).add(0, 2.4, 0));
+        shot("n-street-across-out", 14, w -> shop.apply(w).sill().add(shop.apply(w).way().scale(-1.5)).add(0, 1.8, 0), w -> house.apply(w).sill().add(house.apply(w).way().scale(2.9)).add(0, 2.4, 0));
+        shot("n-street-bell", 14, w -> Vec3.atCenterOf(MainStreet.of(w).bell(w)).add(MainStreet.of(w).view.side().scale(9)).add(MainStreet.of(w).view.way().scale(6)).add(0, 3, 0), w -> Vec3.atCenterOf(MainStreet.of(w).bell(w)));
+        shot("n-street-bell-back", 14, w -> Vec3.atCenterOf(MainStreet.of(w).bell(w)).add(MainStreet.of(w).view.side().scale(-6)).add(MainStreet.of(w).view.way().scale(-3)).add(0, 3, 0), w -> Vec3.atCenterOf(MainStreet.of(w).bell(w)));
+        step(p -> { PreviewQuiet.report("STREET bell " + MainStreet.of(p.serverLevel()).bell(p.serverLevel()) + " down " + MainStreet.of(p.serverLevel()).view.down(Vec3.atCenterOf(MainStreet.of(p.serverLevel()).bell(p.serverLevel())))
+                + " people " + com.jayptucker.heroesevolved.village.Villages.members(p.serverLevel(), MainStreet.of(p.serverLevel()).bell(p.serverLevel())).stream().map(v -> v.getVillagerData().getProfession() + (v.isSleeping() ? " asleep" : "") + " " + v.blockPosition()).toList()); return true; });
     }
     /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
     private static void supper() {
@@ -1816,6 +1829,7 @@ public final class FirstTownPreview {
 
     private static void step(java.util.function.Predicate<ServerPlayer> what) { SCRIPT.add((Step) (mc, p) -> what.test(p)); }
     private static void time(int at) { step(p -> { p.getServer().overworld().setDayTime(at); return true; }); SCRIPT.add(10); }
+    private static void fov(int high) { step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(high)); return true; }); }
     private static void wall(int variant) { step(p -> { PreviewQuiet.report("FIRST_TOWN " + FirstTownAdmin.start(p.getServer(), p, variant)); return true; }); }
     private static void shot(String name, int wait, Function<ServerLevel, Vec3> from, Function<ServerLevel, Vec3> to) {
         SCRIPT.add((Step) (mc, p) -> {

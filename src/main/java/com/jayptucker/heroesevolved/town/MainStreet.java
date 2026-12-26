@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +31,9 @@ public final class MainStreet {
         public Vec3 way() { return Vec3.atLowerCornerOf(out.getNormal()); }
         public String is() { return lot.design() == null ? "" : lot.design().id(); }
     }
+
+    /** All of the building {@code door} lets into, from its floor to over its roof. */
+    public static BoundingBox box(TownPlan plan, Door door) { return Kept.box(plan, door.lot); }
 
     /** How far into its lot a building's front may stand. */
     private static final int DEEP = 9;

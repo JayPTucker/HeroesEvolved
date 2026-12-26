@@ -53,6 +53,10 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     @Nullable GuyFight fight;
     /** What a screen remembers of him from one frame to the next (entity/client/GuyRenderer). */
     public @Nullable Object seen;
+    /** What he does in a film, where there is no fight to ask: {@code age} ticks into {@code act} as it was designed, {@code walked} blocks on (client/reborn/NightFilm). */
+    public record Played(GuyAct act, double age, double walked, double pace) {}
+    /** Set on the one a film has for itself, which is nowhere but on that screen; null for any other. */
+    public @Nullable Played played;
     private int acts;
     private List<GuyThing> things = List.of();
     /** How far he has walked, and how much of a walk it is, this tick and the last. */
@@ -103,9 +107,9 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     /** Time stood still where he is: what he does waits with him. */
     void waits() { entityData.set(SINCE, entityData.get(SINCE) + 1); }
 
-    public GuyAct act() { return GuyAct.values()[entityData.get(ACT) & 63]; }
+    public GuyAct act() { return played != null ? played.act : GuyAct.values()[entityData.get(ACT) & 63]; }
     /** How many times he has begun something: another number is another blow. */
-    public int count() { return entityData.get(ACT) >> 6 & 1023; }
+    public int count() { return played != null ? played.act.ordinal() : entityData.get(ACT) >> 6 & 1023; }
     public int windup() { return entityData.get(ACT) >> 16; }
     public int part() { return entityData.get(PART); }
     public int gone() { return entityData.get(GONE); }
@@ -121,7 +125,7 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     /** Ticks since he began it. */
     public double age(float partial) { return Math.max(0, level().getGameTime() - entityData.get(SINCE) + (double) partial); }
     /** The same as it was designed, whatever pace this fight has. */
-    public double drawn(float partial) { return act().drawn(age(partial), windup()); }
+    public double drawn(float partial) { return played != null ? played.age : act().drawn(age(partial), windup()); }
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
@@ -134,10 +138,10 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     public GuyPose pose(float partial, Vec3 at) {
         Vec3 aim = aim();
         return GuyMotion.pose(new GuyMotion.Show(act(), drawn(partial), size(), was(), part(), gone(), broke(), aim == null ? null : GuyRig.own(at, facing(partial), aim),
-                walkedBefore + (walked - walkedBefore) * partial, pace(partial), tickCount + (double) partial));
+                played != null ? played.walked : walkedBefore + (walked - walkedBefore) * partial, pace(partial), tickCount + (double) partial));
     }
     /** How much of a walk he is in, 0 to 1. */
-    public double pace(float partial) { return paceBefore + (pace - paceBefore) * partial; }
+    public double pace(float partial) { return played != null ? played.pace : paceBefore + (pace - paceBefore) * partial; }
     public float facing(float partial) { return net.minecraft.util.Mth.rotLerp(partial, yBodyRotO, yBodyRot); }
     /** The middle of {@code blade} in the world, on the server. */
     public Vec3 blade(GuyBlade blade) {
