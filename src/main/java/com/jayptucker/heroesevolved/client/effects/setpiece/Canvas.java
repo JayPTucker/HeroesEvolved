@@ -2,6 +2,11 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
@@ -100,6 +105,18 @@ public final class Canvas {
         // Straight in: m is always the identity, and addVertex(Matrix4f, ...) allocates a Vector3f per vertex to multiply by it.
         out.addVertex((float) (x - cx), (float) (y - cy), (float) (z - cz)).setColor(r, g, b, Math.min(1, Math.max(0, a)));
     }
+
+    /**
+     * Draws what this pass has so far, so that something with a texture of its own ({@link ShadeFilm}) lands on top of it and
+     * under whatever comes after. {@link #begin} must follow before anything else is drawn here.
+     */
+    void settle() {
+        MeshData mesh = out.build();
+        if (mesh == null) return;
+        if (pass != Pass.SOLID) com.jayptucker.heroesevolved.client.effects.EffectDepth.keep(mesh);
+        BufferUploader.drawWithShader(mesh);
+    }
+    void begin() { out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR); }
 
     /**
      * Vertices kept to draw again unchanged: world positions, colours and alphas exactly as {@link #v} received them, so

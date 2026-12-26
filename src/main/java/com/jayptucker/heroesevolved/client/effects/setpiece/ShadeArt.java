@@ -30,6 +30,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Supplier;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.UP;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
@@ -91,11 +92,10 @@ final class ShadeArt {
     private static void hole(Canvas c, Vec3 at, double r, int seed) { if (r > .03) lay(c, LOW, at, () -> ShadeBody.pool(c, at, r, seed, 1)); }
     private static void arm(Canvas c, Vec3 from, Vec3 to, double k, double size, double bow, double open, double a) { if (k > .01 && a > .01) lay(c, LOW, to, () -> reach(c, from, to, k, size, .34, bow, open, a)); }
     /**
-     * One of the shapes hands make. It is as thin as paper and runs the way its maker looks, so from behind their own eyes it
-     * would be a line: for them it is turned three quarters, about the spot it does its work on ({@code pivot} along it), with
-     * its body to the left of the view.
+     * One of the shapes hands make. It runs the way its maker looks, so from behind their own eyes all of it would be its back:
+     * for them it is turned a little, about the spot it does its work on ({@code pivot} along it), with its body to the left of the view.
      */
-    private static void creature(Canvas c, Active a, Beast s, Vec3 at, Vec3 dir, double size, double k, double pivot, double most) {
+    private static void creature(Canvas c, Active a, Supplier<ShadeFlesh.Bones> s, Vec3 at, Vec3 dir, double size, double k, double pivot, double most) {
         if (k <= .01) return;
         LocalPlayer self = Minecraft.getInstance().player;
         double turn = 0;
@@ -104,7 +104,7 @@ final class ShadeArt {
             if (look.lengthSqr() > .01) turn = most * smooth(.7, .93, look.normalize().dot(dir));
         }
         Vec3 d = turn < .01 ? dir : dir.scale(Math.cos(turn)).add(side(dir).scale(Math.sin(turn))), from = turn < .01 ? at : at.add(dir.subtract(d).scale(pivot * size));
-        lay(c, HIGH, from, () -> beast(c, s, from, d, size, k, 1));
+        lay(c, HIGH, from, () -> ShadeFlesh.beast(c, s.get(), from, d, size, k, 1));
     }
 
     /** Something dark over everything the camera sees. */
@@ -287,7 +287,9 @@ final class ShadeArt {
             lay(c, HIGH, at.add(d.scale(r * .6)), () -> {
                 double l = length * mixN(.5, 1, open);
                 Lay m = sheet(foot, d, v -> (.55 + .95 * smooth(0, l * .5, v) - .45 * smooth(l * .68, l, v)) * open, l, 18);
-                ink(c, rows(List.of(finger(0, 0, 0, l - r * .05, .115 * r, .05 * r)), .08), m, new Ink().rim(1).a(smooth(0, .25, open)).deep((u, v) -> .8 * (1 - smooth(0, l * .6, v))));
+                ShadeFlesh.Bones b = ShadeFlesh.digit(l, .11 * r, .03 * r).over(m);
+                ShadeFlesh.seated(c, b, foot, .17 * r * open, open, 1);
+                ShadeFlesh.dark(c, b, new ShadeFlesh.Look().a(smooth(0, .25, open)).ground(foot.y).melt(.15 * r));
             });
         }
         for (int i = 0; i < 4; i++) mark(c, at.add(0, .06, 0), UP, r * (.4 + .75 * easeOut(t / 12)), i * TAU / 4 + .4, 1.2, .3, bump(t, 0, 2, 5, 15));
@@ -330,7 +332,7 @@ final class ShadeArt {
                 if (Double.isNaN(g)) g = Shadows.ground(c.level, px, y, pz, 12, 16);
                 o[0] = px; o[1] = (Double.isNaN(g) ? y : g) + .03 + .002 * Math.hypot(px - c.cx, pz - c.cz); o[2] = pz;
             };
-            ink(c, rows(person(.12, .12, .05, .05), .014, 150), on, new Ink().a(gone * smooth(0, 4, t)).rim(.8).w(.06).light(1, 0).deep((u, v) -> .25 + .75 * Math.max(0, 1 - Math.abs(v / 1.95 - k) * 8)));
+            ink(c, rows(person(.12, .12, .05, .05), .014, 150), on, new Ink().a(gone * smooth(0, 4, t)).rim(.4).w(.05).light(1, 0).soft(v -> .02 + .07 * v).most(340).deep((u, v) -> .08 + .9 * Math.max(0, 1 - Math.abs(v / 1.95 - k) * 7) + .1 * v));
         });
         for (int i = 0; i < 3; i++) {
             double x = Math.clamp(k - (road ? .02 : .09) * i, 0, 1);
@@ -381,14 +383,15 @@ final class ShadeArt {
             Vec3 o = foot.add(turn(th).scale(.55)), to = q.add(turn(th).scale(e.getBbWidth() * .5)).subtract(o);
             double hd = Math.hypot(to.x, to.z), inc = Math.atan2(Math.max(.3, to.y), hd), tall = Math.max(1.5, Math.hypot(hd, to.y) + .35) * k, arm = Math.max(.1, tall - 1.15), sway = .22 * Math.sin(t * .13 + i * 2) * k;
             Vec3 d = hd < .1 ? turn(th + 2) : new Vec3(to.x / hd, 0, to.z / hd), s = side(d);
-            double[] edge = new double[36];
-            for (int j = 0; j < 9; j++) { double v = arm * j / 8, w = .3 - .12 * smooth(0, tall * .5, v); edge[j * 2] = -w; edge[j * 2 + 1] = v; edge[34 - j * 2] = w; edge[35 - j * 2] = v; }
-            List<double[]> polys = new ArrayList<>(move(ShadeShapes.hand(.9 - .6 * held, 1.1, 1), 0, arm - .03, 1.25, 0));
-            polys.add(edge);
-            lay(c, HIGH, o, () -> ink(c, rows(polys, .1), (u, v, out) -> {
-                double x = v / tall, over = held * 1.3 * smooth(arm + .4, arm + 1.3, v), hz = v * Math.cos(inc) * smooth(0, 1, x) + .35 * over, w = u + sway * Math.sin(Math.PI * Math.clamp(x, 0, 1));
+            Lay m = (u, v0, out) -> {
+                double v = v0 + arm, x = v / tall, over = held * 1.3 * smooth(arm + .4, arm + 1.3, v), hz = v * Math.cos(inc) * smooth(0, 1, x) + .35 * over, w = u + sway * Math.sin(Math.PI * Math.clamp(x, 0, 1));
                 out[0] = o.x + d.x * hz + s.x * w; out[1] = o.y + Math.max(.03, v * Math.sin(inc) - .25 * over); out[2] = o.z + d.z * hz + s.z * w;
-            }, new Ink().rim(1).deep((u, v) -> .85 * (1 - smooth(0, 2.4, v)))));
+            };
+            lay(c, HIGH, o, () -> {
+                ShadeFlesh.Bones b = ShadeFlesh.hand(.9 - .6 * held, 1.1, 1, arm, 1.25, .3 + 1.3 * held, .13, .3, .8).over(m);
+                ShadeFlesh.seated(c, b, o, .4 * k, k, 1);
+                ShadeFlesh.dark(c, b, new ShadeFlesh.Look().a(smooth(0, .2, k)).ground(o.y).melt(.5).most(340));
+            });
         }
         hole(c, foot, .9 * smooth(0, 5, t) * on, a.entity());
     }
@@ -401,7 +404,12 @@ final class ShadeArt {
         for (int i = -1; i <= 1; i += 2) {
             int n = i;
             Vec3 at = eye.add(s.scale(i * size * mixN(1.5, .62, k))).add(0, -size * .16, 0).add(d.scale(i * .012));
-            if (k > .01) lay(c, HIGH, at, () -> ink(c, handRows(.12, 1, n, .5), plane(at, UP.scale(-n * size), s.scale(-n).add(d.scale(-.12)).scale(size)), new Ink().a(smooth(0, .3, k)).rim(1).w(.05).light(-n * .7, .4).deep((u, v) -> .6 * smooth(.3, -.5, v))));
+            if (k > .01) lay(c, HIGH, at, () -> {
+                // Come from behind, out of nothing: past the wrist it thins out to none.
+                Vec3 way = s.scale(-n).add(d.scale(-.12)).normalize();
+                ShadeFlesh.Bones b = ShadeFlesh.hand(.12, 1, 1, .5, 1, .35, .1, .03, 1.1).over((u, v, o) -> { o[0] = at.x + way.x * v * size; o[1] = at.y - u * size; o[2] = at.z + way.z * v * size; }).thick(size);
+                ShadeFlesh.dark(c, b, new ShadeFlesh.Look().a(smooth(0, .3, k)).fine(.004));
+            });
         }
     }
     private static void spat(Canvas c, Active a, float t) {
@@ -419,7 +427,7 @@ final class ShadeArt {
         boolean mine = self.getId() == a.seed() || c.level.getEntity(a.seed()) instanceof Player o && Allies.allied(self, o);
         double k = bump(t, 4, 12, ShadeGeometry.SNARE, ShadeGeometry.SNARE + 10), th = hash(a.seed(), (int) (a.start() % 51)) * TAU, twitch = .06 * Math.max(0, Math.sin(t * .11)) * Math.sin(t * .9);
         Vec3 at = a.origin(), d = turn(th + twitch);
-        lay(c, LOW, at, () -> { Lay on = laid(c, at, d, 1.3, .45); ink(c, handRows(.85 + .15 * Math.sin(t * .05), 1.15, 1, .3), on, new Ink().a(k * (mine ? .95 : .6)).rim(mine ? .95 : .3).light(.7, .6).deep(.35)); });
+        lay(c, LOW, at, () -> { Lay on = laid(c, at, d, 1.3, .45); ink(c, handRows(.85 + .15 * Math.sin(t * .05), 1.15, 1, .3), on, new Ink().kept(3).a(k * (mine ? 1 : .6)).rim(mine ? .7 : .15).w(.03).light(.7, .6).soft(v -> .025 + .12 * (1 - smooth(-.3, .2, v))).fine(.01).deep((u, v) -> .3 - .3 * Math.hypot(u, v - .3))); });
     }
     /** A great hand under whoever is falling: it takes the weight, and lets them down. */
     private static void palm(Canvas c, Active a, float t) {
@@ -431,10 +439,10 @@ final class ShadeArt {
         double length = h + 3.4, w = .32;
         lay(c, HIGH, at, () -> {
             Lay m = sheet(from, d, s -> 1.5 * (1 - smooth(h - .5, h + .5, s)) * (h > .3 ? 1 : h / .3) + .85 * smooth(h + 2.1, h + 3.2, s), length, 48);
-            List<double[]> polys = new ArrayList<>(move(ShadeShapes.hand(.9, 1.1, 1), 0, h + .15, 2.5, 0));
-            polys.add(new double[]{-w * 1.4, 0, w * 1.4, 0, w, h + .3, -w, h + .3});
             // Cupped: its edges stand higher than its middle.
-            ink(c, rows(polys, .1, 150), (u, v, o) -> { m.at(u, v, o); o[1] += .32 * u * u * smooth(h, h + .8, v); }, new Ink().a(on).rim(1).w(.05).light(0, -.9).wide(.2).deep((u, v) -> .7 * (1 - smooth(h, h + 2, v))));
+            ShadeFlesh.Bones b = ShadeFlesh.hand(.9, 1.1, 1, h + .15, 2.5, .3, .11, w * 1.4, .8).over((u, v, o) -> { m.at(u, v + h + .15, o); o[1] += .32 * u * u * smooth(0, .8, v + .15); });
+            ShadeFlesh.seated(c, b, from, .5, on, 1);
+            ShadeFlesh.dark(c, b, new ShadeFlesh.Look().a(on).ground(from.y).melt(.45).most(380));
         });
         hole(c, from, .9 * on, 4);
         if (t < 14) for (int i = 0; i < 2; i++) mark(c, HIGH, at.add(0, -.05, 0), new Vec3(0, 1, .001), .9 + .1 * t, i * Math.PI + .5, 2.6, .2, bump(t, 3, 5, 7, 14));
@@ -515,13 +523,13 @@ final class ShadeArt {
         double k = smooth(0, ShadeGeometry.CROC_UP - 1, t) * (t < 6 || by == null ? 1 : smooth(0, 1, by.eased(ShadeService.JAWS, c.partial)));
         double size = a.scale() * HandShadows.grown(t), open = smooth(1, 12, t) * (1 + .04 * Math.sin(t * .7));
         Vec3 d = a.facing(), at = under(c, a, t).subtract(d.scale(1.45 * size));
-        creature(c, a, ShadeShapes.crocodile(open), at, d, size, k, 1.45, .62);
+        creature(c, a, () -> ShadeFlesh.crocodile(open), at, d, size, k, 1.45, .4);
     }
     private static void bite(Canvas c, Active a, float t) {
         int in = ShadeGeometry.CROC_BITE - ShadeGeometry.CROC_UP;
         double size = a.scale(), open = (1 - smooth(in - 1.5, in + .5, t)) * mixN(1, 1.12, smooth(0, in - 2, t)) + .07 * bump(t, in + 1, in + 3, in + 4, in + 7), k = 1 - smooth(in + 7, a.piece().ticks, t);
         Vec3 d = a.facing(), at = a.origin().subtract(d.scale(1.45 * size));
-        creature(c, a, ShadeShapes.crocodile(open), at, d, size, k, 1.45, .62);
+        creature(c, a, () -> ShadeFlesh.crocodile(open), at, d, size, k, 1.45, .4);
         if (a.seed() == 0) struck(c, a.origin().add(0, .5 * size, 0), side(d).add(0, .8, 0), (t - in) * 1.4, 1.1 + .4 * size, 3);
     }
     private static void stag(Canvas c, Active a, float t) {
@@ -531,8 +539,18 @@ final class ShadeArt {
         double toss = -.5 * smooth(2, 7, t) * (1 - smooth(end, end + 4, t));
         // Up goes its head whenever there is somebody on it.
         if (c.soft()) for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at.add(d.scale(1.6 * a.scale())), 3 * a.scale(), 6, 3 * a.scale()), e -> e.getId() != a.entity() && e.hurtTime > 0)) { double q = e.hurtTime / 10.0; toss += 1.4 * Math.sin(Math.PI * Math.clamp(q, 0, 1)); break; }
-        creature(c, a, ShadeShapes.stag(-t * .85, Math.clamp(toss, -.6, .7)), at.subtract(d.scale(.8 * a.scale())), d, a.scale(), k, .8, .6);
+        double tossed = Math.clamp(toss, -.6, .7);
+        creature(c, a, () -> ShadeFlesh.stag(-t * .85, tossed), at.subtract(d.scale(.8 * a.scale())), d, a.scale(), k, .8, .35);
         for (int i = 0; i < 2; i++) mark(c, at.subtract(d.scale(.8 + .8 * i)).add(0, .05, 0), UP, .7 + .2 * i, ShadeBody.facing(d), 1.8, .16, .7 * k * (1 - .4 * i));
+    }
+    /** Each plate of the Tortoise is a little domed, so the sun is on one side of every one. */
+    private static Field hide(double R, double th, Vec3 sun) {
+        double q = R / 1.75, x = Math.cos(th), z = Math.sin(th);
+        return (u, v) -> {
+            boolean low = v < 1.25 * q;
+            double e = v / R, a = .7 * u / ((low ? .55 : .36) * q), b = .7 * (v / q - (low ? .66 : 1.75)) / .55, out = Math.cos(e) - b * Math.sin(e), nx = x * out - z * a, ny = Math.sin(e) + b * Math.cos(e), nz = z * out + x * a, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+            return (.06 + .94 * Math.pow(Math.max(0, (nx * sun.x + ny * sun.y + nz * sun.z) / l), 1.8) + .25 * Math.pow(Math.max(0, ny / l), 2)) * (.8 + .2 * Math.sin(9 * Math.max(Math.abs(a), Math.abs(b)) / .7));
+        };
     }
     private static void shell(Canvas c, Active a, float t) {
         if (!c.soft()) return;
@@ -544,25 +562,32 @@ final class ShadeArt {
             p.add(round(0, 0, 1.78 * g, 34)); p.add(limb(new double[]{1.5 * g, 0, 2.35 * g, .03}, .3 * g, .22 * g)); p.add(round(2.5 * g, .03, .34 * g, 16));
             for (int i = 0; i < 4; i++) { double x = i < 2 ? 1.25 : -1.25, y = i % 2 == 0 ? 1.25 : -1.25; p.add(round(x * g, y * g, .42 * g, 14)); p.add(round(x * 1.3 * g, y * 1.26 * g, .33 * g, 14)); }
             p.add(new double[]{-1.6 * g, .2 * g, -2.3 * g, 0, -1.6 * g, -.2 * g});
-            ink(c, rows(p, .07), ShadeShapes.ground(c, at), new Ink().a(Math.min(1, g)).rim(.9).deep((u, v) -> .55 * smooth(1.4, 2.6, Math.hypot(u, v) / Math.max(.1, g))));
+            ink(c, rows(p, .07), ShadeShapes.ground(c, at), new Ink().a(Math.min(1, g)).rim(.35).soft(.1).deep(.15).fine(.018).most(280));
         });
         if (k <= .01) return;
         int n = 8;
         double arc = Math.PI * R / 2, q = R / 1.75;
         boolean inside = c.camera().distanceToSqr(at) < R * R * 1.05;
+        Vec3 sun = ShadeFlesh.toLight(c, at);
         for (int i = 0; i < n; i++) {
             double th = i * TAU / n + .2, kk = smooth(0, 1, Math.clamp(k * 1.5 - .06 * i, 0, 1));
             Vec3 out = turn(th), foot = at.add(out.scale(R));
+            int nth = i;
             if (kk <= .01) continue;
             lay(c, HIGH, at.add(out.scale(R * .8)).add(0, R * .4, 0), () -> {
                 Lay m = sheet(foot, out.scale(-1), s -> (Math.PI / 2 * (1 - s / arc) + .12) * kk, arc, 16);
                 double[] plate = new double[44];
                 for (int j = 0; j <= 10; j++) { double x = j / 10.0, w = Math.PI * R / n * Math.cos(x * Math.PI / 2 * .985) * 1.02; plate[j * 2] = -w; plate[j * 2 + 1] = x * arc; plate[42 - j * 2] = w; plate[43 - j * 2] = x * arc; }
                 double al = smooth(0, .2, kk) * (inside ? .5 : 1);
-                ink(c, rows(List.of(plate), .14 * q), m, new Ink().rim(0).a(al * .97).wide(.6).deep(inside ? .5 : .05));
+                // Eight of each, and what lies on them changes no faster than the sun, so they are painted once.
+                Rows whole = rows(List.of(plate), .14 * q);
+                whole.key = List.of("plate", R);
+                ink(c, whole, m, new Ink().kept(inside ? 2 : 1).rim(0).a(al).wide(.6).deep(inside ? .5 : .05));
                 Lay up = (u, v, o) -> { m.at(u, v, o); o[0] += .014 * out.x; o[1] += .014; o[2] += .014 * out.z; };
-                List<double[]> scutes = move(List.of(new double[]{-.3, .16, .3, .16, .54, .62, .42, 1.18, -.42, 1.18, -.54, .62}, new double[]{-.36, 1.32, .36, 1.32, .27, 1.95, 0, 2.3, -.27, 1.95}), 0, 0, q, 0);
-                ink(c, rows(scutes, .1 * q), up, new Ink().rim(.95 * smooth(.5, 1, kk)).w(.045).light(.3, .8).a(al).wide(.6).deep(inside ? 1 : .62));
+                List<double[]> scutes = move(List.of(new double[]{-.36, .1, .36, .1, .58, .62, .45, 1.22, -.45, 1.22, -.58, .62}, new double[]{-.4, 1.28, .4, 1.28, .29, 1.95, 0, 2.4, -.29, 1.95}), 0, 0, q, 0);
+                Rows marks = rows(scutes, .1 * q);
+                marks.key = List.of("scutes", R, nth, Math.round(sun.x * 6), Math.round(sun.y * 6), Math.round(sun.z * 6));
+                ink(c, marks, up, new Ink().kept(inside ? 2 : 1).lit(hide(R, th, sun)).rim(.55 * smooth(.5, 1, kk)).w(.03).light(.3, .8).soft(.02).halo(.05).a(al).wide(.6).deep(inside ? .6 : .1));
             });
         }
     }
@@ -572,7 +597,7 @@ final class ShadeArt {
         int in = ShadeGeometry.HERON_IN;
         double jab = -.25 * bump(t, 1, ShadeGeometry.HERON_BACK - 1, in - 2, in - 1) + bump(t, in - 1.6, in, in + 4, in + 9), k = bump(t, 0, 4, in + 6, in + 12), s = a.scale();
         Vec3 d = a.facing(), at = a.origin().add(d.scale(.9 + .3 * jab)).add(side(d).scale(a.seed() == 0 ? -.55 : .8)), tip = a.origin().add(d.scale(ShadeGeometry.HERON_LONG * s)).add(0, 1.2 * s, 0);
-        creature(c, a, ShadeShapes.heron(jab), at, d, s * 1.05, k, 2.7, .3);
+        creature(c, a, () -> ShadeFlesh.heron(jab), at, d, s * 1.05, k, 2.7, .25);
         Vec3 beak = at.add(d.scale(2.9 * s)).add(0, 1.4 * s, 0);
         for (int i = 0; i < 2; i++) mark(c, HIGH, beak.lerp(tip, .5 * i), d, .25 + .12 * (t - in) * (1 + i), i * 1.3, 4.4, .1, bump(t, in - 1, in, in + 1, in + 7) * (1 - .4 * i));
     }
@@ -659,7 +684,7 @@ final class ShadeArt {
         Beast b = ShadeShapes.stag(1.2, .28 * Math.sin(t * .12));
         lay(c, HIGH, at, () -> {
             Lay on = (u, v, o) -> { double x = u * 1.32 * mixN(.5, 1, k); o[0] = at.x + s.x * x; o[1] = at.y + Math.max(.02, v * 1.32 * k); o[2] = at.z + s.z * x; };
-            ink(c, rows(b.polys(), .045, 100), on, new Ink().a(k).rim(.9).w(.05).light(.2, -.8).deep(.35));
+            ink(c, rows(b.polys(), .045, 100), on, new Ink().a(k).rim(.4).w(.04).light(.2, -.8).soft(.05).fine(.014).most(320).deep(.1));
             fill(c, rows(b.eye(), .02), on, MOON, k);
         });
     }
@@ -687,7 +712,7 @@ final class ShadeArt {
             else c.glow(sky, 20, MOON, (float) (.5 * on));
         }
         double g = bump(t, 0, 10, ShadeGeometry.LOW_SUN_HEAP + 4, ShadeGeometry.LOW_SUN_HEAP + 16), cl = smooth(shut - 2, shut + 1, t);
-        if (g > .01) lay(c, LOW, palm, () -> { Lay on = ShadeShapes.ground(c, palm, s, d); ink(c, handRows(1 - .85 * cl, 1.1, 1, .3), (u, v, o) -> on.at(u * 1.9 * g, (v * 1.9 - .5) * g, o), new Ink().rim(1).w(.045).deep(.9)); });
+        if (g > .01) lay(c, LOW, palm, () -> { Lay on = ShadeShapes.ground(c, palm, s, d); ink(c, handRows(1 - .85 * cl, 1.1, 1, .3), (u, v, o) -> on.at(u * 1.9 * g, (v * 1.9 - .5) * g, o), new Ink().kept(4).rim(.6).w(.03).soft(v -> .025 + .12 * (1 - smooth(-.3, .2, v))).fine(.01).deep((u, v) -> .55 - .5 * Math.hypot(u, v))); });
         if (t > shut) for (int i = 0; i < 3; i++) mark(c, palm.add(d.scale(.7)).add(0, .06, 0), UP, Math.max(.2, 6 - 1.4 * i - .45 * (t - shut)), ShadeBody.facing(d), 2.2, .4, bump(t, shut, shut + 2, shut + 8, shut + 13));
     }
     private static void cut(Canvas c, Active a, float t) {
@@ -743,7 +768,11 @@ final class ShadeArt {
                 double x0 = (R - R * Math.cos(ph)) * q + R * (1 - q) * .5, y0 = R * Math.sin(ph) * q, xx = x0 * cs - y0 * sn, yy = x0 * sn * -1 + y0 * cs, side = -n * (R - xx);
                 o[0] = at.x + x.x * side + z.x * across; o[1] = at.y + Math.max(.03, yy); o[2] = at.z + x.z * side + z.z * across;
             };
-            lay(c, HIGH, at.add(x.scale(-n * R * .7)).add(0, R * .4, 0), () -> ink(c, handRows(.5, 1.15, n, .25), on, new Ink().rim(1).w(.024).wide(.05).light(-n * .5, .8).a(smooth(0, .15, k) * (inside ? .6 : .97)).deep((u, v) -> inside ? 1 : .8 * (1 - smooth(-.2, .55, v)))));
+            lay(c, HIGH, at.add(x.scale(-n * R * .7)).add(0, R * .4, 0), () -> {
+                double big = 5.6 * b;
+                ShadeFlesh.Bones h = ShadeFlesh.hand(.5, 1.15, n, .25 * big, .9 * big, .12, .12, .233 * R, .8).over((u, v, o) -> on.at(u / big, v / big, o));
+                ShadeFlesh.dark(c, h, new ShadeFlesh.Look().a(smooth(0, .15, k) * (inside ? .8 : 1)).ground(at.y).melt(.27 * R).most(400).fine(.01));
+            });
         }
     }
 
