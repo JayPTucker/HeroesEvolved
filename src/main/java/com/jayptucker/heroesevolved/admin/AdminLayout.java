@@ -318,6 +318,7 @@ public final class AdminLayout {
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
             new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
+                    row("fight_guynorman", "guynorman"),
                     just("fight_yard", "The Director, in the story", "In Chapter One he comes out by himself once those the quest needs stand in Noonday's yard. Go to line 9 of the story, then to Noonday. This puts him out of the way, and nobody is given his Glass.", RebornAdmin.ROW, 20),
                     just("fight_run", "The run up the tower", "The last fight of Chapter One, up Noonday's tower to the iron door. Go to it from line 11 of the story; this moves it on once they are there.", RebornAdmin.ROW, 21))),
             new Group("ENDBORN", List.of(just("endborn", "Endborn, one at a time", "One Endborn, set down near the selected player. A gifted one has a power somebody left behind when they fell.", "dungeon", 5, 6, 7))),
@@ -464,7 +465,7 @@ public final class AdminLayout {
             Map.entry("dragon", "Stop it and start the End over"), Map.entry("dragon_moves", "Stop it and start the End over"), Map.entry("inheritance", "Stop it and start the End over"), Map.entry("hole", ""),
             Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"), Map.entry("sylarunbound", "Let him go"),
             Map.entry("newworld", "End every fall"), Map.entry("builds", "Call off what is falling"), Map.entry(FirstTownAdmin.ROW, ""), Map.entry(NightsAdmin.ROW, "Send them all away"), Map.entry("dungeon", "Send everyone out"),
-            Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("flare", ""),
+            Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("guynorman", ""), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
             Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
             Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"), Map.entry("circuits", "Let go of every line"), Map.entry("beats", "Shut every door, forget every beat"),

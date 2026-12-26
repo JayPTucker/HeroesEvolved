@@ -314,6 +314,7 @@ Each boss with its phases and its moves. The same buttons are on the story's lin
 | **Sylar: the duel** | **Start duel** for the selected player. |
 | **The Navigator and the ship; Endborn, one at a time** | The **Dungeons** row above (new world). |
 | **The Director** | The **Turning the flare** row above, from the fight to the push (new world). |
+| **Guynorman, changed** | **Start** puts him in front of the selected player, wherever they stand. His part, his health, which blades he has left and what he is doing; **Next part**; each of his moves; **Break a blade**, **Wedge** the open split, **Dark** (the shield over the mirror grew) and **Stop**. Same as `/heroesevolved guynorman`. |
 | **The run up the tower** | Moves Chapter One's last fight on, once the players are there (new world). |
 | **Boss rematches** | For the selected player: how often they have beaten the Wither, the End, Sylar in his Collection and renegades, and what that does to the next fight (a fifth more health and a tenth harder blows a win, up to five). **Wither +1**, **End +1**, **Sylar +1** and **Renegades +1** count one more win; **Reset to defaults** forgets them all. **Cancel all events** leaves it alone. |
 

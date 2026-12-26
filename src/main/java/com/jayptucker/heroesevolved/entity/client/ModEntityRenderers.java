@@ -61,6 +61,9 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.DIRECTOR.get(), DirectorRenderer::new);
         // Drawn by client/effects/setpiece/NoonArt.
         event.registerEntityRenderer(ModEntities.NOON_MIRROR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.GUYNORMAN.get(), GuyRenderer::new);
+        // Drawn with him, or by client/effects/setpiece/GuyArt.
+        event.registerEntityRenderer(ModEntities.GUYNORMAN_PIECE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.COMPANION.get(), CompanionRenderer::new);
         event.registerEntityRenderer(ModEntities.EMP_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.SHANTI_STRAIN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
