@@ -70,6 +70,7 @@ final class GuyArt {
     static void drawLive(Canvas c) {
         if (!live()) return;
         for (GuyEntity g : found) {
+            if (GuyRenderer.unseen(g)) continue;
             Vec3 at = g.getPosition(c.partial());
             Body b = new Body(g, at, g.facing(c.partial()), GuyRig.bones(GuyRenderer.pose(g, c.partial(), at)), GuyRenderer.pose(g, c.partial(), at), g.drawn(c.partial()));
             him(c, b);

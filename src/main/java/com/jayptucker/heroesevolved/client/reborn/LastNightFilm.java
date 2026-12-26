@@ -85,7 +85,7 @@ public final class LastNightFilm {
         }
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
         @Override public void sound(int at) { if (site != null && film != null) switch (film) { case PULLS -> pulls(at); case CLIMBS -> climbs(at); case HOLDS -> holds(at); } }
-        @Override public boolean hides(Entity e, float t) { return e instanceof LivingEntity && e != him && !(e instanceof Player); }
+        @Override public boolean hides(Entity e, float t) { return e instanceof LivingEntity && e != him && e != peter && e != claire && !(e instanceof Player); }
         @Override public void stage(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) { gate(cam, t, pose, buffers); }
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return LastNightFilm.looks(who, t); }
@@ -308,7 +308,8 @@ public final class LastNightFilm {
         s.to = of(LastNightGeometry.CLAIRE).add(0, 2.1, 0);
         s.light = 1 - k(t, Holds.BURSTS, Holds.BURSTS + 6) + (float) Holds.push(t);
         s.floor = (float) Holds.floor(t);
-        s.rings = 1 - k(t, Holds.FALLS - 16, Holds.FALLS + 6);
+        // (The lens is among them here: any brighter, and they are panes of glass in front of it.)
+        s.rings = .35F * (1 - k(t, Holds.FALLS - 16, Holds.FALLS + 6));
         return s;
     }
 
@@ -369,16 +370,16 @@ public final class LastNightFilm {
         if (t < Climbs.WALL) {
             float in = k(t, Climbs.GOES + 12, Climbs.WALL);
             Vec3 to = LastNightGeometry.DRAGS;
-            return shot(of(to.x + 3.4, YARD + .8, to.z + 3.2 - in), he(t).at.add(0, 2.1, 0));
+            return shot(of(to.x + 3.6 - .4 * in, YARD + .75, to.z + 2.6), he(t).at.add(0, 2.1, 0));
         }
         // Hand over hand, from where the two of them are.
-        if (t < Climbs.OVER - 12) {
-            float in = k(t, Climbs.WALL, Climbs.OVER - 12);
+        if (t < Climbs.OVER - 28) {
+            float in = k(t, Climbs.WALL, Climbs.OVER - 28);
             return shot(of(11.9 + .3 * in, UP + 2.4, 48.6), bone(t, Bone.HEAD, 0, 0, 0).lerp(of(15, YARD + 6, 45), .22));
         }
         // Over the end of it.
         if (t < Climbs.SPREADS - 2) {
-            float in = k(t, Climbs.OVER - 12, Climbs.SPREADS);
+            float in = k(t, Climbs.OVER - 28, Climbs.SPREADS);
             return shot(of(11.7, UP + 1.5, 57.4 - .5 * in), of(10.2 - 2.4 * in, UP + 2.7, 48));
         }
         // And there is something to stand on.
@@ -388,25 +389,25 @@ public final class LastNightFilm {
 
     private static Vec3[] door(float t) {
         // One man's two hands, over the top of his supper.
-        if (t < Holds.RADIO) { float in = k(t, 0, Holds.RADIO); return shot(of(12.3 + .2 * in, UP + .75, 51.7 + .15 * in), of(12.4, UP + 2 + .15 * in, 54.8)); }
+        if (t < Holds.RADIO) { float in = k(t, 0, Holds.RADIO); return shot(of(12.4 + .1 * in, UP + .45, 50.8 + .3 * in), of(11.8, UP + 1.3 + .15 * in, 54.6)); }
         // His face, with somebody he knows in it.
         if (t < Holds.PLATE - 8) { float in = k(t, Holds.RADIO, Holds.PLATE); Vec3 head = bone(Holds.RADIO + 30, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(2.6 - .4 * in, -.35, -2.9 + .4 * in)), head.add(dir(-.15, -.45, .1))); }
         // What he is looking at.
         if (t < Holds.LOOK - 6) { float in = k(t, Holds.PLATE - 8, Holds.LOOK); return shot(of(8.4 + .5 * in, UP + 4.7 - .5 * in, 52.5), of(12.4, UP + .35, 54.5)); }
         // Up.
-        if (t < Holds.LILY - 6) { float in = k(t, Holds.LOOK - 6, Holds.LILY); return shot(of(13.2, UP + 1.1 + .2 * in, 52.3), of(10.6 + .5 * in, UP + 4.6 + 1.7 * in, 54.2)); }
+        if (t < Holds.LILY - 6) { float in = k(t, Holds.LOOK - 6, Holds.LILY); Vec3 head = bone(Holds.LOOK + 40, Bone.HEAD, 0, 2, 0); return shot(of(13.5, UP + 1.1 + .3 * in, 53.7), head.add(dir(0, .1 + .5 * in, 0))); }
         // All of what she is holding.
         if (t < Holds.LILY + 44) { float in = k(t, Holds.LILY - 6, Holds.LILY + 44); return shot(of(6.6, UP + 3.2, 54.5), of(19.5 - 4 * in, UP + 17 + 17 * in, 54.5)); }
         if (t < Holds.STEPS) { float in = k(t, Holds.LILY + 44, Holds.STEPS); Vec3 head = bone(Holds.LILY + 50, Bone.HEAD, 0, 4, 0); return shot(head.add(dir(2.5 - .5 * in, .5, 1.7 - .3 * in)), head.add(dir(0, -.15, 0))); }
         // Somebody takes it out.
         if (t < Holds.OUT + 34) {
             float in = k(t, Holds.STEPS, Holds.IN), out = k(t, Holds.OUT - 2, Holds.OUT + 10);
-            return shot(of(13 - .4 * out, UP + 1.9 + .25 * in, 60.2 + .3 * out), of(10.7 + .3 * out, UP + 2.15 - .15 * out, 56.4 + .4 * out).add(shaken(t - Holds.IN, .05)).add(shaken(t - Holds.OUT, .16)));
+            return shot(of(13.3 - .2 * out, UP + 2.25 + .15 * in, 58.9 + .3 * out), of(10.9 + .2 * out, UP + 2.1 - .1 * out, 55.7 + .5 * out).add(shaken(t - Holds.IN, .05)).add(shaken(t - Holds.OUT, .16)));
         }
         // It goes up out from under him.
         if (t < Holds.FALLS - 4) { float in = k(t, Holds.OUT + 34, Holds.FALLS); return shot(of(12.9, UP + 2.1, 51.2), he(t).at.add(0, 2.5 - .3 * in, 0)); }
         if (t < Holds.CAUGHT + 8) { float in = k(t, Holds.FALLS - 4, Holds.CAUGHT); return shot(of(-3.4, YARD + 1.2, 43.5), he(t).at.add(0, 2.4 - 1.2 * in, 0)); }
-        if (t < Holds.TWO) { float in = k(t, Holds.CAUGHT + 8, Holds.TWO); return shot(of(7.6 - .5 * in, YARD + 1.5, 43.8 + .3 * in), of(3.6, YARD + 1.3, 47.3)); }
+        if (t < Holds.TWO) { float in = k(t, Holds.CAUGHT + 8, Holds.TWO); return shot(of(4.3 - .1 * in, YARD + 1.6, 42.2 + .5 * in), of(3.3, YARD + 1.2, 47)); }
         // Two people with their arms held out.
         if (t < Holds.RISES) { float in = k(t, Holds.TWO, Holds.RISES); return shot(of(3.4 + .7 * in, UP + 1.55, 54.5), of(11, UP + 1.7, 54.5)); }
         if (t < Holds.ROUND) { float in = k(t, Holds.RISES, Holds.ROUND); return shot(of(3 - 38 * in * in, UP + 2.4 + 34 * in * in, 54.5 - 24 * in * in), of(12 + 3 * in, UP + 3 + 9 * in, 54.5)); }
@@ -417,7 +418,7 @@ public final class LastNightFilm {
         // It comes apart.
         if (t < Holds.SAID - 2) { Vec3 off = shaken(t - Holds.TEARS, .22); return shot(of(12.2, UP + .5, 54.5).add(off), of(7.5, UP + 6.5, 54.5).add(off)); }
         // From the gate.
-        if (t < Holds.LEANS) { float in = k(t, Holds.SAID, Holds.LEANS); return shot(of(18.7 + .15 * in, YARD + 1.75, -2.1), of(19.7, YARD + 7.5, 20)); }
+        if (t < Holds.LEANS) { float in = k(t, Holds.SAID, Holds.LEANS); return shot(of(20.4 - .15 * in, YARD + 1.7, -2.7 + .3 * in), of(19.9, YARD + 7, 20)); }
         if (t < Holds.SHE + 4) { float in = k(t, Holds.LEANS, Holds.SHE + 4); return shot(of(21.7, YARD + 1.5, .2 - .2 * in), of(18.8 + .4 * in, YARD + 13 - 3 * in, 20)); }
         // Her; and what he sees.
         if (t < Holds.HE - 20) { float in = k(t, Holds.SHE + 4, Holds.HE - 20); return shot(of(21.15 - .1 * in, YARD + 1.5, 3.9 - .4 * in), of(20.7, YARD + 1.58, 1.5)); }

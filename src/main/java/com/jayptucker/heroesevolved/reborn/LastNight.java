@@ -59,6 +59,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -740,7 +741,9 @@ public final class LastNight {
         if (!beat.from(Beat.WORN)) { RebornData.get(server).flag(SEEN, false); RebornData.get(server).flag(UP, false); }
     }
     /** Whoever comes to the new world in the middle of it sees it over them. */
-    static void joins(ServerPlayer p) { if (night != null && !night.show && p.level() == night.world) PacketDistributor.sendToPlayer(p, night.told); }
+    private static void joins(net.minecraft.world.entity.player.Player who) { if (night != null && !night.show && who instanceof ServerPlayer p && p.level() == night.world) PacketDistributor.sendToPlayer(p, night.told); }
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) { joins(event.getEntity()); }
+    @SubscribeEvent public static void crossed(PlayerEvent.PlayerChangedDimensionEvent event) { joins(event.getEntity()); }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { night = null; climbs = beaten = false; again = -1000; }
 
     private static void sound(Night n, Vec3 at, SoundEvent s, float volume, float pitch) { n.world.playSound(null, at.x, at.y, at.z, s, SoundSource.BLOCKS, volume, pitch); }

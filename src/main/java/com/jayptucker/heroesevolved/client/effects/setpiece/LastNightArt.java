@@ -54,6 +54,9 @@ public final class LastNightArt {
         /** How far out the dome stands in blocks, how strong its light is, and how newly it has grown (1 as it does). */
         public double out;
         public float strong = 1, fresh;
+        /** What it was before it grew, running out to it: how far, and how much of it is left to see. */
+        public double was;
+        public float going;
         /** The one that is being built outside it: how far out, and how high either half of it has come. */
         public double next;
         public float aurora, sunborn;
@@ -98,7 +101,8 @@ public final class LastNightArt {
         s.fire = runs ? 1 : .55F;
         double k = ShieldClient.grown(now);
         int n = p.growths();
-        if (n > 0) s.out = Mth.lerp(k, n > 1 ? LastNightGeometry.OUT[n - 2] : 0, LastNightGeometry.OUT[n - 1]);
+        // It stands where it was built, at once: what it was before runs out to it, and is gone in it.
+        if (n > 0) { s.out = LastNightGeometry.OUT[n - 1]; s.was = Mth.lerp(k, n > 1 ? LastNightGeometry.OUT[n - 2] : 6, s.out); s.going = (float) (1 - k); }
         s.fresh = (float) Math.max(0, 1 - ShieldClient.since(now) / (LastNightGeometry.GROWS * 1.4));
         if (n < LastNightGeometry.GROWTHS) { s.next = LastNightGeometry.OUT[n]; s.aurora = ShieldClient.aurora(partial); s.sunborn = ShieldClient.sunborn(partial); }
         s.floor = p.floor() ? 1 : 0;
@@ -143,6 +147,7 @@ public final class LastNightArt {
         if (s.fire > .01F) fire(c, s);
         if (s.next > 0 && (s.aurora > .004F || s.sunborn > .004F)) dome(c, s, s.next, s.aurora, s.sunborn, .75F);
         if (s.out > 1) dome(c, s, s.out, 1, 1, 1);
+        if (s.going > .01F && s.was > 1) dome(c, s, s.was, 1, 1, .9F * s.going);
         if (s.hangs > .01F) hangs(c, s);
         Vec3 mirror = NoonGeometry.tower(s.site);
         if (mirror.distanceTo(c.camera()) > 420) return;
@@ -244,7 +249,10 @@ public final class LastNightArt {
     private static void dome(Canvas c, Sky s, double out, float aurora, float sunborn, float alpha) {
         Vec3 mid = s.middle(), north = s.north(), along = new Vec3(-north.z, 0, north.x);
         double tall = tall(out), far = far();
-        float time = c.time(), body = alpha * s.strong * (c.soft() ? .58F : .34F) * (1 + .8F * s.fresh);
+        // From inside there is nothing to look at it against but the fire, and the fire is what has to be seen through it.
+        Vec3 in = c.camera().subtract(mid);
+        float inside = 1 - smooth(.8F, 1.05F, (float) Math.sqrt((in.x * in.x + in.z * in.z) / (out * out) + in.y * in.y / (tall * tall)));
+        float time = c.time(), body = alpha * s.strong * (c.soft() ? .58F : .34F) * (1 + .8F * s.fresh) * (1 - .42F * inside);
         float[] low = new float[3], high = new float[3];
         for (int j = 0; j < ROUND; j++) {
             // (Never a strip that has both: they don't touch.)
@@ -256,7 +264,7 @@ public final class LastNightArt {
                 float u0 = i / (float) HIGH_ROWS * up, u1 = (i + 1) / (float) HIGH_ROWS * up;
                 tint(hers, u0, low);
                 tint(hers, u1, high);
-                float a00 = light(s, hers, g0, u0, up, time) * body, a10 = light(s, hers, g1, u0, up, time) * body, a01 = light(s, hers, g0, u1, up, time) * body, a11 = light(s, hers, g1, u1, up, time) * body;
+                float a00 = light(s, hers, g0, u0, up, time, inside) * body, a10 = light(s, hers, g1, u0, up, time, inside) * body, a01 = light(s, hers, g0, u1, up, time, inside) * body, a11 = light(s, hers, g1, u1, up, time, inside) * body;
                 if (a00 + a10 + a01 + a11 < .004F) continue;
                 Vec3 p00 = skin(c, mid, north, along, out, tall, far, g0, u0, time), p10 = skin(c, mid, north, along, out, tall, far, g1, u0, time), p01 = skin(c, mid, north, along, out, tall, far, g0, u1, time), p11 = skin(c, mid, north, along, out, tall, far, g1, u1, time);
                 c.v(p00.x, p00.y, p00.z, low, a00); c.v(p10.x, p10.y, p10.z, low, a10); c.v(p11.x, p11.y, p11.z, high, a11);
@@ -298,7 +306,7 @@ public final class LastNightArt {
         return off <= far ? at : c.camera().add(way.scale(far / off));
     }
     /** How bright it is at one point: hers in folds, theirs in rays; nothing within the gap; and its rising edge the brightest. */
-    private static float light(Sky s, boolean hers, float g, float u, float up, float time) {
+    private static float light(Sky s, boolean hers, float g, float u, float up, float time, float inside) {
         float cs = Mth.cos(u * PI / 2), side = Math.abs(Mth.cos(g)) * cs, q = Mth.sin(g) * Mth.sqrt(Math.max(0, 1 - u * u * .25F)) * (1 - .5F * u);
         float open = gap(s, Mth.clamp(q, -1, 1), hers, time), in = smooth(open, open + .035F + .05F * s.torn, side);
         if (in <= 0) return 0;
@@ -308,11 +316,12 @@ public final class LastNightArt {
             drawn = (.24F + .76F * bright * bright) * (.5F + .5F * broad);
         } else {
             float ray = .5F + .5F * Mth.sin(g * 34 + 2 * Mth.sin(g * 7)), pulse = .5F + .5F * Mth.sin(u * 13 - time * .16F + g * 3);
-            drawn = .3F + .42F * ray * ray + .28F * pulse;
+            drawn = Mth.lerp(inside, .3F + .42F * ray * ray + .28F * pulse, .06F + .62F * ray * ray * ray + .16F * pulse);
         }
         float edge = up < .995F ? smooth(up * .86F, up, u) * .9F : 0;
         // (Overhead it is thin enough to see what is on it.)
-        return in * (drawn * Mth.lerp(smooth(.3F, 1, u), 1, .42F) + edge + .5F * s.fresh * (1 - u));
+        // (And from inside, thin where the land ends: a whole horizon of it is a wall.)
+        return in * (drawn * Mth.lerp(smooth(.3F, 1, u), 1, .42F) + edge + .5F * s.fresh * (1 - u)) * (1 - .55F * inside * (1 - smooth(0, .22F, u)));
     }
     private static void tint(boolean hers, float u, float[] into) {
         float[] a = hers ? u < .4F ? GREEN : u < .75F ? TEAL : VIOLET : u < .4F ? SUN : u < .75F ? GOLD : CREAM, b = hers ? u < .4F ? TEAL : VIOLET : u < .4F ? GOLD : CREAM;

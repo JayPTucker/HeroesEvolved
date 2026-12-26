@@ -45,7 +45,7 @@ public final class LastNightGeometry {
     /** Where he is at her door, as far as he gets from it, and where he is laid down; whoever takes the shard out of him, on their way to him and there; and whoever is under him. */
     public static final Vec3 AT_DOOR = new Vec3(10.1, UP, 54.5), OFF_IT = new Vec3(4.6, UP, 54.5), LAID = new Vec3(2.8, YARD, 47.2), TAKES_FROM = new Vec3(6.4, UP, 58.6), TAKES = new Vec3(11.4, UP, 57.3), UNDER = new Vec3(4.7, YARD, 47.4);
     /** Where the arm drags him from in the yard, and to; the foot of the tower's own wall under the end of the balcony; and the rail it goes over. */
-    public static final Vec3 LIES = new Vec3(17.5, YARD, 9), DRAGS = new Vec3(14.5, YARD, 24), FACE = new Vec3(15.4, 21.5, 47.1), OVER = new Vec3(10, UP + 1.5, 46.9);
+    public static final Vec3 LIES = new Vec3(17.5, YARD, 9), DRAGS = new Vec3(15.2, YARD, 20), FACE = new Vec3(15.4, 21.5, 47.1), OVER = new Vec3(10, UP + 1.5, 46.9);
     /** The gate, where two people came to look for them. */
     public static final Vec3 CLAIRE = new Vec3(20.9, YARD, 1.6), PETER = new Vec3(19.2, YARD, .9);
 
