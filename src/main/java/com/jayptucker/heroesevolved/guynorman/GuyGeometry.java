@@ -94,6 +94,13 @@ public final class GuyGeometry {
     /** How long his own fist takes to come back at him. */
     public static final int SENT = 14;
 
+    // ---- the night he comes to town
+    /** How far from a door he stands to knock at it, and where to the left of the middle of him its middle is. */
+    public static final double DOORSTEP = 2.9;
+    /** When each knock lands; how long he takes to get his head down to the gap; when the door is shut again; when the arm is all the way in, and when it has let go of whoever it took hold of. */
+    public static final int[] KNOCKS = {16, 26, 36};
+    public static final int BENDS = 14, SHUTS = 16, REACHES = 18, HAS = 32, LETS = 52, COUNTS = 6;
+
     /** How far {@code at} is from {@code from} over the ground. */
     public static double flat(Vec3 at, Vec3 from) { return Math.hypot(at.x - from.x, at.z - from.z); }
 

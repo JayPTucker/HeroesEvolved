@@ -61,6 +61,13 @@ public final class GuyMotion {
             case SPENT -> spent(f).pose(t);
             case DARK -> dark(f).pose(t);
             case DOWN -> down(f).pose(t);
+            case KNOCK -> knock(f).pose(t);
+            case ASK -> ask(f).pose(t);
+            case SORRY -> sorry(f).pose(t);
+            case REACH -> reach(f).pose(t);
+            case HEARS -> hears(f).pose(t);
+            case SIX -> six(f).pose(t);
+            case MENDS -> mends(f).pose(t);
         };
         light(p, s, t);
         if (s.part == 3 && s.act != GuyAct.DOWN) carried(p, s.clock, s.act == GuyAct.HAUL ? .3 : 1);
@@ -313,5 +320,68 @@ public final class GuyMotion {
         return GuyKeys.from(rest(f)).holds(0).at(8, OUT, p -> p.hand(-50, 40 * f, 20).chest(.1, -.3, .25).waist(.1, 0, .1).head(-.1, .4, .4).curl(-.4).hurt(.8))
             .at(34, IN, p -> p.hand(-46, 9 * f, 40).grip(.4, 0, 0).curl(.2).chest(.6, 0, .1).waist(.42, 0, 0).head(-.4, .1, .2).lift(-14).footL(9, 0, 2).footR(-10, 1, -14).heels(0, 1.1).glow(.25).hurt(0))
             .at(64, p -> p.head(-.15, .7, .2).handL(-1.8, 0, -.7).armL(-1.15, -.05, .1).glow(.12));
+    }
+
+    // ---------------------------------------------------------------- the night he comes to town
+
+    /** Down to somebody's door, the arm behind him where it is in nobody's way, and his own hand up to knock: drawn back, and on the wood. */
+    private static void raised(GuyPose p, double f) {
+        p.lift(0).side(0).forward(0).twist(0).waist(.69, -.07, 0).chest(.72, .14, .18).head(-1.15, -.3, .25).armL(-1.75, -.8, -.03).handL(-1.55, 0, 0)
+            .hand(-46, 23 * f, -14).grip(0, 0, 0).curl(0).pole(-.9, .5, -.4).footL(9, 0, -5).footR(-10, 0, 7).scarf(0, 0);
+    }
+    private static void knocks(GuyPose p) { p.chest(.75, .19, .18).head(-1.2, -.3, .25).armL(-2.02, -.9, -.03).handL(-.99, 0, 0).scarf(.35, 0); }
+    /** His head as low as the latch, and on its side to get into the gap. */
+    private static void bent(GuyPose p, double f) {
+        p.side(-4).forward(6).waist(1, 0, 0).chest(.72, -.1, .1).head(-1.45, .1, 1.3).armL(-.6, 0, -.2).handL(-.6, 0, -.3).hand(-46, 23 * f, -16).footL(9, 0, -10).footR(-10, 0, -2).scarf(0, 0);
+    }
+
+    private static GuyKeys knock(double f) {
+        GuyKeys k = GuyKeys.from(rest(f)).holds(0).at(GuyGeometry.KNOCKS[0] - 4, p -> raised(p, f));
+        for (int at : GuyGeometry.KNOCKS) k.at(at, HIT, GuyMotion::knocks).at(at + 5, p -> raised(p, f));
+        return k.holds(46);
+    }
+    private static GuyKeys ask(double f) {
+        return GuyKeys.from(rest(f)).at(0, p -> raised(p, f)).at(GuyGeometry.BENDS, p -> bent(p, f));
+    }
+    /** Up out of it, with his hand on the door. */
+    private static GuyKeys sorry(double f) {
+        return GuyKeys.from(rest(f)).at(0, p -> bent(p, f)).at(GuyGeometry.SHUTS - 6, p -> { raised(p, f); p.head(-.95, -.3, .1); }).at(GuyGeometry.SHUTS, p -> p.armL(-1.35, -.7, 0).handL(-1.35, 0, 0))
+            .at(26, p -> p.head(-.8, -.2, .3)).at(44, p -> { stands(p, f); p.armL(-1.05, -.05, .1).handL(-1, 0, -.62).forward(0); });
+    }
+    /** The arm goes in past the door, has a feel round, takes hold and comes out; and he puts down what is in it. */
+    private static GuyKeys reach(double f) {
+        return GuyKeys.from(rest(f)).at(0, p -> bent(p, f))
+            .at(12, p -> p.side(0).forward(-4).waist(.5, .1, 0).chest(.4, .5, 0).head(-.8, -.3, .1).armL(-.8, 0, -.1).handL(-.8, 0, -.3).hand(-40, 42 * f, 4).grip(-1.2, 0, 0).curl(-.3).pole(-.9, .4, -.4).footR(-12, 0, -8).glow(1.4))
+            .at(GuyGeometry.REACHES, IN, p -> p.forward(4).waist(.6, 0, 0).chest(.6, -.5, 0).head(-1, .6, .2).armL(-.7, 0, -.1).hand(2, 25 * f, 78).grip(-1.1, 0, 0).curl(0).pole(-.9, .6, -.2).footR(-10, 0, -8))
+            .at(23, p -> p.hand(8, 20 * f, 78)).at(28, p -> p.hand(-5, 28 * f, 78)).at(GuyGeometry.HAS, IN, p -> p.hand(0, 24 * f, 78).curl(.7))
+            .at(42, p -> p.forward(-2).waist(.36, 0, 0).chest(.4, -.2, .05).head(-.7, .1, .1).hand(-18, 40 * f, 40).grip(-.8, .3, 0).glow(1))
+            .at(GuyGeometry.LETS, p -> p.forward(0).twist(-.5).hand(-34, 24 * f, 46).grip(-.4, 0, 0).curl(-.2).chest(.5, 0, 0).head(-.75, .2, .15))
+            .at(74, p -> { stands(p, f); p.armL(-1.05, -.05, .1).handL(-1, 0, -.62); });
+    }
+    /** His head comes up and round to it, and his own hand beats the time. */
+    private static GuyKeys hears(double f) {
+        return GuyKeys.from(rest(f)).holds(0).at(4, OUT, p -> p.waist(.18, 0, 0).chest(.2, .1, 0).head(-.35, .35, -.25).armL(-1.5, -.3, .1).handL(-1.5, 0, -.3))
+            .at(GuyGeometry.COUNTS, IN, p -> p.armL(-1.25, -.3, .1).handL(-1.1, 0, -.3).head(-.25, .35, -.25).scarf(.4, 0)).at(14, p -> p.scarf(0, 0)).at(26, p -> { stands(p, f); p.armL(-1.05, -.05, .1).handL(-1, 0, -.62); });
+    }
+
+    /** When, in {@link GuyAct#SIX}, he looks at the arm, sees nothing of his in it, and has laid it down; and when, in {@link GuyAct#MENDS}, the door stands and he knocks on it. */
+    public static final int LOOKS_AT_IT = 34, LAYS_IT = 86, LAID = 138, STANDS_IT = 30, LEAVES_IT = 46;
+    public static final int[] TWICE = {66, 77};
+
+    private static GuyKeys six(double f) {
+        double high = Math.min(1.12, f);
+        return GuyKeys.from(slam(SLAM_AT, f).pose(26)).holds(12)
+            // his face first: it isn't the same face any more. Then the arm, up there over all of them.
+            .at(24, p -> p.head(-.15, .35, -.2)).at(LOOKS_AT_IT, p -> p.head(-.2, -.75, .1)).at(LOOKS_AT_IT + 8, p -> p.head(-.55, -.95, .2).glow(1.2)).holds(LAYS_IT)
+            .at(LAYS_IT + 30, p -> p.hand(-46, 60 * high, 34).grip(-.7, 0, 0).curl(-.25).chest(.24, -.1, 0).waist(.2, 0, 0).head(-.55, -.8, .2).glow(.6).pole(-.95, .1, -.4).scarf(0, 0))
+            .at(LAID, p -> p.hand(-48, 13 * f, 38).grip(0, 0, 0).curl(-.1).chest(.5, -.1, 0).waist(.4, 0, 0).head(-.85, -.7, .2).glow(.35).pole(-.75, .55, -.5).lift(-2)).holds(LAID + 14)
+            .at(LAID + 34, p -> { stands(p, f); p.glow(.3).head(-.4, .3, .1); });
+    }
+    /** The big hand has the door by its edge, and pushes it home as if it might break. */
+    private static GuyKeys mends(double f) {
+        return GuyKeys.from(rest(f)).at(0, p -> p.glow(.3).twist(0).waist(.6, 0, 0).chest(.6, -.4, 0).head(-1, .5, .2).hand(-30, 34 * f, 62).grip(-1.2, .5, 0).curl(.6).pole(-.9, .6, -.2).footR(-10, 0, -8))
+            .at(STANDS_IT, p -> p.hand(-6, 32 * f, 60)).at(LEAVES_IT, p -> p.hand(-40, 30 * f, 14).curl(0).grip(-.4, 0, 0).chest(.6, 0, .1))
+            .at(TWICE[0] - 4, p -> { raised(p, f); p.glow(.3); }).at(TWICE[0], HIT, GuyMotion::knocks).at(TWICE[0] + 5, p -> raised(p, f)).at(TWICE[1], HIT, GuyMotion::knocks).at(TWICE[1] + 5, p -> raised(p, f))
+            .holds(110).at(134, p -> { stands(p, f); p.glow(.3).armL(-1.05, -.05, .1).handL(-1, 0, -.62); });
     }
 }

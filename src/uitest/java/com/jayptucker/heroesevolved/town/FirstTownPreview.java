@@ -177,6 +177,7 @@ public final class FirstTownPreview {
         if (wants("shopdoor")) shopDoor();
         if (wants("crash")) crash();
         if (wants("bell")) bell();
+        if (wants("mainstreet")) mainStreet();
         if (wants("supper")) supper();
         if (wants("quiet")) quiet();
         if (wants("under")) under();
@@ -766,6 +767,31 @@ public final class FirstTownPreview {
         see(name + "-lens", 1, from, to);
         step(RebornStage::typed);
         SCRIPT.add(new Shot(name));
+    }
+    /** Main street as a scene along it finds it: its lamps, its doors, and each of them photographed. */
+    private static void mainStreet() {
+        landed();
+        time(18_000);
+        step(p -> { p.setGameMode(GameType.SPECTATOR); ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(40, 0, 0); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y + 30, at.z, 0, 0)); return true; });
+        SCRIPT.add(200);
+        step(p -> {
+            MainStreet s = MainStreet.of(p.serverLevel());
+            PreviewQuiet.report("STREET end " + s.view.end() + " way " + s.view.way() + " side " + s.view.side() + " mid " + s.view.at(0, 0, 0));
+            for (int i = -48; i <= s.view.end(); i += 8) PreviewQuiet.report("STREET high " + i + " " + s.view.high(i));
+            s.view.lamps().forEach(l -> PreviewQuiet.report("STREET lamp " + s.view.down(Vec3.atBottomCenterOf(l)) + " " + s.view.right(Vec3.atBottomCenterOf(l)) + " " + l + " " + p.serverLevel().getBlockState(l)));
+            s.doors(p.serverLevel()).forEach(d -> PreviewQuiet.report("STREET door " + d.is() + " down " + d.down() + " right " + d.right() + " room " + d.room() + " up " + (d.at().getY() - s.view.high(d.down())) + " " + d.at()));
+            return true;
+        });
+        shot("n-street-0", 60, w -> MainStreet.of(w).view.at(0, 0, 2.6), w -> MainStreet.of(w).view.at(60, 0, 3));
+        shot("n-street-1", 30, w -> MainStreet.of(w).view.at(40, 0, 2.6), w -> MainStreet.of(w).view.at(100, 0, 3));
+        shot("n-street-2", 60, w -> MainStreet.of(w).view.at(40, 0, 60), w -> MainStreet.of(w).view.at(41, 0, 0));
+        time(6_000);
+        shot("n-street-3", 60, w -> MainStreet.of(w).view.at(40, 0, 60), w -> MainStreet.of(w).view.at(41, 0, 0));
+        for (int i = 0; i < 24; i++) {
+            int n = i;
+            Function<ServerLevel, MainStreet.Door> door = w -> { var all = MainStreet.of(w).doors(w); return all.get(Math.min(n, all.size() - 1)); };
+            shot("n-street-door-" + (char) ('a' + i), 14, w -> door.apply(w).sill().add(door.apply(w).way().scale(8)).add(0, 3, 0), w -> door.apply(w).sill().add(0, 2.2, 0));
+        }
     }
     /** Supper at Guynorman's, and how it ends ({@code ,film}: every tick of that, for a video). */
     private static void supper() {
