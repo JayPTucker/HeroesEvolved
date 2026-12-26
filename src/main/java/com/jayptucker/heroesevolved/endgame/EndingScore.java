@@ -17,20 +17,25 @@ import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
  * <p>Nothing in the recording may move without these moving with it.</p>
  */
 public final class EndingScore {
-    /** How long the tries inside stopped time are in the recording ({@code MORE} in how_it_ends.py): everything after them is written as it was without them, and this much later. */
-    private static final double TRIES = 25;
-    /** Seconds into the recording: his last hit (what comes before it is how it would have ended), what Peter and Claire say to him, his last words, his last line. */
-    public static final double LAST_HIT = UndoneGeometry.LEAD / 20.0, TALK = TRIES + 55.9, WORDS = TRIES + 102.65, STRIKE = TRIES + 126.65;
+    /**
+     * How long the parts are that were put into the recording after the rest was written ({@code PUT_IN} in how_it_ends.py): the tries inside stopped time, what
+     * Peter and the one who stabbed him say to each other, Claire's last line to him, and his not healing and going up. Everything after one of them is written
+     * as it was without it, and this much later.
+     */
+    private static final double TRIES = 25, PARTING = 16.5, HERS = 6.7, RISING = 9.1, ALL = TRIES + PARTING + HERS + RISING;
+    /** Seconds into the recording: his last hit (what comes before it is how it would have ended), what Peter and Claire say to him, his last words, and the end of them, as he breaks. */
+    public static final double LAST_HIT = UndoneGeometry.LEAD / 20.0, TALK = TRIES + PARTING + 55.9,
+            WORDS = TRIES + PARTING + HERS + 102.65, STRIKE = TRIES + PARTING + HERS + 126.65;
     /** Peter goes in after her and the island begins to go; adrift in space; what plays while the new world loads. */
-    public static final double LEAP = TRIES + 166.25, ADRIFT = TRIES + 211.1, LOADING = ADRIFT + DriftGeometry.LENGTH / 20.0;
+    public static final double LEAP = ALL + 166.25, ADRIFT = ALL + 211.1, LOADING = ADRIFT + DriftGeometry.LENGTH / 20.0;
     /** They strike the new world; the volume's title; the Endborn king, and his order (nothing sounds after it). */
-    public static final double LANDED = TRIES + 239.45, TITLE = LANDED + NewWorldGeometry.AFTER / 20.0, THRONE = TRIES + 272.25, ORDERED = TRIES + 285.75, END = TRIES + 286.4;
+    public static final double LANDED = ALL + 239.45, TITLE = LANDED + NewWorldGeometry.AFTER / 20.0, THRONE = ALL + 272.25, ORDERED = ALL + 285.75, END = ALL + 286.4;
 
     /** The great downbeats, in order: the music is in step by each of these, and one that is jumped to is begun on, not faded into. */
-    public static final double[] BLOWS = {16.1, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE, STRIKE + 4.2, STRIKE + 8, STRIKE + 27.29, STRIKE + 37.18, LEAP, LANDED, THRONE, ORDERED};
+    public static final double[] BLOWS = {16.1, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE, STRIKE + 2.8, STRIKE + 17, ALL + 153.94, ALL + 163.83, LEAP, LANDED, THRONE, ORDERED};
 
     /** Four bars that go round for as long as the new world takes to load: the same place in the bar at both ends of them. */
-    public static final double WAIT_FROM = TRIES + 213.88, WAIT_TO = TRIES + 230.2;
+    public static final double WAIT_FROM = ALL + 213.88, WAIT_TO = ALL + 230.2;
     /** Two bars that go round while an End with more in it than most is eaten. */
     public static final double ISLAND_FROM = LEAP + 3 * 4.036, ISLAND_TO = LEAP + 5 * 4.036;
     /** How far off the end of the island may be before it is worth crossing over to be in step with it, in seconds. */
@@ -45,7 +50,7 @@ public final class EndingScore {
      * {@code left}: how many ticks of the island there are still to go, or below 0 while nobody knows.
      */
     public static double death(LastCutPayload cut, float t, float left) {
-        if (t < LastCutGeometry.TEND_AT) return LAST_HIT + t / 20.0;
+        if (t < LastCutGeometry.TEND_AT + cut.tend()) return LAST_HIT + t / 20.0;
         // From here on each part is counted back from what it leads to, so that is what falls on its beat.
         if (t < cut.over()) return TALK - (cut.over() - t) / 20.0;
         if (t < cut.words()) return WORDS - (cut.words() - t) / 20.0;
