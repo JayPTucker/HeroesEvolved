@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
@@ -226,6 +227,15 @@ public final class ClaireBack {
             held = 0;
             return;
         }
+        // They are in the shop and she isn't: she goes on in past them, however near its door they have stopped. (Two steps behind whoever stood
+        // just inside, she waited out on the step, and never saw who was at the counter.)
+        Vec3 in = indoors(world, her, lead);
+        if (in != null) {
+            if (her.pose() != Pose.IDLE) her.pose(Pose.IDLE);
+            if (++held > HELD_UP) { her.place(in, 0); held = 0; }
+            else if (her.arrived()) her.walkTo(in, .75);
+            return;
+        }
         if (off < WALKS) {
             held = 0;
             if (!her.arrived()) her.place(her.position(), her.getYRot());
@@ -240,6 +250,13 @@ public final class ClaireBack {
         // (To and fro on one spot is held up too: at the edge of the crater, with them on the other side of it.)
         if (got == null || got.distanceToSqr(her.position()) > 1.5 * 1.5) { got = her.position(); held = 0; } else held++;
         her.walkTo(lead.position(), off > RUNS ? 1.15 : .75);
+    }
+
+    /** Just inside Peter's door, while {@code lead} is in there and she is still out in the street; else null. */
+    private static @Nullable Vec3 indoors(ServerLevel world, StoryActorEntity her, ServerPlayer lead) {
+        OldPeter.Front front = OldPeter.there(world) == null ? null : OldPeter.front(world.getServer());
+        PictureHouse.Spot shop = front == null || !front.inside(world, lead.position()) || front.inside(world, her.position()) ? null : Reunion.spot(world);
+        return shop == null ? null : shop.at(ReunionGeometry.HERS.x, ReunionGeometry.HERS.y, ReunionGeometry.HERS.z);
     }
 
     /** Room to stand a step or two from {@code p}, behind them first; null if they aren't on any ground themselves. */
