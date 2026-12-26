@@ -36,6 +36,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
 | The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
+| Chapter Two so far | [Below](#chapter-two-the-crash-site-and-the-bell) |
 | Theresa, in a town of her own | `turning/Theresa` |
 | Things put out for a scene, and somewhere to sit | `reborn/Prop` (`lay`, `hang`, `sit`): never saved |
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
@@ -239,6 +240,38 @@ is in [new-world.md](new-world.md#the-first-town).
 - **`FallenLight.wake` makes a lit monster:** a gifted mob of origin `FALLEN`, marked rolled and touched so nothing else gives it a power, scaled by `MobScaling.keepPace`.
 - **A nights test chooses who has woken** (`newpower/WokenTestSupport`) and has no story (`reborn/RebornTestSupport.off`): an earlier test's player may have woken, and the First feels it in the middle of yours.
 - Tests: `nights/NightsGameTests` (one batch each). Photographs: `-Ponly=nights`, `-Ponly=guards` (`nights/NightStage`, `gifted/GuardStage`); the First's two scenes and Tomas after them, for a video: `-Ponly=feltfilm`.
+
+## Chapter Two: the crash site and the bell
+
+The plan is [volume-two-chapter-two.md](../volume-two-chapter-two.md), and what is built of it is told there under "as built". Its beats go on from Chapter One's
+in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
+
+| Built | Where |
+| --- | --- |
+| The morning it begins, Peter's lamp, the smoke, what he says | `reborn/Smoke`; the smoke on every screen is `SmokePayload`, drawn by `client/effects/setpiece/CrashArt` |
+| The shape of the crash site and every place in it | `reborn/CrashGeometry` (`Place.at(along, across)`) |
+| Finding a wood for it, and ploughing it up | `reborn/CrashSite`: the search on a thread of its own (`builds/BuildWork.AWAY`), all of the digging at once, while nobody is near |
+| The Endborn who listen, and their seam | `reborn/Listeners`, `SeamEntity`; who may come near is `Team.Quest.CRASH` |
+| Claire: behind the tree, with them, at Peter's | `reborn/ClaireBack` (role `CLAIRE_FALLEN`, tag `heroesevolved_claire_back`) |
+| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt` |
+| The console | `RebornAdmin` buttons 23 to 25 (`lamp`, `crash`, `bell`), stops in `AdminJump` |
+| Tests | `reborn/ChapterTwoGameTests`: both ways home, played from the lamp to the bench |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=crash` (`,site` the place alone, `,nosite` without it) and `-Ponly=bell` (`,foot` in by the shop's own door, `,film` a photograph every tick), moved along by `reborn/CrashStage` |
+
+- **Ask `OldPeter.there(world)` in anything that runs every tick,** not `shop(world)`: that one reads the street's paving, and while the town is still being made it
+  stops the server until it is. In the same way `VillageTickets.there` says a chunk is really there; `hasChunk` says yes as soon as it is held.
+- **Ground that is thrown about block by block is a chequered floor.** The first crater picked each block's material at random and looked like noise from
+  every side. `CrashSite.patch` is smooth noise a few blocks across: what lies where, how high the heaps are and where the ground still glows all come from it.
+- **Look for a place by what it has to look like, and look further rather than take a bad one.** A town on open grass got a crash site "in a wood" with no tree in it, and a
+  desert town got one half up a mesa. The share of wood has to be .8, the crater's own land counts most, and the search widens three times before the best there is will do.
+- **Asking the generator for the height of the ground costs milliseconds a column,** and a search asks thousands. Two places a tick looked cheap and would have held the server at a few
+  ticks a second for a minute. Take down what belongs to the server first (`FirstTown.stands`, `Dungeons.places`), ask the generator on another thread, and ask each column once.
+- **What stands far off is drawn to be seen from there.** The smoke at its true size was a thread from the town. It is as high in the sky from there as from halfway.
+- **`face(somebody.position())` looks at their shoes.** Two people talking half a block apart showed the lens nothing but hair, whatever the angle. `StoryActorEntity.meet` turns to
+  them and looks them in the eye; and people a scene has to see the faces of stand at least a block apart.
+- **A story's skipped days bring an Eclipse with them,** and at totality nobody has a power, so nobody is a team: `BeamGameTests.Told` ends it every tick. A test's players don't
+  age either: one struck once by a mob is "in a fight" for good, and `Gathering` never asks them anywhere (`setLastHurtByMob(null)`).
+- **She goes with whoever is nearest,** so in a test the one who stays behind has to be further from her than the one she should follow.
 
 ## Rules for its words
 

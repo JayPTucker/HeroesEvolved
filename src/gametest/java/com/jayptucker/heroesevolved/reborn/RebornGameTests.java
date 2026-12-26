@@ -49,16 +49,16 @@ public final class RebornGameTests {
         for (Beat b : Beat.values()) {
             h.assertTrue(Beat.byId(b.id()) == b, b + " is saved by its name");
             h.assertTrue(b == Beat.TOWN || !b.lead.isBlank() && b.lead.length() <= 260, b + "'s lead fits beside what the Journal says of a power: " + b.lead.length());
-            h.assertTrue(b.track.length() <= 60 && b.track.isEmpty() == (b == Beat.DONE), b + "'s tracker line: " + b.track);
+            h.assertTrue(b.track.length() <= 60 && b.track.isEmpty() == (b == Beat.DONE || b == Beat.HOME), b + "'s tracker line: " + b.track);
         }
         List<String> tales = FirstTownTestSupport.tales();
         h.assertTrue(tales.size() >= 14 && new HashSet<>(tales).size() == tales.size(), "Something different from each of them");
         for (String line : java.util.stream.Stream.concat(tales.stream(), Arrays.stream(Beat.values()).map(b -> b.lead)).toList())
             h.assertTrue(!line.toLowerCase().contains("flare") && !line.toLowerCase().contains("sylar") && !line.contains("Endborn"), "Nobody can know that yet: " + line);
         for (Deed d : Deed.values()) h.assertTrue(d.objective.isEmpty() || Objectives.find(d.objective) != null, d + " does an objective there is");
-        for (var o : Objectives.ALL) if (o.part() == Objectives.Part.REBORN)
+        for (var o : Objectives.ALL) if (o.part().volumeTwo())
             h.assertTrue(o.id().equals(Objectives.WAKE) || Deed.doing(o.id()) != null, o.id() + " is done by something the story remembers");
-        int taught = Arrays.stream(Deed.values()).mapToInt(d -> d.mastery).sum();
+        int taught = Arrays.stream(Deed.values()).filter(d -> d.from.before(Beat.SMOKE)).mapToInt(d -> d.mastery).sum();
         h.assertTrue(taught + 160 == 3000, "With the 160 the Navigator's fight pays by itself, the 3,000 the story is meant to teach: " + taught);
         h.succeed();
     }

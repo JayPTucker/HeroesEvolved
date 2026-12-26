@@ -121,6 +121,10 @@ public final class ModEntities {
             ENTITY_TYPES.register("freighter_coil", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.CoilEntity>of(
                     com.jayptucker.heroesevolved.dungeon.CoilEntity::new, MobCategory.MISC)
                     .sized(1.2F, 2.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.reborn.SeamEntity>> ENDBORN_SEAM =
+            ENTITY_TYPES.register("endborn_seam", id -> EntityType.Builder.<com.jayptucker.heroesevolved.reborn.SeamEntity>of(
+                    com.jayptucker.heroesevolved.reborn.SeamEntity::new, MobCategory.MISC)
+                    .sized(1.5F, 3.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.EndBolt>> END_BOLT =
             ENTITY_TYPES.register("end_bolt", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.EndBolt>of(
                     com.jayptucker.heroesevolved.endgame.EndBolt::new, MobCategory.MISC)
@@ -256,6 +260,7 @@ public final class ModEntities {
         event.put(ENDBORN.get(), com.jayptucker.heroesevolved.dungeon.EndbornEntity.createAttributes().build());
         event.put(NAVIGATOR.get(), com.jayptucker.heroesevolved.dungeon.NavigatorEntity.createAttributes().build());
         event.put(FREIGHTER_COIL.get(), com.jayptucker.heroesevolved.dungeon.CoilEntity.createAttributes().build());
+        event.put(ENDBORN_SEAM.get(), com.jayptucker.heroesevolved.reborn.SeamEntity.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
         event.put(RIFTWING.get(), com.jayptucker.heroesevolved.endgame.Riftwing.createAttributes().build());
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());

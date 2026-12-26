@@ -101,7 +101,7 @@ public final class ShopDoorGameTests {
             ShopDoor.teach(hero.p, false);
             hero.ok(!ShopDoor.turn(hero.p, shop) && hero.told.contains("sells them"), "Not before they know what it is: " + hero.told);
             ShopDoor.teach(hero.p, true);
-            hero.ok(!ShopDoor.turn(hero.p, null) && hero.told.contains("nothing behind it"), "Nor in a world with no shop to open: " + hero.told);
+            hero.ok(!ShopDoor.turn(hero.p, null) && hero.told.contains("turns on nothing"), "Nor in a world with no shop to open: " + hero.told);
             hero.ok(ShopDoor.turn(hero.p, shop), "Turned: " + hero.told);
             hero.ok(!ShopDoor.turn(hero.p, shop), "Once at a time");
         });

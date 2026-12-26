@@ -12,8 +12,8 @@ import java.util.concurrent.TimeUnit;
  * seconds of each, and the game's own background threads are the ones that make the land: on a machine with three of them, two
  * busy with a town left the server waiting for a chunk for over five seconds. These are the mod's own, let go of when idle.
  */
-final class BuildWork {
-    static final Executor AWAY = pool();
+public final class BuildWork {
+    public static final Executor AWAY = pool();
 
     private BuildWork() {}
 

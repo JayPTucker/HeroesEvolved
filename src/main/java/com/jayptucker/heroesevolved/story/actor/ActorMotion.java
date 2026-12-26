@@ -591,6 +591,48 @@ public final class ActorMotion {
     }
 
     static {
+        // Claire comes back (reborn/ClaireBack, reborn/Reunion) --------------------------------------------------------------
+
+        // Out from behind the tree side on, both fists by one ear and the branch up behind it, the weight on the back foot.
+        TRACKS.put(Pose.BAT, new Track(shape().arms(-1.5F, -.2F, .1F, -1.3F, .8F, 0).body(BodyPose.torso(4, 14, 0)).head(0, 0))
+                .to(4, shape().arms(-2.02F, .1F, .3F, -1.78F, 1.02F, .05F)
+                        .body(BodyPose.torso(7, 30, 3).hips(.6, -1.4).stand(1.8, -2.4, 1.8, 2.4)).head(4, -12), Ease.SNAP)
+                .to(12, shape().arms(-1.94F, .06F, .26F, -1.7F, .98F, .03F)
+                        .body(BodyPose.torso(8, 26, 2).hips(.4, -1.2).stand(1.8, -2.2, 1.8, 2.2)).head(4, -10), Ease.SMOOTH));
+        // The cut hand comes up in front of her, held by the wrist, and she waits for it.
+        TRACKS.put(Pose.HAND, new Track(shape().arms(-.5F, -.2F, .06F, -.2F, .1F, -.06F).body(BodyPose.torso(3, 0, 0)).head(8, 0))
+                .to(9, shape().arms(-1.34F, -.4F, .1F, -.98F, .62F, 0)
+                        .body(BodyPose.torso(3, 4, 0).hips(.4, 0).stand(.8, -.6, .6, .6)).head(22, -8), Ease.SMOOTH)
+                .to(40, shape().arms(-1.3F, -.36F, -.06F, -.95F, .6F, 0)
+                        .body(BodyPose.torso(6, 3, 0).hips(.4, 0).stand(.8, -.6, .6, .6)).head(25, -8), Ease.SMOOTH));
+        // One hand holds the ball against his apron, the other goes round it (alive, below); his head is down over it.
+        Shape winding = shape().arms(-.98F, -.5F, .04F, -.86F, .58F, -.04F).body(BodyPose.torso(8, 0, 0)).head(20, 0);
+        TRACKS.put(Pose.WINDS, new Track(winding));
+        // It is gone out of them. His hands stay where they were, open; his head comes up and stops.
+        TRACKS.put(Pose.DROPS, new Track(winding)
+                .to(4, shape().arms(-.82F, -.34F, .1F, -.74F, .4F, -.1F).body(BodyPose.torso(2, 0, 0)).head(2, 0), Ease.SNAP)
+                .to(26, shape().arms(-.62F, -.22F, .1F, -.56F, .26F, -.1F).body(BodyPose.torso(0, 0, 0)).head(-4, 0), Ease.SMOOTH));
+        // His hand goes over his eyes, and all of him comes down round it.
+        TRACKS.put(Pose.WEEPS, new Track(shape().arms(-.9F, -.3F, .05F, -.1F, 0, -.08F).body(BodyPose.torso(4, 0, 0)).head(8, 0))
+                .to(9, shape().arms(-2.1F, -.62F, .02F, .02F, 0, -.08F)
+                        .body(BodyPose.torso(14, 6, 2).stand(.6, 0, .6, 0)).head(22, 4), Ease.SMOOTH));
+        // Both of his arms right round her, his face down on her shoulder; hers up round his neck.
+        TRACKS.put(Pose.EMBRACE, new Track(shape().arms(-1.2F, .1F, .1F, -1.15F, -.1F, -.1F).body(BodyPose.torso(5, 0, 0)).head(4, 0))
+                .to(9, shape().arms(-1.42F, -.66F, .06F, -1.2F, .72F, -.06F)
+                        .body(BodyPose.torso(13, 4, 3).hips(0, .6).stand(.8, -.8, .8, .8)).head(20, 26), Ease.SMOOTH));
+        TRACKS.put(Pose.IN_ARMS, new Track(shape().arms(-1.3F, .1F, .1F, -1.3F, -.1F, -.1F).body(BodyPose.torso(3, 0, 0)).head(-4, 0))
+                .to(9, shape().arms(-2.25F, -.48F, .1F, -2.05F, .56F, -.1F)
+                        .body(BodyPose.torso(9, -3, -3).hips(0, .6).stand(.4, -.4, .4, .4)).head(6, 26), Ease.SMOOTH));
+        // Her arm out in front of her, the palm up; and it in both of his, turned over to the light.
+        TRACKS.put(Pose.GIVES, new Track(shape().arms(-.4F, -.05F, .05F, .04F, 0, -.07F).body(BodyPose.torso(2, 0, 0)).head(4, 0))
+                .to(8, shape().arms(-1.02F, -.2F, .02F, .04F, 0, -.07F)
+                        .body(BodyPose.torso(3, -6, 0)).head(12, -4), Ease.SMOOTH));
+        TRACKS.put(Pose.TAKES, new Track(shape().arms(-.6F, -.2F, .06F, -.6F, .2F, -.06F).body(BodyPose.torso(6, 0, 0)).head(8, 0))
+                .to(8, shape().arms(-1.06F, -.2F, 0, -.92F, .5F, 0)
+                        .body(BodyPose.torso(10, 4, 0).hips(0, -.4)).head(17, 4), Ease.SMOOTH));
+    }
+
+    static {
         // The butterfly effect (time/wayback/WayBackButterfly) -------------------------------------------------------------
 
         // The arm that was thrown out at him comes back, and both hands turn over in front of the face: they can see through
@@ -716,7 +758,7 @@ public final class ActorMotion {
         return switch (pose) {
             case STRIKE, BOLT, HIT, THROW -> 1.5F;
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
-            case PINNED, DEAD, CRATER, CRY, LIMP, DEFY -> 8;
+            case PINNED, DEAD, CRATER, CRY, LIMP, DEFY, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES -> 8;
             case STAB, IMPALED, BLOWN, GASPS -> 1.5F;
             case CLENCH, UNSTEADY -> 2;
             case IDLE, CARRIED -> 6;
@@ -788,6 +830,17 @@ public final class ActorMotion {
                 s.add(BODY, -sob * .1F).add(HEAD, sob * .12F).add(RIGHT_ARM, sob * .08F).add(LEFT_ARM, sob * .08F);
             }
             case CLING -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD + 1, wave(age, 61, .1));
+            // The branch isn't steady, and she won't stand still either.
+            case BAT -> s.add(RIGHT_ARM, wave(age, 5.3F, .035)).add(LEFT_ARM, wave(age, 5.3F, .035)).add(BODY + 1, (float) Math.toRadians(wave(age, 27, 2.5))).add(BODY, (float) Math.toRadians(wave(age, 17, 1.4)));
+            case HAND, GIVES, DROPS -> s.add(BODY, (float) Math.toRadians(breath * .7)).add(RIGHT_ARM, wave(age, 3.7F, .012));
+            case TAKES -> s.add(BODY, (float) Math.toRadians(breath)).add(LEFT_ARM + 1, wave(age, 34, .06)).add(HEAD, wave(age, 43, .03));
+            case WINDS -> s.add(RIGHT_ARM, wave(age, 15, .17)).add(RIGHT_ARM + 1, wave(age + 3.75F, 15, .2)).add(LEFT_ARM, wave(age + 2, 15, .03)).add(HEAD, wave(age, 57, .04)).add(BODY, (float) Math.toRadians(breath));
+            case WEEPS, EMBRACE -> {
+                // He makes no noise about it: the shoulders go, and go again, and then a long breath.
+                float sob = (float) Math.pow(Math.max(0, Math.sin(age * 2 * Math.PI / 11)), 3) * (.55F + .45F * wave(age, 71, 1));
+                s.add(BODY, (float) Math.toRadians(breath) - sob * .07F).add(HEAD, sob * .08F).add(RIGHT_ARM, sob * .05F).add(LEFT_ARM, sob * .03F);
+            }
+            case IN_ARMS -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, wave(age, 11, .02)).add(BODY + 2, (float) Math.toRadians(wave(age, 83, 1.5)));
             // Their steps, coming up through the arms: the feet swing, the head rocks.
             case SNARED -> {
                 // Fighting it, hard at first: the legs kicking for a ground that isn't there.

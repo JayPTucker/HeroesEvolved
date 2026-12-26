@@ -29,7 +29,9 @@ import java.util.UUID;
 public final class Team {
     /** The quests, and the powers each takes: only asleep in somebody, where the quest is what wakes them. */
     public enum Quest {
-        GIRDERS(true, NewPowers.REDSHIFT), TABLE(true, NewPowers.AURORA, NewPowers.SUNBORN), SHIP(false, NewPowers.AURORA, NewPowers.SUNBORN), NOONDAY(false, NewPowers.AURORA, NewPowers.SUNBORN);
+        GIRDERS(true, NewPowers.REDSHIFT), TABLE(true, NewPowers.AURORA, NewPowers.SUNBORN), SHIP(false, NewPowers.AURORA, NewPowers.SUNBORN), NOONDAY(false, NewPowers.AURORA, NewPowers.SUNBORN),
+        /** Chapter Two: the seam at the crash site, and the door home from it. */
+        CRASH(false, NewPowers.WORLDWALKING);
 
         final boolean wakes;
         final List<ResourceLocation> powers;
@@ -98,6 +100,7 @@ public final class Team {
             case CALL -> Quest.TABLE;
             case TRACKER, SHIP, ABOARD -> Quest.SHIP;
             case FAR, NOONDAY, HALL, RUN -> Quest.NOONDAY;
+            case FALL -> Quest.CRASH;
             default -> null;
         };
     }

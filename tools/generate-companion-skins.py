@@ -7,6 +7,7 @@ The clothes, colours and hair follow the reference pictures the user picked, and
 2026). Every pixel is painted here, never shrunk or traced from a picture, and the badge on the uniform is our own.
   claire_bennet    the cheerleading uniform: white V-necked top, red sleeves, red skirt edged white and gold; long wavy hair
   claire_refuge    an open navy leather jacket, charcoal top, washed grey jeans, black canvas shoes; the hair straight
+  claire_fallen    the same after the black hole and a wood: soot, a torn sleeve and knee, a hand that is bleeding
   peter_petrelli   a dark shirt rolled to the elbow, blue jeans, a silver watch; black hair either side of the face
   peter_worn       the same after the fight: soot and cuts, the face still clear
   peter_bandaged   the same, patched up: pale, torn where the sword went through, the bandage under it
@@ -748,6 +749,63 @@ def peter_after():
     return s
 
 
+def claire_fallen():
+    """Her own clothes, a second after the hole let go of her: soot, two tears, a cut that would have been gone by now."""
+    s = claire_jacket()
+    soot, dark, wet, dried = rgb('2a2422'), rgb('6e1512'), rgb('a02c22'), rgb('54140f')
+
+    def smudge(part, layer, side, x, y, k):
+        c = s.get(part, layer, side, x, y)
+        if c[3]:
+            s.put(part, layer, side, x, y, mix(c[:3], soot, k))
+
+    # Her face: soot over one cheek and the bridge of the nose, a graze at the hairline and a thread of blood from it.
+    for x, y, k in ((1, 5, .34), (2, 6, .42), (1, 6, .5), (3, 5, .2), (6, 6, .26), (5, 7, .3), (0, 7, .4), (2, 3, .16)):
+        smudge(HEAD, 0, 'front', x, y, k)
+    for x, y, c in ((6, 1, dark), (7, 2, wet), (6, 2, C_SKIN(.2)), (7, 3, dark), (7, 5, wet), (7, 6, dried)):
+        s.put(HEAD, 0, 'front', x, y, c)
+        if s.get(HEAD, 1, 'front', x, y)[3]:
+            s.put(HEAD, 1, 'front', x, y, None)
+    # Ash all through the ends of her hair.
+    for side, w in (('front', 8), ('back', 8), ('left', 8), ('right', 8)):
+        for x in range(w):
+            for y in (5, 6, 7):
+                if (x * 7 + y * 5 + len(side)) % 4 == 0:
+                    smudge(HEAD, 1, side, x, y, .3)
+    for side in ('front', 'back', 'left', 'right'):
+        for x in range(8 if side in ('front', 'back') else 4):
+            for y in range(12):
+                k = ((x * 13 + y * 7 + len(side) * 5) % 11) / 11
+                if k > .66:
+                    for layer in (0, 1):
+                        smudge(BODY, layer, side, x, y, .28 + .3 * k)
+    # The right sleeve is torn open at the forearm and dark with it down to the cuff; it runs out over the back of her hand
+    # and between the fingers.
+    for side, i, y, c in (('front', 1, 5, C_SKIN(.6)), ('front', 1, 6, wet), ('front', 0, 6, C_SKIN(.5)), ('front', 0, 7, dark), ('front', 1, 7, dark), ('front', 2, 5, LEATHER(0)),
+                          ('front', 2, 7, dried), ('outer', 0, 6, C_SKIN(.45)), ('outer', 0, 7, dark), ('outer', 1, 7, dried), ('outer', 1, 6, LEATHER(0)), ('inner', 0, 7, dried)):
+        limb(s, 'arm', 0, 0, side, i, y, c)
+    for side, i, y in (('front', 0, 8), ('front', 1, 8), ('front', 1, 9), ('front', 2, 9), ('outer', 0, 8), ('outer', 0, 9), ('outer', 2, 9), ('inner', 0, 9)):
+        limb(s, 'arm', 0, 1, side, i, y, dried if (i + y) % 2 else mix(dried, soot, .35))
+    for side, i, y, c in (('front', 0, 10, wet), ('front', 1, 10, dark), ('front', 1, 11, wet), ('outer', 0, 10, dark), ('outer', 0, 11, wet), ('outer', 2, 10, wet), ('back', 1, 10, dark),
+                          ('inner', 0, 10, wet), ('inner', 1, 11, dark)):
+        limb(s, 'arm', 0, 0, side, i, y, c)
+    for y, k in ((3, .5), (4, .35), (8, .4)):
+        for i in range(3):
+            limb_at = (i * 3 + y) % 2
+            if limb_at:
+                limb(s, 'arm', 1, 0, 'front', i, y, mix(LEATHER(.4), soot, k))
+    # One knee through the jeans, grazed; both legs burnt black at the hem.
+    for i, y, c in ((1, 5, C_SKIN(.5)), (2, 5, wet), (1, 6, dark), (2, 6, C_SKIN(.42)), (0, 5, WASHED(.95)), (3, 6, WASHED(.9))):
+        limb(s, 'leg', 1, 0, 'front', i, y, c)
+    for which in (0, 1):
+        for side in ('front', 'outer', 'back', 'inner'):
+            for i in range(4):
+                for y in (7, 8, 9):
+                    if (i * 3 + y * 5 + which) % 3 < y - 6:
+                        limb(s, 'leg', which, 0, side, i, y, mix(WASHED(.3), soot, .55 + .1 * (y - 7)))
+    return s
+
+
 def peter_patched():
     s = peter_shirt()
     pale(s)
@@ -1053,7 +1111,7 @@ def sylar():
     return s
 
 
-SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
+SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'claire_fallen': claire_fallen, 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
          'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'sylar': sylar}
 
 

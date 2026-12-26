@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.client.newworld.LoadingFall;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldAdmin;
+import com.jayptucker.heroesevolved.reborn.CrashStage;
 import com.jayptucker.heroesevolved.reborn.RebornStage;
 import com.jayptucker.heroesevolved.reborn.NoonStage;
 import com.jayptucker.heroesevolved.reborn.ShipStage;
@@ -172,6 +173,8 @@ public final class FirstTownPreview {
         if (wants("people")) people();
         if (wants("peter")) peter();
         if (wants("shopdoor")) shopDoor();
+        if (wants("crash")) crash();
+        if (wants("bell")) bell();
         if (wants("girders")) girders();
         if (wants("girdersfilm")) girdersFilm();
         if (wants("feltfilm")) feltFilm();
@@ -578,6 +581,169 @@ public final class FirstTownPreview {
         step(p -> { PreviewQuiet.check("SHOP_DOOR", p.level() == NewWorld.world(p.getServer()), "Walked out of the Nether into " + p.level().dimension().location() + " at " + p.blockPosition().toShortString()); return true; });
     }
     private static Vec3 field = Vec3.ZERO;
+
+    /** A photograph every so many ticks of Claire's coming home ({@code ,film}: every one), the next of them, and what they are called. */
+    private static final int REUNION = ONLY.contains("film") ? 1 : 14;
+    private static int reunion;
+    private static String reunions = "f-bell";
+
+    /** Where the light of Chapter Two came down: its smoke from the town, the furrow, the Endborn who are there first, and who is behind the tree. */
+    private static void crash() {
+        landed();
+        step(p -> { FirstTown.arrive(NewWorld.world(p.getServer()), p.getUUID()); return CrashStage.begins(p); });
+        step(p -> { p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return true; });
+        if (!wants("nosite")) {
+            // From his shop, and from the last houses.
+            smokes("day");
+            time(18_000);
+            smokes("night");
+            time(1_000);
+            site("day");
+            time(18_000);
+            site("night");
+        }
+        time(3_000);
+        if (wants("site")) return;
+        // Those who were there first.
+        step(p -> { ServerLevel w = p.serverLevel(); NewWorld.moving(p, () -> { Vec3 at = CrashStage.at(w, 52, 1, 0); p.teleportTo(w, at.x, at.y, at.z, 0, 0); }); CrashStage.look(p, CrashStage.at(w, 0, 0, 2)); return true; });
+        hunted();
+        step(p -> CrashStage.listening());
+        SCRIPT.add(60);
+        look(true);
+        SCRIPT.add(10);
+        SCRIPT.add(new Shot("d-crash-20-as-they-see-it"));
+        clean("d-crash-21-listening", 12, w -> CrashStage.at(w, 21, -4.5, 3), w -> CrashStage.at(w, -3, .5, 1.2));
+        clean("d-crash-22-one-of-them", 12, w -> CrashStage.listener(1).add(CrashStage.at(w, -9, 0, 0).subtract(CrashStage.at(w, 0, 0, 0)).multiply(1, 0, 1).normalize().scale(4.2)).add(0, 1.8, 0), w -> CrashStage.listener(1).add(0, 1.9, 0));
+        clean("d-crash-23-seam", 12, w -> CrashStage.at(w, 9, -1, 2.2), w -> CrashStage.at(w, 1.6, .4, 1.8));
+        // Too near.
+        step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = CrashStage.at(w, 13, -1, 0); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); CrashStage.look(p, CrashStage.at(w, 0, 0, 2)); return true; });
+        SCRIPT.add((Step) (mc, p) -> { Vec3 at = CrashStage.at(p.serverLevel(), 18, -3.2, 3), to = CrashStage.at(p.serverLevel(), 0, .6, 1.6); mc.execute(() -> { mc.options.hideGui = true; TempestCamera.fix(at, to); burst("d-crash-24-turn", 0, 4, 8, 12, 18, 26, 40); }); return true; });
+        step(p -> CrashStage.fighting());
+        SCRIPT.add((Step) (mc, p) -> BURST.isEmpty());
+        look(true);
+        SCRIPT.add(110);
+        SCRIPT.add(new Shot("d-crash-25-fight"));
+        SCRIPT.add(130);
+        step(p -> { PreviewQuiet.report("CRASH after a while: " + CrashStage.fought()); CrashStage.look(p, CrashStage.at(p.serverLevel(), 1.6, .4, 1.6)); return true; });
+        SCRIPT.add(4);
+        SCRIPT.add(new Shot("d-crash-26-more"));
+        step(p -> { CrashStage.strikes(p, .15F); return true; });
+        clean("d-crash-27-worn", 6, w -> CrashStage.at(w, 8.5, -2, 2.2), w -> CrashStage.at(w, 1.6, .4, 1.6));
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> burst("d-crash-28-shuts", 0, 3, 6, 9, 13, 18, 26, 36)); CrashStage.strikes(p, 0); return true; });
+        SCRIPT.add((Step) (mc, p) -> BURST.isEmpty());
+        look(true);
+        SCRIPT.add(8);
+        SCRIPT.add(new Shot("d-crash-29-the-rest"));
+        step(p -> { CrashStage.fall(); return true; });
+        step(CrashStage::won);
+        // Somebody.
+        step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = CrashStage.at(w, 24, 3, 0); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); CrashStage.look(p, CrashStage.at(w, -12, 6, 1)); return true; });
+        step(p -> CrashStage.claire() != null);
+        SCRIPT.add(30);
+        SCRIPT.add(new Shot("d-crash-30-quiet"));
+        clean("d-crash-31-behind", 12, w -> CrashStage.at(w, -15.6, 11.4, 1.7), w -> CrashStage.claire().getEyePosition().add(0, -.4, 0));
+        clean("d-crash-32-her-tree", 12, w -> CrashStage.at(w, -12, -1.5, 1.8), w -> CrashStage.claire().getEyePosition());
+        step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = CrashStage.at(w, -11.8, .6, 0); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); CrashStage.look(p, CrashStage.at(w, -13, 3.6, 1.5)); return true; });
+        step(RebornStage::talking);
+        until("Stay back", 40);
+        look(true);
+        SCRIPT.add(4);
+        SCRIPT.add(new Shot("d-crash-33-stay-back"));
+        clean("d-crash-34-bat", 8, before(CrashStage::claire, 2.2, .7), face(CrashStage::claire));
+        until("...Oh my God", 6);
+        SCRIPT.add(new Shot("d-crash-35-drops-a"));
+        SCRIPT.add(16);
+        SCRIPT.add(new Shot("d-crash-35-drops-b"));
+        until("How long was I", 50);
+        SCRIPT.add(new Shot("d-crash-36-how-long"));
+        until("Huh.", 40);
+        clean("d-crash-37-hand", 8, before(CrashStage::claire, 1.7, .6), w -> CrashStage.claire().getEyePosition().add(0, -.35, 0));
+        look(true);
+        SCRIPT.add(4);
+        SCRIPT.add(new Shot("d-crash-38-as-they-see-it"));
+        step(p -> { RebornStage.through(p); return true; });
+        SCRIPT.add(80);
+        SCRIPT.add(new Shot("d-crash-39-told"));
+        // With them, down the way she came.
+        step(p -> { CrashStage.look(p, CrashStage.at(p.serverLevel(), 30, 9, 1.6)); return true; });
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(true)); return true; });
+        SCRIPT.add(70);
+        SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(false)); return true; });
+        SCRIPT.add(24);
+        clean("d-crash-40-with-them", 2, w -> CrashStage.claire().position().add(4.5, 2.6, 3.4), w -> CrashStage.claire().position().add(0, 1, 0));
+        SCRIPT.add(70);
+        step(p -> { PreviewQuiet.check("CLAIRE_FOLLOWS", CrashStage.with(p), "She is " + (CrashStage.claire() == null ? "gone" : CrashStage.claire().distanceTo(p) + " off")); CrashStage.talk(p); return true; });
+        step(RebornStage::typed);
+        look(true);
+        SCRIPT.add(4);
+        SCRIPT.add(new Shot("d-crash-41-asked"));
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); return true; });
+    }
+    /** The same as {@link #see}, with nothing over it. */
+    private static void clean(String name, int wait, Function<ServerLevel, Vec3> from, Function<ServerLevel, Vec3> to) {
+        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return true; });
+        see(name, wait, from, to);
+    }
+    private static void smokes(String when) {
+        shot("d-crash-0" + (when.equals("day") ? 1 : 2) + "-lamp-" + when, 60, w -> CrashStage.lamp(w).add(CrashStage.out(w).scale(5)).add(0, .4, 1.4), CrashStage::lamp);
+        shot("d-crash-03-from-the-last-lamp-" + when, 60, w -> { Vec3 to = CrashStage.smoke(w, 0).subtract(lamp(w)); return afar(w, 120, Math.atan2(to.z, to.x), 1.8); }, w -> CrashStage.smoke(w, 45));
+        shot("d-crash-04-over-the-roofs-" + when, 60, w -> lamp(w).add(0, 26, 0), w -> CrashStage.smoke(w, 40));
+    }
+    private static void site(String when) {
+        shot("d-crash-10-first-seen-" + when, 160, w -> CrashStage.at(w, 88, 4, 6), w -> CrashStage.at(w, 30, 0, 5));
+        shot("d-crash-11-the-furrow-" + when, 40, w -> CrashStage.at(w, 66, 5, 5), w -> CrashStage.at(w, 28, 0, .5));
+        shot("d-crash-12-on-the-way-" + when, 40, w -> CrashStage.at(w, 34, 5.5, 3), w -> CrashStage.at(w, 0, 0, .5));
+        shot("d-crash-13-the-crater-" + when, 40, w -> CrashStage.at(w, 12, 6, 3.4), w -> CrashStage.at(w, -2, 0, 0));
+        shot("d-crash-14-above-" + when, 60, w -> CrashStage.smoke(w, 34).add(CrashStage.at(w, 58, 30, 0).subtract(CrashStage.at(w, 0, 0, 0)).multiply(1, 0, 1)), w -> CrashStage.at(w, 20, 0, 0));
+        shot("d-crash-15-from-behind-it-" + when, 60, w -> CrashStage.smoke(w, 16).add(CrashStage.at(w, -30, -10, 0).subtract(CrashStage.at(w, 0, 0, 0)).multiply(1, 0, 1)), w -> CrashStage.at(w, 12, 0, 0));
+    }
+
+    /** Her coming home: through the hilt's door in the wood ({@code ,foot}: on foot, up the street), all of it, and where she is afterwards. */
+    private static void bell() {
+        landed();
+        step(p -> { FirstTown.arrive(NewWorld.world(p.getServer()), p.getUUID()); return CrashStage.begins(p); });
+        step(CrashStage::found);
+        step(p -> {
+            ServerLevel w = p.serverLevel();
+            if (!wants("foot")) { com.jayptucker.heroesevolved.worldwalking.ShopDoor.teach(p, true); p.getInventory().clearContent(); com.jayptucker.heroesevolved.worldwalking.Hilt.hand(p); }
+            Vec3 at = wants("foot") ? CrashStage.shop(w, 12.5, 1, -9) : CrashStage.at(w, 24, 13, 0);
+            NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0));
+            CrashStage.look(p, wants("foot") ? CrashStage.shop(w, 12.5, 2.4, 0) : CrashStage.at(w, 14, 14, 1.6));
+            return true;
+        });
+        SCRIPT.add(80);
+        step(p -> {
+            String[] names = {"Robin", "Ash", "Morgan"};
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            Vec3 back = Vec3.directionFromRotation(0, p.getYRot()).scale(-1.6), side = new Vec3(-back.z, 0, back.x);
+            for (int i = 0; i < 3; i++) friend(p, names[i], p.position().add(back).add(side.scale(.8 * (i - 1))), worn[i]);
+            return true;
+        });
+        step(CrashStage::with);
+        SCRIPT.add(30);
+        look(true);
+        SCRIPT.add(6);
+        SCRIPT.add(new Shot("f-bell-00-before"));
+        if (wants("foot")) {
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(true)); return true; });
+            SCRIPT.add((Step) (mc, p) -> { boolean in = CrashStage.playing() || p.position().distanceTo(CrashStage.shop(p.serverLevel(), 12.5, 1, 5)) < 1.6; if (in) mc.execute(() -> mc.options.keyUp.setDown(false)); return in; });
+        } else {
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { burst("f-bell-01-turns", 6, 14, 22, 30, 38, 46, 60, 76); mc.options.keyUse.setDown(true); }); return true; });
+            SCRIPT.add(14);
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUse.setDown(false)); return true; });
+        }
+        step(p -> CrashStage.playing());
+        step(p -> { FRIENDS.forEach(q -> PreviewQuiet.report("BELL " + q.getGameProfile().getName() + " at " + q.position())); return true; });
+        step(CrashStage::home);
+        SCRIPT.add(50);
+        SCRIPT.add(new Shot("f-bell-90-after"));
+        step(p -> { p.setGameMode(GameType.SPECTATOR); FRIENDS.forEach(q -> q.discard()); return true; });
+        shot("f-bell-91-behind-her-window", 60, w -> CrashStage.shop(w, 12.5, 2.7, 3.2), w -> CrashStage.shop(w, 8.6, 2, 4.8));
+        shot("f-bell-92-from-the-street", 40, w -> CrashStage.shop(w, 9.5, 2.8, -7), w -> CrashStage.shop(w, 9, 2.6, 2));
+        time(13_000);
+        shot("f-bell-93-the-bench", 300, w -> CrashStage.shop(w, 9.5, 2.6, -5), w -> CrashStage.shop(w, 9, 2, 1));
+        step(p -> { PreviewQuiet.check("BENCH", CrashStage.claire() != null && CrashStage.claire().isPassenger(), "She sits on his bench at dusk"); return true; });
+    }
     /** The most level dry ground three to five hundred blocks from the town and out of the desert, made quite level for the pictures. */
     private static Vec3 field(ServerLevel w) {
         // Asked of the generator first: making every piece of land that might do took minutes.
@@ -1608,6 +1774,8 @@ public final class FirstTownPreview {
         if (halls < HALL.length && now >= HALL[halls]) take(String.format(Locale.ROOT, "v-hall-t%03d.png", HALL[halls++]));
         now = com.jayptucker.heroesevolved.client.reborn.DoorFilm.t(partial);
         if (doors < DOOR.length && now >= DOOR[doors]) { doors++; take(String.format(Locale.ROOT, "x-door-t%04d.png", (int) now)); }
+        now = com.jayptucker.heroesevolved.client.reborn.ReunionFilm.t(partial);
+        if (now >= 0 && now >= reunion) { take(String.format(Locale.ROOT, "%s-t%04d.png", reunions, (int) now)); reunion = (int) now + REUNION; }
         if (!BURST.isEmpty() && age - bursting >= (int) BURST.getFirst()[0]) take((String) BURST.removeFirst()[1]);
         if (pending == null) return;
         take(pending);

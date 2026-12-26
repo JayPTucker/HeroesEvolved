@@ -13,11 +13,11 @@ import net.neoforged.neoforge.common.Tags;
  * What the country is, square by square, for the Navigator's sheet: asked of the world's generator by its biomes alone (as
  * {@code newworld/LandingSpots} does), so no chunk is made for it. Biomes a terrain mod adds are known by the tags they carry.
  */
-final class LandSurvey {
+public final class LandSurvey {
     private LandSurvey() {}
 
     /** The country at a column, asked high up, where no cave has a biome of its own. */
-    static Land at(ServerLevel world, int x, int z) {
+    public static Land at(ServerLevel world, int x, int z) {
         Holder<Biome> biome = world.getChunkSource().getGenerator().getBiomeSource()
                 .getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(world.getMaxBuildHeight() - 1), QuartPos.fromBlock(z), world.getChunkSource().randomState().sampler());
         if (biome.is(BiomeTags.IS_DEEP_OCEAN)) return Land.DEEP;

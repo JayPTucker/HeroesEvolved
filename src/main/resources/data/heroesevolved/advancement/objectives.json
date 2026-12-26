@@ -102,6 +102,12 @@
     "reborn_reach": {
       "trigger": "minecraft:impossible"
     },
+    "reborn_crash": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_bell": {
+      "trigger": "minecraft:impossible"
+    },
     "reborn_wake": {
       "trigger": "minecraft:impossible"
     }
@@ -142,6 +148,8 @@
       "reborn_yard",
       "reborn_case",
       "reborn_reach",
+      "reborn_crash",
+      "reborn_bell",
       "reborn_wake"
     ]
   ]

@@ -92,6 +92,7 @@ never changed: dying anywhere else costs what it always does on your server. Wit
 | The Endborn's first visit | Near them, that night. The nights after it are the world's own, and don't count |
 | The *Halcyon Drift* | On her and round her, from the tracker until the story is past her. Inside her always counts, and so does the inside of any dungeon |
 | Noonday | In its yard, its tower and the hall under it, from the tracker's second call to the end of the run |
+| The crash site | Round the crater, from the moment they turn round until the last of them is down |
 | Turning the flare | At a relay station whose mast you are turning and with its guards after you; in Noonday's yard once all three are turned; and in any fight with the Director |
 
 The way there isn't part of a mission.
@@ -205,6 +206,21 @@ Afterwards one of you has something of hers. **It is the thing to give her fathe
 **He gives you a notebook of Guynorman's.** It describes the rooms under his lab, and not how to get into them: nobody can, yet. Lose it, and Peter has another.
 That is the end of Chapter One. The town, the nights, the ship and the powered creatures all carry on, and so does **the flare's countdown,** which began in the locked room. It stops with a day
 left until the next chapter is in ([the countdown](meridian.md#the-countdown)).
+
+### Chapter Two: what came down
+
+**"Truth and Consequences"** begins the morning after you have told Peter how it ended. There's a lamp in his window, and smoke past the
+ridge. This much of it is built:
+
+| | What happens |
+| --- | --- |
+| **The lamp** | Ask Peter what it's for. He saw something come down in the night. He won't leave the shop, in case somebody knocks. Go and look for him |
+| **The smoke** | It's a walk, sometimes a long one. The smoke shows the way by day, and its foot glows by night. The tracker points at it too. You come to sheared treetops first, and then a furrow burnt through a wood |
+| **The ones who are there already** | A few of the tall ones stand round a crater and listen to a tree. They haven't noticed you. More come out of the seam in the crater for as long as it stands open, so shut it: anything that hurts, hurts it |
+| **Who's behind the tree** | Go and see |
+| **The way back** | If your Worldwalker knows what Hiro's hilt opens, turn it out there. If not, walk: the tracker shows the way to Peter's door |
+
+It takes **Worldwalking**. Without them nobody gets near the crater, and the ones who are there don't stir.
 
 ### Quests that take a team
 
