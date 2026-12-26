@@ -141,6 +141,12 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   off round the scene (`setShaderFogStart`/`End` to `Float.MAX_VALUE`, put back after). Without a pack nothing shows
   either mistake, so photograph such a scene with one on. When a scene is missing under a pack, log the mask, the depth
   function, the bound framebuffer and a `glReadPixels` of the depth before guessing at the cause.
+- **Light goes into the picture alone** (`EffectShaders.light(true)`, then `false`; `SetPieceClient` does it for its SOFT and GLOW passes).
+  Complementary's `gbuffers_lightning` writes `DRAWBUFFERS:064`: the colour, and what the pixel is made of, for its reflections later. Additive
+  or not, a glow laid over a wall wrote its own there, so the whole disc of it, out to where its alpha is nothing, showed at night as a hard,
+  bluish round (a candle on a table, December 26, 2026). `glColorMaski` keeps the other buffers as the wall left them. Only for Complementary
+  (`IrisLink.complementary()`): another pack may keep its picture in one of the others. When an effect has an edge where its alpha is 0, look
+  at what else the pack's program writes, not at the falloff.
 - **A dark laid under a film's own people goes over them under a pack.** Without one, `effects/Gloom` darkens the world and the film draws its
   people on top. A pack has a picture only once it is done, so there the dark is drawn from `MomentFilm.Reel.grade` and covers everybody. `Gloom`
   goes no darker than half there (`PACKS`; the pack's rooms are dark already), and a face far from the lamp needs the pool of light put round it

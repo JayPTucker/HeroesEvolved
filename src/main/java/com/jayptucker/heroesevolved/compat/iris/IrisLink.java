@@ -26,6 +26,7 @@ import java.lang.invoke.MethodType;
  *   <li>{@link #sunPathRotation()}: how far the pack tilts the sun's path, so the Eclipse's moon covers the sun the
  *   pack draws ({@code render/EclipseSkyRenderer}).</li>
  *   <li>{@link #roundSun()}: whether that sun is a disc, so the Eclipse's moon is one too.</li>
+ *   <li>{@link #complementary()}: whether the pack is Complementary, whose programs we know the inside of.</li>
  * </ul>
  */
 public final class IrisLink {
@@ -36,8 +37,8 @@ public final class IrisLink {
     /** Only in newer Iris (API revision 2 on); without it the pack's sun is taken to follow vanilla's path. */
     private static MethodHandle sunPath;
 
-    /** {@link #roundSun}'s last answer, and when it was read (it is read again every few seconds, so a change shows). */
-    private static boolean round = true;
+    /** {@link #roundSun}'s and {@link #complementary}'s last answers, and when they were read (again every few seconds, so a change shows). */
+    private static boolean round = true, complementary;
     private static float size = 1;
     private static long roundReadAt = -1000_000;
     private static final long REREAD_MS = 5000;
@@ -93,15 +94,30 @@ public final class IrisLink {
      */
     public static boolean roundSun() {
         if (!shadersOn()) return false;
+        read();
+        return round;
+    }
+
+    /** Whether the pack is Complementary (Unbound or Reimagined, with Euphoria Patches or without). */
+    public static boolean complementary() {
+        if (!shadersOn()) return false;
+        read();
+        return complementary;
+    }
+
+    private static void read() {
         long now = System.currentTimeMillis();
-        if (now - roundReadAt < REREAD_MS) return round;
+        if (now - roundReadAt < REREAD_MS) return;
         roundReadAt = now;
         size = 1;
+        round = true;
+        complementary = false;
         try {
             java.nio.file.Path game = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get();
             String pack = properties(game.resolve("config").resolve("iris.properties")).getProperty("shaderPack", "");
             String name = pack.toLowerCase(java.util.Locale.ROOT);
-            if (!name.contains("complementary")) return round = true;
+            complementary = name.contains("complementary");
+            if (!complementary) return;
             String style = properties(game.resolve("shaderpacks").resolve(pack + ".txt"))
                     .getProperty("SUN_MOON_STYLE_DEFINE", "-1").trim();
             round = switch (style) {
@@ -113,7 +129,6 @@ public final class IrisLink {
         } catch (Exception e) {
             round = true;
         }
-        return round;
     }
 
     /**

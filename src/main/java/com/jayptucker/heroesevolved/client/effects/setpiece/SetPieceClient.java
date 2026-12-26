@@ -427,6 +427,7 @@ public final class SetPieceClient {
                 // Under a shader pack, lifted to hold their own against the pack's brighter sky (EffectShaders.lift).
                 float lift = com.jayptucker.heroesevolved.client.effects.EffectShaders.lift();
                 RenderSystem.setShaderColor(lift, lift, lift, 1);
+                com.jayptucker.heroesevolved.client.effects.EffectShaders.light(true);
                 pass(c, Canvas.Pass.SOFT);
                 // A Mirage's half-slid slices are see-through and wear real textures, so they are kept until now.
                 LieSkin.panes();
@@ -439,6 +440,7 @@ public final class SetPieceClient {
                 pass(c, Canvas.Pass.GLOW);
             }
         } finally {
+            com.jayptucker.heroesevolved.client.effects.EffectShaders.light(false);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(true);

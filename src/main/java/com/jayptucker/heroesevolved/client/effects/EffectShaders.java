@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
+import org.lwjgl.opengl.GL30C;
 
 /**
  * The shader our vertex-coloured effects draw with (set pieces, lightning strokes, the cold dome, coats, the intro's
@@ -46,6 +47,19 @@ public final class EffectShaders {
     public static float lift() {
         return pack() ? PACK_LIFT : 1F;
     }
+
+    /**
+     * Whether what is drawn next goes into the picture alone, under Complementary. Its lightning program also writes down what each pixel is
+     * made of (which way it faces, how it reflects, how much sky it sees), and light laid over a wall wrote over the wall's: the whole disc
+     * of a candle's glow, out to where there is no light left in it, stood on the wall as a hard, bluish round. Only that pack, because its
+     * first buffer is the picture; in another the picture could be one of those left out. Give it back after.
+     */
+    public static void light(boolean only) {
+        if (only == lightOnly || only && !(pack() && IrisLink.complementary())) return;
+        lightOnly = only;
+        for (int buffer = 1; buffer < 4; buffer++) GL30C.glColorMaski(buffer, !only, !only, !only, !only);
+    }
+    private static boolean lightOnly;
 
     /** For {@code RenderSystem.setShader}: vanilla's {@code position_color}, or the lightning shader under a pack. */
     public static ShaderInstance positionColor() {
