@@ -208,7 +208,7 @@ public final class Dungeons {
     static void sync(MinecraftServer server) {
         if (server != null) for (ServerPlayer p : server.getPlayerList().getPlayers()) sync(p);
     }
-    private static void sync(ServerPlayer player) { PacketDistributor.sendToPlayer(player, new SealedPayload(Sealed.server(), pull(player.getServer()))); }
+    private static void sync(ServerPlayer player) { PacketDistributor.sendToPlayer(player, new SealedPayload(Sealed.server(), pull(player.getServer()), java.util.Optional.ofNullable(Lighthouse.lamp(player.getServer())))); }
 
     /** Where the freighter lies, whatever is still aboard her: the middle of her. Null before she has been given a place. */
     public static @org.jetbrains.annotations.Nullable GlobalPos freighter(MinecraftServer server) {

@@ -329,7 +329,15 @@ public final class Undercroft {
         List<BlockPos> plate = run.marked("burn:" + i);
         run.level.sendParticles(ParticleTypes.LAVA, plate.getFirst().getX() + 1.5, plate.getFirst().getY() - .1, plate.getFirst().getZ() + 1.5, 6, .8, .05, .8, 0);
         if (to < NOTCHES) return true;
-        data(server).flag(BURNED + i, true);
+        opens(run, i);
+        if (i == 0) says(p, FIRST.said(), FIRST.voice, FIRST.line);
+        tell(p, i == CELLAR.length - 1 ? "through_last" : "through");
+        return true;
+    }
+    /** The iron over cellar floor {@code i} is gone, and there is a ladder through where it was. */
+    private static void opens(Run run, int i) {
+        data(run.level.getServer()).flag(BURNED + i, true);
+        List<BlockPos> plate = run.marked("burn:" + i);
         Sealed.working(() -> {
             for (BlockPos at : plate) { run.level.levelEvent(2001, at, Block.getId(run.level.getBlockState(at))); run.level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL); }
             // The ladder they shut it over comes out where it always did.
@@ -339,9 +347,6 @@ public final class Undercroft {
         });
         run.level.playSound(null, plate.getFirst(), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.6F, .5F);
         run.level.playSound(null, plate.getFirst(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.6F, .6F);
-        if (i == 0) says(p, FIRST.said(), FIRST.voice, FIRST.line);
-        tell(p, i == CELLAR.length - 1 ? "through_last" : "through");
-        return true;
     }
 
     /** Whoever was under it is up in the hall: from here on they are one of the others. */
@@ -471,6 +476,46 @@ public final class Undercroft {
     private static void says(ServerPlayer p, Component who, int voice, String line) { Speech.voice(p, who, voice, Component.literal(line), false); }
     private static void tell(ServerPlayer p, String key) {
         p.displayClientMessage(Component.translatable("dungeon.heroesevolved.lighthouse." + key, Component.keybind("key.use")).withStyle(ChatFormatting.AQUA), true);
+    }
+
+    /** For the console, and only once the night is over: it takes whoever has Sunborn; and with somebody under it, all the iron over them is gone and they are up with the others. */
+    static String skip(MinecraftServer server) {
+        Run run = Dungeons.run(Lighthouse.NAME);
+        if (run == null) return "No lighthouse stands in this world yet: it is built out past the town, within a minute or two of the night he comes.";
+        if (data(server).flag(UP)) return "Whoever was under it is up with the others already. Its rooms are on the Dungeons row.";
+        if (held(server) == null) {
+            ServerPlayer p = next(server);
+            if (p == null) return "Nobody here has Sunborn (or whoever has isn't in Survival), so it takes nobody.";
+            takes(p);
+            return p.getGameProfile().getName() + " is under the lighthouse.";
+        }
+        ServerPlayer p = there(server);
+        if (p == null) return "Whoever it has isn't on the server.";
+        for (int i = 0; i < CELLAR.length; i++) if (!data(server).flag(BURNED + i)) opens(run, i);
+        data(server).flag(OUT, true);
+        stands(run, p);
+        up(run, p);
+        return p.getGameProfile().getName() + " is up in the hall with the others.";
+    }
+    private static void stands(Run run, ServerPlayer p) {
+        Vec3 in = Lighthouse.inside(run);
+        run.level.getChunk(BlockPos.containing(in));
+        KeepOut.put(run.level, p, in, -90, Vec3.ZERO);
+        Dungeons.rightly(p, p.position());
+    }
+    /** The story has been put to {@code beat} by hand. Before that night nobody has been taken; after it nobody is still under there. */
+    static void to(MinecraftServer server, Beat beat) {
+        taking = waking = answered = light = -1;
+        heard = false;
+        KNOCKED.clear();
+        gone();
+        Run run = Dungeons.run(Lighthouse.NAME);
+        if (beat.from(Beat.MORNING)) {
+            if (run != null) for (ServerPlayer p : run.inside()) if (Lighthouse.under(run, p.position())) stands(run, p);
+            return;
+        }
+        data(server).unflag(FLAGS);
+        if (run != null) Dungeons.reset(run);
     }
 
     static String describe(MinecraftServer server) {

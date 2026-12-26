@@ -5,6 +5,8 @@ import com.jayptucker.heroesevolved.dungeon.DungeonAdmin;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
+import com.jayptucker.heroesevolved.dungeon.Lighthouse;
+import com.jayptucker.heroesevolved.dungeon.LighthouseGeometry;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
@@ -386,6 +388,25 @@ public final class Stages {
         NightTown town = NightTown.of(world);
         if (town == null) return "The street isn't all there yet";
         NightCall.begin(town, who, false);
+        return null;
+    }
+
+    /** At the shore end of its jetty; whoever it takes is taken from there. */
+    public static @Nullable String lighthouse(ServerLevel world, List<ServerPlayer> who) {
+        String no = DungeonAdmin.land(who.getFirst(), Dungeons.byName(Lighthouse.NAME));
+        if (no != null) return no;
+        for (ServerPlayer p : who) DungeonAdmin.goNow(p, Dungeons.byName(Lighthouse.NAME));
+        return null;
+    }
+    /** Its three rooms are won, whoever was under it is up, and they are all in the hall. */
+    public static @Nullable String keeper(ServerLevel world, List<ServerPlayer> who) {
+        Run run = Dungeons.run(Lighthouse.NAME);
+        if (run == null) return "The lighthouse isn't built";
+        while (run.open() < LighthouseGeometry.TOP) DungeonAdmin.open(run.plan);
+        // (It takes whoever has Sunborn first, if somebody has: up at once, with the rest.)
+        if (Undercroft.held(world.getServer()) == null) Undercroft.skip(world.getServer());
+        if (Undercroft.held(world.getServer()) != null) Undercroft.skip(world.getServer());
+        for (ServerPlayer p : who) { Gathering.put(p, world, Lighthouse.inside(run), run.world(LighthouseGeometry.MX, LighthouseGeometry.GROUND + 2, LighthouseGeometry.MZ)); Dungeons.rightly(p, p.position()); }
         return null;
     }
 

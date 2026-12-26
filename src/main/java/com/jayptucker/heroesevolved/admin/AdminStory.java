@@ -189,7 +189,7 @@ public final class AdminStory {
     /** Chapter One's last line, and the one from which the Director is beaten: he stands at Noonday's gate on the line before. */
     static final int LAST = 11, PAST_HIM = 10;
     /** Chapter Two's last line that is a beat of the story, and the line of the masts, which isn't one yet. */
-    static final int TOLD = 17, MASTS = 18;
+    static final int TOLD = 19, MASTS = 20;
     /** Which line of the story each of its beats is on. */
     static int number(Beat beat) {
         return switch (beat) {
@@ -211,8 +211,9 @@ public final class AdminStory {
             case QUIET -> 15;
             case DOWN -> 16;
             case PLAN, NIGHT -> 17;
-            case TAKEN, MORNING -> 18;
-            case COUNTED -> 19;
+            case TAKEN -> 18;
+            case MORNING -> 19;
+            case COUNTED -> 20;
         };
     }
 
@@ -546,7 +547,7 @@ public final class AdminStory {
         event.setCanceled(true);
     }
 
-    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.SMOKE, Beat.CLAIRE, Beat.HOME, Beat.QUIET, Beat.DOWN, Beat.PLAN, Beat.TAKEN};
+    private static final Beat[] STARTS = {Beat.TOWN, Beat.PATCHED, Beat.BARN, Beat.LOW, Beat.SHOP, Beat.CALL, Beat.SHIP, Beat.ABOARD, Beat.FAR, Beat.HALL, Beat.RUN, Beat.SMOKE, Beat.CLAIRE, Beat.HOME, Beat.QUIET, Beat.DOWN, Beat.PLAN, Beat.TAKEN, Beat.MORNING, Beat.COUNTED};
 
     private static void reborn(MinecraftServer server, int n, List<Change> out) {
         Beat to = STARTS[Math.min(n, STARTS.length) - 1], beat = Reborn.beat(server);

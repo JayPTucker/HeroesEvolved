@@ -20,10 +20,12 @@ import com.jayptucker.heroesevolved.town.FirstTown;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -57,6 +59,12 @@ import static com.jayptucker.heroesevolved.dungeon.LighthouseGeometry.*;
  */
 public final class Lighthouse extends Dungeon {
     public static final String NAME = "lighthouse";
+
+    /** Where its lamp stands while it burns: it has a place on the land, and its keeper hasn't been beaten. Null besides. */
+    static @Nullable GlobalPos lamp(MinecraftServer server) {
+        DungeonData.Site site = DungeonData.get(server).sites.get(NAME);
+        return site == null || site.open >= ROOMS.size() ? null : GlobalPos.of(NewWorld.WORLD, site.origin.above(LAMP + 1 - GROUND));
+    }
 
     @Override public String name() { return NAME; }
     @Override public String blueprint() { return "the_lighthouse"; }
@@ -200,6 +208,15 @@ public final class Lighthouse extends Dungeon {
 
     /** How many of the house's mirrors send the light down now: how strong it is in the cellar. */
     public static int turned(Run run) { return house(run).turned(); }
+    /** For the console: the mirror of the floor they are on goes all the way round. False if it already is, or isn't there yet. */
+    static boolean turnNext(Run run) {
+        MirrorEntity next = run.open() < HOUSE.length ? mirror(run, run.open()) : null;
+        if (next == null || next.isRemoved() || next.turnedRound()) return false;
+        next.round(NOTCHES);
+        return true;
+    }
+    /** Just inside its door. */
+    public static Vec3 inside(Run run) { return run.world(MX - 8, GROUND + 1, MZ); }
     /** The mirror of floor {@code n}, or null while nobody is near enough for it. */
     public static @Nullable MirrorEntity mirror(Run run, int n) { return house(run).mirrors[n]; }
     /** The plate over cellar floor {@code n} (tests, previews). */

@@ -20,7 +20,10 @@ import java.util.List;
 /** The dungeons for admins: what {@link DungeonCommands} and the console's Dungeons row both run (docs/admin-menu.md). */
 public final class DungeonAdmin {
     /** The console row's buttons, in order ({@code admin/AdminEvents}). */
-    public static final String[] STARTS = {"Go to the freighter", "Build it here", "Win this room", "Start it again", "Unseal and forget it", "Strider", "Hauler", "Gifted Strider", "See her chart", "Give its book"};
+    public static final String[] STARTS = {"Go to the freighter", "Build it here", "Win this room", "Start it again", "Unseal and forget it", "Strider", "Hauler", "Gifted Strider", "See her chart", "Give its book",
+            "Go to the lighthouse", "Build the lighthouse here", "Win the lighthouse's room", "Start the lighthouse again", "Unseal and forget the lighthouse", "Turn its next mirror"};
+    /** Where the lighthouse's begin. */
+    private static final int LIGHTHOUSE = 10;
     private DungeonAdmin() {}
 
     /** Each dungeon's line. */
@@ -117,6 +120,12 @@ public final class DungeonAdmin {
         return Dungeons.remove(server, plan.name()) ? "The " + plan.name() + " is unsealed and forgotten. Its blocks stay, and can be broken now; a new one is placed when someone is in its world."
                 : "There is no " + plan.name() + " to forget.";
     }
+    /** Turns the lowest of the lighthouse's mirrors nobody has turned, so its light goes on down. */
+    public static String mirror() {
+        Run run = Dungeons.run(Lighthouse.NAME);
+        if (run == null) return "The lighthouse isn't built. Go to it, or build it, first.";
+        return Lighthouse.turnNext(run) ? "A mirror turns: " + Lighthouse.turned(run) + " of " + LighthouseGeometry.HOUSE.length + "." : "Every mirror is turned, or the room with the next one hasn't been reached.";
+    }
     /** Stands {@code p} in front of the Navigator's wall, winning each room still shut on the way to it. */
     public static String chart(ServerPlayer p) {
         Run run = Dungeons.run(Freighter.NAME);
@@ -161,7 +170,14 @@ public final class DungeonAdmin {
 
     /** The console row's button {@code variant} ({@link #STARTS}). */
     public static String start(MinecraftServer server, ServerPlayer target, int variant) {
-        Dungeon plan = Dungeons.ALL.getFirst();
+        Dungeon plan = Dungeons.byName(variant < LIGHTHOUSE ? Freighter.NAME : Lighthouse.NAME);
+        if (variant >= LIGHTHOUSE) return switch (variant - LIGHTHOUSE) {
+            case 2 -> open(plan);
+            case 3 -> reset(plan);
+            case 4 -> remove(server, plan);
+            case 5 -> mirror();
+            default -> target == null ? "Select an online player." : variant == LIGHTHOUSE ? go(target, plan) : build(target, plan);
+        };
         return switch (variant) {
             case 2 -> open(plan);
             case 3 -> reset(plan);

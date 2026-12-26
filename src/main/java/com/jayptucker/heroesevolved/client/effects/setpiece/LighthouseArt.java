@@ -5,11 +5,15 @@ import com.jayptucker.heroesevolved.dungeon.Lighthouse;
 import com.jayptucker.heroesevolved.dungeon.MirrorEntity;
 import com.jayptucker.heroesevolved.dungeon.MirrorEntity.Kind;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
+import com.jayptucker.heroesevolved.dungeon.SealedPayload;
+import com.jayptucker.heroesevolved.keeper.KeeperGeometry;
 import com.jayptucker.heroesevolved.reborn.Undercroft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.mix;
@@ -39,8 +43,26 @@ final class LighthouseArt {
         }
     }
 
-    static boolean live() { return !MirrorEntity.client().isEmpty(); }
+    static boolean live() { return !MirrorEntity.client().isEmpty() || lamp() != null; }
+
+    /** The foot of its lamp in the world this client is in, while it burns; null besides. */
+    private static @Nullable Vec3 lamp() {
+        var level = Minecraft.getInstance().level;
+        GlobalPos at = SealedPayload.burning().orElse(null);
+        return level == null || at == null || level.dimension() != at.dimension() ? null : Vec3.atBottomCenterOf(at.pos());
+    }
+    /** By night it goes round over the land, slowly and the wrong way, and is seen from as far off as the dome's. (While its keeper is there it is his: {@link KeeperArt}.) */
+    private static void abroad(Canvas c) {
+        Vec3 foot = lamp();
+        if (foot == null || KeeperArt.live()) return;
+        double turn = sweep(c.level.getGameTime(), c.partial());
+        if (foot.distanceToSqr(c.camera()) < 120 * 120) KeeperArt.glass(c, foot.add(0, KeeperGeometry.LENS, 0), turn, .8, 0, 1, 0);
+        float lit = LampArt.lit() * (1 - .55F * c.level.getRainLevel(c.partial()));
+        if (c.soft() && lit > .01F) LampArt.round(c, foot.add(0, KeeperGeometry.LENS, 0), turn, .02, WARM, lit, 43);
+    }
+
     static void drawLive(Canvas c) {
+        abroad(c);
         int turned = 0;
         MirrorEntity any = null;
         for (MirrorEntity e : MirrorEntity.client()) {
@@ -65,9 +87,15 @@ final class LighthouseArt {
         if (down > 0) for (int n = CELLAR.length - 1; n >= 0; n--) pillar(c, middle.add(0, CELLAR[n] + 1, 0), DEEP_RISE - 1, down, 100 + n * 31);
     }
     private static void pillar(Canvas c, Vec3 foot, double tall, float k, int seed) {
-        if (!c.glow() || Math.abs(c.camera().y - foot.y - tall / 2) > 34) return;
+        if (Math.abs(c.camera().y - foot.y - tall / 2) > 34) return;
         float flick = 1 + .05F * sin(c.time() * .21F + seed);
-        for (int i = 0; i < 3; i++) c.tube(foot, (.5F + i * .62F) * (.75F + .25F * k), (float) tall, i == 0 ? LIGHT : WARM, .10F * k * flick / (1 + i * .5F), .13F * k * flick / (1 + i * .5F), Canvas.PLAIN, c.time() * .004F * (i - 1));
+        // Soft at its edges whoever looks at it from wherever: a shaft in the air, and a thinner, whiter one in the middle of it.
+        if (c.soft()) {
+            float wide = .75F + .25F * k;
+            Radiance.column(c, foot, foot.add(0, tall, 0), 1.75F * wide, 1.45F * wide, .30F * k * flick, .24F * k * flick, WARM, .2F, 50 + seed);
+            Radiance.column(c, foot, foot.add(0, tall, 0), .62F * wide, .55F * wide, .34F * k * flick, .30F * k * flick, LIGHT, .1F, 51 + seed);
+        }
+        if (!c.glow()) return;
         c.disc(foot.add(0, .04, 0), UP, 2.6F, WARM, .34F * k, 0);
         c.disc(foot.add(0, .05, 0), UP, 1.5F, LIGHT, .30F * k, .06F * k);
         c.glow(foot.add(0, .5, 0), 2.6F, WARM, .10F * k);

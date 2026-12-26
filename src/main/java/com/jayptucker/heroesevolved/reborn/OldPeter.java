@@ -462,6 +462,24 @@ public final class OldPeter {
                     then.say("Not him. He had his back to all of us, he was going home. Something else was out there, and it waited till we were all looking the other way.");
                     then.say("I count people when they come in. It's the shop, you can't help it. I counted again when the lamps came on.");
                 });
+                topic(options, asked, back, "What's a lighthouse doing out there?", then -> {
+                    then.say("There's no sea for two hundred miles. I've asked. So whoever keeps it lit isn't doing it for the boats.");
+                    then.say("They're meant to go round so that somebody out there can see you. That one goes round like it's looking.");
+                });
+            }
+            case MORNING -> topic(options, asked, back, "Are they really all coming?", then -> {
+                then.say("Nine of them. On foot. I've had the kettle on since you called.");
+                then.say("Lily drew every one of those. She used to come in and ask me what colour people's eyes were. ...I didn't always know. I made some of them up.");
+            });
+            case COUNTED -> {
+                topic(options, asked, back, "Where did they all go?", then -> {
+                    then.say("Home. Dell went and stood outside the barber's. It hasn't been a barber's for years. So he came back here and I did it, with the kitchen scissors.");
+                    then.say("Dorrie's got hers up in her front window. So whoever goes past can see it.");
+                });
+                topic(options, asked, back, "Why did you pin his up?", then -> {
+                    then.say("Because he's not home yet. That's all the wall's for.");
+                    then.say("I know what he did. I'll have it out with him, once he's sat down. But you count everybody. You don't get to leave one off because you're angry with them.");
+                });
             }
             default -> topic(options, asked, back, "Where do you think he is?", then ->
                     then.say("You said the bricks were on the outside. ...He's five foot eight. He has to ask me for the top shelf. I've left my back door on the latch, anyway."));

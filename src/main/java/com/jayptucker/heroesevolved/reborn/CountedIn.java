@@ -192,7 +192,7 @@ public final class CountedIn {
         if (hour > 12_800 && hour < 23_600) { clock.setDayTime(now - hour + Days.DAY + 400); server.forceTimeSynchronization(); }
     }
     /** Whatever plays of it stops, and Peter and Claire have their own feet back. */
-    private static void stop() {
+    static void stop() {
         Scene s = scene;
         scene = null;
         if (s == null) return;

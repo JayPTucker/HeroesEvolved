@@ -97,6 +97,7 @@ public final class LighthousePreview {
         scene("outside", LighthousePreview::outside);
         scene("rooms", LighthousePreview::rooms);
         scene("under", LighthousePreview::under);
+        scene("far", LighthousePreview::far);
         then(10, () -> {
             PreviewQuiet.report(TAG + " photographed " + photos);
             PreviewQuiet.quit();
@@ -133,6 +134,15 @@ public final class LighthousePreview {
         put(0, CX - 5, LAMP + 2, CZ - 3, -90);
         round(40, "b8-lamp-room", 150, 10.8, LAMP + 5, 330, 5, LAMP + 3);
         round(6, "b9-lamp-room-low", 60, 10.6, LAMP + 2.6, 240, 6, LAMP + 4);
+    }
+    /** Its light from as far off as the first town is, all the way round, and then from its own field. */
+    private static void far() {
+        mode(GameType.CREATIVE);
+        time(18_000);
+        put(0, CX + 390, GROUND + 26, MZ, 90);
+        for (int i = 0; i < 6; i++) shot(i == 0 ? 160 : 66, "d" + (i + 1) + "-from-the-town", CX + 390, GROUND + 26, MZ, CX, LAMP, MZ);
+        put(0, 4.5, 30, MZ, -90);
+        for (int i = 0; i < 4; i++) shot(i == 0 ? 120 : 100, "e" + (i + 1) + "-from-the-field", -20, 34, 74, CX, 60, MZ);
     }
     private static void under() {
         mode(GameType.SPECTATOR);

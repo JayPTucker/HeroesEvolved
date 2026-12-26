@@ -51,4 +51,9 @@ public final class LighthouseGeometry {
 
     /** The angle of {@code x, z} (cells, from the middle) in degrees, 0 to 360. */
     public static double angle(double x, double z) { double a = Math.toDegrees(Math.atan2(z, x)); return a < 0 ? a + 360 : a; }
+
+    /** Ticks its lamp takes to go round once while nobody is up there with its keeper: slower than the dome's, and the other way. */
+    public static final int SWEEP = 420;
+    /** Which way the lamp looks then, in radians from east towards south. */
+    public static double sweep(long gameTime, float partial) { return -(Math.floorMod(gameTime, SWEEP) + partial) / SWEEP * Math.PI * 2; }
 }

@@ -81,6 +81,9 @@
     "reborn_light": {
       "trigger": "minecraft:impossible"
     },
+    "reborn_counted": {
+      "trigger": "minecraft:impossible"
+    },
     "reborn_call": {
       "trigger": "minecraft:impossible"
     },
@@ -150,6 +153,7 @@
       "reborn_tour",
       "reborn_night",
       "reborn_light",
+      "reborn_counted",
       "reborn_call",
       "reborn_name",
       "reborn_navigator",
