@@ -33,8 +33,12 @@ import java.util.concurrent.CompletableFuture;
  * took a second. {@link #let} it go once it has been read.</p>
  */
 public final class Starts {
-    /** How far a town, or a relay station or Noonday, reaches from the middle of the chunk it is begun in, at most. */
-    public static final int TOWN = 132, OUTPOST = 72;
+    /**
+     * How far a town, or a relay station or Noonday, reaches from the middle of the chunk it is begun in, at most, along x and along z: how far
+     * aside of it it may be put, half of it, its bank of earth, and the twelve blocks more that the game counts round whatever land is fitted to
+     * (tests: {@code TownGameTests.noTownReachesFurtherThanItIsLookedFor}, {@code OutpostGameTests.noneReachesFurtherThanItIsLookedFor}).
+     */
+    public static final int TOWN = 144, OUTPOST = 92;
     private static final TicketType<ChunkPos> ASKED = TicketType.create(HeroesEvolved.MOD_ID + ":structure_starts", Comparator.comparingLong(ChunkPos::toLong));
     private static final int LEVEL = ChunkLevel.byStatus(FullChunkStatus.FULL) - ChunkLevel.byStatus(ChunkStatus.STRUCTURE_STARTS);
 
@@ -55,9 +59,12 @@ public final class Starts {
         List<ChunkPos> out = new ArrayList<>();
         var state = level.getChunkSource().getGeneratorState();
         for (Holder<StructureSet> set : sets(level)) {
-            int reach = round + (set.value().structures().stream().anyMatch(e -> e.structure().value() instanceof TownStructure) ? TOWN : OUTPOST);
-            for (int cx = ground.minX() - reach >> 4; cx <= ground.maxX() + reach >> 4; cx++) for (int cz = ground.minZ() - reach >> 4; cz <= ground.maxZ() + reach >> 4; cz++)
-                if (off(ground, cx * 16 + 8, cz * 16 + 8) < reach && set.value().placement().isStructureChunk(state, cx, cz)) out.add(new ChunkPos(cx, cz));
+            int far = set.value().structures().stream().anyMatch(e -> e.structure().value() instanceof TownStructure) ? TOWN : OUTPOST, reach = far + round;
+            for (int cx = ground.minX() - reach >> 4; cx <= ground.maxX() + reach >> 4; cx++) for (int cz = ground.minZ() - reach >> 4; cz <= ground.maxZ() + reach >> 4; cz++) {
+                int x = cx * 16 + 8, z = cz * 16 + 8;
+                if (reaches(x - Mth.clamp(x, ground.minX(), ground.maxX()), z - Mth.clamp(z, ground.minZ(), ground.maxZ()), far, round)
+                        && set.value().placement().isStructureChunk(state, cx, cz)) out.add(new ChunkPos(cx, cz));
+            }
         }
         return out;
     }
@@ -69,7 +76,11 @@ public final class Starts {
     }
     private static Iterable<Holder<StructureSet>> sets(ServerLevel level) { return level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).getTagOrEmpty(NewWorld.ONLY_HERE); }
 
-    private static double off(BoundingBox b, int x, int z) { return Math.hypot(x - Mth.clamp(x, b.minX(), b.maxX()), z - Mth.clamp(z, b.minZ(), b.maxZ())); }
+    /**
+     * Whether something begun {@code x} and {@code z} blocks off, which reaches {@code far} each way, may come within {@code round}. It is a square,
+     * so its corner reaches further than its side: measured straight to its middle, a town was missed whose corner lay on the very spot.
+     */
+    public static boolean reaches(double x, double z, int far, int round) { return Math.hypot(Math.max(0, Math.abs(x) - far), Math.max(0, Math.abs(z) - far)) <= round; }
 
     /** (Asked on this thread, it would wait.) */
     private CompletableFuture<ChunkResult<ChunkAccess>> ask(ChunkPos c) {

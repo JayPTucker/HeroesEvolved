@@ -57,7 +57,7 @@ public final class OutpostStructure extends Structure {
     static final DeferredHolder<StructurePieceType, StructurePieceType.ContextlessType> GROUND = PIECES.register("outpost_ground", () -> OutpostGround::new);
 
     /** How many places round where it starts it looks at, and how far aside. */
-    private static final int TRIES = 7, ASIDE = 28;
+    static final int TRIES = 7, ASIDE = 28;
 
     private final List<ResourceLocation> templates;
     private final int ground, uneven;

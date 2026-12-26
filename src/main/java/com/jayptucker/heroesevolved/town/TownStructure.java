@@ -54,7 +54,7 @@ public final class TownStructure extends Structure {
     static final DeferredHolder<StructurePieceType, StructurePieceType.ContextlessType> GROUND = PIECES.register("town_ground", () -> TownGround::new);
 
     /** Towns are tried this many times round where they'd start, up to this far aside (they must stay within eight chunks of it). */
-    private static final int TRIES = 6, ASIDE = 12;
+    static final int TRIES = 6, ASIDE = 12;
 
     public static void register(IEventBus bus) { TYPES.register(bus); PIECES.register(bus); }
 

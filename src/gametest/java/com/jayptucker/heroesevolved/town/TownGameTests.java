@@ -291,6 +291,26 @@ public final class TownGameTests {
         h.succeed();
     }
 
+    /**
+     * What asks where towns stand looks for their starts no further off than {@link com.jayptucker.heroesevolved.newworld.Starts#TOWN}: one with
+     * a landmark at the end of its longest side street reached further than was thought, and wasn't seen (December 2026).
+     */
+    @GameTest(template = "rewind_empty", batch = "towns.reach", timeoutTicks = 200)
+    public static void noTownReachesFurtherThanItIsLookedFor(GameTestHelper h) {
+        int furthest = 0, towns = 0;
+        for (int i = 0; i < 3000; i++) {
+            TownPlan plan = TownPlan.draw(0, 0, (x, z) -> 70, 0, net.minecraft.util.RandomSource.create(i * 6_364_136_223_846_793_005L), i % 2 == 0);
+            if (plan == null) continue;
+            towns++;
+            BoundingBox b = TownGround.over(plan);
+            for (int out : new int[] {-b.minX(), b.maxX(), -b.minZ(), b.maxZ()}) furthest = Math.max(furthest, out);
+        }
+        // It is drawn up to twelve aside of the middle of its chunk, and the game counts twelve more round whatever land is fitted to.
+        System.out.println("TOWN REACH " + furthest + " of " + towns);
+        h.assertTrue(towns > 1000 && furthest + TownStructure.ASIDE + 12 <= com.jayptucker.heroesevolved.newworld.Starts.TOWN, "The furthest of " + towns + " reaches " + furthest);
+        h.succeed();
+    }
+
     /** The test world makes land without structures; {@code on} has it make them, as a real world does. */
     static void structures(ServerLevel level, boolean on) {
         try {

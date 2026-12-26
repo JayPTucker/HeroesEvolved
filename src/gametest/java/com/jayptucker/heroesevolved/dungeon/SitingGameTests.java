@@ -62,6 +62,19 @@ public final class SitingGameTests {
         }
     }
 
+    /** Asking what stands on a spot finds it, right out to its corners: a town's corner was once missed, and the ship put on it. */
+    @GameTest(template = "rewind_empty", batch = "dungeon_siting.corners", timeoutTicks = 200)
+    public static void whatStandsOnASpotIsFoundByAskingThere(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
+            List<BoundingBox> standing = Starts.now(world, new BoundingBox(town.plan.bell()), 1000);
+            h.assertTrue(standing.size() > 3, "Something stands round the first town: " + standing.size());
+            for (BoundingBox b : standing) for (int x : new int[] {b.minX(), b.maxX()}) for (int z : new int[] {b.minZ(), b.maxZ()})
+                h.assertTrue(Starts.now(world, new BoundingBox(new BlockPos(x, 70, z)), 0).contains(b), "Found at its corner " + x + " " + z + ": " + b);
+        }
+        h.succeed();
+    }
+
     /** One freighter in ten was put on top of a town, a relay station or Noonday: a level place by the water is where they are too (December 2026). */
     @GameTest(template = "rewind_empty", batch = "dungeon_siting", timeoutTicks = 2000)
     public static void aDungeonGoesWhereNothingStands(GameTestHelper h) {
@@ -70,9 +83,11 @@ public final class SitingGameTests {
         try {
             Vec3 from = Vec3.atCenterOf(town.plan.bell());
             Rammer ship = new Rammer(Starts.now(world, new BoundingBox(town.plan.bell()), Dungeons.FURTHEST + 150));
-            BlockPos now = Dungeons.placeNow(world, ship, from);
+            for (int i = 0; i < 10; i++) {
+                BlockPos now = Dungeons.placeNow(world, ship, from);
+                h.assertTrue(now != null && ship.on(now, Dungeons.BESIDE - 1) == null, "At once: clear of everything, and she is at " + now + " by " + (now == null ? null : ship.on(now, Dungeons.BESIDE - 1)));
+            }
             h.assertTrue(ship.offered > 0, "She was offered something to lie on, " + ship.standing.size() + " of them standing");
-            h.assertTrue(now != null && ship.on(now, Dungeons.BESIDE - 1) == null, "At once: clear of everything, and she is at " + now);
             int[] before = {ship.offered};
             DungeonData data = new DungeonData();
             h.onEachTick(() -> {

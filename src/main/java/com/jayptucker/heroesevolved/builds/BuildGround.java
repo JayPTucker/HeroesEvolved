@@ -137,7 +137,7 @@ public final class BuildGround {
     /** Whether {@code chunk} is where a great build is about to come down: no town, relay station or Noonday is begun there. */
     public static boolean taken(ChunkPos chunk) {
         if (CLAIMED.isEmpty()) return false;
-        for (Taken t : CLAIMED) if (Math.hypot(chunk.getMiddleBlockX() - t.x, chunk.getMiddleBlockZ() - t.z) < t.round) return true;
+        for (Taken t : CLAIMED) if (Starts.reaches(chunk.getMiddleBlockX() - t.x, chunk.getMiddleBlockZ() - t.z, Starts.TOWN + 16, t.round)) return true;
         return false;
     }
 
@@ -155,7 +155,7 @@ public final class BuildGround {
 
         Claim(ServerLevel level, BlockPos at, int round) {
             this.at = at; this.round = round;
-            CLAIMED.add(around = new Taken(at.getX(), at.getZ(), round + Starts.TOWN + 16));
+            CLAIMED.add(around = new Taken(at.getX(), at.getZ(), round));
             starts = new Starts(level, new BoundingBox(at), round);
         }
 

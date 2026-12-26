@@ -294,8 +294,8 @@ public final class Dungeons {
         good.sort(BEST);
         List<BlockPos> origins = good.stream().map(l -> plan.anchor(level, l.at)).toList();
         // (One that nothing could ever stand by first: whether something does by another, the server has to wait to hear.)
-        for (BlockPos o : origins) if (Starts.places(level, box(plan, o), BESIDE).isEmpty() && clear(level, plan, o, List.of())) return o;
-        for (BlockPos o : origins) if (clear(level, plan, o, Starts.now(level, box(plan, o), BESIDE))) return o;
+        for (BlockPos o : origins) if (Starts.places(level, box(plan, o).inflatedBy(BESIDE), 0).isEmpty() && clear(level, plan, o, List.of())) return o;
+        for (BlockPos o : origins) if (clear(level, plan, o, Starts.now(level, box(plan, o).inflatedBy(BESIDE), 0))) return o;
         return null;
     }
     private static BlockPos somewhere(ServerLevel level, Vec3 from) {
@@ -326,7 +326,7 @@ public final class Dungeons {
         if (s.good.isEmpty()) { stopSearch(plan.name()); return; }
         if (s.round == null) {
             s.origin = plan.anchor(level, s.good.getFirst().at);
-            s.round = new Starts(level, box(plan, s.origin), BESIDE);
+            s.round = new Starts(level, box(plan, s.origin).inflatedBy(BESIDE), 0);
         }
         if (!s.round.done()) return;
         boolean clear = clear(level, plan, s.origin, s.round.boxes());
