@@ -41,7 +41,7 @@ so nothing is duplicated or lost, and keep the index complete.
 | The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Volume Two's story (both chapters): beats, leads, objectives, scenes | [reborn.md](docs/agents/reborn.md), then the plan it names |
 | A new quest or story mission in the new world, and what whoever dies in one keeps (**each needs a line in `Missions.ALL`**) | [missions.md](docs/agents/missions.md) |
-| Relics and their sealed dungeons in the new world (the freighter), the map of everyone's landings aboard her, the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
+| Relics and their sealed dungeons (the freighter and her map of landings, the lighthouse), the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
 | Scattered Overworld ruins and their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins": edit the generators it names, never their output |
@@ -107,7 +107,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/isaacs-paintings.md),
 [the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
 [the-past.md](docs/the-past.md), [peter.md](docs/peter.md) (Peter on the way back, always saved, and Peter at home),
-[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [jei-and-jade.md](docs/jei-and-jade.md),
+[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
 [a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
@@ -148,8 +148,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 - `src/gametest/` (game tests) and `src/uitest/` (preview drivers) load only through init scripts in `tools/`, so they
   never ship in the jar.
 - `tools/`: init scripts for tests and previews, `balance.py`, `blueprint.py`, the generators for every texture
-  and sound (`generate-*.py`, `Generate*.java`), and `trailer/` (the trailer's Blender edit, its composed score and orchestral sampler, a music
-  analyzer, stills).
+  and sound (`generate-*.py`, `Generate*.java`), and `trailer/` (the trailer's Blender edit, score and sampler).
   **Generated files are changed by changing their generator**, never by hand.
 
 ## Commands

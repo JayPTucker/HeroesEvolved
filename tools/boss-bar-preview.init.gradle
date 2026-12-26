@@ -1,6 +1,6 @@
 // Photographs the painted boss bars (uitest/BossBarPreview): Sylar's in each fight and phase, the Living Seal's in each
 // phase with its knots, the Wither's beside them, a trail, a phase seating and the bars that stay vanilla, at GUI scales
-// 2 and 3. Shots: build/boss-bar-preview/screenshots/.
+// 2 and 3 (-Pscenes=<regex> for some of them). Shots: build/boss-bar-preview/screenshots/.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -16,6 +16,7 @@ allprojects {
                         gameDirectory = project.file('build/boss-bar-preview')
                         programArguments.addAll('--width', '1920', '--height', '1080')
                         systemProperty('heroes.preview.bossbars', 'true')
+                        if (project.hasProperty('scenes')) systemProperty('heroes.preview.scenes', project.property('scenes').toString())
                     }
                 }
             }

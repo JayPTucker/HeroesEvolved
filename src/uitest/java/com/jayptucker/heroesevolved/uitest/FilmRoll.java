@@ -43,7 +43,7 @@ public final class FilmRoll {
     private static int frames, filmed;
     /** The film's clock, in nanoseconds: the game's time while it rolls. */
     private static volatile long film;
-    private static long rolledAt, looked;
+    private static long rolledAt, looked, ticked = -1;
     /** The server's thread, and when the tick it is in began by the computer's clock (0 between them). */
     private static volatile Thread server;
     private static volatile long served;
@@ -130,6 +130,11 @@ public final class FilmRoll {
         if (done || !rolling && !clocked) return;
         var mc = Minecraft.getInstance();
         if (LIVE) {
+            // (How much sound there is at every tick: a run that stalls goes on being recorded, and is cut to the picture by these.)
+            if (!WAVE.isEmpty() && mc.level != null && mc.level.getGameTime() != ticked) {
+                ticked = mc.level.getGameTime();
+                PreviewQuiet.report(String.format(Locale.ROOT, "%s_SOUND %s %d %d", name, scene, ticked, heard()));
+            }
             // (A look at it twice a second, for whoever checks the run.)
             if (System.nanoTime() - looked > 500_000_000L) { looked = System.nanoTime(); frames++; shoot(mc); }
             return;

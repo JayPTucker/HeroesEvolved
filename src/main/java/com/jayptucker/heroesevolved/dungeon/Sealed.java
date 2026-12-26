@@ -76,6 +76,12 @@ public final class Sealed {
         return null;
     }
 
+    /** Where the anchor of the one called {@code name} stands, as this side knows it, or null. */
+    public static BlockPos origin(Level level, String name) {
+        for (Area area : level.isClientSide ? client : server) if (area.dimension == level.dimension() && area.name.equals(name)) return area.origin;
+        return null;
+    }
+
     /** Whether anything sealed in {@code level} is within {@code r} blocks across the ground of {@code pos}: nothing big may come down there. */
     public static boolean near(ServerLevel level, BlockPos pos, int r) {
         for (Area area : server) if (area.dimension == level.dimension() && Math.hypot(area.origin.getX() - pos.getX(), area.origin.getZ() - pos.getZ()) < r + Math.hypot(area.plan().width(), area.plan().depth())) return true;

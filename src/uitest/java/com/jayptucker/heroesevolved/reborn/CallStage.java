@@ -28,6 +28,9 @@ public final class CallStage {
         PreviewQuiet.report("NIGHT " + p.getGameProfile().getName() + " has Sunborn: " + NewPowers.wields(p, NewPowers.SUNBORN));
     }
     public static boolean begins(List<ServerPlayer> all, boolean film) { NightCall.begin(town, all, film); return true; }
+    /** The nine come home: whether that has begun, and whether it is over. */
+    public static boolean counts(List<ServerPlayer> all) { CountedIn.begin(town, all); return true; }
+    public static boolean counted(ServerPlayer p) { return !CountedIn.playing(); }
     public static boolean round(ServerPlayer p) { return NightCall.part() == NightCall.Part.ROUND; }
     public static boolean strikes(ServerPlayer p) { PreviewQuiet.report("NIGHT " + NightCall.skip(p.server) + " " + NightCall.describe()); return true; }
     /** Who is in it, and where: on the server and on this screen. */

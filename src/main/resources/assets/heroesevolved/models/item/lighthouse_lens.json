@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heroesevolved:item/lighthouse_lens_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heroesevolved:light": 0.25
+      },
+      "model": "heroesevolved:item/lighthouse_lens_1"
+    },
+    {
+      "predicate": {
+        "heroesevolved:light": 0.5
+      },
+      "model": "heroesevolved:item/lighthouse_lens_2"
+    },
+    {
+      "predicate": {
+        "heroesevolved:light": 0.99
+      },
+      "model": "heroesevolved:item/lighthouse_lens_3"
+    }
+  ]
+}

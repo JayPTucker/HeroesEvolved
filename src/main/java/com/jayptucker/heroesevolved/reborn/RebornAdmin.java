@@ -46,7 +46,8 @@ public final class RebornAdmin {
             "Tomas opens the ship, or it is open at once", "On with the ship's cold room", "Give selected the survey man's pass",
             "On past the Director, the locked room, or its film", "On with the run and the iron door", "Give selected Lily's scarf",
             "Peter's lamp is lit, or they are after the smoke", "The Endborn at the crash site are beaten, or Claire is found", "The bell over Peter's door, or its film is over",
-            "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six"};
+            "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six",
+            "Sunborn is taken, or they are up; then the nine are counted in"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22;
     static final int ANYONE = 16;
@@ -151,6 +152,7 @@ public final class RebornAdmin {
             case 27 -> Hammering.skip(server);
             case 28 -> Underneath.skip(server);
             case 29 -> NightCall.skip(server);
+            case 30 -> Reborn.at(server, Beat.TAKEN) ? Undercroft.skip(server) : CountedIn.skip(server);
             case SCARF -> { if (p == null) yield "Select a player."; IronDoor.scarf(p); yield p.getGameProfile().getName() + " has Lily's scarf."; }
             default -> {
                 d.off = !d.off;
@@ -177,6 +179,9 @@ public final class RebornAdmin {
         Reunion.stop();
         Supper.stop();
         NightCall.stop();
+        Morning.stop();
+        CountedIn.stop();
+        Undercroft.to(server, beat);
         ClaireBack.stop();
         Hammering.stop(server, beat);
         Underneath.stop(server, beat);

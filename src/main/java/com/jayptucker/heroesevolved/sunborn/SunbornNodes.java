@@ -124,7 +124,9 @@ public final class SunbornNodes {
     private record Lit(ServerLevel level, BlockPos at) {}
     private static final Map<Lit, Long> LIGHTS = new HashMap<>();
 
-    private static void lightBlock(ServerLevel level, Vec3 at, int ticks, int bright) {
+    /** Whether the light at {@code at} is one of these. */
+    public static boolean lights(ServerLevel level, BlockPos at) { return LIGHTS.containsKey(new Lit(level, at)); }
+    public static void lightBlock(ServerLevel level, Vec3 at, int ticks, int bright) {
         BlockPos pos = BlockPos.containing(at);
         if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos)) return;
         Lit key = new Lit(level, pos.immutable());

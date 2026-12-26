@@ -119,6 +119,7 @@
     "SealedClientLevelMixin",
     "ForceFieldPlacedMixin",
     "UpsideDownMixin",
+    "LampLitMixin",
     "MismatchScreenMixin",
     "SlowedLookMixin",
     "ModMismatchScreenAccess",

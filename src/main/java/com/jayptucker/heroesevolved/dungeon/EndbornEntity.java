@@ -213,7 +213,7 @@ public class EndbornEntity extends Monster {
         if (level().isClientSide) return;
         if (!dungeon.isEmpty()) {
             Run run = Dungeons.run(dungeon);
-            stray = run == null || run.fight() == null ? stray + 1 : 0;
+            stray = run == null || !run.plan.busy(run) ? stray + 1 : 0;
             if (stray > 40) { discard(); return; }
         } else if (night) {
             stray = com.jayptucker.heroesevolved.nights.Nights.knows(this) || leaving ? 0 : stray + 1;
@@ -467,7 +467,7 @@ public class EndbornEntity extends Monster {
     // ------------------------------------------------------------------ its blows
 
     protected boolean foe(Entity e) {
-        return e instanceof LivingEntity l && l.isAlive() && !(e instanceof EndbornEntity) && !(e instanceof CoilEntity) && !(e instanceof com.jayptucker.heroesevolved.reborn.SeamEntity)
+        return e instanceof LivingEntity l && l.isAlive() && !(e instanceof EndbornEntity) && !(e instanceof CoilEntity) && !(e instanceof MirrorEntity) && !(e instanceof com.jayptucker.heroesevolved.reborn.SeamEntity)
                 && (e instanceof Player p ? !p.isCreative() && !p.isSpectator() : e == getTarget() || !(e instanceof net.minecraft.world.entity.monster.Enemy) && e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame());
     }
     protected List<LivingEntity> foes(Vec3 at, double radius) {
