@@ -326,6 +326,8 @@ public final class MendFilm {
                 Gloom.draw(0, t >= BETWEEN ? .05F : -.35F, wide, (t >= BETWEEN ? 1.35F - .3F * in : 1.4F) + f, .03F, Mth.lerp(in, .66F, .84F));
                 return;
             }
+            // (Under a shader pack she is in the dark with the room: then it is round her.)
+            if (t >= HER && t < HANDS && IrisLink.shadersOn()) { Gloom.draw(0, 0, wide, 1.4F, .05F, .5F); return; }
             float[] at = on(lens, MendProps.flame(ring(t), size(t)), t, wide);
             Gloom.draw(at[0], at[1], wide, (t < JAR ? .95F : 1.2F) + f, .02F, t < JAR ? .93F : .82F);
             return;

@@ -44,13 +44,14 @@ right? Their details are Claude's.
   first signs to the push that turns it ([meridian.md](meridian.md), [the-director.md](the-director.md)).
   What is built and what is left: [2.0-plan.md](2.0-plan.md), "Built so far in 2.0".
   New powers wake there in danger, at the first dawn, or by that world's own Eclipse (December 22, 2026).
-- **Still to do for 2.0,** the biggest first: the slower flare, the new End's Dragon, the other relics and
-  ores, the fallen light, rifts, finding Claire and Peter, Faded items, and music for
+- **Still to do for 2.0,** the biggest first: the new End's Dragon, the other relics and
+  ores, the fallen light, rifts, Faded items, and music for
   the Director's fight (the user writes the themes; `MUSIC HOOK` in `turning/NoonFight`).
 - **Volume Two, Chapter One** ([volume-two-chapter-one.md](volume-two-chapter-one.md)) is built (December 23, 2026). Left of it:
   playing it through with four people, then setting its numbers.
 - **For the user to decide later** (their word, December 22, 2026): which other mods stay out of the new world (Mekanism,
   Powah, Hostile Neural Networks and the rest). Its whole new look is Terralith's (December 23, 2026), which has to be in the
   pack before the group explores the new world.
-- **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): whether Aurora and Sunborn must
-  both be there to stop the flare, whether its steps ask for Levels, and the Bureau's and the Director's names.
+- **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): the Bureau's and the Director's names.
+- **Saved for Volume Two, Chapter Three, "The Catalyst"** (the user, December 26, 2026): Aurora's ability that slows the flare
+  ([volume-two-chapter-one.md](volume-two-chapter-one.md#the-two-who-stop-it)). It has to answer what holds the flare back once the big mirror has burst.

@@ -159,6 +159,32 @@ public final class StoresGameTests {
         h.assertTrue(wrong.isEmpty(), "All that didn't burn is in them, and nothing else: " + wrong);
     }
 
+    /** What is thrown furthest comes down where it will, now and then where somebody's sign has: the chest stands on top of it then, and both are kept. */
+    @GameTest(template = "rewind_empty", batch = "builds_stores_sign", timeoutTicks = 100)
+    public static void aChestThatComesDownOnASignIsNotLost(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos spot = new BlockPos(12000, 80, 13000);
+        for (BlockPos p : BlockPos.betweenClosed(spot.offset(-12, -4, -12), spot.offset(12, 7, 12)))
+            level.setBlock(p, (p.getY() < spot.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        Wreck w = new Wreck();
+        BlockState barrel = Blocks.BARREL.defaultBlockState();
+        String apple = "{id:\"minecraft:barrel\",Items:[{Slot:0b,id:\"minecraft:apple\",count:7}]}";
+        for (int x : new int[] {-5, 5}) w.small.add(new Wreck.Piece(List.of(new Wreck.Cell(BlockPos.ZERO, Blocks.OAK_SIGN.defaultBlockState(), null)), x, 0));
+        // One on a piece of its own, and one that lies loose; and a loose block, which doesn't fall over either.
+        w.small.add(new Wreck.Piece(List.of(new Wreck.Cell(BlockPos.ZERO, barrel, tag(apple))), -5, 0));
+        w.loose.add(new Wreck.Loose(barrel, 5, 0, tag(apple)));
+        w.loose.add(new Wreck.Loose(Blocks.COBBLESTONE.defaultBlockState(), 5, 0, null));
+        Set<BlockPos> stood = new HashSet<>();
+        SetDown down = new SetDown(level, w, spot, new ArrayList<>(), stood);
+        while (!down.step(1_000_000_000L)) { }
+        for (int x : new int[] {-5, 5}) {
+            BlockPos at = spot.offset(x, 0, 0);
+            h.assertTrue(level.getBlockState(at).is(Blocks.OAK_SIGN), "The sign stands: " + level.getBlockState(at));
+            h.assertTrue(stood.contains(at.above()) && level.getBlockEntity(at.above()) instanceof Container c && c.getItem(0).is(Items.APPLE), "and what was in the chest is on it: " + level.getBlockState(at.above()));
+        }
+        h.succeed();
+    }
+
     private static String name(BlockState s) { return BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(); }
 
     private static void fill(ServerLevel level, BlockPos at, BlockEntity be, String name) {

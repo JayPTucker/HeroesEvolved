@@ -85,7 +85,7 @@ public final class TownTalk {
             "Ned's home. All that time behind a piece of glass, he says, and the first thing he asked for was soup.",
             "Wendell's mother hit him with a tea towel, and then she wouldn't let go of him for an hour."},
             TALL_BACK_CHILD = {"Arlo let me hold his lamp! He was frozen, like a pea. He says it doesn't hurt."},
-            TALL_BACK_POLICE = {"Three men I'd stopped looking for walked into my station last night. I've torn up the form. I kept the pieces."};
+            TALL_BACK_POLICE = {"Three men I'd stopped looking for walked into my station, one after another. I've torn up the form. I kept the pieces."};
     private static final String SURVEY_MEN = "survey men";
 
     /** Names for those who have none: a plain villager's name is only their trade. */
@@ -300,7 +300,7 @@ public final class TownTalk {
         /** What they say once the readings are out (flare/FlareWatch); before that nobody in town may say a flare is coming. */
         private String flare() {
             if (child) return pick(13, "The sun's going to burp. A big one. Mum says it's not funny.", "Are you digging a cellar too? Ours has a shelf for the cat.", "The survey men knew and didn't tell. That's lying.");
-            if (officer) return pick(13, "A flare. " + (FlareWatch.counting(level.getServer()) ? "Two weeks and a bit" : "It's coming") + ", the papers said. I've had the survey's men in my station telling me it was a clerical error.",
+            if (officer) return pick(13, "A flare. " + (FlareWatch.counting(level.getServer()) && FlareNews.stage(level.getServer()) == FlareNews.Stage.WEEKS ? "Two weeks and a bit" : "It's coming") + ", the papers said. I've had the survey's men in my station telling me it was a clerical error.",
                     "I asked the Bureau for a comment. They asked me for my badge number. So I believe it.", "Nobody panics in {town}. That's an order, and I'm saying it to myself as well.");
             return pick(13, FlareNews.street(level.getServer()));
         }

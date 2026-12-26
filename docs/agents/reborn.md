@@ -439,6 +439,10 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 
 ## Reusable patterns
 
+- **A line anybody can hear at any time must be true at every beat.** Reading both chapters through (December 26, 2026) found about twenty that were right when they were written and stayed
+  on: Peter "can't stop smiling" while Sunborn was kidnapped, Theresa waiting for Lily's cart after Lily had died, the radio quoting Guynorman while he was behind a bolted door. A `default` in a
+  `switch` on the beat is where they hide. When a beat is added, or something happens to Lily, Guynorman or Claire, read `OldPeter.second` and `menu`, `Theresa.script`, `Neighbour.nextDoor`,
+  `ClaireBack.script`, `Turning.lead`, `FlareNews`, `TownTalk` and `PeterLand` for that beat, and add a line to `TalkKeepsUpGameTests`, which walks the first ones through all of them.
 - **A drawing's cells count from its anchor, a `Site` from its corner.** `outpost/noonday` has `anchor: 0 16 0`, so its lamps were looked for sixteen blocks too low and
   none ever went out. Add `anchorX/Y/Z` to a cell's offset before asking `Site.cell` (`NoonTower.lamps`).
 - **"Near" is not "inside".** The iron door opened for somebody standing in front of it, and the scene began while people still stood at the open doorway: both asked how

@@ -38,7 +38,7 @@ public final class SecondPage {
     static void says(Dialogue.Script s, ServerPlayer p, StoryActorEntity him, Consumer<Dialogue.Script> back) {
         s.say("There you are. Come and look at this. It's the back of his drawing.", () -> him.pose(Pose.TALK));
         s.ask("I thought it was a shopping list. It is a shopping list. Eggs, candles, three masts.", () -> him.pose(Pose.IDLE), Dialogue.option("Three masts?", then -> {
-            then.say("The Bureau's. Up on the hills. They've had their ears on the sun for years. He says anything that listens can shout, if you turn it round.", () -> him.pose(Pose.TALK));
+            then.say("The Bureau's. Up on the hills. They've had their ears on the sky for years. He says anything that listens can shout, if you turn it round.", () -> him.pose(Pose.TALK));
             then.say("One's no good to anybody. Two's no good. He's underlined three, look. He's gone through the paper.");
             then.ask("And then the two on the front of it have got something to push with. So it's masts first. It's always eggs, and candles, and masts first.", () -> him.pose(Pose.IDLE),
                     Dialogue.option("How do you turn one round?", last -> {
