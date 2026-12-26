@@ -311,16 +311,19 @@ public final class TownGameTests {
         h.succeed();
     }
 
-    /** The test world makes land without structures; {@code on} has it make them, as a real world does. */
+    /**
+     * The test world begins no structure anywhere; {@code on} has it begin them, as a real world does. What was begun while it did is still
+     * finished afterwards: other threads go on making land when a test is over, and a chunk they came to once this was off had the town's
+     * ground and nothing of its street, so that Peter ran through a hole in it on GitHub and nowhere else (December 2026).
+     */
     static void structures(ServerLevel level, boolean on) {
         try {
             var data = level.getServer().getWorldData();
             var now = data.worldGenOptions();
-            var next = new net.minecraft.world.level.levelgen.WorldOptions(now.seed(), on, now.generateBonusChest());
             for (Object holder : new Object[] {data, level.structureManager()}) {
                 var field = (holder == data ? net.minecraft.world.level.storage.PrimaryLevelData.class : net.minecraft.world.level.StructureManager.class).getDeclaredField("worldOptions");
                 field.setAccessible(true);
-                field.set(holder, next);
+                field.set(holder, new net.minecraft.world.level.levelgen.WorldOptions(now.seed(), on || holder != data, now.generateBonusChest()));
             }
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }

@@ -18,6 +18,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /** Where a dungeon is put in the new world ({@link Dungeons}): never on top of anything. */
 @GameTestHolder("heroesevolved")
@@ -76,11 +77,10 @@ public final class SitingGameTests {
     }
 
     /** One freighter in ten was put on top of a town, a relay station or Noonday: a level place by the water is where they are too (December 2026). */
-    @GameTest(template = "rewind_empty", batch = "dungeon_siting", timeoutTicks = 2000)
+    @GameTest(template = "rewind_empty", batch = "dungeon_siting", timeoutTicks = 200)
     public static void aDungeonGoesWhereNothingStands(GameTestHelper h) {
         ServerLevel world = NewWorld.world(h.getLevel().getServer());
-        FirstTownTestSupport town = new FirstTownTestSupport(h);
-        try {
+        try (FirstTownTestSupport town = new FirstTownTestSupport(h)) {
             Vec3 from = Vec3.atCenterOf(town.plan.bell());
             Rammer ship = new Rammer(Starts.now(world, new BoundingBox(town.plan.bell()), Dungeons.FURTHEST + 150));
             for (int i = 0; i < 10; i++) {
@@ -88,21 +88,21 @@ public final class SitingGameTests {
                 h.assertTrue(now != null && ship.on(now, Dungeons.BESIDE - 1) == null, "At once: clear of everything, and she is at " + now + " by " + (now == null ? null : ship.on(now, Dungeons.BESIDE - 1)));
             }
             h.assertTrue(ship.offered > 0, "She was offered something to lie on, " + ship.standing.size() + " of them standing");
-            int[] before = {ship.offered};
+            // (Waited for here, not from tick to tick: a game test's ticks wait for no other thread, and two thousand of them were once over in two seconds.)
+            int before = ship.offered;
             DungeonData data = new DungeonData();
-            h.onEachTick(() -> {
-                if (before[0] < 0) return;
-                try {
-                    Dungeons.search(world, ship, data, from);
-                    DungeonData.Site site = data.sites.get(ship.name());
-                    if (site == null) return;
-                    h.assertTrue(ship.offered > before[0], "She was offered one again");
-                    before[0] = -1;
-                    h.assertTrue(ship.on(site.origin, Dungeons.BESIDE - 1) == null, "Looking about: clear of everything, and she is at " + site.origin + " by " + ship.on(site.origin, Dungeons.BESIDE - 1));
-                } catch (RuntimeException | Error broken) { before[0] = -1; town.close(); throw broken; }
-                town.close();
-                h.succeed();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+            world.getServer().managedBlock(() -> {
+                Dungeons.search(world, ship, data, from);
+                if (data.sites.containsKey(ship.name()) || System.nanoTime() >= deadline) return true;
+                world.getChunkSource().pollTask();
+                return false;
             });
-        } catch (RuntimeException | Error broken) { town.close(); throw broken; }
+            DungeonData.Site site = data.sites.get(ship.name());
+            h.assertTrue(site != null, "Looking about, she finds a place");
+            h.assertTrue(ship.offered > before, "She was offered one again");
+            h.assertTrue(ship.on(site.origin, Dungeons.BESIDE - 1) == null, "Looking about: clear of everything, and she is at " + site.origin + " by " + ship.on(site.origin, Dungeons.BESIDE - 1));
+        } finally { Dungeons.stopSearch("siting_test"); }
+        h.succeed();
     }
 }

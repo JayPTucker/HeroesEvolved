@@ -338,7 +338,7 @@ public final class Dungeons {
         data.setDirty();
         sync(level.getServer());
     }
-    private static void stopSearch(String name) {
+    static void stopSearch(String name) {
         Search s = SEARCHES.remove(name);
         if (s != null && s.round != null) s.round.let();
     }
