@@ -58,12 +58,13 @@ public final class NewPowerSweepGameTests {
             ModAbilities.ELECTROKINESIS_ID, List.of("electro_chain_lightning", "electro_ball_lightning", "electro_storm_surge", "electro_ride_the_lightning", "electro_thunderstrike"),
             ModAbilities.PYROKINESIS_ID, List.of("pyro_flare", "pyro_flame_palm", "pyro_ring_of_fire", "pyro_backdraft", "pyro_inferno"),
             ModAbilities.HYDROKINESIS_ID, List.of("hydro_water_whip", "hydro_wave_rider", "hydro_crashing_wave", "hydro_octopus_form", "hydro_maelstrom"),
+            ModAbilities.PHASING_ID, List.of("phasing_shift", "phasing_reach", "phasing_sink", "phasing_embed", "phasing_hollow"),
             ModAbilities.VIBE_ID, List.of("vibe_blast", "vibe_breach", "vibe_read", "vibe_breach_guard", "vibe_frequency_lock"),
             ModAbilities.TIME_MANIPULATION_ID, List.of("time_blink", "time_slow", "time_trade_places", "time_second_self"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.ofEntries(Map.entry(NewPowers.AURORA, 37), Map.entry(NewPowers.SUNBORN, 37), Map.entry(NewPowers.WORLDWALKING, 33), Map.entry(NewPowers.REDSHIFT, 34),
             Map.entry(NewPowers.HEAVYWEIGHT, 34), Map.entry(NewPowers.SHADE, 32), Map.entry(NewPowers.OVERGROWTH, 36), Map.entry(NewPowers.ENTROPY, 32),
-            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.PYROKINESIS_ID, 28), Map.entry(ModAbilities.HYDROKINESIS_ID, 29), Map.entry(ModAbilities.VIBE_ID, 26), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
+            Map.entry(NewPowers.DUPLICATION, 33), Map.entry(NewPowers.MIRAGE, 33), Map.entry(ModAbilities.ELECTROKINESIS_ID, 27), Map.entry(ModAbilities.PYROKINESIS_ID, 28), Map.entry(ModAbilities.HYDROKINESIS_ID, 29), Map.entry(ModAbilities.PHASING_ID, 30), Map.entry(ModAbilities.VIBE_ID, 26), Map.entry(ModAbilities.TIME_MANIPULATION_ID, 26));
 
     private static Map<ResourceLocation, List<String>> all() { Map<ResourceLocation, List<String>> all = new java.util.LinkedHashMap<>(MOVES); all.putAll(REMADE); return all; }
 
@@ -115,6 +116,8 @@ public final class NewPowerSweepGameTests {
         if (power.equals(ModAbilities.PYROKINESIS_ID)) hero.check(() -> com.jayptucker.heroesevolved.pyro.PyroFixtures.stage(hero, foe, move, how));
         // A tide has to be out before it is called.
         if (power.equals(ModAbilities.HYDROKINESIS_ID)) hero.check(() -> com.jayptucker.heroesevolved.hydro.HydroFixtures.stage(hero, foe, move, how));
+        // Everything of Geokinesis wants ground to lift.
+        if (power.equals(ModAbilities.PHASING_ID)) hero.check(() -> com.jayptucker.heroesevolved.phasing.GeoFixtures.stage(hero, foe, move, how));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
             // Redshift: they have run here, past the foe, and their light is still behind them.
@@ -224,11 +227,13 @@ public final class NewPowerSweepGameTests {
                     foe.setPos(hero.p.position().add(3, 0, 5)); hero.look(h.absolutePos(cell).getCenter());
                 }
                 case "hydro_change_places" -> com.jayptucker.heroesevolved.hydro.HydroFixtures.lay(hero.p, hero.p.position().add(-2, 0, 5));
+                case "phasing_foxhole" -> { com.jayptucker.heroesevolved.phasing.GeoFixtures.stage(hero, foe, node, Press.TAP); wolf(hero).setOnGround(true); hero.look(hero.p.position().add(-2.5, .6, 3)); }
                 case "pyrokinesis_flashover" -> foe.setRemainingFireTicks(200);
                 // One string takes two.
                 case "vibe_same_wavelength" -> { hero.foe(2, 5, true); hero.look(Casts.centre(foe)); }
                 default -> { if (power.equals(NewPowers.MIRAGE)) com.jayptucker.heroesevolved.mirage.MirageFixtures.active(hero, foe, node); else hero.look(Casts.centre(foe)); }
             }
+            if (power.equals(ModAbilities.PHASING_ID) && !node.equals("phasing_foxhole")) com.jayptucker.heroesevolved.phasing.GeoFixtures.stage(hero, foe, node, Press.TAP);
             if (node.equals("overgrowth_knot")) return;
             AbilityUseResult result = hero.press(node);
             h.assertTrue(result == AbilityUseResult.SUCCESS, node + " casts: " + result);
@@ -259,7 +264,7 @@ public final class NewPowerSweepGameTests {
     public static void aTreeOpensByItsOwnRules(GameTestHelper h) {
         for (ResourceLocation power : MOVES.keySet()) {
             String path = power.getPath();
-            h.assertTrue(PowerLevels.top(path) == 30 && PowerLevels.top("quake") == 20, "A power of the new world climbs to 30, an old one to 20");
+            h.assertTrue(PowerLevels.top(path) == 30 && PowerLevels.top("phasing") == 20, "A power of the new world climbs to 30, an old one to 20");
             NewHero hero = new NewHero(h, power, 30);
             hero.check(() -> {
                 var p = hero.p;

@@ -21,7 +21,7 @@ import com.jayptucker.heroesevolved.conjure.ConjureGeometry;
 import com.jayptucker.heroesevolved.conjure.ConjuredArmor;
 import com.jayptucker.heroesevolved.conjure.Element;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.quake.Epicenter;
+import com.jayptucker.heroesevolved.phasing.Epicenter;
 import com.jayptucker.heroesevolved.radiation.FissionStar;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
@@ -112,7 +112,7 @@ public final class SignatureSetGameTests {
 
     @GameTest(template = "rewind_empty", batch = "signatures.epicenter", timeoutTicks = 80)
     public static void epicenterWarnsThenHeavesTheRing(GameTestHelper h) {
-        ServerPlayer p = caster(h, ModAbilities.QUAKE_ID, "quake_epicenter", 0);
+        ServerPlayer p = caster(h, ModAbilities.PHASING_ID, "phasing_epicenter", 0);
         List<Mob> foes = new ArrayList<>();
         Mob near = foe(h, foes, p.position().add(4, 0, 0)), far = foe(h, foes, p.position().add(0, 0, -1).add(0, 0, 13));
         h.assertTrue(cast(p), "It casts");

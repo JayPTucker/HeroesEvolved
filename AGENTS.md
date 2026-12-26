@@ -2,7 +2,7 @@
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
 `com.jayptucker.heroesevolved`): player powers with skill trees, classes, fighting styles and combos (2.0's ten for the new
-world and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
+world and the old world's twenty), story bosses, gifted mobs, village emergencies and two playable
 stories. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig) on both sides.
 
 ## How these notes are organised (read this first)
@@ -86,9 +86,9 @@ so nothing is duplicated or lost, and keep the index complete.
 | Duplication | [powers/duplication.md](docs/agents/powers/duplication.md) (one health, many bodies; crowds that aren't entities) | [duplication.md](docs/duplication.md) |
 | Mirage | [powers/mirage.md](docs/agents/powers/mirage.md) (lies: no entity, no block) | [mirage.md](docs/mirage.md) |
 
-**The old world's twenty-one (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
+**The old world's twenty (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
-Invisibility, Power Amplification, Pyrokinesis, Quake, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
+Invisibility, Power Amplification, Pyrokinesis, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
 time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly, Telekinesis and Power
 Absorption. Read it before touching one: their look and motion are not a model
 (but the ones it marks "made again" are: remade on 2.0's kit).
@@ -132,7 +132,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 ## Where things are
 
 - `src/main/java/com/jayptucker/heroesevolved/`: a package per power (`pyro`, `cryo`, `electro`, `hydro`, `speed`,
-  `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
+  `flight`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `aurora`, `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth` (on `newpower`),
   `entropy`, `duplication`, `mirage`, `amplify` for Power
   Amplification) and shared ones:

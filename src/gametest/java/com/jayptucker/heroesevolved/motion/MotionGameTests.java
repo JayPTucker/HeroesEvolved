@@ -74,7 +74,7 @@ public final class MotionGameTests {
                 Vec3 toMain = new Vec3(-Math.cos(turn), 0, -Math.sin(turn)).scale(side);
                 Vec3 up = new Vec3(0, 1, 0);
                 Vec3 main = BodyAnchors.mainShoulder(player, 1, true), off = BodyAnchors.mainShoulder(player, 1, false);
-                ArmPosePayload.show(player, ArmPose.QUAKE_PALM, 20);
+                ArmPosePayload.show(player, ArmPose.EARTH_STRIKE, 20);
 
                 Gestures.trial((pose, age) -> BodyPose.torso(30, 0, 0));
                 Vec3 folded = ahead.scale(10 * Math.sin(angle)).subtract(up.scale(10 - 10 * Math.cos(angle))).scale(pixel);
@@ -148,7 +148,7 @@ public final class MotionGameTests {
         try {
             Gestures.trial((pose, age) -> BodyPose.torso(40, 20, 10));
             Vec3 upright = BodyAnchors.mainShoulder(player, 1, true);
-            ArmPosePayload.show(player, ArmPose.QUAKE_PALM, 20);
+            ArmPosePayload.show(player, ArmPose.EARTH_STRIKE, 20);
             helper.assertTrue(BodyAnchors.mainShoulder(player, 1, true).distanceTo(upright) > .1, "Carrying nobody, the gesture bends them");
             helper.assertTrue(anchor.startRiding(player, true) && cow.startRiding(anchor, true), "The cow is carried");
             near(helper, BodyAnchors.mainShoulder(player, 1, true), upright, "Carrying somebody, they stay upright");
@@ -209,18 +209,18 @@ public final class MotionGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "motion.age")
     public static void onlyAHeldGestureKeepsItsAge(GameTestHelper helper) {
         FakePlayer holding = player(helper, 0), striking = player(helper, 0);
-        ArmPosePayload.show(holding, ArmPose.QUAKE_BEAM, 10);
-        ArmPosePayload.show(striking, ArmPose.QUAKE_PALM, 10);
+        ArmPosePayload.show(holding, ArmPose.EARTH_STANCE, 10);
+        ArmPosePayload.show(striking, ArmPose.EARTH_STRIKE, 10);
         helper.runAfterDelay(6, () -> {
-            ArmPosePayload.show(holding, ArmPose.QUAKE_BEAM, 10);
-            ArmPosePayload.show(striking, ArmPose.QUAKE_PALM, 10);
+            ArmPosePayload.show(holding, ArmPose.EARTH_STANCE, 10);
+            ArmPosePayload.show(striking, ArmPose.EARTH_STRIKE, 10);
             ArmPosePayload.Playing held = ArmPosePayload.gesture(holding), struck = ArmPosePayload.gesture(striking);
             helper.assertTrue(held != null && held.age() >= 5, "The held gesture carries on: " + held);
             helper.assertTrue(struck != null && struck.age() == 0, "A second strike starts over: " + struck);
         });
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(ArmPosePayload.gesture(holding) == null, "Let go, it ends");
-            ArmPosePayload.show(holding, ArmPose.QUAKE_BEAM, 10);
+            ArmPosePayload.show(holding, ArmPose.EARTH_STANCE, 10);
             ArmPosePayload.Playing again = ArmPosePayload.gesture(holding);
             helper.assertTrue(again != null && again.age() == 0, "Held again later, it starts over: " + again);
             helper.succeed();
@@ -230,11 +230,11 @@ public final class MotionGameTests {
     @GameTest(template = "rewind_empty", batch = "motion.end")
     public static void endingAGestureNeverEndsANewerOne(GameTestHelper helper) {
         FakePlayer player = player(helper, 0);
-        ArmPosePayload.show(player, ArmPose.QUAKE_BEAM, 20);
-        ArmPosePayload.show(player, ArmPose.QUAKE_PALM, 20);
-        ArmPosePayload.clearIf(player, ArmPose.QUAKE_BEAM);
-        helper.assertTrue(ArmPosePayload.playing(player) == ArmPose.QUAKE_PALM, "The newer gesture plays on: " + ArmPosePayload.playing(player));
-        ArmPosePayload.clearIf(player, ArmPose.QUAKE_PALM);
+        ArmPosePayload.show(player, ArmPose.EARTH_STANCE, 20);
+        ArmPosePayload.show(player, ArmPose.EARTH_STRIKE, 20);
+        ArmPosePayload.clearIf(player, ArmPose.EARTH_STANCE);
+        helper.assertTrue(ArmPosePayload.playing(player) == ArmPose.EARTH_STRIKE, "The newer gesture plays on: " + ArmPosePayload.playing(player));
+        ArmPosePayload.clearIf(player, ArmPose.EARTH_STRIKE);
         helper.assertTrue(ArmPosePayload.playing(player) == null, "Its own is ended: " + ArmPosePayload.playing(player));
         helper.succeed();
     }

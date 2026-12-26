@@ -76,7 +76,7 @@ public final class MobMoves {
 
     private static final ResourceLocation TK = ModAbilities.TELEKINESIS_ID, ELECTRO = ModAbilities.ELECTROKINESIS_ID,
             CRYO = ModAbilities.CRYOKINESIS_ID, PYRO = ModAbilities.PYROKINESIS_ID, RAD = ModAbilities.RADIATION_ID,
-            QUAKE = ModAbilities.QUAKE_ID, SPEED = ModAbilities.SUPERSPEED_ID, TIME = ModAbilities.TIME_MANIPULATION_ID,
+            SPEED = ModAbilities.SUPERSPEED_ID, TIME = ModAbilities.TIME_MANIPULATION_ID,
             SONIC = ModAbilities.SONIC_RESONANCE_ID, FLIGHT = ModAbilities.FLIGHT_ID, MIND = ModAbilities.TELEPATHY_ID,
             FORCE = ModAbilities.INVISIBILITY_ID, DENSITY = ModAbilities.PHASING_ID,
             MATTER = ModAbilities.MATTER_ASSEMBLY_ID, REGEN = ModAbilities.REGENERATION_ID, HYDRO = ModAbilities.HYDROKINESIS_ID,
@@ -300,8 +300,8 @@ public final class MobMoves {
                         g.mob.hurt(g.mob.damageSources().magic(), 4);
                     }),
 
-            // ---- Quake: a palm blast, a ground pound, a fault line ----
-            m("ground_pound", QUAKE, 20, 220, 0, 7, false, Pose.SLAM,
+            // ---- Geokinesis, the shaking half: a ground pound, a fault line (its stones are further down) ----
+            m("ground_pound", DENSITY, 20, 220, 0, 7, false, Pose.SLAM,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.WARDEN_DIG, .8F, 1.2F),
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_CHANNEL, g.mob.position(), g.mob.position().add(0, .5, 0), 1),
                     (g, l, t, p) -> {
@@ -310,25 +310,6 @@ public final class MobMoves {
                         for (LivingEntity e : foes(g, at, 7)) { hurt(g, e, 7 * p); push(e, flat(e.position().subtract(at)).scale(.6).add(0, .7, 0)); }
                         AbilityEffects.send(l, Kind.QUAKE_ERUPT, at, at.add(0, 1, 0), 2.5);
                         sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), .8F, .6F);
-                    }),
-            m("shockwave", QUAKE, 10, 140, 3, 14, true, Pose.POINT,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.WARDEN_SONIC_CHARGE, .7F, 1.6F),
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_RESONATE, hand(g.mob), hand(g.mob), .4),
-                    (g, l, t, p) -> {
-                        AbilityEffects.send(l, Kind.QUAKE_RINGS, hand(g.mob), chest(t), 1.4);
-                        hurt(g, t, 6 * p);
-                        push(t, flat(t.position().subtract(g.mob.position())).scale(1.6).add(0, .45, 0));
-                        sound(l, g.mob.position(), SoundEvents.WARDEN_SONIC_BOOM, .6F, 1.6F);
-                    }),
-            sig("fault_line", QUAKE, 22, 360, 3, 16, true, Pose.SLAM,
-                    (g, l, t, p) -> { g.mark(t.position()); sound(l, g.mob.position(), SoundEvents.WARDEN_DIG, 1, .6F); },
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_CHANNEL, g.mob.position(), g.mob.position().add(0, .5, 0), 1.5),
-                    (g, l, t, p) -> {
-                        Vec3 from = g.mob.position(), end = from.add(flat(g.mark().subtract(from)).scale(16));
-                        AbilityEffects.send(l, Kind.QUAKE_FISSURE, from, end, 1.6);
-                        for (LivingEntity e : line(g, from, end, 1.8)) { hurt(g, e, 9 * p); push(e, new Vec3(0, 1.1, 0)); }
-                        CameraShakePayload.sendAround(l, from, 24, .8F, 12);
-                        sound(l, from, SoundEvents.GENERIC_EXPLODE.value(), 1, .5F);
                     }),
 
             // ---- Superspeed: a blitz of blows, a thrown bolt, a whirlwind ----
@@ -622,6 +603,16 @@ public final class MobMoves {
                     (g, l, t, p) -> {
                         com.jayptucker.heroesevolved.phasing.DensityService.embed(t, g.mob, 50, false, .4);
                         com.jayptucker.heroesevolved.phasing.EarthGeometry.show(l, Piece.EARTH_SHACKLE, t.position(), g.mob.position(), t.getBbWidth(), t, null);
+                    }),
+            m("fault_line", DENSITY, 22, 360, 3, 16, true, Pose.SLAM,
+                    (g, l, t, p) -> { g.mark(t.position()); sound(l, g.mob.position(), SoundEvents.WARDEN_DIG, 1, .6F); },
+                    (g, l, t, p) -> AbilityEffects.send(l, Kind.QUAKE_CHANNEL, g.mob.position(), g.mob.position().add(0, .5, 0), 1.5),
+                    (g, l, t, p) -> {
+                        Vec3 from = g.mob.position(), end = from.add(flat(g.mark().subtract(from)).scale(16));
+                        AbilityEffects.send(l, Kind.QUAKE_FISSURE, from, end, 1.6);
+                        for (LivingEntity e : line(g, from, end, 1.8)) { hurt(g, e, 9 * p); push(e, new Vec3(0, 1.1, 0)); }
+                        CameraShakePayload.sendAround(l, from, 24, .8F, 12);
+                        sound(l, from, SoundEvents.GENERIC_EXPLODE.value(), 1, .5F);
                     }),
             sig("pillar_ambush", DENSITY, 20, 380, 2, 18, false, Pose.SLAM,
                     // The ground cracks in a ring under its target, fixed where it stood, while a jade arc fills: get off it.

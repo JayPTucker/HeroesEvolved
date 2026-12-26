@@ -1,5 +1,5 @@
 // Photographs every tree active added in place of a rank reward (tools/rank-rewards/*.json), side-on and in first
-// person. -Ppowers=quake,flight limits it to those powers. Photos: build/new-actives-preview/screenshots/.
+// person. -Ppowers=phasing,flight limits it to those powers. Photos: build/new-actives-preview/screenshots/.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

@@ -18,7 +18,7 @@ public final class GiftGeometry {
     public static final double COLD_SNAP = 6, BLIZZARD = 9;
     /** Induced Radioactivity's meltdown pulse; damage falls to nothing a little past it. */
     public static final double MELTDOWN = 10, MELTDOWN_FALLOFF = 13;
-    /** Quake's ground pound. */
+    /** Geokinesis's ground pound. */
     public static final double GROUND_POUND = 7;
     /** Sonic Resonance's burst. */
     public static final double SONIC_BURST = 5;
@@ -84,7 +84,7 @@ public final class GiftGeometry {
             Map.entry("ice_lance", "cold_snap"),
             Map.entry("fire_bolt", "fire_stream"),
             Map.entry("gamma_lance", "radiant_heat"),
-            Map.entry("ground_pound", "shockwave"),
+            Map.entry("ground_pound", "rock_throw"),
             Map.entry("blitz", "lightning_throw"),
             Map.entry("slow_time", "time_fold"),
             Map.entry("sonic_burst", "scream"),

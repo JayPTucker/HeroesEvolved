@@ -237,8 +237,6 @@ public final class SonicService {
         double length = clip.getType() == HitResult.Type.BLOCK ? origin.distanceTo(clip.getLocation()) : range;
         if (clip.getType() == HitResult.Type.BLOCK) {
             com.jayptucker.heroesevolved.amplify.AmpHooks.shatter(player, clip.getBlockPos());
-            for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++)
-                com.jayptucker.heroesevolved.expansion.PowerReactions.resonate(level, clip.getBlockPos().offset(x, y, 0), now(player) + 160);
         }
         double cone = focused ? .95 : amplified ? .85 : .90;
         float damage = (sustained ? 3.5F : 4 + powerLevel * 1.2F) * (amplified ? 1.5F : 1) * (focused ? 1.4F : 1);

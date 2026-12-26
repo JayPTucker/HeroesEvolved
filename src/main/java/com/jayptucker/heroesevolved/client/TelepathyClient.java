@@ -39,7 +39,7 @@ public final class TelepathyClient {
         // Looking out of another body is a moved view (PuppetCamera), never Minecraft.setCameraEntity: your own player keeps reporting.
         if(previousRole==2&&p.role()!=2)PuppetClient.release();
         if((previousRole==2||previousRole==4)&&p.role()!=2&&p.role()!=4)com.jayptucker.heroesevolved.client.effects.PuppetCamera.leave();
-        if(p.role()==0 && previousRole!=0){mc.setScreen(null);ClientMomentum.clear();ClientResonance.clear();ClientStrain.clear();ClientDensity.clear();ClientRegenerationState.clear();}
+        if(p.role()==0 && previousRole!=0){mc.setScreen(null);ClientMomentum.clear();ClientResonance.clear();ClientDensity.clear();ClientRegenerationState.clear();}
         if((p.role()==2||p.role()==4)&&mc.player!=null&&mc.level!=null){
             Entity target=mc.level.getEntity(p.entity());
             if(target!=null&&!com.jayptucker.heroesevolved.client.effects.PuppetCamera.looksThrough(target))com.jayptucker.heroesevolved.client.effects.PuppetCamera.enter(target,p.role()==2);

@@ -439,6 +439,10 @@ public final class AdminEvents {
                         + " / cancel: every waiting fire put out, whole server",
                 com.jayptucker.heroesevolved.pyro.PyroAdmin.status(server), com.jayptucker.heroesevolved.pyro.PyroAdmin.active(), player,
                 com.jayptucker.heroesevolved.pyro.PyroAdmin.STARTS));
+        out.add(entry("holes", "Holes open (Geokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every hole put back, whole server",
+                com.jayptucker.heroesevolved.phasing.GeoAdmin.status(), com.jayptucker.heroesevolved.phasing.GeoAdmin.active(), player,
+                com.jayptucker.heroesevolved.phasing.GeoAdmin.STARTS));
         out.add(entry("tides", "Water out (Hydrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everybody's water home, whole server",
                 com.jayptucker.heroesevolved.hydro.HydroAdmin.status(server), com.jayptucker.heroesevolved.hydro.HydroAdmin.active(server), player,
@@ -748,6 +752,7 @@ public final class AdminEvents {
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.act(target, variant);
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.start(target, variant);
             case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.start(target, variant);
+            case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.start(target, variant);
             case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.start(target, variant);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.start(target, variant);
             case "sylarstalk" -> switch (variant) {
@@ -1026,6 +1031,7 @@ public final class AdminEvents {
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.cancel(server);
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.reset();
             case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.reset();
+            case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.reset();
             case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.reset(server);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.reset();
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";

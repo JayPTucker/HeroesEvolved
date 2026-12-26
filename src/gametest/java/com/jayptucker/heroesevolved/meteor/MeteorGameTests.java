@@ -805,7 +805,7 @@ public final class MeteorGameTests {
         java.util.Set<String> without = java.util.Set.of("superspeed", "telepathy", "vibe", "regeneration", "empathic_mimicry", "power_amplification",
                 "power_absorption");
         int versions = 0;
-        for (String path : java.util.List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis", "flight", "quake",
+        for (String path : java.util.List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis", "flight",
                 "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility", "empathic_mimicry",
                 "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption"))
             for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.styles(path)) {
@@ -818,7 +818,7 @@ public final class MeteorGameTests {
                     versions++;
                 }
             }
-        helper.assertTrue(versions == MeteorStrikes.all().size() && versions == 14, "Fourteen, and no version without its Super: " + versions);
+        helper.assertTrue(versions == MeteorStrikes.all().size() && versions == 13, "Thirteen, and no version without its Super: " + versions);
         helper.succeed();
     }
 
@@ -1010,21 +1010,21 @@ public final class MeteorGameTests {
         }
     }
 
-    /** Quake braces the ground: used inside its ring just as it lands, the harm is halved and the crater shallower. */
+    /** Geokinesis braces the ground: used inside its ring just as it lands, the harm is halved and the crater shallower. */
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "meteor.brace")
-    public static void aQuakeUserBracesTheGroundAsItLands(GameTestHelper helper) {
+    public static void aGeokineticBracesTheGroundAsItLands(GameTestHelper helper) {
         Vec3 land = floor(helper, 0, 0);
         Pig close = pig(helper, floor(helper, 1.5, 0));
-        ServerPlayer quake = player(helper, floor(helper, -3, 0), ModAbilities.QUAKE_ID);
+        ServerPlayer earth = player(helper, floor(helper, -3, 0), ModAbilities.PHASING_ID);
         Meteor m = Meteors.drop(helper.getLevel(), land, false, 40, 0.5, null);
         try {
             helper.assertTrue(Meteors.bracer(m) == null, "Standing in its ring is not bracing");
-        } catch (RuntimeException | AssertionError e) { cleanup(m, close, quake); throw e; }
+        } catch (RuntimeException | AssertionError e) { cleanup(m, close, earth); throw e; }
         helper.runAfterDelay(32, () -> {
             try {
-                com.jayptucker.heroesevolved.combat.BossLocks.markUsed(quake);
-                helper.assertTrue(Meteors.bracer(m) == quake, "Using their power inside its ring as it comes braces it");
-            } catch (RuntimeException | AssertionError e) { cleanup(m, close, quake); throw e; }
+                com.jayptucker.heroesevolved.combat.BossLocks.markUsed(earth);
+                helper.assertTrue(Meteors.bracer(m) == earth, "Using their power inside its ring as it comes braces it");
+            } catch (RuntimeException | AssertionError e) { cleanup(m, close, earth); throw e; }
         });
         helper.runAfterDelay(50, () -> {
             try {
@@ -1037,7 +1037,7 @@ public final class MeteorGameTests {
                 helper.assertTrue(close.isAlive() && took > expect - 0.5 && took < expect + 1.5,
                         "and it hurts half as much: " + took + " (braced " + expect + ", unbraced " + expect / MeteorGeometry.BRACED + ")");
                 helper.succeed();
-            } finally { cleanup(null, close, quake); }
+            } finally { cleanup(null, close, earth); }
         });
     }
 

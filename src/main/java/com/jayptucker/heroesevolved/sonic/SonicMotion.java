@@ -8,7 +8,7 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
 /**
  * How a sonic's body moves: a singer, whose sound comes from the chest. A breath lifts the ribs, the chest opens and the
  * head comes up as the voice goes out, and she leans into the sound and rides its pulses. She stands tall on a narrow,
- * singer's stance where Quake lunges low on a wide one, and her voice can throw her back. Her arms are in
+ * singer's stance, and her voice can throw her back. Her arms are in
  * {@code PowerArmPoses} and {@code FirstPersonArmGeometry}, on the beats below; the voice leaves the mouth the body
  * carries ({@link SonicGeometry#mouth}). How to design one is in the animation skill.
  *
@@ -141,7 +141,7 @@ public final class SonicMotion {
 
     /**
      * Weight back with the hands drawn in, then a short step and a shove from the chest, which stays upright with the
-     * head up: Quake's palm is a long, low lunge.
+     * head up.
      */
     private static final Beats SHOVE = Beats
             .from(BodyPose.torso(-4, 0, 0).hips(0, -.8).stand(.8, -3.5, .8, 2.5).aim(1, 1))

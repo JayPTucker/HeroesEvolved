@@ -177,7 +177,7 @@ public final class PeterAllyGameTests {
     /** Against a crowd he takes a friend's area blow and throws it; against a flier, a power that reaches it. */
     @GameTest(template = "rewind_empty", batch = "companion.ally", timeoutTicks = 100)
     public static void peterReadsACrowdAndAFlier(GameTestHelper h) {
-        Friend ana = player(h, "pr-ana", new BlockPos(2, 2, 2), ModAbilities.QUAKE_ID);
+        Friend ana = player(h, "pr-ana", new BlockPos(2, 2, 2), ModAbilities.PHASING_ID);
         Friend ben = player(h, "pr-ben", new BlockPos(4, 2, 2), ModAbilities.TELEPATHY_ID);
         List<String> teams = new ArrayList<>(List.of(ally(ana, ben)));
         List<Entity> mobs = new ArrayList<>();
@@ -189,9 +189,9 @@ public final class PeterAllyGameTests {
             for (Vec3 at : List.of(new Vec3(4.5, 2, 8.5), new Vec3(0.5, 2, 8.5), new Vec3(2.5, 2, 10.5))) mobs.add(foe(h, EntityType.ZOMBIE, at));
             h.assertTrue(PeterPick.moment(peter, target).crowd(), "Four of them together are a crowd");
             var crowd = PeterPick.against(peter, target);
-            h.assertTrue(crowd.power().equals(ModAbilities.QUAKE_ID) && crowd.from() == ana, "Her ground pound for the crowd: " + crowd.power());
-            var quake = MobMoves.known(ModAbilities.QUAKE_ID, GiftedMobs.of(peter).gift().rarity(), false);
-            h.assertTrue(PeterPick.move(peter, quake, target).id().equals("ground_pound"), "He throws the area blow");
+            h.assertTrue(crowd.power().equals(ModAbilities.PHASING_ID) && crowd.from() == ana, "Her ground pound for the crowd: " + crowd.power());
+            var earth = MobMoves.known(ModAbilities.PHASING_ID, GiftedMobs.of(peter).gift().rarity(), false);
+            h.assertTrue(PeterPick.move(peter, earth, target).id().equals("ground_pound"), "He throws the area blow");
             for (Entity e : mobs) e.discard();
             mobs.clear();
             // A phantom overhead, and Ben's lightning reaches it.
@@ -201,7 +201,7 @@ public final class PeterAllyGameTests {
             h.assertTrue(PeterPick.flier(phantom) && PeterPick.moment(peter, phantom).flier(), "A phantom is in the air");
             var flier = PeterPick.against(peter, phantom);
             h.assertTrue(flier.power().equals(ModAbilities.ELECTROKINESIS_ID) && flier.from() == ben, "Lightning that reaches it: " + flier.power());
-            h.assertTrue(PeterPick.move(peter, quake, phantom).id().equals("shockwave"), "Of the ground's blows, the one that reaches");
+            h.assertTrue(PeterPick.move(peter, earth, phantom).id().equals("rock_throw"), "Of the ground's blows, the one that reaches");
             clean.run();
             h.succeed();
         });

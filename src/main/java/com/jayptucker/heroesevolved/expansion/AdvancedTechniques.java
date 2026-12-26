@@ -180,11 +180,6 @@ public final class AdvancedTechniques {
             case "in_harms_way", "no_holding_back", "pass_it_on" -> {
                 return com.jayptucker.heroesevolved.regeneration.RegenSkills.technique(c, mechanic);
             }
-            // ---------------- Quake ----------------
-            // The actives added in December 2026 live with the power (Fault Script and the rest stay in ExpansionSkills).
-            case "liquefaction", "shake_loose", "skipping_stone" -> {
-                return com.jayptucker.heroesevolved.quake.QuakeSkills.technique(c, mechanic);
-            }
             // ---------------- Radiation ----------------
             // Induced Radioactivity's techniques live with the power.
             case "heat_vent", "reactor_core", "glowing_path" -> {

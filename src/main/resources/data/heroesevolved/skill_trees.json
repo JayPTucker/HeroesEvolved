@@ -1,289 +1,5 @@
 [
   {
-    "power": "quake",
-    "branches": [
-      [
-        {
-          "name": "Live Fault",
-          "description": "A Shockwave that hits the same enemy twice within 3 seconds splits the ground under them and throws them twice as high. A Fault Line that runs under an enemy you are Resonating breaks the resonance at once (Shatter's blow) and throws them twice as high too.",
-          "mechanic": "live_fault",
-          "level": 1
-        },
-        {
-          "name": "Seismic Lance",
-          "description": "An uppercut, and a moment later a column of earth bursts up under one enemy within 24 blocks (its feet are marked first): 10 + level damage, thrown straight up. An enemy already in the air is smashed back down instead, for double. +10 Strain.",
-          "energy": 23,
-          "cooldown": 90,
-          "level": 2,
-          "design_energy": 24,
-          "design_cooldown": 90
-        },
-        {
-          "name": "Deep Roots",
-          "description": "Earthquake's fissures run half again as far, and your Fault Lines climb one-block steps and cross deeper drops instead of stopping.",
-          "mechanic": "deep_roots",
-          "level": 3
-        },
-        {
-          "id": "quake_fault_script",
-          "name": "Fault Script",
-          "description": "Trail a hand along the ground and write a twelve-step fault ahead of you. It glows brighter until it erupts two seconds later, hitting each enemy once. A Shockwave fired along it sets it off at once.",
-          "active": true,
-          "level": 3,
-          "cost": 2,
-          "requires": "quake_0_0",
-          "mechanic": "fault_script",
-          "energy": 20,
-          "cooldown": 80,
-          "design_energy": 18,
-          "design_cooldown": 80
-        },
-        {
-          "id": "quake_liquefaction",
-          "name": "Liquefaction",
-          "description": "Stamp, and the ground you aim at, up to 18 blocks away, shakes loose. A ring marks it at once; a moment later everything within 3.5 blocks of its centre turns to slurry for three seconds, and enemies standing in it sink, wade at a crawl and can't jump. Press again to set it hard (free), or it sets by itself as it ends: everyone still in it takes 2 + level and is held fast for a second. A boss takes the blow but is never slowed or held. +12 Strain.",
-          "active": true,
-          "cost": 2,
-          "mechanic": "liquefaction",
-          "energy": 27,
-          "cooldown": 260,
-          "requires": "quake_fault_script",
-          "level": 4,
-          "design_energy": 28,
-          "design_cooldown": 260
-        },
-        {
-          "id": "quake_undertow",
-          "name": "Undertow",
-          "description": "Your written fault returns for a second pass after its first wave, dragging what it hits back toward you.",
-          "active": false,
-          "capstone": true,
-          "level": 5,
-          "cost": 3,
-          "requires": "quake_liquefaction",
-          "mechanic": "undertow",
-          "power_level": 18
-        },
-        {
-          "id": "quake_epicenter",
-          "name": "Epicenter",
-          "description": "Drive both fists into the ground. Eight faults race out to a ring 10 blocks wide and glow as the plates load; after a second every plate heaves at once, throwing everyone standing in the ring for 6 + tier, then drops back and drags them toward the centre, slowed for three seconds. The spot is fixed when you strike, so foes who see the faults glowing can get out.",
-          "active": true,
-          "signature": true,
-          "icon": "minecraft:cracked_deepslate_bricks",
-          "level": 4,
-          "cost": 3,
-          "requires": "quake_0_2",
-          "mechanic": "epicenter",
-          "energy": 52,
-          "cooldown": 700,
-          "design_energy": 52,
-          "design_cooldown": 700
-        }
-      ],
-      [
-        {
-          "name": "Pressure Skin",
-          "description": "While you are braced (Counterforce), holding Quake Blast or inside your Vibration Shell, a shot or bullet that reaches you shakes apart on your skin instead (+4 Strain).",
-          "mechanic": "pressure_skin",
-          "level": 1,
-          "power_level": 3
-        },
-        {
-          "name": "Vibration Shell",
-          "description": "Cross your arms, then fling them out: the air round you shakes into a shell 3 blocks across for 4 seconds. Bullets that reach it shake apart, explosives go off outside it, other shots turn back, and enemies who push in are thrown out. +10 Strain.",
-          "energy": 26,
-          "cooldown": 240,
-          "level": 2,
-          "design_energy": 30,
-          "design_cooldown": 240
-        },
-        {
-          "name": "Kinetic Sink",
-          "description": "Every bullet, shot or explosive your blasts and shell break, turn back or set off bleeds 3 Strain away instead of adding to it.",
-          "mechanic": "kinetic_sink",
-          "level": 3
-        },
-        {
-          "id": "quake_counterforce",
-          "name": "Counterforce",
-          "description": "Cross your forearms and brace for five seconds, absorbing half of incoming damage into a counterwave. Cast again to release it as a double-palm push, or throw a Shockwave to pour it out through the blast. Stored force releases at expiry.",
-          "active": true,
-          "level": 3,
-          "cost": 2,
-          "requires": "quake_1_0",
-          "mechanic": "counterforce",
-          "energy": 17,
-          "cooldown": 70,
-          "design_energy": 14,
-          "design_cooldown": 20
-        },
-        {
-          "id": "quake_shake_loose",
-          "name": "Shake Loose",
-          "description": "Find the frequency of the hand an enemy holds its weapon in, up to 16 blocks away. Its arm shakes for a moment, then the weapon tears out of its grip and lands a few blocks off, out of its reach for four seconds. It takes 2 + half a point per level, and until it has its weapon back its blows and shots land at half strength. A player keeps what they hold but is numbed the same; a boss keeps its weapon and is numbed for two seconds. +8 Strain.",
-          "active": true,
-          "cost": 2,
-          "mechanic": "shake_loose",
-          "energy": 21,
-          "cooldown": 200,
-          "requires": "quake_counterforce",
-          "level": 4,
-          "design_energy": 20,
-          "design_cooldown": 200
-        },
-        {
-          "id": "quake_stolen_thunder",
-          "name": "Stolen Thunder",
-          "description": "Your counterwave can release up to 24 damage, and stored force kicks you opposite your aim for an escape or launch.",
-          "active": false,
-          "capstone": true,
-          "level": 5,
-          "cost": 3,
-          "requires": "quake_shake_loose",
-          "mechanic": "stolen_thunder",
-          "power_level": 18
-        }
-      ],
-      [
-        {
-          "name": "Sympathetic Frequency",
-          "description": "A Resonate that runs its full course jumps once to the nearest enemy within 6 blocks and shakes it for another second and a half.",
-          "mechanic": "sympathetic_frequency",
-          "level": 1,
-          "power_level": 3
-        },
-        {
-          "name": "Pressure Step",
-          "description": "Fling both palms back at the air behind you and shoot about eight blocks along your aim. A ring goes off where you left, hitting and shoving back anyone there; your landing is cushioned. +8 Strain.",
-          "energy": 21,
-          "cooldown": 100,
-          "level": 2,
-          "design_energy": 22,
-          "design_cooldown": 100
-        },
-        {
-          "name": "Read the Pulse",
-          "description": "Every hostile heartbeat Tremor Sense lets you feel is marked for five seconds: your next quake on it lands 25% harder.",
-          "mechanic": "read_the_pulse",
-          "level": 3
-        },
-        {
-          "id": "quake_seamfinder",
-          "name": "Surgical Fracture",
-          "description": "Lay a palm on a wall up to 24 blocks away and open a small seam: cracks run out from your hand. Only ordinary blocks of hardness 2 or less fracture; containers are spared.",
-          "active": true,
-          "level": 3,
-          "cost": 2,
-          "requires": "quake_2_0",
-          "mechanic": "seamfinder",
-          "energy": 21,
-          "cooldown": 120,
-          "design_energy": 20,
-          "design_cooldown": 120
-        },
-        {
-          "id": "quake_skipping_stone",
-          "name": "Skipping Stone",
-          "description": "Flick a pellet of pressure from your palm along your aim. It skips off walls, floors and ceilings like a stone off water, up to twice, and strikes the first enemy it meets for 4 + half a point per level, half again for every skip before it: bank it round cover. It flies 36 blocks at most. +6 Strain.",
-          "active": true,
-          "cost": 2,
-          "mechanic": "skipping_stone",
-          "energy": 16,
-          "cooldown": 100,
-          "requires": "quake_seamfinder",
-          "level": 4,
-          "design_energy": 12,
-          "design_cooldown": 100
-        },
-        {
-          "id": "quake_surgical_silence",
-          "name": "Master Incision",
-          "description": "Surgical Fracture reaches ordinary material up to hardness 4. This precise technique makes no sound.",
-          "active": false,
-          "capstone": true,
-          "level": 5,
-          "cost": 3,
-          "requires": "quake_skipping_stone",
-          "mechanic": "surgical_silence",
-          "power_level": 18
-        }
-      ]
-    ],
-    "branch_names": [
-      "FAULTWRIGHT",
-      "COUNTERFORCE",
-      "SEAMFINDER"
-    ],
-    "styles": [
-      {
-        "id": "quake_fissure_maw",
-        "role": "offense",
-        "name": "Heartquake",
-        "description": "Offense Ultimate. A ring of pressure locks round the foe and shakes it from the inside. Then you drive both palms forward and a blast of rings throws it 12 blocks along the ground, ploughing a fault that erupts under your punch. 23 damage to the foe and 6 along the fault. The foe is held the whole time and can't hurt you.",
-        "energy": 0,
-        "cooldown": 0,
-        "cost": 0,
-        "level": 1,
-        "mechanic": "fissure_maw",
-        "icon": "minecraft:cracked_stone_bricks",
-        "design_energy": 0,
-        "design_cooldown": 0
-      },
-      {
-        "id": "quake_stone_rampart",
-        "role": "defense",
-        "name": "Pressure Barrier",
-        "description": "Defense Ultimate. A sphere of pressure stands round you for 12 seconds. Shots that touch it are turned back, anyone who strikes you is blown away, nothing knocks you off your feet, and blows are a third lighter. It pops outward as it ends.",
-        "energy": 0,
-        "cooldown": 0,
-        "cost": 0,
-        "level": 1,
-        "mechanic": "stone_rampart",
-        "icon": "minecraft:stone_bricks",
-        "design_energy": 0,
-        "design_cooldown": 0
-      },
-      {
-        "id": "quake_bedrock_stance",
-        "role": "support",
-        "name": "Groundswell",
-        "description": "Support Ultimate. The ground rings out under every friend within 12 blocks. For 12 seconds none of them can be knocked down, they take less harm, and every blow they land carries a small shockwave.",
-        "energy": 0,
-        "cooldown": 0,
-        "cost": 0,
-        "level": 1,
-        "mechanic": "bedrock_stance",
-        "icon": "minecraft:anvil",
-        "design_energy": 0,
-        "design_cooldown": 0
-      }
-    ],
-    "rank_perks": [
-      {
-        "id": "quake_short_fuse",
-        "move": "quake_fault_script",
-        "rank": 3,
-        "name": "Short Fuse",
-        "description": "Fault Script erupts after one second instead of two."
-      },
-      {
-        "id": "quake_counter_balance",
-        "move": "quake_counterforce",
-        "rank": 3,
-        "name": "Counter Balance",
-        "description": "Counterforce absorbs 70% of incoming damage instead of 50%."
-      },
-      {
-        "id": "quake_seam_sight",
-        "move": "quake_seamfinder",
-        "rank": 3,
-        "name": "Wider Incision",
-        "description": "Surgical Fracture examines twelve blocks instead of six."
-      }
-    ]
-  },
-  {
     "power": "flight",
     "branches": [
       [
@@ -4083,206 +3799,374 @@
     "branches": [
       [
         {
+          "id": "phasing_0_0",
           "name": "Stacked Stones",
-          "description": "Rock Strike lifts three stone discs instead of one stone. Each press throws the next disc, free, for a little over half a stone's damage.",
-          "mechanic": "stacked_stones",
-          "level": 1
+          "description": "Rock Strike lifts three thin stones instead of one, and each press throws one. The hole goes down a little further with each you throw.",
+          "icon": "minecraft:smooth_stone_slab",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
         },
         {
-          "name": "Earth Gauntlet",
-          "description": "A glove of stone flies at the enemy you look at within 18 blocks: 4 + level damage, and it grabs them. With a wall within four blocks behind them it pins them to it for two and a half seconds; otherwise it drags them back to you.",
-          "energy": 21,
-          "cooldown": 160,
+          "id": "phasing_0_2",
+          "name": "Know Your Stone",
+          "description": "Each kind of ground hits its own way. Sand blinds. Gravel bursts, and catches those beside. Deepslate hits harder and flies slower. Mud holds them longer.",
+          "icon": "minecraft:deepslate",
           "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "phasing_0_1",
+          "name": "Earth Gauntlet",
+          "description": "A glove of stone goes out, takes hold of the foe you look at within 18 blocks, and drags them back to you across every hole on the way.",
+          "icon": "minecraft:mossy_cobblestone_wall",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "energy": 23,
+          "cooldown": 160,
           "design_energy": 22,
           "design_cooldown": 160
         },
         {
-          "name": "Know Your Stone",
-          "description": "Rock hits like the ground it came from: sand blinds for two seconds, gravel bursts off your fist as three pellets, deepslate, basalt and obsidian hit 40% harder but fly slower, and mud and clay slow whatever they hit.",
-          "mechanic": "know_your_stone",
-          "level": 3
+          "id": "phasing_homesick",
+          "name": "Homesick",
+          "description": "Rock Strike evolves. When it has hit somebody the stone goes back to its hole, through whoever is in between, and shuts it.",
+          "icon": "minecraft:lodestone",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_rolling_stone"
+        },
+        {
+          "id": "phasing_rolling_stone",
+          "name": "Rolling Stone",
+          "description": "Rock Strike evolves. It doesn't stop. It rolls on for 16 blocks, through everyone, until it drops into a hole.",
+          "icon": "minecraft:cobblestone",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_homesick"
         },
         {
           "id": "phasing_phase_carry",
           "name": "Avalanche",
-          "description": "Tear five boulders out of the ground in a line ahead of you, one after another. They roll on over the ground for 16 blocks, hitting everything in their way for 0.8 + 0.2 per level and throwing it forward and up.",
-          "active": true,
-          "level": 3,
+          "description": "Five boulders, one after another, out of the ground in front of you. They roll 16 blocks and take everyone with them. The five holes they leave join up into one.",
+          "icon": "minecraft:cobbled_deepslate",
+          "level": 4,
           "cost": 2,
-          "requires": "phasing_0_0",
-          "mechanic": "phase_carry",
+          "active": true,
+          "requires": "",
           "energy": 25,
           "cooldown": 200,
           "design_energy": 26,
           "design_cooldown": 200
         },
         {
-          "id": "phasing_rockfall",
-          "name": "Rockfall",
-          "description": "Heave a boulder out of the ground over your head and hurl it high at the spot you aim at, up to 24 blocks away (or where the enemy you look at stands). A ring fills on the ground while it flies; when it is full the boulder crashes down there, over walls and cover: 4 + half your level to everything within 3 blocks, knocked back and slowed for a second and a half.",
-          "active": true,
-          "cost": 2,
-          "mechanic": "rockfall",
-          "energy": 25,
-          "cooldown": 200,
-          "requires": "phasing_phase_carry",
+          "id": "phasing_domino",
+          "name": "Domino",
+          "description": "Pillar evolves. Press Pillar again looking at one you raised, and it falls the way you are looking, all of it, on whoever is there.",
+          "icon": "minecraft:polished_andesite_slab",
           "level": 4,
-          "design_energy": 26,
-          "design_cooldown": 200
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_jack_in_the_box",
+          "power_level": 14
+        },
+        {
+          "id": "phasing_jack_in_the_box",
+          "name": "Jack-in-the-Box",
+          "description": "Pillar evolves. It goes back down and waits. The next foe to stand there goes up with it.",
+          "icon": "minecraft:piston",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_domino",
+          "power_level": 14
+        },
+        {
+          "id": "phasing_swallow",
+          "name": "Swallow",
+          "description": "A hand of stone waits 3 seconds for the next thing shot or thrown at you, and takes it under. Press again within 15 seconds, and it comes out of any hole you look at.",
+          "icon": "minecraft:hopper",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "energy": 18,
+          "cooldown": 290,
+          "design_energy": 16,
+          "design_cooldown": 300,
+          "power_level": 14
         },
         {
           "id": "phasing_ghost_network",
           "name": "Metalbending",
-          "description": "Metal moves for you too: iron, copper and gold count as earth to stand on and bend, iron doors and trapdoors open to your bare hand, and your rocks hit an armored foe 1 harder for each piece of armor it wears.",
-          "active": false,
-          "capstone": true,
+          "description": "Metal is earth to you too: you can stand on it, lift it and open holes in it. Iron doors open to your hand. A foe in armor is hit harder for each piece, and a hole you open under one is a block deeper.",
+          "icon": "minecraft:iron_block",
           "level": 5,
           "cost": 3,
-          "requires": "phasing_rockfall",
-          "mechanic": "metalbending",
+          "active": false,
+          "requires": "",
+          "capstone": true,
           "power_level": 18
         }
       ],
       [
         {
+          "id": "phasing_1_0",
           "name": "Sei Ping Ma",
-          "description": "Your roots run deep: Root fills half again as fast, and drains only half as fast in the air.",
-          "mechanic": "sei_ping_ma",
-          "level": 1
+          "description": "You are Planted after 1 second of standing still, not 2, and one jump doesn't lose it.",
+          "icon": "minecraft:iron_boots",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
         },
         {
+          "id": "phasing_1_1",
           "name": "Stone Skin",
-          "description": "Plates of ground climb onto you for six seconds: your skin turns to stone, nothing knocks you back, and they bank the weight of every blow you take. Press again to Rebound: it all comes back out of the ground as a shockwave (wider and harder the more you took, up to 18 damage).",
+          "description": "Plates of the ground climb onto you, one for each hole you have open. They take the weight of what hits you. Press again, and it all goes back out at whoever is near.",
+          "icon": "minecraft:stone_bricks",
+          "level": 2,
+          "cost": 1,
+          "active": true,
+          "requires": "",
           "energy": 20,
           "cooldown": 300,
-          "level": 2,
           "design_energy": 20,
           "design_cooldown": 300
         },
         {
+          "id": "phasing_1_2",
           "name": "Pile Driver",
-          "description": "At a full Root a punch drives a standing enemy knee-deep into the ground for a second and a half (each enemy once every eight seconds), and your shockwaves root the enemies they hit instead of throwing them.",
-          "mechanic": "pile_driver",
-          "level": 3
-        },
-        {
-          "id": "phasing_phase_lock",
-          "name": "Quicksand",
-          "description": "Press down on a point up to 16 blocks away: after half a second the earth there turns to quicksand for three seconds, and every enemy in it, or who walks in, sinks waist-deep for two.",
-          "active": true,
+          "description": "While you are Planted, the last blow of a combo drives them in to the knee. That is a hole, and it counts.",
+          "icon": "minecraft:pointed_dripstone",
           "level": 3,
-          "cost": 2,
-          "requires": "phasing_1_0",
-          "mechanic": "phase_lock",
-          "energy": 27,
-          "cooldown": 300,
-          "design_energy": 28,
-          "design_cooldown": 300
+          "cost": 1,
+          "active": false,
+          "requires": ""
         },
         {
-          "id": "phasing_landslip",
-          "name": "Landslip",
-          "description": "Press down on the ground you aim at, up to 16 blocks away (or under the enemy you look at). After a warning ring the ground there slumps into a bowl, and every enemy standing within 4.5 blocks slides down into the middle, slowed for two seconds. Press again before the bowl closes and it heaves back up: 3 + half your level to everyone in it, thrown into the air. A boss takes the blow but never slides or flies.",
-          "active": true,
-          "cost": 2,
-          "mechanic": "landslip",
-          "energy": 24,
-          "cooldown": 240,
-          "requires": "phasing_phase_lock",
+          "id": "phasing_aftershock",
+          "name": "Aftershock",
+          "description": "Earth Stamp evolves. A hole that shuts on somebody knocks down everyone within 3 blocks of it.",
+          "icon": "minecraft:cracked_stone_bricks",
           "level": 4,
-          "design_energy": 24,
-          "design_cooldown": 240
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_entombed"
         },
         {
           "id": "phasing_entombed",
           "name": "Entombed",
-          "description": "Press Earth Shackle again at an enemy you have already crushed and the ground closes right over them for three seconds: they take damage every second, then the ground throws them back up.",
+          "description": "Earth Stamp evolves. Whoever a hole shuts on stays under for 3 seconds, and then comes up like a cork.",
+          "icon": "minecraft:infested_stone",
+          "level": 4,
+          "cost": 1,
           "active": false,
-          "capstone": true,
-          "level": 5,
-          "cost": 3,
-          "requires": "phasing_landslip",
-          "mechanic": "entombed",
-          "power_level": 18
+          "requires": "",
+          "rival": "phasing_aftershock"
         },
         {
           "id": "phasing_mountain_armor",
           "name": "Mountain Armor",
-          "description": "Rouse your Bedrock Mail: the ground cracks round your feet and the mail is called up onto every bare slot (closed in a second), or, already worn, wakes at once. For eight seconds you wear the mountain, its jade blazing: +10 armor and +4 toughness on top of the mail, no knockback, a little slower, and every punch lands 3 + tier/2 harder and shoves. When it runs out, or when you press again, the plates blast off: 5 + tier to every foe within 5 blocks, thrown back, and the mail is gone until you call it again.",
+          "description": "The ground all round you goes up onto your body as Bedrock Mail, and leaves you on an island with a ditch round it. For 8 seconds you wear the mountain: +10 armor and +4 toughness on top of the mail, nothing shoves you, you are a little slower, and every punch lands 3 + half your tier harder. Then, or on a second press, it blasts off: 5 + tier to every foe within 5 blocks, and whoever was on the island is knocked into the ditch, which shuts.",
           "active": true,
           "signature": true,
           "icon": "minecraft:deepslate",
           "level": 4,
           "cost": 3,
-          "requires": "phasing_1_2",
+          "requires": "",
           "mechanic": "mountain_armor",
           "energy": 52,
           "cooldown": 700,
           "design_energy": 52,
           "design_cooldown": 700
-        }
-      ],
-      [
-        {
-          "name": "Seismic Sense",
-          "description": "Stand still on earth and the ground tells you who walks on it: every footstep within 20 blocks shows as a ripple, through walls, once a second.",
-          "mechanic": "seismic_sense",
-          "level": 1
         },
         {
-          "name": "Tunnel",
-          "description": "Drop into the ground and move through it, feeling the footsteps of everything above. Your Breath runs out in about ten seconds. Press again to surface with an uppercut for anyone standing over you. The uppercut deals 3 + tier damage.",
-          "energy": 19,
-          "cooldown": 240,
-          "level": 2,
-          "design_energy": 18,
-          "design_cooldown": 240
-        },
-        {
-          "name": "Grasp from Below",
-          "description": "Rock Strike while you tunnel grabs the nearest enemy standing above you by the ankles: they're pulled waist-deep for two seconds and can't heal.",
-          "mechanic": "grasp_from_below",
-          "level": 3
-        },
-        {
-          "id": "phasing_phase_fall",
-          "name": "Earth Surf",
-          "description": "A wave of ground carries you along at speed for six seconds and climbs a block at a step; anyone in your way is bowled over for 3 + half your level.",
-          "active": true,
-          "level": 3,
-          "cost": 2,
-          "requires": "phasing_2_0",
-          "mechanic": "phase_fall",
-          "energy": 23,
-          "cooldown": 200,
-          "design_energy": 22,
-          "design_cooldown": 200
-        },
-        {
-          "id": "phasing_burrowing_fang",
-          "name": "Burrowing Fang",
-          "description": "Stamp, and fangs of rock burrow off through the ground after up to three enemies you feel standing on earth within 20 blocks (the one you look at first, then the nearest), behind walls too. A ridge of cracking earth runs at each, and its fang bursts up under it: 3 + half your level, thrown up. An enemy off the ground when its fang arrives is missed.",
-          "active": true,
-          "cost": 2,
-          "mechanic": "burrowing_fang",
-          "energy": 24,
-          "cooldown": 180,
-          "requires": "phasing_2_1",
+          "id": "phasing_higher_ground",
+          "name": "Higher Ground",
+          "description": "A friend standing on stone you raised is Planted too: they hit harder and nothing shoves them.",
+          "icon": "minecraft:stone_stairs",
           "level": 4,
-          "design_energy": 24,
-          "design_cooldown": 180
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "phasing_set_in_stone",
+          "name": "Set in Stone",
+          "description": "Earth Shackle evolves. Nobody can struggle free, and each hit on them holds them a second longer, up to 4.",
+          "icon": "minecraft:chiseled_stone_bricks",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_chain_gang",
+          "power_level": 14
+        },
+        {
+          "id": "phasing_chain_gang",
+          "name": "Chain Gang",
+          "description": "Earth Shackle evolves. It takes the two nearest as well, and a third of whatever hits one hurts the others.",
+          "icon": "minecraft:chain",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_set_in_stone",
+          "power_level": 14
+        },
+        {
+          "id": "phasing_foxhole",
+          "name": "Foxhole",
+          "description": "A hole opens under the friend you look at, with a lid. For 4 seconds nothing can touch them, and they come up with 3 hearts more.",
+          "icon": "minecraft:oak_trapdoor",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "energy": 25,
+          "cooldown": 400,
+          "design_energy": 26,
+          "design_cooldown": 400,
+          "power_level": 14
         },
         {
           "id": "phasing_untouchable",
           "name": "Wait and Listen",
-          "description": "Stand still on earth for a second and a half and you are listening: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds).",
-          "active": false,
-          "capstone": true,
+          "description": "Stand still on earth for a second and a half and you are listening. The next blow aimed at you never lands. A pillar answers it, and your next blow is half again as hard. Once every 10 seconds.",
+          "icon": "minecraft:calibrated_sculk_sensor",
           "level": 5,
           "cost": 3,
-          "requires": "phasing_burrowing_fang",
-          "mechanic": "wait_and_listen",
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "phasing_loose_edges",
+          "name": "Loose Edges",
+          "description": "The edge crumbles. A foe who stands beside one of your holes for a second goes in.",
+          "icon": "minecraft:coarse_dirt",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "phasing_2_0",
+          "name": "Seismic Sense",
+          "description": "Stand still, and footsteps show through walls. You feel it when somebody is about to step in a hole.",
+          "icon": "minecraft:sculk_sensor",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "phasing_fault_line",
+          "name": "Fault Line",
+          "description": "Punch the ground, and a crack runs 14 blocks, throwing up everyone on it. It turns toward your holes, and joins them all into one trench.",
+          "icon": "minecraft:cracked_deepslate_bricks",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "energy": 24,
+          "cooldown": 200,
+          "design_energy": 24,
+          "design_cooldown": 200
+        },
+        {
+          "id": "phasing_landslide",
+          "name": "Landslide",
+          "description": "Rising Mountain evolves. At the top it tips, and everyone on it slides off the way you are looking.",
+          "icon": "minecraft:gravel",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_pancake"
+        },
+        {
+          "id": "phasing_pancake",
+          "name": "Pancake",
+          "description": "Rising Mountain evolves. You flip it. It lands upside down, with them under it.",
+          "icon": "minecraft:cake",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "phasing_landslide"
+        },
+        {
+          "id": "phasing_epicenter",
+          "name": "Epicenter",
+          "description": "Both fists go into the ground, and eight faults run out to a ring 10 blocks wide and glow. A second later every wedge between them tips up, and everyone standing in the ring is thrown for 6 + tier. The wedges don't come down level. They leave a star of eight trenches, and it counts as one hole.",
+          "active": true,
+          "signature": true,
+          "icon": "minecraft:cracked_deepslate_bricks",
+          "level": 4,
+          "cost": 3,
+          "requires": "",
+          "mechanic": "epicenter",
+          "energy": 52,
+          "cooldown": 700,
+          "design_energy": 52,
+          "design_cooldown": 700
+        },
+        {
+          "id": "phasing_burrowing_fang",
+          "name": "Burrowing Fang",
+          "description": "Up to three fangs of rock go under the ground after three foes within 20 blocks, walls or no walls, and burst up under them. They start from your holes, whichever is nearest, or from your feet if you have none.",
+          "icon": "minecraft:dripstone_block",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "energy": 24,
+          "cooldown": 180,
+          "design_energy": 24,
+          "design_cooldown": 180
+        },
+        {
+          "id": "phasing_wrong_hole",
+          "name": "Wrong Hole",
+          "description": "With two or more holes open, a foe who falls into one comes up out of another, thrown. You choose which by looking at it.",
+          "icon": "minecraft:ender_eye",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "phasing_earthquake",
+          "name": "Earthquake",
+          "description": "For 6 seconds the ground rolls in waves, and each wave throws foes up and makes every hole within 16 blocks a block wider. Then they all shut.",
+          "icon": "minecraft:tnt",
+          "level": 5,
+          "cost": 3,
+          "active": true,
+          "requires": "",
+          "energy": 32,
+          "cooldown": 510,
+          "design_energy": 64,
+          "design_cooldown": 900,
+          "capstone": true,
           "power_level": 18
         }
       ]
@@ -4290,14 +4174,14 @@
     "branch_names": [
       "BOULDER",
       "MOUNTAIN",
-      "LISTENER"
+      "FAULT"
     ],
     "styles": [
       {
         "id": "phasing_phase_eruption",
         "role": "offense",
         "name": "Earth's Embrace",
-        "description": "Offense Ultimate. A stomp swallows the foe to the waist, two walls of rock clap shut on it, a pillar throws it up, and you heave a boulder out of the ground and punt it into the falling foe. 22 damage to the foe and 6 to everyone near where the boulder bursts. The foe is held the whole time and can't hurt you.",
+        "description": "Offense Ultimate. A stomp swallows the foe to the waist, two walls of rock clap shut on it, a pillar throws it up, and you heave a boulder out of the ground and punt it into the falling foe. Where it lands, the ground opens and shuts on it. 17 damage to the foe before the hole, and 6 to everyone near where the boulder bursts. The foe is held the whole time and can't hurt you.",
         "energy": 0,
         "cooldown": 0,
         "cost": 0,
@@ -4311,7 +4195,7 @@
         "id": "phasing_dense_bulwark",
         "role": "defense",
         "name": "Stone Fortress",
-        "description": "Defense Ultimate. Four slabs of rock tear out of the ground and turn round you for 12 seconds. Stone plates hold you so nothing knocks you back, you take half of every blow, shots stop on the slabs, and foes who come close are shackled into the ground. When it ends the slabs are flung outward.",
+        "description": "Defense Ultimate. Four slabs of rock tear out of the ground and turn round you for 12 seconds, and the four slots they came from stay open. Nothing knocks you back, you take half of every blow, shots stop on the slabs, and foes who come close are taken to the shins. When it ends the slabs go home, hard, and the slots shut.",
         "energy": 0,
         "cooldown": 0,
         "cost": 0,
@@ -4325,7 +4209,7 @@
         "id": "phasing_phase_field",
         "role": "support",
         "name": "Mountain Hall",
-        "description": "Support Ultimate. A dome of rock rises over you and everyone within 5 blocks for 12 seconds: every shot breaks on it, foes are pushed out, and everyone inside mends and takes half the harm.",
+        "description": "Support Ultimate. A dome of rock rises over you and everyone within 5 blocks for 12 seconds, with a ditch all round it. Every shot breaks on it, foes are pushed out and fall in the ditch, and everyone inside mends and takes half the harm.",
         "energy": 0,
         "cooldown": 0,
         "cost": 0,
@@ -4334,29 +4218,6 @@
         "icon": "minecraft:cobblestone",
         "design_energy": 0,
         "design_cooldown": 0
-      }
-    ],
-    "rank_perks": [
-      {
-        "id": "phasing_thicker_walls",
-        "move": "phasing_reach",
-        "rank": 3,
-        "name": "Shatterpoint",
-        "description": "A rock that breaks against a wall bursts into a fan of five stone shards that fly back off it, each hitting for about a third of the rock."
-      },
-      {
-        "id": "phasing_long_lock",
-        "move": "phasing_embed",
-        "rank": 3,
-        "name": "Set in Stone",
-        "description": "Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four)."
-      },
-      {
-        "id": "phasing_deep_fall",
-        "move": "phasing_2_1",
-        "rank": 3,
-        "name": "Uproot",
-        "description": "Surfacing from a tunnel under an enemy you hold in the ground tears them out of it: the uppercut deals double and throws them twice as high. Anyone you surface under can't heal for two seconds."
       }
     ]
   },
@@ -4371,7 +4232,7 @@
         },
         {
           "name": "Borrowed Strike",
-          "description": "Throw a gold thread from your open hand at an enemy up to 40 blocks away: 6 + level damage, with a touch of the power you are channelling (fire burns, cold slows, lightning jumps to one more foe, radiation sickens, a far hand, Quake or Flight shoves).",
+          "description": "Throw a gold thread from your open hand at an enemy up to 40 blocks away: 6 + level damage, with a touch of the power you are channelling (fire burns, cold slows, lightning jumps to one more foe, radiation sickens, a far hand, Geokinesis or Flight shoves).",
           "energy": 21,
           "cooldown": 100,
           "level": 2,

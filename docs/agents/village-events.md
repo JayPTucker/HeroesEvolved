@@ -367,7 +367,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
     `BossLocks.gifted(by) && !BossLocks.plain(source)`); ringing multiplies the blow and both caps by `CRACKED`; cold on
     a hot rock calls `quench` (a `whole` blow of `thermal(max)`, half credited to the heater). They go to the client as
     bits in `MeteorPayload.marks`, drawn by `MeteorAnswerArt.live`.
-  - **Bracing asks the lock table's clock:** `Meteors.bracer` is the nearest Quake user inside the ring who can act and
+  - **Bracing asks the lock table's clock:** `Meteors.bracer` is the nearest geokinetic inside the ring who can act and
     `BossLocks.usedWithin(p, BRACE_TICKS)`; `Impact` takes `braced` and scales harm, shove, fire and crater. It is
     decided in the meteor's last `BRACE_LEAD` (14) ticks and kept in `Meteor.bracedBy`, because the brace's plates take
     that long to lock: sent at the landing, they were laid under the impact's flash and dust and never seen.

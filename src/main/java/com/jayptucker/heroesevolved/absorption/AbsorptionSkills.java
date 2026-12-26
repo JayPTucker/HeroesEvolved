@@ -302,7 +302,7 @@ public final class AbsorptionSkills {
             }
             case "electrokinesis", "power_amplification" -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 5));
             case "hydrokinesis" -> { t.clearFire(); StyleOps.shove(t, p.position(), .9, .2); }
-            case "telekinesis", "flight", "quake", "sonic_resonance", "phasing", "vibe" -> StyleOps.shove(t, p.position(), 1.3, .45);
+            case "telekinesis", "flight", "sonic_resonance", "phasing", "vibe" -> StyleOps.shove(t, p.position(), 1.3, .45);
             case "radiation" -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
             case "telepathy", "shapeshifting" -> t.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
             case "time_manipulation", "superspeed" -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 3));

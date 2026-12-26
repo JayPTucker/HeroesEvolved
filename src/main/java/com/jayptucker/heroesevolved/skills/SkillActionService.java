@@ -23,10 +23,8 @@ public final class SkillActionService {
         if (c.abilityId().getPath().equals("radiation")) return com.jayptucker.heroesevolved.radiation.RadiationSkills.canUse(c, branch);
         if (c.abilityId().getPath().equals("invisibility")) return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.canUse(c, branch);
         if (c.abilityId().getPath().equals("sonic_resonance")) return com.jayptucker.heroesevolved.sonic.SonicSkills.canUse(c, branch);
-        if (c.abilityId().getPath().equals("quake")) return com.jayptucker.heroesevolved.quake.QuakeSkills.canUse(c, branch);
         if (c.abilityId().getPath().equals("regeneration")) return com.jayptucker.heroesevolved.regeneration.RegenSkills.canUse(c, branch);
         if (c.abilityId().getPath().equals("telepathy")) return com.jayptucker.heroesevolved.telepathy.TelepathySkills.canUse(c, branch);
-        if (c.abilityId().getPath().equals("phasing")) return com.jayptucker.heroesevolved.phasing.DensitySkills.canUse(c, branch);
         if (branch == 0 && !c.abilityId().getPath().equals("flight"))
             return aimed(c.player()) != null;
         return true;
@@ -35,7 +33,6 @@ public final class SkillActionService {
         ServerPlayer p = c.player(); String power = c.abilityId().getPath();
         switch (power) {
             case "matter_assembly" -> { return com.jayptucker.heroesevolved.assembly.MatterAssemblyService.activate(c, "matter_assembly_" + branch + "_1"); }
-            case "quake" -> { return com.jayptucker.heroesevolved.quake.QuakeSkills.skill(c, branch); }
             case "flight" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_" + branch + "_1"); }
             case "cryokinesis" -> { return com.jayptucker.heroesevolved.cryo.CryoKitService.skill(c, branch); }
             case "telekinesis" -> {
@@ -45,7 +42,6 @@ public final class SkillActionService {
             case "regeneration" -> { return com.jayptucker.heroesevolved.regeneration.RegenSkills.skill(c, branch); }
             case "superspeed" -> { return com.jayptucker.heroesevolved.speed.SpeedService.skill(c, branch); }
             case "invisibility" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.skill(c, branch); }
-            case "phasing" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.skill(c, branch); }
             case "empathic_mimicry" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.skill(c, branch); }
             case "radiation" -> {
                 return com.jayptucker.heroesevolved.radiation.RadiationSkills.skill(c, branch);

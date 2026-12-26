@@ -101,6 +101,26 @@ public final class PowerOwnershipGameTests {
             helper.succeed();
         } finally { remove(awake); remove(dormant); remove(late); }
     }
+    @GameTest(template = "rewind_empty", batch = "ownership.successor", timeoutTicks = 50)
+    public static void everyQuakeHolderBecomesAGeokineticEvenBesideOne(GameTestHelper helper) {
+        ServerPlayer first = player(helper), second = player(helper);
+        var removed = RetiredPowers.QUAKE;
+        try {
+            helper.assertTrue(!AbilityRegistry.ABILITIES.containsKey(removed), "Quake is no longer a power");
+            var ownership = PowerOwnershipSavedData.get(first.getServer());
+            ownership.release(ModAbilities.PHASING_ID);
+            for (ServerPlayer p : new ServerPlayer[] {first, second}) {
+                p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(removed).unlock(removed));
+                PowerOwnershipEvents.login(new PlayerEvent.PlayerLoggedInEvent(p));
+                var power = PlayerAbilityService.getData(p).assignedPower().orElseThrow();
+                helper.assertTrue(power.getKey().equals(ModAbilities.PHASING_ID) && power.getValue().isUnlocked(),
+                        "An awakened Quake wakes as a geokinetic, whoever has it already: " + power.getKey());
+            }
+            helper.assertTrue(ownership.owner(ModAbilities.PHASING_ID).orElseThrow().equals(first.getUUID()),
+                    "The first of them owns it; the second shares it");
+            helper.succeed();
+        } finally { remove(first); remove(second); }
+    }
     @GameTest(template = "rewind_empty", batch = "ownership.retired", timeoutTicks = 50)
     public static void savedGiftsWatchListsAndMemoriesOfATechnopathLoadAsElectrokinesis(GameTestHelper helper) {
         var removed = RetiredPowers.TECHNOPATHY;
@@ -161,12 +181,12 @@ public final class PowerOwnershipGameTests {
             PlayerAbilityService.removeAssignedAbility(first);
             helper.assertTrue(!PlayerAbilityService.availableTo(second, ModAbilities.SONIC_RESONANCE_ID),
                     "Removing a power alone keeps its claim, so they can be given it back");
-            helper.assertTrue(PlayerAbilityService.grantAbility(first, ModAbilities.QUAKE_ID)
+            helper.assertTrue(PlayerAbilityService.grantAbility(first, ModAbilities.PHASING_ID)
                     && PlayerAbilityService.availableTo(second, ModAbilities.SONIC_RESONANCE_ID), "but the next power they're given frees it");
-            // A claim left behind by an older build (they hold Quake, Telepathy is still marked theirs) is freed at login.
+            // A claim left behind by an older build (they hold Geokinesis, Telepathy is still marked theirs) is freed at login.
             helper.assertTrue(ownership.claim(ModAbilities.TELEPATHY_ID, first.getUUID()), "A stale claim");
             PowerOwnershipEvents.login(new PlayerEvent.PlayerLoggedInEvent(first));
-            helper.assertTrue(ownership.owner(ModAbilities.TELEPATHY_ID).isEmpty() && ownership.owner(ModAbilities.QUAKE_ID).isPresent(),
+            helper.assertTrue(ownership.owner(ModAbilities.TELEPATHY_ID).isEmpty() && ownership.owner(ModAbilities.PHASING_ID).isPresent(),
                     "Logging in frees the stale claim and keeps the power they hold");
             helper.assertTrue(PlayerAbilityService.grantAbility(second, ModAbilities.RADIATION_ID), "Someone else can now be given Radiation");
             helper.succeed();

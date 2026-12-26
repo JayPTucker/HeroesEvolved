@@ -15,9 +15,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Jawbreaker (Geokinesis and Quake): the geokinetic stamps and a ring of stone teeth rises round the foe; the quaker
+ * Jawbreaker (two Geokinetics): the first stamps and a ring of stone teeth rises round the foe; the second
  * punches the ground and a fault splits it from their fist straight through the foe, the two halves of the ring heaving
- * apart with it; then the geokinetic clenches and the teeth snap shut over the foe like a jaw.
+ * apart with it; then the first clenches and the teeth snap shut over the foe like a jaw.
  *
  * <p>The teeth are drawn, never placed: {@link #tooth} says where each stands at every tick, for both halves of the
  * drawing.</p>
@@ -26,7 +26,7 @@ public final class Jawbreaker implements PowerCombos.Combo {
     public static final Jawbreaker COMBO = new Jawbreaker();
 
     /**
-     * The teeth rise from RISE and are up at UP; the quaker's fist lands at SPLIT and the ring has heaved open by OPEN;
+     * The teeth rise from RISE and are up at UP; the second's fist lands at SPLIT and the ring has heaved open by OPEN;
      * the teeth snap shut from SNAP to LAND, and sink back into the ground from SINK.
      */
     public static final int RISE = 4, UP = 10, SPLIT = 15, OPEN = 21, LAND = 29, SNAP = LAND - 3, SINK = LAND + 8, TICKS = LAND + 20;
@@ -46,9 +46,9 @@ public final class Jawbreaker implements PowerCombos.Combo {
         return Math.sqrt(over * over + in * in) + .05;
     }
 
-    /** The way the fault runs: from the quaker, through the foe. */
-    public static Vec3 split(Vec3 feet, Vec3 quaker) {
-        Vec3 d = feet.subtract(quaker).multiply(1, 0, 1);
+    /** The way the fault runs: from whoever strikes it, through the foe. */
+    public static Vec3 split(Vec3 feet, Vec3 striker) {
+        Vec3 d = feet.subtract(striker).multiply(1, 0, 1);
         return d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize();
     }
 
@@ -56,10 +56,10 @@ public final class Jawbreaker implements PowerCombos.Combo {
      * Tooth {@code i} at {@code t}: its foot and its tip. Each leans a little in as it rises, stands up and rides out with
      * its half of the ground when it splits, then swings in to meet the others over the foe's head as the jaw snaps.
      */
-    public static Vec3[] tooth(Vec3 feet, Vec3 quaker, float width, float height, int i, float t) {
+    public static Vec3[] tooth(Vec3 feet, Vec3 striker, float width, float height, int i, float t) {
         double ring = ring(width), len = length(width, height);
         double a = (i + .5) * Math.PI * 2 / TEETH;
-        Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a)), fault = split(feet, quaker), across = new Vec3(-fault.z, 0, fault.x);
+        Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a)), fault = split(feet, striker), across = new Vec3(-fault.z, 0, fault.x);
         float risen = Mth.clamp((t - RISE) / (float) (UP - RISE), 0, 1), parted = Mth.clamp((t - SPLIT) / (float) (OPEN - SPLIT), 0, 1),
                 shut = Mth.clamp((t - SNAP) / (float) (LAND - SNAP), 0, 1), sunk = Mth.clamp((t - SINK) / 10F, 0, 1);
         risen = 1 - (1 - risen) * (1 - risen);
@@ -77,19 +77,19 @@ public final class Jawbreaker implements PowerCombos.Combo {
 
     @Override public String id() { return "jawbreaker"; }
     @Override public ResourceLocation first() { return ModAbilities.PHASING_ID; }
-    @Override public ResourceLocation second() { return ModAbilities.QUAKE_ID; }
+    @Override public ResourceLocation second() { return ModAbilities.PHASING_ID; }
     @Override public int ticks() { return TICKS; }
     @Override public int landAt() { return LAND; }
     @Override public double rise() { return 4; }
 
     @Override public void start(Run run) {
-        ServerPlayer geo = run.first, quake = run.second;
+        ServerPlayer geo = run.first, other = run.second;
         ArmPosePayload.show(geo, ArmPose.EARTH_STOMP, UP);
         int foe = run.target.getId();
-        // Both halves are told where the quaker stood: the fault runs from there. They stand on the ground, under a foe
+        // Both halves are told where the second stood: the fault runs from there. They stand on the ground, under a foe
         // hovering a little way up too, and are tall enough to close over it.
-        PowerCombos.show(run.level(), Piece.COMBO_JAW_TEETH, run.ground, quake.position(), run.tall(), geo, foe);
-        PowerCombos.show(run.level(), Piece.COMBO_JAW_SPLIT, run.ground, quake.position(), run.tall(), quake, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_JAW_TEETH, run.ground, other.position(), run.tall(), geo, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_JAW_SPLIT, run.ground, other.position(), run.tall(), other, foe);
     }
 
     @Override public void tick(Run run) {
@@ -110,14 +110,14 @@ public final class Jawbreaker implements PowerCombos.Combo {
     }
 
     @Override public void land(Run run) {
-        ServerPlayer geo = run.first, quake = run.second;
-        // The jaw is the geokinetic's, the split the quaker's.
+        ServerPlayer geo = run.first, other = run.second;
+        // The jaw is the first's, the split the second's.
         PowerCombos.strike(run, geo, damage -> {
             StyleHits.hurt(geo, run.target, damage * .5F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
-            StyleHits.hurt(quake, run.target, damage * .5F);
+            StyleHits.hurt(other, run.target, damage * .5F);
         });
-        PowerCombos.splash(run, quake, (other, damage) -> StyleHits.hurt(quake, other, damage));
+        PowerCombos.splash(run, other, (foe, damage) -> StyleHits.hurt(other, foe, damage));
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.DEEPSLATE_BREAK, 1.5F, .7F);
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.ANVIL_LAND, .6F, .5F);
         CameraShakePayload.sendAround(run.level(), run.anchor, 20, .3F, 8);

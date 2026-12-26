@@ -1,6 +1,6 @@
 # A Future Unwritten
 
-This expansion introduced deeper Quake, Cryokinesis and Electrokinesis trees, shared power reactions, and the original Hourglass Annex rescue. [The Last Signal](the-past.md) is the current campaign. The skill techniques and reactions below are still playable.
+This expansion introduced deeper Cryokinesis and Electrokinesis trees, shared power reactions, and the original Hourglass Annex rescue. [The Last Signal](the-past.md) is the current campaign. The skill techniques and reactions below are still playable.
 
 ## Build choices and progression
 
@@ -11,12 +11,6 @@ Only one capstone can be learned in a power's build, and a second once the power
 Discovering each shared reaction for the first time grants two training points to the current power. Training is capped at two extra points per power (one discovery). Discovery flags persist across restart and replay, so repeating an operation or changing a build cannot farm the same reward.
 
 ## Expanded trees
-
-### Quake
-
-- **Fault Script:** write a twelve-step fault along supported ground. The visible marks erupt after two seconds, hitting each enemy once. Short Fuse (since December 2026 its Rank III reward, earned by use) reduces the delay to one second; Undertow sends a return wave after the first pass.
-- **Counterforce:** brace for five seconds, absorbing half of incoming damage into stored force. Cast again to release a forward counterwave, or let stored force release at expiry. Counter Balance (its Rank III reward) increases absorption to 70%. Stolen Thunder increases the release limit and converts stored impact into recoil opposite your aim, allowing an escape or launch.
-- **Surgical Fracture:** open a small incision in aimed ordinary material without hurting nearby entities. It initially examines six blocks with hardness at most two. Wider Incision (its Rank III reward) examines twelve. Surgical Silence allows hardness four and avoids adding fresh Sylar attention for that precise technique. Containers and protected terrain are excluded.
 
 ### Cryokinesis
 
@@ -32,9 +26,8 @@ Discovering each shared reaction for the first time grants two training points t
 
 ## Shared reactions
 
-- **Brittle Fan:** Quake hits a frozen enemy, consumes the frozen setup, and sends ice fragments through a small forward fan behind them.
+- **Brittle Fan:** Geokinesis hits a frozen enemy, consumes the frozen setup, and sends ice fragments through a small forward fan behind them.
 - **Rime Circuit:** electricity consumes a frozen target's setup to arc to up to three nearby visible enemies.
-- **Seam Chorus:** a Sonic Cry marks the wall it strikes with temporary resonance. A sustained Quake Blast fractures those marked blocks faster. The first successful use records the discovery.
 
 Reactions have target limits and a short recovery interval. Secondary reaction hits cannot trigger another reaction recursively. Ordinary PvP, team, and cover rules still apply to the damaging searches.
 

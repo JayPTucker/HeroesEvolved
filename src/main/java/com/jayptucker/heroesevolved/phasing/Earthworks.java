@@ -52,15 +52,13 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.phasing.EarthGeometry.*;
 
 /**
- * Earth that stays where it is put, for a while: pillars, walls (and the shove), Pillar Barrage, the Earth Tent and the
- * Rising Mountain. Pillars, walls and the tent are real blocks ({@link TemporaryBlocks}, so they put themselves back
- * after a crash), made of the ground they rose from ({@link EarthGeometry#construct}). They crumble back on their own;
- * mining one or blowing it up crumbles it too, and drops nothing. The Rising Mountain is a disc of block displays, so the
- * ground it lifts is never really dug up.
+ * Earth that stays where it is put, for a while: columns, walls and raised slabs, and Earth Surf. They are real blocks
+ * ({@link TemporaryBlocks}, so they put themselves back after a crash), made of the ground they rose from
+ * ({@link EarthGeometry#construct}). They crumble back on their own; mining one or blowing it up crumbles it too, and drops nothing.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Earthworks {
-    public enum Shape { PILLAR, WALL, TENT }
+    public enum Shape { PILLAR, WALL }
 
     /** A pillar, wall or tent: its cells in the order they rise, what it is made of, and when it crumbles. */
     static final class Construct {
@@ -74,7 +72,11 @@ public final class Earthworks {
         final Set<UUID> struck = new HashSet<>();
         long until;
         int grown, perTick = 1, steps, delay;
-        boolean shoving, launchSelf, crumbling;
+        boolean shoving, crumbling;
+        /** Nobody is thrown off the top of it; it goes back down when it is up, and waits for somebody to stand there. */
+        boolean quiet, jack, sprung;
+        /** Which way whoever it throws comes down: into the shaft beside it. */
+        Vec3 over = Vec3.ZERO;
         float damage;
         Construct(ServerPlayer owner, Shape shape, BlockState block, Direction facing, long until) {
             this.owner = owner; this.level = owner.serverLevel(); this.shape = shape; this.block = block; this.facing = facing; this.until = until;
@@ -86,7 +88,6 @@ public final class Earthworks {
     private static final List<Construct> CONSTRUCTS = new ArrayList<>();
     private static final Map<Key, Construct> CELLS = new HashMap<>();
     private static final Map<UUID, Long> CUSHIONS = new HashMap<>();
-    private static final Map<UUID, Mountain> MOUNTAINS = new HashMap<>();
     private static final Map<UUID, Surf> SURFS = new HashMap<>();
 
     private Earthworks() {}
@@ -103,14 +104,6 @@ public final class Earthworks {
             level.getChunkSource().broadcast(e, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(e));
     }
 
-    /** The enemy in sight within {@code range} and the earth under its feet, or null: earth moves rise under a foe you look at. */
-    private static BlockPos underFoe(ServerPlayer p, double range, boolean metal) {
-        LivingEntity foe = com.jayptucker.heroesevolved.ability.Targeting.livingEntityInSight(p, range, t -> ExpansionSkills.hostile(p, t));
-        if (foe == null) return null;
-        BlockPos ground = EarthGeometry.ground(p.level(), foe.position().add(0, .5, 0));
-        return ground != null && EarthGeometry.earth(p.level().getBlockState(ground), metal) ? ground : null;
-    }
-
     /** True for a moment after a pillar threw its own bender up: the landing hurts nothing. */
     public static boolean cushioned(ServerPlayer p) { return CUSHIONS.getOrDefault(p.getUUID(), 0L) > now(p); }
 
@@ -123,65 +116,32 @@ public final class Earthworks {
     public static boolean isConstruct(ServerLevel level, BlockPos pos) { return CELLS.containsKey(new Key(level, pos)); }
 
     // ------------------------------------------------------------------
-    // X: Pillar, Wall and the shove
+    // Building
     // ------------------------------------------------------------------
 
-    /** X: a pillar out of the earth you aim at; with Shift, a wall rises in front of you. */
-    public static boolean raise(ServerPlayer p, int tier, boolean wall) {
-        DensityService.track(p);
-        return wall ? wall(p, tier) : pillar(p, tier);
+    /** An empty one, made of {@code ground}, for a move to fill ({@link Construct#queue}). */
+    static Construct build(ServerPlayer p, Shape shape, BlockState ground, Direction facing, int ticks) {
+        Construct c = new Construct(p, shape, EarthGeometry.construct(ground), facing, now(p) + ticks);
+        CONSTRUCTS.add(c);
+        return c;
     }
-
-    /** The second press, free: shove your newest standing wall forward as a battering ram. */
-    public static boolean shove(AbilityUseContext c) {
-        ServerPlayer p = c.player();
-        if (c.modifierHeld()) return false;
-        Construct wall = null;
-        Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
-        for (Construct k : CONSTRUCTS) {
-            if (k.owner != p || k.shape != Shape.WALL || k.shoving || k.crumbling || !k.queue.isEmpty() || k.cells.isEmpty()) continue;
-            // Only the wall in front of you: aimed anywhere else, the key raises a pillar.
-            Vec3 to = Vec3.atBottomCenterOf(k.cells.get(k.cells.size() / 2)).subtract(p.position()).multiply(1, 0, 1);
-            if (to.length() <= 10 && to.normalize().dot(look) > .5) wall = k;
-        }
-        if (wall == null) return false;
-        wall.shoving = true;
-        wall.steps = 0;
-        wall.damage = (SHOVE_DAMAGE + c.abilityLevel()) * DensityService.rooted(p);
-        ArmPosePayload.show(p, ArmPose.EARTH_SHOVE, 12);
-        p.serverLevel().playSound(null, wall.cells.get(0), SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.2F, 1.1F);
-        return true;
+    static List<Construct> all() { return CONSTRUCTS; }
+    static Vec3 middle(Construct c) { return Vec3.atBottomCenterOf(c.cells.isEmpty() ? c.owner.blockPosition() : c.cells.get(c.cells.size() / 2)); }
+    /** Whose raised stone this is, or null. */
+    static ServerPlayer ownerAt(ServerLevel level, BlockPos pos) { Construct c = CELLS.get(new Key(level, pos)); return c == null ? null : c.owner; }
+    /** A wall sent forward, {@code steps} blocks. */
+    static void ram(Construct c, int steps, float damage) {
+        c.shoving = true; c.steps = SHOVE_STEPS - steps; c.damage = damage; c.struck.clear();
+        c.level.playSound(null, BlockPos.containing(middle(c)), SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.2F, 1.1F);
     }
-
-    static boolean pillar(ServerPlayer p, int tier) {
-        boolean metal = SkillTreeService.has(p, DensitySkills.METAL);
-        // Looking at a foe, the pillar rises under its feet; otherwise out of the earth (floor or wall) you aim at.
-        BlockPos under = underFoe(p, PILLAR_RANGE, metal);
-        BlockPos from;
-        Direction face;
-        if (under != null) { from = under; face = Direction.UP; }
-        else {
-            HitResult hit = p.pick(PILLAR_RANGE, 1, false);
-            if (!(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK) {
-                p.displayClientMessage(Component.translatable("density.heroesevolved.no_earth_there"), true);
-                return false;
-            }
-            from = block.getBlockPos();
-            face = block.getDirection();
-        }
-        BlockState ground = p.level().getBlockState(from);
-        if (!EarthGeometry.earth(ground, metal)) {
-            p.displayClientMessage(Component.translatable("density.heroesevolved.no_earth_there"), true);
-            return false;
-        }
-        BlockPos base = from.relative(face);
-        int height = PILLAR_HEIGHT + (tier >= 3 ? 1 : 0) + (tier >= 5 ? 1 : 0);
-        Construct c = pillarAt(p, base, face, height, ground, (PILLAR_DAMAGE + tier) * DensityService.rooted(p));
-        // Aimed at your own feet: the pillar throws you up.
-        if (face == Direction.UP && Math.abs(p.getX() - (base.getX() + .5)) < .9 && Math.abs(p.getZ() - (base.getZ() + .5)) < .9
-                && Math.abs(p.getY() - base.getY()) < 1.2) c.launchSelf = true;
-        ArmPosePayload.show(p, face == Direction.UP ? ArmPose.EARTH_RAISE : ArmPose.EARTH_STRIKE, 12);
-        return true;
+    /** All of it comes away in one piece, and the world is as it was. */
+    static Slab lift(Construct c) {
+        List<BlockPos> cells = List.copyOf(c.cells);
+        Slab slab = Slab.of(c.level, cells.subList(cells.size() - 1, cells.size()), cells.size());
+        for (BlockPos cell : cells) { CELLS.remove(new Key(c.level, cell)); TemporaryBlocks.restore(c.level, cell, null); }
+        c.cells.clear(); c.queue.clear();
+        CONSTRUCTS.remove(c);
+        return slab;
     }
 
     /** A pillar of {@code height} rising from {@code base} along {@code face}, one block a tick. */
@@ -197,45 +157,12 @@ public final class Earthworks {
         return c;
     }
 
-    static boolean wall(ServerPlayer p, int tier) {
-        Direction facing = p.getDirection();
-        Direction right = facing.getClockWise();
-        BlockPos center = p.blockPosition().relative(facing, WALL_GAP);
-        boolean metal = SkillTreeService.has(p, DensitySkills.METAL);
-        Construct c = null;
-        BlockState first = null;
-        List<BlockPos> rows = new ArrayList<>();
-        for (int i = -WALL_HALF; i <= WALL_HALF; i++) {
-            BlockPos column = center.relative(right, i);
-            BlockPos ground = EarthGeometry.ground(p.level(), Vec3.atBottomCenterOf(column).add(0, 1.2, 0));
-            if (ground == null) continue;
-            BlockState state = p.level().getBlockState(ground);
-            if (!EarthGeometry.earth(state, metal)) continue;
-            if (first == null) first = state;
-            rows.add(ground.above());
-        }
-        if (first == null) { p.displayClientMessage(Component.translatable("density.heroesevolved.no_earth_there"), true); return false; }
-        c = new Construct(p, Shape.WALL, EarthGeometry.construct(first), facing, now(p) + WALL_TICKS);
-        // Row by row from the ground up: the whole wall rises in three ticks.
-        for (int y = 0; y < WALL_HEIGHT; y++) for (BlockPos base : rows) c.queue.add(base.above(y));
-        c.perTick = rows.size();
-        CONSTRUCTS.add(c);
-        Vec3 mid = Vec3.atBottomCenterOf(center);
-        EarthGeometry.show(p.serverLevel(), Piece.EARTH_WALL, mid, mid.add(Vec3.atLowerCornerOf(facing.getNormal())), WALL_HALF * 2 + 1, null, first);
-        ArmPosePayload.show(p, ArmPose.EARTH_WALL, 14);
-        p.serverLevel().playSound(null, center, SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.2F, .7F);
-        p.serverLevel().playSound(null, center, SoundEvents.DEEPSLATE_PLACE, SoundSource.PLAYERS, 1.2F, .5F);
-        CameraShakePayload.sendAround(p.serverLevel(), mid, 10, .15F, 5);
-        return true;
-    }
-
     /** Places the next cells of a rising construct, shoving whatever stands in them out of the way first. */
     private static void grow(Construct c) {
         for (int n = 0; n < c.perTick && !c.queue.isEmpty(); n++) {
             BlockPos cell = c.queue.remove(0);
             Vec3 push = Vec3.atLowerCornerOf(c.facing.getNormal());
-            // A tent closes round whoever is inside it; a cell someone stands in is simply left open.
-            if (c.shape != Shape.TENT) for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, new AABB(cell).inflate(.02))) {
+            for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, new AABB(cell).inflate(.02))) {
                 // Only a construct that hurts (a pillar) marks what it hit: a wall's rise must leave its shove a clean slate.
                 boolean strike = e != c.owner && c.damage > 0 && ExpansionSkills.hostile(c.owner, e) && c.struck.add(e.getUUID());
                 // A boss is hurt but stays put, and the construct stops against it.
@@ -261,9 +188,10 @@ public final class Earthworks {
             c.cells.add(cell);
             CELLS.put(new Key(c.level, cell), c);
             DensityService.bankEarth(c.owner, 1);
-            if (c.grown++ % 2 == 0) Stones.dust(c.level, c.block, Vec3.atCenterOf(cell), 4, .45);
+            Rocks.batted(c.owner, cell);
+            if (c.grown++ % 2 == 0) GeoMoves.dust(c.level, c.block, Vec3.atCenterOf(cell), 4, .45);
         }
-        if (c.queue.isEmpty() && c.shape == Shape.PILLAR && !c.cells.isEmpty()) launch(c);
+        if (c.queue.isEmpty() && c.shape == Shape.PILLAR && !c.cells.isEmpty() && !c.quiet) launch(c);
     }
 
     /** A pillar has finished rising: whatever stands on top is thrown up off it. */
@@ -271,13 +199,12 @@ public final class Earthworks {
         if (c.facing != Direction.UP) return;
         BlockPos top = c.cells.get(c.cells.size() - 1);
         for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, new AABB(top.above()).inflate(.3, .6, .3))) {
-            if (e == c.owner && !c.launchSelf || DensityService.immovable(e) || com.jayptucker.heroesevolved.team.Allies.spares(c.owner, e)) continue;
+            if (e == c.owner || DensityService.immovable(e) || com.jayptucker.heroesevolved.team.Allies.spares(c.owner, e)) continue;
             double up = .9 + .1 * c.cells.size();
-            e.setDeltaMovement(e.getDeltaMovement().multiply(1, 0, 1).add(0, up, 0));
+            e.setDeltaMovement(c.over.x, up, c.over.z);
             e.hurtMarked = true;
             if (e instanceof ServerPlayer player) {
                 player.connection.send(new ClientboundSetEntityMotionPacket(player));
-                if (player == c.owner) CUSHIONS.put(player.getUUID(), now(player) + 80);
             }
         }
         c.level.playSound(null, top, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1, .6F);
@@ -315,7 +242,7 @@ public final class Earthworks {
         }
         if (!c.cells.isEmpty()) {
             Vec3 mid = Vec3.atBottomCenterOf(c.cells.get(c.cells.size() / 2));
-            Stones.dust(c.level, c.block, mid, 10, 1.2);
+            GeoMoves.dust(c.level, c.block, mid, 10, 1.2);
             c.level.playSound(null, BlockPos.containing(mid), SoundEvents.GRAVEL_BREAK, SoundSource.PLAYERS, 1, .5F);
             EarthGeometry.show(c.level, Piece.EARTH_SHOVE, mid, mid.add(push), c.cells.size(), null, c.block);
             DensityService.bankEarth(c.owner, c.cells.size());
@@ -328,6 +255,38 @@ public final class Earthworks {
         return s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty();
     }
 
+    private static final Map<Construct, List<BlockPos>> BOXED = new HashMap<>();
+    /** Jack-in-the-Box: back down it goes, and it waits there. */
+    private static void down(Construct c) {
+        if (now(c.owner) % 2 != 0) return;
+        List<BlockPos> box = BOXED.computeIfAbsent(c, k -> List.copyOf(k.cells));
+        BlockPos top = c.cells.remove(c.cells.size() - 1);
+        CELLS.remove(new Key(c.level, top));
+        TemporaryBlocks.restore(c.level, top, null);
+        if (!c.cells.isEmpty()) return;
+        c.sprung = true;
+        c.until = c.level.getGameTime() + 400;
+        c.struck.clear();
+        CONSTRUCTS.remove(c); CONSTRUCTS.add(c);
+        BOXED.put(c, box);
+    }
+    /** Somebody has come to stand on it: up it comes, once. */
+    private static void wait(Construct c) {
+        List<BlockPos> box = BOXED.get(c);
+        if (box == null) { c.until = 0; return; }
+        for (LivingEntity t : c.level.getEntitiesOfClass(LivingEntity.class, new AABB(box.get(0)).inflate(.1), t -> t.isAlive() && t.onGround() && ExpansionSkills.hostile(c.owner, t))) {
+            BOXED.remove(c);
+            c.jack = false;
+            c.perTick = 2;
+            c.damage *= 1.3F;
+            c.queue.addAll(box);
+            c.until = c.level.getGameTime() + 80;
+            c.level.playSound(null, box.get(0), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1.2F, .5F);
+            c.level.playSound(null, box.get(0), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1, .6F);
+            return;
+        }
+    }
+
     /** A construct falls apart from the top down, a block a tick, putting back what was there. */
     private static void crumble(Construct c) {
         c.crumbling = true;
@@ -337,7 +296,7 @@ public final class Earthworks {
             BlockPos cell = c.cells.remove(c.cells.size() - 1);
             CELLS.remove(new Key(c.level, cell));
             TemporaryBlocks.restore(c.level, cell, null);
-            Stones.dust(c.level, c.block, Vec3.atCenterOf(cell), 6, .4);
+            GeoMoves.dust(c.level, c.block, Vec3.atCenterOf(cell), 6, .4);
             if (c.level.getRandom().nextInt(3) == 0)
                 c.level.playSound(null, cell, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, .7F, .6F);
         }
@@ -349,222 +308,12 @@ public final class Earthworks {
         if (c != null && growth >= .9F) c.until = by.serverLevel().getGameTime();
     }
 
-    /** Breaks a whole construct at once (Quake's Shockwave, a boulder): it crumbles from the top down. */
+    /** Breaks a whole construct at once (a shockwave, a boulder): it crumbles from the top down. */
     public static boolean shatter(ServerLevel level, BlockPos pos) {
         Construct c = CELLS.get(new Key(level, pos));
         if (c == null) return false;
         c.until = level.getGameTime();
         return true;
-    }
-
-    // ------------------------------------------------------------------
-    // Classes: Pillar Barrage and Earth Tent
-    // ------------------------------------------------------------------
-
-    /** Pillar Barrage: a fan of columns erupts round a point, throwing everyone near it up into the air. */
-    public static boolean barrage(ServerPlayer p, Vec3 point, int tier, float radius) {
-        BlockPos center = EarthGeometry.ground(p.level(), point.add(0, 1, 0));
-        if (center == null) return false;
-        BlockState ground = p.level().getBlockState(center);
-        float damage = (7 + tier) * DensityService.rooted(p);
-        for (int i = 0; i < 6; i++) {
-            BlockPos at = i == 0 ? center : center.offset(Math.round(Mth.cos(i * Mth.TWO_PI / 5) * 2), 0, Math.round(Mth.sin(i * Mth.TWO_PI / 5) * 2));
-            BlockPos ground2 = EarthGeometry.ground(p.level(), Vec3.atBottomCenterOf(at).add(0, 1.5, 0));
-            if (ground2 == null) continue;
-            Construct c = pillarAt(p, ground2.above(), Direction.UP, 3, ground, 0);
-            c.until = now(p) + 60 + i * 2;
-            c.delay = i * 2;
-        }
-        for (LivingEntity t : ExpansionSkills.enemies(p, point, radius)) {
-            StyleHits.hurt(t, p.damageSources().playerAttack(p), damage);
-            if (!DensityService.immovable(t)) StyleHits.shove(t, new Vec3(0, 1.1, 0));
-        }
-        CameraShakePayload.sendAround(p.serverLevel(), point, 16, .4F, 8);
-        return true;
-    }
-
-    /** Earth Tent: a dome of rock closes over you; shots stop on it, and it stands for {@code ticks}. */
-    public static boolean tent(ServerPlayer p, double radius, int ticks) {
-        BlockPos feet = p.blockPosition();
-        BlockState ground = DensityService.footing(p);
-        Construct c = new Construct(p, Shape.TENT, EarthGeometry.construct(ground), Direction.UP, now(p) + ticks);
-        int r = (int) Math.ceil(radius) + 1;
-        List<BlockPos> shell = new ArrayList<>();
-        for (int y = 0; y <= r; y++) for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
-            double d = Math.sqrt(x * x + y * y + z * z);
-            if (d >= radius - .5 && d < radius + .5) shell.add(feet.offset(x, y, z));
-        }
-        shell.sort((a, b) -> a.getY() - b.getY());
-        c.queue.addAll(shell);
-        c.perTick = Math.max(8, shell.size() / 6);
-        CONSTRUCTS.add(c);
-        ArmPosePayload.show(p, ArmPose.EARTH_TENT, 16);
-        EarthGeometry.show(p.serverLevel(), Piece.EARTH_TENT, p.position(), p.position(), (float) radius, null, c.block);
-        p.serverLevel().playSound(null, feet, SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.2F, .9F);
-        return true;
-    }
-
-    // ------------------------------------------------------------------
-    // V: Rising Mountain
-    // ------------------------------------------------------------------
-
-    private static final class Mountain {
-        final ServerPlayer owner;
-        final ServerLevel level;
-        final Vec3 center;
-        final int tier;
-        final List<BlockDebris> rock = new ArrayList<>();
-        final List<Vec3> rest = new ArrayList<>();
-        final List<LivingEntity> riders = new ArrayList<>();
-        final List<Vec3> riderOffsets = new ArrayList<>();
-        final BlockState block;
-        long started;
-        int age, topAt = -1, fallAt = -1;
-        boolean held = true;
-        double height;
-        Mountain(ServerPlayer owner, Vec3 center, BlockState block, int tier) {
-            this.owner = owner; this.level = owner.serverLevel(); this.center = center; this.block = block; this.tier = tier;
-        }
-    }
-
-    /** True while {@code p} is raising (or about to slam) a mountain. */
-    public static boolean raising(ServerPlayer p) { return MOUNTAINS.containsKey(p.getUUID()); }
-
-    /**
-     * V, Rising Mountain: the ground at your aim cracks in a warning ring, then a disc of it tears free and rises while you
-     * hold the key, with everyone standing on it. Let go (or hold too long) and it slams back down.
-     */
-    public static boolean mountain(ServerPlayer p, int tier) {
-        if (MOUNTAINS.containsKey(p.getUUID())) return false;
-        boolean metal = SkillTreeService.has(p, DensitySkills.METAL);
-        // Centred under a foe you look at; otherwise where you aim (or six blocks ahead).
-        BlockPos ground = underFoe(p, MOUNTAIN_RANGE, metal);
-        if (ground == null) {
-            HitResult hit = p.pick(MOUNTAIN_RANGE, 1, false);
-            Vec3 point = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : p.position().add(forward(p.getYRot()).scale(6));
-            ground = EarthGeometry.ground(p.level(), point.add(0, 1.2, 0));
-        }
-        if (ground == null || !EarthGeometry.earth(p.level().getBlockState(ground), metal)) {
-            p.displayClientMessage(Component.translatable("density.heroesevolved.no_earth_there"), true);
-            return false;
-        }
-        Vec3 center = Vec3.atBottomCenterOf(ground.above());
-        Mountain m = new Mountain(p, center, p.level().getBlockState(ground), tier);
-        m.started = now(p);
-        MOUNTAINS.put(p.getUUID(), m);
-        DensityService.track(p);
-        ArmPosePayload.show(p, ArmPose.EARTH_STOMP, 12);
-        EarthGeometry.show(p.serverLevel(), Piece.EARTH_MOUNTAIN_MARK, center, center.add(0, 1, 0), (float) MOUNTAIN_RADIUS, null, m.block);
-        p.serverLevel().playSound(null, ground, SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.5F, .6F);
-        CameraShakePayload.sendAround(p.serverLevel(), center, 24, .2F, MOUNTAIN_WARN);
-        return true;
-    }
-
-    /** The key came up: the mountain stops rising and comes down. */
-    public static void releaseMountain(ServerPlayer p) {
-        Mountain m = MOUNTAINS.get(p.getUUID());
-        if (m != null) m.held = false;
-    }
-
-    private static void tickMountain(Mountain m) {
-        m.age++;
-        int rising = m.age - MOUNTAIN_WARN;
-        if (m.owner.isRemoved() || !m.owner.isAlive() || m.owner.level() != m.level) { endMountain(m, false); return; }
-        if (rising < 0) {
-            // A key let go during the warning still lifts the mountain a little before it drops.
-            return;
-        }
-        if (rising == 0) tearFree(m);
-        if (m.fallAt < 0) {
-            boolean top = rising >= MOUNTAIN_RISE;
-            if (top && m.topAt < 0) m.topAt = m.age;
-            if ((!m.held && rising >= 6) || (m.topAt >= 0 && m.age - m.topAt >= MOUNTAIN_HOLD)) m.fallAt = m.age;
-            float k = Mth.clamp(rising / (float) MOUNTAIN_RISE, 0, 1);
-            m.height = MOUNTAIN_HEIGHT * (1 - (1 - k) * (1 - k));
-            if (m.age % 8 == 0) ArmPosePayload.show(m.owner, ArmPose.EARTH_HEAVE, 12);
-            if (m.age % 10 == 0) EarthGeometry.show(m.level, Piece.EARTH_MOUNTAIN, m.center, m.center.add(0, m.height, 0), (float) MOUNTAIN_RADIUS, null, m.block);
-            if (m.age % 6 == 0) m.level.playSound(null, BlockPos.containing(m.center), SoundEvents.GRAVEL_STEP, SoundSource.PLAYERS, 1.2F, .4F);
-        } else {
-            int falling = m.age - m.fallAt;
-            if (falling == 0) ArmPosePayload.show(m.owner, ArmPose.EARTH_SLAM, 12);
-            float k = Mth.clamp(falling / (float) MOUNTAIN_FALL, 0, 1);
-            double from = m.height;
-            m.height = from * (1 - k * k);
-            if (falling >= MOUNTAIN_FALL) { slam(m); return; }
-        }
-        place(m);
-    }
-
-    /** The disc tears free: a display for each column's top three blocks, tapering underneath like a lifted plug of rock. */
-    private static void tearFree(Mountain m) {
-        double r = MOUNTAIN_RADIUS;
-        int ri = (int) Math.ceil(r);
-        for (int layer = 0; layer < 3; layer++) {
-            double lr = r - layer * 1.1;
-            for (int x = -ri; x <= ri; x++) for (int z = -ri; z <= ri; z++) {
-                if (x * x + z * z > lr * lr) continue;
-                BlockPos column = BlockPos.containing(m.center.x + x, m.center.y - 1 - layer, m.center.z + z);
-                BlockState state = m.level.getBlockState(column);
-                if (state.isAir()) state = m.block;
-                BlockDebris d = new BlockDebris(m.level, EarthGeometry.construct(state), 1);
-                Vec3 rest = Vec3.atCenterOf(column);
-                d.setPos(rest);
-                m.level.addFreshEntity(d);
-                m.rock.add(d);
-                m.rest.add(rest);
-            }
-        }
-        // Everyone standing on the disc rides it up (a foot within half a block of its top, so a mid-step body counts).
-        for (LivingEntity e : m.level.getEntitiesOfClass(LivingEntity.class, new AABB(m.center, m.center).inflate(r, 1.5, r),
-                e -> e != m.owner && !DensityService.immovable(e) && Math.abs(e.getY() - m.center.y) < .5 && !e.isPassenger()
-                        && e.position().subtract(m.center).horizontalDistance() <= r)) {
-            m.riders.add(e);
-            m.riderOffsets.add(e.position().subtract(m.center));
-        }
-        EarthGeometry.show(m.level, Piece.EARTH_MOUNTAIN, m.center, m.center, (float) MOUNTAIN_RADIUS, null, m.block);
-        m.level.playSound(null, BlockPos.containing(m.center), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 2, .4F);
-        m.level.playSound(null, BlockPos.containing(m.center), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, .6F, .5F);
-        CameraShakePayload.sendAround(m.level, m.center, 32, .5F, 10);
-    }
-
-    private static void place(Mountain m) {
-        for (int i = 0; i < m.rock.size(); i++) m.rock.get(i).setPos(m.rest.get(i).add(0, m.height, 0));
-        for (int i = 0; i < m.riders.size(); i++) {
-            LivingEntity e = m.riders.get(i);
-            if (!e.isAlive() || e.isRemoved()) continue;
-            Vec3 at = m.center.add(m.riderOffsets.get(i)).add(0, m.height, 0);
-            carry(e, new Vec3(e.getX(), at.y, e.getZ()));
-            e.setDeltaMovement(Vec3.ZERO);
-            e.resetFallDistance();
-        }
-    }
-
-    /** The mountain comes down: everyone it carried is slammed, and the ground round it shakes everyone near off their feet. */
-    private static void slam(Mountain m) {
-        ServerPlayer p = m.owner;
-        float damage = (MOUNTAIN_DAMAGE + 2 * m.tier) * DensityService.rooted(p);
-        for (LivingEntity e : m.riders) {
-            if (!e.isAlive() || e.isRemoved()) continue;
-            carry(e, new Vec3(e.getX(), m.center.y, e.getZ()));
-            if (ExpansionSkills.hostile(p, e)) {
-                StyleHits.hurt(e, p.damageSources().playerAttack(p), damage);
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
-            }
-        }
-        DensityService.shockwave(p, m.center, MOUNTAIN_RADIUS + 2.5, damage * .4F);
-        EarthGeometry.show(m.level, Piece.EARTH_MOUNTAIN_SLAM, m.center, m.center.add(0, 1, 0), (float) MOUNTAIN_RADIUS, null, m.block);
-        m.level.playSound(null, BlockPos.containing(m.center), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4F, .5F);
-        m.level.playSound(null, BlockPos.containing(m.center), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1, .4F);
-        Stones.dust(m.level, m.block, m.center, 60, MOUNTAIN_RADIUS * .6);
-        CameraShakePayload.sendAround(m.level, m.center, 40, .8F, 12);
-        DensityService.bankEarth(p, m.rock.size());
-        endMountain(m, true);
-    }
-
-    private static void endMountain(Mountain m, boolean landed) {
-        MOUNTAINS.remove(m.owner.getUUID());
-        m.rock.forEach(Entity::discard);
-        if (!landed) for (LivingEntity e : m.riders) if (e.isAlive()) carry(e, new Vec3(e.getX(), m.center.y, e.getZ()));
     }
 
     // ------------------------------------------------------------------
@@ -608,13 +357,13 @@ public final class Earthworks {
                 ArmPosePayload.show(p, ArmPose.EARTH_SURF, 14);
                 EarthGeometry.show(p.serverLevel(), Piece.EARTH_SURF, p.position(), p.position(), 1, p, ground == null ? p.serverLevel().getBlockState(p.blockPosition().below()) : ground);
             }
-            if (now % 4 == 0 && ground != null) Stones.dust(p.serverLevel(), ground, p.position().add(0, .1, 0), 4, .5);
+            if (now % 4 == 0 && ground != null) GeoMoves.dust(p.serverLevel(), ground, p.position().add(0, .1, 0), 4, .5);
             Vec3 move = p.position().subtract(p.xo, p.yo, p.zo).multiply(1, 0, 1);
             if (move.lengthSqr() > 1.0E-4) DensityService.bankEarth(p, move.length());
             for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(.8),
                     t -> t != p && ExpansionSkills.hostile(p, t) && !s.struck.contains(t.getUUID()))) {
                 s.struck.add(t.getUUID());
-                StyleHits.hurt(t, p.damageSources().playerAttack(p), (3 + s.tier * .5F) * DensityService.rooted(p));
+                StyleHits.hurt(t, p.damageSources().playerAttack(p), GeoMoves.damage(p, 5));
                 Vec3 along = move.lengthSqr() < 1.0E-4 ? forward(p.getYRot()) : move.normalize();
                 StyleHits.shove(t, along.scale(.9).add(0, .5, 0));
             }
@@ -633,10 +382,11 @@ public final class Earthworks {
             if (c.delay > 0) { c.delay--; continue; }
             if (!c.queue.isEmpty() && time < c.until) grow(c);
             else if (c.shoving && time < c.until && (time % SHOVE_EVERY == 0)) step(c);
+            if (c.jack && !c.sprung && c.queue.isEmpty() && !c.cells.isEmpty()) { down(c); continue; }
+            if (c.jack && c.sprung && c.queue.isEmpty() && c.cells.isEmpty() && time < c.until) { wait(c); continue; }
             if (time >= c.until) crumble(c);
-            if (c.crumbling && c.cells.isEmpty()) { CONSTRUCTS.remove(c); c.queue.clear(); }
+            if (c.crumbling && c.cells.isEmpty()) { CONSTRUCTS.remove(c); BOXED.remove(c); c.queue.clear(); }
         }
-        for (Mountain m : List.copyOf(MOUNTAINS.values())) tickMountain(m);
         tickSurfs(now);
         CUSHIONS.values().removeIf(until -> until <= now);
     }
@@ -661,11 +411,12 @@ public final class Earthworks {
     @SubscribeEvent public static void broken(BlockEvent.BreakEvent event) {
         if (placing || !(event.getLevel() instanceof ServerLevel level)) return;
         Construct c = CELLS.remove(new Key(level, event.getPos()));
+        if (event.getPlayer() instanceof ServerPlayer digger) Plates.dug(digger, event.getPos());
         if (c == null) return;
         event.setCanceled(true);
         c.cells.remove(event.getPos());
         TemporaryBlocks.restore(level, event.getPos(), null);
-        Stones.dust(level, c.block, Vec3.atCenterOf(event.getPos()), 8, .4);
+        GeoMoves.dust(level, c.block, Vec3.atCenterOf(event.getPos()), 8, .4);
     }
 
     /** An explosion breaks constructs without dropping them. */
@@ -682,16 +433,13 @@ public final class Earthworks {
 
     static void forget(ServerPlayer p) {
         for (Construct c : CONSTRUCTS) if (c.owner == p) { c.queue.clear(); c.until = Math.min(c.until, c.level.getGameTime()); }
-        Mountain m = MOUNTAINS.get(p.getUUID());
-        if (m != null) endMountain(m, false);
         if (SURFS.remove(p.getUUID()) != null) endSurf(p);
         CUSHIONS.remove(p.getUUID());
     }
 
     static void clear() {
         for (Construct c : List.copyOf(CONSTRUCTS)) for (BlockPos cell : c.cells) TemporaryBlocks.restore(c.level, cell, null);
-        for (Mountain m : List.copyOf(MOUNTAINS.values())) endMountain(m, false);
         for (Surf s : List.copyOf(SURFS.values())) endSurf(s.player);
-        CONSTRUCTS.clear(); CELLS.clear(); MOUNTAINS.clear(); SURFS.clear(); CUSHIONS.clear();
+        CONSTRUCTS.clear(); CELLS.clear(); BOXED.clear(); SURFS.clear(); CUSHIONS.clear();
     }
 }

@@ -130,7 +130,7 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   most of an Eclipse, and every power's flash hid it too (December 2026). Use `fill(RenderType.guiOverlay(), ...)`, as
   `EclipseOverlay` and `ScreenTintOverlay` do. Jade keeps its target meanwhile, so `CompatPreviewJade.target()` can't see
   this: `CompatPreview.jadeDrawn` looks for the tooltip's text in the photograph.
-- **Hidden types.** Carry anchors, ghost blocks and quake debris are `hideTarget` (they aren't pickable either).
+- **Hidden types.** Carry anchors, ghost blocks and flying rubble are `hideTarget` (they aren't pickable either).
   `BlockDebris` is the vanilla block display, which is never pickable, so Jade looks straight through flying rocks; a
   type that is shared with other mods must not be hidden by type.
 - **Extras.** A gifted mob's power and rarity (`ClientGifted` state, the power name from `MimicColors.power`), a

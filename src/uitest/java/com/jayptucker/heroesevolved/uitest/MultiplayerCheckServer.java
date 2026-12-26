@@ -882,11 +882,11 @@ public final class MultiplayerCheckServer {
     private static void drain(ServerPlayer p, int t) {
         String name = p.getGameProfile().getName();
         at(t, "drain grant", () -> {
-            // Quake's awakening seen already (as the breach step does for Vibe): its scene would end his talk.
+            // Geokinesis's awakening seen already (as the breach step does for Vibe): its scene would end his talk.
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                     p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
-                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
-            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " phasing");
             EveryPowerDrill.command(p, "heroesevolved power level " + name + " 9");
         });
         at(t + 10, "drain begin", () -> {
@@ -1066,7 +1066,7 @@ public final class MultiplayerCheckServer {
     private static void fists(ServerPlayer p, int t) {
         String name = p.getGameProfile().getName();
         at(t, "fists grant", () -> {
-            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " phasing");
             EveryPowerDrill.command(p, "heroesevolved power level " + name + " 20");
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
             EveryPowerDrill.foes(p, FOES);
@@ -1162,11 +1162,11 @@ public final class MultiplayerCheckServer {
         String name = p.getGameProfile().getName();
         int[] most = {0}, spat = {0}, held = {0};
         at(t, "dragon grant", () -> {
-            // Quake's awakening seen already, as the drain step does: its scene would hold the player.
+            // Geokinesis's awakening seen already, as the drain step does: its scene would hold the player.
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                     p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
-                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
-            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " phasing");
             EveryPowerDrill.command(p, "heroesevolved power level " + name + " " + com.jayptucker.heroesevolved.endgame.EndGeometry.MIN_LEVEL);
         });
         at(t + 10, "dragon wakes", () -> {
@@ -1561,7 +1561,7 @@ public final class MultiplayerCheckServer {
             com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID,
             com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID,
             // (One player has a power at a time, and the End takes nobody without one.)
-            com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID,
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID,
             com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID,
             com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEKINESIS_ID};
 

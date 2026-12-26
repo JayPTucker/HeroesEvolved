@@ -764,57 +764,6 @@
       "heroesevolved:power/pyrokinesis/dodge_2"
     ]
   },
-  "power.quake.cast": {
-    "subtitle": "subtitles.heroesevolved.power.quake.cast",
-    "sounds": [
-      "heroesevolved:power/quake/cast_1",
-      "heroesevolved:power/quake/cast_2",
-      "heroesevolved:power/quake/cast_3"
-    ]
-  },
-  "power.quake.heavy": {
-    "subtitle": "subtitles.heroesevolved.power.quake.heavy",
-    "sounds": [
-      "heroesevolved:power/quake/heavy_1",
-      "heroesevolved:power/quake/heavy_2"
-    ]
-  },
-  "power.quake.charge": {
-    "subtitle": "subtitles.heroesevolved.power.quake.charge",
-    "sounds": [
-      "heroesevolved:power/quake/charge_1"
-    ]
-  },
-  "power.quake.impact": {
-    "subtitle": "subtitles.heroesevolved.power.quake.impact",
-    "sounds": [
-      "heroesevolved:power/quake/impact_1",
-      "heroesevolved:power/quake/impact_2",
-      "heroesevolved:power/quake/impact_3"
-    ]
-  },
-  "power.quake.end": {
-    "subtitle": "subtitles.heroesevolved.power.quake.end",
-    "sounds": [
-      "heroesevolved:power/quake/end_1",
-      "heroesevolved:power/quake/end_2"
-    ]
-  },
-  "power.quake.strike": {
-    "subtitle": "subtitles.heroesevolved.power.quake.strike",
-    "sounds": [
-      "heroesevolved:power/quake/strike_1",
-      "heroesevolved:power/quake/strike_2",
-      "heroesevolved:power/quake/strike_3"
-    ]
-  },
-  "power.quake.dodge": {
-    "subtitle": "subtitles.heroesevolved.power.quake.dodge",
-    "sounds": [
-      "heroesevolved:power/quake/dodge_1",
-      "heroesevolved:power/quake/dodge_2"
-    ]
-  },
   "power.radiation.cast": {
     "subtitle": "subtitles.heroesevolved.power.radiation.cast",
     "sounds": [

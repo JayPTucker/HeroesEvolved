@@ -117,7 +117,7 @@ public final class Chorus {
 
     /**
      * A touch of a borrowed power on a foe an empath has just struck: fire burns, cold slows, radiation sickens, a far
-     * hand (or Quake, or Flight) shoves it away, and lightning jumps to one foe close by for half of {@code damage}. Other
+     * hand (or Geokinesis, or Flight) shoves it away, and lightning jumps to one foe close by for half of {@code damage}. Other
      * powers add nothing. Shared by every voice of a Chorus and by Borrowed Strike ({@code MimicSkills}); {@code seed}
      * tells a jump's bolt apart from the rest.
      */
@@ -127,7 +127,7 @@ public final class Chorus {
             case "pyrokinesis" -> foe.igniteForSeconds(3);
             case "cryokinesis" -> foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), player);
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadiationService.irradiate(foe, player, 1, 80);
-            case "telekinesis", "quake", "flight" -> {
+            case "telekinesis", "phasing", "flight" -> {
                 Vec3 out = foe.position().subtract(player.position()).multiply(1, 0, 1);
                 if (out.lengthSqr() > 1e-4) Signatures.fling(foe, out.normalize().scale(.8).add(0, .3, 0));
             }

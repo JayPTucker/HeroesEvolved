@@ -87,7 +87,6 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.electro.ElectroCombat.STYLE,
             com.jayptucker.heroesevolved.hydro.HydroCombat.STYLE,
             com.jayptucker.heroesevolved.speed.SpeedStyle.STYLE,
-            com.jayptucker.heroesevolved.quake.QuakeStyle.STYLE,
             com.jayptucker.heroesevolved.cryo.CryoStyle.STYLE,
             com.jayptucker.heroesevolved.phasing.EarthStyle.STYLE,
             com.jayptucker.heroesevolved.regeneration.RegenStyle.STYLE,

@@ -4,7 +4,7 @@ Twenty-one powers fight hand to hand on the same controls.
 
 - **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy,
   Duplication and Mirage, first on this page.
-- **The old world's (1.0):** Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
+- **The old world's (1.0):** Superspeed, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
   them. Pyrokinesis (firebending), Electrokinesis (the lightning style), Hydrokinesis (waterbending) and Vibe have theirs on
   their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
   [electrokinesis.md](electrokinesis.md), [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style) and
@@ -215,20 +215,6 @@ Every dodge moves your real body; nothing teleports. Most of the ground goes in 
 short slide, with dust and sparks thrown up where your hand drags, a gold streak while you're fast, and Superspeed's
 stop gust when you halt (two scorched skid marks behind you, dust billowing on). The evasion window and counter are the
 same as every style's.
-
-## Pressure Palm (Quake)
-
-Daisy doesn't punch; she pushes the air. Every palm adds Strain, and a palm on someone frozen solid shatters the ice for
-double.
-
-| Move | What happens |
-| --- | --- |
-| **Palm** (lead, rear) | An open palm drives a short tube of pressure rings into the foe in front, 5 blocks, harder the more Strain she carries. |
-| **Double Palm** (finisher) | Both palms at once: a wide shove (6 blocks, 38° each side) that sends a crowd flying. |
-| **Ground Punch** (low) | A fist into the ground; a small fault cracks open round her (4 blocks) and throws everyone up. |
-| **Air Kick** (side) | She kicks off the air itself, leaving a ring where she pushed. |
-| **Recoil Leap** (back) | A shockwave fired forward throws her back. |
-| **Rebound** (counter) | The evaded blow goes straight back into the attacker, and her next palm is heavier. |
 
 ## Ice Skater (Cryokinesis)
 

@@ -98,8 +98,8 @@ public final class CampGameTests {
         Villager was = EntityType.VILLAGER.create(h.getLevel());
         if (was == null) throw new AssertionError("No villager");
         was.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
-        GiftedVillagers.give(was, ModAbilities.QUAKE_ID);
-        Taken.Person person = Taken.add(h.getLevel(), was, ModAbilities.QUAKE_ID, home, "Elmwood");
+        GiftedVillagers.give(was, ModAbilities.PHASING_ID);
+        Taken.Person person = Taken.add(h.getLevel(), was, ModAbilities.PHASING_ID, home, "Elmwood");
         if (person == null) throw new AssertionError("Not taken");
         return person;
     }

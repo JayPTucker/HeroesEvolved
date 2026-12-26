@@ -28,7 +28,7 @@ public final class MasteryBalanceGameTests {
     private static ServerPlayer player(GameTestHelper h) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "mastery-balance"));
         p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))));
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID).unlock(ModAbilities.PHASING_ID));
         return p;
     }
 
@@ -147,7 +147,7 @@ public final class MasteryBalanceGameTests {
         MasteryService.forgetPlayer(p.getUUID());
         p.setData(ModDataAttachments.PLAYER_PROGRESSION, roundTrip(PlayerProgressionService.getData(p)));
         var extra = foe(h, p);
-        MasteryService.markPowerUse(p, ModAbilities.QUAKE_ID);
+        MasteryService.markPowerUse(p, ModAbilities.PHASING_ID);
         MasteryService.awardPowerHit(p, extra, 20);
         MasteryService.awardHostileMobKill(p, extra);
         h.assertTrue(PlayerProgressionService.getData(p).mastery() == earned, "Exhausted farm gives neither hit nor kill rewards after reload");
@@ -168,7 +168,7 @@ public final class MasteryBalanceGameTests {
                 MobSpawnType.COMMAND, MobSpawnType.MOB_SUMMONED, MobSpawnType.REINFORCEMENT}) {
             var mob = foe(h, p);
             mob.finalizeSpawn(h.getLevel(), h.getLevel().getCurrentDifficultyAt(mob.blockPosition()), kind, null);
-            MasteryService.markPowerUse(p, ModAbilities.QUAKE_ID);
+            MasteryService.markPowerUse(p, ModAbilities.PHASING_ID);
             MasteryService.awardPowerHit(p, mob, 20);
             MasteryService.awardHostileMobKill(p, mob);
         }
@@ -188,7 +188,7 @@ public final class MasteryBalanceGameTests {
     public static void castingIntoAirDoesNotCountAsPlaytimeOrRefillPractice(GameTestHelper h) {
         var p = player(h);
         h.onEachTick(() -> {
-            MasteryService.markPowerUse(p, ModAbilities.QUAKE_ID);
+            MasteryService.markPowerUse(p, ModAbilities.PHASING_ID);
             MasteryService.awardEnergySpent(p, 1000);
             MasteryService.tickActiveTime(p);
         });

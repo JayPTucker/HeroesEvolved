@@ -11,7 +11,6 @@ public enum Piece {
     // Pyrokinesis
     // Cryokinesis
     // Electrokinesis
-    // Quake
     // Flight
     // Telekinesis's first class pieces, retired for KINETIC_CLENCH, KINETIC_WARD and KINETIC_GATHER (kept: ordinals)
     IMPLOSION(44), DEBRIS_HALO(160), GATHERING_HAND(34),
@@ -149,23 +148,6 @@ public enum Piece {
     // re-sent every 10 ticks; scale the reach it covers friends to). SONIC_COUNTER_ANSWER: the answer, from the body that
     // was struck to whoever struck it (bound to the singer).
     SONIC_SUPERSONIC(32), SONIC_SLAPBACK(26), SONIC_COUNTERPOINT(12), SONIC_COUNTER_ANSWER(18),
-    // Quake, drawn by QuakeArt: a bullet shaken to dust, a Resonate collapsing, Seismic Lance's column, the Vibration Shell
-    // (re-sent; scale is its radius), Counterforce's brace (re-sent, bound; scale is how much is stored), Pressure Step,
-    // Surgical Fracture's cracks on a wall, and one step of a written fault (scale is its fuse in ticks)
-    QUAKE_DUST(14), QUAKE_SHATTER(16), QUAKE_LANCE(24), QUAKE_SHELL(12), QUAKE_BRACE(12), QUAKE_DASH(14), QUAKE_SEAM(30),
-    QUAKE_TRACE(40),
-    // Quake's actives added December 2026 (quake/Liquefaction, ShakeLoose, SkippingStone). QUAKE_LIQUEFY: the zone, from
-    // the warning ring to the slurry (origin its centre on the ground, target her feet where she stamped; scale its
-    // radius), replaced by QUAKE_LIQUEFY_SET as it sets (same origin and target; scale its radius, or under 1 when it
-    // only firms up because she let go). QUAKE_MIRE: slurry round one caught body's legs (bound; re-sent; scale its
-    // width). QUAKE_LOOSE: the frequency found in a weapon hand (bound to the foe; origin her palm; seed her entity id).
-    // QUAKE_LOOSE_SNAP: the weapon tearing loose and the arm left shaking (bound; origin the hand, target along the throw;
-    // scale the body's height). QUAKE_SKIP: one tick of the pellet's flight (origin to target; scale 1 + its skips; bound
-    // to her on the first step, which leaves her palm). QUAKE_SKIP_HIT: a skip off a face or the strike on a body (origin
-    // the point, target along the face's normal; scale 1 + skips off a wall, 10 + skips on a body, 0.5 spent).
-    QUAKE_LIQUEFY(com.jayptucker.heroesevolved.quake.QuakeGeometry.LIQUEFY_DELAY + com.jayptucker.heroesevolved.quake.QuakeGeometry.LIQUEFY_TICKS + 10),
-    QUAKE_LIQUEFY_SET(26), QUAKE_MIRE(12), QUAKE_LOOSE(com.jayptucker.heroesevolved.quake.QuakeGeometry.LOOSE_TUNE + 2),
-    QUAKE_LOOSE_SNAP(30), QUAKE_SKIP(6), QUAKE_SKIP_HIT(16),
     // Regeneration, drawn by RegenArt: Blood Stream's flow (re-sent while held, bound to Claire), Bloodletting's fan, a
     // Freefall landing, Pay It Back's burst, Play Dead's slowing heartbeat (re-sent, bound) and Revive's compressions
     REGEN_STREAM(5), REGEN_FAN(16), REGEN_IMPACT(24), REGEN_PAYBACK(24), REGEN_FEIGN(12), REGEN_CPR(20),
@@ -522,7 +504,7 @@ public enum Piece {
     // run of Pass It On's blood (bound to whoever it runs to; scale its travel in ticks; seed her id × 8 + the run's
     // number, 0 leaving her hand).
     REGEN_COVER(24), REGEN_TAKEN(16), REGEN_SHATTER(24), REGEN_PASS(44),
-    // The signatures run by expansion/Signatures, each drawn by its power's own art class. QUAKE_EPICENTER: the faults,
+    // The signatures run by expansion/Signatures, each drawn by its power's own art class. EARTH_EPICENTER: the faults,
     // the heave and the drop (origin the centre). FLIGHT_MICROBURST: the lid, the column, the outflow (origin the ground,
     // target the lid). TELEPATHY_STRINGS / SNIP: a marionette's cross over a strung foe, and the strings cut (bound to the
     // puppet, the telepath's id in the seed). RAD_STAR_CHARGE / STAR / STAR_BLAST: the core grown in cupped hands (bound),
@@ -535,7 +517,7 @@ public enum Piece {
     // together and one beat of it (seed 1 fires). HYDRO_LEVIATHAN_RISE / STRIKE / DIVE: the water serpent (origin the
     // pool; a strike's target is the spot, its index the seed). AMP_OVERDRIVE / DISCHARGE: a linked body held open (bound,
     // the amplifier's id in the seed) and one fork of the overflow.
-    QUAKE_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
+    EARTH_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
     RAD_STAR_CHARGE(32), RAD_STAR(3), RAD_STAR_BLAST(34), SONIC_STANDING(22), SONIC_STANDING_BREAK(26),
     SPEED_ROUND(10), SPEED_ROUND_HIT(8), FORCE_BASTION(22), FORCE_BASTION_BURST(24), DENSITY_ARMOR(28), DENSITY_ARMOR_BURST(26),
     MIMIC_CHORUS(22), MIMIC_VOICE(12), MATTER_BALLISTA(22), MATTER_TURRET(20),
@@ -580,10 +562,6 @@ public enum Piece {
     // FLIGHT_ULT_EYE: Eye of the Storm (re-sent each second, -1 the break; scale its radius). FLIGHT_ULT_WINGS: Airlift's
     // wings on a friend (bound; re-sent every three seconds; scale their height).
     FLIGHT_ULT_SKY(160), FLIGHT_ULT_EYE(24), FLIGHT_ULT_WINGS(64),
-    // Quake. QUAKE_ULT_HEART: Heartquake (bound to her, the foe's id in the seed, scale its height). QUAKE_ULT_BARRIER: the
-    // Pressure Barrier (re-sent each second, -1 the pop; scale its radius). QUAKE_ULT_RIPPLE: a ring across a blow (origin
-    // where, target from where; scale its size). QUAKE_ULT_SWELL: Groundswell on a friend (bound; re-sent every two seconds).
-    QUAKE_ULT_HEART(120), QUAKE_ULT_BARRIER(24), QUAKE_ULT_RIPPLE(12), QUAKE_ULT_SWELL(42),
     // Sonic Resonance. SONIC_ULT_FINAL: Final Movement (bound to her, the foe's id in the seed, scale its height).
     // SONIC_ULT_DEAD: Dead Air (re-sent each second, -1 the break; scale its radius); SONIC_ULT_HUSHED a shot dying in it.
     // SONIC_ULT_ANTHEM: the Anthem's stave (bound; re-sent each second; scale its reach).
@@ -1248,7 +1226,11 @@ public enum Piece {
     HYDRO_DROWN(62), HYDRO_PLUG(18), HYDRO_MEND(20),
     // KNOT, ROPE: tied to the puddle. LIVE: lightning along it. SELF: water left standing in somebody's shape (seed them). SPIRIT: it closes
     // over them and lets them up. TOWED: the way it takes them. TINT: something in the water (seed the colour). SKIP: a skip across a pond.
-    HYDRO_KNOT(16), HYDRO_ROPE(12), HYDRO_LIVE(9), HYDRO_SELF(100), HYDRO_SPIRIT(40), HYDRO_TOWED(16), HYDRO_TINT(20), HYDRO_SKIP(10);
+    HYDRO_KNOT(16), HYDRO_ROPE(12), HYDRO_LIVE(9), HYDRO_SELF(100), HYDRO_SPIRIT(40), HYDRO_TOWED(16), HYDRO_TINT(20), HYDRO_SKIP(10),
+    // Geokinesis remade (phasing/Pits and the moves; drawn by EarthArt; the block's id in the seed; its holes are drawn live by PitArt).
+    // BROKEN: Broken Ground, everything round them in slabs (scale how far, and half more while it lasts). QUAKE: one wave of the
+    // Earthquake going out (scale how far).
+    EARTH_BROKEN(30), EARTH_QUAKE(24);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

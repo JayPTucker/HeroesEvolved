@@ -60,7 +60,7 @@ import java.util.function.Consumer;
 
 /**
  * Peter as an ally among players (story/companion/PeterPick, PeterMoves), photographed from the side with two other
- * players beside you (Ana with Pyrokinesis, Ben with Quake, both allied to you): he takes Ben's power against a crowd
+ * players beside you (Ana with Pyrokinesis, Ben with Geokinesis, both allied to you): he takes Ben's power against a crowd
  * (the imprint's thread), throws its ground pound with the players' own gesture, holds the faint thread and Ben's ring,
  * stands off to the side of you round the foe, Jade names whose power he holds (you beside him mid-fight), he goes to
  * Ana hurt and mends her with Claire's healing, and steps out of a renegade's marked firestorm before it lands.
@@ -208,7 +208,7 @@ public final class PeterAllyPreview {
             });
             case 116 -> server(mc, p -> {
                 ana = standIn(p, ModAbilities.PYROKINESIS_ID, at(-4, 0, 1), "Ana");
-                ben = standIn(p, ModAbilities.QUAKE_ID, at(4, 0, 1), "Ben");
+                ben = standIn(p, ModAbilities.PHASING_ID, at(4, 0, 1), "Ben");
                 var board = p.getScoreboard();
                 var team = board.addPlayerTeam("peter-preview");
                 for (ServerPlayer q : List.of(p, ana, ben)) board.addPlayerToTeam(q.getScoreboardName(), team);
@@ -229,18 +229,18 @@ public final class PeterAllyPreview {
             }
             default -> {}
         }
-        // He takes Ben's Quake against the crowd: its thread flies from Ben to him.
+        // He takes Ben's Geokinesis against the crowd: its thread flies from Ben to him.
         if (age > 180 && !took && age < 400) {
             server(mc, p -> {
                 CompanionEntity peter = PeterHome.find(p.getServer());
                 GiftedMob g = peter == null ? null : GiftedMobs.of(peter);
-                if (g != null && g.power().equals(ModAbilities.QUAKE_ID) && peter.copiedFrom() == ben) tookSeen = true;
+                if (g != null && g.power().equals(ModAbilities.PHASING_ID) && peter.copiedFrom() == ben) tookSeen = true;
             });
-            if (tookSeen) { took = true; tookAt = age; System.out.println("PETER_ALLY_PREVIEW took Ben's Quake at " + age); }
+            if (tookSeen) { took = true; tookAt = age; System.out.println("PETER_ALLY_PREVIEW took Ben's Geokinesis at " + age); }
         }
-        if (took && age == tookAt + 4) shot("01-takes-bens-quake");
-        if (age == 400 && !took) PreviewQuiet.report("PETER_ALLY_PREVIEW FAIL he never took Ben's Quake against the crowd");
-        // He throws its ground pound, with a Quake player's own gesture.
+        if (took && age == tookAt + 4) shot("01-takes-bens-earth");
+        if (age == 400 && !took) PreviewQuiet.report("PETER_ALLY_PREVIEW FAIL he never took Ben's Geokinesis against the crowd");
+        // He throws its ground pound, with a Geokinetic's own gesture.
         if (took && !threw && age < tookAt + 300) {
             server(mc, p -> {
                 GiftedMob g = GiftedMobs.of(PeterHome.find(p.getServer()));

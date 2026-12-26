@@ -195,7 +195,7 @@ public final class SkillTreeService {
                 || power.equals(ModAbilities.PYROKINESIS_ID) || power.equals(ModAbilities.RADIATION_ID)
                 || power.equals(ModAbilities.INVISIBILITY_ID) || power.equals(ModAbilities.CRYOKINESIS_ID)
                 || power.equals(ModAbilities.ELECTROKINESIS_ID) || power.equals(ModAbilities.MATTER_ASSEMBLY_ID)
-                || power.equals(ModAbilities.SONIC_RESONANCE_ID) || power.equals(ModAbilities.QUAKE_ID)
+                || power.equals(ModAbilities.SONIC_RESONANCE_ID)
                 || power.equals(ModAbilities.REGENERATION_ID) || power.equals(ModAbilities.VIBE_ID)
                 || power.equals(ModAbilities.TELEPATHY_ID) || power.equals(ModAbilities.TIME_MANIPULATION_ID)
                 || power.equals(ModAbilities.PHASING_ID) || power.equals(ModAbilities.SHAPESHIFTING_ID)

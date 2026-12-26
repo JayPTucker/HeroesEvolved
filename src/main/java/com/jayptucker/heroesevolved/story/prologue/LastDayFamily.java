@@ -516,7 +516,7 @@ final class LastDayFamily {
                 BlockPos at = g.blockPosition();
                 city.playSound(null, at, SoundEvents.WARDEN_EMERGE, SoundSource.BLOCKS, 2.5F, 0.6F);
                 city.playSound(null, at, SoundEvents.WARDEN_DIG, SoundSource.BLOCKS, 2.0F, 0.5F);
-                com.jayptucker.heroesevolved.sounds.PowerSounds.play(city, g.position(), "quake",
+                com.jayptucker.heroesevolved.sounds.PowerSounds.play(city, g.position(), "phasing",
                         com.jayptucker.heroesevolved.sounds.PowerCue.HEAVY, 0.8F);
                 city.playSound(null, at, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 0.7F, 0.7F);
                 city.playSound(null, at, SoundEvents.CHAIN_FALL, SoundSource.BLOCKS, 0.8F, 0.6F);

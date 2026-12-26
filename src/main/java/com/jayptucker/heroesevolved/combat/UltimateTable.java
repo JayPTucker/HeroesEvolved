@@ -38,10 +38,6 @@ final class UltimateTable {
         m.put("tempest_drill", com.jayptucker.heroesevolved.flight.FlightUltimates.OFFENSE);
         m.put("gale_wall", com.jayptucker.heroesevolved.flight.FlightUltimates.DEFENSE);
         m.put("formation_flight", com.jayptucker.heroesevolved.flight.FlightUltimates.SUPPORT);
-        // Quake
-        m.put("fissure_maw", com.jayptucker.heroesevolved.quake.QuakeUltimates.OFFENSE);
-        m.put("stone_rampart", com.jayptucker.heroesevolved.quake.QuakeUltimates.DEFENSE);
-        m.put("bedrock_stance", com.jayptucker.heroesevolved.quake.QuakeUltimates.SUPPORT);
         // Sonic Resonance
         m.put("resonance_cascade", com.jayptucker.heroesevolved.sonic.SonicUltimates.OFFENSE);
         m.put("silence_dome", com.jayptucker.heroesevolved.sonic.SonicUltimates.DEFENSE);

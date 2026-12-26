@@ -83,13 +83,13 @@ public final class PowerAnswersGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "village.answers.teach")
     public static void aPlayerIsToldOnceWhatTheirOwnPowerCanDo(GameTestHelper helper) {
         Set<UUID> taught = new HashSet<>();
-        ServerPlayer hydro = gifted(helper, ModAbilities.HYDROKINESIS_ID), quake = gifted(helper, ModAbilities.QUAKE_ID),
+        ServerPlayer hydro = gifted(helper, ModAbilities.HYDROKINESIS_ID), vibe = gifted(helper, ModAbilities.VIBE_ID),
                 nobody = gifted(helper, null);
         List<String> lines = PowerAnswers.teach(hydro, Trouble.WILDFIRE, taught);
         helper.assertTrue(lines.size() == 2 && lines.getFirst().equals(PowerAnswers.line(ModAbilities.HYDROKINESIS_ID, Trouble.WILDFIRE))
                 && lines.get(1).equals(PowerAnswers.anyone(Trouble.WILDFIRE)), "Their own power's answer first, then anyone's: " + lines);
         helper.assertTrue(PowerAnswers.teach(hydro, Trouble.WILDFIRE, taught).isEmpty(), "Told once");
-        List<String> none = PowerAnswers.teach(quake, Trouble.WILDFIRE, taught);
+        List<String> none = PowerAnswers.teach(vibe, Trouble.WILDFIRE, taught);
         helper.assertTrue(none.size() == 1 && none.getFirst().startsWith("Your power has nothing of its own"),
                 "A power with nothing of its own is told so, and what anyone can do: " + none);
         helper.assertTrue(PowerAnswers.teach(nobody, Trouble.RENEGADE, new HashSet<>()).equals(List.of(PowerAnswers.anyone(Trouble.RENEGADE))),

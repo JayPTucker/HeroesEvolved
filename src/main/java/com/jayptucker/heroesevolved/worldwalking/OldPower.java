@@ -34,7 +34,7 @@ public enum OldPower {
             case "pyrokinesis", "hydrokinesis", "radiation", "regeneration", "empathic_mimicry", "aurora", "sunborn" -> JET;
             case "cryokinesis", "matter_assembly", "phasing" -> LANCES;
             case "electrokinesis", "power_amplification" -> BOLT;
-            case "quake", "sonic_resonance", "vibe", "flight", "invisibility" -> RINGS;
+            case "sonic_resonance", "vibe", "flight", "invisibility" -> RINGS;
             case "telekinesis", "telepathy", "time_manipulation", "power_absorption" -> GRIP;
             default -> SLASHES;
         };

@@ -219,7 +219,6 @@ Level 20 needs the Mastery **and** a feat:
 | Matter Assembly | Strike enemies 40 times with assembled Shards (hits from Round Trip and Felled Span count too) |
 | Power Absorption | Draw 15 powers out of people and creatures |
 | Power Amplification | Supercharge allies 60 times |
-| Quake | Land 40 quake hits while at 80 Strain or more |
 | Regeneration | Get back up 5 times after being put down |
 | Redshift | Beat 40 foes, shots and falls with your late light |
 | Shade | Touch 40 foes who never saw you |

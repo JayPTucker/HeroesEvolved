@@ -105,7 +105,6 @@ public final class AbilitySlotHudOverlay {
         resonance(gauges);
         if (holds(Resource.MOMENTUM)) HudGauges.speed(gauges);
         density(gauges);
-        strain(gauges);
         regrowth(gauges);
         flight(gauges);
         matter(gauges);
@@ -327,33 +326,15 @@ public final class AbilitySlotHudOverlay {
         gauges.add(HudGauges.Gauge.ring(resonance / 100F, 0xFFE0B8FF).rainbow().middle(Integer.toString(resonance)).label("RESONANCE").notches(0.3F));
     }
 
-    /**
-     * Geokinesis's Root: an earth-brown ring that fills while the bender stands planted on earth, jade once it is full (the
-     * earth hits a quarter harder), with a notch at half. Underground, Breath runs out beside it.
-     */
+    /** Geokinesis underground: Breath runs out. What is Planted or open is on the body itself ({@code client/StonePlates}). */
     private static void density(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !holds(Resource.ROOT)) return;
-        int root = com.jayptucker.heroesevolved.network.ClientDensity.root();
-        int color = root >= 100 ? 0xFF7FC48A : 0xFFB89A74;
-        gauges.add(HudGauges.Gauge.ring(root / 100F, color).middle(Integer.toString(root)).label("ROOT").notches(0.5F));
         int breath = com.jayptucker.heroesevolved.network.ClientDensity.breath();
         if (breath >= 0) {
             int air = breath > 25 || HudGauges.flash() ? 0xFF8FD8FF : 0xFFFF6A6A;
             gauges.add(HudGauges.Gauge.ring(breath / 100F, air).middle(Integer.toString(breath)).label("BREATH"));
         }
-    }
-
-    /** Daisy Johnson's Strain: blue in control, amber past 50, flickering red past 80; while her arms are fractured it says so. */
-    private static void strain(List<HudGauges.Gauge> gauges) {
-        if (Minecraft.getInstance().player == null || !holds(Resource.STRAIN)) return;
-        int strain = com.jayptucker.heroesevolved.network.ClientStrain.get();
-        if (com.jayptucker.heroesevolved.network.ClientStrain.fractured()) {
-            gauges.add(HudGauges.Gauge.ring(1, 0xFFFF4040).middle("!").label("FRACTURED", 0xFFFF4040));
-            return;
-        }
-        int color = strain >= 80 ? (HudGauges.flash() ? 0xFFFF5A5A : 0xFFFFB0A0) : strain >= 50 ? 0xFFFFC070 : 0xFF9FD8FF;
-        gauges.add(HudGauges.Gauge.ring(strain / 100F, color).middle(Integer.toString(strain)).label("STRAIN").notches(0.5F, 0.8F));
     }
 
     /**

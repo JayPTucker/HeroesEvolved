@@ -7,7 +7,6 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | Attack | Reach (blocks) |
 | --- | ---: |
 | Fire bolt / charged Cinder Spear / Counterflame fireball | 80 |
-| Quake Shockwave / Double Tap / held Quake Blast | 40 |
 | Skipping Stone | 36 travelled, skips included |
 | Held Ice Blast | 24 |
 | Frost Bolt | 48 |
@@ -32,7 +31,7 @@ body before a wall instead of checking only the next position. Crystal Lances an
 nearest-body sweep, and a casting hand pressed through cover cannot spawn its lance beyond it.
 
 Fire and frost check the same range and liquids for creatures and terrain. Fire quenches on water before it can hit a
-creature behind the water. Quake, force waves and radiation beams check cover before hurting a body at the edges of
+creature behind the water. Force waves and radiation beams check cover before hurting a body at the edges of
 their paths. Vibe waves keep their travel speed at long range, with enough visual lifetime to reach the destination;
 Force Push's visual also lasts for the full upgraded trip.
 
@@ -45,6 +44,6 @@ rounds); vanilla arrows, thrown items and shapeshifted creatures' vanilla projec
 `./gradlew runGameTestServer --init-script tools/projectile-gametest.init.gradle` runs focused long-lane damage,
 cover, water, nearest-hit and range-expiry regressions. The normal full game-test init script includes them too.
 
-`./gradlew runClient --init-script tools/projectile-preview.init.gradle` stages fire, Quake, a Crystal Lance and Vibe
+`./gradlew runClient --init-script tools/projectile-preview.init.gradle` stages fire, a Crystal Lance and Vibe
 in one loaded overworld lane. It writes side and first-person photographs to `build/projectile-preview/screenshots/`
 and logs `PROJECTILE_SCENE` (dimension and floor) and `PROJECTILE_HIT` (distant target health).

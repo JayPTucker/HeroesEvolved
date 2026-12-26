@@ -7,7 +7,7 @@ import java.util.List;
  * server (which sends a power's index in a set piece's scale) and the client (which draws it).
  */
 public final class MimicColors {
-    private static final List<String> POWERS = List.of("quake", "flight", "electrokinesis", "telekinesis", "telepathy",
+    private static final List<String> POWERS = List.of("flight", "electrokinesis", "telekinesis", "telepathy",
             "cryokinesis", "radiation", "sonic_resonance", "superspeed", "regeneration", "pyrokinesis", "invisibility",
             "phasing", "empathic_mimicry", "matter_assembly", "time_manipulation", "vibe", "shapeshifting",
             "hydrokinesis", "power_amplification", "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",

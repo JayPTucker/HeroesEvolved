@@ -119,7 +119,7 @@ public final class SylarStalkGameTests {
     public static void heWaitsForPowerLevelFourAndASightingCaughtCountsAgainstHim(GameTestHelper helper) {
         quietReset(helper);
         ServerPlayer player = player(helper, ModAbilities.PYROKINESIS_ID, 4, "stalk-watched");
-        ServerPlayer other = player(helper, ModAbilities.QUAKE_ID, 7, "stalk-other");
+        ServerPlayer other = player(helper, ModAbilities.PHASING_ID, 7, "stalk-other");
         SylarData data;
         try {
             data = out(helper, player, 3);
@@ -219,7 +219,7 @@ public final class SylarStalkGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.stalk_duel_won", timeoutTicks = 300)
     public static void halfHisHealthAndHeYieldsLeavingHisWatchButNoCollectionWin(GameTestHelper helper) {
         quietReset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "stalk-winner");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "stalk-winner");
         try {
             SylarData data = out(helper, player, HeroesEvolvedConfig.COMMON.sylarDuelPowerLevel.get());
             data.stalk(player.getUUID()).sightings = SylarStalk.before();
@@ -259,7 +259,7 @@ public final class SylarStalkGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.stalk_creeper", timeoutTicks = 200)
     public static void theHeldCreeperIsHeldAtTheirShoulder(GameTestHelper helper) {
         quietReset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "stalk-creeper");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "stalk-creeper");
         try {
             out(helper, player, 10);
             // Its creeper is known before it joins the world, or the sightings' own join hook turns it away.
@@ -315,7 +315,7 @@ public final class SylarStalkGameTests {
     public static void oldWorldsMoveOntoTheStalker(GameTestHelper helper) {
         quietReset(helper);
         ServerPlayer listed = player(helper, ModAbilities.PYROKINESIS_ID, 4, "stalk-old-listed");
-        ServerPlayer winner = player(helper, ModAbilities.QUAKE_ID, 7, "stalk-old-winner");
+        ServerPlayer winner = player(helper, ModAbilities.PHASING_ID, 7, "stalk-old-winner");
         var server = listed.getServer();
         var end = com.jayptucker.heroesevolved.endgame.EndData.get(server);
         boolean ended = end.completed;

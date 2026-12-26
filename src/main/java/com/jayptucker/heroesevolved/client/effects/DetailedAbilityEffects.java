@@ -130,14 +130,6 @@ final class DetailedAbilityEffects {
                     orbit(level, origin, axis, 0.28F, 7, 0xEEFCFF, 0.24F, Vec3.ZERO);
                 }
             }
-            case QUAKE_CONTACT -> {
-                Vec3 center = origin.add(axis.scale(0.035D));
-                ring(level, center, axis, 0.15F, size, 10, 0, CYAN, 0.65F);
-                if (detail) {
-                    orbit(level, center, axis, size * 0.45F, 10, 0xF1FAFF, -0.18F, Vec3.ZERO);
-                    burst(level, center, axis, CYAN, density / 2, 0.08F);
-                }
-            }
             case PSYCHIC_TETHER -> {
                 // A curved force filament pulls toward the caster, unlike an electrical bolt.
                 Vec3 previous = origin;

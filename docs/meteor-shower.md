@@ -215,7 +215,6 @@ bar reaches you, chat tells you yours.
 | **Telekinesis** | **Grip** it (in your sights, up to 128 blocks off; an empath channeling Telekinesis can too) and your far hand holds it back: a great meteor falls at 40% of its pace for one hand on it, 16% for two; a falling star hangs still. While you hold it, where it lands slides toward where you aim (2 blocks a second for a great one, 5 for a falling star), never more than 48 blocks (32) from where it was going. **Grip again** flings the landing 8 blocks (16) on toward your aim and lets go; **Shift + Grip** lets go. Holding costs stamina every second (6 for a whole great meteor, down to 2.4 as it is broken; 3 for a falling star), and the hand slips when your bar runs dry, you can't use your power, or it gets more than 160 blocks away. A hand of force catches it from your side, palm to the rock and fingers curled over it, tethered back to your own hand, so everyone sees who is holding it. |
 | **Sonic Resonance** | Your power's blows set it **ringing** for four seconds (rings of sound shake round it). While it rings, everyone's blows take half as much again, and the caps rise with them. |
 | **Pyrokinesis** + **Cryokinesis** | A firebender's power leaves it **white-hot** for five seconds (the black rock turns molten orange and its trail burns gold instead of teal). A cryokinetic's power reaching it then **shatters** 12% of a great meteor off at once (a falling star outright), past every cap, in a flash of frost, with steam jetting out of its cracks. Both are thanked for it. |
-| **Quake** | **Brace the ground:** use your power inside its ring in the second and a half before it lands. In its last moments stone plates lock along the ground from you to the landing and ring it, and it lands on them: its harm and shove are halved, fire burns out sooner, and the crater is 70% as big. |
 | **Shield powers** (Invisibility, Telekinesis, Matter Assembly, Cryokinesis, Sonic Resonance) | From Power Level 10, when its blast reaches you your shield goes up (half the harm, a quarter from Power Level 15, never enough to kill) and **covers every villager and ally within 6 blocks** of you the same way. Whoever a shield holds is neither thrown nor set alight. |
 | **Space-Time Manipulation** | Stopped time round its body (Freeze, a stopped moment) **holds it** where it is: the time left stops running, and blows still land. |
 
@@ -239,7 +238,6 @@ white-hot and Sonic Resonance's sets it ringing, as their blows do.
 | Grand Design (Matter Assembly) | A shell is built in the air and fired into it |
 | Crush Box (Invisibility) | A lance of force splits it |
 | Earth's Embrace (Geokinesis) | A spear of stone is hurled into it |
-| Heartquake (Quake) | The ground is torn up and thrown at it |
 | Wrecking Hand (Telekinesis) | Two great hands close on it and crush it |
 | Ten Past Ten (Space-Time) | A clock face closes round it, and a thousand years pass for it in a moment |
 

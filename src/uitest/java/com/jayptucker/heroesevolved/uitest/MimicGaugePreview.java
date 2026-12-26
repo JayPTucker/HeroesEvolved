@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.Breaths;
-import com.jayptucker.heroesevolved.quake.QuakeKit;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -162,8 +161,8 @@ public final class MimicGaugePreview {
             // Pyrokinesis too: both rings.
             case 50 -> server(mc, p -> { keep(p, ModAbilities.PYROKINESIS_ID); Breaths.BREATHS.glow(p, .45); Rungs.RUNGS.glow(p, .05); });
             case 80 -> check("2-mimic-two-powers", true, true, false);
-            // And Quake, with Electrokinesis full: three rings, its arc flash ready the widest label.
-            case 90 -> server(mc, p -> { keep(p, ModAbilities.QUAKE_ID); QuakeKit.setStrain(p, 55); Rungs.RUNGS.glow(p, 1); Breaths.BREATHS.glow(p, .04); });
+            // And Geokinesis, with Electrokinesis full: three rings, its arc flash ready the widest label.
+            case 90 -> server(mc, p -> { keep(p, ModAbilities.PHASING_ID); Rungs.RUNGS.glow(p, 1); Breaths.BREATHS.glow(p, .04); });
             case 120 -> check("3-mimic-three-flash", true, true, true);
             // Let Electrokinesis go: its ring hides, the others stay.
             case 130 -> server(mc, p -> {

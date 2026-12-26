@@ -34,8 +34,6 @@ public final class PowerResources {
         CORE(ModAbilities.RADIATION_ID, true),
         /** Sonic Resonance: Resonance ({@code SonicService}); a harmonic Echo spends it. */
         RESONANCE(ModAbilities.SONIC_RESONANCE_ID, true),
-        /** Quake: Strain ({@code QuakeKit}); a borrowed quake strains the empath's arms as it would hers. */
-        STRAIN(ModAbilities.QUAKE_ID, true),
         /** Geokinesis: Root and, underground, Breath ({@code DensityService}, alive while a borrowed session lasts). */
         ROOT(ModAbilities.PHASING_ID, true),
         /** Hydrokinesis: carried Water ({@code HydroService}). */

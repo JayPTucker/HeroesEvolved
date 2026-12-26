@@ -38,7 +38,7 @@ public enum PowerCue {
     /** Every power with a palette (the paths of their ability ids). */
     public static final List<String> POWERS = List.of(
             "cryokinesis", "electrokinesis", "flight", "hydrokinesis", "invisibility", "matter_assembly",
-            "empathic_mimicry", "phasing", "pyrokinesis", "quake", "radiation", "regeneration", "shapeshifting",
+            "empathic_mimicry", "phasing", "pyrokinesis", "radiation", "regeneration", "shapeshifting",
             "sonic_resonance", "superspeed", "telekinesis", "telepathy", "time_manipulation", "vibe", "power_amplification",
             "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
@@ -50,7 +50,7 @@ public enum PowerCue {
 
     /** Powers with a fighting style, which alone have STRIKE and DODGE cues. */
     public static final Set<String> STYLED = Set.of(
-            "cryokinesis", "electrokinesis", "hydrokinesis", "invisibility", "phasing", "pyrokinesis", "quake",
+            "cryokinesis", "electrokinesis", "hydrokinesis", "invisibility", "phasing", "pyrokinesis",
             "regeneration", "superspeed", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",

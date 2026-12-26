@@ -118,7 +118,7 @@ public final class TownMergeGameTests {
             PlayerBuilt.mark(level, lantern);
             // A hero's statue stands in the smaller town, and its mayor owes the hero thanks.
             UUID hero = UUID.randomUUID();
-            Statues.Statue statue = Statues.place(level, small, hero, "Hero", "heroesevolved:quake", second.south(14).below(), Direction.NORTH);
+            Statues.Statue statue = Statues.place(level, small, hero, "Hero", "heroesevolved:phasing", second.south(14).below(), Direction.NORTH);
             small.office.thanks.add(new Mayors.Thanks("the siege", level.getGameTime() + Mayors.WINDOW, hero, "Hero"));
 
             var found = Towns.duplicates(level).stream().filter(p -> trial.contains(p.keep().bell().getCenter())).toList();

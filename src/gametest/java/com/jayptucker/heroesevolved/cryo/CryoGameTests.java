@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
-import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.telekinesis.TelekinesisService;
 import com.jayptucker.heroesevolved.telepathy.TelepathyService;
@@ -281,12 +280,6 @@ public final class CryoGameTests {
                     "Wait for the distant target's chunk to become accessible before checking power range");
         }).thenExecute(() -> {
             try {
-            cow.setPos(player.position().add(0, 0, 12));
-            aim(player, cow);
-            QuakeService.shockwave(player, 1);
-            helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "Level one Quake must hit twelve blocks away (old range eight)");
-            cow.setHealth(cow.getMaxHealth());
-            cow.invulnerableTime = 0;
             cow.setPos(player.position().add(0, 0, 24));
             aim(player, cow);
             electric(player);

@@ -129,7 +129,7 @@ public final class OldSelf extends Signatures.Run {
                 if (near != null) { strike(player, near, damage(player, 1.2), Casts.centre(t)); show(player, Piece.WW_SELF_HIT, Casts.centre(t), Casts.centre(near), .5, near, seed()); }
             }
             case "power_amplification" -> StyleOps.effect(t, MobEffects.WEAKNESS, 80, 0);
-            case "quake", "sonic_resonance", "vibe" -> { for (LivingEntity o : StyleHits.foes(player, t.position(), 2.6)) Casts.move(o, o.position().subtract(from).multiply(1, 0, 1).normalize().scale(.7).add(0, .38, 0)); }
+            case "sonic_resonance", "vibe" -> { for (LivingEntity o : StyleHits.foes(player, t.position(), 2.6)) Casts.move(o, o.position().subtract(from).multiply(1, 0, 1).normalize().scale(.7).add(0, .38, 0)); }
             case "flight" -> Casts.move(t, away.scale(1.15).add(0, .5, 0));
             case "invisibility" -> { Casts.move(t, away.scale(.9).add(0, .2, 0)); player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.ABSORPTION, 100, 0, false, false)); }
             case "telekinesis" -> { if (boss) break; StyleMotion.push(t, new Vec3(0, .78, 0)); Casts.start(later(player, 9, () -> { if (t.isAlive() && !Casts.boss(t)) { StyleMotion.push(t, new Vec3(0, -1.3, 0)); strike(player, t, damage(player, 1.5), Casts.centre(t).add(0, 1, 0)); } })); }

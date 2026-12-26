@@ -193,22 +193,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue timeFieldRadius;
         public final ModConfigSpec.DoubleValue timeFieldPerceptionRadius;
         public final ModConfigSpec.EnumValue<com.jayptucker.heroesevolved.time.TimeFlow.Catches> timeFieldsCatchPlayers;
-        public final ModConfigSpec.IntValue quakeShockwaveEnergyCost;
-        public final ModConfigSpec.IntValue quakeShockwaveCooldownTicks;
-        public final ModConfigSpec.IntValue quakeSlamEnergyCost;
-        public final ModConfigSpec.IntValue quakeSlamCooldownTicks;
-        public final ModConfigSpec.IntValue quakeTremorSenseEnergyCost;
-        public final ModConfigSpec.IntValue quakeTremorSenseCooldownTicks;
-        public final ModConfigSpec.IntValue quakeEarthquakeEnergyCost;
-        public final ModConfigSpec.IntValue quakeEarthquakeCooldownTicks;
-        public final ModConfigSpec.IntValue quakeEarthquakeDurationSeconds;
-        public final ModConfigSpec.DoubleValue quakeEarthquakeRadius;
-        public final ModConfigSpec.BooleanValue quakeShattersFragileBlocks;
-        public final ModConfigSpec.BooleanValue quakeBreaksBlocks;
         public final ModConfigSpec.BooleanValue trueBlueBreaksBlocks;
-        public final ModConfigSpec.IntValue quakeBlastEnergyCost;
-        public final ModConfigSpec.IntValue quakeBlastDrainPerSecond;
-        public final ModConfigSpec.IntValue quakeBlastCooldownTicks;
         public final ModConfigSpec.IntValue flightDiveEnergyCost;
         public final ModConfigSpec.IntValue flightDiveCooldownTicks;
         /** Rewind is a once-in-a-while power: a full tank of stamina and a long recovery, shorter at Level 5. */
@@ -996,64 +981,6 @@ public final class HeroesEvolvedConfig {
 
                 builder.pop();
 
-                builder.push("quake");
-
-                quakeShockwaveEnergyCost = builder
-                        .comment("Energy consumed by a Quake Shockwave.")
-                        .defineInRange("shockwaveEnergyCost", 15, 0, 1_000);
-
-                quakeShockwaveCooldownTicks = builder
-                        .comment("Cooldown in ticks after a Quake Shockwave.")
-                        .defineInRange("shockwaveCooldownTicks", 30, 0, 20 * 60 * 10);
-
-                quakeSlamEnergyCost = builder
-                        .comment("Energy consumed by Seismic Slam.")
-                        .defineInRange("slamEnergyCost", 35, 0, 1_000);
-
-                quakeSlamCooldownTicks = builder
-                        .comment("Cooldown in ticks after Seismic Slam.")
-                        .defineInRange("slamCooldownTicks", 20 * 6, 0, 20 * 60 * 10);
-
-                quakeTremorSenseEnergyCost = builder
-                        .comment("Energy consumed by Tremor Sense.")
-                        .defineInRange("tremorSenseEnergyCost", 30, 0, 1_000);
-
-                quakeTremorSenseCooldownTicks = builder
-                        .comment("Cooldown in ticks after Tremor Sense.")
-                        .defineInRange("tremorSenseCooldownTicks", 20 * 30, 0, 20 * 60 * 10);
-
-                quakeEarthquakeEnergyCost = builder
-                        .comment("Energy consumed by Earthquake.")
-                        .defineInRange("earthquakeEnergyCost", 120, 0, 1_000);
-
-                quakeEarthquakeCooldownTicks = builder
-                        .comment("Cooldown in ticks after Earthquake.")
-                        .defineInRange("earthquakeCooldownTicks", 20 * 120, 0, 20 * 60 * 30);
-
-                quakeEarthquakeDurationSeconds = builder
-                        .comment("Seconds an Earthquake keeps shaking before its aftershock.")
-                        .defineInRange("earthquakeDurationSeconds", 8, 1, 60);
-
-                quakeEarthquakeRadius = builder
-                        .comment("Radius, in blocks, of an Earthquake.")
-                        .defineInRange("earthquakeRadius", 16.0D, 4.0D, 48.0D);
-
-                quakeShattersFragileBlocks = builder
-                        .comment("Whether Quake powers shatter glass, glass panes and ice. Respects claim/protection mods.")
-                        .define("shattersFragileBlocks", true);
-
-                quakeBreaksBlocks = builder
-                        .comment("Whether held Quake powers (Quake Blast, and Earthquake's fissures) slowly crack and break the blocks they work on. Never bedrock or other unbreakable blocks; respects claim/protection mods and spawn protection.")
-                        .define("breaksBlocks", true);
-
-                quakeBlastEnergyCost = energy(builder, "quakeBlast", 10);
-                quakeBlastDrainPerSecond = builder
-                        .comment("Energy drained every second while Quake Blast is held.")
-                        .defineInRange("quakeBlastDrainPerSecond", 8, 0, 1_000);
-                quakeBlastCooldownTicks = cooldown(builder, "quakeBlast", 30);
-
-                builder.pop();
-
                 builder.push("fifthAbilities");
                 flightDiveEnergyCost = energy(builder, "flightDiveBomb", 35);
                 flightDiveCooldownTicks = cooldown(builder, "flightDiveBomb", 20 * 8);
@@ -1184,7 +1111,7 @@ public final class HeroesEvolvedConfig {
                 ampThousandCooldownTicks = cooldown(builder, "aThousandTimes", 20 * 70);
                 builder.pop();
 
-                builder.comment("The fighting styles of Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility",
+                builder.comment("The fighting styles of Superspeed, Cryokinesis, Geokinesis, Regeneration, Invisibility",
                         "and Telekinesis (left-click with an empty hand; Movement (Left Alt) + a direction to dodge).").push("fightingStyles");
                 styleStrikeEnergyCost = builder.comment("Stamina for one lead or rear strike.")
                         .defineInRange("strikeEnergyCost", 2, 0, 100);

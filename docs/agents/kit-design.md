@@ -51,7 +51,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | --- | --- | --- |
 | Hits that land as a travelling shape reaches each target | a per-target countdown from one shared arrival function | [powers/telekinesis.md](powers/telekinesis.md) (Shove) |
 | A held thing swung like a club, thrown harder for the whip | a hold point on the look, a capped chase, the last swing speeds | [powers/telekinesis.md](powers/telekinesis.md) (Grip) |
-| A second press that is free and ignores the cooldown | `SimpleAction.builder(...).followUp(...)` | [powers/radiation.md](powers/radiation.md) (Fission Leap), [powers/quake.md](powers/quake.md) |
+| A second press that is free and ignores the cooldown | `SimpleAction.builder(...).followUp(...)` | [powers/radiation.md](powers/radiation.md) (Fission Leap) |
 | Two different follow-ups on one key | the follow-up reads `c.modifierHeld()` | [powers/sonic.md](powers/sonic.md) |
 | Tap for one thing, hold for another | record the press, let the server tick decide | [powers/regeneration.md](powers/regeneration.md) (Blood Gift), [powers/vibe.md](powers/vibe.md) (Breach) |
 | A move held for as long as it is paid for | `StaminaDrain.start`, `drain` | "Stamina: how it is built" below, [powers/vibe.md](powers/vibe.md) (held Vibe Blast) |
@@ -128,8 +128,8 @@ next one:
 | Every kind of stop to store blows the same way | `SpaceTimeService.holder` | [powers/time.md](powers/time.md) |
 | A cost that can kill, and a special death | stamina, then health; a custom damage type | [power-interactions.md](power-interactions.md), [hazards-and-suits.md](hazards-and-suits.md) |
 | Respect cover | raycast from the effect | [powers/flight.md](powers/flight.md) (`TornadoWind.exposed`) |
-| Deflect or catch shots | one entry point for every case | [powers/quake.md](powers/quake.md) (`QuakeKinetics.disrupt`), [powers/invisibility.md](powers/invisibility.md), [powers/superspeed.md](powers/superspeed.md) (Wind Arms), [powers/electrokinesis.md](powers/electrokinesis.md) (`ElectroMachines.screenCatch`) |
-| Catch bullets that cross a block a tick | sample the step, three hooks | [powers/quake.md](powers/quake.md), [powers/vibe.md](powers/vibe.md) |
+| Deflect or catch shots | one entry point for every case | [powers/geokinesis.md](powers/geokinesis.md) ("Quake, folded in"), [powers/invisibility.md](powers/invisibility.md), [powers/superspeed.md](powers/superspeed.md) (Wind Arms), [powers/electrokinesis.md](powers/electrokinesis.md) (`ElectroMachines.screenCatch`) |
+| Catch bullets that cross a block a tick | sample the step, three hooks | [powers/vibe.md](powers/vibe.md) |
 | Temporary blocks that survive a crash | `cryo/TemporaryBlocks` | [powers/invisibility.md](powers/invisibility.md), [powers/cryokinesis.md](powers/cryokinesis.md) |
 | To hold a creature | re-anchor it every tick | [powers/invisibility.md](powers/invisibility.md) (bubble), [powers/geokinesis.md](powers/geokinesis.md) |
 | A history of where things were | a bounded deque per creature | [powers/time.md](powers/time.md), [powers/telepathy.md](powers/telepathy.md) (`MindMemory`), [powers/vibe.md](powers/vibe.md) (`VibeSight`) |
@@ -137,7 +137,7 @@ next one:
 | Voice chat or chat as someone | `MindVoice`, `ServerChatEvent` | [powers/telepathy.md](powers/telepathy.md), [powers/shapeshifting.md](powers/shapeshifting.md) |
 | An out-of-body view | a spectator on a leash, with a double | [powers/vibe.md](powers/vibe.md) (visions) |
 | State that must not outlive the power | clear it after the change, not before | [awakenings.md](awakenings.md) (`HydroService.powerChanged`) |
-| A static list that holds a `ServerLevel` | clear it on `ServerStoppingEvent`, not only on logout. A singleplayer player comes back with the same id, and the next world's server thread would tick the entry and wait forever on the closed world's chunks | `QuakeEvents`, `SecondSelf` |
+| A static list that holds a `ServerLevel` | clear it on `ServerStoppingEvent`, not only on logout. A singleplayer player comes back with the same id, and the next world's server thread would tick the entry and wait forever on the closed world's chunks | `SecondSelf` |
 | A tick loop over a static map whose body hurts, kills or moves creatures | walk `List.copyOf(MAP.entrySet())`, skip an entry that is gone (`MAP.get(k) != v`) and remove with `MAP.remove(k, v)`. A blow that kills runs the death, leave-level and power-loss handlers before `hurt` returns, and they change the map mid-walk (`ConcurrentModificationException`, a server crash: Apex Form's end, December 2026) | `ShapeshiftSkills.serverTick`, `ShapeshiftInstinct.tick`, `SecondSelf.tick`, `ElectroService.tick` (lights put out after the walk) |
 | A two-player combo | `PowerCombos.Combo` | [power-combos.md](power-combos.md) |
 | One power to change every other power's numbers | each power asks `Amplification.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | [powers/amplification.md](powers/amplification.md) |

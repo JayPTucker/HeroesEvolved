@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.invisibility.ForceFieldService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
-import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.radiation.RadiationSkills;
 import com.jayptucker.heroesevolved.vibe.VibeService;
@@ -118,7 +117,7 @@ public final class ProjectileRangeGameTests {
         }
         @Override public void close() {
             PyroService.forget(player); CryoCombatSkills.forget(player); CryoService.stopAll(player);
-            ElectroMoves.forget(player); QuakeService.stopAll(player); VibeService.forget(player);
+            ElectroMoves.forget(player); VibeService.forget(player);
             ForceFieldService.forget(player); RadiationService.stopAll(player);
             targets.forEach(LivingEntity::discard);
             blocks.forEach(pos -> h.getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
@@ -168,22 +167,6 @@ public final class ProjectileRangeGameTests {
             h.assertTrue(com.jayptucker.heroesevolved.pyro.PyroMoves.press(lane.player, key, com.jayptucker.heroesevolved.newpower.Press.TAP), "Spear starts charging");
             lane.later(34, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "The charged spear reaches a distant body"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "projectile.range03", timeoutTicks = 240)
-    public static void quakeBlastReachesFortyAndStopsAtCover(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.QUAKE_ID);
-        lane.ready(() -> { try (lane) {
-            LivingEntity target = lane.target(39), beyond = lane.target(43);
-            QuakeService.shockwave(lane.player, 1);
-            h.assertTrue(target.getHealth() < target.getMaxHealth(), "Even an early Quake blast reaches 39 blocks");
-            h.assertTrue(beyond.getHealth() == beyond.getMaxHealth(), "Quake stops at 40 blocks");
-            target.setHealth(target.getMaxHealth()); target.invulnerableTime = 0;
-            lane.wall(30, false);
-            QuakeService.shockwave(lane.player, 1);
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "Quake cannot hit through a wall");
-            h.succeed();
-        } });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range04", timeoutTicks = 240)

@@ -285,9 +285,6 @@ final class Guards {
             SetPiecePayload.send(l, Piece.PYRO_BACKDRAFT, at, at.add(0, 1, 0), (float) r, null);
             for (LivingEntity e : MobMoves.foes(g, at, r)) MobEmber.open(g, e);
             sound = SoundEvents.BLAZE_SHOOT;
-        } else if (ModAbilities.QUAKE_ID.equals(power)) {
-            AbilityEffects.send(l, Kind.QUAKE_IMPACT, at, at, r);
-            sound = SoundEvents.MACE_SMASH_GROUND_HEAVY;
         } else if (ModAbilities.SONIC_RESONANCE_ID.equals(power)) {
             AbilityEffects.send(l, Kind.SONIC_BURST, at, at.add(0, 1, 0), r);
             sound = ModSounds.SONIC_CRY.get();

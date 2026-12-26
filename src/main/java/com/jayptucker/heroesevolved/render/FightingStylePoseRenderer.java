@@ -207,7 +207,7 @@ public final class FightingStylePoseRenderer {
             // low the body sits is here.
             case EARTH_STANCE, EARTH_LISTEN, EARTH_LIFT, EARTH_RAISE, EARTH_WALL, EARTH_HEAVE, EARTH_TENT, EARTH_CRUSH,
                     EARTH_SHOVE, EARTH_AWAKEN -> drop = .1F;
-            case EARTH_STRIKE, EARTH_GAUNTLET, EARTH_CLAW, EARTH_CROSS -> drop = .08F;
+            case EARTH_STRIKE, EARTH_GAUNTLET, EARTH_CLAW -> drop = .08F;
             case EARTH_STOMP -> {
                 float lift = smooth(age / 2.5F) * (1 - smooth((age - 2.5F) / 1.5F));
                 drop = .12F * smooth((age - 3) / 1.5F) - .06F * lift;

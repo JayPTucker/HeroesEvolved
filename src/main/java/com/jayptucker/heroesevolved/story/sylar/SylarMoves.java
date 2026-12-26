@@ -417,8 +417,8 @@ final class SylarMoves {
                 && !l.getBlockState(pos.above()).is(Blocks.POLISHED_BLACKSTONE_BRICKS);
     }
 
-    /** Fault Line (Quake, five o'clock): a crack from his feet through you to the wall, then the floor heaves along it. */
-    static final Move FAULT = new Move("fault", Pose.CROUCH, FAULT_WINDUP, 130, caseOf(ModAbilities.QUAKE_ID),
+    /** Fault Line (Geokinesis, five o'clock): a crack from his feet through you to the wall, then the floor heaves along it. */
+    static final Move FAULT = new Move("fault", Pose.CROUCH, FAULT_WINDUP, 130, caseOf(ModAbilities.PHASING_ID),
             (s, f) -> 3,
             (s, l) -> {
                 ServerPlayer t = aim(s);
@@ -427,7 +427,7 @@ final class SylarMoves {
                 Vec3 a = floorAt(s.position());
                 Vec3 b = toRim(a, SylarEntity.flat(t.position().subtract(a)));
                 s.lines.add(new Vec3[] {a, b});
-                SetPiecePayload.sendSeeded(l, Piece.SYLAR_FAULT_MARK, a, b, 1, null, 0, SylarEntity.colour(ModAbilities.QUAKE_ID));
+                SetPiecePayload.sendSeeded(l, Piece.SYLAR_FAULT_MARK, a, b, 1, null, 0, SylarEntity.colour(ModAbilities.PHASING_ID));
                 s.sound(s.position(), SoundEvents.ROOTED_DIRT_BREAK, 1.2F, 0.4F);
                 return true;
             },

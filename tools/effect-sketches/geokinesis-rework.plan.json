@@ -1,0 +1,94 @@
+{
+  "name": "Geokinesis",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked, with Quake folded into it.",
+  "hero": "Every stone you lift leaves a hole, exactly its own shape. The hole's yours too. Stamp, and it shuts on whoever's in it.",
+  "search": "The design plan for a rework of Geokinesis, an earth power in a Minecraft mod, with the old Quake power folded in, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, two signatures, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone lifts a stone out of the ground and punches it at two monsters. They walk on, into the hole it left. Then it shuts.",
+  "play": {
+    "id": "home",
+    "from": 4,
+    "still": 72
+  },
+  "colours": {
+    "main": "#58d69a",
+    "mark": "#efe6d2",
+    "edge": "#4d4232",
+    "deep": "#1c1712"
+  },
+  "sketch": {
+    "The idea: stone up, hole down": "home",
+    "How it plays: lift, let them come, shut": "who",
+    "Broken Ground (the overcharge)": "broken",
+    "A body that grows": "plates",
+    "Movement and fighting: Tiger and Crane": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signatures": "sigs",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Rock Strike": "strike",
+    "Earth Stamp": "stamp",
+    "Pillar": "pillar",
+    "Earth Shackle": "shackle",
+    "Rising Mountain": "mountain"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-stone-up-hole-down"
+    ],
+    [
+      "Up, and down",
+      "up-and-down"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-lift-let-them-come-shut"
+    ],
+    [
+      "Broken Ground",
+      "broken-ground-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-tiger-and-crane"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

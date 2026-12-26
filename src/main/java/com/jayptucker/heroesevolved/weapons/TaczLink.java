@@ -420,7 +420,7 @@ final class TaczLink {
     }
 
     // ------------------------------------------------------------------
-    // Bullets in flight (Quake shakes them apart, or sets off the explosive ones)
+    // Bullets in flight (a shield turns them, a blast sets off the explosive ones)
     // ------------------------------------------------------------------
 
     /** Whether {@code entity} is a TaCZ bullet in flight. */

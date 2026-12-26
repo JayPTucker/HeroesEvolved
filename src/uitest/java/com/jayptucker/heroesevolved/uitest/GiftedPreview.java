@@ -214,7 +214,7 @@ public final class GiftedPreview {
                 reset(p);
                 lead = actor(p, EntityType.VILLAGER, -1.5, 5);
                 gift(lead, ModAbilities.HYDROKINESIS_ID, Rarity.MYTHIC, false);
-                gift(actor(p, EntityType.VINDICATOR, 2.5, 8), ModAbilities.QUAKE_ID, Rarity.UNCOMMON, true);
+                gift(actor(p, EntityType.VINDICATOR, 2.5, 8), ModAbilities.PHASING_ID, Rarity.UNCOMMON, true);
             });
             case 64 -> side(5.5, 2.4, 3, 0.5, 1.8, 6.5);
             case 80 -> shot("2-guardian-a");
@@ -240,7 +240,7 @@ public final class GiftedPreview {
             case 230 -> server(mc, p -> {
                 reset(p);
                 lead = actor(p, EntityType.PILLAGER, 0, 6);
-                gift(lead, ModAbilities.QUAKE_ID, Rarity.EPIC, true);
+                gift(lead, ModAbilities.PHASING_ID, Rarity.EPIC, true);
             });
             case 234 -> side(7, 3, 1, 0, 1.5, 6);
             case 244 -> server(mc, p -> { lead.setHealth(lead.getMaxHealth() * .4F); log("unbinding"); });
@@ -326,7 +326,7 @@ public final class GiftedPreview {
                     reset(p);
                     p.teleportTo(world(p), anchor.x + 1.5, anchor.y, anchor.z + 1, 0, 0);
                     lead = actor(p, EntityType.PILLAGER, 0, 6);
-                    GiftedMobs.bestow(lead, ModAbilities.QUAKE_ID, Rarity.EPIC, true, Gift.Origin.RENEGADE, BlockPos.containing(anchor), "Hollis the Ashen");
+                    GiftedMobs.bestow(lead, ModAbilities.PHASING_ID, Rarity.EPIC, true, Gift.Origin.RENEGADE, BlockPos.containing(anchor), "Hollis the Ashen");
                     Renegades.disarm(lead);
                     GiftedMobs.of(lead).fight().advance();
                     log("renegade " + GiftedMobs.of(lead).fight().describe() + " holding " + lead.getMainHandItem());

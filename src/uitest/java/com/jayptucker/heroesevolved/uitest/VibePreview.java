@@ -276,7 +276,7 @@ public final class VibePreview {
     }
 
     /**
-     * Someone else broke a stone with Quake, placed a cobblestone and blew up a row of planks in front of the viber; a
+     * Someone else broke a stone with Geokinesis, placed a cobblestone and blew up a row of planks in front of the viber; a
      * plain Read the Vibe replays each: the block as it was (or as it came), and a ghost of whoever did it.
      */
     private static void punchScenes(Minecraft mc, int tick) {
@@ -328,7 +328,7 @@ public final class VibePreview {
                         other, "Ando", new BlockPos(297, y, 3).asLong(), ""));
                 BlockMemory.stage(world, new BlockMemory.Change(now - 20 * 40, BlockMemory.Kind.BROKE, "minecraft:stone",
                         new BlockPos(300, y, 4).asLong(), new BlockPos(300, y, 4).asLong(), new BlockPos(300, y, 4).asLong(), 1,
-                        other, "Ando", from.asLong(), "quake"));
+                        other, "Ando", from.asLong(), "phasing"));
             });
             case 140 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 150 -> server(mc, p -> cast(p, AbilitySlot.TERTIARY));
@@ -336,7 +336,7 @@ public final class VibePreview {
             case 164 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(
                     new Vec3(306.5, -57.2, -1.5), new Vec3(300.5, -59.5, 4.5));
             case 170 -> capture = "traces-02-placed-from-the-side.png";
-            case 179 -> capture = "traces-03-broken-with-quake.png";
+            case 179 -> capture = "traces-03-broken-with-earth.png";
             case 186 -> capture = "traces-04-it-shatters.png";
             case 200 -> {
                 com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);

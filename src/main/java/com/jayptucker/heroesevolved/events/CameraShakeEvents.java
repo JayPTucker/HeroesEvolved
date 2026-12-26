@@ -8,7 +8,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** Applies Quake camera shake without moving the player's real rotation. */
+/** Shakes the camera without moving the player's real rotation. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class CameraShakeEvents {
     private CameraShakeEvents() {

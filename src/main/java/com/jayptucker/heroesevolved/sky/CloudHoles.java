@@ -62,7 +62,7 @@ public final class CloudHoles {
     public static final int BURST_LIFE = 900;
 
     static {
-        for (Kind k : new Kind[]{Kind.QUAKE_BEAM, Kind.ELECTRIC_ARC, Kind.ELECTRIC_STREAM, Kind.CRYO_BOLT, Kind.FIRE_BOLT,
+        for (Kind k : new Kind[]{Kind.ELECTRIC_ARC, Kind.ELECTRIC_STREAM, Kind.CRYO_BOLT, Kind.FIRE_BOLT,
                 Kind.FIRE_STREAM, Kind.BLUE_FLAME, Kind.RADIATION_BEAM, Kind.FLIGHT_PRESSURE_WAVE, Kind.CRYO_RIME_STREAM,
                 Kind.SPEED_BOLT, Kind.SONIC_WAVE})
             SHOT_KINDS.put(k, LIGHT);

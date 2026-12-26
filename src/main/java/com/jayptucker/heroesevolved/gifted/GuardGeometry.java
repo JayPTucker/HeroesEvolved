@@ -45,7 +45,7 @@ public final class GuardGeometry {
         for (ResourceLocation p : new ResourceLocation[] {ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.MATTER_ASSEMBLY_ID}) KINDS.put(p, Kind.WALL);
         for (ResourceLocation p : new ResourceLocation[] {ModAbilities.INVISIBILITY_ID, ModAbilities.HYDROKINESIS_ID, ModAbilities.RADIATION_ID, ModAbilities.SHAPESHIFTING_ID}) KINDS.put(p, Kind.SHIELD);
         for (ResourceLocation p : new ResourceLocation[] {ModAbilities.SUPERSPEED_ID, ModAbilities.TIME_MANIPULATION_ID, ModAbilities.FLIGHT_ID, ModAbilities.TELEPATHY_ID, ModAbilities.VIBE_ID}) KINDS.put(p, Kind.ASIDE);
-        for (ResourceLocation p : new ResourceLocation[] {ModAbilities.ELECTROKINESIS_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.QUAKE_ID, ModAbilities.SONIC_RESONANCE_ID, ModAbilities.AMPLIFICATION_ID}) KINDS.put(p, Kind.BURST);
+        for (ResourceLocation p : new ResourceLocation[] {ModAbilities.ELECTROKINESIS_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.SONIC_RESONANCE_ID, ModAbilities.AMPLIFICATION_ID}) KINDS.put(p, Kind.BURST);
         KINDS.put(ModAbilities.TELEKINESIS_ID, Kind.CATCH);
         KINDS.put(ModAbilities.REGENERATION_ID, Kind.HEAL);
     }

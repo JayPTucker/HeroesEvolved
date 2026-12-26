@@ -32,7 +32,7 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class CombatTargetGameTests {
     private static final List<ResourceLocation> POWERS = List.of(ModAbilities.PYROKINESIS_ID,
-            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID,
+            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID,
             ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID,
             ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID, ModAbilities.VIBE_ID);
 
@@ -95,7 +95,7 @@ public final class CombatTargetGameTests {
 
     @GameTest(template = "rewind_empty", batch = "combat_targets.pets")
     public static void aDirectClickStillPunchesAnOwnedPet(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID);
+        ServerPlayer p = fighter(h, ModAbilities.PHASING_ID);
         var wolf = target(h, p, EntityType.WOLF);
         wolf.setOwnerUUID(p.getUUID());
         try { punch(h, p, wolf); h.succeed(); }
@@ -132,7 +132,7 @@ public final class CombatTargetGameTests {
 
     @GameTest(template = "rewind_empty", batch = "combat_targets.reach")
     public static void thePunchFallbackStillRequiresMeleeReach(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID);
+        ServerPlayer p = fighter(h, ModAbilities.PHASING_ID);
         var villager = target(h, p, EntityType.VILLAGER);
         villager.setPos(p.position().add(0, 0, 12));
         try {
@@ -147,7 +147,7 @@ public final class CombatTargetGameTests {
 
     @GameTest(template = "rewind_empty", batch = "combat_targets.combo")
     public static void eligibleTargetsStillUseTheComboAndItsRecovery(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID);
+        ServerPlayer p = fighter(h, ModAbilities.PHASING_ID);
         var pillager = target(h, p, EntityType.PILLAGER);
         var villager = target(h, p, EntityType.VILLAGER);
         villager.setPos(p.position().add(.8, 0, 2));
@@ -170,7 +170,7 @@ public final class CombatTargetGameTests {
 
     @GameTest(template = "rewind_empty", batch = "combat_targets.boats")
     public static void aFighterCanBreakABoat(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID);
+        ServerPlayer p = fighter(h, ModAbilities.PHASING_ID);
         p.setGameMode(GameType.CREATIVE);
         var boat = EntityType.BOAT.create(h.getLevel());
         boat.moveTo(p.getX(), p.getY(), p.getZ() + 2, 0, 0);

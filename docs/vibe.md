@@ -280,7 +280,7 @@ them up (with TNT they lit, or a power), when, and with which power. Read the Vi
 2.5 blocks of where you touch, oldest first: a thin cold outline of the block, then the block itself, flickering. A
 broken or blown-up block shatters into chips (a blast with a ring); a placed one grows into its outline and seats with
 a bright seam. A ghost of whoever did it reaches for it from where they stood, in their power's colour if a power did
-it. Each change is also a line in your chat ("Ando broke Stone here with Quake, 40 seconds ago."); a whole crater or
+it. Each change is also a line in your chat ("Ando broke Stone here with Geokinesis, 40 seconds ago."); a whole crater or
 wall made at once is one line ("140 blocks"). You see the newest three changes (six from Level 10), never your own.
 
 Only players' own changes are kept: leaves falling, crops growing, water, mobs and machines are not. Each chunk keeps

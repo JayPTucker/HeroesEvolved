@@ -129,9 +129,6 @@ final class PieceArt {
                     SONIC_DIVE, SONIC_LANDING, SONIC_GATHER, SONIC_CRESCENDO, SONIC_SHRIEK, SONIC_RING, SONIC_SHATTER,
                     SONIC_DISSONANCE, SONIC_ECHO, SONIC_GUARD, SONIC_QUIET, SONIC_SUPERSONIC, SONIC_SLAPBACK,
                     SONIC_COUNTERPOINT, SONIC_COUNTER_ANSWER -> SonicArt.draw(c, a, t);
-            case QUAKE_DUST, QUAKE_SHATTER, QUAKE_LANCE, QUAKE_SHELL, QUAKE_BRACE, QUAKE_DASH, QUAKE_SEAM, QUAKE_TRACE,
-                    QUAKE_LIQUEFY, QUAKE_LIQUEFY_SET, QUAKE_MIRE, QUAKE_LOOSE, QUAKE_LOOSE_SNAP, QUAKE_SKIP,
-                    QUAKE_SKIP_HIT -> QuakeArt.draw(c, a, t);
             case REGEN_STREAM, REGEN_FAN, REGEN_IMPACT, REGEN_PAYBACK, REGEN_FEIGN, REGEN_CPR -> RegenArt.draw(c, a, t);
             case TELE_COMMAND, TELE_LISTEN, TELE_VOICE, TELE_WEAVE, TELE_PERSUADE, TELE_WON, TELE_RECALL, TELE_MEMORY,
                     TELE_ECHO, TELE_LOST, TELE_FRIGHT, TELE_HIVE_LINK, TELE_HALO, TELE_PROJECT, TELE_SEIZE, TELE_FORESIGHT,
@@ -186,7 +183,7 @@ final class PieceArt {
             case REGEN_TAKEN -> RegenArt.taken(c, a, t);
             case REGEN_SHATTER -> RegenArt.shatter(c, a, t);
             case REGEN_PASS -> RegenArt.pass(c, a, t);
-            case QUAKE_EPICENTER -> QuakeArt.epicenter(c, a, t);
+            case EARTH_EPICENTER -> PitArt.epicenter(c, a, t);
             case FLIGHT_MICROBURST -> FlightArt.microburst(c, a, t);
             case FLIGHT_WINDBREAK -> FlightArt.windbreak(c, a, t);
             case FLIGHT_CUTBACK -> FlightArt.cutback(c, a, t);
@@ -282,6 +279,8 @@ final class PieceArt {
             case RAD_ULT_HEARTH -> RadiationArt.hearth(c, a, t);
             case RAD_BLOWBACK, RAD_ROD, RAD_ROD_HELD, RAD_ROD_HOME, RAD_QUARANTINE_MARK, RAD_QUARANTINE,
                     RAD_QUARANTINE_HIT -> RadiationArt.actives(c, a, t);
+            case EARTH_BROKEN -> PitArt.broken(c, a, t);
+            case EARTH_QUAKE -> PitArt.quake(c, a, t);
             case EARTH_ULT_EMBRACE -> EarthArt.embrace(c, a, t);
             case EARTH_ULT_ROCK -> { }
             case EARTH_ULT_FORTRESS -> EarthArt.fortress(c, a, t);
@@ -329,10 +328,6 @@ final class PieceArt {
             case FLIGHT_ULT_SKY -> FlightArt.sky(c, a, t);
             case FLIGHT_ULT_EYE -> FlightArt.eye(c, a, t);
             case FLIGHT_ULT_WINGS -> FlightArt.wings(c, a, t);
-            case QUAKE_ULT_HEART -> QuakeArt.heart(c, a, t);
-            case QUAKE_ULT_BARRIER -> QuakeArt.barrier(c, a, t);
-            case QUAKE_ULT_RIPPLE -> QuakeArt.ripple(c, a, t);
-            case QUAKE_ULT_SWELL -> QuakeArt.swell(c, a, t);
             case SONIC_ULT_FINAL -> SonicArt.finalMovement(c, a, t);
             case SONIC_ULT_DEAD -> SonicArt.deadAir(c, a, t);
             case SONIC_ULT_HUSHED -> SonicArt.hushed(c, a, t);

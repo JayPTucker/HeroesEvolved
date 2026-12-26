@@ -279,7 +279,7 @@ public final class Meteors {
             else if (m.land.distanceToSqr(m.aimed) > 16 * 16) VillageTickets.hold(m.level, BlockPos.containing(m.land), landKey(m), VillageTickets.SPOT);
         }
         int left = m.left();
-        // A quake user using their power as it comes locks the ground in its last moments, so the plates are laid as it
+        // A geokinetic using their power as it comes locks the ground in its last moments, so the plates are laid as it
         // falls and the drawing finishes as it strikes.
         if (m.bracedBy == null && left <= MeteorGeometry.BRACE_LEAD) {
             ServerPlayer by = bracer(m);
@@ -575,7 +575,7 @@ public final class Meteors {
             parts.add("your blows leave it white-hot, and a cryokinetic's power then shatters a great piece off it");
         if (FightingStyles.hasPower(p, ModAbilities.CRYOKINESIS_ID))
             parts.add("your power on rock a firebender has left white-hot shatters a great piece off it");
-        if (FightingStyles.hasPower(p, ModAbilities.QUAKE_ID))
+        if (FightingStyles.hasPower(p, ModAbilities.PHASING_ID))
             parts.add("use your power inside its ring just as it lands to brace the ground: half the harm, a smaller crater");
         if (com.jayptucker.heroesevolved.radiation.NuclearShields.kind(p) != null)
             parts.add("from Power Level 10 your shield covers you and everyone within " + (int) MeteorGeometry.COVER + " blocks when its blast reaches you");
@@ -615,7 +615,7 @@ public final class Meteors {
             drop(level, at, new ItemStack(net.minecraft.world.item.Items.END_STONE, 4));
         }
         else for (int i = 0; i < (m.great ? 14 : 3); i++) drop(level, at, new ItemStack(ModItems.HELIXITE_SHARD.get()));
-        // A quake user using their power inside its ring as it lands braces the ground under it (usually already, in its
+        // A geokinetic using their power inside its ring as it lands braces the ground under it (usually already, in its
         // last moments: see tick).
         ServerPlayer bracer = m.bracedBy != null && m.bracedBy.isAlive() && m.bracedBy.level() == level ? m.bracedBy : bracer(m);
         if (bracer != null && bracer != m.bracedBy) brace(m, bracer);
@@ -639,14 +639,14 @@ public final class Meteors {
     }
 
     /**
-     * Who braces the ground as {@code m} lands: a quake user inside its ring who can act and used their power in the last
+     * Who braces the ground as {@code m} lands: a geokinetic inside its ring who can act and used their power in the last
      * {@link MeteorGeometry#BRACE_TICKS}; the nearest if more than one. Null if no one.
      */
     static ServerPlayer bracer(Meteor m) {
         double ring = MeteorGeometry.shock(m.great) * MeteorGeometry.left(m.mass());
         ServerPlayer best = null;
         for (ServerPlayer p : m.level.players()) {
-            if (p.isSpectator() || !p.isAlive() || !FightingStyles.hasPower(p, ModAbilities.QUAKE_ID)) continue;
+            if (p.isSpectator() || !p.isAlive() || !FightingStyles.hasPower(p, ModAbilities.PHASING_ID)) continue;
             if (!com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(p) || !BossLocks.usedWithin(p, MeteorGeometry.BRACE_TICKS)) continue;
             double d = p.position().distanceTo(m.land);
             if (d <= ring && (best == null || d < best.position().distanceTo(m.land))) best = p;

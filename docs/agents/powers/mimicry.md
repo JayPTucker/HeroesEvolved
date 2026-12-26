@@ -52,7 +52,7 @@ became a three-phase kit in November 2026: the power of whoever you are near (Le
   Powers, Overcharge and Absorb Pain (the techniques). `MimicryService.skill`/`technique` only delegate, so callers did
   not change. Overcharge's flag stays private to `MimicryService` (`overcharge`, `overcharged`).
 - **A borrowed touch is one function: `Chorus.touch(player, power, foe, damage, seed)`.** Fire burns, cold slows,
-  radiation sickens, a far hand (or Quake, or Flight) shoves, lightning jumps for half. A Chorus voice and Borrowed
+  radiation sickens, a far hand (or Geokinesis, or Flight) shoves, lightning jumps for half. A Chorus voice and Borrowed
   Strike both call it; a new power's touch is one more case there.
 - **Hands and heart in one geometry class, `MimicGeometry`** (`hand`, `heart`, `chest`), read by the server for a
   piece's origin and by `MimicArt` every frame, so the thread leaves the hand the player sees.
@@ -116,7 +116,7 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   this resource?" for both sides: their own power, or (when the resource's `copies` flag says the server keeps it for
   a copy) a set carried near or kept (`Memory.powers()`). The server asks `PowerResources.holds`/`borrowed` (Electro's
   player tick, Pyro's state packet via `PyroService.heated`, Radiation's cooling in `RadiationService.tick`, Sonic's
-  meter, Quake's body); the HUD asks `ClientPowerState.holds`, the same `usable` rule fed the power snapshot and
+  meter); the HUD asks `ClientPowerState.holds`, the same `usable` rule fed the power snapshot and
   `ClientMimicMemory`. Letting a copy go hides its ring at once and drains what it held (Charge, Critical Mass, Strain).
   Regrowth and an amplifier's Charge stay owner-only (`copies` false): the server never gives a copy them.
   Superspeed's Momentum copies since the borrowed run works (below). **A new resource gets a `Resource` row and both sides ask it; never write another "owns X" check for a

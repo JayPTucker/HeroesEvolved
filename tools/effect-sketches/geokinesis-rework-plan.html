@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geokinesis plan</title>
+<meta name="claude:search" content="The design plan for a rework of Geokinesis, an earth power in a Minecraft mod, with the old Quake power folded in, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, two signatures, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#58d69a;--mark:#efe6d2;--edge:#4d4232;--deep:#1c1712}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone lifts a stone out of the ground and punches it at two monsters. They walk on, into the hole it left. Then it shuts."></canvas>
+<div>
+<h1>Geokinesis</h1>
+<p>Every stone you lift leaves a hole, exactly its own shape. The hole's yours too. Stamp, and it shuts on whoever's in it.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked, with Quake folded into it. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="geokinesis-rework.html">Watch the effect sketches</a> · <a href="geokinesis-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-stone-up-hole-down">The idea</a><a href="#up-and-down">Up, and down</a><a href="#how-it-plays-lift-let-them-come-shut">How it plays</a><a href="#broken-ground-the-overcharge">Broken Ground</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-tiger-and-crane">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-stone-up-hole-down">
+<h2>The idea: stone up, hole down <a class="watch" href="geokinesis-rework.html#home">Watch it</a></h2>
+<p>Today rock comes from nowhere. You throw forty boulders, and the grass is as neat afterwards as it was before.</p>
+<p>Now <b>every stone you lift leaves a hole, exactly its own shape, and the hole is yours too.</b> Pull a boulder out of the ground to throw, and there's a boulder-sized pit in front of you. The foe running at you hasn't seen it yet. Then put the stone back, or just stamp, and <b>the hole shuts on whatever is in it.</b></p>
+<ul><li><b>What it is for:</b> owning the floor. You win by deciding where people can walk.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Earth</b> is stone that's up: whatever this ground is made of. <b>Pit</b> is the hole it left, and it's the darkest thing in the picture. <b>Jade</b> is a thin line, only where a hole is about to open or shut.</li><li><b>Its shapes</b> are blocks. It moves in whole pieces with straight edges, and each piece fits the hole it came from.</li><li><b>Element:</b> weight. Nothing here floats for long. It goes up because you heaved, and it wants to come down.</li><li><b>Never</b> a brown cloud, and never rubble that came from nowhere. Every piece in the air has a gap in the ground.</li></ul>
+</section>
+<section class="part" id="up-and-down">
+<h2>Up, and down</h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Up.</b> Lift, and the ground really opens. A stone leaves a pit one block deep. A wall leaves a trench. A pillar leaves a shaft.</li><li><b>In.</b> A foe who steps in is stuck to the waist for 3 seconds. It can still hit what's next to it, but it can't go anywhere, and everything that hits it lands half as hard again. Once out, it can't be caught by another for 3 seconds.</li><li><b>Down.</b> Stamp, and the ground closes: 4 damage plus your Level to whoever's inside, and it spits them out. Each hole shuts once.</li><li><b>You can have three holes open</b> at Level 1, five at 10 and seven at 20. Open one more, and the oldest shuts by itself.</li><li><b>It all heals.</b> A hole shuts by itself after 20 seconds, block for block, and nothing in it is lost.</li><li><b>Your friends don't fall in.</b> A step of earth comes up under their foot, just in time. It doesn't for you. Look where you're going.</li><li><b>It's fair to walk near.</b> A jade line runs round the edge for half a second before the ground opens, and again before it shuts. A pit is the darkest thing on the floor. You can jump it.</li><li><b>A boss</b> is too big for a hole. It stumbles, once every 10 seconds, and it takes what it takes.</li></ul>
+</section>
+<section class="part" id="how-it-plays-lift-let-them-come-shut">
+<h2>How it plays: lift, let them come, shut <a class="watch" href="geokinesis-rework.html#who">Watch it</a></h2>
+<ol><li><b>Lift.</b> You've got a stone, and there's a hole between you and them. That's two things out of one press.</li><li><b>Hit them with the first thing</b> so that they walk into the second. A shove, a wall on one side, or standing where you'll be run at.</li><li><b>Shut it.</b> One stamp shuts the nearest. Hold, and they all shut, one after another, and you can run a whole line of foes into the ground.</li><li><b>The choice</b> is which holes to keep. Each open one is a plate on your arm and a trap on the floor. Shut them all and you've got neither.</li></ol>
+<p>What beats you: anything that flies, any floor that isn't earth, and your own holes.</p>
+</section>
+<section class="part" id="broken-ground-the-overcharge">
+<h2>Broken Ground (the overcharge) <a class="watch" href="geokinesis-rework.html#broken">Watch it</a></h2>
+<p>Open every hole you're allowed. Then press Rock Strike and Earth Stamp together.</p>
+<ul><li><b>For 8 seconds the ground comes apart.</b> Everything within 16 blocks splits into slabs, and you raise or drop any one of them with a look. Up is a wall, a step, or a foe in the air. Down is a pit.</li><li><b>The price:</b> the ground stops listening. Every slab drops level at once, and your own feet are in it. You can't move for 2 seconds, and one more for each you stayed past 8.</li><li><b>Somebody can bring you back.</b> A friend who digs a block out from beside your feet frees you there and then. It has to be with a shovel.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="geokinesis-rework.html#plates">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Geokinesis looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three plates of stone up each forearm, from the knuckles. One lights at its edge for each hole that's open</td></tr>
+<tr><td>10</td><td>Five, to the elbow. When you stand still, stone creeps over your boots</td></tr>
+<tr><td>20</td><td>Seven, to the shoulder. The ground settles a little wherever you stop, and gravel rolls toward you</td></tr>
+</tbody></table>
+<p>They're made of whatever ground you're on: sandstone in a desert, slate in a cave.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Each move changes with how you press it, and <b>each one is a pair: what goes up, and what's left.</b></p>
+<section class="move"><h3>Rock Strike <small>Level 1</small> <a class="watch" href="geokinesis-rework.html#strike">Watch it</a></h3><dl><div><dt>Tap</dt><dd>You lift a stone and punch it. There's a pit where it came from</dd></div><div><dt>Hold</dt><dd>It grows to a boulder, and so does the pit</dd></div><div><dt>In the air</dt><dd>You drag it up after you, and kick it down</dd></div><div><dt>Sprinting</dt><dd>You scoop it on the run, and leave a trench behind you for whoever's following</dd></div><div><dt>Sneaking</dt><dd>You lift it from under them. They drop into the hole</dd></div><div><dt>Right after a dodge</dt><dd>It comes up between you, and their next blow lands on that</dd></div></dl></section>
+<section class="move"><h3>Earth Stamp <small>Level 1</small> <a class="watch" href="geokinesis-rework.html#stamp">Watch it</a></h3><dl><div><dt>Tap</dt><dd>The nearest hole shuts on whoever's in it</dd></div><div><dt>Hold</dt><dd>They all shut, one after another, nearest first</dd></div><div><dt>In the air</dt><dd>You land, and the ground dents, 4 blocks wide</dd></div><div><dt>Sprinting</dt><dd>Each footfall kicks up a stone ahead of you</dd></div><div><dt>Sneaking</dt><dd>You put it back gently. The ground's whole, and so are they</dd></div><div><dt>Right after a dodge</dt><dd>The ground under their feet drops half a block, and they swing over your head</dd></div></dl></section>
+<section class="move"><h3>Pillar <small>Level 3</small> <a class="watch" href="geokinesis-rework.html#pillar">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A column punches up where you look, 3 blocks, next to the shaft it came from</dd></div><div><dt>Hold</dt><dd>It goes on rising, with you on it, up to 8</dd></div><div><dt>In the air</dt><dd>It comes up and meets your feet</dd></div><div><dt>Sprinting</dt><dd>Steps rise under your stride</dd></div><div><dt>Sneaking</dt><dd>A wall 5 wide, and the trench it came from, on their side</dd></div><div><dt>Right after a dodge</dt><dd>A column comes up under the one who missed</dd></div></dl></section>
+<section class="move"><h3>Earth Shackle <small>Level 6</small> <a class="watch" href="geokinesis-rework.html#shackle">Watch it</a></h3><dl><div><dt>Tap</dt><dd>The hole closes to their knees, and holds for 4 seconds</dd></div><div><dt>Hold</dt><dd>It takes them down to the chin</dd></div><div><dt>In the air</dt><dd>You go under yourself, and tunnel</dd></div><div><dt>Sprinting</dt><dd>You surf the ground, and it parts for you</dd></div><div><dt>Sneaking</dt><dd>Listen. For as long as you stand still, footsteps show through walls</dd></div><div><dt>Right after a dodge</dt><dd>It takes hold of the leg that kicked you</dd></div></dl></section>
+<section class="move"><h3>Rising Mountain <small>Level 10</small> <a class="watch" href="geokinesis-rework.html#mountain">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A disc of ground tears free, with everyone on it, and slams back into its own hole</dd></div><div><dt>Hold</dt><dd>It stays up while you hold it</dd></div><div><dt>In the air</dt><dd>You come down with it, on top</dd></div><div><dt>Sprinting</dt><dd>A crack runs ahead of you, 16 blocks, opening</dd></div><div><dt>Sneaking</dt><dd>It turns over. What was on top is now underneath</dd></div><div><dt>Right after a dodge</dt><dd>It rises under the attacker only</dd></div></dl></section>
+<ul><li><b>No earth underfoot?</b> Rock Strike still throws a pebble at a bit more than half, as now. Everything else needs ground where it acts, and says so.</li><li><b>What it's made of</b> still matters, as now: sand blinds, gravel bursts, deepslate hits harder and flies slower, mud holds longer.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-tiger-and-crane">
+<h2>Movement and fighting: Tiger and Crane <a class="watch" href="geokinesis-rework.html#style">Watch it</a></h2>
+<p>It was the best fighting style of the old powers, and it stays: Tiger Claw, Gauntlet Claw, Twin Slab, Horse Stomp. Its body motion is held to 2.0's standard, and it gains the rule: <b>the slab leaves its hole.</b></p>
+<ul><li><b>Three strikes:</b> a <b>claw</b> that tears stone up into the fist; a <b>gauntlet</b>, the whole forearm behind it; and then both palms drive a <b>slab</b> out of the ground into them. Now there's a slab-shaped trench between you, and they've been knocked back to the far side of it. Let them come.</li><li><b>The dodge is Earth Slide,</b> as now. The ground carries you, and you don't lift a foot.</li><li><b>The counter is Neutral Jing,</b> as now: a pillar answers the attacker. What's new is that they come down into its shaft.</li><li><b>Planted.</b> This is what Root becomes. Stand on earth for 2 seconds, and stone closes over your boots. You hit a quarter harder and nothing shoves you, until you leave the ground. There's no ring to watch. You can see it on your feet.</li><li><b>At rest</b> you're low, feet wide, one fist at the hip. Nothing moves but your breathing.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The heave</b></td><td>Down first, hips below the knees. Then the back does it, not the arms, and the head comes up last</td></tr>
+<tr><td><b>The drive</b></td><td>The back heel turns, then the hip, then the shoulder. The fist travels about a foot</td></tr>
+<tr><td><b>The stamp</b></td><td>One knee up to the chest, and held there. Then all your weight, flat-footed. The arms go down with it</td></tr>
+<tr><td><b>The wait</b></td><td>Both palms low and open, elbows heavy. You're listening with your feet</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="geokinesis-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Geokinesis.</p>
+<ul><li><b>Down one, up another (Level 1).</b> Drop into one of your holes, look at another, and you come up out of it. It takes a second, and nobody can follow.</li><li><b>Tunnel (Level 6),</b> as now, for as long as you've breath. You surface wherever you like, and it leaves a hole.</li><li><b>Earth Surf (Level 6),</b> as now: side-on, on a wave of ground that climbs a block at a time.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="geokinesis-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Rock Strike</td><td><b>Homesick:</b> when it's hit someone, the stone goes back to its hole, through whoever's in between, and shuts it</td><td><b>Rolling Stone:</b> it doesn't stop. It rolls on for 16 blocks, until it drops into a hole</td></tr>
+<tr><td>10</td><td>Earth Stamp</td><td><b>Aftershock:</b> a hole that shuts on someone knocks down everyone within 3 blocks of it</td><td><b>Entombed:</b> whoever it shuts on stays under for 3 seconds, then comes up like a cork</td></tr>
+<tr><td>10</td><td>Rising Mountain</td><td><b>Landslide:</b> you tip it, and they all slide off the way you're looking</td><td><b>Pancake:</b> you flip it like one. It lands upside down, with them under it</td></tr>
+<tr><td>14</td><td>Pillar</td><td><b>Domino:</b> kick it, and it falls the way you're looking, 5 blocks of it</td><td><b>Jack-in-the-Box:</b> it goes back down and waits. The next one to stand there goes up with it</td></tr>
+<tr><td>14</td><td>Earth Shackle</td><td><b>Set in Stone:</b> nobody can struggle free, and each hit holds them a second longer, up to 4</td><td><b>Chain Gang:</b> it takes the two nearest as well, and what hits one hurts them all by a third</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="geokinesis-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Geokinesis has today, fitted to the rule. "Quake" marks what comes over from there. Any earlier skill in the same branch opens the next.</p>
+<h3>Boulder (what goes up)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Stacked Stones</b></td><td>Passive</td><td>Now: you lift three thin discs instead of one stone, and each press throws one. The hole's as deep as you've thrown</td></tr>
+<tr><td>3</td><td><b>Know Your Stone</b></td><td>Passive</td><td>Now: each kind of ground hits its own way</td></tr>
+<tr><td>6</td><td><b>Earth Gauntlet</b></td><td>Active</td><td>Now, on the rule: a glove of stone grabs one foe and drags them back to you, across every hole on the way</td></tr>
+<tr><td>10</td><td><b>Homesick / Rolling Stone</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Avalanche</b></td><td>Active</td><td>Now, on the rule: five boulders, one after another, out of the ground in front of you. The five holes join up</td></tr>
+<tr><td>14</td><td><b>Domino / Jack-in-the-Box</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Swallow</b></td><td>Active</td><td>A hand of stone catches the next thing shot or thrown at you, and takes it under. Press again, and it comes out of any hole you look at</td></tr>
+<tr><td>18</td><td><b>Metalbending</b></td><td>Capstone</td><td>Now: metal counts as earth. Iron doors open, armour drags its wearer down, and a hole you open under someone in iron is twice as deep</td></tr>
+</tbody></table>
+<h3>Mountain (what holds)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Sei Ping Ma</b></td><td>Passive</td><td>Now: you're Planted in 1 second, not 2, and one jump doesn't lose it</td></tr>
+<tr><td>3</td><td><b>Stone Skin</b></td><td>Active</td><td>Now, on the rule: plates of ground climb onto you, one for each open hole. They take the weight of what hits you. Press again, and it all goes back out</td></tr>
+<tr><td>6</td><td><b>Pile Driver</b></td><td>Passive</td><td>Now, on the rule: while you're Planted, your third blow drives them in to the knee. That's a hole, and it counts</td></tr>
+<tr><td>10</td><td><b>Aftershock / Entombed</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Mountain Armor</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>10</td><td><b>Higher Ground</b></td><td>Passive</td><td>A friend standing on stone you raised is Planted too</td></tr>
+<tr><td>14</td><td><b>Set in Stone / Chain Gang</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Foxhole</b></td><td>Active</td><td>A hole opens under a friend, with a lid. For 4 seconds nothing can touch them, and they come up with 3 hearts more</td></tr>
+<tr><td>18</td><td><b>Wait and Listen</b></td><td>Capstone</td><td>Now: stand still for a second and a half, and the next blow never lands. A pillar answers it</td></tr>
+</tbody></table>
+<h3>Fault (what's left behind)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Loose Edges</b></td><td>Passive</td><td>The edge crumbles. A foe who stands beside a hole for a second goes in</td></tr>
+<tr><td>3</td><td><b>Seismic Sense</b></td><td>Passive</td><td>Now: stand still, and footsteps show through walls. You feel it when one's about to step in a hole</td></tr>
+<tr><td>6</td><td><b>Fault Line</b></td><td>Active</td><td>Quake: punch the ground, and a crack runs 14 blocks, throwing up everyone on it. It turns toward your holes, and joins them into one trench</td></tr>
+<tr><td>10</td><td><b>Landslide / Pancake</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Epicenter</b></td><td>Signature</td><td>Quake: see "Signatures"</td></tr>
+<tr><td>10</td><td><b>Burrowing Fang</b></td><td>Active</td><td>Now, on the rule: up to three fangs of rock go under the ground after three foes. They start from your holes, not from you</td></tr>
+<tr><td>14</td><td><b>Wrong Hole</b></td><td>Passive</td><td>A foe who falls into one hole comes up out of another, thrown, if you've two or more open. You choose which by looking</td></tr>
+<tr><td>18</td><td><b>Earthquake</b></td><td>Capstone</td><td>Quake: for 6 seconds the ground rolls in waves, and each wave makes every hole within 16 blocks a block wider. Then they all shut</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signatures">
+<h2>Signatures <a class="watch" href="geokinesis-rework.html#sigs">Watch it</a></h2>
+<p>You have one or the other. You can change your mind at a respec.</p>
+<ul><li><b>Mountain Armor (Level 10, Mountain).</b> You have this one now, and it stays: you wear the mountain for 8 seconds, and then it blasts off. <b>What's new:</b> it has to come from somewhere. It comes up out of the ground all round you, so you're standing on an island with a moat, and the blast knocks them into it.</li><li><b>Epicenter (Level 10, Fault).</b> This was Quake's. Both fists go into the ground, and eight faults run out to a ring 10 blocks wide. A second later every wedge between them tips up, and everyone on it goes with it. <b>What's new:</b> the wedges don't come down level. They leave a star of eight trenches, and it counts as one hole.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="geokinesis-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Earth's Embrace</b></td><td>The ground takes them to the waist, two walls clap shut on them, a pillar throws them up, and you punt a boulder into them as they fall. They land in the boulder's hole, and it shuts</td></tr>
+<tr><td>Defense</td><td><b>Stone Fortress</b></td><td>For 12 seconds four slabs turn round you and take what's shot at you, and the four slots they came from are open round your feet. When it ends the slabs go home, hard</td></tr>
+<tr><td>Support</td><td><b>Mountain Hall</b></td><td>For 12 seconds a dome of rock stands over everyone within 5 blocks, and there's a ditch all round it. Inside, you mend. Outside, they fall in the ditch</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="geokinesis-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Cork</b></td><td>Throw a boulder into a hole with someone in it</td><td>It's a stopper. They're in there until you pull it out, or for 6 seconds</td></tr>
+<tr><td><b>Batter Up</b></td><td>Raise a pillar under your own stone while it's in the air</td><td>It goes twice as far, and hits half as hard again</td></tr>
+<tr><td><b>Strike</b></td><td>Roll a boulder through five foes who are standing close together</td><td>They all go over, and the stone comes back to you</td></tr>
+<tr><td><b>Time Capsule</b></td><td>Drop something into a hole, and shut it gently</td><td>It's in the ground there, and nobody else can dig it up. Open a hole in the same place, and there it is. One stack at a time</td></tr>
+<tr><td><b>Soft Landing</b></td><td>Fall into your own hole from more than 8 blocks up</td><td>The ground gives, and throws you back up two-thirds of the way. No harm done</td></tr>
+<tr><td><b>Stepping Stones</b></td><td>Sprint at water with Pillar</td><td>Stones come up from the bottom, one for each stride</td></tr>
+<tr><td><b>Sandwich</b></td><td>Two people with Geokinesis raise walls facing each other</td><td>The walls meet in the middle</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="geokinesis-rework.html#friends">Watch it</a></h2>
+<p>Eruption, its combo with Pyrokinesis, stays. So do Quake's three: Drop Hammer and Earthfall are Geokinesis's now, and Jawbreaker is for two Geokinetics. Two are new:</p>
+<ul><li><b>With Pyrokinesis: Fire Pit.</b> Fire in a hole can't go out until you shut it. When you do, it's shut in with no air. Open it again, and it bursts.</li><li><b>With Hydrokinesis: Mud.</b> Their water in your hole. Whoever's in it stays twice as long, and comes out half as fast.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Earth, sand and stone: any natural ground</td><td>Wood, wool, glass and metal floors: only pebbles, until Metalbending</td></tr>
+<tr><td>Doorways, bridges and corridors: one hole's enough</td><td>Wide open plains: they'll walk round</td></tr>
+<tr><td>Mud and clay: they stay a second longer</td><td>Water over the ground: no holes, though pillars still come up</td></tr>
+<tr><td>The Nether: what comes up is hot, and sets fire to what it hits</td><td>Anything that flies</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Geokinesis there is now</b></td><td>There, rock appears. Here it's taken, and the place it was taken from is half the power</td></tr>
+<tr><td><b>Quake</b></td><td>That shook things. This takes the floor away. What was good in Quake was the ground, and the ground's here</td></tr>
+<tr><td><b>Vibe's rework</b></td><td>That's about what things do when they shake. This doesn't shake anything it doesn't then move</td></tr>
+<tr><td><b>Heavyweight</b></td><td>That changes what a thing weighs. This only ever moves ground</td></tr>
+<tr><td><b>Hydrokinesis's rework</b></td><td>There's only one of that, and it comes when it's called. There can be seven of these, and they wait</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Tiger and Crane. The feel of the rock: real blocks, made of the ground you're on. Tunnel, Earth Surf, Seismic Sense, Wait and Listen, Metalbending. Stone Edge and Bedrock Mail. The awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Everything you lift leaves its hole. The five core moves get six presses each. Earth Stamp shuts holes. Root is Planted, and you see it on your boots. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Comes from Quake</b></td><td>Fault Line, Epicenter, the great Earthquake, and its three combos</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Quicksand, Landslip, Rockfall and Grasp from Below are all holes and stones, so they come with the rule. Tunnel and Earth Surf are off the tree, for everyone. Shaking bullets to dust goes to Sonic Resonance</td></tr>
+<tr><td><b>Goes</b></td><td>From Quake: Strain, Resonate, Quake Blast, Pressure Palm, the shell and the braces, Shake Loose and Surgical Fracture. Vibe does shaking better, and nothing else here needs it</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back. Whoever has Quake becomes a Geokinetic at the same Level, with the same number of points</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>On protected land the hole is drawn, not dug.</b> It still holds a foe, but no block moves. Refusing the move there would switch the power off in every claimed town.</li><li><b>Your friends can't fall in, and you can.</b> A power that drops its own team in pits doesn't get invited back.</li><li><b>Three seconds in, then three seconds safe.</b> Without that, two holes would hold somebody for ever.</li><li><b>A foe in a hole can still hit you.</b> You've stopped its feet, not its arms, so you still have to stand somewhere sensible.</li><li><b>Root has no ring any more.</b> It was a second bar to watch. Now it's stone on your boots or it isn't.</li><li><b>Epicenter is a second signature, not an extra one.</b> Two at once would be the strongest pair in the game.</li><li><b>Earthquake is a capstone, not a core move.</b> It's the biggest thing either power does, so it comes last and costs the most.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="geokinesis-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 72}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

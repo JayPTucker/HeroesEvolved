@@ -27,7 +27,7 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
 - **`Allies.spares(caster, target)`** is for code that pushes, freezes, slows or pulls without dealing damage
   (vanilla only blocks damage): true for allies, and for any player when PvP is off or `canHarmPlayer` says no.
   Raw sites that use it: Cryo's Cold Dome, ice bolt and flash-freeze aims (they look past allies), ice spike, deep
-  freeze and blizzard; Geokinesis's `Earthworks.launch`; Quake's beam, area, shove and wave; Regeneration's aura and
+  freeze and blizzard; Geokinesis's `Earthworks.launch`; Regeneration's aura and
   fan against the undead.
 - **`Allies.shielded(a, b)`** is the harm question: `allied`, except between two players on one hero team whose Team
   PvP is on (`Allies.sparring`, from `TeamData.Team.friendlyFire`, saved as `pvp`; the mirror sets
@@ -54,7 +54,7 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
   `Allies.spares` (or a helper that does) before acting.
 - **Heals go only to `bonded` targets.** Regeneration's aura once healed every player in range, enemies in PvP
   included; it now heals `entity == player || bonded(player, entity)`.
-- **Hazards are excepted on purpose.** Meltdown fields, nuclear fallout and Quake's explosive detonation are "nobody's
+- **Hazards are excepted on purpose.** Meltdown fields, nuclear fallout are "nobody's
   blow" and still hurt allies; the Guide and player doc say so.
 - **Capture a final copy for lambdas** after a team variable is reassigned (`TeamData.Team joined = team`).
 

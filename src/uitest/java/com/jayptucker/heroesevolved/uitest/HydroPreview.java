@@ -219,7 +219,7 @@ public final class HydroPreview {
 
     /** Every style, or only those named in heroes.preview.fighting.only (comma-separated power paths). */
     private static final ResourceLocation[] STYLE_POWERS = java.util.stream.Stream.of(ModAbilities.SUPERSPEED_ID,
-            ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID,
+            ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID,
             ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID)
             .filter(id -> System.getProperty("heroes.preview.fighting.only", "").isBlank()
                     || java.util.List.of(System.getProperty("heroes.preview.fighting.only").split(",")).contains(id.getPath()))
@@ -240,7 +240,7 @@ public final class HydroPreview {
     // ------------------------------------------------------------------
 
     private static ResourceLocation[] INPUT_POWERS = {ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID,
-            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID,
+            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID,
             ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
             ModAbilities.VIBE_ID};
     static {

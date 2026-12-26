@@ -133,7 +133,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.friend_gift")
     public static void aGiftIsGoneAndHisNoteTurnsUpWhenYouWakeAndHeMinesOnlyWhatNatureLaid(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "friend-gift");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "friend-gift");
         try {
             SylarData data = SylarData.get(p.getServer());
             SylarData.Stalk s = data.stalk(p.getUUID());
@@ -178,7 +178,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_undone", timeoutTicks = 200)
     public static void hisClockworkIsUndoneByHoldingUseOnItAndTheVillageIsSaved(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-undo");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-undo");
         Villager v = villager(helper, 10, 10);
         Vec3 spot = at(helper, 5, 8);
         BlockPos bell = helper.absolutePos(new BlockPos(8, 2, 8));
@@ -208,7 +208,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_blast", timeoutTicks = 200)
     public static void fireSetsItOffInTheVillageBreakingOnlyWhatNobodyBuilt(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 15, "ult-blast");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 15, "ult-blast");
         Villager v = villager(helper, 8, 5);
         Vec3 spot = at(helper, 5, 5);
         BlockPos bell = helper.absolutePos(new BlockPos(5, 2, 10));
@@ -242,7 +242,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_clear", timeoutTicks = 200)
     public static void goneOffClearOfTheBellItSparesTheVillage(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 15, "ult-clear");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 15, "ult-clear");
         Vec3 spot = at(helper, 5, 5);
         // The bell is well over twenty blocks off: someone carried his clockwork out here.
         BlockPos bell = helper.absolutePos(new BlockPos(5, 2, 5)).offset(40, 0, 0);
@@ -263,7 +263,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_water", timeoutTicks = 200)
     public static void waterSeizesItsWorksAndAShockStopsIt(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-water");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-water");
         Vec3 spot = at(helper, 5, 5);
         BlockPos bell = helper.absolutePos(new BlockPos(8, 2, 8));
         try {
@@ -294,7 +294,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_hostage", timeoutTicks = 200)
     public static void theHostageWearsHisCollarAndIsTakenWhenTheClockRunsOut(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-hostage");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-hostage");
         Villager held = villager(helper, 5, 8), other = villager(helper, 10, 10);
         BlockPos bell = helper.absolutePos(new BlockPos(8, 2, 8));
         try {
@@ -320,7 +320,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_freed", timeoutTicks = 200)
     public static void undoingTheCollarFreesTheHostage(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-freed");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-freed");
         Villager held = villager(helper, 5, 8);
         BlockPos bell = helper.absolutePos(new BlockPos(8, 2, 8));
         try {
@@ -344,7 +344,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_nobody", timeoutTicks = 200)
     public static void aHostageHeCantFindBecomesHisClockwork(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-nobody");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-nobody");
         BlockPos bell = helper.absolutePos(new BlockPos(8, 2, 8));
         SylarUltimatum.Plan plan;
         try {
@@ -369,7 +369,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_lie", timeoutTicks = 200)
     public static void theLieIsFoundOutWhenYouGetThereAndANameComesOffHisList(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-lie");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-lie");
         SylarData data = wake(helper, p);
         int owed = data.owed();
         boolean names = !data.giftsBack() && data.list().stream().anyMatch(e -> !e.crossed);
@@ -392,7 +392,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_respawn", timeoutTicks = 200)
     public static void theClockFollowsTheOneHeToldThroughADeath(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-respawn");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-respawn");
         SylarData data = wake(helper, p);
         // The "village" is out past where arriving counts and where its bar reaches: they aren't there yet.
         BlockPos bell = p.blockPosition().offset(com.jayptucker.heroesevolved.village.Villages.RADIUS + 64, 0, 0);
@@ -419,7 +419,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_off", timeoutTicks = 200)
     public static void theOffSwitchCallsOffTheUltimatumAndNothingHappensToTheVillage(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-off");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-off");
         var enabled = HeroesEvolvedConfig.COMMON.sylarEnabled;
         boolean was = enabled.get();
         Vec3 spot = at(helper, 5, 5);
@@ -445,7 +445,7 @@ public final class SylarUltimatumGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_novillage")
     public static void withNoVillageInReachThereIsNoUltimatum(GameTestHelper helper) {
         quiet(helper);
-        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-none");
+        ServerPlayer p = player(helper, ModAbilities.PHASING_ID, 4, "ult-none");
         try {
             SylarData data = wake(helper, p);
             SylarStory.out(p.getServer());

@@ -184,6 +184,7 @@ public final class NewHero {
         com.jayptucker.heroesevolved.electro.ElectroMoves.forget(p);
         com.jayptucker.heroesevolved.pyro.PyroService.forget(p);
         com.jayptucker.heroesevolved.hydro.HydroService.forget(p);
+        com.jayptucker.heroesevolved.phasing.DensityService.forget(p);
         com.jayptucker.heroesevolved.vibe.VibeService.forget(p);
         com.jayptucker.heroesevolved.time.TimeFixtures.forget(p);
         AuroraService.forget(p);

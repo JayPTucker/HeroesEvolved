@@ -35,7 +35,7 @@ import java.util.UUID;
 public final class Surge {
     /** Powers that fight through a fighting style. Ranged styles strike from further off. */
     private static final Set<String> RANGED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "telekinesis", "sunborn");
-    private static final Set<String> STYLED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "quake", "cryokinesis",
+    private static final Set<String> STYLED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis",
             "phasing", "invisibility", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",

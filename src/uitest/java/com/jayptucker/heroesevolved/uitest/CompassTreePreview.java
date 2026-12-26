@@ -54,6 +54,8 @@ public final class CompassTreePreview {
             {"pyrokinesis", 20, 2, 28, "wildfire", 0, 0}, {"pyrokinesis", 20, 4, 28, "two_suns", 0, 0},
             {"hydrokinesis", 1, 3, 0, "undertow", 0, 0}, {"hydrokinesis", 10, 3, 9, "geyser", 45, 60}, {"hydrokinesis", 14, 3, 14, "all_aboard", 30, 35}, {"hydrokinesis", 20, 3, 28, "tsunami_heart", 0, 0},
             {"hydrokinesis", 20, 2, 28, "endless_tide", 38, 49}, {"hydrokinesis", 20, 4, 28, "spirit_water", 0, 0},
+            {"phasing", 1, 3, 0, "loose_edges", 0, 0}, {"phasing", 10, 3, 9, "fault_line", 45, 60}, {"phasing", 14, 3, 14, "wrong_hole", 30, 35}, {"phasing", 20, 3, 28, "epicenter", 0, 0},
+            {"phasing", 20, 2, 28, "mountain_armor", 38, 49}, {"phasing", 20, 4, 28, "swallow", 0, 0},
             {"vibe", 1, 3, 0, "sand_on_a_plate", 0, 0}, {"vibe", 10, 3, 9, "left_humming", 45, 60}, {"vibe", 14, 3, 14, "second_sight", 30, 35}, {"vibe", 20, 3, 28, "friends_on_the_dial", 0, 0},
             {"vibe", 20, 2, 28, "wide_load", 0, 0}, {"vibe", 20, 4, 28, "somewhere_else", 0, 0}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
@@ -86,8 +88,8 @@ public final class CompassTreePreview {
         if (!ONLY.isEmpty() && !ONLY.equals(s[0])) { frames += FRAMES - 1; return; }
         if (step == 0) show(mc, (String) s[0], (Integer) s[1], (Integer) s[2], (Integer) s[3], (String) s[4]);
         mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
-        // The middle is pressed too: Hydrokinesis's water is out on a river when this one is taken.
-        if (step == FRAMES - 24 && s[0].equals("hydrokinesis") && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
+        // The middle is pressed too: Hydrokinesis's water is out on a river when this one is taken, and Geokinesis's stones are down.
+        if (step == FRAMES - 24 && (s[0].equals("hydrokinesis") || s[0].equals("phasing")) && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
         if (step == FRAMES - 2)
             Screenshot.grab(mc.gameDirectory, String.format("%02d-%s-level%d-scale%d.png", shot + 1, s[0], (Integer) s[1], (Integer) s[2]), mc.getMainRenderTarget(), m -> { });
     }

@@ -52,8 +52,8 @@ public final class PowerIntroGameTests {
         player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 180, batch = "PowerIntroGameTests.quakeChargesThenFracturesTerrain")
-    public static void quakeChargesThenFracturesTerrain(GameTestHelper helper) {
+    @GameTest(template = "rewind_empty", timeoutTicks = 180, batch = "PowerIntroGameTests.geokinesisChargesThenReleasesAndLeavesTheGround")
+    public static void geokinesisChargesThenReleasesAndLeavesTheGround(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         BlockPos center = player.blockPosition(), near = center.offset(6, 0, 0), outside = center.offset(13, 0, 0);
         BlockPos bedrock = center.offset(4, 0, 0), protectedBlock = center.offset(5, 1, 0), footing = center.below();
@@ -64,9 +64,9 @@ public final class PowerIntroGameTests {
             if (event.getPos().equals(protectedBlock)) event.setCanceled(true);
         };
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, BlockEvent.BreakEvent.class, guard);
-        PlayerAbilityService.grantAbility(player, ModAbilities.QUAKE_ID);
+        PlayerAbilityService.grantAbility(player, ModAbilities.PHASING_ID);
         helper.runAfterDelay(30, () -> {
-            helper.assertTrue(helper.getLevel().getBlockState(near).is(Blocks.STONE), "Charge must finish before terrain breaks");
+            helper.assertTrue(helper.getLevel().getBlockState(near).is(Blocks.STONE), "The charge leaves the ground alone");
             helper.assertTrue(PowerIntroService.isActive(player), "First grant must start intro");
             helper.assertTrue(AbilityUseService.activateAssignedAction(player, AbilitySlot.PRIMARY, false)
                     == AbilityUseResult.CANNOT_USE, "Intro must not spend normal ability energy");
@@ -76,7 +76,7 @@ public final class PowerIntroGameTests {
         });
         helper.runAfterDelay(120, () -> {
             try {
-                helper.assertTrue(helper.getLevel().getBlockState(near).isAir(), "Release must actually destroy stone within radius");
+                helper.assertTrue(helper.getLevel().getBlockState(near).is(Blocks.STONE), "The stones it throws are its own: the ground is left as it was");
                 helper.assertTrue(helper.getLevel().getBlockState(outside).is(Blocks.STONE), "Terrain beyond twelve blocks must remain");
                 helper.assertTrue(helper.getLevel().getBlockState(bedrock).is(Blocks.BEDROCK), "Unbreakable blocks must remain");
                 helper.assertTrue(helper.getLevel().getBlockState(protectedBlock).is(Blocks.STONE), "Protection events must be respected");
@@ -87,8 +87,8 @@ public final class PowerIntroGameTests {
                 helper.assertTrue(PowerIntroHistory.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow().equals(history),
                         "Seen powers must survive serialization");
                 PlayerAbilityService.removeAssignedAbility(player);
-                PlayerAbilityService.grantAbility(player, ModAbilities.QUAKE_ID);
-                helper.assertTrue(!PowerIntroService.isActive(player), "Removing/regranting must not replay a terrain blast");
+                PlayerAbilityService.grantAbility(player, ModAbilities.PHASING_ID);
+                helper.assertTrue(!PowerIntroService.isActive(player), "Removing/regranting must not replay it");
                 helper.succeed();
             } finally { NeoForge.EVENT_BUS.unregister(guard); remove(player); }
         });
@@ -177,7 +177,7 @@ public final class PowerIntroGameTests {
         ServerPlayer player = player(helper);
         BlockPos stone = player.blockPosition().offset(5, 0, 0);
         helper.getLevel().setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
-        PlayerAbilityService.grantAbility(player, ModAbilities.QUAKE_ID);
+        PlayerAbilityService.grantAbility(player, ModAbilities.PHASING_ID);
         helper.runAfterDelay(20, () -> {
             PlayerAbilityService.removeAssignedAbility(player);
             helper.assertTrue(!PowerIntroService.isActive(player), "Power removal must cancel charging immediately");
@@ -190,13 +190,13 @@ public final class PowerIntroGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 150, batch = "PowerIntroGameTests.nonBuildingQuakeStillFinishes")
-    public static void nonBuildingQuakeStillFinishes(GameTestHelper helper) {
+    @GameTest(template = "rewind_empty", timeoutTicks = 150, batch = "PowerIntroGameTests.nonBuildingGeokinesisStillFinishes")
+    public static void nonBuildingGeokinesisStillFinishes(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         player.getAbilities().mayBuild = false;
         BlockPos stone = player.blockPosition().offset(5, 0, 0);
         helper.getLevel().setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
-        PlayerAbilityService.grantAbility(player, ModAbilities.QUAKE_ID);
+        PlayerAbilityService.grantAbility(player, ModAbilities.PHASING_ID);
         helper.runAfterDelay(120, () -> {
             try {
                 helper.assertTrue(helper.getLevel().getBlockState(stone).is(Blocks.STONE), "Intro must respect inability to build");

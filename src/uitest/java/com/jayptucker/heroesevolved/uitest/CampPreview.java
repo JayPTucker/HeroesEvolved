@@ -214,8 +214,8 @@ public final class CampPreview {
                 before = snapshot(level);
                 Villager was = EntityType.VILLAGER.create(level);
                 was.moveTo(Vec3.atBottomCenterOf(ground));
-                GiftedVillagers.give(was, ModAbilities.QUAKE_ID);
-                Taken.Person person = Taken.add(level, was, ModAbilities.QUAKE_ID, ground.offset(0, 0, 200), "Elmwood");
+                GiftedVillagers.give(was, ModAbilities.PHASING_ID);
+                Taken.Person person = Taken.add(level, was, ModAbilities.PHASING_ID, ground.offset(0, 0, 200), "Elmwood");
                 camp = Camp.pitch(level, person, ground, Vec3.atBottomCenterOf(ground).add(0, 0, 130));
                 System.out.println("CAMP_PREVIEW camp " + (camp != null) + " at " + ground);
                 if (camp == null) PreviewQuiet.report("CAMP_PREVIEW FAIL no camp");

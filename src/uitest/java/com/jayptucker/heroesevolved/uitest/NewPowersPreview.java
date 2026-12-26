@@ -410,7 +410,7 @@ public final class NewPowersPreview {
         s.add(new Scene("m05-old-self-first", FIRST).hud().with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "pyrokinesis")).shoot(4, 14, 18, 20, 22, 24, 28, 38, 41, 184, 192));
         s.add(new Scene("m06-old-self-night", FIRST).time(NIGHT).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "electrokinesis")).shoot(14, 20, 22, 24, 38));
         s.add(new Scene("m07-old-self-ice", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "cryokinesis")).shoot(20, 21, 22, 24, 27));
-        s.add(new Scene("m08-old-self-rings", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "quake")).shoot(20, 21, 22, 24, 27));
+        s.add(new Scene("m08-old-self-rings", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "phasing")).shoot(20, 21, 22, 24, 27));
         s.add(new Scene("m09-old-self-grip", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "telekinesis")).shoot(20, 22, 24, 27, 30));
         s.add(new Scene("m10-old-self-none", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, null)).shoot(20, 21, 22, 24, 27));
         // The Supers, as their caster sees them and from outside
@@ -1749,6 +1749,7 @@ public final class NewPowersPreview {
         else if (power().equals(ModAbilities.ELECTROKINESIS_ID)) ElectroPreviewLink.reset(p);
         else if (power().equals(ModAbilities.PYROKINESIS_ID)) PyroPreviewLink.reset(p);
         else if (power().equals(ModAbilities.HYDROKINESIS_ID)) com.jayptucker.heroesevolved.hydro.HydroPreviewLink.reset(p);
+        else if (power().equals(ModAbilities.PHASING_ID)) com.jayptucker.heroesevolved.phasing.GeoPreviewLink.reset(p);
         else if (power().equals(ModAbilities.VIBE_ID)) VibePreviewLink.reset(p);
         else if (power().equals(ModAbilities.TIME_MANIPULATION_ID)) TimePreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
@@ -1800,7 +1801,7 @@ public final class NewPowersPreview {
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = TOGETHER ? together() : power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
-                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.PYROKINESIS_ID) ? PyroScenes.all() : power().equals(ModAbilities.HYDROKINESIS_ID) ? HydroScenes.all() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
+                    : power().equals(ModAbilities.ELECTROKINESIS_ID) ? RemadeScenes.electro() : power().equals(ModAbilities.PYROKINESIS_ID) ? PyroScenes.all() : power().equals(ModAbilities.PHASING_ID) ? GeoScenes.all() : power().equals(ModAbilities.HYDROKINESIS_ID) ? HydroScenes.all() : power().equals(ModAbilities.VIBE_ID) ? RemadeScenes.vibe()
                     : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.DUPLICATION) ? duplication() : power().equals(NewPowers.MIRAGE) ? mirage() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : power().equals(ModAbilities.TIME_MANIPULATION_ID) ? time() : worldwalking();
             if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();

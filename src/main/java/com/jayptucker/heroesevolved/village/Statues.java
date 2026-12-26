@@ -129,7 +129,7 @@ public final class Statues {
 
     /** Each power's signature, as its body throws it: the statue holds this gesture. */
     private static final Map<String, ArmPose> GESTURES = Map.ofEntries(
-            Map.entry("quake", ArmPose.QUAKE_UPHEAVAL), Map.entry("flight", ArmPose.FLIGHT_CALL),
+            Map.entry("flight", ArmPose.FLIGHT_CALL),
             Map.entry("cryokinesis", ArmPose.CRYO_WHITEOUT), Map.entry("electrokinesis", ArmPose.ELECTRO_RELEASE),
             Map.entry("telekinesis", ArmPose.KINETIC_SLAM), Map.entry("telepathy", ArmPose.TELE_PUPPET),
             Map.entry("regeneration", ArmPose.REGEN_PAYBACK), Map.entry("time_manipulation", ArmPose.TIME_CRUSH),

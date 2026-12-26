@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
-import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.vibe.VibeService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -54,7 +53,7 @@ public final class ProjectileRangePreview {
         });
     }
     private static void scene(ServerPlayer p, ResourceLocation power, double distance) {
-        PyroService.forget(p); QuakeService.stopAll(p); CryoCombatSkills.forget(p); VibeService.forget(p);
+        PyroService.forget(p); CryoCombatSkills.forget(p); VibeService.forget(p);
         if (target != null) target.discard();
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power).unlock(power));
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
@@ -109,10 +108,7 @@ public final class ProjectileRangePreview {
             case 235 -> server(p -> { scene(p, ModAbilities.PYROKINESIS_ID, 78); com.jayptucker.heroesevolved.pyro.PyroPreviewLink.press(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR, com.jayptucker.heroesevolved.newpower.Press.TAP); });
             case 236 -> server(p -> com.jayptucker.heroesevolved.pyro.PyroPreviewLink.release(p, com.jayptucker.heroesevolved.pyro.PyroMoves.Move.SPEAR));
             case 240 -> pending = "02-fireball-80-first-person.png";
-            case 255 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); side(); server(p -> scene(p, ModAbilities.QUAKE_ID, 39)); }
-            case 270 -> server(p -> QuakeService.shockwave(p, 1));
-            case 274 -> pending = "03-quake-40-side.png";
-            case 285 -> report("quake-39");
+            case 255 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); side(); }
             case 300 -> server(p -> scene(p, ModAbilities.CRYOKINESIS_ID, 60));
             case 315 -> server(p -> CryoCombatSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, false), 0));
             case 338 -> pending = "04-crystal-lance-flight.png";

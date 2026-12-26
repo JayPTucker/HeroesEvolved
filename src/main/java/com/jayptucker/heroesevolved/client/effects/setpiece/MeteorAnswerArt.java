@@ -43,7 +43,7 @@ final class MeteorAnswerArt {
     private static final float[] SONG = rgb(0xFFF8EE);
     /** Cryokinesis's glacier to rime, and steam. */
     private static final float[] GLACIER = rgb(0x5AA8E8), RIME = rgb(0xDDF1F8), FROST = rgb(0xF6FCFF), STEAM = rgb(0xF2F6F8);
-    /** Quake's pale wave over stone. */
+    /** Geokinesis's pale wave over stone. */
     private static final float[] WAVE = rgb(0xCFE6FF), DEEP_WAVE = rgb(0x7FA8D8), STONE = rgb(0x6E675E), CRACK = rgb(0x2A2622);
 
     private MeteorAnswerArt() {}

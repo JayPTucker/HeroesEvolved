@@ -57,6 +57,7 @@ public final class SkillCatalog {
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
             if (power.equals("shapeshifting")) return com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.action(this);
             if (power.equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.action(this);
+            if (power.equals("phasing")) return com.jayptucker.heroesevolved.phasing.GeoSkills.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.action(this);
             if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
             if (power.equals("matter_assembly")) return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
@@ -77,10 +78,6 @@ public final class SkillCatalog {
                             ? com.jayptucker.heroesevolved.regeneration.LastOneStanding.followUp(c.player())
                             : power.equals("regeneration") && mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.regeneration.RegenSkills.followUp(c, branch)
-                            : power.equals("phasing")
-                            ? com.jayptucker.heroesevolved.phasing.DensitySkills.followUp(c, branch, mechanic)
-                            : power.equals("quake") && !mechanic.isEmpty()
-                            ? com.jayptucker.heroesevolved.quake.QuakeSkills.followUp(c, mechanic)
                             : power.equals("radiation") ? com.jayptucker.heroesevolved.radiation.RadiationSkills.followUp(c, mechanic)
                             : power.equals("superspeed")
                             ? com.jayptucker.heroesevolved.speed.SpeedActives.followUp(c, mechanic)

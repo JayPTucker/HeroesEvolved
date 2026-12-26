@@ -698,49 +698,6 @@ def pyrokinesis():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
-def quake():
-    def rumble(t, cutoff=180):
-        grind = bp(brown(len(t)), 180, 1400) * .35
-        return (lp(brown(len(t)), cutoff) + grind) * flutter(t, 7, .6)
-
-    def cast(k):
-        t = T(.8)
-        return reverb(thump(t, 72 * k, 34, .22, glide=.05) * 1.2 + rumble(t) * env(t, .02, .33) +
-                      crackle(t, 50 * np.exp(-t / .2), .002, 400, 3200) * .5, .5, .3, 4000)
-
-    def heavy(k):
-        t = T(2.3)
-        quake_ = rumble(t, 150) * swell(t, .12, 2.25) * 1.6 + thump(t, 60 * k, 26, .6, glide=.1) * 1.2
-        cracks = crackle(t, 18, .004, 400, 4000, .05, 1.6) * .7
-        return reverb(quake_ + cracks, 1.0, .35, 3000)
-
-    def charge(k):
-        t = T(1.4)
-        rise = ramp(t, 0, 1.35, 1.3)
-        drone = tone(path(t, [(0, 30 * k), (1.4, 62 * k)])) * .7 + rumble(t, 220)
-        return reverb(drone * rise + crackle(t, 5 + 70 * rise, .002, 400, 3500) * .5 * rise, .6, .3, 3500)
-
-    def impact(k):
-        t = T(.55)
-        rock = bp(white(len(t)), 300, 5000) * env(t, .001, .05) * 1.2 + thump(t, 125 * k, 50, .12) * 1.1
-        return reverb(rock + crackle(t, 120 * np.exp(-t / .12), .002, 500, 4000) * .6, .4, .25, 4000)
-
-    def end(k):
-        t = T(.9)
-        return reverb(rumble(t) * env(t, .02, .35) + crackle(t, 18, .002, 600, 3500, 0, .7) * .5, .5, .3, 3500)
-
-    def strike(k):
-        t = T(.3)
-        return thump(t, 92 * k, 45, .07) * 1.2 + lp(white(len(t)), 1200) * env(t, .002, .04) * .6
-
-    def dodge(k):
-        t = T(.4)
-        scrape = bp(white(len(t)), 420, 2600) * flutter(t, 28, .8) * swell(t, .08, .38)
-        return scrape + thump(t, 80, 40, .06) * .5
-
-    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
-
-
 def radiation():
     def geiger(t, rate, start=0.0, end=None):
         return grains(t, poisson(t, rate, start, end), .00015, 2000, 12000)
@@ -1497,7 +1454,7 @@ def heavyweight():
     """Heavyweight: weight, and the hands that have it. A blow is a door slammed far underground: a body so low it is
     mostly felt, a wooden knock on top of it, and a long dull room under. Slabs landing are flat slate on slate, dry, one
     after another. The hands are chalk: a rasp in short strokes, and a clap with dust in it. What it costs is a rope
-    taking the strain. No crack and no gravel (Geokinesis's), no rolling rumble (Quake's), no iron (Aurora's)."""
+    taking the strain. No crack and no gravel (Geokinesis's), no iron (Aurora's)."""
 
     def door(t, at, k, decay=.4, low=30):
         """The slam itself: the body, the panel's own dull notes, the latch."""
@@ -1931,7 +1888,7 @@ POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
     invisibility=invisibility, matter_assembly=matter_assembly, empathic_mimicry=empathic_mimicry, phasing=phasing,
-    pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
+    pyrokinesis=pyrokinesis, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
     aurora=aurora, sunborn=sunborn, worldwalking=worldwalking, redshift=redshift,
@@ -1957,7 +1914,6 @@ SUBTITLES = {
     "empathic_mimicry": ("Echo chimes", "Echoes swell", "Echoes gather", "Echo rings", "Echoes fade", None, None),
     "phasing": ("Earth moves", "Earth thuds", "Ground rumbles", "Rock lands", "Ground settles", "Stone fist swings", "Ground slides"),
     "pyrokinesis": ("Fire whooshes", "Fire roars", "Flames build", "Fire bursts", "Flames die down", "Flame punch", "Flame jets"),
-    "quake": ("Ground thumps", "Earth rumbles", "Tremor builds", "Rock cracks", "Ground settles", "Pressure palm thuds", "Ground scrapes"),
     "radiation": ("Radiation crackles", "Reactor booms", "Radiation builds", "Radiation burns", "Radiation cools", None, None),
     "regeneration": ("Heart beats", "Heart surges", "Heartbeat quickens", "Wet blow lands", "Body knits", "Punch lands", "Brawler ducks"),
     "shapeshifting": ("Plates ripple", "Body transforms", "Plates shift", "Plates clank", "Plates settle", None, None),

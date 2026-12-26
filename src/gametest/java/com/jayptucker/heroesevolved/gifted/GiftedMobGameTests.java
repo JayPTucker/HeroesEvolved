@@ -86,7 +86,7 @@ public final class GiftedMobGameTests {
             helper.assertTrue(MobMoves.known(power, Rarity.EPIC, true).stream().anyMatch(MobMoves.Move::signature), "and uses it once unbound");
             helper.assertTrue(MobMoves.known(power, Rarity.MYTHIC, false).stream().anyMatch(MobMoves.Move::signature), "A Mythic mob always has it");
         }
-        helper.assertTrue(GiftedMobs.powers().size() >= 20, "Every power can be given to a mob: " + GiftedMobs.powers().size());
+        helper.assertTrue(GiftedMobs.powers().size() >= 19, "Every power can be given to a mob: " + GiftedMobs.powers().size());
         helper.succeed();
     }
 
@@ -126,11 +126,11 @@ public final class GiftedMobGameTests {
         Villager villager = mob(helper, EntityType.VILLAGER, 2, 6);
         try {
             for (Mob m : List.of(zombie, skeleton, witch))
-                helper.assertTrue(GiftedMobs.bestow(m, ModAbilities.QUAKE_ID, Rarity.RARE, true, Gift.Origin.ADMIN, null, null) == null
+                helper.assertTrue(GiftedMobs.bestow(m, ModAbilities.PHASING_ID, Rarity.RARE, true, Gift.Origin.ADMIN, null, null) == null
                         && !GiftedMobs.isGifted(m), m.getType() + " can't carry a power");
-            helper.assertTrue(GiftedMobs.bestow(vindicator, ModAbilities.QUAKE_ID, Rarity.RARE, true, Gift.Origin.ADMIN, null, null) != null,
+            helper.assertTrue(GiftedMobs.bestow(vindicator, ModAbilities.PHASING_ID, Rarity.RARE, true, Gift.Origin.ADMIN, null, null) != null,
                     "An illager can");
-            helper.assertTrue(GiftedMobs.bestow(villager, ModAbilities.QUAKE_ID, Rarity.RARE, false, Gift.Origin.GUARDIAN, null, null) != null,
+            helper.assertTrue(GiftedMobs.bestow(villager, ModAbilities.PHASING_ID, Rarity.RARE, false, Gift.Origin.GUARDIAN, null, null) != null,
                     "and so can a villager");
             // A zombie gifted before the rule (its gift saved on it) loses it when it next loads.
             Zombie old = EntityType.ZOMBIE.create(helper.getLevel());
@@ -338,7 +338,7 @@ public final class GiftedMobGameTests {
     public static void anEpicMobTurnsUnboundAtHalfHealthAndCallsFollowers(GameTestHelper helper) {
         Pillager boss = mob(helper, EntityType.PILLAGER, 5, 5);
         try {
-            GiftedMob g = GiftedMobs.bestow(boss, ModAbilities.QUAKE_ID, Rarity.EPIC, true, Gift.Origin.ADMIN, null, null);
+            GiftedMob g = GiftedMobs.bestow(boss, ModAbilities.PHASING_ID, Rarity.EPIC, true, Gift.Origin.ADMIN, null, null);
             g.tick();
             helper.assertTrue(!g.unbound(), "Not yet");
             boss.setHealth(boss.getMaxHealth() * .4F);

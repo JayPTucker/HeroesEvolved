@@ -110,7 +110,7 @@ Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every
 [Last One Standing](regeneration.md#signature-last-one-standing) (Regeneration, Adaptation),
 [Rift Beast](vibe.md) (Vibe),
 [Apex Form](shapeshifting.md#skills-eighteen-nodes) (Shapeshifting, Beast),
-[Epicenter](quake.md#signature-epicenter) (Quake, Faultwright),
+[Epicenter](geokinesis.md) (Geokinesis, Fault),
 [Microburst](flight.md#signature-microburst) (Flight, Stormbreaker),
 [Puppeteer](telepathy.md#signature-puppeteer) (Telepathy, Puppet Master),
 [Fission Star](induced-radioactivity.md#signature-fission-star) (Induced Radioactivity, Meltdown),
@@ -164,7 +164,6 @@ free. Other costs round up to at least one.
 
 | Power | Control skill | Force skill | Survival skill |
 | --- | --- | --- | --- |
-| Quake | Seismic Lance | Aftershock | Fault Step |
 | Flight | Rescue Rush | Barrel Roll (innate) | Thermal Lance |
 | Cryokinesis | Crystal Lance | Frost Armor | Cold Snap |
 | Telekinesis | Vector Lance | Gravity Well | Vector Step |

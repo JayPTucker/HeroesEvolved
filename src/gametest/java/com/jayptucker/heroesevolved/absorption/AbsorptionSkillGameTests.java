@@ -159,19 +159,19 @@ public final class AbsorptionSkillGameTests {
     @GameTest(template = "rewind_empty", batch = "absorption.skill.castOffLetsItAllGoAtOnceAndCleanBreakClearsTheWait", timeoutTicks = 100)
     public static void castOffLetsItAllGoAtOnceAndCleanBreakClearsTheWait(GameTestHelper h) {
         ServerPlayer p = absorber(h, "absorb-castoff", AbsorptionSkills.CAST_OFF, AbsorptionSkills.CLEAN_BREAK);
-        ServerPlayer victim = AbsorptionGameTests.hero(h, "absorb-castoff-victim", ModAbilities.QUAKE_ID, 6, -2);
+        ServerPlayer victim = AbsorptionGameTests.hero(h, "absorb-castoff-victim", ModAbilities.PHASING_ID, 6, -2);
         Pillager foe = foe(h, p, 3, 0);
         float full = foe.getHealth();
         pvpOn(h);
         guarded(() -> {
             h.assertFalse(action(AbsorptionSkills.CAST_OFF).canUse(context(p)), "Holding nothing, there is nothing to cast off");
-            h.assertTrue(AbsorptionService.takeAtOnce(p, victim), "It takes Quake");
+            h.assertTrue(AbsorptionService.takeAtOnce(p, victim), "It takes Geokinesis");
             h.assertTrue(CooldownService.isOnCooldown(p, AbsorptionService.STEAL), "Taking starts the wait before the next");
             h.assertTrue(cast(p, AbsorptionSkills.CAST_OFF), "Cast Off starts");
         }, p, victim);
         h.runAfterDelay(AbsorbGeometry.CAST_OFF_LAND - 2, () -> guarded(() -> {
             h.assertTrue(foe.getHealth() == full, "Nothing lands while the ring fills");
-            h.assertTrue(ModAbilities.QUAKE_ID.equals(AbsorptionService.held(p)), "And it is still held");
+            h.assertTrue(ModAbilities.PHASING_ID.equals(AbsorptionService.held(p)), "And it is still held");
         }, p, victim));
         h.runAfterDelay(AbsorbGeometry.CAST_OFF_LAND + 2, () -> guarded(() -> {
             h.assertTrue(foe.getHealth() < full, "It bursts out as the ring fills");

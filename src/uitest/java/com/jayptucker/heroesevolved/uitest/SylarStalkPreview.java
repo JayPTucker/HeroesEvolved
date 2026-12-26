@@ -195,7 +195,7 @@ public final class SylarStalkPreview {
                 CryoChamberService.release(p);
                 p.setGameMode(GameType.SURVIVAL);
                 // Awakened already: a granted power otherwise plays its awakening (Pyrokinesis rings the ground with
-                // fire, Quake carves a crater) right where the sightings are shot (EveryPowerDrill does the same).
+                // fire, Geokinesis carves a crater) right where the sightings are shot (EveryPowerDrill does the same).
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                         p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.PYROKINESIS_ID));
                 PlayerAbilityService.grantAbility(p, ModAbilities.PYROKINESIS_ID);
