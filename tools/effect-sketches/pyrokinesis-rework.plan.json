@@ -85,7 +85,7 @@
       "what-was-settled"
     ]
   ],
-  "state": "This is a design to review. Nothing has been changed in the game. The choices you left to me are settled at the end.",
+  "state": "It's built, and this is how it is in the game. What was chosen for you is at the end, and any of it is easy to change.",
   "ask": [
     "what-was-settled",
     "See what was settled"
