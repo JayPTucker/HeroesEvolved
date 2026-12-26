@@ -121,6 +121,7 @@ public final class Cutscenes {
             case SUPPER -> new com.jayptucker.heroesevolved.reborn.Supper.Showing();
             case NIGHT -> new com.jayptucker.heroesevolved.reborn.NightCall.Showing(false);
             case SIX -> new com.jayptucker.heroesevolved.reborn.NightCall.Showing(true);
+            case MORNING -> new com.jayptucker.heroesevolved.reborn.Morning.Showing();
         };
     }
 

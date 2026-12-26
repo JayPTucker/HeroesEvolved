@@ -29,7 +29,9 @@ public enum Deed {
     SUPPER("reborn_supper", Beat.HOME, 300, Beat.QUIET),
     BELOW("reborn_below", Beat.DOWN, 400, Beat.PLAN),
     /** Whoever was in the street when it struck six. */
-    SIX("reborn_six", Beat.NIGHT, 500, Beat.TAKEN);
+    SIX("reborn_six", Beat.NIGHT, 500, Beat.TAKEN),
+    /** (Its fight pays 160 more each time, as the Navigator's does.) */
+    KEEPER("reborn_keeper", Beat.TAKEN, 440, null);
 
     /** The objective it does, or "". */
     public final String objective;

@@ -85,6 +85,9 @@ public final class Daylight extends Reserve {
         return light;
     }
 
+    /** The sun itself, and no lamp, beacon or anything else that will do for it: how much of it is on {@code p}, 0 to 1 or so. */
+    public static double outdoors(ServerPlayer p) { return sky(p.serverLevel(), p); }
+
     /** In the light of an active beacon: it drinks like noon, day or night. */
     private static boolean beacon(ServerPlayer p) {
         var level = p.serverLevel();

@@ -26,7 +26,7 @@ import static net.minecraft.util.Mth.*;
  */
 final class LighthouseArt {
     static final float[] LIGHT = rgb(0xFFF0CC), WARM = rgb(0xFFCB74), BRASS = rgb(0xB58A45), BRASS_DARK = rgb(0x6E5226), IRON = rgb(0x39424C), IRON_DARK = rgb(0x20262C),
-            GLASS = rgb(0xCFE2E6), BACK = rgb(0x2C353C), REACH = rgb(0x9A62FF), REACH_HOT = rgb(0xDCC4FF), HIDE = rgb(0x1C1826), HIDE_EDGE = rgb(0x2E2740), DARK = rgb(0x0B1220), HOT = rgb(0xFF6A2A);
+            GLASS = rgb(0xCFE2E6), BACK = rgb(0x2C353C), VIOLET = rgb(0x9A62FF), VIOLET_HOT = rgb(0xDCC4FF), HIDE = rgb(0x1C1826), HIDE_EDGE = rgb(0x2E2740), DARK = rgb(0x0B1220), HOT = rgb(0xFF6A2A);
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
     private LighthouseArt() {}
@@ -47,7 +47,8 @@ final class LighthouseArt {
             if (e.distanceToSqr(c.camera()) > 110 * 110) continue;
             any = e;
             if (e.kind() == Kind.HOUSE && e.turnedRound()) turned++;
-            if (e.kind() == Kind.PLATE) plate(c, e); else mirror(c, e);
+            // (The lamp itself is the keeper's: KeeperArt.)
+            if (e.kind() == Kind.PLATE) plate(c, e); else if (e.kind() != Kind.LENS) mirror(c, e);
         }
         BlockPos at = any == null ? null : Sealed.origin(any.level(), Lighthouse.NAME);
         if (at != null) shaft(c, Vec3.atLowerCornerOf(at).subtract(CX, GROUND, CZ), turned);
@@ -182,16 +183,16 @@ final class LighthouseArt {
         float lands = a.seed(), k = t / lands;
         Vec3 at = a.origin(), from = a.target();
         if (c.glow() && t < lands) {
-            cone(c, from, at, a.scale(), mix(WARM, REACH, smooth(0, .3F, k)), .8F, c.time());
-            c.disc(at.add(0, .06, 0), UP, a.scale() * k, REACH, .5F, .5F);
-            c.ring(at.add(0, .08, 0), a.scale(), .1F, REACH_HOT, .9F);
+            cone(c, from, at, a.scale(), mix(WARM, VIOLET, smooth(0, .3F, k)), .8F, c.time());
+            c.disc(at.add(0, .06, 0), UP, a.scale() * k, VIOLET, .5F, .5F);
+            c.ring(at.add(0, .08, 0), a.scale(), .1F, VIOLET_HOT, .9F);
         }
         float down = smooth(lands - 5, lands, t), gone = smooth(lands + 6, lands + 22, t), reach = .12F + .1F * smooth(0, lands - 6, t) + .78F * down;
         if (gone >= 1) return;
         arm(c, from, from.lerp(at.add(0, .3, 0), reach * (1 - gone)), down * (1 - gone), a.seed() + (int) at.x);
         if (c.glow() && t >= lands) {
             float after = (t - lands) / 12;
-            if (after < 1) { c.ring(at.add(0, .1, 0), a.scale() * (.5F + 1.1F * after), .16F * (1 - after), REACH, .8F * (1 - after)); c.glow(at.add(0, .4, 0), 2.2F, REACH, .45F * (1 - after)); }
+            if (after < 1) { c.ring(at.add(0, .1, 0), a.scale() * (.5F + 1.1F * after), .16F * (1 - after), VIOLET, .8F * (1 - after)); c.glow(at.add(0, .4, 0), 2.2F, VIOLET, .45F * (1 - after)); }
         }
     }
     /** An Endborn's arm, dark and with one joint too many: from {@code from} to {@code to}, its fingers {@code open} 0 (shut) to 1. */
@@ -212,11 +213,13 @@ final class LighthouseArt {
                 limb(c, knuckle, tip, .045F, .02F);
             }
         } else if (c.glow()) {
-            c.line(from, elbow, .3F, REACH, .1F, .16F);
-            c.line(elbow, to, .24F, REACH, .16F, .24F);
+            c.line(from, elbow, .3F, VIOLET, .1F, .16F);
+            c.line(elbow, to, .24F, VIOLET, .16F, .24F);
         }
     }
-    static void limb(Canvas c, Vec3 a, Vec3 b, float thick, float thin) {
+    static void limb(Canvas c, Vec3 a, Vec3 b, float thick, float thin) { limb(c, a, b, thick, thin, HIDE, HIDE_EDGE); }
+    /** A limb, a pole or a stem, a piece at a time in one colour and the other. */
+    static void limb(Canvas c, Vec3 a, Vec3 b, float thick, float thin, float[] one, float[] other) {
         Vec3 d = b.subtract(a);
         double l = d.length();
         if (l < 1e-3) return;
@@ -224,7 +227,7 @@ final class LighthouseArt {
         float yaw = (float) Math.atan2(-d.x, d.z), pitch = (float) -Math.asin(clamp(d.y / l, -1, 1));
         for (int i = 0; i < n; i++) {
             float k = (i + .5F) / n, r = lerp(k, thick, thin);
-            c.box(a.lerp(b, k), r, r, (float) (l / n / 2) + .01F, yaw, pitch, 0, i % 2 == 0 ? HIDE : HIDE_EDGE, 1);
+            c.box(a.lerp(b, k), r, r, (float) (l / n / 2) + .01F, yaw, pitch, 0, i % 2 == 0 ? one : other, 1);
         }
     }
 }

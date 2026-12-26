@@ -38,12 +38,13 @@ import java.util.WeakHashMap;
  *   <li>{@link Kind#HOUSE}: one on every floor. All the way round, it sends the lamp's light down the middle to the cellar;</li>
  *   <li>{@link Kind#LAMP}: three round the lamp room. Turned, it sends the keeper's own light back at him the next time that comes round;</li>
  *   <li>{@link Kind#PLATE}: the iron over each floor of the cellar, thin with rust. Heat goes through it, and first there has to be
- *   light enough to make the heat with ({@code reborn/Undercroft}).</li>
+ *   light enough to make the heat with ({@code reborn/Undercroft});</li>
+ *   <li>{@link Kind#LENS}: the lamp itself, while it stands on its foot ({@code keeper/KeeperFight} says what a hand on it does).</li>
  * </ul>
  * Drawn by {@code client/effects/setpiece/LighthouseArt}.
  */
 public final class MirrorEntity extends Monster implements BossLocks.Lockable {
-    public enum Kind { HOUSE, LAMP, PLATE }
+    public enum Kind { HOUSE, LAMP, PLATE, LENS }
     private static final EntityDataAccessor<Integer> WHICH = SynchedEntityData.defineId(MirrorEntity.class, EntityDataSerializers.INT);
     /** How far round it is, in notches; of a plate, how far through. */
     private static final EntityDataAccessor<Float> ROUND = SynchedEntityData.defineId(MirrorEntity.class, EntityDataSerializers.FLOAT);
@@ -94,19 +95,19 @@ public final class MirrorEntity extends Monster implements BossLocks.Lockable {
         return m;
     }
 
-    @Override protected EntityDimensions getDefaultDimensions(Pose pose) { return kind() == Kind.PLATE ? EntityDimensions.fixed(2.8F, .8F) : super.getDefaultDimensions(pose); }
+    @Override protected EntityDimensions getDefaultDimensions(Pose pose) { return switch (kind()) { case PLATE -> EntityDimensions.fixed(2.8F, .8F); case LENS -> EntityDimensions.fixed(2.6F, 4.3F); default -> super.getDefaultDimensions(pose); }; }
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> changed) { super.onSyncedDataUpdated(changed); if (WHICH.equals(changed)) refreshDimensions(); }
 
     public Kind kind() { return Kind.values()[Math.clamp(entityData.get(WHICH) / 16, 0, Kind.values().length - 1)]; }
     public int index() { return entityData.get(WHICH) % 16; }
     public float round() { return entityData.get(ROUND); }
     /** How many notches it has. */
-    public int notches() { return kind() == Kind.LAMP ? 1 : LighthouseGeometry.NOTCHES; }
+    public int notches() { return switch (kind()) { case LAMP -> 1; case LENS -> 2; default -> LighthouseGeometry.NOTCHES; }; }
     public boolean turnedRound() { return round() >= notches(); }
     /** A lamp mirror that has shown him his face, and is cracked right across: it won't again. */
     public boolean spent() { return entityData.get(SPENT); }
 
-    void round(float to) { entityData.set(ROUND, Math.clamp(to, 0, notches())); }
+    public void round(float to) { entityData.set(ROUND, Math.clamp(to, 0, notches())); }
     public void spend(boolean now) { entityData.set(SPENT, now); }
 
     @Override public void tick() {
@@ -123,6 +124,8 @@ public final class MirrorEntity extends Monster implements BossLocks.Lockable {
         if (run == null || Dungeons.run(run.plan.name()) != run) { discard(); return; }
         if (stands != null && position().distanceToSqr(stands) > 1e-4) setPos(stands);
     }
+    /** (The lamp is iron and glass, and nobody walks through it.) */
+    @Override public boolean canBeCollidedWith() { return kind() == Kind.LENS && isAlive(); }
     @Override public boolean isPushable() { return false; }
     @Override protected void pushEntities() {}
     @Override public boolean removeWhenFarAway(double distance) { return false; }
@@ -138,21 +141,22 @@ public final class MirrorEntity extends Monster implements BossLocks.Lockable {
         if (player instanceof ServerPlayer p) { notch(p, 1); p.swing(hand, true); }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
-    @Override public BossLocks.Lock lock() { return turnedRound() ? null : BossLocks.Lock.SHIELD; }
+    @Override public BossLocks.Lock lock() { return kind() == Kind.LENS ? BossLocks.Lock.ROOM_WEAPON : turnedRound() ? null : BossLocks.Lock.SHIELD; }
     @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
     @Override public void answered(ServerPlayer player, BossLocks.Key key) { notch(player, key.strong() ? 2 : 1); }
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || !Float.isFinite(amount) || amount <= 0 || BossGear.unstoppable(source) || isInvulnerableTo(source)) return false;
         if (!(source.getEntity() instanceof LivingEntity by) || by instanceof EndbornEntity) return false;
         ServerPlayer p = by instanceof ServerPlayer player ? player : null;
-        if (kind() != Kind.PLATE) return notch(p, 1);
+        // (The lamp has to know what it was, too: leaves, rust or weight.)
+        if (kind() != Kind.PLATE) return notch(p, BossLocks.plain(source) ? 1 : 2);
         float factor = BossLocks.hitFactor(source, BossLocks.Lock.SHIELD);
         return factor > 0 && notch(p, Math.min(1, amount * factor / PLATE));
     }
 
     /** It goes round by {@code by}; true if it did. */
     private boolean notch(ServerPlayer p, float by) {
-        if (turnedRound() || since < BETWEEN) return false;
+        if (turnedRound() && kind() != Kind.LENS || since < BETWEEN) return false;
         since = 0;
         float to = Math.min(notches(), round() + by);
         if (turned != null && !turned.by(this, p, to)) return false;

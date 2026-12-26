@@ -1,15 +1,23 @@
 package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.combat.BossRematch;
 import com.jayptucker.heroesevolved.combat.Telegraphs;
 import com.jayptucker.heroesevolved.dampener.Dampening;
+import com.jayptucker.heroesevolved.item.Relics;
+import com.jayptucker.heroesevolved.keeper.KeeperFight;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.nights.FallenLight;
+import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.reborn.Deed;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.Undercroft;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +29,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -72,6 +83,7 @@ public final class Lighthouse extends Dungeon {
             case HALL -> new Hall(run);
             case BUNKS -> new Bunks(run);
             case WATCH -> new WatchRoom(run);
+            case TOP -> KeeperFight.begin(run);
             default -> null;
         };
     }
@@ -342,6 +354,28 @@ public final class Lighthouse extends Dungeon {
             run.level.playSound(null, to.x, to.y, to.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1, .5F);
         }
         @Override public String describe() { return "The watch room: " + how() + (Undercroft.together(run) ? "" : ", waiting for Sunborn"); }
+    }
+
+    /** He is gone, and it is morning: what he kept, for {@code winners}, and whoever he had is let out ({@code keeper/KeeperFight}). */
+    public static void beaten(Run run, Vec3 at, List<ServerPlayer> winners) {
+        ServerLevel level = run.level;
+        ItemStack lens = Relics.mint(level.getServer(), Relics.Relic.LIGHTHOUSE_LENS, "the lighthouse's keeper");
+        if (lens != null) {
+            ItemEntity item = new ItemEntity(level, at.x, at.y + 1, at.z, lens);
+            item.setDefaultPickUpDelay();
+            item.setDeltaMovement(0, .2, 0);
+            level.addFreshEntity(item);
+        }
+        level.addFreshEntity(FallenLight.piece(level, at.add(0, 1, 0)));
+        ExperienceOrb.award(level, at.add(0, 1, 0), 240);
+        for (ServerPlayer p : winners) {
+            p.sendSystemMessage(Component.translatable(lens != null ? "dungeon.heroesevolved.lighthouse.beaten" : "dungeon.heroesevolved.lighthouse.beaten_again").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            MasteryService.awardWorldEvent(p, 160);
+            BossRematch.won(p, BossRematch.Boss.KEEPER);
+            Reborn.credit(p, Deed.KEEPER);
+        }
+        Dungeons.sync(level.getServer());
+        Undercroft.beaten(run);
     }
 
     /** Whether {@code at} is under the floor of the hall, in the half nobody has a door to. */

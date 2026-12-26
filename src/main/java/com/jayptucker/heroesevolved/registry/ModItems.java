@@ -55,6 +55,11 @@ public final class ModItems {
                     .persistent(com.jayptucker.heroesevolved.vibe.Belongings.Owner.CODEC)
                     .networkSynchronized(com.jayptucker.heroesevolved.vibe.Belongings.Owner.STREAM_CODEC));
 
+    /** What the Lighthouse Lens has stored of the sun, in thousandths of its bearer's bar (item/LighthouseLensItem). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> STORED_LIGHT =
+            COMPONENTS.registerComponentType("stored_light", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     /** Honeycomb rubbed on a thing: how many of an Entropy's touches it still shrugs off. See entropy/Wax. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WAXED =
             COMPONENTS.registerComponentType("waxed", builder -> builder
@@ -223,6 +228,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.ShipsCompassItem> SHIPS_COMPASS = ITEMS.register("ships_compass",
             com.jayptucker.heroesevolved.item.ShipsCompassItem::new);
 
+    /** The middle of the lamp the lighthouse's keeper saw by: Sunborn's relic, one in a world (dungeon/Lighthouse). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.LighthouseLensItem> LIGHTHOUSE_LENS = ITEMS.register("lighthouse_lens",
+            com.jayptucker.heroesevolved.item.LighthouseLensItem::new);
+
     /** The other half of what Guynorman sewed into the lining of Lily's bag (reborn/TrackerItem): its needle finds the bag. */
     public static final DeferredItem<com.jayptucker.heroesevolved.reborn.TrackerItem> LILYS_TRACKER = ITEMS.register("lilys_tracker",
             com.jayptucker.heroesevolved.reborn.TrackerItem::new);
@@ -307,6 +316,7 @@ public final class ModItems {
                         output.accept(HIRO_SWORD.get());
                         output.accept(HAITIAN_NECKLACE.get());
                         output.accept(SHIPS_COMPASS.get());
+                        output.accept(LIGHTHOUSE_LENS.get());
                         output.accept(LILYS_TRACKER.get());
                         output.accept(FALLEN_LIGHT.get());
                         output.accept(DRIFT_BUTTON.get());

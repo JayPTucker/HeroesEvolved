@@ -53,12 +53,13 @@ public final class GuyRig {
             return at.add(turned(turn, x, y, z));
         }
 
-        Placed hang(double x, double y, double z, Matrix3d turned) {
+        public Placed hang(double x, double y, double z, Matrix3d turned) {
             return new Placed(new Matrix3d(turn).mul(turned), at(x, y, z));
         }
     }
 
-    private record Reach(Matrix3d first, Vec3 joint, Matrix3d second, Vec3 end) {}
+    /** Two bones that meet: how each is turned, and where they do. */
+    public record Reach(Matrix3d first, Vec3 joint, Matrix3d second, Vec3 end) {}
 
     private static final double[] FINGERS = { -9, -1, 7.5 };
     /** The arm's two long bones, at the size it is in the second part. */
@@ -139,7 +140,7 @@ public final class GuyRig {
     }
 
     /** Two bones from a toward b, bent toward pole. Bones hang down their own -y. */
-    private static Reach reach(Vec3 a, Vec3 b, double l1, double l2, Vec3 pole, Vec3 hint) {
+    public static Reach reach(Vec3 a, Vec3 b, double l1, double l2, Vec3 pole, Vec3 hint) {
         Vec3 to = b.subtract(a), way = to.normalize();
         double far = Mth.clamp(to.length(), Math.abs(l1 - l2) + .5, l1 + l2 - .05);
         Vec3 side = pole.subtract(way.scale(pole.dot(way)));
@@ -150,7 +151,7 @@ public final class GuyRig {
     }
 
     /** A bone hung from one place to another, its front turned as near to hint as that lets it. */
-    private static Matrix3d hung(Vec3 from, Vec3 till, Vec3 hint) {
+    public static Matrix3d hung(Vec3 from, Vec3 till, Vec3 hint) {
         Vec3 y = from.subtract(till).normalize(), z = hint.subtract(y.scale(hint.dot(y)));
         z = z.length() < 1e-3 ? new Vec3(0, 1, 0) : z.normalize();
         Vec3 x = y.cross(z);

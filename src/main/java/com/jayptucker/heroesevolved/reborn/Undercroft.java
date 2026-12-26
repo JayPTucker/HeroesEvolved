@@ -377,6 +377,21 @@ public final class Undercroft {
         java.util.Arrays.fill(woke, false);
     }
 
+    /** The keeper is gone: every pod in the cellar opens, and the nine of them go home by themselves ({@link CountedIn} is how that goes). */
+    public static void beaten(Run run) {
+        MinecraftServer server = run.level.getServer();
+        gone();
+        Sealed.working(() -> {
+            for (int i = 0; i <= THEIRS; i++) {
+                BlockPos base = pod(run, i);
+                if (!run.level.isLoaded(base)) continue;
+                for (var body : PodSleepers.in(run.level, base)) body.discard();
+                CryoChamberBlock.setOpen(run.level, base, true);
+            }
+        });
+        if (Reborn.at(server, Beat.TAKEN)) Reborn.go(server, Beat.MORNING);
+    }
+
     /** It is built whole again: the iron is back, and whoever it had is still in it. */
     public static void built(Run run) {
         RebornData d = data(run.level.getServer());
