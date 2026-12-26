@@ -53,7 +53,7 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class Radiance {
     /** The looks, in the shader's own numbering ({@code Cloth}). */
-    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT, SKIN, DUSK }
+    enum Cloth { GLOW, STAR, CORONA, PLASMA, RAYS, COLUMN, HALO, ECLIPSE, SPECTRUM, GLASS, LAMP, CAUSTIC, SCAR, DRAIN, VEIL, FIELD, IRON, RIFT, SKIN, DUSK, DUST }
     /** Drawn over the ground through a box round it, not on a shape of their own. */
     private static final Cloth[] LAID = {Cloth.DUSK, Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.LAMP};
     private static final Cloth[] SHINING = {Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE};
@@ -115,6 +115,15 @@ public final class Radiance {
         if (skip(c, a, r)) { if (crude() && c.glow()) c.glow(at, r * .6F, tint, a * .7F); return; }
         a *= near(c, at, r);
         card(c, Cloth.GLOW, at, null, r, 0, tint, a, heart, uneven, seed, Math.min(1.5F, r * .3F));
+    }
+    /**
+     * A billow of dust or smoke: one card where a {@link Canvas#cloud} of its size is a thousand corners or more, and softer.
+     * {@code under} (0 to 1) is how much teal fire shows on its underside. Tell {@code tint} for noon: night darkens it here.
+     */
+    static void dust(Canvas c, Vec3 at, float r, float[] tint, float a, float under, float ragged, float seed) {
+        if (skip(c, a, r)) { if (crude() && c.soft()) c.cloud(at, r * .7F, r * .55F, r * .7F, (int) (seed * 7), 0, a * .6F, Shades.smoke(c, tint, 0)); return; }
+        float day = .16F + .84F * AuroraShapes.unit((c.daylight - .2F) / .8F);
+        card(c, Cloth.DUST, at, null, r, 0, new float[] {tint[0] * day, tint[1] * day, tint[2] * day}, a * near(c, at, r), seed, under, ragged, Math.min(3, r * .4F));
     }
     /** A star: a ball of boiling gold. {@code heat} from an ember (0) to white-gold (1); {@code spots} its sunspots. */
     static void star(Canvas c, Vec3 at, float r, float a, float heat, float spots, float seed) {
@@ -581,6 +590,8 @@ public final class Radiance {
         boolean changed = false;
         try { for (Cloth cloth : LAID) changed |= put(cloth); }
         finally { GL11.glCullFace(GL11.GL_BACK); RenderSystem.disableCull(); RenderSystem.enableDepthTest(); }
+        // Dust is matter: under every light, so what burns in it shines through.
+        changed |= put(Cloth.DUST);
         // A star hides what is behind it, its own loops included.
         RenderSystem.depthMask(true);
         changed |= put(Cloth.STAR) | put(Cloth.IRON);

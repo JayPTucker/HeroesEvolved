@@ -166,7 +166,8 @@ Every client render path, checked against the facts above. "Fixed" is this chang
     block outside every mark;
   - **many sheets deep, the pack's bloom turns light white.** Curtains and marks are drawn at 0.4 and 0.5 of their light;
   - **step the numbers that make a tile** (`canon`, `paint`), or a changing one asks for a new texture every frame;
-  - glass bends nothing, lamps are left to the pack's bloom, and iron falls back to plain bars.
+  - glass bends nothing, lamps are left to the pack's bloom, and iron falls back to plain bars;
+  - `dust` is matter, not light: it is drawn after what is laid on the ground and before the stars, so a glow shows through it.
 - **A picture of ours laid in a pack's sky as it is: vanilla's glint shader.** `render/StruckSun` works the sun out per pixel
   with our own core shader (`heroes_sun`), into a 1024 picture in `RenderFrameEvent.Pre`, and lays that in the sky at
   `AFTER_PARTICLES`. Which vanilla getter lays it was found by trying each under Complementary (December 23, 2026):

@@ -133,12 +133,12 @@ final class RadianceTiles {
     /** The frame's shapes with their tiles, in {@link Radiance}'s order. Whatever is new this frame is drawn from the next. */
     static void draw(Canvas c, List<Batch>[] queue) {
         float day = .12F + .8F * SunbornShapes.under(c), lift = EffectShaders.lift();
-        for (Cloth cloth : new Cloth[] {Cloth.DUSK, Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.STAR, Cloth.GLASS, Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE}) {
+        for (Cloth cloth : new Cloth[] {Cloth.DUSK, Cloth.DRAIN, Cloth.SCAR, Cloth.RIFT, Cloth.FIELD, Cloth.CAUSTIC, Cloth.DUST, Cloth.STAR, Cloth.GLASS, Cloth.VEIL, Cloth.RAYS, Cloth.GLOW, Cloth.CORONA, Cloth.COLUMN, Cloth.HALO, Cloth.SPECTRUM, Cloth.PLASMA, Cloth.ECLIPSE}) {
             List<Batch> of = queue[cloth.ordinal()];
             if (of.isEmpty()) continue;
             if (cloth == Cloth.GLASS) { glass(c, of); continue; }
             boolean laid = cloth == Cloth.DUSK || cloth == Cloth.DRAIN || cloth == Cloth.SCAR || cloth == Cloth.RIFT || cloth == Cloth.FIELD || cloth == Cloth.CAUSTIC;
-            boolean covers = laid || cloth == Cloth.STAR || cloth == Cloth.ECLIPSE;
+            boolean covers = laid || cloth == Cloth.STAR || cloth == Cloth.DUST || cloth == Cloth.ECLIPSE;
             Map<Key, java.util.ArrayList<int[]>> groups = new LinkedHashMap<>();
             for (int b = 0; b < of.size(); b++) {
                 Batch q = of.get(b);
@@ -189,6 +189,7 @@ final class RadianceTiles {
         float a = v[i + 5], b = v[i + 6], c = v[i + 7], d = v[i + 8];
         return switch (cloth) {
             case GLOW -> new float[] {step(a, 2), .4F, 0, 0};
+            case DUST -> new float[] {Math.floorMod((int) a, 4) + .3F, step(b, 3), 1, 0};
             case STAR -> new float[] {.3F, step(b, 4), step(c, 2), 1};
             case CORONA -> new float[] {.3F, step(b, 12), 1, 1};
             case PLASMA -> new float[] {.5F, step(b, 2), .3F, step(d, 2)};

@@ -58,16 +58,11 @@ final class MeteorAnswerArt {
     static void live(Canvas c, ClientMeteors.View v, Vec3 at, float rock, float in, int seed) {
         float time = c.time();
         if (v.hot && c.glow()) {
-            // White-hot: an ember halo, a gold body, and orange seams through the crust, breathing.
+            // White-hot: an ember halo and a gold body, breathing (its seams are the rock's own, MeteorArt.rock).
             float breathe = 0.8F + 0.2F * sin(time * 0.3F);
             c.glow(at, rock * 3.4F, EMBER, in * 0.5F * breathe);
             c.glow(at, rock * 2.1F, FIRE, in * 0.6F * breathe);
             c.glow(at, rock * 1.3F, GOLD, in * 0.8F);
-            for (int i = 0; i < 6; i++) {
-                float a = hash(seed, i + 90) * TWO_PI, b = hash(seed, i + 110) * PI - PI / 2;
-                Vec3 dir = new Vec3(cos(a) * cos(b), sin(b), sin(a) * cos(b));
-                c.bolt(at, at.add(dir.scale(rock * 1.15)), seed + i * 7 + (int) (time / 3), 0.25F * rock, 0.05F + 0.03F * rock, FIRE, in * 0.9F);
-            }
         }
         if (v.ringing && c.glow()) {
             // Ringing: rings of the five tones running out on three planes, the newest brightest.

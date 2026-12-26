@@ -262,6 +262,26 @@ vec4 spectrum() {
     return vec4(lit, max(lit.r, max(lit.g, lit.b)) * (0.1 + 0.62 * Day)) * clear_of(how.w);
 }
 
+// ---- matter
+
+// A billow of dust or smoke: a ragged edge that churns, lit from above, with whatever burns under it showing on its
+// underside. Its colour comes with the day already in it. how: seed, how lit from below, how ragged, softness against walls
+vec4 dust() {
+    float r = length(uv);
+    if (r > 1.0) discard;
+    float t = Clock * 0.0011;
+    vec2 p = uv * 0.17 + vec2(how.x * 0.37, how.x * 0.71);
+    vec2 roll = (vec2(swell(p * 0.8 + t), swell(p * 0.8 + 0.5 - t)) - 0.5) * 0.12;
+    float big = swell(p + roll), fine = cloud(p * 2.3 - roll + vec2(0.0, -t));
+    // The same field a little higher up: the difference is the slope the light falls on.
+    float over = swell(p + roll + vec2(0.012, 0.03));
+    float n = big * 0.68 + fine * 0.32;
+    float body = smoothstep(0.0, 0.62, 1.0 - r + (n - 0.5) * 1.5 * how.z) * smoothstep(1.0, 0.72, r);
+    float lit = clamp(0.66 + 0.26 * uv.y + (big - over) * 1.9 + (fine - 0.5) * 0.24, 0.2, 1.25);
+    vec3 colour = tint.rgb * lit + vec3(0.18, 0.74, 0.65) * how.y * smoothstep(0.5, -0.9, uv.y) * (0.4 + 0.8 * fine);
+    return vec4(min(colour, vec3(1.0)), 1.0) * body * tint.a * clear_of(how.w);
+}
+
 // ---- things that use what is behind them
 
 // Glass. Normal is the surface's; how: strength of the bend, colour at the rim, how lit it is, frost
@@ -843,6 +863,7 @@ void main() {
     else if (Cloth == 16) c = iron();
     else if (Cloth == 17) c = rift();
     else if (Cloth == 18) c = skin();
+    else if (Cloth == 20) c = dust();
     else c = dusk();
     if (Flat == 0 && max(max(c.r, c.g), max(c.b, c.a)) < 0.002) discard;
     // Baked: light in the lower half, how much it covers in the upper (Radiance.bake).

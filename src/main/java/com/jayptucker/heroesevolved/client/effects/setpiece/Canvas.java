@@ -668,9 +668,15 @@ public final class Canvas {
 
     /** One lumpy billow of smoke, dust, fire or mist, shaded by {@code shade} (see {@link Shades}). */
     public void cloud(Vec3 at, float rx, float ry, float rz, int variant, float spin, float alpha, CloudMesh.Shade shade) {
+        cloud(at, rx, ry, rz, variant, spin, alpha, shade, CloudMesh.SUPER);
+    }
+
+    /** The same, never finer than {@code most}: for a crowd of them, where one near the eye would cost fifteen thousand corners. */
+    void cloud(Vec3 at, float rx, float ry, float rz, int variant, float spin, float alpha, CloudMesh.Shade shade, CloudMesh.Sphere most) {
         if (rx < 0.05F || alpha <= 0.003F) return;
         double distance = Math.sqrt((at.x - cx) * (at.x - cx) + (at.y - cy) * (at.y - cy) + (at.z - cz) * (at.z - cz));
-        CloudMesh.puff(out, m, CloudMesh.detail(rx, distance), (float) (at.x - cx), (float) (at.y - cy), (float) (at.z - cz),
+        CloudMesh.Sphere detail = CloudMesh.detail(rx, distance);
+        CloudMesh.puff(out, m, detail.tris().length > most.tris().length ? most : detail, (float) (at.x - cx), (float) (at.y - cy), (float) (at.z - cz),
                 rx, ry, rz, variant, spin, 1, alpha, (float) at.x, (float) at.y, (float) at.z, shade);
     }
 

@@ -29,7 +29,9 @@ great landing in a forest hamlet, into `build/meteor-impact-preview/screenshots/
   Eclipse, and the user asked for random times on rare occasions instead. The nights are rolled from the world's seed,
   so the same ones come after a restart (and operators can read the next one in the admin console's status).
   `meteors.showers` turns it off.
-- **The sky:** streaks of teal-white light cross the sky all night, everywhere in the Overworld.
+- **The sky:** falling stars cross the sky all night, everywhere in the Overworld, all running out of the same point in
+  the sky as a real shower's do. Most are quick teal-white streaks. About one in twelve is a fireball: slower and brighter,
+  with a violet tail, a glowing train that hangs where it passed, and a burst that throws off three pieces.
 - **Falling stars near you:** about once every three minutes on average (`meteors.secondsApart`, 180; it was 90 until
   December 2026, when Helixite was too easy to come by), one comes down somewhere
   between 24 and 96 blocks from each player, on whatever is there: ground, a roof, a lake or the sea. The night has a
@@ -73,8 +75,8 @@ great landing in a forest hamlet, into `build/meteor-impact-preview/screenshots/
 A strike is heard a long way off and felt harder the nearer you are.
 
 - **As it comes down,** the ground round where it will land rumbles and shakes, building over its last seconds: a
-  falling star's last 5 seconds within 72 blocks, a great meteor's last 25 seconds within 280 blocks. It is strongest
-  right where it will land and in the last moments.
+  falling star's last 5 seconds within 72 blocks, a great meteor's last 25 seconds within 280 blocks. It is one steady
+  sway that grows, strongest right where it will land and in the last moments.
 - **When it lands** the ground jolts first, through the rock, then the boom arrives, late by the distance (sound
   crosses about 17 blocks a tick: three seconds a kilometre off). Close by it is a sharp blow and the camera shakes
   hard for a few seconds; far off it is a low boom rolling across the sky.
@@ -144,7 +146,7 @@ and what it reaches happens as it gets there.
   player put down stands.
 - **Rubble rains round it.** Blocks from the ground under it are thrown out in arcs and land round the crater; they
   never drop as items.
-- **Dust.** A column of dust rises over the crater and spreads at the top, and a skirt of it rolls out along the
+- **Dust.** A soft brown column of dust rises over the crater and spreads at the top, and a skirt of it rolls out along the
   ground and settles.
 
 ## Stopping it
