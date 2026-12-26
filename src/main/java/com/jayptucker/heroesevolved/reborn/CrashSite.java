@@ -25,6 +25,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -37,6 +38,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -310,6 +312,7 @@ public final class CrashSite {
             if (at[0] >= -BEYOND && at[0] <= REACH && Math.abs(at[1]) <= ASIDE) columns.add(new Column(x, z, at[0], at[1]));
         }
         List<BlockPos> snags = new ArrayList<>();
+        for (Column c : columns) if (c.off() < CrashGeometry.BARE + 3 || c.along >= -4 && c.along <= CrashGeometry.LENGTH + 2 && Math.abs(c.across) < CrashGeometry.BLACK + 1 || clear(new double[] {c.along, c.across})) cut(world, c.x, c.z);
         for (Column c : columns) tree(world, c, snags, random);
         for (Column c : columns) if (c.along > CrashGeometry.LENGTH - 4 && Math.abs(c.across) < 5 + random.nextFloat() * 1.6) shear(world, c);
         for (Column c : columns) ground(world, c);
@@ -317,6 +320,28 @@ public final class CrashSite {
         plant(world, place, snags, random);
         room(world, place);
     }
+
+    /**
+     * Takes what isn't a tree and stands as high as one off a column: bamboo, cane, and a giant mushroom, all of it. A jungle's bamboo was taken for
+     * the ground, seventeen blocks up: whoever came for Claire stood on top of it, she never heard them, and the story stopped there (December 2026).
+     */
+    static void cut(ServerLevel world, int x, int z) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+        for (int floor = floor(world, x, z); p.getY() >= floor; p.move(Direction.DOWN)) {
+            BlockState s = world.getBlockState(p);
+            if (!stalk(s) || PlayerBuilt.is(world, p)) continue;
+            if (!(s.getBlock() instanceof HugeMushroomBlock)) { world.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL); continue; }
+            ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(p.immutable()));
+            for (int taken = 0; !next.isEmpty() && taken < 400; ) {
+                BlockPos at = next.poll();
+                if (!(world.getBlockState(at).getBlock() instanceof HugeMushroomBlock) || PlayerBuilt.is(world, at)) continue;
+                world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                taken++;
+                for (BlockPos by : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) next.add(by.immutable());
+            }
+        }
+    }
+    private static boolean stalk(BlockState s) { return s.is(Blocks.BAMBOO) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.CACTUS) || s.getBlock() instanceof HugeMushroomBlock; }
 
     /** Whether a tree there is in her way, black, singed, or none of it. */
     private static void tree(ServerLevel world, Column c, List<BlockPos> snags, RandomSource random) {
@@ -352,7 +377,7 @@ public final class CrashSite {
         for (int y = top; y >= from; y--) {
             BlockPos at = new BlockPos(c.x, y, c.z);
             BlockState s = world.getBlockState(at);
-            if (!(s.is(BlockTags.LOGS) || Timber.grown(s) || s.is(Blocks.VINE) || s.is(Blocks.SNOW)) || PlayerBuilt.is(world, at)) continue;
+            if (!(s.is(BlockTags.LOGS) || Timber.grown(s) || stalk(s) || s.is(Blocks.VINE) || s.is(Blocks.SNOW)) || PlayerBuilt.is(world, at)) continue;
             world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             cut.add(at);
         }
@@ -364,7 +389,7 @@ public final class CrashSite {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         while (p.getY() > world.getMinBuildHeight()) {
             BlockState s = world.getBlockState(p);
-            if (!(s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(Blocks.BLACKSTONE_WALL) || Scorch.burnable(s))) break;
+            if (!(s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(Blocks.BLACKSTONE_WALL) || Scorch.burnable(s) || stalk(s))) break;
             p.move(Direction.DOWN);
         }
         return p.getY() + 1;
