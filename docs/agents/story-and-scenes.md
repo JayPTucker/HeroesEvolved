@@ -1161,7 +1161,7 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
   to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
   class the server reads too, so the server's lines and the client's cuts agree.
 - **What a film takes off the screen is taken off in `MomentFilm`,** for all of them: the hand, the HUD and the names over people's heads. The names were once a list of films in
-  `GirdersFilm`, five newer films were never put on it, and previews don't show it, because their people are stand-ins with no names. Four real games did.
+  `GirdersFilm`, the newer films were never put on it, and previews don't show it, because their people are stand-ins with no names. Four real games did.
 - **Someone half here is the player, faded:** `StoryActorEntity.doubleOf` names whose skin and armour they wear,
   `StoryActorRenderer.later` draws them through `Likeness.faded` at `ButterflyGeometry.presence(t)`, plus two pale copies
   sliding apart as they go. Their hands are drawn empty: the sword stood across the hands they look down at.
