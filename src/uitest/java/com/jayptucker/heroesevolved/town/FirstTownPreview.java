@@ -732,8 +732,8 @@ public final class FirstTownPreview {
             step(p -> { CrashStage.opens(p.serverLevel()); return true; });
             SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(true)); return true; });
             SCRIPT.add((Step) (mc, p) -> { boolean in = CrashStage.playing() || p.position().distanceTo(CrashStage.shop(p.serverLevel(), 12.5, 1, 5)) < 1.6; if (in) mc.execute(() -> mc.options.keyUp.setDown(false)); return in; });
-            // (It waits for all of them to be inside.)
-            step(p -> { for (int i = 0; i < FRIENDS.size(); i++) { Vec3 at = CrashStage.shop(p.serverLevel(), 9.5 - i, 1, 5 + i % 2); FRIENDS.get(i).teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); } return true; });
+            // (It waits for all of them to be inside, and for Claire, who stops short of whoever she follows: they go on to the middle of the room.)
+            step(p -> { Vec3 on = CrashStage.shop(p.serverLevel(), 7.5, 1, 5.5); NewWorld.moving(p, () -> p.teleportTo(p.serverLevel(), on.x, on.y, on.z, 90, 0)); for (int i = 0; i < FRIENDS.size(); i++) { Vec3 at = CrashStage.shop(p.serverLevel(), 9.5 - i, 1, 5 + i % 2); FRIENDS.get(i).teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); } return true; });
         } else {
             SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { burst("f-bell-01-turns", 6, 14, 22, 30, 38, 46, 60, 76); mc.options.keyUse.setDown(true); }); return true; });
             SCRIPT.add(14);
