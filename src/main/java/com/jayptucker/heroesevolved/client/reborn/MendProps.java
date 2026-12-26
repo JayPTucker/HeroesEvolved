@@ -111,20 +111,21 @@ final class MendProps {
         double[][] top = {{10.02, 1.04}, {10.2, 1.74}, {10.45, 1.84}, {10.9, 1.8}, {11.25, 1.68}, {11.55, 1.6}, {11.8, 1.9}, {12.1, 2.12}, {12.4, 2.35}, {12.6, 2.6}, {12.75, 2.96}, {13.0, 3.1}, {13.3, 3.12}};
         double y = top[top.length - 1][1];
         for (int i = 0; i + 1 < top.length; i++) if (z < top[i + 1][0]) { double k = Mth.clamp((z - top[i][0]) / (top[i + 1][0] - top[i][0]), 0, 1); y = Mth.lerp(k, top[i][1], top[i + 1][1]); break; }
-        double off = Math.abs(x - 6.42), falls = MendGeometry.smooth(.86, 1.3, off);
+        // (One over another comes down farther out as well, or the one below would show through where they are steep.)
+        double off = Math.abs(x - 6.42), falls = MendGeometry.smooth(.86 + thick, 1.3 + thick, off);
         return Math.max(1.02 + thick, Mth.lerp(falls, y, 1.02) + thick + .03 * Math.sin(x * 9 + z * 5) * (1 - falls) + .02 * Math.sin(z * 13 - x * 4));
     }
     private static final int[][] PATCHES = {{0xFF8E4A3C, 0xFFB5764A, 0xFF6E3B34, 0xFFC79A62}, {0xFF4C6480, 0xFF6F8AA0, 0xFF39506B, 0xFF93A9B4}, {0xFFC9A24E, 0xFF7E9462, 0xFFB65C4A, 0xFFE4D6B4, 0xFF56748C, 0xFFD98E54}};
     /** All of them, and the last of them drawn up so far: 0 over his feet, and 1 under his chin. */
     static void blankets(Pen pen, Site site, double up) {
         blanket(pen, site, 0, 5.2, 7.62, 10.0, 11.75, 0);
-        blanket(pen, site, 1, 5.1, 7.5, 10.8, 12.3, .035);
-        blanket(pen, site, 2, 5.15, 7.7, 10.4, top(up), .075);
+        blanket(pen, site, 1, 5.08, 7.54, 10.8, 12.3, .045);
+        blanket(pen, site, 2, 5.05, 7.79, 10.4, top(up), .1);
     }
     /** Where the edge of the last one is, along him. */
     static double top(double up) { return Mth.lerp(up, 11.2, 12.9); }
     /** A point of that edge, {@code off} from the middle of it. */
-    static Vec3 edge(double up, double off) { double z = top(up); return new Vec3(6.42 + off, lies(6.42 + off, z, .1), z); }
+    static Vec3 edge(double up, double off) { double z = top(up); return new Vec3(6.42 + off, lies(6.42 + off, z, .125), z); }
     private static void blanket(Pen pen, Site site, int which, double x0, double x1, double z0, double z1, double thick) {
         int across = 14, along = Math.max(4, (int) Math.round((z1 - z0) / .135));
         Vec3[][] at = new Vec3[along + 1][across + 1];

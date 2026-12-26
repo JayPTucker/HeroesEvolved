@@ -255,7 +255,9 @@ public final class MendFilm {
         if (t < HANDS) return mix(new double[] {5.05, 2.62, 11.7, 3.5, 2.5, 12.5, 40}, new double[] {4.88, 2.62, 11.78, 3.5, 2.52, 12.5, 37}, k(t, HER, HANDS));
         if (t < PLATE) return mix(new double[] {4.75, 2.98, 12.5, 4.5, 2.12, 13.8, 48}, new double[] {4.72, 2.9, 12.62, 4.5, 2.12, 13.8, 44}, k(t, HANDS, PLATE));
         if (t < EMPTY + 2) return round(t);
-        if (t < BANDAGE) return mix(new double[] {2.6, 3.62, 13.75, 4.9, 2.4, 10.45, 54}, new double[] {2.72, 3.58, 13.6, 4.92, 2.44, 10.5, 50}, k(t, EMPTY, BANDAGE));
+        if (t < CLOSES - 12) return mix(new double[] {2.6, 3.62, 13.75, 4.9, 2.4, 10.45, 54}, new double[] {2.72, 3.58, 13.6, 4.92, 2.44, 10.5, 50}, k(t, EMPTY, BANDAGE));
+        // "And you did.": she has her back to him.
+        if (t < BANDAGE) return mix(new double[] {6.55, 3.92, 10.8, 5.7, 3.5, 13.4, 42}, new double[] {6.5, 3.9, 11.05, 5.7, 3.55, 13.4, 39}, k(t, CLOSES - 12, BANDAGE + 10));
         if (t < CLAIRE) return mix(new double[] {4.3, 2.42, 7.62, 3.62, 1.5, 7.05, 50}, new double[] {4.24, 2.36, 7.56, 3.62, 1.5, 7.05, 46}, k(t, BANDAGE, CLAIRE));
         if (t < BETWEEN) return mix(new double[] {4.6, 1.74, 7.66, 3.25, 1.92, 6.78, 42}, new double[] {4.5, 1.76, 7.6, 3.25, 1.93, 6.78, 38}, k(t, CLAIRE, BETWEEN));
         return mix(new double[] {5.75, 2.16, 8.42, 3.25, 1.74, 6.8, 60}, new double[] {5.3, 2.1, 8.13, 3.25, 1.78, 6.8, 57}, k(t, BETWEEN, BARN_END));
@@ -274,8 +276,8 @@ public final class MendFilm {
         if (t < FACE) return mix(eye(EYES, her.add(0, -.03, 0), 46), eye(EYES.add(.1, 0, 0), her.add(0, -.03, 0), 30), k(t, OPEN - 6, SHADOW + 20));
         if (t < STOVE) return mix(new double[] {5.4, 7.32, 4.1, 3.6, 7.3, 4.5, 42}, new double[] {5.22, 7.32, 4.14, 3.6, 7.32, 4.5, 38}, k(t, FACE, STOVE));
         if (t < COVERS) return mix(new double[] {3.62, 7.12, 6.5, 3.5, 6.52, 8.05, 50}, new double[] {3.56, 6.82, 6.95, 3.5, 6.48, 8.05, 42}, k(t, IN, BURNT - 30));
-        if (t < WINDOW) return mix(new double[] {10.8, 7.54, 3.7, 12.3, 7.1, 4.5, 54}, new double[] {10.95, 7.48, 3.8, 12.25, 7.08, 4.42, 46}, k(t, COVERS + 10, HELD_FAST + 30));
-        return mix(new double[] {8.4, 4.6, -7.2, 10.3, 7.4, 2, 48}, new double[] {10.4, 7.55, -4.0, 11.1, 7.7, 2.5, 32}, k(t, WINDOW - 10, SHOP_BLACK + 10));
+        if (t < WINDOW) return mix(new double[] {10.8, 7.56, 3.7, 12.3, 7.17, 4.5, 54}, new double[] {10.92, 7.52, 3.78, 12.25, 7.18, 4.42, 47}, k(t, COVERS + 10, HELD_FAST + 30));
+        return mix(new double[] {8.6, 6.4, -7.2, 10.5, 7.5, 2, 46}, new double[] {10.4, 7.55, -4.0, 11.1, 7.7, 2.5, 32}, k(t, WINDOW - 10, SHOP_BLACK + 10));
     }
     private static Vec3 @Nullable [] lens(float t) {
         if (site == null) return null;

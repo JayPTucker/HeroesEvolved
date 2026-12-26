@@ -455,8 +455,8 @@ public final class GuyMotion {
     private static GuyPose sleeps(double clock, double f, double holds) {
         double breath = Math.sin(clock * .062), in = Math.floorMod((long) clock, (long) STIRS) + (clock - Math.floor(clock));
         double shuts = holds > 0 ? holds : holds < 0 ? 0 : smooth(0, 10, in) * (1 - smooth(STIRRED - 24, STIRRED, in));
-        return GuyPose.rest().size(f).lift(-26).waist(-.92 + .012 * breath, 0, 0).chest(-.2 + .03 * breath, 0, .03).head(.62 - .03 * breath, .3, .22)
-                .footL(10, 1, 21).footR(-9, 1, 23).heels(-.95, -.8).armL(-.62 - .05 * shuts, -.1, .2).handL(-.75 - .3 * shuts, -.35, 0).scarf(-.2, -.1)
+        return GuyPose.rest().size(f).lift(-26).waist(-.92 + .012 * breath, 0, 0).chest(-.2 + .03 * breath, 0, .03).head(.62 - .03 * breath, .3 + .14 * shuts, .22 + .06 * shuts)
+                .footL(10, 1, 21).footR(-9, 1, 23).heels(-.95, -.8).armL(-.62 - .08 * shuts, -.1, .2).handL(-.75 - .62 * shuts, -.35 - .12 * shuts, 0).scarf(-.2, -.1)
                 .hand(-60, 9 * f, 2).grip(.1, .5, .1).curl(.22).pole(-.35, .8, -.4).face(0, 1, .2).glow(0);
     }
     private static void kneels(GuyPose p) { p.lift(-14).footL(9, 0, 2).footR(-10, 1, -14).heels(0, 1.1); }
