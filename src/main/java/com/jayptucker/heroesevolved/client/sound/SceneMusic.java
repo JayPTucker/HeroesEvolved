@@ -1,0 +1,81 @@
+package com.jayptucker.heroesevolved.client.sound;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
+import com.jayptucker.heroesevolved.reborn.ReunionScore;
+import com.jayptucker.heroesevolved.sounds.FilmMarks;
+import java.util.List;
+import java.util.function.DoubleSupplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.SelectMusicEvent;
+
+/**
+ * The music of scenes that have a piece of their own (docs/agents/audio.md, "A piece for one scene"): each is a recording on its film's own
+ * clock, from the film's first tick, and {@link FilmScore} keeps it there. A film may begin part of the way in (the reunion does, if they walk
+ * her home), and so does its music. It plays past the last picture to its last note; a player who skips the film hears it fade.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
+public final class SceneMusic {
+    /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
+    private static final List<Scene> SCENES = List.of(
+            new Scene("the_name_on_the_sign", ReunionScore.MARKS, () -> ReunionFilm.t(0), ReunionScore.FILM_ENDS, ReunionScore.END));
+
+    private SceneMusic() {}
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        for (Scene scene : SCENES) scene.tick(mc);
+    }
+
+    /** Nothing of the game's own music under it. */
+    @SubscribeEvent public static void select(SelectMusicEvent event) { for (Scene scene : SCENES) if (scene.score.playing()) event.setMusic(null); }
+
+    /** Whether {@code id} is one of these: slowed and stopped time leave it alone ({@link SlowedSounds}), or it would fall behind its film. */
+    static boolean is(ResourceLocation id) {
+        for (Scene scene : SCENES) if (scene.score.is(id)) return true;
+        return false;
+    }
+
+    /** Where the one that plays should be and where it is, in seconds into it (NaN, nowhere), and how many times it has begun or crossed over (previews). */
+    public static double wanted() { for (Scene s : SCENES) if (s.score.playing()) return s.on ? s.last : Double.NaN; return Double.NaN; }
+    public static double heard() { for (Scene s : SCENES) if (s.score.playing()) return s.score.at(); return Double.NaN; }
+    public static int begun() { for (Scene s : SCENES) if (s.score.playing()) return s.score.begun(); return 0; }
+
+    private static final class Scene {
+        /** A film counts as seen to its end from this many seconds before it: the server may take it off the screen a moment early. */
+        private static final double EARLY = 1;
+        private final FilmScore score;
+        private final DoubleSupplier film;
+        private final double filmEnds, end;
+        /** Whether the film is on, and where it last was, in seconds. */
+        private boolean on;
+        private double last;
+
+        Scene(String name, FilmMarks marks, DoubleSupplier film, double filmEnds, double end) {
+            score = new FilmScore(name, marks);
+            this.film = film;
+            this.filmEnds = filmEnds;
+            this.end = end;
+        }
+
+        void tick(Minecraft mc) {
+            if (mc.level == null) {
+                if (score.playing()) score.cut();
+                on = false;
+                return;
+            }
+            if (mc.isPaused()) { score.tick(); return; }
+            double t = film.getAsDouble();
+            on = t >= 0;
+            if (on) { last = t / 20; score.follow(last, end); return; }
+            if (!score.playing()) return;
+            if (last < filmEnds - EARLY) score.fade();
+            score.tick();
+        }
+    }
+}

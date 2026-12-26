@@ -89,34 +89,7 @@ def melody():
 
 
 def beds():
-    """The section holding the chords. A note two chords share stays under one bow, and every change is a crossfade."""
-    bed, low, sub = blank(), blank(), blank()
-    s = {"basses": P.Strings("basses", .15, .1, 11), "cellos": P.Strings("cellos", .3, .28, 12), "violas": P.Strings("violas", .35, -.12, 13)}
-    starts = [at(c[0], c[1]) for c in CHORDS] + [LENGTH - 2.5]
-    for name, notes in [("basses", [c[2] for c in CHORDS])] + [(n, [c[k][v] for c in CHORDS]) for n, k in (("cellos", 3), ("violas", 4)) for v in range(2)]:
-        i = 0
-        while i < len(notes):
-            j = i + 1
-            while j < len(notes) and notes[j] == notes[i] and starts[j] - starts[i] < 14:
-                j += 1
-            if notes[i]:
-                a, b = starts[i], starts[j]
-                fresh, leaves = i == 0 or not notes[i - 1], j == len(notes) or not notes[j]
-                early = 0 if fresh else .28
-                shape = [(t - a + early, swell(t)) for t in np.arange(a - early, b + 2.6, .2)]
-                s[name].play(low if name == "basses" else bed, max(0, a - early), notes[i], b - a + early + (0 if leaves else .3), shape, attack=1.3 if fresh else .5, release=2.2 if leaves else .8)
-            i = j
-    for k, c in enumerate(CHORDS):                                             # a sine under the basses, felt more than heard
-        if not c[2]:
-            continue
-        n, a, b = P.midi(c[2]), starts[k], starts[k + 1]
-        while n > 33:
-            n -= 12
-        t = np.arange(int((b - a + .5) * RATE)) / RATE
-        env = np.sin(np.clip(t / .3, 0, 1) * np.pi / 2) ** 2 * np.cos(np.clip((t - (b - a) + .05) / .5, 0, 1) * np.pi / 2) ** 2
-        x = np.sin(2 * np.pi * P.hz(n) * t) * env * .1 * 10 ** (-24 * (1 - swell(a)) / 20)
-        P.put(sub, a, np.stack([x, x], axis=1).astype(np.float32))
-    return {"bed": bed, "basses": low, "sub": sub}
+    return desk.held(FRAMES, [(at(b, bt), low, c, v) for b, bt, low, c, v in CHORDS], swell, LENGTH - 2.5)
 
 
 def piano():
@@ -295,6 +268,14 @@ DESK = {
 }
 GIVE_WAY = {"violins": 4, "cello_song": 3, "voices": 4, "horns": 3, "piano_lead": 2, "bed": 1.5, "piano_hands": 1}
 SCORE = desk.Score("the_name_on_the_sign", LENGTH, PLAYED, DESK, [(LENGTH - .3, LENGTH, .25)], GIVE_WAY)
+# The user, of the first mix: "Sounds good except for the really high volume on one area, just lower it a bit" (the embrace stood 8 to 10 dB over
+# everything round it). So the finished mix is turned down there, and the rest is to the sample what they heard: (second, dB).
+SOFTER = [(33.0, 0), (35.2, -4.5), (44.8, -4.5), (47.6, 0)]
+
+
+def softer(x):
+    return x * P.db(np.interp(np.arange(len(x)) / RATE, [q[0] for q in SOFTER], [q[1] for q in SOFTER]))[:, None]
+
 
 if __name__ == "__main__":
-    SCORE.main()
+    SCORE.main(softer)

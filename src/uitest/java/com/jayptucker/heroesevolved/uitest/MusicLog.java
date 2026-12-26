@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.client.sound.EndingMusic;
+import com.jayptucker.heroesevolved.client.sound.SceneMusic;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -9,7 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * In a run whose sound is recorded ({@link FilmRoll}, {@code -Pwave}), says twice a second where the ending's music should be, where it is and
+ * In a run whose sound is recorded ({@link FilmRoll}, {@code -Pwave}), says twice a second where the ending's music (or the piece of a scene that has its own, {@link SceneMusic}) should be, where it is and
  * how many times it has begun, by how many bytes of sound there were: {@code MUSIC <bytes> <wanted> <heard> <begun> <song> <scene>}.
  *
  * <p>It also closes voice chat's speaker. That opens as a player joins whatever its settings say, and with the sound going to a file it is
@@ -25,7 +26,9 @@ public final class MusicLog {
         if (!FilmRoll.LIVE || Minecraft.getInstance().level == null) return;
         if (!FilmRoll.WAVE.isEmpty()) hush();
         if (++ticks % 10 != 0) return;
-        System.out.println(String.format(Locale.ROOT, "MUSIC %d %.2f %.2f %d %b %s", FilmRoll.heard(), EndingMusic.wanted(), EndingMusic.heard(), EndingMusic.begun(), EndingMusic.song(), FilmRoll.scene()));
+        boolean scene = !Double.isNaN(SceneMusic.heard());
+        System.out.println(String.format(Locale.ROOT, "MUSIC %d %.2f %.2f %d %b %s", FilmRoll.heard(), scene ? SceneMusic.wanted() : EndingMusic.wanted(), scene ? SceneMusic.heard() : EndingMusic.heard(),
+                scene ? SceneMusic.begun() : EndingMusic.begun(), EndingMusic.song(), scene ? "SCENE" : FilmRoll.scene()));
     }
 
     /** (By name: voice chat's own classes aren't there to compile against, only its API.) */

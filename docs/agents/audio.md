@@ -262,8 +262,20 @@ again. Rules from it:
   screen is, every tick, from the film's own numbers (each part counted back from what it leads to, so that falls on its beat);
   `client/sound/FilmScore` plays it there. Where the scene is somewhere else than what is heard (Peter or Claire isn't there, the island is small, a film was
   skipped or brought in late, the server is slow), a second player begins there under the first and they cross over in 1.6 s, or it comes in hard
-  on a great beat. With both of them there and a server on time it plays straight through. **To put music on another film, copy this:** a place function, a list of its
-  great beats, one `FilmScore`.
+  on a great beat. With both of them there and a server on time it plays straight through. A film with a piece of its own is less work: the next bullet.
+- **A piece for one scene** (`the_name_on_the_sign.py`, "The Name on the Sign": Claire's coming home to Peter's shop; December 25, 2026). Four steps. (1) Work out every
+  beat of the film in seconds from its geometry class, and find a bar that runs through them: at 3.53 s nearly every bar fell on something (`BARS`), so the tune
+  keeps its time and still turns as he turns. (2) Write it on the film's own clock, 0 at the film's first tick, with a tail after the last picture. (3) `ship.py --song NAME`, an entry in
+  `sounds.json`, a small class of marks beside the geometry (`reborn/ReunionScore`: the beats as recorded, where film and recording end, and a `sounds/FilmMarks` of the
+  beats it must be right under), one line in `client/sound/SceneMusic.SCENES`. (4) A test that the film's beats are still where the recording has them
+  (`ReunionScoreGameTests`): every line there waits for the one before, so one longer line moves the rest and the music has to be played again.
+  `SceneMusic` begins part of the way in if the film does, lets the tail ring over the game, and fades it for a player who skips.
+- **What the user said of it:** "Sounds good except for the really high volume on one area, just lower it a bit." The embrace stood 8 to 10 dB (3-second loudness) over
+  everything round it; it is 4 dB over it now. **A quiet scene's one great moment gets 4 to 5 dB, not 10:** what makes it great is who joins in, not how loud. Turning down one stretch of
+  a mix they like: a gain curve on the finished mix (`SOFTER`, given to `SCORE.main`), and prove that the rest is the same to the sample. Mixing it again to the same
+  loudness would have turned everything else up.
+- **What each part of it is there for:** wood ticks from the moment she is told that she can be hurt, because that is a clock; the tune stops one note short of home as he
+  sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
   is at -20.8 dB over the last cut and the game's whole mix at -18.5 dB (RMS, both sliders full). Make the next scene's music as loud as this one.
 - **A new part inside a finished recording** (the 2,473 tries inside stopped time, 25 s; the user: "Love it", and "no wails during the timelapse"): one number

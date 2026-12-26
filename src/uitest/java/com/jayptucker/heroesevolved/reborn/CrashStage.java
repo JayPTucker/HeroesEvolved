@@ -56,6 +56,13 @@ public final class CrashStage {
     public static boolean home(ServerPlayer p) { return Reborn.at(p.server, Beat.HOME); }
     /** A place in the shop's own drawing. */
     public static Vec3 shop(ServerLevel w, double x, double y, double z) { return Reunion.spot(w).at(x, y, z); }
+    /** His shop's door stands open. (Walking into it shut goes nowhere.) */
+    public static void opens(ServerLevel w) {
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(shop(w, 12.5, 1.5, 2.5));
+        var door = w.getBlockState(at);
+        if (door.getBlock() instanceof net.minecraft.world.level.block.DoorBlock b) b.setOpen(null, w, door, at, true);
+        else PreviewQuiet.report("FIRST_TOWN FAIL no door at " + at + ": " + door);
+    }
     /** {@code p} talks to her. */
     public static void talk(ServerPlayer p) {
         StoryActorEntity her = claire();

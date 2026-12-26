@@ -1,6 +1,7 @@
-"""Puts the ending's music into the mod: assets/heroesevolved/sounds/music/how_it_ends.ogg and what_the_sky_let_go.ogg.
+"""Puts the recorded music into the mod, in assets/heroesevolved/sounds/music: the ending's (how_it_ends.ogg and what_the_sky_let_go.ogg), or one scene's.
 
     py -3 -I tools/music/ship.py                     # joins the last mixes of how_it_ends.py and the_landing.py, and what_the_sky_let_go.py's
+    py -3 -I tools/music/ship.py --song the_name_on_the_sign    # one piece by itself, from its last mix (and nothing else)
     py -3 -I tools/music/ship.py --heard FILE.wav    # ships this recording of the ending as it is (one the user has listened to and passed)
 
 The ending is one file on the films' clock, up to the silence after the Endborn king's order. The game finds its own place in it
@@ -39,6 +40,10 @@ def write(name, x, rate):
           f"{20 * np.log10(np.sqrt(((back[:n] - x[:n]) ** 2).mean()) / np.sqrt((x ** 2).mean())):.0f} dB under it")
 
 
+if "--song" in sys.argv:
+    song = sys.argv[sys.argv.index("--song") + 1]
+    write(song + ".ogg", *read(song + ".wav"))
+    sys.exit()
 if "--heard" in sys.argv:
     ending, rate = read(os.path.abspath(sys.argv[sys.argv.index("--heard") + 1]))
 else:

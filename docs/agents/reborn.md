@@ -253,7 +253,7 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
 | Finding a wood for it, and ploughing it up | `reborn/CrashSite`: the search on a thread of its own (`builds/BuildWork.AWAY`), all of the digging at once, while nobody is near |
 | The Endborn who listen, and their seam | `reborn/Listeners`, `SeamEntity`; who may come near is `Team.Quest.CRASH` |
 | Claire: behind the tree, with them, at Peter's | `reborn/ClaireBack` (role `CLAIRE_FALLEN`, tag `heroesevolved_claire_back`) |
-| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt` |
+| Her coming home | `reborn/Reunion`, its beats, lines and marks in `ReunionGeometry`; film `client/reborn/ReunionFilm` on `MomentFilm`, his string `client/effects/setpiece/ReunionArt`; its music is written to those beats (`ReunionScore`, [audio.md](audio.md), "A piece for one scene"): change a line or a length and `ReunionScoreGameTests` says that it must be played again |
 | The console | `RebornAdmin` buttons 23 to 25 (`lamp`, `crash`, `bell`), stops in `AdminJump` |
 | Tests | `reborn/ChapterTwoGameTests`: both ways home, played from the lamp to the bench |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=crash` (`,site` the place alone, `,nosite` without it) and `-Ponly=bell` (`,foot` in by the shop's own door, `,film` a photograph every tick), moved along by `reborn/CrashStage` |

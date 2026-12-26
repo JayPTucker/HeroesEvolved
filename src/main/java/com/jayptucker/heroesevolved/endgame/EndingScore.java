@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
+import com.jayptucker.heroesevolved.sounds.FilmMarks;
 
 /**
  * Where the ending's music is at each moment of the ending. It is one recording ({@code sounds/music/how_it_ends.ogg}, made by
@@ -33,6 +34,8 @@ public final class EndingScore {
 
     /** The great downbeats, in order: the music is in step by each of these, and one that is jumped to is begun on, not faded into. */
     public static final double[] BLOWS = {16.1, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE + 2.8, STRIKE + 17, ALL + 153.94, ALL + 163.83, LEAP, LANDED, THRONE, ORDERED};
+    /** How it is kept to the films: on every one of those. */
+    public static final FilmMarks MARKS = new FilmMarks(BLOWS, BLOWS);
 
     /** Four bars that go round for as long as the new world takes to load: the same place in the bar at both ends of them. */
     public static final double WAIT_FROM = ALL + 213.88, WAIT_TO = ALL + 230.2;
@@ -99,38 +102,4 @@ public final class EndingScore {
 
     /** {@code at}, going round from {@code to} back to {@code from}. */
     private static double round(double at, double from, double to) { return at < to ? at : from + (at - to) % (to - from); }
-
-    /** What whoever plays it does next: go on; cross over, one under the other; or begin again right on a blow ({@link #blow}). */
-    public enum Step { ON, CROSS, STRIKE }
-
-    /** Ticks it is left alone after it has crossed over, unless the scene has really gone somewhere else (this many seconds away): a game that stutters would have it cross again and again. */
-    private static final int SETTLED = 60;
-    private static final double ELSEWHERE = 3;
-
-    /** It should be at {@code wanted} and is being heard at {@code heard}, both in seconds into it; it began, or last crossed over, {@code since} ticks ago. */
-    public static Step step(double wanted, double heard, int since) {
-        double off = Math.abs(wanted - heard), blow = blow(wanted, .16);
-        // Right on a blow. (Heard already, a moment early: never twice.)
-        if (!Double.isNaN(blow)) return off <= .25 || heard >= blow && heard < blow + 1.2 ? Step.ON : Step.STRIKE;
-        if (off > ELSEWHERE) return Step.CROSS;
-        if (since < SETTLED) return Step.ON;
-        if (off > NEAR) return Step.CROSS;
-        // A little out: that is only ever heard at a blow, so it is put right under what comes before one.
-        double until = untilBlow(wanted);
-        // (Late enough that a server a tenth behind is still within .3 s on the blow, whenever it began to be behind. And no finer than that: with this many bodies
-        // in the scene the server's clock wanders by a quarter of a second by itself, and the same music twice, that far apart, is worse than being that far out.)
-        return off > .3 && until > 1 && until < 2.6 ? Step.CROSS : Step.ON;
-    }
-
-    /** The blow at or just before {@code at}, no longer ago than {@code within} seconds, or NaN. */
-    public static double blow(double at, double within) {
-        for (double b : BLOWS) if (at >= b && at < b + within) return b;
-        return Double.NaN;
-    }
-
-    /** How long it is from {@code at} to the next blow, in seconds. */
-    static double untilBlow(double at) {
-        for (double b : BLOWS) if (b > at) return b - at;
-        return Double.MAX_VALUE;
-    }
 }

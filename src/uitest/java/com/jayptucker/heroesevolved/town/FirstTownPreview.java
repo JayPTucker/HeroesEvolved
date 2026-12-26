@@ -698,9 +698,13 @@ public final class FirstTownPreview {
         shot("d-crash-15-from-behind-it-" + when, 60, w -> CrashStage.smoke(w, 16).add(CrashStage.at(w, -30, -10, 0).subtract(CrashStage.at(w, 0, 0, 0)).multiply(1, 0, 1)), w -> CrashStage.at(w, 12, 0, 0));
     }
 
-    /** Her coming home: through the hilt's door in the wood ({@code ,foot}: on foot, up the street), all of it, and where she is afterwards. */
+    /**
+     * Her coming home: through the hilt's door in the wood ({@code ,foot}: on foot, up the street), all of it, and where she is afterwards. With {@code -Plive=true}
+     * and {@code -Pwave} its music is recorded to a file ({@code uitest/MusicLog} says where it should be); {@code ,skip} skips the film half a minute in.
+     */
     private static void bell() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         step(p -> { FirstTown.arrive(NewWorld.world(p.getServer()), p.getUUID()); return CrashStage.begins(p); });
         step(CrashStage::found);
         step(p -> {
@@ -725,6 +729,7 @@ public final class FirstTownPreview {
         SCRIPT.add(6);
         SCRIPT.add(new Shot("f-bell-00-before"));
         if (wants("foot")) {
+            step(p -> { CrashStage.opens(p.serverLevel()); return true; });
             SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyUp.setDown(true)); return true; });
             SCRIPT.add((Step) (mc, p) -> { boolean in = CrashStage.playing() || p.position().distanceTo(CrashStage.shop(p.serverLevel(), 12.5, 1, 5)) < 1.6; if (in) mc.execute(() -> mc.options.keyUp.setDown(false)); return in; });
         } else {
@@ -734,8 +739,14 @@ public final class FirstTownPreview {
         }
         step(p -> CrashStage.playing());
         step(p -> { FRIENDS.forEach(q -> PreviewQuiet.report("BELL " + q.getGameProfile().getName() + " at " + q.position())); return true; });
+        if (wants("skip")) {
+            SCRIPT.add(600);
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyShift.setDown(true)); return true; });
+            SCRIPT.add(30);
+            SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.keyShift.setDown(false)); return true; });
+        }
         step(CrashStage::home);
-        SCRIPT.add(50);
+        SCRIPT.add(FilmRoll.LIVE ? 180 : 50);                                  // (its music goes on past the last picture)
         SCRIPT.add(new Shot("f-bell-90-after"));
         step(p -> { p.setGameMode(GameType.SPECTATOR); FRIENDS.forEach(q -> q.discard()); return true; });
         shot("f-bell-91-behind-her-window", 60, w -> CrashStage.shop(w, 12.5, 2.7, 3.2), w -> CrashStage.shop(w, 8.6, 2, 4.8));
