@@ -80,8 +80,8 @@ public final class NightFilm {
     private static @Nullable GuyEntity him;
     /** The door's two halves, while the one in the world is out of the way of the one that is drawn. */
     private static BlockState @Nullable [] aside;
-    /** Where on this green he can be seen laying it down from. */
-    private static @Nullable Vec3 lays;
+    /** Where on this green the two of them can be seen from, as it strikes; and him laying it down. */
+    private static @Nullable Vec3 past, lays;
 
     private static final MomentFilm.Reel REEL = new MomentFilm.Reel() {
         @Override public int end() { return in() ? In.END : Six.END; }
@@ -131,7 +131,7 @@ public final class NightFilm {
         if (mc.screen != null) mc.setScreen(null);
         MomentFilm.start(REEL, p.start());
     }
-    static void stop() { back(); gone(); MomentFilm.stop(REEL); told = null; stage = null; where = null; lays = null; }
+    static void stop() { back(); gone(); MomentFilm.stop(REEL); told = null; stage = null; where = null; past = lays = null; }
 
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     private static boolean in() { return told != null && told.film() == NightPayload.IN; }
@@ -333,7 +333,11 @@ public final class NightFilm {
     }
     private static Vec3[] six(float t) {
         // Up at him past whoever has rung it, with the arm over them.
-        if (t < Six.FACE) { float in = k(t, 0, Six.FACE); return new Vec3[] {stage.green(2.2, -1.5 + .15 * in, .95), stage.green(NightGeometry.HIS - .6, .5, 3.5)}; }
+        if (t < Six.FACE) {
+            Vec3 on = green(5, .6, 2.65);
+            if (past == null) past = clear(on, green(1, -2.4, .7), green(1, 2.6, .7), green(2.2, -2.2, .8), green(2.4, 2.4, .8));
+            return new Vec3[] {past.lerp(on, .05 * k(t, 0, Six.FACE)), on};
+        }
         // His face, from where the arm is that it looks up at.
         if (t < Six.LAYS) {
             Where w = he(t);
@@ -341,10 +345,10 @@ public final class NightFilm {
             float in = k(t, Six.FACE, Six.LAYS);
             return new Vec3[] {head.add(GuyGeometry.ahead(Vec3.ZERO, w == null ? 0 : w.yaw, 2.7 - .35 * in, 1.15)).add(0, .85, 0), head.add(0, .22, 0)};
         }
-        // He puts it down beside them, and nobody is under it.
+        // He puts it down beside them, and nobody is under it: from where neither of them is in front of the other.
         if (t < Six.DOOR) {
-            Vec3 on = stage.green(NightGeometry.RINGS + 1.3, 1.35, 1.35 - .25 * k(t, Six.LAYS, Six.DOOR));
-            if (lays == null) lays = clear(on, stage.green(1.7, -2.5, 1.15), stage.green(1.8, 3.8, .8), stage.green(NightGeometry.RINGS + .1, -5.2, .9), stage.green(NightGeometry.RINGS + .1, 5.4, .75));
+            Vec3 on = green(NightGeometry.RINGS + 1.1, .7, 1.75 - .3 * k(t, Six.LAYS, Six.DOOR));
+            if (lays == null) lays = clear(on, green(.1, 4.3, 1.7), green(-.8, 3.5, 1.9), green(.9, 5, 1.7), green(NightGeometry.RINGS + .1, -5.2, 1.5), green(NightGeometry.RINGS + .1, 5.4, 1.6));
             return new Vec3[] {lays.lerp(on, .08 * k(t, Six.LAYS, Six.DOOR)), on};
         }
         if (t < Six.STREET) return hall(.2F);
@@ -355,12 +359,17 @@ public final class NightFilm {
         return new Vec3[] {from, on.lerp(from.add(empty.add(0, .55, 0).subtract(from).normalize().scale(on.distanceTo(from))), .62 * last)};
     }
 
+    /** On that green, so high over the ground where they stand: the bell hangs well over it. */
+    private static Vec3 green(double off, double along, double up) {
+        Vec3 at = stage.green(off, along, 0);
+        return new Vec3(at.x, Supper.ground(where, stage.green(NightGeometry.RINGS, 0, .1)).y + up, at.z);
+    }
     /** The first of {@code from} that sees {@code on}: trees and posts stand differently on every green. */
     private static Vec3 clear(Vec3 on, Vec3... from) {
         for (Vec3 at : from) {
             Vec3 way = on.subtract(at).normalize(), side = way.cross(new Vec3(0, 1, 0)).normalize().scale(.6);
             boolean open = true;
-            for (Vec3 off : new Vec3[] {Vec3.ZERO, side, side.scale(-1), new Vec3(0, .5, 0)})
+            for (Vec3 off : new Vec3[] {Vec3.ZERO, side, side.scale(-1), new Vec3(0, .5, 0), new Vec3(0, -.8, 0)})
                 open &= where.clip(new ClipContext(at.add(off.scale(.3)), on.add(off), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS;
             if (open) return at;
         }

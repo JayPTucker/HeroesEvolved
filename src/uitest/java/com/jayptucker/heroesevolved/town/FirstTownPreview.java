@@ -835,6 +835,12 @@ public final class FirstTownPreview {
                 step(p -> { PreviewQuiet.report("NIGHT " + CallStage.now(p)); return true; });
             }
             look(false);
+        } else {
+            // (For the video: a while of him at it.)
+            see("n-round-0", 4, w -> CallStage.peters(w, 4.5, -3.5, 3.4), w -> CallStage.house(w, 3, 0, 2.4));
+            step(p -> { Minecraft.getInstance().execute(() -> burst("n-play", 0, 240)); return true; });
+            SCRIPT.add(250);
+            look(false);
         }
         SCRIPT.add(20);
         step(CallStage::strikes);
