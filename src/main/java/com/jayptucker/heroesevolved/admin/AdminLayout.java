@@ -290,7 +290,7 @@ public final class AdminLayout {
 
     private static final List<Group> OLD_PLAYER = List.of(new Group("ALSO ABOUT THIS PLAYER", player("")));
     private static final List<Group> NEW_PLAYER = List.of(
-            new Group("CROSSING", List.of(some("player_crossing", "Crossing, and the sword's shards", "newworld", 0, 5, 6, 7, 8))),
+            new Group("CROSSING", List.of(some("player_crossing", "Crossing, and the sword's shards", "newworld", 0, 5, 6, 7, 8), some("player_hilt", "Hiro's hilt, and the shop's door", "newworld", 9, 10, 11))),
             new Group("ALSO ABOUT THIS PLAYER", player("new_")));
     private static List<Place> player(String before) {
         return List.of(some(before + "objectives", "Objectives: rewards and the tracker", "objectives", 2, 3, 4), row(before + "capture", "capture"), row(before + "lives", "lives"), row(before + "eclipse_armour", "eclipse_armour"));

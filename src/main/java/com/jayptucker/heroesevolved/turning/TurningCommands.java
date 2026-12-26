@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.turning;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.town.Observatory;
@@ -71,6 +72,9 @@ public final class TurningCommands {
         if (dome == null) return "No observatory within reach of there.";
         if (data.home == null) { data.hint = dome; data.setDirty(); }
         BlockPos at = dome.cell(13, 1, 9);
+        return LandFirst.go(p, world, at, () -> visitNow(p, world, at));
+    }
+    private static String visitNow(ServerPlayer p, ServerLevel world, BlockPos at) {
         p.teleportTo(world, at.getX() + .5, at.getY(), at.getZ() + .5, 180, 0);
         return "Took " + p.getGameProfile().getName() + " to Guynorman's observatory at " + at.toShortString() + ".";
     }
@@ -91,6 +95,9 @@ public final class TurningCommands {
         var site = Masts.nearest(world, p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos());
         if (site == null) return "No relay station within reach.";
         BlockPos foot = Masts.foot(site);
+        return LandFirst.go(p, world, foot, foot, "The mast at " + foot.toShortString() + " is filled", () -> powerNow(world, foot));
+    }
+    private static String powerNow(ServerLevel world, BlockPos foot) {
         world.getChunk(foot);
         MastSocket.Entity socket = Masts.socket(world, foot);
         if (socket == null) return "The mast at " + foot.toShortString() + " has no socket.";
@@ -107,7 +114,7 @@ public final class TurningCommands {
         var site = Masts.nearest(world, lead.serverLevel() == world ? lead.blockPosition() : world.getSharedSpawnPos());
         if (site == null) return "No relay station within reach.";
         BlockPos foot = Masts.foot(site);
-        world.getChunk(foot);
+        if (!LandFirst.made(world, List.of(foot), 8)) return LandFirst.MAKING;
         // (Its legs, its cabin and its fence stand round it.)
         List<BlockPos> spots = NewWorld.round(world, foot, 4);
         if (spots.isEmpty()) spots.add(site.cell(12, 1, 8));
@@ -124,8 +131,11 @@ public final class TurningCommands {
         plan(p.server);
         var site = Masts.nearest(world, p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos());
         if (site == null) return "No relay station within reach.";
-        Masts.charge(world, Masts.foot(site), Masts.FULL, List.of(p));
-        return "Turned the mast at " + Masts.foot(site).toShortString() + ". " + status(p.server);
+        BlockPos foot = Masts.foot(site);
+        return LandFirst.go(p, world, foot, foot, "The mast at " + foot.toShortString() + " is turned", () -> {
+            Masts.charge(world, foot, Masts.FULL, List.of(p));
+            return "Turned the mast at " + foot.toShortString() + ". " + status(p.server);
+        });
     }
 
     /** Turns as many as are needed, wherever they are. */
@@ -153,6 +163,18 @@ public final class TurningCommands {
         if (site == null) return "Noonday isn't within reach of there.";
         boolean turned = FlareWatch.turned(p.server);
         if (push && turned) return "The flare is turned already: reset it first.";
+        // Everything of the yard has to be there before anyone fights on it.
+        BlockPos yard = BlockPos.containing(NoonGeometry.centre(site));
+        return LandFirst.go(p, world, yard.offset(-YARD, 0, -YARD), yard.offset(YARD, 0, YARD), () -> startNow(p, push));
+    }
+    /** How far round its middle Noonday's yard is made before they are put in it. */
+    private static final int YARD = 24;
+    /** {@link #start}, on land that is made (or that a preview's one player waits for). */
+    public static String startNow(ServerPlayer p, boolean push) {
+        ServerLevel world = NewWorld.world(p.server);
+        var site = world == null ? null : Turning.noonday(world, p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos());
+        if (site == null) return "Noonday isn't within reach of there.";
+        boolean turned = FlareWatch.turned(p.server);
         if (!turned) masts(p.server);
         TurningData data = TurningData.get(p.server);
         if (!turned && !push && data.beaten > 0) { data.beaten = 0; data.setDirty(); }
@@ -160,7 +182,6 @@ public final class TurningCommands {
         long day = world.getDayTime() % 24_000;
         if (day > 9_000) world.setDayTime(world.getDayTime() - day + 24_000 + 4_000);
         Vec3 at = NoonGeometry.centre(site);
-        // Everything of the yard has to be there before anyone fights on it.
         world.getChunkAt(BlockPos.containing(at));
         p.teleportTo(world, at.x, at.y, at.z, p.getYRot(), 0);
         NoonFight.begin(world, site, List.of(p), turned ? NoonFight.Why.AGAIN : NoonFight.Why.TURNING);

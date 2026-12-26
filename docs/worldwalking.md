@@ -190,7 +190,37 @@ Outside the tree, for every Worldwalker:
     nothing to stand on there, and it works once they are shut.
   - **It ends early if you run out of ground.** Step off the old land's edge, or down a hole to the bottom of it, and it
     lets go of you after a short fall and puts you back by the edge. You always land softly.
+- **The shop door** (Level 1, once Peter has worked it out with you). Peter's shop, from anywhere (below).
 - **Worldcut** (Level 20). Doors to places far away, with the pieces on Hiro's hilt (below).
+
+## The shop door
+
+What is left of Hiro's sword is a hilt, and a hilt with no blade is a handle. The pieces of it are in you, so it is a
+handle to a door (the user, December 25, 2026). It opens **the front door of Peter's shop**, wherever you are: any of the new
+world's three dimensions, the bottom of a dungeon, the middle of a fight.
+
+**How you find out.** There is no Power Level to reach. The first time you walk into the shop with the power awake, every
+door handle on Peter's wall starts to rattle. He works out that it is you, asks to see what you can do, walks all the way
+round your cut in the air, and tells you what you have been carrying about: a handle. If somebody else keeps the shop in
+your world, the handles tell you themselves. If you say "Not now", he asks again the next time you come in.
+
+| | What happens |
+| --- | --- |
+| **Hold the hilt out** (hold the use key) | Your shards draw a door in the air ahead of you, light and all. You put the hilt into its lock and turn it. (A short press still draws the blade, from Level 20.) |
+| **It opens** | The air splits, and the shop's own door stands there: its posts, its frame, its bell. It swings open toward you, the bell rings, and you see straight into the shop, as you would through a breach |
+| **Going through** | Anybody can, both ways, as many times as they like, without a stop. So can their pets and anything on a lead. Monsters, villagers and shots can't. From behind it is the shop as well |
+| **How long** | 15 seconds at Level 1, a little longer with every Level, up to 30. It costs stamina for as long as it stands, wherever you have got to, and shuts when you run out |
+| **Shutting it** | Hold the hilt out again. Pulling the shop's own door shut, or building in the way of either end, shuts it too |
+| **From inside the shop** | Turn the hilt in there and it is the shop's own door that opens, on **the last place you opened it from** |
+
+- **It needs room.** A space as wide and tall as a door, on the ground a few steps ahead of you, up to a step higher or lower.
+  With no ground there it hangs level with your feet.
+- **In a fight.** It works there too. If everybody leaves, a boss does what it always does when nobody is left.
+- **A wall of force** that has shut round the place lets back in only those who came out of it by the door, while that door
+  stands. A new one can't be opened inside it.
+- **Close to the shop** it won't open: the door is right there.
+- **Lost the hilt?** Ask Peter. It comes down in his yard, standing up, every time. There is only ever one, so the
+  old one falls to pieces the moment anybody comes upon it.
 
 ## The broken blade (from Level 20)
 
@@ -213,7 +243,7 @@ clear air and violet light between them. They never join. The hilt is what makes
 | Step Aside | Out of a seam you can see | **Worldcut:** hold to choose, release to cut a door to a waymark in any dimension, or to the new world's Nether or End once you have been there. The place you went to last hangs straight ahead. It stays open 10 seconds for anyone. If there is nowhere left to stand on the other side, the door doesn't open |
 | Sheathe | Every shard comes home | **Rend:** one great turning cut all round you; every seam you've left shuts with it |
 | Exile | A foe or a shot sent in | **Turn Aside:** hold the pieces across you; blows stop on the steel, and shots go in between them and come out of a seam you look at |
-| Borrowed Ground | A piece of the old land | **Waymark:** drive the point into the ground and leave it standing there to mark the place. One at Level 20, two at 25, three at 30 |
+| Borrowed Ground | A piece of the old land | **Waymark:** drive the point into the ground and leave it standing there to mark the place. One at Level 20, two at 25, three at 30. If Worldwalking passes to somebody else, yours go out with it, and stand again if it comes back |
 
 ## Move evolutions
 
@@ -346,6 +376,8 @@ The rest of these wait for the story of 2.0, except where they say otherwise.
 - **Landfall (works now):** the heartbeats start before anything else does: until the power wakes, the bearer only hears
   them. Clocks near the bearer lose a second an hour.
 - **Awakening (works now):** the heart stops, and the blade cuts a way to look home ([How it wakes](#how-it-wakes)).
+- **Peter's shop (works now):** every handle on his wall rattles, and he works out what a hilt with no blade is
+  ([The shop door](#the-shop-door)).
 - **Level 20:** the hilt starts to hum in the pack, and the shards answer it.
 - **What the scientist says:** at the observatory they measure the skipped beats and call it the planet's field acting
   on iron in the blood (wrong: it is cracked time).

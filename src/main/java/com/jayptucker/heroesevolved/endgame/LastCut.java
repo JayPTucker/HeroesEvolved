@@ -612,7 +612,6 @@ public final class LastCut {
             level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.4F, .5F);
             sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.IMPALED, false, false);
             CameraShakePayload.sendAround(level, at, 40, .25F, 8);
-            // MUSIC HOOK (the user's own cue): the blade goes in.
         }
         if (t == LastCutGeometry.GRAB) {
             Vec3 at = LastCutGeometry.snap(ground, facing);
@@ -686,7 +685,6 @@ public final class LastCut {
             if (a != EndGeometry.WAVE) CameraShakePayload.sendAround(level, at, 60, .16F + .1F * worse, 7);
         }
         if (a == EndGeometry.WAVE) {
-            // MUSIC HOOK (the user's own cue): the wave.
             sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.CRACKING, false, false);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 5, .55F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4, .6F);
@@ -715,7 +713,7 @@ public final class LastCut {
             CameraShakePayload.sendAround(level, at, 120, .38F + .1F * i, 12);
         }
         if (a == EndGeometry.IMPLODES) {
-            // MUSIC HOOK (the user's own cue): all of it turns round.
+            // All of it turns round.
             level.playSound(null, core.x, core.y, core.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 6, 1.4F);
             level.playSound(null, core.x, core.y, core.z, SoundEvents.BREEZE_INHALE, SoundSource.HOSTILE, 5, .3F);
             CameraShakePayload.sendAround(level, core, 120, .3F, EndGeometry.HOLE_OPEN - EndGeometry.IMPLODES);
@@ -785,7 +783,6 @@ public final class LastCut {
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2F, .5F);
         level.playSound(null, at.x, at.y, at.z, com.jayptucker.heroesevolved.sounds.ModSounds.TIME_SLOW_START.get(), SoundSource.HOSTILE, 1.2F, 1);
         CameraShakePayload.sendAround(level, at, 120, .7F, 10);
-        // MUSIC HOOK (the user's own cue): the blade bursts.
         if (stabber == null) {
             com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), null, false, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene()));
             // His dying strike drove them into whoever carried it.

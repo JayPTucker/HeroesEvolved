@@ -46,7 +46,7 @@ public final class Gestures {
             ArmPose.SUN_GATHER, ArmPose.SUN_BLAST_HOLD, ArmPose.SUN_BEAM, ArmPose.SUN_FLASH_HOLD,
             ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
             ArmPose.BLUE_OFFER, ArmPose.BLUE_CLASP, ArmPose.BLUE_CLASP_OFF, ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
-            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN,
+            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN, ArmPose.WW_KEY_HELD,
             ArmPose.RS_CARRY, ArmPose.RS_HANG, ArmPose.RS_AWAKEN, ArmPose.RS_LOOK_UP, ArmPose.RS_NO, ArmPose.RS_CRADLE, ArmPose.RB_TOUCH, ArmPose.RB_TOUCH_OFF, ArmPose.RB_TOUCH_BOTH,
             ArmPose.RB_GLASS, ArmPose.RB_CATCH, ArmPose.RB_SLOW, ArmPose.RB_TOO_LATE, ArmPose.RB_DRAG, ArmPose.RB_SHIELD, ArmPose.RB_LEND, ArmPose.RB_COVER, ArmPose.RB_SCARF, ArmPose.RB_QUAKE,
             ArmPose.HEAVY_CARRY_ONE, ArmPose.HEAVY_CARRY_BOTH, ArmPose.HEAVY_CARRY_OVER, ArmPose.HEAVY_SPIN, ArmPose.HEAVY_SINK, ArmPose.HEAVY_FALL,
@@ -173,7 +173,7 @@ public final class Gestures {
                     WW_SHOVE, WW_EXILE_HOLD, WW_EXILE_OUT, WW_EXILE_DOWN, WW_CARRY, WW_CATCH, WW_RAISE, WW_DRAW_OUT,
                     WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
                     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT,
-                    WW_CAGE, WW_SELF, WW_DOORS, WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.body(pose, age);
+                    WW_CAGE, WW_SELF, WW_DOORS, WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN, WW_KEY, WW_KEY_HELD, WW_KEY_PULL -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.body(pose, age);
             case RS_FLYBY, RS_ELBOW, RS_UNDER, RS_OVER, RS_LINE, RS_SWING_RIGHT, RS_SWING_LEFT, RS_SWEEP, RS_FLING_RIGHT, RS_FLING_LEFT, RS_BRACE,
                     RS_STOP, RS_LEAN, RS_HANG, RS_MEET, RS_HOLD, RS_RESUME, RS_WAKE, RS_OPEN, RS_CURL, RS_LUNGE, RS_PUSH, RS_LET_GO, RS_THROW,
                     RS_CARRY, RS_SLAM, RS_STAND, RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE,

@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.BreachActorsPayload;
 import com.jayptucker.heroesevolved.network.BreachViewPayload;
 import com.jayptucker.heroesevolved.vibe.BreachSnapshot;
+import com.jayptucker.heroesevolved.vibe.Doorway;
 import com.jayptucker.heroesevolved.vibe.VibeGeometry;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.shaders.FogShape;
@@ -169,7 +170,7 @@ public final class BreachViewClient {
         grassShown = getter.getBlockTint(BlockPos.containing(far), BiomeColors.GRASS_COLOR_RESOLVER);
         view.building = CompletableFuture.supplyAsync(() -> build(payload, getter), Util.backgroundExecutor());
         VIEWS.put(payload.id(), view);
-        com.jayptucker.heroesevolved.client.sound.BreachHum.start(payload.id(), payload.center());
+        if (!payload.doorway()) com.jayptucker.heroesevolved.client.sound.BreachHum.start(payload.id(), payload.center());
         // From here on this client carries its own player through it, and the server only follows (vibe/Passage).
         if (payload.route() == BreachViewPayload.ROUTE_SAME_WORLD)
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(com.jayptucker.heroesevolved.network.BreachWalkPayload.IS_READY);
@@ -184,6 +185,7 @@ public final class BreachViewClient {
         for (View view : VIEWS.values()) {
             var info = view.info;
             if (info.route() != BreachViewPayload.ROUTE_NONE && Math.abs(info.normal().y) < .99
+                    && (!info.doorway() || now - view.born >= Doorway.OPEN)
                     && now - view.born <= info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) out.add(info);
         }
         return out;
@@ -289,7 +291,7 @@ public final class BreachViewClient {
         double distance = Double.POSITIVE_INFINITY;
         for (View view : VIEWS.values()) {
             var info = view.info;
-            if (info.route() == BreachViewPayload.ROUTE_NONE || now - view.born > info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) continue;
+            if (info.route() == BreachViewPayload.ROUTE_NONE || info.doorway() || now - view.born > info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) continue;
             Vec3 hit = VibeGeometry.crossing(from, to, info.center(), info.normal(), info.width(), info.height());
             if (hit == null || hit.distanceToSqr(from) >= distance) continue;
             nearest = new ShotRoute(info, hit);
@@ -402,7 +404,7 @@ public final class BreachViewClient {
             // Which side of the far mouth this block is on. Blocks in the mouth's own plane go in both halves.
             double side = Vec3.atCenterOf(pos).subtract(far).dot(farDirection);
             for (int half = 0; half < 2; half++) {
-                if (half == 0 ? side < -.35 : side > .35) continue;
+                if (half == 0 ? side < -.35 : side > .35 || info.doorway()) continue;
                 Map<RenderType, BufferBuilder> layers = half == 0 ? front : back;
                 if (state.getRenderShape() == RenderShape.MODEL) {
                     var model = blocks.getBlockModel(state);
@@ -558,15 +560,18 @@ public final class BreachViewClient {
     private static void draw(Minecraft mc, View view, Vec3 camera, long now, float partial) {
         Vec3 center = view.info.center();
         double facing = camera.subtract(center).dot(view.direction);
+        // A door is looked through the way it is walked through, and not before its leaf has begun to swing.
+        boolean square = view.info.doorway();
+        if (square && (facing > 0 || now - view.born < Doorway.SWINGS)) return;
         if (Math.abs(facing) < .03 || com.jayptucker.heroesevolved.client.BreachWalkClient.comingOut(center, facing)) return;
         // Looking along the mouth's facing, you see what lies ahead of the far mouth; from behind, what lies behind it.
         Half half = facing < 0 ? view.front : view.back;
         if (half == null) return;
         Opening scripted = OPENINGS.get(view.info.id());
-        float open = scripted != null ? Mth.clamp(scripted.at(partial), 0, 1) : smooth((now - view.born + partial) / 6F);
+        float open = square ? 1 : scripted != null ? Mth.clamp(scripted.at(partial), 0, 1) : smooth((now - view.born + partial) / 6F);
         if (open < .002F) return;
-        double rx = view.info.width() * (.025 + .975 * open * open) * INSET;
-        double ry = view.info.height() * (.38 + .62 * open) * INSET;
+        double rx = square ? view.info.width() : view.info.width() * (.025 + .975 * open * open) * INSET;
+        double ry = square ? view.info.height() : view.info.height() * (.38 + .62 * open) * INSET;
         if (rx < .05) return;
         float phase = now % 24000 + partial;
 
@@ -583,7 +588,7 @@ public final class BreachViewClient {
         RenderSystem.colorMask(false, false, false, false);
         RenderSystem.depthMask(false);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
-        ellipse(center, view.direction, rx, ry, phase, camera, -1);
+        opening(square, center, view.direction, rx, ry, phase, camera, -1);
 
         // 2. Inside it: the far side's sky, at the far plane, so the far terrain draws over it and this side's
         //    blocks behind the opening are gone.
@@ -594,7 +599,7 @@ public final class BreachViewClient {
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
         GL11.glDepthRange(1, 1);
         BreachSnapshot snapshot = view.info.snapshot();
-        ellipse(center, view.direction, rx, ry, phase, camera, snapshot.sky());
+        opening(square, center, view.direction, rx, ry, phase, camera, snapshot.sky());
         GL11.glDepthRange(0, 1);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
 
@@ -648,7 +653,7 @@ public final class BreachViewClient {
         RenderSystem.disableCull();
         Vec3 away = center.subtract(camera);
         Vec3 behind = away.lengthSqr() < 1e-6 ? center : center.add(away.normalize().scale(DEPTH_BACK));
-        ellipse(behind, view.direction, rx, ry, phase, camera, -1);
+        opening(square, behind, view.direction, rx, ry, phase, camera, -1);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.colorMask(true, true, true, true);
     }
@@ -671,8 +676,8 @@ public final class BreachViewClient {
         Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
     }
 
-    /** A filled ellipse facing {@code normal}; {@code colour} -1 draws position only (for the stencil and depth). */
-    private static void ellipse(Vec3 center, Vec3 normal, double rx, double ry, float phase, Vec3 camera, int colour) {
+    /** A filled ellipse facing {@code normal}, or a door's {@code square} opening; {@code colour} -1 draws position only (for the stencil and depth). */
+    private static void opening(boolean square, Vec3 center, Vec3 normal, double rx, double ry, float phase, Vec3 camera, int colour) {
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
         boolean coloured = colour != -1;
         // The sky fill through EffectShaders: under a shader pack, position_color is the pack's gbuffers_basic, which lit
@@ -681,7 +686,14 @@ public final class BreachViewClient {
         BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
                 coloured ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION);
         Vec3 c = center.subtract(camera);
-        int sides = 40;
+        if (square) {
+            Vec3 across = side.scale(rx), tall = up.scale(ry), a = c.subtract(across).subtract(tall), b = c.add(across).subtract(tall), d = c.add(across).add(tall), e = c.subtract(across).add(tall);
+            for (Vec3 v : new Vec3[]{a, b, d, a, d, e}) {
+                var vertex = out.addVertex((float) v.x, (float) v.y, (float) v.z);
+                if (coloured) vertex.setColor(0xFF000000 | colour);
+            }
+        }
+        int sides = square ? 0 : 40;
         for (int i = 0; i < sides; i++) {
             float a = Mth.TWO_PI * i / sides, b = Mth.TWO_PI * (i + 1) / sides;
             double ar = VibeGeometry.lipScale(a, phase), br = VibeGeometry.lipScale(b, phase);

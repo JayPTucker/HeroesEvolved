@@ -598,6 +598,9 @@ public enum ArmPose {
      *  blow (held); thrown the length of the island and rolling (held); everybody else before the fire, and burnt by it (held); the one
      *  who sees it all (held), stops time and goes back (held); and their later self with the sword through his back (held). */
     END_ONSET, END_HURLED, END_BRACED, END_WITNESS, END_STAYS, END_BACKSTAB,
+    /** Worldwalking's door (worldwalking/ShopDoor): the hilt held out, put into a lock that isn't there and turned like a handle; leaned
+     *  on while nobody has answered it yet (held); and pulled, as the door comes open or goes to. */
+    WW_KEY, WW_KEY_HELD, WW_KEY_PULL,
     /** Every other time they tried (endgame/TriesMotion, client/TriesPoses), shown only by the same film: thrown back into it and up again,
      *  the cut away, telling another of them (held), being told (held), sat down (held), scratching a mark (held), shouting at the fire
      *  (held); and the last of them, with the sword before their eyes (held). */

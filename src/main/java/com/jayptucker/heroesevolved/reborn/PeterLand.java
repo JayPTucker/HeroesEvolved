@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.worldwalking.WalkerData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -54,14 +55,15 @@ final class PeterLand {
      * Everything that changes what he says. {@code came}: they have told him about the night the tall ones came. {@code woke}: he has seen
      * a new power wake. {@code lit}: old powers are about in monsters. {@code ship}: the story is past the ship; {@code free}: nothing drags
      * at the compasses. {@code wall}: they have come up against a wall of force and not torn it. {@code houses}: something they built has
-     * come down after them. {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
+     * come down after them. {@code door}: somebody has learned what Hiro's hilt opens ({@link HiltLesson}). {@code sun}: how things stand with the sun, as far as anybody in a town has heard.
      */
-    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, Stage sun) {
+    record Know(boolean came, boolean woke, boolean lit, boolean ship, boolean free, boolean wall, boolean houses, boolean door, Stage sun) {
         static Know of(MinecraftServer server) {
             boolean story = Reborn.on(server);
             return new Know(RebornData.get(server).flag(Reborn.TOLD_PETER) || Reborn.from(server, Beat.CALL), !story || Reborn.from(server, Beat.GIRDERS),
                     !story || Reborn.from(server, Beat.TRACKER), Reborn.from(server, Beat.FAR), Dungeons.pull(server).isEmpty(),
-                    QuestWalls.puzzling(server), Builds.get(server).all().stream().anyMatch(Builds.Build::fell), FlareNews.stage(server));
+                    QuestWalls.puzzling(server), Builds.get(server).all().stream().anyMatch(Builds.Build::fell),
+                    WalkerData.get(server).all().values().stream().anyMatch(w -> w.door), FlareNews.stage(server));
         }
         /** The sun has been struck, and nobody has mended it. */
         boolean struck() { return sun != Stage.QUIET && sun != Stage.TURNED; }
@@ -230,7 +232,9 @@ final class PeterLand {
             new Topic(null, "", ALWAYS, k -> List.of("Throw that, and everything with a wire in it goes dead. Theirs and yours. Keep it away from my till."), held("emp_grenade")),
             new Topic(null, "", ALWAYS, k -> List.of("I know whose that was. He could say more with that round his neck than most people can with their mouths open.", "While you've got it on, nobody near you has a power. That's you as well. And nobody can look inside your head."), held("haitian_necklace")),
             new Topic(null, "", ALWAYS, k -> List.of("That's Hiro's. ...He'd tell you it isn't the sword that makes the hero. And then he'd have cried for a week if you'd scratched it."), held("hiro_sword")),
-            new Topic(null, "", ALWAYS, k -> List.of("That's Hiro's. What's left of it. ...He'd tell you it isn't the sword that makes the hero. Keep hold of it anyway."), held("hiro_sword_shards")),
+            new Topic(null, "", ALWAYS, k -> k.door ? List.of("That's my front door you've got there. Hold it out, think of here, and turn it. ...I've had to move the umbrella stand.",
+                    "It takes it out of you while it stands, so everybody through, and then turn it back. You're letting the heat out. And if you lose it, ask me. It always comes down in the yard.")
+                    : List.of("That's Hiro's. What's left of it. ...He'd tell you it isn't the sword that makes the hero. Keep hold of it anyway."), held("hiro_sword_shards")),
             new Topic(null, "", ALWAYS, k -> List.of("I know whose wrist that came off. ...Wind it back, and you're where you were a moment ago. It'll do that for you once, and not again till it's too late to matter.", "Take it off my counter. Please."), held("sylars_watch")),
             new Topic(null, "", ALWAYS, k -> List.of("I read that till the back came off. He'd got more of it right than he ever got to find out. Keep it dry."), held("activating_evolution")),
             new Topic(null, "", ALWAYS, k -> List.of("I know what that is. People got hurt over it, and I knew some of them. It won't do anything here. It was made to wake what we had at home, and there's none of that left to wake. ...Good."), held("formula_vial", "formula_syringe", "regenerative_blood_sample", "isolated_catalyst", "unstable_compound")),

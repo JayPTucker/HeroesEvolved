@@ -138,6 +138,9 @@ the sign, so she'd know which door. **Lily doesn't know who he is**, and he'd li
 - **Sit in on it:** use him while a friend is talking to him, and you see the same box and hear the rest of it. Whoever began it picks what to
   ask, and can hand that to you.
 
+**If you are the Worldwalker,** walk in there once your power has woken. His door handles have something to say about it, and he
+helps you find out that Hiro's hilt opens the shop's door from anywhere ([worldwalking.md](worldwalking.md#the-shop-door)).
+
 If your Peter never went into the hole, the shop is an ordinary general store with somebody else behind the counter. The story goes the same way without
 him: Lily tells you about the barn herself, and nobody sends you to see him.
 
@@ -562,7 +565,7 @@ The console's **New world (2.0)** row and `/heroesevolved newworld` ([admin-menu
 | Allow / Bar old powers | `newworld oldpowers allow\|bar` | Whether those who crossed may be given the old twenty (for testing) |
 | Undo selected's crossing | `newworld undo [player]` | Gives back the ender chest, everything the fall burned (its ash goes) and the power they left (if nobody holds it now), and puts them at the old world's spawn |
 | Dirt and blood on selected: on / off | `newworld grime [player]` | Covers them in the fall's dirt and blood as if they had just landed, or takes it off |
-| Cancel | `newworld land` | Every fall still in the sky strikes where it is |
+| Cancel | `newworld land` | Every fall still in the sky strikes at once, right below where it is, and they are put there |
 | | `newworld status` | Who has crossed, how, the power they left, where they came down |
 | | `newworld generation` | What `config/heroesevolved-new-world.toml` does: terrain, seed, and what its generation leaves out |
 

@@ -18,6 +18,7 @@ look they describe are what the rework stands on, and still hold. Vibe Lance, Fi
 | What is worn on the forearms, Feedback, Out of Tune | `vibe/Bands`, a `Reserve` that starts empty and is earned |
 | The five moves by press | `vibe/VibeMoves.press` to `Rings`, `Doors` and `VibeBreaches`, `Listening`, `Guards`, `RiftFall` |
 | Walking through a breach | `vibe/Passage` on the server, `client/BreachWalkClient` |
+| A real door standing by a breach's machinery (Worldwalking's to the shop) | `vibe/Doorway`: nobody's breach, its own rules; a third kind of `VibeBreaches.Gate` |
 | A breach under a fall | `vibe/Falls` (saves), `Doors.leap` (throws them on) |
 | Blows that come late, ground that hums, hidden techniques | `vibe/Late`, `vibe/Plates`, `vibe/Tunes` |
 | Drawing | `client/ClientBeats` (which ring, and what tick was on the screen), `setpiece/BeatArt`, `client/VibeBands`, `VibeArt` |

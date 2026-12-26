@@ -6,7 +6,10 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionData;
+import com.jayptucker.heroesevolved.worldwalking.Hilt;
+import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +48,7 @@ public final class NewWorldAdmin {
         if (data.oldPowers()) parts.add("old powers may be given to those who crossed (testing)");
         parts.add(data.podium() ? "its End's way out is set down" : "nobody has been to its End");
         parts.add(com.jayptucker.heroesevolved.worldwalking.Bearer.status(server));
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if (ShopDoor.left(p) > 0) parts.add(p.getGameProfile().getName() + "'s door to the shop stands for " + Math.max(1, ShopDoor.left(p) / 20) + " s yet");
         if (data.wounded() != null && server.getPlayerList().getPlayer(data.wounded()) instanceof ServerPlayer cut) parts.add(cut.getGameProfile().getName() + " still has its pieces and the blood on them");
         if (Grime.status(server) != null) parts.add(Grime.status(server));
         parts.add(NewWorldGen.summary());
@@ -112,11 +116,35 @@ public final class NewWorldAdmin {
     public static String visit(ServerPlayer p) {
         ServerLevel world = NewWorld.world(p.getServer());
         if (world == null) return "This server has no new world.";
+        BlockPos to = BlockPos.containing(p.getX(), 0, p.getZ());
+        return LandFirst.go(p, world, to, () -> visitNow(p));
+    }
+    /** {@link #visit}, on land that is made (or that a preview's one player waits for). */
+    public static String visitNow(ServerPlayer p) {
+        ServerLevel world = NewWorld.world(p.getServer());
         Vec3 at = NewWorld.ground(world, BlockPos.containing(p.getX(), 0, p.getZ()));
         NewWorld.moving(p, () -> { p.teleportTo(world, at.x, at.y, at.z, p.getYRot(), p.getXRot()); if (p.level() == world) p.absMoveTo(at.x, at.y, at.z); });
         return p.getGameProfile().getName() + " is in the new world at " + Mth.floor(at.x) + " " + Mth.floor(at.y) + " " + Mth.floor(at.z)
                 + " (not crossed: their power and ender chest are untouched).";
     }
+
+    /** Whether {@code p} knows what Hiro's hilt opens ({@code worldwalking/ShopDoor}): the other way round from now on. */
+    public static String knowsDoor(ServerPlayer p) {
+        boolean now = !ShopDoor.knows(p);
+        ShopDoor.teach(p, now);
+        String who = p.getGameProfile().getName();
+        return now ? who + " knows what Hiro's hilt opens." + (NewPowers.wields(p, NewPowers.WORLDWALKING) ? "" : " It only turns for them with Worldwalking awake.")
+                : who + " has never heard of the shop's door. Peter tells them the next time they are in his shop with Worldwalking awake.";
+    }
+
+    /** The one hilt there is, to {@code p}: whoever had it, hasn't. */
+    public static String hilt(ServerPlayer p) {
+        if (Hilt.has(p)) return p.getGameProfile().getName() + " has the hilt already.";
+        Hilt.hand(p);
+        return p.getGameProfile().getName() + " has the hilt. Any other there was is gone.";
+    }
+
+    public static String shutDoor(ServerPlayer p) { return p.getGameProfile().getName() + (ShopDoor.shut(p) ? "'s door to the shop is shut." : " has no door to the shop standing."); }
 
     /** Lets old powers be given to those who crossed, or bars them again. */
     public static String oldPowers(MinecraftServer server, boolean allowed) {

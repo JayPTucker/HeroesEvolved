@@ -91,6 +91,7 @@ public final class TimeCrack extends SavedData {
         List<ServerPlayer> holders = new ArrayList<>();
         if (data.cracked) return holders;
         data.cracked = true;
+        com.jayptucker.heroesevolved.worldwalking.Hilt.broke(server);
         data.day = server.overworld().getDayTime() / 24000L;
         data.setDirty();
         java.util.Set<ServerPlayer> everyone = new java.util.LinkedHashSet<>(server.getPlayerList().getPlayers());

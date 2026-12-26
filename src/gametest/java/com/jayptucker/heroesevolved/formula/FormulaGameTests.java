@@ -192,6 +192,33 @@ public final class FormulaGameTests {
         h.succeed();
     }
 
+    /** Blood that came through the fall is still catalyst there, and made a Formula nobody could use, out of a Corona Cell and what was brewed for it. */
+    @GameTest(template = "rewind_empty", batch = "formula.new_world")
+    public static void theStationMakesNoFormulaInTheNewWorld(GameTestHelper h) {
+        var world = com.jayptucker.heroesevolved.newworld.NewWorld.world(h.getLevel().getServer());
+        var data = com.jayptucker.heroesevolved.newworld.NewWorldData.get(world.getServer());
+        BlockPos pos = h.absolutePos(new BlockPos(2, 2, 2)).atY(300);
+        world.setBlock(pos, ModBlocks.SYNTHESIS_STATION.get().defaultBlockState(), 2);
+        try {
+            var station = (SynthesisStationBlockEntity) world.getBlockEntity(pos);
+            station.setItem(SynthesisStationBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+            station.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS.capacity());
+            station.setItem(0, new ItemStack(ModItems.UNSTABLE_COMPOUND.get()));
+            station.setItem(SynthesisStationBlockEntity.INGREDIENT, new ItemStack(ModItems.ISOLATED_CATALYST.get()));
+            Runnable tick = () -> SynthesisStationBlockEntity.serverTick(world, pos, world.getBlockState(pos), station);
+            h.assertTrue(!data.oldPowers(), "Old powers are barred there");
+            tick.run();
+            h.assertTrue("useless".equals(station.waiting()) && !station.brewing() && com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(station.getItem(SynthesisStationBlockEntity.CELL)) == com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX,
+                    "It says so and takes nothing: " + station.waiting());
+            h.assertTrue("useless".equals(com.jayptucker.heroesevolved.helix.MachinePower.reason(com.jayptucker.heroesevolved.helix.MachinePower.code("useless"))), "And so does its screen");
+            station.setItem(1, new ItemStack(ModItems.BUFFERED_SALINE.get()));
+            station.setItem(0, ItemStack.EMPTY);
+            tick.run();
+            h.assertTrue(station.waiting() == null && station.brewing(), "The cure for the strain is made of the same catalyst, and still is: " + station.waiting());
+        } finally { world.removeBlock(pos, false); }
+        h.succeed();
+    }
+
     private static void brew(GameTestHelper h, SynthesisStationBlockEntity station, BlockPos pos, ItemStack ingredient) {
         station.setItem(SynthesisStationBlockEntity.INGREDIENT, ingredient);
         for (int i = 0; i <= SynthesisStationBlockEntity.BREW_TICKS + 1; i++)

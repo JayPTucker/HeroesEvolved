@@ -110,8 +110,7 @@ public final class TrackerScene {
         Vec3 at(Vec3 in) { return lab.at(in.x, in.y, in.z); }
         /** Where {@code p} stands for it. */
         Vec3 place(ServerPlayer p) {
-            if (left == right && p == left) return new Vec3(HANDS.x, LEFT.y, LEFT.z);
-            return p == left ? LEFT : p == right ? RIGHT : watcher(everyone.indexOf(p) - 2);
+            return BeamGeometry.stands(everyone.indexOf(p), left == right);
         }
         void sound(Vec3 in, SoundEvent sound, float volume, float pitch) {
             Vec3 at = at(in);
@@ -505,6 +504,7 @@ public final class TrackerScene {
             ServerLevel world = NewWorld.world(p.server);
             return world == null || lab(world) == null ? "this world has no first town" : playing() ? "it is happening now" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return BlockPos.containing(at(NewWorld.world(p.server), HANDS)); }
         @Override public void set(ServerPlayer p) {
             ServerLevel world = NewWorld.world(p.server);
             Vec3 at = at(world, new Vec3(HANDS.x, LEFT.y, LEFT.z));

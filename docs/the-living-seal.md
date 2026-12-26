@@ -834,9 +834,12 @@ The vanilla four-crystal Dragon respawn remains supported.
 
 The Dragon's fight has the user's own track, "end dragon fight" (`sounds/music/end_dragon_fight.ogg`); Sylar's has the
 user's music from the way back's sword fight (`sylar_wayback_fight`). Both loop, and give way to silence at the fall and to the
-user's own cues later: the victory chord at the fall breaks off as the Dragon lies still, and the last cut (the blade going
-in, the blade bursting) and the hole are left open (`MUSIC HOOK` in `client/sound/EndBattleMusic`, `endgame/EndBattle` and
-`endgame/LastCut`). The six synthesized loops that played here before December 22, 2026 are gone.
+user's own cues later: the victory chord at the fall breaks off as the Dragon lies still (`MUSIC HOOK` in
+`client/sound/EndBattleMusic`). From his last hit on, the ending has one piece of music that never stops, "How It Ends": through his
+death, the black hole, space, the wait for the new world, the fall, the title and the Endborn king's order. Its great beats fall on the
+scene's, with Peter and Claire there or not, and it goes round quietly for as long as the new world takes to load. As you come round in the
+crater a second one begins, "What the Sky Let Go", and plays to its end (three minutes). Both are our own, on recorded instruments, with a
+man's wordless voice. The six synthesized loops that played here before December 22, 2026 are gone.
 Nothing from the reference library is shipped. All music follows the Music slider.
 
 Tests cover native multipart damage, every power's strong answer in every phase, the Seal's gate and its knots, the

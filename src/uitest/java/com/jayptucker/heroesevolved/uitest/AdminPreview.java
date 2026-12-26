@@ -504,6 +504,13 @@ public final class AdminPreview {
         asks("ADMIN_BEARER", "the selected player carries the shards", com.jayptucker.heroesevolved.worldwalking.Bearer::is);
         press("Nobody carries the shards");
         asks("ADMIN_BEARER", "nobody does again", p -> !com.jayptucker.heroesevolved.worldwalking.Bearer.is(p));
+        // And the hilt, which opens the shop's door.
+        turn(() -> AdminScreen.showPlace("player_hilt"));
+        press("Selected knows the shop's door: yes / no"); press("Hand selected the hilt");
+        asks("ADMIN_HILT", "the selected player knows the door and has the hilt", p -> com.jayptucker.heroesevolved.worldwalking.ShopDoor.knows(p) && com.jayptucker.heroesevolved.worldwalking.Hilt.has(p));
+        photo("tools-7-hilt");
+        press("Shut selected's door"); press("Selected knows the shop's door: yes / no");
+        asks("ADMIN_HILT", "and never heard of it again", p -> !com.jayptucker.heroesevolved.worldwalking.ShopDoor.knows(p));
         // Entropy and Overgrowth.
         server(p -> {
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)

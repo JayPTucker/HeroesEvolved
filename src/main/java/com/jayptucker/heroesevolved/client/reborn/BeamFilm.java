@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
 import com.jayptucker.heroesevolved.reborn.LeavingGeometry;
 import com.jayptucker.heroesevolved.town.PictureHouse;
+import com.jayptucker.heroesevolved.reborn.BeamGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
@@ -51,6 +52,10 @@ public final class BeamFilm {
         @Override public void sound(int at) {}
         @Override public List<Player> cast() { return told == null ? List.of() : FilmBodies.players(where, told.people()); }
         @Override public @Nullable Vec3 looks(Player who, int t) { return BeamFilm.looks(who, t); }
+        @Override public @Nullable Vec3 placed(Player who) {
+            int i = told == null || lab == null ? -1 : told.people().indexOf(who.getId());
+            return i < 0 ? null : at(BeamGeometry.stands(i, told.people().size() > 1 && told.people().get(0).equals(told.people().get(1))));
+        }
     };
 
     private BeamFilm() {}

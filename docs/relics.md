@@ -78,7 +78,10 @@ hold of the blade, it glows white-hot and bursts off the hilt, and its pieces go
 Sword**: the grip, guard and collar with a short jagged stub of blade. Wherever else the sword is at that moment, it is
 left a hilt too: in a pack, a bag or bundle inside one, the ender chest, on the ground or in a frame at once; in a chest the first
 time that chest is opened; an owner who is offline finds the hilt when they log in. The hilt stays where the sword was,
-keeps a relic's protections and can't be used for anything yet; its tooltip says the way back is closed. Time is
+keeps a relic's protections, and its tooltip says the way back is closed. In the hands of whoever carries the pieces it is a
+handle: it opens the door of Peter's shop from anywhere ([worldwalking.md](worldwalking.md#the-shop-door)), and from Level 20 the
+pieces hang over it ([worldwalking.md](worldwalking.md#the-broken-blade-from-level-20)). A Worldwalker who has lost it gets it back from
+Peter, and the lost one falls apart. Time is
 cracked from then on ([space-time-manipulation.md](space-time-manipulation.md), "Cracked time"). The hilt is kept out
 of the creative tab and JEI, so it doesn't give the ending away.
 

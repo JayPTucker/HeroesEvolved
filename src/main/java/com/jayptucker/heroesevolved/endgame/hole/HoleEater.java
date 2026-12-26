@@ -75,7 +75,6 @@ public final class HoleEater {
         front = null;
         TOLD.clear();
         if (only == null) VillageTickets.hold(end, BlockPos.ZERO, TICKET, TICKET_REACH);
-        // MUSIC HOOK (the user's own cue): the hole begins to eat the End.
         HeroesEvolved.LOGGER.info("The black hole will eat the End from {}", at);
     }
 

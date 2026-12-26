@@ -351,15 +351,17 @@ public final class AdminEvents {
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit, Undo, Carries, Dirt / the rest: whole world / cancel: everyone in the air",
+                        + " for Cross, End pieces, Visit, Undo, Dirt and the sword's / rest: whole world / cancel: all in the air",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
-                        + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
-                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
-                        + " The shards of Hiro's sword are what Worldwalking is made of: they go to whoever had Space-Time, sleep in them, and wake when their heart stops.",
+                        + " Cross takes the power (kept on record) and the ender chest's contents and drops them out of the sky;"
+                        + " Visit takes nothing; Undo gives both back and returns them to the old world."
+                        + " The shards of Hiro's sword sleep in whoever had Space-Time, and wake as Worldwalking when their heart stops."
+                        + " The hilt opens Peter's shop for a Worldwalker who knows it does; handing it to somebody ends any other.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
-                "Selected carries the sword's shards", "Nobody carries the shards", "Dirt and blood on selected: on / off"));
+                "Selected carries the sword's shards", "Nobody carries the shards", "Dirt and blood on selected: on / off",
+                "Selected knows the shop's door: yes / no", "Hand selected the hilt", "Shut selected's door"));
         // What sleeps in whoever crossed (2.0: newpower/Sleepers).
         List<String> sleepers = com.jayptucker.heroesevolved.newpower.Sleepers.status(server);
         out.add(entry(NEW_POWERS, "New powers waking (2.0)", true, "The first three: " + (player ? target.getName().getString() : "an online player you select") + ", once they have crossed",
@@ -828,6 +830,9 @@ public final class AdminEvents {
                     case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                     case 8 -> com.jayptucker.heroesevolved.newworld.Grime.toggle(target);
+                    case 9 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.knowsDoor(target);
+                    case 10 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.hilt(target);
+                    case 11 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.shutDoor(target);
                 };
             };
             case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> variant == 2 ? EclipseService.tomorrow(server, EclipseSky.NEW)

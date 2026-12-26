@@ -292,6 +292,7 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
 - **Being put somewhere holds it off too** (`mixin/PutSomewhereMixin`, December 2026): a scene, a command or a wall that moves a player a
   few blocks in one tick looked like a crash to its Impact trigger, which threw them off the spot 5 times in 32. Every
   `ServerGamePacketListenerImpl.teleport` of more than a block now calls `ownMove(player, PUT)`, so no scene has to ask.
+  Walking through a breach or the shop's door on the player's own client isn't a `teleport`, so `vibe/Passage.follow` asks itself.
 - **Checking it in production:** game tests can't load it (Sable is a physics engine), so the modpack check does it.
   When `RagdollLink.present()`, `uitest/ClientModsCheck.ragdollCheck` (after the menus) has the Pyrokinesis player
   dodge left, right and back, failing if Sable Player Ragdoll's `RagdollAPI.isRagdolled` turns true, then shoves them
@@ -303,7 +304,7 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
   `ForgeSablePrePhysicsTickEvent` by name and adds a listener with `NeoForge.EVENT_BUS.addListener(priority, false,
   Class, Consumer)` (a class we can't name at compile time), plus method handles for the sub-level container, poses,
   `RigidBodyHandle` (`getLinearVelocity`, `addLinearAndAngularVelocity`, `teleport`) and
-  `RagdollAPI.isRagdollSubLevel(UUID)`; mob ragdolls keep their parts in `MobRagdollAssembly.isRagdollPart`, asked
+  `RagdollAPI.isRagdollSubLevel` (asked with an id by older versions and with the part by 0.8.1: `RagdollTime.asks` takes either); mob ragdolls keep their parts in `MobRagdollAssembly.isRagdollPart`, asked
   separately and dropped alone if it changes. Sable posts the event before every substep (`substepsPerTick`, dt
   0.05 / n) on the server thread; the listener checks that and returns at once with no field live. The full modpack
   check only asks that the link loaded; `py -3 tools/modpack-check.py "<instance>" --ragdoll-time` checks the ragdolls
@@ -400,8 +401,8 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   old powers and the story is played from the landing to its end: the games read and answer every box themselves, one is left
   behind at each scene (and must be asked along), one dies in a mission, walls are torn, the Navigator and the Director fought.
   A beat that lasts over 9,000 ticks fails with what the story was waiting for, and the run goes on from the next one. Run it after
-  changing any beat, objective or film of the chapter. `-PcheckFrom=<beat>` (`barn`, `ship`), given to the
-  server run, plays on from one beat in the world the last run left: nothing is staged then, and the people come back where they were.
+  changing any beat, objective or film of the chapter. `-PcheckFrom=<beat>` (`barn`, `ship`), on every
+  run, plays on from one beat in the world the last run left: nothing is staged then, and the people come back where they were.
 - **How smoothly a film plays** (`cutscene/FilmPerf`): `py -3 tools/modpack-check.py "<instance>" --films
   chapterthree*4,chapterfour*4,plunge,greeting,death --label after --shaders off`, the same with `--jar <an older check jar>
   --label before`, then `py -3 tools/film-perf.py before after`. Read `moves` first: the frame rate can be 341 while the

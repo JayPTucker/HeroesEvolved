@@ -148,7 +148,7 @@ public final class FilmPerf {
             case 2 -> {
                 BladeWounds.over(p);
                 RebornAdmin.to(server, Beat.TRACKER);
-                System.out.println("FILM_PERF_LAND " + DungeonAdmin.go(p, Dungeons.ALL.getFirst()));
+                System.out.println("FILM_PERF_LAND " + DungeonAdmin.goNow(p, Dungeons.ALL.getFirst()));
                 landing++;
             }
             case 3 -> { if (Dungeons.run(Freighter.NAME) != null) landing++; }

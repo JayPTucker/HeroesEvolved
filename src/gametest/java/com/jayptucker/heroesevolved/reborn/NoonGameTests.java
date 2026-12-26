@@ -642,7 +642,13 @@ public final class NoonGameTests {
         List<BooleanSupplier> steps = new ArrayList<>();
         steps.add(() -> { s.put(0, home); return s.shut() == 12 && s.lily() == 1; });
         for (Cutscene c : List.of(Cutscene.HALL, Cutscene.DOOR)) {
-            steps.add(() -> { String said = Cutscenes.play(p, List.of(c)); h.assertTrue(said.startsWith("Showing"), said); return true; });
+            steps.add(() -> {
+                if (Cutscenes.showing(p)) return true;
+                String said = Cutscenes.play(p, List.of(c));
+                // (It waits for the land it is put on at; a test's own is there, or nearly.)
+                h.assertTrue(said.startsWith("Showing") || com.jayptucker.heroesevolved.newworld.LandFirst.waiting(p), said);
+                return Cutscenes.showing(p);
+            });
             steps.add(() -> { if (c == Cutscene.HALL ? DeepHall.playing() : IronDoor.playing()) return true; h.assertTrue(Cutscenes.showing(p), c + " never played"); return false; });
             steps.add(() -> !Cutscenes.showing(p));
             steps.add(s.wait(30));

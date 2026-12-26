@@ -138,7 +138,7 @@ public final class BarnNight {
         long hour = server.overworld().getDayTime() % 24_000;
         return hour >= DARK && hour < 23_000 || Reborn.days(server) > MISSED;
     }
-    private static boolean dawn(MinecraftServer server) {
+    static boolean dawn(MinecraftServer server) {
         return Reborn.at(server, Beat.LOW) && server.overworld().getDayTime() % 24_000 < MORNING && !RebornData.get(server).flag(DAWN);
     }
 
@@ -382,6 +382,8 @@ public final class BarnNight {
         Reborn.go(server, Beat.LOW);
         return "Peter has been: the barn is theirs, and they are laying low.";
     }
+    /** The console put the story back before his shop opens: his morning is still to come. */
+    static void again(MinecraftServer server) { RebornData.get(server).flag(DAWN, false); }
     /** Whatever plays of it stops, and nothing has happened. */
     static void stop() {
         StoryActorEntity peter = OldPeter.actor();
