@@ -149,6 +149,9 @@ final class PeterLand {
                     "And there's a syringe that takes the heat off for a few minutes. Watch the clock, if it's that."), held(SUITS)),
             new Topic(About.NEED, "How's the sun?", k -> k.sun == Stage.TURNED, k -> List.of(
                     "It's only the sun. I stood out in it for an hour, the day after, and I burnt my nose. I've never been so pleased with a nose."), held()),
+            new Topic(About.NEED, "Why doesn't it get dark any more?", k -> k.sun == Stage.LAST_DAY, k -> List.of(
+                    "It's wider than we are now. What goes past us stands round the edge of everything till morning. I can read my own prices at midnight, and they're terrible.",
+                    "It moves, and then it hangs there. Don't ask me what it's waiting for. Hat on till sundown, and don't sit in a wooden shed at noon."), held()),
 
             // ---------------------------------------------------------- what's in the ground
             // (Before helixite, which it also is.)

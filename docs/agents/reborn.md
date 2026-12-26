@@ -215,8 +215,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **The flare's countdown starts as the hall's film ends** (`DeepHall.clock`; the user, December 23, 2026: "when everyone finds the information inside the
   base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
   remembers that the story started it (`DeepHall.CLOCK`), so the console can take it back.
-  **It holds at one day left while there is no Chapter Two** (`FlareWatch.CHAPTER_TWO_TO_COME`, in worlds with the story): make that false when Chapter Two is in, and every held clock runs on
-  from its last day, however long the world was shut. Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
+  **It holds at one day left, and Chapter Two moves it** (`FlareWatch.hold(Beat)`: 24, 18, 12, 6 hours): to bring it nearer, give a beat its hours there, and nothing else. It waits while anyone
+  watches a scene, tells everybody who knows (`flare_watch.nearer.N`), and stands still again (`stands`: fewer fires, other talk in the towns). Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
 
 
 ## The nights

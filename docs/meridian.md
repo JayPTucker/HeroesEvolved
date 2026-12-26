@@ -54,8 +54,8 @@ Who the Director is, nobody has written down. You'll meet him ([the-director.md]
 end of Chapter One. The countdown starts there, for everyone who fell with you, wherever they are. Readings somebody gets hold of before that start nothing: the towns
 hear that a flare is coming, and nobody can put a day to it.
 
-**In that world it stops with one day left, and waits there,** until the next chapter of the story is in the mod: how to stop the flare is part of that chapter. You are told
-when it stops, and the clock stands still at a day.
+**In that world it stops with one day left, and waits there for you.** From there it only moves when the story of [Chapter Two](volume-two-chapter-two.md#the-flare-gets-closer) does: 18 hours are left once
+Guynorman has come to town, 12 after the lighthouse, 6 after the third mast. You are told each time, and in between the clock stands still, so you can stay away for as long as you like.
 
 Anywhere else (a world whose new world was made before the story, or one with the story switched off), opening the chest with
 **The Noonday Readings** starts the solar flare's countdown, for real:

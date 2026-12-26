@@ -221,6 +221,7 @@ public final class RebornAdmin {
         if (world != null) OldPeter.opens(world);
         // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
         DeepHall.clock(server, List.of());
+        com.jayptucker.heroesevolved.flare.FlareWatch.follow(server);
         return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
     }
 

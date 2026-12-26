@@ -100,7 +100,8 @@ public final class GuyKiteGameTests {
                 float before = f.kite().hold();
                 hit(f, p, GuyGeometry.GRIP * .3F);
                 h.assertTrue(f.kite().hold() < before && f.kite().grips() == left + 1, "It slips: " + before + " to " + f.kite().hold());
-                for (int i = 0; i < 40 && f.kite().grips() > left; i++) hit(f, p, GuyGeometry.GRIP * .3F);
+                // (A second of anybody's blows only counts for so much, as in the rest of his fight.)
+                for (int i = 0; i < GuyGeometry.WINDS / 10 && f.kite().grips() > left; i++) { p.setHealth(60); steps(f, 8); hit(f, p, GuyGeometry.GRIP * .3F); }
                 h.assertTrue(f.kite().grips() == left && f.act() == GuyAct.DROPPED && lamp.free == (left == 0), "And is gone: " + f.kite().grips() + ", " + f.act() + ", " + lamp.free);
             }
             h.assertTrue(lamp.said.equals(List.of(Said.COMES, Said.NEARLY, Said.ONLY_UP_THERE)), "What he says of it: " + lamp.said);

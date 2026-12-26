@@ -895,7 +895,7 @@ public final class AdminJump {
             case "masts" -> to.add(stand(j, "To the nearest mast", () -> TurningCommands.foot(j.who())));
             case "kite" -> {
                 to.add(day(j));
-                to.add(stand(j, "To the third mast", () -> Stages.mast(server, j.who(), !stop.isEmpty())));
+                to.add(stand(j, stop.isEmpty() ? "To the third mast" : "To him, at the third mast", () -> Stages.mast(server, j.who(), !stop.isEmpty())));
             }
             case "flare" -> {
                 to.add(stand(j, "To Noonday", () -> Stages.ring(server, j.who())));

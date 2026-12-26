@@ -102,6 +102,14 @@ They're old relay stations that the Bureau built to listen to the sun. Turned ro
 
 Each step is hotter by day than the one before. The heat, fires and dying grass are built already and follow the clock by themselves.
 
+**Built** (`flare/FlareWatch.hold`): the first four rows. It moves once nobody is watching a scene any more, everybody who knows of it is told in one line, and then it stands still
+again for as long as they like. Small additions, still changeable:
+
+- **Its nights.** On its last day it is wider than the world, so what goes past the edge of it stands round the whole horizon as sheets of gold, from dusk to dawn, and puts out the stars. That is
+  the light they read by (`flare/FlareGeometry.night`). Monsters still come out: it is light to see by, not to them.
+- **While it stands still, next to nothing burns.** Fires start an eighth as often and no animal catches fire, because a group may live under it for weeks. You still heat up in the open.
+- **The towns notice that it has stopped,** on the radio and in the street, instead of saying "it's today" for a month.
+
 ## The last night
 
 It starts when Guynorman gets his arm round Lily's light and pulls. The flare lurches, and there's no more time.

@@ -215,14 +215,14 @@ public final class KiteFilm {
     private static Vec3[] comes(float t) {
         Vec3 lamp = KiteGeometry.lamp(site), his = KiteGeometry.his(site);
         // Their faces, going up after it.
-        if (t < LOOKING_UP) { float in = k(t, 0, LOOKING_UP); return new Vec3[] {of(11.4 - .7 * in, 5.4 - .2 * in, .75), of(7.2, 4, 2 + .5 * in)}; }
+        if (t < LOOKING_UP) { float in = k(t, 0, LOOKING_UP); return new Vec3[] {of(11.4 - .7 * in, 5.4 - .2 * in, .75), of(7.2, 4, 1.75 + .25 * in)}; }
         // From between their heads, up the whole of the mast.
         if (t < HAND) { float in = k(t, LOOKING_UP, HAND); return new Vec3[] {of(4.6 + .5 * in, 2.2 + .2 * in, .9), lamp.add(0, 3 + 7 * in, 0)}; }
         // A hand, and how carefully it does it.
         if (t < Comes.WINDS) {
             Vec3 hand = bone(Comes.HAND + 14, GuyRig.Bone.HAND, 0, 0, 0);
             float in = k(t, HAND, Comes.WINDS);
-            return new Vec3[] {hand.add(way(his, of(8, 5.6, 0)).scale(4.6 - .7 * in)).add(0, -2.3, 0), hand.add(0, .35, 0)};
+            return new Vec3[] {hand.add(way(his, of(9, -1, 0)).scale(5 - .8 * in)).add(0, -2.1, 0), hand.add(0, .5, 0)};
         }
         // Past all of them, at who it is.
         if (t < LOOPS) { float in = k(t, Comes.WINDS, LOOPS); return new Vec3[] {of(1.7 + .6 * in, 2.6 + .1 * in, 1.7), his.add(0, 4.1 + .3 * in, .0)}; }
@@ -242,11 +242,11 @@ public final class KiteFilm {
         if (t < THEM) {
             float in = k(t, PALM, PALM + 54), out = k(t, PALM + GuyMotion.LOOKS_UP - 4, THEM);
             Vec3 palm = bone(PALM + 40, GuyRig.Bone.HAND, 0, 2, 9), head = bone(PALM + 40, GuyRig.Bone.HEAD, 0, 4, 0), on = palm.lerp(head, .45 + .3 * out);
-            return new Vec3[] {on.add(way(his, KiteGeometry.foot(site)).scale(3.7 - .5 * in + .9 * out)).add(way(his, of(8, 4, 0)).scale(1.2)).add(0, 1.35 - .5 * out, 0), on};
+            return new Vec3[] {on.add(way(his, of(19.5, 7, 0)).scale(4.4 - .5 * in + .9 * out)).add(0, 1.35 - .5 * out, 0), on};
         }
         // From where they stand.
         float in = k(t, THEM, Comes.FALLS), arm = k(t, Comes.ENDS + GuyMotion.SEES_THEM + 30, Comes.ENDS + GuyMotion.SEES_IT);
-        return new Vec3[] {of(7.6 + .5 * in, 3.95, 1.55), his.add(0, 3 + 1.7 * arm, 0)};
+        return new Vec3[] {of(9.5 + .4 * in, 4.4, 1.5), his.add(0, 3 + 1.7 * arm, 0)};
     }
     private static Vec3[] goes(float t) {
         Vec3 lamp = KiteGeometry.lamp(site), his = KiteGeometry.his(site), way = way(), side = new Vec3(-way.z, 0, way.x);
