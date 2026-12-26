@@ -38,7 +38,7 @@ final class EntropyBody {
         for (ClientAgedBlocks.Patch p : ClientAgedBlocks.all()) if (p.from.distanceToSqr(c.camera()) < 110 * 110) {
             if (p.kind == Kind.FALL) down(c, p); else if (p.kind == Kind.TOPPLE) felled(c, p);
         }
-        for (Held held : ClientReserves.of("entropy")) if (c.level.getEntity(held.entity) instanceof LivingEntity body && body.isAlive() && !body.isSpectator() && !body.isInvisible() && body.position().distanceToSqr(c.camera()) < 64 * 64) bearer(c, held, body, t);
+        for (Held held : ClientReserves.drawn("entropy")) if (c.level.getEntity(held.entity) instanceof LivingEntity body && body.isAlive() && !body.isSpectator() && !body.isInvisible() && body.position().distanceToSqr(c.camera()) < 64 * 64) bearer(c, held, body, t);
     }
 
     /** Loose scales dropping off whatever is going, and the odd one off what has gone. */

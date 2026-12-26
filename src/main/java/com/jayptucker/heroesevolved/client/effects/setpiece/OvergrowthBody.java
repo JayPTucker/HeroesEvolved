@@ -46,7 +46,7 @@ final class OvergrowthBody {
     static void drawLive(Canvas c) {
         OvergrowthPlants.draw(c);
         if (!ClientReserves.any("overgrowth")) { PRINTS.clear(); return; }
-        for (Held held : ClientReserves.of("overgrowth")) {
+        for (Held held : ClientReserves.drawn("overgrowth")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()
                     || body.position().distanceToSqr(c.camera()) > 120 * 120) continue;
             bearer(c, held, body, clock(c));
