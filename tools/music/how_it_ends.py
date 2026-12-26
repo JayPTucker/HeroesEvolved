@@ -19,9 +19,13 @@ and they liked everything from the fall on, which is the tune over a steady bar 
   lines, that the tune goes on from as he goes back;
 - when time stops, the drums and the low end have already gone by and the tune goes on, very quietly, over the chord it was on, with the
   man's last note hanging in the air; going back is a slow swell into the next bar;
+- three more parts went in on December 26, 2026, with the user's changes to the story: Q, what Peter and the one who stabbed him have to say (the tune low and
+  alone on the piano under one high note, and the man far off as he fades, on the notes he went back on); X, Claire's last line (the top of the tune again, lower);
+  and CRACKS, Sylar not healing (the bass and the violins go up a step every time he breaks, from the A to the A over it, in the hole's own time already, and it
+  all lands on the hole). There is a breath in the drums, never in the music, where Claire doesn't get to finish her word;
 - the top of the tune comes three times: as the blade bursts, at "It stops here", and with the last of the island.
 
-THE CLOCK is seconds from where the film begins, with both Peter and Claire there; G(0) = 126.65 is his last line. In the game the lengths
+THE CLOCK is seconds from where the film begins, with both Peter and Claire there; G(0) is the end of his last words. In the game the lengths
 change: endgame/EndingScore.java has these beats too, and finds its place by them. Move one here and it moves there.
 
 The voice is What the Sky Let Go's (voice.py: one high man, his own octave under him on the near calls), after the user's three examples,
@@ -45,9 +49,9 @@ RATE = P.RATE
 
 
 # Parts put into the scene after the rest was written: (where, on the clock the rest is written in; how long). Everything after one of them is that much later.
-# The tries, inside stopped time; what Peter and the one who stabbed him have to say; and Sylar not healing, and rising.
-MORE, PLEA, RISE = 25.0, 0.0, 0.0
-PUT_IN = [(28.7, MORE), (52.4, PLEA), (130.6, RISE)]
+# The tries, inside stopped time; what Peter and the one who stabbed him have to say; one more line of Claire's; and Sylar not healing, and rising.
+MORE, PLEA, HERS, RISE = 25.0, 16.5, 6.7, 9.1
+PUT_IN = [(28.7, MORE), (52.4, PLEA), (102.55, HERS), (134.5, RISE)]
 
 
 def late(seconds):
@@ -62,15 +66,20 @@ def G(seconds):
 
 # The beats, in seconds.
 OFF, STOP = 16.1, 25.15
-BACK, STAB, THRUST, BURST, CRACK = late(29.35), late(32.96), late(38.23), late(42.02), late(51.9)
+BACK, STAB, THRUST, BURST, CRACK = late(29.35), late(32.96), late(38.23), late(42.02), late(52.4) - .55
 TALK, WORDS, STRIKE = late(55.93), late(102.6), G(0)
-THROWN, HOLE, SLIP, CLOCK, GONE, LEAP = G(4.2), G(8.0), G(27.29), G(32.77), G(37.18), G(39.6)
+HOLE, SLIP, CLOCK, GONE, LEAP = G(7.9), G(27.29), G(32.77), G(37.18), G(39.6)
 SPACE, STRUCK, FALLING = G(84.0), G(91.5), G(104.4)
 # The tries (endgame/UndoneGeometry's ticks): thrown back here again, and gone again; two of them talking, three times over; all of them at once; they
 # go, faster and faster; there is one; he looks at the sword, sighs, and says his two lines.
 THROWN_BACK = [u / 20 for u in (608, 647, 678, 701, 716, 726, 733, 739, 743, 747, 751)]
 GOES = [u / 20 for u in (596, 640, 672, 696, 712, 723, 731, 737, 742, 746, 750, 754)]
 TALKING, ALL, FEWER, ONE, LOOKS, SIGHS, ONLY, DAMN, REWIND = (37.8, 39.7, 41.3), 42.8, 44.6, 46.3, 47.0, 47.9, 49.0, 52.5, 54.6
+# Out of his control (endgame/EndGeometry's ticks): he cracks, the light draws in, the blast gets away from him; he is not healing; what he promises them; he rises;
+# three waves come off him; he goes in on himself; and there is the hole. CRACKS: every time more of him breaks, and the music goes up a step.
+CRACKS = [STRIKE + u / 20 for u in (22, 56, 96, 146, 236, 258, 282, 304)]
+THROWN, PANICS, HAUNTS, RISES, IMPLODES = CRACKS[1], STRIKE + 5.0, STRIKE + 9.2, CRACKS[4], STRIKE + 16.2
+HOLY, LIFTED = HOLE + 2.0, HOLE + 2.5                                          # what Claire doesn't get to finish; and she is off the ground
 LENGTH = FALLING + 9.0                                                         # its last chord dies away under the fall's first bars
 
 
@@ -83,7 +92,7 @@ class Bars:
 
     def at(self, bar, beat=0.0):
         t = self.start + (bar + beat / 4) * self.bar
-        return t if self.put_in else late(t)
+        return t if self.put_in else late(t) if t >= self.start else t + late(self.start) - self.start      # (what leads into it goes with it)
 
     def beats(self, count):
         return count * self.bar / 4
@@ -96,8 +105,10 @@ C = Bars(32.96, 42.02, 2)            # the one behind him; the last cut
 D = Bars(42.02, 55.93, 4)            # the blade bursts; is it over?
 E = Bars(55.93, 102.6, 14)           # what they have to say to him
 F = Bars(102.6, 126.65, 6)           # what he has to say to them: one beat a second, near enough
-H = Bars(126.65, 134.65, 2)          # his last line, and the wave
-I = Bars(134.65, 153.94, 8)          # the hole
+I = Bars(134.55, 153.94, 8)          # the hole
+Q = Bars(late(52.4) - PLEA + .0525, late(52.4) + .0525, 5, put_in=True)        # what the two of them have to say, inside D: before its last bar
+X = Bars(late(102.6) - HERS, late(102.6), 2, put_in=True)                      # Claire's last line, after E
+R = Bars(HOLE - 5 * I.bar, HOLE, 5, put_in=True)                               # he isn't healing: already in the hole's own time
 J = Bars(153.94, 159.42, 1)          # she slips
 K = Bars(159.42, 163.83, 2)          # stop time, now
 L = Bars(163.83, 166.25, 1)          # NO!
@@ -127,16 +138,19 @@ A7, EbD, CE = ("A1", ["A2", "E3"], ["G3", "Db4"]), ("D1", ["D2", "Bb2"], ["Eb3",
 
 CHORDS = [(s.at(bar), chord) for s, chords in [
     (A, [Dm, BbD, GmD, As]), (B, [Dm, Bb, FA, CG]), (C, [Bb, FA]), (D, [Eb, As, Dm9, BbD]),
-    (E, [Dm, Bb, FA, CG, Bb, FA, Gm, As, Bb, CE, Gm, FA, Eb, As]), (F, [Dm, BbD, GmD, EbD, BbD, As]), (H, [EbD, A7]),
+    (E, [Dm, Bb, FA, CG, Bb, FA, Gm, As, Bb, CE, Gm, FA, Eb, As]), (F, [Dm, BbD, GmD, EbD, BbD, As]), (Q, [Bb, CG, Dm9, Gm, As]), (X, [BbD, A7]),
     (I, [Dm, Bb, FA, CG, Gm, FA, Eb, A7]), (J, [Dm9]), (K, [Bb, A7]), (L, [Dm]), (M, [Dm, Bb, FA, CG, BbD, GmD, Dm9, Gm, FA, Eb, As]),
     (N, [Dm9, BbD, GmD, BbD, Dm])] for bar, chord in enumerate(chords)]
 # Inside stopped time: down through the tries to the chord that wants to go home and doesn't; and up through the talk to all of them.
-CHORDS = sorted(CHORDS + [(GOES[0], Dm), (THROWN_BACK[1], BbD), (THROWN_BACK[2], GmD), (THROWN_BACK[3], As), (THROWN_BACK[5], A7), (TALKING[0], Dm9), (TALKING[1], Bb), (TALKING[2], CE), (ALL, Gm), (ONE, FA), (ONLY, Dm9)],
+# Out of control: the bottom goes up a step every time he breaks, all the way from the A to the A over it.
+CLIMB = [EbD, A7, Bb, ("C2", ["C3", "G3"], ["Bb3", "E4"]), ("Eb2", ["Eb3", "Bb3"], ["G3", "D4"]), ("F2", ["F3", "C4"], ["A3", "Eb4"]), ("G2", ["G3", "D4"], ["Bb3", "F4"]), ("A2", ["A3", "E4"], ["Db4", "G4"])]
+UP = list(zip([STRIKE] + CRACKS[1:4] + [HAUNTS] + CRACKS[4:] + [IMPLODES, HOLE - .1], ["G4", "A4", "Bb4", "C5", "D5", "Eb5", "F5", "G5", "Bb5", "Db6", None]))          # and the top with it
+CHORDS = sorted(CHORDS + list(zip([STRIKE] + CRACKS[1:], CLIMB)) + [(HAUNTS, ("D2", ["D3", "A3"], ["F3", "C4"]))] + [(GOES[0], Dm), (THROWN_BACK[1], BbD), (THROWN_BACK[2], GmD), (THROWN_BACK[3], As), (THROWN_BACK[5], A7), (TALKING[0], Dm9), (TALKING[1], Bb), (TALKING[2], CE), (ALL, Gm), (ONE, FA), (ONLY, Dm9)],
                 key=lambda q: q[0])
 
 SWELL = [(0, .34), (5.3, .42), (9, .46), (13, .6), (OFF, .88), (20, .8), (23.5, .78), (STOP, .66), (STOP + 2.2, .40), (GOES[0], .46), (THROWN_BACK[2], .6), (THROWN_BACK[5], .78), (37.6, .9), (39.2, .5), (40.4, .5), (ALL - .1, .88), (FEWER, .82), (ONE, .46), (LOOKS + .4, .35), (ONLY, .31), (53.2, .31), (BACK, .37), (late(31.4), .48), (STAB, .56), (late(35), .46), (THRUST, .56),
-         (BURST, .88), (late(44.5), .62), (late(47.5), .4), (CRACK, .38), (TALK, .34), (late(66), .36), (late(73), .44), (late(80), .54), (late(88), .68), (E.at(10), .84), (E.at(12), .92), (E.at(13), .78), (WORDS, .54), (late(107), .38),
-         (late(118), .42), (STRIKE, .48), (THROWN, .64), (HOLE, .88), (HOLE + 2.5, .68), (late(146), .74), (late(152), .9), (SLIP + .4, .84), (SLIP + 2.8, .5), (CLOCK, .46), (GONE - .3, .84), (GONE + 1.2, .66),
+         (BURST, .88), (late(44.5), .62), (late(47.5), .4), (Q.at(0), .36), (Q.at(1), .33), (Q.at(2), .4), (Q.at(3), .43), (Q.at(4), .5), (Q.at(4, 3), .4), (D.at(3, 1), .38), (TALK, .34), (late(66), .36), (late(73), .44), (late(80), .54), (late(88), .68), (E.at(10), .84), (E.at(12), .92), (E.at(13), .78), (X.at(0), .64), (X.at(1), .6), (WORDS, .54), (late(107), .38),
+         (late(118), .42), (STRIKE, .5), (THROWN - .3, .72), (THROWN, .92), (THROWN + 1.5, .62), (CRACKS[2], .64), (CRACKS[3], .71), (HAUNTS, .76), (RISES, .84), (CRACKS[5], .87), (CRACKS[7], .94), (IMPLODES + .3, .8), (HOLE - .05, .96), (HOLE, .9), (HOLE + 2.5, .68), (late(146), .74), (late(152), .9), (SLIP + .4, .84), (SLIP + 2.8, .5), (CLOCK, .46), (GONE - .3, .84), (GONE + 1.2, .66),
          (LEAP - .3, .74), (LEAP, .96), (M.at(1.5), .88), (M.at(2.5), .62), (M.at(3.5), .4), (M.at(5), .42), (M.at(6), .54), (M.at(7), .7), (M.at(8), .84), (M.at(9), .98), (M.at(10), .84),
          (SPACE, .5), (SPACE + 3, .36), (STRUCK, .34), (STRUCK + 5, .28), (FALLING - 2, .28), (FALLING, .32), (FALLING + 4, .2), (LENGTH, .02)]
 
@@ -225,14 +239,18 @@ def violins():
     mid.line(out, notes, d, attack=.18, overlap=.3, first=.6, last=.7)
     hi.line(out, [(C.at(0, 2), P.midi("D5"), C.beats(2)), (C.at(1), P.midi("E5"), C.beats(3))], [(STAB, .1), (C.at(1), .4), (BURST, .8)], attack=.6, overlap=.6, first=2, last=.4)
     sing(tune(D, 0, (6, 7), ends=1.25), [(C.at(1, 3), .8), (BURST, .98), (D.at(0, 2), .82), (D.at(1), .6), (D.at(1, 2), .4), (D.at(2), .14)], first=.3, last=2.6)
+    # What the two of them have to say: one note, high up and hardly there, that every chord under it can live with; and it goes with him.
+    hi.play(out, Q.at(0, 1), "A5", Q.at(4, 3) - Q.at(0, 1), [(0, 0), (3, .2), (7, .24), (11, .32), (Q.at(4, 3) - Q.at(0, 1), .12)], attack=1.2, release=2.4)
     # What they say: the violins only when it has gone on long enough, up a step at a time, and then the top half of the tune.
     climb = [(E.at(8), P.midi("F5"), E.beats(2)), (E.at(8, 2), P.midi("D5"), E.beats(2)), (E.at(9), P.midi("G5"), E.beats(3))]
     hi.line(out, climb, [(E.at(8), .26), (E.at(9), .5), (E.at(10), .7)], attack=.25, overlap=.3, first=2.2, last=.5)
-    sing(tune(E, 10, (4, 5, 6, 7)), [(E.at(9, 3), .6), (E.at(10), .8), (E.at(11), .82), (E.at(12), 1), (E.at(13), .84), (E.at(13, 3), .5), (WORDS, .3)], first=.4, last=2.4)
-    # His last line, and the wave: two notes, from nothing.
-    hi.line(out, [(H.at(0), P.midi("G4"), H.bar), (H.at(1), P.midi("Bb4"), H.beats(2)), (H.at(1, 2), P.midi("Db5"), H.beats(1.05))], [(H.at(0), .14), (THROWN, .46), (HOLE, .86)], attack=.4, overlap=.6, first=2.4, last=.4)
+    sing(tune(E, 10, (4, 5, 6, 7)) + tune(X, 0, (6, 7), octave=-1, pickup=False),      # (and once more, lower, as it is Claire who has the last word)
+         [(E.at(9, 3), .6), (E.at(10), .8), (E.at(11), .82), (E.at(12), 1), (E.at(13), .84), (E.at(13, 3), .56), (X.at(0), .5), (X.at(1), .46), (WORDS, .26)], first=.4, last=2.4)
+    # Out of control: from nothing, and a step higher every time he breaks, to the tune's own first note.
+    sing([(a, P.midi(n), b - a, 0) for (a, n), (b, _) in zip(UP, UP[1:])], [(STRIKE, .14), (THROWN - .2, .6), (THROWN, .82), (CRACKS[2], .54), (CRACKS[3], .62), (HAUNTS, .67), (RISES, .76), (CRACKS[6], .88), (IMPLODES, .96), (HOLE, .9)],
+         first=2.0, last=.3, attack=.12)
     # The hole: the whole tune, at a run.
-    sing(tune(I, 0, (0, 1, 2, 3, 4, 5, 6, 7), ends=.95), [(H.at(1, 3), .8), (I.at(0), .92), (I.at(1), .74), (I.at(3), .74), (I.at(4), .84), (I.at(6), 1), (SLIP, .84)], first=.2, last=2.2, attack=.12)
+    sing(tune(I, 0, (0, 1, 2, 3, 4, 5, 6, 7), pickup=False, ends=.95), [(I.at(0), .92), (I.at(1), .74), (I.at(3), .74), (I.at(4), .84), (I.at(6), 1), (SLIP, .84)], first=.2, last=2.2, attack=.12)
     # She slips: one note, high and still, under the man.
     hi.play(out, SLIP - .2, "A5", CLOCK - SLIP + 1.2, [(0, .5), (2, .3), (4, .3), (7, .44)], attack=.6, release=1.6)
     up = [(K.at(0, k), P.midi(n), K.beats(1)) for k, n in enumerate(["D5", "Eb5", "F5", "G5", "A5", "Bb5", "Db6"])]
@@ -259,9 +277,13 @@ def cello_song():
     own(A, 0, [("D3", 4), ("F3", 3), ("E3", 1), ("D3", 2), ("G3", 2), ("E3", 2), ("A3", 1.8)], [(0, .3), (A.at(2), .42), (A.at(3), .56), (OFF, .8)], 2.4)
     c.line(out, [(TALKING[0] + .1, P.midi("A3"), 1.8), (TALKING[1], P.midi("D4"), 1.0), (TALKING[1] + 1, P.midi("F4"), .6), (TALKING[2], P.midi("E4"), 1.0), (TALKING[2] + 1, P.midi("C4"), .5), (ALL, P.midi("D4"), 1.75), (ALL + 1.75, P.midi("Bb3"), 1.75)],
            [(TALKING[0], .2), (TALKING[1], .42), (TALKING[2], .56), (ALL, .8), (FEWER, .6), (ONE, .14)], attack=.22, overlap=.32, first=1.0, last=1.4)
-    own(D, 2, [("A3", 3), ("F3", 1), ("Bb3", 3), ("A3", 1)], [(D.at(2), .12), (D.at(2, 2), .3), (D.at(3, 2), .32), (TALK, .2)], 2.2, 1.6)
+    own(D, 2, [("A3", 3), ("F3", .9)], [(D.at(2), .12), (D.at(2, 2), .3), (Q.at(0), .3)], 2.2, .5)
+    own(Q, 0, [("D4", 2), ("Bb3", 2), ("G3", 3), ("E3", 1), ("A3", 2), ("D4", 2), ("Bb3", 3), ("D4", 1), ("E4", 2), ("D4", 2)],      # his own answer to the tune, which is all he has
+        [(Q.at(0), .3), (Q.at(1), .34), (Q.at(2), .46), (Q.at(3), .44), (Q.at(4), .52), (D.at(3), .32)], .4, .6)
+    own(D, 3, [("Bb3", 3), ("A3", 1)], [(D.at(3), .32), (TALK, .2)], .4, 1.6)
     own(E, 4, [("D4", 2), ("F4", 2), ("E4", 3), ("C4", 1), ("Bb3", 3), ("D4", 1), ("E4", 3), ("D4", 1), ("F4", 2), ("A4", 2), ("G4", 3), ("E4", 1), ("D4", 2), ("Bb3", 2), ("C4", 3), ("A3", 1),
-               ("G3", 2), ("Bb3", 2), ("E4", 2), ("D4", 2)], [(E.at(4), .22), (E.at(6), .38), (E.at(8), .52), (E.at(10), .68), (E.at(12), .8), (WORDS, .44)], 1.6, 2.0)
+               ("G3", 2), ("Bb3", 2), ("E4", 2), ("D4", 2)], [(E.at(4), .22), (E.at(6), .38), (E.at(8), .52), (E.at(10), .68), (E.at(12), .8), (X.at(0), .56)], 1.6, .8)
+    own(X, 0, [("F3", 2), ("D3", 2), ("E3", 3), ("G3", 1)], [(X.at(0), .5), (WORDS, .4)], .4, 1.6)
     low, dyn = lift(tune(F, 0, (0, 1, 2, 3), octave=-2), [(WORDS - 1, .4), (F.at(0), .56), (F.at(1), .46), (F.at(2), .58), (F.at(3), .5), (F.at(4), .3)])
     c.line(out, low, dyn, attack=.24, overlap=.34, first=.8, last=2.2)
     own(F, 4, [("F3", 2), ("D3", 2), ("E3", 2), ("G3", 2)], [(F.at(4), .34), (STRIKE, .5)], 1.2, 1.6)
@@ -281,8 +303,14 @@ def cello_song():
         for k in range(n):
             short(c if k % 2 == 0 else d, a + k * (b - a) / n, (("D3", "A3", "F3", "A3"), ("D3", "Bb3", "F3", "Bb3"), ("G3", "D4", "Bb3", "D4"), ("A3", "E4", "G3", "E4"), ("A3", "E4", "Db4", "G4"))[min(i if i < 4 else 3 + (i > 4), 4)][k % 4],
                   min(.92, .36 + .05 * i + (.14 if k == 0 else 0)), .1)
-    for k in range(6):                                                         # it starts before the hole does, from nothing
-        short(c, HOLE - (6 - k) * I.beats(.5), ("A2", "E3")[k % 2], .28 + .07 * k)
+    for k in range(80):                                                        # he isn't healing: it begins as a pulse, and is at a run by the time he is off the ground
+        t = R.at(0, k * .25)
+        if k % 2 and t < RISES or t > IMPLODES:
+            continue
+        root = [q for when, q in CHORDS if when <= t + .08][-1]
+        n = (root[1][0], root[1][1], root[2][0], root[1][1])[k // 2 % 4 if t < RISES else k % 4]
+        near = min(abs(t - q) for q in CRACKS) < I.beats(.13)
+        short(c if k % 4 < 2 else d, t, n, min(.95, .34 + .0058 * k + (.2 if near else .06 if k % 4 == 0 else 0)))
     for bar in range(8):
         level = .52 + .045 * bar
         for k in range(8):
@@ -317,8 +345,13 @@ def horns():
     chord(E.at(11), E.at(12), ["C3", "F3", "A3"], .6, .68)
     chord(E.at(12), E.at(13), ["Eb3", "G3", "Bb3"], .84, .8)
     chord(E.at(13), E.at(13, 3), ["D3", "E3", "A3"], .7, .46, 2.4)
-    chord(H.at(1), HOLE, ["Db3", "G3", "A3"], .2, .8, .4, 1.4)
-    low = [(t, n - 12, s) for t, n, s, _ in tune(I, 0, (0, 1, 2, 3, 4, 5, 6, 7), ends=.9)]
+    chord(CRACKS[0], THROWN, ["Eb3", "G3"], .14, .6, .5, 1.0)                    # the light draws in, and gets away from him
+    chord(THROWN, CRACKS[2], ["Db3", "G3", "A3"], .88, .34, 1.2, .08)
+    chord(RISES, CRACKS[5], ["Eb3", "G3", "Bb3"], .4, .56, .4, .5)
+    chord(CRACKS[5], CRACKS[6], ["F3", "A3", "C4"], .6, .66, .4, .15)
+    chord(CRACKS[6], CRACKS[7], ["G3", "Bb3", "D4"], .7, .76, .4, .15)
+    chord(CRACKS[7], HOLE - .1, ["A3", "Db4", "G4"], .8, .95, .3, .12)
+    low = [(t, n - 12, s) for t, n, s, _ in tune(I, 0, (0, 1, 2, 3, 4, 5, 6, 7), pickup=False, ends=.9)]
     h.line(out, low, [(HOLE, .74), (I.at(3), .66), (I.at(6), .92), (SLIP, .7)], attack=.09, overlap=.16, first=.12, last=1.6)
     chord(K.at(1), GONE, ["Db3", "G3", "A3"], .3, .86, .8, 1.0)
     chord(GONE, LEAP, ["D3", "A3"], .7, .6, .8, .1)
@@ -400,6 +433,12 @@ def piano():
     broken(D, 0, .5, 16, grow=-.14)
     broken(D, 1, .38, grow=-.08)
     broken(D, 2, .32)
+    # The one who has seen how it goes, and what it costs: the tune, low and alone, as slowly as he can say it.
+    for bar, chord in enumerate([Bb, CG, Dm9, Gm, As]):
+        low(Q.at(bar), chord, .42 if bar else .46, 5)
+    sing(tune(Q, 0, (0, 1, 2, 3), octave=-1), .42)
+    for beat, note, v in [(1, "E5", .34), (2.5, "D5", .3)]:                      # and as he fades, a long way off
+        play(lead, Q.at(4, beat), note, 5, v, .25)
     broken(D, 3, .32)
     # The talk: the tune, alone and low; then under everyone.
     sing(tune(E, 0, (0, 1, 2, 3, 4, 5, 6, 7), octave=-1), .56)
@@ -415,13 +454,24 @@ def piano():
         low(E.at(bar), chord, .66 if bar < 12 else .74)
         broken(E, bar, .48 if bar < 13 else .42, 16, grow=0 if bar < 13 else -.1)
     sing(tune(E, 10, (4, 5, 6, 7)), .64, .06)
+    low(X.at(0), BbD, .5)
+    broken(X, 0, .4, grow=-.04)
+    low(X.at(1), A7, .46)
+    broken(X, 1, .36, grow=-.06)
     # His last words: only the bottom of the chords, and a note now and then.
     for bar, chord in enumerate([Dm, BbD, GmD, EbD, BbD, As]):
         low(F.at(bar), chord, .44, 5)
     for bar, b, note, v in [(1, 2, "A4", .34), (2, 2, "Bb4", .36), (3, 1, "G4", .36), (3, 3, "Eb4", .34), (4, 2, "F4", .36), (5, 1, "E4", .38)]:
         play(lead, F.at(bar, b), note, 5, v, .15)
-    low(THROWN, A7, .64)
-    broken(H, 1, .38, 16, grow=.24)
+    low(CRACKS[0], EbD, .5, 3)
+    low(THROWN, A7, .86, 3)
+    for t, chord, v in zip(CRACKS[2:], CLIMB[2:], (.56, .6, .7, .74, .8, .86)):
+        low(t, chord, v, 3)
+    for k in range(R.count * 16):                                              # and from when he is off the ground, all the way up with him
+        t = R.at(0, k * .25)
+        if RISES - .02 < t < IMPLODES:
+            c = [q for when, q in CHORDS if when <= t + .08][-1]
+            play(hands, t, (P.midi(c[1][0]) + 12, P.midi(c[1][1]) + 12, P.midi(c[2][0]) + 12, P.midi(c[2][1]) + 12)[k % 4], .5, .4 + .008 * (k - 48) + rng.uniform(-.02, .02))
     for bar, chord in enumerate([Dm, Bb, FA, CG, Gm, FA, Eb, A7]):
         low(I.at(bar), chord, .78 if bar in (0, 6) else .64, I.bar + .3)
     sing(tune(I, 4, (4, 5, 6, 7)), .62, .06)
@@ -494,10 +544,15 @@ def ticking():
         eighths(D, bar, ramp(D.at(2), .2, TALK, .36), True)
     for bar in range(14):
         eighths(E, bar, ramp(TALK, .36, WORDS, .58), bar < 4)
+    eighths(X, 0, ramp(X.at(0), .5, WORDS, .4), True)
+    eighths(X, 1, ramp(X.at(0), .5, WORDS, .4), True)
     eighths(C, 0, ramp(STAB, .3, C.at(1), .42))
     eighths(C, 1, ramp(C.at(1), .42, BURST, .58))
     for s in range(24):
         w.play(watch, F.at(0, s), "A5" if s % 2 == 0 else "E5", float(np.interp(s, [0, 3, 19, 23], [.3, .5, .5, .26])), .5, .12 if s % 2 == 0 else -.12, 7000)
+    for s in range(19):                                                        # a watch again, where he has so little left; quicker, once he is off the ground
+        t = PANICS + .6 * s if s < 11 else RISES + .3 * (s - 11)
+        w.play(watch, t, "A5" if s % 2 == 0 else "E5", .4 + .012 * s, .5, .12 if s % 2 == 0 else -.12, 7000)
     for bar in range(8):
         root = P.midi(CHORDS[[round(t, 2) for t, _ in CHORDS].index(round(I.at(bar), 2))][1][0]) + 36
         while root > 67:
@@ -511,7 +566,7 @@ def ticking():
         m.play(out, CLOCK + s * (GONE - CLOCK) / 36, n, .3 + .008 * s, 1.2, .35 if s % 2 else -.35, 3300)
     for bar in range(5, 10):
         eighths(M, bar, ramp(M.at(5), .24, M.at(9), .52), bar < 7)
-    for t, n, v in [(A.at(0, 3), "A5", .28), (B.at(2, 1.5), "C6", .3), (B.at(2, 3.5), "A5", .3), (TALKING[0], "E6", .3), (TALKING[1], "D6", .3), (TALKING[2], "C6", .3), (ONE, "E6", .3), (B.at(3, 1), "E5", .28), (D.at(1, 2), "A5", .3), (D.at(3, 2), "F5", .28), (SLIP + 2.4, "D6", .32), (M.at(3, 2), "C6", .3), (M.at(4, 2), "A5", .3),
+    for t, n, v in [(A.at(0, 3), "A5", .28), (B.at(2, 1.5), "C6", .3), (B.at(2, 3.5), "A5", .3), (TALKING[0], "E6", .3), (TALKING[1], "D6", .3), (TALKING[2], "C6", .3), (ONE, "E6", .3), (B.at(3, 1), "E5", .28), (D.at(1, 2), "A5", .3), (Q.at(0, 2), "A5", .28), (Q.at(2, 2.5), "E6", .28), (Q.at(4), "D6", .32), (Q.at(4, 2), "A5", .28), (D.at(3, 2), "F5", .28), (THROWN + 1.2, "Bb5", .3), (CRACKS[2], "E6", .3), (CRACKS[3], "G5", .3), (SLIP + 2.4, "D6", .32), (M.at(3, 2), "C6", .3), (M.at(4, 2), "A5", .3),
                     (M.at(5, 3), "D6", .3), (N.at(0, 2.2), "D6", .28), (N.at(2, 1), "A5", .28), (N.at(3, 1), "D6", .24)]:
         h.play(far, t, n, v, 9, .3 if P.midi(n) > 81 else -.3, 6000)
     return {"ticking": out, "watch": watch, "vibes": far}
@@ -532,14 +587,14 @@ def clouds(spans, source, tone, seed, octave=0, level=0.0):
 
 HANG = ["C4", "E4", "A4"]                                                      # what is left in the air when time stops
 AIR = [(0, A.at(2), ["D4", "A4"], .4), (A.at(2), OFF, ["D4", "G4", "A4"], .5), (OFF, B.at(1), ["D4", "F4", "A4", "E5"], .7), (B.at(1), B.at(2), ["D4", "F4", "Bb4"], .68), (B.at(2), GOES[0], HANG, .62), (GOES[0], TALKING[0], ["D4", "A4"], .6), (TALKING[0], ALL, ["D4", "A4"], .5), (ALL, ONE, ["D4", "G4", "Bb4"], .72), (ONE, BACK, ["A4", "E5"], .42), (BACK, STAB, ["C4", "E4", "G4"], .56),
-       (STAB, C.at(1), ["D4", "F4", "A4"], .5), (C.at(1), BURST, ["C4", "F4", "A4"], .6), (BURST, D.at(1), ["D4", "G4", "Bb4"], .7), (D.at(1), D.at(2), ["D4", "G4", "A4"], .54), (D.at(2), TALK, ["D4", "F4", "A4"], .44),
+       (STAB, C.at(1), ["D4", "F4", "A4"], .5), (C.at(1), BURST, ["C4", "F4", "A4"], .6), (BURST, D.at(1), ["D4", "G4", "Bb4"], .7), (D.at(1), D.at(2), ["D4", "G4", "A4"], .54), (D.at(2), Q.at(0), ["D4", "F4", "A4"], .44), (Q.at(0), Q.at(1), ["D4", "F4", "A4"], .42), (Q.at(1), Q.at(2), ["C4", "E4", "A4"], .4), (Q.at(2), Q.at(3), ["D4", "E4", "A4"], .46), (Q.at(3), Q.at(4), ["D4", "G4", "A4"], .46), (Q.at(4), D.at(3), ["D4", "E4", "A4"], .54), (D.at(3), TALK, ["D4", "F4", "A4"], .42),
        (TALK, E.at(4), ["D4", "A4"], .36), (E.at(4), E.at(8), ["D4", "F4", "A4"], .44), (E.at(8), E.at(10), ["D4", "G4", "A4"], .54), (E.at(10), E.at(12), ["D4", "F4", "A4"], .62), (E.at(12), E.at(13), ["D4", "G4", "Bb4"], .72),
-       (E.at(13), WORDS, ["D4", "G4", "A4"], .62), (WORDS, F.at(3), ["D4", "A4"], .42), (F.at(3), F.at(5), ["Eb4", "G4"], .42), (F.at(5), H.at(1), ["D4", "G4"], .44), (H.at(1), HOLE, ["Db4", "G4", "A4"], .6), (HOLE, I.at(4), ["D4", "F4", "A4"], .58),
+       (E.at(13), X.at(0), ["D4", "G4", "A4"], .62), (X.at(0), X.at(1), ["D4", "F4", "Bb4"], .56), (X.at(1), WORDS, ["Db4", "E4", "A4"], .5), (WORDS, F.at(3), ["D4", "A4"], .42), (F.at(3), F.at(5), ["Eb4", "G4"], .42), (F.at(5), STRIKE, ["D4", "G4"], .44), (STRIKE, THROWN, ["Eb4", "G4"], .56), (THROWN, CRACKS[2], ["Db4", "G4", "A4"], .72), (CRACKS[2], CRACKS[3], ["D4", "F4", "Bb4"], .5), (CRACKS[3], HAUNTS, ["E4", "G4", "Bb4"], .54), (HAUNTS, RISES, ["F4", "A4", "C5"], .54), (RISES, CRACKS[5], ["Eb4", "G4", "Bb4"], .62), (CRACKS[5], CRACKS[6], ["F4", "A4", "C5"], .66), (CRACKS[6], CRACKS[7], ["F4", "G4", "Bb4", "D5"], .72), (CRACKS[7], HOLE, ["Db4", "E4", "G4", "A4"], .8), (HOLE, I.at(4), ["D4", "F4", "A4"], .58),
        (I.at(4), SLIP, ["D4", "F4", "Bb4"], .6), (SLIP, CLOCK, ["D4", "A4", "E5"], .62), (CLOCK, GONE, ["Db4", "F4", "A4"], .56), (GONE, LEAP, ["D4", "A4"], .62), (LEAP, M.at(2), ["D4", "F4", "A4", "D5"], .74), (M.at(2), M.at(4), ["C4", "E4", "A4"], .6),
        (M.at(4), M.at(6), ["D4", "F4", "A4"], .5), (M.at(6), M.at(8), ["D4", "E4", "A4"], .56), (M.at(8), M.at(9), ["C4", "F4", "A4"], .64), (M.at(9), M.at(10), ["D4", "G4", "Bb4"], .76), (M.at(10), SPACE, ["D4", "G4", "A4"], .66),
        (SPACE, N.at(2), ["D4", "A4", "E5"], .5), (N.at(2), N.at(4), ["D4", "G4", "Bb4"], .44), (N.at(4), FALLING + 1.5, ["D4", "A4"], .4)]
-CROWD = [("ah", [(OFF, B.at(2), ["D3", "F3", "A3"], .74)]), ("oo", [(B.at(2), GOES[0], ["C3", "E3", "A3"], .62), (GOES[0], TALKING[0], ["D3", "A3"], .6), (TALKING[0], ALL, ["D3", "A3"], .46), (BACK, STAB, ["C3", "E3", "G3"], .56)]), ("ah", [(ALL, ONE - .6, ["D3", "G3", "Bb3"], .8), (BURST, D.at(1), ["D3", "G3", "Bb3"], .72)]), ("oo", [(D.at(1), D.at(3), ["D3", "A3"], .46)]),
-         ("ah", [(E.at(10), E.at(12), ["D3", "F3", "A3"], .58), (E.at(12), E.at(13, 2), ["Eb3", "G3", "Bb3"], .78)]), ("mm", [(WORDS, F.at(3), ["D3", "A3"], .5), (F.at(3), STRIKE, ["Eb3", "G3"], .5)]), ("ah", [(H.at(1), HOLE, ["Db3", "G3", "A3"], .6)]),
+CROWD = [("ah", [(OFF, B.at(2), ["D3", "F3", "A3"], .74)]), ("oo", [(B.at(2), GOES[0], ["C3", "E3", "A3"], .62), (GOES[0], TALKING[0], ["D3", "A3"], .6), (TALKING[0], ALL, ["D3", "A3"], .46), (BACK, STAB, ["C3", "E3", "G3"], .56)]), ("ah", [(ALL, ONE - .6, ["D3", "G3", "Bb3"], .8), (BURST, D.at(1), ["D3", "G3", "Bb3"], .72)]), ("oo", [(D.at(1), D.at(2), ["D3", "A3"], .46), (Q.at(2), Q.at(4), ["D3", "A3"], .4), (Q.at(4), D.at(3), ["D3", "E3", "A3"], .52)]),
+         ("ah", [(E.at(10), E.at(12), ["D3", "F3", "A3"], .58), (E.at(12), E.at(13, 2), ["Eb3", "G3", "Bb3"], .78)]), ("mm", [(WORDS, F.at(3), ["D3", "A3"], .5), (F.at(3), STRIKE, ["Eb3", "G3"], .5)]), ("ah", [(THROWN, CRACKS[2], ["Db3", "G3", "A3"], .76), (CRACKS[5], CRACKS[6], ["F3", "A3", "C4"], .6), (CRACKS[6], CRACKS[7], ["G3", "Bb3", "D4"], .7), (CRACKS[7], HOLE, ["A3", "Db4", "G4"], .84)]), ("oo", [(HAUNTS, RISES, ["D3", "A3"], .5)]),
          ("ah", [(I.at(4), SLIP, ["D3", "G3", "Bb3"], .56)]), ("oo", [(SLIP, CLOCK, ["D3", "A3"], .62)]), ("ah", [(GONE, LEAP, ["D3", "F3", "A3"], .7), (LEAP, M.at(2), ["D3", "F3", "A3"], .88)]), ("oo", [(M.at(2), M.at(5), ["C3", "E3", "A3"], .54), (M.at(5), M.at(7), ["D3", "A3"], .54)]),
          ("oh", [(M.at(7), M.at(9), ["D3", "F3", "A3"], .66)]), ("ah", [(M.at(9), M.at(10, 2), ["Eb3", "G3", "Bb3"], .88)]), ("oo", [(M.at(10, 2), N.at(1), ["D3", "A3"], .6), (N.at(1), FALLING, ["D3", "G3"], .44)])]
 
@@ -563,12 +618,13 @@ CALLS = [
     (22.38, [("C5", .32), ("D5", 3.0), ("C5", 1.9)], .86, "near"),                                   # time stops while he holds it, and he comes down off it alone
     (54.85, [("G4", .32), ("Bb4", 2.75), ("A4", 1.7)], .62, "near"),                                 # one more time; and he is home as the blade goes in
     (BURST + .38, [("Bb4", .32), ("C5", 2.6), ("Bb4", .48), ("A4", 1.9)], .85, "near"),              # the blade
-    (late(50.89), [("D4", .32), ("E4", 2.2), ("D4", 1.5)], .3, "far"),
+    (Q.at(4) - .3, [("G4", .32), ("Bb4", 2.0), ("A4", 1.25)], .36, "far"),                                   # the notes he went back on, and he is gone
     (late(70.39), [("G4", .32), ("Bb4", 2.3), ("A4", 1.5)], .28, "far"),
     (late(86.48), [("G4", .32), ("A4", 2.2), ("G4", 1.5)], .5, "far"),
     (late(95.91), [("C5", .32), ("D5", 2.6), ("Bb4", .95), ("A4", 1.9)], .92, "near"),                     # it stops here
     (late(107.79), [("G4", .32), ("A4", 2.5), ("G4", 1.5)], .28, "far"),
     (late(115.81), [("F4", .32), ("G4", 2.9), ("F4", 1.6)], .28, "far"),
+    (HOLE - 2.42, [("A4", .32), ("Bb4", 2.1), ("A4", 1.7)], .95, "near"),                                # it takes him; and he is done before Claire has seen it
     (SLIP + .48, [("A4", .32), ("C5", 2.6), ("Bb4", .35), ("A4", 1.7)], .92, "near"),                # she slips
     # From here to the end of the island as in the sample the user said was going the right way (December 25, 2026).
     (late(166.62), [("Bb4", 1.0), ("C5", .62), ("Bb4", .3), ("A4", 2.1)], 1, "near"),                      # he goes after her
@@ -596,8 +652,8 @@ def harmony():
 
 def melody():
     """Whoever has the tune, for degrees.py: [(when, note, seconds)]."""
-    had = [(B, 0, (0, 1, 2, 3)), (T, 0, (4, 5)), (C, 0, (4, 5)), (D, 0, (6, 7)), (E, 10, (4, 5, 6, 7)), (F, 0, (0, 1, 2, 3)), (I, 0, (0, 1, 2, 3, 4, 5, 6, 7)), (M, 0, (0, 1, 2, 3)), (M, 7, (4, 5, 6, 7))]
-    return [q[:3] for stretch, first, bars in had for q in tune(stretch, first, bars)] + [(SLIP - .2, 81, CLOCK - SLIP + 1.2)]
+    had = [(B, 0, (0, 1, 2, 3)), (T, 0, (4, 5)), (Q, 0, (0, 1, 2, 3)), (C, 0, (4, 5)), (D, 0, (6, 7)), (E, 10, (4, 5, 6, 7)), (F, 0, (0, 1, 2, 3)), (I, 0, (0, 1, 2, 3, 4, 5, 6, 7)), (M, 0, (0, 1, 2, 3)), (M, 7, (4, 5, 6, 7))]
+    return [q[:3] for stretch, first, bars in had for q in tune(stretch, first, bars, pickup=stretch is not I)] + [(a, P.midi(n), b - a) for (a, n), (b, _) in zip(UP, UP[1:])] + [(SLIP - .2, 81, CLOCK - SLIP + 1.2)]
 
 
 # ----------------------------------------------------------------------
@@ -650,21 +706,33 @@ def drums():
     groove(D, 0, .96)
     heart(D, 1, .5)
     heart(D, 2, .36, False)
+    for bar in range(5):
+        hit(bass, Q.at(bar), .36 if bar < 4 else .44, 160)
     for bar in range(4, 10):
         heart(E, bar, .36 + .035 * (bar - 4), bar >= 6)
     for bar in (10, 11, 12):
         groove(E, bar, .84 if bar < 12 else 1)
     heart(E, 13, .62)
+    heart(X, 0, .48)
+    heart(X, 1, .4, False)
     for bar in range(6):
         hit(bass, F.at(bar), .42 if bar else .52, 200)
-    hit(bass, THROWN, .8, 300)
-    for k in range(5):
-        hit(bass, H.at(1, 1.5 + k * .5), .4 + .08 * k, 300)
-    for bar in range(8):                                                       # the hole: three, three, two
-        for k in range(8):
+    for t, v in zip(CRACKS, (.56, .98, .62, .66, .8, .84, .88, .94)):          # every time he breaks
+        hit(bass, t, v, 420 if v > .9 else 300)
+        if t > RISES - .1:
+            hit(frame, t, v - .2, 1600, .2, .85)
+    for k in range(6):
+        hit(bass, THROWN - .9 + .15 * k, .3 + .06 * k, 220)
+    for k in range(40):                                                        # his heart, and it runs away with him
+        t = R.at(0, k * .5)
+        if t < IMPLODES - .1 and k % 8 in ((0, 1) if t < HAUNTS else (0, 1, 4, 5) if t < RISES else range(8)):
+            hit(bass, t, min(.78, .36 + .011 * k + (.06 if k % 2 == 0 else 0)), 260)
+    hit(bass, IMPLODES, .9, 300)                                               # and then nothing hits anything until the hole does
+    for bar in range(8):                                                       # the hole: three, three, two (and a breath in the drums, not in the music, where Claire doesn't get to finish)
+        for k in range(8 if bar else 6):
             v = .6 + .035 * bar if k in (0, 3, 6) else .34 + .035 * bar
             hit(frame, I.at(bar, k * .5), min(.95, v), 1600, .28 if k % 2 else -.28, .85)
-        for b, v in ((0, .84), (1.5, .6), (3, .66)):
+        for b, v in ((0, .84), (1.5, .6), (3, .66))[:3 if bar else 2]:
             hit(bass, I.at(bar, b), min(.98, v + .02 * bar), 400)
     hit(bass, SLIP, .9, 300)
     for b, v in ((1.5, .5), (3, .42), (6, .34)):
@@ -685,14 +753,14 @@ def drums():
     heart(M, 10, .64)
     for bar in range(5):
         hit(bass, N.at(bar), .4 if bar < 2 else .34, 160)
-    for t, v in ((OFF, .7), (HOLE, .75), (LEAP, .78)):
+    for t, v in ((OFF, .7), (THROWN, .6), (HOLE, .78), (LEAP, .78)):
         hit(gong, t, v, 1600, 0, .55)
     swell_ = os.path.join(kit.VCSL, "Idiophones", "Struck Idiophones", "Suspended Cymbal 1", "susCymb1_cresc_4s.wav")
     x, rate = kit.orchestra.read(swell_)
     x = P.lowpass(P.seated(P.pitched(x, rate / RATE), .3), 5000, 1)
     x = x * P.db(P.REF - P.loudness(x))
     top = int(np.argmax(np.convolve(np.abs(x).max(axis=1), np.ones(2000) / 2000, "same"))) / RATE
-    for t, gain in ((OFF, -6), (TALKING[0], -13), (ALL, -8), (STAB, -16), (BURST, -8), (E.at(12), -8), (HOLE, -8), (GONE, -10), (LEAP, -7), (M.at(9), -5)):
+    for t, gain in ((OFF, -6), (TALKING[0], -13), (ALL, -8), (STAB, -16), (BURST, -8), (E.at(12), -8), (THROWN, -9), (HOLE, -6), (GONE, -10), (LEAP, -7), (M.at(9), -5)):
         P.put(metal, t - top, x, .15, P.db(gain))
     return {"drums": out, "cymbal": metal}
 
