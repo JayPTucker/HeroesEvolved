@@ -589,7 +589,7 @@ public final class FirstTownPreview {
 
     /** A photograph every so many ticks of Claire's coming home ({@code ,film}: every one), the next of them, and what they are called. */
     private static final int REUNION = ONLY.contains("film") ? 1 : 14;
-    private static int reunion;
+    private static int reunion, waited;
     private static String reunions = "f-bell";
 
     /** Where the light of Chapter Two came down: its smoke from the town, the furrow, the Endborn who are there first, and who is behind the tree. */
@@ -746,7 +746,9 @@ public final class FirstTownPreview {
         shot("f-bell-91-behind-her-window", 60, w -> CrashStage.shop(w, 12.5, 2.7, 3.2), w -> CrashStage.shop(w, 8.6, 2, 4.8));
         shot("f-bell-92-from-the-street", 40, w -> CrashStage.shop(w, 9.5, 2.8, -7), w -> CrashStage.shop(w, 9, 2.6, 2));
         time(13_000);
-        shot("f-bell-93-the-bench", 300, w -> CrashStage.shop(w, 9.5, 2.6, -5), w -> CrashStage.shop(w, 9, 2, 1));
+        // (They walk out to it: on a slow machine that is longer than any count of ticks here. Two minutes, and it isn't going to happen.)
+        step(p -> CrashStage.claire() != null && CrashStage.claire().isPassenger() || ++waited > 2_400);
+        shot("f-bell-93-the-bench", 60, w -> CrashStage.shop(w, 9.5, 2.6, -5), w -> CrashStage.shop(w, 9, 2, 1));
         step(p -> { PreviewQuiet.check("BENCH", CrashStage.claire() != null && CrashStage.claire().isPassenger(), "She sits on his bench at dusk"); return true; });
     }
     private static Function<ServerLevel, Vec3> his(double x, double y, double z) { return w -> LabStage.lab(w, x, y, z); }

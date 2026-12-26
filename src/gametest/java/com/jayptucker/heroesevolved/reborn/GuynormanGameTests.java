@@ -59,10 +59,19 @@ public final class GuynormanGameTests {
     /** One beat after another, room for everybody round his table, and nothing on it left in the air when it goes dark. */
     @GameTest(template = "rewind_empty", batch = "reborn.guy.film", timeoutTicks = 40)
     public static void everyBeatOfSupperFollowsTheLast(GameTestHelper h) {
-        int[] beats = {GLANCE, DRAWER, BACK, LEANS, OUT.at(), AGAIN.at(), SHOUT.at(), SWEEP, SPENT, DARK, STREET, LIGHT, SLAM, BOLT, clock(0), clock(1), clock(2), clock(3), clock(4), clock(5), clock(6), clock(7), clock(8), LAMPS, END};
+        int[] beats = {GLANCE, REMEMBERS, TONIGHT, OUT.at(), THEM_SEEN, AGAIN.at(), DRAWER, LEANS, BACK, SHOUT.at(), SWEEP, HANGS, SPENT, DARK, STREET, LIGHT, SLAM, BOLT, clock(0), clock(1), clock(2), clock(3), clock(4), clock(5), clock(6), clock(7), clock(8), LAMPS, ALONE, PINCHED, ANSWERS, REACHED, TURNS, END};
         for (int i = 1; i < beats.length; i++) h.assertTrue(beats[i] > beats[i - 1], "Beat " + i + " at " + beats[i] + " comes after " + beats[i - 1]);
-        h.assertTrue(AGAIN.at() >= OUT.said() && SHOUT.at() >= AGAIN.said() && END < 20 * 30, "He is heard, and it isn't long: " + END);
+        h.assertTrue(AGAIN.at() >= OUT.said() && SHOUT.at() >= AGAIN.said() && END < 20 * 60, "He is heard, and it is under a minute: " + END);
         LINES.forEach(l -> said(h, l.text()));
+        // Nine evenings, one clock to each. The six without her get shorter; and they go in the order he would least like, whole for a moment first.
+        h.assertTrue(EVENINGS.size() == CLOCKS && evening(CLOCKS) == TONIGHT && remembered(REMEMBERS - 1) < 0 && remembered(TONIGHT) < 0, "One evening to each clock");
+        for (int i = 0; i < CLOCKS; i++) {
+            h.assertTrue(remembered(evening(i)) == i && remembered(evening(i + 1) - .1F) == i && (i < 4 || EVENINGS.get(i).lasts() < EVENINGS.get(i - 1).lasts()), "Evening " + i + " is on, and shorter than the last");
+            h.assertTrue(EVENINGS.get(i).kept() < EVENINGS.get(i).lasts() && goes(i) == CLOCKS - 1 - i, "and one moment of it is kept");
+            h.assertTrue(going(clock(i) + 2.5F) == i && going(clock(i) + 2 + whole(i) + BREAKS) < 0 && (i == 0 || clock(i) > clock(i - 1) + 2 + whole(i - 1) + BREAKS), "It goes with clock " + i + ", and there is a street between two");
+        }
+        // Time hangs, and catches up with itself.
+        for (float t = SWEEP; t < DARK; t += .5F) h.assertTrue(Math.abs(when(moves(t)) - t) < .01F && moves(t + .5F) > moves(t), "On and on: " + t);
 
         Map<BlockPos, BlockState> cells = new HashMap<>();
         Blueprint.load("town/" + TownPlan.LAB.id()).cells().forEach(c -> cells.put(c.offset().immutable(), c.state()));
@@ -83,9 +92,12 @@ public final class GuynormanGameTests {
             Vec3 on = thrown(i, 0), off = thrown(i, DARK);
             h.assertTrue(on.x > 5 && on.x < 10 && on.z > 24 && on.z < 26 && on.y > TOP - .01, "On the table: " + on);
             if (TABLE.get(i).hers()) { hers++; h.assertTrue(off.equals(on) && lands(i) < 0, "He leaves her place as it is"); continue; }
+            h.assertTrue(thrown(i, HANGS + HUNG / 2F).y > TOP + .1 || on.x > 8, "It hangs over the table: " + thrown(i, HANGS + HUNG / 2F));
             h.assertTrue(lands(i) > SWEEP && lands(i) < SPENT && off.y < FLOOR + .1 && off.x > 2.5 && off.x < 13 && off.z > 20 && off.z < 24, "On his kitchen floor by " + lands(i) + ": " + off);
         }
-        h.assertTrue(hers == 2 && glows(DRAWER) > .5F && glows(0) == 0 && glows(SWEEP) == 0, "Her soup and her bread; and the drawer answers him once");
+        h.assertTrue(hers == 2 && glows(DRAWER) > .5F && glows(0) == 0 && glows(SWEEP) == 0, "Her soup and her bread; and the drawer answers him");
+        h.assertTrue(glows(ANSWERS) == 0 && glows(TURNS) > .5F && creeps(ANSWERS) == 0 && creeps(REACHED) == 1, "and once he is alone it doesn't stop");
+        for (int i = 0; i < STANDS.size(); i++) h.assertTrue(falls(i) < SPENT && stood(i, falls(i)).y < FLOOR + .2, "His candles, and the dish: " + stood(i, falls(i)));
         h.succeed();
     }
 

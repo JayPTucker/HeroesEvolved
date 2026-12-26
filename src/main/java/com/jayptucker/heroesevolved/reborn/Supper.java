@@ -19,6 +19,7 @@ import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.turning.Neighbour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -46,6 +48,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -74,6 +77,8 @@ public final class Supper {
     private static Dialogue.@Nullable Talk talk;
     private static @Nullable Scene scene;
     private static final List<Prop.Thing> LAID = new ArrayList<>();
+    /** Her chair, at the end of the table where the other places are only for standing at. */
+    private static Prop.@Nullable Lying chair;
     /** His lamps have gone out behind the last clock. */
     private static boolean dark;
 
@@ -165,6 +170,12 @@ public final class Supper {
         LAID.removeIf(t -> t.isRemoved() || !t.isAlive());
         if (!near) { clear(); return; }
         if (LAID.isEmpty()) lay(world, lab, LAID);
+        if (chair == null || chair.isRemoved()) chair = chair(world, lab);
+    }
+    /** It looks the way the drawing's own chairs do, whichever way the lab is turned. */
+    private static Prop.@Nullable Lying chair(ServerLevel world, PictureHouse.Spot lab) {
+        BlockState is = Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST).rotate(lab.turn());
+        return Prop.drop(world, Vec3.atCenterOf(lab.cell(CHAIR.getX(), CHAIR.getY(), CHAIR.getZ())), is, new Quaternionf());
     }
     private static void lay(ServerLevel world, PictureHouse.Spot lab, List<Prop.Thing> into) {
         for (Setting s : TABLE) {
@@ -175,7 +186,12 @@ public final class Supper {
     private static ItemStack item(Laid what) {
         return new ItemStack(switch (what) { case STEW -> Items.RABBIT_STEW; case BREAD -> Items.BREAD; case BOWL -> Items.BOWL; case JAM -> Items.HONEY_BOTTLE; case PIE -> Items.PUMPKIN_PIE; case CUP -> Items.FLOWER_POT; });
     }
-    private static void clear() { LAID.forEach(Prop.Thing::discard); LAID.clear(); }
+    private static void clear() {
+        LAID.forEach(Prop.Thing::discard);
+        LAID.clear();
+        if (chair != null) chair.discard();
+        chair = null;
+    }
 
     // ------------------------------------------------------------------
     // At the table
@@ -261,6 +277,7 @@ public final class Supper {
         List<ServerPlayer> all = new ArrayList<>(round);
         if (lead != null && all.remove(lead)) all.addFirst(lead);
         if (LAID.isEmpty()) lay(world, lab, LAID);
+        if (chair == null || chair.isRemoved()) chair = chair(world, lab);
         scene = new Scene(world, lab, guy, her, all, LAID, false);
         for (ServerPlayer p : all) {
             if (Dialogue.of(p) != null) Dialogue.end(Dialogue.of(p));
@@ -287,22 +304,28 @@ public final class Supper {
         for (Line l : LINES) if (l.at() == t && s.guy != null) Speech.say(s.guy, s.guy.speakerName(), s.guy.voice(), l.text(), l.shout(), s.watching.values());
         if (t >= SWEEP && t < DARK) thrown(s, t);
         if (t == SWEEP) s.sound(new Vec3(7.5, TOP, 25), SoundEvents.PLAYER_ATTACK_SWEEP, 1, .6F);
-        for (int i = 0; i < STANDS.size(); i++) if (t == SWEEP + 1 + i) stands(s, s.lab.cell(STANDS.get(i).getX(), STANDS.get(i).getY(), STANDS.get(i).getZ()));
+        for (int i = 0; i < STANDS.size(); i++) {
+            BlockPos at = s.lab.cell(STANDS.get(i).getX(), STANDS.get(i).getY(), STANDS.get(i).getZ());
+            if (t == SWEEP + 1 + i) stands(s, at);
+            if (t == falls(i) && s.stood.containsKey(at)) s.world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, BlockPos.containing(s.at(stood(i, t))), Block.getId(s.stood.get(at)));
+        }
         if (t == STREET) { out(s); if (!s.show) evening(s.world); Hammering.front(s.world, s.lab, true); }
         if (t == SLAM) Hammering.front(s.world, s.lab, false);
         if (t == SLAM) { s.sound(DOOR, SoundEvents.WOODEN_DOOR_CLOSE, 2, .6F); s.sound(DOOR, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, .5F, .6F); }
         if (t == BOLT) s.sound(DOOR, SoundEvents.IRON_TRAPDOOR_CLOSE, 1.4F, .7F);
         for (int i = 0; i < CLOCKS; i++) if (clock(i) == t) breaks(s, i);
-        if (t == clock(CLOCKS - 1) + 20) for (ServerPlayer p : s.watching.values()) p.sendSystemMessage(Component.translatable("reborn.heroesevolved.supper.nine").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        if (t == END - 4) for (ServerPlayer p : s.watching.values()) p.sendSystemMessage(Component.translatable("reborn.heroesevolved.supper.nine").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         if (t == LAMPS && !s.show) { dark = true; Aftermath.now(s.world); }
         return t >= END;
     }
     private static void him(Scene s, StoryActorEntity guy, int t) {
-        Pose now = t < GLANCE ? Pose.IDLE : t < BACK ? Pose.GLANCES : t < LEANS ? Pose.IDLE : t < SWEEP - 5 ? Pose.LEANS : Pose.SWEEPS;
+        // (On the screens the sweep hangs in the air, and his arms with it: client/reborn/SupperFilm.body.)
+        Pose now = t < GLANCE ? Pose.IDLE : t < DRAWER ? Pose.GLANCES : t < LEANS ? Pose.IDLE : t < SWEEP - WINDS_UP ? Pose.LEANS : Pose.SWEEPS;
         if (guy.pose() != now) guy.pose(now);
         if (t == 0) guy.place(s.at(HIS), 0);
         if (t == LEANS - 4) guy.walkTo(s.at(LEANED), .4);
-        guy.meet(s.at(THEM));
+        // Her place, until he has said it once to that; and then them.
+        if (t < GLANCE || t >= AGAIN.at() - 6) guy.meet(s.at(THEM)); else guy.meet(s.at(HER_PLACE));
     }
     /** All of it but her place goes, and each thing breaks where it comes down. */
     private static void thrown(Scene s, int t) {
@@ -312,7 +335,7 @@ public final class Supper {
             if (lands < 0 || t > lands || thing.isRemoved()) continue;
             Vec3 at = s.at(SupperGeometry.thrown(i, t));
             thing.setPos(at);
-            thing.setYRot(thing.getYRot() + 23 + i * 5);
+            thing.setYRot(thing.getYRot() + (23 + i * 5) * (moves(t) - moves(t - 1)));
             if (t < lands) continue;
             ItemStack what = item(TABLE.get(i).what());
             s.world.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, what), at.x, at.y + .1, at.z, 12, .12, .05, .12, .09);
@@ -322,15 +345,14 @@ public final class Supper {
             }
         }
     }
-    /** The candles, and the dish. (In a showing they only seem to.) */
+    /** The candles, and the dish: every screen throws its own (client/reborn/SupperEvenings). (In a showing they come back when it is over.) */
     private static void stands(Scene s, BlockPos at) {
         BlockState is = s.world.getBlockState(at);
         if (is.isAir()) return;
-        s.world.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, at, Block.getId(is));
-        if (s.show) return;
         s.stood.put(at, is);
         s.world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
+    private static void standsAgain(Scene s) { s.stood.forEach((at, was) -> s.world.setBlock(at, was, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)); }
     /** The evening is brought on for everybody, never the morning back. */
     private static void evening(ServerLevel world) {
         ServerLevel clock = world.getServer().overworld();
@@ -421,7 +443,7 @@ public final class Supper {
         if (scene != null) {
             for (ServerPlayer p : scene.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
             Speech.cut(scene.watching.values());
-            scene.stood.forEach((at, was) -> scene.world.setBlock(at, was, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+            standsAgain(scene);
         }
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); }
         if (playing() || !LAID.isEmpty()) over();
@@ -453,6 +475,7 @@ public final class Supper {
             List<Prop.Thing> table = new ArrayList<>();
             clear();
             lay(world, lab, table);
+            chair = chair(world, lab);
             s = new Scene(world, lab, guy, her, List.of(p), table, true);
             BlockPos chair = FirstTown.marked(world, "table_guynorman").stream().findFirst().orElse(null);
             if (chair != null && her != null) Prop.sit(world, her, chair, Girders.yaw(lab.at(7.5, 0, 20).subtract(lab.at(7.5, 0, 26))));
@@ -465,6 +488,8 @@ public final class Supper {
             if (s.guy != null) s.guy.discard();
             if (s.claire != null) { s.claire.stopRiding(); s.claire.discard(); }
             s.table.forEach(Prop.Thing::discard);
+            standsAgain(s);
+            clear();
             if (Neighbour.guynorman() != null) Neighbour.guynorman().setInvisible(false);
             Neighbour.lend(false);
             Speech.cut(List.of(p));
@@ -479,5 +504,5 @@ public final class Supper {
         if (scene != null && event.getEntity() instanceof ServerPlayer p && watching(p) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { called = -1; talk = null; scene = null; dark = false; LAID.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { called = -1; talk = null; scene = null; dark = false; LAID.clear(); chair = null; }
 }

@@ -147,7 +147,14 @@ public final class StoryActorEntity extends PathfinderMob {
          * shouldn't; LEANS is both of them flat on the table and his head down between his shoulders; SWEEPS clears the table with
          * the whole of him, roars, and is left hanging on the edge of it.
          */
-        GLANCES, LEANS, SWEEPS
+        GLANCES, LEANS, SWEEPS,
+        /**
+         * At a table (reborn/Supper), on a chair with their knees bent: AT_TABLE has both forearms on it; TELLS is a story with both
+         * hands in it; LAUGHS is thrown back by one; PORES is bent over something small in pieces; DOZES is asleep on folded arms.
+         * On their feet at one: BENDS is over that same small thing, helping; LAYS sets a bowl down at somebody's place, and then
+         * looks up. LEFT is sat there afterwards: the scarf in one hand, the other put out a candle, and then a look round behind.
+         */
+        AT_TABLE, TELLS, LAUGHS, PORES, DOZES, BENDS, LAYS, LEFT
     }
 
     private Vec3 walkTarget;

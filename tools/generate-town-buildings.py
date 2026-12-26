@@ -2332,6 +2332,7 @@ def lab_wrecked():
     mark(g, 7, 2, 24, 'table_middle'); g.put(7, 1, 26, '.')
     g.put(8, 1, 24, st('spruce', 'west', True)); g.put(8, 1, 25, st('spruce', 'west', True))
     mark(g, 9, 2, 24, 'table_laid'); g.put(9, 2, 25, 'potted_oxeye_daisy')
+    g.put(10, 1, 24, st('spruce', 'east'))     # and her chair at it (reborn/Supper has it there while he waits)
     g.put(5, 1, 25, st('spruce', 'north')); g.put(6, 1, 25, china(0)); g.put(6, 1, 24, china(1, 'east')); g.put(5, 1, 24, china(1)); g.put(7, 1, 26, china(0, 'south')); g.put(7, 1, 24, china(1, 'west'))
     g.put(11, 1, 29, st('spruce', 'east', True)); g.put(4, 1, 29, china(0, 'east')); g.put(12, 1, 29, china(1)); g.put(8, 1, 21, china(0, 'west')); g.put(6, 1, 21, china(1, 'south'))
     g.put(2, 2, 20, '.'); g.put(5, 2, 20, '.'); g.put(8, 2, 20, '.'); g.put(2, 2, 26, '.')
