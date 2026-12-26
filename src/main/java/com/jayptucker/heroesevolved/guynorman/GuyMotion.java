@@ -395,9 +395,11 @@ public final class GuyMotion {
     /** When, in {@link GuyAct#NOBODY}, he looks up from his empty hand, sees them, sees the arm go up by itself, and it comes down; and when, in {@link GuyAct#WATCHES}, he has found where the light goes and looks at her scarf. */
     public static final int LOOKS_UP = 58, SEES_THEM = 96, SEES_IT = 168, FALLS = 214, FOUND = 96, HERS = 150;
 
+    /** So high over him that {@code much} of the arm's 62 pixels are above his shoulder, however big it is. */
+    private static double high(double f, double much) { return 64 + much * Math.min(1.12, f); }
     /** Up as far as he goes, his face after it. */
     private static void reaches(GuyPose p, double f) {
-        p.twist(-.12).waist(.02, 0, 0).chest(.04, -.1, -.08).head(-1.05, -.25, .12).lift(1).hand(-22, 108 * Math.min(1.12, f), 24).grip(-.4, 0, 0).curl(.75).pole(-.95, -.1, -.5)
+        p.twist(-.12).waist(.02, 0, 0).chest(.04, -.1, -.08).head(-1.05, -.25, .12).lift(1).hand(-22, high(f, 50), 22).grip(-.4, 0, 0).curl(.75).pole(-.95, -.1, -.5)
             .armL(-1.95, -.55, -.05).handL(-1.05, 0, -.2).footL(9, 0, -3).footR(-11, 0, 8).scarf(.1, 0).glow(1.25);
     }
     /** And down with it to his own hand, all of him going back with the pull. */
@@ -414,7 +416,6 @@ public final class GuyMotion {
 
     /** The end of it lies in his palm. He turns it over; he looks up where it came from. Then there are people there: and behind his shoulder the arm goes up by itself. */
     private static GuyKeys nobody(double f) {
-        double high = Math.min(1.12, f);
         return GuyKeys.from(rest(f)).at(0, p -> hauled(p, f))
             .at(16, p -> p.twist(0).waist(.26, 0, 0).chest(.36, 0, .04).head(-.5, -.3, .1).hand(-15, 58 * f, 48).grip(-1.3, 3, 0).curl(-.15).armL(-1.35, -.35, 0).handL(-1.1, 0, -.4).lift(-1).scarf(0, 0).glow(.9)).holds(30)
             .at(40, p -> p.head(-.48, -.3, .42)).holds(LOOKS_UP)
@@ -422,17 +423,16 @@ public final class GuyMotion {
             // his own face, and his own hand, as you would stop somebody stepping off a kerb
             .at(SEES_THEM + 10, OUT, p -> p.head(-.52, .1, .04).waist(.24, 0, 0).chest(.3, 0, 0).hand(-34, 30 * f, 28).grip(0, 0, 0).curl(.2).armL(-1.75, -.2, .05).handL(-.35, 0, 0).glow(1))
             .at(SEES_THEM + 50, p -> p.hand(-40, 66 * f, 6).curl(.8).pole(-.95, .1, -.5).glow(1.3))
-            .at(SEES_IT - 8, p -> p.hand(-34, 104 * high, -6).curl(1).pole(-.95, -.1, -.5).glow(1.5))
+            .at(SEES_IT - 8, p -> p.hand(-32, high(f, 56), -8).curl(1).pole(-.95, -.1, -.5).glow(1.5))
             // he sees it, and gets hold of nothing
             .at(SEES_IT + 4, OUT, p -> p.head(-.75, -.95, .15).chest(.1, -.25, -.1).waist(.05, 0, 0).armL(-2.2, -1.15, .1).handL(-.7, 0, 0))
-            .at(FALLS - 4, p -> p.hand(-32, 108 * high, -12))
+            .at(FALLS - 4, p -> p.hand(-30, high(f, 58), -14))
             .at(FALLS, HIT, p -> p.hand(SLAM_AT.x, SLAM_AT.y + 15 * f, SLAM_AT.z).chest(.86, .1, .06).waist(.62, 0, 0).head(-1.05, -.1, .2).lift(-3).pole(-.75, .75, -.4).armL(-1.2, -.2, .1).scarf(.7, 0));
     }
 
     /** It goes up through his fingers; his hand stays where it was; and once he has seen where it comes down he looks at her scarf, on his wrist. */
     private static GuyKeys watches(double f) {
-        double high = Math.min(1.12, f);
-        return GuyKeys.from(rest(f)).at(0, p -> hauled(p, f)).at(7, OUT, p -> { reaches(p, f); p.hand(-26, 112 * high, 14).curl(-.45).head(-1.35, -.15, .1).armL(-2.1, -.4, 0); }).holds(24)
+        return GuyKeys.from(rest(f)).at(0, p -> hauled(p, f)).at(7, OUT, p -> { reaches(p, f); p.hand(-26, high(f, 55), 14).curl(-.45).head(-1.35, -.15, .1).armL(-2.1, -.4, 0); }).holds(24)
             .at(62, p -> p.twist(0).hand(-34, 58 * f, 40).grip(-.5, 0, 0).curl(-.1).pole(-.9, .2, -.5).head(-1.3, 0, .05).waist(.12, 0, 0).chest(.14, 0, 0).armL(-1.05, -.05, .1).handL(-1, 0, -.62).glow(.7))
             .at(FOUND, p -> { stands(p, f); p.head(-.86, 0, .08).glow(.55); }).holds(HERS - 14)
             .at(HERS, p -> p.head(-.22, .7, .22).handL(-1.8, 0, -.7).armL(-1.15, -.05, .1).chest(.4, 0, .04)).holds(HERS + 34).at(HERS + 50, p -> { stands(p, f); p.head(-.8, 0, .06).armL(-1.05, -.05, .1).handL(-1, 0, -.62).glow(.6); });
