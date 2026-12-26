@@ -372,6 +372,15 @@ public final class OldPeter {
             case NOON -> menu(s, p, him, "Go on. I'll be on the radio. I'm no use to anybody up there. ...Go on, before I put my coat on.", new HashSet<>());
             case WORN -> menu(s, p, him, him.isPassenger() ? "Sit down. ...Look at that. You can see the stars." : "Sit. Both of you, sit. ...Everybody, sit. I'll bring it to you. What do you want?", new HashSet<>());
             case MENDING -> menu(s, p, him, him.isPassenger() ? "Sit down. Claire's counting stars. She's up to forty, and she's been up to forty twice." : "Morning. I haven't been up all night. Who said I'd been up all night? What can I get you?", new HashSet<>());
+            // (From the morning the hammering stops until the nine are home he isn't smiling: Guynorman is out there, and then one of them is missing.)
+            case DOWN, PLAN, NIGHT, TAKEN, MORNING -> menu(s, p, him, him.isPassenger() ? "Sit down. You can watch the road with me." : switch (Reborn.beat(server)) {
+                case DOWN -> "It's stopped. I didn't like it when it was going, and I like this less. ...What do you need?";
+                case PLAN -> "Stay close tonight. All of you. What do you need, before it gets dark?";
+                case NIGHT -> "Is everybody in one piece? ...Good. What do you need? He'll be back when it's dark.";
+                case TAKEN -> "I've counted again. It comes out the same. ...What do you need for out there? Take it.";
+                default -> "I've put every cup I own out on the counter. It isn't enough cups. What do you need?";
+            }, new HashSet<>());
+            case QUIET -> menu(s, p, him, him.isPassenger() ? "Sit down. You get used to it. ...No, you don't." : "Come in. He was at it till it got light. ...What do you need?", new HashSet<>());
             default -> menu(s, p, him, him.isPassenger() ? "Sit down. I'm not looking for anything. It's just a nice bench. I'd never noticed." : "Morning! Or whatever it is. What do you need? ...Don't mind me. I can't stop smiling. My face hurts.", new HashSet<>());
         }
     }
@@ -406,11 +415,11 @@ public final class OldPeter {
             then.say("I made her put a glove on to cut the bread. Forty-one years I've been practising that conversation, and that's what I said. Put a glove on.");
         });
         else topic(options, asked, back, "Where do you think Claire is?", then -> {
-            then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You came out today.");
+            then.say("She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you went in. I came out early. You've only just come out.");
             then.say("I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's late.");
         });
         if (RebornData.get(server).flag(Aftermath.TOLD) && !Notebook.has(p)) topic(options, asked, back, "Can I see his notebook?", then ->
-                then.say("I've copied it out, one for each of you. Twenty years selling paper, and I've finally used some.", () -> Notebook.give(leads(p, him))));
+                then.say("I've copied it out, one for each of you. Thirty years selling paper, and I've finally used some.", () -> Notebook.give(leads(p, him))));
         if (RebornData.get(server).flag(Aftermath.TOLD) && Reborn.beat(server).before(Beat.HOME)) topic(options, asked, back, "What do you think is down there?", then -> {
             then.say("Whatever he wanted a drop of my blood for. I said no. I've been asked for it before, by better liars.");
             then.say("But he wrote down that he knows what to do about the sun. And he's not here to ask. So when he comes home, we ask him.");
@@ -423,14 +432,15 @@ public final class OldPeter {
             then.say(gone(server) ? "But nobody could put that on, what he's doing now. He loves that girl. Find her first. We'll worry about his floor after."
                     : "Lily's all right. Lily's the best of them. Just be careful what you leave on his table. ...I might be wrong. I'd like to be.");
         });
-        if (Reborn.beat(server).before(Beat.PLAN)) topic(options, asked, back, "Does he know who you are?", then -> {
+        // (Until they tell him, over supper.)
+        if (Reborn.beat(server).before(Beat.QUIET)) topic(options, asked, back, "Does he know who you are?", then -> {
             then.say("No. And don't you tell him. What did you say about the, about that?");
             then.ask("What did he ask you?", null, Dialogue.option("We said it was a sword fight.", a -> a.say("...A sword fight? Good. Stick to it. It's even true. That's the best kind.")));
         });
         topic(options, asked, back, "Is Sylar dead?", then -> then.say("I never saw him come out. I look at people's hands. He never could leave a watch alone."));
         if (him.isPassenger() && Reborn.beat(server).before(Beat.HOME)) topic(options, asked, back, "What are you looking for?", then -> {
             then.say("A light coming down. I've sat here most nights since I bought the bench. Two hundred and six shooting stars, and one goose.");
-            then.say("And then last week I'm in the back doing the stock, and I miss all of you.");
+            then.say("And then you all come down at once, and I'm in the back doing the stock. By the time I'd got my lamp lit, there was nobody in any of the holes.");
         });
         options.add(Dialogue.option("Goodbye.", then -> then.say(him.isPassenger() ? "Night. Mind the step." : "Mind the step. And shut the door, the bell goes on by itself.")));
         s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));

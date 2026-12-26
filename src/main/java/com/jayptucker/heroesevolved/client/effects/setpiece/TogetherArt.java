@@ -153,7 +153,7 @@ final class TogetherArt {
             // Thrown away from the image, longer as it burns: and hands come up on both sides of it.
             double length = 2.4 + .8 * smooth(0, hits, t);
             Lay on = ShadeShapes.ground(c, foot, new Vec3(-from.z, 0, from.x), from.scale(length / 1.9));
-            ShadeArt.lay(c, ShadeArt.LOW, foot, () -> ShadeShapes.ink(c, ShadeShapes.rows(ShadeShapes.person(.5 + 1.9 * smooth(1, 7, t), .5 + 1.9 * smooth(1, 7, t), .12, .12), .05), on, new Ink().a(bump(t, -1, 3, 17, 24)).rim(.9).w(.06).light(0, -1).deep((u, v) -> .75 * smooth(.4F, 2, (float) v))));
+            ShadeArt.lay(c, ShadeArt.LOW, foot, () -> ShadeShapes.ink(c, ShadeShapes.rows(ShadeShapes.person(.5 + 1.9 * smooth(1, 7, t), .5 + 1.9 * smooth(1, 7, t), .12, .12), .05), on, Ink.fallen().a(bump(t, -1, 3, 17, 24)).rim(.6).light(0, -1)));
             for (int s = -1; s <= 1; s += 2) {
                 Vec3 side = new Vec3(-from.z, 0, from.x).scale(s), dir = norm(side.scale(-.8).subtract(from.scale(.6)));
                 hand(c, foot.add(from.scale(.75)).add(side.scale(.7)), dir, bump(t, 3 + s, hits - 1, 15, 22), .1 + .95 * smooth(hits - 2, hits + 1, t), 1.05 * tall, s);
@@ -169,7 +169,7 @@ final class TogetherArt {
         Lay on = ShadeShapes.ground(c, at, new Vec3(-along.z, 0, along.x), along.scale(length / 1.92));
         // Both arms back for the wind-up, then the one that hits goes right over and out past its own head.
         double right = .5 + 2.2 * winds + 2.5 * strikes, left = .6 + .9 * winds - .2 * strikes;
-        ShadeArt.lay(c, ShadeArt.LOW, at, () -> ShadeShapes.ink(c, ShadeShapes.rows(ShadeShapes.person(right, left, .35 - .2 * strikes, .45 + .15 * strikes), .05), on, new Ink().a(bump(t, -1, 2, 18, 24)).rim(.95).w(.06).light(.75, -.6).deep((u, v) -> .15 + .6 * smooth(.6F, 2.2F, (float) v))));
+        ShadeArt.lay(c, ShadeArt.LOW, at, () -> ShadeShapes.ink(c, ShadeShapes.rows(ShadeShapes.person(right, left, .35 - .2 * strikes, .45 + .15 * strikes), .05), on, Ink.fallen().a(bump(t, -1, 2, 18, 24)).rim(.65)));
         // And the fist of it, up out of the ground behind them.
         hand(c, foot, look, bump(t, 4, hits - 1, hits + 5, 21), .02 + 1.05 * smooth(hits - 2, hits, t), 1.35 * tall, 1);
     }
@@ -281,7 +281,7 @@ final class TogetherArt {
             float k = smooth(0, (float) LookUp.SLIDES * T, t - i * 1.1F);
             Vec3 at = a.origin().add(way.scale(k));
             float al = .2F * (4 - i) / 3;
-            ShadeArt.lay(c, ShadeArt.LOW, at, () -> ShadeShapes.fill(c, blot(r * (.7 + .3 * k), 5, 0), ShadeShapes.ground(c, at), ShadeShapes.INK, al));
+            ShadeArt.lay(c, ShadeArt.LOW, at, () -> ShadeShapes.ink(c, blot(r * (.7 + .3 * k), 5, 0), ShadeShapes.ground(c, at), new Ink().a(al).rim(0).soft(.16).fine(.02)));
         }
         Vec3 at = a.origin().add(way.scale(there));
         dark(c, at, r * (.65 + .4 * there), 5, out);
@@ -298,8 +298,8 @@ final class TogetherArt {
         for (int i = 0; i < 28; i++) { double th = i * TWO_PI / 28, w = r * (1 + .07 * Math.sin(th * 3 + seed + time * .07) + .05 * Math.sin(th * 5 - time * .05)); q[i * 2] = w * Math.cos(th); q[i * 2 + 1] = w * Math.sin(th); }
         return ShadeShapes.rows(List.of(q), Math.max(.06, r / 26));
     }
-    /** A great piece of dark on the ground: midnight blue deep in it, moonlight along one side. */
-    private static void dark(Canvas c, Vec3 at, double r, int seed, float a) { if (a > .01F && r > .1) ShadeArt.lay(c, ShadeArt.LOW, at, () -> ShadeShapes.ink(c, blot(r, seed, c.time()), ShadeShapes.ground(c, at), new Ink().a(a).rim(1).w(.08).wide(.5).light(.7, .7).deep((u, v) -> .95 - 1.1 * Math.hypot(u, v) / r))); }
+    /** A great piece of dark on the ground, midnight blue deep in it. */
+    private static void dark(Canvas c, Vec3 at, double r, int seed, float a) { if (a > .01F && r > .1) ShadeArt.lay(c, ShadeArt.LOW, at, () -> ShadeShapes.ink(c, blot(r, seed, c.time()), ShadeShapes.ground(c, at), Ink.depth(r).a(a))); }
 
     /** Under a grown tree, or whatever is held overhead, the ground is dark at noon: shown while there is a Shade to use it. */
     static void shade(Canvas c) {
@@ -315,7 +315,7 @@ final class TogetherArt {
             boolean tree = patch.by() instanceof Grown;
             double[] q = new double[72];
             for (int i = 0; i < 36; i++) { double th = i * TWO_PI / 36, w = r * (1 + (tree ? .11 : .04) * Math.sin(th * 5 + r * 7 + c.time() * .02) + (tree ? .07 : 0) * Math.sin(th * 11 - c.time() * .03)); q[i * 2] = w * Math.cos(th); q[i * 2 + 1] = w * Math.sin(th); }
-            ShadeShapes.fill(c, ShadeShapes.rows(List.of(q), Math.max(.08, r / 22)), ShadeShapes.ground(c, here), ShadeShapes.PLAIN, null, null, (u, v) -> 1 - .75 * smooth(.55F, 1, (float) (Math.hypot(u, v) / r)), .46 * (1 - smooth(36, 48, (float) far)), 0, 0, .6);
+            ShadeShapes.ink(c, ShadeShapes.rows(List.of(q), Math.max(.08, r / 22)), ShadeShapes.ground(c, here), new Ink().ink(ShadeShapes.PLAIN).body(.5).a(1 - smooth(36, 48, (float) far)).soft(Math.min(.6, (tree ? .2 : .08) * r)).rim(0).blue(.5).deep(0).fine(.03).wide(.5));
         }
     }
 

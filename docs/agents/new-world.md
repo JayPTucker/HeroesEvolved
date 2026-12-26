@@ -787,6 +787,8 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   landed vault opened the old one's contents, unburnt. `Stores.read` makes each a single new block that finds its
   neighbours again, and takes a QIO array off its frequency. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
   loading each at once took them apart, half joined.
+- **A rule that keeps one thing must not throw another away.** "Nothing falls over a sign" also turned away a barrel that came down on one, with all that was
+  in it: about one great fall in many, seen as "135 of 136 barrels" on GitHub. A store lands on top of whatever stays (`SetDown.keeps`).
 - **Trying real mods without adding them to the build:** put their jars in the `mods` folder of a test run's game directory
   (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load
   too. That is how the vault fault was found: Create, Farmer's Delight, Storage Drawers, Functional Storage, Iron Chests and

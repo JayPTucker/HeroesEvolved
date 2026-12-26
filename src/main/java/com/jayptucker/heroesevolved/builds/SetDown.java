@@ -174,10 +174,10 @@ final class SetDown {
         BlockPos at = put.at.getY() == Integer.MIN_VALUE ? new BlockPos(put.at.getX(), BuildGround.surface(level, put.at.getX(), put.at.getZ()), put.at.getZ()) : put.at;
         if (!level.isInWorldBounds(at) || !level.getWorldBorder().isWithinBounds(at) || PlayerBuilt.is(level, at)) return;
         boolean holds = Stores.is(put.state);
-        if (stores.contains(at)) { if (!holds) return; while (stores.contains(at)) at = at.above(); }
+        // (Nothing falls over a store, or over what somebody wrote on another piece. Another store lands on top, or all that is in it would be lost.)
+        if (keeps(at)) { if (!holds) return; while (keeps(at)) at = at.above(); }
         BlockState was = level.getBlockState(at);
-        // (Nor does one piece fall over what somebody wrote on another.)
-        if (was.getDestroySpeed(level, at) < 0 || phase == Phase.ROUND && Salvage.written(was) && had.contains(at.asLong())) return;
+        if (was.getDestroySpeed(level, at) < 0) return;
         if (put.state.isAir()) { if (!was.isAir() && level.setBlock(at, put.state, Block.UPDATE_CLIENTS)) changed++; return; }
         if (!level.setBlock(at, put.state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) return;
         changed++;
@@ -185,6 +185,9 @@ final class SetDown {
         if (holds) stores.add(at.immutable());
         if (had.add(at.asLong())) set.add(at);
     }
+
+    /** Whether what has already been set down at {@code at} stays, whatever comes down on it. */
+    private boolean keeps(BlockPos at) { return stores.contains(at) || phase == Phase.ROUND && had.contains(at.asLong()) && Salvage.written(level.getBlockState(at)); }
 
     /** (Not as each is set down: Create's vaults join up as they are placed, and one filled after that came apart.) */
     private void contents(BlockPos at) {

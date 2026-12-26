@@ -224,18 +224,22 @@ public final class Neighbour {
         }
         Observatory.Dome dome = data.home != null ? data.home : data.hint;
         BlockPos at = dome.cell(10, 1, 10);
-        if (Aftermath.away(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
-            return "Guynorman, at the observatory. Only he isn't in. He went out after his girl with a lamp and no coat, and he hasn't come back.";
-        if (Aftermath.gone(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
-            return Hammering.quiet(level.getServer()) && !Hammering.open(level.getServer()) ? "Guynorman, at the observatory. Only I'd leave him be. He's bolted the door, and he hammers all night. The whole street's lying awake."
-                    : "Guynorman, at the observatory. The door's been standing open since it went quiet. Nobody's liked to go in.";
-        if (missing(level.getServer()) && at.closerThan(here.bell(), here.reach() + 24))
-            return "Guynorman, at the observatory. The white dome. Go gently, will you? His girl's not come home.";
-        if (at.closerThan(here.bell(), here.reach() + 24))
-            return "Guynorman, at the observatory. The white dome. He'll be delighted. You won't get away inside the hour.";
+        if (at.closerThan(here.bell(), here.reach() + 24)) return nextDoor(level.getServer());
         String way = Wanderer.compassFrom(here.bell(), at) + " of here, about " + Math.round(Math.sqrt(at.distSqr(here.bell())) / 50) * 50 + " blocks";
-        return data.town != null ? "Guynorman, over in " + VillageMemory.of(level, data.town).name() + ". That's " + way + ". Look for the white dome, and set aside the afternoon."
+        return data.town != null ? "Guynorman, over in " + VillageMemory.of(level, data.town).name() + ". That's " + way + ". Look for the white dome, "
+                + (missing(level.getServer()) || Aftermath.gone(level.getServer()) ? "if he's in. Nobody's had a word out of him lately, and he's never short of one." : "and set aside the afternoon.")
                 : "There's a town with an observatory " + way + ". A fellow called Guynorman keeps it. If it's odd, he's drawn a picture of it.";
+    }
+
+    /** The same, from somebody in his own town, who sees his door every day. */
+    static String nextDoor(MinecraftServer server) {
+        if (Aftermath.away(server)) return "Guynorman, at the observatory. Only he isn't in. He went out after his girl with a lamp and no coat, and he hasn't come back.";
+        // (They have all had him at their own door since.)
+        if (Reborn.from(server, Beat.TAKEN)) return "Guynorman, at the observatory. It would have been. You were here that night. You know who that was, going from door to door.";
+        if (Hammering.open(server)) return "Guynorman, at the observatory. The door's been standing open since it went quiet. Nobody's liked to go in.";
+        if (Hammering.quiet(server)) return "Guynorman, at the observatory. Only I'd leave him be. He's bolted the door, and he hammers all night. The whole street's lying awake.";
+        return missing(server) ? "Guynorman, at the observatory. The white dome. Go gently, will you? His girl's not come home."
+                : "Guynorman, at the observatory. The white dome. He'll be delighted. You won't get away inside the hour.";
     }
 
     // ------------------------------------------------------------------
@@ -463,7 +467,7 @@ public final class Neighbour {
                     Dialogue.option("She put her hand up on the glass.", then -> { then.say("She does that at the dome. When it rains. I'm forever cleaning it. ...I shan't clean it."); far(then); }));
         }
         private void far(Dialogue.Script s) {
-            s.say("Noonday. That's the Bureau's. It's all mirrors up there. I put in for a job once, and they said I was too interested.");
+            s.say("Noonday. That's the Bureau's. It's all mirrors up there. I put masts up for them, once, till they said I was too interested.");
             OutpostStructure.Site site = com.jayptucker.heroesevolved.reborn.Noonday.site(server);
             if (site != null) {
                 BlockPos at = Turning.middle(site);

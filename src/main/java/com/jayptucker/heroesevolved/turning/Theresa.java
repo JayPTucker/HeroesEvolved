@@ -125,7 +125,7 @@ public final class Theresa {
         Dialogue.start(p, who, who.speakerName(), VOICE, script(p), () -> { if (who.isAlive() && !beside) who.pose(Pose.IDLE); });
     }
 
-    private static Dialogue.Script script(ServerPlayer p) {
+    static Dialogue.Script script(ServerPlayer p) {
         TurningData data = TurningData.get(p.server);
         boolean first = data.metTheresa.add(p.getUUID());
         data.setDirty();
@@ -136,7 +136,8 @@ public final class Theresa {
             return s;
         }
         boolean met = data.met.contains(p.getUUID());
-        if (first) s.say(met ? "You've come from the observatory. I can tell. You've got the look of somebody who's been told about clocks." : "I don't know your face. That's nice. I know all the others.");
+        if (first && !Reborn.from(p.server, Beat.SMOKE)) s.say(met ? "You've come from the observatory. I can tell. You've got the look of somebody who's been told about clocks." : "I don't know your face. That's nice. I know all the others.");
+        if (Reborn.from(p.server, Beat.SMOKE)) { told(s, p, data, first ? "I'm Theresa. I'm her mum. ...What can I do for you?" : "You're one of the ones who were with her. Go on. I'd sooner talk than not.", new java.util.HashSet<>()); return s; }
         menu(s, p, data, first ? "I'm Theresa. What can I do for you?" : "You again. Go on, then.", new java.util.HashSet<>());
         return s;
     }
@@ -156,13 +157,45 @@ public final class Theresa {
             then.say("The other one hasn't. I put a blanket over the fingers anyway. They're still his fingers.");
         });
         topic(options, back, asked, "You came all this way?", then -> {
-            then.say("There was a cart, every other Sunday, with her on it. I went and stood there for it last week. I knew it wasn't coming. I'd got the good cups out.");
+            then.say("There was a cart, every other Sunday, with her on it. I went and stood there for it last week. I knew she wouldn't be. I'd got the good cups out.");
             then.say("So I got on it, and I went the other way.");
         });
         topic(options, back, asked, "Are you all right?", then ->
                 then.say("I was married to him for eleven years, and I don't think I ever once saw him sit still. ...Ask me tomorrow."));
         options.add(Dialogue.option("Goodbye.", then -> then.say("Mind the step on your way out. It isn't a step. It's his thumb.")));
         s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
+    }
+
+    /** Lily is dead, and Peter has written to tell her: from the morning after they told him, until she gets on the cart herself. */
+    private static void told(Dialogue.Script s, ServerPlayer p, TurningData data, String prompt, java.util.Set<String> asked) {
+        List<Dialogue.Option> options = new ArrayList<>();
+        java.util.function.Consumer<Dialogue.Script> back = s2 -> told(s2, p, data, "What else?", asked);
+        topic(options, back, asked, "Who told you about Lily?", then -> {
+            then.say("The cart came, and she wasn't on it. There was a letter, from Peter, at the shop. He'd started it four times. You could see where he'd rubbed it out.");
+            then.say("He says she shut a door, and there were people on the other side of it. ...That'd be her. She never could leave a door.");
+        });
+        topic(options, back, asked, "Have you heard from Guynorman?", then -> {
+            // (How she knows what he is, and why there is a radio in her hand on the last night: reborn/LastNightGeometry.)
+            if (Reborn.from(p.server, Beat.TAKEN)) {
+                then.say("Peter's written and told me what he's done to himself. I read it standing up. He'd had supper on, it says. ...Eleven years, and he never once had supper on.");
+                then.say("There was a radio in with it. In case he'll listen to somebody, Peter says. I said, he never has yet.");
+            } else {
+                then.say("Not a word. I've written to him twice. I put, are you eating.");
+                then.say("Eleven years I was married to that man, and that's all I could think to put.");
+            }
+        });
+        before(options, back, asked);
+        if (FlareWatch.revealed(p.server)) topic(options, back, asked, "Have you heard about the sun?", then ->
+                then.say("I've put blankets in the cellar. I put three. ...Is it true you can do something about it? Then go on. Don't stand about talking to me."));
+        options.add(Dialogue.option("Goodbye.", then -> then.say("Mind how you go. I mean it. All of you.")));
+        s.ask(prompt, null, options.toArray(Dialogue.Option[]::new));
+    }
+
+    private static void before(List<Dialogue.Option> options, java.util.function.Consumer<Dialogue.Script> back, java.util.Set<String> asked) {
+        topic(options, back, asked, "What did he do before the observatory?", then -> {
+            then.say("Something for the survey people. Masts. He never said, and I stopped asking. He came home one day with all his pencils in a box.");
+            then.say("He's kept notebooks since. I had some of them here, from the move. He's never asked for them back.");
+        });
     }
 
     private static void menu(Dialogue.Script s, ServerPlayer p, TurningData data, String prompt, java.util.Set<String> asked) {
@@ -172,6 +205,12 @@ public final class Theresa {
             then.say("I didn't leave because he was bad. I left because I was lonely, and he was upstairs.");
         });
         topic(options, s2 -> menu(s2, p, data, "What else?", asked), asked, "Do you see Lily?", then -> {
+            // (From the night she goes until somebody has told her what happened, all she knows is that nobody can find her.)
+            if (Reborn.from(p.server, Beat.CALL)) {
+                then.say("Every other Sunday, on the cart. She wasn't on it. Her dad's sent word to ask have I got her, and I haven't. ...I'd got the good cups out.");
+                then.say("She'll be up something, looking at something. That's all it'll be. Go and find her, will you?");
+                return;
+            }
             then.say("Every other Sunday, on the cart. She brings me drawings. She's got his eyes and my temper, God help her.");
             then.say("She stayed with him because somebody had to hold the ladder. I'd not have asked it of her. She never made me ask.");
         });
@@ -179,10 +218,7 @@ public final class Theresa {
             then.say("Four pages! Two of them about a gull. And then right at the bottom, was I happy, that day, by the flower stall.");
             then.say("I was, as it happens. I wrote back and said so. ...What did you show him?");
         });
-        topic(options, s2 -> menu(s2, p, data, "What else?", asked), asked, "What did he do before the observatory?", then -> {
-            then.say("Something for the survey people. Masts. He never said, and I stopped asking. He came home one day with all his pencils in a box.");
-            then.say("He's kept notebooks since. I had some of them here, from the move. He's never asked for them back.");
-        });
+        before(options, s2 -> menu(s2, p, data, "What else?", asked), asked);
         if (FlareWatch.revealed(p.server)) topic(options, s2 -> menu(s2, p, data, "What else?", asked), asked, "Have you heard about the sun?", then ->
                 then.say("I've put blankets in the cellar. Is it true you can do something about it? ...Then go on. Don't stand about talking to me."));
         options.add(Dialogue.option("Goodbye.", then -> then.say("Tell him to eat something. Don't say it was me.")));

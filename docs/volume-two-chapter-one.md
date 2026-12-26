@@ -27,8 +27,8 @@ Chapter One's are built as they stand here (which steps, and when: [the build or
 | Do monsters grow past Level 20? | **No, they stop at 20** |
 | Who makes the music and the sounds? | **The music is yours. The sound effects are Claude's** |
 | Which mods stay out | Later. It is on the [to-do list](todo.md) |
-| Who stops the flare? | **Aurora and Sunborn,** together, once **both are Level 15.** Only they can stop it fully ([Chapter Two](#the-two-who-stop-it)) |
-| Can anything slow it down? | **Aurora has an ability of its own for that,** at a lower level, and it only buys so much time |
+| Who stops the flare? | **Aurora and Sunborn,** together, once **both are Level 15.** Only they can stop it fully. (Since then you decided that they need somebody between them, and that it is Chapter Three or Four before they can: [the Catalyst](volume-two-chapter-two.md#what-theyre-missing-the-catalyst). At the end of Chapter Two they hold it back with a shield) |
+| Can anything slow it down? | **Aurora has an ability of its own for that,** at a lower level, and it only buys so much time. (Not built. Since then the flare stands still between two steps of the story, so there is nothing for it to slow. You saved it for Chapter Three, "The Catalyst": December 26, 2026) |
 | Where does Chapter One end? | You beat **the Director** to get into Noonday, and find the flare's date. Then **everyone runs up through Noonday to save Lily.** The Endborn rigged the **reactor** to explode if she ever left her pod, and the door to its room **only shuts from the inside.** She shuts it, to save all of you, because you're the only ones who could possibly save the world from the flare, and the explosion kills her. The **Aurora** player shields everyone from it. The force field closes, one of the players it saved says **"Lily..."**, and the camera goes up the wall to the title: **Chapter Two, "Truth and Consequences"** |
 | What if someone can't play any more? | You change it in the **admin menu,** the same as powers |
 | Where do Guynorman's powers come from? | **The piece of the sword** he got out of the Space-Time player |
@@ -128,15 +128,16 @@ for ten seconds. Nobody moves. Then every head in it turns at once, to you. *"To
 | **You** | Turn it away |
 | **The Director** (built) | Put it back into you |
 | **The Endborn** (decided) | Let it land, and be the only ones left |
-| **Guynorman,** from Chapter Two (New) | Let it land on the Endborn and on you, whoever else is under it |
+| **Guynorman,** in Chapter Two | Nothing. He wants Lily home, and he pulls down what he thinks is holding her up there ([why he's like this](volume-two-chapter-two.md#guynorman)) |
 
-### The three chapters
+### The chapters
 
 | Chapter | The question it answers | Ends when |
 | --- | --- | --- |
 | **One, "Reborn"** | Where are we, who knows our names, and where is Lily? | She shuts the door |
-| **Two, "Truth and Consequences"** | What did her death make of him, and can we still stop the flare? | The people are home, Guynorman is stopped and the flare is turned |
-| **Three** (direction only) | What becomes of the Endborn, and where is Claire? | Their last stand in the new world's own End, with its upgraded Dragon |
+| **Two, "Truth and Consequences"** | What did her death make of him, and can we hold the flare back? | Claire is home, the nine from the lighthouse are home, Guynorman is asleep in Peter's barn, and the flare is back at 18 hours. Peter burns the page |
+| **Three, "The Catalyst"** (direction only) | What was on the page, and what becomes of the Endborn, its big bad (decided)? | Not decided. First thought of as their last stand in the new world's own End, with its upgraded Dragon. [What it is left with](volume-two-chapter-two.md#what-comes-after) |
+| **Four** (if there is one) | | The flare is stopped for good in Three or Four (decided) |
 
 ## Beat by beat
 
@@ -220,7 +221,7 @@ Aurora and Sunborn for the other three. Every scene can count on them.
 >
 > "What *happened* to you?"
 >
-> *Nobody saw Sylar die. He could be wearing any face. He could be wearing this one.*
+> *Sylar went into the dark before you did. He could have come out anywhere, wearing any face. He could be wearing this one.*
 >
 > *You choose:* **"A sword fight. Between friends."**
 >
@@ -239,7 +240,7 @@ Aurora and Sunborn for the other three. Every scene can count on them.
 you the rumours. Then she goes home and you don't see her until the ship. **New,** the rest:
 
 - She's about nineteen: old enough to go out there on her own two feet. She holds the ladder for her father, does his sums,
-  and has never been past the mill.
+  and has never been further than her mum's town, on the cart.
 - **You'd know her anywhere:** a long yellow scarf, and a bag on her shoulder with her notebook in it. Both matter later.
 - She asks each of you one question on the way round, and remembers the answer.
 - **Seeing you is why she goes.** Everyone told her there was no such thing as the tall ones. Then she watched someone run through falling
@@ -356,7 +357,7 @@ silver watch, and a canvas shop apron with a pencil in the pocket.
 **What else you can ask him,** any time after that:
 
 > **"Where do you think Claire is?"** "She went in a second ahead of me, and she wasn't here when I landed. So it doesn't let you out in the order you
-> went in. I came out early. You came out today. I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's
+> went in. I came out early. You've only just come out. I've done it on paper a hundred times, and it keeps saying the same thing. She's not lost. She's
 > *late.*"
 >
 > **"What's wrong with Guynorman?"** "Maybe nothing. He's kind. He's funny. I've sold him nails for twenty years. But there's a light under his floor
@@ -1042,7 +1043,8 @@ Levels are slow to begin with: Level 3 is 3,000 Mastery, Level 6 is 11,000. An e
 - **Two and a half weeks for the flare (decided) is enough,** with one condition. At four evenings a week it is ten evenings, or
   20,000 Mastery. With Chapter One's 11,000 that makes 31,000, about **Level 12**. Aurora and Sunborn need **Level 15** to stop the flare (decided),
   which is 42,000. So **Chapter Two's story should give about 15,000** (New). Then Level 15 takes about eight evenings.
-- **Slowing the flare** ([Hold the Sky](#the-two-who-stop-it), and the pieces of fallen light) turns ten evenings into about twelve.
+- **Slowing the flare** ([Hold the Sky](#the-two-who-stop-it), and the pieces of fallen light) isn't built, and isn't needed: the flare now moves only when the story does
+  ([the flare gets closer](volume-two-chapter-two.md#the-flare-gets-closer)).
 - The clock runs seventeen and a half days. The papers will say "seventeen days", and the townspeople "two weeks and a bit".
 
 | Story Mastery | |
@@ -1058,7 +1060,9 @@ Levels are slow to begin with: Level 3 is 3,000 Mastery, Level 6 is 11,000. An e
 
 ## Chapter Two: what her death made of him
 
-It gets a page of its own once Chapter One is being built. This is its shape.
+**Replaced by [its own page](volume-two-chapter-two.md),** which you approved on December 25, 2026 and which is what was built. This is the draft it grew from,
+kept for what you decided here. Where the two differ, that page is right: there is no Fold and no fight with the First in Chapter Two, the way in to
+where the Endborn live is left for Chapter Three, and the flare is held back, not stopped.
 
 ### What the user decided last
 
@@ -1144,7 +1148,8 @@ It's the same bright blue light every time, and every time it's bigger:
 | The tracker | A hole through a wall, by accident | Chapter One |
 | The ship | Bursts the Navigator's coils, on purpose | Chapter One |
 | The reactor | Holds an explosion off everyone | Chapter One |
-| Under the big mirror | **Stops the flare** | The end of Chapter Two |
+| On the balcony at Noonday | A shield round the whole Earth. It holds for a few seconds, and tears in the middle | The end of Chapter Two (built) |
+| With somebody between them | **Stops the flare** | Chapter Three or Four |
 
 - **Level 15, both of them** (decided). That's when their Supers open, and the last push takes a full Super meter from each. It's made of moves they
   already know: Aurora's **Deflection Field,** a dome that bends blasts away, and Sunborn's **Prism,** which a beam goes through.
@@ -1163,7 +1168,8 @@ It's the same bright blue light every time, and every time it's bigger:
   has that light in them and stands in the ring with you, so nobody is locked out.
 - **If the flare lands first,** the two of them can still end it, the same way.
 
-**Aurora slows it down.** An ability of its own (decided). **New,** its name and numbers:
+**Aurora slows it down.** An ability of its own (decided). **Not built: you saved it for Chapter Three, "The Catalyst"** (December 26, 2026). The flare stands
+still between two steps of the story now, so in Chapter Two it would slow nothing. **New,** its name and numbers:
 
 | **Hold the Sky** | |
 | --- | --- |
@@ -1205,10 +1211,10 @@ Chapter One is finished when step 12 is. The masts and the turning of the flare 
 
 ## Questions for you
 
-None of these holds Chapter One up. The first two are about Chapter Two.
+None of these holds Chapter One up. The first two are answered, in [Chapter Two](volume-two-chapter-two.md).
 
-1. **Who guides you once Guynorman is gone?** *Suggested: Peter, on the radio, with the notebooks Theresa kept. If he isn't in your world, Theresa does.*
-2. **Is Guynorman the last fight of Chapter Two?** *Likely, you said on December 23, and not settled. The Director is fought in Chapter One now.*
+1. ~~**Who guides you once Guynorman is gone?**~~ Peter, from his counter and on the radio.
+2. ~~**Is Guynorman the last fight of Chapter Two?**~~ Yes, at the big mirror, on the last night.
 3. **Is one night in three right for the Endborn?**
 4. **Which biome mod?** Tell me its name when you have one, and I can check it against the list in [The land](#the-land).
 
