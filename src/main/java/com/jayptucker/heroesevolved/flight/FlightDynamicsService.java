@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.flight;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
@@ -19,8 +18,6 @@ import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -35,9 +32,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Flight's transient Momentum and tap-or-hold Skyburst. No state survives a flight session. */
+/** Skyburst's kick: tap or hold, let go, and they're gone that way. What else the key does is in {@link Bursts}. No state survives a flight session. */
 public final class FlightDynamicsService {
-    public static final double MAX_MOMENTUM = 100.0D;
     public static final int SKYBURST_TAP_TICKS = 6;
     public static final int SKYBURST_FULL_CHARGE_TICKS = 30;
     public static final int SKYBURST_AUTO_RELEASE_TICKS = 40;
@@ -51,32 +47,8 @@ public final class FlightDynamicsService {
 
     private FlightDynamicsService() {}
 
-    public static double momentum(ServerPlayer player) {
-        Dynamics dynamics = STATES.get(player.getUUID());
-        return dynamics == null ? 0 : dynamics.momentum;
-    }
-
-    /** Learned techniques can bank airspeed, but cannot create a Flight session or exceed its reserve. */
-    public static void addMomentum(ServerPlayer player, double amount) {
-        if (!Double.isFinite(amount) || amount <= 0 || !eligible(player) || !FlightService.hasActiveSession(player)) return;
-        Dynamics dynamics = state(player);
-        dynamics.momentum = Math.clamp(dynamics.momentum + amount, 0, MAX_MOMENTUM);
-        announce(player, dynamics);
-        FlightVisualSyncService.syncToTrackingPlayers(player);
-    }
-
     public static int skyburstChargeTicks(ServerPlayer player) {
-        return com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "flight_1_2") ? 18 : SKYBURST_FULL_CHARGE_TICKS;
-    }
-
-    /** Spending is shared by Skyburst, Dive Bomb and Tempest. */
-    public static double consumeMomentum(ServerPlayer player) {
-        Dynamics dynamics = STATES.get(player.getUUID());
-        if (dynamics == null) return 0;
-        double spent = dynamics.momentum;
-        dynamics.momentum = 0;
-        dynamics.announcedTier = 0;
-        return spent;
+        return SKYBURST_FULL_CHARGE_TICKS;
     }
 
     public static boolean isCharging(ServerPlayer player) {
@@ -99,7 +71,7 @@ public final class FlightDynamicsService {
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
-    /** Stops a dash where it is, keeping Momentum, for a maneuver that takes over the flyer's movement. */
+    /** Stops a dash where it is, for a maneuver that takes over the flyer's movement. */
     public static void endBurst(ServerPlayer player) {
         Dynamics dynamics = STATES.get(player.getUUID());
         if (dynamics == null || dynamics.burstTicks == 0 && dynamics.skyburst == null) return;
@@ -110,10 +82,30 @@ public final class FlightDynamicsService {
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
+    /** Ends a dash without touching how fast they're going: whatever takes over says that. */
+    static void stopBurst(ServerPlayer player) {
+        Dynamics dynamics = STATES.get(player.getUUID());
+        if (dynamics == null || dynamics.burstTicks == 0 && dynamics.skyburst == null) return;
+        recharge(player, dynamics);
+        dynamics.skyburst = null;
+        dynamics.burstTicks = 0;
+    }
+
+    /** Another kick on the end of this one, from a standing start (Afterburner): it keeps the first one's wait. */
+    static void kick(ServerPlayer player) {
+        if (!eligible(player)) return;
+        Dynamics dynamics = state(player);
+        dynamics.wait = dynamics.recharge;
+        dynamics.recharge = 0;
+        dynamics.pressedAt = -1000;
+        dynamics.heldTicks = 0;
+        dynamics.charging = true;
+        releaseSkyburst(player);
+    }
+
     public static void pressSkyburst(ServerPlayer player) {
         if (!eligible(player) || isCharging(player) || FlightService.isCycloneActive(player)
-                || DiveBombService.isDiving(player) || FlightSkillService.isRolling(player)
-                || FlightSkillService.isChanneling(player)) return;
+                || DiveBombService.isDiving(player) || FlightSkillService.isRolling(player)) return;
         Dynamics dynamics = state(player);
         if (dynamics.skyburst != null) push(player, Vec3.ZERO);
         dynamics.skyburst = null;
@@ -142,19 +134,21 @@ public final class FlightDynamicsService {
             return;
         }
         Vec3 burstStart = player.position();
-        double spent = consumeMomentum(player);
         double charge = com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? 1 : dynamics.heldTicks < SKYBURST_TAP_TICKS ? 0
                 : Math.min(1, dynamics.heldTicks / (double) skyburstChargeTicks(player));
-        double reserve = spent / MAX_MOMENTUM;
+        // What they've fallen comes out of it too, and stays theirs.
+        double reserve = Height.swift(player);
         Vec3 direction = player.getLookAngle().normalize();
         // A low or downward aim on the ground lifts off along the player's heading immediately.
         if (player.onGround() && direction.y < .2) direction = Vec3.directionFromRotation(-12, player.getYRot());
         double peak = Math.min(SKYBURST_MAX_SPEED,
                 HeroesEvolvedConfig.COMMON.flightForwardSpeed.get() * 2.5 + charge * 2.25 + reserve * 1.25);
         int ticks = (20 + (int) Math.round(charge * 6 + reserve * 3)) * (com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player) ? 3 : 1);
-        dynamics.skyburst = new Skyburst(direction, peak, ticks);
+        dynamics.skyburst = new Skyburst(direction, peak, ticks, new java.util.HashSet<>());
         dynamics.burstTicks = ticks;
         holdWait(player, dynamics, ticks);
+        // Before the first of it moves, so what they hit on the way out gets all of it.
+        Bursts.kicked(player, charge, burstStart, direction);
         applySkyburst(player, dynamics);
         FlightVisualSyncService.syncToTrackingPlayers(player);
 
@@ -171,10 +165,9 @@ public final class FlightDynamicsService {
         // boom again a tick later.
         if (peak > SoundBarrier.BARRIER) SoundBarrier.claim(player, center);
         MasteryService.markPowerUse(player, ModAbilities.FLIGHT_ID);
-        FlightSkillService.onSkyburst(player, burstStart, direction, spent);
     }
 
-    /** Cancelling never releases a stored burst or spends Momentum. */
+    /** Cancelling never releases a stored burst. */
     public static boolean cancelSkyburst(ServerPlayer player) {
         Dynamics dynamics = STATES.get(player.getUUID());
         if (dynamics == null || !dynamics.charging) return false;
@@ -198,9 +191,8 @@ public final class FlightDynamicsService {
             forget(player);
             return;
         }
-        PlayerFlightData flight = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
-        if (DiveBombService.isDiving(player) || FlightService.isCycloneActive(player)
-                || FlightSkillService.isRolling(player) || FlightSkillService.isChanneling(player)) {
+        if (DiveBombService.isDiving(player) || FlightMoves.drives(player) || Height.limp(player) || FlightService.isCycloneActive(player)
+                || FlightSkillService.isRolling(player)) {
             if (dynamics.burstTicks > 0) {
                 recharge(player, dynamics);
                 dynamics.skyburst = null;
@@ -237,16 +229,6 @@ public final class FlightDynamicsService {
                             SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, 0.7F, 1.8F);
             }
             if (dynamics.heldTicks >= SKYBURST_AUTO_RELEASE_TICKS) releaseSkyburst(player);
-        } else {
-            // Read real displacement as well as velocity: pressing Forward into a wall earns nothing.
-            double distance = player.position().distanceTo(dynamics.lastPosition);
-            boolean gaining = flight.flightEnabled() && flight.movingForward() && flight.speedStep() > 0
-                    && !player.onGround() && flight.launchTicksRemaining() == 0
-                    && player.getDeltaMovement().length() > 0.35D && distance > 0.12D && distance < 12;
-            double gain = (0.40D + flight.speedStep() * 0.18D)
-                    * (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "flight_1_0") ? 1.3D : 1.0D);
-            dynamics.momentum = Math.clamp(dynamics.momentum + (gaining ? gain : -0.20D), 0, MAX_MOMENTUM);
-            announce(player, dynamics);
         }
         dynamics.lastPosition = player.position();
     }
@@ -312,19 +294,6 @@ public final class FlightDynamicsService {
                 player.level().dimension(), player.position()));
     }
 
-    private static void announce(ServerPlayer player, Dynamics dynamics) {
-        int tier = dynamics.momentum >= MAX_MOMENTUM ? 2 : dynamics.momentum >= 50 ? 1 : 0;
-        if (tier > dynamics.announcedTier) {
-            player.displayClientMessage(Component.literal(tier == 2
-                    ? "FULL MOMENTUM: your next burst, dive or Tempest is empowered."
-                    : "Momentum building: hold Skyburst to turn speed into a slingshot.")
-                    .withStyle(tier == 2 ? ChatFormatting.WHITE : ChatFormatting.AQUA), true);
-            player.serverLevel().playSound(null, player.blockPosition(),
-                    SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, 0.35F, tier == 2 ? 1.8F : 1.3F);
-        }
-        dynamics.announcedTier = tier;
-    }
-
     private static void push(ServerPlayer player, Vec3 velocity) {
         boolean changed = player.getDeltaMovement().distanceToSqr(velocity) > 0.0001D;
         player.setDeltaMovement(velocity);
@@ -350,6 +319,8 @@ public final class FlightDynamicsService {
             if (burst.direction.y < -.2 && speed >= GROUND_BLAST_MIN_SPEED && grounded(player)) groundBlast(player, speed);
             return false;
         }
+        // Whoever is in the way gets everything they've fallen.
+        FlightMoves.ram(player, start, start.add(velocity), burst.struck);
         player.setDeltaMovement(velocity);
         PacketDistributor.sendToPlayer(player, new SkyburstMotionPayload(velocity));
         return true;
@@ -383,13 +354,11 @@ public final class FlightDynamicsService {
         ArmPosePayload.show(player, ArmPose.FLIGHT_LAND, 12);
     }
 
-    private record Skyburst(Vec3 direction, double peak, int ticks) {}
+    private record Skyburst(Vec3 direction, double peak, int ticks, java.util.Set<UUID> struck) {}
 
     private static final class Dynamics {
         final ResourceKey<Level> dimension;
         Vec3 lastPosition;
-        double momentum;
-        int announcedTier;
         boolean charging;
         int heldTicks;
         int burstTicks;

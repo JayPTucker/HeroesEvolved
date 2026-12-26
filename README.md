@@ -74,7 +74,8 @@ See [Sonic Resonance](docs/sonic-resonance.md) for the power of Emma Coolidge an
 Sound Sight shows every sound around you as colour, through walls. A Resonant Note lures enemies in
 and bursts on them, a Wall of Sound turns shots back, and Crescendo builds into one wave.
 
-See [Flight](docs/flight.md) for the rebuilt aerial kit and all eighteen purchasable skills: Momentum, Skyburst, Meteor Drop, Skyhook, Tempest, plus the Sky Guard, Jetstream and Stormbreaker builds.
+See [Flight](docs/flight.md): height is speed you haven't spent yet. Climb and you're saving, fall and it's yours, and whatever you hit, you
+hit with that. Skyline, Stormbreaker and Wingman branches, and a fighting style that lands from above.
 
 See [Cryokinesis](docs/cryokinesis.md): what you freeze stops halfway through what it was doing, and finishes when the ice breaks,
 the way you turned it. Breath, walls, roads and snow to catch things in, and Sculptor, Glacier and Winterbinder branches.

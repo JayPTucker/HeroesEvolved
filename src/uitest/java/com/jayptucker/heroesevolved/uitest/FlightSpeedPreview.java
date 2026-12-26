@@ -245,7 +245,7 @@ public final class FlightSpeedPreview {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             mc.options.keyUp.setDown(false);
             ride(new Vec3(-10, 3, 16), new Vec3(-6, .9, 0));
-            server(mc, p -> { fly(p, X + .5, -34, Z + .5, 0, false); FlightDynamicsService.addMomentum(p, 100); FlightDynamicsService.pressSkyburst(p); });
+            server(mc, p -> { fly(p, X + .5, -34, Z + .5, 0, false); FlightDynamicsService.pressSkyburst(p); });
         }
         if (t == 352) { burstAt = t; server(mc, FlightDynamicsService::releaseSkyburst); }
         if (burstAt > 0) {

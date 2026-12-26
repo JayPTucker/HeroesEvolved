@@ -692,7 +692,7 @@ public final class MimicryService {
         Borrowing state = BORROWING.get(player.getUUID());
         return state != null && state.player == player && state.level == player.serverLevel() && state.flight
                 && (FlightService.hasActiveSession(player) || DiveBombService.isDiving(player)
-                    || FlightDynamicsService.isCharging(player));
+                    || FlightDynamicsService.isCharging(player) || com.jayptucker.heroesevolved.flight.FlightMoves.drives(player));
     }
 
     /** Authorizes fire channels only during an Echo call or its still-current borrowed session. */
@@ -1119,6 +1119,7 @@ public final class MimicryService {
         state.flight = false;
         FlightService.stopForPowerRemoval(player);
         DiveBombService.forget(player);
+        com.jayptucker.heroesevolved.flight.FlightMoves.forget(player);
         com.jayptucker.heroesevolved.network.FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
@@ -1133,7 +1134,7 @@ public final class MimicryService {
         }
         memoryChanging(player, channel(player));
         if (!FlightService.hasActiveSession(player) && !DiveBombService.isDiving(player)
-                && !FlightDynamicsService.isCharging(player)) state.flight = false;
+                && !FlightDynamicsService.isCharging(player) && !com.jayptucker.heroesevolved.flight.FlightMoves.drives(player)) state.flight = false;
     }
 
     /** Overexertion scrambles which memory answers. */

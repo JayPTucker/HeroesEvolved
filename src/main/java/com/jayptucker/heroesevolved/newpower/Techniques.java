@@ -33,6 +33,7 @@ public final class Techniques {
             // The old powers made again on this kit (Remade).
             Map.entry(ModAbilities.PYROKINESIS_ID, List.of("lights_please", "open_door", "up_the_flue", "firebreak", "back_in_the_forge", "breathe_together", "chimney_sweep")),
             Map.entry(ModAbilities.CRYOKINESIS_ID, List.of("return_to_sender", "newtons_cradle", "encore", "snow_angel", "face_off", "skipping_stone", "cold_start")),
+            Map.entry(ModAbilities.FLIGHT_ID, List.of("peregrine", "close_shave", "ride_the_blast", "air_mail", "rainmaker", "kingfisher", "dust_off")),
             Map.entry(ModAbilities.PHASING_ID, List.of("cork", "batter_up", "strike", "time_capsule", "soft_landing", "stepping_stones", "sandwich")),
             Map.entry(ModAbilities.HYDROKINESIS_ID, List.of("something_in_the_water", "bottled", "under_the_door", "skipping_stone", "gone_fishing", "fire_brigade", "two_rivers_meet")),
             Map.entry(ModAbilities.ELECTROKINESIS_ID, List.of("kite_day", "carpet_shock", "bad_idea", "fulgurite", "party_line", "tightrope", "merry_go_round")),

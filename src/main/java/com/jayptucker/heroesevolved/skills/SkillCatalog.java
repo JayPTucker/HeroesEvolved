@@ -141,7 +141,8 @@ public final class SkillCatalog {
                                 n.has("rival") ? n.get("rival").getAsString() : ""));
                         parent = id; tier++;
                     }
-                    if (tier < 1 || tier > 12) throw new IllegalStateException("Invalid branch length");
+                    // An innate one (Barrel Roll) is nobody's to buy, and takes no room.
+                    if (tier < 1 || lane.getAsJsonArray().asList().stream().filter(n -> !n.getAsJsonObject().has("innate")).count() > 12) throw new IllegalStateException("Invalid branch length");
                     branch++;
                 }
                 // The class abilities: one Offense, one Defense and one Support, of which a build keeps one.

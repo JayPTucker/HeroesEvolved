@@ -65,14 +65,14 @@ public final class FlightVisualSyncService {
         return new FlightVisualStatePayload(player.getId(),
                 flight.visualPoseActive() || DiveBombService.isDiving(player)
                 || FlightDynamicsService.isBursting(player) || FlightSkillService.isRolling(player)
-                || flight.launchTicksRemaining() > 0 || com.jayptucker.heroesevolved.flight.SkyhookLift.isLifting(player)
+                || flight.launchTicksRemaining() > 0 || com.jayptucker.heroesevolved.flight.FlightMoves.drives(player)
                 || com.jayptucker.heroesevolved.combat.Ultimates.run(player) instanceof com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere sky && sky.flown(),
                 FlightService.isCycloneActive(player), flight.flightEnabled(), flight.speedStep(), telemetry(player));
     }
 
-    // Seven bits of Momentum, charge/dive/roll flags, then four bits of roll age (0..12).
+    // Seven bits of how many blocks they've fallen, charge/dive/roll flags, then four bits of roll age (0..12).
     private static int telemetry(ServerPlayer player) {
-        return Math.clamp((int) Math.round(FlightDynamicsService.momentum(player)), 0, 100)
+        return Math.clamp((int) Math.round(com.jayptucker.heroesevolved.flight.Height.fallen(player)), 0, 100)
                 | (FlightDynamicsService.isCharging(player) ? 128 : 0)
                 | (DiveBombService.isDiving(player) ? 256 : 0)
                 | (FlightSkillService.isRolling(player) ? 512 : 0)
@@ -81,11 +81,7 @@ public final class FlightVisualSyncService {
                 | (player.getData(ModDataAttachments.PLAYER_FLIGHT.get()).launchTicksRemaining() > 0 ? FlightVisualStatePayload.TAKEOFF : 0)
                 | (FlightDynamicsService.isBursting(player) ? FlightVisualStatePayload.BURST : 0)
                 | (DiveBombService.isPlunging(player) ? FlightVisualStatePayload.DIVE_RELEASED : 0)
-                | (FlightSkillService.isChanneling(player) ? FlightVisualStatePayload.VACUUM : 0)
-                | (FlightSkillService.hasWideVacuum(player) ? FlightVisualStatePayload.WIDE_VACUUM : 0)
                 | (FlightSkillService.isFlipping(player) ? FlightVisualStatePayload.FLIP : 0)
-                | (com.jayptucker.heroesevolved.flight.SoundBarrier.ready(player) ? FlightVisualStatePayload.BARRIER_READY : 0)
-                | (com.jayptucker.heroesevolved.flight.SkyhookLift.isSpinning(player) ? FlightVisualStatePayload.SKYHOOK_SPIN
-                    | com.jayptucker.heroesevolved.flight.SkyhookLift.throwIndex(player) << FlightVisualStatePayload.SKYHOOK_DIRECTION_SHIFT : 0);
+                | (com.jayptucker.heroesevolved.flight.SoundBarrier.ready(player) ? FlightVisualStatePayload.BARRIER_READY : 0);
     }
 }

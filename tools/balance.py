@@ -131,12 +131,14 @@ act("regeneration_healing_aura", "regeneration", 4, "heavy", "10 s: friends heal
 act("regeneration_second_life", "regeneration", 5, "ultimate", "a friend heals fully and cheats death once (also 50 Regrowth)",
     fixed=55, cd=90)
 # --- Flight
-act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4); cruise's own strikes (the boom's shockwave, ram, dive strike, wingtip vortices; December 2026) are paid in speed and Momentum, not stamina", fixed=0, cd=0, drain=4)
-act("flight_launch", "flight", 1, "quick", "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash); "
+# Made again on the new powers' kit in December 2026 (docs/flight.md): height is speed not spent yet. A blow is 3, and one more for every 4
+# blocks fallen, up to 4 + Level/2 more; it costs half their speed. So these are cheap in stamina: they are paid for in height.
+act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second flying forward, 1.5 hovering; what cruising does by itself (the boom, the ram) is paid for in height, not stamina", fixed=0, cd=0, drain=4)
+act("flight_launch", "flight", 1, "quick", "Skyburst: a kick of up to 20 blocks, a turn on the spot, a low pass, a brake (.7 of a blow) or a step behind whoever swung; "
     "its wait counts from the dash's end", blocks=20, util=3, cd=2)
-act("flight_dive_bomb", "flight", 2, "skill", "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks", dmg=8, n=3)
-act("flight_skyward_grab", "flight", 3, "skill", "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried", ctrl=3, dmg=10, util=2)
-act("flight_cyclone", "flight", 5, "ultimate", "Tempest: lifts and bursts everything round its eye; 12/s while the storm runs", dmg=8, n=4, ctrl=3, ult=True, drain=12)
+act("flight_dive_bomb", "flight", 2, "quick", "Meteor Drop: a blow of 3 + a point for 4 blocks fallen (12 at most at Level 10), 3.2 to 4.8 blocks wide", fixed=15, cd=3)
+act("flight_skyward_grab", "flight", 3, "skill", "Skyhook: one foe carried (up to 24 blocks, slowly) and let go with the flyer's speed; a friend set down", ctrl=2, dmg=5, util=2)
+act("flight_cyclone", "flight", 4, "heavy", "Tempest: one hard turn leaves a small Twister for 4 s; laps (12 a second) make a great one for 8", fixed=26, cd=10, drain=12)
 # --- Electrokinesis
 # Made again on the new powers' kit in December 2026 (docs/electrokinesis.md): a strike is about two thirds of what it was and
 # joins its foe to one line; Dead Short then strikes everything on it, 1.2 x (2 + the turns on the line) each. The strikes
@@ -365,7 +367,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -452,15 +454,16 @@ def utility_reviews(source, entries):
 
 
 # Tree actives and signatures. Tiers below come from each node's `level`, not its row or its current user's level.
-reviewed("flight_2_1", "flight/FlightSkillService#tickThermal", "2 -> 6 on the single updraft; second pulse needs an upgrade", 2, 6, n=2, factor=.75, ctrl=1, util=6)
-reviewed("flight_thunderclap", "flight/FlightSkillService#tickVacuum", "4+Momentum*.05 -> 7+Momentum*.05", 4, 7, n=3, factor=.75, ctrl=1, util=5)
-utility_reviews("flight/FlightSkillService", [("flight_0_1", "rush to and rescue a friend"), ("flight_sky_catch", "Wind Sanctuary shields friends"),
+reviewed("flight_2_1", "flight/FlightSkillService#tickThermal", "5 (times the Level's growth) as the column goes up, off their feet", 2, 5, n=2, factor=.75, ctrl=1, util=6)
+utility_reviews("flight/FlightSkillService", [("flight_0_1", "rush to and rescue a friend"),
     ("flight_1_1", "Barrel Roll evades and redirects shots"), ("flight_tailwind", "Jetstream carries friends and shoves foes, no damage")])
-# December 2026: the three actives that took the places of Safe Harbor, Vector Control and Rising Pressure (now Rank III rewards).
+utility_reviews("flight/FlightNodes", [("flight_loop_the_loop", "Loop the Loop: a loop of 8 blocks in a second, back behind whoever was chasing; evades")])
+reviewed("flight_no_fly_zone", "flight/FlightNodes#PullDown", "4, and half a point for each block they fell (8 at most), to each flier, shot or jumper pulled down within 16", 0, 6, n=2, ctrl=1, util=4,
+         note="Counted for foes 4 blocks up. Nothing on the ground is touched.")
 utility_reviews("flight/Windbreak", [("flight_windbreak",
     "Windbreak: 1.5 s sheet across your front; shots go back at their shooter, front blows on you or a friend behind are cancelled and the striker thrown back")])
 reviewed("flight_cutback", "flight/Cutback#cut", "three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away",
-         0, 3 * (2 + .5 * 3), ctrl=.5, util=3, note="Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown.")
+         0, 3 * (2 + .5 * 3), ctrl=.5, util=3, note="Each pass after the first is a free press; it moves you 21 blocks a pass, and a pass that hits costs no height. A boss is cut but not thrown.")
 reviewed("flight_wind_shear", "flight/WindShear#cut", "5+tier to each foe on a 22-block line, once; thrown aside", 0, 5 + 3, n=2, ctrl=.5,
          note="A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown.")
 reviewed("cryokinesis_0_1", "cryo/CryoNodes#fly", "8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there", 8, 12, factor=.75, ctrl=1.5)
@@ -477,7 +480,7 @@ utility_reviews("cryo/FloeStep", [("cryokinesis_floe_step",
     "Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up")])
 reviewed("regeneration_last_one_standing", "regeneration/LastOneStanding#release", "4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16)", 0, 8,
          n=3, ctrl=2, util=10, note="Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional.")
-reviewed("flight_microburst", "flight/Microburst#slam", "6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond", 0, 10, n=3, ctrl=1, util=4)
+reviewed("flight_microburst", "flight/Microburst#slam", "4+tier inside a 6-block ring after a 20-tick telegraph, and up to 5 more by how high the sky is over it; 2 s pin; outflow shove beyond", 0, 10, n=3, ctrl=1, util=4)
 reviewed("telepathy_puppeteer", "telepathy/Puppeteer#cut", "3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other", 0, 7, n=3, ctrl=3.5,
          note="Foes turned on each other is soft control: their own blows are the payoff, and one with nobody to fight only hangs still.")
 reviewed("radiation_fission_star", "radiation/FissionStar#detonate", "8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone", 0, 12, n=3, util=6)
@@ -893,8 +896,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("cryokinesis_aurora_veil", "Hibernation: frost armour, one killing blow each stopped and left hanging, a mending cocoon once, chill on foes"),
     ("electrokinesis_faraday_cage", "Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional)"),
     ("electrokinesis_jumpstart", "Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up"),
-    ("flight_gale_wall", "Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional)"),
-    ("flight_formation_flight", "Airlift: friends lifted out of reach, mending, shots halved"),
+    ("flight_gale_wall", "Eye of the Storm: shots and foes caught up in it and let go all at once as it ends, blows lighter; 4 to those near when it breaks (conditional)"),
+    ("flight_formation_flight", "Airlift: friends lifted out of reach, mending, shots halved, and one dive each (3, and a point for 4 blocks fallen; conditional)"),
     ("hydro_tidal_dome", "Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional)"),
     ("hydro_healing_spring", "Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes"),
     ("invisibility_refraction_cloak", "Mirror Skin: shots turned back at the shooter, blows under half, strikers rippled back"),
@@ -939,7 +942,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "entropy":"entropy/OpenHandStyle",
                "duplication":"duplication/TagStyle",
                "mirage":"mirage/MisdirectionStyle",
-               "time_manipulation":"time/TimeCombat"}
+               "time_manipulation":"time/TimeCombat", "flight":"flight/TalonStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -1072,6 +1075,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "both go low 1.2+.2*tier, off its feet", "both sides of them shut with it in between .9+.05 a Power Level, then a jab at 1.8x")),
     ("mirage", .87, 1.62, 1, 1.05, 3, 1 + .87 * 2, ("a blow from the side they aren't watching .75+.12*tier (first) or .8+.13*tier (second)", "a hammer that isn't there, 1.4+.22*tier to whoever is under it",
         "their feet from under them .9+.15*tier", "just in reach .95+.05 a Power Level, then a blow at 2x")),
+    # Flight's, new with its rework. Every blow pushes off whoever it lands on.
+    ("flight", .87, 1.5, 2, 1.05, 3, .87 + 1.85, ("a heel on the shoulder, or the rake .75+.12*tier, and up off it", "both feet from over their head 1.3+.2*tier, 2 blocks wide",
+        "flat along the grass .9+.15*tier, their ankles from under them", "Six O'Clock: behind them and above, and the next kick has 1.85 more (a move counts as a fall of 12 blocks)")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1223,7 +1229,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1251,15 +1257,13 @@ DESCRIPTION_EDITS = {
     "amp_1_1": [("everyone within five blocks takes 6 + level (more with Charge), double where you're closed in", "everyone within five blocks is stunned for five seconds. It spends up to 30 Charge for damage equal to Charge spent / 30, doubled where you're closed in"), ("foes left at half a heart are stunned for five seconds", "damage leaves at least half a heart")],
 }
 DESCRIPTION_DETAILS = {
-    "flight_2_1": "The updraft deals 6 damage.",
-    "flight_thunderclap": "The burst deals 7 + 0.05 per Momentum spent.",
     "time_manipulation_singularity": "Core tears deal 0.6 + 0.1 per tier each half-second; collapse deals 3 + 0.5 per tier before falloff.",
     "radiation_heat_vent": "The hit deals 1.5 + Core vented / 30, plus four seconds of burning.",
     "amp_doorbuster": "The blast deals 1.5 damage.",
 }
 CORE_DESCRIPTION_DETAILS = {
     "speed_cyclone": "Cyclone and Wind Arms drain %s stamina per second from the start; an anchored tornado keeps charging until it ends. Past an empty bar it over-exerts until your body gives out.",
-    "flight_cyclone": "Tempest drains %s stamina per second, including its windup; past an empty bar it over-exerts until your body gives out.",
+    "flight_cyclone": "Held, Tempest drains %s stamina per second while you fly the laps; past an empty bar it over-exerts until your body gives out.",
     "hydro_maelstrom": "The waterspout drains %s stamina per second; past an empty bar it over-exerts until your body gives out.",
 }
 
@@ -1357,6 +1361,7 @@ def normalize_skills(trees):
 # A node can rely on a tree node only if that node is above it (its "requires" chain) or under it (then both open
 # together). A node that names a skill in another path is an error: it could be learned without it.
 USES = {
+    "flight_0_2": ["~flight_0_1"],
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telekinesis_2_0": ["telekinesis_2_1"],
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
@@ -1666,7 +1671,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("")
     w("One new key at each stage: Power Level 1, 3, 6, 10 and 15 (tiers 1 to 5). A kit whose first key is a toggle")
     w("(Free Flight, Accelerate, Fade, Shift) opens its second key at Level 1 too. Superspeed's Cyclone moved from")
-    w("Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.")
+    w("Level 10 to 6, and Flight's five open at 1, 1, 3, 6 and 10, so neither kit skips a stage.")
     w("Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the")
     w(f"capstones at Level {CAPSTONE_POWER_LEVEL}; signature skills at Level 10. Evolving (Level 20) lets a build take a second")
     w("capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 at 19) and 2 for Evolving (23),")

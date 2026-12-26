@@ -36,7 +36,7 @@ import java.util.UUID;
 /**
  * Wind Shear (Stormbreaker, December 2026): an open hand slashed across your aim throws a crescent of wind skimming out
  * along it, {@link #SPEED} blocks a tick, up to {@link #RANGE} blocks; a wall stops it. Every foe it passes through is cut
- * once for {@link #damage} and thrown aside (never a boss).
+ * once for {@link #damage} and thrown aside (never a boss). The faster its caster is, the wider it is ({@link #half}).
  *
  * <p>The way it goes is fixed at the press, and a thin line shows it (the plan) while the hand sweeps; the crescent leaves
  * the hand at the sweep's peak, {@link #RELEASE} ticks later, from {@link #hand} then. The server cuts along the same
@@ -48,8 +48,10 @@ public final class WindShear {
     public static final String NODE = "flight_wind_shear";
     /** Ticks from the press to the crescent leaving the hand: the peak of the cast's sweep. */
     public static final int RELEASE = 4;
-    /** How far it flies, how fast (blocks a tick), and how far either side of its line it cuts. */
-    public static final double RANGE = 22, SPEED = 2.5, HALF_WIDTH = 1.6;
+    /** How far it flies, how fast (blocks a tick), and how far either side of its line it cuts, standing still and flat out. */
+    public static final double RANGE = 22, SPEED = 2.5, HALF_WIDTH = 1.6, WIDEST = 4.5;
+    /** Half as wide as it cuts, for somebody that much of the way to their best speed. */
+    public static double half(double swift) { return HALF_WIDTH + (WIDEST - HALF_WIDTH) * Math.clamp(swift, 0, 1); }
 
     public static float damage(int tier) { return 5 + Mth.clamp(tier, 1, 5); }
 
@@ -62,11 +64,11 @@ public final class WindShear {
     }
 
     private static final class Shear {
-        final ServerPlayer owner; final ServerLevel level; final int tier; final Vec3 dir;
+        final ServerPlayer owner; final ServerLevel level; final int tier; final Vec3 dir; final double half;
         final Set<UUID> cut = new HashSet<>();
         Vec3 origin; double length; int age;
         Shear(ServerPlayer owner, int tier, Vec3 dir) {
-            this.owner = owner; this.level = owner.serverLevel(); this.tier = Mth.clamp(tier, 1, 5); this.dir = dir;
+            this.owner = owner; this.level = owner.serverLevel(); this.tier = Mth.clamp(tier, 1, 5); this.dir = dir; this.half = half(Height.swift(owner));
         }
         boolean released() { return origin != null; }
         /** Ticks since it left the hand. */
@@ -88,7 +90,7 @@ public final class WindShear {
         SHEARS.put(p.getUUID(), shear);
         ArmPosePayload.show(p, ArmPose.FLIGHT_CAST, 10);
         Vec3 from = hand(p, dir, 1);
-        SetPiecePayload.sendSeeded(shear.level, Piece.FLIGHT_SHEAR, from, path(p, from, dir), 1, p, 0, 0);
+        SetPiecePayload.sendSeeded(shear.level, Piece.FLIGHT_SHEAR, from, path(p, from, dir), (float) (shear.half / HALF_WIDTH), p, 0, 0);
         shear.level.playSound(null, p.blockPosition(), SoundEvents.BREEZE_INHALE, SoundSource.PLAYERS, .7F, 1.6F);
         return true;
     }
@@ -129,10 +131,10 @@ public final class WindShear {
         if (!shear.released()) release(shear);
         double before = Math.min(shear.length, front(shear.flying())), after = Math.min(shear.length, front(shear.flying() + 1));
         Vec3 a = shear.origin.add(shear.dir.scale(before)), b = shear.origin.add(shear.dir.scale(after));
-        for (LivingEntity foe : shear.level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(HALF_WIDTH + 1),
+        for (LivingEntity foe : shear.level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(shear.half + 1),
                 t -> t != p && !shear.cut.contains(t.getUUID()) && FlightSkillService.hostile(p, t))) {
             Vec3 body = foe.getBoundingBox().getCenter(), nearest = nearest(a, b, body);
-            if (nearest.distanceTo(body) > HALF_WIDTH + foe.getBbWidth() * .5 || !Signatures.clear(shear.level, nearest, body)) continue;
+            if (nearest.distanceTo(body) > shear.half + foe.getBbWidth() * .5 || !Signatures.clear(shear.level, nearest, body)) continue;
             if (shear.cut.size() >= 24) break;
             shear.cut.add(foe.getUUID());
             cut(shear, foe, nearest);
@@ -157,7 +159,7 @@ public final class WindShear {
         shear.origin = from;
         Vec3 end = path(p, from, shear.dir);
         shear.length = from.distanceTo(end);
-        SetPiecePayload.sendSeeded(shear.level, Piece.FLIGHT_SHEAR, from, end, 1, p, 0, 1);
+        SetPiecePayload.sendSeeded(shear.level, Piece.FLIGHT_SHEAR, from, end, (float) (shear.half / HALF_WIDTH), p, 0, 1);
         shear.level.playSound(null, p.blockPosition(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, .9F, 1.4F);
     }
 
@@ -177,6 +179,7 @@ public final class WindShear {
         if (off.lengthSqr() < 1e-3) off = new Vec3(-shear.dir.z, 0, shear.dir.x);
         off = off.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : off.normalize();
         Signatures.hit(foe, p.damageSources().playerAttack(p), damage(shear.tier));
+        Height.fought(p);
         Signatures.fling(foe, off.scale(.8).add(shear.dir.multiply(1, 0, 1).scale(.35)).add(0, .3, 0));
         SetPiecePayload.send(shear.level, Piece.FLIGHT_STRUCK, body, body.add(shear.dir), 1, null);
         shear.level.playSound(null, foe.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .8F, 1.5F);

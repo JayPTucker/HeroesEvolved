@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.network.FlightVisualSyncService;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.speed.SpeedService;
@@ -21,10 +20,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
@@ -37,19 +34,18 @@ import java.util.UUID;
 public final class FlightService {
     private static final double LAUNCH_ANGLE_RADIANS =
             Math.toRadians(75.0D);
-    /** How high up the funnel the flyer circles their Tempest, and how far it draws things in. */
-    private static final double CYCLONE_ORBIT_HEIGHT = 8.0D;
-    public static final double TEMPEST_PULL = 20.0D;
+    /** How high up the flyer circles while they build a Tempest. */
+    private static final double CYCLONE_ORBIT_HEIGHT = 5.0D;
     /** Fastest the flyer whips round their Tempest, in blocks a tick. */
     private static final double TEMPEST_ORBIT_SPEED = 3.6D;
     private static final int CYCLONE_ASCENT_TICKS = 8;
-    public static final int TEMPEST_WINDUP_TICKS = 20;
+    public static final int TEMPEST_WINDUP_TICKS = 8;
     /**
-     * Ticks of laps it takes the flyer's wind to form the funnel (three seconds: about three and a half laps), and the tightest
-     * they circle the eye while it forms and after. Nothing is pulled, and it is not steered, until it has formed; a lap
-     * that runs into something before then breaks the wind up.
+     * Ticks of laps it takes to build a great twister, and the tightest they circle the eye meanwhile. It isn't there until they let
+     * go or it's done: then it stands by itself ({@link Tempests#stand}), as big as the laps they gave it. A lap that runs into
+     * something breaks the wind up.
      */
-    public static final int TEMPEST_FORM_TICKS = 60;
+    public static final int TEMPEST_FORM_TICKS = 40;
     public static final double TEMPEST_TIGHT_ORBIT = 4.5D;
     private static final int SKYBURST_ASCENT_TICKS = 12;
 
@@ -150,14 +146,9 @@ public final class FlightService {
         return true;
     }
 
-    /**
-     * Tempest: a tornado touches down on the ground ahead (however high you are flying), rises over its wind-up,
-     * and you circle it partway up its funnel. Look to steer it across the ground; it draws in everything for
-     * twenty blocks, carries it up its wall, then throws its captives clear. It wears the sky's colours.
-     */
+    /** Lap after lap round a spot ahead of them. When they leave, it goes on turning. */
     public static void startCyclone(ServerPlayer player) {
         FlightDynamicsService.cancelSkyburst(player);
-        double strength = 1.0D + FlightDynamicsService.consumeMomentum(player) / 200.0D;
         Vec3 horizontalLook = horizontalLookDirection(player);
         double orbitRadius = HeroesEvolvedConfig.COMMON.flightCycloneOrbitRadius.get();
         Vec3 ahead = player.position().add(horizontalLook.scale(orbitRadius));
@@ -168,8 +159,7 @@ public final class FlightService {
         startFlightSession(player, 0);
         ACTIVE_CYCLONES.put(player.getUUID(), new CycloneState(center,
                 Math.atan2(fromCenter.z, fromCenter.x),
-                HeroesEvolvedConfig.COMMON.flightCycloneDurationSeconds.get() * 20,
-                CYCLONE_ASCENT_TICKS, TEMPEST_WINDUP_TICKS, strength));
+                CYCLONE_ASCENT_TICKS, TEMPEST_WINDUP_TICKS));
         com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, "flight_cyclone",
                 com.jayptucker.heroesevolved.ability.PowerBalance.drain("flight_cyclone", 12), false, () -> cancelCyclone(player));
         syncTempest(player, ACTIVE_CYCLONES.get(player.getUUID()), false);
@@ -179,7 +169,17 @@ public final class FlightService {
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
-    /** Shift + V always cancels for free, including during the wind-up. */
+    /** The key's up: what they've built of it stands by itself, or there's nothing there yet. */
+    static void letGoTempest(ServerPlayer player) {
+        CycloneState cyclone = ACTIVE_CYCLONES.get(player.getUUID());
+        if (cyclone == null) return;
+        double built = Math.min(1, cyclone.formTicks / (double) TEMPEST_FORM_TICKS);
+        cancelCyclone(player);
+        Tempests.stand(player, cyclone.center, built);
+        setPlayerVelocity(player, FlightMoves.forward(player).scale(.6));
+    }
+
+    /** Always free, and leaves nothing standing. */
     public static boolean cancelCyclone(ServerPlayer player) {
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(player, "flight_cyclone");
         CycloneState cyclone = ACTIVE_CYCLONES.remove(player.getUUID());
@@ -200,8 +200,8 @@ public final class FlightService {
         player.setData(ModDataAttachments.PLAYER_FLIGHT.get(), data.withForwardInput(movingForward));
         // Keep key state current without letting maneuver input change the cruise.
         if (FlightDynamicsService.isCharging(player) || FlightDynamicsService.isBursting(player)
-                || DiveBombService.isDiving(player)
-                || FlightSkillService.isRolling(player) || FlightSkillService.isChanneling(player)) return;
+                || DiveBombService.isDiving(player) || FlightMoves.drives(player) || Height.HEIGHT.surging(player)
+                || FlightSkillService.isRolling(player)) return;
         if (!movingForward && data.visualPoseActive())
             setPlayerVelocity(player, player.getDeltaMovement().scale(.45));
         refreshSpeedState(player);
@@ -212,8 +212,8 @@ public final class FlightService {
         if (direction == 0 || !data.flightEnabled() || player.onGround() || !player.isAlive()
                 || !com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(player)
                 || player.isSpectator() || player.isPassenger() || isCycloneActive(player)
-                || FlightDynamicsService.isCharging(player) || DiveBombService.isDiving(player)
-                || FlightSkillService.isRolling(player) || FlightSkillService.isChanneling(player)
+                || FlightDynamicsService.isCharging(player) || DiveBombService.isDiving(player) || Height.limp(player)
+                || FlightSkillService.isRolling(player)
                 || EclipseService.arePowersSuppressed(player)
                 || !isFlightAuthorized(player)) return;
         int level = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.FLIGHT_ID);
@@ -231,9 +231,9 @@ public final class FlightService {
     private static void refreshSpeedState(ServerPlayer player) {
         PlayerFlightData data = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
         int step = Math.min(data.speedStep(), FlightSpeedControl.maximumStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.FLIGHT_ID)));
-        boolean active = data.movingForward() && step > 0 && !player.onGround() && data.launchTicksRemaining() == 0
-                && !FlightDynamicsService.isCharging(player) && !FlightSkillService.isRolling(player)
-                && !FlightSkillService.isChanneling(player);
+        // In Terminal they can't not.
+        boolean active = (data.movingForward() && step > 0 || Height.HEIGHT.surging(player)) && !player.onGround() && data.launchTicksRemaining() == 0
+                && !FlightDynamicsService.isCharging(player) && !FlightSkillService.isRolling(player);
         PlayerFlightData updated = data.withSpeedStep(step).withVisualPoseActive(active);
         if (updated == data) return;
         player.setData(ModDataAttachments.PLAYER_FLIGHT.get(), updated);
@@ -299,10 +299,10 @@ public final class FlightService {
             CruiseStrikes.travel(player, was.at(), player.position(), flightData.visualPoseActive()
                     && flightData.flightEnabled() && flightData.launchTicksRemaining() == 0 && !isCycloneActive(player)
                     && !FlightDynamicsService.isCharging(player) && !FlightDynamicsService.isBursting(player)
-                    && !DiveBombService.isDiving(player) && !FlightSkillService.isRolling(player)
-                    && !FlightSkillService.isChanneling(player));
+                    && !DiveBombService.isDiving(player) && !FlightSkillService.isRolling(player) && !FlightMoves.drives(player));
         }
         if (com.jayptucker.heroesevolved.ability.service.PowerRules.immobilized(player)) {
+            FlightMoves.quit(player);
             FlightDynamicsService.forget(player);
             cancelCyclone(player);
             setPlayerVelocity(player, Vec3.ZERO);
@@ -327,10 +327,8 @@ public final class FlightService {
                         flightData
                 );
             }
-        } else if (flightData.hasBeenAirborne() && !FlightDynamicsService.isCharging(player)
+        } else if (flightData.hasBeenAirborne() && !FlightDynamicsService.isCharging(player) && !FlightMoves.lands(player)
                 && !isCycloneActive(player) && flightData.launchTicksRemaining() == 0) {
-            // Touched down in the middle of a steep cruise dive: the dive strikes where the flyer landed.
-            CruiseStrikes.landed(player);
             endSession(player, false);
             return;
         }
@@ -347,12 +345,12 @@ public final class FlightService {
         flightData = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
 
         if (!cycloneActive && !FlightDynamicsService.isCharging(player) && !FlightDynamicsService.isBursting(player)
-                && !DiveBombService.isDiving(player)
-                && !FlightSkillService.isRolling(player) && !FlightSkillService.isChanneling(player)) {
+                && !DiveBombService.isDiving(player) && !FlightMoves.drives(player) && !Height.limp(player)
+                && !FlightSkillService.isRolling(player)) {
             refreshSpeedState(player);
             flightData = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
-            if (applyForwardFlightMovement(player, flightData)) return;
-        }
+            applyForwardFlightMovement(player, flightData);
+        } else CRUISING.remove(player.getUUID());
 
         if (flightData.visualPoseActive()) {
             MasteryService.markPowerUse(player, ModAbilities.FLIGHT_ID);
@@ -386,7 +384,8 @@ public final class FlightService {
         // Past an empty bar Flight over-exerts: it keeps you up on your health until you land or your body gives out.
         double before = PlayerEnergyService.getStamina(player);
         if (!OverexertionService.drain(player, energyDrain)) {
-            endSession(player, true);
+            // Dead Stick: height is all they've got left, and it'll do.
+            endSession(player, !FlightNodes.deadStick(player));
             return;
         }
         double paid = before - PlayerEnergyService.getStamina(player);
@@ -434,33 +433,29 @@ public final class FlightService {
         return updatedData;
     }
 
-    /** One tick of cruise. True if it ended the flight (a dive that struck the ground). */
-    private static boolean applyForwardFlightMovement(
+    /** One tick of cruise. */
+    private static void applyForwardFlightMovement(
             ServerPlayer player,
             PlayerFlightData flightData
     ) {
         if (!flightData.visualPoseActive() || FlightDynamicsService.isBursting(player)) {
             CRUISING.remove(player.getUUID());
-            return false;
+            return;
         }
 
         Vec3 lookDirection = player.getLookAngle().normalize();
         Vec3 currentVelocity = player.getDeltaMovement();
         currentVelocity = withoutFriction(player, currentVelocity, CRUISING.get(player.getUUID()));
-        double desiredCruiseSpeed = cruiseSpeed(player, flightData.speedStep(), lookDirection);
+        // In a fight, how fast that is depends on how far they've fallen.
+        int step = Height.HEIGHT.surging(player) ? Math.max(2, flightData.speedStep()) : flightData.speedStep();
+        double desiredCruiseSpeed = cruiseSpeed(player, step, lookDirection) * Height.pace(player);
         // Approach the selected velocity in either direction, so scrolling down brakes
         // rather than retaining the old minimum-speed boost indefinitely.
         double alignment = currentVelocity.lengthSqr() < .01 ? 1 : currentVelocity.normalize().dot(lookDirection);
         double steering = .20 + .16 * (1 - Math.max(0, alignment));
         Vec3 next = currentVelocity.lerp(lookDirection.scale(desiredCruiseSpeed), steering);
-        // A steep dive that reaches the ground this tick lands in a dive strike, and the flight is over.
-        if (CruiseStrikes.diveInto(player, next)) {
-            endSession(player, false);
-            return true;
-        }
         setPlayerVelocity(player, next);
         CRUISING.put(player.getUUID(), next);
-        return false;
     }
 
     /**
@@ -515,12 +510,6 @@ public final class FlightService {
                 ? wanted : FlightSpeedControl.OUTRUN;
     }
 
-    /** True once a Tempest's funnel has formed from the flyer's laps (and is pulling). */
-    public static boolean tempestFormed(ServerPlayer player) {
-        CycloneState cyclone = ACTIVE_CYCLONES.get(player.getUUID());
-        return cyclone != null && cyclone.formedAt >= 0;
-    }
-
     /** How far out the flyer circles: tight round the eye, never inside the funnel's wall at their height. */
     private static double orbitRadius(double ring) {
         double tight = Math.min(HeroesEvolvedConfig.COMMON.flightCycloneOrbitRadius.get(), TEMPEST_TIGHT_ORBIT);
@@ -542,13 +531,6 @@ public final class FlightService {
             cyclone.windupTicks--;
             return true;
         }
-        boolean formed = cyclone.formedAt >= 0;
-        if (formed) {
-            // Once it has formed, looking steers it across the ground; forward input and wheel speed never override its orbit.
-            Vec3 candidate = cyclone.center.add(horizontalLookDirection(player).scale(0.16D));
-            Vec3 landed = ground(player.serverLevel(), candidate, 3, 12);
-            if (landed != null) cyclone.center = cyclone.center.lerp(landed, .25);
-        }
         if (cyclone.ascentTicksRemaining > 0 || !cyclone.orbiting && Math.abs(cyclone.center.y + CYCLONE_ORBIT_HEIGHT - player.getY()) > 1.5) {
             double ascent = cyclone.center.y + CYCLONE_ORBIT_HEIGHT - player.getY();
             Vec3 approach = new Vec3(0, Math.clamp(ascent * .35, -3, 1.4), 0);
@@ -566,8 +548,8 @@ public final class FlightService {
                 cyclone.orbiting = true;
             }
             double speed = Math.min(orbitRadius * HeroesEvolvedConfig.COMMON.flightCycloneOrbitSpeed.get() * 3.0D, TEMPEST_ORBIT_SPEED);
-            // The laps spin up over the first two seconds of forming, from a quarter of full speed.
-            double entry = Math.clamp(++cyclone.orbitTicks / 40D, 0, 1);
+            // The laps spin up over the first second, from a quarter of full speed.
+            double entry = Math.clamp(++cyclone.orbitTicks / 22D, 0, 1);
             speed *= .25 + .75 * entry * entry * (3 - 2 * entry);
             double angle = cyclone.angleRadians, next = angle + speed / orbitRadius;
             Vec3 ideal = cyclone.center.add(Math.cos(angle) * orbitRadius, CYCLONE_ORBIT_HEIGHT, Math.sin(angle) * orbitRadius);
@@ -577,14 +559,14 @@ public final class FlightService {
             Vec3 orbit = ahead.subtract(ideal).add(correction);
             Vec3 smoothOrbit = player.getDeltaMovement().lerp(orbit, .28);
             Vec3 reached = SpeedService.swept(player, smoothOrbit);
-            // Before the funnel has formed, a lap that runs into anything breaks the wind up.
-            if (!formed && reached.distanceToSqr(player.position().add(smoothOrbit)) > .09D) {
+            // A lap that runs into anything breaks the wind up.
+            if (reached.distanceToSqr(player.position().add(smoothOrbit)) > .09D) {
                 breakUp(player, cyclone);
                 return true;
             }
             setPlayerVelocity(player, reached.subtract(player.position()));
             cyclone.angleRadians = next;
-            if (!formed && ++cyclone.formTicks >= TEMPEST_FORM_TICKS) form(player, cyclone);
+            if (++cyclone.formTicks >= TEMPEST_FORM_TICKS) { letGoTempest(player); return true; }
         }
         PlayerFlightData flightData = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
         if (!flightData.visualPoseActive()) {
@@ -592,34 +574,7 @@ public final class FlightService {
             FlightVisualSyncService.syncToTrackingPlayers(player);
         }
         player.resetFallDistance();
-        // Until it has formed it pulls nothing, and its time has not begun.
-        if (cyclone.formedAt < 0) return true;
-        int built = cyclone.age - cyclone.formedAt;
-        com.jayptucker.heroesevolved.speed.TornadoWind.blowTempest(player, player.serverLevel(), cyclone.center, built,
-                (float) radius, TEMPEST_PULL, (float) cyclone.strength * 1.5F, false, cyclone.caught, time);
-        if (time % 20L == 0L)
-            player.serverLevel().playSound(null, cyclone.center.x, cyclone.center.y, cyclone.center.z,
-                    SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, 1.2F, 0.8F);
-        if (--cyclone.remainingTicks > 0) return true;
-        launchCycloneTargets(player, cyclone);
-        com.jayptucker.heroesevolved.energy.StaminaDrain.stop(player, "flight_cyclone");
-        ACTIVE_CYCLONES.remove(player.getUUID());
-        syncTempest(player, cyclone, true);
-        player.setData(ModDataAttachments.PLAYER_FLIGHT.get(),
-                player.getData(ModDataAttachments.PLAYER_FLIGHT.get()).withVisualPoseActive(false));
-        FlightVisualSyncService.syncToTrackingPlayers(player);
-        // This tick belongs to the finale; normal flight resumes on the next.
         return true;
-    }
-
-    /** The laps have whipped up enough wind: the funnel forms, and its pull and its time begin. */
-    private static void form(ServerPlayer player, CycloneState cyclone) {
-        cyclone.formedAt = cyclone.age;
-        syncTempest(player, cyclone, false);
-        Vec3 o = cyclone.center;
-        player.serverLevel().playSound(null, o.x, o.y, o.z, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 1.4F, 0.6F);
-        player.serverLevel().playSound(null, o.x, o.y, o.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.3F, 0.55F);
-        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(player.serverLevel(), o, 24, 0.3F, 18);
     }
 
     /** A lap ran into something before the funnel formed: the wind breaks up and the Tempest is over. */
@@ -637,15 +592,6 @@ public final class FlightService {
                 .withStyle(net.minecraft.ChatFormatting.GOLD), true);
     }
 
-    private static boolean cycloneTarget(ServerPlayer player, Entity target, CycloneState cyclone, double radius) {
-        if (!(target instanceof net.minecraft.world.entity.LivingEntity living)
-                || !FlightSkillService.hostile(player, living)) return false;
-        Vec3 center = cyclone.center;
-        Vec3 delta = target.position().subtract(center);
-        return (cyclone.caught.contains(target.getUUID()) || delta.horizontalDistanceSqr() <= radius * radius)
-                && com.jayptucker.heroesevolved.speed.TornadoWind.exposed(player, center, target);
-    }
-
     /**
      * Tells everyone near enough what the Tempest is doing: where it stands, how long the flyer has been lapping to
      * form it, and how long ago its funnel formed (-1 until it has).
@@ -654,7 +600,7 @@ public final class FlightService {
         if (cyclone == null) return;
         com.jayptucker.heroesevolved.network.SpeedCyclonePayload.sendTempest(player.serverLevel(), player, cyclone.center,
                 HeroesEvolvedConfig.COMMON.flightCycloneRadius.get().floatValue(), cyclone.age,
-                cyclone.formedAt < 0 ? -1 : cyclone.age - cyclone.formedAt, ended, cyclone.orbiting ? cyclone.formTicks : -1);
+                -1, ended, cyclone.orbiting ? cyclone.formTicks : -1);
     }
 
     /**
@@ -672,33 +618,6 @@ public final class FlightService {
             if (floor && open) return new Vec3(at.x, pos.getY(), at.z);
         }
         return null;
-    }
-
-    private static void launchCycloneTargets(ServerPlayer player, CycloneState cyclone) {
-        double radius = HeroesEvolvedConfig.COMMON.flightCycloneRadius.get();
-        double speed = Math.min(3.2D, HeroesEvolvedConfig.COMMON.flightCycloneLaunchSpeed.get() * cyclone.strength);
-        for (Entity target : player.serverLevel().getEntities(player,
-                new AABB(cyclone.center, cyclone.center).inflate(Math.max(radius, TEMPEST_PULL), 30, Math.max(radius, TEMPEST_PULL)),
-                entity -> cycloneTarget(player, entity, cyclone, radius))) {
-            Vec3 offset = target.position().subtract(cyclone.center).multiply(1, 0, 1);
-            Vec3 outward = offset.lengthSqr() < 0.001D ? horizontalLookDirection(player) : offset.normalize();
-            target.hurt(player.damageSources().playerAttack(player), (float) (6.0D * cyclone.strength));
-            pushEntity(target, outward.scale(speed).add(0, 0.8D, 0));
-        }
-        Vec3 center = cyclone.center.add(0, .12, 0);
-        SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_IMPACT, center, center.add(0, 1, 0), (float) radius, null);
-        player.serverLevel().playSound(null, cyclone.center.x, cyclone.center.y, cyclone.center.z,
-                SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.5F, 0.7F);
-        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(player.serverLevel(),
-                cyclone.center, radius * 3, 0.7F, 10);
-        setPlayerVelocity(player, player.getDeltaMovement().scale(0.3D));
-    }
-
-    private static void pushEntity(Entity entity, Vec3 velocity) {
-        entity.setDeltaMovement(velocity);
-        if (entity instanceof ServerPlayer player)
-            player.connection.send(new ClientboundSetEntityMotionPacket(player));
-        else entity.hurtMarked = true;
     }
 
     private static Vec3 horizontalLookDirection(ServerPlayer player) {
@@ -801,6 +720,9 @@ public final class FlightService {
         return true;
     }
 
+    /** Somebody has pulled them out of the sky. */
+    static void grounded(ServerPlayer player) { FlightMoves.quit(player); if (hasActiveSession(player)) endSession(player, false); }
+
     private static void endSession(
             ServerPlayer player,
             boolean applySafeLanding
@@ -866,26 +788,19 @@ public final class FlightService {
     private static final class CycloneState {
         Vec3 center;
         double angleRadians;
-        int remainingTicks;
         int ascentTicksRemaining;
         int windupTicks;
-        /** Ticks since it touched down (its funnel rises with this), and what its wind has caught. */
         int age;
         /** The flyer has started circling (the ideal point round the funnel is now theirs to follow). */
         boolean orbiting;
         int orbitTicks;
-        /** Ticks of laps toward forming the funnel, and the age it formed at (-1 until it has). */
-        int formTicks, formedAt = -1;
-        final java.util.Set<UUID> caught = new java.util.HashSet<>();
-        final double strength;
-        CycloneState(Vec3 center, double angleRadians, int remainingTicks,
-                int ascentTicksRemaining, int windupTicks, double strength) {
+        /** Ticks of laps they've given it. */
+        int formTicks;
+        CycloneState(Vec3 center, double angleRadians, int ascentTicksRemaining, int windupTicks) {
             this.center = center;
             this.angleRadians = angleRadians;
-            this.remainingTicks = remainingTicks;
             this.ascentTicksRemaining = ascentTicksRemaining;
             this.windupTicks = windupTicks;
-            this.strength = strength;
         }
     }
 }

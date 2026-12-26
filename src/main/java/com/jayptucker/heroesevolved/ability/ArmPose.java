@@ -275,6 +275,14 @@ public enum ArmPose {
      *  to, the other raised, brought down as a Microburst slams. Gather: arms swept wide, drawing the air in. Lift: both
      *  hands up, lifting. Uppercut: Stratosphere's punch. Awaken: crouched to spring, then launched. */
     FLIGHT_LAND, FLIGHT_CALL, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN,
+    /** Flight remade (client/FlightPoses). Stall: arms gone wide, nothing under them. Out: cold, on their back (held). Climb: one hand up
+     *  (held). Fold: arms in, chin down (held). Hang: standing on nothing (held). Launch: off the end of a run. Beat: both arms down, once. */
+    FLIGHT_STALL, FLIGHT_OUT, FLIGHT_CLIMB, FLIGHT_FOLD, FLIGHT_HANG, FLIGHT_LAUNCH, FLIGHT_BEAT,
+    /** Pull: out of a dive, arms swept. Brake: both palms out, feet first. Spend: knelt on what they've landed on, one fist down. Skim:
+     *  flat along the ground, one hand trailing. Flip: over the top. Turn: one shoulder dropped into it. */
+    FLIGHT_PULL, FLIGHT_BRAKE, FLIGHT_SPEND, FLIGHT_SKIM, FLIGHT_FLIP, FLIGHT_TURN,
+    /** Talon: down on a shoulder, across with the other foot, and both feet at once. */
+    FLIGHT_HEEL, FLIGHT_RAKE, FLIGHT_STOOP,
     /** Sonic Resonance (sonic/SonicMotion): hands to her ears as the world gets too loud, then the first scream. */
     SONIC_AWAKEN,
     /** Regeneration (regeneration/RegenMotion): her fighting style's blows (a hook, a haymaker, a headbutt, a shoulder

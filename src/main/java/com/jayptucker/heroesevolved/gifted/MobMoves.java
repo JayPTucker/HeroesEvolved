@@ -448,7 +448,7 @@ public final class MobMoves {
                         SetPiecePayload.sendSeeded(l, Piece.GIFT_LANDING_MARK, g.mark(), g.mark(), (float) DIVE_RADIUS, null, 0,
                                 com.jayptucker.heroesevolved.mimicry.MimicColors.index(FLIGHT.getPath()));
                         push(g.mob, new Vec3(0, 1.1, 0));
-                        AbilityEffects.send(l, Kind.FLIGHT_BURST, g.mob.position(), g.mob.position().add(0, 1, 0), 1.6);
+                        SetPiecePayload.send(l, Piece.FLIGHT_GUST, g.mob.position().add(0, .1, 0), g.mob.position().add(0, 1.1, 0), 2.4F, null);
                         sound(l, g.mob.position(), SoundEvents.BREEZE_JUMP, 1, .6F);
                     },
                     (g, l, t, p) -> g.mob.setDeltaMovement(g.mob.getDeltaMovement().multiply(.6, .3, .6)),
@@ -459,8 +459,8 @@ public final class MobMoves {
                         // It flies down there, swept: a wall or a roof stops it (a flyer has no way through them).
                         Vec3 at = com.jayptucker.heroesevolved.speed.SpeedService.swept(g.mob, aim.subtract(from));
                         g.mob.teleportTo(at.x, at.y, at.z);
-                        AbilityEffects.send(l, Kind.SPEED_ZIP, from, at, 1.4);
-                        AbilityEffects.send(l, Kind.QUAKE_IMPACT, at, at, 3);
+                        SetPiecePayload.send(l, Piece.FLIGHT_BOOM, from.add(0, 1, 0), at, 1.6F, null);
+                        SetPiecePayload.send(l, Piece.FLIGHT_LANDING, at.add(0, .06, 0), at.add(0, 1, 0), (float) DIVE_RADIUS, null);
                         if (at.distanceToSqr(aim) > 2.25) return; // stopped short: it never reached the ring
                         for (LivingEntity e : foes(g, spot, DIVE_RADIUS)) { hurt(g, e, 7 * p); push(e, flat(e.position().subtract(at)).scale(.7).add(0, .5, 0)); }
                         sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8F);
@@ -470,7 +470,7 @@ public final class MobMoves {
                     NOTHING,
                     (g, l, t, p) -> {
                         Vec3 from = g.mob.getEyePosition(), aim = t.getEyePosition().subtract(from).normalize();
-                        AbilityEffects.send(l, Kind.FLIGHT_PRESSURE_WAVE, from, from.add(aim.scale(10)), 1.2);
+                        SetPiecePayload.send(l, Piece.FLIGHT_SHOVE, from.subtract(0, .4, 0), from.add(aim.scale(10)), 1.8F, null);
                         for (LivingEntity e : cone(g, from, aim, 10, .7)) { push(e, aim.scale(1.8).add(0, .5, 0)); hurt(g, e, 3 * p); }
                         sound(l, from, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1, .9F);
                     }),
@@ -490,7 +490,8 @@ public final class MobMoves {
                         Vec3 dir = lane.normalize();
                         Vec3 end = com.jayptucker.heroesevolved.speed.SpeedService.swept(g.mob, lane);
                         g.mob.teleportTo(end.x, end.y, end.z);
-                        AbilityEffects.send(l, Kind.FLIGHT_SKYBURST, from, end, 1.4);
+                        SetPiecePayload.send(l, Piece.FLIGHT_BOOM, from.add(0, 1, 0), end.add(0, 1, 0), 1.8F, null);
+                        SetPiecePayload.send(l, Piece.FLIGHT_SHOVE, from.add(0, 1, 0), end.add(0, 1, 0), 1.4F, null);
                         for (LivingEntity e : line(g, from, end, LANE_HALF_WIDTH)) { hurt(g, e, 9 * p); push(e, dir.scale(1.4).add(0, .4, 0)); }
                         sound(l, end, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .5F);
                     }),

@@ -105,8 +105,6 @@ public final class FlightActivesGameTests {
             h.assertTrue(shot.getOwner() == p && shot.getDeltaMovement().z > 1, "A hostile shot is thrown back at the archer, yours now: "
                     + shot.getDeltaMovement());
             h.assertTrue(own.getDeltaMovement().equals(new Vec3(0, 0, 1.5)), "Your own shot passes through unchanged");
-            h.assertTrue(FlightDynamicsService.momentum(p) == Windbreak.MOMENTUM, "The first thing turned banks Momentum while you fly: "
-                    + FlightDynamicsService.momentum(p));
             float health = p.getHealth();
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().mobAttack(brute), 4);

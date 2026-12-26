@@ -120,7 +120,7 @@ stay at full price until you have had them a while.
 
 One new key at each stage: Power Level 1, 3, 6, 10 and 15 (tiers 1 to 5). A kit whose first key is a toggle
 (Free Flight, Accelerate, Fade, Shift) opens its second key at Level 1 too. Superspeed's Cyclone moved from
-Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.
+Level 10 to 6, and Flight's five open at 1, 1, 3, 6 and 10, so neither kit skips a stage.
 Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the
 capstones at Level 18; signature skills at Level 10. Evolving (Level 20) lets a build take a second
 capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 at 19) and 2 for Evolving (23),
@@ -151,15 +151,15 @@ that would do nothing yet opens when its move does, with everything under it. Th
 ## Damage that changed
 
 - **speed_cyclone**: Cyclone's wind: 2 + 0.5/tier every half second -> 1.2 + 0.3/tier (SpeedKit). It hit ultimate numbers (about 21 per target at Level 6) from a slot-4 key.
-- **flight_2_1**: 2 -> 6 on the single updraft; second pulse needs an upgrade. Weighted damage at unlock: 1.5 -> 4.5; budget 4.57 from 23 stamina. Code: `flight/FlightSkillService#tickThermal`.
-- **flight_thunderclap**: 4+Momentum*.05 -> 7+Momentum*.05. Weighted damage at unlock: 3 -> 5.25; budget 4.89 from 28 stamina. Code: `flight/FlightSkillService#tickVacuum`.
-- **flight_cutback**: three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Weighted damage at unlock: 0 -> 10.5; budget 9.75 from 24 stamina. Code: `flight/Cutback#cut`.
-- **flight_wind_shear**: 5+tier to each foe on a 22-block line, once; thrown aside. Weighted damage at unlock: 0 -> 8; budget 7.46 from 23 stamina. Code: `flight/WindShear#cut`.
+- **flight_2_1**: 5 (times the Level's growth) as the column goes up, off their feet. Weighted damage at unlock: 1.5 -> 3.75; budget 4.93 from 24 stamina. Code: `flight/FlightSkillService#tickThermal`.
+- **flight_no_fly_zone**: 4, and half a point for each block they fell (8 at most), to each flier, shot or jumper pulled down within 16. Weighted damage at unlock: 0 -> 6; budget 8.14 from 31 stamina. Code: `flight/FlightNodes#PullDown`.
+- **flight_cutback**: three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Weighted damage at unlock: 0 -> 10.5; budget 9.25 from 23 stamina. Code: `flight/Cutback#cut`.
+- **flight_wind_shear**: 5+tier to each foe on a 22-block line, once; thrown aside. Weighted damage at unlock: 0 -> 8; budget 6.75 from 21 stamina. Code: `flight/WindShear#cut`.
 - **cryokinesis_0_1**: 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there. Weighted damage at unlock: 6 -> 9; budget 9.75 from 24 stamina. Code: `cryo/CryoNodes#fly`.
 - **cryokinesis_brittle_constellation**: the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Weighted damage at unlock: 3.4 -> 5.95; budget 5.28 from 27 stamina. Code: `cryo/CryoNodes#broke`.
 - **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
 - **regeneration_last_one_standing**: 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Weighted damage at unlock: 0 -> 8; budget 8.67 from 52 stamina. Code: `regeneration/LastOneStanding#release`.
-- **flight_microburst**: 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond. Weighted damage at unlock: 0 -> 10; budget 11.8 from 52 stamina. Code: `flight/Microburst#slam`.
+- **flight_microburst**: 4+tier inside a 6-block ring after a 20-tick telegraph, and up to 5 more by how high the sky is over it; 2 s pin; outflow shove beyond. Weighted damage at unlock: 0 -> 10; budget 11.8 from 52 stamina. Code: `flight/Microburst#slam`.
 - **telepathy_puppeteer**: 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Weighted damage at unlock: 0 -> 7; budget 9.19 from 52 stamina. Code: `telepathy/Puppeteer#cut`.
 - **radiation_fission_star**: 8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone. Weighted damage at unlock: 0 -> 12; budget 12.8 from 52 stamina. Code: `radiation/FissionStar#detonate`.
 - **sonic_resonance_standing_wave**: four pulses of 1+tier/4, then 6+tier on the fifth beat, inside a 6-block column. Weighted damage at unlock: 0 -> 13.5; budget 12.9 from 52 stamina. Code: `sonic/StandingWave#pulse,shatter`.
@@ -390,6 +390,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_mirage_flourish**: a hammer that isn't there, 1.4+.22*tier to whoever is under it. Weighted damage at unlock: 0 -> 1.62; budget 2 from 5 stamina. Code: `mirage/MisdirectionStyle`.
 - **style_mirage_low**: their feet from under them .9+.15*tier. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `mirage/MisdirectionStyle`.
 - **style_mirage_counter**: just in reach .95+.05 a Power Level, then a blow at 2x. Weighted damage at unlock: 0 -> 2.74; budget 2.12 from 8 stamina. Code: `mirage/MisdirectionStyle`.
+- **style_flight_lead**: a heel on the shoulder, or the rake .75+.12*tier, and up off it. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `flight/TalonStyle`.
+- **style_flight_rear**: a heel on the shoulder, or the rake .75+.12*tier, and up off it. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `flight/TalonStyle`.
+- **style_flight_flourish**: both feet from over their head 1.3+.2*tier, 2 blocks wide. Weighted damage at unlock: 0 -> 1.5; budget 1.79 from 5 stamina. Code: `flight/TalonStyle`.
+- **style_flight_low**: flat along the grass .9+.15*tier, their ankles from under them. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `flight/TalonStyle`.
+- **style_flight_counter**: Six O'Clock: behind them and above, and the next kick has 1.85 more (a move counts as a fall of 12 blocks). Weighted damage at unlock: 0 -> 2.72; budget 2.12 from 8 stamina. Code: `flight/TalonStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -432,11 +437,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `flight_toggle` | 1 | 0 + 4/s | 0s | 0 / 0s, Level 1 | toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4); cruise's own strikes (the boom's shockwave, ram, dive strike, wingtip vortices; December 2026) are paid in speed and Momentum, not stamina |
-| 2 | `flight_launch` | 1 | 12 | 2s | 18 / 3s, Level 1 | Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash); its wait counts from the dash's end |
-| 3 | `flight_dive_bomb` | 3 | 29 | 8.75s | 28 / 6s, Level 6 | 6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks |
-| 4 | `flight_skyward_grab` | 6 | 31 | 9.25s | 30 / 5s, Level 10 | a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried |
-| 5 | `flight_cyclone` | 15 | 70 + 12/s | 52s | 47 / 22.5s, Level 15 | Tempest: lifts and bursts everything round its eye; 12/s while the storm runs |
+| 1 | `flight_toggle` | 1 | 0 + 4/s | 0s | 0 / 0s, Level 1 | toggle; 4 a second flying forward, 1.5 hovering; what cruising does by itself (the boom, the ram) is paid for in height, not stamina |
+| 2 | `flight_launch` | 1 | 12 | 2s | 18 / 3s, Level 1 | Skyburst: a kick of up to 20 blocks, a turn on the spot, a low pass, a brake (.7 of a blow) or a step behind whoever swung; its wait counts from the dash's end |
+| 3 | `flight_dive_bomb` | 3 | 15 | 3s | 28 / 6s, Level 6 | Meteor Drop: a blow of 3 + a point for 4 blocks fallen (12 at most at Level 10), 3.2 to 4.8 blocks wide |
+| 4 | `flight_skyward_grab` | 6 | 18 | 5.5s | 30 / 5s, Level 10 | Skyhook: one foe carried (up to 24 blocks, slowly) and let go with the flyer's speed; a friend set down |
+| 5 | `flight_cyclone` | 10 | 26 + 12/s | 10s | 47 / 22.5s, Level 15 | Tempest: one hard turn leaves a small Twister for 4 s; laps (12 a second) make a great one for 8 |
 
 ### Electrokinesis
 
@@ -750,15 +755,15 @@ power's Offense Super deals less than its Signature or any of its skills.
 | Power | Skill | Kind | Stamina | Cooldown |
 | --- | --- | --- | --- | --- |
 | flight | Rescue Rush | skill | 20 | 6s |
-| flight | Wind Sanctuary | skill | 27 (was 28) | 12s |
+| flight | Jetstream | skill | 24 | 10s |
 | flight | Windbreak | skill | 23 (was 22) | 12s |
 | flight | Barrel Roll | skill | 4 (was 18) | 0s (was 5s) |
-| flight | Cutback | skill | 24 | 10s |
-| flight | Jetstream | skill | 24 | 10s |
-| flight | Thermal Lance | skill | 23 (was 24) | 8s |
-| flight | Wind Shear | skill | 23 (was 22) | 8s |
-| flight | Vacuum Clap | skill | 28 (was 30) | 9s |
+| flight | Cutback | skill | 23 (was 24) | 10s |
+| flight | Loop the Loop | skill | 21 (was 20) | 8s |
+| flight | Wind Shear | skill | 21 (was 22) | 8s |
+| flight | Thermal Lance | skill | 24 | 8s |
 | flight | Microburst | skill | 52 | 35s |
+| flight | No-Fly Zone | skill | 31 (was 34) | 18s |
 | flight | Stratosphere | super:offense | free | a full Super meter |
 | flight | Eye of the Storm | super:defense | free | a full Super meter |
 | flight | Airlift | super:support | free | a full Super meter |
@@ -1094,7 +1099,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 342 tree actives, signatures and Ultimates, and 147 fighting-style moves across all 20 powers.
+Checked 342 tree actives, signatures and Ultimates, and 154 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1109,15 +1114,15 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 
 | Move | Tier | Stamina | Targets | Control (s) | Utility / travel | Weighted damage / budget | Result | Formula and code |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `flight_2_1` | 2 | 23 | 2 | 1 | 6 / 0 blocks | 4.5 / 4.57 | changed | 2 -> 6 on the single updraft; second pulse needs an upgrade (`flight/FlightSkillService#tickThermal`) |
-| `flight_thunderclap` | 3 | 28 | 3 | 1 | 5 / 0 blocks | 5.25 / 4.89 | changed | 4+Momentum*.05 -> 7+Momentum*.05 (`flight/FlightSkillService#tickVacuum`) |
+| `flight_2_1` | 3 | 24 | 2 | 1 | 6 / 0 blocks | 3.75 / 4.93 | changed | 5 (times the Level's growth) as the column goes up, off their feet (`flight/FlightSkillService#tickThermal`) |
 | `flight_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rush to and rescue a friend (`flight/FlightSkillService`) |
-| `flight_sky_catch` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Wind Sanctuary shields friends (`flight/FlightSkillService`) |
 | `flight_1_1` | 1 | 4 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Barrel Roll evades and redirects shots (`flight/FlightSkillService`) |
-| `flight_tailwind` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jetstream carries friends and shoves foes, no damage (`flight/FlightSkillService`) |
+| `flight_tailwind` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jetstream carries friends and shoves foes, no damage (`flight/FlightSkillService`) |
+| `flight_loop_the_loop` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Loop the Loop: a loop of 8 blocks in a second, back behind whoever was chasing; evades (`flight/FlightNodes`) |
+| `flight_no_fly_zone` | 4 | 31 | 2 | 1 | 4 / 0 blocks | 6 / 8.14 | changed | 4, and half a point for each block they fell (8 at most), to each flier, shot or jumper pulled down within 16. Counted for foes 4 blocks up. Nothing on the ground is touched. (`flight/FlightNodes#PullDown`) |
 | `flight_windbreak` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Windbreak: 1.5 s sheet across your front; shots go back at their shooter, front blows on you or a friend behind are cancelled and the striker thrown back (`flight/Windbreak`) |
-| `flight_cutback` | 3 | 24 | 1 | 0.5 | 3 / 0 blocks | 10.5 / 9.75 | changed | three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown. (`flight/Cutback#cut`) |
-| `flight_wind_shear` | 3 | 23 | 2 | 0.5 | 0 / 0 blocks | 8 / 7.46 | changed | 5+tier to each foe on a 22-block line, once; thrown aside. A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown. (`flight/WindShear#cut`) |
+| `flight_cutback` | 2 | 23 | 1 | 0.5 | 3 / 0 blocks | 10.5 / 9.25 | changed | three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Each pass after the first is a free press; it moves you 21 blocks a pass, and a pass that hits costs no height. A boss is cut but not thrown. (`flight/Cutback#cut`) |
+| `flight_wind_shear` | 2 | 21 | 2 | 0.5 | 0 / 0 blocks | 8 / 6.75 | changed | 5+tier to each foe on a 22-block line, once; thrown aside. A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown. (`flight/WindShear#cut`) |
 | `cryokinesis_0_1` | 2 | 24 | 1 | 1.5 | 0 / 0 blocks | 9 / 9.75 | changed | 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there (`cryo/CryoNodes#fly`) |
 | `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six plates stop a blow each; .6 of each kept blow goes out 8 blocks, and Level/4. What goes back out was earned by being struck, so it is conditional: the budget counts a plate or two of a zombie's blows. (`cryo/CryoNodes#plate,giveBack`) |
 | `cryokinesis_brittle_constellation` | 3 | 27 | 3 | 0 | 8 / 0 blocks | 5.95 / 5.28 | changed | the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Counted for a common foe's blow of 3 at Level 8; it needs one of the four caught first. (`cryo/CryoNodes#broke`) |
@@ -1126,7 +1131,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
 | `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up (`cryo/FloeStep`) |
 | `regeneration_last_one_standing` | 4 | 52 | 3 | 2 | 10 / 0 blocks | 8 / 8.67 | changed | 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional. (`regeneration/LastOneStanding#release`) |
-| `flight_microburst` | 4 | 52 | 3 | 1 | 4 / 0 blocks | 10 / 11.8 | changed | 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond (`flight/Microburst#slam`) |
+| `flight_microburst` | 4 | 52 | 3 | 1 | 4 / 0 blocks | 10 / 11.8 | changed | 4+tier inside a 6-block ring after a 20-tick telegraph, and up to 5 more by how high the sky is over it; 2 s pin; outflow shove beyond (`flight/Microburst#slam`) |
 | `telepathy_puppeteer` | 4 | 52 | 3 | 3.5 | 0 / 0 blocks | 7 / 9.19 | changed | 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Foes turned on each other is soft control: their own blows are the payoff, and one with nobody to fight only hangs still. (`telepathy/Puppeteer#cut`) |
 | `radiation_fission_star` | 4 | 52 | 3 | 0 | 6 / 0 blocks | 12 / 12.8 | changed | 8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone (`radiation/FissionStar#detonate`) |
 | `sonic_resonance_standing_wave` | 4 | 52 | 3 | 1 | 0 / 0 blocks | 13.5 / 12.9 | changed | four pulses of 1+tier/4, then 6+tier on the fifth beat, inside a 6-block column. Only a foe that stays in the column takes every pulse; the pull is soft control. (`sonic/StandingWave#pulse,shatter`) |
@@ -1419,8 +1424,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, one killing blow each stopped and left hanging, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
 | `electrokinesis_faraday_cage` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked, jammed and put on the line, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `electrokinesis_jumpstart` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina, full suits and a 12 s boost for friends within 16; the downed get up (`combat/Ultimates (Defense and Support)`) |
-| `flight_gale_wall` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `flight_formation_flight` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Airlift: friends lifted out of reach, mending, shots halved (`combat/Ultimates (Defense and Support)`) |
+| `flight_gale_wall` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots and foes caught up in it and let go all at once as it ends, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `flight_formation_flight` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Airlift: friends lifted out of reach, mending, shots halved, and one dive each (3, and a point for 4 blocks fallen; conditional) (`combat/Ultimates (Defense and Support)`) |
 | `hydro_tidal_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `hydro_healing_spring` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes (`combat/Ultimates (Defense and Support)`) |
 | `invisibility_refraction_cloak` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mirror Skin: shots turned back at the shooter, blows under half, strikers rippled back (`combat/Ultimates (Defense and Support)`) |
@@ -1591,6 +1596,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_mirage_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`mirage/MisdirectionStyle`) |
 | `style_mirage_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`mirage/MisdirectionStyle`) |
 | `style_mirage_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.74 / 2.12 | changed | just in reach .95+.05 a Power Level, then a blow at 2x. Earned by a blow slipped; its price is the dodge's. (`mirage/MisdirectionStyle`) |
+| `style_flight_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | a heel on the shoulder, or the rake .75+.12*tier, and up off it (`flight/TalonStyle`) |
+| `style_flight_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | a heel on the shoulder, or the rake .75+.12*tier, and up off it (`flight/TalonStyle`) |
+| `style_flight_flourish` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.5 / 1.79 | changed | both feet from over their head 1.3+.2*tier, 2 blocks wide (`flight/TalonStyle`) |
+| `style_flight_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | flat along the grass .9+.15*tier, their ankles from under them (`flight/TalonStyle`) |
+| `style_flight_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`flight/TalonStyle`) |
+| `style_flight_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`flight/TalonStyle`) |
+| `style_flight_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.72 / 2.12 | changed | Six O'Clock: behind them and above, and the next kick has 1.85 more (a move counts as a fall of 12 blocks). Earned by a blow slipped; its price is the dodge's. (`flight/TalonStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

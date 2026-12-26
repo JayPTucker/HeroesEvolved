@@ -46,7 +46,7 @@ POSERS = [JAVA / "client" / name for name in
            "EntropyPoses.java",
            "DuplicationPoses.java",
            "MiragePoses.java",
-           "ElectroPoses.java", "PyroPoses.java", "HydroPoses.java", "CryoPoses.java", "VibePoses.java", "TimePoses.java",
+           "ElectroPoses.java", "PyroPoses.java", "HydroPoses.java", "CryoPoses.java", "FlightPoses.java", "VibePoses.java", "TimePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
@@ -138,9 +138,9 @@ def audit():
         if name in info:
             info[name].update(arms=True, legs=True, first=True)
 
-    # Heavyweight's and Mirage's are scores: poses on a timeline, each begun with score(GESTURE, ...).
-    for poser in ("HeavyweightPoses.java", "MiragePoses.java"):
-        for name in re.findall(r"(?:\bscore\(|pose == )((?:HEAVY|MIRAGE)_[A-Z_]+)", code(JAVA / "client" / poser)):
+    # Heavyweight's, Mirage's and Flight's are scores: poses on a timeline, each begun with score(GESTURE, ...).
+    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java"):
+        for name in re.findall(r"(?:\bscore\(|pose == )((?:HEAVY|MIRAGE|FLIGHT)_[A-Z_]+)", code(JAVA / "client" / poser)):
             info[name].update(arms=True, legs=True)
 
     # Chapter One's three at the tracker are one reach, with the other hand, or with both: told apart by ifs, not cases.

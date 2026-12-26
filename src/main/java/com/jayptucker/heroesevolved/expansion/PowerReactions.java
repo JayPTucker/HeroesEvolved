@@ -99,7 +99,7 @@ public final class PowerReactions {
     public static void firestorm(ServerPlayer owner, ServerLevel level, Vec3 center, double radius) {
         long now = level.getServer().overworld().getGameTime();
         for (ServerPlayer spinner : level.getEntitiesOfClass(ServerPlayer.class, new AABB(center, center).inflate(radius + 2),
-                s -> com.jayptucker.heroesevolved.flight.FlightService.isCycloneActive(s)
+                s -> com.jayptucker.heroesevolved.flight.FlightService.isCycloneActive(s) || com.jayptucker.heroesevolved.flight.Tempests.near(s, center, radius)
                         || com.jayptucker.heroesevolved.speed.SpeedService.hasWhirlwind(s))) {
             if (FIRESTORMS.getOrDefault(spinner.getUUID(), 0L) > now) continue;
             FIRESTORMS.put(spinner.getUUID(), now + 100);

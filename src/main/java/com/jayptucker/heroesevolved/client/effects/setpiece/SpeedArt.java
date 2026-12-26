@@ -333,12 +333,12 @@ public final class SpeedArt {
         float collapse = gone < 0 ? 0 : Mth.clamp(gone / SpeedCyclone.TORNADO_FADE, 0, 1);
         // An overload's supercell is the same funnel drawn bigger: its radius is the ring times its scale.
         boolean storm = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.STORM;
-        // A wingtip vortex is the same funnel drawn small (CruiseStrikes.WAKE_SCALE of it), all vapour, with no lid.
+        // A wingtip vortex is the same funnel drawn small (flight/Tempests), all vapour, with no lid.
         boolean wake = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.WAKE;
         float s = storm ? Math.max(1, v.radius / com.jayptucker.heroesevolved.village.overload.OverloadGeometry.RING)
-                : wake ? v.radius / com.jayptucker.heroesevolved.flight.CruiseStrikes.WAKE_RING : 1;
+                : wake ? v.radius / com.jayptucker.heroesevolved.flight.FlightGeometry.RING : 1;
         float ring = storm ? com.jayptucker.heroesevolved.village.overload.OverloadGeometry.RING
-                : wake ? com.jayptucker.heroesevolved.flight.CruiseStrikes.WAKE_RING : v.radius;
+                : wake ? com.jayptucker.heroesevolved.flight.FlightGeometry.RING : v.radius;
         float height = TornadoShape.height(built) * s, grow = Mth.clamp(built / TornadoShape.GROW, 0, 1);
         float f = Mth.clamp(built / 8, 0, 1) * (1 - collapse * collapse);
         if (f <= 0.003F) return;
@@ -349,7 +349,7 @@ public final class SpeedArt {
         // A Tempest has formed from its flyer's laps: a seam runs round its foot and its plan fades as it rises.
         if (tempest) FlightArt.formed(c, o, ring, built, 1 - collapse);
         // A vortex shows the reach it will draw foes from while it forms, and the wind it draws them in on after.
-        if (wake) FlightArt.vortex(c, o, built, f);
+        if (wake) FlightArt.vortex(c, o, built, f, v.radius);
         // A hydrokinetic's Maelstrom is a waterspout: a funnel of spinning water and spray over its whirlpool.
         boolean water = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.HYDRO;
         float[] strand = sky ? TEMPEST_WIND : water ? SPOUT_SPRAY : storm ? SUPERCELL_WIND : GOLD;

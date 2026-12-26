@@ -351,6 +351,7 @@ public final class PowerArmPoses {
                 || EntropyPoses.owns(pose)
                 || DuplicationPoses.owns(pose)
                 || MiragePoses.owns(pose)
+                || FlightPoses.owns(pose)
                 || CryoPoses.owns(pose)
                 || PyroPoses.owns(pose)
                 || HydroPoses.owns(pose)
@@ -361,6 +362,7 @@ public final class PowerArmPoses {
             else if (RedshiftPoses.owns(pose)) RedshiftPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (ShadePoses.owns(pose)) ShadePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (MiragePoses.owns(pose)) MiragePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (FlightPoses.owns(pose)) FlightPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (CryoPoses.owns(pose)) CryoPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (PyroPoses.owns(pose)) PyroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (HydroPoses.owns(pose)) HydroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);

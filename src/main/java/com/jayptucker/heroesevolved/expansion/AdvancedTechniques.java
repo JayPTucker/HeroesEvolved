@@ -129,10 +129,6 @@ public final class AdvancedTechniques {
         ServerLevel level = p.serverLevel();
         long now = now(p);
         switch (mechanic) {
-            // Legacy mechanic aliases resolve through the same authoritative Flight skills.
-            case "sky_catch" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_sky_catch"); }
-            case "tailwind" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_tailwind"); }
-            case "thunderclap" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_thunderclap"); }
             // ---------------- Telekinesis ----------------
             case "remote_hand" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_remote_hand", c.modifierHeld()); }
             case "kinetic_volley" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_kinetic_volley", c.modifierHeld()); }

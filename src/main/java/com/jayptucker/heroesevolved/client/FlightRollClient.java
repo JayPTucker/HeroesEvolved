@@ -62,7 +62,7 @@ public final class FlightRollClient {
         if (roll.cooldownEnd() > mc.level.getGameTime()) return RollStatus.COOLING;
         int id = mc.player.getId();
         if (ClientFlightVisualState.isCharging(id) || ClientFlightVisualState.isDiving(id)
-                || ClientFlightVisualState.isCycloneActive(id) || ClientFlightVisualState.isGatheringVacuum(id)
+                || ClientFlightVisualState.isCycloneActive(id)
                 || ClientFlightVisualState.isTakingOff(id)) return RollStatus.BUSY;
         if (ClientStamina.known() && !ClientStamina.unlimited() && (int) ClientStamina.stamina() < roll.energy())
             return RollStatus.LOW;

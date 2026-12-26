@@ -191,7 +191,7 @@ final class Guards {
             if (mob.level().noCollision(mob, mob.getBoundingBox().move(0, -.6, 0)) || !MobMoves.free(mob, from.add(0, 1.6, 0))) return false;
             MobMoves.push(mob, toward.scale(-.75).add(across.scale(.35)).add(0, .78, 0));
             landsSoftly = g.now() + 60;
-            AbilityEffects.send(level, Kind.FLIGHT_PRESSURE_WAVE, from.add(0, .3, 0), from.add(0, -1.5, 0), .9);
+            com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, com.jayptucker.heroesevolved.styles.Piece.FLIGHT_GUST, from.add(0, .1, 0), from.add(0, 1.1, 0), 2, null);
             MobMoves.sound(level, from, SoundEvents.BREEZE_JUMP, 1, 1);
             return true;
         }

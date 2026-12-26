@@ -20,6 +20,7 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | Focused Shriek | 80 |
 | Lode Volley / Flechettes | 26 / 52 |
 | Mass Driver | 48 |
+| Wind Shear | 22 |
 | Sunshot / Long Gun | 40 / 80 |
 | Burning Glass | 22 |
 

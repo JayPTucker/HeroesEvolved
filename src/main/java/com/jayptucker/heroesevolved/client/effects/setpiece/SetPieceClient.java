@@ -551,6 +551,7 @@ public final class SetPieceClient {
             SpeedArt.drawLive(c);
             RewindArt.drawLive(c);
             FlightArt.drawLive(c);
+            WindArt.drawLive(c);
             PyroArt.drawLive(c);
             EmberArt.drawLive(c);
             ShapeArt.drawLive(c);

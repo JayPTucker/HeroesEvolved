@@ -1,21 +1,59 @@
 # Flight: notes for agents
 
-Skyburst, Tempest, Skyhook, the innate Barrel Roll and five purchasable active skills (`flight/`, art in `client/effects/setpiece/FlightArt`). Many patterns here (dashes faster than 3.9 blocks a tick, swept moves, the shared tornado, phase flags, carrying) are used by other powers. What the player sees: [flight.md](../../flight.md), [carrying.md](../../carrying.md).
+What the player sees: [flight.md](../../flight.md), [carrying.md](../../carrying.md). Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
+Many patterns further down (dashes faster than 3.9 blocks a tick, swept moves, the shared tornado, phase flags, carrying) are used by
+other powers.
 
-Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
+## The rework of December 26, 2026 (read this first)
 
-**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`flight/FlightMotion`,
-`FlightArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
-([1.0-powers.md](../1.0-powers.md)).
+The power was made again on 2.0's kit: one rule (height is speed you haven't spent yet), six presses a move, a fighting style (Talon),
+hidden techniques and a compass tree. The design and its reasons are [flight-rework.md](../../flight-rework.md). Action and node ids were
+kept. It is still an **old world power** ([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists it, and it climbs to Level 20 with
+three branches (Skyline, Stormbreaker, Wingman). Where a section below this one speaks of the old numbers, the code wins.
+
+| What | Where |
+| --- | --- |
+| The rule: how far they've fallen, what a blow is worth, a stall, Terminal | `flight/Height`, a `Reserve` in blocks of height |
+| The five moves by press | `flight/FlightMoves.press` to `Wings` (Free Flight), `Bursts` (Skyburst), `DiveBombService` (Meteor Drop), `SkyhookLift`, `Tempests` |
+| A Skyburst's own kick, and the laps of a held Tempest | `FlightDynamicsService`, `FlightService.startCyclone` |
+| Flying itself: the wheel, cruise, takeoff, the drain | `FlightService`, `FlightSpeedControl` |
+| The tree | `FlightNodes` (passives, warm air, Loop the Loop, No-Fly Zone), `FlightSkillService` (Barrel Roll, Rescue Rush, Jetstream, Thermal Lance), `Cutback`, `WindShear`, `Windbreak`, `Microburst`, `FlightSkillPassives` |
+| Hidden techniques, and the events the rule listens to | `FlightHidden` |
+| Ultimates | `FlightUltimates` |
+| Numbers | `FlightGeometry`, read by the art too |
+| Drawing | `setpiece/WindArt` (the rule, the moves, the ring), `FlightArt` (the barrier, the storm, the older pieces), `FlightContrails` (the ribbons) |
+| The body | `FlightMotion` (waist and neck), `client/FlightPoses` (arms and trailing legs), `FlightPoseRenderer` (the whole body along the path) |
+| Tree page, admin | `gui/FlightCompass`, `flight/FlightAdmin` |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=flight`, scenes in `uitest/FlightScenes` |
+| Tests | `FlightHeightGameTests`, `FlightReworkGameTests`, `FlightTreeGameTests`, `CruiseStrikeGameTests`, `FlightSkillGameTests`, fixtures in `FlightFixtures` |
+
+- **A flyer is nearly always in the air,** so the kit's AIR press means "in a dive" here (`Height.diving`), and SPRINT means flat out.
+  `FlightMoves` reads the press; don't read `Press` straight.
+- **One question for a blow: `Height.blow`.** It gives the damage for how far they've fallen and takes half of it. A move that makes its own
+  height (the stamp, Trampoline, Second Wind) says so first with `given`, or the climb would pay for itself out of what was saved.
+- **Out of a fight the rule only draws.** `Height.fighting` is six seconds since a blow either way. Only then does it pace the wheel, or stall.
+- **A drawn path is stepped point to point.** A client moves a tick or two ahead of what the server knows, so a loop or an arc steered from
+  the server's position overshoots. `FlightMoves.Body.along(next)` sends the step from the last point it asked for, and takes back the
+  gap a little at a time. A Loop is given a few ticks over to come home.
+- **Whoever is flown into is asked for twice:** `FlightSkillService.hostile` takes any living thing that isn't an ally, so a fast pass over a
+  village would bowl over its cows. A pass, a ram and a string also ask `SuperMeter.foe`.
+- **One landing ring for each flyer.** `FlightMoves.mark` sends it with the flyer's own seed, and `WindArt` slides that one ring; a fresh
+  ring for every tick drew a stack of them.
+- **Clear a held pose when its reason ends, not when the move does.** Skyhook's lift left its arms up into whatever came next.
+- **Terminal's black-out is the kit's `spent`:** `Height.limp` is true for it and for a stall, and both leave gravity to the server.
+- **A test's ceiling ends a fall.** The game test cell has a lid of barriers, so `FlightFixtures` takes it away, and moves its players itself:
+  a velocity sent by the server never moves a test player.
+
+## The body and the wind
 
 - **The body in the air.** `FlightPoseRenderer` lays the whole body along the flight path and banks it; `FlightMotion`
-  bends it inside that, at the waist and neck only.
+  bends it inside that, at the waist and neck only; the arms are `FlightPoses`.
 - **Quieter effects.** `FlightArt.minimal()` / `detail()` read the player's particle setting: Minimal keeps one front
   and drops the spirals, All adds mist and finer ribbons.
 
-## Reusable patterns from the Flight rework
+## Reusable patterns from the November 2026 rework
 
-Flight's November 2026 rework (Skyburst, Tempest, Skyhook and the six optional skills) solved problems other
+Flight's November 2026 rework solved problems other
 abilities will meet. Reuse these instead of starting again. What the player sees is described in
 [docs/flight.md](../../../docs/flight.md) and [docs/carrying.md](../../../docs/carrying.md).
 
@@ -66,7 +104,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   snapping. Letting go of Forward cuts velocity to 45% at once, a brake toward hover.
 - **Keep state through a maneuver.** `startFlightSession(player, ticks, preserveCruise)` keeps the wheel speed
   and flight state when a maneuver restarts the session, so the player resumes cruising at their speed.
-  Maneuvers check each other's flags (`isCharging`, `isBursting`, `isDiving`, `isRolling`, `isChanneling`) so
+  Maneuvers check each other's flags (`isCharging`, `isBursting`, `isDiving`, `isRolling`) so
   one never overwrites another.
 - **Client-owned nudges stay on the client.** When something should shift a player without interrupting their
   own momentum (the speedster's ledge drop in `client/SpeedLedge`), do it on their client. A server teleport
@@ -76,10 +114,10 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 
 - **An innate node** (`"innate": true` in `skill_trees.json`, `SkillCatalog.Node.innate`) is a tree node every holder of
   the power has for free, fired by its own input. `flight_1_1` keeps its id, row, cost, cooldown and balance entry, so
-  the tree stays eighteen nodes with six actions, and Vector Control's parent still exists.
+  no save loses it.
   - `SkillTreeService.has` answers true for it. `purchase`, `Loadout.available` and `Loadout.resolve` refuse it, so it
     can't be bought, bound or cast from a forged cast-by-name packet. A child's parent check goes through
-    `SkillCatalog.satisfied`, which looks past an innate parent to the node above it (Vector Control still needs Ram Air).
+    `SkillCatalog.satisfied`, which looks past an innate parent to the node above it.
   - **Old saves heal in `SkillTreeService.build`** through `SkillCatalog.withoutInnate`: the purchase comes off (refunding
     its points), and keys go back to their default or empty if that default moved (`Loadout.without`).
   - `balance.py` sets an innate node's unlock level to 1. It is still `active` there, so its cost stays in the table.
@@ -181,40 +219,12 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   Tempest ends with an action-bar line saying why. Use the same shape for anything a player builds up by moving:
   time it on the server, send the progress, and let an obstacle undo it.
 
-- **One pressure wave for every landing.** `flight/PressureWave.blast` is Meteor Drop's landing and a Skyburst
-  driven into the ground (Trello, November 2026). It decides who is hit (`hostile`, in the flyer's sight), throws them
-  out and up, draws `FLIGHT_IMPACT` on the struck face and throws chips of that block. A new flyer's impact calls
-  it; it should not copy it.
-  - Skyburst's blast fires in `applySkyburst`'s stop branch (the swept move came back empty). It needs three things:
-    the dash heading down (`direction.y < -.2`), going at least `GROUND_BLAST_MIN_SPEED`, and ground under the feet
-    (the box moved down 0.3 collides). So walls and ceilings never set it off.
-  - Meteor Drop is kept stronger by its numbers: `DiveBombService.impactRadius/impactDamage` against
-    `FlightDynamicsService.groundBlastRadius/groundBlastDamage`. The test
-    `aSkyburstIntoTheGroundBlastsFoesBackButMeteorDropHitsHarder` checks the weakest drop against the fastest dash.
-  - The dash's blast hurts with `explosion(player, player)`, not `playerAttack`, so it never counts as a punch for
-    another power's passive ([regeneration.md](regeneration.md)).
-  - It is not priced in `balance.py` because it ends the dash. Meteor Drop's `dmg` went to 8 with its buff.
-
-- **Skyhook lifts a foe on a schedule both sides share** (Trello, November 2026: "take mobs very high, fast, spin,
-  throw them a random way; the height should kill most mobs"). `flight/SkyhookLift` holds the climb and the spin;
-  its numbers live in `FlightVisualGeometry` (`SKYHOOK_LIFT_HEIGHT`, `SKYHOOK_SPIN_TICKS`, `SKYHOOK_DIRECTIONS`,
-  `skyhookSpin`), which `FlightPoseRenderer` reads too.
-  - The climb is swept like a dash (`canTravelTo` clears an overhead load). It spins early under a ceiling.
-  - The server rolls one of 64 throw directions when the spin starts and sends it in the telemetry: the
-    `SKYHOOK_SPIN` flag, with the index in the six bits above it. `skyhookSpin` turns the frame's yaw two whole turns
-    and on round to that direction, easing in, so the load (which `EntityCarryPoseRenderer` draws through the same
-    frame) is on the throw side on the tick the server lets go.
-  - Afterwards the spin unwinds to the facing (`animation.spin` eases to 0) rather than snapping.
-  - Mobs are moved to that side before they fly; players are left at the seat, since a teleport would cancel the
-    motion packet they were just sent.
-  - **Ask "is it a foe?" before the catch.** `hostile` is false for anything being carried, so asked after
-    `pickUp` it made every Skyhook a friendly carry.
-  - The fall credits the flyer (`setLastHurtByPlayer`), so the kill gives experience.
-  - The lift yields to any other maneuver (it checks their flags each tick, keeping the load in the arms), and
-    `FlightDynamicsService.endBurst` stops a running dash, keeping Momentum, when the lift starts.
-  - A test that waits for a thrown mob to land must force-load the chunks round it: the throw carries about 20
-    blocks, and outside the test's chunks the mob stops ticking in mid-air
-    (`skyhookCarriesAFoeHighSpinsAndThrowsItToItsDeath`).
+- **A Skyburst driven into the ground** still goes off against it (`flight/PressureWave.blast`, from `applySkyburst`'s stop branch): the dash heading
+  down (`direction.y < -.2`), going at least `GROUND_BLAST_MIN_SPEED`, with ground under the feet, so walls and ceilings never set it off. It
+  hurts with `explosion(player, player)`, not `playerAttack`, so it never counts as a punch for another power's passive
+  ([regeneration.md](regeneration.md)).
+- **Ask "is it a foe?" before a catch.** `hostile` is false for anything being carried, so asked after `pickUp` it made every Skyhook a friendly
+  carry. A thrown foe's fall credits the flyer (`setLastHurtByPlayer`), so the kill gives experience.
 
 ### The shared tornado
 
@@ -229,12 +239,11 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   - `FlightService.ground(level, at, up, down)` finds the first open cell above a solid block or water. On
     cast it searches all the way down to the world's floor; each tick after that it re-finds the ground within
     a few blocks while you steer it with your look.
-  - It is public: wingtip vortices (`CruiseStrikes`) stand on it too.
 
 ### Drawing it
 
 - **Effects that follow a state draw live.** `FlightArt.live()` and `drawLive(c)`, hooked into
-  `SetPieceClient`, draw the wind round every flyer who is charging, gathering a Vacuum Clap or diving, with no
+  `SetPieceClient`, draw the wind round every flyer who is charging or diving, with no
   packet per frame. Copy this for anything that lasts as long as a state does.
 - **Stop fast movers vanishing at the frame edge.** `mixin/FlightRenderBoundsMixin` widens culling for a
   dashing or cruising player (and their cargo) along the last tick's travel. Without it, a 10-blocks-a-tick dash leaves
@@ -256,7 +265,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 ### Bodies and state
 
 - **Animate from phase flags, not timers sent each tick.** `FlightVisualStatePayload` carries bit flags
-  (`TAKEOFF`, `BURST`, `DIVE_RELEASED`, `VACUUM`, `WIDE_VACUUM`, and others). When an animated flag changes,
+  (`TAKEOFF`, `BURST`, `DIVE_RELEASED` and others). When an animated flag changes,
   `ClientFlightVisualState` stamps the game time, and `phaseAge(id, now, partial)` tells any animation how far
   into its phase it is. One small sync per change drives smooth poses and effects on every client.
 - **Carrying survives packet order.** `CarryAnchorEntity` syncs both endpoint IDs (`CARRIER_ID`, `CARGO_ID`).
@@ -292,7 +301,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 - **A sound with its own range.** `ModSounds.SKYBURST_BOOM` is a fixed-range event (192 blocks), and its
   `attenuation_distance` in `sounds.json` matches. Keep the two equal.
 - **Feel it as well as see it.** `CameraShakePayload.sendAround(level, at, 64, strength, ticks)` gives a
-  tremor that weakens with distance. Skyburst and impacts scale it with charge and Momentum.
+  tremor that weakens with distance. Skyburst and impacts scale it with charge and how far they fell.
 - **The camera for watching a big effect** (`TempestCamera` + `mixin/TornadoCameraMixin`) pulls back for the
   whole of your own run: 2.4 ring radii back and 1.15 up for any speedster ring (vacuum and containment too),
   growing with the funnel's height to 26 back and 12 up for their tornado; 34 back and 15 up for Tempest. Every
@@ -368,72 +377,31 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 
 ### Fighting at speed (cruise strikes)
 
-December 2026: the user found Flight had little to fight with and picked four ideas (not the fifth, a slipstream for
-allies). `flight/CruiseStrikes` holds all four and their numbers, which `FlightArt` reads for the warnings.
+`flight/CruiseStrikes` holds the boom's shockwave and flying into somebody. The dive strike and the wingtip whirlwinds it had until the
+rework are Meteor Drop's and Tempest's now.
 
-- **Strikes that come from flying itself hook into the flight tick, not a key.** The boom's shockwave runs from
-  `SoundBarrier.boom` (`CruiseStrikes.shockwave`). The ram and the vortices run from `FlightService.tick`'s `Rushed`
-  branch (`travel(player, from, to, cruising)`, the real travel the server saw), with `cruising` false during a
-  Skyburst, a roll, Meteor Drop, a charge, a channel, Tempest or the takeoff, which have hits of their own. The dive
-  strike runs from `applyForwardFlightMovement` (`diveInto`, before the velocity is set; it now returns whether the
-  flight ended).
-- **A client moves itself a tick ahead, so the server may only see the touchdown.** `diveInto` records every steep
-  dive cruise sets; the landing branch of `tick` calls `landed(player)`, which strikes if one was set in the last 3
-  ticks. Without it a real player's dive just ended the flight, while game tests (whose players never move on their
-  own) struck every time.
-- **Passive strikes ask two questions.** `FlightSkillService.hostile` alone takes any living thing that is not an
-  ally, so a fast pass over a village would have bowled over its villagers and cows. `CruiseStrikes.foe` adds
-  `combat/SuperMeter.foe` (a monster, a villain, a mob that turned on you, a player you may fight).
-  `PressureWave.blast` takes a filter for this.
-- **A turn is a swing one way, never a jolt.** The first vortex test averaged the angle from the first heading to the
-  last; in the preview a single step a real client sent backwards right after a ram read as 60 degrees a tick and stood
-  a vortex on a dead-straight flight. `CruiseStrikes.turning` sums the signed swing between each pair of headings,
-  refuses any over `WAKE_JOLT` (45 degrees) and any weave (swings both ways). The preview logs a `VORTEX` line with the
-  flyer's yaw and velocity for each one, which is how it was found.
-- **A steep dive never rams.** A ram costs 45% of the speed, so one a tick before landing set the flyer down two
-  blocks past its mark, at a shallower angle, and the strike reached a husk it should have missed. `travel` skips the
-  ram while `diving(player.getDeltaMovement())`; the landing strikes that foe anyway.
-- **Read speed averaged over three ticks.** Packets bunch (a tick of no travel, then twice as much), as for the barrier,
-  so the ram's threshold and damage and the vortex's threshold read `Flyer.window`; a tick of no travel never rams.
-- **Wingtip vortices are a style of the shared tornado.** `SpeedCyclonePayload.WAKE` (`sendWake`: `free`, its tornado
-  age its age, a key below every entity id because the client's views are keyed by the payload's int, and no
-  `CloudHoles.storm`); `SpeedArt.tornado` draws it `v.radius / WAKE_RING` times the shape's size in Tempest's colours,
-  with fewer, smaller clouds, thinner streaks and no lid, glow or debris, plus `FlightArt.vortex` (the reach ring while
-  it forms, then arcs curling in). The server blows it with `TornadoWind.storm` at `WAKE_SCALE`, damage 0, sparing
-  non-living things, bosses, non-foes, those it has thrown and those out of sight. `storm` holds a caught body until
-  it is high in the wall, which a seven-block funnel took seconds to reach, so `blow` throws anyone held
-  `WAKE_HOLD` ticks itself: a vortex trips, it does not hold. Vortices tick on `ServerTickEvent.Post` and keep their
-  `ServerPlayer`; `forget` (logout, death, dimension) and `clear` (server stopping) end them.
-- **Warnings read the same numbers.** A `BARRIER_READY` telemetry bit (31; the payload's `VAR_INT` carries the sign
-  bit) from `SoundBarrier.ready` lets `FlightArt.barrierCollar` draw only when a boom would really happen. The dive's
-  mark ray-casts the travel up to 48 blocks and draws `diveRadius(speed, Momentum)` on the face it will hit, fading
-  in from 2 s out; it skips walls (a dive into a wall slides).
-- **Aim a drawing along the server's velocity, not the local player's.** Between the server's motion packets the
-  client takes vanilla's flying friction off its own velocity (0.6 up and down, 0.91 across), and on a tick no packet
-  came it coasts on that, sometimes two ticks running. Logged: a dive steered at 55 degrees stepped 54, 54, 42, 30,
-  54 and flew about 50 overall; the velocity read 42 and put the first dive mark four or five blocks past the
-  landing, and a mean of three steps swung the ring two blocks either way. `FlightArt.flown` takes the longest of
-  the last three steps, which is the server's velocity, and `diveInto` sets the flyer down along it, so the ring holds
-  still and settles onto the spot as the dive closes. (`FlightVisualGeometry.travel` still returns the velocity for
-  the local player; it is fine for a direction to stream air along, not to aim with.) The same coasting makes a real
-  dive land a few blocks past the line of the look: stage previews round where it really lands.
-- **Tests:** `flight/CruiseStrikeGameTests` (one per strike, each with a cow that must be left alone; the dive test
-  also checks the ceiling against `DiveBombService.impactRadius(1, 0)`).
+- **Strikes that come from flying itself hook into the flight tick, not a key.** The shockwave runs from `SoundBarrier.boom`
+  (`CruiseStrikes.shockwave`), the ram from `FlightService.tick`'s `Rushed` branch (the real travel the server saw), and never during a move that
+  has hits of its own.
+- **Read speed averaged over three ticks.** Packets bunch (a tick of no travel, then twice as much), as for the barrier.
+- **Warnings read the same numbers.** A `BARRIER_READY` telemetry bit (31; the payload's `VAR_INT` carries the sign bit) from
+  `SoundBarrier.ready` lets `FlightArt.barrierCollar` draw only when a boom would really happen.
+- **Aim a drawing along the server's velocity, not the local player's.** Between the server's motion packets the client takes vanilla's flying
+  friction off its own velocity (0.6 up and down, 0.91 across), and on a tick no packet came it coasts on that, sometimes two ticks running.
+  Logged: a dive steered at 55 degrees stepped 54, 54, 42, 30, 54, so a mark drawn from the velocity sat four or five blocks past the
+  landing. Take the longest of the last few steps, or let the server send the spot (`FlightMoves.mark`).
+  (`FlightVisualGeometry.travel` is fine for a direction to stream air along, not to aim with.)
 
-## Three actives in place of three passives (December 2026)
+## Windbreak, Cutback and Wind Shear
 
-Safe Harbor, Vector Control and Rising Pressure are the Rank III rewards of Wind Sanctuary, Skyburst (`flight_launch`)
-and Thermal Lance (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"); nothing in their code changed, since
-`SkillTreeService.has` answers their ids from `RankPerks`. Their slots hold three new actives, routed through
-`FlightSkillService.canUse`/`activate(player, id, tier)`/`cancel`, with Cutback's free presses in the action's
-`followUp`. Each is its own class whose public numbers `FlightArt` reads; each keeps its `ServerPlayer`, ticks on the
-server tick, is dropped by `FlightSkillService.forget` and cleared on `ServerStoppingEvent`:
+Each is its own class whose public numbers `FlightArt` reads; each keeps its `ServerPlayer`, ticks on the server tick, is dropped by
+`FlightSkillService.forget` and cleared on `ServerStoppingEvent`:
 
-- **`flight/Windbreak`** (Sky Guard): a sheet wrapped round your front at `RADIUS`, `SPAN` radians either side of the
+- **`flight/Windbreak`** (Wingman): a sheet wrapped round your front at `RADIUS`, `SPAN` radians either side of the
   facing fixed at the press, following you for `TICKS`. Shots inside `ahead(...)` heading in are turned at their
   shooter (owner set to you); `LivingIncomingDamageEvent` cancels a front blow on you or a covered friend (`covers`) and
   throws the striker with `Signatures.fling`, and catches a shot the tick missed. Pose `FLIGHT_BRACE`.
-- **`flight/Cutback`** (Jetstream): a pass is flown, not blinked: velocity set each tick along a line fixed at the pass's
+- **`flight/Cutback`** (Skyline): a pass is flown, not blinked: velocity set each tick along a line fixed at the pass's
   start (`SPEED` 2.6, under the vanilla motion packet's 3.9), swept by `SpeedService.swept`, with
   `FlightDynamicsService.beginBurst` so cruise doesn't steer you; `endBurst` at the end, then a rotation-only teleport
   turns you to face the foe (copied from Stratosphere's `look`). The cut lands on the tick the line reaches the foe, if

@@ -1233,7 +1233,15 @@ public enum Piece {
     // CALM: dead calm, everything near them stopped (bound, scale its radius; seed 1 for the end). BREATH: off two fingers, origin to
     // target (scale how wide). KNOCK: one crack running origin to target. GROW: ice growing where it's told (origin to target). SNOW:
     // it comes down round target (scale its radius). FRONT: a front of it rolling origin to target.
-    CRYO_CALM(20), CRYO_BREATH(12), CRYO_KNOCK(12), CRYO_GROW(14), CRYO_SNOW(20), CRYO_FRONT(26);
+    CRYO_CALM(20), CRYO_BREATH(12), CRYO_KNOCK(12), CRYO_GROW(14), CRYO_SNOW(20), CRYO_FRONT(26),
+    // Flight remade (flight/FlightMoves; drawn by WindArt: bent lines with no corners, slate for height and late sun for speed). BLOW: a
+    // blow landing (origin to the way it threw them, scale its worth). GUST: air going out flat from origin (target which way is up, scale
+    // how far). SHOVE: a push of air, origin to target (scale how wide). BOOM: rings about a line (origin, target its way). MARK: where
+    // they'll come down (origin the ground, target them, scale how wide). LANDING: they have. SNATCH: a hand closing on somebody.
+    FLIGHT_BLOW(14), FLIGHT_GUST(18), FLIGHT_SHOVE(16), FLIGHT_BOOM(20), FLIGHT_MARK(44), FLIGHT_LANDING(26), FLIGHT_SNATCH(12),
+    // STILL: a column of air that isn't moving (origin the ground, target its top; a second beat at a time). WARM: warm air going up, for a
+    // flyer alone. LINE: the line they've just flown, left standing. FIRE: a twister that's been through something burning.
+    FLIGHT_STILL(24), FLIGHT_WARM(44), FLIGHT_LINE(100), FLIGHT_FIRE(10);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

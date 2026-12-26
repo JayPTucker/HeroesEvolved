@@ -38,11 +38,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -59,11 +57,9 @@ public final class FlightSkillService {
     private static final int ROLL_TICKS = 12;
     /** A backflip's speed in blocks a tick: about ten blocks back over its twelve ticks. */
     private static final double FLIP_SPEED = 1.1;
-    private static final int VACUUM_TICKS = 8;
-    private static final double SANCTUARY_RADIUS = 5;
     private static final double THERMAL_RADIUS = 3.5;
     public static final double THERMAL_HEIGHT = 9;
-    private static final double LANE_RADIUS = 2;
+    private static final double LANE_RADIUS = 2, LANE = 20;
     private static final Map<UUID, State> STATES = new HashMap<>();
 
     private FlightSkillService() {}
@@ -106,12 +102,10 @@ public final class FlightSkillService {
         if (!eligible(player) || !SkillTreeService.has(player, id) || !freeToManeuver(player)) return false;
         return switch (id) {
             case "flight_0_1" -> rescueTarget(player) != null;
-            case "flight_sky_catch", "flight_2_1" -> groundAim(player, 20) != null;
+            case "flight_2_1" -> groundAim(player, 20) != null;
             case "flight_1_1" -> FlightService.hasActiveSession(player) && !player.onGround() && !isLaunching(player);
-            case "flight_tailwind" -> laneEnd(player, body(player), horizontal(player),
-                    SkillTreeService.has(player, "flight_jetstream") ? 20 : 12).distanceToSqr(body(player)) >= 1;
-            case "flight_thunderclap" -> !isLaunching(player);
-            // December 2026: the three actives that took the places of Safe Harbor, Vector Control and Rising Pressure.
+            case "flight_tailwind" -> laneEnd(player, body(player), horizontal(player), LANE).distanceToSqr(body(player)) >= 1;
+            case FlightNodes.LOOP, FlightNodes.NO_FLY -> FlightNodes.canUse(player, id);
             case Windbreak.NODE -> Windbreak.canUse(player);
             case Cutback.NODE -> !isLaunching(player) && Cutback.canUse(player);
             case WindShear.NODE -> WindShear.canUse(player);
@@ -131,11 +125,10 @@ public final class FlightSkillService {
             case Cutback.NODE -> Cutback.start(player, tier);
             case WindShear.NODE -> WindShear.start(player, tier);
             case "flight_0_1" -> rescue(player);
-            case "flight_sky_catch" -> sanctuary(player);
             case "flight_1_1" -> roll(player, 1);
             case "flight_tailwind" -> jetstream(player);
             case "flight_2_1" -> thermal(player);
-            case "flight_thunderclap" -> vacuum(player);
+            case FlightNodes.LOOP, FlightNodes.NO_FLY -> FlightNodes.activate(player, id);
             default -> false;
         };
     }
@@ -162,11 +155,6 @@ public final class FlightSkillService {
                 }
                 yield active;
             }
-            case "flight_sky_catch" -> {
-                boolean active = state.sanctuary != null;
-                state.sanctuary = null;
-                yield active;
-            }
             case "flight_tailwind" -> {
                 boolean active = state.lane != null;
                 state.lane = null;
@@ -177,17 +165,6 @@ public final class FlightSkillService {
                 state.thermal = null;
                 yield active;
             }
-            case "flight_thunderclap" -> {
-                boolean active = state.vacuum != null;
-                state.vacuum = null;
-                if (active) {
-                    push(player, Vec3.ZERO);
-                    player.resetFallDistance();
-                    ArmPosePayload.clear(player);
-                    FlightVisualSyncService.syncToTrackingPlayers(player);
-                }
-                yield active;
-            }
             default -> false;
         };
     }
@@ -196,9 +173,8 @@ public final class FlightSkillService {
     public static void cancelBlocking(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         if (state == null) return;
-        boolean active = state.roll != null || state.vacuum != null;
+        boolean active = state.roll != null;
         state.roll = null;
-        state.vacuum = null;
         if (active) {
             push(player, Vec3.ZERO);
             player.resetFallDistance();
@@ -210,16 +186,6 @@ public final class FlightSkillService {
     public static boolean isRolling(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         return state != null && state.roll != null;
-    }
-
-    public static boolean isChanneling(ServerPlayer player) {
-        State state = STATES.get(player.getUUID());
-        return state != null && state.vacuum != null;
-    }
-
-    public static boolean hasWideVacuum(ServerPlayer player) {
-        State state = STATES.get(player.getUUID());
-        return state != null && state.vacuum != null && state.vacuum.radius == 9;
     }
 
     public static float rollProgress(ServerPlayer player) {
@@ -243,21 +209,6 @@ public final class FlightSkillService {
         return com.jayptucker.heroesevolved.team.Allies.allied(player, target);
     }
 
-    public static void onSkyburst(ServerPlayer player, Vec3 start, Vec3 direction, double spent) {
-        if (!eligible(player) || spent < 50 || !SkillTreeService.has(player, "flight_pressure_front")) return;
-        Vec3 axis = direction.normalize();
-        if (axis.lengthSqr() < 0.01) return;
-        State state = state(player);
-        Vec3 from = start.add(0, .6, 0);
-        Vec3 to = laneEnd(player, from, axis, 8);
-        if (to.distanceToSqr(from) >= 1) state.echo = new Lane(from, to, state.age + 80, false);
-    }
-
-    public static void onMeteorImpact(ServerPlayer player, Vec3 center, double radius, float damage) {
-        if (!eligible(player) || !SkillTreeService.has(player, "flight_sound_barrier")) return;
-        scheduleBloom(state(player), center, radius, damage);
-    }
-
     public static void tick(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         if (state == null) return;
@@ -266,40 +217,17 @@ public final class FlightSkillService {
             return;
         }
         // Respec normally forgets everything at once; also defend direct build changes here.
-        if (state.sanctuary != null && !SkillTreeService.has(player, "flight_sky_catch")) state.sanctuary = null;
         if (state.lane != null && !SkillTreeService.has(player, "flight_tailwind")) state.lane = null;
-        if (state.echo != null && !SkillTreeService.has(player, "flight_pressure_front")) state.echo = null;
         if (state.thermal != null && !SkillTreeService.has(player, "flight_2_1")) state.thermal = null;
-        if (!state.blooms.isEmpty() && !SkillTreeService.has(player, "flight_sound_barrier")) state.blooms.clear();
         if (state.roll != null && !SkillTreeService.has(player, "flight_1_1")) finishRoll(player, state);
-        if (state.vacuum != null && !SkillTreeService.has(player, "flight_thunderclap")) cancel(player, "flight_thunderclap");
         state.age++;
         tickRoll(player, state);
-        tickVacuum(player, state);
         tickThermal(player, state);
-        if (state.sanctuary != null) {
-            if (state.age >= state.sanctuary.until) state.sanctuary = null;
-            else if (state.age % 5 == 0) tickSanctuary(player, state.sanctuary);
-        }
         if (state.lane != null) {
             if (state.age >= state.lane.until) state.lane = null;
-            else if (state.age % 5 == 0) tickLane(player, state.lane);
+            else tickLane(player, state.lane, state.age % 5 == 0);
         }
-        if (state.echo != null) {
-            if (state.age >= state.echo.until) state.echo = null;
-            else if (state.age % 5 == 0) tickLane(player, state.echo);
-        }
-        Iterator<Bloom> blooms = state.blooms.iterator();
-        while (blooms.hasNext()) {
-            Bloom bloom = blooms.next();
-            if (state.age >= bloom.due) {
-                blooms.remove();
-                pressureWave(player, bloom.center, bloom.radius, bloom.damage, .7);
-            }
-        }
-        if (state.roll == null && state.vacuum == null && state.thermal == null
-                && state.sanctuary == null && state.lane == null && state.echo == null && state.blooms.isEmpty())
-            STATES.remove(player.getUUID());
+        if (state.roll == null && state.thermal == null && state.lane == null) STATES.remove(player.getUUID());
     }
 
     public static void forget(ServerPlayer player) {
@@ -307,7 +235,7 @@ public final class FlightSkillService {
         Cutback.forget(player);
         WindShear.forget(player);
         State state = STATES.remove(player.getUUID());
-        if (state != null && (state.roll != null || state.vacuum != null)) {
+        if (state != null && state.roll != null) {
             ArmPosePayload.clear(player);
             FlightVisualSyncService.syncToTrackingPlayers(player);
         }
@@ -331,8 +259,8 @@ public final class FlightSkillService {
 
     private static boolean freeToManeuver(ServerPlayer player) {
         return !FlightDynamicsService.isCharging(player) && !DiveBombService.isDiving(player)
-                && !FlightService.isCycloneActive(player) && !isRolling(player) && !isChanneling(player)
-                && !Cutback.passing(player);
+                && !FlightService.isCycloneActive(player) && !isRolling(player)
+                && !Cutback.passing(player) && !FlightMoves.drives(player) && !Height.limp(player) && !Height.HEIGHT.surging(player);
     }
 
     private static State state(ServerPlayer player) {
@@ -382,55 +310,29 @@ public final class FlightSkillService {
         friend.resetFallDistance();
         friend.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
         friend.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, 0));
+        // Caught out cold: that brings them round.
+        if (friend instanceof ServerPlayer q) Height.wake(q);
         if (SkillTreeService.has(player, "flight_0_2")) {
-            push(player, new Vec3(0, .55, 0));
-            push(friend, friend.getDeltaMovement().multiply(.2, 0, .2).add(0, .55, 0));
-            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
-            FlightDynamicsService.addMomentum(player, 15);
+            // Tandem Lift: both of them, eight blocks up and out of it.
+            FlightMoves.hop(player, 8, 10);
+            Height.atLeast(player, 8);
+            com.jayptucker.heroesevolved.newpower.Casts.start(new FlightMoves.Wind(player) {
+                @Override protected boolean tick() {
+                    if (!friend.isAlive() || friend.isPassenger()) return false;
+                    com.jayptucker.heroesevolved.combat.StyleMotion.push(friend, new Vec3(0, .8, 0));
+                    friend.resetFallDistance();
+                    return age < 10;
+                }
+            });
         }
         SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_RESCUE, FlightVisualGeometry.bodyCenter(start),
                 friend.getBoundingBox().getCenter(), 1, null);
         ArmPosePayload.show(player, ArmPose.FLIGHT_CAST, 9);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_JUMP,
                 SoundSource.PLAYERS, .8F, 1.4F);
+        FlightNodes.lendWings(player, friend);
         com.jayptucker.heroesevolved.progression.MasteryService.awardRescue(player, 15);
         return true;
-    }
-
-    private static boolean sanctuary(ServerPlayer player) {
-        Vec3 center = groundAim(player, 20);
-        if (center == null) return false;
-        State state = state(player);
-        state.sanctuary = new Sanctuary(center, state.age + 120);
-        tickSanctuary(player, state.sanctuary);
-        ArmPosePayload.show(player, ArmPose.FLIGHT_CALL, 12);
-        player.serverLevel().playSound(null, center.x, center.y, center.z,
-                SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, .85F, 1.2F);
-        return true;
-    }
-
-    private static void tickSanctuary(ServerPlayer player, Sanctuary sanctuary) {
-        for (LivingEntity friend : living(player, sanctuary.center, SANCTUARY_RADIUS)) {
-            if (!isFriend(player, friend) || !visibleFrom(player, sanctuary.center.add(0, 1, 0), friend)) continue;
-            friend.resetFallDistance();
-            friend.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 25, 0));
-            if (SkillTreeService.has(player, "flight_safe_harbor")) {
-                if (sanctuary.healed.size() < TARGET_LIMIT && sanctuary.healed.add(friend.getUUID())) friend.heal(2);
-                friend.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 25, 0));
-            }
-        }
-        for (Projectile shot : projectiles(player, sanctuary.center, SANCTUARY_RADIUS)) {
-            if (!hostileProjectile(player, shot) || sanctuary.bent.contains(shot.getUUID())
-                    || sanctuary.bent.size() >= TARGET_LIMIT) continue;
-            Vec3 outward = away(shot.position(), sanctuary.center, player.getLookAngle());
-            Vec3 velocity = shot.getDeltaMovement();
-            if (velocity.dot(outward) >= 0) continue;
-            sanctuary.bent.add(shot.getUUID());
-            push(shot, outward.scale(Math.max(.08, velocity.length() * .35)));
-            intercept(player, shot.position(), outward);
-        }
-        SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_SHELTER,
-                sanctuary.center, sanctuary.center, (float) SANCTUARY_RADIUS, null);
     }
 
     private static boolean roll(ServerPlayer player, int side) {
@@ -439,6 +341,9 @@ public final class FlightSkillService {
         double speed = side == 0 ? FLIP_SPEED : Math.clamp(player.getDeltaMovement().length(), 1.65, 2.7);
         state.roll = new Roll(horizontal(player), side, speed);
         ArmPosePayload.show(player, ArmPose.FLIGHT_ROLL, ROLL_TICKS);
+        // It costs none of their speed, and the next key they press answers whoever swung.
+        com.jayptucker.heroesevolved.combat.StyleMotion.evade(player, ROLL_TICKS - 2);
+        com.jayptucker.heroesevolved.newpower.Press.dodge(player, null);
         FlightVisualSyncService.syncToTrackingPlayers(player);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_JUMP,
                 SoundSource.PLAYERS, .8F, 1.7F);
@@ -449,7 +354,7 @@ public final class FlightSkillService {
         Roll roll = state.roll;
         if (roll == null) return;
         if (player.onGround() || isLaunching(player) || FlightDynamicsService.isCharging(player)
-                || DiveBombService.isDiving(player) || FlightService.isCycloneActive(player)) {
+                || FlightMoves.drives(player) || Height.limp(player) || FlightService.isCycloneActive(player)) {
             finishRoll(player, state);
             return;
         }
@@ -474,7 +379,6 @@ public final class FlightSkillService {
                     || roll.deflected.size() >= TARGET_LIMIT) continue;
             Vec3 outward = away(shot.position(), body(player), roll.side == 0 ? roll.forward.scale(-1) : side);
             if (shot.getDeltaMovement().dot(outward) >= 0) continue;
-            if (roll.deflected.isEmpty()) FlightDynamicsService.addMomentum(player, 15);
             roll.deflected.add(shot.getUUID());
             Vec3 deflection = outward.add(side.scale(.5)).normalize();
             push(shot, deflection
@@ -494,18 +398,18 @@ public final class FlightSkillService {
     private static boolean jetstream(ServerPlayer player) {
         State state = state(player);
         Vec3 from = body(player);
-        Vec3 to = laneEnd(player, from, horizontal(player),
-                SkillTreeService.has(player, "flight_jetstream") ? 20 : 12);
+        Vec3 to = laneEnd(player, from, horizontal(player), LANE);
         if (to.distanceToSqr(from) < 1) return false;
-        state.lane = new Lane(from, to, state.age + 160, true);
-        tickLane(player, state.lane);
+        // As fast as they were going when they laid it.
+        state.lane = new Lane(from, to, state.age + 160, Math.clamp(Height.speed(player) * .8, .55, 1.5));
+        tickLane(player, state.lane, true);
         ArmPosePayload.show(player, ArmPose.FLIGHT_CAST, 10);
         player.serverLevel().playSound(null, player.blockPosition(),
                 SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, .8F, 1.3F);
         return true;
     }
 
-    private static void tickLane(ServerPlayer player, Lane lane) {
+    private static void tickLane(ServerPlayer player, Lane lane, boolean draw) {
         Vec3 axis = lane.end.subtract(lane.start).normalize();
         AABB bounds = new AABB(lane.start, lane.end).inflate(LANE_RADIUS);
         List<LivingEntity> targets = player.serverLevel().getEntitiesOfClass(LivingEntity.class, bounds,
@@ -515,29 +419,23 @@ public final class FlightSkillService {
             Vec3 nearest = closestPoint(lane.start, lane.end, center);
             if (nearest.distanceToSqr(center) > LANE_RADIUS * LANE_RADIUS || !visibleFrom(player, nearest, target)) continue;
             if (isFriend(player, target)) {
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 30, 1));
-                target.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, 0));
-                target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0));
+                // Along it, whichever way they're facing, unless they dig their heels in.
+                if (target.isShiftKeyDown() || target == player && FlightMoves.drives(player)) continue;
+                double way = target.getLookAngle().dot(axis) < -.2 ? -1 : 1;
                 target.resetFallDistance();
-                if (lane.bonusEligible && !lane.friendBonus && target != player
-                        && FlightService.hasActiveSession(player)
-                        && SkillTreeService.has(player, "flight_jetstream")) {
-                    lane.friendBonus = true;
-                    FlightDynamicsService.addMomentum(player, 20);
-                }
+                com.jayptucker.heroesevolved.combat.StyleMotion.push(target, axis.scale(lane.speed * way).add(nearest.subtract(center).scale(.2)));
             } else if (hostile(player, target)) {
-                push(target, target.getDeltaMovement().scale(.5).add(axis.scale(.35)).add(0, .06, 0));
+                push(target, axis.scale(.55).add(0, .06, 0));
             }
         }
-        SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_CURRENT, lane.start, lane.end, (float) LANE_RADIUS, null);
+        if (draw) SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_CURRENT, lane.start, lane.end, (float) LANE_RADIUS, null);
     }
 
     private static boolean thermal(ServerPlayer player) {
         Vec3 center = groundAim(player, 20);
         if (center == null) return false;
         State state = state(player);
-        state.thermal = new Thermal(center, state.age + 8,
-                SkillTreeService.has(player, "flight_2_2") ? 2 : 1);
+        state.thermal = new Thermal(center, state.age + 8, 2);
         markThermal(player, center);
         ArmPosePayload.show(player, ArmPose.FLIGHT_CALL, 8);
         return true;
@@ -556,8 +454,10 @@ public final class FlightSkillService {
             thermal.ridden = true;
             player.resetFallDistance();
             push(player, player.getDeltaMovement().multiply(.35, 0, .35).add(0, .9, 0));
+            // Warm air's free, and good for a bit of speed.
+            Height.warmed(player);
             FlightDynamicsService.beginBurst(player, 7);
-            FlightDynamicsService.addMomentum(player, 20);
+            Height.atLeast(player, 9);
         }
         List<LivingEntity> targets = player.serverLevel().getEntitiesOfClass(LivingEntity.class, column,
                 entity -> entity.isAlive() && !entity.isSpectator() && inThermal(entity, thermal.center))
@@ -568,7 +468,7 @@ public final class FlightSkillService {
                 target.resetFallDistance();
                 target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0));
             } else if (hostile(player, target)) {
-                target.hurt(player.damageSources().playerAttack(player), 6);
+                com.jayptucker.heroesevolved.newpower.Casts.hurt(player, target, FlightMoves.damage(player, 5));
                 push(target, target.getDeltaMovement().multiply(.2, 0, .2).add(0, 1.05, 0));
             }
         }
@@ -597,69 +497,6 @@ public final class FlightSkillService {
 
     private static void intercept(ServerPlayer player, Vec3 at, Vec3 outward) {
         SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_INTERCEPT, at, at.add(outward), .8F, null);
-    }
-
-    private static boolean vacuum(ServerPlayer player) {
-        State state = state(player);
-        state.vacuum = new Vacuum(state.age + VACUUM_TICKS,
-                SkillTreeService.has(player, "flight_wider_clap") ? 9 : 6);
-        push(player, Vec3.ZERO);
-        ArmPosePayload.show(player, ArmPose.FLIGHT_CLAP, VACUUM_TICKS);
-        FlightVisualSyncService.syncToTrackingPlayers(player);
-        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_CHARGE,
-                SoundSource.PLAYERS, 1, .7F);
-        return true;
-    }
-
-    private static void tickVacuum(ServerPlayer player, State state) {
-        Vacuum vacuum = state.vacuum;
-        if (vacuum == null) return;
-        push(player, Vec3.ZERO);
-        player.resetFallDistance();
-        Vec3 center = body(player);
-        if (state.age < vacuum.releaseAt) {
-            for (LivingEntity target : living(player, center, vacuum.radius)) {
-                if (!hostile(player, target) || !visible(player, target)) continue;
-                Vec3 inward = center.subtract(target.getBoundingBox().getCenter()).normalize().scale(.2);
-                push(target, target.getDeltaMovement().scale(.6).add(inward));
-            }
-            if (SkillTreeService.has(player, "flight_wider_clap")) {
-                for (Projectile shot : projectiles(player, center, vacuum.radius)) {
-                    if (!hostileProjectile(player, shot) || vacuum.braked.contains(shot.getUUID())
-                            || vacuum.braked.size() >= TARGET_LIMIT) continue;
-                    Vec3 outward = away(shot.position(), center, player.getLookAngle());
-                    if (shot.getDeltaMovement().dot(outward) >= 0) continue;
-                    vacuum.braked.add(shot.getUUID());
-                    push(shot, shot.getDeltaMovement().scale(.15));
-                }
-            }
-            return;
-        }
-        state.vacuum = null;
-        double momentum = FlightDynamicsService.consumeMomentum(player);
-        float damage = (float) (7 + momentum * .05);
-        pressureWave(player, center, vacuum.radius, damage, 1 + momentum * .005);
-        if (SkillTreeService.has(player, "flight_sound_barrier"))
-            scheduleBloom(state, center, vacuum.radius, damage);
-        ArmPosePayload.show(player, ArmPose.FLIGHT_BRACE, 6);
-        FlightVisualSyncService.syncToTrackingPlayers(player);
-    }
-
-    private static void scheduleBloom(State state, Vec3 center, double radius, float damage) {
-        if (state.blooms.size() >= 4) state.blooms.removeFirst();
-        state.blooms.add(new Bloom(center, Math.clamp(radius * .9, .5, 32), damage * .5F, state.age + 12));
-    }
-
-    private static void pressureWave(ServerPlayer player, Vec3 center, double radius, float damage, double strength) {
-        for (LivingEntity target : living(player, center, radius)) {
-            if (!hostile(player, target) || !visibleFrom(player, center, target)) continue;
-            target.hurt(player.damageSources().playerAttack(player), damage);
-            push(target, away(target.position(), center, player.getLookAngle()).multiply(1, 0, 1)
-                    .normalize().scale(strength).add(0, .35, 0));
-        }
-        SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_IMPACT, center, center.add(0, 1, 0), (float) radius, null);
-        player.serverLevel().playSound(null, center.x, center.y, center.z,
-                SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1, .8F);
     }
 
     private static Vec3 groundAim(ServerPlayer player, double range) {
@@ -748,29 +585,16 @@ public final class FlightSkillService {
     private static final class State {
         final ServerLevel level;
         int age;
-        Sanctuary sanctuary;
         Lane lane;
-        Lane echo;
         Roll roll;
         Thermal thermal;
-        Vacuum vacuum;
-        final List<Bloom> blooms = new ArrayList<>();
         State(ServerLevel level) { this.level = level; }
-    }
-    private static final class Sanctuary {
-        final Vec3 center;
-        final int until;
-        final Set<UUID> healed = new HashSet<>(), bent = new HashSet<>();
-        Sanctuary(Vec3 center, int until) { this.center = center; this.until = until; }
     }
     private static final class Lane {
         final Vec3 start, end;
         final int until;
-        final boolean bonusEligible;
-        boolean friendBonus;
-        Lane(Vec3 start, Vec3 end, int until, boolean bonusEligible) {
-            this.start = start; this.end = end; this.until = until; this.bonusEligible = bonusEligible;
-        }
+        final double speed;
+        Lane(Vec3 start, Vec3 end, int until, double speed) { this.start = start; this.end = end; this.until = until; this.speed = speed; }
     }
     private static final class Roll {
         final Vec3 forward;
@@ -788,13 +612,4 @@ public final class FlightSkillService {
         boolean ridden;
         Thermal(Vec3 center, int due, int pulses) { this.center = center; this.due = due; this.pulses = pulses; }
     }
-    private static final class Vacuum {
-        final int releaseAt;
-        final double radius;
-        final Set<UUID> braked = new HashSet<>();
-        Vacuum(int releaseAt, double radius) {
-            this.releaseAt = releaseAt; this.radius = radius;
-        }
-    }
-    private record Bloom(Vec3 center, double radius, float damage, int due) {}
 }

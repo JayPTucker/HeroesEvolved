@@ -84,13 +84,11 @@ and the Settings panel all take it on, dormant or awake. Colours that mean the s
 keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
 you have a power the menu is the plain gold book.
 
-Flight has a fully redesigned eighteen-node tree: see [Flight](flight.md#purchasable-skills) for Sky Guard, Jetstream and Stormbreaker. Its passives change specific mechanics instead of granting the generic stat bonuses below. Its **Barrel Roll** is innate: every flyer has it for free on Movement (Left Alt) with Strafe Left or Right, so it costs no points and takes no key.
-
 Telekinesis also replaces all eighteen nodes with interaction-based progression. See [Telekinesis](telekinesis.md) for physical fragments, aimed fields, projectile counterattacks and the Fine Manipulation, Kinetic Arsenal and Bastion branches. Its old blanket stat bonuses no longer apply.
 
-[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md), [Hydrokinesis](hydrokinesis.md) and [Cryokinesis](cryokinesis.md#skill-tree) were made again in December 2026 on the new powers'
+[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md), [Hydrokinesis](hydrokinesis.md), [Cryokinesis](cryokinesis.md#skill-tree) and [Flight](flight.md#skill-tree) were made again in December 2026 on the new powers'
 tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
-them.
+them. Flight's **Barrel Roll** is innate: every flyer has it for free on Movement (Left Alt) with a direction.
 
 Every other old tree has eighteen nodes: the original nine below, plus a technique, an
 upgrade and a capstone in each branch (each power's own page lists them).
@@ -160,7 +158,6 @@ free. Other costs round up to at least one.
 
 | Power | Control skill | Force skill | Survival skill |
 | --- | --- | --- | --- |
-| Flight | Rescue Rush | Barrel Roll (innate) | Thermal Lance |
 | Telekinesis | Vector Lance | Gravity Well | Vector Step |
 | Telepathy | Psychic Silence | Shared Focus | Terror Pulse |
 | Regeneration | Cauterize | Adrenal Rush | Transfusion |

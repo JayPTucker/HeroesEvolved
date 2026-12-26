@@ -1,16 +1,108 @@
-# Flight — own the sky
+# Flight
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](flight-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-Flight is an aerial momentum kit. Build airspeed in cruise, brake and redirect it with
-Skyburst, catch someone with Skyhook, or spend your speed on a Meteor Drop or Tempest.
-Double-tap Jump toggles Flight and the mouse wheel sets cruise speed. The highest setting
-cruises at 3.2 blocks a tick by default (64 blocks a second): half as fast again as the 2.2 it really flew before December 2026, when air friction quietly held every setting to three quarters of its number. The pilot banks into turns, and releasing Forward
-brakes toward a hover. Hold **Movement** (Left Alt) and press Strafe Left or Right in the air to **Barrel Roll** that way, or Back to
-**backflip**. Tempest slows your incoming motion gradually, then your laps form its funnel before it ever pulls. Its twin condensation trails follow your boots through the turn.
+## The idea: height is speed
 
-Unlocking Flight grants fall-damage immunity, even with flying toggled off or during an Eclipse.
+**Height is speed you haven't spent yet.** Climb, and you're saving. Fold your arms and fall, and it's all yours. **Whatever you
+hit, you hit with that.**
+
+- **Climb, and every block up is saved.** A thin slate line hangs from your boots to the ground, and only you can see it. It's how
+  much you've got.
+- **Fall, and you speed up.** The line turns to gold from the top as you come down it. Twenty blocks, and you're as fast as you get.
+- **Level, you keep what you've got.** Hard turns cost you a little. Wide ones don't.
+- **Spend it.** A blow lands for **3, and one more for every 4 blocks you fell, up to 4 and half your Level.** It costs you half of
+  what you'd fallen. Miss, and you've lost nothing.
+- **Pull out low, and you keep the lot.** That's how you go straight back up.
+- **Run out in a fight, and you stall.** Climb 10 blocks with nothing saved, and you drop for a second before you catch yourself.
+  Anybody can hit you then. You never stall over lava or the void.
+- **They can read it too.** The ribbons off your boots are as long as you're fast. No ribbons, and you've got nothing.
+- **Outside a fight** (six seconds without a blow given or taken) none of this gets in your way. You fly as easily as ever, and you
+  never stall.
+
+**Three colours** always mean the same thing. **Slate** is height, saved. **Late sun** is speed, about to be spent. **Cloud** is air
+you've pushed out of the way.
+
+## How it plays: up, choose, down, away
+
+1. **Get up.** Climb, find some warm air, or kick off somebody's head.
+2. **Choose one.** From up there you can see all of them, and the ring under you shows where you'd land.
+3. **Come down on them.** One blow, as hard as you were high.
+4. **Pull out, and be gone.** What you didn't spend takes you back up. Then you choose again.
+
+What beats you: a low ceiling, a cave, a crowd that stands under trees, and anyone who can make you stop.
+
+## Flying
+
+Double-tap Jump starts and stops it, and so does **Free Flight's** key. The wheel sets how fast you cruise: 1.1 blocks a tick at Level
+1, and each Level up to 4 opens the next (1.6, 2.5 and 3.2, which is 64 blocks a second). Hold Forward to travel; let go and you
+brake to a hover. You bank into your turns. In a fight the wheel's speed is a little less with nothing saved, and a little more at
+full speed.
+
+- **What it costs:** 4 stamina a second going forward and 1.5 hovering, which calm recovery outpaces. Past an empty bar it
+  [over-exerts](stamina-balance.md#over-exertion): it keeps you up on your health until you land or your body gives out.
+- **A fall never hurts you,** flying or not, even in an Eclipse.
+- **You never fly off the edge of the world.** Above 2.2 blocks a tick you're held to that until what's a second ahead has loaded.
+- **Wind puts fire out.** Fly fast through it and it's gone, the flames on you too.
+- **Fly into a foe** faster than 1.2 blocks a tick and that's a blow like any other. Villagers, pets and animals are never touched.
+
+## Terminal Velocity (the overcharge)
+
+Fall 40 blocks without touching anything. Then, still falling, press Skyburst and Meteor Drop together.
+
+- **For 8 seconds you can't slow down.** Not when you climb, not when you turn, and not when you hit. Every blow you land is your
+  hardest.
+- **The price:** you black out. You fall for 2 seconds, and one more for each you stayed past 8. You can't move. The ground won't
+  hurt you, but anybody else can.
+- **Somebody can bring you round.** If a friend catches you, or even touches you, you're awake.
+
+## A body that grows
+
+| Level | How Flight looks |
+| --- | --- |
+| 1 | Two ribbons, one off each boot, as long as you're fast |
+| 10 | Four. There's one off each hand as well, and your clothes are always moving a little, even indoors |
+| 20 | Six. Two more come off your shoulders, and a cap of cloud sits on them when you're at full speed |
+
+## The five core moves
+
+All five keep their names. **You're nearly always in the air, so for you the third press isn't "in the air". It's "in a dive".**
+
+
+| Level | Move | Tap | Hold | In a dive | Flat out | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Free Flight** | Up you go, or down you come | Straight up, saving all the way | Fold tighter. You fall half as fast again, but you can't steer | Straight off the end of a run, at the speed you were running | Hang still. No ribbons, and no sound | One beat of air under you. You're 4 blocks up, and they've been blown back |
+| 1 | **Skyburst** | One kick, the way you look. It's the only speed you get for nothing | Coil up, then go twice as far | Turn to where you're looking, on the spot, and lose none of it | A low pass. Everyone you go by is spun round, and ends up facing the wrong way | Brake. You stop, but the air you were dragging doesn't. It goes on without you, and flattens them | You're behind them before they've finished swinging |
+| 3 | **Meteor Drop** | Straight down, as hard as you were high | The ring goes where you look until you let go. Then so do you | Flat. You land running, and go through a whole line of them | Up, over, and down on their heads | Pull out at the last moment. The wind of it knocks them all down, and you've still got your speed | A stamp on their head. It isn't much, but you're 6 blocks up again |
+| 6 | **Skyhook** | Take one as you go by. They come with you | Carry them, and climb. They're heavy, so it's slow | Let go. They've got your speed now, and you've got none | Snatch a friend out of a fight without stopping | Put them down gently | Take hold of the arm that missed, and swing them into whoever's next to them |
+| 10 | **Tempest** | One hard turn. The air goes on turning when you've left | Lap after lap, until it stands up by itself | Down through the eye. It comes with you, and goes out flat along the ground | It's on a string. Drag it where you're going | A column of still air. Shots and rain slide off it, and friends land softly in it | It winds itself round whoever swung |
+
+- **The boom's still there.** Go past the sound barrier and everyone within 6 blocks is thrown out of your way, as now.
+- **Fire's still blown out** by anyone who goes through it fast enough.
+- **You can take back a coiled Skyburst.** Sneak before you let go of it.
+- **Shift lets go of whoever you're holding,** gently, with Slow Falling.
+- **Skyhook takes a foe up to 24 blocks.** Any good blow makes you let go. A player can be held for 2 seconds, or until they've
+  shaken you off with Jump and Attack. Iron golems are too heavy, and bosses are never carried.
+- **Laps for a great Tempest** take a few seconds, and running into something while you fly them breaks it up. Your view pulls back
+  so you can see it. It puts out fire round its foot. Bosses are hit by it, but never lifted.
+
+## Talon: the fighting style
+
+With no weapon or tool in hand every blow lands from above, and leaves you higher than it found you.
+
+| Move | How | What happens |
+| --- | --- | --- |
+| **Heel** | Attack | Down on a shoulder, and you push off it |
+| **Rake** | Attack again | The other foot, across, as you turn over |
+| **Stoop** | Attack a third time | By now you're over their head. You fold, and come down with both feet on everyone in the ring |
+| **Skim** | Crouch and attack | Flat along the grass, and their ankles go from under them |
+| **Tuck** | Movement and any direction, on the ground | A roll along it. In the air it's the [Barrel Roll](#barrel-roll) |
+| **Six O'Clock** | Take a blow in a dodge | You come out behind them, and above. Your next blow counts as a fall from 12 blocks |
+
+`fightingStyleStrikes` and `fightingStyleDodges` in the client config switch the style off. The rules every style shares are in
+[fighting-styles.md](fighting-styles.md).
 
 ## Barrel Roll
 
@@ -19,10 +111,10 @@ Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no 
 - **How to do it:** while flying, hold **Movement** (Left Alt) and press **Strafe Left** (A) to roll left or
   **Strafe Right** (D) to roll right, or **Back** (S) to backflip. Either key can go down first. It follows your
   Controls settings (Movement is in the Heroes Evolved section), so rebound keys work too. While you fly, these
-  keys roll rather than dodge in a fighting style.
+  keys roll; on the ground they are the fighting style's dodge.
 - **What it does:** a roll is a 0.6-second corkscrew that carries your entry speed. A backflip loops you back over the
   top, about ten blocks behind you and three up at its highest, and sets you down at the height you started, still
-  facing the same way. Both evade alike: the first hostile projectile you deflect banks 15 Momentum. Solid walls stop
+  facing the same way. Both evade alike, and turn aside a hostile shot that reaches you. Solid walls stop
   either.
 - **Cost:** 4 stamina each, before the usual practice discounts, and **no cooldown** (Trello, November 2026): the next
   one goes as soon as the last has finished. A tap while one is under way does nothing and costs nothing. Without the
@@ -57,50 +149,10 @@ It booms **once** for each time you really break it:
 While you stay past it, a cone of vapour clings round your shoulders and streaks of shimmering air race past you (round
 the camera in first person).
 
-## Fighting at speed
+## Warm air
 
-Flying fast is a weapon in itself. None of these has a key or costs stamina: they come from how you fly, and you pay in
-speed and Momentum. They touch only **foes** (monsters, villains, anything that has turned on you, players you may
-fight), never villagers, pets or animals, so a fast pass over a village or a pasture is safe.
-
-| What you do | What happens | Numbers |
-| --- | --- | --- |
-| **Break the sound barrier** | Foes round you are thrown out from your path and staggered (see above). | 6 blocks; no damage; Slowness III for 1.5 s |
-| **Fly through a foe** at the second speed or faster | You ram it: it takes a blow and is thrown on along your path, and you lose almost half your speed. The same foe can't be rammed again for a second. A steep dive never rams: it saves its blow for the ground, so the ring shows where you really land. | 2.15 at the second speed, 3.5 at the third, 4.55 at the top |
-| **Dive steeply into the ground** at 2 blocks a tick or more (about 37 degrees down or steeper) | You land in a strike: a pressure wave round your landing hurts and throws every foe in reach, and spends your Momentum. A ring of mist on the ground shows where you will land and how wide the strike will be, closing round as you come down. It ends your flight, like any landing. | 2 + 0.6 a block a tick + 0.012 a point of Momentum blocks (at most 4.5); 1.4 a block a tick + 0.025 a point of Momentum damage (at most 6). Meteor Drop is always bigger |
-| **Turn hard low over the ground** at the second speed or faster (a half turn in a second and a half or tighter), within 10 blocks of it | Little whirlwinds of vapour spin up on the ground on the outside of your turn. Each shows its reach with a ring for half a second, then draws in foes within 4.5 blocks, whirls each one up for a moment and throws them out to fall. It throws each foe once, and lasts 3 seconds. | One every 0.4 s at most, three standing at once; about 7 blocks tall |
-
-A ram, a dive strike and the whirlwinds come only from cruising: a Skyburst, a barrel roll and Meteor Drop have hits of
-their own. A boss takes a ram's blow but keeps its footing, and no whirlwind lifts one.
-
-## Momentum
-
-The HUD shows **Momentum (0–100)** beneath your selected speed. Actually travelling
-forward at a faster wheel setting builds it: roughly 12–22 points per second,
-depending on the selected speed. Pressing Forward into a wall does not count.
-Hovering loses 4 points a second. Wind halos and a rising tone signal 50 and 100.
-
-Skyburst, Meteor Drop, a Skyhook hurl or spin throw, Tempest and Vacuum Clap each spend the whole reserve once.
-Their strength scales continuously with the amount spent, so you can make a quick
-maneuver now or take another lap for a stronger one. Canceling Skyburst, Meteor Drop or
-Vacuum Clap during preparation keeps the reserve. Landing or ending Flight clears it. Death, power removal,
-suppression, immobilization, dimension changes and logout clear pending maneuvers.
-
-## Actions
-
-Keys below are the default slots; learned optional skills can replace them as before.
-
-| Key | Level | Move | How it plays |
-| --- | --- | --- | --- |
-| G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Level 1 can already cruise at the first speed (1.1 blocks a tick); each Power Level up to 4 opens the next (1.6, 2.5 and 3.2). You now really fly at the speed you pick. Above 2.2 blocks a tick you are held to 2.2 until the world a second ahead of you has loaded, so you never fly off its edge. Flying forward costs **4 stamina a second** and hovering **1.5**, which calm recovery outpaces. |
-| H | 1 | **Skyburst** | **Tap:** burst forward immediately, angling upward from the ground. **Hold:** brake as wind coils around you, then release along your new aim for a faster, longer dash. Fully coils in 1.5 seconds and automatically releases at 2 seconds. Momentum increases thrust and duration. Your selected speed carries into the next cruise. **Driven into the ground** (aimed down), the boom goes off against it: a blast that hurts every foe within 2 to 4.5 blocks (wider the faster you were going) and throws them back. **Shift + H** cancels the charge without spending Momentum. Its cooldown starts when the dash ends (however long you held it), so you can't fire one dash straight into the next. |
-| Z | 3 | **Meteor Drop** | Requires being airborne. Hang inside a collapsing wind disc for 0.5 seconds, then accelerate downward. Aim to curve your descent. Hitting solid ground or a wall releases a pressure wave that hurts every foe within 5 to 9.5 blocks and throws them back and up, always wider and harder than a Skyburst into the ground. More Power Levels and Momentum mean a wider, harder impact. **Shift + Z** aborts. |
-| X | 4 | **Skyhook** | Seize someone in sight within 7 blocks. **A foe** is carried straight up, fast (about a second), 48 blocks above where you caught them, or as high as the sky over you allows. There you spin round twice with them and let go in a random direction: a fall most mobs don't survive (water, slow fallers and the biggest mobs do). The throw is faster with Momentum, and the kill is yours. **A friend** is caught and carried instead (grabbing from the ground starts a quick takeoff). Press again to hurl whoever you hold along your aim (a foe early, before the top), faster with Momentum. Allied throws receive Slow Falling. Any other maneuver during the climb stops it and leaves the foe in your arms. **Shift + X** releases them gently with Slow Falling, for free. |
-| V | 5 | **Tempest** | Gather the wind for one second, then descend or climb to 8 blocks over the spot ahead and **circle it tight**, about 4.5 blocks out. Your laps form the funnel: it takes **three seconds of laps** (about three and a half) before it stands, and nothing is pulled until then. **If you run into anything while it forms** (a tree, a wall, a roof) the wind breaks up and the Tempest is over, so circle somewhere open. Once formed it pulls exposed foes from within 20 blocks and carries them up the wall for five seconds, while you keep whipping round just outside it; look to steer it across the terrain. The finale hurls captives out of the funnel. From the moment you start your view glides back out of your eyes to frame the whole storm (about 34 blocks back and 15 up, pulled in if a wall is in the way), turns when you turn, and glides back to you after the finale or a cancel. Momentum strengthens the storm's damage and final throw. **Shift + V** cancels. |
-
-A useful sequence: **Free Flight → wheel up → Forward → hold Skyburst → turn and release →
-Skyhook → hurl → Meteor Drop.** For crowd control, bank Momentum, then steer a Tempest
-through a group and follow its finale with another pass.
+Campfires, fire, lava, and deserts in the daytime all have a column of warm air over them, and you can see it shimmer. It lifts you
+for nothing. Circle in it, and you're saving without lifting a finger.
 
 ## Skimming
 
@@ -122,147 +174,127 @@ A rush of spray follows you, louder and brighter with speed. In first person, dr
 **Lava** does the same, heavier and glowing, and **sand** and **snow** blow up in a trail of dust in their own colour.
 Your Particles setting thins it: Minimal keeps only the two walls and the foam. It works the same with a borrowed Flight.
 
-## Feel and effects
+## Move evolutions
 
-In the air your body bends inside its flight pose: you curl tight while Skyburst gathers, stretch out chest-first
-in a burst or dive, tuck through the middle of a barrel roll, open your chest and curl in as you clap, and swing a
-shoulder through as you cast.
+Five times, you pick one of two versions of a core move, for good until a respec.
 
-- Flight uses translucent gray and ivory condensation with broken, tapered crests. In a hover, the pilot holds their
-  arms apart and staggers their feet. At speed, a leading fist and a trailing arm tilt along the
-  actual flight path. A bow of compressed air rides ahead, and **one unbroken contrail streams from each boot**, through
-  every turn, roll and dive: bright and thin where it leaves the boot, it spreads, thins and fades over about a second
-  and a half, shedding puffs of cloud as it goes. Faster flight draws wider, brighter trails. Past the sound barrier a
-  vapour cone rides on your shoulders and streaks of shimmering air race past; in first person the wind lines stream
-  round the view.
-- **Low over water you leave a wake**, like a jet skimming the sea: see [Skimming](#skimming).
-- In Skyburst's wind-up, the hands draw inward as wind bands tighten. On release, an expanding
-  ivory pressure front snaps open with a deep sonic boom and sheds a long condensation wake. The boom
-  carries up to 192 blocks. Everyone within 64 blocks feels a brief tremor that weakens with distance.
-  The dash sustains thrust before easing into cruise and stops short of obstacles. Skyhook traces the
-  catch and holds cargo in your arms or overhead through flight, then sends a smaller collar with the throw.
-  Lifting a foe, you rise upright with a whoosh; at the top your whole body (and the foe with it) whirls round twice,
-  faster and faster, with a rising whirl of wind, and lets go on the side it flies off to, then unwinds to your facing.
-  Carrying keeps the normal horizontal flying pose above speed level 1; the load follows your body's pitch and bank
-  while your arms hold it securely. Iron golems are too heavy for Skyhook.
-- Meteor Drop starts in an upright brace, tips into the plunge and fans pressure fronts along
-  the surface it strikes, throwing up chips of it. A Skyburst into the ground does the same, smaller. While a Tempest forms, a faint outline of the whole funnel stands over the eye and lights
-  ring by ring from the bottom as your laps build the wind up to it; a wake runs round your orbit, strands of
-  condensation are dragged down from you to the ground, a skirt of cloud gathers and its 20-block reach is warned on
-  the ground as bands spiral inward. When it forms, a bright seam runs round its foot, a ring of air bursts out and
-  the funnel rises inside the outline. If a lap is blocked, all of it blows apart. Targets get the whole forming
-  time to escape before the pull begins.
-- Rescue Rush traces a winding path to the catch. Wind Sanctuary raises a shallow wind dome
-  and marks hostile shots as it deflects them. Jetstream draws moving crests down a lane.
-  Thermal Lance tightens a ground ring and opens it into a column. Vacuum Clap sweeps the
-  hands together and reverses the incoming wind into an expanding front. The Ultimates
-  (Stratosphere, Eye of the Storm, Airlift) use the same wind shapes. Reduced particle settings keep
-  the strongest cues.
-- Stratosphere takes the fight into the sky. Wind gathers round you, you shoot in and punch the foe off its feet,
-  lift it, and an uppercut breaks the sound barrier and throws it straight up. You drop to a crouch and spring after
-  it with a boom off the ground, chase it up (above the clouds from the surface; under a roof, as high as fits), hit
-  it with an uppercut from below and a swat from its far side, catch it, turn over and drive it head-first all the way
-  down into a crater of mist, landing beside it. You fly in full flight pose for the dash, the climb, the chases and
-  the dive. The camera follows the whole fight and hands back as you stand up.
-
-  | Beat | When | Damage |
-  | --- | --- | --- |
-  | Dash punch | 0.8 s | 2 |
-  | Uppercut, the launch | 1.9 s | 4 |
-  | Uppercut in the sky | 3.7 s | 2 |
-  | Swat in the sky | 4.4 s | 2 |
-  | Driven into the ground | 6.6 s | 11, and 6 to everyone else within 6 |
-
-## Purchasable skills
-
-All eighteen nodes have been redesigned. Seventeen are bought; Barrel Roll is free and shown
-in the tree as innate. The eight purchasable active techniques can replace any of your
-five ability keys. Purchases retain their saved IDs and point costs. Each branch has its own
-play loop; opening and mastery nodes no longer grant blanket cost, damage or cooldown bonuses.
-The normal capstone rules apply: capstones open at Power Level 18, and a build holds one (two once Evolved). The Level column below is the tier (1 to 5; see [progression](progression.md)).
-
-**Rank rewards.** Safe Harbor, Vector Control and Rising Pressure are no longer on the tree (December 2026): each only
-made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
-hold three new actives: Windbreak, Cutback and Wind Shear. A save that had bought one gets its point back. The move's
-card says what its Rank III brings, and chat tells you when it comes. A reward for Wind Sanctuary or Thermal Lance
-counts only while that skill is learned; Vector Control, Skyburst's, needs nothing else.
-
-| Rank reward (Rank III) | Earned by | What it does |
-| --- | --- | --- |
-| **Safe Harbor** | Wind Sanctuary | Wind Sanctuary heals each friend one heart once per cast and grants Resistance I while they remain inside. |
-| **Vector Control** | Skyburst | Skyburst fully coils in 0.9 seconds instead of 1.5, letting you redirect your airspeed sooner. |
-| **Rising Pressure** | Thermal Lance | Thermal Lance sends a second lifting pulse 0.4 seconds after the first, holding enemies aloft for your follow-up. |
-
-### Sky Guard
-
-| Skill | Type | Level / points | Effect |
+| Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| **Featherlight** | Passive | 1 / 1 | Cushions visible teammates within 18 blocks. Falls of up to 10 blocks deal no damage. Larger falls deal half damage. |
-| **Rescue Rush** | Active | 2 / 2 | Rush to a visible teammate or your tamed pet within 18 blocks, reset their fall and grant 8 seconds of Slow Falling plus two hearts of absorption. |
-| **Tandem Lift** | Passive | 3 / 2 | Rescue Rush lifts both of you on an upward gust and banks 15 Momentum for your next maneuver. |
-| **Wind Sanctuary** | Active | 2 / 2 | Aim at solid ground within 20 blocks to shelter a 5-block area for 6 seconds. Friends land softly; incoming hostile projectiles slow and turn outward once. Shift + key dismisses it. |
-| **Windbreak** | Active (23 stamina, 12 s) | 4 / 2 | Throw your hands up and a curved sheet of wind stands across your front for a second and a half, wrapped round you. Hostile shots that reach it are thrown back at whoever loosed them, yours now. Blows struck from in front at you, or at a friend just behind you (within 3.5 blocks), are turned aside, and the attacker is thrown back and slowed (a boss is only slowed). The first thing it turns banks 15 Momentum if you are flying. Shift + key lowers it. |
-| **Last-Second Save** | Capstone | 5 / 3 | Once every 45 seconds, catch a visible teammate within 18 blocks after a fall over 10 blocks. Negate their landing damage and grant 5 seconds of Slow Falling. Bank 25 Momentum if you are flying. |
+| 10 | Skyburst | **Whipcrack:** the kick sends the air you were dragging out behind you, as hard as you were fast | **Afterburner:** kick again within a second, any way you like. The second one's free |
+| 10 | Meteor Drop | **Trampoline:** you come straight back up off them, as high as three quarters of the way you fell | **Long Landing:** it all goes forward. The blow runs 14 blocks along the ground in front of you |
+| 10 | Skyhook | **Two Hands:** you can hold two at once. Bring them together, and each one's hit with the other | **Trapeze:** a friend you let go keeps your speed, and whoever they land on gets all of it |
+| 14 | Tempest | **Twins:** turn hard the other way, and it splits in two. Each one goes looking for somebody | **Kite:** it comes with you for 10 seconds, wherever you go, 8 blocks behind |
+| 14 | Free Flight | **Hedgehop:** less than 3 blocks up, you never slow down at all | **Second Wind:** put somebody down, and you're lifted 10 blocks, with the speed to match |
 
-### Jetstream
+## Skill tree
 
-| Skill | Type | Level / points | Effect |
+All three open from Level 1. Capstones open at Level 18, and a build holds one (two once Evolved, at 20). Any earlier skill in the same branch
+opens the next. [Barrel Roll](#barrel-roll) is free. What each costs is in [stamina-balance.md](stamina-balance.md).
+
+### Skyline (your speed)
+
+| Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| **Ram Air** | Passive | 1 / 1 | Build Momentum 30% faster during real forward flight at a faster wheel setting. |
-| **Barrel Roll** | Innate | 1 / free | Every flyer has it: Movement (Left Alt) + Strafe Left or Right while flying, or + Back to backflip. See [Barrel Roll](#barrel-roll). |
-| **Cutback** | Active (24 stamina, 10 s) | 3 / 2 | Needs Ram Air. Dart through the enemy you aim at, up to 16 blocks away, cutting it as you pass, and come out 5 blocks beyond it turned to face it. **Press again** twice (free) within three seconds of a pass ending to cut back through it from the far side; a press during a pass waits for it to end. The third pass throws it up and away (a boss is cut but keeps its footing). Each pass deals 2 + half a point per tier. Walls stop a pass; an enemy that steps off your line isn't cut. On foot, the first pass lifts you into flight. Shift + key stops it. |
-| **Jetstream** | Active | 2 / 2 | Lay a 12-block wind lane for 8 seconds. Friends gain Speed II, Jump Boost and Slow Falling; enemies are carried along it. Solid terrain clips its reach. Shift + key dismisses it. |
-| **Draft Rider** | Passive | 3 / 1 | Jetstream reaches 20 blocks. While you are flying, the first friend other than you to ride a current banks 20 Momentum for you, once per cast. |
-| **Slipstream Echo** | Capstone | 5 / 3 | A Skyburst that spends at least 50 Momentum leaves an 8-block wind lane for 4 seconds, letting friends follow your launch. |
+| 1 | **Ram Air** | Passive | You're at full speed after 14 blocks of falling, not 20 |
+| 3 | **Cutback** | Active | Dart through the one you're aiming at, then twice more from the far side. As long as you hit, it costs no speed at all |
+| 6 | **Dead Stick** | Passive | When your stamina's gone, you don't drop. You glide, for as long as there's any height left |
+| 10 | **Whipcrack / Afterburner** | Evolution | See above |
+| 10 | **Trampoline / Long Landing** | Evolution | See above |
+| 10 | **Loop the Loop** | Active | Up, over, and back to where you were in a second. Whoever was chasing you goes by underneath, and now you're behind them |
+| 14 | **Hedgehop / Second Wind** | Evolution | See above |
+| 14 | **Needle's Eye** | Passive | Go through a gap less than 2 blocks wide, and you come out as fast as if you'd fallen 12 |
+| 18 | **Slipstream Echo** | Capstone | The line you've just flown stays in the air for 5 seconds. Anyone who's on it goes along it at your speed. Foes too, whether they like it or not |
 
-### Stormbreaker
+### Stormbreaker (the air you leave)
 
-| Skill | Type | Level / points | Effect |
+| Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| **Pressure Tap** | Passive | 1 / 1 | A successful airborne melee hit during Flight banks 5 Momentum, at most once every half second. Power damage and friendly hits do not count. |
-| **Thermal Lance** | Active | 2 / 2 | Aim at solid ground within 20 blocks. After 0.4 seconds, a 3.5-block-radius updraft damages and lifts enemies and cushions allies. Fly into your own column to gain a lift and 20 Momentum once per cast. Shift + key cancels the warning. |
-| **Wind Shear** | Active (23 stamina, 8 s) | 3 / 2 | Slash an open hand across your aim: a thin line shows the way first, then a crescent of wind leaves your hand at the end of the sweep and skims out along it, up to 22 blocks. It cuts every enemy it passes through once, for 5 + tier, and throws them aside (a boss is cut but not thrown). Walls stop it; stepping off its line dodges it. Shift + key before it leaves your hand cancels it. |
-| **Vacuum Clap** | Active | 2 / 2 | Draw visible enemies inward for 0.4 seconds, then clap out a 6-block pressure wave. Release spends stored Momentum for a harder burst. Shift + key cancels before release and keeps Momentum. |
-| **Dead Calm** | Passive | 3 / 1 | Vacuum Clap reaches 9 blocks and brakes incoming hostile projectiles during its wind-up. |
-| **Sonic Bloom** | Capstone | 5 / 3 | Meteor Drop and Vacuum Clap echo once after 0.6 seconds: a second pressure wave deals half damage within 90% of the original radius. |
+| 1 | **Pressure Tap** | Passive | Half a second after you've hit someone in passing, the air behind you hits them too, for a third |
+| 3 | **Wind Shear** | Active | A crescent of wind off the edge of your hand, 22 blocks. The faster you're going, the wider it is, up to 9 |
+| 6 | **Thermal Lance** | Active | A column of warm air, where you point. It throws them up off their feet, and it's free height for you |
+| 10 | **Backwash** | Passive | Fly close by somebody, and they're dragged along behind you for 4 blocks |
+| 10 | **Microburst** | Signature | [Below](#signature-microburst) |
+| 14 | **Twins / Kite** | Evolution | See above |
+| 14 | **No-Fly Zone** | Active | Pull down on the sky. Everything over your head within 16 blocks comes down with it: fliers, arrows, phantoms, anyone who's jumped |
+| 18 | **Sonic Bloom** | Capstone | Meteor Drop lands twice. The boom you left behind on the way down gets there half a second after you do |
 
-Projectile defenses leave friendly shots alone and act once per incoming projectile per cast.
-Walls clip movement, shelter and damage.
+### Wingman (everybody else)
 
-Try **Thermal Lance (Rank III: Rising Pressure) → Meteor Drop → Sonic Bloom** for an aerial crowd-control
-build, or **Rescue Rush → Tandem Lift → Wind Sanctuary** to bring a friend back safely. **Wind Shear** catches a
-line of enemies coming at you, **Cutback** carves one apart from three sides, and **Windbreak** answers an archer
-or a charge in front of you (and of the friend behind you).
-**Ram Air → charged Skyburst → Slipstream Echo → Jetstream** turns your flight path into a
-route the team can follow.
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Featherlight** | Passive | Friends within 18 blocks aren't hurt by a fall of 10 blocks, and only half as much by a longer one |
+| 3 | **Rescue Rush** | Active | You're beside a friend up to 18 blocks away. Their fall's stopped, and they've 2 hearts over |
+| 6 | **Tandem Lift** | Passive | Rescue Rush takes you both up 8 blocks, and that's 8 blocks to spend |
+| 10 | **Two Hands / Trapeze** | Evolution | See above |
+| 10 | **Jetstream** | Active | A lane of wind, 20 blocks, for 8 seconds. It carries your side along it, and it's as fast as you were when you laid it |
+| 14 | **Windbreak** | Active | A curved sheet of wind across your front, for a second and a half. Shots go back to whoever sent them |
+| 14 | **Borrowed Wings** | Passive | Anyone you've carried or thrown can glide for 6 seconds after. They don't need wings |
+| 18 | **Last-Second Save** | Capstone | Once every 45 seconds, a friend who's about to hit the ground doesn't. You've got them |
 
 ### Signature: Microburst
 
-Under Stormbreaker, after Wind Shear. Sweep a hand down at a spot up to 24 blocks away. A
-**lid of cloud gathers** over it while a ring of wind turns on the ground beneath, drawing tighter. After a second the
-**column slams down**: everyone inside the 6-block ring takes **6 + tier** and is **pinned** (barely able to move) for two
-seconds, and anything flying there is driven into the ground. Then the air spills out along the ground in curling sheets
-and **throws whoever stands just past the ring away**. The spot is fixed when you point, so the ring is a fair warning.
+Sweep a hand down at a spot up to 24 blocks away. A **lid of cloud gathers** over it while a ring of wind turns on the ground
+beneath, drawing tighter. After a second the **column comes down**: everyone inside the 6-block ring takes **4, one more a tier, and
+up to 5 more the higher the sky is over that spot,** and is **pinned** for two seconds. Anything flying there is driven into the
+ground, and whoever stands just past the ring is thrown away. The spot is fixed when you point, so the ring is a fair warning.
+**You can get in:** fly into the column as it falls, and you come out of the bottom at full speed.
 
-## Rules and tuning
+## Classes and Ultimates
 
-Meteor Drop, Skyburst's ground blast and Tempest respect solid cover and allies. They never break blocks or start fires.
-A Skyburst stopped by a wall or a ceiling makes no blast; only the ground.
-Wind puts fire out: flying fast through fire (faster than a sprint) blows it out, and the flames it lit on you,
-and a Tempest puts out fire round its foot.
-Maneuvers cannot overwrite each other. The landing cushion from a dive expires after the maneuver.
-A canceled wind-up keeps its original stamina cost and cooldown; releasing
-Skyburst never charges a second activation cost. Past an empty stamina bar sustained flight [over-exertion](stamina-balance.md#over-exertion): it keeps you up on your health,
-a heart and a half at a time, until you land or your body gives out, when it ends and you fall (the fall doesn't hurt).
+| Class | Ultimate | What it does |
+| --- | --- | --- |
+| Offense | **Stratosphere** | You punch the foe into the sky, chase it up over the clouds, and bring it down head first. Then you pull out of it, and you've kept your speed |
+| Defense | **Eye of the Storm** | A wall of wind for 12 seconds, with calm in the middle. What it catches goes round and round, faster all the time. When it ends, it all goes out at once |
+| Support | **Airlift** | Your friends are lifted out of reach, and mend up there for 12 seconds. Each of them has one dive: sneak, and they come down as you would |
 
-New config defaults: Skyburst costs 18 stamina with a 3-second cooldown. Flying forward costs the balance table's
-`flight_toggle` drain, 4 stamina a second (it was 9), and hovering that times `energyDrainPerSecond /
-boostEnergyDrainPerSecond` (3/8 by default, 1.5 a second; it was 4). Tempest costs 55 with a 30-second cooldown, a 20-block pull reach,
-an 8-block base funnel setting, a 6.5-block minimum orbit and 5 active seconds after the warning.
-Shared balance tuning applies, so displayed costs and cooldowns can be lower. Existing server configs retain
-their saved values. Skyburst starts at 2.5 times the configured forward speed and peaks at 10 blocks
-per tick with default settings and a full charge and Momentum reserve. Its thrust lasts 20–29 ticks.
-The old ascent-duration entry remains for config compatibility.
+Stratosphere, beat by beat:
+
+Beat | When | Damage |
+| --- | --- | --- |
+| Dash punch | 0.8 s | 2 |
+| Uppercut, the launch | 1.9 s | 4 |
+| Uppercut in the sky | 3.7 s | 2 |
+| Swat in the sky | 4.4 s | 2 |
+| Driven into the ground | 6.6 s | 11, and 6 to everyone else within 6 |
+
+## Hidden techniques
+
+Found by experimenting, not bought. The journal of skills shows a blank row for each until you find it; once found, it is yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Peregrine** | Fall 100 blocks, straight down, onto one foe | It lands twice as hard as your hardest |
+| **Close Shave** | Go by a wall, a tree or a creeper at full speed, less than a block away, and don't touch it | You come away as fast as if you'd fallen 8 blocks |
+| **Ride the Blast** | Be above something when it blows up | It doesn't hurt you. It throws you 20 blocks up |
+| **Air Mail** | Drop something in a dive: TNT, a snowball, an anvil | It keeps your speed, and goes where you were going |
+| **Rainmaker** | Climb up through the clouds, and come down again | You're soaked, and for 10 seconds it rains wherever you go. Fires go out |
+| **Kingfisher** | Skim over water with Skyhook held | You come up with a fish. In the sea, now and then, it's something bigger |
+| **Dust Off** | Go flat out, a block above sand, snow or gravel | It comes up in a sheet behind you, and nobody in it can see for 2 seconds |
+
+## With other powers
+
+Besides its [power combos](#power-combos):
+
+- **With Cryokinesis: High Dive.** Take hold of one of their blocks of ice, carry it up, and let go. The fall goes into the ice with
+  everything else that's in there. It all comes out at the bottom.
+- **With Pyrokinesis: Fire Season.** Fly your Tempest through something they've lit. It takes the fire up with it, and it leans
+  wherever you go.
+
+## The world feeds it
+
+| Stronger | Weaker |
+| --- | --- |
+| Open sky, cliffs, towers, anywhere with a way up | Caves, low roofs and thick forest |
+| Fires, lava, and deserts by day: free height | The Nether's ceiling. There's plenty of warm air, and nowhere to go |
+| Thunderstorms: everything you leave in the air lasts half as long again | Rain: your ribbons are twice as easy to see |
+| Foes in the open, one at a time | Foes under trees, and anyone with a net, a web or a rope |
+
+## Good to know
+
+- Nothing here breaks blocks or starts fires, apart from the glass a boom shatters.
+- Walls stop every move, and cover stops every blow.
+- A press you can't use yet says why on the bar, and costs nothing.
+- When it was remade, everyone who had Flight got their skill points back. They kept the power, their Level and their keys.
 
 ## Power combos
 
@@ -275,25 +307,3 @@ shares are in [power-combos.md](power-combos.md).
 |---|---|---|
 | **Endless Fall** | Vibe | Vibe drops the foe through a floor breach and out of a sky breach again and again; you climb to wait by the sky breach and dive in after it on the last fall, driving it into the ground. |
 | **Earthfall** | Geokinesis | You seize the foe, climb nine blocks and power-dive it into the ground; the geokinetic stamps as it hits and the ground erupts round the crater. |
-
-## Verification and preview
-
-```bash
-./gradlew build
-./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle
-python3 tools/verify-skill-content.py
-./gradlew runClient --init-script tools/flight-preview.init.gradle
-```
-
-The preview creates a separate flat world and writes staged screenshots to
-`build/flight-preview/screenshots/`. Flight GameTests cover Momentum, Skyburst range and wall stops, Skyhook attachment, input
-release/cost/cooldown, cancellation, dive wind-up, collision/cover and fall-protection expiry.
-The existing four wheel-control tests continue to cover level caps, braking and resets.
-`FlightSkillGameTests` additionally checks purchases and save compatibility, all six
-techniques, linked passive upgrades, projectile/team/cover rules, cancellation and respec cleanup.
-Game tests never press a key, so `tools/flight-roll-preview.init.gradle` presses the real strafe keys, and
-`tools/flight-water-preview.init.gradle` does for an empath's copy, after photographing the wakes over water, lava and sand.
-
-## Damage and stamina
-
-Tempest costs its startup stamina plus **12 stamina per second**, from the windup until it ends. Past an empty bar it [over-exertion](stamina-balance.md#over-exertion)s; it ends when your body gives out. Thermal Column hits for 6; Vacuum Clap hits for 7 + 0.05 per Momentum spent. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

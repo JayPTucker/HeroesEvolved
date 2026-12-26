@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.flight;
 
 import com.jayptucker.heroesevolved.ability.AbilitySlot;
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
@@ -29,7 +28,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -105,38 +103,6 @@ public final class FlightReworkGameTests {
             p.setPos(p.position().add(0, 0, i % 2 == 0 ? 1.5 : -1.5));
             FlightDynamicsService.tick(p);
         }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.momentum")
-    public static void momentumRequiresActualAirspeedAndIsSpentOnce(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        try {
-            FlightService.setForwardInput(p, true);
-            FlightService.changeSpeed(p, 1);
-            for (int i = 0; i < 30; i++) {
-                p.setDeltaMovement(Vec3.ZERO);
-                FlightDynamicsService.tick(p);
-            }
-            h.assertTrue(FlightDynamicsService.momentum(p) == 0,
-                    "An input packet without actual movement must not manufacture Momentum");
-            flyFast(p, 180);
-            h.assertTrue(FlightDynamicsService.momentum(p) > 50 && FlightDynamicsService.momentum(p) <= 100,
-                    "Real forward flight builds a bounded Momentum reserve");
-            FlightDynamicsService.pressSkyburst(p);
-            for (int i = 0; i < 20; i++) FlightDynamicsService.tick(p);
-            h.assertTrue(FlightDynamicsService.isCharging(p), "Holding Skyburst prepares a slingshot");
-            h.assertTrue(p.getDeltaMovement().length() < .1, "Charging brakes the flier to a controlled hover");
-            p.setYRot(90);
-            FlightDynamicsService.releaseSkyburst(p);
-            h.assertTrue(!FlightDynamicsService.isCharging(p) && FlightDynamicsService.momentum(p) == 0,
-                    "Releasing spends the stored Momentum and ends the charge");
-            Vec3 velocity = p.getDeltaMovement();
-            h.assertTrue(velocity.x < -.5 && Math.abs(velocity.z) < .1,
-                    "The released slingshot follows the new aim, not the old flight direction");
-            FlightDynamicsService.releaseSkyburst(p);
-            h.assertTrue(p.getDeltaMovement().equals(velocity), "Duplicate release packets must not create a second burst");
-            h.succeed();
-        } finally { forget(p); }
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.burst_cruise")
@@ -268,13 +234,12 @@ public final class FlightReworkGameTests {
             h.assertTrue(tapSpeed > 6 && tapRange > 85, "A tap must sustain its high-speed launch in clear air");
 
             p.setPos(start);
-            FlightDynamicsService.addMomentum(p, 100);
             FlightDynamicsService.pressSkyburst(p);
             for (int i = 0; i < FlightDynamicsService.SKYBURST_FULL_CHARGE_TICKS; i++) FlightDynamicsService.tick(p);
             FlightDynamicsService.releaseSkyburst(p);
-            h.assertTrue(p.getDeltaMovement().length() > tapSpeed * 1.4,
-                    "Full charge and Momentum must give a much faster launch (tap " + tapSpeed + ")" + why(p));
-            h.assertTrue(travelSkyburst(p) > tapRange * 1.7, "A fully powered launch must carry much farther");
+            h.assertTrue(p.getDeltaMovement().length() > tapSpeed * 1.15,
+                    "Full charge must give a faster launch (tap " + tapSpeed + ")" + why(p));
+            h.assertTrue(travelSkyburst(p) > tapRange * 1.2, "A coiled launch must carry farther");
 
             p.setPos(start);
             h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
@@ -430,58 +395,6 @@ public final class FlightReworkGameTests {
         }
     }
 
-    /** Trello, November 2026: Skyhook carries a foe very high, fast, spins and throws it a random way to its death. */
-    @GameTest(template = "rewind_empty", batch = "flight.skyhook_lift", timeoutTicks = 400)
-    public static void skyhookCarriesAFoeHighSpinsAndThrowsItToItsDeath(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        Vec3 start = p.position();
-        // The throw is about 20 blocks in a random direction: keep everywhere it can land ticking until it does.
-        int cx = BlockPos.containing(start).getX() >> 4, cz = BlockPos.containing(start).getZ() >> 4;
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) h.getLevel().setChunkForced(cx + x, cz + z, true);
-        Runnable unforce = () -> {
-            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) h.getLevel().setChunkForced(cx + x, cz + z, false);
-        };
-        var foe = EntityType.PILLAGER.create(h.getLevel());
-        foe.setPersistenceRequired();
-        foe.moveTo(start.x, start.y, start.z + 3, 180, 0);
-        h.getLevel().addFreshEntity(foe);
-        try {
-            AbilityUseResult grab = AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false);
-            h.assertTrue(grab == AbilityUseResult.SUCCESS && EntityCarryService.isBeingCarried(foe) && SkyhookLift.isLifting(p),
-                    "Skyhook catches the foe and starts the lift: " + grab + ", carried " + EntityCarryService.isBeingCarried(foe)
-                            + ", lifting " + SkyhookLift.isLifting(p));
-            int risen = -1, index = -1;
-            for (int i = 0; i < 120 && SkyhookLift.isLifting(p); i++) {
-                SkyhookLift.tick(p);
-                if (SkyhookLift.isSpinning(p)) {
-                    if (risen < 0) risen = i;
-                    index = SkyhookLift.throwIndex(p);
-                }
-                p.move(MoverType.SELF, p.getDeltaMovement());
-                EntityCarryService.tick(p);
-            }
-            h.assertTrue(risen > 0 && risen <= 26, "The climb is fast: " + risen + " ticks");
-            h.assertTrue(p.getY() > start.y + FlightVisualGeometry.SKYHOOK_LIFT_HEIGHT - 1,
-                    "The flyer carries the foe very high: " + (p.getY() - start.y));
-            h.assertTrue(index >= 0 && !SkyhookLift.isLifting(p) && !EntityCarryService.isBeingCarried(foe),
-                    "After the spin the foe is let go");
-            Vec3 flung = foe.getDeltaMovement();
-            h.assertTrue(flung.horizontalDistance() > 1.4
-                            && flung.multiply(1, 0, 1).normalize().dot(FlightVisualGeometry.skyhookThrow(index)) > .99,
-                    "It is thrown along the direction the spin was drawn turning to: " + flung + ", index " + index);
-            h.assertTrue(!foe.isNoGravity() && !foe.isInvulnerable() && foe.getY() > start.y + 40,
-                    "It falls from the top with its own physics");
-        } catch (RuntimeException e) {
-            foe.discard();
-            unforce.run();
-            throw e;
-        } finally { forget(p); }
-        h.succeedWhen(() -> {
-            h.assertTrue(!foe.isAlive(), "The fall kills it: " + foe.getHealth() + " at " + foe.position());
-            unforce.run();
-        });
-    }
-
     /**
      * Starting to cruise used to set off an explosion with a boom (every scroll up from a hover, every press of Forward),
      * which the user heard "over and over" (December 2026). It is gone: the only boom is the sound barrier's, which hurts
@@ -554,23 +467,6 @@ public final class FlightReworkGameTests {
         } finally { forget(p); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "flight.cleanup")
-    public static void endingFlightClearsMomentumAndPendingRelease(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        try {
-            flyFast(p, 80);
-            h.assertTrue(FlightDynamicsService.momentum(p) > 0, "The fixture has built Momentum");
-            FlightDynamicsService.pressSkyburst(p);
-            FlightService.stopForPowerRemoval(p);
-            h.assertTrue(!FlightDynamicsService.isCharging(p) && FlightDynamicsService.momentum(p) == 0,
-                    "Power removal clears both Momentum and the held maneuver");
-            p.setDeltaMovement(Vec3.ZERO);
-            FlightDynamicsService.releaseSkyburst(p);
-            h.assertTrue(p.getDeltaMovement().equals(Vec3.ZERO), "A late key release cannot restart removed Flight");
-            h.succeed();
-        } finally { forget(p); }
-    }
-
     @GameTest(template = "rewind_empty", batch = "flight.cancellation")
     public static void immobilizingASlingshotCancelsInsteadOfReleasingIt(GameTestHelper h) {
         ServerPlayer p = player(h);
@@ -586,138 +482,6 @@ public final class FlightReworkGameTests {
             h.assertTrue(p.getDeltaMovement().equals(Vec3.ZERO), "Ending immobilization cannot release an old charge");
             h.succeed();
         } finally { forget(p); }
-    }
-
-    /** Trello, November 2026: a Skyburst into the ground blasts everything back, and Meteor Drop is always more. */
-    @GameTest(template = "rewind_empty", batch = "flight.skyburst_ground")
-    public static void aSkyburstIntoTheGroundBlastsFoesBackButMeteorDropHitsHarder(GameTestHelper h) {
-        h.assertTrue(DiveBombService.impactRadius(1, 0) > FlightDynamicsService.groundBlastRadius(20)
-                        && DiveBombService.impactDamage(1, 0) > FlightDynamicsService.groundBlastDamage(20),
-                "The weakest Meteor Drop is wider and harder than the fastest Skyburst into the ground");
-        ServerPlayer p = player(h);
-        Vec3 start = p.position();
-        BlockPos floor = BlockPos.containing(start).below(3);
-        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 8; z++)
-            h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
-        LivingEntity foe = target(h, new Vec3(start.x + 1.5, floor.getY() + 1, start.z + 1.5));
-        LivingEntity wallFoe = null;
-        BlockPos wall = BlockPos.containing(start).south(4);
-        try {
-            p.setXRot(60);
-            FlightDynamicsService.pressSkyburst(p);
-            FlightDynamicsService.releaseSkyburst(p);
-            travelSkyburst(p);
-            h.assertTrue(!FlightDynamicsService.isBursting(p) && p.getY() < start.y - 1.5,
-                    "The dash ends on the ground: " + p.position());
-            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Driven into the ground, the dash blasts a foe beside it");
-            Vec3 thrown = foe.getDeltaMovement();
-            Vec3 away = foe.position().subtract(p.position()).multiply(1, 0, 1).normalize();
-            h.assertTrue(thrown.multiply(1, 0, 1).dot(away) > .5 && thrown.y > .3,
-                    "The blast throws the foe back and up: " + thrown);
-
-            // A level dash into a wall is no ground strike.
-            foe.discard();
-            p.setPos(start);
-            p.setXRot(0);
-            h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
-            h.getLevel().setBlockAndUpdate(wall.above(), Blocks.STONE.defaultBlockState());
-            wallFoe = target(h, new Vec3(start.x + 1.5, start.y, start.z + 3));
-            wallFoe.setNoGravity(true);
-            FlightDynamicsService.pressSkyburst(p);
-            FlightDynamicsService.releaseSkyburst(p);
-            travelSkyburst(p);
-            h.assertTrue(wallFoe.getHealth() == wallFoe.getMaxHealth(), "A dash stopped by a wall makes no ground blast");
-            h.succeed();
-        } finally {
-            foe.discard();
-            if (wallFoe != null) wallFoe.discard();
-            h.getLevel().removeBlock(wall, false);
-            h.getLevel().removeBlock(wall.above(), false);
-            forget(p);
-            for (int x = -6; x <= 6; x++) for (int z = -6; z <= 8; z++)
-                h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
-        }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.dive_windup")
-    public static void diveNeedsAirspaceAndWarnsBeforeItHits(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        LivingEntity target = target(h, p.position().add(1, 0, 0));
-        try {
-            p.setOnGround(true);
-            h.assertTrue(!DiveBombService.canStart(p), "Dive cannot be used as a grounded instant area attack");
-            p.setOnGround(false);
-            p.setXRot(65);
-            FlightDynamicsService.addMomentum(p, 60);
-            DiveBombService.start(p, 5);
-            h.assertTrue(DiveBombService.isDiving(p), "An airborne flier can begin the dive");
-            h.assertTrue(!new FlightAbility().actions().get(AbilitySlot.SECONDARY)
-                            .canUse(new AbilityUseContext(p, ModAbilities.FLIGHT_ID, 5, false)),
-                    "Skyburst cannot overwrite an active dive");
-            for (int i = 0; i < 8; i++) DiveBombService.tick(p);
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "Dive preparation never damages nearby foes");
-            h.assertTrue(p.getDeltaMovement().length() < .2, "The preparation hangs visibly in the air");
-            h.assertTrue(DiveBombService.cancel(p) && !DiveBombService.isDiving(p), "Shift + Dive cancels the preparation");
-            h.assertTrue(FlightDynamicsService.momentum(p) == 60,
-                    "Canceling Meteor Drop before the plunge keeps the banked airspeed");
-            for (int i = 0; i < 16; i++) DiveBombService.tick(p);
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "A canceled dive cannot detonate later");
-            h.succeed();
-        } finally { target.discard(); forget(p); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.dive_occlusion")
-    public static void sweptDiveHitsSolidGroundWithoutReachingThroughIt(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        BlockPos floor = p.blockPosition().below(2);
-        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++)
-            h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
-        LivingEntity hidden = target(h, Vec3.atBottomCenterOf(floor.below(2)));
-        try {
-            p.setXRot(90);
-            DiveBombService.start(p, 5);
-            for (int i = 0; i < 40 && DiveBombService.isDiving(p); i++) {
-                DiveBombService.tick(p);
-                if (DiveBombService.isDiving(p)) p.move(MoverType.SELF, p.getDeltaMovement());
-            }
-            h.assertTrue(!DiveBombService.isDiving(p), "The swept probe must detect a floor in the plunge path");
-            h.assertTrue(hidden.getHealth() == hidden.getMaxHealth(), "A solid floor blocks the shockwave from hurting foes beneath it");
-            h.assertTrue(p.getDeltaMovement().length() < .1, "Contact ends the plunge instead of retaining downward thrust");
-            h.succeed();
-        } finally {
-            hidden.discard(); forget(p);
-            for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++)
-                h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
-        }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.dive_interrupt")
-    public static void suppressedDiveEndsWithoutAnImpactOrStoredFallImmunity(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        LivingEntity target = target(h, p.position().add(1, 0, 0));
-        try {
-            DiveBombService.start(p, 5);
-            EclipseService.beginTotality(p.getServer());
-            DiveBombService.tick(p);
-            h.assertTrue(!DiveBombService.isDiving(p), "Suppression cancels an in-progress plunge");
-            h.assertTrue(!DiveBombService.consumeCushion(p), "Suppression cannot leave indefinite Dive fall immunity");
-            h.assertTrue(target.getHealth() == target.getMaxHealth(), "Canceled dives do not explode during suppression");
-            h.succeed();
-        } finally { EclipseService.end(p.getServer()); target.discard(); forget(p); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.dive_cushion", timeoutTicks = 150)
-    public static void missingADiveCannotBankPermanentFallImmunity(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        p.setXRot(35);
-        DiveBombService.start(p, 5);
-        for (int i = 0; i < 90; i++) DiveBombService.tick(p);
-        h.runAfterDelay(125, () -> {
-            try {
-                h.assertTrue(!DiveBombService.consumeCushion(p), "Dive cushioning must expire even when no fall event ever arrived");
-                h.succeed();
-            } finally { forget(p); }
-        });
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.tempest")
@@ -744,30 +508,11 @@ public final class FlightReworkGameTests {
         return FlightService.ground(h.getLevel(), p.position().add(0, 0, com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.flightCycloneOrbitRadius.get()), 4, 200);
     }
 
-    @GameTest(template = "rewind_empty", batch = "flight.tempest.forms")
-    public static void tempestFormsFromLapsBeforeItPulls(GameTestHelper h) {
-        ServerPlayer p = player(h);
-        Vec3 center = tempestReady(h, p);
-        LivingEntity target = target(h, center.add(3, 0, 0));
-        try {
-            FlightService.startCyclone(p);
-            int laps = FlightService.TEMPEST_WINDUP_TICKS + 8 + FlightService.TEMPEST_FORM_TICKS - 10;
-            for (int i = 0; i < laps; i++) FlightService.tick(p);
-            h.assertTrue(FlightService.isCycloneActive(p), "The flyer is still lapping the eye");
-            h.assertTrue(!FlightService.tempestFormed(p), "Three seconds of laps have not yet formed the funnel");
-            h.assertTrue(target.getDeltaMovement().equals(Vec3.ZERO) && target.getHealth() == target.getMaxHealth(),
-                    "Nothing is pulled or hurt while it forms");
-            for (int i = 0; i < 15; i++) FlightService.tick(p);
-            h.assertTrue(FlightService.tempestFormed(p), "The laps have formed the funnel");
-            h.assertTrue(target.getDeltaMovement().lengthSqr() > 1.0E-4, "Once formed, it pulls: " + target.getDeltaMovement());
-            h.succeed();
-        } finally { target.discard(); forget(p); }
-    }
-
     @GameTest(template = "rewind_empty", batch = "flight.tempest.blocked")
     public static void aBlockedLapBreaksTheTempestUpBeforeItForms(GameTestHelper h) {
         ServerPlayer p = player(h);
-        tempestReady(h, p);
+        // Level with the laps, so they begin at once.
+        p.setPos(tempestReady(h, p).add(0, 5, 0).multiply(0, 1, 0).add(p.getX(), 0, p.getZ()));
         // A cage round the flyer: whichever way the first lap goes, it runs into something.
         net.minecraft.core.BlockPos at = p.blockPosition();
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 1; dy++)
@@ -799,7 +544,7 @@ public final class FlightReworkGameTests {
                 + " authorized=" + com.jayptucker.heroesevolved.flight.FlightService.isFlightAuthorized(p)
                 + " session=" + com.jayptucker.heroesevolved.flight.FlightService.hasActiveSession(p)
                 + " forwardSpeed=" + com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.flightForwardSpeed.get()
-                + " momentum=" + FlightDynamicsService.momentum(p) + " speed=" + p.getDeltaMovement().length()
+                + " fallen=" + Height.fallen(p) + " speed=" + p.getDeltaMovement().length()
                 + " at=" + p.blockPosition() + "]";
     }
 }

@@ -230,6 +230,20 @@ Long slow lines, and then perfectly still. The blade cuts, and the third cut tak
 | **Glide** (side, back) | One long glide that leaves a strip of ice for three seconds, and foes slide on it. |
 | **Hard Freeze** (counter) | The blow that missed hangs there. Your next strike sends it home. |
 
+## Talon (Flight)
+
+Every blow lands from above, and leaves you higher than it found you ([flight.md](flight.md)). While you fly, the dodge keys Barrel Roll
+instead.
+
+| Move | What happens |
+| --- | --- |
+| **Heel** (lead) | Down on a shoulder, 4 blocks, and you push off it. |
+| **Rake** (rear) | The other foot, across, as you turn over. |
+| **Stoop** (finisher) | You're over their head by now. You fold, and come down with both feet on everyone within 2.3 blocks. |
+| **Skim** (low) | Flat along the grass, and their ankles go from under them. |
+| **Tuck** (side, back) | A roll along the ground, or a flip backwards. |
+| **Six O'Clock** (counter) | You come out behind them, and above. Your next blow counts as a fall from 12 blocks. |
+
 ## Tiger and Crane (Geokinesis)
 
 Geokinesis's earthbending, after Hung Gar. Every blow pulls rock up out of the ground into the hand, and an earthbender

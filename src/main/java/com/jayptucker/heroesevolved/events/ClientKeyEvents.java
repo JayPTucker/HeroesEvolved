@@ -216,6 +216,8 @@ public final class ClientKeyEvents {
                         0, Loadout.BASE + AbilitySlot.PRIMARY.name(), true,
                         minecraft.options.keyShift.isDown()
                 ));
+                // And up again: a double tap is a tap, however long Jump is held after it (held, the key climbs).
+                PacketDistributor.sendToServer(new ActionInputPayload(0, Loadout.BASE + AbilitySlot.PRIMARY.name(), false, false));
 
                 predictTakeoff(minecraft);
 

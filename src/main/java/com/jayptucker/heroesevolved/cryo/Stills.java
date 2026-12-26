@@ -281,6 +281,21 @@ public final class Stills {
         if (s.held instanceof LivingEntity t) CryoService.carry(t, at);
         else if (s.held != null) s.held.setPos(at);
     }
+    /** Somebody else's to move for a while: a flyer has it by the top (Flight's High Dive). False once it's gone. */
+    public static boolean carry(Still s, Vec3 at) {
+        if (!ALL.contains(s)) return false;
+        put(s, at);
+        s.until = Math.max(s.until, now(s.owner) + 20);
+        return true;
+    }
+    /** It came down from {@code fell} blocks up, and all of that is in it with the rest. */
+    public static void dropped(Still s, double fell) {
+        if (!ALL.contains(s)) return;
+        s.blow = Math.min(CryoGeometry.CAP, s.blow + (float) Math.min(8, fell * .4));
+        s.pace += Math.min(1.2, fell * .06);
+        crack(s, 1);
+    }
+
     static int left(Still s) { return (int) Math.max(1, s.until - now(s.owner)); }
 
     private static void slide(Still s) {

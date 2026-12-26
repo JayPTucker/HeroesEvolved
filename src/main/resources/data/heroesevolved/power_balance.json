@@ -177,7 +177,7 @@
     "base_cooldown": 0,
     "drain": 4,
     "role": "basic",
-    "note": "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4); cruise's own strikes (the boom's shockwave, ram, dive strike, wingtip vortices; December 2026) are paid in speed and Momentum, not stamina"
+    "note": "toggle; 4 a second flying forward, 1.5 hovering; what cruising does by itself (the boom, the ram) is paid for in height, not stamina"
   },
   {
     "power": "flight",
@@ -188,41 +188,41 @@
     "base_energy": 18,
     "base_cooldown": 60,
     "role": "quick",
-    "note": "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash); its wait counts from the dash's end"
+    "note": "Skyburst: a kick of up to 20 blocks, a turn on the spot, a low pass, a brake (.7 of a blow) or a step behind whoever swung; its wait counts from the dash's end"
   },
   {
     "power": "flight",
     "action": "flight_dive_bomb",
     "unlock": 2,
-    "energy": 29,
-    "cooldown": 175,
+    "energy": 15,
+    "cooldown": 60,
     "base_energy": 35,
     "base_cooldown": 160,
-    "role": "skill",
-    "note": "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks"
+    "role": "quick",
+    "note": "Meteor Drop: a blow of 3 + a point for 4 blocks fallen (12 at most at Level 10), 3.2 to 4.8 blocks wide"
   },
   {
     "power": "flight",
     "action": "flight_skyward_grab",
     "unlock": 3,
-    "energy": 31,
-    "cooldown": 185,
+    "energy": 18,
+    "cooldown": 110,
     "base_energy": 30,
     "base_cooldown": 100,
     "role": "skill",
-    "note": "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried"
+    "note": "Skyhook: one foe carried (up to 24 blocks, slowly) and let go with the flyer's speed; a friend set down"
   },
   {
     "power": "flight",
     "action": "flight_cyclone",
-    "unlock": 5,
-    "energy": 70,
-    "cooldown": 1040,
+    "unlock": 4,
+    "energy": 26,
+    "cooldown": 200,
     "base_energy": 55,
     "base_cooldown": 600,
     "drain": 12,
-    "role": "ultimate",
-    "note": "Tempest: lifts and bursts everything round its eye; 12/s while the storm runs"
+    "role": "heavy",
+    "note": "Tempest: one hard turn leaves a small Twister for 4 s; laps (12 a second) make a great one for 8"
   },
   {
     "power": "electrokinesis",
@@ -2556,6 +2556,46 @@
   {
     "power": "time_manipulation",
     "action": "style_time_manipulation_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

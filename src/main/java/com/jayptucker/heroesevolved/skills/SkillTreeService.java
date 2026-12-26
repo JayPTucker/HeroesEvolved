@@ -333,7 +333,7 @@ public final class SkillTreeService {
         if (com.jayptucker.heroesevolved.newpower.Remade.kit(power.getPath())) com.jayptucker.heroesevolved.newpower.Casts.forget(player);
         if (power.equals(ModAbilities.FLIGHT_ID)) {
             com.jayptucker.heroesevolved.flight.FlightSkillService.forget(player);
-            com.jayptucker.heroesevolved.flight.FlightSkillPassives.forget(player);
+            com.jayptucker.heroesevolved.flight.FlightMoves.forget(player);
         }
     }
     public static void sync(ServerPlayer player) { SkillTreeStatePayload.send(player); PlayerPowerSyncService.sync(player); }

@@ -110,6 +110,10 @@ public final class FirstPersonArmGeometry {
             MiragePoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (FlightPoses.owns(pose)) {
+            FlightPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (CryoPoses.owns(pose)) {
             CryoPoses.first(stack, arm, side, pose, time, poseAge);
             return;

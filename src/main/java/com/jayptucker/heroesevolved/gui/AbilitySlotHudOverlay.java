@@ -367,7 +367,7 @@ public final class AbilitySlotHudOverlay {
         return y + LINE_HEIGHT;
     }
 
-    /** Flight: Momentum while in the air, and pips for the wheel's speed setting; the label names a maneuver under way. */
+    /** Flight: how far they've fallen and still have to spend, and pips for the wheel's speed setting; the label names a maneuver under way. */
     private static void flight(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !hasFlightSpeedControl()) return;
@@ -376,11 +376,12 @@ public final class AbilitySlotHudOverlay {
         int tier = ClientPowerState.level();
         int step = ClientFlightVisualState.speedStep(id), steps = com.jayptucker.heroesevolved.flight.FlightSpeedControl.maximumStep(tier) + 1;
         boolean flying = ClientFlightVisualState.isFlightEnabled(id) || ClientFlightVisualState.isDiving(id);
-        int momentum = flying ? ClientFlightVisualState.momentum(id) : 0;
-        int color = momentum >= 100 ? 0xFFFFFFFF : 0xFF8EDAF0;
+        int fallen = flying ? ClientFlightVisualState.momentum(id) : 0;
+        float room = (float) com.jayptucker.heroesevolved.flight.FlightGeometry.room(tier);
+        int color = fallen >= com.jayptucker.heroesevolved.flight.FlightGeometry.FULL ? 0xFFF2B84B : 0xFF7F93AD;
         String maneuver = !flying ? null : ClientFlightVisualState.isCharging(id) ? "COILING"
                 : ClientFlightVisualState.isDiving(id) ? "DIVING" : ClientFlightVisualState.isCycloneActive(id) ? "TEMPEST" : null;
-        gauges.add(HudGauges.Gauge.ring(momentum / 100F, color).middle(flying ? Integer.toString(momentum) : "")
+        gauges.add(HudGauges.Gauge.ring(Math.min(1, fallen / room), color).middle(flying ? Integer.toString(fallen) : "")
                 .label(maneuver != null ? maneuver : "FLIGHT " + (step + 1), maneuver != null ? 0xFFCBEFF8 : HudGauges.LABEL)
                 .pips(steps, step + 1, 0xFF8EDAF0));
     }

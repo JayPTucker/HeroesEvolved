@@ -25,7 +25,7 @@ NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "shade",
        "overgrowth", "entropy", "duplication", "mirage"}
 # Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
-REMADE = {"electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis"}
+REMADE = {"electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
@@ -35,7 +35,7 @@ for tree in trees:
         forks = {node["id"]: node["rival"] for lane in tree["branches"] for node in lane if "rival" in node}
         assert len(forks) == 10 and all(forks.get(rival) == one for one, rival in forks.items()), tree["power"]
     for branch, lane in enumerate(tree["branches"]):
-        assert 3 <= len(lane) <= 12
+        assert 3 <= len([n for n in lane if not n.get("innate")]) <= 12
         for tier, node in enumerate(lane):
             nodes += 1
             assert node["name"] and node["description"]
