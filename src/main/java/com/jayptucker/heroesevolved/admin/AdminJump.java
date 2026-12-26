@@ -865,9 +865,9 @@ public final class AdminJump {
             default -> throw new IllegalArgumentException("No way to " + id);
         }
     }
-    /** Everyone stood somewhere: as soon as there is somewhere to stand them. */
+    /** Everyone stood somewhere: as soon as there is somewhere to stand them, and its land is made ({@code newworld/LandFirst}). */
     private static Step stand(Jump j, String says, Supplier<@Nullable String> put) {
-        return new Step(says, 60, () -> {
+        return new Step(says, 180, () -> {
             String no = put.get();
             if (no == null) j.stood = true;
             return no;

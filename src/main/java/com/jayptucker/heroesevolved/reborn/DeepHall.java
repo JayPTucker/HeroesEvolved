@@ -356,6 +356,7 @@ public final class DeepHall {
             Site site = Noonday.site(p.server);
             return site == null ? "there is no Noonday near a first town here" : scene != null || LastRun.running() || IronDoor.playing() ? "the story is in there now" : null;
         }
+        @Override public BlockPos where(ServerPlayer p) { return BlockPos.containing(TowerGeometry.at(Noonday.site(p.server), hallMark(0))); }
         @Override public void set(ServerPlayer p) {
             Site site = Noonday.site(p.server);
             if (site != null) Cutscenes.place(p, NewWorld.world(p.server), TowerGeometry.at(site, hallMark(0)), NoonTower.yaw(site, 150), 20);

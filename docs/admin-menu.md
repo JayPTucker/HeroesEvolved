@@ -44,7 +44,8 @@ One list, read downward. Each numbered line says where this world has got to:
 
 Click a line to open it. In it are what happens there, the buttons of that part of the story, and **Go to here**.
 
-- **▶ marks a cutscene,** on the line it belongs to. **Show** plays it for the selected player, wherever they are. It is
+- **▶ marks a cutscene,** on the line it belongs to. **Show** plays it for the selected player, wherever they are. (In a place
+  of the new world nobody has been in, once the land there is made: up to a minute, and everyone plays on.) It is
   only a showing: nothing in it counts, nothing is lost or taken, and they are put back where they stood when it ends or
   is stopped. **On / Off** switches it for the whole server. Off, the story goes on without showing it, and what it tells
   still happens; **Show** still plays one that is off. The switches are together on the Server page too, with their reset.
@@ -70,7 +71,8 @@ It asks first, and the question lists what will happen to the players and what c
 
 The menu closes, a line above the hotbar says what is being done, and chat says when you are there, or how far it got and
 why it went no further. Most take a few seconds. Odessa takes a minute or two to build, and so does finding the new
-world's first town. **Stop going there**, at the top of the Story page, stops it on the way.
+world's first town, or having land made where nobody has been: everyone plays on meanwhile. **Stop going
+there**, at the top of the Story page, stops it on the way.
 
 Whoever is taken there:
 
@@ -171,7 +173,8 @@ away** and **Let anyone past without the team**.
 | 13 | Stopping the flare | |
 
 A world whose players had landed before the first town was added has no Chapter One, and lines 1 to 11 stay ○ there. In such a world the Director is met on line 13.
-What the buttons on those lines do:
+What the buttons on those lines do. (One that takes somebody where nobody has been yet has the land there made first, up to a minute in a new
+world: the answer says so, everyone plays on, and they go by themselves once it is there.)
 
 | Row | What it does |
 | --- | --- |

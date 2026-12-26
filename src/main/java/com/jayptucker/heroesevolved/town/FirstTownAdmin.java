@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.town;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
@@ -78,7 +79,8 @@ public final class FirstTownAdmin {
         };
     }
 
-    private static String go(ServerPlayer p, ServerLevel world, BlockPos to, String where) {
+    private static String go(ServerPlayer p, ServerLevel world, BlockPos to, String where) { return LandFirst.go(p, world, to, () -> goNow(p, world, to, where)); }
+    private static String goNow(ServerPlayer p, ServerLevel world, BlockPos to, String where) {
         Vec3 at = NewWorld.ground(world, to);
         NewWorld.moving(p, () -> { p.teleportTo(world, at.x, at.y, at.z, p.getYRot(), 0); if (p.level() == world) p.absMoveTo(at.x, at.y, at.z); });
         return p.getGameProfile().getName() + " is " + where + ".";

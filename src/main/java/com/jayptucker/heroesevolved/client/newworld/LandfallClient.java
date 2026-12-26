@@ -144,7 +144,10 @@ public final class LandfallClient {
             throne(then);
             if (before == null) before = mc.options.getCameraType();
             if (ground == null) ground = groundCamera(mc, at);
-        } else stop();
+        } else {
+            stop();
+            if (then == LandfallPayload.WAS_SHOWN) com.jayptucker.heroesevolved.client.sound.EndingMusic.shown();
+        }
     }
 
     /** The scene after the title is to come, {@code ticks} long, or none: its room is read ahead, so nothing waits for that when it is put up. */
@@ -178,6 +181,26 @@ public final class LandfallClient {
     /** Ticks from the strike to the title's last black, and to coming round in your own eyes. */
     private static int titleOver() { return NewWorldGeometry.AFTER + (titled ? com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE : 0); }
     private static int out() { return titleOver() + throne; }
+
+    // What the ending's music asks (client/sound/EndingMusic).
+
+    /** Whether they hang in the sky while the land under them loads. */
+    public static boolean hung() { return stage == Stage.FALLING && LoadingFall.on(); }
+
+    /** How many ticks it is until they strike (a little below 0 while the server's word is on its way), or NaN when they aren't falling. */
+    public static float toGround() {
+        Minecraft mc = Minecraft.getInstance();
+        if (stage != Stage.FALLING || mc.player == null) return Float.NaN;
+        float left = com.jayptucker.heroesevolved.endgame.EndingScore.toGround(mc.player.getY() - aim.y, eyes,
+                eyes < 0 ? -mc.player.getDeltaMovement().y : from > 0 ? LoadingGeometry.FALL : NewWorldGeometry.EYES_FALL);
+        // (On their feet and left alone there: they had fallen here before.)
+        return left < -20 || mc.player.onGround() && left > 20 ? Float.NaN : left;
+    }
+
+    /** Seconds into it since they struck, or NaN with no film of it on the screen. */
+    public static double music() {
+        return stage != Stage.STRUCK || !filming() || since >= titleOver() && throne <= 0 ? Double.NaN : com.jayptucker.heroesevolved.endgame.EndingScore.landed(since, titleOver());
+    }
 
     /** Ticks into the volume's title, or -1 when it isn't up. */
     static float title(float partial) {
@@ -276,6 +299,7 @@ public final class LandfallClient {
             if (stage == Stage.STRUCK) {
                 com.jayptucker.heroesevolved.client.DazeView.comeRound(NewWorldGeometry.DOWN, NewWorldGeometry.OUT_COLD);
                 cameRound = true;
+                com.jayptucker.heroesevolved.client.sound.EndingMusic.wake();
             }
         }
         // Low enough: the camera goes down to the ground to watch you come in.

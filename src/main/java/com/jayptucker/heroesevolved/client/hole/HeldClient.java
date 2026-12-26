@@ -38,6 +38,9 @@ public final class HeldClient {
 
     public static boolean held() { return held; }
 
+    /** Whether the films are over and they wait to be let into the new world. */
+    public static boolean waiting() { return held && told || cover > 0; }
+
     /** The server's word. */
     public static void held(boolean now, int film) {
         if (!now && held && told) cover = COVER;

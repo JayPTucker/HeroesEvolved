@@ -96,21 +96,36 @@ public final class RagdollTime {
                     MethodType.methodType(void.class, Vector3dc.class, org.joml.Quaterniondc.class));
             gravity = lookup.findStatic(Class.forName(GRAVITY), "getGravity",
                     MethodType.methodType(Vector3d.class, net.minecraft.world.level.Level.class));
-            ragdoll = lookup.findStatic(Class.forName(RAGDOLLS), "isRagdollSubLevel", MethodType.methodType(boolean.class, UUID.class));
+            ragdoll = asks(Class.forName(RAGDOLLS), "isRagdollSubLevel", subLevel);
         } catch (Throwable t) {
             fail("find its physics steps", t);
             return;
         }
         try {
             // Mob ragdolls keep their parts in a list of their own; without it, only players' ragdolls keep time.
-            mobRagdoll = MethodHandles.publicLookup().findStatic(Class.forName(MOB_RAGDOLLS), "isRagdollPart",
-                    MethodType.methodType(boolean.class, UUID.class));
+            mobRagdoll = asks(Class.forName(MOB_RAGDOLLS), "isRagdollPart", Class.forName(SUB_LEVEL));
         } catch (Throwable t) {
             HeroesEvolved.LOGGER.info("Sable Ragdolls has no mob part list here; only players' ragdolls keep slowed time");
         }
         @SuppressWarnings("unchecked") Class<Event> type = (Class<Event>) event;
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, type, RagdollTime::step);
         HeroesEvolved.LOGGER.info("Sable Ragdolls found: ragdolls slow and stop with time fields");
+    }
+
+    /**
+     * {@code owner}'s question {@code name} about one part, always asked with the level, the part and its id: Sable Ragdolls asked it of the id alone
+     * once, and since 0.8.1 at the latest of the part itself, or of the level and the id.
+     */
+    private static MethodHandle asks(Class<?> owner, String name, Class<?> part) throws ReflectiveOperationException {
+        var lookup = MethodHandles.publicLookup();
+        try {
+            return MethodHandles.dropArguments(lookup.findStatic(owner, name, MethodType.methodType(boolean.class, UUID.class)), 0, ServerLevel.class, Object.class);
+        } catch (NoSuchMethodException newer) { /* Asked another way. */ }
+        try {
+            return MethodHandles.dropArguments(lookup.findStatic(owner, name, MethodType.methodType(boolean.class, ServerLevel.class, UUID.class)), 1, Object.class);
+        } catch (NoSuchMethodException newer) { /* And another. */ }
+        MethodHandle one = lookup.findStatic(owner, name, MethodType.methodType(boolean.class, part)).asType(MethodType.methodType(boolean.class, Object.class));
+        return MethodHandles.dropArguments(MethodHandles.dropArguments(one, 1, UUID.class), 0, ServerLevel.class);
     }
 
     /** Whether the link is working (for logs and checks). */
@@ -142,7 +157,7 @@ public final class RagdollTime {
                 if ((boolean) removed.invoke(part)) continue;
                 UUID key = (UUID) id.invoke(part);
                 Pace pace = BODIES.get(key);
-                if (pace == null && !isRagdoll(key)) continue;
+                if (pace == null && !isRagdoll(level, part, key)) continue;
                 Object at = pose.invoke(part);
                 Vector3d where = (Vector3d) position.invoke(at);
                 int interval = TimeFlow.interval(level, where.x, where.z);
@@ -175,11 +190,11 @@ public final class RagdollTime {
         }
     }
 
-    private static boolean isRagdoll(UUID key) throws Throwable {
-        if ((boolean) ragdoll.invoke(key)) return true;
+    private static boolean isRagdoll(ServerLevel level, Object part, UUID key) throws Throwable {
+        if ((boolean) ragdoll.invoke(level, part, key)) return true;
         if (mobRagdoll == null) return false;
         try {
-            return (boolean) mobRagdoll.invoke(key);
+            return (boolean) mobRagdoll.invoke(level, part, key);
         } catch (Throwable t) {
             mobRagdoll = null;
             HeroesEvolved.LOGGER.warn("Sable Ragdolls' mob part list stopped answering; only players' ragdolls keep slowed time", t);

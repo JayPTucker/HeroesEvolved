@@ -90,7 +90,7 @@ public final class SunPreview {
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             p.serverLevel().setWeatherParameters(12000, 0, false, false);
             com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE, false);
-            NewWorldAdmin.visit(p);
+            NewWorldAdmin.visitNow(p);
         });
         if (from < 0) {
             // A slow machine takes its time over the crossing: count from when it is done, not from a fixed tick.

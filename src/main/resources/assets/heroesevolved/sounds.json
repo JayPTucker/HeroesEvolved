@@ -1915,6 +1915,22 @@
       }
     ]
   },
+  "how_it_ends": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/how_it_ends",
+        "stream": true
+      }
+    ]
+  },
+  "what_the_sky_let_go": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/what_the_sky_let_go",
+        "stream": true
+      }
+    ]
+  },
   "end_last_light": {
     "sounds": [
       {

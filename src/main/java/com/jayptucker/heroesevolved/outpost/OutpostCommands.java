@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.outpost;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.flare.SunStrike;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -10,6 +11,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -60,10 +62,15 @@ public final class OutpostCommands {
     public static String go(ServerPlayer p, ResourceKey<Structure> which) {
         BlockPos at = OutpostStructure.nearest(p.serverLevel(), which, p.blockPosition());
         if (at == null) return "None within reach of here. Only the new world has them (New world, Visit goes there with nothing taken).";
-        int x = at.getX() + 48, z = at.getZ() + 48;
-        p.serverLevel().getChunk(x >> 4, z >> 4);
-        int y = p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        p.teleportTo(p.serverLevel(), x + .5, y, z + .5, 135, 0);
+        ServerLevel level = p.serverLevel();
+        BlockPos to = new BlockPos(at.getX() + 48, 0, at.getZ() + 48);
+        return LandFirst.go(p, level, to, () -> goNow(p, level, which, at, to));
+    }
+    private static String goNow(ServerPlayer p, ServerLevel level, ResourceKey<Structure> which, BlockPos at, BlockPos to) {
+        int x = to.getX(), z = to.getZ();
+        level.getChunk(x >> 4, z >> 4);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        p.teleportTo(level, x + .5, y, z + .5, 135, 0);
         return p.getGameProfile().getName() + " is near the " + (which == OutpostStructure.NOONDAY ? "Noonday" : "relay station") + " round " + at.getX() + ", " + at.getZ() + ", to their north-west.";
     }
 

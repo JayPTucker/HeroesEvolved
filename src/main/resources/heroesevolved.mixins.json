@@ -115,6 +115,7 @@
     "StructureManagerAccess"
   ],
   "client": [
+    "CrossingMusicMixin",
     "SealedClientLevelMixin",
     "ForceFieldPlacedMixin",
     "UpsideDownMixin",
@@ -204,7 +205,8 @@
     "OnboardingDingMixin",
     "DepthCopyMixin",
     "FilmClockMixin",
-    "UndoneStillMixin"
+    "UndoneStillMixin",
+    "FilmUnmovedMixin"
   ],
   "injectors": {
     "defaultRequire": 1

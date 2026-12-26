@@ -25,7 +25,24 @@ import sys
 from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "build", "audio-tools"))
+
+
+def find_build():
+    """The build folder that holds the libraries: this checkout's, or (in a git worktree, whose own build is empty) the
+    main checkout's above it."""
+    here = HERE
+    while True:
+        build = os.path.join(here, "build")
+        if os.path.isdir(os.path.join(build, "vsco2")):
+            return build
+        up = os.path.dirname(here)
+        if up == here:
+            return os.path.abspath(os.path.join(HERE, "..", "..", "build"))
+        here = up
+
+
+BUILD = find_build()
+sys.path.insert(0, os.path.join(BUILD, "audio-tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "trailer"))
 import numpy as np  # noqa: E402
 from scipy.signal import resample_poly  # noqa: E402
@@ -33,7 +50,6 @@ from scipy.signal import resample_poly  # noqa: E402
 import orchestra  # noqa: E402  (read, measured, midi)
 
 RATE = 44100
-BUILD = os.path.abspath(os.path.join(HERE, "..", "..", "build"))
 VSCO = os.path.join(BUILD, "vsco2")
 VCSL = os.path.join(BUILD, "vcsl")
 NOTE = r"(?P<n>[A-G][#b]?-?\d)"
@@ -241,6 +257,10 @@ KIT = {
               {"sustain": True, "fixed": False}),
     "vibes_bowed": (VCSL, "Idiophones/Struck Idiophones/Vibraphone/Bowed/*.wav", NOTE + r"_rr", 2.5, {"sustain": True}),
     "vibes": (VCSL, "Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/*.wav", NOTE + r"_v(?P<v>\d)", 2.5, {}),
+    # A Kenyan kalimba (one strong layer) and a marimba: the ticking, wooden pulse under a scene.
+    "kalimba": (VCSL, "Idiophones/Plucked Idiophones/Kalimba, Kenya/*.wav", NOTE + r"_k\d+_vl(?P<v>\d)", 1.0, {}),
+    "marimba": (VCSL, "Idiophones/Struck Idiophones/Marimba/*.wav", NOTE + r"_(?P<v>soft|med|loud)", 1.0,
+                {"layers": ["soft", "med", "loud"]}),
     "chimes": (VCSL, "Idiophones/Struck Idiophones/Hand Chimes/*.wav", r"sus_" + NOTE, 3.0, {}),
 }
 

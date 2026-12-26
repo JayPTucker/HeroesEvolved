@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.dungeon;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
+import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -10,7 +11,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -42,16 +45,44 @@ public final class DungeonAdmin {
     /** Whether anyone is being fought in any of them. */
     public static boolean fighting() { for (Dungeon d : Dungeons.ALL) { Run r = Dungeons.run(d.name()); if (r != null && r.fight() != null) return true; } return false; }
 
-    /** Takes {@code p} to its door, choosing its place and building it first if need be. */
+    /** Takes {@code p} to its door, choosing its place and building it first if need be, once the land under it is made. */
     public static String go(ServerPlayer p, Dungeon plan) {
+        ServerLevel level = p.getServer().getLevel(plan.dimension());
+        if (level == null) return "This server has no new world.";
+        AABB ground = place(p, plan);
+        if (ground == null) return NOWHERE;
+        return LandFirst.go(p, level, BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition()), () -> goNow(p, plan));
+    }
+    private static final String NOWHERE = "No flat, dry ground wide enough was found near here; move and try again, or build it where you stand.";
+
+    /** What it takes up, its place chosen now if it has none; null if there is none for it near {@code p}. */
+    private static @Nullable AABB place(ServerPlayer p, Dungeon plan) {
+        ServerLevel level = p.getServer().getLevel(plan.dimension());
+        DungeonData data = DungeonData.get(p.getServer());
+        DungeonData.Site site = data.sites.get(plan.name());
+        if (site == null) {
+            BlockPos origin = Dungeons.placeNow(level, plan, p.position());
+            if (origin == null) return null;
+            data.sites.put(plan.name(), site = new DungeonData.Site(plan.name(), origin));
+            data.setDirty();
+            Dungeons.sync(p.getServer());
+        }
+        return Dungeons.ground(plan, site.origin);
+    }
+    /** For a step that is asked again and again: null once all the land under it is made. */
+    public static @Nullable String land(ServerPlayer p, Dungeon plan) {
+        AABB ground = place(p, plan);
+        return ground == null ? NOWHERE : LandFirst.made(p.getServer().getLevel(plan.dimension()), BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition())) ? null : LandFirst.MAKING;
+    }
+
+    /** {@link #go} on land that is made. */
+    public static String goNow(ServerPlayer p, Dungeon plan) {
         ServerLevel level = p.getServer().getLevel(plan.dimension());
         if (level == null) return "This server has no new world.";
         Run run = Dungeons.run(plan.name());
         if (run == null) {
-            DungeonData.Site site = DungeonData.get(p.getServer()).sites.get(plan.name());
-            BlockPos origin = site != null ? site.origin : Dungeons.placeNow(level, plan, p.position());
-            if (origin == null) return "No flat, dry ground wide enough was found near here; move and try again, or build it where you stand.";
-            run = Dungeons.build(level, plan, origin);
+            if (place(p, plan) == null) return NOWHERE;
+            run = Dungeons.build(level, plan, DungeonData.get(p.getServer()).sites.get(plan.name()).origin);
         }
         Vec3 to = run.world(plan.doorstep().x, plan.doorstep().y, plan.doorstep().z);
         level.getChunk(BlockPos.containing(to));

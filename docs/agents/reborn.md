@@ -126,6 +126,9 @@ is in [new-world.md](new-world.md#the-first-town).
   them, head and body, on every screen. A film used to turn only its own player, each on their own screen: two real players on a real server saw each other's head up to 179 degrees off in 129 of 162 ticks,
   because the mouse still turned it, or they had skipped the film and walked off. Now the mouse is held while a film plays, and somebody who has left is drawn on their mark for whoever still
   watches. Never turn a player in a film yourself. Check it with `-PcheckOnly=heads` ([servers.md](servers.md)); one player alone, or stand-ins, never show it.
+- **A film knows its marks (`Reel.placed`), and nobody is shoved off one.** `FilmBodies` once took for a mark wherever somebody was ten ticks in: when the server was slow to say they had been put there, that was
+  where they had come from, and they were kept there for the whole film (1.4 blocks off, half inside somebody else, on one screen and not on the other). Give a new film's marks from the same geometry the server stands
+  them by. And the others pass through this screen's player on their way to theirs, which pushed them up to half a block off: `FilmUnmovedMixin` holds them while a film plays. `heads` measures both on both screens.
 - **Bodies follow heads by the game's own rule** (`FilmTurn`: 50 degrees of neck, then .3 of the way a tick). A stiffer neck looked better by itself, but a pose leans the way the body faces and the lenses were
   set with that: it put the runner's head over the iron door's window.
 - **Put a player down with `Gathering.put` or `Cutscenes.place`, never a bare `teleportTo`:** a teleport turns the eyes and leaves the head and body as they were, and those are what the others see. A preview's

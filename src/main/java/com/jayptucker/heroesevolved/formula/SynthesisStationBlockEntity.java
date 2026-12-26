@@ -100,6 +100,12 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
         for (int slot = 0; slot < 3; slot++) if (!result(items.get(slot), ingredient).isEmpty()) return true;
         return false;
     }
+    /** Whether what is in it would be the Formula, where that does nothing ({@link FormulaService#inertIn}): a sample of blood that came through the fall made one nobody could use. */
+    private boolean useless(Level level) {
+        if (!items.get(INGREDIENT).is(ModItems.ISOLATED_CATALYST.get()) || !FormulaService.inertIn(level)) return false;
+        for (int slot = 0; slot < 3; slot++) if (result(items.get(slot), items.get(INGREDIENT)).is(ModItems.FORMULA_VIAL.get())) return true;
+        return false;
+    }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SynthesisStationBlockEntity station) {
         MachinePower.Spec spec = MachinePower.SYNTHESIS;
@@ -116,7 +122,7 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
             }
             station.setChanged();
         } else {
-            station.waiting = brewable ? MachinePower.waiting(station.items.get(CELL), spec,
+            station.waiting = brewable && station.useless(level) ? "useless" : brewable ? MachinePower.waiting(station.items.get(CELL), spec,
                     station.battery.getEnergyStored(), spec.perTick()) : null;
             if (brewable && station.waiting == null && MachinePower.pay(station.items.get(CELL), spec)) {
                 station.brewTime = station.total = station.length();
