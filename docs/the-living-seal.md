@@ -554,7 +554,7 @@ floats in it: flight, levitation and slow falling end as it starts.
 ### The ending that is undone
 
 What you see first is **how it would have ended**, and none of it is done to anybody: nobody is hurt or moved, and nothing is lost.
-It lasts 37 seconds.
+It lasts 62 seconds.
 
 | Beat | When (from his last hit) | What players see |
 | --- | --- | --- |
@@ -568,10 +568,15 @@ It lasts 37 seconds.
 | **It gets to them** | 22.4 to 24.4 s | The heat of it, on the one with Space-Time: **their armor glows red hot and part of it burns away,** holes with their edges alight opening in the helmet, the chest, a shoulder and the legs, and flakes of it blown off behind them. (Only what you see: the armor you wear is never touched) |
 | **They stop time** | 25.1 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it. There is the sound of time stopping, and then quiet until they go |
 | **"No…"** | 26.2 s | They look at it. Then Hiro's sword comes out, and they cut the second open |
-| **Back** | 29.6 to 32 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
-| **From behind** | 32.6 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** in what is left of that armor, its edges still smouldering, and his hold on everybody breaks |
-| **"FINISH IT!"** | 34.3 s | They look past him, at the one they were, on a knee among the others, and shout it |
-| **Never there** | 35.8 to 37 s | They come apart into gold from the feet up, their sword with them. The one it was shouted to gets up, their armor whole, and draws the same sword for the first time |
+| **Again, and again** | 29.8 s | And they are thrown back into it, onto a knee, in that same second. They get up, and go again; and are thrown back again. The camera stays where it is while they come and go, faster and faster. **Every time it is another of them,** in whatever they wore that time and what the fire left of it: iron, gold, diamond, a radiation suit, no armor at all; skin burned raw and black; two whose sword has broken; two who have gone grey at it. One mark is scratched in the ground for every try |
+| **They talk** | 37.8 s | Every one of those timelines ends in this second, so all of them are in it. Two of them go over what doesn't work; then two others; then five, and nobody agrees |
+| **All of them** | 42.8 s | The camera goes up and back over a crowd of them before the fire. They go, one by one and then many at once, until only one is left |
+| **"Only one.. out of 2,473 timelines..."** | 47 to 52 s | The last of them, with the blood and the dust of all of it on them, holds up the sword, looks at it, sighs, and says it. (There really are 2,473 marks in the ground) |
+| **"Shit."** | 52.1 s | The other side of them, and the fire. They raise the sword, and go back once more |
+| **Back** | 54.6 to 57 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
+| **From behind** | 57.6 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** in what is left of that armor, bloody and covered in dust, and his hold on everybody breaks |
+| **"FINISH IT!"** | 59.3 s | They look past him, at the one they were, on a knee among the others, and shout it |
+| **Never there** | 60.8 to 62.2 s | They come apart into gold from the feet up, their sword with them. The one it was shouted to gets up, their armor whole, and draws the same sword for the first time |
 
 Then the last cut, as below. With nobody in the End who has Space-Time (an admin let them do without), it begins with the last cut.
 
@@ -589,7 +594,7 @@ his energy going up from his chest at whoever carries Hiro's sword.
 | **Run through** | 0.7 to 1.1 s | The Space-Time owner folds out of where they stood and into the spot before him (anyone else rushes in, a pale streak behind them) and drives the blade in, both hands on the grip. He folds over it with a gasp, his arms flung out |
 | **He takes the blade** | 2.5 s | He looks down at it, then closes a hand on it from below. It heats from his grip outward: dull red, orange, then white, hissing and spitting sparks, as he looks up at the one holding it |
 | **It bursts, in slow motion** | 4.8 to 7.5 s | A white flash, a ring of light, and the blade bursts off the hilt. Everything slows to a fifth of its pace: its pieces go into the chest of the one who held it, with blood. They fold up round the blow, then it whips them open and throws them over backward through the air, trailing smoke and sparks, the camera beside them and then down on the ground ahead of them. Hiro's sword is left a **hilt** in their hand, and time is cracked for good ([relics.md](relics.md), [space-time-manipulation.md](space-time-manipulation.md)); any other sword is gone |
-| **They come down** | 7.5 to 8.3 s | Time picks up again as they hit the ground shoulders first, about six blocks away. Their legs slap down after them, dust and chips of the ground fly, and they slide on their back to a stop, leaving a scrape. They lift their head to look at the steel in their chest |
+| **They come down** | 7.5 to 8.3 s | Time picks up again as they hit the ground shoulders first, about six blocks away. Their legs slap down after them, dust and chips of the ground fly, and they slide on their back to a stop, leaving a scrape. From here on the dust of the island and their own blood are on them, on skin and armor alike, as they are after the fall into the new world. They lift their head to look at the steel in their chest |
 | **The others run to them** (with anyone else in the End) | 7.5 to 14.5 s | Every other player sprints in as they land. The nearest two drop to their knees at their side, hands on them; anyone else pulls up and bends over them. They get them up onto one knee and hold them there. Then **every face comes round, one after another, to Peter and Claire**, and the two of them look back (to Sylar, if neither came) |
 | **The wounds** | from about 8.5 s | They are on one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them, the others beside them. Alone, they get themselves up. The shards and the blood stay on them through space, the fall and the crater ([the-new-world.md](the-new-world.md)), and two of their ten hearts are steel from here on, for good: they have 8 |
 | **He cracks** | 8.8 to 10.8 s (this and the next are 5.9 s later with other players there) | Rocked back, hands smoking, light breaks through cracks across him. The sound of it turns Peter and Claire back to him, and then everyone else |

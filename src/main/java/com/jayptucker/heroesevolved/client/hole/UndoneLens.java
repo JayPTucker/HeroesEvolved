@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera.Shot;
 import com.jayptucker.heroesevolved.effects.CameraClearance;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.TriesGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Part;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Scene;
@@ -28,7 +29,7 @@ import static com.jayptucker.heroesevolved.endgame.UndoneGeometry.*;
  * beat him down, and in on him; him, with every one of them in the air; ahead of whoever can stop time all the way out to
  * the island's edge; him, shouting it, and what begins in his hands; what comes off him, going over the others, and over
  * them; him going off; the others in its way, one after another; the one who has to watch; the fire, stopped, and what they
- * say to it, and the sword. Then all of it running back, to the same picture of him with everyone in the air, and somebody
+ * say to it, and the sword; every other time they tried, which is {@link TriesLens}'s. Then all of it running back, to the same picture of him with everyone in the air, and somebody
  * behind him.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -39,7 +40,7 @@ final class UndoneLens {
     /** Where one shot cuts to the next. */
     private static final float CLOSER = 38, AWAY = THROW + 3, LYING = SHOUT - 26, HANDS = GLOW + 6, OVER = WAVE + EVERY - 2, WATCHING = WAVE + 3 * EVERY - 2,
             CURLS = BLAST - 13, RISES_UP = BLAST + 7, COMPANY = BLAST + 48, OTHER = BLAST + 98, FACE = BLAST + 132, WALL = STOP - 13, STILL = SAYS - 13,
-            BACK = LEAVES + 2, NEARER = RETURN - 25, SEAM = ARRIVES - 5, SHOULDER = CALLS - 7, THEM = STANDS - 3, FADES = GOES - 3, READY = TAKES - 1;
+            BACK = TriesLens.UNTIL, NEARER = RETURN - 25, SEAM = ARRIVES - 5, SHOULDER = CALLS - 7, THEM = STANDS - 3, FADES = GOES - 3, READY = TAKES - 1;
 
     private static float k(float u, float from, float to) { return ease((u - from) / (to - from)); }
 
@@ -55,6 +56,7 @@ final class UndoneLens {
         if (u >= RISES_UP && u < COMPANY) zoom = Mth.lerp(k(u, RISES_UP, COMPANY), .66, 1);
         else if (u >= BACK && u < NEARER) zoom = Mth.lerp(k(u, BACK, NEARER), .9, .42);
         else if (u >= STILL && u < DRAWS) zoom = .8;
+        else if (u >= TriesLens.FROM && u < BACK) zoom = TriesLens.zoom(u);
         event.setFOV(event.getFOV() * zoom);
     }
 
@@ -183,11 +185,13 @@ final class UndoneLens {
             float in = k(u, STILL, DRAWS);
             return over(rest.add(off.scale(2.3 - .4 * in)).subtract(out.scale(.75)).add(0, 1.45, 0), rest.subtract(out.scale(.5)).add(0, 1.5, 0));
         }
-        if (u < BACK) {
+        if (u < TriesLens.FROM) {
             // The sword; and what it does.
-            float in = k(u, DRAWS - 2, REWIND);
+            float in = k(u, DRAWS - 2, TriesGeometry.FIRST);
             return clear(rest.add(0, 1.2, 0), rest.subtract(out.scale(1.7)).add(off.scale(2.9 - .3 * in)).add(0, 1.0, 0), rest.subtract(out.scale(.45)).add(0, 1.2 + .1 * in, 0));
         }
+        TriesFilm.Place tries = u < BACK ? TriesFilm.place(cut) : null;
+        if (tries != null) return TriesLens.shot(tries, u);
         if (u < NEARER) {
             // From where they stood: all of it going back in to him.
             return look(rest.add(out.scale(1.5)).add(off.scale(.8)).add(0, 2.4, 0), him.add(0, Mth.lerp(k(u, BACK, NEARER), 9, 2), 0));
@@ -273,10 +277,10 @@ final class UndoneLens {
     }
 
     /** A shot whose subject sits above the middle of the picture, clear of the dialogue box under it. */
-    private static Shot over(Vec3 from, Vec3 at) { return look(from, at.subtract(0, .17 * from.distanceTo(at), 0)); }
+    static Shot over(Vec3 from, Vec3 at) { return look(from, at.subtract(0, .17 * from.distanceTo(at), 0)); }
 
     /** From {@code from} (or as near it as {@code anchor} can be seen from) at {@code at}. */
-    private static Shot clear(Vec3 anchor, Vec3 from, Vec3 at) {
+    static Shot clear(Vec3 anchor, Vec3 from, Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = mc.level == null ? null : CameraClearance.eye(mc.level, anchor, from, mc.player);
         return look(eye == null ? from : eye, at);

@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.endportal.PortalPact;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.mojang.authlib.properties.Property;
@@ -295,12 +296,16 @@ public final class UndoneGameTests {
     @GameTest(template = "rewind_empty", batch = "endgame_undone5", timeoutTicks = 40)
     public static void nobodyJumpsAndEveryLineCanBeRead(GameTestHelper h) {
         var lang = Language.getInstance();
-        for (String key : new String[]{"sylar", "no", "finish"}) h.assertTrue(lang.has("endgame.heroesevolved.undone." + key), "English for " + key);
+        for (String key : new String[]{"sylar", "no", "only", "shit", "finish"}) h.assertTrue(lang.has("endgame.heroesevolved.undone." + key), "English for " + key);
         // (The user's own words.)
-        h.assertTrue(line("sylar").equals("NO! I will do EXACTLY what Ted Sprague did to that city 103 years ago!") && line("finish").equals("FINISH IT!"), "What they say: " + line("sylar") + " " + line("finish"));
+        h.assertTrue(line("sylar").equals("NO! I will do EXACTLY what Ted Sprague did to that city 103 years ago!") && line("finish").equals("FINISH IT!")
+                && line("only").equals("Only one.. out of 2,473 timelines...") && line("shit").equals("Shit."), "What they say: " + line("sylar") + " " + line("only") + " " + line("shit") + " " + line("finish"));
         int shout = Speech.ticks(line("sylar")), no = Speech.ticks(line("no")), finish = Speech.ticks(line("finish"));
         h.assertTrue(UndoneGeometry.SHOUT + shout <= UndoneGeometry.BLAST, "He gets it out before he goes off: " + shout);
-        h.assertTrue(UndoneGeometry.SAYS + no <= UndoneGeometry.CALLS && UndoneGeometry.CALLS + finish <= UndoneGeometry.LEAD + LastCutGeometry.BLAST, "And they have time for theirs: " + no + ", " + finish);
+        h.assertTrue(UndoneGeometry.SAYS + no <= TriesGeometry.ONLY && UndoneGeometry.CALLS + finish <= UndoneGeometry.LEAD + LastCutGeometry.BLAST, "And they have time for theirs: " + no + ", " + finish);
+        // (The second of these goes on in the first's box, once that has been read; and it is over by the time they go.)
+        int only = DialogueTiming.ticks(line("only")), shit = DialogueTiming.ticks(line("shit"));
+        h.assertTrue(TriesGeometry.ONLY + only + 30 <= TriesGeometry.SWEARS && TriesGeometry.SWEARS + shit + 30 <= UndoneGeometry.LEAVES, "And for how many it has been: " + only + ", " + shit);
         h.assertTrue(UndoneGeometry.WAVE + UndoneGeometry.WAVES * UndoneGeometry.EVERY <= UndoneGeometry.BLAST, "Every wave of it before he does");
         // The scene's time: on, still, back, on again, and never a jump.
         float was = UndoneGeometry.scene(0);
@@ -343,6 +348,48 @@ public final class UndoneGameTests {
         // However many of them there are, nobody is held where somebody else is.
         for (int i = 0; i < 24; i++) for (int j = 0; j < i; j++)
             h.assertTrue(UndoneGeometry.mark(i, him, new Vec3(0, 0, 1), new Vec3(1, 0, 0)).distanceTo(UndoneGeometry.mark(j, him, new Vec3(0, 0, 1), new Vec3(1, 0, 0))) > 1.2, "Marks " + i + " and " + j);
+        h.succeed();
+    }
+
+    /** Every other time they tried: as many as they say, no two the same one after the other, none of them in the fire or in each other, and then only one. */
+    @GameTest(template = "rewind_empty", batch = "endgame_undone5", timeoutTicks = 40)
+    public static void thereAreAsManyOfThemAsTheySay(GameTestHelper h) {
+        h.assertTrue(line("only").contains(String.format(java.util.Locale.ROOT, "%,d", TriesGeometry.TIMELINES)), "The line and the marks agree: " + line("only"));
+        int was = 0;
+        for (float u = 0; u <= UndoneGeometry.LEAD; u += .5F) {
+            int n = TriesGeometry.tried(u);
+            h.assertTrue(n >= was && (u < TriesGeometry.FIRST ? n == 0 : n > 0), "A mark for each, and none of them ever gone: " + n + " after " + was + " at " + u);
+            was = n;
+        }
+        h.assertTrue(TriesGeometry.tried(TriesGeometry.ALL) == TriesGeometry.TIMELINES && was == TriesGeometry.TIMELINES, "All of them by the time all of them are there: " + was);
+        List<TriesGeometry.Try> all = TriesGeometry.ALL_OF_THEM, again = TriesGeometry.again();
+        for (int i = 0; i < all.size(); i++) {
+            var t = all.get(i);
+            h.assertTrue(t.id() == i && t.in() >= TriesGeometry.FIRST && t.out() > t.in() && t.out() <= TriesGeometry.ALONE && t.like() >= 0 && t.like() < TriesGeometry.LOOKS_LIKE.size(), "Gone again before there is only one: " + t);
+            h.assertTrue(t.back() > -2.2, "The fire is three steps off, and none of them is in it: " + t);
+        }
+        float left = TriesGeometry.FIRST;
+        for (int i = 0; i < again.size(); i++) {
+            var t = again.get(i);
+            h.assertTrue(t.along() == 0 && t.back() == 0 && t.in() >= left && t.in() - left <= 12, "One after another on the one spot, and never long between them: " + t);
+            h.assertTrue(i == 0 || t.like() != again.get(i - 1).like() && t.out() - t.in() <= again.get(i - 1).out() - again.get(i - 1).in(), "Somebody else each time, and quicker each time: " + t);
+            left = t.out();
+        }
+        // Nobody stands in anybody, whoever the lens has at once.
+        for (float u = TriesGeometry.FIRST; u < TriesGeometry.ALONE; u += 1) {
+            final float now = u;
+            var here = all.stream().filter(t -> t.here(now) && t.act() != TriesGeometry.Act.PACES).toList();
+            for (int i = 0; i < here.size(); i++) for (int j = 0; j < i; j++)
+                h.assertTrue(Math.hypot(here.get(i).along() - here.get(j).along(), here.get(i).back() - here.get(j).back()) > .7, "Room for " + here.get(i) + " and " + here.get(j) + " at " + u);
+        }
+        long crowd = all.stream().filter(t -> t.here(TriesGeometry.ALL)).count();
+        h.assertTrue(crowd == TriesGeometry.CROWD, "All of them at once: " + crowd);
+        h.assertTrue(all.stream().filter(t -> t.here(TriesGeometry.ALL)).noneMatch(t -> Math.hypot(t.along(), t.back()) < 1), "with room among them for the one who will be left");
+        // The user's own list: different armour, burnt skin, burnt armour, one whose sword is broken.
+        var looks = TriesGeometry.LOOKS_LIKE;
+        h.assertTrue(looks.stream().map(TriesGeometry.Like::worn).distinct().count() >= 10 && looks.stream().anyMatch(l -> l.skin() > .5F) && looks.stream().anyMatch(l -> l.skin() == 0) && looks.stream().anyMatch(l -> l.seared() > 0)
+                && looks.stream().anyMatch(l -> l.blade() == TriesGeometry.Blade.BROKEN), "Every one of them ended up another way");
+        for (int i = 0; i < looks.size(); i++) { int look = i; h.assertTrue(all.stream().anyMatch(t -> t.like() == look), "Look " + i + " is seen"); }
         h.succeed();
     }
 }

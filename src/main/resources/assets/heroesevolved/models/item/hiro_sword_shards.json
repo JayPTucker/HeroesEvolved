@@ -887,5 +887,13 @@
         1.1
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "heroesevolved:item/hiro_sword_snapped"
+    }
+  ]
 }

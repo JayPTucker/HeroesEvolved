@@ -10,7 +10,8 @@ import java.util.List;
  * down to his last strength or with everyone out of lives. All of them are on him; he takes hold of every one of them at
  * once and throws them the length of the island, whoever can stop time the furthest, nearly off it. He swears to do what Ted
  * Sprague did, and does it: they watch the whole island burn, and everyone on it, and stop time with the fire a step
- * away. Then Hiro's sword comes out, and all of it runs backwards to the moment he had them in his hand. This time there is
+ * away. Then Hiro's sword comes out; it isn't the first time ({@link TriesGeometry}: two thousand, four hundred and seventy-three of
+ * them end here), and then it is the last: all of it runs backwards to the moment he had them in his hand. This time there is
  * a blade through his back: their own, later self's, who tells them to finish it, and was never there. From there it is
  * the last cut, beat for beat.
  *
@@ -24,7 +25,7 @@ public final class UndoneGeometry {
     private UndoneGeometry() {}
 
     /** What this adds before the last cut's clock starts. */
-    public static final int LEAD = 744;
+    public static final int LEAD = 1244;
 
     // ------------------------------------------------------------------ as it happened first (the scene's time)
 
@@ -49,20 +50,23 @@ public final class UndoneGeometry {
 
     // ------------------------------------------------------------------ with time stopped, and back (the film's own clock)
 
-    /** They see what they have done, and what they haven't; they say it; the sword comes out; it all begins to run back. */
-    public static final int SAYS = 524, DRAWS = 552, REWIND = 592;
+    /**
+     * They see what they have done, and what they haven't; they say it; the sword comes out; it all begins to run back. Between those
+     * last two is every other time they have tried ({@link TriesGeometry}): time stands still all through it.
+     */
+    public static final int SAYS = 524, DRAWS = 552, REWIND = 1092;
     /** They are gone out of it: back there; and it has all run back to him having hold of them ({@link #ANEW} in the scene). */
-    public static final int LEAVES = 596, RETURN = 640, ANEW = 92;
+    public static final int LEAVES = 1096, RETURN = 1140, ANEW = 92;
     /** This time somebody is behind him; the blade is through him; and he lets go of them. */
-    public static final int ARRIVES = 652, STABS = 659, DROPS = 662;
+    public static final int ARRIVES = 1152, STABS = 1159, DROPS = 1162;
     /** How long they take to come down out of it. */
     public static final int FALLS = 7;
     /** What the one behind him shouts past him; they begin to come apart; and there never was anyone there. */
-    public static final int CALLS = 686, GOES = 716, NEVER = 740;
+    public static final int CALLS = 1186, GOES = 1216, NEVER = 1240;
     /** They get up: whoever that was, and the rest of them. */
-    public static final int STANDS = 700, OTHERS = 712;
+    public static final int STANDS = 1200, OTHERS = 1212;
     /** And the sword comes out: the same one, for the first time. */
-    public static final int TAKES = 736;
+    public static final int TAKES = 1236;
 
     /** One of them: who (an entity's id); where they strike him from; the ground he has them over; and where they come down and lie, thrown. */
     public record Part(int who, Vec3 spot, Vec3 mark, Vec3 land, Vec3 rest) {}

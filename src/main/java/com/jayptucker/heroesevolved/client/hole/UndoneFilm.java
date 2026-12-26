@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.cutscene.FilmTurn;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.TriesGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Part;
 import com.jayptucker.heroesevolved.endgame.UndoneGeometry.Scene;
@@ -26,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -48,7 +50,8 @@ import static com.jayptucker.heroesevolved.endgame.UndoneMotion.*;
  * ({@link #tick}), what their bodies are doing and how far into it they are ({@link #cue}, which {@code ClientArmPoseState}
  * asks before anything the server showed; {@link #company} for Peter and Claire), who is out of sight, what it sounds like
  * ({@link #sounds}), and the one who comes back for this moment: another of the player who can stop time, that only this
- * client has ({@link Later}). Its lens is {@link UndoneLens}, its light and fire {@code setpiece/UndoneArt}.
+ * client has ({@link Later}). Its lens is {@link UndoneLens}, its light and fire {@code setpiece/UndoneArt}. With time stopped
+ * in the middle of it, every other time they have tried is {@link TriesFilm}'s.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class UndoneFilm {
@@ -162,6 +165,7 @@ public final class UndoneFilm {
             float pitch = flat ? 0 : Mth.clamp((float) -Math.toDegrees(Math.atan2(him.y + 1.55 - e.getY() - (low ? 1 : 1.5), far)), -40, 40);
             FilmBodies.turn(e, TURNED.computeIfAbsent(p.who(), id -> new FilmBodies.Body(e.position(), yaw)), yaw, yaw, pitch, .4F);
         }
+        TriesFilm.tick(cut, u);
         later(cut, u);
         sounds(cut, u);
     }
@@ -169,6 +173,7 @@ public final class UndoneFilm {
     static void clear() {
         TURNED.clear();
         GROUND.clear();
+        TriesFilm.clear();
         of = null;
         heard = -1;
         gone();
@@ -186,6 +191,8 @@ public final class UndoneFilm {
         float u = u();
         if (!on(u)) return null;
         if (later != null && later.getId() == entity) return new Cue(ArmPose.END_BACKSTAB, Math.max(0, u - ARRIVES), 30);
+        TriesFilm.Another other = TriesFilm.of(entity);
+        if (other != null) return TriesFilm.cue(other, u);
         Part p = cut.undone().of(entity);
         return p == null ? null : cue(cut.undone(), p, cut.ground(), u);
     }
@@ -218,6 +225,8 @@ public final class UndoneFilm {
         }
         // (All of the way back they do in reverse what they did on the way here, but for what they did with time stopped.)
         if (u >= STOP - THROWS_UP && u < LEAVES) {
+            Cue last = TriesFilm.last(u);
+            if (last != null) return last;
             if (u >= DRAWS && u < DRAWS + KatanaMotion.DRAW) return new Cue(ArmPose.KATANA_DRAW, u - DRAWS, 8);
             return new Cue(ArmPose.END_STAYS, u - STOP + THROWS_UP, u < DRAWS ? 7 : 9);
         }
@@ -265,6 +274,8 @@ public final class UndoneFilm {
     /** How much of what {@code e} wears the fire has had (client/aged/SearedArmor), 0 to 1: whoever stops it, and all of that on who they come back as. */
     public static float seared(Entity e, float partial) {
         if (later != null && e == later) return 1;
+        TriesGeometry.Like like = TriesFilm.like(e);
+        if (like != null) return like.seared();
         LastCutPayload cut = LastCutClient.cut();
         float u = u(partial);
         if (cut == null || !on(u) || again(u)) return 0;
@@ -272,12 +283,30 @@ public final class UndoneFilm {
         return w == null || w.who() != e.getId() ? 0 : UndoneGeometry.seared(UndoneGeometry.scene(u));
     }
     /** Whether that is long enough ago to have gone cold, but for its edges; and how brightly those still burn. */
-    public static boolean cooled(Entity e) { return later != null && e == later; }
+    public static boolean cooled(Entity e) { return later != null && e == later || TriesFilm.like(e) != null || last(e); }
     public static float embers(Entity e, float partial) {
         if (!cooled(e)) return 1;
         float u = u(partial);
-        return Mth.lerp(ease(u, ARRIVES, GOES), .9F, .5F) + .07F * Mth.sin(u * .31F) + .05F * Mth.sin(u * .83F + 1);
+        // (Longer ago for whoever has been at it all this time; and it has all but gone out by the time they go.)
+        return (e == later ? Mth.lerp(ease(u, ARRIVES, GOES), .9F, .5F) : .62F) + .07F * Mth.sin(u * .31F + e.getId()) + .05F * Mth.sin(u * .83F + 1);
     }
+    /** Whether {@code e} is whoever it really happened to, and has every other time they tried behind them. */
+    private static boolean last(Entity e) {
+        Part w = scene().witness();
+        float u = u();
+        return w != null && w.who() == e.getId() && u >= TriesGeometry.ALL && u < LEAVES;
+    }
+    /**
+     * Whether the dust and the blood of all of it is on {@code e} (the user, December 25, 2026: "add the blood and dust on the player's
+     * character after, too. Like how we will have after the fall into the 2.0 world"; "when he gets done going through all the possible
+     * timelines"): on the last of them, and on who they come back as. Whoever that was said to has none of it on them, because none of it has
+     * happened to them; until the same sword bursts in their hands and they come down in the dust, and then to the end of the film.
+     */
+    public static boolean filthy(@Nullable Entity e) { return e != null && LastCutClient.cut() != null && (later != null && e == later || last(e) || thrown(e)); }
+    private static boolean thrown(Entity e) { return e.getId() == LastCutClient.cut().stabber() && LastCutClient.wounded(e, 0) >= LastCutGeometry.AIRBORNE; }
+    /** Which side of {@code e} the fire was on when it had what they wear (aged/SearedArmor); and which burnt look this is: the same for everyone it is the same on. */
+    public static int side(Entity e) { TriesGeometry.Like like = TriesFilm.like(e); return like == null ? 0 : like.side(); }
+    public static int look(Entity e) { int which = TriesFilm.which(e); return which >= 0 ? -1 - which : filthy(e) ? -1000 - LastCutClient.cut().stabber() : e.getId(); }
 
     /** How much of {@code e} was never there now, 0 to 1: only ever the one who came back ({@link Later}). */
     public static float never(Entity e, float partial) { return e == later && later != null ? 1 - there(u(partial)) : 0; }
@@ -289,8 +318,10 @@ public final class UndoneFilm {
         if (cut == null || !on(u)) return false;
         float s = UndoneGeometry.scene(u);
         if (e.getId() == cut.sylar()) return !again(u) && front(s, far(cut.undone(), cut.ground())) > 1.1F;
+        if (TriesFilm.hidden(e, u, false)) return true;
         Part p = cut.undone().of(e.getId());
         if (p == null) return false;
+        if (p == cut.undone().witness() && TriesFilm.hidden(e, u, true)) return true;
         // (The one going back isn't in it while it burns; whoever they were then is, by the time the ground is whole.)
         if (p == cut.undone().witness()) return u >= LEAVES && u < RETURN && s > BLAST;
         return UndoneGeometry.burnt(cut.undone(), p, cut.ground(), s) >= 2;
@@ -302,25 +333,22 @@ public final class UndoneFilm {
 
     // ------------------------------------------------------------------ the one who comes back
 
-    /** Whoever stopped time, from the end of the time that never was: their own skin and what they wear, with Hiro's sword. */
-    public static final class Later extends RemotePlayer {
+    /** Whoever stopped time, over again: their own skin, what they wear, and a sword. */
+    public static class Themself extends RemotePlayer {
         private final AbstractClientPlayer whose;
 
-        Later(ClientLevel level, AbstractClientPlayer whose) {
+        Themself(ClientLevel level, AbstractClientPlayer whose, int id, ItemStack blade) {
             super(level, new GameProfile(UUID.randomUUID(), whose.getGameProfile().getName()));
             this.whose = whose;
-            setId(-7_410_000 - whose.getId());
+            setId(id);
             getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, whose.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
             setMainArm(whose.getMainArm());
             for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) setItemSlot(slot, whose.getItemBySlot(slot).copy());
-            setItemSlot(EquipmentSlot.MAINHAND, blade(whose));
+            setItemSlot(EquipmentSlot.MAINHAND, blade);
         }
 
-        private static net.minecraft.world.item.ItemStack blade(Entity whose) {
-            LastCutPayload cut = LastCutClient.cut();
-            return cut == null ? net.minecraft.world.item.ItemStack.EMPTY : cut.blade().copy();
-        }
-
+        /** Whose body this is. */
+        public AbstractClientPlayer whose() { return whose; }
         // (Asked by the look of a player before this is even made: the skin is its player's.)
         @Override protected @Nullable PlayerInfo getPlayerInfo() {
             var connection = Minecraft.getInstance().getConnection();
@@ -328,6 +356,12 @@ public final class UndoneFilm {
         }
         @Override public boolean shouldShowName() { return false; }
     }
+
+    /** The one from the end of the time that never was, with Hiro's sword. */
+    public static final class Later extends Themself {
+        Later(ClientLevel level, AbstractClientPlayer whose) { super(level, whose, -7_410_000 - whose.getId(), blade()); }
+    }
+    static ItemStack blade() { LastCutPayload cut = LastCutClient.cut(); return cut == null ? ItemStack.EMPTY : cut.blade().copy(); }
 
     /** The one who came back, if they are here now. */
     public static @Nullable Later later() { return later; }
@@ -437,6 +471,7 @@ public final class UndoneFilm {
             play(there, ModSounds.TIME_SLOW_STOP.get(), 1.4F, 1);
         }
         if (now(from, u, DRAWS)) play(there, ModSounds.KATANA_DRAW.get(), 1.2F, .95F);
+        TriesFilm.sounds(from, u, there);
         if (now(from, u, REWIND - 7)) play(there, ModSounds.KATANA_HEAVY.get(), .8F, .8F);
         // They go, and come in behind him, each with the teleport's own sound and nothing over it (it swells for BLINKS ticks first).
         if (now(from, u, LEAVES - BLINKS)) play(there, ModSounds.TIME_BLINK.get(), 2, 1);
@@ -454,9 +489,9 @@ public final class UndoneFilm {
     }
 
     /** How long the teleport's sound swells before it is loudest, in ticks. */
-    private static final int BLINKS = 7;
+    static final int BLINKS = 7;
 
-    private static boolean now(float from, float to, float at) { return at > from && at <= to; }
+    static boolean now(float from, float to, float at) { return at > from && at <= to; }
 
     /** When the fire first has {@code p}, or -1. */
     static float when(Scene scene, Part p, Vec3 him) {
@@ -464,7 +499,7 @@ public final class UndoneFilm {
         return -1;
     }
 
-    private static void play(Vec3 at, SoundEvent sound, float volume, float pitch) {
+    static void play(Vec3 at, SoundEvent sound, float volume, float pitch) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) level.playLocalSound(at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch, false);
     }

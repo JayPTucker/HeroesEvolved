@@ -154,6 +154,8 @@ public final class BurntBodies {
             BodyMap map = base == null || size == null ? null : BodyMap.of(model, size[0], size[1]);
             if (map == null) return null;
             base = SearedArmor.dyed(base, tint);
+            // (Whoever came back has all of it on them until they are gone.)
+            if (golden && !seared && tint == -1) base = grimed(e, base, size);
             if (seared) base = SearedArmor.left(map, base, left);
             if (through) base = SearedArmor.through(map, base);
             DynamicTexture on = new DynamicTexture(new NativeImage(size[0], size[1], true));
@@ -165,6 +167,20 @@ public final class BurntBodies {
         int now = Math.round(drawing * 160);
         if (now != p.shown) { paint(p, drawing); p.shown = now; }
         return p.id;
+    }
+
+    /** Their skin with the dust and the blood on it that is there while they are whole (render/LastDayGrimeLayer). */
+    private static int[] grimed(LivingEntity e, int[] base, int[] size) {
+        int[] out = base.clone();
+        for (var mark : com.jayptucker.heroesevolved.render.LastDayGrimeLayer.marks(e)) {
+            int[] on = AgedSkin.read(mark.texture()), of = AgedSkin.size(mark.texture());
+            if (on == null || of == null) continue;
+            for (int i = 0; i < out.length; i++) {
+                int c = net.minecraft.util.FastColor.ARGB32.multiply(on[(i / size[0]) * of[1] / size[1] * of[0] + (i % size[0]) * of[0] / size[0]], mark.color());
+                if (c >>> 24 > 0 && out[i] >>> 24 > 25) out[i] = out[i] & 0xFF000000 | Ageing.mix(out[i] & 0xFFFFFF, c & 0xFFFFFF, (c >>> 24) / 255F);
+            }
+        }
+        return out;
     }
 
     private static final int CHAR = 0x17110F, CHAR_L = 0x2E2420, SCORCH = 0x6B3A1E, EMBER = 0xE8420C, HEAT = 0xFFA23A, WHITE_HOT = 0xFFF1CF;

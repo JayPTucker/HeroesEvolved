@@ -510,6 +510,22 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   as an edge; at its own size it was a chequerboard. Real items are never touched. Try others with `-Pworn=trim|leather|aerolite|radiation`.
   What another mod draws itself (the user: "Can we test with the Mekasuit from Mekanism for the seared armor?") has no texture to paint: `client/aged/BurntQuads` cuts the same
   holes out of its quads, for the one who watches and for everyone the fire takes; see [compat.md](../../../../docs/agents/compat.md), "Armour another mod draws itself".
+- **Every other time they tried** (the user: "a timelapse almost in that exact area ... seeing another version of themselves, talking to another one of him ... Different
+  variations of him would have different armor on, some skin burned, some of the armor burned, one with a sword broken ... 'Only one.. out of 2,473
+  timelines...' then the camera would switch angles on them 'Shit.'"). `endgame/TriesGeometry` (beats, who is where and when, the twelve looks), `TriesMotion` and
+  `client/TriesPoses` (eight gestures), `client/hole/TriesFilm` (the bodies, sounds), `TriesLens`, `setpiece/TriesArt`, `client/aged/ScorchedSkin`. The one idea it
+  all follows from: that stopped second is where every one of the timelines ends, so whoever they were in each is there too, and there is a mark in the ground for each.
+  - **A timelapse is a lens that doesn't move.** One tripod for the whole of it, and only they change; it reads at once, and nothing has to be explained.
+  - **A version of a player is a client-only `RemotePlayer`** (`UndoneFilm.Themself`) with their skin and other things in its slots: every layer (armour, trims, other
+    mods' suits, the sword on the back) then draws itself. Fifty at once cost little because their burns are painted once for each look and shared (`UndoneFilm.look`),
+    not once for each body.
+  - **Quicker is quieter.** By the end they come and go every four ticks: each seam is dimmer and shorter the less time it has (`TriesArt.comings`), so it flickers in a
+    small part of the picture and never flashes. Sounds the same: higher and softer, and only every other one.
+  - **Say the number, then show it.** `TIMELINES` is in the line and in the ground, and a test reads both.
+  - Blood and dust (the user: "like how we will have after the fall into the 2.0 world"; "when he gets done going through all the possible timelines"): `UndoneFilm.filthy`,
+    asked by `LastDayGrimeLayer` (skin) and `SearedArmor` (what they wear, which the fall's own layer leaves clean). On the last of them and on who they come back as;
+    not on the one that was said to, until the blade bursts and they come down in the dust, and then to the end.
+  - The music is written to these beats (`endgame/EndingScore`): move one and both have to move.
 - **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
   `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never
   saved, and whatever should come to it goes to the player it stands in for (`Bearer.decide` with no stabber, `BlackHole.take`). Equipment sent before
