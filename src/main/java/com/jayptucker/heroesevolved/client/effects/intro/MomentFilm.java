@@ -34,7 +34,9 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -256,6 +258,8 @@ public final class MomentFilm {
 
     /** Nothing of the game's screen while it plays: just the film. */
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
+    /** No names over anybody's head, whichever film it is. */
+    @SubscribeEvent public static void names(RenderNameTagEvent event) { if (playing()) event.setCanRender(TriState.FALSE); }
 
     /** Whether the film on this screen has {@code e} out of the picture: asked for things here (mixin/UnseenObjectMixin), and for people below. */
     public static boolean hides(Entity e) {
