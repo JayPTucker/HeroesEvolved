@@ -148,7 +148,7 @@ final class WorldwalkingBody {
         Vec3 feet = body.getPosition(p), chest = feet.add(0, body.getBbHeight() * .62, 0);
         BodyTrace.Limbs l = self ? null : BodyTrace.of(body);
         // Shatterpoint: time breaks in panes all round them for as long as it lasts.
-        if (h.surging()) {
+        if (h.surging() && !com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()) {
             float k = Math.min(1, h.lit(p) + .35F);
             WorldwalkingArt.stutter(c, feet, self ? 5.2 : 4.2, .4F * k, t, 51, 16, 2.6);
             if (!self && c.glow()) { c.glow(chest, 1, VIOLET, .35F * k); c.glow(chest, .4F, WHITE, .3F * k); }
