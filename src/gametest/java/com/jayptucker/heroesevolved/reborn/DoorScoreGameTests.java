@@ -9,7 +9,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
-/** The music of the iron door ({@link DoorScore}) is on its film's clock: every beat of it is where the recording has it, however fast the server runs. */
+/** The music of Noonday's locked hall ({@link HallScore}) and of its iron door ({@link DoorScore}) is on their films' clocks: every beat is where the recording has it, however fast the server runs. */
 @GameTestHolder(HeroesEvolved.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class DoorScoreGameTests {
@@ -19,6 +19,12 @@ public final class DoorScoreGameTests {
             h.assertTrue(Math.abs(film - music) < .06, beats[i] + " is at %.2f s in the film and %.2f in the music".formatted(film, music));
         }
         h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty") public static void theLockedHallIsWhereItsMusicHasIt(GameTestHelper h) {
+        same(h, "the open case", CASE_AT, HallScore.CASE, "the sun on the table", SUN_AT, HallScore.SUN, "up the light", UP_AT, HallScore.UP, "there she is", HER_AT, HallScore.HER, "the First", FIRST_AT, HallScore.FIRST,
+                "read it", TowerGeometry.READ, HallScore.READ, "it burns your kind", BURNS, HallScore.BURNS, "noon", NOON, HallScore.NOON, "it folds away", LEAVES, HallScore.LEAVES, "the first lamp", DARK, HallScore.DARK,
+                "the last lamp", OUT_BY, HallScore.OUT, "the end of it", HALL_END, HallScore.FILM_ENDS);
     }
 
     @GameTest(template = "rewind_empty") public static void theRunAndTheIronDoorAreWhereTheirMusicHasThem(GameTestHelper h) {
@@ -40,29 +46,34 @@ public final class DoorScoreGameTests {
                 "a worse one", WORSE, DoorScore.WORSE, "it tears", TEARS, DoorScore.TEARS, "somebody", SOMEONE, DoorScore.SOMEONE, "gone behind the hills", LOST, DoorScore.LOST, "the end of it", DOOR_END, DoorScore.FILM_ENDS);
     }
 
-    /** On time or a little slow, and from the console's late start too, it is never far out on a beat, and crosses over no more than now and then. */
-    @GameTest(template = "rewind_empty") public static void theIronDoorsMusicKeepsToItsFilm(GameTestHelper h) {
-        for (int from : new int[] {0, TOGETHER}) for (double pace : new double[] {1, .99, .97, 1.01}) {
-            double heard = from / 20D;
-            int crossed = 0, since = 0;
-            for (double t = from; t < DOOR_END; t += pace) {
-                double wanted = (int) t / 20D;
-                var step = DoorScore.MARKS.step(wanted, heard, ++since);
-                h.assertTrue(step != FilmMarks.Step.STRIKE, "It came in hard at " + wanted);
-                if (step == FilmMarks.Step.CROSS) { crossed++; since = 0; heard = wanted; }
-                for (double beat : DoorScore.MARKS.beats()) if (Math.abs(wanted - beat) < .03) h.assertTrue(Math.abs(heard - wanted) < .38, "At a pace of %.2f it is %.2f s out at %.2f".formatted(pace, heard - wanted, beat));
-                heard += .05;
-            }
-            h.assertTrue(pace == 1 ? crossed == 0 : crossed <= 11, "At a pace of " + pace + " it crossed over " + crossed + " times");
-        }
+    /** On time or a little slow, and from the console's late start too, they are never far out on a beat, and cross over no more than now and then. */
+    @GameTest(template = "rewind_empty") public static void theHallsMusicAndTheIronDoorsKeepToTheirFilms(GameTestHelper h) {
+        keeps(h, HallScore.MARKS, 0, HALL_END, 3);
+        keeps(h, DoorScore.MARKS, 0, DOOR_END, 11);
+        keeps(h, DoorScore.MARKS, TOGETHER, DOOR_END, 11);
         h.succeed();
     }
+    private static void keeps(GameTestHelper h, FilmMarks marks, int from, int end, int often) {
+        for (double pace : new double[] {1, .99, .97, 1.01}) {
+            double heard = from / 20D;
+            int crossed = 0, since = 0;
+            for (double t = from; t < end; t += pace) {
+                double wanted = (int) t / 20D;
+                var step = marks.step(wanted, heard, ++since);
+                h.assertTrue(step != FilmMarks.Step.STRIKE, "It came in hard at " + wanted);
+                if (step == FilmMarks.Step.CROSS) { crossed++; since = 0; heard = wanted; }
+                for (double beat : marks.beats()) if (Math.abs(wanted - beat) < .03) h.assertTrue(Math.abs(heard - wanted) < .38, "At a pace of %.2f it is %.2f s out at %.2f".formatted(pace, heard - wanted, beat));
+                heard += .05;
+            }
+            h.assertTrue(pace == 1 ? crossed == 0 : crossed <= often, "At a pace of " + pace + " it crossed over " + crossed + " times");
+        }
+    }
 
-    /** The recording is there, is called what the game plays, and is as long as the game thinks. */
-    @GameTest(template = "rewind_empty") public static void theIronDoorsRecordingIsThere(GameTestHelper h) {
-        try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/her_side_of_the_door.ogg")) {
-            h.assertTrue(ogg != null && ogg.readNBytes(4)[0] == 'O', "No recording of the iron door's music");
-            h.assertTrue(sounds != null && new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("heroesevolved:music/her_side_of_the_door"), "sounds.json doesn't know it");
+    /** The recordings are there, and are called what the game plays. */
+    @GameTest(template = "rewind_empty") public static void theHallsRecordingAndTheIronDoorsAreThere(GameTestHelper h) {
+        for (String name : new String[] {"counting_for_years", "her_side_of_the_door"}) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
+            h.assertTrue(ogg != null && ogg.readNBytes(4)[0] == 'O', "No recording of " + name);
+            h.assertTrue(sounds != null && new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("heroesevolved:music/" + name), "sounds.json doesn't know " + name);
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

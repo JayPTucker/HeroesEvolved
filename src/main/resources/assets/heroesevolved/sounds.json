@@ -1995,6 +1995,14 @@
       }
     ]
   },
+  "counting_for_years": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/counting_for_years",
+        "stream": true
+      }
+    ]
+  },
   "her_side_of_the_door": {
     "sounds": [
       {

@@ -299,6 +299,9 @@ again. Rules from it:
   runs through the run to the button, but its cuts are 2.1, 2.0, 1.9, 1.7, 1.5, 1.4 and 1.35 s apart: that is an accelerando, so each gap is a bar of four and the great tune's eight bars end on the slam.
   **If no tempo fits, look at whether the gaps shrink evenly.** Stopped time then goes at the film's own heartbeat (1.2 s). A tune somebody never finishes says it for them: Lily's stops a note short of home every
   time after the glass opens, and that note, an octave up, is the first of the tune under the title.
+- **Look for a beat in what they say** (`counting_for_years.py`, "Counting for Years", `reborn/HallScore`; December 27, 2026). "We've been counting for years" and "Noon will tell us" ask for a clock, and Noonday's
+  locked hall had one in it already: from the open case to the last lamp is eleven even steps of 2.29 s, with the reveal on the fifth stroke, "Noon" on the tenth, the First folding away on the eleventh and the dark on
+  the twelfth. A search over two landmarks and a number of steps finds that in a minute. The bell is a tubular bell (`kit.py`, "bells") slowed under C4; its own partials are up to a quarter tone out, so it stays under everybody else.
 - **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
   music on, and write the silence into the piece (over the white there is one voice and one line of violins).
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its

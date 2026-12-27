@@ -34,7 +34,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Who counts as near a quest's place, and where somebody is put down outside it | `reborn/KeepOut` |
 | Which of it is a mission, so that whoever dies in it keeps everything | `mission/Missions` ([missions.md](missions.md)): a new quest is a line there |
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
-| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands`; the door's music is written to its beats (`DoorScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
+| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands`; the hall's music and the door's are written to their beats (`HallScore`, `DoorScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
 | Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans), [the night he comes to town](#chapter-two-the-night-he-comes-to-town) |
 | Theresa, in a town of her own | `turning/Theresa` |
