@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.builds.BuildGround;
 import com.jayptucker.heroesevolved.builds.BuildWork;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
@@ -102,6 +103,13 @@ public final class CrashSite {
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { forget(); }
 
+    /** Whether the way the light came down, dug yet or not, is within {@code r} blocks of {@code at}: no build from the old world comes down on it. */
+    public static boolean near(ServerLevel world, BlockPos at, int r) {
+        CrashGeometry.Place place = NewWorld.WORLD.equals(world.dimension()) ? place(world.getServer()) : null;
+        if (place == null) return false;
+        BoundingBox box = box(place);
+        return Math.hypot(at.getX() - Mth.clamp(at.getX(), box.minX(), box.maxX()), at.getZ() - Mth.clamp(at.getZ(), box.minZ(), box.maxZ())) < r;
+    }
     private static boolean near(ServerLevel world, CrashGeometry.Place place, double within) {
         for (ServerPlayer p : world.players()) {
             double[] at = place.of(p.getX(), p.getZ());
@@ -184,8 +192,8 @@ public final class CrashSite {
             looking = null;
             if (fits.isEmpty()) HeroesEvolved.LOGGER.warn("No ground for the light of Chapter Two anywhere round the first town");
         }
-        // (A great build has come down there meanwhile.)
-        while (!fits.isEmpty() && BuildGround.taken(new ChunkPos(fits.getFirst().place.crater()))) fits.removeFirst();
+        // (A build has come down there meanwhile, or is about to.)
+        while (!fits.isEmpty() && (BuildGround.taken(new ChunkPos(fits.getFirst().place.crater())) || BuildFalls.near(world, box(fits.getFirst().place), 8))) fits.removeFirst();
         if (fits.isEmpty()) return false;
         CrashGeometry.Place found = fits.getFirst().place;
         RebornData data = RebornData.get(world.getServer());
@@ -329,7 +337,7 @@ public final class CrashSite {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         for (int floor = floor(world, x, z); p.getY() >= floor; p.move(Direction.DOWN)) {
             BlockState s = world.getBlockState(p);
-            if (!stalk(s) || PlayerBuilt.is(world, p)) continue;
+            if (!BuildGround.stalk(s) || PlayerBuilt.is(world, p)) continue;
             if (!(s.getBlock() instanceof HugeMushroomBlock)) { world.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL); continue; }
             ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(p.immutable()));
             for (int taken = 0; !next.isEmpty() && taken < 400; ) {
@@ -341,7 +349,6 @@ public final class CrashSite {
             }
         }
     }
-    private static boolean stalk(BlockState s) { return s.is(Blocks.BAMBOO) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.CACTUS) || s.getBlock() instanceof HugeMushroomBlock; }
 
     /** Whether a tree there is in her way, black, singed, or none of it. */
     private static void tree(ServerLevel world, Column c, List<BlockPos> snags, RandomSource random) {
@@ -377,7 +384,7 @@ public final class CrashSite {
         for (int y = top; y >= from; y--) {
             BlockPos at = new BlockPos(c.x, y, c.z);
             BlockState s = world.getBlockState(at);
-            if (!(s.is(BlockTags.LOGS) || Timber.grown(s) || stalk(s) || s.is(Blocks.VINE) || s.is(Blocks.SNOW)) || PlayerBuilt.is(world, at)) continue;
+            if (!(s.is(BlockTags.LOGS) || Timber.grown(s) || BuildGround.stalk(s) || s.is(Blocks.VINE) || s.is(Blocks.SNOW)) || PlayerBuilt.is(world, at)) continue;
             world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             cut.add(at);
         }
@@ -389,7 +396,7 @@ public final class CrashSite {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         while (p.getY() > world.getMinBuildHeight()) {
             BlockState s = world.getBlockState(p);
-            if (!(s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(Blocks.BLACKSTONE_WALL) || Scorch.burnable(s) || stalk(s))) break;
+            if (!(s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(Blocks.BLACKSTONE_WALL) || Scorch.burnable(s) || BuildGround.stalk(s))) break;
             p.move(Direction.DOWN);
         }
         return p.getY() + 1;

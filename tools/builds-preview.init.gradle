@@ -1,5 +1,5 @@
 // Builds from the old world: marked, adrift in space, and coming down in the new one (builds/BuildsPreview). Never bundled into the mod JAR.
-// -Pscene=space (the default) or fall; -Ptown=<a town blueprint, e.g. shops/hotel, or great, a walled town 200 blocks wide> for the one that falls. Each scene has its own
+// -Pscene=space (the default) or fall; -Ptown=<a town blueprint, e.g. shops/hotel, or great, a walled town 200 blocks wide> for the one that falls; -Pland=cliff for one on the edge of a cliff. Each scene has its own
 // game folder, so both can run at once: start the second when the first's log appears (they share build/moddev's run arguments).
 allprojects {
     plugins.withId('net.neoforged.moddev') {
@@ -19,6 +19,7 @@ allprojects {
                         systemProperty('heroes.preview.builds', 'true')
                         systemProperty('heroes.preview.builds.scene', scene)
                         systemProperty('heroes.preview.builds.build', project.findProperty('town') ?: 'houses/porch_house_blue')
+                        systemProperty('heroes.preview.builds.land', project.findProperty('land') ?: '')
                     }
                 }
             }

@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
 import com.jayptucker.heroesevolved.radiation.NuclearShields;
+import com.jayptucker.heroesevolved.reborn.CrashSite;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.Scars;
 import net.minecraft.ChatFormatting;
@@ -106,6 +107,8 @@ public final class BuildFalls {
         /** Where it starts from. */
         @Nullable Vec3 from;
         int tries;
+        /** Whether what it found is dry land. */
+        private boolean dry;
         /** Ground it was refused, for somebody had been there: it doesn't look there again. */
         private final List<BuildGround.Taken> spoilt = new ArrayList<>();
         private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
@@ -136,7 +139,7 @@ public final class BuildFalls {
         }
 
         /** Its copy is read: how much ground it needs, and what it looks like. */
-        private void read(BuildCopy read) {
+        void read(BuildCopy read) {
             copy = read;
             if (great()) { near = Math.max(near, round() + 40); far = Math.max(far, near + 140); }
             var registries = level.registryAccess();
@@ -332,6 +335,7 @@ public final class BuildFalls {
             return;
         }
         f.tries = found.tries();
+        f.dry = found.dry();
         if (!free(f, found.at())) return;
         if (f.great()) { f.claim = new BuildGround.Claim(f.level, found.at(), f.round()); f.waited = Util.getMillis(); return; }
         on(f, Vec3.atBottomCenterOf(found.at()));
@@ -359,8 +363,15 @@ public final class BuildFalls {
         }
         if (!f.ground.over() || !f.picture.isDone()) return;
         BlockPos at = BlockPos.containing(f.land);
-        f.land = new Vec3(f.land.x, BuildGround.middle(f.level, at.getX(), at.getZ(), f.copy.across()), f.land.z);
-        if (!free(f, at) || f.tries < BuildGround.ANYWHERE && !f.level.getFluidState(BlockPos.containing(f.land).below()).isEmpty()) { again(f); return; }
+        BuildGround.Lie lie = BuildGround.lie(f.level, at.getX(), at.getZ(), f.copy.across());
+        f.land = new Vec3(f.land.x, lie.middle(), f.land.z);
+        if (!free(f, at)) { again(f); return; }
+        // (A ravine or a pond nobody was told of. A great one's ground is made to fit.)
+        if (!f.great() && (f.dry && lie.wet() || lie.rough() > BuildGround.steepest(f.copy.across(), f.tries) + 3)) {
+            f.spoilt.add(new BuildGround.Taken(at.getX(), at.getZ(), 0));
+            again(f);
+            return;
+        }
         launch(f);
     }
 
@@ -386,12 +397,12 @@ public final class BuildFalls {
     /** The rest of its ground as it loads, for one that didn't wait for it. */
     private static void hold(Fall f) { if (f.ground != null) while (!f.ground.over() && f.ground.next() != null); }
 
-    /** Whether nobody, no other build on its way, nothing of the first town's and no dungeon, built yet or not, is where {@code f} would come down. */
+    /** Whether nobody, no other build on its way, nothing of the first town's (nor anywhere at its doors), no dungeon and no place of the story's, built yet or not, is where {@code f} would come down. */
     static boolean free(Fall f, BlockPos at) {
         int r = f.round(), nobody = f.nobody();
         for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
         for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + BuildGround.BESIDE) return false;
-        return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r) && !Dungeons.near(f.level, at, r + BuildGround.BESIDE);
+        return !FirstTown.near(f.level, at, r + BuildGround.TOWN_BESIDE) && !Sealed.near(f.level, at, r) && !Dungeons.near(f.level, at, r + BuildGround.BESIDE) && !CrashSite.near(f.level, at, r + BuildGround.BESIDE);
     }
 
     private static void launch(Fall f) {
