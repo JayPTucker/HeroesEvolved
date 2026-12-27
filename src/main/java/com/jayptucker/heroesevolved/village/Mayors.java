@@ -234,7 +234,7 @@ public final class Mayors {
         pick.addTag(TAG);
         unseatOthers(level, v, pick);
         pick.setPersistenceRequired();
-        if (!pick.hasCustomName()) pick.setCustomName(Component.literal(nameFor(pick.getUUID())));
+        if (!pick.hasCustomName()) pick.setCustomName(Component.literal(newName(level, v, pick.getUUID())));
         v.office.mayor = pick.getUUID();
         v.office.name = pick.getName().getString();
         v.office.missing = 0;
@@ -287,10 +287,26 @@ public final class Mayors {
         f.thanks.clear();
     }
 
+    /**
+     * A name for a new mayor that nobody in {@code v} has, nor the mayor before them: {@link #nameFor}, or the same family
+     * with another first name. One pair of villagers in five hundred shares a name, and a town would mourn Mayor Wynn Underhill while
+     * Wynn Underhill took up the sash.
+     */
+    private static String newName(ServerLevel level, VillageMemory.Village v, UUID id) {
+        Set<String> taken = new HashSet<>();
+        if (v.office.name != null) taken.add(v.office.name);   // it stays when a mayor dies or leaves
+        for (Villager m : Villages.members(level, v.bell)) if (m.hasCustomName()) taken.add(m.getName().getString());
+        String name = nameFor(id);
+        for (int next = 1; taken.contains(name) && next < FIRST.length; next++) name = nameFor(id, next);
+        return name;
+    }
+
     /** A villager's own name, the same every time for the same villager. */
-    static String nameFor(UUID id) {
+    static String nameFor(UUID id) { return nameFor(id, 0); }
+
+    private static String nameFor(UUID id, int next) {
         long h = id.getMostSignificantBits() ^ id.getLeastSignificantBits() * 0x9E3779B97F4A7C15L;
-        return FIRST[(int) Math.floorMod(h, FIRST.length)] + " " + LAST[(int) Math.floorMod(h >>> 21, LAST.length)];
+        return FIRST[(Math.floorMod(h, FIRST.length) + next) % FIRST.length] + " " + LAST[(int) Math.floorMod(h >>> 21, LAST.length)];
     }
 
     /** "Mayor Ada Ashdown". */

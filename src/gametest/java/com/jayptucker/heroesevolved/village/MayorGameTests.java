@@ -139,6 +139,24 @@ public final class MayorGameTests {
         } finally { cleanup(h, bell, all); }
     }
 
+    /** A new mayor's name is their own: not the last mayor's, nor anyone's in town, though two villagers' numbers can give the same one. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "mayor.namesake")
+    public static void aNewMayorNeverHasTheLastOnesName(GameTestHelper h) {
+        BlockPos bell = bell(h);
+        Villager smith = villager(h, at(h, 9, 3), VillagerProfession.WEAPONSMITH, 4);
+        List<Entity> all = new ArrayList<>(List.of(smith));
+        try {
+            var v = VillageMemory.of(h.getLevel(), bell);
+            String last = Mayors.nameFor(smith.getUUID());
+            v.office.name = last;
+            h.assertTrue(Mayors.appoint(h.getLevel(), v) == smith, "The smith is mayor");
+            String own = smith.getName().getString();
+            h.assertTrue(!own.equals(last), "The last mayor's name went with them: " + own);
+            h.assertTrue(own.equals(v.office().name()), "The town knows the new one: " + v.office().name());
+        } finally { cleanup(h, bell, all); }
+        h.succeed();
+    }
+
     /**
      * One sash at a time. A mayor whose part of town wasn't loaded while the town was away has not left (only time the
      * town is there counts), and an old mayor coming back into a loaded part of town after the office passed on loses
