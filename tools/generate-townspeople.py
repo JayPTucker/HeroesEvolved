@@ -494,11 +494,13 @@ def shoes(s, colour, tone=None):
             return tone(.62 + SIDE[sd]) if y == 10 and (sd == 'front' and i in (1, 2) or sd in ('inner', 'outer') and i in (1, 2)) else c(v + (.2 if y == 10 else .08))
         if leather:
             return c(.12) if y == 11 and sd != 'front' else c(v + .1 + (.3 if sd == 'front' and i in (1, 2) and y == 11 else -.16 if sd == 'front' and i in (1, 2) else 0))
-        if y == 11:
-            return WHITE(.72 if sd == 'front' else .5) if colour != 'white' else SILVER(.62 if sd == 'front' else .5)
-        if sd == 'front' and i in (1, 2):
-            return (SILVER(.45) if colour == 'white' else WHITE(.4)) if (i + w) % 2 else WHITE(1)
-        return c(v + (.3 if colour == 'white' else .1) + (-.2 if sd == 'outer' and i == 1 else 0))
+        if colour == 'white':
+            if y == 11:
+                return SILVER(.62 if sd == 'front' else .5)
+            return SILVER(.45) if sd == 'front' and i in (1, 2) and (i + w) % 2 else c(v + .3)
+        if sd == 'front' and i in (1, 2):                          # a white toe and a lace; the rest is its colour
+            return WHITE(.8 if i == 1 else .6) if y == 11 else WHITE(.95) if (i + w) % 2 else c(.4)
+        return c(v + (.16 if y == 10 else -.1))
     cover(s, 'leg', 0, 10, 11, shoe)
     caps(s, 'leg', 0, None, lambda i, y: UMBER(.3 if (i + y) % 2 else .1) if leather else SILVER(.3 if (i + y) % 2 else .5))
 
