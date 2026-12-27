@@ -35,7 +35,7 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
   no goals. A synced `Role` picks the skin (`StoryActorRenderer`, Ted adds a glow layer) and a synced `Pose` picks
   the arms. The script drives it with `walkTo`, `face`, `place` and `say` (chat as `<Name>` plus a speech bubble).
   Spawn with a scene tag and remove by it. Add a role for the next character, and a skin in `tools/generate-companion-skins.py`, which draws people the player
-  looks in the face (Theresa and Guynorman were drawn again there: the older `tools/GenerateStoryActorTextures.java` is flat, and so are the townspeople's, police's, guards' and Director's); don't write another entity.
+  looks in the face (the crowd, the police, Noonday's people and the Director are drawn the same way by `tools/generate-townspeople.py`; only Noah's and Ted's, from `tools/GenerateStoryActorTextures.java`, are still flat); don't write another entity.
 - **Sylar is his own entity, actor and boss in one.** A scene that moves a `SylarEntity` that isn't fighting (no goals,
   no bar; the retired avenue at 6:14 and Night Three did) poses him with `scenePose(SylarEntity.Pose)` (the old `SylarPowers.Pose` is
   gone) and walk him with his navigation. `actor(true)` makes him a still, unhurtable actor who watches the nearest
@@ -342,8 +342,8 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   (`ZOMBIE_ATTACK_IRON_DOOR` at the vault door, so it fades as you go down the corridor). Their cries through the door
   were chat and went with the rest of the Last Day's chat.
 - **Odessa's people are `story/actor/CivilianEntity`, never villagers** (December 2026: "We don't want villagers").
-  A `PathfinderMob` drawn by `CivilianRenderer` on the player model in one of 48 skins (`tools/GenerateCivilianSkins.java`,
-  which also writes a contact sheet to `build/civilian-skins.png`; change the generator, never the PNGs). It has no brain:
+  A `PathfinderMob` drawn by `CivilianRenderer` on the player model in one of 48 skins (`tools/generate-townspeople.py`:
+  one line of its table each, `who(24, 'peach', 'grey', 'balding', …, sweater('sky'), trousers('washed'), 'black')`; `--sheet out.png` shows them all round; change the generator, never the PNGs. **A look's number is saved in worlds and named in scenes, so a number keeps its person**: the clothes, hair and face it has). It has no brain:
   scenes call `walk(to, speed, close)`, `stopWalking`, `look(...)` and `child(true)` (SCALE 0.62), where villagers had
   `WALK_TARGET`/`LOOK_TARGET` memories. It is invulnerable, silent, saved, opens doors, and counts as a person for the
   arms carry (`CarryGeometry.biped`; the rubble test caught it held like a pig). Make one with

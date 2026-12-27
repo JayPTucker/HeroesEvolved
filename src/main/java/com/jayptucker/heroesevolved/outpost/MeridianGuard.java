@@ -44,7 +44,7 @@ import java.util.EnumSet;
  * site after them ({@link Meridian} decides who). Not one of the old world's Company: nobody they beat is carried off.
  */
 public final class MeridianGuard extends PathfinderMob implements Holstered {
-    /** How many skins there are: {@code tools/generate-outpost-art.py} draws them. */
+    /** How many skins there are: {@code tools/generate-townspeople.py} draws them. */
     public static final int LOOKS = 4;
     public static final double RANGE = 20;
     /** Ticks: raising the gun to fire, between the two shots of a pair, after a pair, drawing, and changing magazines. */

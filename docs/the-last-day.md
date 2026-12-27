@@ -506,7 +506,7 @@ Commands:
     Sylar's stand-in, Guynorman and Theresa.
   - `story/actor/CivilianEntity` and `entity/client/CivilianRenderer`: Odessa's people (the crowd, the people under the
     rubble, the runners, the pod sleepers, the film's stand-ins), on the player model in one of 48 skins drawn by
-    `tools/GenerateCivilianSkins.java`. What they say is `time/intro/VisionCrowd`'s `TALK` and `STARE`.
+    `tools/generate-townspeople.py`. What they say is `time/intro/VisionCrowd`'s `TALK` and `STARE`.
   - `item/HiroSwordItem`: the sword.
   - `time/intro/city/Apartments`: the Odessa Arms.
   - `story/bunker/PastBunker`: the bunker as it was.

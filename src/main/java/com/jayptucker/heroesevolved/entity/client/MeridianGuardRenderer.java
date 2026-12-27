@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Noonday's guards: a slate field coat, an orange band and a peaked cap ({@code tools/generate-outpost-art.py}), a pistol on the hip until it is drawn. */
+/** Noonday's guards: a slate field coat, an orange band and a peaked cap ({@code tools/generate-townspeople.py}), a pistol on the hip until it is drawn. */
 public final class MeridianGuardRenderer extends HumanoidMobRenderer<MeridianGuard, PlayerModel<MeridianGuard>> {
     private static final ResourceLocation[] SKINS = new ResourceLocation[MeridianGuard.LOOKS];
     static {

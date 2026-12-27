@@ -50,7 +50,7 @@ import java.util.List;
  * Two start at each station, at the {@code @officer} cells of its drawing; one who dies is replaced the next day.
  */
 public final class PoliceOfficerEntity extends PathfinderMob implements Holstered {
-    /** How many skins there are: {@code tools/GenerateCivilianSkins.java} draws them. */
+    /** How many skins there are: {@code tools/generate-townspeople.py} draws them. */
     public static final int LOOKS = 6;
     /** How near a monster is shot at, and how far a taser reaches. */
     public static final double PISTOL_RANGE = 20, TASER_REACH = 7;

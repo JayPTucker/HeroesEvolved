@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One of Odessa's people: an ordinary man, woman, older neighbour or kid in everyday clothes, drawn on the player model
- * in one of {@link #LOOKS} skins ({@code tools/GenerateCivilianSkins.java}). The city's crowd, the people under the
+ * in one of {@link #LOOKS} skins ({@code tools/generate-townspeople.py}). The city's crowd, the people under the
  * rubble, those who run for Primatech's stair and those sealed in the pods are all civilians, never villagers.
  * <p>
  * No will of its own, as a story actor: the scene that made it walks it ({@link #walk}), turns its head ({@link #look})
@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * stays there.
  */
 public final class CivilianEntity extends PathfinderMob {
-    /** How many skins there are: {@code tools/GenerateCivilianSkins.java} draws them. */
+    /** How many skins there are: {@code tools/generate-townspeople.py} draws them. */
     public static final int LOOKS = 54;
     /** The everyday looks a crowd picks from (0 to CROWD - 1); the ones after are people of their own. */
     public static final int CROWD = 48;

@@ -54,6 +54,8 @@ public final class NoonPreview {
     private static final Set<String> PARTS = Set.of(System.getProperty("heroes.preview.noon.parts", "dome,moves,phases,end,push,item,masts").split(","));
     private static boolean started;
     private static int ticks, age, index, waitUntil, retries, expected, taken, failures;
+    /** Frames drawn since the lens moved: a slow computer draws fewer than there are ticks, and would photograph the place before. */
+    private static int drawn;
     private static String pending;
     private static OutpostStructure.Site site;
 
@@ -65,19 +67,36 @@ public final class NoonPreview {
     private static void shot(String name) { SCRIPT.add(new Shot(name)); expected++; }
     private static Vec3 spot(double x, double y, double z) { return site.point(x, y, z); }
     /** The camera at drawing coordinates; null: the player's own eyes. */
-    private static void camera(double x, double y, double z, double lx, double ly, double lz) { SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { TempestCamera.fix(spot(x, y, z), spot(lx, ly, lz)); }); return true; }); }
-    private static void eyes(boolean hud) { SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { TempestCamera.fix(null, null); mc.options.hideGui = !hud; }); return true; }); }
+    private static void camera(double x, double y, double z, double lx, double ly, double lz) { SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { TempestCamera.fix(spot(x, y, z), spot(lx, ly, lz)); drawn = 0; }); return true; }); }
+    private static void eyes(boolean hud) { SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> { TempestCamera.fix(null, null); mc.options.hideGui = !hud; drawn = 0; }); return true; }); }
     private static void hud(boolean on) { SCRIPT.add((Step) (mc, p) -> { mc.execute(() -> mc.options.hideGui = !on); return true; }); }
     private static void stand(double x, double z, double lx, double lz) {
         then(p -> { Vec3 at = spot(x, NoonGeometry.FLOOR, z), to = spot(lx, NoonGeometry.FLOOR, lz).subtract(at); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)), 0); });
     }
+    /** How often the step now waiting has asked. */
+    private static int tries;
     /** Him, at a spot, looking at the player. */
     private static void him(double x, double z) {
-        then(p -> { var d = NoonFight.now() == null ? null : NoonFight.now().director(); if (d == null) { fail("he isn't there"); return; } Vec3 at = spot(x, NoonGeometry.FLOOR, z); d.teleportTo(at.x, at.y, at.z); NoonFight.hold(400); });
+        run((mc, p) -> {
+            var d = NoonFight.now() == null ? null : NoonFight.now().director();
+            if (d == null && ++tries < 600) return false;                      // on a slow computer he takes his time to come out
+            tries = 0;
+            if (d == null) { fail("he isn't there"); return true; }
+            Vec3 at = spot(x, NoonGeometry.FLOOR, z);
+            d.teleportTo(at.x, at.y, at.z);
+            NoonFight.hold(400);
+            return true;
+        });
     }
     /** {@code move} from the start, photographed at each of {@code at} (ticks in, rising). */
     private static void cast(Move move, String name, int... at) {
-        then(p -> { p.setHealth(p.getMaxHealth()); p.clearFire(); NoonFight.hold(400); if (!NoonFight.castNow(move)) fail(name + " wouldn't start"); });
+        run((mc, p) -> {
+            p.setHealth(p.getMaxHealth()); p.clearFire(); NoonFight.hold(400);
+            if (!NoonFight.castNow(move) && ++tries < 300) return false;       // he hasn't finished what he has to say
+            if (tries >= 300) fail(name + " wouldn't start");
+            tries = 0;
+            return true;
+        });
         int was = 0;
         for (int t : at) { wait(t - was); was = t; shot(name + "-" + t); }
         wait(move == Move.WICK ? 100 : 36);
@@ -109,6 +128,13 @@ public final class NoonPreview {
         then(p -> NoonFight.hold(4000));
         stand(20.5, 6, 20.5, 18); him(20.5, 16); wait(20);
         camera(14.5, 19.6, 11, 20.5, 18.4, 15.5); wait(6); shot("he-stands");
+        run((mc, p) -> {                                           // to his face, wherever he has walked to
+            var d = NoonFight.now().director();
+            Vec3 at = d.position(), ahead = Vec3.directionFromRotation(0, d.yBodyRot);
+            mc.execute(() -> { TempestCamera.fix(at.add(ahead.scale(2.3)).add(ahead.yRot(1.57F).scale(.7)).add(0, 1.75, 0), at.add(0, 1.2, 0)); drawn = 0; });
+            return true;
+        });
+        wait(4); shot("he-close");
         eyes(true); wait(8); shot("eyes-shielded"); hud(false);
         if (PARTS.contains("moves")) {
             him(20.5, 12); stand(20.5, 9.4, 20.5, 14); wait(6);
@@ -434,7 +460,8 @@ public final class NoonPreview {
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
-        if (!on() || pending == null) return;
+        if (!on()) return;
+        if (++drawn < 4 || pending == null) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             Path dir = mc.gameDirectory.toPath().resolve("screenshots");

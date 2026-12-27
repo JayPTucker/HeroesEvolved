@@ -230,10 +230,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the note rattled about inside the joint. Fixed in the mod (`Slapback.face`). What found it: the same throw staged at the
   exact positions GitHub's failures name, printing every step as the move itself saw it. Measured after the cast, the
   gesture had already moved the mouth, and everything looked right.
-  `SylarCollectionGameTests.breakingTheCaseHeDrawsFromBackfiresAndALockedCaseMends` waits on "The hall comes alive" and
-  failed three full runs in eight (never alone), each after its full 300 ticks; the hall's tests share one hall, and each
-  one's `reset` removes every live test player and discards his Sylar. The wait's message now names the corners not
-  ticking (forced or not), whether Sylar was removed and how many players are in the hall. Its package
+  `SylarCollectionGameTests.breakingTheCaseHeDrawsFromBackfiresAndALockedCaseMends` waited on "The hall comes alive" and
+  failed four full runs (never alone) until December 27, 2026: the same mistake again. It is the first test of a full run to open
+  the hall, so it alone finds the hall's chunks unmade, and its 300 ticks were over in four seconds, too few on a slow
+  machine. `open` now waits in real time (`LoadedGround.ticking`). **When only one test of a family fails, look at which runs
+  first.** Its package
   (`village`) borrows `radiation`'s helpers, which borrow the root `PowerOwnershipTestSupport`: run it alone with
   `py -3 tools/test.py village`, which compiles every helper.
   `standingbesidethemsavesthem` (a siege) failed CI on six commits in a row and about one clean full run in four, and

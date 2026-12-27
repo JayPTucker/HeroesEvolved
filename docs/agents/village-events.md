@@ -483,6 +483,9 @@ What villages remember (`village/VillageMemory`), ground that heals (`village/Sc
     `client/ClientMayors`, and `MayorSashLayer` asks it. A layer for vanilla and MCA bodies is added to every renderer
     whose type is `EntityType.VILLAGER` or in the `mca` namespace, by its model (`VillagerModel` robe depth 3.62 px,
     `HumanoidModel` clothes 2.62 px), in try/catch.
+  - **A name made from a UUID isn't one of a kind.** `Mayors.nameFor` has 528 names, so now and then a dead mayor and the
+    next had the same one: the town mourned Wynn Underhill as Wynn Underhill took the sash, and a full test run failed
+    once in some hundreds. `newName` steps past the last mayor's name and everyone's in town.
   - **A villager with `setNoAi(true)` is an actor** (`Villagers.isActor`): appointment, the herald and gossip skip it.
     The first mayor tests made their villagers still and nobody could be chosen. Leave test villagers their AI; the
     tests call `Mayors.look` directly, so the villagers barely move.

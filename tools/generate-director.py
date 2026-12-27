@@ -1,19 +1,16 @@
-"""Draws the Director of the Bureau of Meridian Survey (docs/the-director.md): his skin, his boss bar and the Noon Glass, the
-lens on a staff he carries and leaves behind. All original.
+"""Draws the Director of the Bureau of Meridian Survey (docs/the-director.md): his boss bar and the Noon Glass, the lens on a
+staff he carries and leaves behind. His skin is tools/generate-townspeople.py's. All original.
 
     py -3 tools/generate-director.py [--preview <folder>]
 
 The Noon Glass stands along +Y in model space, its lens in the X-Y plane facing Z, the grip at 8, 8, 8. Boxes, packing and
-painting come from tools/generate-hiro-sword.py; the skin's helpers and the Bureau's colours from generate-outpost-art.py;
-the bar's canvas from bar_canvas.py. The numbers a held item's axes follow are in docs/agents/previews.md.
+painting come from tools/generate-hiro-sword.py; the bar's canvas from bar_canvas.py. The numbers a held item's axes follow are in docs/agents/previews.md.
 """
 import importlib.util
 import json
 import math
 import sys
 from pathlib import Path
-
-from PIL import Image
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -30,7 +27,7 @@ def load(name):
     return module
 
 
-sword, art = load('generate-hiro-sword'), load('generate-outpost-art')
+sword = load('generate-hiro-sword')
 sword.WIDTH, sword.HEIGHT, sword.PER = 256, 256, 8
 sword.UVX, sword.UVY = 16 / 256, 16 / 256
 Box, lerp, add = sword.Box, sword.lerp, sword.add
@@ -140,92 +137,6 @@ def write_glass(out):
     print('wrote noon_glass:', len(boxes), 'boxes')
 
 
-# ------------------------------------------------------------------------------------------------ his skin
-def skin():
-    """A long slate greatcoat lined in orange, high collar, white gloves; white hair swept back; round smoked lenses; no hat."""
-    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-    px = im.load()
-    box, rect = art.box, art.rect
-    face, hair, hair_dark = (206, 168, 142), (226, 226, 222), (178, 180, 180)
-    coat, dark, light, black = (44, 52, 62), (28, 33, 40), (66, 76, 88), (18, 18, 22)
-    glove = (226, 224, 214)
-    box(px, 0, 0, 8, 8, 8, face)
-    rect(px, 8, 0, 15, 7, hair)
-    for x0 in (0, 16):
-        rect(px, x0, 8, x0 + 7, 11, hair)
-    rect(px, 24, 8, 31, 13, hair)
-    for x in range(8, 16):                                      # combed straight back
-        for y in range(0, 8):
-            if (x * 3 + y // 3) % 4 == 0:
-                px[x, y] = hair_dark + (255,)
-    for x in range(24, 32):
-        for y in range(8, 14):
-            if (x + y // 4) % 3 == 0:
-                px[x, y] = hair_dark + (255,)
-    rect(px, 5, 10, 7, 15, face); rect(px, 16, 10, 18, 15, face)
-    px[7, 11] = px[16, 11] = hair_dark + (255,)
-    rect(px, 8, 8, 15, 8, hair)
-    px[8, 9] = px[15, 9] = hair + (255,)
-    for ex in (9, 13):                                          # brows, then the lenses, on the skin and again standing off it
-        px[ex, 10] = px[ex + 1, 10] = hair_dark + (255,)
-        px[ex, 12] = px[ex + 1, 12] = (24, 22, 26, 255)
-    px[11, 13] = px[12, 13] = art.mix(face, (90, 50, 40), .3) + (255,)
-    px[10, 13] = px[13, 13] = art.mix(face, (90, 50, 40), .16) + (255,)
-    rect(px, 10, 15, 13, 15, art.mix(face, (110, 56, 48), .5))
-    px[9, 14] = px[14, 14] = art.mix(face, (90, 50, 40), .22) + (255,)
-    rect(px, 8, 7, 15, 7, hair)
-    # The lenses, on the outer layer: two dark rounds with a spark of the sun in each, a wire between and to the ears.
-    for ex in (41, 45):
-        rect(px, ex, 11, ex + 1, 12, (22, 20, 24))
-        px[ex, 11] = ORANGE + (255,)
-    px[43, 11] = px[44, 11] = BRASS + (255,)
-    for x in (*range(34, 40), *range(48, 54)):
-        px[x, 11] = BRASS_DARK + (255,)
-    # The coat: shoulders, a high collar, an orange lining showing down the open front, a dark waistcoat and a white stock.
-    box(px, 16, 16, 8, 4, 12, coat)
-    rect(px, 22, 20, 25, 31, black)
-    rect(px, 23, 20, 24, 21, (236, 234, 226))
-    for y in range(20, 32):
-        px[21, y] = px[26, y] = ORANGE + (255,)
-        px[20, y] = px[27, y] = light + (255,)
-    for y in (23, 26, 29):
-        px[23, y] = BRASS_LIGHT + (255,)
-    rect(px, 16, 30, 20, 30, dark); rect(px, 27, 30, 39, 30, dark)
-    for x, y in ((34, 22), (35, 21), (36, 21), (37, 22), (37, 23), (37, 24), (36, 25), (35, 25), (34, 24), (34, 23)):
-        px[x, y] = ORANGE + (255,)
-    for y in range(20, 27):
-        px[36 if y % 2 else 35, y] = (236, 236, 230, 255)
-    for ax, ay in ((40, 16), (32, 48)):
-        box(px, ax, ay, 4, 4, 12, coat)
-        rect(px, ax, ay + 12, ax + 15, ay + 12, ORANGE)         # turned-back cuffs
-        rect(px, ax, ay + 13, ax + 15, ay + 15, glove)
-        rect(px, ax + 8, ay, ax + 11, ay + 3, glove)
-        rect(px, ax + 4, ay + 4, ax + 7, ay + 4, light)
-    for lx, ly in ((0, 16), (16, 48)):                          # the coat to the shin, its lining at the opening, black boots
-        box(px, lx, ly, 4, 4, 12, coat)
-        rect(px, lx, ly + 12, lx + 15, ly + 15, black)
-        rect(px, lx, ly + 11, lx + 15, ly + 11, ORANGE_DARK)
-        rect(px, lx + 8, ly, lx + 11, ly + 3, black)
-        inner = lx + 4 if (lx, ly) == (0, 16) else lx + 7       # each leg's front, on the side nearest the other
-        inner = lx + 7 if (lx, ly) == (0, 16) else lx + 4
-        for y in range(ly + 4, ly + 11):
-            px[inner, y] = ORANGE + (255,)
-    # The outer layer: the collar up to the jaw behind and at the sides, and the coat's skirt standing off the legs.
-    for lx, ly in ((0, 32), (0, 48)):
-        rect(px, lx, ly + 4, lx + 15, ly + 10, coat)
-        for x in range(lx, lx + 16):
-            if x % 4 == 0:
-                rect(px, x, ly + 5, x, ly + 10, dark)
-        gap = lx + 7 if ly == 32 else lx + 4
-        for y in range(ly + 4, ly + 11):
-            px[gap, y] = (0, 0, 0, 0)
-    rect(px, 16, 36, 19, 37, coat); rect(px, 28, 36, 39, 37, coat); rect(px, 20, 36, 21, 37, coat); rect(px, 26, 36, 27, 37, coat)
-    art.grain(im, 3, 211)
-    im.save(ASSETS / 'textures/entity/director.png')
-    print('drew the Director')
-    return im
-
-
 # ------------------------------------------------------------------------------------------------ his bar
 def bar():
     """A slate rule with the hours cut into it, shut on both sides by a shutter; over it the sun, half risen, cut by the noon line."""
@@ -278,9 +189,7 @@ def bar():
 
 if __name__ == '__main__':
     write_glass(None)
-    drawn = skin()
     frame, glow = bar()
     if '--preview' in sys.argv:
         folder = Path(sys.argv[sys.argv.index('--preview') + 1])
         preview(frame, glow, (255, 190, 84), .62, folder / 'director-bar.png')
-        drawn.resize((512, 512), Image.NEAREST).save(folder / 'director-skin.png')

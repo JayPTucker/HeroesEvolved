@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** A town's police: people in a navy uniform and cap ({@code tools/GenerateCivilianSkins.java}), a pistol on the hip until it is drawn. */
+/** A town's police: people in a navy uniform and cap ({@code tools/generate-townspeople.py}), a pistol on the hip until it is drawn. */
 public final class PoliceOfficerRenderer extends HumanoidMobRenderer<PoliceOfficerEntity, PlayerModel<PoliceOfficerEntity>> {
     private static final ResourceLocation[] SKINS = new ResourceLocation[PoliceOfficerEntity.LOOKS];
     static {
