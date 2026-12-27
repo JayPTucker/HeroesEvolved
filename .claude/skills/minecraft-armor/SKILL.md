@@ -26,7 +26,8 @@ the burnt-skin repaint and what each round of the suits' photographs taught are 
 - **Armor** is an item in an armor slot that anyone (a player, an armor stand, a mob) can wear and take off. This skill.
 - **A character's look** (Sylar, the Company's agents, story actors) is a skin drawn by a generator:
   `tools/GenerateCompanyTextures.java`,
-  `tools/GenerateStoryActorTextures.java` (Noah, Claire, Peter, Ted, and Sylar for both the story and the boss). Change the generator, never the PNG. A boss's costume belongs here, not in
+  `tools/generate-companion-skins.py` (Claire, Peter, Lily, Theresa, Guynorman, and Sylar for both the story and the boss: **the one to copy**, six tones to a colour, folds, and hair and
+  collars that stand off the body), `tools/GenerateStoryActorTextures.java` (Noah and Ted, the older flat drawing). Change the generator, never the PNG. A boss's costume belongs here, not in
   an armor model (see the bosses skill, [../minecraft-bosses/SKILL.md](../minecraft-bosses/SKILL.md)).
 - **A prop on the face or head** (glasses, a headset, a hat) is an item with a 3D model drawn by the head item layer,
   `Equipable` in the head slot: `item/HornRimmedGlassesItem` is the pattern. Painting it into an 8-pixel face reads as

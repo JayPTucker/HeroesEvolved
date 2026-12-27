@@ -54,6 +54,8 @@ public final class SkinsPreview {
     private static final int PHOTOS = 14;
     private static boolean started;
     private static int ticks, age, photos;
+    /** Frames drawn since the lens moved: a slow computer draws fewer than there are ticks, and would photograph the place before. */
+    private static int drawn;
     private static String pending;
 
     private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
@@ -73,6 +75,7 @@ public final class SkinsPreview {
     private static void look(Vec3 eye, Vec3 at) {
         Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
         TempestCamera.fix(eye, at);
+        drawn = 0;
     }
 
     /** Into their own clothes, as if they had slept at home. */
@@ -106,6 +109,7 @@ public final class SkinsPreview {
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 60) { mc.getToasts().clear(); ClientScreenTintState.clear(); }   // the bunker's alarm tints the edges red
+        if (pending != null || drawn < 3) return;
         switch (++age) {
             case 60 -> server(mc, PrologueService::skip);
             case 66 -> server(mc, p -> {
@@ -176,6 +180,7 @@ public final class SkinsPreview {
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        drawn++;
         if (pending == null) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
