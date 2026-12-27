@@ -2,6 +2,9 @@ package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
+import com.jayptucker.heroesevolved.outpost.MeridianGuard;
+import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
@@ -12,6 +15,7 @@ import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
+import com.jayptucker.heroesevolved.town.PoliceOfficerEntity;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -22,10 +26,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
@@ -37,12 +44,15 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
  * Every skin {@code tools/generate-companion-skins.py} draws, on the real models in a flat world by day: the row from the
  * front and the back, the faces close to, the new world's own people after them (Guynorman, Theresa, Lily, old Peter), the
- * companions in the dialogue box in both their outfits, and walking.
+ * companions in the dialogue box in both their outfits, and walking. With {@code -Pcrowd}, everyone
+ * {@code tools/generate-townspeople.py} draws instead: the forty-eight on four shelves, then the uniforms and the survey men. (The Director leaves
+ * at once without his fight: {@code tools/noon-preview.init.gradle} has him.)
  * Run with {@code ./gradlew runClient --init-script tools/skins-preview.init.gradle}; shots land in
  * {@code build/skins-preview/screenshots/}. About a minute.
  */
@@ -51,7 +61,8 @@ public final class SkinsPreview {
     private static final BlockPos O = new BlockPos(160, -60, 120);
     private static final Role[] ROW = {Role.CLAIRE, Role.CLAIRE_REFUGE, Role.PETER, Role.PETER_WORN, Role.PETER_BANDAGED, Role.PETER_MENDING, Role.SYLAR,
             Role.GUYNORMAN, Role.THERESA, Role.LILY, Role.PETER_OLD};
-    private static final int PHOTOS = 14;
+    private static final int PHOTOS = 14, CROWD_PHOTOS = 14;
+    private static final boolean CROWD = Boolean.getBoolean("heroes.preview.crowd");
     private static boolean started;
     private static int ticks, age, photos;
     /** Frames drawn since the lens moved: a slow computer draws fewer than there are ticks, and would photograph the place before. */
@@ -91,6 +102,74 @@ public final class SkinsPreview {
         c.interact(p, InteractionHand.MAIN_HAND);
     }
 
+    /** Where someone of the crowd stands: twelve to a shelf, each shelf over and behind the last; {@code row} -1 is the uniforms, on the grass in front. */
+    private static Vec3 shelf(double column, double row) {
+        return row < 0 ? Vec3.atBottomCenterOf(O).add(column * 1.25, 0, 14) : Vec3.atBottomCenterOf(O).add(column * 1.25, 1 + row * 2.25, -row);
+    }
+
+    private static void stand(ServerLevel world, Mob who, UUID id, Vec3 at) {
+        if (id != null) who.setUUID(id);                           // the police and the guards look as their id says
+        who.setNoAi(true);
+        who.moveTo(at.x, at.y, at.z, 0, 0);
+        who.setYBodyRot(0);
+        who.setYHeadRot(0);
+        world.addFreshEntity(who);
+    }
+
+    private static void shelves(ServerLevel world, Block of) {
+        for (int i = 0; i < CivilianEntity.CROWD; i++)
+            for (int x = -1; x <= 1; x++) world.setBlockAndUpdate(BlockPos.containing(shelf(i % 12, i / 12)).offset(x, -1, 0), of.defaultBlockState());
+    }
+
+    private static void gather(ServerLevel world) {
+        for (int i = 0; i < CivilianEntity.CROWD; i++) {
+            Vec3 at = shelf(i % 12, i / 12);
+            stand(world, CivilianEntity.create(world, i), null, at);
+        }
+        shelves(world, Blocks.SMOOTH_STONE);
+        int n = 0;
+        for (int i = 0; i < 3; i++) stand(world, CivilianEntity.create(world, CivilianEntity.SURVEY + i), null, shelf(n++, -1));
+        for (int i = 0; i < PoliceOfficerEntity.LOOKS; i++) stand(world, ModEntities.POLICE_OFFICER.get().create(world), new UUID(0, 600 * PoliceOfficerEntity.LOOKS + i), shelf(n++, -1));
+        for (int i = 0; i < MeridianGuard.LOOKS; i++) stand(world, ModEntities.MERIDIAN_GUARD.get().create(world), new UUID(0, 9_000 * MeridianGuard.LOOKS + i), shelf(n++, -1));
+    }
+
+    /** The crowd's photographs: a shelf's half at a time, then all of it from behind, then the uniforms. */
+    private static void crowd(Minecraft mc) {
+        int at = age - 120;
+        if (at < 0) return;
+        if (at == 0) { mc.options.hideGui = true; mc.setScreen(null); }
+        int n = at / 8, step = at % 8;
+        if (n < 8) {
+            Vec3 middle = shelf(n % 2 * 6 + 2.5, n / 2).add(0, 1, 0);
+            if (step == 0) look(middle.add(0, .25, 4.1), middle);
+            if (step == 6) shot("crowd-%02d-to-%02d".formatted(n * 6, n * 6 + 5));
+            return;
+        }
+        Vec3 whole = shelf(5.5, 1.5).add(0, 1, 0);
+        switch (at - 64) {
+            case 0 -> look(whole.add(0, .6, 9.4), whole);
+            case 6 -> shot("crowd-all");
+            case 8 -> {                                            // nothing to see under them, so the shelves hide nobody
+                server(mc, p -> shelves(p.serverLevel(), Blocks.BARRIER));
+                look(whole.add(0, .6, -10), whole);
+            }
+            case 14 -> shot("crowd-from-behind");
+            case 16 -> look(shelf(1, -1).add(0, 1.6, 3), shelf(1, -1).add(0, 1, 0));
+            case 22 -> shot("survey-men");
+            case 24 -> look(shelf(5.5, -1).add(0, 1.4, 4.1), shelf(5.5, -1).add(0, 1, 0));
+            case 30 -> shot("police");
+            case 32 -> look(shelf(10.5, -1).add(0, 1.4, 3.4), shelf(10.5, -1).add(0, 1, 0));
+            case 38 -> shot("guards");
+            case 40 -> look(shelf(6, -1).add(0, 1.6, -5.6), shelf(6, -1).add(0, 1, 0));
+            case 46 -> shot("uniforms-from-behind");
+            case 52 -> {
+                PreviewQuiet.check("SKINS_PREVIEW", photos >= CROWD_PHOTOS, photos + " photos");
+                PreviewQuiet.quit();
+            }
+            default -> {}
+        }
+    }
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         if (!Boolean.getBoolean("heroes.preview.skins")) return;
         var mc = Minecraft.getInstance();
@@ -110,7 +189,8 @@ public final class SkinsPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 60) { mc.getToasts().clear(); ClientScreenTintState.clear(); }   // the bunker's alarm tints the edges red
         if (pending != null || drawn < 3) return;
-        switch (++age) {
+        if (++age > 66 && CROWD) { crowd(mc); return; }
+        switch (age) {
             case 60 -> server(mc, PrologueService::skip);
             case 66 -> server(mc, p -> {
                 CryoChamberService.release(p);
@@ -119,7 +199,8 @@ public final class SkinsPreview {
                 ServerLevel world = p.getServer().overworld();
                 world.setWeatherParameters(24000, 0, false, false);
                 world.setDayTime(3000);
-                p.teleportTo(world, O.getX() + 5.5, O.getY(), O.getZ() + 16.5, 0, 0);
+                p.teleportTo(world, O.getX() + 5.5, O.getY(), O.getZ() + (CROWD ? 40.5 : 16.5), 0, 0);
+                if (CROWD) { gather(world); return; }
                 for (int i = 0; i < ROW.length; i++)
                     if (StoryActorEntity.spawn(world, ROW[i], spot(i), 0, "skins_preview") == null) PreviewQuiet.report("SKINS_PREVIEW FAIL no " + ROW[i]);
                 WayBackData.get(p.getServer()).win();
