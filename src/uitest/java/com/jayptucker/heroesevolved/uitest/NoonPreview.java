@@ -75,9 +75,16 @@ public final class NoonPreview {
     private static void him(double x, double z) {
         then(p -> { var d = NoonFight.now() == null ? null : NoonFight.now().director(); if (d == null) { fail("he isn't there"); return; } Vec3 at = spot(x, NoonGeometry.FLOOR, z); d.teleportTo(at.x, at.y, at.z); NoonFight.hold(400); });
     }
+    private static int tries;
     /** {@code move} from the start, photographed at each of {@code at} (ticks in, rising). */
     private static void cast(Move move, String name, int... at) {
-        then(p -> { p.setHealth(p.getMaxHealth()); p.clearFire(); NoonFight.hold(400); if (!NoonFight.castNow(move)) fail(name + " wouldn't start"); });
+        run((mc, p) -> {
+            p.setHealth(p.getMaxHealth()); p.clearFire(); NoonFight.hold(400);
+            if (!NoonFight.castNow(move) && ++tries < 300) return false;       // he hasn't finished what he has to say
+            if (tries >= 300) fail(name + " wouldn't start");
+            tries = 0;
+            return true;
+        });
         int was = 0;
         for (int t : at) { wait(t - was); was = t; shot(name + "-" + t); }
         wait(move == Move.WICK ? 100 : 36);
@@ -109,6 +116,7 @@ public final class NoonPreview {
         then(p -> NoonFight.hold(4000));
         stand(20.5, 6, 20.5, 18); him(20.5, 16); wait(20);
         camera(14.5, 19.6, 11, 20.5, 18.4, 15.5); wait(6); shot("he-stands");
+        camera(19.3, 19, 13.4, 20.5, 18.3, 16); wait(6); shot("he-close");
         eyes(true); wait(8); shot("eyes-shielded"); hud(false);
         if (PARTS.contains("moves")) {
             him(20.5, 12); stand(20.5, 9.4, 20.5, 14); wait(6);

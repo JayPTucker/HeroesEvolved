@@ -27,7 +27,12 @@ the burnt-skin repaint and what each round of the suits' photographs taught are 
 - **A character's look** (Sylar, the Company's agents, story actors) is a skin drawn by a generator:
   `tools/GenerateCompanyTextures.java`,
   `tools/generate-companion-skins.py` (Claire, Peter, Lily, Theresa, Guynorman, and Sylar for both the story and the boss: **the one to copy**, six tones to a colour, folds, and hair and
-  collars that stand off the body), `tools/GenerateStoryActorTextures.java` (Noah and Ted, the older flat drawing). Change the generator, never the PNG. A boss's costume belongs here, not in
+  collars that stand off the body), `tools/generate-townspeople.py` (the crowd's forty-eight, the police, Noonday's guards and survey men, the
+  Director: the same brushes put together as garments, so a new passer-by or uniform is a line of its table, or a function of `sweater`,
+  `blazer`, `trousers`, `long`, `face`), `tools/GenerateStoryActorTextures.java` (Noah and Ted, the older flat drawing). Two things its first
+  sheet got wrong: **creases as single dark pixels read as dirt or camouflage at a distance**, so they go in pairs along a line, a light pixel
+  beside them, and hang straighter on pressed trousers than on jeans (`HANG`, `PLAIN`); and **a cloth's neighbouring tones must stay close**
+  (about a sixth apart, `dyed`), or every fold is a hole. Change the generator, never the PNG. A boss's costume belongs here, not in
   an armor model (see the bosses skill, [../minecraft-bosses/SKILL.md](../minecraft-bosses/SKILL.md)).
 - **A prop on the face or head** (glasses, a headset, a hat) is an item with a 3D model drawn by the head item layer,
   `Equipable` in the head slot: `item/HornRimmedGlassesItem` is the pattern. Painting it into an 8-pixel face reads as
