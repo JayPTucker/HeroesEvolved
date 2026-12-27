@@ -7,6 +7,8 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -18,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -227,7 +230,7 @@ public final class LandingGroundGameTests {
             for (int i = 0; i < 14; i++) {
                 BlockPos at = from.get(first + i).at;
                 long began = System.nanoTime();
-                BuildGround.Found found = BuildGround.find(world, Vec3.atCenterOf(at), BuildFalls.NEAR, BuildFalls.FAR, across, across / 2 + 24, List.of(), null, 77 + i, 0);
+                BuildGround.Found found = BuildGround.find(world, Vec3.atCenterOf(at), BuildFalls.NEAR, BuildFalls.FAR, across, across / 2 + 24, List.of(), null, NOBODY, 77 + i, 0);
                 long ns = System.nanoTime() - began;
                 took += ns; longest = Math.max(longest, ns);
                 if (found == null) { nowhere++; continue; }
@@ -246,6 +249,32 @@ public final class LandingGroundGameTests {
         h.succeed();
     }
 
+    static final PlayerHomes.Near NOBODY = new PlayerHomes.Near(List.of());
+
+    /** Nor on or by anything somebody has built in the new world since (the user, December 27, 2026). */
+    @GameTest(template = "rewind_empty", batch = "builds_homes", timeoutTicks = 40000)
+    public static void noBuildComesDownAtAnybodysDoor(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        BlockPos at = new BlockPos(6_000, 250, -6_000);
+        BoundingBox house = PlayerHomesTestSupport.house(world, at);
+        try {
+            int found = 0;
+            for (int across : new int[] {8, 20, 64}) {
+                int round = across / 2 + 4;
+                PlayerHomes.Near homes = PlayerHomes.round(world, new BoundingBox(at).inflatedBy(400), PlayerHomes.BESIDE);
+                h.assertTrue(!homes.homes().isEmpty(), "Somebody lives there");
+                for (int seed = 0; seed < 25; seed++) {
+                    BuildGround.Found f = BuildGround.find(world, Vec3.atCenterOf(at), 0, 60, across, round, List.of(), null, homes, seed, 0);
+                    if (f == null) continue;
+                    found++;
+                    h.assertTrue(!homes.beside(f.at().getX() - round, f.at().getZ() - round, f.at().getX() + round, f.at().getZ() + round, PlayerHomes.BESIDE - 1), "One " + across + " wide at " + f.at().toShortString() + ", and they live at " + at.toShortString());
+                }
+            }
+            h.assertTrue(found > 60, "There is ground for nearly all of them: " + found + " of 75");
+        } finally { PlayerHomesTestSupport.clear(world, house); }
+        h.succeed();
+    }
+
     /** Asked for from the middle of the first town itself, none comes down in it, nor at anybody's door. */
     @GameTest(template = "rewind_empty", batch = "builds_town", timeoutTicks = 40000)
     public static void noBuildComesDownOnTheTown(GameTestHelper h) {
@@ -257,7 +286,7 @@ public final class LandingGroundGameTests {
         double nearest = Double.MAX_VALUE;
         for (int across : new int[] {8, 20, 64}) for (int seed = 0; seed < 25; seed++) {
             int round = across / 2 + 24;
-            BuildGround.Found found = BuildGround.find(world, Vec3.atCenterOf(bell), 0, 60, across, round, List.of(), town, seed, 0);
+            BuildGround.Found found = BuildGround.find(world, Vec3.atCenterOf(bell), 0, 60, across, round, List.of(), town, NOBODY, seed, 0);
             h.assertTrue(found != null, "There is ground near the town for one " + across + " wide");
             h.assertTrue(!town.near(found.at(), round + 23), "None of it lies on the town, or by it: one " + across + " wide at " + found.at().toShortString() + ", the bell at " + bell.toShortString());
             nearest = Math.min(nearest, Math.hypot(found.at().getX() - bell.getX(), found.at().getZ() - bell.getZ()) - round);

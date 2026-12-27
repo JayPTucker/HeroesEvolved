@@ -186,6 +186,7 @@ public final class VillageLifeGameTests {
             h.assertTrue(mine.bed().equals(hero.getRespawnPosition()), "Where they wake: " + hero.getRespawnPosition());
             h.assertTrue(level.getPoiManager().getFreeTickets(mine.bed()) == 0, "No villager can claim its bed");
             h.assertTrue(PlayerBuilt.is(level, mine.bed()), "Every block of it counts as theirs");
+            h.assertTrue(!PlayerHomes.near(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(mine.bed()), 6), "It stays one of the village's houses: its neighbours still go up beside it");
             h.assertTrue(level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(R, 20, R)).size() == before, "Nobody else moves in");
             h.assertTrue(hero.heard.stream().anyMatch(s -> s.contains("Your home in " + v.name() + " is ready")), "And they're told: " + hero.heard);
             Homes.ask(level, v, hero);

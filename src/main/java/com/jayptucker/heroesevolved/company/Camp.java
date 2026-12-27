@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.Shouts;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.jayptucker.heroesevolved.village.VillageThanks;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -277,24 +279,31 @@ public final class Camp extends CompanyOps.Op {
                 continue;
             }
             BlockPos ground = land(p.level, at.getX(), at.getZ(), at.getY());
-            if (!suitable(p.level, ground) && ++p.attempt[0] < 6) {
+            // (Uneven ground is put up with in the end. Somebody's door never is.)
+            boolean home = PlayerHomes.near(p.level, new BoundingBox(ground).inflatedBy(R), PlayerHomes.BESIDE);
+            if ((home || !suitable(p.level, ground)) && ++p.attempt[0] < (home ? 12 : 6)) {
                 VillageTickets.release(p.key);
                 p.candidate[0] = null;
                 continue;
             }
             PENDING.remove(p);
-            Camp pitched = wet(p.level, ground) ? null : p.captive != null ? hold(p.level, p.captive, ground, p.taken)
+            Camp pitched = home || wet(p.level, ground) ? null : p.captive != null ? hold(p.level, p.captive, ground, p.taken)
                     : pitch(p.level, p.person, ground, p.taken);
             if (pitched == null && p.captive != null) com.jayptucker.heroesevolved.capture.Capture.dropped(p.captive);
             VillageTickets.release(p.key);
         }
     }
 
-    /** The {@code attempt}th place tried, round where they were taken. */
-    private static Vec3 candidate(ServerLevel level, Vec3 taken, int attempt) {
-        double a = level.random.nextDouble() * Math.PI * 2 + attempt * Math.PI / 3;
-        double d = NEAREST + level.random.nextDouble() * (FURTHEST - NEAREST);
-        return new Vec3(taken.x + Math.cos(a) * d, taken.y, taken.z + Math.sin(a) * d);
+    /** The {@code attempt}th place tried, round where they were taken: far from where any player lives, or as far as there is. */
+    static Vec3 candidate(ServerLevel level, Vec3 taken, int attempt) {
+        PlayerHomes.Near homes = PlayerHomes.round(level, new BoundingBox(BlockPos.containing(taken)).inflatedBy((int) FURTHEST + R), PlayerHomes.FAR);
+        for (int look = 0; ; look++) {
+            double a = level.random.nextDouble() * Math.PI * 2 + attempt * Math.PI / 3;
+            double d = NEAREST + level.random.nextDouble() * (FURTHEST - NEAREST);
+            Vec3 at = new Vec3(taken.x + Math.cos(a) * d, taken.y, taken.z + Math.sin(a) * d);
+            int x = (int) Math.floor(at.x), z = (int) Math.floor(at.z);
+            if (look == 60 || !homes.beside(x - R, z - R, x + R, z + R, look < 30 ? PlayerHomes.FAR : PlayerHomes.BESIDE)) return at;
+        }
     }
 
     /**

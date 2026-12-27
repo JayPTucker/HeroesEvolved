@@ -16,6 +16,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorldGen;
 import com.jayptucker.heroesevolved.radiation.NuclearShields;
 import com.jayptucker.heroesevolved.reborn.CrashSite;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.Scars;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -323,7 +324,8 @@ public final class BuildFalls {
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
             long seed = f.level.random.nextLong();
             FirstTown.Stands town = FirstTown.stands(f.level);
-            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, seed, tries), BuildWork.AWAY);
+            PlayerHomes.Near homes = PlayerHomes.round(f.level, new BoundingBox(f.owner.blockPosition()).inflatedBy(far + round + BuildGround.FURTHER), PlayerHomes.BESIDE);
+            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, homes, seed, tries), BuildWork.AWAY);
         }
         if (!f.looking.isDone()) return;
         BuildGround.Found found = f.looking.join();
@@ -397,11 +399,13 @@ public final class BuildFalls {
     /** The rest of its ground as it loads, for one that didn't wait for it. */
     private static void hold(Fall f) { if (f.ground != null) while (!f.ground.over() && f.ground.next() != null); }
 
-    /** Whether nobody, no other build on its way, nothing of the first town's (nor anywhere at its doors), no dungeon and no place of the story's, built yet or not, is where {@code f} would come down. */
+    /** Whether nobody, nobody's home, no other build on its way, nothing of the first town's (nor anywhere at its doors), no dungeon and no place of the story's, built yet or not, is where {@code f} would come down. */
     static boolean free(Fall f, BlockPos at) {
         int r = f.round(), nobody = f.nobody();
         for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
         for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + BuildGround.BESIDE) return false;
+        BoundingBox ground = new BoundingBox(at).inflatedBy(r);
+        if (PlayerHomes.round(f.level, ground, PlayerHomes.BESIDE).beside(ground.minX(), ground.minZ(), ground.maxX(), ground.maxZ(), PlayerHomes.BESIDE)) return false;
         return !FirstTown.near(f.level, at, r + BuildGround.TOWN_BESIDE) && !Sealed.near(f.level, at, r) && !Dungeons.near(f.level, at, r + BuildGround.BESIDE) && !CrashSite.near(f.level, at, r + BuildGround.BESIDE);
     }
 

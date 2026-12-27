@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.story.bunker;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.structure.RuinWater;
 import com.jayptucker.heroesevolved.time.intro.city.*;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.*;
@@ -26,6 +28,8 @@ public final class OdessaRuins extends SavedData {
     private BlockPos origin = BlockPos.ZERO;
     private boolean started;
     private int next, cleaned;
+    /** The blocks left as they were, because somebody lives in one or beside it. */
+    private final BitSet spared = new BitSet(64);
     private final int[] floors = new int[64];
     private final Map<String, BlockPos> journals = new LinkedHashMap<>();
 
@@ -45,6 +49,13 @@ public final class OdessaRuins extends SavedData {
 
     public boolean complete() { return started && next >= ORDER.size() && cleaned >= ORDER.size(); }
     public boolean started() { return started; }
+    /** Whether {@code at} is anywhere among what stands of them so far, whatever its height. */
+    public boolean covers(BlockPos at) {
+        int x = at.getX() - origin.getX(), z = at.getZ() - origin.getZ();
+        if (!started || x < CityGrid.MIN || x > CityGrid.MAX || z < CityGrid.MIN || z > CityGrid.MAX) return false;
+        int bx = CityGrid.bx(x), bz = CityGrid.bz(z);
+        return OdessaDecay.primatech(x, z) || !spared.get(bz * 8 + bx) && ORDER.indexOf(new BlockPos(bx, 0, bz)) < next;
+    }
     public int completedBlocks() { return next; }
     public BlockPos origin() { return origin; }
     public Map<String, BlockPos> journals() { return Map.copyOf(journals); }
@@ -65,7 +76,7 @@ public final class OdessaRuins extends SavedData {
         if (!started || complete()) return;
         if (next >= ORDER.size()) {
             BlockPos block = ORDER.get(cleaned);
-            finishBlock(level, block.getX(), block.getZ());
+            if (!spared.get(block.getZ() * 8 + block.getX())) finishBlock(level, block.getX(), block.getZ());
             cleaned++;
             setDirty();
             if (complete()) HeroesEvolved.LOGGER.info("Finished Odessa's ruined city around the stasis bunker: {} blocks", next);
@@ -73,10 +84,18 @@ public final class OdessaRuins extends SavedData {
         }
         BlockPos block = ORDER.get(next);
         int bx = block.getX(), bz = block.getZ();
-        floors[bz * 8 + bx] = buildBlock(level, origin, bx, bz, journals);
+        if (lived(level, bx, bz)) spared.set(bz * 8 + bx);
+        else floors[bz * 8 + bx] = buildBlock(level, origin, bx, bz, journals);
         next++;
         setDirty();
         if (next == ORDER.size()) HeroesEvolved.LOGGER.info("Built Odessa's {} ruined city blocks; settling the edges", next);
+    }
+
+    /** Whether a player's home is in a block of it, or beside it: a world can have been played in for years before this mod came to it. */
+    private boolean lived(ServerLevel level, int bx, int bz) {
+        int x0 = origin.getX() + CityGrid.originX(bx), z0 = origin.getZ() + CityGrid.originZ(bz), r = PlayerHomes.BESIDE;
+        for (int cx = x0 - r >> 4; cx <= x0 + 31 + r >> 4; cx++) for (int cz = z0 - r >> 4; cz <= z0 + 31 + r >> 4; cz++) level.getChunk(cx, cz);
+        return PlayerHomes.round(level, new BoundingBox(x0, origin.getY(), z0, x0 + 31, origin.getY(), z0 + 31), r).beside(x0, z0, x0 + 31, z0 + 31, r);
     }
 
     /** A neighbour can be in a later city block: settle seams only after every block has reached its final shape. */
@@ -304,6 +323,7 @@ public final class OdessaRuins extends SavedData {
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("started", started); tag.putLong("origin", origin.asLong()); tag.putInt("next", next); tag.putInt("cleaned", cleaned);
         tag.putIntArray("floors", floors);
+        tag.putLongArray("spared", spared.toLongArray());
         CompoundTag books = new CompoundTag(); journals.forEach((title, p) -> books.putLong(title, p.asLong())); tag.put("journals", books);
         return tag;
     }
@@ -315,6 +335,7 @@ public final class OdessaRuins extends SavedData {
         ruins.cleaned = Math.max(0, Math.min(ORDER.size(), tag.getInt("cleaned")));
         Arrays.fill(ruins.floors, ruins.origin.getY());
         int[] floors = tag.getIntArray("floors"); if (floors.length == 64) System.arraycopy(floors, 0, ruins.floors, 0, 64);
+        ruins.spared.or(BitSet.valueOf(tag.getLongArray("spared")));
         CompoundTag books = tag.getCompound("journals"); for (String title : books.getAllKeys()) ruins.journals.put(title, BlockPos.of(books.getLong(title)));
         return ruins;
     }

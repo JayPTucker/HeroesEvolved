@@ -552,7 +552,7 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
 - **A config default that changes needs a new key.** `ashPercent` became `packAshPercent` and `chestAshPercent`: every config
   file already written says 80 and would have kept it.
 - **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between, their whole
-  wreck and `BuildGround.TOWN_BESIDE` more (it may lie at nobody's door). `CrashSite.near` keeps them off Chapter Two's
+  wreck and `BuildGround.TOWN_BESIDE` more (it may lie at nobody's door), and `BuildGround.takes` off every player's home (`PlayerHomes`, 24). `CrashSite.near` keeps them off Chapter Two's
   crash, and that is never chosen where one lies.
 - **Nothing is begun in the wheat:** the barn stands 150 to 250 blocks past the last lamp and is no part of the town's structure, so the sets'
   own distances (`exclusion_zone`, ten chunks) don't know of it, and a relay station could stand in the corner of the wheat (one of six barns measured). A structure of ours that

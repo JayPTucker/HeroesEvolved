@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -288,8 +289,9 @@ public final class Dungeons {
         // (Built on land that wasn't made yet, she stopped the server until it was.)
         boolean wanted = plan.wanted(level);
         if ((near <= MAKE_WITHIN || wanted) && LandFirst.made(level, BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition())) && (near <= BUILD_WITHIN || wanted)) {
-            // Somebody has built there since the place was chosen: it goes somewhere else.
-            if (somebodys(level, box(plan, site.origin))) { remove(server, plan.name()); return; }
+            // Somebody has built there, or lives near by, since the place was chosen: it goes somewhere else.
+            BoundingBox box = box(plan, site.origin);
+            if (somebodys(level, box) || PlayerHomes.near(level, box, PlayerHomes.FAR)) { remove(server, plan.name()); return; }
             build(level, plan, site.origin);
         }
     }
@@ -366,7 +368,7 @@ public final class Dungeons {
         if (s != null && s.round != null) s.round.let();
     }
 
-    /** Whether {@code plan} could stand at {@code origin} with {@code standing} round there, clear of all of it and of every build that has come down. */
+    /** Whether {@code plan} could stand at {@code origin} with {@code standing} round there, clear of all of it, of every build that has come down and of wherever a player lives. */
     static boolean clear(ServerLevel level, Dungeon plan, BlockPos origin, List<BoundingBox> standing) {
         BoundingBox box = box(plan, origin), wide = box.inflatedBy(BESIDE);
         for (BoundingBox b : standing) if (b.intersects(wide.minX(), wide.minZ(), wide.maxX(), wide.maxZ())) return false;
@@ -375,7 +377,7 @@ public final class Dungeons {
             Dungeon there = other.name.equals(plan.name()) ? null : byName(other.name);
             if (there != null && box(there, other.origin).inflatedBy(APART).intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ())) return false;
         }
-        return !BuildFalls.near(level, box, BESIDE);
+        return !BuildFalls.near(level, box, BESIDE) && !PlayerHomes.near(level, box, PlayerHomes.FAR);
     }
     /** {@link #ground} in whole blocks. */
     static BoundingBox box(Dungeon plan, BlockPos origin) {

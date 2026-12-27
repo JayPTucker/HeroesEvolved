@@ -325,10 +325,11 @@ public final class Statues {
 
     /**
      * A flat, open three-by-three of sturdy, dry ground 6 to 12 blocks from the bell (4 or 5 if that's all there is), never on a path or a player's
-     * floor, with room for the figure above its middle and for the plaque in front, facing the bell, apart from other
+     * floor, nor at a player's door, with room for the figure above its middle and for the plaque in front, facing the bell, apart from other
      * statues and stones. Null if there's nowhere yet.
      */
     private static Site site(ServerLevel level, VillageMemory.Village v) {
+        PlayerHomes.Near homes = PlayerHomes.round(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(v.bell).inflatedBy(16), PlayerHomes.STEP);
         for (int ring : RINGS)
             for (int i = 0; i < 24; i++) {
                 double a = i * Math.PI / 12 + ring * .41;
@@ -338,7 +339,7 @@ public final class Statues {
                 c = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
                 if (Math.abs(c.getY() - v.bell.getY()) > 4 || apart(v, c) == false) continue;
                 Direction front = Direction.getNearest(v.bell.getX() - x, 0, v.bell.getZ() - z);
-                if (front.getAxis().isVertical()) continue;
+                if (front.getAxis().isVertical() || homes.within(c, PlayerHomes.STEP + 1)) continue;
                 if (fits(level, c, front)) return new Site(c, front);
             }
         return null;

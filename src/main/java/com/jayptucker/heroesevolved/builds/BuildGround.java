@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -52,6 +53,8 @@ public final class BuildGround {
     private static final double GOOD = .7, POOR = 2.6;
     /** How far there is at least between it and what it must keep clear of; and between it and the first town, so nothing of it lies at anybody's door. */
     static final int BESIDE = 8, TOWN_BESIDE = 24;
+    /** How much further off than it was asked for a place may be, at most. */
+    static final int FURTHER = TRIES * TRIES / 40;
     /** Ground that rises and falls this little under a small one is taken at once. */
     private static final int LEVEL = 3;
 
@@ -66,16 +69,16 @@ public final class BuildGround {
      * The next place for a build {@code across} blocks wide whose wreck lies up to {@code round} from its middle, {@code near} to
      * {@code far} from {@code from} (further the longer it looks), after {@code tries} that were no good; null if none is left.
      */
-    static @Nullable Found find(ServerLevel level, Vec3 from, int near, int far, int across, int round, List<Taken> taken, FirstTown.@Nullable Stands town, long seed, int tries) {
+    static @Nullable Found find(ServerLevel level, Vec3 from, int near, int far, int across, int round, List<Taken> taken, FirstTown.@Nullable Stands town, PlayerHomes.Near homes, long seed, int tries) {
         RandomSource random = RandomSource.create(seed + tries);
-        if (across > BuildCopy.GREAT) return wide(level, from, near, far, across, round, taken, town, random, tries);
+        if (across > BuildCopy.GREAT) return wide(level, from, near, far, across, round, taken, town, homes, random, tries);
         // The most level of those it looks at: the first that is as good as level, and less is asked of one the longer it looks.
         Found best = null;
         int rough = Integer.MAX_VALUE;
         while (++tries <= TRIES && !(best != null && best.dry && rough <= LEVEL + across / 32 + tries / 16)) {
             double a = random.nextDouble() * Math.PI * 2, d = near + random.nextDouble() * (far - near + tries * tries / 40);
             int x = Mth.floor(from.x + Math.cos(a) * d), z = Mth.floor(from.z + Math.sin(a) * d);
-            if (takes(taken, town, x, z, round)) continue;
+            if (takes(taken, town, homes, x, z, round)) continue;
             int y = LandingSpots.height(level, x, z);
             boolean dry = LandingSpots.land(level, x, y, z);
             if (!dry && (tries < ANYWHERE || best != null)) continue;
@@ -89,8 +92,9 @@ public final class BuildGround {
         return best;
     }
 
-    private static boolean takes(List<Taken> taken, FirstTown.@Nullable Stands town, int x, int z, int round) {
-        return taken.stream().anyMatch(t -> Math.hypot(x - t.x, z - t.z) < round + t.round + BESIDE) || town != null && town.near(new BlockPos(x, 0, z), round + TOWN_BESIDE);
+    private static boolean takes(List<Taken> taken, FirstTown.@Nullable Stands town, PlayerHomes.Near homes, int x, int z, int round) {
+        return taken.stream().anyMatch(t -> Math.hypot(x - t.x, z - t.z) < round + t.round + BESIDE) || town != null && town.near(new BlockPos(x, 0, z), round + TOWN_BESIDE)
+                || homes.beside(x - round, z - round, x + round, z + round, PlayerHomes.BESIDE);
     }
 
     /** How much the ground under a small one {@code across} blocks wide, and a few steps round it, may rise and fall: a slope, never a cliff. */
@@ -134,7 +138,7 @@ public final class BuildGround {
      * What isn't level is made to fit ({@link #shape}); but what falls away further than the slope round it reaches counts for a
      * lot, or a town stood on a wall of its own at the edge of a cliff.
      */
-    private static @Nullable Found wide(ServerLevel level, Vec3 from, int near, int far, int across, int round, List<Taken> taken, FirstTown.@Nullable Stands town, RandomSource random, int tries) {
+    private static @Nullable Found wide(ServerLevel level, Vec3 from, int near, int far, int across, int round, List<Taken> taken, FirstTown.@Nullable Stands town, PlayerHomes.Near homes, RandomSource random, int tries) {
         int step = Math.clamp(across / 8, 14, 32), n = Math.max(2, across / 2 / step), sea = level.getSeaLevel() + 1;
         Long2IntOpenHashMap known = new Long2IntOpenHashMap();
         int[] heights = new int[(2 * n + 1) * (2 * n + 1)];
@@ -145,7 +149,7 @@ public final class BuildGround {
             double a = random.nextDouble() * Math.PI * 2, off = random.nextDouble() * (far - near + tries * 4), bad = off / (across + 250);
             int gx = Math.round((float) (from.x + Math.cos(a) * (near + off)) / step), gz = Math.round((float) (from.z + Math.sin(a) * (near + off)) / step), x = gx * step, z = gz * step;
             // (And clear of where everybody lands, round the first town.)
-            if (bad >= worst || Math.hypot(x - from.x, z - from.z) < near || takes(taken, town, x, z, round) || town != null && town.near(new BlockPos(x, 0, z), round + NewWorldGeometry.TOWN_MOST)) continue;
+            if (bad >= worst || Math.hypot(x - from.x, z - from.z) < near || takes(taken, town, homes, x, z, round) || town != null && town.near(new BlockPos(x, 0, z), round + NewWorldGeometry.TOWN_MOST)) continue;
             // (Its corners and edges first: most places are given up on there.)
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, k = 0, sunk = 0;
             for (int dx = -n; dx <= n; dx += n) for (int dz = -n; dz <= n; dz += n) {

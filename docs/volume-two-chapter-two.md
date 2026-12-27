@@ -486,7 +486,8 @@ player sees: [the-new-world.md](the-new-world.md#chapter-two-what-came-down).
 smoke stands over the land, leaning with the wind. By night its foot glows. Ask him what the lamp is for, and the tracker points at the smoke.
 
 **The place** is found from the world's seed: a wood 270 to 430 blocks from the bell, or the nearest one further out where the town has
-none, on fairly level ground, away from every town, the barn, the ship and Noonday, and with nothing a player built in it. It is dug while
+none, on fairly level ground, away from every town, the barn, the ship and Noonday, and with nothing a player built in it nor any player's home
+within 64 blocks (24, if they live all round the town). It is dug while
 nobody is within 128 blocks, once in a world. She came down going away from the town, so whoever walks out from it comes to where the treetops
 are sheared off first, then to where she touched, touched again, and ploughed 38 blocks of ground up into a crater.
 

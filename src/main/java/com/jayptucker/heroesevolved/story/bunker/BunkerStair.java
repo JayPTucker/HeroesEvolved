@@ -141,7 +141,8 @@ final class BunkerStair {
 
         void set(int x, int y, int z, BlockState state) {
             cursor.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
-            if (level.isOutsideBuildHeight(cursor) || level.getBlockState(cursor).is(Blocks.BEDROCK)) return;
+            // (An older bunker's lobby is graded again under people who may have lived round it since.)
+            if (level.isOutsideBuildHeight(cursor) || level.getBlockState(cursor).is(Blocks.BEDROCK) || com.jayptucker.heroesevolved.village.PlayerBuilt.is(level, cursor)) return;
             level.setBlock(cursor, state, FLAGS);
         }
         void set(int x, int y, int z, Block block) { set(x, y, z, block.defaultBlockState()); }

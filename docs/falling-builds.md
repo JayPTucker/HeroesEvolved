@@ -29,6 +29,7 @@ Your build in the old world is **not touched**. What falls is a copy.
   built, or on a town or other structure. In steep country it may go further to find level ground, a few hundred blocks more.
 - **Never on the first town.** The whole wreck, down to its last loose block, lies at least 24 blocks clear of the town's
   houses, its streets and Peter's barn. It keeps off the place where the light of Chapter Two comes down as well.
+- **Never at anybody's door.** It keeps 24 blocks clear of wherever a player [lives](village-growth.md#nothing-is-built-at-your-door).
 - **Never floating.** It picks level ground: no cliff's edge, no ravine, no island in the sky. The ground is then filled up
   under all of it that stood on land before, however deep, with a slope of earth down from there. A house built on a hillside
   gets its hillside back under its upper rooms, a cellar goes into the ground, and a cave right under the floor is filled. What

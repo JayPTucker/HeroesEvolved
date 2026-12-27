@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.story.bunker;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -335,9 +336,33 @@ public final class BunkerBuilder {
     /** Whether {@code pos} is inside the bunker under spawn. */
     public static boolean inside(BunkerData data, BlockPos pos) { return data.layout().inside(data.origin, pos); }
 
-    /** Builds the bunker below the world's spawn ({@link BunkerLayout#STASIS}) and returns its origin (the floor below the shaft). */
-    public static BlockPos build(ServerLevel level) {
+    /** How far apart the places looked at are when somebody lives over the first, and how many rings of them there are. */
+    private static final int ELSEWHERE = 96, RINGS = 8;
+
+    /**
+     * The world's spawn; or, where somebody lives there already (this was added to a world that had been played in), the nearest place whose
+     * ruined lobby stands clear of everybody's home. (Odessa's other blocks leave out whichever has a home in it or beside it: {@link OdessaRuins}.)
+     */
+    static BlockPos under(ServerLevel level) {
         BlockPos spawn = level.getSharedSpawnPos();
+        for (int ring = 0; ring <= RINGS; ring++) for (int i = 0, n = Math.max(1, ring * 6); i < n; i++) {
+            BlockPos at = spawn.offset((int) Math.round(Math.cos(i * 2 * Math.PI / n) * ring * ELSEWHERE), 0, (int) Math.round(Math.sin(i * 2 * Math.PI / n) * ring * ELSEWHERE));
+            if (!level.getWorldBorder().isWithinBounds(at)) continue;
+            var lot = new net.minecraft.world.level.levelgen.structure.BoundingBox(at.getX() + BunkerStair.REACH_X0, at.getY(), at.getZ() + BunkerStair.REACH_Z0, at.getX() + BunkerStair.REACH_X1, at.getY(), at.getZ() + BunkerStair.REACH_Z1);
+            // (A house from before this mod is known only by what stands in it, so its chunks have to be here.)
+            var wide = lot.inflatedBy(PlayerHomes.BESIDE);
+            for (int cx = wide.minX() >> 4; cx <= wide.maxX() >> 4; cx++) for (int cz = wide.minZ() >> 4; cz <= wide.maxZ() >> 4; cz++) level.getChunk(cx, cz);
+            if (PlayerHomes.round(level, lot, PlayerHomes.BESIDE).beside(lot.minX(), lot.minZ(), lot.maxX(), lot.maxZ(), PlayerHomes.BESIDE)) continue;
+            if (ring > 0 && !level.getFluidState(level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at).below()).isEmpty()) continue;
+            if (ring > 0) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("Somebody lives at the world's spawn: the stasis bunker goes under {}", at.toShortString());
+            return at;
+        }
+        return spawn;
+    }
+
+    /** Builds the bunker below the world's spawn ({@link #under}, {@link BunkerLayout#STASIS}) and returns its origin (the floor below the shaft). */
+    public static BlockPos build(ServerLevel level) {
+        BlockPos spawn = under(level);
         var box = BunkerLayout.STASIS.bounds();
         for (int cx = (spawn.getX() + Math.min(box.minX(), BunkerStair.REACH_X0) - 2) >> 4; cx <= (spawn.getX() + Math.max(box.maxX(), BunkerStair.REACH_X1) + 2) >> 4; cx++)
             for (int cz = (spawn.getZ() + BunkerStair.REACH_Z0 - 2) >> 4; cz <= (spawn.getZ() + Math.max(box.maxZ(), BunkerStair.REACH_Z1) + 2) >> 4; cz++) level.getChunk(cx, cz);

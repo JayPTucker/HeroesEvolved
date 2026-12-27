@@ -81,6 +81,7 @@ public final class PlayerBuilt {
         if (level.getBlockState(pos).isAir()) {
             marks.cells.remove(pos.asLong());
             chunk.setUnsaved(true);
+            PlayerHomes.changed(level, chunk.getPos());
             return false;
         }
         return true;
@@ -108,7 +109,7 @@ public final class PlayerBuilt {
     public static void mark(Level level, BlockPos pos) {
         if (!level.hasChunkAt(pos)) return;
         LevelChunk chunk = level.getChunkAt(pos);
-        if (chunk.getData(ModDataAttachments.PLAYER_BUILT).cells.add(pos.asLong())) chunk.setUnsaved(true);
+        if (chunk.getData(ModDataAttachments.PLAYER_BUILT).cells.add(pos.asLong())) { chunk.setUnsaved(true); PlayerHomes.changed(level, chunk.getPos()); }
     }
 
     @SubscribeEvent
@@ -117,6 +118,8 @@ public final class PlayerBuilt {
         if (event instanceof BlockEvent.EntityMultiPlaceEvent multi)
             for (var snapshot : multi.getReplacedBlockSnapshots()) { mark(level, snapshot.getPos()); uncleared(level, snapshot.getPos()); }
         else { mark(level, event.getPos()); uncleared(level, event.getPos()); }
+        // (Marked before or not: a door where there was a plank makes a house of it.)
+        PlayerHomes.changed(level, new net.minecraft.world.level.ChunkPos(event.getPos()));
         // A bell is judged as it goes up, while its marks can be read: from far off, only what was noted then is known.
         if (level instanceof net.minecraft.server.level.ServerLevel server && event.getPlacedBlock().is(net.minecraft.world.level.block.Blocks.BELL)
                 && !Villages.townBell(server, event.getPos()) && !Villages.inVillage(server, event.getPos()))
@@ -135,7 +138,7 @@ public final class PlayerBuilt {
         if (!level.hasChunkAt(pos)) return;
         LevelChunk chunk = level.getChunkAt(pos);
         Marks marks = chunk.getExistingDataOrNull(ModDataAttachments.PLAYER_BUILT);
-        if (marks != null && marks.cells.remove(pos.asLong())) chunk.setUnsaved(true);
+        if (marks != null && marks.cells.remove(pos.asLong())) { chunk.setUnsaved(true); PlayerHomes.changed(level, chunk.getPos()); }
         // Broken by a player's own hand just now: remembered, so the village leaves the gap.
         long now = level.getGameTime();
         for (long[] hit : HITTING.values())
@@ -172,6 +175,7 @@ public final class PlayerBuilt {
                 };
                 boolean a1 = marks.cells.removeIf(inside::test), a2 = marks.cleared.removeIf(inside::test);
                 if (a1 || a2) chunk.setUnsaved(true);
+                if (a1) PlayerHomes.changed(level, chunk.getPos());
             }
     }
 
