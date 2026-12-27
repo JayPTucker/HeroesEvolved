@@ -42,6 +42,9 @@ public final class LastNightSpace {
     /** How the Earth is turned; and how far off its middle Noonday is. */
     private static final Vec3[] AXES = turned(24, 17);
     private static final double GROUND = EARTH / Math.max(Math.abs(NOONDAY.dot(AXES[0])), Math.max(Math.abs(NOONDAY.dot(AXES[1])), Math.abs(NOONDAY.dot(AXES[2]))));
+    /** As big as a ball, for whoever has a round sun, and how high its clouds are; and how far from its middle Noonday is on either. */
+    private static final double BALL = EARTH * 1.24, CLOUDS = BALL * 1.025;
+    private static double ground() { return DriftSunArt.round() ? BALL : GROUND; }
     /** How far round they are by the time they are up. */
     private static final double BEND = .42;
     private static final float LENS = 60;
@@ -64,7 +67,7 @@ public final class LastNightSpace {
     /** Over Noonday as they come up past it, and with them; then back, until all of it is in sight. */
     private static Vec3 eye(float t) {
         if (far(t)) { float in = (t - Holds.FAR) / (Holds.NIGHT - Holds.FAR); return new Vec3(-.24, .17, .97).normalize().scale(25.5 - 1.6 * in); }
-        Vec3 low = NOONDAY.scale(GROUND + .6).add(HERS.scale(-3.4)).add(ON.scale(-.7)), up = NOONDAY.scale(GROUND + 2.2).add(HERS.scale(-4.8)).add(ON.scale(-.9));
+        Vec3 low = NOONDAY.scale(ground() + .6).add(HERS.scale(-3.4)).add(ON.scale(-.7)), up = NOONDAY.scale(ground() + 2.2).add(HERS.scale(-4.8)).add(ON.scale(-.9));
         Vec3 last = new Vec3(.12, .2, .97).normalize().scale(24.4 - 1.4 * Math.max(0, (t - Holds.CLOSED) / (Holds.HANDS - Holds.CLOSED)));
         return low.lerp(up, smooth(Holds.ROUND - 16, Holds.MEET + 12, t)).lerp(last, smooth(Holds.MEET - 8, Holds.CLOSED + 8, t)).add(shaken(t));
     }
@@ -146,29 +149,28 @@ public final class LastNightSpace {
         }
     }
 
-    /** A block of the game's, lit by the sun it has, by what is coming, and by each light of theirs that goes over it. */
+    /** A block of the game's (and a ball of the same squares where the sun is round), lit by the sun it has, by what is coming, and by each light of theirs that goes over it. */
     private static void earth(Canvas c, float t, float near, float left) {
         if (days == null) paint();
         Vec3 sun = FROM.add(new Vec3(-.1, .55, .8)).normalize(), eye = c.camera();
-        if (DriftSunArt.round()) {
-            SpaceStage.globe(c, Vec3.ZERO, (float) EARTH * 1.24F, Vec3.ZERO, 48, 96, (x, y, z, into) -> {
-                DriftSunArt.paint(x, y, z, Math.abs(y) > .87F + .05F * noise(x * 5, 3, z * 5), Mth.clamp((float) (x * sun.x + y * sun.y + z * sun.z) * 1.2F + .1F, 0, .85F), into);
-                lit(new Vec3(x, y, z), t, near, left, into);
-            });
-            return;
-        }
-        float[] p = new float[3], col = new float[4];
+        boolean ball = DriftSunArt.round();
+        float[] col = new float[4];
         for (int face = 0; face < 6; face++) {
             int n = face / 2, u = (n + 1) % 3, v = (n + 2) % 3, side = face % 2 == 0 ? 1 : -1;
             Vec3 out = AXES[n].scale(side), mid = out.scale(EARTH);
-            if (out.dot(eye.subtract(mid)) <= 0) continue;
+            if (!ball && out.dot(eye.subtract(mid)) <= 0) continue;
             float day = Mth.clamp((float) out.dot(sun) * .95F + .16F, .05F, .9F);
             Vec3 du = AXES[u].scale(2 * EARTH / PIXELS), dv = AXES[v].scale(2 * EARTH / PIXELS), from = mid.subtract(AXES[u].scale(EARTH)).subtract(AXES[v].scale(EARTH));
             for (int i = 0; i < PIXELS; i++) for (int j = 0; j < PIXELS; j++) {
                 int k = (face * PIXELS + i) * PIXELS + j;
-                Vec3 p00 = from.add(du.scale(i)).add(dv.scale(j)), p10 = p00.add(du), p01 = p00.add(dv), p11 = p10.add(dv);
+                Vec3 p00 = from.add(du.scale(i)).add(dv.scale(j)), p10 = p00.add(du), p01 = p00.add(dv), p11 = p10.add(dv), up = p00.add(p11).scale(.5).normalize();
+                if (ball) {
+                    if (up.dot(eye.subtract(up.scale(BALL))) <= -.2) continue;
+                    p00 = p00.normalize().scale(BALL); p10 = p10.normalize().scale(BALL); p01 = p01.normalize().scale(BALL); p11 = p11.normalize().scale(BALL);
+                    day = Mth.clamp((float) up.dot(sun) * 1.1F + .12F, 0, .88F);
+                }
                 for (int q = 0; q < 3; q++) col[q] = Mth.lerp(day, nights[k][q], days[k][q]);
-                lit(p00.add(p11).scale(.5).normalize(), t, near, left, col);
+                lit(up, t, near, left, col);
                 c.v(p00.x, p00.y, p00.z, col, 1); c.v(p10.x, p10.y, p10.z, col, 1); c.v(p11.x, p11.y, p11.z, col, 1);
                 c.v(p00.x, p00.y, p00.z, col, 1); c.v(p11.x, p11.y, p11.z, col, 1); c.v(p01.x, p01.y, p01.z, col, 1);
             }
@@ -187,14 +189,14 @@ public final class LastNightSpace {
     private static void air(Canvas c, float t) {
         Vec3 eye = c.camera();
         Radiance.glow(c, Vec3.ZERO, 7.4F, AIR, .3F, 0, .2F, 2.1F);
-        if (DriftSunArt.round()) return;
+        boolean ball = DriftSunArt.round();
         int cells = 20;
         double at = EARTH * 1.035, step = 2 * at / cells;
         Vec3 sun = FROM.add(new Vec3(-.1, .55, .8)).normalize();
         for (int face = 0; face < 6; face++) {
             int n = face / 2, u = (n + 1) % 3, v = (n + 2) % 3;
             Vec3 out = AXES[n].scale(face % 2 == 0 ? 1 : -1), mid = out.scale(at);
-            if (out.dot(eye.subtract(mid)) <= 0) continue;
+            if (!ball && out.dot(eye.subtract(mid)) <= 0) continue;
             float day = .3F + .6F * Mth.clamp((float) out.dot(sun) + .2F, 0, 1);
             float[] col = {CLOUD[0] * day, CLOUD[1] * day, CLOUD[2] * day};
             Vec3 du = AXES[u].scale(step), dv = AXES[v].scale(step), from = mid.subtract(AXES[u].scale(at)).subtract(AXES[v].scale(at));
@@ -203,6 +205,13 @@ public final class LastNightSpace {
                 if (much < .56F) continue;
                 Vec3 p00 = from.add(du.scale(i)).add(dv.scale(j)), p10 = p00.add(du), p01 = p00.add(dv), p11 = p10.add(dv);
                 float a = much > .62F ? .72F : .4F;
+                if (ball) {
+                    Vec3 up = p00.add(p11).scale(.5).normalize();
+                    if (up.dot(eye.subtract(up.scale(CLOUDS))) <= 0) continue;
+                    p00 = p00.normalize().scale(CLOUDS); p10 = p10.normalize().scale(CLOUDS); p01 = p01.normalize().scale(CLOUDS); p11 = p11.normalize().scale(CLOUDS);
+                    day = .3F + .6F * Mth.clamp((float) up.dot(sun) + .2F, 0, 1);
+                    for (int q = 0; q < 3; q++) col[q] = CLOUD[q] * day;
+                }
                 c.tri(p00, p10, p11, col, a, a, a);
                 c.tri(p00, p11, p01, col, a, a, a);
             }
@@ -216,7 +225,7 @@ public final class LastNightSpace {
     private static Vec3 way(double s) {
         if (s > 1) return ring(BEND + (s - 1) * TAU).scale(SHIELD);
         s = Math.max(0, s);
-        return ring(BEND * s * s * s).scale(Mth.lerp(1 - Math.pow(1 - s, 2), GROUND, SHIELD));
+        return ring(BEND * s * s * s).scale(Mth.lerp(1 - Math.pow(1 - s, 2), ground(), SHIELD));
     }
     /** How far round from where they met what is that way off the middle lies, 0 to 1. */
     private static float round(Vec3 n) { return (float) (Mth.positiveModulo(Math.atan2(n.dot(ON), n.dot(NOONDAY)) - BEND, TAU) / TAU); }
@@ -254,14 +263,16 @@ public final class LastNightSpace {
                 float s = up * i / n;
                 p[i] = strand(s, t, hers);
                 w[i] = .17F * (1 + .1F * Mth.sin(i * .9F - t * .8F)); haze[i] = .46F; heart[i] = .075F;
-                a[i] = still * beat * Math.min(1, (n - i) / 3F + (up >= 1 ? 1 : .25F));
+                // (It comes up out of a light on the ground, and has no end there to be seen.)
+                a[i] = still * beat * Math.min(1, (n - i) / 3F + (up >= 1 ? 1 : .25F)) * smooth(-1, 5, i / Math.max(.2F, up) * .5F);
             }
             float[] tint = hers ? GREEN : SUN;
             Radiance.column(c, p, haze, scaled(a, .5F), tint, 1, k * 1.7F);
             Radiance.plasma(c, p, w, scaled(a, .8F), tint, .35F, .3F, 3 + k * 2.3F);
             Radiance.column(c, p, heart, scaled(a, .6F), hers ? PALE : CREAM, .6F, k * 2.9F);
             if (up < 1) Radiance.glow(c, p[n], .6F, hers ? PALE : CREAM, .9F, .5F, .3F, k);
-            Radiance.glow(c, p[0], .4F, tint, .5F * still, .2F, .5F, 5 + k);
+            // (Towards the lens, or the ground cuts it in half.)
+            Radiance.glow(c, p[0].add(c.camera().subtract(p[0]).normalize().scale(.7)), .65F, tint, .85F * still, .35F, .35F, 5 + k);
         }
         // Where they meet.
         float met = t - Holds.MEET;
@@ -489,7 +500,7 @@ public final class LastNightSpace {
         float in = 1 - smooth(Holds.FAR + 8, Holds.FAR + 52, t);
         if (in <= 0) return;
         for (int k = -1; k <= 1; k++) {
-            Vec3 from = NOONDAY.add(HERS.scale(.16 * k)).normalize().scale(GROUND), to = FROM.scale(Math.max(front, SHIELD) + 1.5).add(HERS.scale(2.6 * k)).add(0, 0, 1.5);
+            Vec3 from = NOONDAY.add(HERS.scale(.16 * k)).normalize().scale(ground()), to = FROM.scale(Math.max(front, SHIELD) + 1.5).add(HERS.scale(2.6 * k)).add(0, 0, 1.5);
             Radiance.column(c, from, to, .1F, .34F, .85F * in, .7F * in, k == 0 ? PALE : GREEN, .9F, k * 1.1F);
             Radiance.glow(c, to, 1.5F, PALE, .8F * in, .4F, .5F, k);
         }

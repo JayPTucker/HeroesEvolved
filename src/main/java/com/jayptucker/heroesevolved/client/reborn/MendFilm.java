@@ -418,10 +418,10 @@ public final class MendFilm {
         if (a != null) Doubles.draw(a, cam, at(feet), at(new Vec3(facing.x, feet.y, facing.z)), at(sees), as == Pose.FLOOR || as == Pose.TENDS || as == Pose.BETWEEN ? SITTING : 1.46, as, age, lit(feet.add(0, 1.3, 0)), pose, buffers);
     }
 
-    /** By its ring, before him. */
+    /** By its ring, before him; his arm in from the side, or it would be before the light. */
     private static void carries(Pen pen, float t, Vec3 ring) {
         Flat v = view(t, 0, 0, 1);
-        arm(pen, t, true, ring.add(v.up().scale(.05)).add(v.right().scale(-.01)), 1.15F);
+        arm(pen, t, true, ring.add(v.up().scale(.05)).add(v.right().scale(-.01)), view(t, .7, -.16, .3).at(), 1.15F);
     }
 
     /** Where the jar is: in his hands, and then by his head. */

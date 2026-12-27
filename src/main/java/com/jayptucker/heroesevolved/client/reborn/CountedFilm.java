@@ -380,10 +380,10 @@ public final class CountedFilm {
     private static void box(Vec3 cam, Vec3 from, Vec3 to, Vec3 over, float wide, float deep, int c, int light, PoseStack pose, MultiBufferSource buffers) {
         pen(cam, light, pose, buffers).box(from, to, over, wide, deep, c);
     }
-    /** Whoever holds them up has it by the corner. {@code open}: she has let go. */
+    /** Whoever holds them up has it by the corner, from behind: the name is on the front of it. {@code open}: she has let go. */
     private static void hand(Vec3 cam, Flat on, PoseStack pose, MultiBufferSource buffers, float open) {
         double x = -WIDE / 2 - .05 * open, y = -HIGH / 2 + .07 - .1 * open;
-        pen(cam, light(on.at()), pose, buffers).arm(Held.arms("claire_mended", true), false, on.on(x + .012, y, -.022), on.on(x - .2, y - .3, .1), on.out().add(on.right().scale(-.4)), .7F);
+        pen(cam, light(on.at()), pose, buffers).arm(Held.arms("claire_mended", true), false, on.on(x + .008, y, -.056), on.on(x - .2, y - .3, .0), on.out().add(on.right().scale(-.4)), .7F);
     }
     private static void pencil(Vec3 cam, Flat on, float since, PoseStack pose, MultiBufferSource buffers) {
         if (since < -8 || since > TICKS + 9) return;

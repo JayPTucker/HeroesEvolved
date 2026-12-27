@@ -1501,6 +1501,8 @@ Volume Two, Chapter Two's fight (`guynorman/`: `GuyFight` the parts and rules, `
   power's own (a slowed split, a fist sent back, lies). Make the page's table from what the code does, never from the brief: half of the brief's rows had never been built.
 - **Slow a thing on the server and hold its picture.** The slowed split only moves `began` on; the client's pose stops at its last open frame (`Math.min` in `GuyMotion`), so nothing jumps
   back and forth.
+- **Asleep needs shut eyes.** A body that lies still with its eyes open reads as dead or as a bug. His lids are boxes of the head in `tools/generate-guynorman.py` (`lids`), drawn only while `GuyEntity.asleep`
+  says so (`GuyMesh.draw`, `shut`). And lie him so that his face is to be seen: a film that looked at him asleep had four seconds of his elbow.
 - **A blow in two halves** (one past armour) must ask between them whether its target is still in the fight. Somebody carried out by the first half was killed by the second.
 - **`SetPieceClient` skips its pass while nothing is live:** art that reads an entity instead of a payload needs its own `live()` there, or it draws only when something else does.
 - **A held player's view zoomed in** with their speed: whatever holds players with a speed modifier goes into `SpeedCameraEvents`.

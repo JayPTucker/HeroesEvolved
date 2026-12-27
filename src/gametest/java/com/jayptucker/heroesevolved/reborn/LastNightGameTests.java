@@ -192,7 +192,7 @@ public final class LastNightGameTests {
 
     /** An admin's showing of any of the three plays on one screen, and nothing in the story or at Noonday is different afterwards. */
     @GameTest(template = "rewind_empty", batch = "reborn.last.shown", timeoutTicks = 24000)
-    public static void aShowingChangesNothing(GameTestHelper h) {
+    public static void aShowingOfTheLastNightChangesNothing(GameTestHelper h) {
         NoonGameTests.Story s = new NoonGameTests.Story(h, Beat.NOONDAY, NewPowers.REDSHIFT);
         ServerPlayer p = s.all.getFirst();
         s.after = LastNight::stop;
