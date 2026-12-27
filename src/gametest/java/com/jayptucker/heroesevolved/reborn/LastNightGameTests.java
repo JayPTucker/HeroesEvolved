@@ -43,8 +43,8 @@ public final class LastNightGameTests {
     public static void theThreeFilmsKeepTheirOrder(GameTestHelper h) {
         int[][] beats = {{0, Pulls.WALL, Pulls.CROWN, Pulls.YARD, Pulls.STIRS, Pulls.PULLS, Pulls.LURCHES, Pulls.SEES, Pulls.ASKS, Pulls.STEPS, Pulls.LANDS, Pulls.END},
                 {0, Climbs.FINGERS, Climbs.GOES, Climbs.WALL, Climbs.OVER, Climbs.SPREADS, Climbs.END},
-                {0, Holds.RADIO, Holds.EAT, Holds.PLATE, Holds.LOOK, Holds.LILY, Holds.STEPS, Holds.IN, Holds.OUT, Holds.SHARD, Holds.FALLS, Holds.CAUGHT, Holds.LAID, Holds.TWO, Holds.RISES, Holds.ROUND, Holds.CLOSED, Holds.BREAKS, Holds.HANDS,
-                        Holds.TEARS, Holds.SAID, Holds.LEANS, Holds.SHE, Holds.HE, Holds.PUSH, Holds.BURSTS, Holds.SLIDES, Holds.NIGHT, Holds.KNEES, Holds.CANDLE, Holds.BLACK, Holds.END}};
+                {0, Holds.RADIO, Holds.EAT, Holds.PLATE, Holds.LOOK, Holds.LILY, Holds.STEPS, Holds.IN, Holds.OUT, Holds.SHARD, Holds.FALLS, Holds.CAUGHT, Holds.LAID, Holds.TWO, Holds.RISES, Holds.ROUND, Holds.MEET, Holds.CLOSED, Holds.BREAKS, Holds.HANDS,
+                        Holds.TEARS, Holds.SAID, Holds.LEANS, Holds.SHE, Holds.HE, Holds.PUSH, Holds.BURSTS, Holds.SLIDES, Holds.FAR, Holds.NIGHT, Holds.KNEES, Holds.CANDLE, Holds.BLACK, Holds.END}};
         for (int[] film : beats) for (int i = 1; i < film.length; i++) h.assertTrue(film[i] > film[i - 1], "Beat " + i + ": " + film[i - 1] + ", " + film[i]);
         List<String> all = new ArrayList<>();
         for (Film film : Film.values()) {
@@ -60,7 +60,7 @@ public final class LastNightGameTests {
         for (String key : List.of("level", "shield", "fight", "shield_up", "fight_up", "full", "grew.1", "grew.2", "grew.3", "shop", "fell", "wanted", "lost.gone", "lost.down", "lost.late"))
             h.assertTrue(Language.getInstance().has("reborn.heroesevolved.last." + key), "It is written down: " + key);
         // It goes up in one go or not at all, and it is only ever as big as the smaller of its halves.
-        h.assertTrue(LastNightGeometry.size(1, .8F, .3F) == 1.3F && LastNightGeometry.size(3, 1, 1) == 3 && Holds.round(Holds.CLOSED) == 1 && Holds.torn(Holds.TEARS) == 0 && Holds.floor(Holds.FALLS + 6) == 0, "It is as far as it is");
+        h.assertTrue(LastNightGeometry.size(1, .8F, .3F) == 1.3F && LastNightGeometry.size(3, 1, 1) == 3 && Holds.rises(Holds.MEET) == 1 && Holds.round(Holds.MEET) == 0 && Holds.round(Holds.CLOSED) == 1 && Holds.back(Holds.NIGHT) == 1 && Holds.torn(Holds.TEARS) == 0 && Holds.floor(Holds.FALLS + 6) == 0, "It is as far as it is");
         h.succeed();
     }
 
@@ -192,7 +192,7 @@ public final class LastNightGameTests {
 
     /** An admin's showing of any of the three plays on one screen, and nothing in the story or at Noonday is different afterwards. */
     @GameTest(template = "rewind_empty", batch = "reborn.last.shown", timeoutTicks = 24000)
-    public static void aShowingChangesNothing(GameTestHelper h) {
+    public static void aShowingOfTheLastNightChangesNothing(GameTestHelper h) {
         NoonGameTests.Story s = new NoonGameTests.Story(h, Beat.NOONDAY, NewPowers.REDSHIFT);
         ServerPlayer p = s.all.getFirst();
         s.after = LastNight::stop;

@@ -89,19 +89,22 @@ public final class SitingGameTests {
             }
             h.assertTrue(ship.offered > 0, "She was offered something to lie on, " + ship.standing.size() + " of them standing");
             // (Waited for here, not from tick to tick: a game test's ticks wait for no other thread, and two thousand of them were once over in two seconds.)
+            // (She looks about at random, and now and then none of the places she looks at has anything on it: that proves nothing, so she looks again.)
             int before = ship.offered;
-            DungeonData data = new DungeonData();
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
-            world.getServer().managedBlock(() -> {
-                Dungeons.search(world, ship, data, from);
-                if (data.sites.containsKey(ship.name()) || System.nanoTime() >= deadline) return true;
-                world.getChunkSource().pollTask();
-                return false;
-            });
-            DungeonData.Site site = data.sites.get(ship.name());
-            h.assertTrue(site != null, "Looking about, she finds a place");
+            do {
+                DungeonData data = new DungeonData();
+                world.getServer().managedBlock(() -> {
+                    Dungeons.search(world, ship, data, from);
+                    if (data.sites.containsKey(ship.name()) || System.nanoTime() >= deadline) return true;
+                    world.getChunkSource().pollTask();
+                    return false;
+                });
+                DungeonData.Site site = data.sites.get(ship.name());
+                h.assertTrue(site != null, "Looking about, she finds a place");
+                h.assertTrue(ship.on(site.origin, Dungeons.BESIDE - 1) == null, "Looking about: clear of everything, and she is at " + site.origin + " by " + ship.on(site.origin, Dungeons.BESIDE - 1));
+            } while (ship.offered == before && System.nanoTime() < deadline);
             h.assertTrue(ship.offered > before, "She was offered one again");
-            h.assertTrue(ship.on(site.origin, Dungeons.BESIDE - 1) == null, "Looking about: clear of everything, and she is at " + site.origin + " by " + ship.on(site.origin, Dungeons.BESIDE - 1));
         } finally { Dungeons.stopSearch("siting_test"); }
         h.succeed();
     }

@@ -62,7 +62,7 @@ public final class CountedFilm {
     private static final double UNDER = .17;
     /** The one of the nine who takes hers with her, and the one who is a head and a half shorter. */
     private static final int DORRIE = nine(Who.DORRIE), BARNEY = nine(Who.BARNEY), CASS = nine(Who.CASS), HUGH = nine(Who.HUGH), MAE = nine(Who.MAE), ODELL = nine(Who.ODELL), MARGUERITE = nine(Who.MARGUERITE);
-    private static final int HERS_ = 0xFFECC8A6, SLEEVE = 0xFF2C3644, HIS = 0xFFD9AE8C, CUFF = 0xFF7D7466, LEAD = 0xFFC8281E, WOOD = 0xFFE2BE8C, PAINT = 0xFFA83028, BACK = 0xFFE6DCC6;
+    private static final int LEAD = 0xFFC8281E, WOOD = 0xFFE2BE8C, PAINT = 0xFFA83028, BACK = 0xFFE6DCC6;
 
     private static @Nullable LighthousePayload told;
     private static @Nullable Stage stage;
@@ -380,15 +380,10 @@ public final class CountedFilm {
     private static void box(Vec3 cam, Vec3 from, Vec3 to, Vec3 over, float wide, float deep, int c, int light, PoseStack pose, MultiBufferSource buffers) {
         pen(cam, light, pose, buffers).box(from, to, over, wide, deep, c);
     }
-    /** Whoever holds them up has it by the edge: a thumb on it, and the rest behind. {@code open}: she has let go. */
+    /** Whoever holds them up has it by the corner, from behind: the name is on the front of it. {@code open}: she has let go. */
     private static void hand(Vec3 cam, Flat on, PoseStack pose, MultiBufferSource buffers, float open) {
-        int light = light(on.at());
-        double x = -WIDE / 2, y = -.075 - .1 * open, away = -.05 * open;
-        Vec3 wrist = on.on(x - .075 + away, y - .06, -.02), elbow = on.on(x - .26 + away, y - .36, .05);
-        box(cam, on.on(x + .012 + away, y + .015, .012), on.on(x - .06 + away, y - .035, .006), on.out(), .03F, .02F, HERS_, light, pose, buffers);
-        box(cam, on.on(x + .03 + away, y + .03, -.022), wrist, on.out(), .085F, .034F, HERS_, light, pose, buffers);
-        box(cam, wrist, on.on(x - .115 + away, y - .13, -.006), on.out(), .07F, .055F, HERS_, light, pose, buffers);
-        box(cam, on.on(x - .108 + away, y - .118, -.008), elbow, on.out(), .092F, .08F, SLEEVE, light, pose, buffers);
+        double x = -WIDE / 2 - .05 * open, y = -HIGH / 2 + .07 - .1 * open;
+        pen(cam, light(on.at()), pose, buffers).arm(Held.arms("claire_mended", true), false, on.on(x + .008, y, -.056), on.on(x - .2, y - .3, .0), on.out().add(on.right().scale(-.4)), .7F);
     }
     private static void pencil(Vec3 cam, Flat on, float since, PoseStack pose, MultiBufferSource buffers) {
         if (since < -8 || since > TICKS + 9) return;
@@ -410,11 +405,9 @@ public final class CountedFilm {
         box(cam, tip, tip.add(back.scale(.012)), on.out(), .004F, .004F, LEAD, light, pose, buffers);
         box(cam, tip.add(back.scale(.011)), tip.add(back.scale(.024)), on.out(), .009F, .009F, WOOD, light, pose, buffers);
         box(cam, tip.add(back.scale(.023)), tip.add(back.scale(.19)), on.out(), .0135F, .0135F, PAINT, light, pose, buffers);
-        // The hand that has it, and the arm behind that.
-        Vec3 grip = tip.add(back.scale(.05)).add(on.right().scale(.018)), wrist = grip.add(on.right().scale(.085)).add(on.up().scale(-.085)).add(on.out().scale(.01));
-        box(cam, grip.add(on.right().scale(-.034)).add(on.up().scale(.01)), grip.add(on.right().scale(.03)).add(on.up().scale(-.016)), on.out(), .028F, .03F, HIS, light, pose, buffers);
-        box(cam, grip.add(on.right().scale(.01)).add(on.up().scale(-.01)), wrist, on.out(), .078F, .06F, HIS, light, pose, buffers);
-        box(cam, wrist, wrist.add(on.right().scale(.24)).add(on.up().scale(-.34)).add(on.out().scale(.06)), on.out(), .095F, .085F, CUFF, light, pose, buffers);
+        // The hand that has it.
+        Vec3 grip = tip.add(back.scale(.075)).add(on.out().scale(.012));
+        pen(cam, light, pose, buffers).arm(Held.arms("peter_old", false), true, grip, grip.add(on.right().scale(.24)).add(on.up().scale(-.34)).add(on.out().scale(.09)), on.out().add(on.right().scale(.6)), .7F);
     }
     /** What is left of them, in her hands. */
     private static void stack(Vec3 cam, float s, PoseStack pose, MultiBufferSource buffers) {

@@ -1,4 +1,4 @@
-"""The skins of Claire, Peter, Lily and Sylar (entity/client: StoryActorRenderer, CompanionRenderer, SylarRenderer), 64 x 64.
+"""The skins of Claire, Peter, Lily, Theresa and Sylar (entity/client: StoryActorRenderer, CompanionRenderer, SylarRenderer), 64 x 64.
 
     py -3 tools/generate-companion-skins.py                 writes the skins
     py -3 tools/generate-companion-skins.py --sheet out.png  also draws every skin from all round, to look at
@@ -15,12 +15,13 @@ The clothes, colours and hair follow the reference pictures the user picked, and
   mending_clothes  Peter once he is home: blue scrubs over a white long-sleeved shirt
   peter_old        forty-one years on: grey, stubbled, the same shirt and jeans faded, a shop apron (approved December 22, 2026)
   lily             Guynorman's daughter: a long yellow scarf, a dark teal duffel coat, a bag with her notebook in it
+  theresa          Lily's mother: dark curls going grey at one temple, a mustard cardigan she knitted, a cream top, jeans turned up, brown flats
   sylar            a plain black shirt worn loose, dark trousers; black hair combed back, heavy brows, stubble
 
 How it is drawn: a colour is a ramp of six tones, dark to light, and everything painted is a *value* on it (0 to 1).
 cloth() gives each pixel its value from the side of the body it is on and its height; folds, seams and trims move it.
 So another version of someone is a new outfit function (or a pass over a finished one, as worn() is), not new pixels.
-Claire is on the slim-armed layout (arms three wide), the men on the wide one.
+The women are on the slim-armed layout (arms three wide), the men on the wide one.
 """
 import math
 import sys
@@ -400,6 +401,11 @@ CHESTNUT = Ramp('241513', '35201b', '4a2d24', '62402f', '7f573d', 'a07450')
 SCARF = Ramp('8a5a12', 'b57d1a', 'd99f26', 'f0bd3a', 'fad25a', 'ffe891')
 DUFFEL = Ramp('10262c', '18353d', '224751', '2e5b66', '3d717c', '558c96')
 CORD = Ramp('3a2620', '4f342b', '654438', '7b5546', '926957', 'aa8270')
+SABLE = Ramp('140d0d', '221615', '33211e', '482f29', '644539', '86624f')
+SILVERED = Ramp('3d3533', '57504d', '7a726d', '9b938d', 'bbb4ad', 'd9d4cd')
+T_SKIN = Ramp('8f5c42', 'aa7354', 'c18a68', 'd29d7a', 'dfaf8c', 'ebc2a2')
+MUSTARD = Ramp('5f4214', '80591a', 'a37423', 'c18e30', 'd6a746', 'e8c06a')
+CREAM = Ramp('9d968a', 'b9b2a5', 'd2ccc0', 'e4dfd5', 'f0ece4', 'faf8f3')
 BAG = Ramp('3a2114', '54311c', '6f4427', '8b5933', 'a67243', 'c08f5c')
 
 SLACKS = Ramp('0a0a0c', '121316', '1b1c20', '26282d', '34373d', '484c54')
@@ -1039,6 +1045,113 @@ def lily(scarf=True):
 
 # ------------------------------------------------------------------ Sylar
 
+CURLS = ['aabbcabb', 'bccdabbc', 'cddbbccd', 'bbaabcdb', 'abbcdbaa', 'bccdbabb', 'cdbbabcc', 'dbabbcdd']
+
+
+def curl(x, y, seed):
+    """The value of a head of curls: each a light turn over a darker one, three pixels or so, and no two in a line."""
+    v = {'a': .78, 'b': .58, 'c': .4, 'd': .2}[CURLS[(y + seed * 3) % 8][(x + seed * 5) % 8]]
+    return v + .06 * math.sin(x * .8 + seed) - .02 * y
+
+
+def curls_over(s, side, rows, seed, grey=()):
+    """Curls standing off the head: # hair, a dot nothing. {@code grey}: the pixels of it that have gone."""
+    rows = [r.replace(' ', '') for r in rows]
+    for y, row in enumerate(rows):
+        for x, letter in enumerate(row):
+            if letter == '#':
+                under = y + 1 >= len(rows) or rows[y + 1][x] == '.'
+                s.put(HEAD, 1, side, x, y, mix(SABLE(.7), SILVERED(.3 + curl(x, y, seed) * .7), .62) if (x, y) in grey else SABLE(curl(x, y, seed) - (.14 if under and side != 'top' else 0)))
+
+
+def theresa():
+    """Lily's mother: her daughter's skin and the darker hair that Lily's came of, all curls, going grey at one temple; a mustard cardigan she knitted."""
+    s = Skin(True)
+    side = ['########', '########', '########', '########', '########', '.#######', '.#######', '.#######']
+    skull(s, T_SKIN, SABLE, side, ['########'] * 8, 2)
+    k = {'w': rgb('f7f0e8'), 'u': rgb('dccfc4'), 'i': rgb('3b2416'), 'I': rgb('7a4d2c'), 'b': mix(SABLE(.35), T_SKIN(.4), .3), 's': T_SKIN(.7), 'S': T_SKIN(.9),
+         'k': T_SKIN(.48), 'n': T_SKIN(.52), 'l': T_SKIN(.58), 'c': rgb('d38a6c'), 'm': rgb('9f4a44'), 'M': rgb('b85f55')}
+    grid(s, 0, 'front', [
+        's s S S S S s s',
+        's S S S S S S s',
+        's s S S S S s s',
+        'k b b s s b b k',
+        'k w i s s i w k',
+        'l u I S S I u l',
+        's c l n n l c s',
+        'k s s m M s s k'], k)
+    for y, row in enumerate(['########', '##-##-##', '#-....-#', '#......#']):
+        for x, letter in enumerate(row):
+            if letter == '#':
+                s.put(HEAD, 0, 'front', x, y, SABLE(curl(x, y, 1) - .08))
+            elif letter == '-':
+                s.put(HEAD, 0, 'front', x, y, T_SKIN(.44))
+    curls_over(s, 'top', ['########'] * 8, 1, {(1, 7), (2, 6)})
+    curls_over(s, 'front', ['########', '####.###', '##....##', '#......#', '#......#', '#......#', '#......#', '.......#'], 1, {(1, 0), (0, 1)})
+    falls = ['########', '########', '########', '########', '########', '########', '########', '#######.']
+    curls_over(s, 'left', falls, 0)
+    curls_over(s, 'right', mirrored(falls), 2, {(7, 2), (6, 3), (5, 3), (4, 4)})
+    curls_over(s, 'back', ['########'] * 8, 2)
+
+    # A cream top with a round neck, a little gold on a chain; and the cardigan over it, open.
+    def blouse(side, x, y, v):
+        return CREAM(v + .22 + ({(3, 5): -.14, (4, 8): -.14, (3, 9): .1, (2, 7): -.12, (5, 6): -.12}.get((x, y), 0) if side == 'front' else 0))
+    torso(s, 0, 0, 11, blouse)
+    ends(s, 0, lambda x, y: MUSTARD(.72), lambda x, y: DENIM(.2))
+    for x, y, v in ((2, 0, .62), (3, 0, .7), (4, 0, .72), (5, 0, .6), (3, 1, .74), (4, 1, .7)):
+        s.put(BODY, 0, 'front', x, y, T_SKIN(v))
+    s.put(BODY, 0, 'front', 2, 0, GOLD(.5))
+    s.put(BODY, 0, 'front', 5, 0, GOLD(.4))
+    s.put(BODY, 0, 'front', 3, 2, GOLD(.85))
+
+    def knit(side, x, y, v):
+        # Cables down it, and a rib at the hem.
+        if y >= 10:
+            return v + (.14 if x % 2 else -.12)
+        cable = {'front': (1, 6), 'back': (2, 5)}.get(side, (1,))
+        if x in cable:
+            return v + (.18 if y % 3 else -.16)
+        if x - 1 in cable or x + 1 in cable:
+            return v - .06
+        return v + (.05 if (x + y) % 2 else 0)
+
+    def open_(side, x, y, v):
+        if side == 'front':
+            gap = (2, 5) if y < 3 else (3, 4)
+            if gap[0] <= x <= gap[1]:
+                return None
+            if x in (gap[0] - 1, gap[1] + 1):
+                return MUSTARD(v + (.24 if y % 2 else .1))                       # the band down each edge, its stitches
+        return MUSTARD(knit(side, x, y, v))
+    torso(s, 1, 0, 11, open_)
+    for y in (4, 6, 8):
+        s.put(BODY, 1, 'front', 5, y, rgb('6b4226'))                              # wooden buttons
+    # Her curls come down on her shoulders, before and behind.
+    for x, y, v in ((0, 0, .5), (1, 0, .72), (0, 1, .3), (6, 0, .46), (7, 0, .7), (7, 1, .34)):
+        s.put(BODY, 1, 'front', x, y, SABLE(v))
+    for x in range(8):
+        for y in range(3 if 1 <= x <= 6 else 2):
+            s.put(BODY, 1, 'back', x, y, SABLE(curl(x, y, 2) - (.14 if y == 2 else 0)))
+
+    cover(s, 'arm', 0, 0, 9, lambda w, sd, i, y, v, n: MUSTARD(v + folds(ELBOW, w, sd, i, y) * .9 + (.14 if sd == 'outer' and i in (1, 2) and y % 3 else 0)))
+    caps(s, 'arm', 0, lambda i, y: MUSTARD(.8), None)
+    cover(s, 'arm', 0, 10, 11, lambda w, sd, i, y, v, n: T_SKIN(v + .14 - (.16 if y == 11 and i % 2 else 0)))
+    caps(s, 'arm', 0, None, lambda i, y: T_SKIN(.4))
+    cover(s, 'arm', 1, 8, 9, lambda w, sd, i, y, v, n: MUSTARD(v + (.22 if i % 2 else -.02) - (.08 if y == 9 else 0)))      # ribbed, and turned back once
+    s.put(LARM, 0, 'front', 0, 11, GOLD(.6))                                      # her ring
+
+    def jeans(w, sd, i, y, v, n):
+        seam = .16 if sd == 'outer' and i == 2 and y % 2 else 0
+        return DENIM(v + .08 + folds(KNEE, w, sd, i, y) + seam + (.14 if sd == 'front' and i in (1, 2) and 3 <= y <= 6 else 0))
+    cover(s, 'leg', 0, 0, 9, jeans)
+    caps(s, 'leg', 0, lambda i, y: DENIM(.4), None)
+    cover(s, 'leg', 1, 9, 9, lambda w, sd, i, y, v, n: DENIM(v + (.36 if i % 2 else .26)))                                     # the hems turned up
+    cover(s, 'leg', 0, 10, 10, lambda w, sd, i, y, v, n: T_SKIN(.62 + SIDE[sd]) if sd != 'back' else BOOT(.6))
+    cover(s, 'leg', 0, 11, 11, lambda w, sd, i, y, v, n: BOOT(.62 if sd == 'front' and i in (1, 2) else .44))
+    caps(s, 'leg', 0, None, lambda i, y: UMBER(.3 if (i + y) % 2 else .1))
+    return s
+
+
 def slick(x, y, seed):
     """Hair combed straight back: long streaks from the brow to the crown."""
     return .36 + .26 * math.sin(x * 2.4 + seed) + .1 * math.sin(y * .8 + x)
@@ -1133,7 +1246,7 @@ def sylar():
 
 
 SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'claire_fallen': claire_fallen, 'claire_mended': claire_mended, 'claire_asleep': lambda: claire_mended(True), 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
-         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'sylar': sylar}
+         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'theresa': theresa, 'sylar': sylar}
 
 
 # ------------------------------------------------------------------

@@ -34,8 +34,8 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
 - **One entity for every scripted character.** `StoryActorEntity` is an unsaved, invulnerable `PathfinderMob` with
   no goals. A synced `Role` picks the skin (`StoryActorRenderer`, Ted adds a glow layer) and a synced `Pose` picks
   the arms. The script drives it with `walkTo`, `face`, `place` and `say` (chat as `<Name>` plus a speech bubble).
-  Spawn with a scene tag and remove by it. Add a role and a skin in `tools/GenerateStoryActorTextures.java` for the
-  next character; don't write another entity.
+  Spawn with a scene tag and remove by it. Add a role for the next character, and a skin in `tools/generate-companion-skins.py`, which draws people the player
+  looks in the face (Theresa was drawn again there, on slim arms: the older `tools/GenerateStoryActorTextures.java` is flat); don't write another entity.
 - **Sylar is his own entity, actor and boss in one.** A scene that moves a `SylarEntity` that isn't fighting (no goals,
   no bar; the retired avenue at 6:14 and Night Three did) poses him with `scenePose(SylarEntity.Pose)` (the old `SylarPowers.Pose` is
   gone) and walk him with his navigation. `actor(true)` makes him a still, unhurtable actor who watches the nearest
@@ -1198,7 +1198,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 | The timeline, one question | `ClaireStory.stolen(server)` (`ClaireData.stolenAt`, or her stage past NONE); `stealNow`, `bookNow` for the console |
 | What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`, her inscribed guide) |
 | The film of a stolen world | `Finale.stolen` (`claireShown`, `thiefShown`), appended after the takers in `encodeTakers`; `LastDayCinematic.hall` and `stolen` |
-| Her look and lines | The cage's actor and a just-freed `CompanionEntity.Role.CLAIRE` wear `claire_bennet.png`, then `claire_refuge.png` once `changed()`. Claire's, Peter's and Sylar's skins come from `tools/generate-companion-skins.py` (`--sheet out.png` shows every side); the clothes, colours and hair follow the user's reference pictures, but every pixel is painted and the badge is ours; Claire is on the slim-armed model; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
+| Her look and lines | The cage's actor and a just-freed `CompanionEntity.Role.CLAIRE` wear `claire_bennet.png`, then `claire_refuge.png` once `changed()`. Claire's, Peter's, Theresa's and Sylar's skins come from `tools/generate-companion-skins.py` (`--sheet out.png` shows every side); the clothes, colours and hair follow the user's reference pictures, but every pixel is painted and the badge is ours; Claire is on the slim-armed model; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
 | Tests, photographs | `time/wayback/WayBackTheftGameTests`; the way back preview's shots `28a` to `28d` |
 
 - **Someone new in a held film is a server actor; the film's own people stay the clients'.** Claire and Noah are drawn

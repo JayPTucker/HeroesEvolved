@@ -465,7 +465,7 @@ public final class GuyMotion {
     private static GuyKeys hugs(double f) {
         return GuyKeys.from(rest(f)).at(0, p -> {
                 kneels(p);
-                p.waist(.2, 0, 0).chest(.3, .22, .1).head(-.28, -.5, .5).hand(15, 62, 38).grip(-1.2, -.9, 0).curl(.75).pole(-.9, -.1, .35).armL(-1.5, -.35, 0).handL(-.7, 0, .5).glow(.7).scarf(0, 0);
+                p.waist(.2, 0, 0).chest(.3, .22, .1).head(-.28, .7, -.3).hand(15, 62, 38).grip(-1.2, -.9, 0).curl(.75).pole(-.9, -.1, .35).armL(-.5, .1, .15).handL(-.5, 0, -.2).glow(.7).scarf(0, 0);
             }).holds(Pulls.STIRS)
             .at(Pulls.STIRS + 14, p -> p.head(-.72, .1, .1).chest(.22, 0, 0)).at(Pulls.PULLS - 6, p -> p.lift(-6).footR(-10, 0, -8).heels(0, .5).chest(.34, .1, 0).glow(1.2)).holds(Pulls.PULLS)
             // Up you get.

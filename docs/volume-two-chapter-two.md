@@ -684,22 +684,27 @@ balcony, with Lily's door between them. It is the shape of the hole the shield t
 **The second, "Not that way."** (`Film.CLIMBS`, fourteen seconds.) He has had enough. The arm hasn't. It gets up by itself, walks on its fingers to the foot of the tower and goes up it hand over hand, with him hanging from
 it by the shoulder, his own hand holding on to everything they pass. Over the rail; and the light comes out from the balcony to meet them, and it bears weight.
 
-**The third, "The gap."** (`Film.HOLDS`, a minute and twenty.)
+**The third, "The gap."** (`Film.HOLDS`, a minute and twenty-four.)
 
 1. He is at her door. The arm wants it open, and his own hand is all that is stopping it. "Guy. It's me." "Have you had anything to eat?"
 2. The plate, with the candle still burning. "...I had supper on."
 3. "Look up, love." He looks up. "...That's her holding it. All this time. She's been holding it up by herself."
 4. Worldwalking's hand goes in to the wrist, and comes out with the shard. "That's the only one that's coming."
 5. He steps back, to where there was a floor. It has gone up to where it is needed. Somebody is under him before he lands.
-6. The two of them, at the two ends of the balcony, and a sky that closes from both sides.
-7. **From out there.** Green comes round the Earth from one side and gold from the other, over the lights of the towns. They meet, and the flare breaks on it like a wave, and there is next to no sound out there. "It's holding. It's holding, you've got it, you've..."
+6. The two of them, at the two ends of the balcony. Both throw their hands up, and what they have goes straight up out of them, hers green and theirs gold, past the top of the tower and through the fire. Each burns a hole in it.
+7. **From out there.** The two beams come up off the Earth, winding round each other. Where they meet they are one light, and it is blue; it bends over and runs once round the Earth, and behind it the shield opens, her curtain up over the top and their rays down
+   under it. It has only just closed when the flare breaks on it, and there is next to no sound out there. "It's holding. It's holding, you've got it, you've..." On the side that is struck the one light is coming apart into two again, and fire runs in along the line between them.
 8. Two hands held out to each other. They don't reach. Up there it tears in the same place and in the same shape.
 9. The gate. Peter and Claire have come after all. What comes down through the tear leans, very slowly, as if it had seen somebody. "Peter? Why's it leaning?" He looks at it, and at her. "...I didn't see anything."
 10. The masts give what they have, the mirror bursts, and the flare slides back.
-11. The first dark night in weeks, with stars in it. Both of them go down on their knees, one at each side of the picture. Between them there is a gap, with a candle in it, and it goes out.
+11. **From out there again: it has not gone.** What is left of the shield goes out. The flare lets go of the Earth, slides off, slows down, and stands there. "Is it gone?" "No. It's only further off."
+12. The first night in weeks with any dark in it; and all the way round the edge of that, a third of the way up, fire. Both of them go down on their knees, one at each side of the picture. Between them there is a gap, with a candle in it, and it goes out.
 
 **New since the plan, for you to change:** the plate and the candle; "Is he hugging it?"; the arm that walks on its fingers; the floor of light the third part is fought on; what he says when he looks up ("That's her
 holding it"); that Peter and Claire come to the gate; that whoever goes down wakes at Peter's; the twenty minutes; and what Peter and Claire say on the radio while it goes on.
+
+**Changed after Jay watched it (December 26):** "We need to see a beam of their light shoot up into space, combine, and circle the earth. It looks like in this scene they stop the solar flare, but I thought it was going to be fully stopped in Chapter 3?" So the beams, the one blue
+light and the shield that opens out of it are new; and so is the second look from out there, with the two lines in it, and the fire that stays round the edge of the night. The flare must never look finished here: it is only stopped in "The Catalyst".
 
 ## The two worn-out days, as built
 
@@ -738,11 +743,13 @@ where his own eyes are. His face isn't shown until near the end.
 *In his shop, that night:*
 
 9. The lantern goes on its hook, and he turns it down. She is asleep in the chair.
-10. The page, held up against the light. Her shadow is on it from behind, and it is in the gap. He puts a finger there.
+10. The page, held up against the light. Her shadow is on it from behind, and it is in the gap. He puts his hand to it.
 11. He lowers the page, and there she is. Then his face, for the first time: at the page, at her, at the stove.
 12. The stove. It burns from the gap outward, so that the two with their arms out are the last of it.
 13. A blanket. Her hand, with the scar, and his on it.
 14. From out in the street: he puts the lamp in the window, as he did for somebody who wasn't home. Then the title.
+
+**Changed after you watched it** (December 26, 2026): every arm in it is a plain Minecraft one, no fingers, always the same length. So the view leans in wherever Peter reaches for something.
 
 **From then on** it is the morning after. He lies in the barn for good, and now and then the hand with the scarf shuts. Theresa sits by him and can be talked to, and so can Peter, who hasn't been up all night, and who doesn't
 know what page you mean. Claire's bandage is off for good, and she shows everybody the scar. Chapter Two ends here.

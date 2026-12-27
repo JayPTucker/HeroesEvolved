@@ -509,6 +509,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     changed blocks first (`SolarFlareGameTests.theHeatBurnsOnlyThoseInTheOpenByDay`), whether it reads sky or block light. Counting
     ticks doesn't help: a test's ticks run as fast as they can, so 80 of them passed in under a second while Noonday's lamps
     took 0.4 s on an idle machine (`OutpostGameTests.everyRoomOfTheBureausCanBeReachedAndIsLit`).
+  - *Things a structure put down, counted at once.* Pictures and stands of a town placed in the same tick are in the level, but
+    `getEntitiesOfClass` sees them only when their chunk has let its entities in. `LoadedGround.until(level, () -> count >= n)`
+    waits for that in real time (`FirstTownGameTests.theFirstTownStandsAsItWasChosen`).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
@@ -528,6 +531,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     had usually hurt them by then, not always. Assert what he is doing as well as what came of it.
   - *Judging one random draw.* Where a falling town is torn is chance, and one fall in twenty leaves a corner nearly bare:
     ask it of many draws from fixed seeds (`GreatBuildGameTests.tornAllOver`).
+  - *A question chance didn't ask.* "She was offered a taken place, and refused it" needs her to be offered one: forty random places
+    were all clear once in CI. Draw again until the case comes up, to a deadline, and check the rule on every draw
+    (`SitingGameTests.aDungeonGoesWhereNothingStands`).
 - **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
   every full run here passed):
   - *Two listeners on one event run in another order there.* `@EventBusSubscriber` classes of equal priority register in
