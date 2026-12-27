@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.reborn.ColdFilm;
 import com.jayptucker.heroesevolved.client.reborn.CountedFilm;
 import com.jayptucker.heroesevolved.client.reborn.DoorFilm;
 import com.jayptucker.heroesevolved.client.reborn.HallFilm;
@@ -11,6 +12,7 @@ import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
 import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
+import com.jayptucker.heroesevolved.reborn.ColdScore;
 import com.jayptucker.heroesevolved.reborn.DoorScore;
 import com.jayptucker.heroesevolved.reborn.HallScore;
 import com.jayptucker.heroesevolved.reborn.KiteScore;
@@ -43,6 +45,7 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 public final class SceneMusic {
     /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
     private static final List<Scene> SCENES = List.of(
+            new Scene("half_of_a_name", ColdScore.MARKS, () -> ColdFilm.t(0), ColdScore.FILM_ENDS, ColdScore.END),
             new Scene("counting_for_years", HallScore.MARKS, () -> HallFilm.t(0), HallScore.FILM_ENDS, HallScore.END),
             new Scene("her_side_of_the_door", DoorScore.MARKS, () -> DoorFilm.t(0), DoorScore.FILM_ENDS, DoorScore.END),
             new Scene("the_name_on_the_sign", ReunionScore.MARKS, () -> ReunionFilm.t(0), ReunionScore.FILM_ENDS, ReunionScore.END),

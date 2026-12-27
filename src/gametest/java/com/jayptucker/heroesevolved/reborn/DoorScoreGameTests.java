@@ -9,7 +9,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
-/** The music of Noonday's locked hall ({@link HallScore}) and of its iron door ({@link DoorScore}) is on their films' clocks: every beat is where the recording has it, however fast the server runs. */
+/** The music of Lily taken from the ship ({@link ColdScore}), of Noonday's locked hall ({@link HallScore}) and of its iron door ({@link DoorScore}) is on their films' clocks: every beat is where the recording has it, however fast the server runs. */
 @GameTestHolder(HeroesEvolved.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class DoorScoreGameTests {
@@ -19,6 +19,13 @@ public final class DoorScoreGameTests {
             h.assertTrue(Math.abs(film - music) < .06, beats[i] + " is at %.2f s in the film and %.2f in the music".formatted(film, music));
         }
         h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty") public static void lilyTakenFromTheShipIsWhereItsMusicHasIt(GameTestHelper h) {
+        same(h, "the faces", ShipGeometry.FACES, ColdScore.FACES, "she sees them", ShipGeometry.SEES, ColdScore.SEES, "her hand", ShipGeometry.HAND, ColdScore.HAND, "the names", ShipGeometry.NAMES, ColdScore.NAMES,
+                "the Navigator's hand", ShipGeometry.LIFTS_HAND, ColdScore.LIFTS_HAND, "that one", ShipGeometry.WORDS, ColdScore.WORDS, "the glass", ShipGeometry.OPENS_GLASS, ColdScore.OPENS_GLASS,
+                "in its arms", ShipGeometry.TAKES, ColdScore.TAKES, "half a name", ShipGeometry.CALLS, ColdScore.CALLS, "it folds", ShipGeometry.FOLDS, ColdScore.FOLDS, "gone", ShipGeometry.GONE, ColdScore.GONE,
+                "the lamp stops", ShipGeometry.LAMP_STOPS, ColdScore.LAMP_STOPS, "the wheel", ShipGeometry.LETS_GO, ColdScore.LETS_GO, "turned round", ShipGeometry.TURNED, ColdScore.TURNED, "the end of it", ShipGeometry.END, ColdScore.FILM_ENDS);
     }
 
     @GameTest(template = "rewind_empty") public static void theLockedHallIsWhereItsMusicHasIt(GameTestHelper h) {
@@ -48,6 +55,7 @@ public final class DoorScoreGameTests {
 
     /** On time or a little slow, and from the console's late start too, they are never far out on a beat, and cross over no more than now and then. */
     @GameTest(template = "rewind_empty") public static void theHallsMusicAndTheIronDoorsKeepToTheirFilms(GameTestHelper h) {
+        keeps(h, ColdScore.MARKS, 0, ShipGeometry.END, 3);
         keeps(h, HallScore.MARKS, 0, HALL_END, 3);
         keeps(h, DoorScore.MARKS, 0, DOOR_END, 11);
         keeps(h, DoorScore.MARKS, TOGETHER, DOOR_END, 11);
@@ -71,7 +79,7 @@ public final class DoorScoreGameTests {
 
     /** The recordings are there, and are called what the game plays. */
     @GameTest(template = "rewind_empty") public static void theHallsRecordingAndTheIronDoorsAreThere(GameTestHelper h) {
-        for (String name : new String[] {"counting_for_years", "her_side_of_the_door"}) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
+        for (String name : new String[] {"half_of_a_name", "counting_for_years", "her_side_of_the_door"}) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
             h.assertTrue(ogg != null && ogg.readNBytes(4)[0] == 'O', "No recording of " + name);
             h.assertTrue(sounds != null && new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("heroesevolved:music/" + name), "sounds.json doesn't know " + name);
         } catch (java.io.IOException e) {

@@ -191,6 +191,7 @@ public final class FirstTownPreview {
         if (wants("nights")) nights();
         if (wants("guards")) guards();
         if (wants("ship")) ship();
+        if (wants("coldfilm")) coldFilm();
         if (wants("noonday")) noonday();
         if (wants("door")) door();
         if (wants("hallfilm")) hallFilm();
@@ -1660,7 +1661,32 @@ public final class FirstTownPreview {
         SCRIPT.add(40);
         filmed("HALL", NoonStage::hall, com.jayptucker.heroesevolved.client.reborn.HallFilm::playing, p -> !NoonStage.hallPlays(), FilmRoll.LIVE ? 180 : 136);
     }
-    /** A film of Noonday's from its first tick to {@code after} ticks past its last (its music goes on past the last picture), all three of them put {@code where} it begins. */
+    /** Lily taken out of the glass, and the first of the fight, filmed in one go: {@code -Ponly=coldfilm}. */
+    private static void coldFilm() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            ShipStage.start(p);
+            return true;
+        });
+        SCRIPT.add(140);
+        step(p -> { ShipStage.aboard(p); ShipStage.put(p, -15, 4, 10, -90); return true; });
+        SCRIPT.add(20);
+        step(p -> {
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            friend(p, "Ash", p.position(), net.minecraft.world.item.Items.IRON_CHESTPLATE);
+            ShipStage.power(FRIENDS.get(0), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            ShipStage.power(FRIENDS.get(1), com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+            FRIENDS.forEach(q -> q.tickCount = 100);
+            return true;
+        });
+        SCRIPT.add(10);
+        step(p -> { ShipStage.won(p); ShipStage.put(p, 100, 3, 11.5, -90); return true; });
+        SCRIPT.add(80);
+        filmed("GLASS", ShipStage::mark, com.jayptucker.heroesevolved.client.reborn.ColdFilm::playing, p -> ShipStage.film() == 0, FilmRoll.LIVE ? 180 : 136);
+    }
+    /** A film from its first tick to {@code after} ticks past its last (its music goes on past the last picture), everyone put {@code where} it begins. */
     private static void filmed(String name, java.util.function.BiConsumer<ServerPlayer, Integer> where, java.util.function.BooleanSupplier playing, java.util.function.Predicate<ServerPlayer> over, int after) {
         step(p -> {
             Minecraft.getInstance().execute(() -> {
@@ -1676,7 +1702,7 @@ public final class FirstTownPreview {
         step(p -> { FilmRoll.level(p.getServer()); return true; });
         step(p -> { Minecraft.getInstance().execute(FilmRoll::clock); return true; });
         SCRIPT.add(10);
-        step(p -> { where.accept(FRIENDS.get(0), 1); where.accept(FRIENDS.get(1), 2); where.accept(p, 0); return true; });
+        step(p -> { for (int i = 0; i < FRIENDS.size(); i++) where.accept(FRIENDS.get(i), i + 1); where.accept(p, 0); return true; });
         step(p -> { if (!playing.getAsBoolean()) return false; Minecraft.getInstance().execute(() -> { FilmRoll.roll(name); FilmRoll.mark(name.toLowerCase(java.util.Locale.ROOT)); }); return true; });
         step(over::test);
         SCRIPT.add(after);

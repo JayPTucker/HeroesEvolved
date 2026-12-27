@@ -1995,6 +1995,14 @@
       }
     ]
   },
+  "half_of_a_name": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/half_of_a_name",
+        "stream": true
+      }
+    ]
+  },
   "counting_for_years": {
     "sounds": [
       {

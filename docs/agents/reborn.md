@@ -28,7 +28,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall` |
 | Lily's tracker | `reborn/TrackerItem` (points at `Dungeons.freighter`), needle in `client/DungeonClient`, drawn by `tools/generate-lilys-tracker.py` |
 | The ship: who may come near, the dark across her door, Tomas by it | `reborn/Ship`, numbers in `ShipGeometry`, drawn by `client/effects/setpiece/ShipArt` from `ShipDarkPayload` |
-| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
+| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion`; its music is written to its beats, and to the lamp's roll (`ColdScore`) |
 | Where Noonday is, for the tracker and the map | `reborn/Noonday` |
 | The wall of force round the ship and Noonday, which only True Blue tears | `reborn/QuestWalls`, on `forcefield/StoryField` ([force-field.md](force-field.md)) |
 | Who counts as near a quest's place, and where somebody is put down outside it | `reborn/KeepOut` |
