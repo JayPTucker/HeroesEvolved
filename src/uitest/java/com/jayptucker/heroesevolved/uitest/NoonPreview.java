@@ -71,11 +71,21 @@ public final class NoonPreview {
     private static void stand(double x, double z, double lx, double lz) {
         then(p -> { Vec3 at = spot(x, NoonGeometry.FLOOR, z), to = spot(lx, NoonGeometry.FLOOR, lz).subtract(at); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)), 0); });
     }
+    /** How often the step now waiting has asked. */
+    private static int tries;
     /** Him, at a spot, looking at the player. */
     private static void him(double x, double z) {
-        then(p -> { var d = NoonFight.now() == null ? null : NoonFight.now().director(); if (d == null) { fail("he isn't there"); return; } Vec3 at = spot(x, NoonGeometry.FLOOR, z); d.teleportTo(at.x, at.y, at.z); NoonFight.hold(400); });
+        run((mc, p) -> {
+            var d = NoonFight.now() == null ? null : NoonFight.now().director();
+            if (d == null && ++tries < 600) return false;                      // on a slow computer he takes his time to come out
+            tries = 0;
+            if (d == null) { fail("he isn't there"); return true; }
+            Vec3 at = spot(x, NoonGeometry.FLOOR, z);
+            d.teleportTo(at.x, at.y, at.z);
+            NoonFight.hold(400);
+            return true;
+        });
     }
-    private static int tries;
     /** {@code move} from the start, photographed at each of {@code at} (ticks in, rising). */
     private static void cast(Move move, String name, int... at) {
         run((mc, p) -> {
@@ -116,7 +126,13 @@ public final class NoonPreview {
         then(p -> NoonFight.hold(4000));
         stand(20.5, 6, 20.5, 18); him(20.5, 16); wait(20);
         camera(14.5, 19.6, 11, 20.5, 18.4, 15.5); wait(6); shot("he-stands");
-        camera(19.3, 19, 13.4, 20.5, 18.3, 16); wait(6); shot("he-close");
+        run((mc, p) -> {                                           // to his face, wherever he has walked to
+            var d = NoonFight.now().director();
+            Vec3 at = d.position(), ahead = Vec3.directionFromRotation(0, d.yBodyRot);
+            mc.execute(() -> TempestCamera.fix(at.add(ahead.scale(2.3)).add(ahead.yRot(1.57F).scale(.7)).add(0, 1.75, 0), at.add(0, 1.2, 0)));
+            return true;
+        });
+        wait(4); shot("he-close");
         eyes(true); wait(8); shot("eyes-shielded"); hud(false);
         if (PARTS.contains("moves")) {
             him(20.5, 12); stand(20.5, 9.4, 20.5, 14); wait(6);
