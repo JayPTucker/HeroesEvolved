@@ -1995,6 +1995,14 @@
       }
     ]
   },
+  "her_side_of_the_door": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/her_side_of_the_door",
+        "stream": true
+      }
+    ]
+  },
   "a_lamp_in_the_window": {
     "sounds": [
       {

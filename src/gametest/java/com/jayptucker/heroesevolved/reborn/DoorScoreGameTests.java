@@ -1,0 +1,71 @@
+package com.jayptucker.heroesevolved.reborn;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.sounds.FilmMarks;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
+
+/** The music of the iron door ({@link DoorScore}) is on its film's clock: every beat of it is where the recording has it, however fast the server runs. */
+@GameTestHolder(HeroesEvolved.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class DoorScoreGameTests {
+    private static void same(GameTestHelper h, Object... beats) {
+        for (int i = 0; i < beats.length; i += 3) {
+            double film = ((Number) beats[i + 1]).doubleValue() / 20, music = ((Number) beats[i + 2]).doubleValue();
+            h.assertTrue(Math.abs(film - music) < .06, beats[i] + " is at %.2f s in the film and %.2f in the music".formatted(film, music));
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty") public static void theRunAndTheIronDoorAreWhereTheirMusicHasThem(GameTestHelper h) {
+        same(h, "they see her", SEES, DoorScore.SEES, "they go in", GOES, DoorScore.GOES, "hands on the glass", HANDS, DoorScore.HANDS, "it clears", CLEARS, DoorScore.CLEARS, "it is open", OPENS, DoorScore.OPENS,
+                "she is caught", CAUGHT, DoorScore.CAUGHT, "the needles", NEEDLES, DoorScore.NEEDLES, "we have to go", HURRY, DoorScore.HURRY, "they run", RUNS, DoorScore.RUNS, "no button", NO_BUTTON, DoorScore.NO_BUTTON,
+                "the dials", DIALS, DoorScore.DIALS, "back in", BACK_IN, DoorScore.BACK_IN, "she hits it", SLAMS, DoorScore.SLAMS, "time stops", SLOW, DoorScore.SLOW, "nearly there", NEARS, DoorScore.NEARS,
+                "she shakes her head", SHAKES, DoorScore.SHAKES, "it is shut", SHUT, DoorScore.SHUT, "the sun gathers", GATHERS, DoorScore.GATHERS, "it hits the iron", BLASTS, DoorScore.BLASTS, "it fades", FADES, DoorScore.FADES);
+    }
+
+    @GameTest(template = "rewind_empty") public static void herGoodbyeAndTheBlastAreWhereTheirMusicHasThem(GameTestHelper h) {
+        same(h, "the window", WINDOW_AT, DoorScore.WINDOW, "what she says first", SAYS_1, DoorScore.SAYS, "and then", SAYS_2, DoorScore.SAYS_2, "and last", SAYS_3, DoorScore.SAYS_3, "for her dad", TELLS, DoorScore.TELLS,
+                "dragged off", DRAGGED, DoorScore.DRAGGED, "the curtains are one", JOINED, DoorScore.JOINED, "it goes blue", BLUE, DoorScore.BLUE, "it fills the room", FILLS, DoorScore.FILLS, "her shadow", SHADOW, DoorScore.SHADOW,
+                "white", WHITE, DoorScore.WHITE, "it hits the door", STRIKES_IT, DoorScore.STRIKES, "the tower", QUAKES, DoorScore.QUAKES, "the yard", YARD, DoorScore.YARD, "it leaks", LEAKS, DoorScore.LEAKS,
+                "nearly on them", NEARLY, DoorScore.NEARLY, "it is spent", SPENT, DoorScore.SPENT);
+    }
+
+    @GameTest(template = "rewind_empty") public static void theChaptersNameAndTheSkyAreWhereTheirMusicHasThem(GameTestHelper h) {
+        same(h, "the scarf", HOLDS_IT, DoorScore.SCARF, "Lily", LAST_WORDS, DoorScore.LILY, "up the wall", RISES, DoorScore.RISES, "the title", LETTERS, DoorScore.TITLE, "the first crack", CRACKS, DoorScore.CRACKS,
+                "a worse one", WORSE, DoorScore.WORSE, "it tears", TEARS, DoorScore.TEARS, "somebody", SOMEONE, DoorScore.SOMEONE, "gone behind the hills", LOST, DoorScore.LOST, "the end of it", DOOR_END, DoorScore.FILM_ENDS);
+    }
+
+    /** On time or a little slow, and from the console's late start too, it is never far out on a beat, and crosses over no more than now and then. */
+    @GameTest(template = "rewind_empty") public static void theIronDoorsMusicKeepsToItsFilm(GameTestHelper h) {
+        for (int from : new int[] {0, TOGETHER}) for (double pace : new double[] {1, .99, .97, 1.01}) {
+            double heard = from / 20D;
+            int crossed = 0, since = 0;
+            for (double t = from; t < DOOR_END; t += pace) {
+                double wanted = (int) t / 20D;
+                var step = DoorScore.MARKS.step(wanted, heard, ++since);
+                h.assertTrue(step != FilmMarks.Step.STRIKE, "It came in hard at " + wanted);
+                if (step == FilmMarks.Step.CROSS) { crossed++; since = 0; heard = wanted; }
+                for (double beat : DoorScore.MARKS.beats()) if (Math.abs(wanted - beat) < .03) h.assertTrue(Math.abs(heard - wanted) < .38, "At a pace of %.2f it is %.2f s out at %.2f".formatted(pace, heard - wanted, beat));
+                heard += .05;
+            }
+            h.assertTrue(pace == 1 ? crossed == 0 : crossed <= 11, "At a pace of " + pace + " it crossed over " + crossed + " times");
+        }
+        h.succeed();
+    }
+
+    /** The recording is there, is called what the game plays, and is as long as the game thinks. */
+    @GameTest(template = "rewind_empty") public static void theIronDoorsRecordingIsThere(GameTestHelper h) {
+        try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/her_side_of_the_door.ogg")) {
+            h.assertTrue(ogg != null && ogg.readNBytes(4)[0] == 'O', "No recording of the iron door's music");
+            h.assertTrue(sounds != null && new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("heroesevolved:music/her_side_of_the_door"), "sounds.json doesn't know it");
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        h.succeed();
+    }
+}

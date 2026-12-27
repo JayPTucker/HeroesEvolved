@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -92,8 +91,7 @@ public final class EndingMusic {
      */
     public static boolean carried(SoundManager sounds) {
         if (!SCORE.playing()) return false;
-        Minecraft.getInstance().getMusicManager().stopPlaying();
-        for (SoundSource source : SoundSource.values()) if (source != SoundSource.MUSIC) sounds.stop(null, source);
+        SceneMusic.only(sounds);
         return true;
     }
 

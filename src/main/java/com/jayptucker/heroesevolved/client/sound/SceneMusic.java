@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.reborn.CountedFilm;
+import com.jayptucker.heroesevolved.client.reborn.DoorFilm;
 import com.jayptucker.heroesevolved.client.reborn.KiteFilm;
 import com.jayptucker.heroesevolved.client.reborn.LastNightFilm;
 import com.jayptucker.heroesevolved.client.reborn.MendFilm;
@@ -9,6 +10,7 @@ import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
 import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
+import com.jayptucker.heroesevolved.reborn.DoorScore;
 import com.jayptucker.heroesevolved.reborn.KiteScore;
 import com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film;
 import com.jayptucker.heroesevolved.reborn.LastNightScore;
@@ -21,7 +23,9 @@ import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,6 +41,7 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 public final class SceneMusic {
     /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
     private static final List<Scene> SCENES = List.of(
+            new Scene("her_side_of_the_door", DoorScore.MARKS, () -> DoorFilm.t(0), DoorScore.FILM_ENDS, DoorScore.END),
             new Scene("the_name_on_the_sign", ReunionScore.MARKS, () -> ReunionFilm.t(0), ReunionScore.FILM_ENDS, ReunionScore.END),
             new Scene("nine_evenings", SupperScore.MARKS, () -> SupperFilm.t(0), SupperScore.FILM_ENDS, SupperScore.END),
             new Scene("is_she_in", NightScore.In.MARKS, () -> NightFilm.first() ? NightFilm.t(0) : -1, NightScore.In.FILM_ENDS, NightScore.In.END),
@@ -67,6 +72,12 @@ public final class SceneMusic {
     static boolean is(ResourceLocation id) {
         for (Scene scene : SCENES) if (scene.score.is(id)) return true;
         return false;
+    }
+
+    /** Every sound there is stops, but not the music of a scene (nor the ending's): for a film's moment without a sound, and as the ending changes worlds. The game's own music does stop. */
+    public static void only(SoundManager sounds) {
+        Minecraft.getInstance().getMusicManager().stopPlaying();
+        for (SoundSource source : SoundSource.values()) if (source != SoundSource.MUSIC) sounds.stop(null, source);
     }
 
     /** Where the one that plays should be and where it is, in seconds into it (NaN, nowhere), and how many times it has begun or crossed over (previews). */

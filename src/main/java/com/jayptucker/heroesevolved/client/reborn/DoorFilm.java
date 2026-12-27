@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.client.effects.GroundLetters;
 import com.jayptucker.heroesevolved.client.effects.RedshiftView;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
+import com.jayptucker.heroesevolved.client.sound.SceneMusic;
 import com.jayptucker.heroesevolved.entity.client.Carried;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
@@ -324,15 +325,15 @@ public final class DoorFilm {
     private static void sounds(int t) {
         // (Their light going out, and coming off them, is the runner's own sound, and the server's to make.)
         if (t > SLOW + 6 && t < DIMS && (t - SLOW) % 24 == 8) MomentFilm.play(SoundEvents.WARDEN_HEARTBEAT, .8F, .7F);
-        // For a moment, no sound at all; and again, for longer, when it is over.
-        if (t == WHITE || t == SPENT + 6) Minecraft.getInstance().getSoundManager().stop();
+        // For a moment, no sound at all but the music (which knows it: reborn/DoorScore); and again, for longer, when it is over.
+        if (t == WHITE || t == SPENT + 6) SceneMusic.only(Minecraft.getInstance().getSoundManager());
         if (t == SPENT + 10) MomentFilm.play(ModSounds.LASTDAY_RINGING.get(), .35F, 1);
-        // MUSIC HOOK (the user's own cue): the first of the letters come in at the top from here, they are in the middle at LETTERS, and gone again a second or two after that.
+        // (The music has the first of its tune here.) The first of the letters come in at the top from here, they are in the middle at LETTERS, and gone again a second or two after that.
         if (t == RISES + 30) {
             MomentFilm.play(SoundEvents.BELL_RESONATE, .55F, .5F);
             MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, .5F, .5F);
         }
-        // The sky. It is a long way off, so all of it is heard a moment after it is seen. (MUSIC HOOK: the first crack, and TEARS.)
+        // The sky. It is a long way off, so all of it is heard a moment after it is seen.
         if (t == CRACKS + 5 || t == WORSE + 5) {
             MomentFilm.play(SoundEvents.GLASS_BREAK, .5F, .5F);
             MomentFilm.play(SoundEvents.LIGHTNING_BOLT_THUNDER, t < WORSE ? .22F : .38F, .55F);

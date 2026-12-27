@@ -193,6 +193,7 @@ public final class FirstTownPreview {
         if (wants("ship")) ship();
         if (wants("noonday")) noonday();
         if (wants("door")) door();
+        if (wants("doorfilm")) doorFilm();
         if (wants("home")) home();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
@@ -1640,6 +1641,34 @@ public final class FirstTownPreview {
     /** Noonday as the story has it: the keep-out, the locked hall, the run in the dark, the iron door, the title, and the empty dome. */
     /** Only its iron door, all three of them up there at once: {@code -Ponly=door}. */
     private static void door() {
+        atTheDoor();
+        ironDoor();
+    }
+    /** The same, filmed in one go as whoever runs sees it ({@link FilmRoll}): {@code -Ponly=doorfilm}. */
+    private static void doorFilm() {
+        atTheDoor();
+        step(p -> {
+            Minecraft.getInstance().execute(() -> {
+                var o = Minecraft.getInstance().options;
+                o.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+                o.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
+                o.guiScale().set(0);
+                Minecraft.getInstance().resizeDisplay();
+            });
+            return true;
+        });
+        look(true);
+        step(p -> { FilmRoll.level(p.getServer()); return true; });
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::clock); return true; });
+        SCRIPT.add(10);
+        step(p -> { NoonStage.door(FRIENDS.get(0), 1); NoonStage.door(FRIENDS.get(1), 2); NoonStage.door(p, 0); return true; });
+        step(p -> { if (!com.jayptucker.heroesevolved.client.reborn.DoorFilm.playing()) return false; Minecraft.getInstance().execute(() -> { FilmRoll.roll("DOOR"); FilmRoll.mark("door"); }); return true; });
+        step(p -> { NoonStage.aims(FRIENDS.get(1)); return !NoonStage.doorPlays(); });
+        SCRIPT.add(FilmRoll.LIVE ? 160 : 2);                                   // (its music goes on past the last picture)
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
+    }
+    /** All three of them in the new world, with what the door needs, and the story at the run. */
+    private static void atTheDoor() {
         landed();
         step(p -> {
             FRIENDS.clear();
@@ -1659,7 +1688,6 @@ public final class FirstTownPreview {
         });
         SCRIPT.add(200);
         step(NoonStage::loaded);
-        ironDoor();
     }
     private static void ironDoor() {
         // The door.

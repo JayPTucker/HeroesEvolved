@@ -295,6 +295,12 @@ again. Rules from it:
   minor; the shield closes on one note, and their hands miss each other by the note nobody plays; the page burns from its middle. **Find the scene's picture first, and then the interval that is it.**
   When the film changed (two beams that become one, and a flare that is only further off), the picture's idea could be played: two lines that meet on one note, and three steps up to the light's note
   that stop half a step short of it (F for F sharp). A danger that has not gone doesn't get its last chord.
+- **A film can speed up like a drummer** (`her_side_of_the_door.py`, "Her Side of the Door", `reborn/DoorScore`; December 27, 2026). The iron door, Lily's goodbye, the chapter's title and the sky. No one beat
+  runs through the run to the button, but its cuts are 2.1, 2.0, 1.9, 1.7, 1.5, 1.4 and 1.35 s apart: that is an accelerando, so each gap is a bar of four and the great tune's eight bars end on the slam.
+  **If no tempo fits, look at whether the gaps shrink evenly.** Stopped time then goes at the film's own heartbeat (1.2 s). A tune somebody never finishes says it for them: Lily's stops a note short of home every
+  time after the glass opens, and that note, an octave up, is the first of the tune under the title.
+- **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
+  music on, and write the silence into the piece (over the white there is one voice and one line of violins).
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its
   own notes. Give it no lambdas: the players are other processes, and a closure can't be sent there. `scene.bend` draws a finished part off its note, as a pulled string is.
 - **A music box is a peak with hardly any loudness.** Set by loudness alone, its first notes in a quiet place stood 21 dB over everything round them (nothing else is over 16). Look at the peaks over
