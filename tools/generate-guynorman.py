@@ -151,16 +151,16 @@ def face(w, h, kind, o):
     return X, Y, W, H
 
 
-# His own head, off his own skin (textures/entity/guynorman.png): thirty-two by sixteen pixels, and what colour each is.
+# His own head, off his own skin (textures/entity/guynorman.png, with his hair over it): thirty-two by sixteen pixels, and what
+# colour each is. When tools/generate-companion-skins.py draws his face again, copy it here and in the sketches.
 FACE = [hexed(int(c, 16)) for c in (
-    "000000,8d6741,916b45,8e6842,a78155,8c6640,8f6943,e7bfa1,e4bc9e,e8c0a2,e6bea0,e9c1a3,ab8559,8b653f,e5bd9f,906a4"
-    "4,e3bb9d,a98357,ad875b,ac865a,aa8458,78522c,6e4e30,d8b092,f5f5f5,607846,cea688,c4a084,b06e62,e8dcd2").split(',')]
+    "000000,916b45,7b5735,d1a182,4a3220,c6a274,aa8458,634529,f4d5bc,dfb294,e9c1a3,9f7655,f7f3ec,4f7038,e6b198,d8ab8"
+    "e,d2a789,cca284,a5604f,f1e8dd,cc9e7f,c99b7d,c5997b,c19678,be9476,ba9174").split(',')]
 HEAD = (
-    "00000000121134567898aba70000000000000000c23d23237a79a7e700000000000000006ffc1f51gb7a79be000000000000000016135dhdaa9ae9gb00000000"
-    "000000003i221fd39b9gaba800000000000000006622j365g8aeeeab00000000000000002256151iaa8e879a0000000000000000f3k5d33598b9988900000000"
-    "33333333l33l33l33333333333333333333333333aaaaa33333333333333333333333333ammaamma3333333333333333aaaaaaaanopaaponaaaaaaaa33333333"
-    "aaaaaaaaaaaqqaaaaaaaaaaa33333333aaaaaaaaaaaaaaaaaaaaaaaaallllllarrrrrrrraasttsaarrrrrrrraaaaaaaarrrrrrrrararararrrrrrrrrraaaaaaa"
-    "a")
+    "00000000111212213333333300000000000000001145262133333333000000000000000011452221333333330000000000000000214626213333333300000000"
+    "00000000214522213333333300000000000000002245162133333333000000000000000022461222333333330000000000000000724516223333333300000000"
+    "12112161516115661121611111662211611616521122211111166616166611616221161113888822111111116111112222212219a77aa77a9172122212112222"
+    "27727b993cdaadc399b727772221722722779333aea83aea33397722772277222bb33fghhaijjiahhgf33bb23222277333klmnoppphaahppponmlk3333333333")
 SIDES = ((16, 8), (0, 8), (8, 0), (16, 0), (8, 8), (24, 8))     # +x (his left), -x, top, bottom, front, back
 
 
@@ -176,10 +176,10 @@ def head_face(i):
         put(light, X + x, Y + y, c)
     # The light has got into the side of his face.
     if i == 4:
-        for a, b in ((0, 0), (0, 1), (1, 2), (0, 4), (1, 5), (0, 6), (1, 6)):
+        for a, b in ((0, 0), (0, 1), (1, 2), (0, 3), (0, 5), (1, 6), (0, 7), (1, 7)):
             lit(a, b, VIOLET)
-        lit(1, 3, WHITE)
-        lit(2, 3, WHITE)
+        lit(1, 4, WHITE)
+        lit(2, 4, WHITE)
     if i == 1:
         for a, b in ((7, 1), (6, 2), (7, 3), (5, 4), (6, 5), (4, 6), (5, 7)):
             lit(a, b, VIOLET)
@@ -190,8 +190,8 @@ def lid_face(i):
     """His eyes when they are shut: skin, and the lashes along the bottom of it."""
     X, Y = room(2, 2)
     for x in range(2):
-        put(base, X + x, Y, FACE[26 if i == 4 else 27])
-        put(base, X + x, Y + 1, FACE[22])
+        put(base, X + x, Y, FACE[10 if i == 4 else 3])
+        put(base, X + x, Y + 1, FACE[7])
     return X, Y, 2, 2
 
 
@@ -326,7 +326,7 @@ def build():
     box('thumb', 3.6, 5, 3, 0, -13, 0, 'steel', v=1)
     # (On his head, and only while he is asleep: a pixel of his own face is 1.35 of these.)
     for x in (-2.7, 2.7):
-        box('lids', 2.75, 1.4, .3, x, 4.675, 8.4, 'lid')
+        box('lids', 2.75, 1.4, .3, x, 3.325, 8.4, 'lid')
 
 
 def still():
