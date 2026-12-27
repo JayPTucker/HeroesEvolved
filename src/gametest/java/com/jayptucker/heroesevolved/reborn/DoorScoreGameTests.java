@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.newworld.FeltGeometry;
+import com.jayptucker.heroesevolved.newworld.FeltScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -9,7 +11,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
-/** The music of Lily taken from the ship ({@link ColdScore}), of Noonday's locked hall ({@link HallScore}) and of its iron door ({@link DoorScore}) is on their films' clocks: every beat is where the recording has it, however fast the server runs. */
+/** The music of the run out of town ({@link LeavingScore}), of the two hands on the tracker ({@link BeamScore}), of the First feeling it ({@link FeltScore}), of Lily taken from the ship ({@link ColdScore}), of Noonday's locked hall ({@link HallScore}) and of its iron door ({@link DoorScore}) is on their films' clocks: every beat is where the recording has it, however fast the server runs. */
 @GameTestHolder(HeroesEvolved.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class DoorScoreGameTests {
@@ -19,6 +21,25 @@ public final class DoorScoreGameTests {
             h.assertTrue(Math.abs(film - music) < .06, beats[i] + " is at %.2f s in the film and %.2f in the music".formatted(film, music));
         }
         h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty") public static void theRunOutOfTownIsWhereItsMusicHasIt(GameTestHelper h) {
+        int[] from = LeavingGeometry.FROM;
+        int look = from[LeavingGeometry.LOOK], stops = look + LeavingGeometry.RUNS_ON;
+        same(h, "the street", from[LeavingGeometry.STREET], LeavingScore.STREET, "the last lamp", from[LeavingGeometry.LAMP], LeavingScore.LAMP, "the look back", look, LeavingScore.LOOK, "they stop", stops, LeavingScore.STOPS,
+                "turned round", stops + LeavingGeometry.TURNS, LeavingScore.TURNS_ROUND, "she goes home", look + LeavingGeometry.SHE_TURNS, LeavingScore.SHE_GOES, "the wheat", from[LeavingGeometry.WHEAT], LeavingScore.WHEAT,
+                "the end of it", LeavingGeometry.END, LeavingScore.FILM_ENDS);
+    }
+
+    @GameTest(template = "rewind_empty") public static void theTwoHandsAreWhereTheirMusicHasThem(GameTestHelper h) {
+        same(h, "they reach", BeamGeometry.REACH, BeamScore.REACH, "they meet", BeamGeometry.MEET, BeamScore.MEET, "the colours", BeamGeometry.RUNS, BeamScore.RUNS, "they can't let go", BeamGeometry.HELD, BeamScore.HELD,
+                "blue", BeamGeometry.BLUE, BeamScore.BLUE, "it goes off", BeamGeometry.OFF, BeamScore.OFF, "over the roofs", BeamGeometry.OUTSIDE, BeamScore.OUTSIDE, "spent", BeamGeometry.SPENT, BeamScore.SPENT,
+                "the clock", BeamGeometry.CLOCK, BeamScore.CLOCK, "the floor", BeamGeometry.FLOOR, BeamScore.FLOOR, "they look at him", BeamGeometry.LOOKS, BeamScore.LOOKS, "the end of it", BeamGeometry.END, BeamScore.FILM_ENDS);
+    }
+
+    @GameTest(template = "rewind_empty") public static void theFirstFeelsItWhereItsMusicHasIt(GameTestHelper h) {
+        same(h, "every head", FeltGeometry.FEELS, FeltScore.FEELS, "beside the First", FeltGeometry.SHOT_B, FeltScore.BESIDE, "too late", FeltGeometry.SAYS, FeltScore.SAYS, "it looks up", FeltGeometry.LOOKS, FeltScore.LOOKS,
+                "one of them knows", FeltGeometry.KNOWS, FeltScore.KNOWS, "black", FeltGeometry.CUT, FeltScore.CUT, "the end of it", FeltGeometry.END, FeltScore.FILM_ENDS);
     }
 
     @GameTest(template = "rewind_empty") public static void lilyTakenFromTheShipIsWhereItsMusicHasIt(GameTestHelper h) {
@@ -55,6 +76,9 @@ public final class DoorScoreGameTests {
 
     /** On time or a little slow, and from the console's late start too, they are never far out on a beat, and cross over no more than now and then. */
     @GameTest(template = "rewind_empty") public static void theHallsMusicAndTheIronDoorsKeepToTheirFilms(GameTestHelper h) {
+        keeps(h, LeavingScore.MARKS, 0, LeavingGeometry.END, 3);
+        keeps(h, BeamScore.MARKS, 0, BeamGeometry.END, 3);
+        keeps(h, FeltScore.MARKS, 0, FeltGeometry.END, 3);
         keeps(h, ColdScore.MARKS, 0, ShipGeometry.END, 3);
         keeps(h, HallScore.MARKS, 0, HALL_END, 3);
         keeps(h, DoorScore.MARKS, 0, DOOR_END, 11);
@@ -79,7 +103,7 @@ public final class DoorScoreGameTests {
 
     /** The recordings are there, and are called what the game plays. */
     @GameTest(template = "rewind_empty") public static void theHallsRecordingAndTheIronDoorsAreThere(GameTestHelper h) {
-        for (String name : new String[] {"half_of_a_name", "counting_for_years", "her_side_of_the_door"}) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
+        for (String name : new String[] {"one_look_back", "both_hands", "one_of_them_knows", "half_of_a_name", "counting_for_years", "her_side_of_the_door"}) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
             h.assertTrue(ogg != null && ogg.readNBytes(4)[0] == 'O', "No recording of " + name);
             h.assertTrue(sounds != null && new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("heroesevolved:music/" + name), "sounds.json doesn't know " + name);
         } catch (java.io.IOException e) {

@@ -1995,6 +1995,30 @@
       }
     ]
   },
+  "one_look_back": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_look_back",
+        "stream": true
+      }
+    ]
+  },
+  "both_hands": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/both_hands",
+        "stream": true
+      }
+    ]
+  },
+  "one_of_them_knows": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_of_them_knows",
+        "stream": true
+      }
+    ]
+  },
   "half_of_a_name": {
     "sounds": [
       {
