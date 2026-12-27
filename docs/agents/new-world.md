@@ -786,6 +786,9 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   - *What comes loose.* The broken end sags and slides, a great one's parts sink by different amounts, and a small piece was a ball cut
     out of whatever was near: each left a block or two in mid-air. `Breaking.crumbs` lets fall whatever touches nothing that
     stands; `piece` takes only what hangs together; `SetDown.lay` finds a piece level ground a few steps off.
+  - *What is taken from under it afterwards.* One fall in eight still left a block in mid-air. The strike's ring breaks windows for a second or two after
+    the wreck starts to go in, and broke the wreck's own glass (`Impact.keeps` spares it now); and gravel over a cellar that was dug came down
+    into it (`SetDown.firm`). Last of all `SetDown.rest` looks under every loose block again. `nothingIsTakenFromUnderWhatLiesThere`.
 - **A great model stands level while its land is built under it,** so over a bay its underside hung 30 blocks above the water in
   plain sight. The strike's dust now hangs down to whatever was there (`BuildArt.under`, read once, when it strikes).
 - **The dust of a great strike hangs for 300 ticks** (`MeteorGeometry.GREAT_DUST_TICKS`): photograph what is under it later,

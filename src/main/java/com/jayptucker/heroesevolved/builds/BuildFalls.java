@@ -443,7 +443,7 @@ public final class BuildFalls {
         f.struck = f.level.getGameTime();
         f.stage = Stage.DIG;
         BlockPos at = BlockPos.containing(f.land);
-        Meteors.crash(f.level, f.land, f.strike(), !f.great());
+        Meteors.crash(f.level, f.land, f.strike(), !f.great(), p -> f.setting != null && f.setting.has(p));
         if (f.great()) {
             float blast = f.blast();
             f.under.addAll(f.level.getEntitiesOfClass(LivingEntity.class, new AABB(f.land, f.land).inflate(blast, 48, blast), e -> e.isAlive() && !e.isSpectator()));

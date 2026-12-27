@@ -533,6 +533,9 @@ public final class BuildGameTests {
         return new Stood(level, min, max);
     }
 
+    /** Those, copied: as much glass as anybody builds with. */
+    static BuildCopy glassy(ServerLevel level) { return islands(level, plot()).copy(); }
+
     /** Somebody's garden house: as many leaves, flowers, machines and metal blocks as walls. */
     private static Stood garden(ServerLevel level, BlockPos at) {
         BlockPos min = at.offset(0, -4, 0), max = at.offset(31, 16, 31);

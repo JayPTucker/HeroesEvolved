@@ -14,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -24,6 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,6 +66,8 @@ final class SetDown {
     private final List<BlockPos> set;
     private final Set<BlockPos> stores;
     private final LongOpenHashSet had = new LongOpenHashSet();
+    /** Which of it are loose ones, that lie on whatever was there. */
+    private final Set<BlockPos> loose = new HashSet<>();
     /** What is written on them or kept in them, put there once they all stand. */
     private final Map<BlockPos, CompoundTag> inside = new HashMap<>();
     private final @Nullable Sorted sorted;
@@ -108,6 +112,9 @@ final class SetDown {
         return phase == Phase.DONE;
     }
 
+    /** Whether it has put anything down at {@code at}. */
+    boolean has(long at) { return had.contains(at); }
+
     /** The next bit of it. */
     private void one() {
         switch (phase) {
@@ -145,6 +152,7 @@ final class SetDown {
                 if (next == set.size()) { set.subList(stand, next).clear(); go(Phase.DONE); return; }
                 BlockPos p = set.get(next++);
                 if (level.getBlockState(p).isAir()) return;
+                if (loose.contains(p)) p = rest(p);
                 PlayerBuilt.mark(level, p);
                 set.set(stand++, p);
             }
@@ -204,12 +212,42 @@ final class SetDown {
         if (keeps(at)) { if (!holds) return; while (keeps(at)) at = at.above(); }
         BlockState was = level.getBlockState(at);
         if (was.getDestroySpeed(level, at) < 0) return;
-        if (put.state.isAir()) { if (!was.isAir() && level.setBlock(at, put.state, Block.UPDATE_CLIENTS)) changed++; return; }
+        if (put.state.isAir()) {
+            if (!was.isAir() && level.setBlock(at, put.state, Block.UPDATE_CLIENTS)) changed++;
+            // (Sand or gravel over a room would come down into it as soon as anything stirred, from under whatever lies there.)
+            BlockState over = level.getBlockState(at.above());
+            if (over.getBlock() instanceof FallingBlock && !had.contains(at.above().asLong()) && level.setBlock(at.above(), firm(over), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) changed++;
+            return;
+        }
         if (!level.setBlock(at, put.state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) return;
         changed++;
         if (put.data != null) inside.put(at.immutable(), put.data);
         if (holds) stores.add(at.immutable());
         if (had.add(at.asLong())) set.add(at);
+        if (put.at.getY() == Integer.MIN_VALUE) loose.add(at);
+    }
+
+    /** What stays where it is of what looks the same as {@code falls}. */
+    private static BlockState firm(BlockState falls) {
+        return (falls.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE : falls.is(BlockTags.SAND) ? Blocks.SANDSTONE : falls.is(Blocks.GRAVEL) ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState();
+    }
+
+    /** What a loose one lay on may have gone since (it fell, or burnt, or somebody dug): it is given something to lie on, or lies where it would have fallen to. Where it is then. */
+    private BlockPos rest(BlockPos at) {
+        BlockState lies = level.getBlockState(at);
+        // (A sign on a wall was given its wall.)
+        if (Salvage.written(lies) && hung(lies) != Direction.DOWN) return at;
+        BlockPos on = at.below();
+        while (at.getY() - on.getY() < 40 && level.isInWorldBounds(on) && FallingBlock.isFree(level.getBlockState(on))) on = on.below();
+        int gap = at.getY() - on.getY() - 1;
+        if (gap == 0) return at;
+        if (gap > 3 && !stores.contains(at)) {
+            level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(on.above(), lies, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            return on.above();
+        }
+        for (BlockPos p = at.below(); p.getY() > on.getY(); p = p.below()) if (level.setBlock(p, wreck.filler, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) PlayerBuilt.mark(level, p);
+        return at;
     }
 
     /** Whether what has already been set down at {@code at} stays, whatever comes down on it. */

@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.meteor.Impact;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.structure.Blueprint;
@@ -195,6 +196,44 @@ public final class LandingGroundGameTests {
         }).thenSucceed();
     }
 
+    /**
+     * What a loose block came to lie on stays there: the crash's own ring broke the build's glass from under what lay on it, and gravel over a cellar
+     * that was dug came down into it (one fall in eight left a block in the air, December 2026). Here the whole land is gravel, and most of one build is glass.
+     */
+    @GameTest(template = "rewind_empty", batch = "builds_under", timeoutTicks = 40000)
+    public static void nothingIsTakenFromUnderWhatLiesThere(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BuildFalls.cancel();
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        BuildCopy[] builds = {BuildGameTests.glassy(level), cellar(level, new BlockPos(WEST, 100, 3000))};
+        List<String> wrong = new ArrayList<>();
+        BuildFalls.Fall[] now = new BuildFalls.Fall[1];
+        int[] n = new int[1];
+        h.startSequence().thenWaitUntil(() -> {
+            if (now[0] == null) {
+                BuildCopy copy = builds[n[0]++ % 2];
+                int wide = 2 * Wreck.side(copy) + 8;
+                BlockPos at = new BlockPos(WEST + 400 * n[0], 110, 3000);
+                land(level, at, wide, -20, 40, (x, z) -> 0);
+                for (BlockPos g : BlockPos.betweenClosed(at.offset(0, -2, 0), at.offset(wide - 1, -1, wide - 1))) level.setBlock(g, Blocks.GRAVEL.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                p.teleportTo(level, at.getX(), at.getY() + 1, at.getZ(), 0, 0);
+                p.setPos(at.getX() + .5, at.getY() + 1, at.getZ() + .5);
+                now[0] = BuildFalls.dropAt(p, copy, Vec3.atBottomCenterOf(at.offset(wide / 2, 0, wide / 2)));
+            }
+            h.assertTrue(BuildFalls.down(now[0]) && Impact.running().isEmpty(), "Coming down, and its ring running out");
+            long gone = now[0].set.stream().filter(q -> level.getBlockState(q).isAir()).count();
+            Hang hang = Hang.of(level, now[0]);
+            HeroesEvolved.LOGGER.info("BUILDS UNDER {} of {} gone again; {}", gone, now[0].set.size(), hang);
+            if (gone > 0 || hang.loose > 0) wrong.add("Number " + n[0] + ": " + gone + " blocks of it gone again; " + hang);
+            now[0] = null;
+            h.assertTrue(n[0] >= 6, "More to come");
+        }).thenExecute(() -> {
+            BuildFalls.cancel();
+            EndBattleGameTests.clean(h);
+            h.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        }).thenSucceed();
+    }
+
     // ------------------------------------------------------------------
     // Where they come down
     // ------------------------------------------------------------------
@@ -287,6 +326,8 @@ public final class LandingGroundGameTests {
         for (int across : new int[] {8, 20, 64}) for (int seed = 0; seed < 25; seed++) {
             int round = across / 2 + 24;
             BuildGround.Found found = BuildGround.find(world, Vec3.atCenterOf(bell), 0, 60, across, round, List.of(), town, NOBODY, seed, 0);
+            // (In steep country one look finds nothing now and then: it looks again, somewhere else, as the game does.)
+            for (int again = 1; found == null && again < 5; again++) found = BuildGround.find(world, Vec3.atCenterOf(bell), 0, 60, across, round, List.of(), town, NOBODY, seed + 1000 * again, 0);
             h.assertTrue(found != null, "There is ground near the town for one " + across + " wide");
             h.assertTrue(!town.near(found.at(), round + 23), "None of it lies on the town, or by it: one " + across + " wide at " + found.at().toShortString() + ", the bell at " + bell.toShortString());
             nearest = Math.min(nearest, Math.hypot(found.at().getX() - bell.getX(), found.at().getZ() - bell.getZ()) - round);
