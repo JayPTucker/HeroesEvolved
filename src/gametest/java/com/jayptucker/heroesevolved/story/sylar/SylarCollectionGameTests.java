@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.intro.PowerIntroService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -153,23 +154,26 @@ public final class SylarCollectionGameTests {
         helper.assertTrue(sylar != null && sylar.fighting() && CollectionArena.inCollection(holder), "The ticket takes its holder into his hall");
         sylar.still(true);
         sylar.holdOff(100_000);
+        // In real time, not ticks: whichever test comes first finds his hall cold, and 300 test ticks are over in four seconds.
+        helper.assertTrue(LoadedGround.ticking((ServerLevel) sylar.level(), corners()), unready(sylar));
         return sylar;
+    }
+
+    /** The hall's corners, the middles of its sides and its middle. */
+    private static BlockPos[] corners() {
+        List<BlockPos> at = new ArrayList<>();
+        for (int dx = -22; dx <= 22; dx += 22) for (int dz = -22; dz <= 22; dz += 22) at.add(SylarGeometry.ORIGIN.offset(dx, 1, dz));
+        return at.toArray(BlockPos[]::new);
     }
 
     /** Every corner of the hall is ticking (a freshly forced pocket chunk hides its players for a few seconds). */
     static boolean ready(SylarEntity sylar) {
-        ServerLevel hall = (ServerLevel) sylar.level();
-        BlockPos o = SylarGeometry.ORIGIN;
-        for (int dx = -22; dx <= 22; dx += 22) for (int dz = -22; dz <= 22; dz += 22)
-            if (!hall.isPositionEntityTicking(o.offset(dx, 1, dz))) return false;
-        return true;
+        return Arrays.stream(corners()).allMatch(((ServerLevel) sylar.level())::isPositionEntityTicking);
     }
 
     /**
-     * What the hall is still waiting on, for the failure message. Only `breakingTheCaseHeDrawsFromBackfires...` has failed
-     * this wait (three full runs in eight, December 18 and 19, 2026, after 300 ticks; never alone): which corners weren't
-     * ticking, and whether his hall had been reset under it (another hall test's reset discards him and removes every
-     * live player, whose tickets may be what keeps the corners ticking), say which.
+     * What the hall is still waiting on, for the failure message: which corners aren't ticking, and whether it was reset
+     * under the test (another hall test's reset discards him and removes every live player).
      */
     static String unready(SylarEntity sylar) {
         ServerLevel hall = (ServerLevel) sylar.level();
