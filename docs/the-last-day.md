@@ -510,7 +510,7 @@ Commands:
   - `item/HiroSwordItem`: the sword.
   - `time/intro/city/Apartments`: the Odessa Arms.
   - `story/bunker/PastBunker`: the bunker as it was.
-- **Skins:** drawn by `java tools/GenerateStoryActorTextures.java`; Theresa's by `tools/generate-companion-skins.py`, on slim arms.
+- **Skins:** drawn by `java tools/GenerateStoryActorTextures.java`; Theresa's (on slim arms) and Guynorman's by `tools/generate-companion-skins.py`.
 - **Where it is:** the safe house is built once under Primatech Paper in the city dimension, its roof below anything
   the city rebuilds. Its north door is at `CityGrid.SHAFT_X/Z`.
 - **The way down:** the breach (`LastDayBreach.entry` on the avenue by the stone, `exit` in the stasis hall's aisle).

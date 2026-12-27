@@ -1,4 +1,4 @@
-"""The skins of Claire, Peter, Lily, Theresa and Sylar (entity/client: StoryActorRenderer, CompanionRenderer, SylarRenderer), 64 x 64.
+"""The skins of Claire, Peter, Lily, Theresa, Guynorman and Sylar (entity/client: StoryActorRenderer, CompanionRenderer, SylarRenderer), 64 x 64.
 
     py -3 tools/generate-companion-skins.py                 writes the skins
     py -3 tools/generate-companion-skins.py --sheet out.png  also draws every skin from all round, to look at
@@ -16,6 +16,8 @@ The clothes, colours and hair follow the reference pictures the user picked, and
   peter_old        forty-one years on: grey, stubbled, the same shirt and jeans faded, a shop apron (approved December 22, 2026)
   lily             Guynorman's daughter: a long yellow scarf, a dark teal duffel coat, a bag with her notebook in it
   theresa          Lily's mother: dark curls going grey at one temple, a mustard cardigan she knitted, a cream top, jeans turned up, brown flats
+  guynorman        Lily's father: a teal polo with a white-tipped collar, pressed khakis, white sneakers, a black watch; sandy hair, a smile.
+                   His head is copied into tools/generate-guynorman.py, for who he turns into
   sylar            a plain black shirt worn loose, dark trousers; black hair combed back, heavy brows, stubble
 
 How it is drawn: a colour is a ramp of six tones, dark to light, and everything painted is a *value* on it (0 to 1).
@@ -407,6 +409,11 @@ T_SKIN = Ramp('8f5c42', 'aa7354', 'c18a68', 'd29d7a', 'dfaf8c', 'ebc2a2')
 MUSTARD = Ramp('5f4214', '80591a', 'a37423', 'c18e30', 'd6a746', 'e8c06a')
 CREAM = Ramp('9d968a', 'b9b2a5', 'd2ccc0', 'e4dfd5', 'f0ece4', 'faf8f3')
 BAG = Ramp('3a2114', '54311c', '6f4427', '8b5933', 'a67243', 'c08f5c')
+# Guynorman, before: the colours of the clothes he still has on when he has changed (tools/generate-guynorman.py)
+G_SKIN = Ramp('9c6b52', 'ba8769', 'd1a182', 'dfb294', 'e9c1a3', 'f4d5bc')
+HAZEL = Ramp('4a3220', '634529', '7b5735', '916b45', 'aa8458', 'c6a274')
+POLO = Ramp('0f474c', '17616a', '1e757c', '26868c', '3a9da1', '5bb8ba')
+KHAKI = Ramp('77653f', '917c54', 'a78f64', 'bca67b', 'cebb92', 'e0d0ac')
 
 SLACKS = Ramp('0a0a0c', '121316', '1b1c20', '26282d', '34373d', '484c54')
 
@@ -1152,6 +1159,122 @@ def theresa():
     return s
 
 
+# ------------------------------------------------------------------ Guynorman
+
+def guynorman():
+    """
+    Lily's father, and the family's neighbourly half: a teal polo with a white-tipped collar, pressed khakis, white sneakers, and a
+    smile that has gone into the corners of his eyes. The eyes are the green ones she has, and the hair wants combing.
+    """
+    s = Skin(False)
+    side = ['########', '########', '########', '.#######', '..s#####', '....####', '.....ss#', '........']
+    skull(s, G_SKIN, HAZEL, side, ['########'] * 6 + ['s######s', '..ssss..'], 5)
+    stub, soft = mix(G_SKIN(.6), HAZEL(.2), .3), mix(G_SKIN(.6), HAZEL(.2), .15)
+    k = {'w': rgb('f7f3ec'), 'i': rgb('4f7038'), 'b': HAZEL(.2), 'B': HAZEL(.4), 's': G_SKIN(.7), 'S': G_SKIN(.92), 'k': G_SKIN(.42), 'n': G_SKIN(.45),
+         'N': G_SKIN(1), 'c': rgb('e6b198'), 't': stub, 'T': soft, 'm': rgb('a5604f'), 'M': rgb('f1e8dd')}
+    grid(s, 0, 'front', [
+        's s S S S S s s',
+        's s S S S S s s',
+        's s S S S S s s',
+        's b b s s b b s',
+        'k w i s s i w k',
+        's c s N n s c s',
+        'T s m M M m s T',
+        't t T s s T t t'], k)
+    for sd in ('left', 'right'):                          # a day's stubble back along the jaw
+        for x in range(6):
+            s.put(HEAD, 0, sd, x if sd == 'left' else 7 - x, 7, mix(stub, G_SKIN(.5), x * .16))
+            if x < 3:
+                s.put(HEAD, 0, sd, x if sd == 'left' else 7 - x, 6, mix(soft, G_SKIN(.55), x * .3))
+    # Short, and pushed over to his left with a hand: a lick of it has come back down.
+    for y, row in enumerate(['########', '###-----', '#-......']):
+        for x, letter in enumerate(row):
+            if letter == '#':
+                s.put(HEAD, 0, 'front', x, y, HAZEL(strand(x, y, 3, 1)))
+            elif letter == '-':
+                s.put(HEAD, 0, 'front', x, y, G_SKIN(.5))
+    hair_over(s, 'top', ['########'] * 8, HAZEL, 5, None, .1)
+    for y in range(1, 8):                                 # the parting, on his right
+        s.put(HEAD, 1, 'top', 2, y, HAZEL(.06))
+        s.put(HEAD, 1, 'top', 3, y, HAZEL(.92 if y % 3 else .7))
+        s.put(HEAD, 1, 'top', 5, y, HAZEL(.76 if y % 2 else .5))
+    hair_over(s, 'front', ['########', '#.######', '......##'], HAZEL, 3, 0, .1)
+    crop = ['########', '########', '.#######', '..######', '....####']
+    hair_over(s, 'left', crop, HAZEL, 6, 1)
+    hair_over(s, 'right', mirrored(crop), HAZEL, 8, 1)
+    hair_over(s, 'back', ['########'] * 5 + ['.######.'], HAZEL, 2, 1)
+
+    def polo(sd, x, y, v):
+        if sd == 'front':
+            v += {(1, 3): .16, (2, 5): -.18, (6, 4): -.18, (5, 6): .16, (1, 7): -.18, (2, 8): .16, (6, 8): -.18, (5, 9): .14, (3, 9): -.18, (4, 7): -.12}.get((x, y), 0)
+        elif sd == 'back':
+            v += {(2, 4): -.18, (5, 4): -.18, (3, 7): -.18, (5, 8): .16, (2, 8): .16, (4, 5): .14, (6, 9): -.16}.get((x, y), 0)
+            if y == 2:
+                v -= .14                                  # the seam across his shoulders
+        else:
+            v += {(1, 5): -.18, (2, 6): .16, (1, 9): -.16}.get((x, y), 0)
+        return POLO(v + .06)
+
+    torso(s, 0, 0, 10, polo)
+    # The placket: open at the neck, a pressed edge down one side, and the two buttons he never does up.
+    for x, y, v in ((2, 0, .4), (3, 0, .62), (4, 0, .55), (5, 0, .4), (3, 1, .52), (4, 1, .62), (3, 2, .46), (4, 2, .5)):
+        s.put(BODY, 0, 'front', x, y, G_SKIN(v))
+    for y in (1, 2, 3, 4):
+        s.put(BODY, 0, 'front', 5, y, POLO(.95 - .04 * y))
+        s.put(BODY, 0, 'front', 2, y, POLO(.2))
+    for x in (3, 4):
+        s.put(BODY, 0, 'front', x, 3, POLO(.12))
+        s.put(BODY, 0, 'front', x, 4, POLO(.3))
+    for y in (2, 4):
+        s.put(BODY, 0, 'front', 5, y, WHITE(.8))
+    # The polo is tucked in, and pulls out over the belt.
+    torso(s, 0, 11, 11, lambda sd, x, y, v: GOLD(.8) if sd == 'front' and x == 3 else GOLD(.45) if sd == 'front' and x == 4 else KHAKI(.35) if x in (1, 6) else BAG(v + .02))
+    ends(s, 0, lambda x, y: POLO(.76), lambda x, y: KHAKI(.15))
+    torso(s, 1, 9, 10, lambda sd, x, y, v: POLO(v + (.18 if y == 9 else -.12)) if (x + y + (sd == 'back')) % 5 or y == 9 else None)
+    # The collar lies down on his shoulders, white along its edge.
+    for x, y, c in ((0, 0, POLO(.7)), (1, 0, POLO(.95)), (2, 0, POLO(.8)), (5, 0, POLO(.8)), (6, 0, POLO(.95)), (7, 0, POLO(.7)),
+                    (1, 1, WHITE(.8)), (2, 1, WHITE(.95)), (5, 1, WHITE(.95)), (6, 1, WHITE(.8))):
+        s.put(BODY, 1, 'front', x, y, c)
+    torso(s, 1, 0, 1, lambda sd, x, y, v: POLO(v + .22) if y == 0 else WHITE(v + .1), ('back', 'left', 'right'))
+
+    cover(s, 'arm', 0, 0, 4, lambda w, sd, i, y, v, n: POLO(v + .06 + folds(ELBOW, w, sd, i, y + 1)))
+    caps(s, 'arm', 0, lambda i, y: POLO(.8), None)
+    # His forearms: a line of muscle, a lit elbow, hair on them you'd only see in the sun.
+    ARM = {('front', 1, 6): .14, ('outer', 1, 6): .12, ('outer', 2, 7): -.1, ('front', 2, 8): -.12, ('back', 1, 6): -.16, ('back', 2, 5): .12, ('inner', 1, 6): -.14, ('outer', 1, 8): -.1}
+    cover(s, 'arm', 0, 5, 11, lambda w, sd, i, y, v, n: G_SKIN(v + .12 + ARM.get((sd, i, y), 0) - (.16 if y == 5 or y == 11 and i % 2 else 0)))
+    caps(s, 'arm', 0, None, lambda i, y: G_SKIN(.36))
+    # The sleeves are cut wide, and have a band.
+    cover(s, 'arm', 1, 2, 4, lambda w, sd, i, y, v, n: POLO(v + (.02 if y == 2 else .14 if y == 3 else -.1) + folds(ELBOW, w, sd, i, y + 1) * .6))
+    # The watch on his left wrist: a black strap and a steel face.
+    cover(s, 'arm', 0, 9, 9, lambda w, sd, i, y, v, n: CANVAS(.5 if i % 2 else .25) if w == 1 else None)
+    cover(s, 'arm', 1, 9, 9, lambda w, sd, i, y, v, n: (SILVER(.95) if i == 1 else SILVER(.6)) if w == 1 and sd == 'outer' and i in (1, 2) else CANVAS(.45) if w == 1 else None)
+
+    def khakis(w, sd, i, y, v, n):
+        v += folds(KNEE, w, sd, i, y) * (.55 if y < 8 else .9)
+        if sd == 'front' and i == 1:
+            v += .16                                      # pressed: a crease down the front of each
+        if sd == 'front' and i == 2:
+            v -= .06
+        if sd == 'outer' and i == 1:
+            v -= .16 if y < 3 else .1                     # the pocket, and the seam under it
+        if sd == 'back' and y == 1 and i in (1, 2):
+            v -= .24
+        return KHAKI(v + .06)
+    cover(s, 'leg', 0, 0, 9, khakis)
+    caps(s, 'leg', 0, lambda i, y: KHAKI(.4), None)
+    cover(s, 'leg', 1, 9, 9, lambda w, sd, i, y, v, n: KHAKI(v + (.2 if i % 2 else 0)))
+
+    def sneaker(w, sd, i, y, v, n):
+        if y == 11:
+            return SILVER(.62 if sd == 'front' else .5)
+        if sd == 'front' and i in (1, 2):
+            return SILVER(.45) if (i + w) % 2 else WHITE(1)
+        return POLO(.5) if sd == 'outer' and i in (1, 2) else WHITE(v + .3)
+    cover(s, 'leg', 0, 10, 11, sneaker)
+    caps(s, 'leg', 0, None, lambda i, y: SILVER(.3 if (i + y) % 2 else .5))
+    return s
+
+
 def slick(x, y, seed):
     """Hair combed straight back: long streaks from the brow to the crown."""
     return .36 + .26 * math.sin(x * 2.4 + seed) + .1 * math.sin(y * .8 + x)
@@ -1246,7 +1369,7 @@ def sylar():
 
 
 SKINS = {'claire_bennet': claire_uniform, 'claire_refuge': claire_jacket, 'claire_fallen': claire_fallen, 'claire_mended': claire_mended, 'claire_asleep': lambda: claire_mended(True), 'peter_petrelli': peter_shirt, 'peter_worn': peter_after,
-         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'theresa': theresa, 'sylar': sylar}
+         'peter_bandaged': peter_patched, 'mending_clothes': peter_home, 'peter_old': peter_old, 'lily': lily, 'lily_bare': lambda: lily(False), 'theresa': theresa, 'guynorman': guynorman, 'sylar': sylar}
 
 
 # ------------------------------------------------------------------

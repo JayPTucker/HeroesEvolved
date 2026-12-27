@@ -41,17 +41,21 @@ import java.util.function.Consumer;
 
 /**
  * Every skin {@code tools/generate-companion-skins.py} draws, on the real models in a flat world by day: the row from the
- * front and the back, the faces close to, the companions in the dialogue box in both their outfits, and walking.
+ * front and the back, the faces close to, the new world's own people after them (Guynorman, Theresa, Lily, old Peter), the
+ * companions in the dialogue box in both their outfits, and walking.
  * Run with {@code ./gradlew runClient --init-script tools/skins-preview.init.gradle}; shots land in
  * {@code build/skins-preview/screenshots/}. About a minute.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class SkinsPreview {
     private static final BlockPos O = new BlockPos(160, -60, 120);
-    private static final Role[] ROW = {Role.CLAIRE, Role.CLAIRE_REFUGE, Role.PETER, Role.PETER_WORN, Role.PETER_BANDAGED, Role.PETER_MENDING, Role.SYLAR};
-    private static final int PHOTOS = 10;
+    private static final Role[] ROW = {Role.CLAIRE, Role.CLAIRE_REFUGE, Role.PETER, Role.PETER_WORN, Role.PETER_BANDAGED, Role.PETER_MENDING, Role.SYLAR,
+            Role.GUYNORMAN, Role.THERESA, Role.LILY, Role.PETER_OLD};
+    private static final int PHOTOS = 14;
     private static boolean started;
     private static int ticks, age, photos;
+    /** Frames drawn since the lens moved: a slow computer draws fewer than there are ticks, and would photograph the place before. */
+    private static int drawn;
     private static String pending;
 
     private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
@@ -71,6 +75,7 @@ public final class SkinsPreview {
     private static void look(Vec3 eye, Vec3 at) {
         Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
         TempestCamera.fix(eye, at);
+        drawn = 0;
     }
 
     /** Into their own clothes, as if they had slept at home. */
@@ -104,6 +109,7 @@ public final class SkinsPreview {
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 60) { mc.getToasts().clear(); ClientScreenTintState.clear(); }   // the bunker's alarm tints the edges red
+        if (pending != null || drawn < 3) return;
         switch (++age) {
             case 60 -> server(mc, PrologueService::skip);
             case 66 -> server(mc, p -> {
@@ -132,22 +138,30 @@ public final class SkinsPreview {
             case 160 -> shot("05-close-peter-bandaged-and-scrubs");
             case 162 -> look(spot(6).add(.7, 1.75, 2.1), spot(6).add(0, 1.4, 0));
             case 168 -> shot("06-close-sylar");
+            case 170 -> look(spot(8.5).add(0, 1.5, 4), spot(8.5).add(0, .95, 0));
+            case 176 -> shot("11-guynormans-family-and-peter");
+            case 178 -> look(spot(8.5).add(0, 1.5, -4), spot(8.5).add(0, .95, 0));
+            case 184 -> shot("12-guynormans-family-from-behind");
+            case 186 -> look(spot(7).add(.55, 1.75, 1.7), spot(7).add(0, 1.4, 0));
+            case 192 -> shot("13-close-guynorman");
+            case 194 -> look(spot(7).add(-1.5, 1.9, 1.3), spot(7).add(0, 1.2, 0));
+            case 200 -> shot("14-guynorman-from-the-side");
             // The real companions, as they are saved, then in their own clothes.
-            case 170 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; server(mc, p -> { PeterHome.summon(p); ClaireStory.freeNow(p); }); }
-            case 240 -> server(mc, p -> { changed(PeterHome.find(p.getServer())); talk(p, PeterHome.find(p.getServer())); });
-            case 256 -> shot("07-peter-in-the-dialogue-box");
-            case 258 -> server(mc, p -> talk(p, ClaireHome.find(p.getServer())));
-            case 274 -> shot("08-claire-just-freed-in-the-dialogue-box");
-            case 276 -> server(mc, p -> { changed(ClaireHome.find(p.getServer())); talk(p, ClaireHome.find(p.getServer())); });
-            case 292 -> shot("09-claire-in-her-own-clothes-in-the-dialogue-box");
+            case 202 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; server(mc, p -> { PeterHome.summon(p); ClaireStory.freeNow(p); }); }
+            case 272 -> server(mc, p -> { changed(PeterHome.find(p.getServer())); talk(p, PeterHome.find(p.getServer())); });
+            case 288 -> shot("07-peter-in-the-dialogue-box");
+            case 290 -> server(mc, p -> talk(p, ClaireHome.find(p.getServer())));
+            case 306 -> shot("08-claire-just-freed-in-the-dialogue-box");
+            case 308 -> server(mc, p -> { changed(ClaireHome.find(p.getServer())); talk(p, ClaireHome.find(p.getServer())); });
+            case 324 -> shot("09-claire-in-her-own-clothes-in-the-dialogue-box");
             // Walking after whoever they follow.
-            case 294 -> server(mc, p -> {
+            case 326 -> server(mc, p -> {
                 Dialogue.end(Dialogue.of(p));
                 PeterHome.find(p.getServer()).follow(p);
                 ClaireHome.find(p.getServer()).follow(p);
                 p.teleportTo(p.serverLevel(), p.getX() - 13, p.getY(), p.getZ(), 90, 0);
             });
-            case 304 -> {
+            case 336 -> {
                 mc.setScreen(null);
                 mc.options.hideGui = true;
                 Vec3 middle = Vec3.ZERO;
@@ -156,8 +170,8 @@ public final class SkinsPreview {
                 if (n != 2) PreviewQuiet.report("SKINS_PREVIEW FAIL " + n + " companions walking");
                 else look(middle.scale(.5).add(-3.6, 1.8, 3.2), middle.scale(.5).add(-.8, .9, 0));
             }
-            case 307 -> shot("10-walking");
-            case 314 -> {
+            case 339 -> shot("10-walking");
+            case 346 -> {
                 PreviewQuiet.check("SKINS_PREVIEW", photos >= PHOTOS, photos + " photos");
                 PreviewQuiet.quit();
             }
@@ -166,6 +180,7 @@ public final class SkinsPreview {
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        drawn++;
         if (pending == null) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
