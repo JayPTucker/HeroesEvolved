@@ -28,6 +28,8 @@ final class Undone {
     private static final double MOST = 84, LEAST = 14;
     /** How far short of the island's edge they stop. */
     private static final double EDGE = 4.5;
+    /** How many blocks nearer him they may come down for flat ground all round them. */
+    private static final double STEPS = 18;
 
     private final LastCut cut;
     Scene scene;
@@ -69,7 +71,7 @@ final class Undone {
 
     /**
      * Nearly off the island: the way with the most ground under it, turned as little as may be from where they stood before
-     * him, with nothing to hit on the way (the towers) and level enough to roll on at the end of it.
+     * him, with nothing to hit on the way (the towers) and level enough to roll on at the end of it; and flat round there, for all that is done on that spot afterwards.
      */
     private static Vec3[] furthest(ServerLevel level, Vec3 him, Body b, Vec3 facing) {
         double most = Math.min(MOST, Math.max(LEAST + EDGE, (level.getServer().getPlayerList().getViewDistance() - 2) * 16.0 - 14)), best = -1000;
@@ -87,12 +89,24 @@ final class Undone {
             for (double d = Math.min(most, edge - EDGE); d >= LEAST && d - less > best; d -= 2) {
                 Vec3[] at = roll(level, him, b, way, d, Mth.clamp(d * .19, 2.5, 13));
                 if (at == null) continue;
-                best = d - less;
+                double good = d - less - STEPS * steps(level, at[1]);
+                if (good <= best) continue;
+                best = good;
                 out = at;
-                break;
             }
         }
         return out == null ? thrown(level, him, b, LEAST) : out;
+    }
+
+    /** How much of the ground round {@code at} is higher or lower than it, 0 to 1: where everyone they have been stands, kneels and scratches marks (endgame/TriesGeometry). */
+    static double steps(ServerLevel level, Vec3 at) {
+        int all = 0, off = 0;
+        for (int x = -4; x <= 4; x += 2) for (int z = -4; z <= 4; z += 2) {
+            Double top = LastCut.top(level, at.add(x, 0, z), at.y + 3, at.y - 3);
+            all++;
+            if (top == null || Math.abs(top - at.y) > .3) off++;
+        }
+        return off / (double) all;
     }
 
     /** Anyone else: out past where he had them, about {@code want} from him, or as near that as there is room. */

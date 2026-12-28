@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.mojang.authlib.properties.Property;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -250,6 +252,21 @@ public final class UndoneGameTests {
     }
 
     /** Neither the Dragon nor Sylar fights a party without Space-Time, unless an admin lets it. */
+    /** Flat ground is told from a ledge: they come down where everyone they have been can stand, kneel and scratch their marks. */
+    @GameTest(template = "rewind_empty", batch = "endgame_undone3")
+    public static void flatGroundIsToldFromALedge(GameTestHelper h) {
+        var level = h.getLevel();
+        var mid = h.absolutePos(new BlockPos(0, 40, 0));
+        for (BlockPos at : BlockPos.betweenClosed(mid.offset(-4, 0, -4), mid.offset(4, 0, 4))) level.setBlockAndUpdate(at, Blocks.END_STONE.defaultBlockState());
+        Vec3 on = Vec3.atBottomCenterOf(mid.above());
+        double flat = Undone.steps(level, on);
+        for (BlockPos at : BlockPos.betweenClosed(mid.offset(2, 1, -4), mid.offset(4, 1, 4))) level.setBlockAndUpdate(at, Blocks.END_STONE.defaultBlockState());
+        double ledge = Undone.steps(level, on);
+        for (BlockPos at : BlockPos.betweenClosed(mid.offset(-4, 0, -4), mid.offset(4, 1, 4))) level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+        h.assertTrue(flat == 0 && Math.abs(ledge - .4) < .001, "Ten of the twenty-five places are on the ledge: " + flat + ", " + ledge);
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "endgame_undone4", timeoutTicks = 400)
     public static void theFightBeginsOnlyWithSpaceTimeThere(GameTestHelper h) {
         tidy(h);
