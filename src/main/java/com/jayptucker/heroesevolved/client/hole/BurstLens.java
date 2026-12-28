@@ -123,14 +123,14 @@ public final class BurstLens {
             Vec3 way = f.scale(.86).add(to.scale(.5)).normalize();
             return LastCutFilm.over(them.add(way.scale(1.95)).add(0, 1.5, 0), them.add(0, 1.56, 0));
         }
-        if (p < PartingGeometry.ANSWERS - 5 && asks != null) {
+        if (p < PartingGeometry.HEARS - 5 && asks != null) {
             // Peter's face, with nothing between him and them. (From the side of him Claire isn't on: she is past him, looking the same way.)
-            float k = ease((p - PartingGeometry.ASKS + 2) / (PartingGeometry.ANSWERS - PartingGeometry.ASKS - 3));
+            float k = ease((p - PartingGeometry.ASKS + 2) / (PartingGeometry.HEARS - PartingGeometry.ASKS - 3));
             return LastCutFilm.over(asker.subtract(d.scale(2.3 - .75 * k)).add(r.scale(.65 - .15 * k)).add(0, 1.5, 0), asker.add(0, 1.54, 0));
         }
         if (p < PartingGeometry.LAUGHS - 1) {
-            // Them: the head going down over it, and up again for the last of it.
-            float from = asks == null ? PartingGeometry.ASKS - 2 : PartingGeometry.ANSWERS - 5, k = ease((p - from) / (PartingGeometry.LAUGHS - 1 - from));
+            // Them: nothing to say to it, the head going down over that, and up again to say the one thing there is.
+            float from = asks == null ? PartingGeometry.ASKS - 2 : PartingGeometry.HEARS - 5, k = ease((p - from) / (PartingGeometry.LAUGHS - 1 - from));
             return LastCutFilm.over(them.add(d.scale(2.25 - .75 * k)).add(r.scale(.6 - .2 * k)).add(0, 1.46 - .06 * k, 0), them.add(0, 1.53, 0));
         }
         if (p < PartingGeometry.GOES - 2) {

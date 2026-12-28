@@ -89,7 +89,7 @@ final class PartingFilm {
     static Vec3 minds(LastCutPayload cut, float p, Vec3 beyond) {
         Vec3 them = stands(cut, p + UndoneGeometry.LEAD + cut.parts());
         if (p < 5) return beyond;
-        if (cut.company().cast() != Cast.NONE && p > ASKS - 3 && p < ANSWERS - 14) return beyond;
+        if (cut.company().cast() != Cast.NONE && p > ASKS - 3 && p < HEARS - 14) return beyond;
         return p > LAUGHS + 5 && p < GOES + 3 || p > NEVER + 6 ? cut.ground() : them;
     }
 

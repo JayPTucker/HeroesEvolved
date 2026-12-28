@@ -609,7 +609,7 @@ his energy going up from his chest at whoever carries Hiro's sword.
 | **Sylar goes down** | 0.3 s | His legs go. He is on both knees and a hand, and whoever came back walks in past him |
 | **They look to Peter** | 2.2 s | In what is left of that armor, its edges gone cold, and their own blood |
 | **"What did you do?!"** | 2.9 s | Peter: *W- what did you do?! You can't step on a butterfly…* His hands go out, and then to his own head |
-| **"I'm… so sorry"** | 7.5 s | Their eyes go to the ground for it: *I'm… so sorry for what is to come. It was the only way.* |
+| **"I'm so sorry"** | 7.5 to 11.6 s | Their head comes up, a hand half goes out to him, and nothing comes. It goes down again. Then, the first word to the ground and the rest to his face: *I.. I'm so sorry...* |
 | **Sylar laughs** | 11.6 s | On his knees, a breath of it first, and then all of it, his face to the sky |
 | **They fade** | 13.1 to 15.1 s | Whoever came back comes apart into gold, their sword with them, with him laughing at it. There was never anyone there |
 

@@ -712,7 +712,9 @@ I will ALWAYS haunt all of you' he cracks more, rising into the air, waves of en
 hole.  Claire would cover her mouth, 'HOLY-' but before she can finish the sentence, she's picked up off the ground". Classes:
 `endgame/PartingGeometry` (beats and places), `client/hole/PartingFilm`, `BurstLens.parts`, `EndGeometry.WAVES` and `SPLITS`, `GripGeometry`
 (the waves, the shoves, how he shrinks), `RuptureMotion`, `GripArt.aloft` and `implodes`, actor poses `AGHAST, BUFFETED, GASPS`,
-`tools/generate-rupture.py`. What it taught:
+`tools/generate-rupture.py`. December 27, 2026, the user: "Just change it to, 'I.. I'm so sorry...' and then they fade away out of the timeline
+as they no longer exist": the rest of the old line is gone, and no beat after it moved (`HEARS`, `ANSWERS`, `SORRY`): the time is them failing to
+answer. What it taught:
 
 - **A new part goes in where the clock already stands still.** The parting is held time in the last cut's own clock, after the others have
   seen to the wounded one (`LastCutPayload.held`), so every beat after it, and every test and console skip, moved by itself.

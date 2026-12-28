@@ -243,10 +243,11 @@ hole"; the timelines, the parting and his end are the parts to watch). The user,
 far. Like all of our cut scenes need to be this good and creative with storytelling." Every new one is held to it. What it does that ours didn't use to:
 
 - **One idea, and it is a story idea.** "They have already lost this, two thousand four hundred and seventy-two times." Every beat, prop and picture is that idea again: the marks
-  scratched in the ground, the burnt armor, the sword looked at, "I'm… so sorry". Write the idea in one sentence before any beat; what doesn't come from it goes.
+  scratched in the ground, the burnt armor, the sword looked at, "I.. I'm so sorry...". Write the idea in one sentence before any beat; what doesn't come from it goes.
 - **Show it before anyone says it.** The timelines are seen, one and then five and then fifty, before the number is spoken, and the number spoken is the number of marks. A
   line then lands on something the player already understands. Nobody explains a scene.
-- **Few words, and they cost something.** A stammer, a word cut off by what happens next, an oath under the breath, a line said to the ground and finished to a face. Each has its whole time in the box
+- **Few words, and they cost something.** A stammer, a word cut off by what happens next, an oath under the breath, a line begun to the ground and finished to a face. When a line gets shorter, the time it had goes to whoever says it:
+  "I'm… so sorry for what is to come" became "I.. I'm so sorry...", and what it no longer says they now fail to say, a hand half out and down again. Each has its whole time in the box
   (a test counts it), and there is quiet round it. The user's own lines are used letter for letter.
 - **What has happened stays on people.** Burnt armor, blood, dust, a broken sword and steel in the chest are kept to the end of the film and past it. Whoever isn't there yet when it happens has none of it.
 - **Everyone in the picture is acting.** Peter's hands go to his head while he asks. Those kneeling by the wounded one look round when the others do. Whoever is only listening looks at whoever is speaking.

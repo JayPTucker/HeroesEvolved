@@ -308,10 +308,12 @@ public final class UndoneGameTests {
         h.assertTrue(TriesGeometry.ONLY + only + 30 <= TriesGeometry.SWEARS && TriesGeometry.SWEARS + shit + 30 <= UndoneGeometry.LEAVES, "And for how many it has been: " + only + ", " + shit);
         h.assertTrue(UndoneGeometry.WAVE + UndoneGeometry.WAVES * UndoneGeometry.EVERY <= UndoneGeometry.BLAST, "Every wave of it before he does");
         // The parting, once the one they were is hurt and seen to: Peter asks, they answer, he laughs, and they go, each with its time.
-        h.assertTrue(line("butterfly").equals("W- what did you do?! You can't step on a butterfly…") && line("sorry").equals("I'm… so sorry for what is to come. It was the only way."), "What they say: " + line("butterfly") + " " + line("sorry"));
+        h.assertTrue(line("butterfly").equals("W- what did you do?! You can't step on a butterfly…") && line("sorry").equals("I.. I'm so sorry..."), "What they say: " + line("butterfly") + " " + line("sorry"));
         int butterfly = Speech.ticks(line("butterfly")), sorry = Speech.ticks(line("sorry"));
-        h.assertTrue(PartingGeometry.STANDS < PartingGeometry.ASKS && PartingGeometry.ASKS + butterfly <= PartingGeometry.ANSWERS && PartingGeometry.ANSWERS + DialogueTiming.ticks(line("sorry")) <= PartingGeometry.LAUGHS
+        h.assertTrue(PartingGeometry.STANDS < PartingGeometry.ASKS && PartingGeometry.ASKS + butterfly <= PartingGeometry.HEARS && PartingGeometry.HEARS < PartingGeometry.ANSWERS && PartingGeometry.ANSWERS + DialogueTiming.ticks(line("sorry")) <= PartingGeometry.LAUGHS
                 && PartingGeometry.ANSWERS + sorry <= PartingGeometry.GOES && PartingGeometry.LAUGHS < PartingGeometry.GOES && PartingGeometry.NEVER < PartingGeometry.TICKS, "Asked, answered, laughed at, gone: " + butterfly + ", " + sorry);
+        // (Their eyes come up to him with the rest of it, once the stammer has been got past.)
+        h.assertTrue(DialogueTiming.shown(line("sorry"), PartingGeometry.SORRY - PartingGeometry.ANSWERS) <= "I.. I".length() && DialogueTiming.shown(line("sorry"), PartingGeometry.SORRY - PartingGeometry.ANSWERS + 1) > "I..".length(), "The stammer, and then the rest");
         h.assertTrue(PartingGeometry.there(PartingGeometry.GOES) == 1 && PartingGeometry.there(PartingGeometry.NEVER) == 0 && PartingGeometry.laughs(PartingGeometry.LAUGHS) == 0 && PartingGeometry.laughs(PartingGeometry.GOES) == 1, "All of them until they go, and he laughs at them as they do");
         // Whoever came back goes round him, not through him, and never jumps; wherever they struck him from.
         for (Vec3 out : new Vec3[]{new Vec3(0, 0, -1), new Vec3(-1, 0, 0), new Vec3(.6, 0, -.8)}) {
