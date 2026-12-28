@@ -416,7 +416,8 @@ public final class SignalmanArt {
         float was = c.daylight;
         c.daylight = 1;
         for (Image i : all.size() > PEOPLE ? all.subList(0, PEOPLE) : all) {
-            BodyCopies.Drawing d = RedshiftShapes.drawn(c, i.body, i.at, i.yaw, new RedshiftRunPose.Stride(.85F, i.phase, 0), i.h, i.a, i.far < 24 * 24);
+            RedshiftRunPose.Stride stride = new RedshiftRunPose.Stride(.85F, i.phase, 0);
+            BodyCopies.Drawing d = i.h < 0 ? RedshiftShapes.pale(c, i.body, i.at, i.yaw, stride, i.a, i.far < 24 * 24) : RedshiftShapes.drawn(c, i.body, i.at, i.yaw, stride, i.h, i.a, i.far < 24 * 24);
             if (d != null) bodies.add(d);
         }
         c.daylight = was;
@@ -440,8 +441,8 @@ public final class SignalmanArt {
         for (HungPayload.Hit h : hung.hits()) {
             float size = h.size() * .62F;
             // A blow a hand from his coat, opened as far as it had got.
-            if (!many || i % 3 == 0) RedshiftShapes.land(c, h.at(), h.way(), 1.6F + .25F * Mth.sin((float) (now % 24000) * .07F + i), size, 300 + i);
-            if (c.glow()) { c.glow(h.at(), .26F + .2F * size, HOT, .85F); c.line(h.at().subtract(h.way().scale(1.3 + size)), h.at(), .05F + .04F * size, RED, 0, .8F); }
+            if (!many || i % 3 == 0) RedshiftShapes.land(c, h.at(), h.way(), 1.6F + .25F * Mth.sin((float) (now % 24000) * .07F + i), size * .55F, 300 + i);
+            if (c.glow()) { c.glow(h.at(), .12F + .12F * size, HOT, .75F); c.line(h.at().subtract(h.way().scale(1.3 + size)), h.at(), .05F + .04F * size, RED, 0, .8F); }
             i++;
         }
         if (him == null || !c.glow()) return;

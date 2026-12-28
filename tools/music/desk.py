@@ -209,7 +209,8 @@ class Score:
         os.makedirs(self.parts, exist_ok=True)
         os.makedirs(PREVIEW, exist_ok=True)
         only = next((a.split(",") for a in sys.argv[sys.argv.index("--only") + 1:][:1]), None) if "--only" in sys.argv else None
-        with ProcessPoolExecutor(6) as pool:
+        # (Each holds a few whole tracks at once: a long piece on a machine with little memory wants MUSIC_JOBS=2.)
+        with ProcessPoolExecutor(int(os.environ.get("MUSIC_JOBS", 6))) as pool:
             if "--mix" not in sys.argv:
                 print("; ".join(pool.map(self.play, only or self.played)), flush=True)
             x = self.mix(pool, finish)

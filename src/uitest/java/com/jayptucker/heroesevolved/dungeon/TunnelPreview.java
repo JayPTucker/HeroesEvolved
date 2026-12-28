@@ -214,7 +214,7 @@ public final class TunnelPreview {
 
     // ------------------------------------------------------------------ the fight, as the server has it
 
-    private static void with(int wait, BiConsumer<SignalFight, ServerPlayer> does) { server(wait, p -> { SignalFight f = SignalFight.of(run); if (f == null) PreviewQuiet.report(TAG + " FAIL he isn't there: " + run.fight()); else does.accept(f, p); }); }
+    private static void with(int wait, BiConsumer<SignalFight, ServerPlayer> does) { server(wait, p -> { SignalFight f = SignalFight.of(run); if (f == null) PreviewQuiet.report(TAG + " FAIL he isn't there: " + run.fight()); else { p.setHealth(p.getMaxHealth()); does.accept(f, p); } }); }
     /** In the hall with him, who does nothing by himself. */
     private static void meets() {
         mode(GameType.SURVIVAL);
@@ -265,7 +265,8 @@ public final class TunnelPreview {
         with(10, (f, p) -> f.cast(SignalAct.NECK, p));
         shot(20, "i0-neck", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
         shot(12, "i1-round", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
-        with(60, (f, p) -> { f.stands(118, MZ, 90); f.cast(SignalAct.KNEE, p); });
+        put(60, 115, FEET, MZ + 1, -90);
+        with(10, (f, p) -> { f.stands(118, MZ, 90); PreviewQuiet.check(TAG, f.cast(SignalAct.KNEE, p), "he sweeps at the knee"); });
         shot(20, "i2-knee", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
         shot(12, "i3-round", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
         put(60, 107, FEET, MZ, -90);
@@ -316,11 +317,15 @@ public final class TunnelPreview {
         shot(4, "n1-under-the-arm", 124.5, FEET + 2.2, MZ - 4.2, 128, FEET + 1.3, MZ + .4);
         with(0, (f, p) -> { if (f.rescue() != null) f.rescue().saves(3); });
         shot(20, "n2-four-of-them-out", 112, FEET + 2, MZ + .5, 102.5, FEET + 1.2, MZ + 6);
-        put(0, CARS.get(3).x() - 1, FEET, MZ - 3.2, 90);
+        put(0, CARS.get(2).x(), FEET, MZ + 2.8, 90);
         put(20, 146, FEET, MZ + 6, 90);
-        put(10, 144, FEET, MZ + 6, 90);
-        shot(10, "n3-over-the-shoulder", 140.4, FEET + 1.8, MZ + 4.4, 144, FEET + 1.4, MZ + 6);
-        shot(4, "n4-from-the-side", 144.4, FEET + 1.7, MZ + 3.4, 144, FEET + 1.4, MZ + 6);
+        put(10, 147, FEET, MZ + 6, 90);
+        shot(10, "n3-over-the-shoulder", 143.2, FEET + 1.9, MZ + 6.6, 147, FEET + 1.2, MZ + 6);
+        shot(4, "n4-from-behind", 150.4, FEET + 1.9, MZ + 5.6, 147, FEET + 1.2, MZ + 6);
+        with(0, (f, p) -> f.says(Aspect.CLEAR));
+        shot(10, "n5-with-no-red", 143.2, FEET + 1.9, MZ + 6.6, 147, FEET + 1.2, MZ + 6);
+        put(4, 153, FEET, MZ + 6, 90);
+        shot(10, "n6-the-way-past", 157, FEET + 1.7, MZ + 6, 143, FEET + 1.4, MZ + 6);
     }
 
     /** The 9:14 as this client would be told of it, {@code age} ticks into what it does. */

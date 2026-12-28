@@ -341,6 +341,11 @@ for x in range(FALL - 4, FALL_END + 3):              # the fall itself: thick in
             else:
                 put(x, y, z, ".")
 # The heading: men dug it past the engine to get to them, and put timbers in as they went.
+# (Whoever carries them runs it, there and back, in the red: nothing lies in it, or before either end of it.)
+for x in (*range(FALL - 5, FALL - 1), *range(FALL_END + 2, FALL_END + 6)):
+    for z in range(HEAD[0], HEAD[1] + 1):
+        for up in (1, 2, 3):
+            put(x, FLOOR + up, z, ".")
 for x in range(FALL - 1, FALL_END + 2):
     for z in range(HEAD[0] - 1, HEAD[1] + 1):
         for up in range(1, 5):
@@ -356,7 +361,7 @@ for x in range(FALL - 1, FALL_END + 2):
         for up in (1, 2, 3):
             put(x, FLOOR + up, HEAD[0] - 1, "stripped_dark_oak_log[axis=y]")
             put(x, FLOOR + up, HEAD[1] + 1, "stripped_dark_oak_log[axis=y]")
-    if x == FALL + 2:
+    if x in (FALL + 2, FALL_END - 2):
         put(x, FLOOR + 3, HEAD[0] + 1, "lantern[hanging=true]")
 # Bricks and stone that haven't come down yet: hanging where they were.
 for x in range(FALL_END - 3, CHAMBER_END - 4):
@@ -732,6 +737,8 @@ for x in range(CHAMBER + 1, CHAMBER_END - 6, 4):     # and the carriages' own la
         glimmer(x, FEET + 1, z, 11), glimmer(x, FEET + 6, z, 11)
 for x in (FALL - 6, FALL - 2):
     glimmer(x, FEET + 1, CZ - 4, 12), glimmer(x, FEET + 1, CZ + 4, 12)
+for x in (FALL - 3, FALL, FALL_END + 1, FALL_END + 4):
+    glimmer(x, FEET + 1, HEAD[0] + 1, 13)
 
 if __name__ == "__main__":
     g.connect()

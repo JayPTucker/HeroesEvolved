@@ -180,14 +180,18 @@ final class RedshiftShapes {
     }
     /** {@code big}: how much bigger than they are, from the feet up. */
     static void image(Canvas c, LivingEntity body, Vec3 feet, float yaw, float tumble, float roll, float h, float a, boolean gear, java.util.function.Consumer<net.minecraft.client.model.PlayerModel<?>> posing, float big) {
-        BodyCopies.Drawing d = drawn(c, body, feet, yaw, tumble, roll, h, a, gear, posing, big);
+        BodyCopies.Drawing d = drawn(c, body, feet, yaw, tumble, roll, h, a, gear, posing, big, false);
         if (d != null) BodyCopies.figure(d);
     }
     /** An image to be drawn among others: a frame takes only so many drawings, so a crowd of them goes in as one ({@link SignalmanArt}). */
     static @Nullable BodyCopies.Drawing drawn(Canvas c, LivingEntity body, Vec3 feet, float yaw, Stride stride, float h, float a, boolean gear) {
-        return drawn(c, body, feet, yaw, stride.tumble(), stride.roll(), h, a, gear, m -> { RedshiftRunPose.limbs(m, stride, true); RedshiftRunPose.fold(m, stride); }, 1);
+        return drawn(c, body, feet, yaw, stride.tumble(), stride.roll(), h, a, gear, m -> { RedshiftRunPose.limbs(m, stride, true); RedshiftRunPose.fold(m, stride); }, 1, false);
     }
-    private static @Nullable BodyCopies.Drawing drawn(Canvas c, LivingEntity body, Vec3 feet, float yaw, float tumble, float roll, float h, float a, boolean gear, java.util.function.Consumer<net.minecraft.client.model.PlayerModel<?>> posing, float big) {
+    /** One left behind in a place that is all red already ({@code TunnelRed}): a red one would be lost in it, so it is pale, and the red of the place makes it bright. */
+    static @Nullable BodyCopies.Drawing pale(Canvas c, LivingEntity body, Vec3 feet, float yaw, Stride stride, float a, boolean gear) {
+        return drawn(c, body, feet, yaw, stride.tumble(), stride.roll(), 0, a, gear, m -> { RedshiftRunPose.limbs(m, stride, true); RedshiftRunPose.fold(m, stride); }, 1, true);
+    }
+    private static @Nullable BodyCopies.Drawing drawn(Canvas c, LivingEntity body, Vec3 feet, float yaw, float tumble, float roll, float h, float a, boolean gear, java.util.function.Consumer<net.minecraft.client.model.PlayerModel<?>> posing, float big, boolean pale) {
         if (!c.solid() || a <= .02F || !(body instanceof AbstractClientPlayer player)) return null;
         Vec3 at = feet.subtract(c.camera());
         double far = at.lengthSqr();
@@ -197,7 +201,7 @@ final class RedshiftShapes {
         if (a <= .02F) return null;
         float left = Math.clamp(-h, 0, 1), near = Math.clamp(h, 0, 1), day = c.daylight;
         float[] tint = h < 0 ? mix(WHITE, new float[]{1, .36F, .33F}, Math.min(.9F, .25F + left * .8F)) : mix(WHITE, new float[]{.46F, 1, .94F}, .75F * near);
-        SelfFigure.Light how = new SelfFigure.Light(Math.min(1, .92F * a), tint, h < 0 ? mul(heat(h), .45F + .5F * day) : heat(h), h < 0 ? .1F + .42F * left : .42F * near,
+        SelfFigure.Light how = pale ? new SelfFigure.Light(Math.min(1, .92F * a), WHITE, WHITE, .46F, HOT, .2F * a) : new SelfFigure.Light(Math.min(1, .92F * a), tint, h < 0 ? mul(heat(h), .45F + .5F * day) : heat(h), h < 0 ? .1F + .42F * left : .42F * near,
                 h < 0 ? RED : TEAL, (.1F + .16F * Math.abs(h)) * a);
         int lit = LevelRenderer.getLightColor(c.level, BlockPos.containing(feet.x, feet.y + 1, feet.z)), light = LightTexture.pack(Math.max(9, LightTexture.block(lit)), LightTexture.sky(lit));
         boolean dressed = gear && far < 60 * 60;
