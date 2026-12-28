@@ -364,6 +364,24 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 - **`PAGES` is in the order they come up, `NAMES` in the order of the nine.** The first cut mixed the two, and Little Mae stood behind Dorrie's page.
 - **Faces in the dark at noon.** The game lights people from north and south, so in a street that runs east and west everybody's face is grey. `MomentFilm.Reel.light` gives a film its own two lights for whoever is in it.
 
+## Chapter Two: Hugh's lamp
+
+What a dungeon beside the story looks like: nothing waits for it, and nothing after it needs it. The tunnel itself: [dungeons.md](dungeons.md#the-914).
+
+| What | Where |
+| --- | --- |
+| Hugh by the bell, at the mouth, giving the lamp away, at home with Nell and the six; everything they say | `reborn/RedLamp`; the flags are `redlamp:told`, `redlamp:in` and `redlamp:home` |
+| The film as the fight ends | `reborn/NineFifteen` (the server's part), `NineFifteenGeometry` (beats, marks), `client/reborn/NineFifteenFilm`; its music is written to those beats (`NineFifteenScore`) |
+| The objective, the team rule | `Deed.LAMP` in `journal/Objectives`; `Team.Quest.TUNNEL` (Redshift) |
+| The console | `RebornAdmin` button 35 (`hugh`): told, the train is in, the lamp is given; the stop `tunnel` of "Go to any part of the story" (`Stages.tunnel`) |
+| Tests | `reborn/RedLampGameTests` (their words, and all of it played), `dungeon/TunnelGameTests` |
+
+- **Where somebody is, is one question asked once a second** (`RedLamp.where`: by the bell, at the mouth, nowhere). Whoever isn't there any more is let go of and made again at the next place, so a restart, the console and an unloaded chunk need nothing of
+  their own. What must be seen first (he finishes his sentence, he walks off down the road) holds the answer back for that long.
+- **The lamp goes to whoever has Redshift, then to whoever is there.** `whose` waits for them a while; the item is only minted as it leaves his hand (`gives`), so closing the world half way through gives it away the next time.
+- **Look somebody up in their own level** (`level.getPlayerByUUID`), not in the server's player list: a game test's players aren't in the list, and he stood there with his arm out for ever.
+- **Seven people in one film who aren't in the world,** as the nine were (`CountedFilm`). The hug is two bodies posed at each other by hand; from the side their arms are a tangle, and three quarters on from low down it is a hug.
+
 ## Chapter Two: the third mast
 
 | What | Where |

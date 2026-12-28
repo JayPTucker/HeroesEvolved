@@ -69,6 +69,8 @@ public final class NineFifteen {
         ServerPlayer runs = round.stream().filter(p -> BossLocks.has(p, NewPowers.REDSHIFT)).findFirst().orElse(null);
         if (runs != null) { round.remove(runs); round.addFirst(runs); }
         Scene s = scene = new Scene(run, show);
+        // (The one who has been stood there waiting is in it.)
+        RedLamp.leave();
         Vec3 corner = corner(run);
         for (int i = 0; i < round.size(); i++) {
             ServerPlayer p = round.get(i);

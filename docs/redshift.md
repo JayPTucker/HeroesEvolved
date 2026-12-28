@@ -197,6 +197,7 @@ Outside the tree, for every Redshift.
 - **Banking (Level 6).** Run at a wall on a slant and you ride along it, leaning out, for as long as your speed holds: 1
   to 4 seconds. Look up or down to climb or drop a little as you go. Jump to come off it faster, or run off its end. The
   wall has to be two blocks high, and each ride starts from the ground. (Superspeed runs straight up a wall; you ride along it.)
+- **The [Red Signal Lamp](relics.md#the-red-signal-lamp)**, held or worn, makes you a quarter faster, and you can stand still for 3 seconds without losing any of it. A ring beside your ability keys counts them down.
 - **Horizon (Level 20).** Look at ground you can see, up to 160 blocks off, and hold Orbit. You're there. Your road
   stays open for ten seconds, and friends who step on are run along it to you.
 

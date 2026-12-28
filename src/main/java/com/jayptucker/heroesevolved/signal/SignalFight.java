@@ -16,6 +16,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.reborn.NineFifteen;
+import com.jayptucker.heroesevolved.reborn.RedLamp;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
@@ -225,7 +226,8 @@ public final class SignalFight extends Fought {
                 beat = winners();
                 bar.removeAllPlayers();
                 him.setInvisible(true);
-                NineFifteen.begin(run, beat);
+                // (It is the end of Hugh's story: anybody who comes back for another go at him has seen it.)
+                if (RedLamp.theirs(run.level.getServer())) NineFifteen.begin(run, beat);
             }
             if (!NineFifteen.tick()) return false;
             over = true;
@@ -859,6 +861,7 @@ public final class SignalFight extends Fought {
     private void kneels() {
         him.setHealth(1);
         light.quiet();
+        Speech.cut(fighters());
         bar.setName(Component.translatable("dungeon.heroesevolved.tunnel.signalman.bar.holds"));
         rescue = new Rescue(this);
     }

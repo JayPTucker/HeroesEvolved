@@ -335,6 +335,7 @@ public final class Reborn {
         if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
         if (beat.from(Beat.TAKEN)) out.append(" He came to town that night and knocked on every door in the street, until somebody rang him six o'clock. In the morning one of them wasn't there.");
         if (beat.from(Beat.MORNING)) out.append(" They found them under a lighthouse with no sea, and nine more people with them, off the board in the town hall.");
+        if (RedLamp.in(server)) out.append(" One of the nine was called Hugh. A train with his daughter on it was half way through a crash in a tunnel, and had been since he was thirty-one. They got her off.");
         if (beat.from(Beat.KITE)) out.append(" They turned three of the Bureau's masts round to push at the sun.");
         if (beat.from(Beat.FOLLOWS)) out.append(" Guynorman tried to wind the third one in like the string of a kite, until they made him let go.");
         if (beat.from(Beat.FOLLOWS) && beat.before(Beat.WORN)) out.append(" Now he is on his way to where the lights come down.");

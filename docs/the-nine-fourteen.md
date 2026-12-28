@@ -1,8 +1,7 @@
 # The train that never arrived
 
-Redshift's dungeon, and part of the story of Volume Two, "Powerless", Chapter Two, "Truth and Consequences": after the lighthouse (the user, December 28,
-2026). Its relic is the **Red Signal Lamp**. **The user said "Yes, build it all" on December 28, 2026**, to everything marked *new* too; it is being built. The moving
-sketches are `tools/effect-sketches/signalman.html`, fifteen of them, and their numbers are the ones here.
+Redshift's dungeon, and part of the story of Volume Two, "Powerless", Chapter Two, "Truth and Consequences": after [the lighthouse](the-lighthouse.md). Its relic is the
+**Red Signal Lamp**. How it is built: [agents/dungeons.md](agents/dungeons.md#the-914). The moving sketches it was built from are `tools/effect-sketches/signalman.html`.
 
 **One rule: on red, nothing arrives. On clear, all of it does.** It is Redshift's own rule (light that comes late) in somebody else's hand, and every move, every
 answer and the ending are that rule used again.
@@ -11,11 +10,11 @@ answer and the ending are that rule used again.
 
 - **Hugh** is one of the nine from the lighthouse. In the game already: "I had a lamp with me when he got me. A red one, off the railway. I know just where I
   dropped it, and I'm not telling anybody till I've had a sandwich."
-- *New:* **why he had it.** The tunnel's roof came down with the 9:14 on its way. Hugh ran down the line with his red lamp to stop it, and he was too late. Then something
+- **Why he had it.** The tunnel's roof came down with the 9:14 on its way. Hugh ran down the line with his red lamp to stop it, and he was too late. Then something
   fell out of the sky into the lamp. The train hit, and it hasn't finished hitting. Nobody aboard is hurt until it arrives, so he came every night with a can of oil and kept
   the lamp lit, until the lighthouse took him.
-- *New:* **Nell** is his daughter. She is seven. She has been in the middle of a wave, at a window of the second carriage, since he was thirty-one.
-- *New:* **The Signalman** is an Endborn who came down there out of the dark, found the lamp burning low, and picked it up. In its light the end of his own world hasn't happened yet. So
+- **Nell** is his daughter. She is seven. She has been in the middle of a wave, at a window of the second carriage, since he was thirty-one.
+- **The Signalman** is an Endborn who came down there out of the dark, found the lamp burning low, and picked it up. In its light the end of his own world hasn't happened yet. So
   he stayed, and kept it lit. He wants the same thing as Hugh, for people of his own, and that is why he isn't killed.
 - **What he wants from you:** that nobody touches the lamp.
 - **His palette:** Redshift's, meaning what it means there. Ember red `#ff3418` is held back, teal `#1fe0cc` is on its way, magenta `#ff3fa6` is the moment it lands. His own: a railwayman's
@@ -34,9 +33,9 @@ answer and the ending are that rule used again.
 ## How the story brings them
 
 Once the nine are home, Hugh has had his sandwich. He tells whoever asks him where the lamp is, and nothing about what it is doing: only that somebody ought to see to it. The
-tunnel is marked on the map. He walks there by himself and is standing at the mouth of it when you come, with his cap in his hands. He won't go in.
+tunnel is marked on the map he gives you, 450 to 850 blocks off. He walks there by himself and is standing at the mouth of it when you come, one hand in the other. He won't go in.
 
-**It needs whoever has Redshift there,** because the end of it is theirs to run. The mouth of the tunnel says so, and until then nobody gets in. Nobody else's power is asked for.
+**It needs whoever has Redshift there,** because the end of it is theirs to run. The mouth of the tunnel says so, and until then nobody gets in. Nobody else's power is asked for. Where there is no story, everybody walks in.
 
 ## The way
 
@@ -125,10 +124,11 @@ seconds, no further than his part began; three lives each; keep inventory (a lin
 
 ## Afterwards
 
-**"Nine-fifteen",** a film of 22 seconds with everybody in it who was there. Hugh hears it arrive, takes his cap off, and thinks he knows what that means. Then somebody's feet come out of the dust. Nell is last,
+**"Nine-fifteen",** a film of 24 seconds with everybody in it who was there. Hugh hears it arrive, takes his cap off, and thinks he knows what that means. Then somebody's feet come out of the dust. Nell is last,
 and she finishes the wave. "You're late," she says. "I know, love," says Hugh. In the bricks a signal's arm drops to clear.
 
-Then he gives the lamp to whoever has Redshift: "It was only ever any good for holding on. You have it." He and Nell live in the town from then on, and so do the other six, who all want to know what year it is.
+Then they are all standing outside the tunnel, and he gives the lamp to whoever has Redshift: "It was only ever any good for holding on. You have it." If they aren't there he waits for them a little, and then it goes to whoever is.
+He and Nell live in the town from then on, by the bell in the daytime, and so do the other six, who all want to know what year it is. The tunnel is open to anybody after that.
 
 Where there is no story, the lamp is on the ground when the dust has gone. Three days later the tunnel can be walked again, with the train empty and somebody else's hand on the lamp.
 
@@ -138,24 +138,18 @@ Brass, a wire cage and red glass, in 3D, on a hook at your left hip. It swings a
 
 - **If your power is Redshift:** you run a quarter faster, and you can stand still for 3 seconds without losing any speed.
 - **For anyone,** worn or in the hand, a small red light to see by.
-- **For anyone else,** the relic key: for 5 seconds foes and their shots within 10 blocks crawl. Every 90 seconds, never on friends, and a boss drops to half speed at most.
+- **For anyone else,** the relic key: they hold it up, and for 5 seconds foes and their shots within 10 blocks crawl. Every 90 seconds, never on friends, and a boss drops to half speed at most.
+
+Use it to put it on, and again to take it off.
 
 Like every relic it can't be lost ([relics.md](relics.md)).
 
 ## His music
 
-One new piece, on recorded instruments ([agents/audio.md](agents/audio.md)): a clock's beat that holds its breath on red, and gives back everything it owes on clear.
+"And a Second". It is a train: wheels over the joints of a rail, short bows, a bass that runs. Every few bars, where a tune would come home, everything is struck once and left hanging in the air over a clock and one
+thin note, and then it lands, all of it at once. The tune has a last note, and it never gets there: not until the film, "Nine-fifteen", which is the same tune in the major, played to the end.
 
-## Open for the user
+## Admin
 
-1. *New* story: Hugh kept the lamp all this time, Nell is his daughter, and the Signalman is held up at the end, not killed.
-2. It needs whoever has Redshift there.
-3. All the numbers.
-
-## For agents (when building)
-
-- Stage it on the lighthouse's pieces: `dungeon` for the sealed rooms and gates, the Keeper for how a great fight is put together, `Missions.ALL`, `BossLocks`, `PlayerHomes` before the site is chosen.
-- One `SignalGeometry` holds the lines, marks, sweep heights and every tick above, read by the server and the art.
-- "Held" is one question in one place. Projectiles in the red are frozen as Redshift's Slow Light freezes them, and never copied. Power hits go into one list and land together on clear.
-- The red is drawn as Slow Light's is, over the whole hall, with players and him left in their own colours. Shader packs need it too ([agents/shaders.md](agents/shaders.md)).
-- Never `isRemoved()` for the seven aboard: they are story actors (`Villagers.actor`).
+The admin menu's **Fights** page, under **The 9:14 and the Signalman**, builds the tunnel, takes you to its door, wins its rooms, starts it again and forgets it. The story page has **Hugh**, who takes the next step each time it is pressed
+(he tells where the lamp is; the train is in; the lamp is given away), and the film by itself. `/heroesevolved dungeon go tunnel` and the rest work as for every dungeon ([admin-menu.md](admin-menu.md)).

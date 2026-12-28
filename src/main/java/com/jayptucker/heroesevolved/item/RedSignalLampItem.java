@@ -2,16 +2,23 @@ package com.jayptucker.heroesevolved.item;
 
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.sunborn.SunbornNodes;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -58,6 +65,19 @@ public final class RedSignalLampItem extends RelicItem {
     }
     public static int seconds(ItemStack stack, Level level) { return (int) (left(stack, level) + 19) / 20; }
 
+    /** How often it is looked at, how bright it is to see by, how much brighter while it holds something, and only where it is darker than this (ticks and light levels). */
+    private static final int EVERY = 5, SMALL = 8, UP_BRIGHT = 14, DARK = 7;
+    /** It is only ever a small light, and it goes where they go. Holding something it lights whatever it holds. */
+    @Override public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (!(entity instanceof ServerPlayer p) || p.tickCount % EVERY != 0 || on(p) != stack || p.isSpectator()) return;
+        boolean up = left(stack, level) > 0;
+        BlockPos at = BlockPos.containing(p.position().add(0, 1.1, 0));
+        ServerLevel world = p.serverLevel();
+        // (It has let go: what is lit brighter than this goes out by itself, and then it is a small light again.)
+        if (!up && world.isLoaded(at) && world.getBlockState(at).is(Blocks.LIGHT) && world.getBlockState(at).getValue(LightBlock.LEVEL) > SMALL) return;
+        if (world.isLoaded(at) && (world.getMaxLocalRawBrightness(at) < DARK || SunbornNodes.lights(world, at))) SunbornNodes.lightBlock(world, Vec3.atCenterOf(at), EVERY * 2 + 2, up ? UP_BRIGHT : SMALL);
+    }
+
     /** (It burns up and down in the hand without the hand going down for it.) */
     @Override public boolean shouldCauseReequipAnimation(ItemStack was, ItemStack now, boolean slot) { return slot || !ItemStack.isSameItem(was, now); }
 
@@ -66,6 +86,7 @@ public final class RedSignalLampItem extends RelicItem {
         lines.add(Component.translatable(key + "lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         lines.add(Component.translatable("item.heroesevolved.ships_compass.one").withStyle(ChatFormatting.DARK_GRAY));
         lines.add(Component.translatable(key + "runner", Math.round((FASTER - 1) * 100), KEEPS / 20).withStyle(ChatFormatting.AQUA));
+        lines.add(Component.translatable(key + "light").withStyle(ChatFormatting.GRAY));
         lines.add(com.jayptucker.heroesevolved.relic.RelicMoves.Move.LAMP.help().copy().withStyle(ChatFormatting.GREEN));
         lines.add(RelicsWorn.how(stack));
     }

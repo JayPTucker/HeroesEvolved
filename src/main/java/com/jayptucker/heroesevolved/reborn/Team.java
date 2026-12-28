@@ -36,6 +36,8 @@ public final class Team {
         NIGHT(false, NewPowers.SUNBORN),
         /** The lighthouse, from both ends of it: Sunborn is in its cellar. */
         LIGHTHOUSE(false, NewPowers.SUNBORN),
+        /** The tunnel Hugh dropped his lamp in ({@link RedLamp}): somebody has to run at the end of it. */
+        TUNNEL(false, NewPowers.REDSHIFT),
         /** The last night at Noonday: the shield, the shard and the catch. */
         LAST(false, NewPowers.AURORA, NewPowers.SUNBORN, NewPowers.REDSHIFT, NewPowers.WORLDWALKING);
 

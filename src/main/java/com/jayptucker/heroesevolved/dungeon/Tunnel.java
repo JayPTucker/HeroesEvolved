@@ -2,10 +2,12 @@ package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.combat.BossRematch;
+import com.jayptucker.heroesevolved.item.Relics;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.nights.FallenLight;
 import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.reborn.RedLamp;
 import com.jayptucker.heroesevolved.reborn.Undercroft;
 import com.jayptucker.heroesevolved.signal.Passing;
 import com.jayptucker.heroesevolved.signal.PassingPayload;
@@ -25,6 +27,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -60,6 +64,9 @@ public final class Tunnel extends Dungeon {
     @Override public Vec3 doorstep() { return DOORSTEP; }
     @Override public Component title() { return Component.translatable("dungeon.heroesevolved.tunnel.name"); }
     @Override public Component welcome() { return Component.translatable("dungeon.heroesevolved.tunnel.welcome"); }
+    @Override public @Nullable Vec3 bars(Run run, ServerPlayer p, @Nullable Vec3 good) { return RedLamp.bars(run, p); }
+    @Override public boolean stands(ServerLevel level) { return RedLamp.stands(level.getServer()); }
+    @Override public boolean wanted(ServerLevel level) { return RedLamp.wanted(level.getServer()); }
     @Override public Vec3 about(ServerLevel level) { BlockPos bell = FirstTown.bell(level); return bell == null ? super.about(level) : Vec3.atCenterOf(bell); }
 
     @Override public BlockState gate(int room, int x, int y, int z) {
@@ -190,15 +197,24 @@ public final class Tunnel extends Dungeon {
     public static void beaten(Run run, List<ServerPlayer> winners) {
         ServerLevel level = run.level;
         Vec3 at = run.world(SignalGeometry.SEAM, FEET, MZ);
+        // With the story, Hugh has it, and it is his to give ({@code reborn/RedLamp}). Without, whoever had it has set it down.
+        ItemStack lamp = RedLamp.theirs(level.getServer()) ? null : Relics.mint(level.getServer(), Relics.Relic.RED_SIGNAL_LAMP, "the tunnel, when the dust had gone");
+        if (lamp != null) {
+            ItemEntity item = new ItemEntity(level, at.x, at.y + .2, at.z, lamp);
+            item.setDefaultPickUpDelay();
+            item.setDeltaMovement(Vec3.ZERO);
+            level.addFreshEntity(item);
+        }
         level.addFreshEntity(FallenLight.piece(level, at.add(0, 1, 0)));
         ExperienceOrb.award(level, at.add(0, 1, 0), 260);
         for (ServerPlayer p : winners) {
-            p.sendSystemMessage(Component.translatable("dungeon.heroesevolved.tunnel.beaten").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable(lamp == null ? "dungeon.heroesevolved.tunnel.beaten" : "dungeon.heroesevolved.tunnel.beaten.lamp").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             MasteryService.awardWorldEvent(p, 170);
             BossRematch.won(p, BossRematch.Boss.SIGNALMAN);
         }
         train(run, ARRIVED);
         Dungeons.sync(level.getServer());
+        RedLamp.arrived(run, winners);
     }
 
     // ------------------------------------------------------------------ where it stands

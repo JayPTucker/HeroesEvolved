@@ -1550,6 +1550,22 @@ Volume Two, Chapter Two's dungeon boss (`keeper/`: `KeeperFight` everything he d
 - **A boss lit from behind** by his own lamp is a black shape. `KeeperRenderer` gives him the light that falls on him from the lens, and a dark room a little of its own (`LightBlock`s at the glass) until he puts it out.
 - **For previews:** `stage(true)` (he thinks of nothing by himself), `stands` (him, the lamp and its turn, at once), `cast` and `nextPart`. The tests use the same four.
 
+## The Signalman: reusable patterns (December 2026)
+
+Redshift's dungeon boss (`signal/`: `SignalFight` everything he does, `SignalAct` every act with its length and how open it leaves him, `SignalGeometry` every number, `Aspect` what his arm says, `HangingBlow`, `Steps` and `Passing` what hangs,
+`Rescue` the end of it, `SignalRig`/`SignalMotion`/`SignalPose` the body; art in `client/effects/setpiece/SignalmanArt`, body in `entity/client/SignalmanRenderer` and `SignalMesh`, bar in `client/SignalmanBossBar`). Player page:
+[the-nine-fourteen.md](../../../../docs/the-nine-fourteen.md). Sketches: `tools/effect-sketches/signalman.html`.
+
+- **One rule for both sides.** On red nothing arrives and on clear all of it does: his blows, the train, and everything thrown at him. So the quiet half of the fight is when both get ready, and a player's best move is the boss's own rule. What hangs is
+  one list a kind (`Hung`, `Steps`, `HangingBlow`), and `clears` lands them all.
+- **What was saved up needs its own cap.** A second's worth of blows landing in one tick met the per-second cap, and filling the red was worth nothing. `SECOND_CAP * OWED` for what hung, for `LANDS_FOR` ticks, and the ordinary caps otherwise.
+- **Give each blow away with one thing that is always in the same place.** His arm says red or clear and never lies, so whoever learns to look at one arm can read all of it. In the second part he has two arms, one a half of the hall.
+- **A clock that isn't his.** In the last part each dip brings the train on, hard hits make it dip sooner, and leaving him alone steadies it. The race is against what he is holding, and it tells who he is before anybody says it.
+- **An ending with nobody to hit** (`Rescue`): some hold, one runs, and each more pair of hands is five seconds more. Alone, or with nobody who has the power, it can still be done by anybody, slower. Nothing in it kills: when he slips, whoever is out stays out.
+- **An all-down that puts the part back** is a film of a second (`caught`), not a death: the light goes through everybody and they are at the start of the part.
+- **Cut his last words before the next part's first** (`Speech.cut`): "Leave it lit" was still in the box while seven people had to be carried out.
+- **For previews and tests:** `stage`, `cast`, `nextPart`, `Rescue.left` and `Rescue.saves`.
+
 ## From the retired fights
 
 The Watchmaker's and the lightning duel's lessons now live in the skill's own rules (the arena, moves and fight rules in

@@ -1,4 +1,4 @@
-# One of a kind: the necklace, Hiro's sword, the Ship's Compass and the Lighthouse Lens
+# One of a kind: the necklace, Hiro's sword, the Ship's Compass, the Lighthouse Lens and the Red Signal Lamp
 
 Some things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
 come out, no second one ever will. None can be crafted.
@@ -9,10 +9,11 @@ come out, no second one ever will. None can be crafted.
 | **Hiro Nakamura's sword** | The first duel against Sylar won in the world. As he yields he leaves it point down in the ground, and it goes to the first of the fighters ([sylar.md](sylar.md), "The duel on open ground"). |
 | **The Ship's Compass** (2.0) | The Navigator, in the last hold of the freighter *Halcyon Drift* in the new world, the first time she is beaten ([relics-and-dungeons.md](relics-and-dungeons.md)). |
 | **The Lighthouse Lens** (2.0) | The Keeper, in the lamp room of [the lighthouse with no sea](the-lighthouse.md), the first time he is beaten. |
+| **The Red Signal Lamp** (2.0) | Hugh, one of the nine from the lighthouse, outside [the tunnel the 9:14 never came out of](the-nine-fourteen.md), once everybody is off it. Where there is no story it is left lying on the line. |
 
 ## Worn, and the relic key
 
-The new world's relics (Hiro's hilt, the Ship's Compass and the Lighthouse Lens) go on the body. The hilt goes there by itself. **Use** either of the
+The new world's relics (Hiro's hilt, the Ship's Compass, the Lighthouse Lens and the Red Signal Lamp) go on the body. The hilt goes there by itself. **Use** any of the
 others (right-click) to put it on, and again to take it off. It stays in your pack, does everything it does in your hand with both hands free, and everybody sees it:
 
 | Relic | Where it hangs |
@@ -20,6 +21,7 @@ others (right-click) to put it on, and again to take it off. It stays in your pa
 | **Hiro's hilt** | Through a belt at the small of your back, its grip to your main hand's side |
 | **The Ship's Compass** | On a cord from your belt, at the hip. It swings as you walk |
 | **The Lighthouse Lens** | In the middle of a strap across your chest. The more daylight is in it, the brighter it shines |
+| **The Red Signal Lamp** | On a hook at your left hip, still lit. It swings as you run |
 
 **One at a time:** putting one on takes the last one off, so a group shares its relics out. The hilt is the exception. As Hiro's sword was on the
 back of whoever had it, the hilt is in the belt of whoever carries it, with nothing to press, and takes no other relic's place. Drop a relic, or give it to somebody, and it is off.
@@ -33,6 +35,7 @@ for the relic you put on, then for the hilt):
 | **Hiro's hilt** | Worldwalking: it opens the door of Peter's shop, the pieces hang over it from Level 20, and cracked shards mend twice as fast | **Come apart.** You reach behind you and turn it, and hang together by a hair. The next blow or shot in 10 seconds goes straight through you. A fall, fire or hunger still finds you whole | 2 minutes |
 | **The Ship's Compass** | Aurora: room for 4 more Lodes, and thrown Lodes fly home twice as fast | **Follow the needle.** The needle leaves the glass and pulls you to your nearest teammate, up to 64 blocks away, over whatever is between you. Sneak to let go. With nobody to point at, it says so and doesn't rest | 2 minutes |
 | **The Lighthouse Lens** | Sunborn: a second bar of Daylight | **Flash.** You hold it over your head and its beam goes round you once. Foes within 12 blocks go blind for 5 seconds as it passes over them, and the undead burn. Walls keep it off | 90 seconds |
+| **The Red Signal Lamp** | Redshift: runs a quarter faster, and may stand still for 3 seconds without losing any speed | **Red light.** You hold it up, and for 5 seconds everything within 10 blocks of you goes red: foes and their shots crawl through it at a sixth of their speed. A boss drops to half speed. Never your friends, or anything of theirs | 90 seconds |
 
 It is the relic that rests, not you: handing it round doesn't get another use out of it. A ring beside your ability keys shows the key while it is ready and
 the time left while it rests. A dampener, the Haitian's necklace or anything else that quiets powers quiets a relic's key too.
@@ -132,6 +135,14 @@ Sunborn's relic, kept by the blind keeper of [the lighthouse with no sea](the-li
 - **For anyone else,** the relic key throws its beam once round you ([above](#worn-and-the-relic-key)).
 - **For anyone,** it lights the dark where you look.
 
+## The Red Signal Lamp
+
+Redshift's relic: a railwayman's lamp, brass and red glass in a wire cage. It held a train back for years ([the-nine-fourteen.md](the-nine-fourteen.md)). Hold it in either hand, or wear it:
+
+- **If your power is Redshift,** you **run a quarter faster**, and you can **stand still for 3 seconds without losing any speed**.
+- **For anyone else,** the relic key turns everything round you red ([above](#worn-and-the-relic-key)).
+- **For anyone,** it is a small red light to see by.
+
 ## They can't be lost
 
 Dropped on the ground, a relic can't be burned, blown up or cut, and it never despawns. One that falls out of the world
@@ -141,4 +152,4 @@ comes back up to the surface above where it fell (or to the world's spawn if the
 
 The admin menu's **Checks** (Server page) say where each relic stands: still to be found, or out (how, and on which day).
 **Relics: found again** (Powers page) lets all of them be found again, for a world whose relic was deleted by a command; one
-already out stays out there. All four are in the creative tab and JEI has an information page for each. **Reset cooldowns** (Powers page) also wakes every relic resting in that player's pack.
+already out stays out there. All five are in the creative tab and JEI has an information page for each. **Reset cooldowns** (Powers page) also wakes every relic resting in that player's pack.

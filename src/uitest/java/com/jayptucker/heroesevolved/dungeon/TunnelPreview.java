@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.reborn.RedLampStage;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.signal.Aspect;
 import com.jayptucker.heroesevolved.signal.PassingPayload;
@@ -50,7 +51,8 @@ import static com.jayptucker.heroesevolved.dungeon.TunnelGeometry.*;
 public final class TunnelPreview {
     private static final String TAG = "TUNNEL_PREVIEW";
     private static final Dungeon PLAN = Dungeons.byName(Tunnel.NAME);
-    private static final boolean TOWN = false;
+    /** Hugh is asked in the town, so there has to be one: the first scene of his makes the whole of it. */
+    private static final boolean TOWN = System.getProperty("heroes.preview.scenes", "").contains("hugh");
     private record Step(int after, boolean sees, Runnable run, java.util.function.BooleanSupplier ready) {
         Step(int after, boolean sees, Runnable run) { this(after, sees, run, () -> true); }
     }
@@ -105,9 +107,11 @@ public final class TunnelPreview {
         scene("him", TunnelPreview::him);
         scene("fight", TunnelPreview::fight);
         scene("parts", TunnelPreview::parts);
+        scene("bar", TunnelPreview::bar);
         scene("rescue", TunnelPreview::rescue);
         scene("film", TunnelPreview::film);
         scene("after", TunnelPreview::after);
+        if (TOWN) scene("hugh", TunnelPreview::hugh);
         then(10, () -> {
             PreviewQuiet.report(TAG + " photographed " + photos);
             PreviewQuiet.quit();
@@ -313,6 +317,29 @@ public final class TunnelPreview {
         with(0, (f, p) -> f.dipsNow());
         shot(7, "m3-dips", 116, FEET + 2.4, MZ + 3, 136, FEET + 2.6, MZ);
     }
+    /** His health bar, from a fighter's own eyes: what his arm says, what hangs, two arms, the cracked lamp, and how long he can hold it. */
+    private static void bar() {
+        meets();
+        mode(GameType.SURVIVAL);
+        put(0, 116, FEET, MZ + 1.5, -84);
+        then(4, () -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); });
+        snap(30, "k0-bar");
+        with(0, (f, p) -> f.says(Aspect.RED));
+        then(14, () -> {});
+        hits(12);
+        snap(6, "k1-bar-red");
+        with(0, (f, p) -> f.says(Aspect.CLEAR));
+        snap(12, "k2-bar-clear");
+        with(60, (f, p) -> f.onward());
+        with(100, (f, p) -> f.says(Aspect.WEST));
+        snap(30, "k3-bar-two-arms");
+        with(20, (f, p) -> f.onward());
+        with(100, (f, p) -> f.says(Aspect.RED));
+        snap(30, "k4-bar-cracked");
+        with(10, (f, p) -> f.onward());
+        snap(120, "k5-bar-holds");
+        then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+    }
     private static void rescue() {
         meets();
         for (int i = 0; i < 3; i++) { with(0, (f, p) -> f.onward()); then(110, () -> {}); }
@@ -352,6 +379,44 @@ public final class TunnelPreview {
         shot(100, "r0-the-mouth", 22, FEET + 2, MZ - 1, 34, FEET + 2.2, MZ - 2);
         shot(6, "r1-his-arm", 29.6, FEET + 2, MZ - 3, 34.2, FEET + 1.3, MZ - 4.4);
         shot(6, "r2-from-inside", 40, FEET + 2, MZ + 1, 33.5, FEET + 1.6, MZ - 2);
+    }
+
+    /** Hugh: by the bell, outside the tunnel, with the lamp to give away; and all of them at home. */
+    private static void hugh() {
+        mode(GameType.CREATIVE);
+        server(0, p -> { RedLampStage.counted(p.getServer()); bell(p); });
+        waits(() -> RedLampStage.hugh() != null, 900);
+        sees(60, "s0-by-the-bell", 3, 1.2, 1.7, 1.3);
+        server(0, p -> { Vec3 at = RedLampStage.before(RedLampStage.hugh(), 2.2, 0, 0); p.teleportTo(run.level, at.x, at.y, at.z, RedLampStage.hugh().getYRot() + 180, 6); RedLampStage.asks(p, RedLampStage.hugh()); });
+        then(0, () -> TempestCamera.fix(null, null));
+        then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
+        snap(60, "s1-he-says");
+        server(0, RedLampStage::quiet);
+        then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        server(10, p -> { RedLampStage.told(p.getServer()); Vec3 at = run.world(DOORSTEP.x - 4, FEET, MZ + 3); p.teleportTo(run.level, at.x, at.y, at.z, -90, 0); });
+        waits(() -> RedLampStage.hugh() != null, 900);
+        sees(80, "s2-at-the-mouth", 2.6, 1.6, 1.8, 1.3);
+        sees(4, "s3-from-behind", -5, 1.4, 2.2, 1.5);
+        server(0, p -> { RedLampStage.redshift(p); RedLampStage.in(p.getServer()); });
+        waits(() -> RedLampStage.handing() >= 20, 900);
+        for (int at : new int[] {60, 130, 172, 186, 240, 300}) {
+            then(0, () -> { Vec3 from = RedLampStage.before(RedLampStage.hugh(), 3.4, 2.2, 1.7), to = RedLampStage.before(RedLampStage.hugh(), .5, 0, 1.15); TempestCamera.fix(from, to); });
+            STEPS.add(new Step(2, true, () -> pending = "s4-gives-%03d.png".formatted(at), () -> RedLampStage.handing() >= at || wait > 400));
+        }
+        waits(() -> RedLampStage.handing() < 0, 600);
+        shot(30, "s5-all-of-them", DOORSTEP.x - 11, FEET + 3, MZ + 5, DOORSTEP.x, FEET + 1, MZ);
+        server(0, p -> { RedLampStage.home(p.getServer()); bell(p); });
+        waits(() -> RedLampStage.nell() != null && RedLampStage.others() == NELL, 900);
+        sees(40, "s6-home", 3.6, 1.4, 1.8, 1.1);
+        then(0, () -> { Vec3 bell = Vec3.atCenterOf(RedLampStage.bell(run.level)); TempestCamera.fix(bell.add(-12, 7, 10), bell); });
+        snap(120, "s7-the-green");
+    }
+    private static void bell(ServerPlayer p) { Vec3 at = Vec3.atBottomCenterOf(RedLampStage.bell(run.level).above(4)); p.teleportTo(run.level, at.x, at.y, at.z, 0, 20); }
+    private static void waits(java.util.function.BooleanSupplier until, int most) { STEPS.add(new Step(0, false, () -> {}, () -> until.getAsBoolean() || wait > most)); }
+    /** At Hugh from in front of him, wherever he has got to by then. */
+    private static void sees(int settle, String name, double out, double aside, double up, double at) {
+        then(settle, () -> TempestCamera.fix(RedLampStage.before(RedLampStage.hugh(), out, aside, up), RedLampStage.before(RedLampStage.hugh(), 0, 0, at)));
+        snap(6, name);
     }
 
     /** The 9:14 as this client would be told of it, {@code age} ticks into what it does. */

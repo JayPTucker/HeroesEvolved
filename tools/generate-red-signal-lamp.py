@@ -99,8 +99,8 @@ def boxes(k):
 
 DISPLAY = {
     # Carried by its bail, hanging from the hand.
-    "thirdperson_righthand": ((-90, 0, 0), (0, -5.2, -1.2), .6), "thirdperson_lefthand": ((-90, 0, 0), (0, -5.2, -1.2), .6),
-    "firstperson_righthand": ((0, -20, 0), (-1.5, .6, 0), .62), "firstperson_lefthand": ((0, -20, 0), (-1.5, .6, 0), .62),
+    "thirdperson_righthand": ((90, 0, 0), (0, -2, -2.6), .6), "thirdperson_lefthand": ((90, 0, 0), (0, -2, -2.6), .6),
+    "firstperson_righthand": ((0, -20, 0), (-1.5, 3.6, 0), .55), "firstperson_lefthand": ((0, -20, 0), (-1.5, 3.6, 0), .55),
     "gui": ((18, -35, 0), (0, .3, 0), 1.06), "ground": ((0, 0, 0), (0, 2, 0), .55), "fixed": ((0, 180, 0), (0, 0, 0), 1), "head": ((0, 0, 0), (0, 14, 0), 1),
 }
 

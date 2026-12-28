@@ -21,9 +21,10 @@ import java.util.List;
 public final class DungeonAdmin {
     /** The console row's buttons, in order ({@code admin/AdminEvents}). */
     public static final String[] STARTS = {"Go to the freighter", "Build it here", "Win this room", "Start it again", "Unseal and forget it", "Strider", "Hauler", "Gifted Strider", "See her chart", "Give its book",
-            "Go to the lighthouse", "Build the lighthouse here", "Win the lighthouse's room", "Start the lighthouse again", "Unseal and forget the lighthouse", "Turn its next mirror"};
-    /** Where the lighthouse's begin. */
-    private static final int LIGHTHOUSE = 10;
+            "Go to the lighthouse", "Build the lighthouse here", "Win the lighthouse's room", "Start the lighthouse again", "Unseal and forget the lighthouse", "Turn its next mirror",
+            "Go to the tunnel", "Build the tunnel here", "Win the tunnel's room", "Start the tunnel again", "Unseal and forget the tunnel"};
+    /** Where the lighthouse's begin, and the tunnel's. */
+    private static final int LIGHTHOUSE = 10, TUNNEL = 16;
     private DungeonAdmin() {}
 
     /** Each dungeon's line. */
@@ -170,13 +171,13 @@ public final class DungeonAdmin {
 
     /** The console row's button {@code variant} ({@link #STARTS}). */
     public static String start(MinecraftServer server, ServerPlayer target, int variant) {
-        Dungeon plan = Dungeons.byName(variant < LIGHTHOUSE ? Freighter.NAME : Lighthouse.NAME);
-        if (variant >= LIGHTHOUSE) return switch (variant - LIGHTHOUSE) {
+        Dungeon plan = Dungeons.byName(variant < LIGHTHOUSE ? Freighter.NAME : variant < TUNNEL ? Lighthouse.NAME : Tunnel.NAME);
+        if (variant >= LIGHTHOUSE) return switch (variant < TUNNEL ? variant - LIGHTHOUSE : variant - TUNNEL) {
             case 2 -> open(plan);
             case 3 -> reset(plan);
             case 4 -> remove(server, plan);
             case 5 -> mirror();
-            default -> target == null ? "Select an online player." : variant == LIGHTHOUSE ? go(target, plan) : build(target, plan);
+            default -> target == null ? "Select an online player." : variant == LIGHTHOUSE || variant == TUNNEL ? go(target, plan) : build(target, plan);
         };
         return switch (variant) {
             case 2 -> open(plan);
