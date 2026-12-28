@@ -278,6 +278,9 @@ def join(folder, parts, index):
         if not missing and (ran != found[0]["whole"] or len({r["whole"] for r in found}) != 1):
             ok = False
             lines.append(f"{ran} tests ran, but the parts were dealt from {sorted({r['whole'] for r in found})}: some ran nowhere, or twice.")
+        if len({r["deal"] for r in found}) != 1:
+            ok = False
+            lines.append("The machines didn't share the tests out alike, so some may have run nowhere: harness/TestShards has to give every one the same answer.")
         required = [f for f in failed if f["required"]]
         ok = ok and not required
         lines.append(f"{'PASSED' if ok else 'FAILED'}: {ran - len(failed)} of {ran} tests passed.")
@@ -563,7 +566,7 @@ def read_results(path):
     if not path.exists():
         return None
     r = {"run": None, "picked": None, "of": None, "pass": [], "fail": [], "done": False, "hung": False, "filter_error": None,
-         "restart": None, "spent": {}, "part": None, "whole": None}
+         "restart": None, "spent": {}, "part": None, "whole": None, "deal": None}
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         parts = line.split("\t")
         kind = parts[0]
@@ -579,7 +582,7 @@ def read_results(path):
             parts += [""] * (6 - len(parts))
             r["fail"].append(dict(name=parts[1], required=parts[2] == "required", owner=parts[3], where=parts[4], message=parts[5]))
         elif kind == "SHARD":
-            r["part"], r["whole"] = parts[1], int(parts[3])
+            r["part"], r["whole"], r["deal"] = parts[1], int(parts[3]), parts[4]
         elif kind == "SPENT":
             r["spent"][parts[1]] = int(parts[2]) / 1000
         elif kind == "RESTART":

@@ -100,7 +100,7 @@ public final class FightScoreGameTests {
     }
 
     /** The recordings are there, are called what the game plays, and are as long as the numbers say. */
-    @GameTest(template = "rewind_empty") public static void theRecordingsAreThere(GameTestHelper h) {
+    @GameTest(template = "rewind_empty") public static void everyFightsRecordingsAreThere(GameTestHelper h) {
         try (var sounds = FightScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json")) {
             String known = sounds == null ? "" : new String(sounds.readAllBytes(), StandardCharsets.UTF_8);
             for (var piece : ALL.entrySet()) try (var ogg = FightScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + piece.getKey() + ".ogg")) {

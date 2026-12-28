@@ -128,16 +128,19 @@ public final class TestRunHarness {
         if (Files.exists(filterFile)) {
             Filter filter = Filter.read(filterFile);
             int before = functions.size();
-            functions.removeIf(function -> !filter.matches(function.testName(), OWNERS.get(key(function.testName()))));
+            functions.removeIf(function -> !filter.matches(function.testName(), OWNERS.get(key(function))));
             LOGGER.info("Test filter {} kept {} of {} tests", filterFile.toAbsolutePath(), functions.size(), before);
             write("FILTER\t" + functions.size() + "\t" + before);
         }
         String shard = System.getenv(SHARD);
         if (shard != null && !shard.isBlank()) {
             int before = functions.size();
-            functions.removeIf(TestShards.others(functions, shard.strip(), function -> OWNERS.getOrDefault(key(function.testName()), "")));
+            List<Set<String>> deal = TestShards.deal(functions, shard.strip(), TestRunHarness::owner);
+            Set<String> kept = deal.get(TestShards.mine(shard) - 1);
+            functions.removeIf(function -> !kept.contains(function.batchName()));
             LOGGER.info("Part {} of the tests: {} of {}", shard, functions.size(), before);
-            write("SHARD\t" + shard.strip() + "\t" + functions.size() + "\t" + before);
+            // (The deal goes with it, so whoever joins the parts sees that every server worked out the same one.)
+            write("SHARD\t" + shard.strip() + "\t" + functions.size() + "\t" + before + "\t" + Integer.toHexString(deal.hashCode()));
         }
         write("RUN\t" + functions.size());
     }
@@ -274,7 +277,11 @@ public final class TestRunHarness {
         }
     }
 
-    /** Which class each test came from, by the name the registry gives it (see GameTestRegistry.turnMethodIntoTestFunction). */
+    /**
+     * Which class each test came from, by its batch and the name the registry gives it (see GameTestRegistry.turnMethodIntoTestFunction).
+     * The classes are gone through by name: they are found in the order the disk lists them, which is another on another machine, and two
+     * classes can have a test of the same name.
+     */
     static void indexOwners() {
         OWNERS.clear();
         String holder = GameTestHolder.class.getName();
@@ -283,6 +290,7 @@ public final class TestRunHarness {
                 .filter(annotation -> annotation.annotationType().getClassName().equals(holder))
                 .map(annotation -> annotation.clazz().getClassName())
                 .distinct()
+                .sorted()
                 .forEach(TestRunHarness::indexClass);
     }
 
@@ -297,9 +305,9 @@ public final class TestRunHarness {
             if (method.isAnnotationPresent(GameTest.class)) {
                 GameTest test = method.getAnnotation(GameTest.class);
                 String prefix = GameTestHooks.prefixGameTestTemplate(method) ? type.getSimpleName().toLowerCase(Locale.ROOT) + "." : "";
-                OWNERS.put(key(prefix + method.getName()), className);
+                OWNERS.put(key(test.batch(), prefix + method.getName()), className);
                 if (!test.template().isEmpty())
-                    OWNERS.putIfAbsent(key(method.getName()), className);
+                    OWNERS.putIfAbsent(key(test.batch(), method.getName()), className);
             } else if (method.isAnnotationPresent(GameTestGenerator.class) && Modifier.isStatic(method.getModifiers())
                     && method.getParameterCount() == 0) {
                 try {
@@ -307,7 +315,7 @@ public final class TestRunHarness {
                     if (method.invoke(null) instanceof Collection<?> made)
                         for (Object function : made)
                             if (function instanceof TestFunction f)
-                                OWNERS.put(key(f.testName()), className);
+                                OWNERS.put(key(f), className);
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
                     // A generator that can't run twice is matched by name only.
                 }
@@ -315,8 +323,16 @@ public final class TestRunHarness {
         }
     }
 
-    private static String key(String name) {
-        return name.toLowerCase(Locale.ROOT);
+    private static String key(String batch, String name) {
+        return batch + " " + name.toLowerCase(Locale.ROOT);
+    }
+
+    private static String key(TestFunction function) {
+        return key(function.batchName(), function.testName());
+    }
+
+    private static String owner(TestFunction function) {
+        return OWNERS.getOrDefault(key(function), "");
     }
 
     static String oneLine(String text) {
@@ -339,7 +355,7 @@ public final class TestRunHarness {
             delegate.onTestFailed(info);
             at(info);
             Throwable error = info.getError();
-            String owner = OWNERS.getOrDefault(key(info.getTestName()), "");
+            String owner = owner(info.getTestFunction());
             write(String.join("\t", "FAIL", info.getTestName(), info.isRequired() ? "required" : "optional", owner,
                     where(error, owner), oneLine(error == null ? "" : Util.describeError(error))));
         }
@@ -349,7 +365,7 @@ public final class TestRunHarness {
             delegate.onTestSuccess(info);
             at(info);
             write(String.join("\t", "PASS", info.getTestName(), info.isRequired() ? "required" : "optional",
-                    OWNERS.getOrDefault(key(info.getTestName()), "")));
+                    owner(info.getTestFunction())));
         }
 
         private static void at(GameTestInfo info) {
@@ -406,7 +422,7 @@ public final class TestRunHarness {
                 String kind = line.substring(0, space);
                 String value = line.substring(space + 1).strip();
                 switch (kind) {
-                    case "test" -> tests.add(key(value));
+                    case "test" -> tests.add(value.toLowerCase(Locale.ROOT));
                     case "class" -> classes.add(value);
                     case "package" -> packages.add(value + ".");
                     default -> LOGGER.warn("Ignoring test filter line '{}'", line);
@@ -416,7 +432,7 @@ public final class TestRunHarness {
         }
 
         boolean matches(String testName, String owner) {
-            if (tests.contains(key(testName)))
+            if (tests.contains(testName.toLowerCase(Locale.ROOT)))
                 return true;
             if (owner == null)
                 return false;

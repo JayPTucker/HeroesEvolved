@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
  * Deals a run's tests out to several servers, each of which works out the same deal by itself. A batch is never split (its tests
@@ -45,11 +44,15 @@ final class TestShards {
     private record Piece(String name, String place, Set<String> batches, double seconds) {
     }
 
-    /** The tests that are not in part {@code shard}, written {@code 2/8} (the second of eight). {@code owner}: the class a test came from. */
-    static Predicate<TestFunction> others(Collection<TestFunction> functions, String shard, Function<TestFunction, String> owner) throws IOException {
-        String[] of = shard.split("/");
-        int mine = Integer.parseInt(of[0].strip()), parts = Integer.parseInt(of[1].strip());
-        if (mine < 1 || mine > parts)
+    /** The 2 of {@code 2/8}, the second part of eight. */
+    static int mine(String shard) {
+        return Integer.parseInt(shard.substring(0, shard.indexOf('/')).strip());
+    }
+
+    /** Which batches each part gets when {@code shard} ({@code 2/8}) is one of them. {@code owner}: the class a test came from. */
+    static List<Set<String>> deal(Collection<TestFunction> functions, String shard, Function<TestFunction, String> owner) throws IOException {
+        int parts = Integer.parseInt(shard.substring(shard.indexOf('/') + 1).strip());
+        if (mine(shard) < 1 || mine(shard) > parts)
             throw new IllegalArgumentException("No part " + shard);
         Map<String, Integer> tests = new TreeMap<>();
         Map<String, String> classes = new HashMap<>();
@@ -58,8 +61,7 @@ final class TestShards {
             // (A batch two classes share goes with the first of them by name, whatever order they were found in.)
             classes.merge(function.batchName(), String.valueOf(owner.apply(function)), (a, b) -> a.compareTo(b) <= 0 ? a : b);
         }
-        Set<String> kept = deal(tests, classes, seconds(), parts).get(mine - 1);
-        return function -> !kept.contains(function.batchName());
+        return deal(tests, classes, seconds(), parts);
     }
 
     /** Which batches each part gets. {@code tests}: how many tests each batch has. {@code classes}: the class each came from. */

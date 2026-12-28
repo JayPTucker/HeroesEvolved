@@ -62,6 +62,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   green only if every part finished and every test was in exactly one of them. Read its log first: every failure is there, by name.
   - **Who gets which** is worked out by `harness/TestShards` from `src/gametest/resources/heroes-test-seconds.txt`: whole classes, but the
     batches of a long one apart. When the last job says the parts are uneven, copy the timings it prints into that file.
+    Every machine works the whole deal out by itself, so nothing in it may depend on the order things are found in: classes are listed in
+    the disk's order, and two tests of one name in different classes once gave two machines different answers (70 tests ran twice). The
+    parts now send a hash of the deal along, and the last job fails if they differ.
   - **Every part starts with nobody's leftovers,** and a new test class can move others to another part. A test that leans on what
     another left (a chunk it loaded, an event it ended) then fails for the first time. It was always wrong: mend the test.
   - The same by hand: `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` runs everything on one server, with
