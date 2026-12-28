@@ -161,6 +161,7 @@ public final class ShadeService {
         answer(p, Casts.centre(t).add(from.subtract(t.position()).multiply(1, 0, 1).normalize().scale(t.getBbWidth() * .5)), from.subtract(t.position()), Math.min(1.4, .5 + damage * .05));
         if (unseen) Umbra.UMBRA.glow(p, .13);
         ShadeNodes.after(p, t, unseen);
+        ShadeNodes.lent(p, t);
     }
 
     /** Harm that comes from {@code from} and not from where the owner stands: a shield raised at them faces the wrong way. */

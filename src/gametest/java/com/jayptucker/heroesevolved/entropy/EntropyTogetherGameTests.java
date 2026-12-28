@@ -187,4 +187,62 @@ public final class EntropyTogetherGameTests {
         hero.after(PRINT_LANDS + MothEaten.HOLED + 4, () -> { hero.ok(!MothEaten.holed(shade.p), "It mends"); shade.clean(); });
         hero.finish(PRINT_LANDS + MothEaten.HOLED + 8, () -> {});
     }
+
+    // ---- The three made before Entropy was
+
+    /** A friend's sunlight dries an old foe right out: it crumbles without being struck. */
+    @GameTest(template = "rewind_empty", batch = "together.bone_dry", timeoutTicks = 60)
+    public static void sunlightCrumblesWhatIsOld(GameTestHelper h) {
+        NewHero hero = hero(h, true), sun = new NewHero(h, NewPowers.SUNBORN, 10, true);
+        Pillager foe = hero.foe(0, 5, true);
+        hero.check(() -> {
+            hero.ally(sun);
+            sun.p.setPos(hero.at(3, 2, 2));
+            com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.fill(sun.p);
+            EntropyFixtures.old(hero, foe, Place.CHEST);
+            sun.look(foe.getBoundingBox().getCenter());
+            sun.ok(sun.press("sunborn_sunshot") == AbilityUseResult.SUCCESS, "Sunshot, told " + sun.told);
+            sun.release("sunborn_sunshot");
+        });
+        hero.finish(20, () -> {
+            hero.bothTold(sun, "bone_dry");
+            sun.clean();
+            hero.ok(Places.gone(foe, Place.CHEST), "Its chest has gone to powder: " + states(foe));
+        });
+    }
+
+    /** Back out of a Worldwalker's old land, with an Entropy beside them: years have gone by in there. */
+    @GameTest(template = "rewind_empty", batch = "together.years", timeoutTicks = 60)
+    public static void yearsGoByInTheOldLand(GameTestHelper h) {
+        NewHero hero = hero(h, true), walker = new NewHero(h, NewPowers.WORLDWALKING, 10, true);
+        Pillager foe = hero.foe(0, 5, true);
+        hero.check(() -> {
+            hero.ally(walker);
+            walker.p.setPos(hero.at(3, 2, 2));
+            Places.exiled(walker.p, foe);
+            hero.ok(Places.any(foe), "It comes back old: " + states(foe));
+            hero.bothTold(walker, "years_go_by");
+            walker.clean();
+        });
+        hero.finish(4, () -> {});
+    }
+
+    /** Rusted through, a foe's iron comes off to a friend's Pull in flakes: twice as many Lodes. */
+    @GameTest(template = "rewind_empty", batch = "together.rust_belt", timeoutTicks = 80)
+    public static void rustedIronComesOffInFlakes(GameTestHelper h) {
+        NewHero hero = hero(h, true), aurora = new NewHero(h, NewPowers.AURORA, 10, true);
+        Pillager foe = hero.foe(0, 7, true);
+        hero.check(() -> {
+            hero.ally(aurora);
+            aurora.p.setPos(hero.at(5, 2, 1));
+            hero.p.setPos(hero.at(8, 2, 2));
+            foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+            EntropyFixtures.old(hero, foe, Place.CHEST);
+            hero.ok(Places.rusted(foe), "Fixture: the iron has rusted: " + states(foe));
+            aurora.look(foe.getBoundingBox().getCenter());
+            aurora.ok(aurora.press("aurora_pull") == AbilityUseResult.SUCCESS, "Pull, told " + aurora.told);
+            aurora.release("aurora_pull");
+        });
+        hero.finish(30, () -> { try { hero.bothTold(aurora, "rust_belt"); } finally { aurora.clean(); } });
+    }
 }

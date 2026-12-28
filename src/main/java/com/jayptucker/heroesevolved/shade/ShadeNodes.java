@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.newpower.Techniques;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.progression.EvolutionTrials;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.team.Allies;
@@ -380,6 +381,20 @@ public final class ShadeNodes {
         for (Dusk.Patch patch : Dusk.all(level)) if (patch.at.distanceTo(at) < radius + patch.radius * .5 && level.getEntity(patch.body) instanceof ServerPlayer p && !Allies.allied(p, by)) Dusk.lift(level, patch);
         Under.flash(level, at, radius, by);
     }
+    /**
+     * The shadow they have just struck by, if it was a friend's light that threw it: an Aurora's glow, a lamp a Sunborn
+     * hung, or the evening that comes through a Worldwalker's seam.
+     */
+    static void lent(ServerPlayer p, LivingEntity t) {
+        Vec3 lamp = Shadows.fall(t).light().lamp();
+        if (lamp == null) return;
+        ServerLevel level = p.serverLevel();
+        if (!level.isDay()) Together.did(p, NewPowers.SHADE, Together.near(p, NewPowers.AURORA, lamp.subtract(0, 1.5, 0), 1), NewPowers.AURORA, "glow_in_the_dark");
+        Together.did(p, NewPowers.SHADE, com.jayptucker.heroesevolved.sunborn.SunbornNodes.hung(level, lamp), NewPowers.SUNBORN, "long_shadows");
+        for (var seam : com.jayptucker.heroesevolved.worldwalking.Seams.in(level)) if (seam.open() && seam.at().subtract(lamp).horizontalDistanceSqr() < .1)
+            Together.did(p, NewPowers.SHADE, seam.owner, NewPowers.WORLDWALKING, "evening_light");
+    }
+
     /** An Aurora's Curtain shows whoever crosses it, under the ground or not. */
     public static void shown(LivingEntity t) {
         if (t instanceof ServerPlayer p && Under.lying(p)) { say(p, "shade.heroesevolved.thrown_out"); Under.up(p, p.position()); }

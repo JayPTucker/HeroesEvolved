@@ -106,8 +106,12 @@ public final class Dusk {
         }
     }
 
-    /** What is left of sunlight that reaches {@code body}: a dusk drinks some of it. */
-    public static double dims(Entity body) { return SERVER.isEmpty() || at(body.level(), body.position()) == null ? 1 : .6; }
+    /** What is left of {@code by}'s sunlight when it reaches {@code body}: a dusk drinks some of it, unless a friend of theirs drew it. */
+    public static double dims(ServerPlayer by, Entity body) {
+        if (SERVER.isEmpty()) return 1;
+        Patch patch = at(body.level(), body.position());
+        return patch == null || by.level().getEntity(patch.body) instanceof ServerPlayer shade && com.jayptucker.heroesevolved.team.Allies.allied(by, shade) ? 1 : .6;
+    }
 
     static void forget(ServerPlayer p) { for (Patch patch : List.copyOf(SERVER.values())) if (patch.body == p.getId()) lift(p.getServer().getLevel(patch.level), patch); }
 

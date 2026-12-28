@@ -231,7 +231,7 @@ public final class WorldwalkingService {
         SHARDS.forget(p);
     }
     public static void clear() {
-        Walk.clear(); Exile.clear(); BorrowedGround.clear(); BrokenBlade.clear(); Doors.clear(); ShopDoor.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); Waking.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
+        Walk.clear(); Exile.clear(); BrokenBlade.clear(); Doors.clear(); ShopDoor.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); Waking.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
         FLAGS.clear(); DRAWN_UNTIL.clear(); CUTS.clear();
         SHARDS.clear();
     }
