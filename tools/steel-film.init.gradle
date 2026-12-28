@@ -1,0 +1,34 @@
+// Guynorman takes the steel out (reborn/SteelPreview, FilmRoll): build/steel-film/film/, the pictures by tick.
+// -Pshots=40,200-300/20: those ticks of it, on a flat world with his house on it and four round the table (-Pround=1: only whoever it is in). -Pask=<file>: it
+// stays open, and takes whatever ticks are written to that file (which it then deletes) until that says quit. -Psize, -Pturn=0..3: which way the house stands.
+// -Pwhole=true: all of it in one go, with -Pfps; -Plive=true -Psound=true -Pwave=<file>: its sound.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('steelFilm') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/steel-film${project.findProperty('tag') ?: ''}")
+                        def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.steelfilm', 'true')
+                        ['shots', 'ask', 'whole', 'round', 'turn'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.steelfilm.' + it, project.property(it)) }
+                        // (On the bench a picture is only what was asked for.)
+                        if (!project.hasProperty('whole')) systemProperty('heroes.preview.every', '1000000')
+                        ['distance', 'fps', 'every', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('steelFilmClasses')) }
+            // Pass when every picture was taken (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

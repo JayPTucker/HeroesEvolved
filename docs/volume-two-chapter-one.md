@@ -228,6 +228,23 @@ Aurora and Sunborn for the other three. Every scene can count on them.
 >
 > "Friends. ...Right. Well. I'd hate to meet the other fella."
 
+**The steel coming out is a cutscene** (built December 28, 2026; asked for by the user: "when Guynorman takes the metal out of the space-time user, that needs
+to be a cutscene"). About fifty-three seconds, for everyone at the table, from "Table" to "you with it"; the talk goes on by itself from "What *happened* to you?".
+Its music is "One of Five".
+
+| What you see | What it is for |
+| --- | --- |
+| He clears the table, Lily goes for the jam and is told no, and whoever Hiro's sword broke in is laid down beside it | His house is warm, and the jam jar is about to matter |
+| From the ceiling: five pieces of steel stand out of their chest, with everyone round | All of them are in this |
+| He touches the pieces with his tweezers, and one after another they sink in and are gone. One is left | The sword doesn't want to come out of them |
+| He pulls. They grab at the table and the jar goes over the edge, and as the piece comes out **time stops**: the jam hangs in the air, every clock is silent, and only whoever was hurt can still look round | It is a piece of the blade that ruled time, and it was in the one whose power it is |
+| In the steel, close: Sylar's face, looking back. The piece turns, and Guynorman's own face is behind it, exactly where that one was | "He could be wearing this one", before anybody says it |
+| Time goes on. Lily catches the jar, the piece rings in the dish, and he says why the rest stay in | |
+| Everybody is looking at whoever is on the table. Only you see his hand slide the dish away | He keeps the piece |
+
+A player who skips it is told in one line what came out. It can be shown again, or switched off, from the admin console ("That's the only one that's coming"); off, the scene
+is the talk with the dish on the table, as it was.
+
 - The Space-Time player answers, and everyone sees it. There is only the one choice.
 - **The shards and the blood stay on them until this scene** (New). Today they go as soon as they get up from the crater. The two steel
   hearts stay for good, as built.

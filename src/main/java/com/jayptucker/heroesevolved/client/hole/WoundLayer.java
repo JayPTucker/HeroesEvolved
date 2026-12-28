@@ -88,7 +88,13 @@ public final class WoundLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         part(pose, buffers.getBuffer(RenderType.entityTranslucent(TEXTURE)), light, arm, ARM, 2.3F, since, LastCutClient.kept(player, partial));
     }
 
-    private static void part(PoseStack pose, VertexConsumer v, int light, ModelPart part, Shard[] shards, float skin, float since, float kept) {
+    /** Only the blood of them, all of it, on a body a film draws for itself ({@code client/reborn/SteelFilm}), which has the steel in its own hands. */
+    public static void blood(PoseStack pose, MultiBufferSource buffers, int light, ModelPart body, float kept) {
+        part(pose, buffers.getBuffer(RenderType.entityTranslucent(TEXTURE)), light, body, BODY, 2.03F, SPREAD + RUNS, kept, false);
+    }
+
+    private static void part(PoseStack pose, VertexConsumer v, int light, ModelPart part, Shard[] shards, float skin, float since, float kept) { part(pose, v, light, part, shards, skin, since, kept, true); }
+    private static void part(PoseStack pose, VertexConsumer v, int light, ModelPart part, Shard[] shards, float skin, float since, float kept, boolean steel) {
         pose.pushPose();
         part.translateAndRotate(pose);
         float spread = Mth.clamp(since / SPREAD, 0, 1), run = Mth.clamp((since - 10) / RUNS, 0, 1);
@@ -103,7 +109,7 @@ public final class WoundLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             float down = 1.2F + 5 * run * (.6F + .4F * ((i * 37) % 10) / 10F);
             quad(v, pose, light, s.x - .6F, s.y, s.x + .6F, s.y + down, z - .005F, RUN, Math.round(220 * kept));
             // The piece, standing out of it, leaning.
-            if (kept > 0) shard(v, pose, light, s, z, kept);
+            if (kept > 0 && steel) shard(v, pose, light, s, z, kept);
         }
         pose.popPose();
     }

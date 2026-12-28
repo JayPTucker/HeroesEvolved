@@ -123,6 +123,8 @@ class Score:
     def calling(self):
         """0 to 1: how much the voice is singing, at every sample."""
         from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+        if "voice" not in self.desk:                                           # (nobody sings in this one at all)
+            return np.zeros(self.frames)
         x = self.load("voice").mean(axis=1)
         hop = 441
         level = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1))
