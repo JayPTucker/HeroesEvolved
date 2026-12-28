@@ -42,7 +42,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Their skins; their sounds; the photograph | `tools/generate-companion-skins.py`, `tools/generate-reborn-audio.py`, `tools/generate-drawings.py` |
 | The console's row and commands | `reborn/RebornAdmin` |
 | Tests | `reborn/RebornGameTests`, `reborn/RebornSceneGameTests`, `reborn/GirdersGameTests`, `reborn/BeamGameTests`, `reborn/ShipGameTests`, `reborn/NoonGameTests`, `reborn/FilmTurnGameTests` (heads and bodies in films), `town/TownWayGameTests`; helpers `town/FirstTownTestSupport`, `story/claire/ClaireTestSupport`, `story/companion/PeterTestSupport`, `story/dialogue/DialogueTestSupport` |
-| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=girders` ("NO!" and the run) `-Ponly=beam` (barn, flickers, call, tracker) `-Ponly=ship` (`reborn/ShipStage`) and `-Ponly=noonday` (`reborn/NoonStage`: the whole ending, from the fence to telling Peter) |
+| Photographs | `first-town-preview.init.gradle`, `-Ponly=story`, `-Ponly=people` (plays the first day through, `reborn/RebornStage`), `-Ponly=asks` (Lily asked for her tour without the one it takes), `-Ponly=girders` ("NO!" and the run) `-Ponly=beam` (barn, flickers, call, tracker) `-Ponly=ship` (`reborn/ShipStage`) and `-Ponly=noonday` (`reborn/NoonStage`: the whole ending, from the fence to telling Peter) |
 
 ## How the story moves
 
@@ -61,6 +61,10 @@ is in [new-world.md](new-world.md#the-first-town).
   and passes it to `Gathering.here`: it is ready when those people are there, asks the others, and holds on `GRACE` ticks for
   them. Nobody stands in for a missing power. A quest's place keeps people out by the same question (`Team.enough`). An admin's switch
   (`Team.ANYONE`, off) lets a group past without a power **nobody on the server has**; one somebody has is still waited for.
+- **Ask it before whatever leads up to the quest, not only at the quest.** Lily's tour ends under the girders, which take Redshift, and only the girders
+  asked: she showed a group without it round the whole town, then called them back over the radio, and only then were they told (Jay, December 28, 2026).
+  `Tour.waits` asks at her first word, at every step (`holds`) and once it is over; `Team.next` names the quest from the beat *before* its lead-in, so the
+  Journal and the console say it too; and `Girders` calls nobody while its people aren't in the world (a saved world may already stand there).
 - **What a player did is a `Deed`**, given with `Reborn.credit(player, deed)`: once each, whoever asks again. It marks its
   objective and teaches its Mastery. Nobody has a power for most of the chapter, so the Mastery is **owed** until their new power
   wakes, and paid then. (Without that the first evening of the story would have taught nothing.)
@@ -491,12 +495,18 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
   `TownMap` loads its map from a tag with its own centre instead, and calls vanilla's `update` sixteen times, because each call draws a sixteenth.
 - **A way through a town comes from its plan, not from the blocks** (`TownWay`): along the sidewalk of the street you are on, up to the
   street both open off, and down to the other. A mob's own path-finding gives up past about thirty blocks and cuts across
-  gardens; here it is only asked for six blocks at a time, and somebody held up for twelve seconds is put on the next of them.
+  gardens; here it is only asked for six blocks at a time. Held up for a second she goes on to the next; put there (after twelve) is the last resort.
 - **A talk that ends as it begins can't be told from one that was left** by the callback alone: `Tour.ended` waits for `talk.over()` and then
   looks at it, and is also how one talk follows another.
 - **Someone showing you round strolls.** Lily's tour first went a little under a player's walk, and the user found her too fast: there was
   no time to look at anything. `Tour.PACE` is about half a player's walk (a mob's ground speed goes with the *square* of its speed: .95 is
   3.6 blocks a second, .73 is 2.1). Slower people take longer between two corners, so "stuck" counts from when they last got nearer.
+- **`walkTo` gets them all the way there** (`StoryActorEntity`). The game's own path counts the *next block* as there and ends 1.2 to 1.5 blocks short, for
+  every mob: Lily stood before each door for twelve seconds, was put in place, and only then spoke. The last step is now walked straight. To stop somebody
+  use `halt()`, never `getNavigation().stop()`: that keeps where they were going, and half a second later they walk on.
+- **A planned way through a street runs into what stands in it.** Lamps, trees and postboxes are set along the same line as `TownWay`'s: `Tour.ground` gives
+  the paving beside them. Whatever else holds her up for a second is passed by: any step but the last will do, and near the last is there.
+  `lilyWalksUpToADoorAndTalks` fails if she ever stands or jumps; it walks one leg of one town, so after a change here walk all of them, in several towns.
 - **Let people walk in before asking them.** `Gathering.here` once asked "Are you coming?" of somebody one step outside the door, over the scene
   they were walking into. Whoever is within 48 blocks now has fifteen seconds first.
 - **Write a scene's lines for one player and for seven.** "They're all waiting for you" is wrong when nobody else fell.

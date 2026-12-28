@@ -58,6 +58,7 @@ import java.util.function.Function;
  * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
  * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
+ * {@code -Ponly=asks} Lily asked for her tour without the one it takes, with them, and once it is over;
  * {@code -Ponly=shopdoor} how he and a Worldwalker find out what Hiro's hilt opens, and the door itself: turned, seen through from every side, walked through, by night and in the Nether;
  * {@code -Ponly=peter} what he says of the land, the nights, the ground and the sun, a friend coming in on it, and the box each is read in;
  * {@code -Ponly=supper}, {@code quiet} and {@code under} Chapter Two at Guynorman's, one after another ({@code reborn/LabStage});
@@ -174,6 +175,7 @@ public final class FirstTownPreview {
         time(3000);
         if (wants("story")) story();
         if (wants("people")) people();
+        if (wants("asks")) asks();
         if (wants("peter")) peter();
         if (wants("shopdoor")) shopDoor();
         if (wants("crash")) crash();
@@ -411,7 +413,7 @@ public final class FirstTownPreview {
         // The tour, walked.
         step(p -> { Vec3 at = lab(p.serverLevel(), 12, .1, -4); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
         SCRIPT.add(160);
-        step(p -> { RebornStage.hail(p); return RebornStage.until(p, "Right. Grocer"); });
+        step(p -> { RebornStage.redshift(p, true); RebornStage.hail(p); return RebornStage.until(p, "Right. Grocer"); });
         SCRIPT.add(10);
         step(p -> { RebornStage.through(p); return true; });
         SCRIPT.add(130);
@@ -468,6 +470,26 @@ public final class FirstTownPreview {
         see("i-people-24-his-bench-side", 10, w -> store(w, 13.6, 1.5, -.2), w -> store(w, 9, 1, 1));
         step(p -> { p.stopRiding(); p.setGameMode(GameType.SPECTATOR); Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.hideGui = true); return true; });
         time(3_000);
+    }
+    /** Lily asked for her tour with nobody there that it takes, before it and after it, and then with them. */
+    private static void asks() {
+        landed();
+        step(p -> { PreviewQuiet.report("FIRST_TOWN " + com.jayptucker.heroesevolved.reborn.RebornAdmin.to(p.getServer(), com.jayptucker.heroesevolved.reborn.Beat.PATCHED)); return true; });
+        step(p -> { RebornStage.stand(p, "lily_waits", 0, lab(p.serverLevel(), 10, 1, -8)); return RebornStage.lily() != null; });
+        SCRIPT.add(60);
+        step(p -> { RebornStage.redshift(p, false); RebornStage.hail(p); return true; });
+        SCRIPT.add(80);
+        see("k-tour-01-not-without-them", 10, before(RebornStage::lily, 2.4, .7), face(RebornStage::lily));
+        step(p -> { RebornStage.through(p); RebornStage.redshift(p, true); return true; });
+        SCRIPT.add(10);
+        step(p -> { RebornStage.hail(p); return true; });
+        SCRIPT.add(80);
+        SCRIPT.add(new Shot("k-tour-02-with-them"));
+        step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.redshift(p, false); RebornStage.toured(p); return true; });
+        SCRIPT.add(10);
+        step(p -> { RebornStage.hail(p); return true; });
+        SCRIPT.add(80);
+        SCRIPT.add(new Shot("k-tour-03-one-more-thing"));
     }
     /** Peter asked about the land, over his counter: every menu, and an answer or two from each, before and after they know about the sun. */
     private static void peter() {

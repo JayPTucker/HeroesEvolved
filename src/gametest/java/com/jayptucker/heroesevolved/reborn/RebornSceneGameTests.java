@@ -2,10 +2,13 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.journal.Objectives;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
@@ -13,9 +16,13 @@ import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.companion.PeterTestSupport;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
+import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.turning.TurningData;
+import com.jayptucker.heroesevolved.village.Days;
 import com.jayptucker.heroesevolved.village.Growth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -41,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /** Guynorman's kitchen table, Lily's tour and old Peter's shop: what they say, what they give, what is remembered of it, and who isn't told what. */
 @GameTestHolder("heroesevolved")
@@ -189,6 +197,173 @@ public final class RebornSceneGameTests {
         h.succeed();
     }
 
+    /**
+     * Lily doesn't set off without the one the girders at the end of it take, nor go on without them: she says somebody is missing, stops when
+     * they go, calls whoever is behind for as long as it takes, and in the end goes home until they are back.
+     */
+    @GameTest(template = "rewind_empty", batch = "reborn.scenes.tourteam", timeoutTicks = 6000)
+    public static void lilyShowsNobodyRoundWithoutThoseItTakes(GameTestHelper h) {
+        BeamGameTests.Told s = new BeamGameTests.Told(h, true);
+        s.right_ = NewPowers.REDSHIFT;
+        s.after = () -> { s.data.flag(Team.ANYONE, false); Tour.rest(s.server); Lily.lend((StoryActorEntity) null); Lily.lend(false); };
+        BlockPos post = FirstTown.marked(s.world, "lily_waits").getFirst(), near = post.offset(2, 0, 0), far = post.offset(0, 0, (int) Tour.WITH + 20), behind = post.offset(0, 0, (int) Tour.NEAR + 10);
+        Vec3[] stood = {Vec3.ZERO};
+        try {
+            s.data.flag(Team.ANYONE, false);
+            s.hold(post, 7);
+            s.server.overworld().setDayTime(30 * Days.DAY + 2_000);
+            s.into(s.left, near);
+            s.into(s.right, far);
+            s.data.beat = Beat.PATCHED;
+            Lily.lend(StoryActorEntity.spawn(s.world, Role.LILY, Vec3.atBottomCenterOf(post), 0, Lily.TAG));
+            Lily.lend(false);
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        s.play(h, List.of(
+                () -> {
+                    StoryActorEntity her = Lily.actor();
+                    h.assertTrue(Team.missing(s.server).isEmpty(), "Redshift sleeps in somebody on the server");
+                    Lily.talk(s.left, her);
+                    Dialogue.Talk talk = Dialogue.of(s.left);
+                    h.assertTrue(talk != null && !talk.asking() && talk.line().contains("Where's Right?"), "But they are elsewhere, and she asks after them: " + (talk == null ? null : talk.line()));
+                    h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") > 0, "It says why");
+                    Dialogue.quit(s.left);
+                    Tour.call(s.left);
+                    h.assertTrue(Reborn.at(s.server, Beat.PATCHED) && !Tour.going(), "Nobody sets off");
+                    // Everybody is there, and it sleeps in none of them.
+                    s.into(s.right, near);
+                    s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+                    h.assertTrue(Tour.waits(s.world, her) instanceof String why && !why.contains("Right") && !why.contains("power"), "Still not, and she can't say who: " + Tour.waits(s.world, her));
+                    h.assertTrue(Team.missing(s.server).equals(List.of(NewPowers.REDSHIFT)) && Reborn.lead(s.left).contains("team of Evolved people") && RebornAdmin.status(s.server).contains("HELD UP: nobody here has Redshift"),
+                            "The Journal and the console say so before she has begun: " + RebornAdmin.status(s.server));
+                    s.data.flag(Team.ANYONE, true);
+                    h.assertTrue(Tour.waits(s.world, her) == null, "Unless an admin lets them past");
+                    s.data.flag(Team.ANYONE, false);
+                    // One of a team is enough, whoever else is away.
+                    s.into(s.right, near);
+                    s.left.moveTo(far.getX(), far.getY(), far.getZ());
+                    h.assertTrue(Tour.waits(s.world, her) == null, "The one it takes is enough");
+                    s.left.moveTo(near.getX(), near.getY(), near.getZ());
+                    Tour.call(s.left);
+                    h.assertTrue(Reborn.at(s.server, Beat.TOUR) && Tour.going(), "Off they go");
+                    // Behind, but coming: she calls them for as long as it takes.
+                    s.right.moveTo(behind.getX(), behind.getY(), behind.getZ());
+                    stood[0] = her.position();
+                    return true;
+                },
+                s.wait(20),
+                () -> { h.assertTrue(Tour.waited > 0, "She waits for them"); Tour.waited = Tour.PATIENCE - 10; return true; },
+                s.wait(40),
+                () -> {
+                    h.assertTrue(Tour.going() && Lily.actor().position().distanceTo(stood[0]) < 3, "She doesn't give up on them: " + Tour.going() + ", " + Lily.actor().position() + " from " + stood[0]);
+                    // Gone, and back before she has had enough of waiting.
+                    s.right.moveTo(far.getX(), far.getY(), far.getZ());
+                    return true;
+                },
+                s.wait(120),
+                () -> {
+                    h.assertTrue(Tour.going() && Lily.actor().position().distanceTo(stood[0]) < 3, "She waits where she is");
+                    for (ServerPlayer p : s.both()) p.moveTo(near.getX(), near.getY(), near.getZ());
+                    return true;
+                },
+                () -> Lily.actor().position().distanceTo(stood[0]) > 5,
+                () -> { s.right.moveTo(far.getX(), far.getY(), far.getZ() + 40); s.left.moveTo(Lily.actor().position()); return true; },
+                () -> { if (Tour.lacking < 10) return false; Tour.lacking = Tour.PATIENCE - 10; return true; },
+                () -> !Tour.going(),
+                () -> {
+                    h.assertTrue(Reborn.at(s.server, Beat.TOUR) && Tour.next(s.server) == Tour.Stop.GROCER, "It is broken off where it was");
+                    Tour.talk(s.left, Lily.actor());
+                    h.assertTrue(Dialogue.of(s.left) != null && !Dialogue.of(s.left).asking() && Dialogue.of(s.left).line().contains("Where's Right?"), "and doesn't go on without them either");
+                    return true;
+                }));
+    }
+
+    /**
+     * A world where the tour was already over when nobody had what the girders take: she calls nobody to them, over the radio or otherwise. She
+     * says there is one more thing, and that somebody is missing for it; and once they are in the world she calls them.
+     */
+    @GameTest(template = "rewind_empty", batch = "reborn.scenes.tourover", timeoutTicks = 2000)
+    public static void lilyCallsNobodyBackForWhatCantHappen(GameTestHelper h) {
+        BeamGameTests.Told s = new BeamGameTests.Told(h, true);
+        s.right_ = NewPowers.REDSHIFT;
+        s.after = () -> { s.data.flag(Team.ANYONE, false); Girders.over(); Tour.rest(s.server); Lily.lend((StoryActorEntity) null); Lily.lend(false); };
+        BlockPos post = FirstTown.marked(s.world, "lily_waits").getFirst();
+        try {
+            s.data.flag(Team.ANYONE, false);
+            s.hold(post, 4);
+            s.hold(PictureHouse.spot(s.world).cell(8, 0, 8), 3);
+            s.server.overworld().setDayTime(30 * Days.DAY + 2_000);
+            for (ServerPlayer p : s.both()) s.into(p, post.offset(p == s.left ? 2 : -2, 0, 0));
+            s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            s.data.beat = Beat.TOUR;
+            s.data.stop = Tour.Stop.values().length;
+            Lily.lend(StoryActorEntity.spawn(s.world, Role.LILY, Vec3.atBottomCenterOf(post), 0, Lily.TAG));
+            Lily.lend(false);
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        BooleanSupplier quiet = s.wait(80);
+        s.play(h, List.of(
+                () -> { h.assertTrue(!Girders.playing() && Dialogue.of(s.left) == null && Dialogue.of(s.right) == null, "She asks nobody over"); return quiet.getAsBoolean(); },
+                () -> {
+                    h.assertTrue(Reborn.lead(s.left).contains("team of Evolved people"), "The Journal says what it waits for: " + Reborn.lead(s.left));
+                    Tour.talk(s.left, Lily.actor());
+                    Dialogue.Talk talk = Dialogue.of(s.left);
+                    h.assertTrue(talk != null && talk.line().contains("There is one more thing"), "It isn't over: " + (talk == null ? null : talk.line()));
+                    h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") > 0, "and it says why");
+                    Dialogue.advance(s.left);
+                    h.assertTrue(talk.line().contains("somebody missing"), "and that somebody is missing: " + talk.line());
+                    Dialogue.quit(s.left);
+                    h.assertTrue(PlayerAbilityService.assignShared(s.right, NewPowers.REDSHIFT), "Now it sleeps in one of them");
+                    return true;
+                },
+                Girders::playing,
+                () -> {
+                    // Gone again before it has begun: nobody is left standing under it, and nobody is called.
+                    s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+                    return !Girders.playing();
+                },
+                s.wait(40),
+                () -> { h.assertTrue(!Girders.playing() && Dialogue.of(s.left) == null && Dialogue.of(s.right) == null, "nor asked again"); return true; }));
+    }
+
+    /**
+     * With people at her heels Lily walks up to a door and talks: she never stands about first, and is never put anywhere. (She stopped a step
+     * short of every door for twelve seconds, and was then put in front of it.)
+     */
+    @GameTest(template = "rewind_empty", batch = "reborn.scenes.leg", timeoutTicks = 9000)
+    public static void lilyWalksUpToADoorAndTalks(GameTestHelper h) {
+        BeamGameTests.Told s = new BeamGameTests.Told(h, true);
+        s.right_ = NewPowers.REDSHIFT;
+        s.after = () -> { Tour.rest(s.server); Lily.lend((StoryActorEntity) null); Lily.lend(false); };
+        BlockPos post = FirstTown.marked(s.world, "lily_waits").getFirst();
+        Vec3[] was = {null};
+        int[] still = {0};
+        Runnable follows = () -> {
+            StoryActorEntity her = Lily.actor();
+            if (h.getTick() % 20 == 0) s.hold(her.blockPosition(), 3);
+            for (ServerPlayer p : s.both()) if (p.position().distanceTo(her.position()) > 4) p.moveTo(her.getX() + (p == s.left ? 1.5 : -1.5), her.getY(), her.getZ() + 1);
+        };
+        try {
+            s.hold(post, 5);
+            s.server.overworld().setDayTime(30 * Days.DAY + 1_000);
+            for (ServerPlayer p : s.both()) s.into(p, post.offset(p == s.left ? 2 : -2, 0, 0));
+            s.data.beat = Beat.PATCHED;
+            Lily.lend(StoryActorEntity.spawn(s.world, Role.LILY, Vec3.atBottomCenterOf(post), 0, Lily.TAG));
+            Tour.call(s.left);
+        } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
+        s.play(h, List.of(() -> {
+            StoryActorEntity her = Lily.actor();
+            follows.run();
+            if (Dialogue.of(s.left) != null || Dialogue.of(s.right) != null) {
+                h.assertTrue(still[0] < 10, "She stood at the door for " + still[0] + " ticks before she said a word");
+                return true;
+            }
+            double went = was[0] == null ? .1 : her.position().subtract(was[0]).horizontalDistance();
+            still[0] = went < .01 ? still[0] + 1 : 0;
+            h.assertTrue(went < 1 && still[0] < 40, "On the way to " + Tour.next(s.server) + " she went " + went + " in a tick, and has stood for " + still[0]);
+            was[0] = her.position();
+            return false;
+        }));
+    }
+
     /** Whatever Peter has out, nothing of his can be sold to another shop for more than two thirds of what he asks: a friend's price. */
     @GameTest(template = "rewind_empty", batch = "reborn.scenes.prices", timeoutTicks = 60)
     public static void nobodyGetsRichOutOfPeter(GameTestHelper h) {
@@ -227,6 +402,27 @@ public final class RebornSceneGameTests {
             h.assertTrue(pace > 1.6 && pace < 2.6, "Blocks a second at a stroll: " + pace);
             lily.discard();
         }).thenSucceed();
+    }
+
+    /** Whoever is sent somewhere gets all the way there, from wherever they come: nobody stops a step short and is put in place long after. */
+    @GameTest(template = "rewind_empty", batch = "reborn.scenes.arrive", timeoutTicks = 300)
+    public static void whoeverIsSentSomewhereGetsThere(GameTestHelper h) {
+        for (int x = 0; x <= 14; x++) for (int z = 0; z <= 14; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        LoadedGround.hold(h, h.absolutePos(new BlockPos(0, 2, 0)), h.absolutePos(new BlockPos(14, 2, 0)), h.absolutePos(new BlockPos(0, 2, 14)), h.absolutePos(new BlockPos(14, 2, 14)));
+        Vec3 to = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(7, 2, 7)));
+        double[][] from = {{-5, 0}, {5, 0}, {0, -5}, {0, 5}, {-2, 0}, {1.4, 0}, {-5, -3}, {4, 5}, {-1.45, .3}, {.9, 1.2}};
+        List<StoryActorEntity> all = new ArrayList<>();
+        int[] took = new int[from.length];
+        for (double[] d : from) all.add(StoryActorEntity.spawn(h.getLevel(), Role.LILY, to.add(d[0], 0, d[1]), 0, "reborn_test"));
+        h.runAfterDelay(10, () -> all.forEach(a -> a.walkTo(to, Tour.PACE)));
+        h.onEachTick(() -> { for (int i = 0; i < took.length; i++) if (h.getTick() > 11 && took[i] == 0 && all.get(i).position().distanceToSqr(to) < .5) took[i] = (int) h.getTick() - 10; });
+        h.runAfterDelay(150, () -> {
+            StringBuilder said = new StringBuilder();
+            for (int i = 0; i < took.length; i++) said.append(String.format(java.util.Locale.ROOT, "%n%.1f, %.1f: %s, %.2f off", from[i][0], from[i][1], took[i] == 0 ? "never" : took[i] + " ticks", all.get(i).position().distanceTo(to)));
+            all.forEach(StoryActorEntity::discard);
+            for (int i = 0; i < took.length; i++) h.assertTrue(took[i] > 0 && took[i] < 20 + Math.hypot(from[i][0], from[i][1]) * 12, "They get there without a stop:" + said);
+            h.succeed();
+        });
     }
 
     /** Somebody sitting on the bench can be talked to: they have sat down, nobody has carried them off. */
