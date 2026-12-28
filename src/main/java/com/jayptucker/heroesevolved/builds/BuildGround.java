@@ -50,6 +50,8 @@ public final class BuildGround {
     static final int TRIES = 200, ANYWHERE = 120, STEEPER = 150;
     /** How many are looked at for a great one before the best of them is taken, unless one is as good as anybody could want; if none is better than {@code POOR} (a cliff runs through it), it goes on looking. */
     private static final int LOOKS = 40;
+    /** How many places are drawn for each look for a great one, until one is clear of whatever has its ground already: that costs next to nothing to ask, and by the first town most aren't. */
+    private static final int DRAWS = 24;
     private static final double GOOD = .7, POOR = 2.6;
     /** How far there is at least between it and what it must keep clear of; and between it and the first town, so nothing of it lies at anybody's door. */
     static final int BESIDE = 8, TOWN_BESIDE = 24;
@@ -60,8 +62,13 @@ public final class BuildGround {
 
     /** Somewhere to come down, its height the generator's, which try it was, and whether it is dry. */
     record Found(BlockPos at, int tries, boolean dry) {}
-    /** Ground another one is to come down on. */
-    record Taken(double x, double z, int round) {}
+    /** Ground something else has, or is to have: {@code round} blocks round a place, or round a stretch of ground {@code wide} and {@code deep} each way from it. */
+    record Taken(double x, double z, double wide, double deep, int round) {
+        Taken(double x, double z, int round) { this(x, z, 0, 0, round); }
+        static Taken of(BoundingBox b) { return new Taken((b.minX() + b.maxX()) / 2.0, (b.minZ() + b.maxZ()) / 2.0, (b.maxX() - b.minX()) / 2.0, (b.maxZ() - b.minZ()) / 2.0, 0); }
+        /** Whether what lies {@code r} blocks round {@code px, pz} would come within {@link #BESIDE} of it. */
+        boolean beside(double px, double pz, int r) { return Math.hypot(Math.max(0, Math.abs(px - x) - wide), Math.max(0, Math.abs(pz - z) - deep)) < r + round + BESIDE; }
+    }
 
     private BuildGround() {}
 
@@ -93,7 +100,7 @@ public final class BuildGround {
     }
 
     private static boolean takes(List<Taken> taken, FirstTown.@Nullable Stands town, PlayerHomes.Near homes, int x, int z, int round) {
-        return taken.stream().anyMatch(t -> Math.hypot(x - t.x, z - t.z) < round + t.round + BESIDE) || town != null && town.near(new BlockPos(x, 0, z), round + TOWN_BESIDE)
+        return taken.stream().anyMatch(t -> t.beside(x, z, round)) || town != null && town.near(new BlockPos(x, 0, z), round + TOWN_BESIDE)
                 || homes.beside(x - round, z - round, x + round, z + round, PlayerHomes.BESIDE);
     }
 
@@ -146,10 +153,16 @@ public final class BuildGround {
         double worst = Double.MAX_VALUE;
         for (int look = 0; tries < TRIES && (look < LOOKS || worst > POOR); look++) {
             tries++;
-            double a = random.nextDouble() * Math.PI * 2, off = random.nextDouble() * (far - near + tries * 4), bad = off / (across + 250);
-            int gx = Math.round((float) (from.x + Math.cos(a) * (near + off)) / step), gz = Math.round((float) (from.z + Math.sin(a) * (near + off)) / step), x = gx * step, z = gz * step;
-            // (And clear of where everybody lands, round the first town.)
-            if (bad >= worst || Math.hypot(x - from.x, z - from.z) < near || takes(taken, town, homes, x, z, round) || town != null && town.near(new BlockPos(x, 0, z), round + NewWorldGeometry.TOWN_MOST)) continue;
+            double bad;
+            int gx, gz, x, z, draws = 0;
+            do {
+                double a = random.nextDouble() * Math.PI * 2, off = random.nextDouble() * (far - near + tries * 4);
+                gx = Math.round((float) (from.x + Math.cos(a) * (near + off)) / step); gz = Math.round((float) (from.z + Math.sin(a) * (near + off)) / step);
+                x = gx * step; z = gz * step;
+                bad = off / (across + 250);
+                // (And clear of where everybody lands, round the first town.)
+            } while ((Math.hypot(x - from.x, z - from.z) < near || takes(taken, town, homes, x, z, round) || town != null && town.near(new BlockPos(x, 0, z), round + NewWorldGeometry.TOWN_MOST)) && ++draws < DRAWS);
+            if (draws == DRAWS || bad >= worst) continue;
             // (Its corners and edges first: most places are given up on there.)
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, k = 0, sunk = 0;
             for (int dx = -n; dx <= n; dx += n) for (int dz = -n; dz <= n; dz += n) {
@@ -209,12 +222,10 @@ public final class BuildGround {
         /** Whether every one of them has answered. */
         boolean done() { return starts.done(); }
 
-        /** False if one of them stands there already. */
-        boolean free() {
-            for (BoundingBox b : starts.boxes())
-                if (Math.hypot(at.getX() - Mth.clamp(at.getX(), b.minX(), b.maxX()), at.getZ() - Mth.clamp(at.getZ(), b.minZ(), b.maxZ())) < round + 8) return false;
-            return true;
-        }
+        /** The ground of those that stand there already. */
+        List<Taken> stand() { return starts.boxes().stream().map(Taken::of).toList(); }
+        /** False if one of them is in its way. */
+        boolean free() { return stand().stream().noneMatch(t -> t.beside(at.getX(), at.getZ(), round)); }
 
         void let() {
             if (let) return;

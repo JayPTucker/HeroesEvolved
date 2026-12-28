@@ -1,16 +1,20 @@
 package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.dungeon.SitingGameTests;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.meteor.Impact;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
+import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
 import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -315,6 +319,96 @@ public final class LandingGroundGameTests {
             h.assertTrue(found > 60, "There is ground for nearly all of them: " + found + " of 75");
         } finally { PlayerHomesTestSupport.clear(world, house); }
         h.succeed();
+    }
+
+    /** A floor {@code side} blocks wide, cut up by walls: as much ground as a town takes. */
+    private static BuildCopy slab(ServerLevel level, BlockPos plot, int side) {
+        for (int x = 0; x < side; x++) for (int z = 0; z < side; z++) {
+            level.setBlock(plot.offset(x, 0, z), Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (x % 20 == 0 || z % 20 == 0) for (int y = 1; y < 5; y++) level.setBlock(plot.offset(x, y, z), Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        return BuildCopy.take(level, plot, plot.offset(side - 1, 8, side - 1));
+    }
+
+    /**
+     * By the first town, where everybody lands, most ground is taken: by the town, the freighter, the towns and relay stations beyond. One as big as a town
+     * itself finds some there all the same, from either side, though the freighter is to stand on the very ground it would like best. (It chose the same ground
+     * beside the freighter or a relay station again and again, until it gave up: one time in three, December 2026.)
+     */
+    @GameTest(template = "rewind_empty", batch = "builds_crowded", timeoutTicks = 400000)
+    public static void aGreatBuildFindsGroundByTheTown(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        FirstTownTestSupport chosen = new FirstTownTestSupport(h);
+        BlockPos bell = FirstTown.bell(world);
+        BuildFalls.cancel();
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        BuildCopy copy = slab(h.getLevel(), new BlockPos(WEST, 100, 5000), 140);
+        h.assertTrue(copy.shape().great(), "It is a great one");
+        int[] n = new int[1];
+        BuildFalls.Fall[] now = new BuildFalls.Fall[1];
+        Runnable[] freighter = new Runnable[1];
+        List<String> wrong = new ArrayList<>();
+        h.startSequence().thenWaitUntil(() -> {
+            if (now[0] == null) {
+                double a = Math.PI / 4 + n[0] * Math.PI, d = (NewWorldGeometry.TOWN_LEAST + NewWorldGeometry.TOWN_MOST) / 2.0;
+                p.teleportTo(world, bell.getX() + Math.cos(a) * d, 200, bell.getZ() + Math.sin(a) * d, 0, 0);
+                p.setPos(bell.getX() + Math.cos(a) * d, 200, bell.getZ() + Math.sin(a) * d);
+                BuildGround.Found best = BuildGround.find(world, p.position(), Wreck.round(copy) + 40, Wreck.round(copy) + 180, copy.across(), Wreck.round(copy), List.of(), FirstTown.stands(world), NOBODY, n[0], 0);
+                if (best != null) freighter[0] = SitingGameTests.given(world.getServer(), best.at());
+                now[0] = BuildFalls.drop(p, copy);
+            }
+            BuildFalls.Fall f = now[0];
+            h.assertTrue(f.stage.compareTo(BuildFalls.Stage.LOOK) > 0, "Looking");
+            HeroesEvolved.LOGGER.info("BUILDS CROWDED {}: {} after {} tries", n[0], f.land == null ? "nowhere" : BlockPos.containing(f.land).toShortString(), f.tries);
+            if (f.land == null) wrong.add("From side " + n[0] + " it found nowhere to come down");
+            else if (!BuildFalls.free(f, BlockPos.containing(f.land))) wrong.add("From side " + n[0] + " it chose ground that is taken: " + BlockPos.containing(f.land).toShortString());
+            BuildFalls.cancel();
+            if (freighter[0] != null) freighter[0].run();
+            freighter[0] = null;
+            now[0] = null;
+            h.assertTrue(++n[0] >= 2, "More to come");
+        }).thenExecute(() -> {
+            BuildFalls.cancel();
+            chosen.close();
+            EndBattleGameTests.clean(h);
+            h.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        }).thenSucceed();
+    }
+
+    /**
+     * Whether a town or a relay station really stands on the ground a great build chose is known only once it is asked. If one does, the build remembers it,
+     * and what it took to find that out isn't taken off its tries: forgetting both, it chose the same ground until it had none left.
+     */
+    @GameTest(template = "rewind_empty", batch = "builds_refused", timeoutTicks = 400000)
+    public static void aBuildRemembersWhatStoodInItsWay(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        FirstTownTestSupport chosen = new FirstTownTestSupport(h);
+        BuildFalls.cancel();
+        List<BoundingBox> stand = Starts.now(world, new BoundingBox(FirstTown.bell(world)), 1000);
+        h.assertTrue(!stand.isEmpty(), "A town, a relay station or a Noonday stands there");
+        BlockPos at = stand.getFirst().getCenter();
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        p.teleportTo(world, at.getX() + 400, 200, at.getZ(), 0, 0);
+        p.setPos(at.getX() + 400, 200, at.getZ());
+        BuildCopy copy = slab(h.getLevel(), new BlockPos(WEST, 100, 5400), 100);
+        BuildFalls.Fall f = BuildFalls.drop(p, copy);
+        f.read(copy);
+        h.assertTrue(f.great(), "It is a great one");
+        f.before = 30;
+        f.tries = BuildGround.TRIES;
+        f.claim = new BuildGround.Claim(world, at, f.round());
+        f.waited = Util.getMillis();
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(f.claim == null, "Asked")).thenExecute(() -> {
+            boolean known = f.spoilt.stream().anyMatch(t -> t.beside(at.getX(), at.getZ(), f.round()));
+            int tries = f.tries;
+            BuildFalls.Stage stage = f.stage;
+            BuildFalls.cancel();
+            chosen.close();
+            EndBattleGameTests.clean(h);
+            h.assertTrue(stage == BuildFalls.Stage.LOOK, "It is still looking: " + stage);
+            h.assertTrue(known, "It remembers what stands there");
+            h.assertTrue(tries == 30, "and has the tries it had before it: " + tries);
+        }).thenSucceed();
     }
 
     /** Asked for from the middle of the first town itself, none comes down in it, nor at anybody's door. */

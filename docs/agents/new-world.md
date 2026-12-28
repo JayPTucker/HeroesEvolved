@@ -821,6 +821,12 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 - **Never wait on the main thread for a chunk's status.** Asking whether a town may stand near by (`getChunk(...,
   STRUCTURE_STARTS)`) stopped the server for a second. `newworld/Starts` (which `BuildGround.Claim` and `dungeon/Dungeons` ask) holds the chunks by a ticket of its own and
   asks again each tick; what must not be built there meanwhile asks `CLAIMED`.
+- **A search that is refused must remember what refused it.** The best ground there is for a town is often a town's, or the freighter's, and `BuildGround.wide` takes
+  the best it sees. That something stands there is known only once `Claim` has asked, so it chose the same ground again and again until its 200 tries were
+  gone: by the first town, where everybody lands, 7 great builds in 20 found nowhere (December 2026). Nothing landed wrongly; it came late, and one the
+  console dropped never came. Now `Fall.spoilt` keeps the ground of whatever `Claim.stand` found, the tries it took to find out are given back (`Fall.before`), what is
+  known beforehand is said at once (`Dungeons.places`, `CrashSite.ground`), and a place that is taken is drawn again (`DRAWS`) instead of using up a look. The last only for great ones: tried
+  for small ones, it took three times as long and found no more. `aBuildRemembersWhatStoodInItsWay`, `aGreatBuildFindsGroundByTheTown`.
 - **A chunk sent while its light is still being worked out stays black on that client for good:** vanilla sends the rest
   only to the light engine there, which can't know what is missing. So after a great change, wait for
   `ThreadedLevelLightEngine.waitForPendingTasks` of every chunk changed, then send `ClientboundLightUpdatePacket` to

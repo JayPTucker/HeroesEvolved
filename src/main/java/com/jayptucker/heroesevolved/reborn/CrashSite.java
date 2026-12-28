@@ -109,12 +109,15 @@ public final class CrashSite {
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { forget(); }
 
+    /** The ground it takes up, dug yet or not (its heights mean nothing), or null before the light has chosen any. */
+    public static @Nullable BoundingBox ground(ServerLevel world) {
+        CrashGeometry.Place place = NewWorld.WORLD.equals(world.dimension()) ? place(world.getServer()) : null;
+        return place == null ? null : box(place);
+    }
     /** Whether the way the light came down, dug yet or not, is within {@code r} blocks of {@code at}: no build from the old world comes down on it. */
     public static boolean near(ServerLevel world, BlockPos at, int r) {
-        CrashGeometry.Place place = NewWorld.WORLD.equals(world.dimension()) ? place(world.getServer()) : null;
-        if (place == null) return false;
-        BoundingBox box = box(place);
-        return Math.hypot(at.getX() - Mth.clamp(at.getX(), box.minX(), box.maxX()), at.getZ() - Mth.clamp(at.getZ(), box.minZ(), box.maxZ())) < r;
+        BoundingBox box = ground(world);
+        return box != null && Math.hypot(at.getX() - Mth.clamp(at.getX(), box.minX(), box.maxX()), at.getZ() - Mth.clamp(at.getZ(), box.minZ(), box.maxZ())) < r;
     }
     private static boolean near(ServerLevel world, CrashGeometry.Place place, double within) {
         for (ServerPlayer p : world.players()) {
