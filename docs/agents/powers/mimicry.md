@@ -118,7 +118,7 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   player tick, Pyro's state packet via `PyroService.heated`, Radiation's cooling in `RadiationService.tick`, Sonic's
   meter); the HUD asks `ClientPowerState.holds`, the same `usable` rule fed the power snapshot and
   `ClientMimicMemory`. Letting a copy go hides its ring at once and drains what it held (Charge, Critical Mass, Strain).
-  Regrowth and an amplifier's Charge stay owner-only (`copies` false): the server never gives a copy them.
+  An amplifier's Charge stays owner-only (`copies` false): the server never gives a copy them.
   Superspeed's Momentum copies since the borrowed run works (below). **A new resource gets a `Resource` row and both sides ask it; never write another "owns X" check for a
   ring.** Rings with several powers showing lay out by label width (`HudGauges.layout`), so none overlaps.
 - **Borrowed keys ask one question: `MimicryService.channel(player)` (December 2026).** Power Absorption performs a

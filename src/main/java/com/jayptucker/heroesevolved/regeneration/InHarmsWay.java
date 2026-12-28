@@ -31,22 +31,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * In Harm's Way (Martyr, December 2026): Claire throws herself at a friend and lands between them and the nearest enemy.
- * For {@link #TICKS}, while she stays within {@link #REACH} of them, every blow meant for them is hers instead: it is
- * cancelled on them and she takes all of it as a wound of her own (magic, as Take the Wound and Blood Bond are), which
- * Scar Tissue pays for in Regrowth as it does every wound she takes for someone else.
+ * Blood Bond on the run: they throw themselves at a friend and land between them and the nearest enemy. For {@link #TICKS}, while they
+ * stay within {@link #REACH} of them, every blow meant for the friend is theirs instead: it's cancelled on the friend, and all of it lands
+ * on them, and grows as whatever it was ({@link RegenerationService#takeFor}).
  *
- * <p>A blow here is harm that someone or something dealt (a strike, a shot, a blast), not a fall, a fire or a poison.
- * The hook runs late ({@code LOW}), after a dodge, a stopped clock and a mob's own damage scale have had their say, so
- * she takes what would really have landed; a blow the friend's own hurt cooldown would have stopped stays theirs to
- * ignore. A redirected wound is never redirected again (two Claires covering each other).
- *
- * <p>The cover keeps its {@code ServerPlayer} and the friend's body and ticks on the server tick, so game-test players run
- * it too. {@code RegenArt} reads {@link #REACH} for the tether's leash.
+ * <p>A blow here is harm that someone or something dealt (a strike, a shot, a blast), not a fall, a fire or a poison. The hook runs late
+ * ({@code LOW}), after a dodge, a stopped clock and a mob's own damage scale have had their say, so they take what would really have
+ * landed; a blow the friend's own hurt cooldown would have stopped stays theirs to ignore. A wound that's been moved once is never moved
+ * again (two of them covering each other).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class InHarmsWay {
-    public static final String NODE = "regeneration_in_harms_way";
     /** How far the friend she aims at may be. */
     public static final double RANGE = 12;
     /** How close to them she must stay for their blows to be hers. */
@@ -62,24 +57,11 @@ public final class InHarmsWay {
     private record Cover(ServerPlayer her, LivingEntity friend, long start, long until) {}
 
     private static final Map<UUID, Cover> COVERS = new HashMap<>();
-    /** Set while a redirected wound is being dealt, so it is never redirected again. */
-    private static int taking;
-
     private InHarmsWay() {}
 
     /** The friend she would throw herself at now, or null. */
     public static LivingEntity aim(ServerPlayer p) {
         return Targeting.livingEntityInSight(p, RANGE, t -> t != p && RegenerationService.bonded(p, t));
-    }
-
-    /** It needs a friend in her sight; says why not, so a refused press costs nothing. */
-    public static boolean canUse(ServerPlayer p) {
-        if (BodyService.isDowned(p) || RegenSkills.feigning(p)) return false;
-        if (aim(p) == null) {
-            p.displayClientMessage(Component.literal("Aim at a friend to cover."), true);
-            return false;
-        }
-        return true;
     }
 
     /** Who she is covering, or null. */
@@ -167,7 +149,7 @@ public final class InHarmsWay {
     /** A blow meant for a covered friend lands on her instead. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void incoming(LivingIncomingDamageEvent e) {
-        if (COVERS.isEmpty() || taking > 0 || e.getAmount() <= 0) return;
+        if (COVERS.isEmpty() || RegenerationService.moving() || e.getAmount() <= 0) return;
         LivingEntity friend = e.getEntity();
         DamageSource source = e.getSource();
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.getEntity() == null && source.getDirectEntity() == null) return;
@@ -176,28 +158,13 @@ public final class InHarmsWay {
         for (Cover c : List.copyOf(COVERS.values())) {
             if (c.friend != friend || !close(c) || source.getEntity() == c.her) continue;
             e.setCanceled(true);
-            take(c.her, friend, e.getAmount());
+            RegenerationService.takeFor(c.her, friend, source, e.getAmount(), false);
             return;
         }
-    }
-
-    private static void take(ServerPlayer her, LivingEntity friend, float amount) {
-        taking++;
-        try {
-            her.invulnerableTime = 0;
-            her.hurt(her.damageSources().magic(), amount);
-        } finally {
-            taking--;
-        }
-        RegenerationService.scar(her, amount);
-        MasteryService.awardRescue(her, Math.min(4, Math.round(amount)));
-        ArmPosePayload.show(her, ArmPose.REGEN_GUARD, 10);
-        SetPiecePayload.sendSeeded(her.serverLevel(), Piece.REGEN_TAKEN, friend.getBoundingBox().getCenter(),
-                her.position().add(0, her.getBbHeight() * .62, 0), Math.min(20, amount), her, 0, friend.getId());
     }
 
     public static void forget(ServerPlayer p) { COVERS.remove(p.getUUID()); }
 
     @SubscribeEvent
-    public static void stopping(ServerStoppingEvent e) { COVERS.clear(); taking = 0; }
+    public static void stopping(ServerStoppingEvent e) { COVERS.clear(); }
 }

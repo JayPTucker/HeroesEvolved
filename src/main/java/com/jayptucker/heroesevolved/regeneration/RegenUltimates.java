@@ -42,6 +42,7 @@ public final class RegenUltimates {
     public static final class CantStopMe extends Run {
         public static final int WALK = 8, BLOWS = 6, FIRST = 12, EVERY = 6, LIFT = 48, OVERHEAD = 62, SLAM = 70, CLOSED = 80, TICKS = 110;
         public static final float COST = 4;
+        private Growth fists = Growth.BONE;
 
         public CantStopMe(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "vital_burst", foe); }
 
@@ -70,7 +71,11 @@ public final class RegenUltimates {
             if (age == WALK) {
                 still();
                 player.setHealth(Math.max(1, player.getHealth() - COST));
-                RegenerationService.wounded(player, COST);
+                // Whatever that one hurts people with is what the fists are made of.
+                fists = Growth.of(foe instanceof net.minecraft.world.entity.player.Player q ? player.damageSources().playerAttack(q) : player.damageSources().mobAttack(foe));
+                if (fists == null) fists = Growth.BONE;
+                for (Growth.Part arm : new Growth.Part[]{Growth.Part.RIGHT_ARM, Growth.Part.LEFT_ARM}) if (!BodyService.missing(player, arm.limb())) Growths.GROWTHS.grow(player, arm, fists);
+                Growths.GROWTHS.told(player);
                 sound(player.position(), SoundEvents.PLAYER_HURT, 1, .8F);
                 sound(player.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4F, .9F);
             }
@@ -79,6 +84,8 @@ public final class RegenUltimates {
                 face(foeCentre());
                 pose(new ArmPose[]{ArmPose.REGEN_DEFY, ArmPose.REGEN_PAYBACK, ArmPose.REGEN_FLING, ArmPose.REGEN_PAYBACK, ArmPose.REGEN_DEFY, ArmPose.REGEN_RISE}[i], 5);
                 hit(foe, 1.5F);
+                Vec3 at = RegenGeometry.on(foe, player.position());
+                piece(Piece.REGEN_BLOW, at, at.add(facing), 1.1F, null, 1 << fists.ordinal());
                 PowerCombos.flinch(foe);
                 StyleOps.heal(player, 1);
                 sound(foeCentre(), SoundEvents.PLAYER_ATTACK_STRONG, 1, .8F + i * .07F);
@@ -95,6 +102,7 @@ public final class RegenUltimates {
             if (age == SLAM) {
                 pose(ArmPose.REGEN_PAYBACK, 10);
                 hit(foe, 14);
+                if (foe.isAlive() && fists != Growth.BONE) RegenMoves.leave(player, foe, fists, 1, facing);
                 splash(foeAt(), 4, 4, t -> shove(t, foeAt(), 1, .4));
                 sound(foeAt(), SoundEvents.GENERIC_EXPLODE.value(), 1.2F, .9F);
                 sound(foeAt(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1.4F, .6F);
@@ -131,6 +139,7 @@ public final class RegenUltimates {
             heroShot(INTRO, .5);
             piece(Piece.REGEN_ULT_UNDYING, player.position(), player.position(), 1, player, 0);
             sound(player.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6F, .6F);
+            Growths.GROWTHS.everything(player, TICKS);
         }
 
         @Override protected void beat(int age) {
@@ -156,7 +165,11 @@ public final class RegenUltimates {
         @Override protected void finish() {
             float damage = Math.min(CAP, banked * .5F + 2);
             Vec3 at = player.position();
-            for (LivingEntity t : StyleOps.foes(player, at, 6)) { StyleOps.magic(player, t, damage); shove(t, at, 1, .4); }
+            List<Growth> of = Growths.GROWTHS.kinds(player);
+            Growths.GROWTHS.everything(player, 0);
+            Growths.GROWTHS.shed(player);
+            for (LivingEntity t : StyleOps.foes(player, at, 6)) { RegenMoves.blow(player, t, of, damage, RegenMoves.away(at, t.position(), facing)); shove(t, at, 1, .4); }
+            piece(Piece.REGEN_BURST, at, at.add(0, 1, 0), 6, null, Mends.seed(of.isEmpty() ? List.of(Growth.BONE) : of));
             piece(Piece.REGEN_ULT_UNDYING, at, at, 1, player, -1);
             sound(at, SoundEvents.WARDEN_SONIC_BOOM, .6F, 1.6F);
         }
@@ -187,9 +200,9 @@ public final class RegenUltimates {
             cue();
             pose(ArmPose.REGEN_OFFER, 26);
             heroShot(INTRO, 1);
-            bound.addAll(friends(RANGE));
-            for (int i = 0; i < bound.size(); i++) {
-                LivingEntity f = bound.get(i);
+            bound.add(player);
+            bound.addAll(RegenMoves.friends(player, player.position(), RANGE));
+            for (LivingEntity f : bound) if (f != player) {
                 piece(Piece.REGEN_ULT_BLOOD, player.position(), f.position(), f.getBbHeight(), f, player.getId());
             }
             sound(player.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4F, 1.1F);
@@ -198,6 +211,7 @@ public final class RegenUltimates {
         @Override protected void beat(int age) {
             if (age == POUR) for (LivingEntity f : bound) {
                 if (!f.isAlive()) continue;
+                if (f != player) Gifts.lend(player, f, Growths.GROWTHS.kinds(player), TICKS - POUR);
                 StyleOps.heal(f, f.getMaxHealth() * .5F);
                 StyleOps.cleanse(f);
                 sound(f.position(), SoundEvents.PLAYER_LEVELUP, .5F, 1.6F);

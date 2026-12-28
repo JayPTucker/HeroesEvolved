@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.client.BodyVisuals;
 import com.jayptucker.heroesevolved.client.HandMotion;
 import com.jayptucker.heroesevolved.client.ShardBlade;
 import com.jayptucker.heroesevolved.client.CarryVisuals;
@@ -106,6 +107,7 @@ public final class FirstPersonArmEvents {
             HumanoidArm side,
             HandMotion.Shown frame
     ) {
+        if (BodyVisuals.missing(player, BodyVisuals.arm(player, side))) return;
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance()
                 .getEntityRenderDispatcher().getRenderer(player);
         var arm = side == HumanoidArm.RIGHT ? renderer.getModel().rightArm : renderer.getModel().leftArm;
@@ -181,6 +183,8 @@ public final class FirstPersonArmEvents {
             com.jayptucker.heroesevolved.client.RimeBands.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // An Overgrowth's rings of bark.
             com.jayptucker.heroesevolved.client.BarkSkin.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // What a wound has grown on it.
+            com.jayptucker.heroesevolved.client.GrowthLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // The grey in an Entropy's, and the rust on one an Entropy has touched.
             com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
         } finally {

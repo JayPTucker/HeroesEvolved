@@ -194,7 +194,7 @@ public final class SkillTreeGameTests {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
             // Space-Time's open at different Levels, and each is pressed in SpaceTimeActivesGameTests and SpaceTimeTreeGameTests.
-            if (Set.of("time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
+            if (Set.of("regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {
@@ -216,12 +216,6 @@ public final class SkillTreeGameTests {
                     if (branch == 0 && !power.equals("flight") && !power.equals("regeneration") && !power.equals("telepathy") && !power.equals("time_manipulation") && !power.equals("superspeed"))
                         h.assertTrue(victim.getHealth() < before, "Aimed attack must damage its target: " + power);
                     if (branch == 0 && power.equals("time_manipulation")) h.assertTrue(com.jayptucker.heroesevolved.time.SpaceTimeService.isSuspended(victim), "Selective Stasis must pause its target");
-                    if (power.equals("regeneration") && branch == 0) h.assertTrue(p.getHealth() < 10, "Bloodletting must cut her palm");
-                    if (power.equals("regeneration") && branch == 1) h.assertTrue(p.getHealth() > 10, "Adrenal Rush must actually heal");
-                    if (power.equals("regeneration") && branch == 2) {
-                        h.assertTrue(com.jayptucker.heroesevolved.regeneration.RegenSkills.feigning(p), "Play Dead must drop her");
-                        com.jayptucker.heroesevolved.regeneration.RegenSkills.forget(p);
-                    }
                     if (power.equals("flight") && branch != 1) h.assertTrue(p.getDeltaMovement().lengthSqr() > .5, "Flight mobility must move the player");
                     if (branch == 1 && Set.of("radiation", "telepathy").contains(power)) h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Defensive skill must grant Resistance: " + power);
                     if (rescued != null) rescued.discard();

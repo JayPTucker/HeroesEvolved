@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.phasing.QuakeMotion;
-import com.jayptucker.heroesevolved.regeneration.RegenMotion;
 import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
@@ -288,6 +287,12 @@ public final class PowerArmPoses {
         }
         if (AmpPoses.owns(pose)) {
             AmpPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
+        if (RegenPoses.owns(pose)) {
+            RegenPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);
             return;
@@ -614,17 +619,9 @@ public final class PowerArmPoses {
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
                     density(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
-            case REGEN_HOOK -> fighting(model, ArmPose.STYLE_HOOK, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case KINETIC_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND, REGEN_EMBRACE, REGEN_PAYBACK,
-                    REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS,
-                    REGEN_DEFY , REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD, REGEN_AWAKEN ->
-                    regen(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
-                            ClientArmPoseState.ageTicks(id), ageInTicks);
             case TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE,
                     TELE_PERSUADE, TELE_MEMORY, TELE_HIVE, TELE_AWAKEN ->
                     telepathy(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
@@ -1212,142 +1209,6 @@ public final class PowerArmPoses {
                 float settle = move(age, QuakeMotion.STOMPED + 1, QuakeMotion.STOMPED + 5, Ease.SMOOTH);
                 set(main, Mth.lerp(stomp, -.35F, .2F - .4F * settle), 0, -inward * Mth.lerp(stomp, .25F, .7F - .2F * settle));
                 set(off, Mth.lerp(stomp, -1.2F, .05F - .25F * settle), 0, inward * Mth.lerp(stomp, .5F, .6F - .1F * settle));
-            }
-            default -> { }
-        }
-    }
-
-    /** Regeneration's gestures, with the same conventions as {@link #sonic}. */
-    private static void regen(ArmPose pose, ModelPart main, ModelPart off, float inward, float aimX, float aimY,
-                              float age, float ageInTicks) {
-        float shake = Mth.sin(ageInTicks * 4.1F) * .03F;
-        switch (pose) {
-            case REGEN_MEND -> {
-                // Both hands pressed to the wound, then flexed out as it closes and she straightens through it.
-                float flex = move(age, RegenMotion.CLOSING, RegenMotion.CLOSED, Ease.SNAP);
-                set(main, Mth.lerp(flex, -1.0F, -.3F), inward * .8F * (1 - flex), -inward * .5F * flex);
-                set(off, Mth.lerp(flex, -1.1F, -.3F), -inward * .8F * (1 - flex), inward * .5F * flex);
-            }
-            case REGEN_OFFER, REGEN_STREAM -> {
-                // The cut palm held out to them; the other hand grips the forearm (and keeps it there while the blood flows).
-                float reach = move(age, -.5F, 3, Ease.SNAP), tremble = pose == ArmPose.REGEN_STREAM ? shake : 0;
-                set(main, Mth.lerp(reach, -.5F, aimX + .2F) + tremble, aimY, 0);
-                set(off, Mth.lerp(reach, -.5F, aimX + .45F), aimY - inward * .45F, 0);
-            }
-            case REGEN_BRACE -> {
-                // Chest out, arms spread low and back: daring it.
-                float open = smooth(age / 4F);
-                set(main, .3F * open, 0, -inward * .45F * open);
-                set(off, .3F * open, 0, inward * .45F * open);
-            }
-            case REGEN_LEAP -> {
-                // Arms flung up as she throws herself off.
-                set(main, -2.9F + shake, 0, -inward * .35F);
-                set(off, -2.9F - shake, 0, inward * .35F);
-            }
-            case REGEN_LAND -> {
-                // Both fists in the crater with her as she lands, then down at her sides as she stands out of it.
-                float slam = move(age, -.8F, 1, Ease.SNAP), stand = move(age, 3, 10, Ease.SMOOTH);
-                set(main, Mth.lerp(slam, -2.5F, -.05F) + .2F * stand, 0, -inward * (.12F + .2F * stand));
-                set(off, Mth.lerp(slam, -2.5F, -.05F) + .2F * stand, 0, inward * (.12F + .2F * stand));
-            }
-            case REGEN_EMBRACE -> {
-                // Arms opened wide in front, drawing her friends in.
-                float open = smooth(age / 5F);
-                set(main, -1.3F * open, -inward * .6F * open, 0);
-                set(off, -1.3F * open, inward * .6F * open, 0);
-            }
-            case REGEN_PAYBACK -> {
-                // Hands pulled to the chest, then thrown open wide.
-                float fling = move(age, RegenMotion.PULLED, RegenMotion.FLUNG, Ease.SNAP);
-                // Raised to the front, an arm opens with y: z only spun them about their own length, and they never opened.
-                set(main, Mth.lerp(fling, -1.1F, -1.3F), Mth.lerp(fling, inward * .85F, -inward * 1.15F), 0);
-                set(off, Mth.lerp(fling, -1.1F, -1.3F), Mth.lerp(fling, -inward * .85F, inward * 1.15F), 0);
-            }
-            case REGEN_INJECT -> {
-                // A hand driven into the friend; the other holds her own elbow where the blood was drawn.
-                float drive = move(age, -.5F, 2, Ease.SNAP);
-                set(main, Mth.lerp(drive, -.8F, aimX + .3F), aimY, 0);
-                set(off, -.6F, -inward * .9F, 0);
-            }
-            case REGEN_FLING -> {
-                // The cut palm swept across from the far side, flinging the blood out.
-                float sweep = move(age, -.5F, 3, Ease.SNAP);
-                set(main, -1.4F, Mth.lerp(sweep, inward * .9F, -inward * .8F), 0);
-                set(off, .2F, 0, inward * .15F);
-            }
-            case REGEN_DRAW -> {
-                // A palm on their wound, drawing it in to her own chest.
-                float pull = move(age, RegenMotion.DRAWN_FROM, RegenMotion.DRAWN, Ease.SMOOTH);
-                set(main, Mth.lerp(pull, aimX, -1.2F), Mth.lerp(pull, aimY, inward * .6F), 0);
-                set(off, -.2F, 0, inward * .12F);
-            }
-            case REGEN_PUMP -> {
-                // Both fists up at the shoulders, flexing: the adrenaline hits.
-                float lift = smooth(age / 3F);
-                set(main, -.3F + shake, 0, -inward * 1.45F * lift);
-                set(off, -.3F - shake, 0, inward * 1.45F * lift);
-            }
-            case REGEN_HARDEN -> {
-                // Fists tensed at her sides, trembling as the body learns.
-                set(main, .1F + shake, 0, -inward * .25F);
-                set(off, .1F - shake, 0, inward * .25F);
-            }
-            case REGEN_RISE -> {
-                // One hand pushing off the ground, the other swung up for balance.
-                float push = move(age, 0, 6, Ease.SMOOTH);
-                set(main, Mth.lerp(push, -.05F, .1F), 0, -inward * .1F);
-                // Swung up for balance as she comes up, and dropped once she is standing.
-                set(off, Mth.lerp(push, -.4F, -1.6F) * (1 - move(age, 6, 11, Ease.SMOOTH)), 0, inward * .4F);
-            }
-            case REGEN_COMPRESS -> {
-                // Both hands locked together on their chest, pumping.
-                // Straight down onto the chest of the friend she kneels over, pressing with every push of her hips.
-                float pump = RegenMotion.pressed(age) * .25F;
-                set(main, -.3F + pump, inward * .35F, 0);
-                set(off, -.3F + pump, -inward * .35F, 0);
-            }
-            case REGEN_HAYMAKER -> {
-                // From behind the shoulder, through on the press with everything behind it; the other fist guards.
-                float swing = move(age, -.8F, RegenMotion.ARRIVED, Ease.DRIVE), recover = move(age, 6, 10, Ease.SMOOTH);
-                float x = Mth.lerp(swing, .5F, aimX + .1F);
-                set(main, Mth.lerp(recover, x, -1.3F), Mth.lerp(swing, -inward * .8F, inward * .45F) * (1 - recover),
-                        -inward * .4F * (1 - swing));
-                set(off, -1.3F, -inward * .55F, inward * .15F);
-            }
-            case REGEN_HEADBUTT -> {
-                // Hands drawn back to the hips as the head is driven forward.
-                float on = move(age, 0, RegenMotion.BUTTED, Ease.SNAP) * (1 - move(age, 6, 11, Ease.SMOOTH));
-                set(main, .55F * on, inward * .1F, -inward * .3F * on);
-                set(off, .55F * on, -inward * .1F, inward * .3F * on);
-            }
-            case REGEN_TACKLE -> {
-                // Shoulder down: the lead arm tucked across the chest, the rear driving back.
-                float on = move(age, 0, 1.5F, Ease.SNAP) * (1 - move(age, 8, 12, Ease.SMOOTH));
-                set(off, -1.1F * on, -inward * .9F * on, 0);
-                set(main, .6F * on, inward * .15F, -inward * .25F * on);
-            }
-            case REGEN_GUARD -> {
-                // Forearms crossed in front of the face.
-                float on = move(age, 0, 1.5F, Ease.SNAP);
-                set(main, -1.85F * on, inward * .85F * on, 0);
-                set(off, -1.75F * on, -inward * .75F * on, 0);
-            }
-            case REGEN_AWAKEN -> {
-                // A hand pressed to the wound, shaking, the other hanging; flung wide as it closes; lowered, fists at her sides.
-                float press = move(age, 0, 6, Ease.SMOOTH), open = move(age, RegenMotion.AWAKENED, RegenMotion.AWAKENED + 3, Ease.SNAP);
-                float lower = move(age, RegenMotion.AWAKENED + 10, RegenMotion.AWAKENED + 25, Ease.SMOOTH);
-                float tremble = age < RegenMotion.AWAKENED ? shake * Beats.between(age, 0, RegenMotion.AWAKENED) * 2 : 0;
-                // Low and out to the sides, so z spreads them sideways and the chest is left open.
-                float wide = Mth.lerp(lower, 1.3F, .45F), x = Mth.lerp(lower, -.15F, .25F);
-                set(main, Mth.lerp(open, -1.0F * press, x) + tremble, inward * .8F * press * (1 - open), -inward * wide * open);
-                set(off, Mth.lerp(open, -.3F * press, x) - tremble, 0, inward * (.1F * (1 - open) + wide * open));
-            }
-            case REGEN_DEFY -> {
-                // Arms out to the sides, palms open: come and try.
-                float open = smooth(age / 4F);
-                set(main, -.6F * open, 0, -inward * .9F * open);
-                set(off, -.6F * open, 0, inward * .9F * open);
             }
             default -> { }
         }

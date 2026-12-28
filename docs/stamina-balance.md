@@ -138,7 +138,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | --- | --- | --- | --- |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
-| Shared Blood (`regeneration_0_0`) | regeneration | 3 | Blood Gift (3) or Bloodletting |
 | Natural Weapons (`shapeshifting_1_0`) | shapeshifting | 3 | Instinct (3) |
 | Perfect Pitch (`sonic_resonance_1_0`) | sonic_resonance | 3 | Resonant Note (3) |
 | Sympathetic Strings (`sonic_resonance_2_0`) | sonic_resonance | 3 | Resonant Guard (3, under it) or Wall of Sound |
@@ -157,7 +156,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **cryokinesis_0_1**: 8 as it meets one foe, 4 more as it pins them to what is behind (up to 10 blocks), and 2 s there. Weighted damage at unlock: 6 -> 9; budget 9.75 from 24 stamina. Code: `cryo/CryoNodes#fly`.
 - **cryokinesis_brittle_constellation**: the kept blow + Level/2 to the other three, once, when one of four is broken within 10 s. Weighted damage at unlock: 3.4 -> 5.95; budget 5.28 from 27 stamina. Code: `cryo/CryoNodes#broke`.
 - **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
-- **regeneration_last_one_standing**: 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Weighted damage at unlock: 0 -> 8; budget 8.67 from 52 stamina. Code: `regeneration/LastOneStanding#release`.
+- **regeneration_last_one_standing**: 3+tier and one for each part that grew, to everyone within 8 after a 6 s stand; + half of what they banked (cap 16). Weighted damage at unlock: 0 -> 10; budget 8.67 from 52 stamina. Code: `regeneration/LastOneStanding#release`.
 - **flight_microburst**: 4+tier inside a 6-block ring after a 20-tick telegraph, and up to 5 more by how high the sky is over it; 2 s pin; outflow shove beyond. Weighted damage at unlock: 0 -> 10; budget 11.8 from 52 stamina. Code: `flight/Microburst#slam`.
 - **telepathy_puppeteer**: 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Weighted damage at unlock: 0 -> 7; budget 9.19 from 52 stamina. Code: `telepathy/Puppeteer#cut`.
 - **radiation_fission_star**: 8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone. Weighted damage at unlock: 0 -> 12; budget 12.8 from 52 stamina. Code: `radiation/FissionStar#detonate`.
@@ -180,7 +179,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **telekinesis_knock_heads**: 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Weighted damage at unlock: 0 -> 8; budget 7.43 from 25 stamina. Code: `telekinesis/KnockHeads#clash`.
 - **telekinesis_hand_over_hand**: moves the caster up to 24 blocks; 2+tier to a foe hauled to. Weighted damage at unlock: 0 -> 6; budget 5.3 from 21 stamina. Code: `telekinesis/HandOverHand#strike`.
 - **telepathy_own_worst_enemy**: three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `telepathy/OwnWorstEnemy#land`.
-- **regeneration_no_holding_back**: 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Weighted damage at unlock: 0 -> 12; budget 11.8 from 25 stamina. Code: `regeneration/NoHoldingBack#strike`.
 - **time_manipulation_singularity**: 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Weighted damage at unlock: 36 -> 9.15; budget 10.5 from 51 stamina. Code: `time/SingularityService#pull,collapse`.
 - **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 10.5; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
 - **radiation_heat_vent**: 1.1 to 1.6 vents, by how much of 30 Core went, to each foe in 9 blocks once, and a dose of 3. Weighted damage at unlock: 2.85 -> 4; budget 3.57 from 13 stamina. Code: `radiation/RadiationSkills#heatVent`.
@@ -268,7 +266,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **phasing_phase_eruption**: 8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4. Weighted damage at unlock: 0 -> 35.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; DensityUltimates.EarthsEmbrace`.
 - **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
 - **radiation_ground_zero**: five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. Weighted damage at unlock: 0 -> 29.5; budget 35.8 from 88 stamina. Code: `combat/Ultimates; RadiationUltimates.PointOfNoReturn`.
-- **regeneration_vital_burst**: six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. Weighted damage at unlock: 0 -> 28.5; budget 36.5 from 88 stamina. Code: `combat/Ultimates; RegenUltimates.CantStopMe`.
+- **regeneration_vital_burst**: six blows of 1.5, made of whatever that foe hurts people with, 14 over the knee; 4 within 4; costs them 4 health, healed back as they land blows. Weighted damage at unlock: 0 -> 28.5; budget 36.5 from 88 stamina. Code: `combat/Ultimates; RegenUltimates.CantStopMe`.
 - **shapeshifting_many_hands**: 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. Weighted damage at unlock: 0 -> 30.4; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ShapeUltimates.ApexPredator`.
 - **sonic_resonance_resonance_cascade**: five notes of 3, 10 from the scream; 6 in the cone. Weighted damage at unlock: 0 -> 32.3; budget 35.8 from 88 stamina. Code: `combat/Ultimates; SonicUltimates.FinalMovement`.
 - **superspeed_lightning_flurry**: 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. Weighted damage at unlock: 0 -> 32.3; budget 34.2 from 88 stamina. Code: `combat/Ultimates; SpeedUltimates.AroundTheWorld`.
@@ -431,11 +429,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `regeneration_rapid_mending` | 1 | 16 | 15s | 25 / 25s, Level 1 | spends Regrowth on an instant heal (Regrowth limits it) |
-| 2 | `regeneration_blood_gift` | 3 | 16 | 4.75s | 21 / 22.5s, Level 3 | heals a friend; held, a stream |
-| 3 | `regeneration_indestructible` | 6 | 32 | 14s | 40 / 60s, Level 6 | 10 s: no knockback, dulled pain, hard punches |
-| 4 | `regeneration_healing_aura` | 10 | 34 | 15s | 36 / 36s, Level 10 | 10 s: friends heal with you; you share their wounds |
-| 5 | `regeneration_second_life` | 15 | 55 | 90s | 40 / 90s, Level 15 | a friend heals fully and cheats death once (also 50 Regrowth) |
+| 1 | `regeneration_rapid_mending` | 1 | 16 | 6s | 25 / 25s, Level 1 | Rapid Mending: 3 hearts and whatever's open is grown, now; held, half a heart every half second for 4 s |
+| 2 | `regeneration_blood_gift` | 1 | 14 | 2s | 21 / 22.5s, Level 3 | Blood Gift: 3 hearts to a friend within 12, for one and a half of their own; held, their newest growth for 10 s |
+| 3 | `regeneration_indestructible` | 3 | 14 | 2s | 40 / 60s, Level 6 | Hit With It: the newest growth, 5 + 1.1/tier and what it's made of; held, all the others after it at .7 |
+| 4 | `regeneration_healing_aura` | 6 | 24 | 7.25s | 36 / 36s, Level 10 | Blood Bond: 10 s, a third of what friends within 8 take comes to them |
+| 5 | `regeneration_second_life` | 10 | 61 | 46s | 40 / 90s, Level 15 | Second Life: a friend heals fully and one killing blow is caught for a minute; alone, out of their own skin |
 
 ### Flight
 
@@ -817,16 +815,13 @@ power's Offense Super deals less than its Signature or any of its skills.
 | telepathy | Mindbreak | super:offense | free | a full Super meter |
 | telepathy | Not Here | super:defense | free | a full Super meter |
 | telepathy | One Mind | super:support | free | a full Super meter |
+| regeneration | Adrenal Rush | skill | 19 (was 18) | 12s |
+| regeneration | Last One Standing | skill | 52 | 35s |
 | regeneration | Bloodletting | skill | 23 (was 24) | 8s |
 | regeneration | Take the Wound | skill | 18 (was 16) | 8s |
-| regeneration | In Harm's Way | skill | 21 (was 20) | 14s |
-| regeneration | Adrenal Rush | skill | 26 (was 30) | 12s |
-| regeneration | Adaptation | skill | 21 (was 20) | 16.75s (was 30s) |
-| regeneration | No Holding Back | skill | 25 (was 26) | 12s |
-| regeneration | Last One Standing | skill | 52 | 35s |
-| regeneration | Play Dead | skill | 23 (was 24) | 15s |
+| regeneration | Give It Here | skill | 24 | 15s |
+| regeneration | Lend a Hand | skill | 17 (was 16) | 8s |
 | regeneration | Revive | skill | 28 (was 30) | 20s |
-| regeneration | Pass It On | skill | 23 (was 22) | 12s |
 | regeneration | Can't Stop Me | super:offense | free | a full Super meter |
 | regeneration | Unkillable | super:defense | free | a full Super meter |
 | regeneration | Lifeblood | super:support | free | a full Super meter |
@@ -1103,7 +1098,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 342 tree actives, signatures and Ultimates, and 161 fighting-style moves across all 20 powers.
+Checked 339 tree actives, signatures and Ultimates, and 161 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1134,7 +1129,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `cryokinesis_stillheart` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: heals and protects in a cocoon (`cryo/CryoTechniqueService`) |
 | `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path; it brings their stills home. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
 | `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up (`cryo/FloeStep`) |
-| `regeneration_last_one_standing` | 4 | 52 | 3 | 2 | 10 / 0 blocks | 8 / 8.67 | changed | 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional. (`regeneration/LastOneStanding#release`) |
+| `regeneration_last_one_standing` | 4 | 52 | 3 | 2 | 10 / 0 blocks | 10 / 8.67 | changed | 3+tier and one for each part that grew, to everyone within 8 after a 6 s stand; + half of what they banked (cap 16). Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional. (`regeneration/LastOneStanding#release`) |
 | `flight_microburst` | 4 | 52 | 3 | 1 | 4 / 0 blocks | 10 / 11.8 | changed | 4+tier inside a 6-block ring after a 20-tick telegraph, and up to 5 more by how high the sky is over it; 2 s pin; outflow shove beyond (`flight/Microburst#slam`) |
 | `telepathy_puppeteer` | 4 | 52 | 3 | 3.5 | 0 / 0 blocks | 7 / 9.19 | changed | 3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other. Foes turned on each other is soft control: their own blows are the payoff, and one with nobody to fight only hangs still. (`telepathy/Puppeteer#cut`) |
 | `radiation_fission_star` | 4 | 52 | 3 | 0 | 6 / 0 blocks | 12 / 12.8 | changed | 8+tier within 5 with line of sight after a 30-tick charge; sickness and a 5 s zone (`radiation/FissionStar#detonate`) |
@@ -1173,15 +1168,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `telepathy_own_worst_enemy` | 4 | 24 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.2 | changed | three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Each blow is a free press after the first and lands as the drawn fist arrives; a boss takes the blows but never reels. (`telepathy/OwnWorstEnemy#land`) |
 | `telepathy_saw_it_coming` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower gets a 60-Focus thread and 1 s off balance (`telepathy/SawItComing`) |
 | `telepathy_daydream` | 4 | 24 | 1 | 2 | 4 / 0 blocks | — | utility / conditional | 0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4. Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone. (`telepathy/Daydream#cast,spread`) |
-| `regeneration_0_1` | 2 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | within 30% | 4+tier to undead; same amount heals bonded friends (`regeneration/RegenSkills#bloodletting`) |
-| `regeneration_2_1` | 2 | 23 | 1 | 0 | 10 / 0 blocks | 6 / 6.5 | within 30% | AMBUSH_DAMAGE=6 on the next blow after standing. Only the added 6 is bought by Play Dead; the normal blow has its own cost. (`regeneration/RegenSkills#damage`) |
-| `regeneration_take_the_wound` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: takes a friend's wound (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
-| `regeneration_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Adrenal Rush heals and buffs (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
-| `regeneration_adaptation` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: learns damage types (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
-| `regeneration_revive` | 3 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: revives a downed friend (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
-| `regeneration_in_harms_way` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: In Harm's Way: a lunge to a friend, then 4 s of taking every blow meant for them (she is hurt, not the foe) (`regeneration/InHarmsWay; regeneration/PassItOn`) |
-| `regeneration_pass_it_on` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pass It On: heals up to four friends 3+tier each in a chain and brings 2 Regrowth home for each; costs 2 health (`regeneration/InHarmsWay; regeneration/PassItOn`) |
-| `regeneration_no_holding_back` | 4 | 25 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.8 | changed | 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Her own punch (playerAttack), so Reckless and the Play Dead ambush add to it when they are earned; the throw is a short knockback. The broken arm is its price: two seconds with no swing and nothing held in that hand. (`regeneration/NoHoldingBack#strike`) |
+| `regeneration_0_1` | 2 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | within 30% | 4+tier to undead in a fan of 6; the same mends each friend in it, and cleans them. It costs them a heart. (`regeneration/RegenSkills#bloodletting`) |
+| `regeneration_take_the_wound` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take the Wound: up to 4 hearts of a friend's, and they grow from it (`regeneration/RegenSkills; regeneration/RegenMoves`) |
+| `regeneration_1_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Adrenal Rush: every growth shed for a heart each and 2 s of running very fast (`regeneration/RegenSkills; regeneration/RegenMoves`) |
+| `regeneration_give_it_here` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Give It Here: every fire, poison and curse on friends within 8 is theirs, as one wound (`regeneration/RegenSkills; regeneration/RegenMoves`) |
+| `regeneration_lend_a_hand` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lend a Hand: a thrown arm pulls a lever, opens a door or fetches something from 16 blocks (`regeneration/RegenSkills; regeneration/RegenMoves`) |
+| `regeneration_revive` | 4 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Revive: a friend under a third of their health to well over half (`regeneration/RegenSkills; regeneration/RegenMoves`) |
 | `time_manipulation_singularity` | 4 | 51 | 3 | 1.5 | 5 / 0 blocks | 9.15 / 10.5 | changed | 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Ticks 10..90: nine tears; tick 100 collapses. Pull is partial control (1.5 s equivalent), not a 5 s root; core falloff tops at 1. (`time/SingularityService#pull,collapse`) |
 | `time_manipulation_stasis_seal` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stasis Seal holds and throws stopped shots (`time/TimeNodes`) |
 | `time_manipulation_spatial_anchor` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Spatial Anchor saves a return point (`time/TimeNodes`) |
@@ -1379,7 +1371,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `phasing_phase_eruption` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 35.6 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
 | `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
 | `radiation_ground_zero` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
-| `regeneration_vital_burst` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
+| `regeneration_vital_burst` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, made of whatever that foe hurts people with, 14 over the knee; 4 within 4; costs them 4 health, healed back as they land blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
 | `shapeshifting_many_hands` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 30.4 / 36.5 | changed | 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ShapeUltimates.ApexPredator`) |
 | `sonic_resonance_resonance_cascade` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 32.3 / 35.8 | changed | five notes of 3, 10 from the scream; 6 in the cone. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SonicUltimates.FinalMovement`) |
 | `superspeed_lightning_flurry` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 32.3 / 34.2 | changed | 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SpeedUltimates.AroundTheWorld`) |
@@ -1495,9 +1487,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_regeneration_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | unlock-tier hit 3.5 -> 1; optional resource/counter multipliers retained (`regeneration/RegenStyle`) |
 | `style_regeneration_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 2 / 2 | changed | unlock-tier finisher 6 -> 2 (`regeneration/RegenStyle`) |
 | `style_regeneration_low` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.6 / 2 | changed | unlock-tier low strike 4 -> 1.6 (`regeneration/RegenStyle`) |
-| `style_regeneration_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
-| `style_regeneration_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
-| `style_regeneration_counter` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
+| `style_regeneration_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
+| `style_regeneration_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
+| `style_regeneration_counter` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
 | `style_telekinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.09 / 1 | changed | 2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe (`telekinesis/KineticStyle`) |
 | `style_telekinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.09 / 1 | changed | 2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe (`telekinesis/KineticStyle`) |
 | `style_telekinesis_flourish` | 2 | 5 | 1 | 0.45 | 0 / 0 blocks | 1.53 / 1.82 | changed | lift 1.5+.2*tier + slam 4+tier -> .4+.1*tier + .8+.2*tier; hangs 9 ticks (`telekinesis/KineticStyle`) |

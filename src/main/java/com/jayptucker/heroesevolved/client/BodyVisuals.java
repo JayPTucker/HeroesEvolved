@@ -157,7 +157,8 @@ public final class BodyVisuals {
     }
 
     @SubscribeEvent public static void firstPersonHand(RenderHandEvent event) {
-        Player player = Minecraft.getInstance().player;
-        if (player != null && missing(player, arm(player, event.getHand()))) event.setCanceled(true);
+        var player = Minecraft.getInstance().player;
+        // A gesture draws both arms itself, and leaves out one that isn't there (events/FirstPersonArmEvents).
+        if (player != null && missing(player, arm(player, event.getHand())) && HandMotion.showing(player) == null) event.setCanceled(true);
     }
 }

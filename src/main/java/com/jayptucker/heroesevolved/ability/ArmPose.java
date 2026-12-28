@@ -650,5 +650,16 @@ public enum ArmPose {
      *  (held); ROUND, a hand all the way round; GOES, hands open, and it's all gone off; the fighting's FAN, DOOR and SHIN. */
     FORCE_QUIET, FORCE_STEPS, FORCE_WEAVE, FORCE_ROUND, FORCE_GOES, FORCE_FAN, FORCE_DOOR, FORCE_SHIN,
     /** Standing on something going fast that isn't there: side-on, knees soft, a hand out to each side of it (held). */
-    FORCE_RIDE
+    FORCE_RIDE,
+    /** Regeneration remade (regeneration/RegenMotion, client/RegenPoses). The offer: STRIKE, STRIKE_LEFT, KICK, BARGE, what's grown on that
+     *  part put into somebody; CHARGE, head down and through (held); STAMP; GUARD_LEFT, GUARD_RIGHT, GUARD_LEG, a forearm or a shin put in
+     *  the way; STAND, arms wide, come on then (held); BURSTS, all of it let go of. */
+    REGEN_STRIKE, REGEN_STRIKE_LEFT, REGEN_KICK, REGEN_BARGE, REGEN_CHARGE, REGEN_STAMP, REGEN_GUARD_LEFT, REGEN_GUARD_RIGHT, REGEN_GUARD_LEG, REGEN_STAND, REGEN_BURSTS,
+    /** The give: LIMP, let go of everything on the way down (held); LOOSE, torn out of whatever had them; DROP, gone at the knees; CATCH,
+     *  arms up under somebody (held). */
+    REGEN_LIMP, REGEN_LOOSE, REGEN_DROP, REGEN_CATCH,
+    /** The knit: KNITTING, drawn in round it, walking (held); KNIT_ARM, one forearm in the other hand; PUSH_OUT, everything in them, out;
+     *  BOTTLE, a palm wrung out into one; THROW, a bit of themselves, overarm; SLAP, a hand out to be slapped (held); EYES, flicked in
+     *  them; LEAVE, an arm taken off at the shoulder and put down; TOUCH, a palm laid on whoever did it. */
+    REGEN_KNITTING, REGEN_KNIT_ARM, REGEN_PUSH_OUT, REGEN_BOTTLE, REGEN_THROW, REGEN_SLAP, REGEN_EYES, REGEN_LEAVE, REGEN_TOUCH
 }

@@ -35,22 +35,21 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Last One Standing (Regeneration, Adaptation signature): Claire can't stay hurt, so she makes herself the target. For
- * six seconds every foe within 12 blocks turns on her; she braces, taking every blow at half strength, and banks all of
- * it (it feeds her Regrowth too). Then she lets it go, or presses again to let it go early: a crimson heartbeat bursts
- * out over the ground, hurting everyone within 8 blocks for 4 + tier and up to 16 more from what she banked, throwing
- * them back.
+ * Last One Standing (Regeneration's signature, in Adaptation): they can't stay hurt, so they make themselves the target. For six seconds
+ * every foe within 12 blocks turns on them, and every blow lands at half strength. Any of them counts as a wound, however small, and the
+ * parts take turns ({@link Growths#everything}): it's the quickest way there is to grow. Then it all goes, or they press again to let it
+ * go early: every growth bursts off them at once, and everyone within 8 blocks gets a piece of what they gave.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class LastOneStanding {
     public static final int STAND = 120, MAX_TAUNTED = 12;
     public static final double RADIUS = 12, RELEASE_RADIUS = 8;
-    /** How much of what she banks comes back out, and the most it adds. */
-    public static final float BANKED_SHARE = .5F, BANKED_CAP = 16;
+    /** How much of what they take comes back out, and the most it adds. */
+    public static final float BANKED_SHARE = .4F, BANKED_CAP = 12;
 
     private static final class Stand {
         final ServerPlayer player; final ServerLevel level; final int tier; final List<Mob> taunted = new ArrayList<>();
-        float banked; int age;
+        float banked; int age; final Map<UUID, Growth> gave = new HashMap<>();
         Stand(ServerPlayer player, int tier) { this.player = player; this.level = player.serverLevel(); this.tier = tier; }
     }
     private static final Map<UUID, Stand> STANDS = new HashMap<>();
@@ -70,11 +69,12 @@ public final class LastOneStanding {
         if (!canUse(player)) return false;
         Stand stand = new Stand(player, Math.clamp(tier, 1, 5));
         STANDS.put(player.getUUID(), stand);
+        Growths.GROWTHS.everything(player, STAND);
         taunt(stand);
-        ArmPosePayload.show(player, ArmPose.REGEN_BRACE, 20);
+        ArmPosePayload.show(player, ArmPose.REGEN_STAND, 14);
         stand.level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 2, .8F);
         stand.level.playSound(null, player.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, .6F, 1.6F);
-        player.displayClientMessage(Component.literal("Come on, then. All of you.").withStyle(ChatFormatting.RED), true);
+        RegenMoves.say(player, "regen.heroesevolved.come_on");
         show(stand);
         return true;
     }
@@ -87,7 +87,7 @@ public final class LastOneStanding {
         return true;
     }
 
-    /** Every foe in reach turns on her (bounded, nearest first). */
+    /** Every foe in reach turns on them (bounded, nearest first). */
     private static void taunt(Stand stand) {
         ServerPlayer player = stand.player;
         stand.taunted.removeIf(m -> !m.isAlive() || m.level() != stand.level);
@@ -125,7 +125,7 @@ public final class LastOneStanding {
             if (stand.age % 10 == 0) {
                 taunt(stand);
                 show(stand);
-                ArmPosePayload.show(player, ArmPose.REGEN_BRACE, 15);
+                ArmPosePayload.show(player, ArmPose.REGEN_STAND, 14);
             }
             if (stand.age % 20 == 0) stand.level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS,
                     1.2F + stand.age / 60F, .8F + stand.age / 400F);
@@ -136,13 +136,17 @@ public final class LastOneStanding {
         }
     }
 
-    /** Every blow she takes while standing lands at half strength, and all of it is banked. */
+    /** Every blow lands at half strength while they stand, and all of it is kept. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void incoming(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && standing(player)) event.setAmount(braced(player, event.getAmount()));
+        if (event.getEntity() instanceof ServerPlayer player && standing(player)) {
+            Growth k = Growth.of(event.getSource());
+            if (k != null && event.getSource().getEntity() != null) STANDS.get(player.getUUID()).gave.put(event.getSource().getEntity().getUUID(), k);
+            event.setAmount(braced(player, event.getAmount()));
+        }
     }
 
-    /** A blow on a standing Claire: banked in full, taken at half. The damage event's entry point (tests call it too). */
+    /** A blow on somebody standing: kept in full, taken at half. The damage event's entry point (tests call it too). */
     public static float braced(ServerPlayer player, float amount) {
         Stand stand = STANDS.get(player.getUUID());
         if (stand == null || amount <= 0) return amount;
@@ -150,29 +154,26 @@ public final class LastOneStanding {
         return amount * .5F;
     }
 
-    /** Lets the banked wounds go: a heartbeat bursting out over the ground. Public for tests. */
+    /** Everything on them goes at once. Whoever gave them one gets it back; everybody else gets whatever there is. */
     static float release(Stand stand) {
         ServerPlayer player = stand.player;
         ServerLevel level = stand.level;
-        float damage = 4 + stand.tier + Math.min(BANKED_CAP, stand.banked * BANKED_SHARE);
+        List<Growth> of = Growths.GROWTHS.kinds(player);
+        int grown = Growths.GROWTHS.grown(player);
+        float damage = 3 + stand.tier + grown + Math.min(BANKED_CAP, stand.banked * BANKED_SHARE);
+        Growths.GROWTHS.everything(player, 0);
+        Growths.GROWTHS.shed(player);
         Vec3 feet = player.position();
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RELEASE_RADIUS),
-                t -> ExpansionSkills.hostile(player, t) && Targeting.reachSqr(t, player) <= RELEASE_RADIUS * RELEASE_RADIUS && player.hasLineOfSight(t))) {
-            target.invulnerableTime = 0;
-            target.hurt(player.damageSources().explosion(player, player), damage);
-            Vec3 out = target.position().subtract(feet).multiply(1, 0, 1);
-            out = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
-            target.setDeltaMovement(out.scale(1.1).add(0, .45, 0));
-            target.hurtMarked = true;
+        for (LivingEntity target : RegenMoves.foes(player, feet.add(0, 1, 0), RELEASE_RADIUS)) {
+            if (!player.hasLineOfSight(target)) continue;
+            Growth gave = stand.gave.get(target.getUUID());
+            RegenMoves.blow(player, target, gave != null ? List.of(gave) : of.isEmpty() ? of : List.of(of.get(level.random.nextInt(of.size()))), damage, RegenMoves.away(feet, target.position(), RegenMoves.forward(player)));
         }
-        RegenerationService.addRegrowth(player, Math.round(stand.banked));
-        SetPiecePayload.send(level, Piece.REGEN_RELEASE, feet, feet.add(0, 1, 0), (float) RELEASE_RADIUS, null);
+        SetPiecePayload.sendSeeded(level, Piece.REGEN_BURST, feet, feet.add(0, 1, 0), (float) RELEASE_RADIUS, null, 0, Mends.seed(of.isEmpty() ? List.of(Growth.BONE) : of));
         CameraShakePayload.sendAround(level, feet, RELEASE_RADIUS * 2, 1.1F, 12);
-        ArmPosePayload.show(player, ArmPose.REGEN_PAYBACK, 14);
-        level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1, .7F);
+        ArmPosePayload.show(player, ArmPose.REGEN_BURSTS, 14);
+        level.playSound(null, player.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 2, .5F);
         level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 2.5F, .6F);
-        player.displayClientMessage(Component.literal("Last One Standing: " + Math.round(stand.banked) + " banked, "
-                + Math.round(damage) + " back to each of them.").withStyle(ChatFormatting.RED), true);
         return damage;
     }
 

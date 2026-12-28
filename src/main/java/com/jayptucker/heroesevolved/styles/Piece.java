@@ -150,7 +150,7 @@ public enum Piece {
     SONIC_SUPERSONIC(32), SONIC_SLAPBACK(26), SONIC_COUNTERPOINT(12), SONIC_COUNTER_ANSWER(18),
     // Regeneration, drawn by RegenArt: Blood Stream's flow (re-sent while held, bound to Claire), Bloodletting's fan, a
     // Freefall landing, Pay It Back's burst, Play Dead's slowing heartbeat (re-sent, bound) and Revive's compressions
-    REGEN_STREAM(5), REGEN_FAN(16), REGEN_IMPACT(24), REGEN_PAYBACK(24), REGEN_FEIGN(12), REGEN_CPR(20),
+    REGEN_STREAM(5), REGEN_FAN(16), REGEN_CPR(20),
     // Telepathy, drawn by TelepathyArt: Drop It's word, Far Hearing's listening (re-sent, bound) and a voice heard (sent to
     // the listener; scale 1 + 10 × how far), Dream Double's weave, Persuasion's talk-down (scale is its length in ticks)
     // and a mind won over (re-sent on a persuaded mob), Memory Walk's cast, a trail segment (private; scale 1 + 10 × how
@@ -493,7 +493,7 @@ public enum Piece {
     // (client/effects/RegenerationEffects) with the effect's ordinal in the seed's high bits. STAND: Last One Standing
     // round Claire (bound, re-sent while it lasts). TAUNT: a cord of blood from a foe she has drawn to her (bound to the
     // foe, seed her id, re-sent). RELEASE: the banked wounds let go (origin her feet, scale the radius).
-    REGEN_FX(32), REGEN_STAND(14), REGEN_TAUNT(14), REGEN_RELEASE(30),
+    REGEN_FX(32), REGEN_STAND(14), REGEN_TAUNT(14),
     // Regeneration's actives added December 2026 (regeneration/InHarmsWay, NoHoldingBack, PassItOn). COVER: In Harm's Way's
     // tether from Claire to the friend she covers (bound to the friend, seed her id, scale the leash; re-sent every second;
     // the first also draws her leap, origin where she stood and target where she lands). TAKEN: a blow meant for them drawn
@@ -501,7 +501,7 @@ public enum Piece {
     // Back's blow, origin her fist and target the struck face (bound to the foe; seed her id, scale its height). PASS: one
     // run of Pass It On's blood (bound to whoever it runs to; scale its travel in ticks; seed her id × 8 + the run's
     // number, 0 leaving her hand).
-    REGEN_COVER(24), REGEN_TAKEN(16), REGEN_SHATTER(24), REGEN_PASS(44),
+    REGEN_COVER(24), REGEN_TAKEN(16),
     // The signatures run by expansion/Signatures, each drawn by its power's own art class. EARTH_EPICENTER: the faults,
     // the heave and the drop (origin the centre). FLIGHT_MICROBURST: the lid, the column, the outflow (origin the ground,
     // target the lid). TELEPATHY_STRINGS / SNIP: a marionette's cross over a strung foe, and the strings cut (bound to the
@@ -1268,7 +1268,19 @@ public enum Piece {
     // only). SUNBEAM: through a pane to a point. SQUEEZE: one each side of them (target a side, scale height; friends only). EDGE: one
     // turned sideways, going through (scale its ticks; friends only).
     FORCE_NOBODY(30), FORCE_DOWN(44), FORCE_PLATE(22), FORCE_SMACK(14), FORCE_WAVE(16), FORCE_GOES(22), FORCE_PULL(18), FORCE_SPLINTER(8), FORCE_CHUTE(16),
-    FORCE_ORBIT(104), FORCE_MITT(124), FORCE_FOUND(24), FORCE_KEPT(104), FORCE_HIDDEN(604), FORCE_SUNBEAM(30), FORCE_SQUEEZE(16), FORCE_EDGE(10);
+    FORCE_ORBIT(104), FORCE_MITT(124), FORCE_FOUND(24), FORCE_KEPT(104), FORCE_HIDDEN(604), FORCE_SUNBEAM(30), FORCE_SQUEEZE(16), FORCE_EDGE(10),
+
+    // Regeneration remade (regeneration/RegenMoves, client/effects/setpiece/RegenArt). A seed that says what a thing's made of has a bit
+    // for each Growth. BLOW: one lands (target the way it went). STUCK: barbs left in them (bound, scale their height). THUMP: a heart,
+    // hard, over the ground (scale its reach). KNIT: blood goes back in, and it shuts (bound, scale their size). THROWN: a piece of them,
+    // origin to target (scale its ticks). SLAM: down on it (scale its reach). TORN: a bit left behind (target the way they went). OUT:
+    // everything that was in them comes out (bound, scale how much). LENT: grown on somebody else (bound, scale seconds). RAIN: from
+    // the origin down to the target (scale half its width). LIMB: an arm on the ground, lying toward the target (scale seconds). ARM: one
+    // thrown, to the target, and back if the seed says so (scale its ticks). PLANT: feet in the ground (bound, scale seconds). BOND: a
+    // thread to a friend (bound to them, seed whose it is, scale seconds). HUSK: the skin they left (bound to it, scale seconds). BURST:
+    // everything on them goes at once (scale its reach).
+    REGEN_BLOW(16), REGEN_STUCK(62), REGEN_THUMP(18), REGEN_KNIT(16), REGEN_THROWN(24), REGEN_SLAM(28), REGEN_TORN(16), REGEN_OUT(20), REGEN_LENT(604), REGEN_RAIN(20),
+    REGEN_LIMB(304), REGEN_ARM(44), REGEN_PLANT(84), REGEN_BOND(204), REGEN_HUSK(124), REGEN_BURST(26);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

@@ -109,7 +109,7 @@ public final class MimicGaugeGameTests {
             h.assertTrue(PowerResources.holds(p, Resource.CHARGE) && PowerResources.holds(p, Resource.HEAT),
                     "...and the server keeps both (Pyrokinesis's state reaches the empath's HUD)");
             h.assertTrue(ModAbilities.REGENERATION_ID.equals(MimicryService.memory(p).current()), "The newest set is channelled");
-            h.assertFalse(PowerResources.holds(p, Resource.REGROWTH) || client(p, Resource.REGROWTH),
+            h.assertFalse(PowerResources.holds(p, Resource.GROWTHS) || client(p, Resource.GROWTHS),
                     "Regrowth is gathered only from an owner's own wounds: a copy shows no ring it could never fill");
             h.assertFalse(client(p, Resource.MOMENTUM) || client(p, Resource.ROOT), "Powers not carried show nothing");
             h.succeed();

@@ -60,6 +60,8 @@ public final class CompassTreePreview {
             {"cryokinesis", 20, 2, 28, "shattered_sky", 38, 49}, {"cryokinesis", 20, 4, 28, "cold_storage", 0, 0},
             {"radiation", 1, 3, 0, "1_0", 0, 0}, {"radiation", 10, 3, 9, "cluster", 45, 60}, {"radiation", 14, 3, 14, "steady_hands", 30, 35}, {"radiation", 20, 3, 28, "fuse", 0, 0},
             {"radiation", 20, 2, 28, "reactor", 38, 49}, {"radiation", 20, 4, 28, "containment_dome", 0, 0},
+            {"regeneration", 1, 3, 0, "1_0", 0, 0}, {"regeneration", 10, 3, 9, "take_the_wound", 45, 60}, {"regeneration", 14, 3, 14, "give_it_here", 30, 35},
+            {"regeneration", 20, 2, 28, "perfect_adaptation", 38, 49}, {"regeneration", 20, 4, 28, "martyr", 0, 0},
             {"invisibility", 1, 3, 0, "0_0", 0, 0}, {"invisibility", 10, 3, 9, "blindfold", 45, 60}, {"invisibility", 14, 3, 14, "squeeze", 30, 35}, {"invisibility", 20, 3, 28, "on_edge", 0, 0},
             {"invisibility", 20, 2, 28, "there_all_along", 38, 49}, {"invisibility", 20, 4, 28, "never_here", 0, 0},
             {"flight", 1, 3, 0, "1_0", 0, 0}, {"flight", 10, 3, 9, "loop_the_loop", 45, 60}, {"flight", 14, 3, 14, "no_fly_zone", 30, 35}, {"flight", 20, 3, 28, "sound_barrier", 0, 0},

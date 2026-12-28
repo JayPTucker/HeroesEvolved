@@ -133,7 +133,8 @@ final class PieceArt {
                     SONIC_DIVE, SONIC_LANDING, SONIC_GATHER, SONIC_CRESCENDO, SONIC_SHRIEK, SONIC_RING, SONIC_SHATTER,
                     SONIC_DISSONANCE, SONIC_ECHO, SONIC_GUARD, SONIC_QUIET, SONIC_SUPERSONIC, SONIC_SLAPBACK,
                     SONIC_COUNTERPOINT, SONIC_COUNTER_ANSWER -> SonicArt.draw(c, a, t);
-            case REGEN_STREAM, REGEN_FAN, REGEN_IMPACT, REGEN_PAYBACK, REGEN_FEIGN, REGEN_CPR -> RegenArt.draw(c, a, t);
+            case REGEN_STREAM, REGEN_FAN, REGEN_CPR, REGEN_BLOW, REGEN_STUCK, REGEN_THUMP, REGEN_KNIT, REGEN_THROWN, REGEN_SLAM, REGEN_TORN, REGEN_OUT,
+                    REGEN_LENT, REGEN_RAIN, REGEN_LIMB, REGEN_ARM, REGEN_PLANT, REGEN_BOND, REGEN_HUSK, REGEN_BURST -> RegenArt.draw(c, a, t);
             case TELE_COMMAND, TELE_LISTEN, TELE_VOICE, TELE_WEAVE, TELE_PERSUADE, TELE_WON, TELE_RECALL, TELE_MEMORY,
                     TELE_ECHO, TELE_LOST, TELE_FRIGHT, TELE_HIVE_LINK, TELE_HALO, TELE_PROJECT, TELE_SEIZE, TELE_FORESIGHT,
                     TELE_FORESEEN, TELE_DREAM, TELE_DREAMING, TELE_WAKE -> TelepathyArt.draw(c, a, t);
@@ -182,11 +183,8 @@ final class PieceArt {
             case REGEN_FX -> RegenArt.fx(c, a, t);
             case REGEN_STAND -> RegenArt.stand(c, a, t);
             case REGEN_TAUNT -> RegenArt.taunt(c, a, t);
-            case REGEN_RELEASE -> RegenArt.release(c, a, t);
             case REGEN_COVER -> RegenArt.cover(c, a, t);
             case REGEN_TAKEN -> RegenArt.taken(c, a, t);
-            case REGEN_SHATTER -> RegenArt.shatter(c, a, t);
-            case REGEN_PASS -> RegenArt.pass(c, a, t);
             case EARTH_EPICENTER -> PitArt.epicenter(c, a, t);
             case FLIGHT_MICROBURST -> FlightArt.microburst(c, a, t);
             case FLIGHT_WINDBREAK -> FlightArt.windbreak(c, a, t);

@@ -10,6 +10,7 @@
     "KeepsBelongingsMixin",
     "WakesWithBelongingsMixin",
     "SpellcasterDampenMixin",
+    "BarbsClimbMixin",
     "FingerholdsMixin",
     "KatanaSweepMixin",
     "TalonGripMixin",

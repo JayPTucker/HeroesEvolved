@@ -73,10 +73,9 @@ public final class LastOneStandingGameTests {
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS,
                     "A second press lets it go early");
             h.assertTrue(!LastOneStanding.standing(p) && PlayerEnergyService.getEnergy(p) == energy, "For free, and it ends the stand");
-            float expected = 4 + 4 + Math.min(LastOneStanding.BANKED_CAP, 10 * LastOneStanding.BANKED_SHARE);
-            h.assertTrue(Math.abs(near.getHealth() - (100 - expected)) < .01, "The near foe takes 4 + tier and half the bank: " + near.getHealth());
+            float expected = 3 + 4 + Math.min(LastOneStanding.BANKED_CAP, 10 * LastOneStanding.BANKED_SHARE);
+            h.assertTrue(Math.abs(near.getHealth() - (100 - expected)) < .01, "The near foe takes 3 + tier and half the bank: " + near.getHealth());
             h.assertTrue(far.getHealth() == 100, "The release reaches 8 blocks, no farther");
-            h.assertTrue(RegenerationService.regrowth(p) >= 10, "What she banked became Regrowth");
             h.succeed();
         } finally {
             LastOneStanding.forget(p);

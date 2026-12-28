@@ -124,12 +124,13 @@ act("speed_cyclone", "superspeed", 3, "heavy", "3 s of wind: 1.2 + 0.3/tier ever
 act("speed_lightspeed", "superspeed", 5, "ultimate", "8 + tier + Momentum/5 to everything on a 48-block line",
     dmg=15, n=3, blocks=48, ult=True)
 # --- Regeneration
-act("regeneration_rapid_mending", "regeneration", 1, "heavy", "spends Regrowth on an instant heal (Regrowth limits it)", util=22, cd=15)
-act("regeneration_blood_gift", "regeneration", 2, "skill", "heals a friend; held, a stream", util=16)
-act("regeneration_indestructible", "regeneration", 3, "heavy", "10 s: no knockback, dulled pain, hard punches", util=32)
-act("regeneration_healing_aura", "regeneration", 4, "heavy", "10 s: friends heal with you; you share their wounds", util=34)
-act("regeneration_second_life", "regeneration", 5, "ultimate", "a friend heals fully and cheats death once (also 50 Regrowth)",
-    fixed=55, cd=90)
+# Made again on the new powers' kit in December 2026 (docs/regeneration.md): what breaks them grows back ready for it.
+act("regeneration_rapid_mending", "regeneration", 1, "basic", "Rapid Mending: 3 hearts and whatever's open is grown, now; held, half a heart every half second for 4 s", util=16, cd=6)
+act("regeneration_blood_gift", "regeneration", 1, "quick", "Blood Gift: 3 hearts to a friend within 12, for one and a half of their own; held, their newest growth for 10 s", util=14)
+act("regeneration_indestructible", "regeneration", 2, "quick", "Hit With It: the newest growth, 5 + 1.1/tier and what it's made of; held, all the others after it at .7", dmg=7.2)
+act("regeneration_healing_aura", "regeneration", 3, "skill", "Blood Bond: 10 s, a third of what friends within 8 take comes to them", util=24)
+act("regeneration_second_life", "regeneration", 4, "ultimate", "Second Life: a friend heals fully and one killing blow is caught for a minute; alone, out of their own skin",
+    util=46, ult=True)
 # --- Flight
 # Made again on the new powers' kit in December 2026 (docs/flight.md): height is speed not spent yet. A blow is 3, and one more for every 4
 # blocks fallen, up to 4 + Level/2 more; it costs half their speed. So these are cheap in stamina: they are paid for in height.
@@ -481,7 +482,7 @@ reviewed("cryokinesis_frost_wheel", "cryo/FrostWheel#strike", "two cuts of 2+tie
          note="Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early.")
 utility_reviews("cryo/FloeStep", [("cryokinesis_floe_step",
     "Floe Step: up to three floes to step off in the air, no fall damage; each keeps a jump for 5 s, and whoever steps on it goes up")])
-reviewed("regeneration_last_one_standing", "regeneration/LastOneStanding#release", "4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16)", 0, 8,
+reviewed("regeneration_last_one_standing", "regeneration/LastOneStanding#release", "3+tier and one for each part that grew, to everyone within 8 after a 6 s stand; + half of what they banked (cap 16)", 0, 10,
          n=3, ctrl=2, util=10, note="Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional.")
 reviewed("flight_microburst", "flight/Microburst#slam", "4+tier inside a 6-block ring after a 20-tick telegraph, and up to 5 more by how high the sky is over it; 2 s pin; outflow shove beyond", 0, 10, n=3, ctrl=1, util=4)
 reviewed("telepathy_puppeteer", "telepathy/Puppeteer#cut", "3+tier to each of up to 4 puppets when the strings are cut, after 6 s of fighting each other", 0, 7, n=3, ctrl=3.5,
@@ -539,18 +540,13 @@ utility_reviews("telepathy/SawItComing", [("telepathy_saw_it_coming",
     "Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower gets a 60-Focus thread and 1 s off balance")])
 reviewed("telepathy_daydream", "telepathy/Daydream#cast,spread", "0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4",
          0, 0, ctrl=2, util=4, note="Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone.")
-reviewed("regeneration_0_1", "regeneration/RegenSkills#bloodletting", "4+tier to undead; same amount heals bonded friends", 6, n=2, util=6)
-reviewed("regeneration_2_1", "regeneration/RegenSkills#damage", "AMBUSH_DAMAGE=6 on the next blow after standing", 6, util=10,
-         note="Only the added 6 is bought by Play Dead; the normal blow has its own cost.")
-utility_reviews("regeneration/RegenSkills; expansion/AdvancedTechniques", [("regeneration_take_the_wound", "takes a friend's wound"), ("regeneration_1_1", "Adrenal Rush heals and buffs"),
-    ("regeneration_adaptation", "learns damage types"), ("regeneration_revive", "revives a downed friend")])
-# December 2026: the three actives that took the places of Martyr's Grace, Thick Skin and Field Medic (now Rank III rewards).
-utility_reviews("regeneration/InHarmsWay; regeneration/PassItOn", [
-    ("regeneration_in_harms_way", "In Harm's Way: a lunge to a friend, then 4 s of taking every blow meant for them (she is hurt, not the foe)"),
-    ("regeneration_pass_it_on", "Pass It On: heals up to four friends 3+tier each in a chain and brings 2 Regrowth home for each; costs 2 health")])
-reviewed("regeneration_no_holding_back", "regeneration/NoHoldingBack#strike", "8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s",
-         0, 8 + 4, ctrl=.5, note="Her own punch (playerAttack), so Reckless and the Play Dead ambush add to it when they are earned; "
-         "the throw is a short knockback. The broken arm is its price: two seconds with no swing and nothing held in that hand.")
+reviewed("regeneration_0_1", "regeneration/RegenSkills#bloodletting", "4+tier to undead in a fan of 6; the same mends each friend in it, and cleans them", 6, n=2, util=6,
+         note="It costs them a heart.")
+utility_reviews("regeneration/RegenSkills; regeneration/RegenMoves", [("regeneration_take_the_wound", "Take the Wound: up to 4 hearts of a friend's, and they grow from it"),
+    ("regeneration_1_1", "Adrenal Rush: every growth shed for a heart each and 2 s of running very fast"),
+    ("regeneration_give_it_here", "Give It Here: every fire, poison and curse on friends within 8 is theirs, as one wound"),
+    ("regeneration_lend_a_hand", "Lend a Hand: a thrown arm pulls a lever, opens a door or fetches something from 16 blocks"),
+    ("regeneration_revive", "Revive: a friend under a third of their health to well over half")])
 reviewed("time_manipulation_singularity", "time/SingularityService#pull,collapse", "9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier)",
          45, 9, n=3, factor=.6, extra=5*.75, old_extra=12*.75, ctrl=1.5, util=5,
          note="Ticks 10..90: nine tears; tick 100 collapses. Pull is partial control (1.5 s equivalent), not a 5 s root; core falloff tops at 1.")
@@ -828,7 +824,7 @@ for action, held, splash, ctrl, formula in [
     ("phasing_phase_eruption", 28, 6, 5.5, "8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4 (DensityUltimates.EarthsEmbrace)"),
     ("pyrokinesis_sunfall", 23, 6, 5.5, "2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5 (PyroUltimates.RisingSun)"),
     ("radiation_ground_zero", 21, 8, 5.5, "five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8 (RadiationUltimates.PointOfNoReturn)"),
-    ("regeneration_vital_burst", 23, 4, 5, "six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows (RegenUltimates.CantStopMe)"),
+    ("regeneration_vital_burst", 23, 4, 5, "six blows of 1.5, made of whatever that foe hurts people with, 14 over the knee; 4 within 4; costs them 4 health, healed back as they land blows (RegenUltimates.CantStopMe)"),
     ("shapeshifting_many_hands", 24, 5, 5, "2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5 (ShapeUltimates.ApexPredator)"),
     ("sonic_resonance_resonance_cascade", 25, 6, 5.5, "five notes of 3, 10 from the scream; 6 in the cone (SonicUltimates.FinalMovement)"),
     ("superspeed_lightning_flurry", 25, 6, 6.5, "3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5 (SpeedUltimates.AroundTheWorld)"),
@@ -986,7 +982,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
             "superspeed":"skids deal 0; conditional Too Slow is 6*(.9+.3*tier)",
             "cryokinesis":"dodges deal 0; the counter hangs the blow that missed, for the next strike to send home",
             "phasing":"slides deal 0; Neutral Jing pillar (PILLAR_DAMAGE+tier)*Root, then a 1.5x claw",
-            "regeneration":"braces deal 0; Payback adds .8*banked incoming damage",
+            "regeneration":"braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it",
             "telekinesis":"dodges deal 0; counter holds attacker 30 ticks and loads a 2x swat",
             "vibe":"hop 0; Fold Back 3+.6*tier; counter from behind 1.5+.5*tier",
         }[power], cost=STYLE_OVERRIDES.get((power, "back_dodge" if move == "back_dodge" else "dodge"), 11 if move == "back_dodge" else 8),
@@ -1226,7 +1222,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1358,8 +1354,6 @@ USES = {
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telekinesis_2_0": ["telekinesis_2_1"],
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
-    "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
-    "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr", "~regeneration_in_harms_way"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],
     "shapeshifting_0_2": ["~shapeshift_reflection"],
@@ -1367,7 +1361,6 @@ USES = {
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
     "time_manipulation_return_to_sender": ["~time_manipulation_stopped_clock"],
-    "regeneration_1_0": ["regeneration_rapid_mending|regeneration_indestructible"],
     "sonic_resonance_2_0": ["sonic_wall|sonic_resonance_2_1"],
     # The new world's powers: a skill in the same branch isn't above another (no lines), so what one names is optional here.
     "aurora_true_north": ["~aurora_rail_line"],
@@ -1380,7 +1373,6 @@ USES = {
 # Words that name a move without its name, by power. Gates are things a kit has from a Power Level without a key.
 ALIASES = {
     "telepathy": {"possessed": "telepathy_puppet"},
-    "regeneration": {"Reckless": "regeneration_indestructible"},
     "empathic_mimicry": {"Switching sets": "gate:second_set"},
     "shapeshifting": {"Lunge": "shapeshift_instinct", "reflect": "shapeshift_reflection"},
     "hydrokinesis": {"Ice Daggers": "gate:style_finisher", "Flow Step": "gate:style_dodge"},
@@ -1400,7 +1392,6 @@ OPENS_LATE = {
     "telepathy_0_0": (3, "Suggestion (3)"),
     "telepathy_0_2": (10, "Puppet's release (10)"),
     "telepathy_2_0": (3, "Suggestion (3), where Strain starts"),
-    "regeneration_0_0": (3, "Blood Gift (3) or Bloodletting"),
     "sonic_resonance_1_0": (3, "Resonant Note (3)"),
     "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),

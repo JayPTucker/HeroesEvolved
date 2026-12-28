@@ -134,7 +134,7 @@ public final class ModPayloads {
             .playToClient(BreachViewPayload.TYPE, BreachViewPayload.STREAM_CODEC, BreachViewPayload::handle)
             .playToClient(BreachActorsPayload.TYPE, BreachActorsPayload.STREAM_CODEC, BreachActorsPayload::handle)
             .playToClient(RegenerationStatePayload.TYPE, RegenerationStatePayload.STREAM_CODEC, RegenerationStatePayload::handle)
-            .playToClient(RegrowthPayload.TYPE, RegrowthPayload.STREAM_CODEC, RegrowthPayload::handle)
+            .playToClient(GrowthPayload.TYPE, GrowthPayload.STREAM_CODEC, GrowthPayload::handle)
             .playToClient(ResonancePayload.TYPE, ResonancePayload.STREAM_CODEC, ResonancePayload::handle)
             .playToClient(MomentumPayload.TYPE, MomentumPayload.STREAM_CODEC, MomentumPayload::handle)
             .playToClient(DensityPayload.TYPE, DensityPayload.STREAM_CODEC, DensityPayload::handle)

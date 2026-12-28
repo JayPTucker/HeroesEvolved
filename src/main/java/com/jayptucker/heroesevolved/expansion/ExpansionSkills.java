@@ -58,8 +58,6 @@ public final class ExpansionSkills {
             case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
             case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
             case "special_delivery", "delayed_reaction", "close_call" -> com.jayptucker.heroesevolved.speed.SpeedActives.canUse(c.player(), mechanic);
-            case "last_one_standing" -> com.jayptucker.heroesevolved.regeneration.LastOneStanding.canUse(c.player());
-            case "in_harms_way", "no_holding_back", "pass_it_on" -> com.jayptucker.heroesevolved.regeneration.RegenSkills.canTechnique(c.player(), mechanic);
             default -> true;
         };
     }
@@ -75,7 +73,6 @@ public final class ExpansionSkills {
 
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
-            case "last_one_standing" -> { return com.jayptucker.heroesevolved.regeneration.LastOneStanding.activate(c.player(), c.abilityLevel()); }
             case "sense_powers", "overcharge", "absorb_pain" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.technique(c, mechanic); }
             case "persuasion", "memory_walk", "hive_link", "own_worst_enemy", "saw_it_coming", "daydream" -> {
                 return com.jayptucker.heroesevolved.telepathy.TelepathySkills.technique(c, mechanic);

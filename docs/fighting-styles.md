@@ -276,17 +276,17 @@ Root (see [geokinesis.md](geokinesis.md#root-and-footing)).
 
 ## Reckless Brawler (Regeneration)
 
-Claire can't stay hurt, so she doesn't fight like someone who can. Every swing costs her a point of health (never below
-two), and she hits up to half again as hard the more hurt she already is. A broken arm can't swing. While she is
-Indestructible, Reckless adds to every blow.
+They can't stay hurt, so they don't fight like somebody who can. Every swing costs a little health, and hits up to half as hard again the
+worse off they are. **It matters what they're swinging** ([regeneration.md](regeneration.md)): a grown arm changes the blow it throws. An arm
+that isn't there can't swing.
 
 | Move | What happens |
 | --- | --- |
-| **Hook / Haymaker** (lead, rear) | A heavy swing, 4 blocks, 0.8 + 0.2 per level times her rage. |
-| **Headbutt** (finisher) | The foe reels: weak, slowed and dizzy for a few seconds. It costs her two health. |
-| **Tackle** (low) | Shoulder down, she charges; the first foe in 5 blocks is bowled over and slowed. |
-| **Brace** (any direction) | She doesn't dodge. For most of a second, every blow she takes lands at half strength. |
-| **Payback** (counter) | The first braced blow loads her next swing with 80% of everything she took during the brace. |
+| **Hook / Haymaker** (lead, rear) | From much too far back, 4 blocks. Whatever's grown on that arm goes with it. |
+| **Headbutt** (finisher) | The foe reels: weak, slowed and dizzy for a few seconds. It costs a heart. |
+| **Tackle** (low) | Shoulder down, 5 blocks. On bone legs it's a stamp. |
+| **Brace** (any direction) | They don't dodge. For most of a second every blow lands at half strength, and the direction is the part they give. |
+| **Payback** (counter) | The next swing gives back 80% of everything that was braced. |
 
 ## Force Palm (Invisibility)
 

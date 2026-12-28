@@ -170,13 +170,13 @@ public final class HudGaugePreview {
             case 295 -> {
                 call(com.jayptucker.heroesevolved.network.ClientRegenerationState.class, "update",
                         new Class<?>[] {com.jayptucker.heroesevolved.network.RegenerationStatePayload.class},
-                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(64, 0, 600, -1));
+                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(0, 600, -1));
                 capture = "10-regeneration.png";
             }
             case 298 -> {
                 call(com.jayptucker.heroesevolved.network.ClientRegenerationState.class, "update",
                         new Class<?>[] {com.jayptucker.heroesevolved.network.RegenerationStatePayload.class},
-                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(64, 380, 600, 25));
+                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(380, 600, 25));
                 capture = "10-regeneration-down.png";
             }
             case 310 -> power(mc, ModAbilities.FLIGHT_ID);

@@ -132,8 +132,11 @@ public final class SkyhookLift {
             if (foe) { t.setLastHurtByPlayer(p); Casts.start(new Thrown(p, t, dive ? blow : blow * .6)); }
             else {
                 t.resetFallDistance();
-                t.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
-                FlightNodes.lendWings(p, t);
+                // Somebody who grows back would sooner land on it (Drop Me).
+                if (!(t instanceof ServerPlayer mends) || !com.jayptucker.heroesevolved.regeneration.Partners.dropped(mends)) {
+                    t.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
+                    FlightNodes.lendWings(p, t);
+                }
                 if (FlightMoves.has(p, FlightNodes.TRAPEZE)) Casts.start(new Trapeze(p, t, blow));
             }
         }

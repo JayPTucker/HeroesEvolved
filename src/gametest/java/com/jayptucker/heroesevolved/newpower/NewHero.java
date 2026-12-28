@@ -196,6 +196,7 @@ public final class NewHero {
         com.jayptucker.heroesevolved.flight.FlightService.stopForPowerRemoval(p); com.jayptucker.heroesevolved.flight.FlightMoves.forget(p);
         com.jayptucker.heroesevolved.radiation.RadiationService.stopAll(p);
         com.jayptucker.heroesevolved.invisibility.InvisibilityService.forget(p);
+        com.jayptucker.heroesevolved.regeneration.RegenerationService.forget(p); com.jayptucker.heroesevolved.regeneration.BodyService.forget(p);
         com.jayptucker.heroesevolved.vibe.VibeService.forget(p);
         com.jayptucker.heroesevolved.time.TimeFixtures.forget(p);
         AuroraService.forget(p);

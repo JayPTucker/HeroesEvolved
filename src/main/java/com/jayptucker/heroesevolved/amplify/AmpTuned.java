@@ -217,8 +217,7 @@ final class AmpTuned {
             case "sonic_resonance" -> Amplification.lock(p, b.power, 4 * ticks);
             case "phasing" -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5 * ticks, 1));
             case "invisibility" -> PlayerEnergyService.consumeUpTo(p, Math.round(PlayerEnergyService.getEnergy(p) * scale));
-            case "regeneration" -> com.jayptucker.heroesevolved.regeneration.RegenerationService.addRegrowth(p,
-                    -Math.round(com.jayptucker.heroesevolved.regeneration.RegenerationService.regrowth(p) * scale));
+            case "regeneration" -> com.jayptucker.heroesevolved.regeneration.Growths.GROWTHS.shed(p);
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadiationService.addMass(p, Math.round(40 * scale));
             case "aurora" -> {
                 var lodes = com.jayptucker.heroesevolved.aurora.Lodes.LODES;

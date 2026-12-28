@@ -82,7 +82,7 @@ public final class GuardianDown {
         if (g.evil() || !heals(g) || !(mob.level() instanceof ServerLevel level) || trulyKills(mob, source)) return false;
         mob.setHealth(1);
         if (down(mob)) return true;
-        int ticks = BodyService.recoveryTicks(level(g.gift.rarity()), 0);
+        int ticks = BodyService.recoveryTicks(level(g.gift.rarity()));
         // Claire gets straight back up (story/companion).
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) ticks = c.downTicks(ticks);
         CompoundTag tag = new CompoundTag();

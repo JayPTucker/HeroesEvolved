@@ -1,63 +1,187 @@
 # Regeneration
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](regeneration-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-Character source: [Claire Bennet](https://heroes.fandom.com/wiki/Claire_Bennet) and
-[Rapid Cellular Regeneration](https://heroes.fandom.com/wiki/Rapid_Cellular_Regeneration). The
-cheerleader who jumps off buildings, pulls the glass out of her own hand, and keeps getting back up.
-Her blood heals others; it brought Nathan back. Numbers are configurable starting values.
+## The idea: what breaks you grows back ready for it
 
-## Regrowth
+You're in five parts: two arms, two legs, and the middle of you. **A real wound opens the part it lands on. Two seconds later it's shut,
+and something has grown there, made of whatever hurt you.**
 
-Every hit you take becomes **Regrowth (0–100)**: two points per point of real damage, plus a little
-from your own Blood Gift cuts and reckless punches. It is stored healing, and the HUD shows it as a
-crimson ring under your ability keys (the notch marks what a Second Life costs), beside a ring saying how long a
-lethal blow would keep you down (once down, it counts you up and fills as you hold the give-up key).
+- **A real wound** is a heart or more. Small ones add up, over 3 seconds.
+- **It guards you from that kind of harm,** all of you, not just that part. One part takes a third off it, two take half, and three or
+  more take two thirds.
+- **It gives that part a blow of its own.** That's the other half of the reason to have one.
+- **A part has room for one.** Something new hurts it, and the old growth falls off.
+- **Then it sheds.** 10 seconds after you were last hurt, it drops off in bits, and you're yourself again.
 
-- **Passive healing burns it.** Each regeneration tick burns up to 10 Regrowth for 2 extra healing,
-  so after a beating your wounds close fast, not at the usual trickle.
-- **Your powers spend it.** Rapid Mending spends all of it, Blood Gift is stronger with it, and
-  Second Life costs 50.
-- **It shortens everything:** a limb grows back 40% faster for 10 Regrowth, and going down
-  spends all of it to cut up to 40% off the time on the ground.
-- **You can see it on her.** Regrowth glows in her veins for everyone to see: dark crimson lines under the skin with a
-  bright line in each, down both arms first, then out across the chest from the heart, then up the neck. The more she
-  carries the further they reach and the brighter they burn, turning gold near 100, and they pulse with a lub-dub every
-  second. Rapid Mending empties them at once.
+| What hurt you | What grows | What it does to them |
+| --- | --- | --- |
+| Fire, lava, lightning | **Char.** Black, cracked, red underneath | Sets them alight |
+| Blades, claws, teeth | **Plate.** Scar on scar, like the shell of a crab | Cuts, and gets past a shield |
+| Falls, fists, blasts | **Bone.** Thick, white, much too much of it | Throws them |
+| Arrows, shots, thorns | **Barbs.** Short, dark, and pointing outwards | Stick in whoever hits you, and go on hurting for 3 seconds |
+| Poison, wither, magic | **Bitter.** Your veins go dark, and so does your blood | Whoever draws it is poisoned, and so is whoever you hit |
 
-## Passive
+A campfire, a cactus and a staircase are a workshop, then. But a growth you gave yourself with your own weapon doesn't count.
 
-- **Falls hurt half as much** (none at all while Indestructible).
-- **Toxins** (poison, wither, hunger, blindness, darkness) are purged from Level 2, as before.
+## How it plays: get hurt on purpose
 
-## Unkillable
+1. **Look at what they've got.** Bows? A sword? Decide what you want to be made of.
+2. **Take the first one,** and pick the part that takes it. That's what the Brace is for.
+3. **Use it.** Every growth hits in its own way, and it's best at once.
+4. **Go down, if you have to.** You'll be back, and you'll be made of whatever did it.
 
-**A meltdown can't kill you.** You are the only one who can stand in a meltdown's lethal near-field without a suit:
-the heat burns you, your skin flakes away over the charred body underneath and grows back, but it never takes you
-below half a heart. Carry the glowing villager out of his village yourself. See
-[Meltdowns, friction and the suits](protective-suits.md).
+What beats you: the first ten seconds, foes who never hurt you the same way twice, and being left alone.
 
-At any level, a lethal blow puts you **down** instead of killing you. This replaces the old
-once-per-ten-minutes Level 5 Resurrection.
+## Every Scar (the overcharge)
 
-| Level | 1 | 2 | 3 | 4 | 5 |
+When eight real wounds have shut, press Rapid Mending and Blood Gift together.
+
+- **For 8 seconds every part has every growth,** and you're half a head taller.
+- **The price:** then it all sheds. You're pink and new, and everything hurts half as much again, for 4 seconds, and one more for
+  each you stayed past 8. Nothing grows in that time.
+
+## A body that grows
+
+You can always see what you're made of, part by part, and so can everybody else. In first person, it's on your own arms.
+
+| Level | How Regeneration looks |
+| --- | --- |
+| 1 | Two parts can be grown at once. The growths are lumps and patches, and the skin round them is raw |
+| 10 | Four. They come up in the shape of the part: a bracer, a greave, knuckles |
+| 20 | All five, and they meet |
+
+**Prefer less gore?** Effects Settings, **Severed limbs: Fade only**. A missing limb fades out and back in. The growths stay, because you
+need to read them.
+
+## The five core moves
+
+All five keep their names. Close it, share it, hit with it, take theirs, and get up. Each reads how you pressed it. There's no number to
+fill: your body is the bar.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a Brace |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Rapid Mending** | 3 hearts back, and whatever's open is grown, now | It goes on while you walk, for up to 4 seconds | You go limp. Your legs take all of the fall, and both come up bone | Tear yourself loose, from a web, a fist or a block of ice. It costs some skin | Everything comes out of you: arrows, shots, poison. The arrows are yours | The wound you've just braced: half of the hurt, and all of the growth |
+| 1 | **Blood Gift** | 3 hearts to a friend, 12 blocks away. It costs you one and a half | They get your newest growth as well, for 10 seconds | It rains on everybody under you | Slap hands as you go by. You both run faster for 3 seconds | Fill a bottle, for later, or for somebody else | In their eyes. They can't see for 2 seconds, and if they're undead, it burns |
+| 3 | **Indestructible** | Your newest growth strikes, in its own way | All of them, one after another | You land on it. The further you fell, the wider it is | Head down, and straight through: doors, fences, people | Plant yourself. For 4 seconds nothing moves you, and nothing gets by | Break your hand on them. It was going to grow back anyway |
+| 6 | **Blood Bond** | A friend's next wound is yours. You grow from it | A third of everyone's within 8 blocks, for 10 seconds | Get under somebody who's falling. They land on you | Shoulder in between. For 4 seconds, what's meant for them is yours | Give it back: what you've taken for them heals them all | Whoever hit you feels it, exactly as you did |
+| 10 | **Second Life** | A friend who's down gets up. One who isn't can't be killed, once, for a minute | Everyone within 8 blocks who's nearly gone comes back to half | Fall down dead. They lose interest | Run right out of your skin. It goes on standing there, being hit | Leave your arm behind. It holds on to an ankle for 4 seconds | They think that did it. They turn round, and your next blow counts double |
+
+- **Growing needs a wound.** None of these gives you a growth for nothing.
+- **An arm you've left behind** is an arm you haven't got. It's 4 seconds before it's back, whole, with nothing on it.
+- **You can't be killed by your own moves.** Blood Gift, a broken hand and the rest stop at your last heart.
+- **Sneaking with an empty syringe** fills that instead of a bottle, for [the Formula](formula.md).
+
+## Reckless Brawler: the fighting style
+
+Heavy swings that cost a little health, and hit harder the worse off you are. **It matters what you're swinging.**
+
+| Move | How | What happens |
+| --- | --- | --- |
+| **Hook** | Attack | From much too far back. A grown arm changes the blow it throws |
+| **Haymaker** | Attack again | The other arm, and whatever's on that |
+| **Headbutt** | Attack a third time | It leaves them reeling, and costs you a heart |
+| **Tackle** | Crouch and attack | Shoulder down, 5 blocks. On bone legs it's a stamp |
+| **Brace** | Movement and a direction | You don't dodge. For most of a second every blow lands at half strength, and the direction is the part you give them: left arm, right arm, chest or leg |
+| **Payback** | Take a blow in a Brace | 80 in every 100 of what you braced goes into your next swing |
+
+Char sets fire to them, plate cuts, bone throws, barbs stay in, and bitter poisons. An arm that isn't there can't swing.
+`fightingStyleStrikes` and `fightingStyleDodges` in the client config switch the style off. The rules every style shares are in
+[fighting-styles.md](fighting-styles.md).
+
+## Getting around
+
+Outside the tree, for everyone with Regeneration. **It depends on what you're made of.**
+
+- **Jump off things (Level 1).** Falls hurt you half as much, and your legs come up bone. Land on bone legs, and you keep all of your
+  speed, and run a third faster for 3 seconds.
+- **Barbed arms climb (Level 6).** Any wall, as fast as a ladder.
+- **Charred legs wade (Level 10).** Through fire, over hot stone, and through lava, as if it were a pond.
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
+| --- | --- | --- | --- |
+| 10 | Rapid Mending | **Belt and Braces:** one wound grows on two parts at once | **Clean Break:** snap a growth off, and throw it. It does what it does, 16 blocks away |
+| 10 | Blood Gift | **Strong Stuff:** their growth lasts 30 seconds, and it goes to every friend beside them | **Pass It On:** it runs on to the next friend who's hurt, up to four, and home again |
+| 10 | Indestructible | **Wrecking Ball:** the run doesn't stop for 20 blocks, and it takes them with it | **Splinters:** a bit of it stays in them, and does it again a second later, and again |
+| 14 | Blood Bond | **All Mine:** you take the whole of it, not a third. You grow twice as fast | **Fair Shares:** each wound is split between everyone in the bond, so nobody takes much |
+| 14 | Second Life | **Still Warm:** they get up made of whatever put them down | **Empty Suit:** the skin you left keeps your growths, and it goes off when they break it |
+
+## Skill tree
+
+All three open from Level 1. Capstones open at Level 18, and a build holds one (two once Evolved, at 20). Any earlier skill in the same
+branch opens the next. What each costs is in [stamina-balance.md](stamina-balance.md).
+
+### Adaptation (what you're made of)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Reckless Abandon** | Passive | For 4 seconds after it's grown, a part hits half as hard again |
+| 3 | **Adrenal Rush** | Active | Shed everything you've grown, at once. Each one is a heart back, and 2 seconds of running very fast |
+| 6 | **Callus** | Passive | Your growths last 30 seconds, not 10 |
+| 10 | **Belt and Braces / Clean Break** | Evolution | See above |
+| 10 | **Wrecking Ball / Splinters** | Evolution | See above |
+| 10 | **Last One Standing** | Signature | [Below](#signature-last-one-standing) |
+| 14 | **All Mine / Fair Shares** | Evolution | See above |
+| 14 | **Mixed Blessing** | Passive | A part has room for two, and a blow with it does both |
+| 18 | **Perfect Adaptation** | Capstone | Grow the same thing on four parts, and that harm can't touch you at all until it sheds |
+
+### Martyr (other people's wounds)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Shared Blood** | Passive | For 6 seconds after you've healed a friend, a third of what hurts them comes to you |
+| 3 | **Bloodletting** | Active | Cut your palm, and throw it, 6 blocks. Friends it splashes heal, and the undead burn |
+| 6 | **Take the Wound** | Active | Put a palm on a friend's wound, and it's yours. They're healed, and you grow from it |
+| 10 | **Strong Stuff / Pass It On** | Evolution | See above |
+| 10 | **Scar Tissue** | Passive | What you've grown for somebody else never sheds while they're within 16 blocks |
+| 14 | **Give It Here** | Active | Every fire, poison and curse on your friends within 8 blocks jumps to you. It counts as one good wound |
+| 14 | **Family Likeness** | Passive | Friends within 4 blocks of you have half of what your growths guard you from |
+| 18 | **Martyr** | Capstone | A friend within 8 blocks is about to be killed, and you are instead. You go down, and get up in 3 seconds. Every 2 minutes |
+
+### Recovery (going down, and getting up)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Back on Your Feet** | Passive | You get up, and your heart starts with a thump that throws everyone within 5 blocks |
+| 3 | **Lend a Hand** | Active | Throw your own arm, 16 blocks. It pulls a lever, opens a door, or brings you something back. Then you've got two again |
+| 6 | **Raw Bone** | Passive | A limb that isn't finished growing is all bone. It hits as hard as ever, and they bleed |
+| 10 | **Quick Recovery** | Passive | You're down for a third less time, and Rapid Mending's ready when you get up |
+| 10 | **Revive** | Active | Both hands on a friend's chest, and push. From under a third of their health to well over half |
+| 14 | **Still Warm / Empty Suit** | Evolution | See above |
+| 14 | **Not Dead Yet** | Passive | While you're down you can crawl. Whoever steps too close, you take by the ankle, and they come down too |
+| 18 | **Second Wind** | Capstone | Once in every fight, going down takes 2 seconds, and you get up with no harm on you at all |
+
+### Signature: Last One Standing
+
+Arms wide, and for 6 seconds every foe within 12 blocks comes for you, and nobody else. Every blow lands at half strength, any blow counts
+as a real wound, however small, and the parts take turns, so it's the quickest way there is to grow. **Then you let it all go,** or press
+again to do it early. Every growth bursts off you at once, and everyone within 8 blocks gets a piece of what they gave you.
+
+## Going down
+
+**A killing blow doesn't kill you. It puts you down,** and you lie there until you've mended.
+
+| Level | 1 | 3 | 6 | 10 | 15 |
 | --- | --- | --- | --- | --- | --- |
 | Time on the ground | 90 s | 60 s | 40 s | 25 s | 12 s |
 
-- Your body lies on its back and you can't move, act or use powers. The camera drops to the ground,
-  the screen darkens, and the HUD counts down ("DOWN • up in 0:45"). Standing, the HUD shows how
-  long you'd be down if killed now.
-- A body on the ground can't be hurt any further, and monsters think you're dead and walk away.
-- Missing limbs grow back while you lie there, finishing just before you get up. You get up with
-  at least three hearts and Regeneration II, and a heartbeat.
-- **No death loops:** if you went down in lava, underwater or inside blocks, you're moved to the
-  nearest safe ground (or home, if there is none) before you stand.
-- **Giving up:** after five seconds down, hold **Sneak** for three seconds to wake up at your bed
-  (or world spawn), whole, without losing anything.
+- **You get up with a growth on every part you've room for,** for whatever put you down.
+- You can't move, act or use powers, and the screen counts down. A body on the ground can't be hurt any further, and monsters think it's
+  dead and walk away. Missing limbs grow back while you lie there.
+- **No death loops:** if you went down in lava, under water or inside blocks, you're moved to the nearest safe ground before you stand.
+- **Giving up:** after five seconds down, hold **Sneak** for three to wake at your bed, whole, with everything you had.
 - Logging out on the ground keeps the rest of the wait for when you come back.
-- **What still truly kills you:** the void and `/kill`, a time paradox, **Sylar** (in the show, he's
-  the one who got her), and having your blood forcibly drawn: while **Drained**, you can die.
+- **What still truly kills you:** the void and `/kill`, a time paradox, **Sylar**, and having your blood drawn by force: while
+  **Drained**, you can die.
+
+**A meltdown can't kill you either.** You're the only one who can stand in one without a suit. It burns you, and it never takes you below
+half a heart. See [Meltdowns, friction and the suits](protective-suits.md).
 
 ## Severed limbs
 
@@ -75,85 +199,52 @@ loses limbs.
 - **Prefer less gore?** Effects Settings → **Severed limbs: Fade only** makes a missing limb just
   fade out and back in. It changes only what you see.
 
-## Actions
+## Classes and Ultimates
 
-Every action has its own arm pose in third and first person, and three of them have a free second press.
-
-| Key | Level | Action | Behavior | Base stamina / cooldown |
-| --- | --- | --- | --- | --- |
-| G | 1 | Rapid Mending | **Pushes every arrow and stinger out of you first** (the arrows drop at your feet, and each gives 4 Regrowth). Then heal 4 + 2 per level instantly, plus one per 8 Regrowth, spending all of it. Healing past full health becomes up to four hearts of Absorption. Clears fire and toxins, and regrows missing limbs in a second. *Pose:* hands pressed to the wound, then flexed out. | unchanged |
-| H | 2 | Blood Gift | **Tap:** heal someone up to 12 blocks away for 6 + 2 per level, plus one per 10 Regrowth, with Regeneration II. It burns the undead. The cut costs you 3 health and gives 6 Regrowth. **Hold:** **Blood Stream**, a steady flow for up to four seconds: every half second they heal 2 + level/2 (+1 per 25 Regrowth) and lose a toxin, and it costs you 1 health and gives you 1 Regrowth. It stops if they leave your sight. With no one in reach (and no syringe), the key costs nothing. Holding an empty syringe still bottles the blood for the Formula. *Pose:* a palm offered; held, the other hand grips the forearm. | unchanged |
-| Z | 3 | Indestructible | For ten seconds: no fall damage or knockback, Resistance, **Reckless** punches (3 + level harder; each breaks your hand a little for 1 health and 2 Regrowth) and **bullets come back out** (projectiles do half damage, arrows drop at your feet). **Press again** for **Freefall**, once per Indestructible: you throw yourself about seven blocks up and forward, and come down on whatever is below. The landing hits everything within 3 + a quarter of the fall (up to 7 blocks) for 4 + the fall (up to 16) and throws it back, and every block fallen is a point of Regrowth. *Pose:* chest out, arms spread low; flung up for the leap; fists down for the landing. | unchanged |
-| X | 4 | Blood Bond | For ten seconds, friends within 8 blocks heal with you each second and the undead burn, and you take **35% of every wound your friends suffer**. **Press again** for **Pay It Back**: the bond ends, and everyone still in it heals by the wounds you took (plus 2 per level, up to 20 between them), and you gain twice what you took as Regrowth. *Pose:* arms opened to draw them in; hands pulled to the chest, then thrown open. | unchanged |
-| V | 5 | Second Life | Aim at a friend within 12 blocks: your blood heals them to full, and for one minute their next killing blow leaves them standing at 2 hearts with Regeneration III. Costs 50 Regrowth, 6 of your health and 40 stamina; 90-second cooldown. With no friend in sight, the key tells you how long you'd be down if killed. *Pose:* a hand pressed into them, the other on your own elbow. | 40 / 90 s |
-
-## Fighting style: Reckless Brawler
-
-With no weapon or tool in hand you fight in the Reckless Brawler style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#reckless-brawler-regeneration)): hooks and haymakers that cost Claire a little health and hit harder the more hurt she is, a dizzying headbutt and a tackle. She doesn't dodge: Movement (Left Alt) with a direction is a Brace that halves every blow for a moment and loads Payback, most of what she took returned on her next swing.
-
-## Skill tree
-
-The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
-Node IDs are unchanged, so earlier purchases carry over.
-
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Shared Blood opens at Level 3 with Blood Gift. Reckless Abandon works after Rapid Mending, so the Adaptation branch opens at Level 1. Callus sits under Adaptation, which it changes.
-
-**Rank rewards.** Martyr's Grace, Thick Skin and Field Medic are no longer on the tree (December 2026): each only made
-one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three
-new actives: In Harm's Way, No Holding Back and Pass It On. A save that had bought one gets its point back. The move's card
-says what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
+| Class | Ultimate | What it does |
 | --- | --- | --- |
-| **Martyr's Grace** | Take the Wound | You take only a quarter of the wound, not half. |
-| **Thick Skin** | Adaptation | Each repeat of the same kind of harm hurts 60% less, not 40%. |
-| **Field Medic** | Revive | Revive reaches 16 blocks, not 8. |
+| Offense | **Can't Stop Me** | You let them hurt you, and now you've got hold of them. Six blows, each one closing a wound, and the last over your knee. The wound they gave you decides what your fists are made of |
+| Defense | **Unkillable** | 12 seconds in which nothing can take your last heart. You grow from every single thing that tries, and when it's over it all bursts out of you |
+| Support | **Lifeblood** | Threads run to every friend within 16 blocks, half their health comes back, and one killing blow each is caught. They're made of what you're made of, for 15 seconds |
 
-### Martyr (other people's pain)
+## Hidden techniques
 
-| Node | What it does |
+Found by experimenting, not bought. The journal of skills shows a blank row for each until you find it; once found, it is yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Gills** | Run out of air under water, and hold on until your last heart | They open in your neck. You can breathe it, for 5 minutes at a time |
+| **Thick Coat** | Freeze in powder snow until it hurts | Fur. Cold can't slow you for 10 minutes, and wolves think you're lovely |
+| **Pincushion** | Have ten arrows in you at once, then push them out | They all leave together, in every direction |
+| **Struck Twice** | Be hit by lightning, and stand up | It stays in the arm. The next blow you land lets it out |
+| **Arm Yourself** | Lose an arm, and pick it up with the other one | It's a club. It's a good one, too, until the new arm's in |
+| **Iron Stomach** | Eat something rotten, something raw and something poisonous, one after another | From then on anything's food, and nothing you eat can hurt you |
+| **Geronimo** | Jump from 60 blocks up, and get up again | You leave a crater, and anybody who was in it is on their back |
+
+## With other powers
+
+Besides its [power combo](#power-combos):
+
+- **With Pyrokinesis: Walking Bonfire.** A friend sneaks up with a hand on your back, and sets light to you, all over. You're char from
+  head to foot, you don't go out for 10 seconds, and everything you walk into catches.
+- **With Flight: Drop Me.** They take you up, and let go. You land on bone, and it's as wide as you were high, up to 16 blocks. Sneak as
+  they let go, and it's an ordinary landing.
+
+## The world feeds it
+
+| Stronger | Weaker |
 | --- | --- |
-| **Shared Blood** | Friends you heal with Blood Gift, Blood Stream, Bloodletting or Second Life are bonded to you for six seconds, as if by Blood Bond: you take 35% of their wounds. |
-| **Bloodletting** (active, was Cauterize) | Cut your palm and fling a fan of blood six blocks ahead. Friends it splashes heal 4 + level and lose harmful effects (4 Regrowth each); the undead burn for the same. Costs 2 health. |
-| **Scar Tissue** | Every wound you take for someone else (Blood Bond, Shared Blood, Take the Wound, In Harm's Way, Martyr) gives twice the Regrowth. |
-| **Take the Wound** (technique) | A palm on a friend's wound draws it into you: heal them up to 8 and take half. |
-| **In Harm's Way** (active, 21 stamina, 14 s) | Aim at a friend up to 12 blocks away (a teammate, a villager, an animal: anyone you would bond with) and throw yourself at them, shoulder first: you land between them and the nearest enemy. For four seconds, while you stay within 4 blocks of them, **every blow meant for them lands on you instead**, all of it, as a wound of your own (so Scar Tissue and Adaptation answer it). A blood cord runs from your chest to theirs and a ring on the ground shows how far you may go; step out of it and the cord goes thin and their blows are theirs again. Blows are harm someone or something dealt (strikes, shots, blasts); a fall, fire or poison stays theirs. |
-| **Martyr** | Once every two minutes, take a killing blow meant for a teammate within eight blocks. |
+| Long fights, and lots of the same foe | Ten foes with ten different weapons |
+| Campfires, cactus, thorns, a good high ledge | A tidy room |
+| Somebody to stand in front of | Being ignored: you shed in 10 seconds |
+| Big single blows | Slow starving, drowning, the void |
 
-### Signature: Last One Standing
+## Fighting another player
 
-Under Adaptation, after the Adaptation technique and Callus. Spread your arms and **make yourself the target**: for six seconds every foe within
-12 blocks turns on you (a crimson tether runs from each of them to your chest), and a ring on the ground shows the
-reach. You take every blow at **half strength** and bank all of it, which also feeds your Regrowth. When the six seconds
-end, or when you **press again** (free), you let it go: dark veins burst out over the ground from your feet, a heartbeat
-ring races out, and everyone within 8 blocks takes **4 + tier and up to 16 more** (half of what you banked) and is thrown
-back. Line of sight is needed, so a wall still shelters a foe.
-
-### Adaptation (a body that learns)
-
-| Node | What it does |
-| --- | --- |
-| **Reckless Abandon** | For 4 seconds after Rapid Mending your punches are Reckless (+2 damage), as they are while you are Indestructible: they throw what they hit, and each broken hand gives 4 Regrowth instead of 2. |
-| **Adrenal Rush** (active) | Spend up to 40 Regrowth: heal 4 plus one per 5 spent, with Speed II, Haste and Jump Boost for 8 seconds. |
-| **Adaptation** (technique) | For thirty seconds, each repeat of the same kind of harm hurts 40% less. |
-| **Callus** (under the technique) | Adaptation remembers the last three kinds of harm at once. |
-| **No Holding Back** (active, 25 stamina, 12 s) | One haymaker at the enemy in front of you, up to 4 blocks away, with everything in it: **8 + level** damage, and it is thrown back (a boss stands its ground). It is your punch, so it is Reckless when your punches are (Indestructible, or just mended with Reckless Abandon) and it springs Play Dead's ambush. Your arm shatters on it: a stump, then bone, muscle and skin, whole again in two seconds. Until then that hand can't swing or hold anything, and No Holding Back waits for it. Needs your arm and an enemy in reach, or it doesn't start and costs nothing. |
-| **Perfect Adaptation** | Fire and wither can no longer hurt you. |
-
-### Recovery (getting back up)
-
-| Node | What it does |
-| --- | --- |
-| **Back on Your Feet** | Getting back up from being down throws a heartbeat that knocks back everything within 5 blocks, and you rise with Strength for 10 seconds. |
-| **Play Dead** (active, was Transfusion) | Drop as if dead for up to 4 seconds: you lie on your back, monsters within 16 blocks lose you and can't pick you again, and you heal 1 every half second. **Press again** (free) to get up: your next melee hit within 3 seconds lands 6 harder. Swinging also gets you up. |
-| **Quick Recovery** | Your time on the ground is a third shorter, and Rapid Mending is ready the moment you get up. |
-| **Revive** (technique) | Both hands on a friend's chest, pumping: pull a friend below 30% health back to 60%, with Regeneration II. |
-| **Pass It On** (active, 23 stamina, 12 s) | Cut your palm (2 health) and send your blood to a friend you aim at, up to 16 blocks away. It runs on a low arc and heals them **3 + level** the moment it reaches them, then runs on to the **most hurt** friend within 8 blocks of them that they can see, and on again, reaching up to four friends (each once). Then it runs home to you with **2 Regrowth** for each friend it reached. A friend at full health still passes it on. Needs more than 3 health. |
-| **Second Wind** | Revive also clears harmful effects and grants strong absorption. |
-
-The three classes' Ultimates ([Classes](classes.md)) have their own poses: **Can't Stop Me** (walking into the blow,
-then six closing wounds), **Unkillable** (arms out, palms open, daring it) and **Lifeblood** (a palm opened as the
-threads run out).
+- What you do to them with a growth is a third less.
+- **A player who's put you down once** puts you down for the whole time the next time, if it's in the same 5 minutes, whatever skills
+  you've got.
+- Growths never guard you completely, except with the capstone, and that needs four parts of the same.
 
 ## Power combos
 
@@ -166,54 +257,7 @@ shares are in [power-combos.md](power-combos.md).
 |---|---|---|
 | **Ground Zero** | Induced Radioactivity | You charge in, seize the foe and hold on while the radioactive player throws a core of heat at you both. It goes off: the foe takes the blast and the sickness, and foes in the ring take some. You burn in it, your heart stops, then starts again, and you get up mended; the blast itself never harms you. |
 
-## Look and sound
+## Awakening
 
-Blood moves the wrong way: drops are drawn back into the body as wounds close, a gold seam climbs the body during Rapid
-Mending while bone chips click home, a sagging strand of blood arcs to whoever you heal, a Blood Bond is a pair of rings
-on the ground, a heartbeat pulses out of someone given a Second Life, and coming back from death throws heartbeat rings
-across the ground. Reckless punches ring the struck body and spray blood back off the fist; an ejected arrow or bullet
-is pushed out with a spray. Regrowth itself shows as glowing veins (above). Sounds are vanilla: the bone-block snap for
-broken hands, the Warden's heartbeat for a Second Life and Last One Standing.
-
-A sagging **strand** of blood (Blood Stream), **drops** sliding along it, a lub-dub **beat** ring (Pay It Back, a
-Freefall landing, Revive) and an **ecg** heart-monitor line (above a body playing dead, flat at first then beating again
-over a friend being revived) go with them. The stream fades where it passes the camera. Bloodletting flings a fan of
-drops that splash where they land; a Freefall landing cracks the ground dark red.
-
-## For developers
-
-- `regeneration/RegenSkills` holds Blood Stream, Freefall, the three branch actives (Bloodletting, Adrenal Rush, Play
-  Dead) and the passive hooks; `RegenerationService` keeps Mending, Blood Gift, Indestructible, Blood Bond (now with
-  Pay It Back and Shared Blood) and Second Life.
-- Play Dead lies the body down by marking it "downed" in `BodyStatePayload` (`BodyService.state`), which every client's
-  `BodyVisuals` already draws; the server ignores the give-up key unless she is really down.
-- Branch skills get a free second press through `SkillCatalog`'s `followUp` (Regeneration's Play Dead, as Cryokinesis).
-- The December 2026 actives each have a class: `InHarmsWay` (the cover and its late damage hook), `NoHoldingBack` (the
-  punch; the arm goes through `BodyService.shatter`, a fixed-clock break) and `PassItOn` (the run of blood, healing on
-  the tick its drawing arrives). `RegenSkills.technique` routes them from `AdvancedTechniques`, and
-  `RegenSkills.canTechnique` answers `ExpansionSkills.canUse`. They are drawn by `RegenArt` (`REGEN_COVER`,
-  `REGEN_TAKEN`, `REGEN_SHATTER`, `REGEN_PASS`). Martyr's Grace, Thick Skin and Field Medic keep their ids as Rank III
-  rewards, so the `has(...)` checks in `AdvancedTechniques` still read them.
-- Regeneration is on the no-stat-bonus list in `SkillTreeService.bonus`.
-
-## Previewing and tests
-
-```bash
-./gradlew runClient --init-script tools/regenart-preview.init.gradle
-./gradlew runClient --init-script tools/regen-kit-preview.init.gradle
-./gradlew runClient --init-script tools/regeneration-preview.init.gradle
-./gradlew runClient --init-script tools/body-preview.init.gradle
-```
-
-photograph every power at dusk, and each stage of a limb growing back plus the downed body, in
-`build/regeneration-preview/screenshots/` and `build/body-preview/screenshots/`. The first (`uitest/RegenArtPreview`)
-shoots the veins at three levels, Mending, Blood Gift and a Bond, Second Life, a revive, a reckless punch and Last One
-Standing at noon into `build/regenart-preview/screenshots/`; `LastOneStandingGameTests` checks the signature. `RegenActivesGameTests` checks In Harm's Way (covered, the friend is untouched and she takes the whole blow; out of reach, or a fall, stays theirs; over after four seconds), No Holding Back (8 + level, thrown back, her arm broken and back in two seconds) and Pass It On (through the real routing: each friend heals as the blood arrives, the most hurt first, and it comes home with 2 Regrowth each). `RegenReworkGameTests` checks Mending pushing arrows out, Blood Stream and the tapped gift, Freefall, Pay It Back, Shared Blood, Scar Tissue, Bloodletting, Adrenal Rush, Play Dead and its ambush, and Quick Recovery with Back on Your Feet. The kit preview photographs every action, follow-up, skill and style into `build/regen-kit-preview/screenshots/`. `RegenerationGameTests`
-checks that wounds become Regrowth and Mending spends it (with overflow Absorption), that Blood Gift
-reaches eleven blocks and feeds Regrowth, Reckless punches and ejected arrows, Blood Bond's shared
-wounds, that Second Life saves a friend exactly once, and halved falls. It also checks that an axe
-takes a limb that grows back, that a missing arm can't swing and a missing leg slows, that Rapid
-Mending regrows limbs, that a lethal blow downs her (untouchable, ignored by monsters) and she gets
-back up, the recovery times, that the void and a drained body still kill, that she's moved out of
-lava, and that holding Sneak gives up.
-
+Two and a half seconds of wounds shutting, one after another, and then they're all shut. You're whole, whatever was wrong with you is gone,
+and it reaches everyone friendly within eight blocks. See [power-intros.md](power-intros.md).

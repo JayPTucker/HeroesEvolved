@@ -68,8 +68,8 @@ public final class PowerResources {
         BANDS(ModAbilities.VIBE_ID, true),
         /** Space-Time: seconds, the marks lit on its dial ({@code time/Dial}, the same). */
         SECONDS(ModAbilities.TIME_MANIPULATION_ID, true),
-        /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
-        REGROWTH(ModAbilities.REGENERATION_ID, false),
+        /** Regeneration: what's grown on them, part by part ({@code regeneration/Growths}), and how long they'd be down for. */
+        GROWTHS(ModAbilities.REGENERATION_ID, true),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
         AMP_CHARGE(ModAbilities.AMPLIFICATION_ID, false);
 

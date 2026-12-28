@@ -105,7 +105,7 @@ public final class AbilitySlotHudOverlay {
         resonance(gauges);
         if (holds(Resource.MOMENTUM)) HudGauges.speed(gauges);
         density(gauges);
-        regrowth(gauges);
+        down(gauges);
         flight(gauges);
         matter(gauges);
         com.jayptucker.heroesevolved.client.FlightRollClient.gauges(gauges);
@@ -341,14 +341,11 @@ public final class AbilitySlotHudOverlay {
     }
 
     /**
-     * Claire Bennet's Regrowth (the notch marks a Second Life's cost), and how long she'd be down if killed; once down,
-     * the time until she's up, filling as she holds the give-up key.
+     * Regeneration: how long they'd be down for if they were killed; once down, the time until they're up, filling as the give-up key is
+     * held. What's grown is on the body itself ({@code client/GrowthLayer}).
      */
-    private static void regrowth(List<HudGauges.Gauge> gauges) {
-        if (Minecraft.getInstance().player == null || !holds(Resource.REGROWTH)) return;
-        int regrowth = com.jayptucker.heroesevolved.network.ClientRegenerationState.regrowth();
-        int color = regrowth >= 50 ? 0xFFFF5A64 : 0xFFD0303C;
-        gauges.add(HudGauges.Gauge.ring(regrowth / 100F, color).middle(Integer.toString(regrowth)).label("REGROWTH").notches(0.5F));
+    private static void down(List<HudGauges.Gauge> gauges) {
+        if (Minecraft.getInstance().player == null || !holds(Resource.GROWTHS)) return;
         long down = com.jayptucker.heroesevolved.network.ClientRegenerationState.downedRemaining();
         if (down > 0) {
             int giveUp = com.jayptucker.heroesevolved.network.ClientRegenerationState.giveUp();
@@ -363,7 +360,7 @@ public final class AbilitySlotHudOverlay {
     /** Down on the ground and allowed to give up: how. */
     private static int downedHint(GuiGraphics guiGraphics, int y) {
         var mc = Minecraft.getInstance();
-        if (!holds(Resource.REGROWTH) || com.jayptucker.heroesevolved.network.ClientRegenerationState.downedRemaining() <= 0
+        if (!holds(Resource.GROWTHS) || com.jayptucker.heroesevolved.network.ClientRegenerationState.downedRemaining() <= 0
                 || com.jayptucker.heroesevolved.network.ClientRegenerationState.giveUp() < 0) return y;
         guiGraphics.drawString(mc.font, Component.translatable("hud.heroesevolved.give_up", mc.options.keyShift.getTranslatedKeyMessage()),
                 START_X, y, 0xFFB89A9A, true);

@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.phasing.QuakeMotion;
-import com.jayptucker.heroesevolved.regeneration.RegenMotion;
 import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
@@ -34,7 +33,6 @@ public final class FirstPersonArmGeometry {
     public static void pose(PoseStack stack, HumanoidArm arm, ArmPose pose, float time, float poseAge) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         // Regeneration's hook throws the shared hook's arms; only her body is her own.
-        if (pose == ArmPose.REGEN_HOOK) pose = ArmPose.STYLE_HOOK;
         // Telekinesis's sidestep throws the shared arms; only the body is hers.
         if (pose == ArmPose.KINETIC_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         // Cryokinesis's jab and cross throw the shared arms; only the body is hers.
@@ -147,6 +145,10 @@ public final class FirstPersonArmGeometry {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (RegenPoses.owns(pose)) {
+            RegenPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (ForcePoses.owns(pose)) {
             ForcePoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -193,10 +195,7 @@ public final class FirstPersonArmGeometry {
                     MIMIC_ALL, MIMIC_AWAKEN, SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE,
                     SONIC_VAULT, SONIC_DIVE, SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN,
                     SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING, SONIC_AWAKEN, QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL,
-                    QUAKE_BRACE, QUAKE_ROOT, REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND,
-                    REGEN_EMBRACE, REGEN_PAYBACK, REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN,
-                    REGEN_RISE, REGEN_COMPRESS, REGEN_DEFY, REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD,
-                    REGEN_AWAKEN, TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND,
+                    QUAKE_BRACE, QUAKE_ROOT, TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND,
                     TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE, TELE_MEMORY, TELE_HIVE, TELE_AWAKEN, SHIFT_STUDY, SHIFT_SWEEP,
                     SHIFT_TOUCH, SHIFT_LUNGE, SHIFT_SHED, SHIFT_REFLECT, SHIFT_NIGHTMARE, SHIFT_GUARD, SHIFT_SLAM,
                     SHIFT_AWAKEN -> true;
@@ -919,83 +918,6 @@ public final class FirstPersonArmGeometry {
                 pitch = -92 - 10 * stomp; yaw = -4;
             }
             // Regeneration: the giving hand stays below the crosshair, everything else at the edges.
-            case REGEN_MEND -> {
-                float flex = smooth((age - 6) / 4);
-                spread = Mth.lerp(flex, .15F, .6F); height = Mth.lerp(flex, -.55F, -.6F); pitch = -60 + 10 * flex; yaw = Mth.lerp(flex, 40, -25);
-            }
-            case REGEN_OFFER, REGEN_STREAM -> {
-                float tremble = pose == ArmPose.REGEN_STREAM ? Mth.sin(time * 4.1F) * .006F : 0;
-                if (main) { spread = .32F + tremble; height = -.42F + tremble; depth = -.48F; pitch = -88; roll = side * 70; }
-                else { spread = .2F; height = -.5F; depth = -.42F; pitch = -80; yaw = 30; }
-            }
-            case REGEN_BRACE -> { spread = .62F; height = -.66F; pitch = -50; yaw = -25; }
-            case REGEN_LEAP -> { spread = .55F; height = -.05F; pitch = -20; yaw = -20; }
-            case REGEN_LAND -> {
-                float slam = Beats.move(age, -.8F, 1, Ease.SNAP);
-                spread = .45F; height = Mth.lerp(slam, -.1F, -.75F); pitch = Mth.lerp(slam, -30, -140);
-            }
-            case REGEN_EMBRACE -> { spread = .66F; height = -.42F; depth = -.42F; pitch = -88; yaw = -35; }
-            case REGEN_PAYBACK -> {
-                float fling = Beats.move(age, RegenMotion.PULLED, RegenMotion.FLUNG, Ease.SNAP);
-                spread = Mth.lerp(fling, .12F, .7F); height = -.42F; pitch = -88; yaw = Mth.lerp(fling, 45, -45); roll = -side * 70 * fling;
-            }
-            case REGEN_INJECT -> {
-                float drive = smooth(age / 3);
-                if (main) { spread = .28F; height = -.42F; depth = -.35F - .2F * drive; pitch = -92; roll = -side * 30; }
-                else { spread = .58F; height = -.62F; pitch = -50; }
-            }
-            case REGEN_FLING -> {
-                float sweep = smooth(age / 3);
-                if (main) { spread = Mth.lerp(sweep, .05F, .6F); height = -.36F; pitch = -90; yaw = Mth.lerp(sweep, 40, -30); roll = -side * 40; }
-                else { spread = .58F; height = -.62F; pitch = -50; }
-            }
-            case REGEN_DRAW -> {
-                float pull = smooth((age - 2) / 8);
-                if (main) { spread = Mth.lerp(pull, .3F, .15F); height = -.42F; depth = Mth.lerp(pull, -.55F, -.3F); pitch = -90; roll = -side * 70; }
-                else { spread = .58F; height = -.62F; pitch = -50; }
-            }
-            case REGEN_PUMP -> {
-                float shake = Mth.sin(time * 4.1F) * .008F;
-                spread = .6F + shake; height = -.2F + shake; pitch = -40; yaw = -30;
-            }
-            case REGEN_HARDEN -> {
-                float shake = Mth.sin(time * 4.1F) * .008F;
-                spread = .6F + shake; height = -.66F; pitch = -50;
-            }
-            case REGEN_RISE -> {
-                if (main) { spread = .35F; height = -.7F; pitch = -140; }
-                else { spread = .6F; height = -.2F; pitch = -40; yaw = -20; }
-            }
-            case REGEN_COMPRESS -> {
-                float pump = Mth.abs(Mth.sin(time * .9F)) * .05F;
-                spread = .14F; height = -.55F + pump; depth = -.42F; pitch = -120; yaw = 30;
-            }
-            case REGEN_HAYMAKER -> {
-                // Through the middle of the view on the press, from the outside edge.
-                float swing = Beats.move(age, -.8F, RegenMotion.ARRIVED, Ease.DRIVE) * (1 - Beats.move(age, 6, 10, Ease.SMOOTH));
-                if (main) { spread = .55F - .4F * swing; height = -.4F + .05F * swing; depth = -.25F - .2F * swing;
-                    yaw = -10 + 50 * swing; roll = side * (4 - 40 * swing); pitch = -80; }
-                else { spread = .47F; height = -.48F; pitch = -74; yaw = 10; roll = side * 10; }
-            }
-            case REGEN_HEADBUTT, REGEN_TACKLE -> {
-                float on = Beats.move(age, 0, pose == ArmPose.REGEN_HEADBUTT ? RegenMotion.BUTTED : 1.5F, Ease.SNAP)
-                        * (1 - Beats.move(age, 6, 11, Ease.SMOOTH));
-                spread = .5F; height = -.45F - .2F * on; pitch = -82 + 30 * on; yaw = 5 - 15 * on;
-            }
-            case REGEN_GUARD -> {
-                float on = Beats.move(age, 0, 1.5F, Ease.SNAP);
-                spread = .43F - .3F * on; height = -.4F + .12F * on; depth = -.3F - .05F * on;
-                pitch = -82 + 10 * on; yaw = 5 + 40 * on; roll = side * (4 - 70 * on);
-            }
-            case REGEN_AWAKEN -> {
-                // Low in the view while she is doubled over; flung out of it as the wound closes; back low at the edges.
-                float open = Beats.move(age, RegenMotion.AWAKENED, RegenMotion.AWAKENED + 3, Ease.SNAP);
-                float back = Beats.move(age, RegenMotion.AWAKENED + 10, RegenMotion.AWAKENED + 25, Ease.SMOOTH);
-                if (main && open == 0) { spread = .22F; height = -.72F; depth = -.32F; pitch = -60; yaw = 38; }
-                else { spread = Mth.lerp(back, .85F, .62F); height = Mth.lerp(back, -.55F, -.66F); pitch = Mth.lerp(back, -30, -50); yaw = Mth.lerp(back, -45, -25); }
-                if (!main && open == 0) { spread = .6F; height = -.85F; pitch = -50; yaw = 0; }
-            }
-            case REGEN_DEFY -> { spread = .65F; height = -.5F; pitch = -80; yaw = -40; roll = -side * 70; }
             // Telepathy: hands go to the temples at the top corners and gestures stay low or at the edges, so the
             // crosshair (and the mind being read) is never covered.
             case TELE_READ -> {

@@ -80,7 +80,7 @@ hit with that. Skyline, Stormbreaker and Wingman branches, and a fighting style 
 See [Cryokinesis](docs/cryokinesis.md): what you freeze stops halfway through what it was doing, and finishes when the ice breaks,
 the way you turned it. Breath, walls, roads and snow to catch things in, and Sculptor, Glacier and Winterbinder branches.
 
-See [Regeneration](docs/regeneration.md) for Claire Bennet's reworked kit: she can't be killed (she goes down and gets back up), limbs grow back from the bone out, and Regrowth, Blood Bond and Second Life.
+See [Regeneration](docs/regeneration.md): what breaks you grows back ready for it, part by part, and then you hit them with it. A killing blow only puts you down, and limbs grow back from the bone out.
 
 See [Induced Radioactivity](docs/induced-radioactivity.md): it won't stop building, and you can only choose who gets it. Every move lets some out,
 and whoever it lands on passes their dose to the next. Meltdown, Reactor and Fallout branches, and a fighting style that leaves its print.

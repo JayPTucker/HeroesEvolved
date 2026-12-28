@@ -101,6 +101,8 @@ public final class FightingStylePoseRenderer {
             // The Bounce turns over the same way; its tuck is invisibility/ForceMotion's.
             case FIRE_FLIP, FORCE_FLIP, AURORA_BACKFLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
             // Dragon Coil's landing: dropped into a low stance (the lean into the palm is pyro/PyroMotion's).
+            // Regeneration, dead as far as anyone can tell: flat on their face, all at once.
+            case REGEN_DROP -> { float fell = com.jayptucker.heroesevolved.regeneration.RegenMotion.fallen(age); pitch = 88 * fell; drop = .76F * fell; }
             case FIRE_PALM -> drop = .32F * smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
             // Lightning: a lean along a flash sideways (the rest of her body is electro/ElectroMotion's).
             case ELECTRO_STEP -> {

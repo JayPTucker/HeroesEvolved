@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.mimicry.MimicSkills;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.regeneration.RegenSkills;
-import com.jayptucker.heroesevolved.regeneration.RegenerationService;
 import com.jayptucker.heroesevolved.sonic.SonicService;
 import com.jayptucker.heroesevolved.telepathy.TelepathySkills;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
@@ -116,29 +115,26 @@ public final class UnlockOrderGameTests {
     }
 
     /**
-     * A 1.2 build: Callus bought before it moved under the Adaptation technique, and Puppet Strings' node bought at Level 6
+     * A 1.2 build: Puppet Strings' node bought at Level 6
      * though it now opens at 10. (A power whose tree was made again gives its points back instead: ElectroGameTests.)
      */
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
     public static void anOldBuildKeepsEverySkillItLearned(GameTestHelper h) {
-        ServerPlayer claire = hero(h, ModAbilities.REGENERATION_ID, 3, "old-claire",
-                SkillCatalog.styles("regeneration").getFirst().id(), RegenSkills.CALLUS);
         ServerPlayer telepath = hero(h, ModAbilities.TELEPATHY_ID, 6, "old-telepath",
                 SkillCatalog.styles("telepathy").getFirst().id(), "telepathy_0_0", "telepathy_0_1", "telepathy_0_2");
         try {
             h.assertTrue(opensAt("telepathy", "telepathy_0_2") > 6, "(the fixture: that node opens after Level 6 now)");
             // Through a save and a load, as a returning player's data comes back.
-            for (ServerPlayer p : List.of(claire, telepath)) {
+            for (ServerPlayer p : List.of(telepath)) {
                 var saved = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, p.getData(ModDataAttachments.SKILL_TREES)).getOrThrow();
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
             }
-            h.assertTrue(SkillTreeService.has(claire, RegenSkills.CALLUS), "Callus stays learned without the technique now above it");
             h.assertTrue(SkillTreeService.has(telepath, "telepathy_0_2"), "A node bought before it opened stays learned and works");
             h.assertFalse(SkillTreeService.purchase(telepath, "telepathy_0_2"), "and is not bought twice");
             h.assertTrue(SkillTreeService.build(telepath, ModAbilities.TELEPATHY_ID).learned().contains("telepathy_0_2"),
                     "A refused purchase takes nothing away");
             h.succeed();
-        } finally { gone(claire, telepath); }
+        } finally { gone(telepath); }
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
@@ -154,25 +150,6 @@ public final class UnlockOrderGameTests {
                     "Light Heart pays half of the extra, got " + MimicryService.copyTax(light, echo));
             h.succeed();
         } finally { MimicryService.forget(light); MimicryService.forget(plain); gone(light, plain); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void recklessAbandonFollowsRapidMendingFromLevelOne(GameTestHelper h) {
-        ServerPlayer claire = hero(h, ModAbilities.REGENERATION_ID, 1, "reckless", RegenSkills.RECKLESS_ABANDON),
-                plain = hero(h, ModAbilities.REGENERATION_ID, 1, "careful");
-        try {
-            h.assertFalse(RegenerationService.reckless(claire), "Not reckless before she mends");
-            RegenerationService.rapidMending(claire, 1);
-            RegenerationService.rapidMending(plain, 1);
-            h.assertTrue(RegenerationService.reckless(claire), "Just mended, her punches are reckless");
-            h.assertFalse(RegenerationService.reckless(plain), "Without the node, mending changes nothing");
-            h.runAfterDelay(RegenerationService.RECKLESS_TICKS + 1, () -> {
-                try {
-                    h.assertFalse(RegenerationService.reckless(claire), "Four seconds later it has passed");
-                    h.succeed();
-                } finally { RegenerationService.forget(claire); RegenerationService.forget(plain); gone(claire, plain); }
-            });
-        } catch (RuntimeException e) { RegenerationService.forget(claire); RegenerationService.forget(plain); gone(claire, plain); throw e; }
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")

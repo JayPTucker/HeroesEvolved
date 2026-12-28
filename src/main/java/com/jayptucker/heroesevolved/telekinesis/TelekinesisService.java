@@ -291,6 +291,12 @@ public final class TelekinesisService {
         return true;
     }
 
+    /** Whoever's holding this lets go of it: it has torn itself loose. */
+    public static boolean slip(Entity target) {
+        for (Grip grip : List.copyOf(GRIPS.values())) if (grip.target == target) return cancelGrip(grip.owner.player);
+        return false;
+    }
+
     /** Lifecycle cancellation never aims, launches, or teleports an already released target. */
     public static boolean cancelGrip(ServerPlayer player) {
         Grip grip = GRIPS.remove(player.getUUID());

@@ -35,6 +35,7 @@ public final class Techniques {
             Map.entry(ModAbilities.CRYOKINESIS_ID, List.of("return_to_sender", "newtons_cradle", "encore", "snow_angel", "face_off", "skipping_stone", "cold_start")),
             Map.entry(ModAbilities.FLIGHT_ID, List.of("peregrine", "close_shave", "ride_the_blast", "air_mail", "rainmaker", "kingfisher", "dust_off")),
             Map.entry(ModAbilities.INVISIBILITY_ID, List.of("knock_knock", "mind_the_gap", "goldfish", "umbrella", "magnifying_glass", "snow_globe", "right_behind_you")),
+            Map.entry(ModAbilities.REGENERATION_ID, List.of("gills", "thick_coat", "pincushion", "struck_twice", "arm_yourself", "iron_stomach", "geronimo")),
             Map.entry(ModAbilities.RADIATION_ID, List.of("hot_potato", "microwave", "bad_idea", "geyser", "slag", "strange_crop", "nightlight")),
             Map.entry(ModAbilities.PHASING_ID, List.of("cork", "batter_up", "strike", "time_capsule", "soft_landing", "stepping_stones", "sandwich")),
             Map.entry(ModAbilities.HYDROKINESIS_ID, List.of("something_in_the_water", "bottled", "under_the_door", "skipping_stone", "gone_fishing", "fire_brigade", "two_rivers_meet")),

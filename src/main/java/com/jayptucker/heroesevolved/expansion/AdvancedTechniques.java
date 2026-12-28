@@ -59,9 +59,6 @@ import java.util.*;
 public final class AdvancedTechniques {
     private record Zone(String kind, ServerPlayer owner, ServerLevel level, Vec3 center, Vec3 end, double radius, long until) {}
     private static final List<Zone> ZONES = new ArrayList<>();
-    private static final Map<UUID, Long> ADAPTING = new HashMap<>();
-    /** The kinds of harm each adapting body has learned, newest last: one, or three with Callus. */
-    private static final Map<UUID, List<String>> ADAPTED_TO = new HashMap<>();
     private record Mirage(ServerPlayer owner, long until, List<com.jayptucker.heroesevolved.shapeshift.ShapeDecoy> copies) {}
     private static final Map<UUID, Mirage> MIRAGES = new HashMap<>();
     /**
@@ -87,7 +84,6 @@ public final class AdvancedTechniques {
     /** A held Perception's field outlasts any stamina bar; the drain ends it. */
     private static final int PERCEPTION_HELD_TICKS = 20 * 60 * 10;
     private static final Map<UUID, Long> COOLDOWNS = new HashMap<>();
-    private static int sharing;
 
     private AdvancedTechniques() {}
 
@@ -134,48 +130,6 @@ public final class AdvancedTechniques {
             case "kinetic_volley" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_kinetic_volley", c.modifierHeld()); }
             case "force_bubble" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_force_bubble", c.modifierHeld()); }
             // Telepathy's techniques (Persuasion, Memory Walk, Hive Link) live with the power: TelepathySkills.
-            // ---------------- Regeneration ----------------
-            case "take_the_wound" -> {
-                LivingEntity friend = Targeting.livingEntityInSight(p, 16, t -> t != p && friendly(p, t) && t.getHealth() < t.getMaxHealth());
-                if (friend == null) return false;
-                float healed = Math.min(8, friend.getMaxHealth() - friend.getHealth());
-                friend.heal(healed);
-                float taken = healed / (has(p, "regeneration_martyrs_grace") ? 4 : 2);
-                p.hurt(p.damageSources().magic(), taken);
-                com.jayptucker.heroesevolved.regeneration.RegenerationService.scar(p, taken);
-                AbilityEffects.send(level, Kind.BLOOD_THREAD, friend.getEyePosition(), p.getEyePosition(), 1);
-                ArmPosePayload.show(p, ArmPose.REGEN_DRAW, 14);
-            }
-            case "adaptation" -> {
-                ADAPTING.put(p.getUUID(), now + 600);
-                ADAPTED_TO.remove(p.getUUID());
-                AbilityEffects.at(p, Kind.REGENERATION, 1.4);
-                ArmPosePayload.show(p, ArmPose.REGEN_HARDEN, 16);
-            }
-            case "revive" -> {
-                LivingEntity friend = Targeting.livingEntityInSight(p, has(p, "regeneration_field_medic") ? 16 : 8,
-                        t -> t != p && friendly(p, t) && t.getHealth() < t.getMaxHealth() * 0.3F);
-                if (friend == null) {
-                    p.displayClientMessage(Component.translatable("technique.heroesevolved.revive.none"), true);
-                    return false;
-                }
-                friend.setHealth(Math.max(friend.getHealth(), friend.getMaxHealth() * 0.6F));
-                friend.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
-                if (has(p, "regeneration_second_wind")) {
-                    for (MobEffectInstance effect : List.copyOf(friend.getActiveEffects()))
-                        if (!effect.getEffect().value().isBeneficial()) friend.removeEffect(effect.getEffect());
-                    friend.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 2));
-                }
-                AbilityEffects.send(level, Kind.HEALING_AURA, friend.position(), friend.getEyePosition(), 2);
-                // Both hands on their chest, pumping: the heartbeat comes back under them.
-                com.jayptucker.heroesevolved.regeneration.RegenSkills.show(level, com.jayptucker.heroesevolved.styles.Piece.REGEN_CPR, friend.position(), friend.getEyePosition(),
-                        friend.getBbHeight(), friend);
-                ArmPosePayload.show(p, ArmPose.REGEN_COMPRESS, 20);
-            }
-            // Regeneration's newer tree actives live with the power.
-            case "in_harms_way", "no_holding_back", "pass_it_on" -> {
-                return com.jayptucker.heroesevolved.regeneration.RegenSkills.technique(c, mechanic);
-            }
             // ---------------- Sonic Resonance ----------------
             // Sonic Resonance's techniques live with the power.
             case "shatter_note", "echo_map", "quiet_zone", "supersonic", "slapback", "counterpoint" -> {
@@ -422,8 +376,6 @@ public final class AdvancedTechniques {
             }
         }
 
-        ADAPTING.values().removeIf(until -> until <= now);
-        ADAPTED_TO.keySet().removeIf(id -> !ADAPTING.containsKey(id));
         COOLDOWNS.values().removeIf(until -> until <= now);
 
         // Superspeed: mirages hold attention, perception slows (or stops) what flies at you.
@@ -491,42 +443,6 @@ public final class AdvancedTechniques {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void damage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        long now = victim.getServer() == null ? 0 : now(victim.getServer());
-
-        if (victim instanceof ServerPlayer player) {
-            // Adaptation: the same harm twice is less harm.
-            if (ADAPTING.containsKey(player.getUUID())) {
-                String type = event.getSource().typeHolder().getRegisteredName();
-                List<String> learned = ADAPTED_TO.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
-                if (learned.contains(type))
-                    event.setAmount(event.getAmount() * (has(player, "regeneration_thick_skin") ? 0.4F : 0.6F));
-                // Callus: up to three kinds of harm remembered at once, instead of only the last.
-                learned.remove(type);
-                learned.add(type);
-                while (learned.size() > (has(player, com.jayptucker.heroesevolved.regeneration.RegenSkills.CALLUS) ? 3 : 1)) learned.removeFirst();
-            }
-            if (has(player, "regeneration_perfect_adaptation") && (com.jayptucker.heroesevolved.pyro.PyroService.fiery(event.getSource())
-                    || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.WITHER))) {
-                event.setCanceled(true);
-                return;
-            }
-
-            // Martyr: a regenerating friend takes the killing blow instead.
-            if (sharing == 0 && event.getAmount() >= player.getHealth() && player.getServer() != null) {
-                for (ServerPlayer martyr : player.serverLevel().getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(8),
-                        m -> m != player && has(m, "regeneration_martyr") && (m.isAlliedTo(player) || player.isShiftKeyDown()))) {
-                    if (!cooldown(martyr.getUUID(), "martyr", now, 20 * 120)) continue;
-                    float amount = event.getAmount();
-                    event.setCanceled(true);
-                    sharing++;
-                    try { martyr.hurt(martyr.damageSources().magic(), amount); } finally { sharing--; }
-                    com.jayptucker.heroesevolved.regeneration.RegenerationService.scar(martyr, amount);
-                    AbilityEffects.send(martyr.serverLevel(), Kind.BLOOD_THREAD, player.getEyePosition(), martyr.getEyePosition(), 1.5);
-                    return;
-                }
-            }
-        }
-
         // Infinite Mass Punch: a full-momentum blow.
         if (event.getSource().getEntity() instanceof ServerPlayer attacker && event.getSource().getDirectEntity() == attacker
                 && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
@@ -539,9 +455,9 @@ public final class AdvancedTechniques {
     }
 
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
-        ZONES.clear(); ADAPTING.clear(); ADAPTED_TO.clear();
+        ZONES.clear();
         for (Mirage mirage : MIRAGES.values()) mirage.copies.forEach(Entity::discard);
         MIRAGES.clear(); PERCEPTION.clear();
-        COOLDOWNS.clear(); sharing = 0;
+        COOLDOWNS.clear();
     }
 }
