@@ -58,6 +58,7 @@ public final class Rescue {
     List<HungPayload.Carried> carried() {
         List<HungPayload.Carried> now = new ArrayList<>();
         carries.forEach((id, who) -> { if (f.run().level.getEntity(id) instanceof ServerPlayer p) now.add(new HungPayload.Carried(p.getId(), who)); });
+        for (int i = 0; i < ABOARD.size(); i++) if ((out >> i & 1) != 0) now.add(new HungPayload.Carried(-1, i));
         return now;
     }
 
@@ -173,5 +174,5 @@ public final class Rescue {
     /** For tests and previews: this much of his strength is left. */
     public void left(double now) { left = now; }
     /** For the console: all but {@code n} of them are out. */
-    public void saves(int n) { off = out = (1 << ABOARD.size()) - 1 & ~((1 << n) - 1 << ABOARD.size() - n); Tunnel.train(f.run(), new TrainPayload(TrainPayload.Hang.HELD, on, 0, off)); }
+    public void saves(int n) { off = out = (1 << ABOARD.size()) - 1 & ~((1 << n) - 1 << ABOARD.size() - n); Tunnel.train(f.run(), new TrainPayload(TrainPayload.Hang.HELD, on, 0, off)); f.tellHung(); }
 }

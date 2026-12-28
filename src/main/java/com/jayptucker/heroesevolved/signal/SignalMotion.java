@@ -93,7 +93,7 @@ public final class SignalMotion {
     }
     /** The arm drawn back level behind him, and then all the way round at the height of a neck. */
     private static Keys neck(SignalPose at) {
-        return Keys.from(at).at(10, Ease.OUT, k -> k.arm(.18).front(-.5).chest(0, 2.62, .05)).at(ROUND_TELL - 4, k -> k.front(-.75).arm(.02).footR(-.2, 0, .4).footL(.25, 0, -.35)).at(ROUND_TELL, Ease.HIT, k -> k.front(.1).arm(0).chest(.05, 2.66, 0))
+        return Keys.from(at).at(10, Ease.OUT, k -> k.arm(.1).front(-.5).hip(0, 1.45, 0).chest(0, 2.46, .05).head(.26, 2.98, .02)).at(ROUND_TELL - 4, k -> k.front(-.75).arm(-.16).hip(0, 1.22, 0).chest(.1, 2.2, .05).head(.4, 2.7, .02).footR(-.32, 0, .45).footL(.38, 0, -.4)).at(ROUND_TELL, Ease.HIT, k -> k.front(.1).arm(-.22).chest(.14, 2.2, 0))
                 .holds(ROUND_TELL + ROUND - 4).at(ROUND_TELL + ROUND, k -> k.front(.1).sway(.5));
     }
     /** The other way, bent low, at the height of a knee. */
