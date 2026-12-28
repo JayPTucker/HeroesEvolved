@@ -1255,7 +1255,20 @@ public enum Piece {
     // PIECE: a piece of the Core, origin to target (scale its size; seed whose it is, twice over, and one more if it's lying there). MARK: where one's waiting (scale how far). SICK:
     // a dose going down in a body (scale how deep). PASS: it goes on to the next, origin to target. SKIN: Lead Skin (scale its seconds).
     // CARRIER: somebody pointed at (scale its seconds).
-    RAD_PIECE(16), RAD_MARK(12), RAD_SICK(24), RAD_PASS(14), RAD_SKIN(160), RAD_CARRIER(120);
+    RAD_PIECE(16), RAD_MARK(12), RAD_SICK(24), RAD_PASS(14), RAD_SKIN(160), RAD_CARRIER(120),
+
+    // Invisibility remade (invisibility/Panes, client/effects/setpiece/PaneArt); the panes themselves are told by PanePayload. NOBODY:
+    // all of it gone for a while (bound to them). DOWN: on their face (bound, scale seconds). PLATE: one thrown (bound to the thrower;
+    // origin the hand, target as far as it'd go; friends only). SMACK: something's met one (target the way it went). WAVE: a wall of
+    // them shoved (scale half its width; friends only). GOES: one goes off (scale its reach). PULL: all drawn in to the origin (scale
+    // from how far). SPLINTER: one piece of one, to whoever it finds. CHUTE: opened over them (bound). ORBIT: one that goes round them
+    // (bound, scale seconds). MITT: round a fist (seed 0), a head (1) or all of them with snow in it (2); bound, scale seconds. FOUND:
+    // what's been found of a shelter's shell (bound; target's height above the origin the share; scale its radius). KEPT: a blast kept in
+    // a ball (scale seconds, or minus the seconds it takes to get to the target). HIDDEN: where a hidden thing is (scale seconds; friends
+    // only). SUNBEAM: through a pane to a point. SQUEEZE: one each side of them (target a side, scale height; friends only). EDGE: one
+    // turned sideways, going through (scale its ticks; friends only).
+    FORCE_NOBODY(30), FORCE_DOWN(44), FORCE_PLATE(22), FORCE_SMACK(14), FORCE_WAVE(16), FORCE_GOES(22), FORCE_PULL(18), FORCE_SPLINTER(8), FORCE_CHUTE(16),
+    FORCE_ORBIT(104), FORCE_MITT(124), FORCE_FOUND(24), FORCE_KEPT(104), FORCE_HIDDEN(604), FORCE_SUNBEAM(30), FORCE_SQUEEZE(16), FORCE_EDGE(10);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

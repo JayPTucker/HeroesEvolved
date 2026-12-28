@@ -1,77 +1,96 @@
-# Invisibility — light bent and made solid
+# Invisibility
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](invisibility-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
+## The idea: it can't break until it's been seen
 
-Invisibility bends light. Bent round a body, it hides you, your friends and the things you touch. Bent hard enough, it turns
-solid: **force fields** that block, carry, hold, crush and burst. Every move shares one picture, **a lens of
-clear light**, and the moves feed each other: blocked hits charge the Push, the Push sends bubbles rolling, a Nova
-punishes anything you are holding and breaks your constructs into shards.
+**Nothing you make can break until it's been seen. That goes for you, too.** You and everything you put down start out unseen. An
+arrow stops in mid-air, and leaves a small bright patch there. Now they know where the wall is, and now they can break it.
 
-The action IDs and all eighteen skill IDs are kept from the earlier kits, so saved loadouts, purchases,
-`power_balance.json` and config keys carry over. Only names, descriptions and mechanics changed.
+- **Everything starts clear.** Foes can't see it, and they walk into it. You see a thin outline, and so do your friends.
+- **What hits it shows it.** Every blow, arrow and splash leaves a bright patch, as big as it was hard. The pane takes all of the
+  blow and gives nothing.
+- **When all of it's been found, it cracks.** The next blow breaks it. A pane has 14 to find, and 6 more for each tier of your
+  Level.
+- **Leave it alone, and it's forgotten.** After 3 seconds with nobody touching it, it starts to clear again. It takes 5 seconds to go
+  from all the way found to nothing.
+- **You're the same.** While you're faded, what hits you shows you, and hurts you half as much. Running shows you a little, and hitting
+  somebody shows you a lot. When all of you's been found, you're standing there, and it's 3 seconds before you can go again.
+- **They never saw it coming.** Hit somebody with a thing that nobody's found yet, and it lands half as hard again.
 
-## Base actions
+Friends walk through your panes, and shoot through them. Foes don't.
 
-These are the default keys; learned active skills can replace them as usual.
+**Three colours** always mean the same thing. **Clear,** a pale, cold white, is what only you and your friends can see. **Edge blue** is
+what's been found. **Coral** is a crack: the next one breaks it.
 
-| Key | Level | Action (ID) | What it does | Stamina / cooldown |
-| --- | --- | --- | --- | --- |
-| G | 1 | **Fade** (`invisibility_fade`) | Toggle invisibility. Friends (allies, crouching players) and your tamed pets within 3 blocks fade with you while they stay close. Press again or Shift + key to reappear. | 6 / 0.5 s, then 2 a second walking (1 crouched or standing still, 4 sprinting) plus 1 a second per friend sharing it |
-| H | 1 | **Lens Shield → Force Push** (`invisibility_silent_step`) | A curved lens of force follows your aim for 3 seconds. It **takes every blow, shot and blast from the front whole** until it has taken 14 + 6 × tier, then shatters and the rest gets through (see [Shells](#shells-and-what-breaks-them)); each hit it takes stores a **Pressure** (up to 6). **Press again** (free) to throw it: a wall of force travels 24 blocks at 2.6 blocks a tick, dealing 4 + level + 2 per Pressure and throwing foes harder for each Pressure. Walls stop it. | 14 / 4 s |
-| Z | 2 | **Force Bridge** (`invisibility_unseen_strike`) | A walkable span of force, three blocks wide and up to 12 long, runs the way you face, straight or diagonal (the nearest of the eight compass and in-between directions), and rises or falls as steeply as you look, up to 45 degrees: look up along a diagonal for a diagonal staircase. A diagonal span is a band of cells joined edge to edge, never more than a block apart. Cast while falling, it starts under your feet. It stops where a wall blocks your headroom. You and your friends on it step up its one-block stairs without jumping. Lasts 10 seconds; you can keep two. | 16 / 4 s |
-| X | 3 | **Bubble → Crush** (`invisibility_shroud`) | **Aimed at a foe** (up to 20 blocks): seal it in a sphere for 5 seconds. It is held where it was sealed and cannot hurt anyone outside it. **Press again** (free) to crush every foe you hold: 6 + 2 × level + 1.5 per second held. **Aimed at a friend or at nothing**: shelter yourself and up to five friends and pets within 3.5 blocks for 6 seconds; each shell **takes every blow, shot and blast from outside whole** until it has taken 100 + 20 × tier (enough for TNT going off beside you), then shatters (see [Shells](#shells-and-what-breaks-them)). **Aimed at primed TNT or a TNT minecart**: seal it where it is. A blast inside a bubble can be held in: see [Holding a blast in](#holding-a-blast-in). | 25 / 10 s |
-| V | 5 | **Force Nova** (`invisibility_ghost_protocol`) | One second of visible wind-up (shells close round you; a ring marks the 12-block reach on the ground), then a burst: up to 12 + 2 × level damage, less toward the edge, and a throw outward. Foes held in bubbles take **double** and are released. Hostile projectiles in range vanish. Your bridges and barriers break into shards that cut foes beside them (4 + level). Then you vanish for 3 seconds. Walls shelter what is behind them. | 90 / 90 s |
+## How it plays: early, quiet, somewhere else
 
-### How the moves play together
+1. **Early.** Put it where they're going to be, before they know there's a fight.
+2. **Quiet.** Say nothing. Let them find out with their nose.
+3. **Once.** You get one hit out of nowhere. Make it a good one.
+4. **Somewhere else.** Go away for a few seconds, and it's all as good as new.
 
-- **Shield, then Push.** Hold the lens up while they shoot at you, then return their fire as a Push that
-  hits harder for every arrow you caught.
-- **Bubble, then Push.** A Push that meets a held bubble sends it rolling at 1.15 blocks a tick for over a
-  second. It bowls over every foe in its path (5 + level each) and pops against the first wall, hurting its
-  passenger.
-- **Bubble, then Nova.** Seal the most dangerous foe first; the Nova hits it twice as hard.
-- **Bridges and barriers are ammunition.** Build them where the fight will be: the Nova turns them into shrapnel.
-- **Fade, then strike.** Force moves are attacks: casting one while faded flickers you visible (unless you
-  learn Unseen Force).
+What beats you: rain, dust and water, anybody who hits a lot of small blows all over the place, and a handful of sand.
 
-### Shells and what breaks them
+## Nobody Here (the overcharge)
 
-The Lens Shield and a shelter's shells are strong but not endless: each takes blows whole until it is worn through.
+When your panes and you have stopped 70 harm between you, press Fade and Lens Shield together.
 
-| Shell | Takes | Tier 1 | Tier 5 |
-| --- | --- | --- | --- |
-| Lens Shield | blows, shots and blasts from the front | 20 | 44 |
-| Shelter (each shell) | blows, shots and blasts from outside; a friend's blows pass | 120 | 200 |
+- **For 8 seconds nothing you make can be found,** whatever hits it. And nor can you.
+- **The price:** then everybody sees you. You shine, right through walls, for 4 seconds, and one more for each you stayed past 8. You
+  can't hide, and everything you put down in that time is found already.
 
-- **Worn, not broken:** every hit it takes ripples where it lands, and dark cracks spread over it as it wears.
-  The hit that breaks it shatters it into shards, and whatever it couldn't take gets through.
-- **Blasts:** primed TNT going off beside you (around 45 harm on Normal) is taken whole by any shelter, so it
-  survives one at every tier; a few more wear it through. A blast a shell takes whole doesn't throw you either.
-- **Shots** stopped before they land wear it by the damage they would have done (an arrow's, a trident's), others
-  by 5. The shot that breaks it goes on through.
-- **Not blocked:** falls, fire and lava, drowning, hunger, poison and magic, and anything else a shield couldn't
-  stop. Your own blows never wear your shield, but your own TNT does.
-- The **Force Barrier** is a wall of solid blocks and doesn't wear; Bastion still halves harm under its dome.
+## A body that grows
 
-### Holding a blast in
+Your panes go round you, close to your skin, when you aren't using them. Each one you put down is one that isn't there any more. So
+you can always count what you've got left.
+
+| Level | How Invisibility looks |
+| --- | --- |
+| 1 | Three panes, turning slowly round you. That's how many you can have standing |
+| 10 | Four. They lie along your forearms and shoulders, like the plates of a suit |
+| 20 | Six. They fit together with no gaps. What's behind you shows through at the joins |
+
+Foes never see them. If they can, they've found you.
+
+## The five core moves
+
+All five keep their names: yourself, a wall, a shove, a ball, and all of it at once. Each reads how you pressed it.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Fade** | Gone. Press it again, and you're back | Everyone within 3 blocks comes with you | Gone all the way down, and you land without a sound | A smear. They know you're somewhere about there, and they swing behind you | Hide a thing: a chest, a door, a cart, a trap | They hit where you were. They'll go on looking there for 2 seconds |
+| 1 | **Lens Shield** | A pane in front of you, for 6 seconds. Nobody knows | It follows your aim until you let go | A step under your foot. Keep going, and you've left a bridge behind you | You run behind it, and it knocks them flat | Leave it there: 7 wide, 4 high, for 20 seconds. It waits | Their fist finds it |
+| 3 | **Force Push** | Throw a pane, flat, like a plate. It only shows when it hits | Slide one under them, and lift. They can't see what they're standing on | Down, and you bounce | Both hands, on the run. The whole wall goes | A slow, quiet push: a door, a lamp, somebody off a ledge | Every blow your pane took, handed back at once |
+| 6 | **Bubble** | Round a foe, for 4 seconds. They can't see what's holding them | Close it | Round yourself as you fall. You bounce | Get in, and roll it over them | Round a friend, who may never know | Round the fist. They can't swing it for 4 seconds |
+| 10 | **Force Nova** | Everything you've made goes off at once, from nowhere | One pane after another, all round them, until there's no way out | It opens over you like a parachute | It goes with you, all the way round | It all goes clear again, good as new | Only the pane they touched. In their face |
+
+- **A pane is a pane.** A shield, a step, a plate and a wall all count as one of yours. A bubble counts as one as well.
+- **A blast inside a bubble** stays in the bubble. So do lit TNT and a friend who's melting down, as they do now.
+- **Holding a pane** costs stamina for as long as you hold it. So does staying faded: next to nothing if you creep, and twice as much if
+  you run.
+- **A mob that walks into one** knows where it is, and hits it. It can't go round what it hasn't found.
+- **A shelter** (a bubble round you or a friend) takes much more than a pane does: 100, and 20 more for each tier.
+- **What a pane doesn't stop:** falls, fire, drowning, hunger, poison and magic, or anything else a shield couldn't.
+
+## Holding a blast in
 
 A blast that goes off inside a bubble is held in if the bubble is strong enough. A bubble holds a blast of
-2 + tier blocks' radius, and Tight Seal (Bubble's Rank III reward) adds one.
+2 + tier blocks' radius; the skill Take It Outside adds one.
 
 | Blast | Radius | Held from |
 | --- | --- | --- |
 | Creeper | 3 | tier 1 |
-| Primed TNT, TNT minecart | 4 | tier 2 (Power Level 3), or tier 1 with Tight Seal |
-| Charged creeper | 6 | tier 4 (Power Level 10), or tier 3 with Tight Seal |
+| Primed TNT, TNT minecart | 4 | tier 2 (Power Level 3), or tier 1 with Take It Outside |
+| Charged creeper | 6 | tier 4 (Power Level 10), or tier 3 with Take It Outside |
 
-- **Held in:** nothing outside the bubble breaks or gets hurt, and the bubble is spent. A held creeper that
+- **Held in:** nothing outside the bubble breaks or gets hurt, and the bubble is spent. With **Take It Outside** it stays in there, and you've got 5 seconds to throw it. A held creeper that
   blows up only blows up itself.
 - **Too big:** the blast bursts the bubble and goes on as if it weren't there.
 - **Sealing explosives.** Aim Bubble at primed TNT or a TNT minecart (up to 20 blocks) to seal it where it is
-  for 5 seconds (8 with Tight Seal, Bubble's Rank III reward). If it goes off in that time, it goes off inside.
+  for 5 seconds (8 with Take It Outside). If it goes off in that time, it goes off inside.
 - **Someone about to blow.** From tier 4 (Power Level 10), aim Bubble at a radioactive player in Critical Mass
   (or whose containment is failing) or a villager in meltdown, friend or not. The bubble holds their countdown
   back for as long as you keep paying 8 stamina a second and stay within 24 blocks, and nothing of their heat
@@ -81,130 +100,143 @@ A blast that goes off inside a bubble is held in if the bubble is strong enough.
   - Past an empty stamina bar holding it [over-exertion](stamina-balance.md#over-exertion)s. Go too far, or let your body give out, and the bubble gives way and
     the countdown runs on.
 
-## Fighting style: Force Palm
+## Force Palm: the fighting style
 
-With no weapon or tool in hand you fight in the Force Palm style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#force-palm-invisibility)): jabs through a knuckle lens, a Force Burst fan, a Field Slam dome, a Shield Slide behind a pane, a trampoline Bounce, and stored Pressure released as shards. While you are invisible, the lens is all an enemy sees of the blow.
+With no weapon or tool in hand, you hit them with something they can't see.
 
-Your whole body moves carefully, as if the shield could break: side-on behind your forearms with your chin tucked.
-Strong moves gather in behind your arms, step low and push with your hips, then lean into the field as if it pushes
-back; crushing a bubble or gathering a nova makes you tremble harder as it builds. Fading draws you in small, a
-mirror copy steps you aside, and dispersing throws you open. Taking a blow to store Pressure raises your forearms
-behind the lens. Your awakening folds you small behind crossed forearms, shaking, until the field bursts out and
-throws your arms open.
-
-## Exposure and counterplay
-
-Fade keeps the Exposure system. Movement adds Exposure, sprinting much more than walking, and less as you
-level; standing still or crouching lets it settle. At 85 the refraction breaks and you flicker visible for a
-second.
-
-How you move also sets what the Fade costs to hold: half its rate while you crouch or stand still, its full rate
-while you walk, and twice it while you sprint. Creeping is the cheap, quiet way to stay hidden.
-
-- Attacks and force moves reveal their caster briefly. Damage taken flickers the victim visible without
-  ending the Fade. Water, rain and fire give you away.
-- Echo Sense, Tremor Sense and the other sensing powers still pierce concealment (and also reveal hidden pets
-  and objects).
-- A mob that loses you searches your last known position. Within two blocks it can still notice you.
-- A foe in a bubble can still be hit by your friends; it simply cannot move or hit back.
-- Force Nova's second-long wind-up and its ground ring tell everyone nearby to get out of the way.
-
-## Eighteen-node skill tree
-
-Three branches of interactions, with no blanket stat bonuses (Invisibility is on the no-stat-bonus list in
-`SkillTreeService.bonus`). Branch actives route to `invisibility/InvisibilitySkills`.
-
-| Branch | Opening → active → mastery | Technique → upgrade → capstone |
+| Move | How | What happens |
 | --- | --- | --- |
-| **Veil** (unseen people and things) | **Quiet Light** (`_0_0`): walking builds half the Exposure, and friends sharing your Fade build none → **Vanishing Touch** (`_0_1`): the friend, pet, villager or object under your aim (up to 16 blocks: a boat, a cart, a dropped item, an armour stand) is invisible for 20 s; hunters lose a hidden creature → **Unseen Constructs** (`_0_2`): your shield, bridges, barriers, bubbles and disc are drawn only for you and your friends | **Vanishing Squad** (`smoke_and_mirrors`): you and every friend, pet and companion within 8 blocks fade for 10 s → **Blindfold** (`blindfold`): the enemy you aim at (20 blocks) can't see you or your friends for 6 s (a boss 2 s); press again to step into its blind spot → **Unseen Force** (`assassin`): force moves cast while fully unseen hit 40% harder and don't reveal you |
-| **Aegis** (shields and things to stand on) | **Wide Lens** (`_1_0`): the shield is half again as wide and lasts 5 s → **Force Barrier** (`_1_1`): a solid wall 7 wide and 4 tall where you aim (20 blocks) for 10 s → **Safety Net** (`_1_2`): a pad of force catches a fall of 6+ blocks, once every 10 s | **Force Disc** (`pickpocket`): ride a disc that glides where you look for 8 s; crouch to step off and drift down → **Skipping Lens** (`skipping_lens`): a thrown lens strikes up to four enemies in turn, each once, then flies home → **Rebound** (`phantom`): projectiles your shield, Push, barrier or shelter stops fly back at whoever fired them |
-| **Pressure** (blasts and containment) | **Hard Push** (`_2_0`): Push reaches 32 blocks and throws half again as hard → **Pinpoint** (`_2_1`): a bead of force at a foe up to 24 blocks: 6 + level damage and it pops them into the air → **Pressure Mine** (`pressure_mine`): a knot of force pressed into the ground; an enemy stepping on it, or your second press, flares its reach and bursts it | **Kinetic Shell** (`cloak_field`): seal up to 4 foes within 6 blocks of where you aim for 3 s; one Crush closes them all, at 12% of a normal Crush's damage → **Pressure Chain** (`wider_cloak`): a crushed bubble bursts onto foes within 4 blocks for half the crush damage → **Implosion** (`claudes_lesson`): the Nova's wind-up pulls foes within 16 blocks inward and seals the six nearest, so the burst strikes them all double |
+| **Palm** | Attack | Your hand stops short of them, and it gets there anyway. There's a small pane in front of your knuckles |
+| **Fan** | Attack again | The back of the other hand, and three panes go with it |
+| **Door** | Attack a third time | Both palms, and it's as wide as a door |
+| **Shin** | Crouch and attack | A pane along the ground, at the height of a shin |
+| **Shield Slide** | Movement and any direction | You slide off behind a pane, and it stays where you were |
+| **Sore Hand** | Take a blow in a dodge | Their fist meets something. Their next blow is half as hard, and your next one lands harder |
 
-**Rank rewards.** Long Vanish, Steady Disc and Tight Seal are no longer on the tree (December 2026): each only made one
-move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three new
-actives: Blindfold, Skipping Lens and Pressure Mine. A save that had bought one gets its point back. The move's card says
-what its Rank III brings, and chat tells you when it comes. (Tight Seal keeps its old id, `invisibility_2_2`.)
+From a clear start, the first one lands half as hard again. `fightingStyleStrikes` and `fightingStyleDodges` in the client config switch
+the style off. The rules every style shares are in [fighting-styles.md](fighting-styles.md).
 
-| Rank reward (Rank III) | Earned by | What it does |
-| --- | --- | --- |
-| **Long Vanish** | Vanishing Squad | Vanishing Squad reaches 12 blocks and lasts 20 seconds, and Vanishing Touch reaches 24 blocks and lasts 40 seconds. |
-| **Steady Disc** | Force Disc | Force Disc lasts 16 seconds, and Force Bridges stand for 20 seconds instead of 10. |
-| **Tight Seal** | Bubble | Bubbles hold foes for 8 seconds instead of 5, crushing them deals 50% more damage, and they hold in a blast one block bigger. |
+## Getting around
 
-### The three new actives
+Outside the tree, for everyone with Invisibility.
 
-| Skill | Branch, after | Stamina / cooldown | What it does |
+- **Steps on nothing (Level 1).** Lens Shield in the air is a step. Each takes the place of the last one, so you can go as far as
+  your stamina does.
+- **A bridge for everyone (Level 3).** Keep going, and they stay: 12 blocks, 3 wide, for 10 seconds. Look up and it's stairs.
+- **The quiet way (Level 6).** Faded and creeping, you cost next to nothing, and nothing hears you, not even through the floor.
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| **Blindfold** | Veil, after Vanishing Squad (Level 4) | 21 / 15 s | Bend the light round the eyes of the enemy you aim at, up to 20 blocks away: for **6 seconds** it can't see you or your friends. A creature drops you as its target and can't take you or a friend again, however close (it still fights anyone else); a player is blinded. **Press again** while it lasts (free, once) to step into its blind spot: behind its back, facing it, or round its side if its back is in a wall. A boss is blinded for only **2 seconds**. |
-| **Skipping Lens** | Aegis, after Force Disc (Level 4) | 24 / 12 s | Throw a lens of force at the enemy you aim at, up to 20 blocks away. It strikes for **4 + half a point per level**, skips to the nearest other enemy within **8 blocks** that it can reach in a clear line and strikes again, up to **four enemies, each once**, then flies back to your hand. One lens at a time. A boss is struck but not thrown. |
-| **Pressure Mine** | Pressure, after Pinpoint (Level 3) | 23 / 12 s | Press a knot of force into the ground where you aim, or under the enemy you aim at, up to 20 blocks away; it lasts **30 seconds**. When an enemy steps onto it, or when you **press again** (free), its whole reach flares on the ground for **half a second**, everyone can see it, then it bursts: **5 + level** at its middle, falling to two thirds at its 4-block edge, enemies thrown up and out. Step out of the ring to dodge it. One mine at a time. |
+| 10 | Fade | **Long Vanish:** stand still, and you'll never be found, however long it is | **Room for More:** it takes everyone within 8 blocks, up to five of them |
+| 10 | Lens Shield | **Wide Lens:** half as wide again, and it curves round both sides of you | **Rebound:** what it stops goes back to whoever sent it |
+| 10 | Force Push | **Skipping Lens:** it goes on to the next one, and the next, up to four, and comes home | **Hard Push:** it doesn't stop at the first. It takes all of them, for 32 blocks |
+| 14 | Bubble | **Kinetic Shell:** four at once. They're smaller, and they close together | **Pressure Chain:** close it, and it bursts on everybody round it |
+| 14 | Force Nova | **Implosion:** first it pulls them all in, and onto your panes | **Shrapnel:** each pane goes off as five pieces, and each piece finds somebody else |
 
-Good combinations: **Pinpoint → Bubble** holds a foe in mid-air; **Kinetic Shell → Push** rolls one bubble into
-the others; **Unseen Constructs + Force Barrier** builds a wall your foes cannot see; **Vanishing Squad →
-Implosion** brings the whole team in unseen for the finisher; **Blindfold → step → Bubble** seals a hunter from
-behind before it sees you; **Force Push → Pressure Mine** throws a foe onto the mine; and **Skipping Lens** cast while
-fully unseen (with **Unseen Force**) strikes every foe in the chain 40% harder.
+## Skill tree
+
+All three open from Level 1. Capstones open at Level 18, and a build holds one (two once Evolved, at 20). Any earlier skill in the same
+branch opens the next. What each costs is in [stamina-balance.md](stamina-balance.md).
+
+### Aegis (things that hold)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **What Was That?** | Passive | The first blow a clear pane takes doesn't show at all |
+| 3 | **Force Disc** | Active | A pane under your own feet that goes where you look, for 8 seconds. It's one of yours, so it has to be found before they can break it |
+| 6 | **Safety Net** | Passive | You, or a friend, fall 6 blocks, and there's a pane there. Once every 10 seconds |
+| 10 | **Wide Lens / Rebound** | Evolution | See above |
+| 10 | **Skipping Lens / Hard Push** | Evolution | See above |
+| 10 | **Bastion** | Signature | [Below](#signature-bastion) |
+| 14 | **Kinetic Shell / Pressure Chain** | Evolution | See above |
+| 14 | **House of Glass** | Passive | Panes that touch are one pane. What hits one is spread over all of them |
+| 18 | **There All Along** | Capstone | A friend within 16 blocks is about to go down, and there's a pane there. Nobody saw you do it. Once a minute |
+
+### Veil (things nobody sees)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Quiet Light** | Passive | Walking doesn't show you, and running shows you half as much |
+| 3 | **Vanishing Touch** | Active | Point at a friend, a pet or a thing, and it's gone for 20 seconds. It has to be found, the same as you |
+| 6 | **Blindfold** | Active | For 6 seconds, one foe can't see you, or anyone with you. Press again, and you're standing behind them |
+| 10 | **Long Vanish / Room for More** | Evolution | See above |
+| 10 | **Unseen Force** | Passive | What you do from a clear start doesn't show you |
+| 14 | **Vanishing Squad** | Active | Everyone on your side within 8 blocks, gone, for 10 seconds |
+| 14 | **Dry** | Passive | Rain goes round you. So do snow, sand and dust. They don't show you any more, or anything you've made |
+| 18 | **Never Here** | Capstone | Finish somebody before you've been found, and they go as quietly as you came. Nobody near turns round, and you're as good as new |
+
+### Pressure (things that hit)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Pinpoint** | Active | A bead of it, the size of a pea, 24 blocks. It pops them into the air |
+| 3 | **Pressure Mine** | Active | A knot of it in the ground. It's clear, so it can't be shot, and it can't be dug up until it's been found |
+| 6 | **Shin High** | Passive | Anybody who runs into something of yours that they can't see goes flat on their face |
+| 10 | **Squeeze** | Active | A pane on each side of them. Then they come together |
+| 10 | **Take It Outside** | Passive | A blast that goes off in your bubble stays in there. You've got 5 seconds to throw it at somebody |
+| 14 | **Implosion / Shrapnel** | Evolution | See above |
+| 14 | **Not a Sound** | Active | A bubble round their head, for 5 seconds. They can't hear, they can't shout for help, and nobody hears them |
+| 18 | **On Edge** | Capstone | Every pane you've got turns sideways, and goes through whoever it's nearest to |
 
 ### Signature: Bastion
 
-Under Aegis, after Safety Net. Throw up a **dome of force 6 blocks round where you stand** for six
-seconds: a hexagonal lattice, brightest at its edges, a sheen climbing it. **Shots from outside glance off it and fly
-back** (each glance ripples the wall), **foes inside are shoved out** through it, and **friends under it take half
-damage**. When it ends, or when you **press again**, it bursts outward: **3 + tier** to every foe within 9 blocks, thrown
-clear.
+A dome of force, 6 blocks all round you, for 6 seconds, and nobody knows it's there. Arrows go back out, foes are shoved out, and friends
+under it take half. Every arrow that comes off it finds one more piece. **When it bursts, it's every piece they didn't find that hits
+them,** up to 9 blocks out. Leave it alone, and it's the worst thing you could have done. Press again to burst it early.
 
-## What the player sees
+## Classes and Ultimates
 
-One idea runs through every move: **a lens of bent light**. Every field is a clear, faintly blue sheet or shell
-with a bright rim where you see it edge-on and a fine triangular facet lattice that flashes where it is
-struck.
+| Class | Ultimate | What it does |
+| --- | --- | --- |
+| Offense | **Crush Box** | Six panes round one foe, a box. You slam it, fling it left and right, drop it, and close it, until it bursts. 22 damage, and 6 to everyone near. Only you and your friends can see the box: everyone else sees somebody being thrown about by nothing |
+| Defense | **Mirror Skin** | A shell that fits, for 12 seconds. Every shot goes back to whoever sent it, gun rounds too. A blow's less than half as hard, and whoever struck it is thrown back. It takes a lot of finding: all of you, from top to toe. When it's over, you're clear |
+| Support | **Vanishing Act** | Every friend within 14 blocks is gone, in a bubble of their own, for 12 seconds. While nobody's found a bubble, whoever's in it can't be hurt. After that it takes 10 more before it breaks |
 
-- **Fade**: the refracted silhouette peels away (the existing optical effects), and your own hands become
-  faint contours. Pets beside you go with you.
-- **Lens Shield**: the palms rise and a bowed lens opens in front of them, held up by two threads of light from
-  the hands. Each Pressure adds a violet ring inside the rim; a hit makes a facet ripple where it lands, and
-  jagged cracks (a dark core and a faint bright seam) spread out from its middle as it wears. Worn through, it
-  bursts into shards with a flash.
-- **Force Push**: a white flash at the palms, then the lens flies forward and widens, with two fading ghosts
-  behind it and a wake of pressure rings.
-- **Force Bridge and Force Barrier**: a bright seam runs along the span (or rises up the wall) and leaves the
-  faceted panes behind; rails glow along the bridge's edges and risers mark each step (on a diagonal, every cell's
-  top is its own pane, each outer cell shows its own side down the stepped edges, and the rails follow them). The panes are exactly the solid cells (temporary
-  `minecraft:barrier` blocks, which are invisible on their own).
-- **Bubble**: a geodesic cage with a violet sheen closes round the foe and turns slowly; a shelter is larger,
-  paler and without the sheen; each hit on it ripples where it lands and cracks spread over it as it wears, until it
-  pops into facets. **Crush**: the cage shrinks to a third of its size as dark stress cracks spread
-  over it, then pops into tumbling facets. A **rolling** bubble spins about its direction of travel.
-- **Force Nova**: shells close in round the body while the reach is drawn on the ground; then a flash, a
-  geodesic shell racing out to 12 blocks with a violet one behind it, a three-layer shock ring on the ground and
-  facets drifting away. Implosion adds violet spokes running inward along the ground.
-- **Vanishing Touch**: a cage closes round the target until even its rim is gone. **Vanishing Squad**: a pale
-  dome sweeps out to its reach.
-- **Pinpoint**: a bead with a three-layer streak, then a small lens pop. **Force Disc**: a faceted disc under
-  the feet shedding rings below. **Safety Net**: a lens that dips under the landing and ripples out.
-- **Blindfold**: a thread of light leaves your hand along an arc and reaches the foe's eyes; a band runs round its
-  head from the face to the back and snaps shut with a bright seam, and a small violet lens settles over its eyes,
-  turning, with a sheen across it. **The step**: where you stood a pane of light turns edge-on and folds shut, a
-  thin seam runs low to its back, and a second pane opens there as you step out of it.
-- **Skipping Lens**: a small lens leaves your hand spinning flat, tilted into its path, with a streak and two fading
-  ghosts; each foe it reaches flashes, a ring opens on the struck face and chips fly off it; it skips on, and comes
-  home smaller to your palm with a small flash.
-- **Pressure Mine**: a bead flies from your hand along an arc and is pressed flat into the ground with a bright seam
-  and a sheen: a faint faceted lens with three small rings turning round a bead above it, and a faint ring where a
-  foe sets it off. Lit, its whole 4-block reach flares on the ground in three layers while a second ring grows from
-  its middle to meet the edge exactly as it bursts: a flash, a low dome of force thrown out, a shock ring and facets
-  flung up. With **Unseen Constructs** your foes can't see the armed mine, but everyone sees it flare.
+## Hidden techniques
 
-Arm poses (third and first person): `FORCE_SHIELD` (palms up behind the lens), `FORCE_PUSH` (draw back and
-thrust), `FORCE_BUILD` (a low sweep), `FORCE_BUBBLE` (one hand aimed, sealing), `FORCE_CRUSH` (hands closing,
-trembling) and `FORCE_NOVA` (arms gathered, then flung wide). Fade, Touch and Squad use the older optical
-poses. Blindfold draws two fingers across (`OPTICAL_SPLIT`) and steps with `OPTICAL_VEIL`; Skipping Lens is thrown
-with the Push's thrust and caught with `FORCE_SHIELD`; Pressure Mine is pressed in with `FORCE_BUILD` and set off with
-`FORCE_CRUSH`. The shield, bridges, bubbles and disc are re-sent as short set pieces every ten ticks while they last, each
-fading in and out over two ticks.
+Found by experimenting, not bought. The journal of skills shows a blank row for each until you find it; once found, it is yours for good.
 
-Sounds are re-pitched vanilla sounds: amethyst resonance and beacon tones for fields forming, the wind-charge
-burst for pushes and pops, glass breaking for bubbles bursting.
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Knock Knock** | Leave a pane in a doorway, and let somebody walk into it | They sit down, and they drop whatever they're holding |
+| **Mind the Gap** | Lay a pane over a drop, wait until somebody's on it, and take it away | They fall, and it's twice as hard as it should be |
+| **Goldfish** | Put a bubble round yourself, under water | It's full of air. It'll take you down as far as you like, for a minute |
+| **Umbrella** | Lift a pane over your head, in the rain | It follows you about. Nobody under it gets wet, and nobody under it's found |
+| **Magnifying Glass** | Hold a pane still over dry grass, at noon | It sets fire to it. It'll light a furnace as well |
+| **Snow Globe** | Put a bubble round a foe in the snow, and roll it | It snows in there. They're blind, and slow, and rather pretty |
+| **Right Behind You** | Stand faded within 2 blocks of a foe for 10 seconds, and don't touch them | They get cold, and look round. From then on your first blow, from behind and unseen, is worth double |
+
+## With other powers
+
+Besides its [power combos](#power-combos):
+
+- **With Superspeed: Racetrack.** Lay your panes up into the sky, and a runner can run on them, faster than on the ground. Nobody
+  knows where it goes but the two of you.
+- **With Hydrokinesis: Fish Tank.** Their water reaches your bubble with somebody in it, and fills it. They float, soaked, and they can't
+  swing. It lasts 2 seconds longer, and it doesn't matter who can see them.
+
+## The world feeds it
+
+| Stronger | Weaker |
+| --- | --- |
+| Time to get ready, and nobody looking | Being jumped on |
+| Doorways, corridors, ledges | Open ground, with foes on every side |
+| Big slow blows: one patch, however hard | Many small ones, all over |
+| Dry, still air | Rain, snow, dust and water. They find it for them |
+
+## Fighting another player
+
+- **They've always got a way.** Snowballs, buckets, sand and rain all find it. So does walking slowly with their hands out, and a pane
+  they've walked into shows them where it is.
+- **A bubble round a player lasts 2 seconds,** and you can't put the same one in another for 8. The same goes for the fist and the head.
+  Bosses shrug off all three in 1.
+- **The first hit out of nowhere is half as hard again,** and only the first. It never adds to an Ultimate.
+- **You can't hide what isn't yours.** Vanishing a chest needs you to be allowed to open it.
+- Echo Sense, Tremor Sense and the other sensing powers still find you.
 
 ## Power combos
 
@@ -218,44 +250,8 @@ shares are in [power-combos.md](power-combos.md).
 | **Echo Chamber** | Sonic Resonance | You raise a dome of force over the foe: its plan, then panes flying from your hand and snapping in, one doorway left open toward the sonic. They cry into it, the last pane shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts in shards and sound. Every foe takes the shards, even one sound can't touch. |
 | **Containment** | Induced Radioactivity | Three rings of force close into a sphere round the foe, held shut from your palm. The radioactive player pours their heat into it until it goes critical; then you open it at the top only, and the blast goes straight up. The foe takes all of it, with the sickness, and nothing round it is hurt, so it is safe beside a friend. |
 
-## Implementation notes
+## Awakening
 
-- `invisibility/InvisibilityService` owns Fade, Exposure, shared Fades, hidden creatures and objects
-  (`hide`/`unhide`, sent with `UnseenPayload`) and Vanishing Squad. Non-living hidden things are skipped by
-  `mixin/UnseenObjectMixin`.
-- `invisibility/ForceFieldService` owns every field: shields, travelling Push waves, constructs (cells placed
-  with `cryo/TemporaryBlocks`, restored without effects when the construct ends), bubbles (hold, crush, roll,
-  shelter), the Nova, the disc, Pinpoint, Kinetic Shell and Safety Net.
-- `invisibility/ForceGeometry` holds the shapes shared by the server and the art: the shield's centre, radius
-  and sag, the Push's speed and reach, bubble radii, the crush curve and the bridge's cell layout.
-- `invisibility/InvisibilitySkills` holds the node IDs and routes the six tree actives.
-- The old Mirage decoys (`OpticalDecoyService`, its client and two payloads) were removed; the network protocol
-  version was bumped.
-
-## Cleanup
-
-Death, logout, dimension changes, power removal, suppression and immobilization end Fade, shields, waves,
-constructs, bubbles the player made or is held in, the Nova wind-up and the disc. Constructs restore exactly
-what was there. Hidden creatures and objects return when their time ends, when hurt or set alight, or when
-a sensing power reveals them. A pre-existing vanilla Invisibility potion is restored when Fade ends.
-
-## Verification
-
-`InvisibilityGameTests` covers Fade, Exposure, reveals, shared Fades, potion restoring, a borrowed Fade, the
-shield stopping arrows and storing Pressure, the shield taking blows and blasts whole until it shatters, the Push hurting and throwing, Rebound, the bridge (solid, three
-lanes, stopped by a wall, a step-up for those on it, restored exactly; laid on the diagonal as a band joined edge to
-edge; every heading's steepest climb and drop walkable, a block at most between neighbours), the barrier, the bubble holding and silencing a foe, the crush,
-the roll, the shelter taking blows and arrows whole and being worn by them, a tier-one shelter living through TNT
-beside you and breaking under more, the Nova's wind-up and double damage, Vanishing Touch,
-Vanishing Squad, the disc, Safety Net, Pinpoint, Kinetic Shell, Pressure Chain, Implosion, Unseen Force and
-saved node identities. The full suite runs with
-`./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`.
-
-The preview `./gradlew runClient --init-script tools/invisibility-preview.init.gradle` casts every base action
-and tree ability 600+ blocks from spawn and saves screenshots to `build/invisibility-preview/screenshots/`.
-
-## Damage and stamina
-
-Kinetic Shell can hold four foes, so each of its bubbles crushes for 12% of the single-target Bubble formula. Skipping
-Lens strikes each foe once (4 + tier/2), so a lone foe takes one strike; Pressure Mine deals (5 + tier) at its middle,
-falling to 65% at 4 blocks. The ordinary Bubble retains its full crush. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+Somebody who was about to die isn't there any more. A shield stands round whoever you saved for ten seconds, and bursts outward when it
+ends. If it was you, you're gone for five seconds, and everything that was on you is thrown six blocks back. See
+[power-intros.md](power-intros.md).

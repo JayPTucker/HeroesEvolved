@@ -58,6 +58,7 @@
     "OldLandCollisionMixin",
     "OldLandStepMixin",
     "PlantCollisionMixin",
+    "PaneCollisionMixin",
     "PaperCollisionMixin",
     "EnchantmentMenuAccessor",
     "LieCollisionMixin",

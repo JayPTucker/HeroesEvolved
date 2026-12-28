@@ -1,0 +1,94 @@
+{
+  "name": "Invisibility",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Nothing you make can break until it's been seen. That goes for you, too.",
+  "search": "The design plan for a rework of Invisibility, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone fades to a thin white outline. Monsters come at them, and an arrow stops dead in the air on a wall that nobody had seen, leaving a small blue patch of six-sided tiles where it hit.",
+  "play": {
+    "id": "home",
+    "from": 4,
+    "still": 48
+  },
+  "colours": {
+    "main": "#8fb4e8",
+    "mark": "#f28c6a",
+    "edge": "#3f5878",
+    "deep": "#0f151e"
+  },
+  "sketch": {
+    "The idea: it can't break until it's been seen": "home",
+    "Unseen, found, broken": "found",
+    "Nobody Here (the overcharge)": "nobody",
+    "A body that grows": "panes",
+    "Movement and fighting: Force Palm style": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Fade": "fade",
+    "Lens Shield": "lens",
+    "Force Push": "push",
+    "Bubble": "bubble",
+    "Force Nova": "nova"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-it-can-t-break-until-it-s-been-seen"
+    ],
+    [
+      "Unseen, found, broken",
+      "unseen-found-broken"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-early-quiet-somewhere-else"
+    ],
+    [
+      "Nobody Here",
+      "nobody-here-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-force-palm-style"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

@@ -74,6 +74,7 @@ public final class RadiationService {
     private record Zone(UUID owner, ServerLevel level, Vec3 center, double radius, long began, long until) {}
     private static final List<Zone> ZONES = new java.util.ArrayList<>();
     private static final Map<UUID, Detonation> DETONATIONS = new HashMap<>();
+    private static final int HELD_LATELY = 10;
     private static final Map<UUID, Long> LAST_HELD = new HashMap<>(), BIG = new HashMap<>();
 
     private RadiationService() {
@@ -520,9 +521,10 @@ public final class RadiationService {
                 continue;
             }
             // Under half, and it's over. That's only if it got away from them: on purpose, nobody's counting.
-            // Whoever's holding it in for them finishes the job first.
-            boolean held = LAST_HELD.getOrDefault(player.getUUID(), Long.MIN_VALUE) == gameTime;
-            if (!detonation.voluntary && !held && mass(player) < Core.HALF) {
+            // Whoever's holding it in for them finishes the job first, and may lose hold of them for a moment.
+            long since = gameTime - LAST_HELD.getOrDefault(player.getUUID(), -1000L);
+            boolean held = since == 0;
+            if (!detonation.voluntary && since > HELD_LATELY && mass(player) < Core.HALF) {
                 DETONATIONS.remove(entry.getKey());
                 refreshGlow(player);
                 RadiationDecay.clear(player);

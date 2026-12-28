@@ -300,7 +300,7 @@ public enum ArmPose {
     /** Invisibility's force fields (invisibility/ForceMotion): the shared jab, cross and sidestep with their own body, a
      *  palm to the floor on one knee, the Bounce (the firebender's backflip arms with their own tuck), and the
      *  awakening: sheltered behind crossed forearms, then thrown open. */
-    FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN,
+    FORCE_CROSS, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN,
     /** Empathic Mimicry (mimicry/MimicMotion). Open: both hands at the heart, then opened wide to everyone (a Chorus,
      *  the Ultimates). All: both hands clasped at the heart, then driven out at the foes together (a Chorus's last
      *  verse). Awaken: hunched over the heart as everyone's feelings pour in, then thrown open half a beat late. */
@@ -635,5 +635,20 @@ public enum ArmPose {
     RAD_GIVE_HERE, RAD_SWEEP, RAD_JAB, RAD_REACH_IN, RAD_THROW, RAD_DROP, RAD_LEAVE, RAD_SWALLOW, RAD_STEADY, RAD_KNEES,
     /** Hot Hands: one flat hand to the chest, the other back across, both with all their weight, a hand on a shin, a vent out of the left
      *  side and the right, and a fist taken in an open hand. */
-    RAD_PUSH, RAD_SLAP, RAD_BOTH, RAD_SHIN, RAD_SIDE_LEFT, RAD_SIDE_RIGHT, RAD_TAKE
+    RAD_PUSH, RAD_SLAP, RAD_BOTH, RAD_SHIN, RAD_SIDE_LEFT, RAD_SIDE_RIGHT, RAD_TAKE,
+    /** Invisibility remade (invisibility/ForceMotion, client/ForcePoses). The hold: HOLD, one flat palm, arm not quite straight (held).
+     *  GIVE: it's been hit, and gives a little. KNOCKED: it's broken, and so are they, nearly. RUN: a shoulder behind it (held). SET:
+     *  put down with both hands, and left. SORE: a palm out, just where their fist was going. PARASOL: one hand up, hanging from it. */
+    FORCE_HOLD, FORCE_GIVE, FORCE_KNOCKED, FORCE_RUN, FORCE_SET, FORCE_SORE, FORCE_PARASOL,
+    /** The press: DRAW, back over the hip; THROW, flat, off the back of the hand; LIFT, palms up from the knees; STAMP, both feet;
+     *  SHOVE, both hands with everything behind them; HANDBACK, taken on one hand and given back with the other. */
+    FORCE_DRAW, FORCE_THROW, FORCE_LIFT, FORCE_STAMP, FORCE_SHOVE, FORCE_HANDBACK,
+    /** The fold: FOLD, all of them turned edge-on until there's nothing left to see; CURL, knees to the chest (held); GATHER, hands
+     *  together at the heart; CLOSE, a hand shut slowly; FIST, round somebody else's; CLEAR, wiped clean. */
+    FORCE_FOLD, FORCE_CURL, FORCE_GATHER, FORCE_CLOSE, FORCE_FIST, FORCE_CLEAR,
+    /** And nothing: QUIET, two fingers and no more; STEPS, one foot put out over nothing; WEAVE, one hand past the other, and again
+     *  (held); ROUND, a hand all the way round; GOES, hands open, and it's all gone off; the fighting's FAN, DOOR and SHIN. */
+    FORCE_QUIET, FORCE_STEPS, FORCE_WEAVE, FORCE_ROUND, FORCE_GOES, FORCE_FAN, FORCE_DOOR, FORCE_SHIN,
+    /** Standing on something going fast that isn't there: side-on, knees soft, a hand out to each side of it (held). */
+    FORCE_RIDE
 }

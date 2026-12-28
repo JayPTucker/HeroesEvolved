@@ -113,8 +113,8 @@ public final class VillagerMeltdown {
     /** A radioactive player crouching this close draws the heat out; this long and he is cool. */
     public static final double DRAW_REACH = 3;
     public static final int DRAW_TICKS = 160;
-    /** The Core a radioactive player takes on every ten ticks of drawing (48 in all: it runs them hot). */
-    static final int DRAW_MASS = 3;
+    /** The Core a radioactive player takes on every ten ticks of drawing (64 in all, less what settles meanwhile: it runs them hot). */
+    static final int DRAW_MASS = 4;
     /** Re-sent this often. */
     static final int PIECE_EVERY = 10;
     /**

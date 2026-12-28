@@ -163,11 +163,12 @@ act("matter_assembly_causeway", "matter_assembly", 2, "skill", "8 s of walking o
 act("matter_assembly_cage", "matter_assembly", 3, "skill", "a Launch Pad for 20 s: throws friends, launches foes (4 Matter)", ctrl=3, util=10)
 act("matter_assembly_cathedral", "matter_assembly", 5, "ultimate", "three turrets for 20 s", util=55, ult=True)
 # --- Invisibility
-act("invisibility_fade", "invisibility", 1, "basic", "toggle; 2 a second walking, 1 crouched or still, 4 sprinting, +1 per friend", fixed=6, cd=.5, drain=2)
-act("invisibility_silent_step", "invisibility", 1, "quick", "Lens Shield: 3 s, 70% off frontal harm, stops shots", util=14)
-act("invisibility_unseen_strike", "invisibility", 2, "quick", "Force Bridge: a 12-block span", util=14)
-act("invisibility_shroud", "invisibility", 3, "heavy", "Bubble: 5 s hold, then a crush (6 + 2/tier)", ctrl=5, dmg=6, util=2)
-act("invisibility_ghost_protocol", "invisibility", 5, "ultimate", "Force Nova: heavy damage and a throw in 12 blocks", dmg=14, n=4, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/invisibility.md): whatever they make has to be found before it can break.
+act("invisibility_fade", "invisibility", 1, "basic", "Fade: a second standing still, 2 walking, 4 running, and 1 for each friend", fixed=6, cd=.5, drain=2)
+act("invisibility_silent_step", "invisibility", 1, "quick", "Lens Shield: a pane that takes 14 + 6/tier, then one blow more, 6 s; held 1.5 a second; left standing, 7x4 for 20 s", util=14)
+act("invisibility_unseen_strike", "invisibility", 2, "quick", "Force Push: a pane thrown flat, 4 + 1.1/tier; half as much again if they never saw it", dmg=6.2, ctrl=.5)
+act("invisibility_shroud", "invisibility", 3, "heavy", "Bubble: 4 s (a player 2, a boss 1), then closed on them (6 + 2/tier)", ctrl=4, dmg=6, util=2)
+act("invisibility_ghost_protocol", "invisibility", 4, "ultimate", "Force Nova: every pane they have goes off, 8 + 1.6/tier each, half as much again unseen", dmg=14, n=3, ult=True)
 # --- Telekinesis
 act("telekinesis_push", "telekinesis", 1, "basic", "Shove: a palm along the cone (2 + tier/4)", dmg=2.25, ctrl=1)
 act("telekinesis_grip", "telekinesis", 2, "skill",
@@ -490,8 +491,8 @@ reviewed("sonic_resonance_standing_wave", "sonic/StandingWave#pulse,shatter", "f
          note="Only a foe that stays in the column takes every pulse; the pull is soft control.")
 reviewed("superspeed_lightning_round", "speed/LightningRound#strike", "4+tier to each of up to 6 foes, one every 3 ticks", 0, 8, n=4, util=6,
          note="Untouchable for the second it lasts, and back where it began.")
-reviewed("invisibility_bastion", "invisibility/Bastion#burst", "3+tier to every foe within 9 when the dome bursts", 0, 7, n=3, ctrl=1, util=20,
-         note="Six seconds of reflected shots and halved damage for friends under it is the utility; foes are shoved out.")
+reviewed("invisibility_bastion", "invisibility/Bastion#burst", "(3+tier) times 1 to 2.2, by how much of it nobody found, to every foe within 9 when the dome bursts", 0, 7*1.5, n=3, ctrl=1, util=14,
+         note="Six seconds of reflected shots and halved damage for friends under it is the utility; foes are shoved out, which finds a little of it. Representative burst: about half found.")
 reviewed("phasing_mountain_armor", "phasing/MountainArmor#blast", "5+tier within 5 when the plates blast off", 0, 9, n=3, util=16,
          note="Eight seconds of +10 armor, +4 toughness and no knockback is the utility; the punch bonus is conditional on landing blows.")
 reviewed("empathic_mimicry_chorus", "mimicry/Chorus#sing", "five bolts of 2+tier/2 at the nearest foe, then one 2+tier/4 bolt per voice (3 at least)", 0, 29, n=2, factor=.7,
@@ -615,18 +616,16 @@ reviewed("pyrokinesis_flashover", "pyro/PyroNodes#flashover", "every burning foe
 reviewed("pyrokinesis_wingbeat", "pyro/Wingbeat#burst", "2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out",
          0, 2 + .5 * 4, n=3, factor=.75, extra=3*.6, ctrl=.5, blocks=6,
          note="Mostly movement: about five blocks up with a cushioned drift, and a free second beat in the air that carries you on. A boss is burned but never thrown.")
-reviewed("invisibility_2_1", "invisibility/ForceFieldService#pinpoint", "6+tier; launches a foe", 8, ctrl=.5)
-reviewed("invisibility_cloak_field", "invisibility/ForceFieldService#kineticShell,finishCrush", "(6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s", 16.5, 1.98, n=4, factor=.75, ctrl=3,
-         note="Representative crush after 3 s; core Bubble keeps its own damage. Tight Seal and Unseen Force are optional multipliers.")
-utility_reviews("invisibility/InvisibilitySkills; invisibility/ForceFieldService; invisibility/InvisibilityService", [("invisibility_0_1", "Vanishing Touch hides another body"), ("invisibility_smoke_and_mirrors", "Vanishing Squad hides friends"),
-    ("invisibility_1_1", "Force Barrier builds a shield"), ("invisibility_pickpocket", "Force Disc carries the caster")])
-# December 2026: the three actives that took the places of Long Vanish, Steady Disc and Tight Seal (now Rank III rewards).
+reviewed("invisibility_2_1", "invisibility/ForceFieldService#pinpoint", "4+.8*tier, half as much again from a clear start; launches a foe", 8, (4+.8)*1.25, ctrl=.5)
+reviewed("invisibility_squeeze", "invisibility/ForceSkills#squeeze", "6+1.2*tier, .6 of it to whoever's in between as well; half as much again unseen; 12 ticks to get out", 0, (6+1.2*4)*1.25, n=2, factor=.6, ctrl=.6)
+reviewed("invisibility_on_edge", "invisibility/ForceSkills#onEdge", "each pane they've got goes through whoever is nearest: 5+1.1*tier, .6 as much for each one after the first in the same foe; half as much again unseen", 0, (5+1.1*5)*1.25, n=3, factor=.8,
+         note="It spends every pane they have standing, up to six. Representative: one pane through each of three foes.")
+utility_reviews("invisibility/InvisibilitySkills; invisibility/ForceSkills; invisibility/ForceFieldService; invisibility/InvisibilityService", [("invisibility_0_1", "Vanishing Touch hides another body"), ("invisibility_smoke_and_mirrors", "Vanishing Squad hides friends"),
+    ("invisibility_not_a_sound", "Not a Sound: one of them can't hear, call for help or be heard for 5 s"), ("invisibility_pickpocket", "Force Disc carries the caster")])
 reviewed("invisibility_blindfold", "invisibility/Blindfold#cast,step", "0: one foe can't see the caster or friends for 6 s (a boss 2 s); a free step behind it",
          0, 0, ctrl=3, note="A blind foe still moves and fights anyone else, so its 6 s count as half that of control; the step behind is free.")
-reviewed("invisibility_skipping_lens", "invisibility/SkippingLens#strike", "4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home",
-         0, 4 + .5 * 4, n=3, note="One strike a foe, so a lone foe takes one; a boss is struck but not thrown.")
 reviewed("invisibility_pressure_mine", "invisibility/PressureMine#burst", "(5+tier)*(1-.35*d/4) within 4 after a 10-tick telegraph; thrown up and out",
-         0, (5 + 3) * (1 - .35 * .5), n=3, factor=.75, ctrl=.5, note="Damage at half its reach; the fuse flares for everyone, even with Unseen Constructs.")
+         0, (5 + 3) * (1 - .35 * .5), n=3, factor=.75, ctrl=.5, note="Damage at half its reach; the fuse flares for everyone. Half as much again if nobody had found it.")
 reviewed("phasing_0_1", "phasing/GeoNodes#gauntlet", "6 as it takes hold; dragged back over every open hole on the way", 6, 6, ctrl=2.5)
 reviewed("phasing_phase_carry", "phasing/GeoNodes#avalanche", "five boulders of 1.6, each its own hit; five holes that join up", 40, 8, n=3, factor=.85, util=3,
          note="Five boulders have independent hit sets: one body can be hit five times. Planted is a conditional multiplier.")
@@ -824,7 +823,7 @@ for action, held, splash, ctrl, formula in [
     ("electrokinesis_tesla_spire", 22, 4, 5.5, "five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near (ElectroUltimates.Thunderhead)"),
     ("flight_tempest_drill", 21, 6, 6.5, "2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
     ("hydro_tsunami", 25, 9, 5.5, "six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near (HydroUltimates.RiptideBarrel)"),
-    ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; shards 6 within 5 (ForceUltimates.CrushBox)"),
+    ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; 6 within 5 (ForceUltimates.CrushBox)"),
     ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4 (MimicUltimates.EverythingAtOnce)"),
     ("phasing_phase_eruption", 28, 6, 5.5, "8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4 (DensityUltimates.EarthsEmbrace)"),
     ("pyrokinesis_sunfall", 23, 6, 5.5, "2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5 (PyroUltimates.RisingSun)"),
@@ -897,8 +896,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("flight_formation_flight", "Airlift: friends lifted out of reach, mending, shots halved, and one dive each (3, and a point for 4 blocks fallen; conditional)"),
     ("hydro_tidal_dome", "Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional)"),
     ("hydro_healing_spring", "Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes"),
-    ("invisibility_refraction_cloak", "Mirror Skin: shots turned back at the shooter, blows under half, strikers rippled back"),
-    ("invisibility_prism_haze", "Vanishing Act: friends hidden in 10-point bubbles, foes dazzled"),
+    ("invisibility_refraction_cloak", "Mirror Skin: shots turned back at the shooter, blows under half, strikers thrown back; broken once three panes' worth of it has been found; hidden for 5 s after"),
+    ("invisibility_prism_haze", "Vanishing Act: friends hidden, unhurt until their bubble is found and then 10 points of it, foes dazzled"),
     ("empathic_mimicry_empathic_ward", "Mirror Soul: blows halved, the other half (up to 8) sent back at the striker (conditional)"),
     ("empathic_mimicry_kindred_light", "Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s"),
     ("phasing_dense_bulwark", "Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional)"),
@@ -945,7 +944,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
     ("cryokinesis",2.4,1.1,6,1.9,2.8,.9),
     ("phasing",2.75,.85,6.5,1.2,2.8,1), ("regeneration",3.5,1,6,2,4,1.6),
-    ("invisibility",2.4,1,5,1.2,3.5,1.2), ("telekinesis",2.3,.6,7.9,1.8,2.3,1.2),
+    ("telekinesis",2.3,.6,7.9,1.8,2.3,1.2),
     ("vibe",2.4,.75,5.5,2.5,3.5,1.2),
 ]:
     source = STYLE_FILES[power]
@@ -988,7 +987,6 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
             "cryokinesis":"dodges deal 0; the counter hangs the blow that missed, for the next strike to send home",
             "phasing":"slides deal 0; Neutral Jing pillar (PILLAR_DAMAGE+tier)*Root, then a 1.5x claw",
             "regeneration":"braces deal 0; Payback adds .8*banked incoming damage",
-            "invisibility":"dodges deal 0; counter fires five shards (.8+.2*tier each)",
             "telekinesis":"dodges deal 0; counter holds attacker 30 ticks and loads a 2x swat",
             "vibe":"hop 0; Fold Back 3+.6*tier; counter from behind 1.5+.5*tier",
         }[power], cost=STYLE_OVERRIDES.get((power, "back_dodge" if move == "back_dodge" else "dodge"), 11 if move == "back_dodge" else 8),
@@ -1014,7 +1012,6 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
     ("superspeed", 6*1.2, 6*.24, .85, 0, 0, 0, 5),
     ("cryokinesis", 2.4*1.6*2, .9*1.3+3*.5, 1, 0, 0, .1, 4),
     ("phasing", 2+2.75*1.4*1.5, .7+.85*1.4*1.5, 1, 0, 0, 0, 3.5),
-    ("invisibility", 5*2.4, 5*.5, .85, 0, 0, 0, 4),
     ("telekinesis", 4.6+1.5+.4*4.6*.8, 1.2+.6+.4*1.2*.8, 1, 0, 0, .1, 4),
     ("vibe", 5, 2, 1, 0, 0, 0, 3.6),
 ]:
@@ -1025,7 +1022,6 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
         "superspeed":"6*(.9+.3*tier) -> 6*(.18+.06*tier)",
         "cryokinesis":"loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them",
         "phasing":"pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional",
-        "invisibility":"five shards*(2+.4*tier) -> five*(.4+.1*tier), StyleHits resets invulnerability for each",
         "telekinesis":"loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip",
         "vibe":"4+tier -> 1.5+.5*tier, from a tear behind the attacker",
     }[power], old, new, factor=factor, extra=extra, old_extra=old_extra, ctrl=ctrl, blocks=blocks,
@@ -1076,6 +1072,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Induced Radioactivity's, new with its rework. A blow is up to half as hard again by how hot they are, costs 3 Core, and leaves a dose.
     ("radiation", .86 * 1.25, 1.84 * 1.25, 1, 1.42 * 1.25, 1, .86 * 1.25 * 1.6 + .5, ("an open hand .8+.12*tier, or the other .85+.13*tier; a dose of 1", "both palms 1.4+.22*tier; a dose of 2",
         "a hand round the shin 1.1+.16*tier, and they drag it", "Hold This: whoever swung has a dose of 5, then a blow at 1.6x")),
+    # Invisibility's, new with its rework. The first blow from a clear start lands half as hard again, and then they've been told.
+    ("invisibility", .87, 1.5, 1, 1.05, 3, .87 * 1.8, ("a palm .75+.12*tier, then the back of the other hand .7+.11*tier to up to three", "both palms, as wide as a door, 1.3+.2*tier, shoved",
+        "a pane at the height of a shin .9+.15*tier, on their face", "Sore Hand: their next blow is half as hard, then a palm at 1.8x")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1227,7 +1226,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1249,7 +1248,6 @@ SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
-    "invisibility_cloak_field": [("One press of Crush closes them all.", "One press of Crush closes them all, each dealing 12% of a single Bubble's crush damage.")],
     "amp_1_1": [("everyone within five blocks takes 6 + level (more with Charge), double where you're closed in", "everyone within five blocks is stunned for five seconds. It spends up to 30 Charge for damage equal to Charge spent / 30, doubled where you're closed in"), ("foes left at half a heart are stunned for five seconds", "damage leaves at least half a heart")],
 }
 DESCRIPTION_DETAILS = {
@@ -1363,8 +1361,6 @@ USES = {
     "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
     "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr", "~regeneration_in_harms_way"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
-    "invisibility_assassin": ["~invisibility_cloak_field", "~invisibility_2_1", "~invisibility_skipping_lens", "~invisibility_pressure_mine"],
-    "invisibility_phantom": ["~invisibility_1_1"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],
     "shapeshifting_0_2": ["~shapeshift_reflection"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
@@ -1388,7 +1384,6 @@ ALIASES = {
     "empathic_mimicry": {"Switching sets": "gate:second_set"},
     "shapeshifting": {"Lunge": "shapeshift_instinct", "reflect": "shapeshift_reflection"},
     "hydrokinesis": {"Ice Daggers": "gate:style_finisher", "Flow Step": "gate:style_dodge"},
-    "invisibility": {"Force Push": "invisibility_silent_step"},
 }
 # (Power Level, where the code says so). The fighting-style finisher, low strike and back-dodge special open at tier 2
 # (ComboStyle.FINISHER_LEVEL and each style's KICK/CLAP/DAGGER_LEVEL); an empath keeps a second set at Level 6.

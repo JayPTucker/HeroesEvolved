@@ -292,6 +292,12 @@ public final class PowerArmPoses {
             model.leftSleeve.copyFrom(model.leftArm);
             return;
         }
+        if (ForcePoses.owns(pose)) {
+            ForcePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
         if (RadiationPoses.owns(pose)) {
             RadiationPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             model.rightSleeve.copyFrom(model.rightArm);
@@ -766,13 +772,7 @@ public final class PowerArmPoses {
                 set(model.leftArm, -.35F, .15F, -.65F);
             }
 
-            case FORCE_JAB, FORCE_CROSS -> fighting(model, pose == ArmPose.FORCE_JAB ? ArmPose.STYLE_JAB : ArmPose.STYLE_CROSS, main,
-                            rightHanded ? model.leftArm : model.rightArm, rightHanded ? model.rightLeg : model.leftLeg,
-                            rightHanded ? model.leftLeg : model.rightLeg, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case FORCE_FLIP -> firebend(model, entity, ArmPose.FIRE_FLIP, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case FORCE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case SUN_CRESCENT -> {
@@ -804,14 +804,6 @@ public final class PowerArmPoses {
             case VIBE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case FORCE_GROUND -> {
-                // The main palm flat on the floor under a body folded down to it (aimed, so the turn doesn't carry it);
-                // the other forearm stays up across the chest, sheltering.
-                float age = ClientArmPoseState.ageTicks(id);
-                float on = move(age, -.8F, 1.5F, Ease.SNAP) * (1 - move(age, 10, 14, Ease.SMOOTH));
-                set(main, -.12F * on, inward * .1F * on, -inward * .06F * on);
-                set(rightHanded ? model.leftArm : model.rightArm, -1.5F * on, -inward * .9F * on, inward * .1F * on);
-            }
             case FORCE_AWAKEN -> {
                 // Forearms crossed in front of the face, shaking harder as the field builds; then thrown open, low and wide.
                 float age = ClientArmPoseState.ageTicks(id);
@@ -820,49 +812,6 @@ public final class PowerArmPoses {
                 set(main, Mth.lerp(go, -1.75F, -.5F) + shake, inward * .75F * (1 - go), -inward * 1.2F * go);
                 set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(go, -1.55F, -.5F) - shake, -inward * .75F * (1 - go),
                         inward * 1.2F * go);
-            }
-            case FORCE_SHIELD -> {
-                float age = ClientArmPoseState.ageTicks(entity.getId());
-                float open = smooth(age / 4F), sway = Mth.sin(age * .2F) * .03F;
-                set(model.rightArm, aimX + .1F - open * .05F + sway, aimY - .12F - open * .16F, .08F + open * .12F);
-                set(model.leftArm, aimX + .1F - open * .05F - sway, aimY + .12F + open * .16F, -.08F - open * .12F);
-            }
-            case FORCE_PUSH -> {
-                float age = ClientArmPoseState.ageTicks(entity.getId());
-                float draw = smooth(age / 2F) * (1 - smooth((age - 2) / 2F)), recover = smooth((age - 6) / 6F);
-                set(model.rightArm, aimX + .55F * draw + .25F * recover, aimY - .1F, .06F + .1F * draw);
-                set(model.leftArm, aimX + .55F * draw + .25F * recover, aimY + .1F, -.06F - .1F * draw);
-            }
-            case FORCE_BUILD -> {
-                float sweep = smooth(ClientArmPoseState.ageTicks(entity.getId()) / 10F);
-                set(model.rightArm, -.45F - sweep * .55F, -.2F + sweep * .05F, .1F + sweep * .55F);
-                set(model.leftArm, -.45F - sweep * .55F, .2F - sweep * .05F, -.1F - sweep * .55F);
-            }
-            case FORCE_BUBBLE -> {
-                float open = smooth(ClientArmPoseState.ageTicks(entity.getId()) / 6F);
-                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
-                set(main, aimX + .2F * (1 - open), aimY, -inward * (.05F + .1F * open));
-                set(off, -.55F - .25F * open, -inward * .25F, inward * .3F);
-            }
-            case FORCE_CRUSH -> {
-                float age = ClientArmPoseState.ageTicks(entity.getId());
-                float close = smooth(age / 8F), shake = Mth.sin(age * 2.1F) * .03F * close;
-                set(model.rightArm, aimX + .05F + shake, aimY - .35F + close * .3F, .2F - close * .1F);
-                set(model.leftArm, aimX + .05F - shake, aimY + .35F - close * .3F, -.2F + close * .1F);
-            }
-            case FORCE_NOVA -> {
-                float age = ClientArmPoseState.ageTicks(entity.getId());
-                float gather = smooth(age / 12F), fling = smooth((age - 20) / 3F);
-                set(model.rightArm, -1.15F * gather * (1 - fling) - .5F * fling, .5F * gather * (1 - fling), .1F + 1.3F * fling);
-                set(model.leftArm, -1.15F * gather * (1 - fling) - .5F * fling, -.5F * gather * (1 - fling), -.1F - 1.3F * fling);
-            }
-            case OPTICAL_SPLIT, OPTICAL_VEIL, OPTICAL_DISPERSE -> {
-                float age = ClientArmPoseState.ageTicks(entity.getId());
-                float open = smooth(age / (pose == ArmPose.OPTICAL_DISPERSE ? 9F : 16F));
-                float spread = pose == ArmPose.OPTICAL_DISPERSE ? .8F : .45F;
-                float height = pose == ArmPose.OPTICAL_VEIL ? -.85F + open * .5F : -1.15F + open * .15F;
-                set(model.rightArm, height, -.35F + open * .28F, .06F + open * spread);
-                set(model.leftArm, height, .35F - open * .28F, -.06F - open * spread);
             }
             case FIRE_LASH -> {
                 float age = ClientArmPoseState.ageTicks(entity.getId());

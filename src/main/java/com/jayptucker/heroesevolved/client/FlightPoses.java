@@ -56,10 +56,10 @@ public final class FlightPoses {
         // Up, and down once, hard.
         score(FLIGHT_BEAT, 0).arms(0, both(-2.7, 0, .7), null).arms(3, both(-.3, .1, .24), Ease.DRIVE).arms(7, both(.1, 0, .6), Ease.SMOOTH).arms(12, EASY, Ease.SMOOTH)
                 .hands(0, RAISED.by(.14, .1, 0), RAISED.by(.14, .1, 0), null).hands(3, DOWN.by(.16, 0, 0), DOWN.by(.16, 0, 0), Ease.DRIVE).hands(7, LOW, LOW, Ease.SMOOTH);
-        score(FLIGHT_PULL, .4).arms(0, both(.1, 0, 0), null).arms(3, arms(-1.4, -.9, 0, -1.2, -.95, 0), Ease.SNAP).arms(8, both(-1.0, -.8, .2), Ease.SMOOTH).arms(14, SWEPT, Ease.SMOOTH)
+        score(FLIGHT_PULL, .4).arms(0, both(.1, 0, 0), null).arms(3, arms(-1.4, .9, 0, -1.2, .95, 0), Ease.SNAP).arms(8, both(-1.0, .8, .2), Ease.SMOOTH).arms(14, SWEPT, Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(3, WING, WING.by(0, -.04, 0), Ease.SNAP).hands(8, WING.by(.03, -.06, 0), WING.by(.03, -.08, 0), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);
         // Both palms, one a bit behind the other.
-        score(FLIGHT_BRAKE, .6).arms(0, both(.3, 0, .1), null).arms(2.5, arms(-1.62, -.06, 0, -1.4, -.3, 0), Ease.SNAP).arms(9, arms(-1.55, -.06, 0, -1.3, -.3, 0), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
+        score(FLIGHT_BRAKE, .6).arms(0, both(.3, 0, .1), null).arms(2.5, arms(-1.62, .06, 0, -1.4, .3, 0), Ease.SNAP).arms(9, arms(-1.55, .06, 0, -1.3, .3, 0), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(2.5, PALM, PALM.by(.04, -.06, .08), Ease.SNAP).hands(9, PALM.by(0, -.01, .04), PALM.by(.04, -.07, .1), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);
         // A fist into the floor, the other arm thrown up behind.
         score(FLIGHT_SPEND, 0).arms(0, arms(-2.6, .1, 0, .4, 0, .4), null).arms(1.5, arms(-.7, .25, 0, 1.0, 0, .7), Ease.DRIVE).arms(7, arms(-.72, .22, 0, .8, 0, .6), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
@@ -69,7 +69,7 @@ public final class FlightPoses {
         score(FLIGHT_FLIP, 0).arms(0, both(-2.7, 0, .2), null).arms(6, both(-1.1, .5, 0), Ease.SMOOTH).arms(14, both(-1.1, .5, 0), Ease.SMOOTH).arms(20, SWEPT, Ease.SNAP)
                 .hands(0, RAISED, RAISED, null).hands(6, CHEST, CHEST, Ease.SMOOTH).hands(14, CHEST, CHEST, null).hands(20, WING, WING, Ease.SNAP);
         // The inside arm drops, the outside one goes up over it: a wing going over.
-        score(FLIGHT_TURN, 0).arms(0, both(-.7, -.3, .3), null).arms(4, arms(-.9, -1.1, .2, -2.2, -.9, 0), Ease.DRIVE).arms(10, EASY, Ease.SMOOTH)
+        score(FLIGHT_TURN, 0).arms(0, both(-.7, .3, .3), null).arms(4, arms(-.9, 1.1, .2, -2.2, .9, 0), Ease.DRIVE).arms(10, EASY, Ease.SMOOTH)
                 .hands(0, OPEN, OPEN, null).hands(4, WING.by(.02, -.12, 0), WING.by(-.02, .16, 0), Ease.DRIVE).hands(10, LOW, LOW, Ease.SMOOTH);
         // Talon: they're for balance.
         score(FLIGHT_HEEL, 0).arms(0, both(-1.1, -.5, .2), null).arms(1.5, both(-.5, -.2, 1.0), Ease.DRIVE).arms(5, both(-.8, -.2, .8), Ease.SMOOTH).arms(10, EASY, Ease.SMOOTH)

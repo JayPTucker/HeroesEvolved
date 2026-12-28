@@ -151,7 +151,7 @@ public final class MindVoice implements VoicechatPlugin {
             var sender = event.getSenderConnection();
             if (sender == null || sender.getPlayer() == null) return;
             java.util.UUID id = sender.getPlayer().getUuid();
-            if (TemporalVoiceState.frozen(id) || com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(id)) event.cancel();
+            if (TemporalVoiceState.frozen(id) || com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(id) || com.jayptucker.heroesevolved.invisibility.Sore.muffled(id)) event.cancel();
         }, 1000);
         // Overgrowth's plants like being talked to: only that somebody is speaking, never a word of it (overgrowth/Finds).
         registration.registerEvent(MicrophonePacketEvent.class, event -> {

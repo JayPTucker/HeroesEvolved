@@ -207,9 +207,9 @@ public final class FightingStylesGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "styles.force_moves")
-    public static void pressureIsReleasedAsShards(GameTestHelper h) {
+    public static void aSlidePastABlowLoadsTheNextJab(GameTestHelper h) {
         ServerPlayer p = fighter(h, ModAbilities.INVISIBILITY_ID, 2);
-        LivingEntity foe = foe(h, p, 6, 0);
+        LivingEntity foe = foe(h, p, 3, 0);
         aim(p, foe);
         guarded(p, () -> {
             h.assertTrue(ForceStyle.STYLE.dodge(p, Dodge.LEFT), "A Shield Slide");
@@ -217,7 +217,7 @@ public final class FightingStylesGameTests {
             h.assertTrue(ForceStyle.STYLE.loaded(p), "The evaded blow is stored as pressure");
             float before = foe.getHealth();
             ForceStyle.STYLE.strike(p);
-            h.assertTrue(foe.getHealth() < before, "The next jab lets it go as shards that strike the foe");
+            h.assertTrue(foe.getHealth() < before, "The next jab lets it go");
             h.assertTrue(!ForceStyle.STYLE.loaded(p), "And spends it");
         });
         forget(p);

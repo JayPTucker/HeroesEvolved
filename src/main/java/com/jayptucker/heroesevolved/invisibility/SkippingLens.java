@@ -34,8 +34,7 @@ import java.util.UUID;
  *
  * <p>The server keeps the drawing's schedule: each leg is flown in {@link ForceGeometry#skipTicks} ticks, sent as one
  * {@code FORCE_SKIP} piece bound to the foe it flies at, and the strike lands on the tick the drawn lens arrives. Each
- * strike is a force move's own blow ({@code ForceFieldService.hurt}): it obeys PvP, and Unseen Force counts if the throw
- * was made fully unseen.
+ * strike is a force move's own blow ({@code ForceFieldService.hurt}): it obeys PvP.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SkippingLens {
@@ -64,7 +63,7 @@ public final class SkippingLens {
         if (!PowerRules.canAct(p) || flying(p)) return false;
         LivingEntity t = aim(p);
         if (t == null) return false;
-        boolean unseen = ForceFieldService.unseenCast(p);
+        boolean unseen = !Panes.shining(p);
         Flight f = new Flight(p, unseen, ForceGeometry.skipDamage(ForceFieldService.level(p)));
         FLIGHTS.put(p.getUUID(), f);
         launch(f, ForceFieldService.hand(p), t, f.level.getGameTime());
@@ -72,7 +71,7 @@ public final class SkippingLens {
         ArmPosePayload.show(p, ArmPose.FORCE_PUSH, 10);
         ForceFieldService.sound(f.level, p.getEyePosition(), SoundEvents.WIND_CHARGE_THROW, .8F, 1.5F);
         ForceFieldService.sound(f.level, p.getEyePosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, .7F, 1.8F);
-        ForceFieldService.cast(p, unseen);
+        InvisibilityService.gives(p);
         return true;
     }
 
@@ -122,7 +121,8 @@ public final class SkippingLens {
         dir = dir.lengthSqr() < 1e-4 ? p.getLookAngle() : dir.normalize();
         // Each foe is struck once a throw, so its ordinary hurt cooldown is no shield against this one blow.
         t.invulnerableTime = 0;
-        ForceFieldService.hurt(p, t, f.damage, f.unseen);
+        // Only the first of them comes from nowhere.
+        ForceFieldService.hurt(p, t, (float) (f.damage * Panes.nowhere(p, f.unseen && f.strikes == 1)));
         if (!Signatures.boss(t)) ForceFieldService.throwAway(t, dir.multiply(1, 0, 1).scale(.45).add(0, .25, 0));
         ForceFieldService.sound(f.level, t.getEyePosition(), SoundEvents.AMETHYST_BLOCK_HIT, 1.2F, 1.2F + .1F * f.strikes);
         ForceFieldService.sound(f.level, t.getEyePosition(), SoundEvents.PLAYER_ATTACK_STRONG, .7F, 1.3F);

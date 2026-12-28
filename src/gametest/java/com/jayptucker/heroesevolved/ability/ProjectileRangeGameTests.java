@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.invisibility.ForceFieldService;
+import com.jayptucker.heroesevolved.invisibility.ForceMoves;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
@@ -250,12 +251,12 @@ public final class ProjectileRangeGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range09", timeoutTicks = 240)
-    public static void forcePushReachesTwentyTwo(GameTestHelper h) {
+    public static void forcePushReachesTwenty(GameTestHelper h) {
         Lane lane = new Lane(h, ModAbilities.INVISIBILITY_ID);
-        LivingEntity target = lane.target(22);
+        LivingEntity target = lane.target(19);
         lane.ready(() -> { try {
-            ForceFieldService.raiseShield(lane.player); ForceFieldService.push(lane.player);
-            lane.later(14, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "A travelling Force Push reaches 22 blocks"));
+            ForceMoves.press(lane.player, ForceMoves.Move.PUSH, com.jayptucker.heroesevolved.newpower.Press.TAP);
+            lane.later(16, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(), "A travelling Force Push reaches 20 blocks"));
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
 

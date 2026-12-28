@@ -1,26 +1,63 @@
 # Invisibility: notes for agents
 
-Fade and the force-field kit (`invisibility/`, `ForceArt`). What the player sees: [invisibility.md](../../invisibility.md).
+What the player sees: [invisibility.md](../../invisibility.md). Part of the notes for coding agents: start at
+[AGENTS.md](../../../AGENTS.md).
 
-Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
+## The rework of December 28, 2026 (read this first)
 
-**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`invisibility/ForceMotion`,
-`ForceArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
-([1.0-powers.md](../1.0-powers.md)).
+The power was made again on 2.0's kit: one rule (nothing it makes can break until it's been seen, and that goes for the player too), six
+presses a move, a fighting style (Force Palm), hidden techniques and a compass tree. The design and its reasons are
+[invisibility-rework.md](../../invisibility-rework.md). Action and node ids were kept. It is still an **old world power**
+([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists it, and it climbs to Level 20 with three branches (Aegis, Veil, Pressure).
 
-## Reusable patterns from the Invisibility rework
+| What | Where |
+| --- | --- |
+| **The rule:** how much of a thing has been found, where, and how it's forgotten | `invisibility/Found`, on every pane, bubble and faded body |
+| The panes: putting up, striking, shattering, who's told, Nobody Here | `Pane` (its kinds), `Panes` (a `Reserve`), `PanePayload`, `client/ClientPanes` |
+| What a pane stops, on both sides | `PaneSolids`, asked by `mixin/PaneCollisionMixin` |
+| The five moves by press | `ForceMoves.press` to `Lenses`, `Pushes`, `Bubbles` (and `ForceFieldService`), `Novas`, `Bridges`, `InvisibilityService` (Fade) |
+| Fists, heads, the next blow | `Sore` |
+| Hiding blocks and things, blasts thrown | `HiddenThings`, `Outside` |
+| The tree, hidden techniques | `InvisibilitySkills`, `ForceSkills`, `Blindfold`, `SkippingLens`, `PressureMine`, `ForceHidden` |
+| The style, the Signature, the Ultimates | `ForceStyle`, `Bastion`, `ForceUltimates` |
+| Drawing | `setpiece/PaneArt` (the rule, the moves, the tree), `ForceArt` (the Ultimates, combos and what others send), `ForcePalette` |
+| The body | `ForceMotion` (waist, neck), `client/ForcePoses` (arms, legs in the air) |
+| Tree page, admin | `gui/InvisibilityCompass`, `ForceAdmin` |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=invisibility`, scenes in `uitest/InvisibilityScenes` |
+| Tests | `InvisibilityReworkGameTests`, `InvisibilityActivesGameTests`, `InvisibilityGameTests` (bridges, blasts, hiding) |
 
-Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became a force-field kit in November
-2026. What the player sees is in [docs/invisibility.md](../../../docs/invisibility.md).
+- **Ask `Found`, never add a second guard.** `blow` takes a blow and returns what got through; `find` shows a bit of it with no blow (rain,
+  sand, a nose); `share`, `cracked` and `broken` answer the rest. Forgetting is worked out from the tick it was last touched, so nothing
+  ticks it. A blow on the clear one is asked about **before** it is added, or nothing ever comes out of nowhere.
+- **Each side is told a different thing.** `PanePayload` carries `OURS` or `FOE` for the one it's sent to, and the patches. The art draws
+  only patches for foes, and an outline as well for the owner's side. Anything only friends may see goes through
+  `ForceFieldService.show(..., construct = true)`. Jade never names a barrier block (`JadeClient`).
+- **A pane isn't a block,** so a mob can't plan its way round one, and that's what it's for. It stops foes on the server and on the client
+  of whoever is moving; a friend's client is told it doesn't stop them.
+- **`friend` and `foe` aren't opposites.** A dead body is neither. Never Here asks `!friend`, because by then the foe has died.
+- **A thrown thing that can stop early needs a seed.** The plate's flight is drawn to the end of its reach; when it hits, the same piece is
+  sent again with that seed and no length, and `SetPieceClient` takes the old one out.
+- **A flat pane under somebody's feet must be drawn above the ground** (`ForceGeometry.carriedAt`), or the floor hides it.
+- **Bastion's dome is told again until it bursts.** Re-send up to `HOLD`, or it's gone just before the best part.
+- **Low fighting moves reach all round** as well as ahead: a shared test asks every style.
 
-- **The kit.** Fade (shared with friends and pets within 3 blocks), Lens Shield → Force Push, Force Bridge,
-  Bubble → Crush (or a shelter for friends) and Force Nova. The two-press moves use `SimpleAction.followUp`, like
-  Fission Leap. The tree is Veil, Aegis and Pressure, routed through `invisibility/InvisibilitySkills`.
-  - The moves feed each other: blocked hits store Pressure for the Push, a Push sends a held bubble rolling, the Nova
-    hits held foes double and breaks your own bridges and barriers into shards.
-  - Action and node IDs are unchanged from the older kits.
-- **Where its colours are:** `client/effects/setpiece/ForcePalette`, read by `ForceArt`, `InvisibilityEffects` (the
-  Fade) and `OpticalClient` (the cloaked body, its hands and the HUD ring).
+### How their body moves
+
+Somebody who'd sooner you hadn't noticed: they've put a hand up, and it turns out there was a wall there. Four families: the hold (one flat
+palm that gives an inch), the press (slow, off the back foot), the fold (turned edge-on until there's nothing left), and nothing. They
+never throw a fist, and they never hurry.
+
+- **In `client/ArmScores` a positive second number brings the hand in** across the chest, and a negative one takes it out. The first poses had
+  it backwards: hands that should have met at the heart drifted apart. A strip from the front shows it at once; one from the side doesn't.
+- **Riding something needs a held pose** (`FORCE_RIDE`), told again every 8 ticks, or the legs run on the spot.
+
+## With Hydrokinesis (Fish Tank)
+
+`ForceFieldService.fishTank` asks `hydro/Waters.near` every 5 ticks for a friend's water that isn't round its owner. A full bubble soaks
+whoever is in it, lifts its anchor half a block and lasts `TANK_MORE` longer (not for players or bosses).
+
+## Reusable patterns
+
 - **Held fields that end at once.** Re-sent pieces (shield, bubble, disc, bridge, wall) can linger up to ten ticks
   after the server ends them. `SetPieceClient.superseded(active, pieces, now)` lets a piece stop drawing as soon as
   a later piece replaces it on the same entity (or, if unbound, at the same origin and target). For example, the
@@ -42,36 +79,14 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   2026). `diagonalSteps` now draws each face with no bridge beside it as the block's whole side, but only when it
   faces the camera (`n.dot(c.camera() - point on the face) > 0`): the fills are additive, and with both sides drawn
   the near side, the far side and the risers between stacked to plain white against the sky. Photograph a shape like
-  this from both sides (`19-bridge-diagonal-stairs-far-side`, `19-bridge-diagonal-level-far-side`): a camera on one
-  side only sees half its open faces.
-- **Shells that are worn through, not percentages (December 2026).** The Lens Shield cut frontal harm by 70% and a
-  shelter halved harm from outside, so TNT still hurt and nothing could break through (Trello). Both now hold a
-  `ForceFieldService.Guard` (what they can still take, like the Vanishing Act Ultimate's bubbles): a guarded blow
-  (`guarded`: it has a source position and isn't tagged `BYPASSES_SHIELD` or `BYPASSES_INVULNERABILITY`) is taken
-  whole until the guard is spent, then the shell shatters and the rest passes. Blasts are always guarded, whoever lit
-  them; a shot stopped in flight wears by `shotWear`. `ExplosionKnockbackEvent` zeroes the throw of a blast a shell
-  took whole (vanilla hurts before it throws, so a shell the blast broke is already gone). Tests:
-  `theLensShieldTakesBlowsAndBlastsWholeUntilItShatters`, `aShelterSurvivesTntBesideYouAndBreaksUnderMore`.
-  - Wear rides on the pieces: the shield's target `z`, a shelter's target height above its centre, drawn as
-    `ForceArt.wearCracks` (seeded by the covered body, so the cracks stay put between re-sends).
-  - **One send a tick.** Copies of one piece sent in the same tick supersede each other on the client
-    (`SetPieceClient.superseded` lets a same-piece copy win once two ticks old, and equal starts all win), so none
-    is drawn. Several blasts in one tick, each re-sending the shell, made the shelter vanish. A struck shell sets
-    `worn` and the tick re-sends it once.
-  - A preview player is `abilities.invulnerable`, and vanilla refuses an invulnerable player's hits before any event,
-    so a preview that shows a shell being struck turns that off and gives Resistance V instead (`InvisibilityPreview.tough`).
+  this from both sides: a camera on one side only sees half its open faces.
 - **Solid constructs that are drawn, not textured.** Force Bridges and Barriers are temporary `minecraft:barrier`
   blocks placed with `cryo/TemporaryBlocks.place` (so they restore after a crash) and removed with
   `TemporaryBlocks.restore`, which skips the ice-melt particles. The client draws the panes from the same
   `ForceGeometry.bridgeCell` the server placed, so the picture is exactly the solid cells.
-- **Constructs only friends can see.** `ForceFieldService.show` sends a set piece to each friendly viewer instead of
-  `SetPiecePayload.send` when the caster has Unseen Constructs. Use this for any private or stealthy object.
 - **Holding a creature.** A bubble re-anchors its target every tick (`teleportTo`, or `connection.teleport` for a
   player) and cancels damage whose source is the held creature. Rolling a held creature is the same anchor
   moved by `SpeedService.swept` each tick.
-- **Catching projectiles.** Each field scans nearby `Projectile`s every tick with its own shape test
-  (`ForceGeometry.onShield`, a radius, a wall's box) and either discards them or, with Rebound, aims them back at
-  their shooter and takes ownership, which stops them being caught twice.
 - **Hiding things that aren't players.** `InvisibilityService.hide` sends `UnseenPayload` for any entity;
   creatures are cancelled by `UnseenClient`'s render hook and everything else by `mixin/UnseenObjectMixin`.
 - **Hiding is the power's own, never a potion.** Vanishing Act once gave friends vanilla Invisibility, which hunters
@@ -84,7 +99,7 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   - `ForceFieldService.blast` listens to `ExplosionEvent.Detonate` at `HIGHEST`, so village repairs and the other
     listeners never see the blocks it kept. A blast counts as inside a bubble if its direct source is the held
     creature (or sealed explosive) or its centre is within the sphere.
-  - If the blast's `radius()` is at most `blastHold` (2 + tier, Tight Seal one more), the handler clears the
+  - If the blast's `radius()` is at most `blastHold` (2 + tier, Take It Outside one more), the handler clears the
     affected blocks and drops every affected entity outside the sphere. A bigger blast pops the bubble first, so
     the held-attacker damage cancel no longer applies and the blast lands in full.
   - Primed TNT and TNT minecarts aren't living, so they get their own small `Seal` map rather than a `Bubble`
@@ -95,39 +110,18 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
     drains `REACTOR_DRAIN` a second (cost-scaled) in `holdReactor` and ends the moment it can't be paid.
   - Tests: `aBubbleHoldsACreepersBlastInUnlessItIsTooBig`, `aimingBubbleAtPrimedTntSealsItsBlastIn`,
     `onlyATierFourBubbleHoldsCriticalMassAndDefusesIt`.
-- **A held cost that follows how you move.** Fade charged a flat 2 a second, so crouching cost the same as
-  sprinting (Trello, November 2026). `InvisibilityService.upkeep` now takes the table's `drain` (2, walking) times
-  0.5 crouched or still and 2 sprinting, plus 1 per friend sharing, and the tick drains a twentieth of it every tick
-  (mastery is paid in whole points from `Fade.spent`). Movement is measured once a tick (`moving`) and both the cost
-  and Exposure read it. Test: `fadeCostsLeastCrouchedAndMostSprinting`.
 
-## Three actives in place of three passives (December 2026)
+## Three actives, each its own class
 
-Long Vanish, Steady Disc and Tight Seal are the Rank III rewards of Vanishing Squad, Force Disc and Bubble (the recipe
-is [1.0-powers.md](../1.0-powers.md), "More actives"; Tight Seal keeps `invisibility_2_2`, and `ForceFieldService.blastHold`
-still asks `has(TIGHT_SEAL)`, which `RankPerks.earned` answers). Their slots hold three new actives, each its own class
-reading `ForceGeometry`'s `BLIND_*`, `SKIP_*` and `MINE_*`, routed by `ExpansionSkills` to `InvisibilitySkills.technique`
-and, for their free second presses, `InvisibilitySkills.followUp` (one branch in `SkillCatalog.Node.action()`). All three
-tick on `ForceFieldService.tick`, keep their `ServerPlayer`, are dropped in `ForceFieldService.forget` and cleared on
-`ServerStoppingEvent`:
+They read `ForceGeometry`'s `BLIND_*`, `SKIP_*` and `MINE_*`, tick on `ForceFieldService.tick`, keep their `ServerPlayer`, are dropped in
+`ForceFieldService.forget` and cleared on `ServerStoppingEvent`:
 
-- **`invisibility/Blindfold`** (Veil): `cannotSee(looker, seen)` is the one question; `InvisibilityService.target` and
-  `visibility` ask it first, so a blind creature can't take the caster or a friend however close (the Fade's two-block
-  rule doesn't apply) and looks past them. `lose` also clears `lastHurtByMob` and the brain's `ATTACK_TARGET` each tick,
-  so a brain mob (piglin, warden) lets go too. The step behind (`ForceGeometry.blindSpot`, turned up to ±1.8 rad and a
-  block up or down until the body fits on a floor in clear sight) teleports with `SnapBodyPayload`. A boss gets
-  `BLIND_BOSS_TICKS`; a player foe also gets vanilla Blindness.
-- **`invisibility/SkippingLens`** (Aegis): the server keeps the drawing's schedule: each leg's ticks
-  (`ForceGeometry.skipTicks`, capped so `FORCE_SKIP`'s life covers the flight and its answer) travel in the piece's
-  `scale`, and the strike lands on that tick. The first leg sends the thrower's id as the seed so the art leaves the
-  visible hand. Each foe once (`invulnerableTime = 0` before the hit, so a fresh i-frame never eats a leg).
-- **`invisibility/PressureMine`** (Pressure): armed after `MINE_PLANT` (the bead's flight), tripped within
-  `MINE_TRIGGER` across and `MINE_TRIGGER_HEIGHT` up; lit, it waits `MINE_FUSE` and bursts where it was pressed in, so
-  stepping out of the flare dodges it. The armed mine goes through `ForceFieldService.show(..., construct = true)`
-  (hidden from foes with Unseen Constructs), but `FORCE_MINE_FUSE` goes to everyone: the telegraph is never hidden. An
-  unloaded spot waits instead of bursting.
-
-Their drawings are in `ForceArt` (`blindfold`, `blindStep`, `skip`, `skipHome`, `mine`, `mineFuse`), built from the same
-`lens`/`pane`/`facet` shapes and palette; `fromHand` starts a piece at the caster's visible palm when the caster is near
-where the server said. Not photographed yet: the build ran without a game client, so take the side shots
-(`TempestCamera.fix`) with real foes before calling the art done. Tests: `InvisibilityActivesGameTests`.
+- **`Blindfold`**: `cannotSee(looker, seen)` is the one question; `InvisibilityService.target` and `visibility` ask it first, so a blind
+  creature can't take the caster or a friend however close. `lose` also clears `lastHurtByMob` and the brain's `ATTACK_TARGET` each tick, so
+  a brain mob (piglin, warden) lets go too. The step behind (`ForceGeometry.blindSpot`) turns until the body fits on a floor in clear
+  sight, and teleports with `SnapBodyPayload`.
+- **`SkippingLens`** (Force Push's evolution): each leg's ticks (`ForceGeometry.skipTicks`) travel in the piece's `scale`, and the strike lands
+  on that tick. Each foe once (`invulnerableTime = 0` before the hit, so a fresh i-frame never eats a leg).
+- **`PressureMine`**: armed after `MINE_PLANT` (the bead's flight), tripped within `MINE_TRIGGER` across; lit, it waits `MINE_FUSE` and bursts
+  where it was pressed in, so stepping out of the flare dodges it. The armed mine is hidden from foes, but `FORCE_MINE_FUSE` goes to
+  everyone: the telegraph is never hidden. An unloaded spot waits instead of bursting.

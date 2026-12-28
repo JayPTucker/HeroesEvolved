@@ -41,9 +41,6 @@ public final class FirstPersonArmGeometry {
         if (pose == ArmPose.CRYO_JAB) pose = ArmPose.STYLE_JAB;
         if (pose == ArmPose.CRYO_CROSS) pose = ArmPose.STYLE_CROSS;
         // Invisibility's jab, cross and sidestep throw the shared arms; only the body is theirs.
-        if (pose == ArmPose.FORCE_JAB) pose = ArmPose.STYLE_JAB;
-        if (pose == ArmPose.FORCE_CROSS) pose = ArmPose.STYLE_CROSS;
-        if (pose == ArmPose.FORCE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.FORCE_FLIP) pose = ArmPose.FIRE_FLIP;
         // Vibe's kick and sidestep throw the shared arms; only the body is theirs.
         if (pose == ArmPose.VIBE_KICK) pose = ArmPose.FIRE_KICK;
@@ -150,6 +147,10 @@ public final class FirstPersonArmGeometry {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (ForcePoses.owns(pose)) {
+            ForcePoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (RadiationPoses.owns(pose)) {
             RadiationPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -221,7 +222,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE, FORCE_CRUSH, FORCE_NOVA, FORCE_GROUND, FORCE_AWAKEN -> true;
+            case FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE, FORCE_CRUSH, FORCE_NOVA, FORCE_AWAKEN -> true;
             default -> false;
         }) {
             force(stack, side, pose, poseAge);
@@ -1245,33 +1246,6 @@ public final class FirstPersonArmGeometry {
     private static void force(PoseStack stack, float side, ArmPose pose, float age) {
         float spread = .36F, height = -.42F, depth = -.4F, yaw = side * -4, pitch = -88, roll = side * 12;
         switch (pose) {
-            case FORCE_SHIELD -> {
-                float open = smooth(age / 4F);
-                spread = .3F + .06F * open; depth = -.38F - .08F * open; yaw = side * (-2 - 6 * open); roll = side * (10 + 18 * open);
-                height += Mth.sin(age * .2F) * .01F;
-            }
-            case FORCE_PUSH -> {
-                float draw = smooth(age / 2F) * (1 - smooth((age - 2) / 2F)), recover = smooth((age - 6) / 6F);
-                spread = .32F; depth = -.5F + .22F * draw + .1F * recover; pitch = -92 + 14 * draw + 8 * recover; roll = side * 20;
-            }
-            case FORCE_BUILD -> {
-                float sweep = smooth(age / 10F);
-                spread = .5F - .12F * sweep; height = -.62F + .2F * sweep; pitch = -58 - 30 * sweep; yaw = side * (10 - 14 * sweep);
-            }
-            case FORCE_BUBBLE -> {
-                float open = smooth(age / 6F);
-                if (side > 0) { spread = .3F; height = -.38F; depth = -.46F - .06F * open; pitch = -90; roll = side * (8 + 20 * open); }
-                else { spread = .52F; height = -.6F; depth = -.3F; pitch = -66; yaw = side * 6; }
-            }
-            case FORCE_CRUSH -> {
-                float close = smooth(age / 8F), shake = Mth.sin(age * 2.1F) * .006F * close;
-                spread = .38F - .12F * close + shake; yaw = side * (-6 - 14 * close); roll = side * (12 + 30 * close); depth = -.44F;
-            }
-            case FORCE_GROUND -> {
-                // Both hands go below the view: one on the floor, one tucked across the chest.
-                float on = Beats.move(age, -.8F, 1.5F, Ease.SNAP) * (1 - Beats.move(age, 10, 14, Ease.SMOOTH));
-                height = Mth.lerp(on, -.48F, -1.05F); pitch = Mth.lerp(on, -85, -65);
-            }
             case FORCE_AWAKEN -> {
                 // Crossed below the view while the field builds, then flung wide out of it (under the bottom edge the
                 // whole way, so no sliver crosses the view).
@@ -1279,13 +1253,6 @@ public final class FirstPersonArmGeometry {
                         com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED + 2, Ease.SNAP);
                 spread = Mth.lerp(go, .3F, .82F); height = -1.05F; depth = -.4F; pitch = -65;
                 yaw = side * Mth.lerp(go, 20, -42); roll = side * 5;
-            }
-            case FORCE_NOVA -> {
-                float gather = smooth(age / 12F), fling = smooth((age - 20) / 3F);
-                spread = Mth.lerp(fling, .36F - .14F * gather, .64F);
-                yaw = side * Mth.lerp(fling, -4 - 22 * gather, 34);
-                pitch = Mth.lerp(fling, -88 + 8 * gather, -66);
-                height = Mth.lerp(fling, -.42F - .04F * gather, -.34F);
             }
             default -> { }
         }

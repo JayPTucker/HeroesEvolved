@@ -108,7 +108,7 @@ public final class InvisibilityActivesGameTests {
         try {
             hunter.setTarget(p);
             h.assertTrue(hunter.getTarget() == p, "Control: in plain sight, the hunter can take you as its target");
-            h.assertTrue(Blindfold.canUse(p) && InvisibilitySkills.technique(context(p), "blindfold"),
+            h.assertTrue(Blindfold.canUse(p) && InvisibilitySkills.activate(p, "blindfold"),
                     "Blindfold reaches the enemy you aim at");
             h.assertTrue(Blindfold.blinded(hunter) && Blindfold.cannotSee(hunter, p), "It can't see you");
             h.assertTrue(hunter.getTarget() == null, "It loses its target");
@@ -143,14 +143,14 @@ public final class InvisibilityActivesGameTests {
         try {
             float full = first.getHealth(), hit = ForceGeometry.skipDamage(ForceFieldService.level(p));
             long now = h.getLevel().getGameTime();
-            h.assertTrue(SkippingLens.canUse(p) && InvisibilitySkills.technique(context(p), "skipping_lens"),
+            h.assertTrue(SkippingLens.canUse(p) && SkippingLens.cast(p),
                     "Skipping Lens is thrown at the enemy you aim at");
             h.assertTrue(SkippingLens.flying(p) && !SkippingLens.canUse(p), "It is out: one lens at a time");
             h.assertTrue(first.getHealth() == full, "Nothing is struck until the drawn lens arrives");
             // Each leg lands on its own tick; step well past each.
             SkippingLens.tick(now + 30);
             float once = full - first.getHealth();
-            h.assertTrue(once > hit * .6F && once < hit * 1.4F, "The first enemy is struck for about " + hit + ": " + once);
+            h.assertTrue(once > hit * 1.1F && once < hit * 1.7F, "The first enemy is struck out of nowhere, for half as much again as " + hit + ": " + once);
             SkippingLens.tick(now + 60);
             SkippingLens.tick(now + 90);
             h.assertTrue(full - second.getHealth() > hit * .6F && full - third.getHealth() > hit * .6F,
@@ -172,7 +172,7 @@ public final class InvisibilityActivesGameTests {
         try {
             float full = walker.getHealth();
             long now = h.getLevel().getGameTime();
-            h.assertTrue(PressureMine.canUse(p) && InvisibilitySkills.technique(context(p), "pressure_mine"),
+            h.assertTrue(PressureMine.canUse(p) && InvisibilitySkills.activate(p, "pressure_mine"),
                     "Pressure Mine is pressed in under the enemy you aim at");
             Vec3 at = PressureMine.where(p);
             h.assertTrue(at != null && at.distanceTo(walker.position()) < .3, "under its feet: " + at + " vs " + walker.position());
@@ -215,26 +215,4 @@ public final class InvisibilityActivesGameTests {
         } finally { clean(p, near); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "force.actives.rewards")
-    public static void longVanishSteadyDiscAndTightSealComeFromUseAtRankThree(GameTestHelper h) {
-        var p = player(h, InvisibilitySkills.QUIET_LIGHT, InvisibilitySkills.VANISHING_SQUAD,
-                InvisibilitySkills.WIDE_LENS, InvisibilitySkills.FORCE_DISC);
-        try {
-            String[][] rewards = {{InvisibilitySkills.LONG_VANISH, InvisibilitySkills.VANISHING_SQUAD},
-                    {InvisibilitySkills.STEADY_DISC, InvisibilitySkills.FORCE_DISC}, {InvisibilitySkills.TIGHT_SEAL, "invisibility_shroud"}};
-            int held = ForceFieldService.blastHold(p);
-            for (String[] reward : rewards) {
-                var perk = SkillCatalog.perk(reward[0]);
-                h.assertTrue(perk != null && perk.move().equals(reward[1]) && perk.rank() == 3, reward[0] + " is " + reward[1] + "'s Rank III reward");
-                h.assertTrue(SkillCatalog.find(POWER, reward[0]).isEmpty(), reward[0] + " is no longer on the tree");
-                h.assertTrue(!SkillTreeService.has(p, reward[0]), reward[0] + " isn't had before its Rank");
-                p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses(POWER, reward[1], AbilityRanks.RANK_THREE));
-                h.assertTrue(SkillTreeService.has(p, reward[0]), reward[0] + " is earned at Rank III");
-            }
-            h.assertTrue(ForceFieldService.blastHold(p) == held + 1, "Tight Seal, earned, holds in a blast a block bigger");
-            var tree = SkillCatalog.nodes(POWER).stream().filter(n -> !n.signature()).toList();
-            h.assertTrue(tree.stream().filter(SkillCatalog.Node::active).count() == 9, "Nine tree actives besides the Signature");
-            h.succeed();
-        } finally { clean(p); }
-    }
 }

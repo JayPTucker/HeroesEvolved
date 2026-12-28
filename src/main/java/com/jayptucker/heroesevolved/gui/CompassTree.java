@@ -68,6 +68,7 @@ public final class CompassTree {
         PYRO(0xFFFFE2C4, 0xFFA9CFFF, 0xFFB8A49C, 0xF80A0607, -HALF_PI),
         GEO(0xFFE6EED6, 0xFF8FE6B8, 0xFFB4B2A2, 0xF8090806, -HALF_PI),
         CRYO(0xFFF2F9FC, 0xFFA5E2F7, 0xFFA4B6C2, 0xF805090F, -HALF_PI),
+        INVISIBILITY(0xFFF1F6FB, 0xFFA9C8F3, 0xFFC4D0DC, 0xF8080A0E, -HALF_PI),
         RADIATION(0xFFFDF6EA, 0xFFFFBE73, 0xFFBEAC9C, 0xF80B0806, -HALF_PI),
         FLIGHT(0xFFFBF8F1, 0xFFFFD68A, 0xFFA0ACBE, 0xF8080B11, -HALF_PI),
         HYDRO(0xFFD5F2F6, 0xFF8FDCF0, 0xFF9FB4BC, 0xF8081015, -HALF_PI),
@@ -92,6 +93,7 @@ public final class CompassTree {
                 case "phasing" -> GEO;
                 case "cryokinesis" -> CRYO;
                 case "flight" -> FLIGHT;
+                case "invisibility" -> INVISIBILITY;
                 case "radiation" -> RADIATION;
                 case "vibe" -> VIBE;
                 case "time_manipulation" -> TIME;
@@ -216,7 +218,7 @@ public final class CompassTree {
             case MIRAGE -> new float[] {1.85F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
             case PYRO -> new float[] {1.35F, 1.42F, 1.5F, 1.35F};
-            case GEO, CRYO, FLIGHT, RADIATION -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
+            case GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case HYDRO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
             case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
@@ -235,7 +237,7 @@ public final class CompassTree {
             case DUPLICATION -> side(branch) ? .055F : .145F;
             case MIRAGE -> side(branch) ? .09F : .075F;
             case ELECTRO, PYRO -> .035F;
-            case HYDRO, GEO, CRYO, FLIGHT, RADIATION -> .055F;
+            case HYDRO, GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY -> .055F;
             case VIBE -> .04F;
             case TIME -> .03F;
         };
@@ -282,6 +284,7 @@ public final class CompassTree {
         if (look == Look.GEO && GeoCompass.onYou(this, mouseX, mouseY)) return GeoCompass::stamp;
         if (look == Look.CRYO && CryoCompass.onYou(this, mouseX, mouseY)) return CryoCompass::crack;
         if (look == Look.FLIGHT && FlightCompass.onYou(this, mouseX, mouseY)) return FlightCompass::fold;
+        if (look == Look.INVISIBILITY && InvisibilityCompass.onYou(this, mouseX, mouseY)) return InvisibilityCompass::find;
         if (look == Look.RADIATION && RadiationCompass.onYou(this, mouseX, mouseY)) return RadiationCompass::vent;
         if (look == Look.HYDRO && HydroCompass.onYou(this, mouseX, mouseY)) return HydroCompass::send;
         if (look == Look.PYRO && PyroCompass.onChest(this, mouseX, mouseY)) return PyroCompass::breathe;
@@ -346,6 +349,7 @@ public final class CompassTree {
         else if (look == Look.PYRO) PyroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.GEO) GeoCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.FLIGHT) FlightCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.INVISIBILITY) InvisibilityCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.RADIATION) RadiationCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.CRYO) CryoCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.HYDRO) HydroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);

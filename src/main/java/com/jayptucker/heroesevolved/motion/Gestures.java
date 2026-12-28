@@ -62,7 +62,8 @@ public final class Gestures {
             ArmPose.DUP_TAKE, ArmPose.DUP_BESIDE, ArmPose.DUP_TALL, ArmPose.DUP_CHAIN, ArmPose.DUP_ARMS, ArmPose.DUP_AWAKEN,
             ArmPose.MIRAGE_DRIVE, ArmPose.MIRAGE_LEAD, ArmPose.MIRAGE_STIR, ArmPose.MIRAGE_HOUSE, ArmPose.MIRAGE_PRESS, ArmPose.MIRAGE_FACE, ArmPose.MIRAGE_AWAKEN,
             ArmPose.FLIGHT_OUT, ArmPose.FLIGHT_CLIMB, ArmPose.FLIGHT_FOLD, ArmPose.FLIGHT_HANG, ArmPose.FLIGHT_LIFT,
-            ArmPose.RAD_PALMS, ArmPose.RAD_BEAM);
+            ArmPose.RAD_PALMS, ArmPose.RAD_BEAM, ArmPose.FORCE_HOLD, ArmPose.FORCE_RUN, ArmPose.FORCE_PARASOL,
+            ArmPose.FORCE_CURL, ArmPose.FORCE_WEAVE, ArmPose.FORCE_RIDE);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -111,8 +112,11 @@ public final class Gestures {
                     ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_RIDE, ELECTRO_OVERCHARGE, ELECTRO_HAUL,
                     ELECTRO_REEL, ELECTRO_SHORT, ELECTRO_KEEP, ELECTRO_DRINK, ELECTRO_FEED, ELECTRO_FLASH_ON, ELECTRO_JUMP,
                     ELECTRO_WIRE, ELECTRO_TRAIL, ELECTRO_BECOME, ELECTRO_REFORM, ELECTRO_AWAKEN -> com.jayptucker.heroesevolved.electro.ElectroMotion.body(pose, age);
-            case FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE,
-                    FORCE_CRUSH, FORCE_NOVA, FORCE_AWAKEN, OPTICAL_VEIL, OPTICAL_SPLIT, OPTICAL_DISPERSE ->
+            case FORCE_CROSS, FORCE_SIDESTEP, FORCE_FLIP, FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE,
+                    FORCE_CRUSH, FORCE_NOVA, FORCE_AWAKEN, OPTICAL_VEIL, OPTICAL_SPLIT, OPTICAL_DISPERSE,
+                    FORCE_HOLD, FORCE_GIVE, FORCE_KNOCKED, FORCE_RUN, FORCE_SET, FORCE_SORE, FORCE_PARASOL, FORCE_DRAW, FORCE_THROW, FORCE_LIFT,
+                    FORCE_STAMP, FORCE_SHOVE, FORCE_HANDBACK, FORCE_FOLD, FORCE_CURL, FORCE_GATHER, FORCE_CLOSE, FORCE_FIST, FORCE_CLEAR,
+                    FORCE_QUIET, FORCE_STEPS, FORCE_RIDE, FORCE_WEAVE, FORCE_ROUND, FORCE_GOES, FORCE_FAN, FORCE_DOOR, FORCE_SHIN ->
                     com.jayptucker.heroesevolved.invisibility.ForceMotion.body(pose, age);
             case MIMIC_TOUCH, MIMIC_ABSORB, MIMIC_LASH, MIMIC_ALL, MIMIC_SHIFT, MIMIC_CALM, MIMIC_SENSE, MIMIC_SURGE,
                     MIMIC_OPEN, MIMIC_AWAKEN -> com.jayptucker.heroesevolved.mimicry.MimicMotion.body(pose, age);

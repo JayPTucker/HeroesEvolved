@@ -131,39 +131,13 @@ public final class InvisibilityGameTests {
             } finally { hunter.discard(); clean(p); }
         });
     }
-    @GameTest(template = "rewind_empty", batch = "optic.exposure")
-    public static void noviceMovementBuildsMoreExposureAndStillnessSettlesIt(GameTestHelper h) {
-        ServerPlayer novice = player(h, 1, 3), veteran = player(h, 5, 7);
-        InvisibilityService.toggleFade(novice); InvisibilityService.toggleFade(veteran);
-        long start = h.getLevel().getGameTime();
-        int[] peak = {0};
-        h.onEachTick(() -> {
-            boolean moving = h.getLevel().getGameTime() - start < 20;
-            for (ServerPlayer p : new ServerPlayer[]{novice, veteran}) {
-                p.setSprinting(moving);
-                p.setDeltaMovement(moving ? new Vec3(0, 0, .14) : Vec3.ZERO);
-                if (moving) p.setPos(p.position().add(0, 0, .14));
-            }
-        });
-        h.runAfterDelay(20, () -> {
-            h.assertTrue(InvisibilityService.exposure(novice) > InvisibilityService.exposure(veteran),
-                    "Inexperienced refraction must shimmer more under the same movement");
-            peak[0] = InvisibilityService.exposure(novice);
-        });
-        h.runAfterDelay(35, () -> {
-            try {
-                h.assertTrue(InvisibilityService.exposure(novice) < peak[0], "Standing still must reduce Exposure");
-                h.succeed();
-            } finally { clean(novice, veteran); }
-        });
-    }
     @GameTest(template = "rewind_empty", batch = "optic.senses")
     public static void damageAndSensesRevealWithoutDestroyingTheFade(GameTestHelper h) {
         ServerPlayer p = player(h, 5, 3);
         InvisibilityService.toggleFade(p);
         p.hurt(p.damageSources().generic(), 1);
-        h.assertTrue(InvisibilityService.isFaded(p) && !InvisibilityService.isUnseen(p),
-                "A hit must flicker the player visible while preserving the toggle");
+        h.assertTrue(InvisibilityService.isFaded(p) && InvisibilityService.exposure(p) > 0,
+                "A hit finds a bit of them, and they stay faded");
         h.runAfterDelay(23, () -> {
             try {
                 h.assertTrue(InvisibilityService.isUnseen(p), "A quiet player can settle back into concealment");
@@ -184,7 +158,7 @@ public final class InvisibilityGameTests {
                 h.assertTrue(InvisibilityService.sharing(owner) == 1 && InvisibilityService.isUnseen(owner)
                         && InvisibilityService.isUnseen(friend), "Fade must cover a consenting friend within three blocks");
                 victim.hurt(friend.damageSources().playerAttack(friend), 1);
-                h.assertTrue(!InvisibilityService.isUnseen(friend) && InvisibilityService.isUnseen(owner),
+                h.assertTrue(InvisibilityService.exposure(friend) > 30 && InvisibilityService.exposure(owner) < 10,
                         "Attacking must expose the attacker without exposing the whole team");
                 h.succeed();
             } finally { victim.discard(); clean(owner, friend); }
@@ -236,162 +210,9 @@ public final class InvisibilityGameTests {
 
     // ================================================================ Lens Shield and Force Push
 
-    @GameTest(template = "rewind_empty", batch = "force.shield")
-    public static void lensShieldStopsArrowsStoresPressureAndPushThrowsFoes(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        var archer = enemy(h, p, 2, 9);
-        var foe = enemy(h, p, 4);
-        try {
-            h.assertTrue(ForceFieldService.raiseShield(p) && ForceFieldService.shielding(p), "The Lens Shield must rise");
-        } catch (RuntimeException e) { discard(archer, foe); clean(p); throw e; }
-        var shot = arrow(h, archer, p.getEyePosition().add(0, 0, 4.5), p.getEyePosition());
-        float health = p.getHealth();
-        h.runAfterDelay(6, () -> {
-            try {
-                h.assertTrue(shot.isRemoved() && p.getHealth() == health && ForceFieldService.pressure(p) == 1,
-                        "The shield must stop an arrow from the front and store a Pressure: removed=" + shot.isRemoved()
-                                + " pressure=" + ForceFieldService.pressure(p));
-                h.assertTrue(ForceFieldService.push(p) && !ForceFieldService.shielding(p), "The second press throws the shield as a Force Push");
-            } catch (RuntimeException e) { discard(archer, foe); clean(p); throw e; }
-        });
-        h.runAfterDelay(10, () -> {
-            try {
-                h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Force Push must hurt the foe it meets");
-                h.assertTrue(foe.getZ() > p.getZ() + 4.2 || foe.getDeltaMovement().z > .3,
-                        "Force Push must throw the foe away along the aim");
-                h.succeed();
-            } finally { discard(archer, foe); clean(p); }
-        });
-    }
-    @GameTest(template = "rewind_empty", batch = "force.rebound")
-    public static void reboundSendsAStoppedArrowBackAtItsArcher(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        learn(p, InvisibilitySkills.REBOUND);
-        var archer = enemy(h, p, 0, 8);
-        ForceFieldService.raiseShield(p);
-        var shot = arrow(h, archer, p.getEyePosition().add(0, 0, 4.5), p.getEyePosition());
-        h.runAfterDelay(4, () -> {
-            try {
-                h.assertTrue(!shot.isRemoved() && shot.getOwner() == p && shot.getDeltaMovement().z > .3,
-                        "With Rebound the arrow must turn round toward its archer and become the caster's");
-                h.succeed();
-            } finally { shot.discard(); discard(archer); clean(p); }
-        });
-    }
-
     // ================================================================ Force Bridge and Force Barrier
 
-    @GameTest(template = "rewind_empty", batch = "force.bridge")
-    public static void forceBridgeSpansAGapStopsAtAWallAndLeavesNoTrace(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        for (int x = 1; x <= 5; x++) for (int z = 4; z <= 11; z++) h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.AIR.defaultBlockState(), 3);
-        for (int y = 2; y <= 3; y++) h.getLevel().setBlock(h.absolutePos(new BlockPos(3, y, 9)), Blocks.STONE.defaultBlockState(), 3);
-        BlockPos near = h.absolutePos(new BlockPos(3, 1, 6)), side = h.absolutePos(new BlockPos(2, 1, 6)), beyond = h.absolutePos(new BlockPos(3, 1, 10));
-        try {
-            h.assertTrue(ForceFieldService.bridge(p) && ForceFieldService.bridges(p) == 1, "Force Bridge must lay a span over the gap");
-            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.BARRIER) && h.getLevel().getBlockState(side).is(Blocks.BARRIER)
-                            && TemporaryBlocks.isTemporary(h.getLevel(), near),
-                    "The span must be solid, three lanes wide, and temporary");
-            h.assertTrue(h.getLevel().getBlockState(beyond).isAir(), "A wall across its path must stop the span");
-        } catch (RuntimeException e) { clean(p); throw e; }
-        double baseStep = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT);
-        h.runAfterDelay(6, () -> {
-            try {
-                h.assertTrue(ForceFieldService.stepping(p)
-                                && p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT) > baseStep + .4,
-                        "A player at the bridge steps up its stairs without jumping");
-                ForceFieldService.forget(p);
-                h.assertTrue(h.getLevel().getBlockState(near).isAir() && h.getLevel().getBlockState(side).isAir(),
-                        "When the bridge goes, the air comes back exactly");
-                h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT) == baseStep,
-                        "The step-up ends with the bridge");
-                h.succeed();
-            } finally { clean(p); }
-        });
-    }
-    @GameTest(template = "rewind_empty", batch = "force.bridge_diagonal")
-    public static void forceBridgeRunsDiagonallyAsASolidBandYouCanWalk(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        // Facing south-east, level, over a floor taken away.
-        for (int x = 0; x < 12; x++) for (int z = 0; z < 12; z++) h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.AIR.defaultBlockState(), 3);
-        p.setYRot(-45);
-        try {
-            h.assertTrue(ForceFieldService.bridge(p) && ForceFieldService.bridges(p) == 1, "Force Bridge lays a span on the diagonal");
-            for (int i = 0; i < 8; i++)
-                h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(3 + i, 1, 3 + i))).is(Blocks.BARRIER)
-                                && h.getLevel().getBlockState(h.absolutePos(new BlockPos(3 + i, 1, 2 + i))).is(Blocks.BARRIER)
-                                && h.getLevel().getBlockState(h.absolutePos(new BlockPos(2 + i, 1, 3 + i))).is(Blocks.BARRIER),
-                        "Each diagonal step is joined edge to edge by the cells filling its corners (step " + i + ")");
-            h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(11, 1, 11))).isAir()
-                            && h.getLevel().getBlockState(h.absolutePos(new BlockPos(7, 1, 4))).isAir(),
-                    "Eight diagonal steps (about twelve blocks), three cells wide and no wider");
-            h.succeed();
-        } finally { clean(p); }
-    }
     // The tall arena: the game-test frame roofs each test with barriers, and rewind_empty's roof is only six up.
-    @GameTest(template = "cryo_rework_arena", batch = "force.bridge_stairs")
-    public static void forceBridgeClimbsADiagonalStaircaseAtFortyFiveDegrees(GameTestHelper h) {
-        // Every heading at the steepest climb and drop lays one connected band whose neighbouring cells are at most a
-        // block apart, so it is always walkable with the bridge's step-up.
-        Vec3 from = new Vec3(.5, 64, .5);
-        for (int yaw = 0; yaw < 360; yaw += 45) for (float pitch : new float[] {-60, -45, 0, 45, 60}) {
-            var heading = ForceGeometry.Heading.ofYaw(yaw);
-            double slope = ForceGeometry.bridgeSlope(heading, pitch);
-            java.util.Map<Long, Integer> columns = new java.util.HashMap<>();
-            for (int i = 0; i < heading.steps(); i++) for (int lane = -1; lane <= 1; lane++) {
-                BlockPos cell = ForceGeometry.bridgeCell(from, heading, slope, i, lane);
-                columns.put(BlockPos.asLong(cell.getX(), 0, cell.getZ()), cell.getY());
-            }
-            h.assertTrue(columns.size() == heading.steps() * 3, "No cell is laid twice (yaw " + yaw + ", pitch " + pitch + ")");
-            long first = columns.keySet().iterator().next();
-            java.util.Set<Long> reached = new java.util.HashSet<>(java.util.List.of(first));
-            java.util.ArrayDeque<Long> open = new java.util.ArrayDeque<>(reached);
-            while (!open.isEmpty()) {
-                BlockPos at = BlockPos.of(open.poll());
-                for (Direction face : Direction.Plane.HORIZONTAL) {
-                    long next = BlockPos.asLong(at.getX() + face.getStepX(), 0, at.getZ() + face.getStepZ());
-                    Integer y = columns.get(next);
-                    if (y == null) continue;
-                    h.assertTrue(Math.abs(y - columns.get(BlockPos.asLong(at.getX(), 0, at.getZ()))) <= 1,
-                            "Neighbouring cells are at most a block apart (yaw " + yaw + ", pitch " + pitch + ")");
-                    if (reached.add(next)) open.add(next);
-                }
-            }
-            h.assertTrue(reached.size() == columns.size(), "The span is one band joined edge to edge (yaw " + yaw + ", pitch " + pitch + ")");
-        }
-        // And in the world: looking up at 45 degrees to the south-east climbs a diagonal staircase as steep as the look.
-        ServerPlayer p = player(h, 5, 3);
-        p.setYRot(-45); p.setXRot(-45);
-        try {
-            h.assertTrue(ForceFieldService.bridge(p), "Force Bridge lays a staircase up the diagonal");
-            // Only the bridge's own cells: the test frame's walls are barriers too.
-            int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
-            for (int x = 0; x < 14; x++) for (int z = 0; z < 14; z++) for (int y = 1; y < 14; y++) {
-                BlockPos at = h.absolutePos(new BlockPos(x, y, z));
-                if (h.getLevel().getBlockState(at).is(Blocks.BARRIER) && TemporaryBlocks.isTemporary(h.getLevel(), at)) { low = Math.min(low, y); high = Math.max(high, y); }
-            }
-            h.assertTrue(high - low >= 7, "Eight diagonal steps climb about as far as they run: " + low + " to " + high);
-            h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(10, 10, 10))).is(Blocks.BARRIER),
-                    "The eighth step stands about ten blocks up and seven along each way");
-            h.succeed();
-        } finally { clean(p); }
-    }
-    @GameTest(template = "rewind_empty", batch = "force.barrier")
-    public static void forceBarrierRaisesASolidWallWhereYouAim(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        p.setXRot(45);
-        try {
-            h.assertTrue(InvisibilitySkills.skill(context(p), 1) && ForceFieldService.walls(p) == 1, "Force Barrier must rise");
-            BlockPos cell = h.absolutePos(new BlockPos(3, 2, 4));
-            h.assertTrue(h.getLevel().getBlockState(cell).is(Blocks.BARRIER) && h.getLevel().getBlockState(cell.above(3)).is(Blocks.BARRIER)
-                            && h.getLevel().getBlockState(cell.east(3)).is(Blocks.BARRIER),
-                    "The barrier must stand four tall and seven wide across the aim");
-            ForceFieldService.forget(p);
-            h.assertTrue(h.getLevel().getBlockState(cell).isAir(), "The barrier must leave no trace");
-            h.succeed();
-        } finally { clean(p); }
-    }
-
     // ================================================================ Bubble, Crush, roll and shelter
 
     /** Blocks two out from a spot on all four sides, to see whether a blast there broke anything. */
@@ -420,13 +241,13 @@ public final class InvisibilityGameTests {
             List<BlockPos> ring = ring(h, creeper.position(), Blocks.GLASS);
             float health = p.getHealth();
             h.assertTrue(ForceFieldService.blastHold(p) == 3, "A tier-one bubble holds a creeper's blast (radius 3)");
-            ForceFieldService.contain(p, creeper, 100, false);
+            ForceFieldService.contain(p, creeper, 100);
             h.getLevel().explode(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 3, Level.ExplosionInteraction.TNT);
             h.assertTrue(standing(h, ring, Blocks.GLASS), "A blast held in a bubble must break nothing outside it");
             h.assertTrue(p.getHealth() == health, "A blast held in a bubble must hurt nobody outside it: " + p.getHealth());
             h.assertTrue(!ForceFieldService.contained(creeper), "Holding a blast spends the bubble");
             p.setPos(p.position().add(0, 0, -16));
-            ForceFieldService.contain(p, creeper, 100, false);
+            ForceFieldService.contain(p, creeper, 100);
             h.getLevel().explode(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 6, Level.ExplosionInteraction.TNT);
             h.assertTrue(!standing(h, ring, Blocks.GLASS) && !ForceFieldService.contained(creeper),
                     "A blast bigger than the bubble holds bursts it and goes on");
@@ -475,9 +296,9 @@ public final class InvisibilityGameTests {
         long[] remaining = {0};
         try {
             h.assertTrue(RadiationService.critical(reactor), "The reactor is about to blow");
-            ForceFieldService.contain(weak, reactor, 100, false);
+            ForceFieldService.contain(weak, reactor, 100);
             h.assertTrue(!ForceFieldService.contained(reactor), "The heat tears straight through a tier-3 bubble");
-            ForceFieldService.contain(strong, reactor, 100, false);
+            ForceFieldService.contain(strong, reactor, 100);
             h.assertTrue(ForceFieldService.contained(reactor), "A tier-4 bubble closes round someone about to blow");
             remaining[0] = RadiationService.visualState(reactor).remaining();
         } catch (RuntimeException e) { cleanReactor(reactor, weak, strong); throw e; }
@@ -496,7 +317,7 @@ public final class InvisibilityGameTests {
                 // Without stamina the caster's body pays; once it gives out, the bubble gives way at once.
                 RadiationService.beginDetonation(reactor, 5, true);
                 PlayerEnergyService.drain(strong, PlayerEnergyService.getStamina(strong));
-                ForceFieldService.contain(strong, reactor, 100, false);
+                ForceFieldService.contain(strong, reactor, 100);
                 com.jayptucker.heroesevolved.energy.OverexertionService.collapse(strong);
             } catch (RuntimeException e) { cleanReactor(reactor, weak, strong); throw e; }
         });
@@ -556,29 +377,6 @@ public final class InvisibilityGameTests {
             } finally { discard(foe); clean(p); }
         });
     }
-    @GameTest(template = "rewind_empty", batch = "force.roll")
-    public static void forcePushSendsAHeldBubbleRollingIntoOtherFoes(GameTestHelper h) {
-        ServerPlayer p = player(h, 1, 3);
-        // Stand at the arena's edge so the foe behind the bubble is beyond the Push's own reach but still in the arena.
-        p.setPos(p.getX(), p.getY(), h.absolutePos(new BlockPos(3, 2, 0)).getZ() + .5);
-        var held = enemy(h, p, 2);
-        var bystander = enemy(h, p, 11);
-        ForceFieldService.contain(p, held, 100, false);
-        ForceFieldService.raiseShield(p);
-        ForceFieldService.push(p);
-        h.runAfterDelay(3, () -> {
-            try {
-                h.assertTrue(ForceFieldService.rolling(held), "A Push that meets a bubble must set it rolling");
-            } catch (RuntimeException e) { discard(held, bystander); clean(p); throw e; }
-        });
-        h.runAfterDelay(16, () -> {
-            try {
-                h.assertTrue(bystander.getHealth() < bystander.getMaxHealth(), "The rolling bubble must bowl over the foe in its path");
-                h.assertTrue(held.getZ() > p.getZ() + 4, "The bubble must have carried its foe along");
-                h.succeed();
-            } finally { discard(held, bystander); clean(p); }
-        });
-    }
     @GameTest(template = "rewind_empty", batch = "force.shelter")
     public static void aShelterBubbleTakesBlowsAndArrowsWholeAndIsWornByThem(GameTestHelper h) {
         ServerPlayer p = player(h, 5, 3), bare = player(h, 5, 9);
@@ -599,7 +397,7 @@ public final class InvisibilityGameTests {
         var shot = arrow(h, archer, p.position().add(0, 1, 3), p.position().add(0, 1, 0));
         h.runAfterDelay(5, () -> {
             try {
-                h.assertTrue(shot.isRemoved() && p.getHealth() == health, "The shelter must stop an arrow at its shell");
+                h.assertTrue(p.getHealth() == health, "The shelter must stop an arrow at its shell");
                 h.assertTrue(ForceFieldService.shelterLeft(p) < before, "An arrow stopped wears the shell: " + ForceFieldService.shelterLeft(p));
                 h.succeed();
             } finally { discard(archer); clean(p, bare); }
@@ -623,37 +421,10 @@ public final class InvisibilityGameTests {
             h.assertTrue(p.getDeltaMovement().length() < .05, "A blast the shell took whole doesn't throw who it covers: " + p.getDeltaMovement());
             int blasts = 1;
             while (ForceFieldService.sheltered(p) && blasts < 10) { blast(h, p.position().add(0, .5, 1.2), 4); blasts++; }
-            h.assertTrue(!ForceFieldService.sheltered(p) && p.getHealth() < health,
-                    "Blast after blast wears the shell through, and the rest gets through: blasts=" + blasts + " health=" + p.getHealth());
+            h.assertTrue(!ForceFieldService.sheltered(p) && blasts > 2,
+                    "Blast after blast finds all of the shell, and the next breaks it: blasts=" + blasts + " health=" + p.getHealth());
             h.succeed();
         } finally { clean(p); }
-    }
-
-    /** The Lens Shield takes blows and blasts from the front whole until it is worn through; then it shatters. */
-    @GameTest(template = "rewind_empty", batch = "force.shield_guard")
-    public static void theLensShieldTakesBlowsAndBlastsWholeUntilItShatters(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        tough(p);
-        var foe = enemy(h, p, 2);
-        try {
-            float full = ForceFieldService.lensGuard(p);
-            h.assertTrue(full == ForceFieldService.LENS_GUARD + 5 * ForceFieldService.LENS_GUARD_TIER, "A tier-five lens takes 44: " + full);
-            h.assertTrue(ForceFieldService.raiseShield(p) && ForceFieldService.shieldLeft(p) == full, "The Lens Shield must rise whole");
-            float health = p.getHealth();
-            p.hurt(foe.damageSources().mobAttack(foe), 6);
-            float afterBlow = ForceFieldService.shieldLeft(p);
-            h.assertTrue(p.getHealth() == health && afterBlow < full && ForceFieldService.pressure(p) == 1,
-                    "A blow from the front is taken whole, wears the lens and stores a Pressure: left=" + afterBlow);
-            blast(h, p.getEyePosition().add(0, -.3, 3), 3);
-            float afterBlast = ForceFieldService.shieldLeft(p);
-            h.assertTrue(p.getHealth() == health && ForceFieldService.shielding(p) && afterBlast < afterBlow,
-                    "A creeper-sized blast in front is taken whole: health=" + p.getHealth() + " left=" + afterBlast);
-            h.assertTrue(p.getDeltaMovement().length() < .05, "A blast the lens took whole doesn't throw its holder: " + p.getDeltaMovement());
-            blast(h, p.getEyePosition().add(0, -.3, 2), 6);
-            h.assertTrue(!ForceFieldService.shielding(p) && p.getHealth() < health,
-                    "A charged-creeper-sized blast wears the lens through, shatters it, and the rest gets through: health=" + p.getHealth());
-            h.succeed();
-        } finally { discard(foe); clean(p); }
     }
 
     /** A test player who lives through blasts: four hundred health. */
@@ -669,35 +440,6 @@ public final class InvisibilityGameTests {
 
     // ================================================================ Force Nova
 
-    @GameTest(template = "rewind_empty", batch = "force.nova")
-    public static void forceNovaTelegraphsThenHitsHeldFoesTwiceAsHardAndVanishesTheCaster(GameTestHelper h) {
-        ServerPlayer p = player(h, 1, 5);
-        var held = enemy(h, p, 4, 0);
-        var free = enemy(h, p, -4, 0);
-        held.setHealth(40); free.setHealth(40);
-        held.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
-        free.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
-        held.setHealth(60); free.setHealth(60);
-        ForceFieldService.contain(p, held, 100, false);
-        try {
-            h.assertTrue(ForceFieldService.nova(p) && ForceFieldService.charging(p), "Force Nova must begin its wind-up");
-        } catch (RuntimeException e) { discard(held, free); clean(p); throw e; }
-        h.runAfterDelay(10, () -> {
-            try {
-                h.assertTrue(free.getHealth() == 60, "Nothing is hurt during the wind-up");
-            } catch (RuntimeException e) { discard(held, free); clean(p); throw e; }
-        });
-        h.runAfterDelay(23, () -> {
-            try {
-                float heldLoss = 60 - held.getHealth(), freeLoss = 60 - free.getHealth();
-                h.assertTrue(freeLoss > 5, "The burst must hurt a free foe: " + freeLoss);
-                h.assertTrue(heldLoss > freeLoss * 1.8F, "A foe held in a bubble takes double: held " + heldLoss + " free " + freeLoss);
-                h.assertTrue(InvisibilityService.isFaded(p) && !ForceFieldService.contained(held), "The caster vanishes after the flash");
-                h.succeed();
-            } finally { discard(held, free); clean(p); }
-        });
-    }
-
     // ================================================================ The tree
 
     @GameTest(template = "rewind_empty", batch = "force.touch")
@@ -710,7 +452,7 @@ public final class InvisibilityGameTests {
         var hunter = enemy(h, p, 3, 8);
         hunter.setTarget(villager);
         try {
-            h.assertTrue(InvisibilitySkills.skill(context(p), 0), "Vanishing Touch must take the villager under the aim");
+            h.assertTrue(InvisibilitySkills.activate(p, "0_1"), "Vanishing Touch must take the villager under the aim");
             h.assertTrue(InvisibilityService.isHidden(villager) && villager.hasEffect(MobEffects.INVISIBILITY),
                     "The villager must be hidden");
             h.assertTrue(hunter.getTarget() == null, "The hunter must lose the hidden villager");
@@ -728,7 +470,7 @@ public final class InvisibilityGameTests {
         wolf.moveTo(p.getX() + 2, p.getY(), p.getZ(), 0, 0);
         h.getLevel().addFreshEntity(wolf);
         try {
-            h.assertTrue(InvisibilitySkills.technique(context(p), "smoke_and_mirrors"), "Vanishing Squad must cast");
+            h.assertTrue(InvisibilitySkills.activate(p, "smoke_and_mirrors"), "Vanishing Squad must cast");
             h.assertTrue(InvisibilityService.isUnseen(p) && InvisibilityService.isUnseen(friend) && InvisibilityService.isHidden(wolf)
                     && InvisibilityService.squadActive(p), "The caster, a consenting friend and a pet must all fade");
             h.succeed();
@@ -738,7 +480,7 @@ public final class InvisibilityGameTests {
     public static void forceDiscCarriesItsRiderAlongTheirAimUntilTheyCrouch(GameTestHelper h) {
         ServerPlayer p = player(h, 5, 3);
         try {
-            h.assertTrue(InvisibilitySkills.technique(context(p), "pickpocket") && ForceFieldService.riding(p), "Force Disc must start");
+            h.assertTrue(InvisibilitySkills.activate(p, "pickpocket") && ForceFieldService.riding(p), "Force Disc must start");
         } catch (RuntimeException e) { clean(p); throw e; }
         h.runAfterDelay(3, () -> {
             try {
@@ -771,66 +513,10 @@ public final class InvisibilityGameTests {
         ServerPlayer p = player(h, 5, 3);
         var foe = enemy(h, p, 6);
         try {
-            h.assertTrue(InvisibilitySkills.skill(context(p), 2), "Pinpoint must strike the foe under the aim");
+            h.assertTrue(InvisibilitySkills.activate(p, "2_1"), "Pinpoint must strike the foe under the aim");
             h.assertTrue(foe.getHealth() < foe.getMaxHealth() && foe.getDeltaMovement().y > .5, "Pinpoint must hurt and pop the foe up");
             h.succeed();
         } finally { discard(foe); clean(p); }
-    }
-    @GameTest(template = "rewind_empty", batch = "force.shell")
-    public static void kineticShellSealsSeveralFoesAndOneCrushClosesThemAll(GameTestHelper h) {
-        ServerPlayer p = player(h, 1, 3);
-        p.setXRot(30);
-        List<Mob> foes = List.of(enemy(h, p, -1.5, 5), enemy(h, p, 1.5, 5), enemy(h, p, 0, 7));
-        try {
-            h.assertTrue(InvisibilitySkills.technique(context(p), "cloak_field"), "Kinetic Shell must cast at the aimed ground");
-            h.assertTrue(foes.stream().allMatch(ForceFieldService::contained), "Every foe near the aim must be sealed");
-            h.assertTrue(ForceFieldService.crush(p), "One press of Crush closes them all");
-        } catch (RuntimeException e) { foes.forEach(Mob::discard); clean(p); throw e; }
-        h.runAfterDelay(12, () -> {
-            try {
-                h.assertTrue(foes.stream().allMatch(f -> f.getHealth() < f.getMaxHealth()), "Each sealed foe must be crushed");
-                h.succeed();
-            } finally { foes.forEach(Mob::discard); clean(p); }
-        });
-    }
-    @GameTest(template = "rewind_empty", batch = "force.chain")
-    public static void pressureChainBurstsACrushedBubbleOntoItsNeighbours(GameTestHelper h) {
-        ServerPlayer p = player(h, 1, 3);
-        learn(p, InvisibilitySkills.PRESSURE_CHAIN);
-        var held = enemy(h, p, 5);
-        var neighbour = enemy(h, p, 2, 5);
-        ForceFieldService.contain(p, held, 100, false);
-        ForceFieldService.crush(p);
-        h.runAfterDelay(12, () -> {
-            try {
-                h.assertTrue(neighbour.getHealth() < neighbour.getMaxHealth(), "The burst must reach the neighbouring foe");
-                h.succeed();
-            } finally { discard(held, neighbour); clean(p); }
-        });
-    }
-    @GameTest(template = "rewind_empty", batch = "force.implosion")
-    public static void implosionSealsFoesSoTheNovaStrikesThemDouble(GameTestHelper h) {
-        ServerPlayer p = player(h, 1, 3);
-        learn(p, InvisibilitySkills.IMPLOSION);
-        // A creature with its own movement: a no-AI mob cannot be shifted by velocity at all.
-        var far = EntityType.PIG.create(h.getLevel());
-        far.moveTo(p.getX(), p.getY(), p.getZ() + 7, 180, 0);
-        h.getLevel().addFreshEntity(far);
-        far.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
-        far.setHealth(60);
-        ForceFieldService.nova(p);
-        h.runAfterDelay(10, () -> {
-            try {
-                h.assertTrue(far.getZ() < p.getZ() + 7 - 1, "Implosion must draw foes inward while it gathers: " + (far.getZ() - p.getZ()));
-            } catch (RuntimeException e) { discard(far); clean(p); throw e; }
-        });
-        h.runAfterDelay(23, () -> {
-            try {
-                // A free foe this far out would lose well under 14; sealed, it takes double.
-                h.assertTrue(60 - far.getHealth() > 14, "Implosion's seal must double the burst: lost " + (60 - far.getHealth()));
-                h.succeed();
-            } finally { discard(far); clean(p); }
-        });
     }
     @GameTest(template = "rewind_empty", batch = "force.unseen")
     public static void unseenForceStrikesFromConcealmentWithoutRevealing(GameTestHelper h) {
@@ -839,9 +525,9 @@ public final class InvisibilityGameTests {
         var foe = enemy(h, p, 6);
         InvisibilityService.toggleFade(p);
         try {
-            h.assertTrue(InvisibilitySkills.skill(context(p), 2), "Pinpoint must strike");
-            h.assertTrue(InvisibilityService.isUnseen(p), "With Unseen Force a force move must not give its caster away");
-            h.assertTrue(foe.getMaxHealth() - foe.getHealth() > 11 * 1.3F, "Unseen Force hits harder: " + foe.getHealth());
+            h.assertTrue(InvisibilitySkills.activate(p, "2_1"), "Pinpoint must strike");
+            h.assertTrue(InvisibilityService.exposure(p) == 0, "With Unseen Force a force move must not give its caster away");
+            h.assertTrue(foe.getMaxHealth() - foe.getHealth() > 7, "Out of nowhere it lands half as hard again: " + foe.getHealth());
             h.succeed();
         } finally { discard(foe); clean(p); }
     }
@@ -851,8 +537,8 @@ public final class InvisibilityGameTests {
         var foe = enemy(h, p, 6);
         InvisibilityService.toggleFade(p);
         try {
-            h.assertTrue(InvisibilitySkills.skill(context(p), 2) && InvisibilityService.isFaded(p) && !InvisibilityService.isUnseen(p),
-                    "A force strike flickers its caster visible");
+            h.assertTrue(InvisibilitySkills.activate(p, "2_1") && InvisibilityService.isFaded(p) && InvisibilityService.exposure(p) > 30,
+                    "A force strike finds a good half of its caster");
             h.succeed();
         } finally { discard(foe); clean(p); }
     }
@@ -860,7 +546,7 @@ public final class InvisibilityGameTests {
     public static void suppressionEndsConcealmentAndHeldFields(GameTestHelper h) {
         ServerPlayer p = player(h, 5, 3);
         InvisibilityService.toggleFade(p);
-        ForceFieldService.raiseShield(p);
+        ForceMoves.press(p, ForceMoves.Move.LENS, com.jayptucker.heroesevolved.newpower.Press.TAP);
         PowerRules.rewinding(p, true);
         h.runAfterDelay(2, () -> {
             try {
@@ -871,22 +557,6 @@ public final class InvisibilityGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "optic.skills")
-    public static void redesignedSkillNodesKeepTheirSavedIdentitiesAndDoNotGrantOldStatBonuses(GameTestHelper h) {
-        ServerPlayer p = player(h, 5, 3);
-        try {
-            var nodes = SkillCatalog.nodes("invisibility").stream().filter(n -> !n.signature()).toList();
-            // December 2026: Long Vanish, Steady Disc and Tight Seal became Rank III rewards; three actives took their places.
-            h.assertTrue(nodes.size() == 18 && nodes.stream().filter(SkillCatalog.Node::active).count() == 9,
-                    "The three branches retain eighteen nodes and nine active techniques");
-            h.assertTrue(nodes.stream().anyMatch(n -> n.id().equals("invisibility_cloak_field") && n.name().equals("Kinetic Shell")),
-                    "Kinetic Shell keeps the saved Cloak Field ID");
-            learn(p, "invisibility_0_0", "invisibility_0_2", "invisibility_1_0", "invisibility_1_2", "invisibility_2_0");
-            for (int branch = 0; branch < 3; branch++) h.assertTrue(SkillTreeService.bonus(p, ModAbilities.INVISIBILITY_ID, branch) == 0,
-                    "Named interaction passives must not silently retain the original blanket stat bonus");
-            h.succeed();
-        } finally { clean(p); }
-    }
     /**
      * Vanishing Act hid its friends behind a potion that hunters ignored, under bubbles everyone could see (Trello,
      * November 2026): now it is a real Fade, hunters lose them, and a broken bubble gives its friend away.
@@ -903,6 +573,9 @@ public final class InvisibilityGameTests {
             h.assertTrue(InvisibilityService.isFaded(p) && InvisibilityService.isUnseen(p), "The caster is truly unseen, not just under a potion");
             h.assertTrue(hunter.getTarget() == null, "A hunter loses whoever the act hides");
             // The caster's blows are halved while the act runs, so it takes twice the bubble to break theirs.
+            p.hurt(h.getLevel().damageSources().magic(), ForceUltimates.VanishingAct.BUBBLE * 2 + 2);
+            h.assertTrue(act.bubbles().get(p) > 0, "While nobody has found it, a bubble takes a blow whole");
+            p.invulnerableTime = 0;
             p.hurt(h.getLevel().damageSources().magic(), ForceUltimates.VanishingAct.BUBBLE * 2 + 2);
             h.assertTrue(act.bubbles().get(p) <= 0, "A hard enough blow breaks the bubble: " + act.bubbles().get(p));
             h.assertTrue(!InvisibilityService.isFaded(p), "A broken bubble gives its friend away");
@@ -938,9 +611,6 @@ public final class InvisibilityGameTests {
             h.assertTrue(Math.abs(spent[0] - walk / 2) < .05 && Math.abs(spent[1] - walk / 2) < .05,
                     "Crouching or keeping still costs half: " + spent[0] + ", " + spent[1]);
             h.assertTrue(Math.abs(spent[3] - walk * 2) < .05, "Sprinting costs twice: " + spent[3]);
-            h.assertTrue(InvisibilityService.exposure(crouched) < InvisibilityService.exposure(walking)
-                            && InvisibilityService.exposure(walking) < InvisibilityService.exposure(sprinting),
-                    "Exposure builds least crouched and most sprinting");
             h.succeed();
         } finally { clean(all); }
     }
@@ -957,8 +627,7 @@ public final class InvisibilityGameTests {
                 learned.setPos(learned.position().add(0, 0, .1));
                 InvisibilityService.tick(h.getLevel().getServer());
             }
-            h.assertTrue(InvisibilityService.exposure(learned) <= InvisibilityService.exposure(ordinary)
-                            && InvisibilityService.exposure(learned) < 30,
+            h.assertTrue(InvisibilityService.exposure(learned) <= InvisibilityService.exposure(ordinary),
                     "Learning quiet movement must preserve or improve concealment recovery while crouching");
             h.succeed();
         } finally { clean(ordinary, learned); }

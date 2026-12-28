@@ -290,16 +290,17 @@ Indestructible, Reckless adds to every blow.
 
 ## Force Palm (Invisibility)
 
-While invisible, the lens is the only thing an enemy sees of the blow.
+They're being hit with something they can't see ([invisibility.md](invisibility.md)). From a clear start, the first one lands half as hard
+again.
 
 | Move | What happens |
 | --- | --- |
-| **Lens Jab** (lead, rear) | A small field lens on the knuckles flashes and cracks on impact, 5 blocks. |
-| **Force Burst** (finisher) | A fan of lenses thrown from both palms (6.5 blocks, 40° each side) hurls everything in front. |
-| **Field Slam** (low) | A dome of force snaps out along the ground, 4 blocks. |
-| **Shield Slide** (side) | You slide behind a pane raised on the side the blow would come from. |
-| **Bounce** (back) | A pane under your feet throws you up and over backward like a trampoline. |
-| **Pressure** (counter) | The evaded blow is stored in the lens; the next jab lets it go as five shards. |
+| **Palm** (lead) | It stops short of them, and it gets there anyway: a small pane in front of the knuckles. |
+| **Fan** (rear) | The back of the other hand, and three panes go with it. |
+| **Door** (finisher) | Both palms, and it's as wide as a door. |
+| **Shin** (low) | A pane along the ground, at the height of a shin. |
+| **Shield Slide** (dodge) | You slide off behind a pane, and it stays where you were. |
+| **Sore Hand** (counter) | Their fist meets something. Their next blow is half as hard, and your next one is harder. |
 
 ## Puppeteer (Telekinesis)
 

@@ -198,6 +198,7 @@ public final class SetPieceClient {
             }
         }
         // Radioactivity's thrown piece is told again as it goes: the new telling takes the old one's place.
+        if (piece == Piece.FORCE_KEPT || piece == Piece.FORCE_PLATE) ACTIVE.removeIf(a -> a.piece == piece && a.seed == payload.seed());
         if (piece == Piece.RAD_PIECE) ACTIVE.removeIf(a -> a.piece == piece && a.seed >> 1 == payload.seed() >> 1);
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
@@ -381,7 +382,7 @@ public final class SetPieceClient {
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !KeeperArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
                 && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
-                && !HeavyweightBody.live()
+                && !HeavyweightBody.live() && !PaneArt.live()
                 && !InheritanceArt.live()
                 && !ShadeBody.live()
                 && !OvergrowthBody.live()
@@ -558,6 +559,7 @@ public final class SetPieceClient {
             FlightArt.drawLive(c);
             WindArt.drawLive(c);
             CoreArt.drawLive(c);
+            PaneArt.drawLive(c);
             PyroArt.drawLive(c);
             EmberArt.drawLive(c);
             ShapeArt.drawLive(c);

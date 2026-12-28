@@ -1,20 +1,12 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 /**
- * Invisibility's one palette: a lens of bent light made solid. Every part of the power reads it, so the force fields
- * ({@code ForceArt}, the force fighting style in {@code StyleArt}), the Fade's refraction strokes
- * ({@code InvisibilityEffects}) and the cloaked body and hands ({@code OpticalClient}) are plainly one power.
- *
- * <ul>
- *   <li>{@link #FIELD} {@code 9CC8FF}: the body of every sheet, and the main stroke of a fade or a step.</li>
- *   <li>{@link #EDGE} {@code E8F4FF}: rims, facet seams and the bright core of a stroke.</li>
- *   <li>{@link #DEEP} {@code 3F6FD8}: halos, and the soft outer layer of a three-layer line.</li>
- *   <li>{@link #SHEEN} {@code B6A2FF}: the violet iridescence on bubbles, pressure and the veil.</li>
- *   <li>{@link #STRESS} {@code 1E2A44}: cracks, drawn with normal blending.</li>
- * </ul>
+ * Invisibility's three colours, which always mean the same thing. Clear ({@link #FIELD}, and {@link #EDGE} where a line of it has to be
+ * brightest) is what only they and their friends can see; edge blue ({@link #DEEP}, {@link #SHEEN}) is what's been found; coral
+ * ({@link #STRESS}) is a crack.
  */
 public final class ForcePalette {
-    public static final int FIELD = 0x9CC8FF, EDGE = 0xE8F4FF, DEEP = 0x3F6FD8, SHEEN = 0xB6A2FF, STRESS = 0x1E2A44;
+    public static final int FIELD = 0xDFEAF0, EDGE = 0xF2F8FB, DEEP = 0x4A8BE6, SHEEN = 0x4A8BE6, STRESS = 0xF28C6A;
 
     private ForcePalette() {}
 

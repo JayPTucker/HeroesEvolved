@@ -107,8 +107,8 @@ Space-Time Manipulation's [first awakening](docs/time-manipulation-intro.md) tak
 companions to Odessa at 6:14 to watch Peter Petrelli try to stop Ted Sprague, witness the explosion, watch the city
 run backwards, and land together beside the traveller.
 
-See [Invisibility](docs/invisibility.md) for Exposure, optical doubles, shared concealment and
-its eighteen redesigned skills. See [Geokinesis](docs/geokinesis.md) and [Empathic Mimicry](docs/empathic-mimicry.md) for two
+See [Invisibility](docs/invisibility.md): nothing you make can break until it's been seen, and that goes for you too. Veil, Aegis and
+Pressure branches, and a fighting style they never see coming. See [Geokinesis](docs/geokinesis.md) and [Empathic Mimicry](docs/empathic-mimicry.md) for two
 of the added powers, and [the skill guide](docs/skill-trees.md) for the techniques added to the original trees.
 
 See [The Formula](docs/formula.md) for awakening unclaimed powers without waiting for an

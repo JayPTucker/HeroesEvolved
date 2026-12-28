@@ -200,8 +200,8 @@ final class PieceArt {
             case SONIC_STANDING_BREAK -> SonicArt.breakWave(c, a, t);
             case SPEED_ROUND -> SpeedArt.round(c, a, t);
             case SPEED_ROUND_HIT -> SpeedArt.roundHit(c, a, t);
-            case FORCE_BASTION -> ForceArt.bastion(c, a, t);
-            case FORCE_BASTION_BURST -> ForceArt.bastionBurst(c, a, t);
+            case FORCE_BASTION -> PaneArt.bastion(c, a, t);
+            case FORCE_BASTION_BURST -> PaneArt.bastionBurst(c, a, t);
             case DENSITY_ARMOR -> DensityArt.mountain(c, a, t);
             case DENSITY_ARMOR_BURST -> DensityArt.mountainBurst(c, a, t);
             case MIMIC_CHORUS -> MimicArt.chorus(c, a, t);
@@ -226,8 +226,10 @@ final class PieceArt {
             case RAD_SHOCK, RAD_FIELD, RAD_FLAKE, RAD_DISINTEGRATE -> HazardArt.draw(c, a, t);
             case SPEED_VACUUM -> CycloneArt.vacuum(c, a, t);
             case SPEED_GASP -> CycloneArt.gasp(c, a, t);
-            case FORCE_SHIELD, FORCE_PUSH, FORCE_FORM, FORCE_BRIDGE, FORCE_WALL, FORCE_BUBBLE, FORCE_CRUSH, FORCE_BEAD,
-                    FORCE_NOVA_CHARGE, FORCE_NOVA, FORCE_DISC, FORCE_VANISH, FORCE_NET, FORCE_SHATTER, FORCE_RIPPLE,
+            case FORCE_BUBBLE, FORCE_SHATTER, FORCE_RIPPLE, FORCE_NOBODY, FORCE_DOWN, FORCE_PLATE, FORCE_SMACK, FORCE_WAVE, FORCE_GOES, FORCE_PULL, FORCE_SPLINTER, FORCE_CHUTE,
+                    FORCE_ORBIT, FORCE_MITT, FORCE_FOUND, FORCE_KEPT, FORCE_HIDDEN, FORCE_SUNBEAM, FORCE_SQUEEZE, FORCE_EDGE -> PaneArt.draw(c, a, t);
+            case FORCE_SHIELD, FORCE_PUSH, FORCE_FORM, FORCE_BRIDGE, FORCE_WALL, FORCE_CRUSH, FORCE_BEAD,
+                    FORCE_NOVA_CHARGE, FORCE_NOVA, FORCE_DISC, FORCE_VANISH, FORCE_NET,
                     FORCE_BLINDFOLD, FORCE_BLIND_STEP, FORCE_SKIP, FORCE_SKIP_HOME, FORCE_MINE, FORCE_MINE_FUSE -> ForceArt.draw(c, a, t);
             case OVERRUN_DEPART -> SpeedArt.depart(c, a, t);
             case OVERRUN_ARRIVE -> SpeedArt.arrive(c, a, t);

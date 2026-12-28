@@ -220,6 +220,7 @@ public final class ModPayloads {
             .playToClient(LiePayload.TYPE, LiePayload.STREAM_CODEC, LiePayload::handle)
             .playToClient(FootingPayload.TYPE, FootingPayload.STREAM_CODEC, FootingPayload::handle)
             .playToClient(PlantPayload.TYPE, PlantPayload.STREAM_CODEC, PlantPayload::handle)
+            .playToClient(PanePayload.TYPE, PanePayload.STREAM_CODEC, PanePayload::handle)
             .playToClient(OldLandPayload.TYPE, OldLandPayload.STREAM_CODEC, OldLandPayload::handle)
             .playToClient(BuildSkyPayload.TYPE, BuildSkyPayload.STREAM_CODEC, BuildSkyPayload::handle)
             .playToClient(BuildModelPayload.TYPE, BuildModelPayload.STREAM_CODEC, BuildModelPayload::handle)

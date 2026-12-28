@@ -54,7 +54,6 @@ public final class ExpansionSkills {
         if (c.player().isPassenger() || !PowerRules.canAct(c.player())) return false;
         // Signature abilities: one of each at a time.
         return switch (mechanic) {
-            case "blindfold", "skipping_lens", "pressure_mine" -> com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.canUse(c.player(), mechanic);
             case "saw_it_coming" -> com.jayptucker.heroesevolved.telepathy.SawItComing.canUse(c.player());
             case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
             case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
@@ -77,7 +76,6 @@ public final class ExpansionSkills {
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
             case "last_one_standing" -> { return com.jayptucker.heroesevolved.regeneration.LastOneStanding.activate(c.player(), c.abilityLevel()); }
-            case "smoke_and_mirrors", "pickpocket", "cloak_field", "blindfold", "skipping_lens", "pressure_mine" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.technique(c, mechanic); }
             case "sense_powers", "overcharge", "absorb_pain" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.technique(c, mechanic); }
             case "persuasion", "memory_walk", "hive_link", "own_worst_enemy", "saw_it_coming", "daydream" -> {
                 return com.jayptucker.heroesevolved.telepathy.TelepathySkills.technique(c, mechanic);
