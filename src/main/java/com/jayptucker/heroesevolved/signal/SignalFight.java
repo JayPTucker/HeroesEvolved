@@ -684,8 +684,8 @@ public final class SignalFight extends Fought {
     private void rests() { to(SignalAct.WALK, 0, null); next = Math.max(next, clock + 24); }
 
     private void idles(List<ServerPlayer> in) {
-        walks(in);
         if (staged) return;
+        walks(in);
         boolean holds = him.says().any();
         // In the red he gets ready.
         if (holds && taps > 0 && part != 2 && red[0] && clock - tapped > 6) {

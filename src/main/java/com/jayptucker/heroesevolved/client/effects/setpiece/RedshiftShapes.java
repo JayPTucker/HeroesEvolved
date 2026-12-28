@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.AuroraShapes.*;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
@@ -179,25 +180,33 @@ final class RedshiftShapes {
     }
     /** {@code big}: how much bigger than they are, from the feet up. */
     static void image(Canvas c, LivingEntity body, Vec3 feet, float yaw, float tumble, float roll, float h, float a, boolean gear, java.util.function.Consumer<net.minecraft.client.model.PlayerModel<?>> posing, float big) {
-        if (!c.solid() || a <= .02F || !(body instanceof AbstractClientPlayer player)) return;
+        BodyCopies.Drawing d = drawn(c, body, feet, yaw, tumble, roll, h, a, gear, posing, big);
+        if (d != null) BodyCopies.figure(d);
+    }
+    /** An image to be drawn among others: a frame takes only so many drawings, so a crowd of them goes in as one ({@link SignalmanArt}). */
+    static @Nullable BodyCopies.Drawing drawn(Canvas c, LivingEntity body, Vec3 feet, float yaw, Stride stride, float h, float a, boolean gear) {
+        return drawn(c, body, feet, yaw, stride.tumble(), stride.roll(), h, a, gear, m -> { RedshiftRunPose.limbs(m, stride, true); RedshiftRunPose.fold(m, stride); }, 1);
+    }
+    private static @Nullable BodyCopies.Drawing drawn(Canvas c, LivingEntity body, Vec3 feet, float yaw, float tumble, float roll, float h, float a, boolean gear, java.util.function.Consumer<net.minecraft.client.model.PlayerModel<?>> posing, float big) {
+        if (!c.solid() || a <= .02F || !(body instanceof AbstractClientPlayer player)) return null;
         Vec3 at = feet.subtract(c.camera());
         double far = at.lengthSqr();
-        if (far > 110 * 110) return;
+        if (far > 110 * 110) return null;
         // Never round the eye of whoever is looking.
         a *= smooth(1, 3.2F, (float) Math.sqrt(at.x * at.x + at.z * at.z) + Math.max(0, (float) Math.abs(at.y + 1) - 1.4F));
-        if (a <= .02F) return;
+        if (a <= .02F) return null;
         float left = Math.clamp(-h, 0, 1), near = Math.clamp(h, 0, 1), day = c.daylight;
         float[] tint = h < 0 ? mix(WHITE, new float[]{1, .36F, .33F}, Math.min(.9F, .25F + left * .8F)) : mix(WHITE, new float[]{.46F, 1, .94F}, .75F * near);
         SelfFigure.Light how = new SelfFigure.Light(Math.min(1, .92F * a), tint, h < 0 ? mul(heat(h), .45F + .5F * day) : heat(h), h < 0 ? .1F + .42F * left : .42F * near,
                 h < 0 ? RED : TEAL, (.1F + .16F * Math.abs(h)) * a);
         int lit = LevelRenderer.getLightColor(c.level, BlockPos.containing(feet.x, feet.y + 1, feet.z)), light = LightTexture.pack(Math.max(9, LightTexture.block(lit)), LightTexture.sky(lit));
         boolean dressed = gear && far < 60 * 60;
-        BodyCopies.figure((pose, buffers) -> {
+        return (pose, buffers) -> {
             pose.pushPose();
             if (big != 1) { pose.translate(at.x, at.y, at.z); pose.scale(big, big, big); pose.translate(-at.x, -at.y, -at.z); }
             SelfFigure.light(player, at, yaw, tumble, roll, pose, buffers, light, posing, how, dressed);
             pose.popPose();
-        });
+        };
     }
 
     /** A late image used up for a second of slow: it burns red and goes into the place around it. {@code e}: ticks since, to 14. */

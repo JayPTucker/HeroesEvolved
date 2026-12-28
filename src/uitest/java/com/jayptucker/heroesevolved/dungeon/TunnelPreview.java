@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.signal.Aspect;
 import com.jayptucker.heroesevolved.signal.PassingPayload;
 import com.jayptucker.heroesevolved.signal.SignalAct;
+import com.jayptucker.heroesevolved.signal.SignalFight;
 import com.jayptucker.heroesevolved.signal.SignalGeometry;
 import com.jayptucker.heroesevolved.signal.SignalmanEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
@@ -36,6 +37,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import static com.jayptucker.heroesevolved.dungeon.TunnelGeometry.*;
@@ -99,6 +101,9 @@ public final class TunnelPreview {
         scene("hall", TunnelPreview::hall);
         scene("light", TunnelPreview::light);
         scene("him", TunnelPreview::him);
+        scene("fight", TunnelPreview::fight);
+        scene("parts", TunnelPreview::parts);
+        scene("rescue", TunnelPreview::rescue);
         then(10, () -> {
             PreviewQuiet.report(TAG + " photographed " + photos);
             PreviewQuiet.quit();
@@ -205,6 +210,117 @@ public final class TunnelPreview {
         pose("fe-props", SignalAct.PROPS, 40, 3, Aspect.RED, 60, 2.6, 1.9, 5.2);
         pose("ff-kneels", SignalAct.KNEELS, 40, 3, Aspect.RED, 60, 2.6, 1.6, 4.8);
         then(2, () -> { him.discard(); him = null; });
+    }
+
+    // ------------------------------------------------------------------ the fight, as the server has it
+
+    private static void with(int wait, BiConsumer<SignalFight, ServerPlayer> does) { server(wait, p -> { SignalFight f = SignalFight.of(run); if (f == null) PreviewQuiet.report(TAG + " FAIL he isn't there: " + run.fight()); else does.accept(f, p); }); }
+    /** In the hall with him, who does nothing by himself. */
+    private static void meets() {
+        mode(GameType.SURVIVAL);
+        server(0, p -> {
+            if (SignalFight.of(run) == null) { while (run.open() < IN_THE_HALL) run.won(); }
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        });
+        put(30, 112, FEET, MZ, -90);
+        with(40, (f, p) -> { f.stage(true); f.wakes(); f.stands(126, MZ, 90); });
+        then(60, () -> {});
+    }
+    /** Along those places on the floor, half a block at a time. */
+    private static void walks(double... xz) {
+        for (int i = 2; i < xz.length; i += 2) {
+            double x0 = xz[i - 2], z0 = xz[i - 1], x1 = xz[i], z1 = xz[i + 1], d = Math.hypot(x1 - x0, z1 - z0);
+            int n = (int) Math.ceil(d / .6);
+            for (int k = 1; k <= n; k++) put(1, x0 + (x1 - x0) * k / n, FEET, z0 + (z1 - z0) * k / n, (float) Math.toDegrees(Math.atan2(-(x1 - x0), z1 - z0)));
+        }
+    }
+    private static void hits(int n) { with(0, (f, p) -> { for (int i = 0; i < n; i++) { f.him().invulnerableTime = 0; f.him().hurt(p.damageSources().playerAttack(p), 6 + 3 * (i % 4)); } }); }
+
+    private static void fight() {
+        meets();
+        with(0, (f, p) -> f.says(Aspect.RED));
+        shot(4, "g0-goes-red", 113, FEET + 2.4, MZ + 3.6, 126, FEET + 2, MZ);
+        shot(24, "g1-red", 113, FEET + 2.4, MZ + 3.6, 126, FEET + 2, MZ);
+        walks(112, MZ, 116, MZ - 4.5, 121, MZ - 2, 121.5, MZ + 4, 116.5, MZ + 4.8);
+        shot(4, "g2-your-steps", 110.5, FEET + 4.2, MZ + 1.5, 119.5, FEET + 1, MZ);
+        shot(2, "g3-your-steps-near", 113.6, FEET + 1.8, MZ + 6.6, 120, FEET + 1, MZ - 1);
+        hits(12);
+        shot(4, "g4-what-hangs", 122.2, FEET + 2.4, MZ + 2.4, 126, FEET + 2, MZ);
+        with(0, (f, p) -> f.says(Aspect.CLEAR));
+        shot(5, "g5-they-come-home", 110.5, FEET + 4.2, MZ + 1.5, 119.5, FEET + 1, MZ);
+        shot(1, "g6-and-land", 113.6, FEET + 1.8, MZ + 6.6, 119, FEET + 1, MZ);
+        shot(1, "g7-on-him", 121.4, FEET + 2.4, MZ + 2.4, 126, FEET + 2, MZ);
+        with(60, (f, p) -> { f.stands(122, MZ, 90); f.says(Aspect.RED); });
+        put(0, 110, FEET, MZ, -90);
+        double[][] at = {{115, MZ + 2}, {117.5, MZ - 2}, {113.5, MZ - 1.5}};
+        for (double[] a : at) { put(12, a[0], FEET, a[1], -90); with(1, (f, p) -> f.cast(SignalAct.TAP, p)); then(16, () -> {}); }
+        put(2, 110, FEET, MZ + 3, -90);
+        shot(8, "h0-three-taps", 111.4, FEET + 2.6, MZ + 4.6, 117, FEET + 1.2, MZ - .6);
+        shot(2, "h1-one-of-them", 112.4, FEET + 1.7, MZ + 3.6, 115, FEET + 1.3, MZ + 2);
+        with(0, (f, p) -> f.says(Aspect.CLEAR));
+        shot(5, "h2-let-go", 111.4, FEET + 2.6, MZ + 4.6, 117, FEET + 1.2, MZ - .6);
+        shot(3, "h3-down", 111.4, FEET + 2.6, MZ + 4.6, 117, FEET + 1.2, MZ - .6);
+        with(40, (f, p) -> { f.says(Aspect.NONE); f.stands(118, MZ, 90); });
+        put(0, 115, FEET, MZ + 1, -90);
+        with(10, (f, p) -> f.cast(SignalAct.NECK, p));
+        shot(20, "i0-neck", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
+        shot(12, "i1-round", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
+        with(60, (f, p) -> { f.stands(118, MZ, 90); f.cast(SignalAct.KNEE, p); });
+        shot(20, "i2-knee", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
+        shot(12, "i3-round", 111.6, FEET + 2.2, MZ + 4.4, 118, FEET + 1.4, MZ);
+        put(60, 107, FEET, MZ, -90);
+        with(0, (f, p) -> { f.stands(118, MZ + 2, 90); f.cast(SignalAct.CLIPS, p); });
+        shot(26, "j0-caps", 113.4, FEET + 1.7, MZ + .4, 118, FEET + .4, MZ + 2.4);
+        put(0, 116.2, FEET, MZ + 1.2, -90);
+        shot(14, "j1-lit", 113.4, FEET + 1.7, MZ + .4, 118, FEET + .4, MZ + 2.4);
+        shot(8, "j2-gone-off", 113.4, FEET + 1.7, MZ + .4, 118, FEET + .4, MZ + 2.4);
+        put(20, 108, FEET, MZ, -90);
+        with(0, (f, p) -> { f.stands(118, MZ, 90); f.cast(SignalAct.DOWN, p); });
+        shot(30, "j3-down", 113, FEET + 2.6, MZ + 3.6, 118, FEET + 1.2, MZ);
+        with(60, (f, p) -> { f.stands(126, LINE_NORTH, 90); f.trainDue(1); f.says(Aspect.RED); });
+        shot(70, "k0-the-train-waits", 118, FEET + 2, MZ - 4.5, 138, FEET + 1.8, MZ + 2);
+        with(0, (f, p) -> f.says(Aspect.CLEAR));
+        shot(9, "k1-the-train", 117, FEET + 2, MZ - 5.6, 130, FEET + 1.8, MZ + 2);
+    }
+    private static final double LINE_NORTH = lineZ(0);
+    private static void parts() {
+        meets();
+        with(0, (f, p) -> f.onward());
+        shot(35, "l0-takes-the-other", 119.4, FEET + 2.6, MZ + 3.4, 126, FEET + 2.8, MZ);
+        shot(24, "l1-sets-it", 119.4, FEET + 2.6, MZ + 3.4, 126, FEET + 2.4, MZ);
+        with(60, (f, p) -> { f.stands(SignalGeometry.SEAM, MZ - 3.4, 0); f.says(Aspect.WEST); });
+        put(0, 117, FEET, MZ + 1, -90);
+        with(14, (f, p) -> f.drops(p));
+        put(2, 115, FEET, MZ + 3, -90);
+        with(2, (f, p) -> f.drops(p));
+        put(2, 126, FEET, MZ + 3, 90);
+        with(2, (f, p) -> f.drops(p));
+        shot(10, "l2-half-and-half", 120.8, FEET + 5.6, MZ + 7, 120.8, FEET + 1.4, MZ - 2.4);
+        shot(1, "l3-from-the-west", 109, FEET + 2.4, MZ + 3, 121, FEET + 1.8, MZ - 1);
+        with(20, (f, p) -> f.says(Aspect.EAST));
+        shot(20, "l4-the-other-way", 109, FEET + 2.4, MZ + 3, 121, FEET + 1.8, MZ - 1);
+        with(20, (f, p) -> f.says(Aspect.CLEAR));
+        with(20, (f, p) -> f.onward());
+        shot(16, "m0-cracks", 118, FEET + 2, MZ + 1, 120.8, FEET + 2.2, MZ - 3);
+        with(80, (f, p) -> { f.stands(128, MZ, 90); f.says(Aspect.RED); });
+        shot(30, "m1-props-it", 122.6, FEET + 2, MZ + 3, 128, FEET + 2.1, MZ);
+        shot(6, "m2-the-engine-over-him", 116, FEET + 2.4, MZ + 3, 136, FEET + 2.6, MZ);
+        with(0, (f, p) -> f.dipsNow());
+        shot(7, "m3-dips", 116, FEET + 2.4, MZ + 3, 136, FEET + 2.6, MZ);
+    }
+    private static void rescue() {
+        meets();
+        for (int i = 0; i < 3; i++) { with(0, (f, p) -> f.onward()); then(110, () -> {}); }
+        put(0, 124, FEET, MZ + 1.4, -90);
+        shot(20, "n0-kneels", 119, FEET + 2, MZ + 3.6, 128, FEET + 1.6, MZ - .6);
+        shot(4, "n1-under-the-arm", 124.5, FEET + 2.2, MZ - 4.2, 128, FEET + 1.3, MZ + .4);
+        with(0, (f, p) -> { if (f.rescue() != null) f.rescue().saves(3); });
+        shot(20, "n2-four-of-them-out", 112, FEET + 2, MZ + .5, 102.5, FEET + 1.2, MZ + 6);
+        put(0, CARS.get(3).x() - 1, FEET, MZ - 3.2, 90);
+        put(20, 146, FEET, MZ + 6, 90);
+        put(10, 144, FEET, MZ + 6, 90);
+        shot(10, "n3-over-the-shoulder", 140.4, FEET + 1.8, MZ + 4.4, 144, FEET + 1.4, MZ + 6);
+        shot(4, "n4-from-the-side", 144.4, FEET + 1.7, MZ + 3.4, 144, FEET + 1.4, MZ + 6);
     }
 
     /** The 9:14 as this client would be told of it, {@code age} ticks into what it does. */

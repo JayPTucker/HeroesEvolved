@@ -19,7 +19,7 @@ public record HungPayload(List<Steps> steps, List<Hit> hits, List<Cap> caps, Lis
     public record Hit(Vec3 at, Vec3 way, float size) {}
     /** One cap, and the tick somebody came near it, or -1. */
     public record Cap(Vec3 at, long lit) {}
-    /** Number {@code who} of the seven is over the shoulder of {@code by}, by entity id. */
+    /** Number {@code who} of the seven is over the shoulder of {@code by}, by entity id; or, with {@code by} -1, on their own feet in the hall. */
     public record Carried(int by, int who) {}
 
     public static final HungPayload NOTHING = new HungPayload(List.of(), List.of(), List.of(), List.of());
@@ -28,9 +28,9 @@ public record HungPayload(List<Steps> steps, List<Hit> hits, List<Cap> caps, Lis
         buf.writeCollection(p.steps, (b, s) -> s.write(b));
         buf.writeCollection(p.hits, (b, h) -> { b.writeVec3(h.at); b.writeVec3(h.way); b.writeFloat(h.size); });
         buf.writeCollection(p.caps, (b, c) -> { b.writeVec3(c.at); b.writeVarLong(c.lit + 1); });
-        buf.writeCollection(p.carried, (b, c) -> { b.writeVarInt(c.by); b.writeVarInt(c.who); });
+        buf.writeCollection(p.carried, (b, c) -> { b.writeVarInt(c.by + 1); b.writeVarInt(c.who); });
     }, buf -> new HungPayload(buf.readList(Steps::read), buf.readList(b -> new Hit(b.readVec3(), b.readVec3(), b.readFloat())),
-            buf.readList(b -> new Cap(b.readVec3(), b.readVarLong() - 1)), buf.readList(b -> new Carried(b.readVarInt(), b.readVarInt()))));
+            buf.readList(b -> new Cap(b.readVec3(), b.readVarLong() - 1)), buf.readList(b -> new Carried(b.readVarInt() - 1, b.readVarInt()))));
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     // ---------------------------------------------------------------- the client's own
