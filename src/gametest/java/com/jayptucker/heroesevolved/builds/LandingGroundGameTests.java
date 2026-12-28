@@ -411,6 +411,39 @@ public final class LandingGroundGameTests {
         }).thenSucceed();
     }
 
+    /**
+     * What it found may be taken by the time it is found: it looks for seconds, and the lighthouse chooses its place as soon as somebody is in the world.
+     * The build then has its tries back. (Without them it had none left, and came down nowhere.)
+     */
+    @GameTest(template = "rewind_empty", batch = "builds_refused_late", timeoutTicks = 4000)
+    public static void aBuildLooksOnWhenItsGroundIsTakenMeanwhile(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        BuildFalls.cancel();
+        BlockPos at = new BlockPos(9_000, 80, -9_000);
+        ServerPlayer p = EndBattleGameTests.player(h, 5);
+        p.teleportTo(world, at.getX() + 400, 200, at.getZ(), 0, 0);
+        p.setPos(at.getX() + 400, 200, at.getZ());
+        Runnable ship = SitingGameTests.given(world.getServer(), at);
+        BuildCopy copy = slab(h.getLevel(), new BlockPos(WEST, 100, 5800), 100);
+        BuildFalls.Fall f = BuildFalls.drop(p, copy);
+        f.read(copy);
+        h.assertTrue(f.great(), "It is a great one");
+        h.assertTrue(!BuildFalls.free(f, at), "Something is to stand there");
+        f.before = 30;
+        f.looking = java.util.concurrent.CompletableFuture.completedFuture(new BuildGround.Found(at, BuildGround.TRIES, true));
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(f.looking == null || !f.spoilt.isEmpty() || f.stage != BuildFalls.Stage.LOOK, "Asked")).thenExecute(() -> {
+            boolean known = f.spoilt.stream().anyMatch(t -> t.beside(at.getX(), at.getZ(), f.round()));
+            int tries = f.tries;
+            BuildFalls.Stage stage = f.stage;
+            BuildFalls.cancel();
+            ship.run();
+            EndBattleGameTests.clean(h);
+            h.assertTrue(stage == BuildFalls.Stage.LOOK, "It is still looking: " + stage);
+            h.assertTrue(known, "It doesn't look there again");
+            h.assertTrue(tries == 30, "and has the tries it had before: " + tries);
+        }).thenSucceed();
+    }
+
     /** Asked for from the middle of the first town itself, none comes down in it, nor at anybody's door. */
     @GameTest(template = "rewind_empty", batch = "builds_town", timeoutTicks = 40000)
     public static void noBuildComesDownOnTheTown(GameTestHelper h) {
