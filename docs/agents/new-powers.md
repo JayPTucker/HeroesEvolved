@@ -169,6 +169,10 @@ cover more than `CROWDED` of the page. So a new power:
 - **passes the check:** `-Pevery -Ppower=<power>` photographs the page at four window sizes and fails on any word that
   touches something ([previews.md](previews.md)). Then look at the photographs: a name can be clear of everything and
   still sit beside the wrong node.
+- **makes one art object a frame.** Each measures the time since the last one was made. `BoughCompass` made two, so the
+  second always found none gone by, and from its first day Overgrowth's page had no wood and no flowers: the word check
+  passed, and the photographs looked like a sparse page, not a broken one. Hold a photograph beside the approved sketch
+  (`tools/effect-sketches/<power>-tree.html`), and never explain a bare one away as "not finished growing".
 
 ## Reusable patterns
 
