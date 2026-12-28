@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * One visit: the Endborn who have come for one group of players ({@link Nights}). It goes quiet; violet seams open along the
@@ -47,6 +49,8 @@ final class NightHunt {
     static final int PATIENCE = 20 * 240, LOOKS = 20 * 90;
     /** The most of them, a Hauler among them from this Level, and one with an old power from this one. */
     static final int MOST = 6, HAULERS = 4, GIFTED = 6;
+    /** Chunks held round where they come out. */
+    private static final int HOLDS = 5;
     /** Past this far from all of them, a player has got away. */
     private static final double AWAY = 96;
 
@@ -57,6 +61,7 @@ final class NightHunt {
     private final int count;
     private final float level;
     final List<EndbornEntity> pack = new ArrayList<>();
+    final String held = "night:" + UUID.randomUUID();
     private int age, seen, out, names, lost;
     private boolean leaving, button;
 
@@ -99,6 +104,9 @@ final class NightHunt {
 
     /** One tick of it; true once it is over. */
     boolean tick() {
+        // Held where they come out for as long as they are out: with everybody gone home, or offline, they were let go of with the ground they
+        // stood on, and a first visit was over with nobody having seen it and no button left behind.
+        if (age == 0) VillageTickets.hold(world, BlockPos.containing(doors.getFirst()), held, HOLDS);
         age++;
         if (age < QUIET + SEAM) { if (age % 8 == 1) hush(); }
         if (age == 1) Nights.tell(standing(), Component.translatable("night.heroesevolved.quiet"));
@@ -240,6 +248,9 @@ final class NightHunt {
         }
         alive.forEach(EndbornEntity::away);
     }
+
+    /** It is over: the ground is let go of. */
+    void ends() { VillageTickets.release(held); }
 
     /** {@code e} was brought down. */
     void died(EndbornEntity e) { if (first && !button) drop(e); }

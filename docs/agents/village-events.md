@@ -660,6 +660,10 @@ where each lives:
   escort's chunks unloaded, and recorded an unloaded prisoner as dead. Ask `CompanyOps.lost(entity)` (removed, not
   destroyed): an operation that loses track of its people is called off with no outcome. `Overloads.tick` does the same
   (an unloaded villager pauses the storm; it resumes from their saved data when they load).
+  - **A whole party dying is the usual way to unload a fight** (December 2026). Everybody wakes up at home, the fight's chunks go
+    within seconds, and `isRemoved()` says every foe is beaten. The new world's own fights had it too: the dungeons' rooms, the crash
+    site (`reborn/Listeners`) and the first night (`nights/NightHunt`) were won, or over, with nobody there. Each now holds its place while it
+    runs. A new fight does both: hold it, and never read removed as beaten.
 - **Hold the place while something happens there.** `VillageTickets.hold(level, at, key[, distance])` keeps chunks
   loaded and entity-ticking (a village's worth by default, `SPOT` for one place); holding the same key elsewhere moves it,
   `releaseAll(prefix)` lets go of an operation's tickets. Overloads, sieges, raids and great meteors held one already;

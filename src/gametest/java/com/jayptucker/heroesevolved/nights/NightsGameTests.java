@@ -25,6 +25,7 @@ import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.village.Days;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTest;
@@ -109,12 +110,15 @@ public final class NightsGameTests {
         o.night(0, Nights.SOONEST + 500);
         o.data.first = -1;
         int[] at = {0};
+        String[] held = {""};
         o.play(h, 2_300, () -> "pack " + Nights.HUNTS.stream().map(NightHunt::describe).toList() + ", " + p.getHealth() + " " + q.getHealth() + ", " + p.position() + ", "
                 + o.endborn().stream().map(e -> e.kind() + " " + e.act() + " at " + e.position() + " for " + e.getTarget() + " post " + e.postAt() + " sees " + e.hasLineOfSight(p) + " may " + e.canAttack(p)).toList(), List.of(
                 () -> { o.data.day = -1; h.assertTrue(Missions.at(p) == null && Nights.begin(o.world, List.of(p, q), true), "Somewhere to come from"); return true; },
                 () -> { h.assertTrue("first_night".equals(Missions.at(p)) && "first_night".equals(Missions.at(q)), "The first visit is the story's: " + Missions.at(p)); if (o.endborn().isEmpty()) { at[0]++; return false; } h.assertTrue(at[0] > NightHunt.QUIET, "It is quiet first: " + at[0]); return true; },
                 () -> o.endborn().size() == 3,
                 () -> { at[0] = 0; h.assertTrue(o.endborn().stream().allMatch(e -> e.position().distanceTo(p.position()) > 14), "They come out some way off"); return true; },
+                // (Or, with everybody gone home, they were let go of with the ground, and the first visit was over with no button left.)
+                () -> { held[0] = Nights.HUNTS.getFirst().held; h.assertTrue(VillageTickets.held(held[0]), "The ground they came out on is held"); return true; },
                 () -> {
                     // Four walls, a roof and no way in: for twenty-five seconds not one of them is through it, however they fold.
                     h.assertTrue(o.endborn().stream().noneMatch(e -> new AABB(home).inflate(3, 4, 3).contains(e.position())), "One of them is in the house");
@@ -132,6 +136,7 @@ public final class NightsGameTests {
                 () -> { for (ServerPlayer each : o.players) each.setHealth(20); return Nights.HUNTS.isEmpty(); },
                 () -> {
                     h.assertTrue(o.endborn().isEmpty() && Missions.at(p) == null, "All of them are gone at dawn");
+                    h.assertTrue(!VillageTickets.held(held[0]), "and the ground is let go of");
                     h.assertTrue(o.lying(ModItems.DRIFT_BUTTON.get()) == 1, "One button, and only one: " + o.lying(ModItems.DRIFT_BUTTON.get()));
                     h.assertTrue(o.data.first == Days.today(o.world) && o.data.came.size() == 2 && Nights.behind(o.world), "It is remembered");
                     return true;

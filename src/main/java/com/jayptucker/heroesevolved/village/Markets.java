@@ -133,6 +133,7 @@ public final class Markets {
         if (tier == Projects.Tier.HAMLET) return;
         if (time >= 12_000 && marketDay(v, day + 1) && v.marketNews != day) {
             v.marketNews = day;
+            VillageMemory.get(level).setDirty();
             BandChatter.news(level, v.bell, "Market day in " + v.name + " tomorrow. Bring your emeralds.", (int) Days.DAY);
         }
         boolean someone = near(level, v.bell);

@@ -126,8 +126,10 @@ public final class CrashSite {
         }
         return false;
     }
-    private static void hold(ServerLevel world, CrashGeometry.Place place) {
-        VillageTickets.hold(world, BlockPos.containing(place.at((REACH - BEYOND) / 2.0, 0)), KEY, 7);
+    private static void hold(ServerLevel world, CrashGeometry.Place place) { hold(world, place, KEY); }
+    /** Keeps all of it loaded, under {@code key}, however far everybody is. */
+    static void hold(ServerLevel world, CrashGeometry.Place place, String key) {
+        VillageTickets.hold(world, BlockPos.containing(place.at((REACH - BEYOND) / 2.0, 0)), key, 7);
     }
     private static List<ChunkPos> chunks(CrashGeometry.Place place) {
         BoundingBox box = box(place);

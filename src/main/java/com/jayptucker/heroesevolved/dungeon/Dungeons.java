@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Starts;
+import com.jayptucker.heroesevolved.reborn.Morning;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.village.PlayerHomes;
@@ -32,6 +33,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -149,6 +151,11 @@ public final class Dungeons {
         seal(server);
     }
 
+    /** Every room being fought ends before the world is saved, and its film with it: none of what it made is written down, or goes on in the next world. */
+    @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
+        for (Run run : RUNS.values()) run.end();
+        Morning.stop();
+    }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
         RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear(); FOUND.clear();
         Sealed.server(List.of());

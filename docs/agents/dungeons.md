@@ -42,6 +42,11 @@ way through, and the fights are the Endborn's.
 - **A room's life** (`Run`): asleep, awake once someone is three blocks past its door, won, and its gate draws up a row
   at a time. Empty for ten seconds, it starts again. Won rooms are kept a Minecraft day (`FORGETS`), and a cleared
   dungeon wakes after three (`WAKES_AGAIN`), whole again.
+- **A room is held loaded while it is fought, and what unloads isn't beaten.** With everybody dead or gone home its chunks were let go
+  before those ten seconds were up; whoever unloads with a chunk is removed, `standing()` counted that as beaten, and the next to walk in
+  found the room won. So `Run` holds it with `VillageTickets` from waking to its end, and a fight whose foes are gone some other way says so
+  (`Fight.lost`) and starts again: a new kind of room with a boss of its own answers `lost` for them. When the server stops every fight ends
+  (`Dungeons.stopping`), its film too. Tests: `LighthouseGameTests.whoeverUnloadsWithAFloorIsNotBeaten`, `aKeeperWhoUnloadsIsNotBeaten`.
 - **Its fights are fixed in time** (`time/FixedInTime`): a room's Endborn (`EndbornEntity.kept`) and the keeper are never
   rewound, nobody counts as gone while their death can still be undone, and `Run.end` settles the room, so no rewind
   reaches back across a win for its prizes.

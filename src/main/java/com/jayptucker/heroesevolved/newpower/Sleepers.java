@@ -201,7 +201,7 @@ public final class Sleepers {
         if (!kept(p)) drawTogether(server, server.getPlayerList().getPlayers());
         if (!kept(p)) return null;
         SleeperData.Sleeper s = SleeperData.get(server).of(p.getUUID());
-        s.shown = true;
+        if (!s.shown) { s.shown = true; SleeperData.get(server).setDirty(); }
         return s.power;
     }
 

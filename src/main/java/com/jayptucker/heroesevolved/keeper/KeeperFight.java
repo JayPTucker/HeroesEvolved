@@ -181,9 +181,11 @@ public final class KeeperFight extends Fought {
     // Each tick
     // ------------------------------------------------------------------
 
+    /** He goes only by his own ending: gone any other way, nobody has beaten him, and nothing that follows from it would ever happen. */
+    @Override public boolean lost() { return !over && him.isRemoved() || super.lost(); }
+
     @Override public boolean tick() {
         if (over) return true;
-        if (him.isRemoved()) { over = true; return false; }
         // Bent time holds him: his fight waits, and so does the lamp.
         if (TimeFlow.skips(run.level, BlockPos.containing(him.position()))) { him.waits(); return false; }
         clock++;

@@ -333,6 +333,7 @@ public final class Freighter extends Dungeon {
             if (keeper != null && keeper.waiting()) { ColdRoom.tick(run); return false; }
             return keeper == null || keeper.over();
         }
+        @Override public boolean lost() { return keeper != null && keeper.isRemoved() && !keeper.over(); }
         @Override public void stop() { ColdRoom.stop(run); turn.stop(); if (keeper != null && !keeper.isRemoved()) keeper.discard(); }
         @Override public String describe() { return keeper == null ? "The After Hold" : keeper.waiting() ? "The After Hold: " + ColdRoom.describe() : keeper.describe(); }
     }

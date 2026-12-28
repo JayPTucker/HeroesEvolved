@@ -8,12 +8,14 @@ import com.jayptucker.heroesevolved.keeper.KeeperFight;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sunborn.Daylight;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -114,6 +117,52 @@ public final class LighthouseGameTests {
             h.assertTrue(run.open() == BUNKS, "Nobody left: it is won");
             var g = run.plan.gates(HALL).getFirst();
             h.assertTrue(run.level.getBlockState(run.world(g.minX(), g.minY(), g.minZ())).isAir(), "and its gate is up");
+            clean(h);
+            h.succeed();
+        });
+    }
+
+    /** Gone with the ground they stood on, as when everybody has died and woken at home: nobody has beaten them, and the floor starts again. */
+    @GameTest(template = "rewind_empty", batch = "lighthouse_unloaded", timeoutTicks = 400)
+    public static void whoeverUnloadsWithAFloorIsNotBeaten(GameTestHelper h) {
+        Run run = stand(h);
+        String held = "dungeon:" + Lighthouse.NAME;
+        ServerPlayer p = player(run, Lighthouse.inside(run));
+        h.assertTrue(!VillageTickets.held(held), "Nobody holds it before it is fought");
+        then(h, 4, () -> p.setPos(Lighthouse.inside(run).add(2, 0, 0)));
+        Dungeon.Fight[] first = new Dungeon.Fight[1];
+        then(h, 20, () -> {
+            first[0] = run.fight();
+            h.assertTrue(first[0] != null && VillageTickets.held(held), "The hall wakes, and is held for as long as it is fought");
+            DungeonAdmin.mirror();
+            List<EndbornEntity> foes = run.level.getEntitiesOfClass(EndbornEntity.class, new AABB(BlockPos.containing(run.world(MX, HOUSE[HALL] + 2, MZ))).inflate(14));
+            h.assertTrue(!foes.isEmpty() && Lighthouse.turned(run) == 1, "Its mirror is round, and they are still up: " + foes.size());
+            for (EndbornEntity e : foes) e.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        });
+        then(h, 26, () -> {
+            h.assertTrue(run.open() == HALL && run.fight() != null && run.fight() != first[0], "It isn't won: it has begun again");
+            h.assertTrue(Lighthouse.turned(run) == 0, "with its mirror to turn again");
+            Dungeons.stopping(new ServerStoppingEvent(h.getLevel().getServer()));
+            h.assertTrue(run.fight() == null && !VillageTickets.held(held), "A world that is shut leaves nothing of it running");
+            clean(h);
+            h.succeed();
+        });
+    }
+    /** The same for its keeper: he is there again, and the lens is still his. */
+    @GameTest(template = "rewind_empty", batch = "lighthouse_gone", timeoutTicks = 400)
+    public static void aKeeperWhoUnloadsIsNotBeaten(GameTestHelper h) {
+        Run run = stand(h);
+        FreighterGameTests.skipTo(run, TOP);
+        player(run, up(run, 45, 8));
+        KeeperFight[] first = new KeeperFight[1];
+        then(h, 6, () -> {
+            first[0] = fight(h, run);
+            first[0].wakes();
+            first[0].him().setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+        });
+        then(h, 12, () -> {
+            h.assertTrue(run.open() == TOP && fight(h, run) != first[0] && !fight(h, run).him().isRemoved(), "He is up there again: " + run.open());
+            h.assertTrue(run.level.getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.containing(run.world(MX, LAMP + 2, MZ))).inflate(16)).isEmpty(), "and has left nothing");
             clean(h);
             h.succeed();
         });

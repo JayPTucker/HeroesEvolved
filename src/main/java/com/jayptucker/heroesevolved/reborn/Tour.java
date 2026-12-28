@@ -170,7 +170,7 @@ public final class Tour {
 
     private static void walk(ServerLevel world, TownPlan plan, StoryActorEntity her, Stop next, List<ServerPlayer> with) {
         BlockPos to = next.at(plan);
-        if (to == null) { RebornData.get(world.getServer()).stop++; return; }   // (every first town has them all)
+        if (to == null) { RebornData d = RebornData.get(world.getServer()); d.stop++; d.setDirty(); return; }   // (every first town has them all)
         if (way.isEmpty()) { way = TownWay.between(plan, her.blockPosition(), to); at = 0; stuck = 0; nearest = Double.MAX_VALUE; }
         BlockPos step = ground(world, way.get(at));
         Vec3 here = Vec3.atBottomCenterOf(step);
