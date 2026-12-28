@@ -14,7 +14,7 @@ Six steps of .567 s go from where their hands meet (MEET) to where it goes off (
 Then two notes that have come apart, and his clocks, ticking, until one of them falls: nobody plays then. He isn't looking at the hole. That is Lily's tune, with the third back in it, and it gets
 half way: "Could you do that to a ship?"
 
-The man calls once, near, as it goes off.
+The man calls once, near, as it goes off: from above, down through the chords it goes out over, past the note and home to it.
 """
 import os
 import sys
@@ -120,7 +120,7 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(OFF + .1, [("D5", .3), ("E5", 1.9), ("D5", 1.6)], .95, "near")]
+CALLS = [(OFF + .1, [("E5", 1.02), ("D5", .57), ("C#5", .56), ("D5", 1.6)], .95, "near")]
 
 
 def singer():

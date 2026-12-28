@@ -2,6 +2,8 @@ package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.ChapterFilm;
+import com.jayptucker.heroesevolved.client.hole.CastOffFilm;
+import com.jayptucker.heroesevolved.client.hole.PlungeFilm;
 import com.jayptucker.heroesevolved.client.newworld.FeltFilm;
 import com.jayptucker.heroesevolved.client.reborn.BeamFilm;
 import com.jayptucker.heroesevolved.client.reborn.ColdFilm;
@@ -16,6 +18,8 @@ import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
 import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
+import com.jayptucker.heroesevolved.endgame.CastOffScore;
+import com.jayptucker.heroesevolved.endportal.GreetingScore;
 import com.jayptucker.heroesevolved.newworld.FeltScore;
 import com.jayptucker.heroesevolved.reborn.BeamScore;
 import com.jayptucker.heroesevolved.reborn.ColdScore;
@@ -54,6 +58,8 @@ public final class SceneMusic {
     /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
     private static final List<Scene> SCENES = List.of(
             new Scene("under_the_crown", ChapterFourScore.MARKS, ChapterFilm::four, ChapterFourScore.FILM_ENDS, ChapterFourScore.END),
+            new Scene("what_you_carried", GreetingScore.MARKS, PlungeFilm::spoken, GreetingScore.FILM_ENDS, GreetingScore.END),
+            new Scene("somewhere_else", CastOffScore.MARKS, () -> CastOffFilm.t(0), CastOffScore.FILM_ENDS, CastOffScore.END).carried(),
             new Scene("one_look_back", LeavingScore.MARKS, () -> LeavingFilm.t(0), LeavingScore.FILM_ENDS, LeavingScore.END),
             new Scene("both_hands", BeamScore.MARKS, () -> BeamFilm.t(0), BeamScore.FILM_ENDS, BeamScore.END),
             new Scene("one_of_them_knows", FeltScore.MARKS, () -> FeltFilm.t(0), FeltScore.FILM_ENDS, FeltScore.END),
@@ -92,6 +98,12 @@ public final class SceneMusic {
         return false;
     }
 
+    /** The game stops every sound as the player changes worlds, but the Dragon's throwing them off the End goes home with them ({@code mixin/CrossingMusicMixin}): whether it did that itself, stopping everything but the music. */
+    public static boolean carried(SoundManager sounds) {
+        for (Scene scene : SCENES) if (scene.carried && scene.score.playing()) { only(sounds); return true; }
+        return false;
+    }
+
     /** Every sound there is stops, but not the music of a scene (nor the ending's): for a film's moment without a sound, and as the ending changes worlds. The game's own music does stop. */
     public static void only(SoundManager sounds) {
         Minecraft.getInstance().getMusicManager().stopPlaying();
@@ -112,6 +124,8 @@ public final class SceneMusic {
         /** Whether the film is on, and where it last was, in seconds. */
         private boolean on;
         private double last;
+        /** Whether it goes on over a change of worlds. */
+        private boolean carried;
 
         Scene(String name, FilmMarks marks, DoubleSupplier film, double filmEnds, double end) {
             score = new FilmScore(name, marks);
@@ -119,6 +133,8 @@ public final class SceneMusic {
             this.filmEnds = filmEnds;
             this.end = end;
         }
+
+        Scene carried() { carried = true; return this; }
 
         void tick(Minecraft mc) {
             if (mc.level == null) {

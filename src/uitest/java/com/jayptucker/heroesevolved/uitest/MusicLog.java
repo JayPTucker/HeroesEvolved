@@ -27,7 +27,8 @@ public final class MusicLog {
         if (!FilmRoll.LIVE || Minecraft.getInstance().level == null) return;
         if (!FilmRoll.WAVE.isEmpty()) hush();
         if (++ticks % 10 != 0) return;
-        if (!Double.isNaN(PlungeMusic.heard()) || !Double.isNaN(PlungeMusic.wanted())) {
+        // (What the Dragon says has its own piece, while the one before it rings out.)
+        if (Double.isNaN(SceneMusic.heard()) && (!Double.isNaN(PlungeMusic.heard()) || !Double.isNaN(PlungeMusic.wanted()))) {
             System.out.println(String.format(Locale.ROOT, "MUSIC %d %.2f %.2f %d false PLUNGE", FilmRoll.heard(), PlungeMusic.wanted(), PlungeMusic.heard(), PlungeMusic.begun()));
             return;
         }

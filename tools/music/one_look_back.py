@@ -12,7 +12,7 @@ back stops.
 THE RUN STOPS WITH THEM. What is under the lamp is one small figure, and that is Lily's own tune on the box (nine_evenings.py), in F, with nobody else moving. It gets to its fourth bar's Bb, and
 she turns to go home, and the dark takes it. Then the wheat, and everybody is running again.
 
-The man calls from far off for her, and near for the wheat.
+The man is one note for her, from nothing and back, that stays where it is while her tune goes round it; and near for the wheat, where he leaps.
 """
 import os
 import sys
@@ -136,11 +136,12 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(TURNS_ROUND + .05, [("C5", .3), ("D5", 1.18), ("C5", .9)], .4, "far"), (WHEAT + .1, [("D5", .3), ("E5", 1.5), ("D5", 1.8)], .95, "near")]
+CALLS = [(WHEAT + .1, [("C5", 1.75), ("F5", 1.9), ("D5", .95)], .95, "near")]
+SWELLS = [(TURNS_ROUND - .05, "C5", 2.6, .42)]
 
 
 def singer():
-    return S.man(CALLS)
+    return S.man(CALLS, SWELLS)
 
 
 def air():
@@ -159,7 +160,7 @@ def drums():
 
 
 PLAYED = {"piano": piano, "singer": singer, "beds": S.beds, "violins": violins, "cellos": cellos, "horns": horns, "box": box, "air": air, "crowd": crowd, "drums": drums}
-DESK = scene.desk_with(without=("pluck",), box=-34, light=-33, voice_far=-30, motor=-27)
+DESK = dict(scene.desk_with(without=("pluck", "voice_far"), box=-34, light=-33, motor=-27), voice_glide=scene.GLIDE)
 SCORE = desk.Score(S.name, LENGTH, PLAYED, DESK, S.silent, scene.GIVE_WAY)
 LEVEL = [(0, 1), (4, 0), (11, -1), (12.6, -.5), (14, 0), (16.4, .5), (17.4, 2), (17.8, -2), (22, -2), (25, 1), (LENGTH, 1)]
 
