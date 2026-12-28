@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.relic;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.item.LighthouseLensItem;
+import com.jayptucker.heroesevolved.item.RedSignalLampItem;
 import com.jayptucker.heroesevolved.item.RelicsWorn;
 import com.jayptucker.heroesevolved.item.ShipsCompassItem;
 import com.jayptucker.heroesevolved.network.RelicMovePayload;
@@ -10,6 +11,7 @@ import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.redshift.SlowLight;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -201,6 +203,38 @@ public final class RelicMovesGameTests {
         });
         hero.finish(NEEDLE_SETTLES + 8, () -> {
             hero.ok(Casts.running(hero.p, FollowTheNeedle.class) == null, "Sneaking lets go");
+            friend.clean();
+        });
+    }
+
+    /** The lamp: nobody is slowed until it is rapped; then foes near them and their shots are, a boss by half and a friend not at all, it goes where they go, and it lets go. */
+    @GameTest(template = "rewind_empty", batch = "relics.lamp", timeoutTicks = 200)
+    public static void onRedWhateverComesNearThemCrawls(GameTestHelper h) {
+        NewHero hero = hero(h, ModAbilities.PYROKINESIS_ID), friend = hero(h, NewPowers.AURORA);
+        hero.ally(friend);
+        friend.p.setPos(hero.p.position().add(2, 0, 0));
+        Pillager near = hero.foe(0, 5, true), far = hero.foe(0, 13, true);
+        net.minecraft.world.entity.boss.wither.WitherBoss boss = EntityType.WITHER.create(h.getLevel());
+        boss.setNoAi(true);
+        boss.moveTo(hero.p.getX() - 5, hero.p.getY(), hero.p.getZ(), 0, 0);
+        hero.add(boss);
+        ItemStack lamp = wear(hero, ModItems.RED_SIGNAL_LAMP.get(), PACKED);
+        hero.check(() -> { RelicMoves.press(hero.p); hero.ok(Casts.running(hero.p, OnRed.class) != null, "They rap it: " + hero.told); });
+        hero.after(RED_TAPPED - 2, () -> hero.ok(SlowLight.interval(near) == 1, "Not yet"));
+        hero.after(RED_TAPPED + 4, () -> {
+            hero.ok(SlowLight.interval(near) == RED_SLOWS && SlowLight.interval(far) == 1, "Ten blocks round them: " + SlowLight.interval(near) + ", " + SlowLight.interval(far));
+            hero.ok(SlowLight.interval(boss) == 2, "A boss at half: " + SlowLight.interval(boss));
+            hero.ok(SlowLight.playerInterval(friend.p) == 1 && SlowLight.playerInterval(hero.p) == 1, "Never a friend, nor them");
+            Arrow shot = hero.arrow(near, new Vec3(0, 1, 4), new Vec3(0, 0, -1.2));
+            hero.ok(SlowLight.shotInterval(shot, shot.position().add(shot.getDeltaMovement())) == RED_SLOWS, "and their shots");
+            shot.discard();
+            hero.ok(RedSignalLampItem.holds(lamp, h.getLevel()) > .9 && (RelicsWorn.seen(hero.p).light() & RelicsWorn.LAMP_UP) != 0, "Everybody sees it burn");
+            hero.p.setPos(hero.p.position().add(0, 0, 5));
+        });
+        hero.after(RED_TAPPED + 8, () -> hero.ok(SlowLight.interval(far) == RED_SLOWS, "It goes where they go"));
+        hero.finish(RED_TICKS + 3, () -> {
+            hero.ok(SlowLight.interval(near) == 1 && !SlowLight.any(), "It lets go of all of it");
+            hero.ok(RedSignalLampItem.holds(lamp, h.getLevel()) == 0 && RelicMoves.left(lamp, h.getLevel()) > 0, "and rests");
             friend.clean();
         });
     }

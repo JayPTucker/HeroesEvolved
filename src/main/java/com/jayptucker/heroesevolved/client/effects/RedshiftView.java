@@ -1,5 +1,8 @@
 package com.jayptucker.heroesevolved.client.effects;
 
+import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.relic.RelicGeometry;
+import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientReserves;
 import com.jayptucker.heroesevolved.client.ClientTimeFlow;
@@ -63,7 +66,7 @@ public final class RedshiftView {
     private static final float[] EMBER = {.95F, .18F, .1F}, TEAL = {.1F, 1.15F, 1.02F};
 
     /** One runner's held light, as this client has watched it come and go. */
-    private static final class Place { double from = -1, leaving = -1, far; long seen; }
+    private static final class Place { double from = -1, leaving = -1, far, wide = RedshiftGeometry.SLOW; long seen; }
     private static final Map<Integer, Place> HELD = new HashMap<>();
 
     private static ShaderInstance shader;
@@ -160,6 +163,10 @@ public final class RedshiftView {
             place.seen = level.getGameTime();
             ClientReserves.Held held = ClientReserves.get(f.owner(), "redshift");
             boolean leaving = held != null && held.flag(RedshiftService.LETTING_GO);
+            place.wide = f.radius();
+            // Somebody with the Red Signal Lamp (relic/OnRed): theirs goes by its own clock.
+            var lamp = SetPieceClient.boundTo(Piece.RELIC_LAMP, f.owner());
+            if (lamp != null && f.radius() < RedshiftGeometry.SLOW) leaving = lamp.age(partial) >= RelicGeometry.RED_TICKS - RelicGeometry.RED_CLOSES;
             if (!leaving) place.leaving = -1; else if (place.leaving < 0) place.leaving = now;
             Entity owner = level.getEntity(f.owner());
             double off = owner == null ? 0 : owner.getPosition(partial).subtract(f.center()).horizontalDistance();
@@ -201,7 +208,7 @@ public final class RedshiftView {
     }
     /** How far it reaches round a point {@code off} blocks from its runner: out from the road as it opens, and in again to them from its far end. */
     private static float reach(Place place, double now, double off) {
-        double all = RedshiftGeometry.SLOW + .8, in = smooth(0, RedshiftGeometry.SLOW_IN, (float) (now - place.from));
+        double all = place.wide + .8, in = smooth(0, RedshiftGeometry.SLOW_IN, (float) (now - place.from));
         if (place.leaving < 0) return (float) (all * in);
         double shut = Math.pow(Mth.clamp((now - place.leaving) / RedshiftGeometry.SLOW_OUT, 0, 1), 1.15);
         return (float) Math.clamp((place.far + all) * (1 - shut) - off, 0, all * in);

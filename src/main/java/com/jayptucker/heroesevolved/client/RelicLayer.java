@@ -50,7 +50,7 @@ import org.joml.Vector3f;
 /**
  * The new world's relics on the body of whoever has them on ({@code item/RelicsWorn}): the Ship's Compass on a cord from the belt,
  * swinging as they walk; the Lighthouse Lens in the middle of a strap across the chest, shining with what daylight is in it; Hiro's hilt
- * thrust through the belt behind. Each is its own item's model, so what is in the hand is what is on the body, and one that is in a hand is
+ * thrust through the belt behind; the Red Signal Lamp on a loop behind the other hip, lit. Each is its own item's model, so what is in the hand is what is on the body, and one that is in a hand is
  * not drawn here. Lengths are the body model's pixels: y runs down from the shoulders, the chest faces -z, -x is the wearer's right.
  * The leather is {@code tools/generate-relic-straps.py}'s.
  */
@@ -61,10 +61,10 @@ public final class RelicLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     /** The belt, from its upper edge to its lower. */
     private static final float BELT = 9.6F, BELT_FOOT = 11.1F;
     /** How far the compass hangs under the belt, and how big each is beside its item. */
-    private static final float CORD = 1.1F, COMPASS = .33F, LENS = .35F, HILT = .74F;
+    private static final float CORD = 1.1F, COMPASS = .33F, LENS = .35F, HILT = .74F, LAMP = .5F;
     /** And in the hands that use them. */
     private static final float PALM = .5F, RAISED = .62F, IN_VIEW = .3F;
-    private static final ItemStack[] LENSES = new ItemStack[4];
+    private static final ItemStack[] LENSES = new ItemStack[4], LAMPS = new ItemStack[2];
 
     private RelicLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) { super(parent); }
 
@@ -88,18 +88,19 @@ public final class RelicLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         RelicsWornPayload worn = ClientRelicsWorn.of(player.getId());
         if (worn == null) return;
         boolean compass = shows(player, worn, RelicsWorn.COMPASS, ModItems.SHIPS_COMPASS.get()), lens = shows(player, worn, RelicsWorn.LENS, ModItems.LIGHTHOUSE_LENS.get()),
-                hilt = shows(player, worn, RelicsWorn.HILT, ModItems.HIRO_SWORD_SHARDS.get());
-        if (!compass && !lens && !hilt) return;
+                hilt = shows(player, worn, RelicsWorn.HILT, ModItems.HIRO_SWORD_SHARDS.get()), lamp = shows(player, worn, RelicsWorn.LAMP, ModItems.RED_SIGNAL_LAMP.get());
+        if (!compass && !lens && !hilt && !lamp) return;
         // Off the shirt's outer layer, or a chestplate's; the belt off the leggings' too.
         float off = player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? .34F : 1.12F, main = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
         float waist = Math.max(off, player.getItemBySlot(EquipmentSlot.LEGS).isEmpty() ? 0 : .62F);
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         pose.pushPose();
         model.body.translateAndRotate(pose);
-        if (compass || hilt) belt(pose, buffers, light, waist);
+        if (compass || hilt || lamp) belt(pose, buffers, light, waist);
         if (lens) lens(pose, buffers, light, player, -main, off, worn.light());
         if (compass) compass(pose, buffers, light, player, main, waist, model, limbSwing, limbSwingAmount);
         if (hilt) hilt(pose, buffers, light, player, main, waist);
+        if (lamp) lamp(pose, buffers, light, player, main, waist, model, limbSwing, limbSwingAmount, (worn.light() & RelicsWorn.LAMP_UP) != 0);
         pose.popPose();
     }
 
@@ -238,6 +239,35 @@ public final class RelicLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         pose.scale(HILT, HILT, HILT);
         pose.translate(0, .6F * PX, 0);             // the guard, 7.4 up it, rests on the belt
         item(new ItemStack(ModItems.HIRO_SWORD_SHARDS.get()), player, pose, buffers, light);
+        pose.popPose();
+    }
+
+    /** On the other hand's side and a little behind it, by its bail from a loop on the belt, where that hand can find it ({@code relic/OnRed}). It is heavy: it hangs back as they run, and swings. */
+    private static void lamp(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float main, float off, PlayerModel<?> model, float limbSwing, float amount, boolean up) {
+        ModelPart leg = main > 0 ? model.leftLeg : model.rightLeg;
+        float going = Math.min(1, amount), beat = limbSwing * .6662F;
+        // It hangs straight down whatever they lean, and out behind them as they run; the thigh behind it pushes it further.
+        float back = Math.clamp(-model.body.xRot + .42F * going + .2F * going * Mth.sin(beat * 2 + .6F), -.2F, 1.2F), pushed = Math.max(back, Math.min(1, leg.xRot - model.body.xRot) * .8F), side = Mth.cos(beat + .4F) * going * .2F;
+        pose.pushPose();
+        pose.translate(main * (3.1F + off * .6F) * PX, (BELT + .5F) * PX, (2.12F + off) * PX);
+        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(STRAPS));
+        PoseStack.Pose p = pose.last();
+        float w = .5F, eye = BELT_FOOT - BELT + .2F, reach = 1.5F;
+        // The loop: over the belt, and out to where its grip hangs clear of them.
+        quad(out, p, light, 0, 0, 1, v(-w, -.75F, .12F, 0, CORD_V), v(-w, eye, reach, .14F, CORD_V), v(w, eye, reach, .14F, CORD_FOOT), v(w, -.75F, .12F, 0, CORD_FOOT));
+        quad(out, p, light, 0, -1, 0, v(-w, eye, 0, 0, CORD_V), v(-w, eye, reach, .1F, CORD_V), v(w, eye, reach, .1F, CORD_FOOT), v(w, eye, 0, 0, CORD_FOOT));
+        pose.translate(0, eye * PX, reach * PX);
+        pose.mulPose(Axis.XP.rotation(pushed));
+        pose.mulPose(Axis.ZP.rotation(side - main * .1F));
+        // Its grip is 5.75 over its middle.
+        pose.translate(0, 5.75F * LAMP * PX, 0);
+        pose.mulPose(Axis.XP.rotationDegrees(180));
+        pose.scale(LAMP, LAMP, LAMP);
+        int n = up ? 1 : 0;
+        if (LAMPS[n] == null) LAMPS[n] = new ItemStack(ModItems.RED_SIGNAL_LAMP.get());
+        // (So long that it is up for as long as anybody looks at this one.)
+        if (up) com.jayptucker.heroesevolved.item.RedSignalLampItem.burns(LAMPS[n], player.level(), 1200);
+        item(LAMPS[n], player, pose, buffers, light);
         pose.popPose();
     }
 

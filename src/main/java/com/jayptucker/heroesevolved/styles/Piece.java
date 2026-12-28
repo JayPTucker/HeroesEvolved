@@ -1225,7 +1225,9 @@ public enum Piece {
     // APART: loose, until a blow has gone THROUGH. NEEDLE: read and then followed, target the friend it points at, seed their id. LENS: once round,
     // target a block the way it starts, scale how far it reaches.
     RELIC_APART(com.jayptucker.heroesevolved.relic.RelicGeometry.APART_LASTS), RELIC_THROUGH(com.jayptucker.heroesevolved.relic.RelicGeometry.APART_PASSES + 12),
-    RELIC_NEEDLE(com.jayptucker.heroesevolved.relic.RelicGeometry.NEEDLE_SETTLES + com.jayptucker.heroesevolved.relic.RelicGeometry.NEEDLE_MOST), RELIC_LENS(com.jayptucker.heroesevolved.relic.RelicGeometry.LAMP_TICKS);
+    RELIC_NEEDLE(com.jayptucker.heroesevolved.relic.RelicGeometry.NEEDLE_SETTLES + com.jayptucker.heroesevolved.relic.RelicGeometry.NEEDLE_MOST), RELIC_LENS(com.jayptucker.heroesevolved.relic.RelicGeometry.LAMP_TICKS),
+    // LAMP: on red round them, scale how far; its light itself is client/effects/RedshiftView's, with a runner's.
+    RELIC_LAMP(com.jayptucker.heroesevolved.relic.RelicGeometry.RED_TICKS);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

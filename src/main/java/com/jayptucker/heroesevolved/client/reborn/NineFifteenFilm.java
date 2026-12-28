@@ -63,6 +63,8 @@ public final class NineFifteenFilm {
     private static Vec3 corner = Vec3.ZERO;
     private static @Nullable StoryActorEntity hugh, nell;
     private static final List<CivilianEntity> SIX_OF_THEM = new ArrayList<>();
+    /** These are drawn by the film, and nobody else is. */
+    private static boolean drawing;
     /** The hour it was, for when it is over. */
     private static long hour = -1;
 
@@ -82,10 +84,11 @@ public final class NineFifteenFilm {
         @Override public void sound(int at) { heard(at); }
         @Override public boolean hushes() { return true; }
         // (The players walk out in {@link #stage}: they aren't seen where they stand before they are there, and nobody else is there at all.)
-        @Override public boolean hides(Entity e, float t) { return e instanceof LivingEntity; }
+        @Override public boolean hides(Entity e, float t) { return !drawing && e instanceof LivingEntity; }
         @Override public void stage(Vec3 cam, float t, PoseStack pose, MultiBufferSource.BufferSource buffers) {
             if (where == null || told == null || t >= BRICKS) return;
-            people(cam, t, pose, buffers);
+            drawing = true;
+            try { people(cam, t, pose, buffers); } finally { drawing = false; }
             buffers.endBatch();
         }
         /** The sun is behind him and on them; and when it is his face that is looked at, there is as much sky as there is outside. */
@@ -278,20 +281,24 @@ public final class NineFifteenFilm {
         // Him, and the dark, over his shoulder.
         if (t < FACE) return shot(t / FACE, 9.9, 2.05, 1.9, 0, 2.1, -.3, 8.7, 1.95, 1.5, 0, 2, -.2);
         // His face.
-        if (t < DUST) return shot((t - FACE) / (DUST - FACE), 3.7, 1.86, 1.35, 6.3, 1.56, .02, 4, 1.8, 1.15, 6.3, 1.55, .02);
+        if (t < DUST) return shot((t - FACE) / (DUST - FACE), 3.7, 1.86, -1.35, 6.3, 1.56, -.02, 4, 1.8, -1.15, 6.3, 1.55, -.02);
         // Dust; and then somebody's feet; and all of them.
         if (t < HER) return shot(k(t, DUST, HER), 8.5, 1.72, 1.75, .6, 1.5, .1, 7.9, 1.68, 1.35, 1.4, 1.25, .1);
         // Her hand.
         if (t < KNEELS) return shot(k(t, HER, KNEELS), 4.95, 1.3, .95, 2.6, 1.12, .02, 4.6, 1.26, .7, 2.6, 1.1, .02);
-        // The two of them, and nearer.
-        return t < BRICKS ? shot(k(t, KNEELS + 6, KNOW.at()), 4.9, 1.45, 4.7, 4.6, .95, 0, 5.3, 1.2, 2.7, 6, .95, .1)
+        // Over his shoulder, she runs.
+        if (t < HOLDS_HER) return shot(k(t, KNEELS - 6, HOLDS_HER + 20), 9.4, 1.7, 2.6, 4.9, 1.0, .1, 8.6, 1.4, 1.9, 5.4, 1.02, .05);
+        // The two of them, from beside them, and nearer.
+        return t < BRICKS ? shot(k(t, HOLDS_HER - 20, BRICKS + 10), 6.5, 1.12, 3.1, 6.02, .95, 0, 6.1, 1.1, 2.35, 6.0, .98, 0)
                 // And what is left of somebody.
                 : shot(k(t, BRICKS, ENDS), 2.9, 2.4, 2.4, -1.4, 1.35, 3.7, 2.4, 2.25, 2.6, -1.4, 1.2, 3.6);
     }
+    /** She has got to him: the lens goes round to the side. */
+    private static final int HOLDS_HER = REACHES + 2;
     @SubscribeEvent public static void fov(ViewportEvent.ComputeFov event) {
         if (!event.usedConfiguredFov()) return;
         float t = t((float) event.getPartialTick());
-        if (t >= 0) event.setFOV(t < FACE ? 50 : t < DUST ? 38 : t < HER ? 48 : t < KNEELS ? 38 : t < BRICKS ? 46 : 48);
+        if (t >= 0) event.setFOV(t < FACE ? 50 : t < DUST ? 38 : t < HER ? 48 : t < KNEELS ? 38 : t < HOLDS_HER ? 46 : t < BRICKS ? 40 : 48);
     }
 
     // ------------------------------------------------------------------ what is heard

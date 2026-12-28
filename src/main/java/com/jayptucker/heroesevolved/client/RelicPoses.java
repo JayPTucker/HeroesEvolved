@@ -24,7 +24,7 @@ import static com.jayptucker.heroesevolved.relic.RelicMotion.*;
 public final class RelicPoses {
     private RelicPoses() {}
 
-    public static boolean owns(ArmPose pose) { return pose == ArmPose.RELIC_HILT || pose == ArmPose.RELIC_NEEDLE || pose == ArmPose.RELIC_LENS; }
+    public static boolean owns(ArmPose pose) { return pose == ArmPose.RELIC_HILT || pose == ArmPose.RELIC_NEEDLE || pose == ArmPose.RELIC_LENS || pose == ArmPose.RELIC_LAMP; }
 
     static void third(PlayerModel<?> model, ArmPose pose, int id, ModelPart main, ModelPart off, float in) {
         float age = ClientArmPoseState.ageTicks(id);
@@ -53,6 +53,13 @@ public final class RelicPoses {
                 float x = Mth.lerp(high, -1.05F * (1 - down), -2.93F), z = in * Mth.lerp(high, 0, .17F);
                 set(main, x, in * .4F * (1 - high) * (1 - down), z);
                 set(off, x, -in * .4F * (1 - high) * (1 - down), -z);
+            }
+            case RELIC_LAMP -> {
+                // The near hand down behind their hip to it, and off it; the other up from there and straight out, and it stays out.
+                float there = move(age, -.5F, RED_TAPPED - 1.5F, Ease.SMOOTH), rap = Beats.jolt(age, RED_TAPPED, 5), away = move(age, RED_TAPPED + 3, RED_TAPPED + 11, Ease.SMOOTH);
+                set(off, (.62F - .22F * rap) * there * (1 - away), -in * .2F * there * (1 - away), -in * (.3F + .22F * rap) * there * (1 - away));
+                float out = move(age, RED_TAPPED - .5F, RED_OUT, Ease.SNAP), down = move(age, RED_OUT + 11, RED_POSE, Ease.SMOOTH), stiff = Beats.jolt(age, RED_OUT, 6) * .09F;
+                set(main, Mth.lerp(out, -.25F * there, -1.5F - stiff) * (1 - down), in * -.42F * out * (1 - down), 0);
             }
             default -> { }
         }
@@ -84,11 +91,15 @@ public final class RelicPoses {
                     : FirstHand.LOW.to(FirstHand.OPEN.by(.06, -.1, .02), Beats.jolt(age, APART_TURNED, 8));
             case RELIC_NEEDLE -> main ? FirstHand.LOW.to(READ, move(age, -.5F, 4, Ease.SMOOTH)).to(PULLED.by(.006 * Math.sin(age * 2.1), .005 * Math.sin(age * 2.7), 0), move(age, NEEDLE_SETTLES - 1, GONE, Ease.SNAP))
                     : FirstHand.LOW.to(READ.by(.02, -.12, .05).turned(-6, 16), move(age, -.5F, 4, Ease.SMOOTH)).to(FirstHand.GONE, move(age, NEEDLE_SETTLES - 1, GONE, Ease.SNAP));
+            // The hand held up in front of all of it, flat; the other goes down out of sight to where the lamp hangs, and comes back.
+            case RELIC_LAMP -> main ? FirstHand.LOW.to(STOPS.by(0, .02 * Beats.jolt(age, RED_OUT, 6), -.05 * Beats.jolt(age, RED_OUT, 6)), move(age, RED_TAPPED - .5F, RED_OUT, Ease.SNAP)).to(FirstHand.LOW, move(age, RED_OUT + 11, RED_POSE, Ease.SMOOTH))
+                    : FirstHand.LOW.to(FirstHand.GONE, move(age, -.5F, RED_TAPPED - 1.5F, Ease.SMOOTH)).to(FirstHand.LOW, move(age, RED_TAPPED + 3, RED_TAPPED + 11, Ease.SMOOTH));
             default -> FirstHand.CHEST.by(0, .06, -.1).to(LIFTS, move(age, 0, LAMP_RAISED - 2, Ease.DRIVE)).to(FirstHand.LOW, move(age, LAMP_RAISED + LAMP_ROUND, RelicGeometry.LAMP_TICKS, Ease.SMOOTH));
         }).apply(stack, side);
     }
     /** The compass held where it can be read, and out ahead, pulling; and the lens over the top of the view, a hand up each side to it. */
     private static final FirstHand READ = new FirstHand(.2F, -.42F, -.5F, -62, 22, 0), PULLED = new FirstHand(.2F, -.34F, -.62F, -84, 10, 0),
+            STOPS = new FirstHand(.24F, -.2F, -.62F, -96, 4, 4),
             LIFTS = new FirstHand(.56F, -.24F, -.46F, -30, 2, 12);
 
     /** From reading it to being pulled along by it, 0 to 1. */

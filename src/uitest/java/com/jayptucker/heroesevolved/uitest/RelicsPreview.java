@@ -106,6 +106,7 @@ public final class RelicsPreview {
             case "hilt" -> ModItems.HIRO_SWORD_SHARDS.get();
             case "necklace" -> ModItems.HAITIAN_NECKLACE.get();
             case "sword" -> ModItems.HIRO_SWORD.get();
+            case "lamp" -> ModItems.RED_SIGNAL_LAMP.get();
             default -> ModItems.LIGHTHOUSE_LENS.get();
         };
         ItemStack stack = new ItemStack(item);
@@ -272,6 +273,7 @@ public final class RelicsPreview {
             look("night-compass", FRONT, BODY);
             time(6000);
         }
+        lamp();
         moves();
         ticks(5);
         STEPS.add(new Step(PreviewQuiet::quit, () -> false));
@@ -328,6 +330,57 @@ public final class RelicsPreview {
             p.setGameMode(GameType.SURVIVAL);
         }));
         ticks(20);
+    }
+
+    /** The Red Signal Lamp: held, on the ground, worn, over armour, at a run, and what it does for anybody and for a runner. */
+    private static void lamp() {
+        if (!only("lamp")) return;
+        powerless();
+        step(() -> server(p -> { p.getInventory().clearContent(); p.setItemInHand(InteractionHand.MAIN_HAND, relic("lamp")); })); ticks(12);
+        look("lamp-held", P.add(1.6, 1.2, -1.6), P.add(.1, .9, 0));
+        step(RelicsPreview::eyes); ticks(6); shot("lamp-held-eyes");
+        step(() -> server(p -> { ItemEntity it = new ItemEntity(p.serverLevel(), P.x, P.y + .3, P.z - 2, relic("lamp"), 0, 0, 0); it.setNeverPickUp(); p.serverLevel().addFreshEntity(it); p.getInventory().clearContent(); })); ticks(10);
+        look("lamp-ground", P.add(0, 1.0, -.6), P.add(0, .25, -2));
+        step(() -> server(p -> p.serverLevel().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(8)).forEach(net.minecraft.world.entity.Entity::discard)));
+        for (String[] set : new String[][] {{"lamp"}, {"lamp", "hilt"}}) {
+            wear(set);
+            String name = "lamp-worn-" + set.length;
+            look(name + "-1front", FRONT, BODY); look(name + "-2side", SIDE, BODY); look(name + "-3other", OTHER, BODY); look(name + "-4back", BACK, BODY);
+        }
+        look("lamp-close", P.add(.9, 1.0, 1.1), P.add(.2, .65, .2));
+        gear(EquipmentSlot.CHEST, Items.IRON_CHESTPLATE); gear(EquipmentSlot.LEGS, Items.IRON_LEGGINGS); ticks(5);
+        look("lamp-armour", P.add(1.2, 1.2, 1.8), BODY);
+        gear(EquipmentSlot.CHEST, Items.AIR); gear(EquipmentSlot.LEGS, Items.AIR);
+        step(() -> { mc().options.keyUp.setDown(true); mc().options.keySprint.setDown(true); }); ticks(14);
+        for (int i = 0; i < 4; i++) { step(() -> camera(mc().player.position().add(2.3, 1.2, .9), mc().player.position().add(0, .8, -.5))); ticks(2); shot("lamp-run-" + i); }
+        step(() -> { mc().options.keyUp.setDown(false); mc().options.keySprint.setDown(false); server(p -> p.teleportTo(p.serverLevel(), P.x, P.y, P.z, 180, 5)); });
+        ticks(12);
+        for (int time : new int[] {6000, 18000}) {
+            String name = "lamp-red-" + (time == 6000 ? "day" : "night");
+            time(time);
+            wear("lamp");
+            mob(net.minecraft.world.entity.EntityType.ZOMBIE, 0, -7); mob(net.minecraft.world.entity.EntityType.HUSK, 6, 1);
+            mob(net.minecraft.world.entity.EntityType.PILLAGER, -5, -3); mob(net.minecraft.world.entity.EntityType.SKELETON, -1, 6);
+            ticks(5);
+            pace(5);
+            press();
+            for (int t : new int[] {3, 6, 8, 11, 16, 24, 40, 98, 103}) when(Piece.RELIC_LAMP, t, name + "-near-" + (t < 10 ? "0" : "") + t, new Vec3(2.4, 1.7, -3), new Vec3(0, 1, 0));
+            pace(20); ticks(10); pace(5);
+            press();
+            for (int t : new int[] {8, 12, 30, 100}) when(Piece.RELIC_LAMP, t, name + "-far-" + t, new Vec3(7, 7, -13), new Vec3(0, .8, 0));
+            pace(20); ticks(10); pace(5);
+            step(RelicsPreview::eyes); ticks(2);
+            press();
+            for (int t : new int[] {4, 9, 14, 30}) when(Piece.RELIC_LAMP, t, name + "-eyes-" + t, null, null);
+            step(() -> ownHud = true); ticks(2); shot(name + "-hud"); step(() -> ownHud = false);
+            pace(20); ticks(100);
+            tidy();
+        }
+        time(6000);
+        step(() -> mc().setScreen(new net.minecraft.client.gui.screens.Screen(net.minecraft.network.chat.Component.empty()) {
+            @Override public void render(net.minecraft.client.gui.GuiGraphics g, int x, int y, float partial) { g.fill(0, 0, width, height, 0xFF20242C); g.renderTooltip(font, relic("lamp"), 4, 24); }
+        }));
+        ticks(3); shot("lamp-tip"); step(() -> mc().setScreen(null));
     }
 
     private static void moves() {

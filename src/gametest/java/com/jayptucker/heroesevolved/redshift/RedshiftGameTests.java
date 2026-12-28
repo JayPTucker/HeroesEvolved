@@ -670,4 +670,33 @@ public final class RedshiftGameTests {
             walker.ok(now > .6, "still at a run: " + now);
         });
     }
+
+    /** The Red Signal Lamp on a runner: a quarter faster, and what they had waits three seconds for them, whichever way they go next. */
+    @GameTest(template = "rewind_empty", batch = "redshift.lamp", timeoutTicks = 260)
+    public static void theRedLampKeepsARunnersSpeed(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        net.minecraft.world.item.ItemStack lamp = new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.RED_SIGNAL_LAMP.get());
+        hero.p.getInventory().setItem(20, lamp);
+        com.jayptucker.heroesevolved.item.RelicsWorn.toggle(hero.p, lamp);
+        double[] had = new double[2];
+        run(hero, 1, 40, new Vec3(0, 0, .6));
+        hero.after(38, () -> {
+            Run.Runner r = Run.of(hero.p);
+            had[0] = r.pace;
+            var stride = hero.p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Run.STRIDE);
+            double without = 1 + Math.round((r.pace - 1) * 4) / 4.0;
+            hero.ok(stride != null && Math.abs(1 + stride.amount() - without * 1.25) < .01, "A quarter faster: " + stride + " against " + without);
+        });
+        hero.after(56, () -> {
+            hero.ok(!Run.running(hero.p) && Run.of(hero.p).pace == 1, "They are standing");
+            hero.ok(com.jayptucker.heroesevolved.item.RedSignalLampItem.holds(lamp, h.getLevel()) > 0, "and the lamp has it for them");
+        });
+        run(hero, 80, 3, new Vec3(.6, 0, 0));
+        hero.after(82, () -> {
+            hero.ok(Run.of(hero.p).pace >= had[0] - .05, "Off another way, as fast as they came: " + Run.of(hero.p).pace + " of " + had[0]);
+            hero.ok(com.jayptucker.heroesevolved.item.RedSignalLampItem.holds(lamp, h.getLevel()) == 0, "It has let go of it");
+        });
+        run(hero, 170, 3, new Vec3(-.6, 0, 0));
+        hero.finish(172, () -> hero.ok(Run.of(hero.p).pace < 1.6, "Three seconds and no more: " + Run.of(hero.p).pace));
+    }
 }

@@ -198,18 +198,23 @@ final class TunnelArt {
             if (held > .01F) { Radiance.glow(c, NineFifteenGeometry.at(corner, -14, 2, 0), 5, RED, .5F * held, .25F, .1F, 92); Radiance.lamp(c, NineFifteenGeometry.at(corner, -11, 2.2, 0), 12, RED, .8F * held, true, 0, 93); }
             if (all > .01F) { Radiance.glow(c, deep, 11, HOT, .95F * all, .6F, .1F, 94); Radiance.lamp(c, deep.add(-2, 1, 0), 22, mix(HOT, WARM, .4F), 1.6F * all, false, 0, 95); }
         }
+        // The evening, straight in at them.
+        if (c.soft()) Radiance.lamp(c, NineFifteenGeometry.at(corner, 8.5, 3.6, -1.5), 15, WARM, .7F * smooth(20, 90, since), true, 0, 96);
         if (since < 2) return;
         // It rolls out along the ground, higher as it goes, and thins from the front of it, until there is only what is between them and the dark.
         float[] lit = mix(DUST, WARM, .35F);
         if (!c.solid() && !c.glow()) for (int i = 0; i < 96; i++) {
             float a = since - 2 - 34 * hash(111, i);
             if (a < 0) continue;
-            float k = smooth(0, 9, a) * (1 - smooth(74 + 70 * hash(113, i), 150 + 80 * hash(113, i), since));
+            float k = smooth(0, 9, a) * (1 - smooth(50 + 60 * hash(113, i), 110 + 80 * hash(113, i), since));
             if (k <= .01F) continue;
             double out = -7 + 14.5 * hash(112, i) * (1 - Math.exp(-a * (.045 + .03 * hash(116, i)))) + .006 * a, aside = (hash(115, i) - .5) * (9 + .35 * Math.max(0, out));
             float r = 1.1F + 1.3F * hash(117, i) + .012F * a, high = .4F + 4.4F * hash(114, i) * hash(118, i) + .005F * a;
             // (Nobody's face has a billow through it: what is out there already is thinner.)
-            c.cloud(NineFifteenGeometry.at(corner, out, high, aside), r, r * .78F, r, i % 7, i + a * .012F, k * (out > 2 ? .26F : .42F), Shades.smoke(c, mix(DUST, lit, hash(119, i)), 0));
+            Vec3 at = NineFifteenGeometry.at(corner, out, high, aside);
+            // (Nor has the lens: from inside one there is nothing but its folds.)
+            k *= smooth(r * 1.1F, r * 1.1F + 2.6F, (float) at.distanceTo(c.camera()));
+            if (k > .01F) c.cloud(at, r, r * .78F, r, i % 7, i + a * .012F, k * (out > 2 ? .22F : .38F), Shades.smoke(c, mix(DUST, lit, hash(119, i)), 0));
         }
         if (c.glow()) for (int i = 0; i < 90; i++) {
             float a = since - 14 - 50 * hash(121, i);

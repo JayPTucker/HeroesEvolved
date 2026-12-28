@@ -624,7 +624,7 @@ for x in range(0, MOUTH - 1):                        # the line, out in the weat
             put(x, FLOOR, z, "stripped_spruce_log[axis=z]")
         elif abs(abs(d) - LINE) > 1 and h(x, 1, z, 44) < 46:
             put(x, FLOOR, z, "grass_block" if h(x, 2, z, 45) < 60 else "coarse_dirt")
-        if get(x, FLOOR, z) in ("grass_block", "coarse_dirt") and air(x, FEET, z) and h(x, 3, z, 46) < 44:
+        if get(x, FLOOR, z) in ("grass_block", "coarse_dirt") and air(x, FEET, z) and h(x, 3, z, 46) < 44 and not (x > 23 and abs(z - CZ) < 4):  # (nothing where Hugh stands: the last film is there)
             put(x, FEET, z, "short_grass" if h(x, 4, z) < 60 else "fern" if h(x, 4, z) < 80 else "dandelion" if h(x, 4, z) < 88 else "dead_bush")
 for x in range(0, SLIP + 3):                         # the bank slid down over it at the west end, a long time ago, and grew over
     for z in range(CZ - 3, CZ + 8):
@@ -706,7 +706,7 @@ put(HUT[0] + 3, FEET + 3, HUT[1] + 2, "lantern[hanging=true]")
 for y in range(FLOOR + 6, 14):                       # its chimney, up through the ledge
     put(HUT[0] + 6, y, HUT[1] + 1, "bricks" if y < 13 else "campfire[lit=false,signal_fire=false]") if y > 10 else None
 # A wagon nobody came back for, on the south line.
-W = 24
+W = 15
 for x in range(W, W + 6):
     for z in range(CZ + LINE - 1, CZ + LINE + 2):
         rim = x in (W, W + 5) or z != CZ + LINE

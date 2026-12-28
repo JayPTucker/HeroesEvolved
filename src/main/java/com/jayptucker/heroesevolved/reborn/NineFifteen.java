@@ -93,8 +93,12 @@ public final class NineFifteen {
         for (ServerPlayer p : s.watching.values()) { p.fallDistance = 0; LastCut.down(p); }
         for (Line l : List.of(LATE, KNOW)) if (s.t == l.at()) {
             Role who = l.hers() ? Role.NELL : Role.HUGH;
+            // (He answers her as she says it, and not when a box would have done with her.)
+            Speech.cut(s.watching.values());
             for (ServerPlayer p : s.watching.values()) Speech.voice(p, Component.literal(who.display).withStyle(who.color), StoryActorEntity.voice(who), Component.literal(l.text()), false);
         }
+        // (Nobody is saying anything over the arm.)
+        if (s.t == BRICKS) Speech.cut(s.watching.values());
         if (s.t < ENDS && !s.watching.isEmpty()) return false;
         stop();
         return true;

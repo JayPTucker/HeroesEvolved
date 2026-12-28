@@ -1987,6 +1987,14 @@
       }
     ]
   },
+  "nine_fifteen": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/nine_fifteen",
+        "stream": true
+      }
+    ]
+  },
   "nine_and_one": {
     "sounds": [
       {

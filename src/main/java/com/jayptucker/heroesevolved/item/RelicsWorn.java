@@ -35,7 +35,9 @@ import java.util.WeakHashMap;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class RelicsWorn {
     /** What is on a body, as {@link RelicsWornPayload} says it. */
-    public static final int COMPASS = 1, LENS = 2, HILT = 4;
+    public static final int COMPASS = 1, LENS = 2, HILT = 4, LAMP = 8;
+    /** In its {@code light}, over the lens's own: the lamp is up. */
+    public static final int LAMP_UP = 4;
     /** Under this in its custom data, whoever put it on: in anybody else's pack it is only carried. */
     private static final String BY = "worn_by";
     private static final int LOOK = 5;
@@ -123,6 +125,8 @@ public final class RelicsWorn {
             ItemStack lens = worn(p, ModItems.LIGHTHOUSE_LENS.get());
             if (!lens.isEmpty()) { what |= LENS; light = LighthouseLensItem.shown(lens); }
             if (hilt(p)) what |= HILT;
+            if (!worn(p, ModItems.RED_SIGNAL_LAMP.get()).isEmpty()) what |= LAMP;
+            if (RedSignalLampItem.holds(RedSignalLampItem.on(p), p.level()) > 0) light |= LAMP_UP;
         }
         return new RelicsWornPayload(p.getId(), what, light);
     }
