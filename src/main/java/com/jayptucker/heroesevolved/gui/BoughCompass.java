@@ -45,7 +45,7 @@ final class BoughCompass {
     private static float before, clock;
 
     private final CompassTree c;
-    private final Light pen;
+    private Light pen;
     private final float t, now, dt, r, sunX, sunY;
 
     private BoughCompass(CompassTree c, Matrix4f pose, float now) {
@@ -62,14 +62,15 @@ final class BoughCompass {
 
     static void draw(CompassTree c, GuiGraphics g, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, Place over, String selected, float now) {
         Matrix4f pose = g.pose().last().pose();
-        BoughCompass b = new BoughCompass(c, pose, now);
-        b.ground();
-        b.pen.finish(false);
+        // One of these a frame: a second would find no time gone by since the first, and nothing on the page would ever grow.
+        BoughCompass d = new BoughCompass(c, pose, now);
+        d.ground();
+        d.pen.finish(false);
         Light warm = new Light(pose);
-        warm.blob(b.sunX, b.sunY, c.rx * .6F, c.ry * .8F, 0x8A8240, .2F);
+        warm.blob(d.sunX, d.sunY, c.rx * .6F, c.ry * .8F, 0x8A8240, .2F);
         warm.finish(true);
 
-        BoughCompass d = new BoughCompass(c, pose, now);
+        d.pen = new Light(pose);
         for (int i = 0; i < 4; i++) d.bough(i, state, learned, level);
         d.trunk(level);
         for (Place p : c.places()) d.node(p, state.apply(p.node()), p == over || p.node().id().equals(selected));

@@ -83,12 +83,11 @@ pick them up from `DRAWN`.
 | `Press` | "One key, many moves." `Press.of` reads the body at the press: dodge, sneak, air, sprint or tap. Holding can't be known at the press, so a move starts its plan at once and asks `Press.held` at `Press.HOLD` ticks |
 | `Casts` | Everything running is a `Casts.Cast`, told its age each tick, so the server acts on the tick the drawing shows. It ends with the power, the caster or the level |
 | `Reserve` | The resource on the body, its glow, and the Overcharge ("surge"): free moves, then growing harm after `safeTicks`, then spent. One subclass per power (`Lodes`, `Daylight`, `Shards`, `Bark`). Drawn by `client/ClientReserves`, whose rings sit at the top left |
-| `Captives` | Bodies tied, hung, held or dazzled. Never `setNoAi`: they are told to stay each tick, and a blow they try to land is refused. A boss is only slowed |
+| `Captives` | Bodies tied, hung, held or dazzled. Never `setNoAi`: they are told to stay each tick, and a blow they try to land is refused. A boss is only slowed. **Every hold is its owner's own,** because two players hold one foe all the time: a move that ends calls `free(t, p)`, and only being thrown, carried off or rescued calls `free(t)`, which looses everybody's. Ask `bound` or `is(t, how)`, not `of(t).how == …`: `of` is only the firmest. Being dazzled is no hold, and freeing never cures it |
 | `Shots` | Shots meeting a field: found, and turned along its face |
 | `Soaring` | Getting around on a double tap of Jump: Field Surf and Sunflight are two `Kind`s of one ride |
 | `Techniques` | Hidden techniques, found by doing and kept with the power's move counts |
-
-| `Together` | What the reactions between the five newest powers share: the nearest friend with a power, and telling both players the first time (`found`). See the next section |
+| `Together` | What the 44 reactions share: which pairs meet (`meet`), the nearest friend with a power (`near`), and telling both players the first time (`did`; `found` for one of them). See the next section |
 
 ## Where the reactions between the five live
 
@@ -113,10 +112,36 @@ and is **called from that power's own moves**: nothing looks for them on a timer
 **Duplication and Mirage meet every other one.** Duplication keeps its side in one class, `duplication/Reactions`, which the
 others ask from their own moves ([duplication.md](powers/duplication.md), "With the other nine"); Mirage keeps its own in
 `mirage/MirageReactions`, which mostly looks at what stands near a lie ([mirage.md](powers/mirage.md), "With the other
-nine"). `Together.meet(a, b)` says which pairs do anything.
+nine"). `Together.meet(a, b)` says which pairs do anything: every one but Aurora and Sunborn.
 
-Another power joins by adding its class beside these, its id to `Together.ALL` and its power to `Together.POWERS` (which
-the field note asks).
+**The seventeen older ones** (Aurora, Sunborn and Worldwalking with the rest) have no class of their own: each is a line or
+two in the move it happens in, found by searching for its id in a `Together.did(...)` call:
+
+| | Redshift | Heavyweight | Shade | Overgrowth | Entropy | Worldwalking |
+| --- | --- | --- | --- | --- | --- | --- |
+| Aurora | `express_line` | `drawn_to_it` | `glow_in_the_dark` | `flying_seeds` | `rust_belt` | `bring_it_here` |
+| Sunborn | `carried_away` | `too_hot_to_handle` | `long_shadows` | `full_sun` | `bone_dry` | `in_every_window` |
+| Worldwalking | `right_through` | `twice_as_hard` | `evening_light` | `through_the_cracks` | `years_go_by` | |
+
+**A reaction nobody is told about is a reaction nobody finds.** Those seventeen worked for a week before anything named them:
+a player only saw their shot come out of the wrong seam. So every new one goes in `Together.ALL`, gets its two lines in
+`en_us.json`, calls `did` where it has really happened (not where it might), and has a test that ends in
+`NewHero.bothTold`.
+
+**Two powers on one foe, one block or one tick** is where the bugs are, never in either power alone.
+`PairSweepGameTests` plays all 45 pairs, friends and enemies: [testing.md](testing.md), "Two powers at once". What it found:
+
+- **Walk a copy of any list a hit can add to.** A hit can set off the other power's move, which throws something:
+  `Casts.Hurled.tickAll` walked the list itself, and the server stopped.
+- **Whoever ends a hold ends their own** (`Captives`, above). One player letting go once freed the other's captive.
+- **Ground is shared.** `cryo/TemporaryBlocks` owns everything that is only there for a while or only gone for a while. Ask
+  `isTemporary` before taking, growing or copying a block; nothing it placed ever drops (`CryoEvents.drops`); a fence that
+  changed shape, or earth that greened, is still its block (`still`); and grass that died under it comes back (`TURF`).
+- **A block that nobody took up is a copy.** `Load.set` builds for good only when the load has a `hole` to keep.
+- **A friend's penalty is a bug.** Shade's dusk dimmed every Sunborn's beam; `Dusk.dims(by, body)` asks whose it is.
+- **Losing a power ends everything of it,** Supers and Signatures too (`ExpansionSkills.forget` calls `Signatures.forget`).
+
+Another power joins by adding its class beside these and its ids to `Together.ALL`.
 
 Evolutions are a pair of nodes with `rival` naming each other; learning one locks the other until a respec. A node with
 `power_level` opens at that exact Level instead of at its tier's.
@@ -144,6 +169,10 @@ cover more than `CROWDED` of the page. So a new power:
 - **passes the check:** `-Pevery -Ppower=<power>` photographs the page at four window sizes and fails on any word that
   touches something ([previews.md](previews.md)). Then look at the photographs: a name can be clear of everything and
   still sit beside the wrong node.
+- **makes one art object a frame.** Each measures the time since the last one was made. `BoughCompass` made two, so the
+  second always found none gone by, and from its first day Overgrowth's page had no wood and no flowers: the word check
+  passed, and the photographs looked like a sparse page, not a broken one. Hold a photograph beside the approved sketch
+  (`tools/effect-sketches/<power>-tree.html`), and never explain a bare one away as "not finished growing".
 
 ## Reusable patterns
 

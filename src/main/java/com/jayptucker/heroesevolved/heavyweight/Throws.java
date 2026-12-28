@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.entity.HeftEntity;
 import com.jayptucker.heroesevolved.mixin.CreeperSwellAccess;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.sounds.PowerCue;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.sunborn.Sunspot;
@@ -183,7 +184,10 @@ final class Throws {
             gone += at.distanceTo(was);
             if (at.y < level.getMinBuildHeight() - 20) return false;
             Vec3 mid = middle(), wasMid = mid.add(was.subtract(at));
-            if (!hot && Sunspot.through(level, wasMid, mid)) { hot = true; sound(p, mid, SoundEvents.FIRECHARGE_USE, 1, 1.4F); }
+            if (!hot && Sunspot.through(level, wasMid, mid) instanceof ServerPlayer sun) {
+                hot = true; sound(p, mid, SoundEvents.FIRECHARGE_USE, 1, 1.4F);
+                Together.did(p, NewPowers.HEAVYWEIGHT, sun, NewPowers.SUNBORN, "too_hot_to_handle");
+            }
             if (seam(wasMid, mid)) return true;
             carryRiders();
             for (LivingEntity t : along(wasMid, mid)) {
@@ -240,6 +244,7 @@ final class Throws {
             if (to == null || to == h.body) return;
             Vec3 want = Casts.centre(to).subtract(mid);
             if (want.normalize().dot(velocity.normalize()) < .1) return;
+            Together.did(p, NewPowers.HEAVYWEIGHT, AuroraField.magnetizer(to), NewPowers.AURORA, "drawn_to_it");
             velocity = velocity.normalize().lerp(want.normalize(), .28).normalize().scale(velocity.length());
         }
 
@@ -256,6 +261,7 @@ final class Throws {
             velocity = velocity.normalize().scale(Math.min(2.6, velocity.length() * 1.5));
             if (h.body instanceof LivingEntity t) StyleMotion.push(t, velocity);
             Seams.through(in.seam(), out);
+            Together.did(p, NewPowers.HEAVYWEIGHT, in.seam().owner, NewPowers.WORLDWALKING, "twice_as_hard");
             return true;
         }
 

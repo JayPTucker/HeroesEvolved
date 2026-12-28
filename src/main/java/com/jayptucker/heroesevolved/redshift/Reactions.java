@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -45,7 +46,9 @@ public final class Reactions {
             int at = -1;
             double near = 2.2 * 2.2;
             for (int i = 0; i + 3 < line.size(); i++) { double d = line.get(i).distanceToSqr(p.position()); if (d < near) { near = d; at = i; } }
-            if (at >= 0) Casts.start(new Railed(p, line.subList(at + 1, line.size())));
+            if (at < 0) continue;
+            Together.did(by, NewPowers.AURORA, p, NewPowers.REDSHIFT, "express_line");
+            Casts.start(new Railed(p, line.subList(at + 1, line.size())));
         }
     }
     private static final class Railed extends Pass {

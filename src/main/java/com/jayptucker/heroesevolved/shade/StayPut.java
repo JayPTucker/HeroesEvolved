@@ -121,7 +121,7 @@ public final class StayPut {
         if (unseen(p, t)) Umbra.UMBRA.glow(p, .1);
     }
 
-    static void letGo(LivingEntity t) { if (GRIPS.remove(t.getUUID()) != null) { Captives.free(t); Marks.GRIPPED.off(t); } }
+    static void letGo(LivingEntity t) { Grip g = GRIPS.remove(t.getUUID()); if (g != null) { Captives.free(t, g.p); Marks.GRIPPED.off(t); } }
 
     @SubscribeEvent
     public static void strike(LivingIncomingDamageEvent event) {

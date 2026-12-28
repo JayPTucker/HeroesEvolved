@@ -174,7 +174,7 @@ public final class Tendril extends Plant {
         return true;
     }
 
-    @Override protected void let() { if (on != null && Garden.foe(p, on)) { Captives.Captive c = Captives.of(on); if (c != null && c.owner == p) Captives.free(on); } }
+    @Override protected void let() { if (on != null && Garden.foe(p, on)) Captives.free(on, p); }
 
     /** Snaps up like a spring, and throws whoever it has where you look. */
     @Override protected void strike(Aim aim, double k) {

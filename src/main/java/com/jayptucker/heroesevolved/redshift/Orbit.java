@@ -314,7 +314,7 @@ final class Orbit {
             shake(p, p.position(), 8, .2F, 5);
             return false;
         }
-        @Override protected void end() { if (foe.isAlive()) Captives.free(foe); }
+        @Override protected void end() { if (foe.isAlive()) Captives.free(foe, p); }
     }
 
     /** Ground far off, and the key still down: they are there. Let go sooner and nothing has happened. */

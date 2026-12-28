@@ -439,6 +439,22 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Time anything in a run by the run's own clock.** A spawned helper entity's `tickCount` did not advance in the
   test world (Between Heartbeats' illusions), so a window measured on it never opened.
 
+## Two powers at once
+
+`newpower/PairSweepGameTests` makes a test for every two of the ten powers, as friends (`newpower.pair.shade.with.entropy`) and
+as enemies (`.against.`). Both know their whole tree; every core move on every press, every active skill and all three Supers
+of both are dealt out in turn, one on top of another, at six armoured foes and at each other, with a shot in the air now and
+then. Then both lose their powers. Nothing about any one move is checked, only that nothing broke: no crash, no friend hurt by
+a friend, and every body as free as it was found (no hold, no missing weight, mind or voice, no attribute left behind). It
+takes about a minute and a half, and runs in the full suite.
+
+- **Some pairs, or many deals.** `HEROES_PAIRS='.*shade.*' HEROES_PAIRS_TIMES=5 py -3 tools/test.py PairSweepGameTests` plays
+  only the pairs whose name matches, five times, each dealt another way. `tools/test.py` can't pick a made test by its name.
+- **Each pair logs one line,** `PAIR <name>: cast …, refused …, harm …, left …, blocks …`. Read it as well as the verdict:
+  `blocks {air>stone at …}` and `left {…}` are what the two of them left lying about. ` for now` is a hole or a block that is
+  still going to be put back.
+- **Run it after touching anything two powers share:** `Captives`, `Casts`, `TemporaryBlocks`, `Together`, `Allies`.
+
 ## Arenas and mobs
 
 <!-- from the five new powers together -->

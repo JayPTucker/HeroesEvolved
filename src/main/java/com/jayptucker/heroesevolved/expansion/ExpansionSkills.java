@@ -256,7 +256,9 @@ public final class ExpansionSkills {
             BRACES.remove(b.owner.getUUID()); if (b.stored > 0 && PowerRules.canAct(b.owner)) release(b);
         }
     }
+    /** The player lost their power, or its tree is being reset: whatever they had going lets go, a Super too. */
     public static void forget(ServerPlayer p) {
+        Signatures.forget(p);
         FAULTS.removeIf(f -> f.owner == p); BRACES.remove(p.getUUID());
         CryoTechniqueService.forget(p);
     }

@@ -222,17 +222,18 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Aurora's element is iron. Reactions happen on their own. All of them work now.
+The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |
-| Entropy (decay) | Rusted iron flakes into twice as many Lodes when torn; rust spreads across a magnetized foe |
-| Redshift (speed) | A Rail Line stays up 3 seconds longer with a Redshift near. Running into it takes them along and launches them off its far end |
-| Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
-| Shade (shadow) | Aurora's glow at night throws shadows, and any of them will do for Shade. Her Curtain shows Shade's hidden steps, and throws them up out of the ground |
-| Worldwalking (the between) | Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |
+| Entropy (decay) | **Rust Belt.** Rusted iron flakes into twice as many Lodes when torn; rust spreads across a magnetized foe |
+| Redshift (speed) | **Express Line.** A Rail Line stays up 3 seconds longer with a Redshift near. Running into it takes them along and launches them off its far end |
+| Heavyweight (strength) | **Drawn to It.** A thrown iron block or anvil that Aurora has magnetized homes in |
+| Shade (shadow) | **Glow in the Dark.** Aurora's glow at night throws shadows, and any of them will do for Shade. Her Curtain shows Shade's hidden steps, and throws them up out of the ground |
+| Worldwalking (the between) | **Bring It Here.** Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |
 | Duplication (copies) | **One Each.** Your dome round one of them is round all of them, wherever they stand: each carries a smaller one |
-| Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |
-| Mirage (illusion) | Your lights throw shadows every way at once, so until they fade nobody can tell which thing has none of its own |
+| Overgrowth (growth) | **Flying Seeds.** Burrs ride on your Lodes. Every foe a Lode cuts is planted |
+| Mirage (illusion) | **Too Many Shadows.** Your lights throw shadows every way at once, so until they fade nobody can tell which thing has none of its own |
 
 **Sunborn isn't one of them.** Light goes through your Lens and Curtain as if they weren't there, and nothing either of you
 does sets anything off in the other, unless you both choose it: then you take hands and fire

@@ -226,7 +226,7 @@ steel, then thrown open by it).
   in the way.
 - **A block that comes up under someone catches them,** and lifting them clear is a teleport, which ends any throw. The
   ramp rose and its runner stood on it; its `Stand` now `yields`: a block waits until its caller has left the space.
-- **Grass under a solid block turns to dirt** in the 20 seconds it stands there. `Stand` remembers the turf and puts it back.
+- **Grass under a solid block turns to dirt** in the 20 seconds it stands there. `TemporaryBlocks` remembers the turf (`TURF`) and puts it back, for every power that stands blocks on it.
 - **A drawn block hands over to the real one late, never early.** The chunk takes a tick or two to be drawn again, and
   far longer while the client is busy with new land: the wall had holes in it meanwhile, and four ticks more weren't
   enough. The drawing waits a hair inside the real block for as long as that block stands there, up to 16 ticks.
