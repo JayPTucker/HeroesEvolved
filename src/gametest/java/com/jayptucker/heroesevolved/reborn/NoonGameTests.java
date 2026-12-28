@@ -698,10 +698,14 @@ public final class NoonGameTests {
         s.server.overworld().setDayTime(40 * Days.DAY + 15_000);
         // (To Peter somebody who didn't fall was born here.)
         NewWorldTestHelp.land(p, out);
+        // (With their back to it from the start. They come down facing south, and in one town of four that is the door: one run in some dozens looked
+        // whether anybody reads the note in that very tick.)
+        s.put(0, door);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, door.add(door.subtract(Vec3.atCenterOf(note))));
         s.play(h, List.of(
                 // (A story played before this one may have left his lab broken up, with four of its lamps gone.)
                 () -> LabWreck.set(s.world, LabWreck.Part.GROUND, false),
-                () -> { s.put(0, door); p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, door.add(door.subtract(Vec3.atCenterOf(note)))); return Aftermath.dark(s.server); },
+                () -> Aftermath.dark(s.server),
                 s.wait(45),
                 () -> {
                     h.assertTrue(s.world.getBlockState(note).getBlock() instanceof WallSignBlock && Reborn.at(s.server, Beat.AFTER), "There is a note by his door, and nobody with their back to it has read it");

@@ -541,6 +541,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *A village's houses go up wherever chance puts them.* One time in seven its second went so close to its first that a bigger house no
     longer fitted there, so "it could be made bigger" failed though no player's home was near. Ask it before the others are built
     (`PlayerHomesGameTests.aVillageBuildsNothingAtAPlayersDoor`).
+  - *Put right a tick too late.* What the game asks once a second is asked in the tick a test sets up in, one time in twenty. A player set down at Guynorman's
+    door was turned away from his note in the next step, and in a town that faces south they had read it by then. Set everything up before the test
+    lets go of the tick (`NoonGameTests.heHasGoneToLookForHer`).
   - *What a map saves, compared as it was written.* A map read back writes its entries in another order. Compare what is in it (`PlayerHomesGameTests.kept`).
 - **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
   every full run here passed):
