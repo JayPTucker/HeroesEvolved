@@ -70,7 +70,7 @@ fabricator's press comes down, the dampener's emitter pulses, the Fallfinder's d
 
 | Item | Recipe | What it does |
 | --- | --- | --- |
-| **Helixite Glass** | 8 glass round a shard (makes 8) | Teal-tinted glass with a little light of its own |
+| **Helixite Glass** | 8 glass round a shard (makes 8) | Teal-tinted glass with a little light of its own. Broken, it comes back whole, by hand or with any tool |
 | **Helixite Lamp** | Glowstone with a shard on each side | A caged lamp whose light slowly breathes |
 | **Eclipse Glasses** | Paper, Helixite Glass, paper over two tinted glass | Worn on the head. Staring at the Sun in an Eclipse's partial phases burns a spot in your eyes (blind a few seconds); with the glasses on you can watch the whole thing. Totality itself is safe to look at; [a ring of fire](eclipse.md#a-ring-of-fire) never is |
 | **Trace Scanner** | Amethyst over lead, a Helix Coil and lead, over iron | Use it to hear the nearest power trace within 24 blocks: what kind, how far, which way and roughly how old, never whose. Each sweep burns 1 Corona from a cell you carry. See [power-traces.md](power-traces.md) |

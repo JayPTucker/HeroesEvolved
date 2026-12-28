@@ -47,7 +47,7 @@ public record AdminStatePayload(
     /** Somebody who has {@code power}, here or not: more than one only where they share it ({@code admin/PowerMove}). */
     public record Holder(String power, UUID id, String name, boolean online) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Holder> STREAM_CODEC = StreamCodec.of(
-                (b, h) -> { b.writeUtf(h.power(), 256); b.writeUUID(h.id()); b.writeUtf(h.name(), 64); b.writeBoolean(h.online()); },
+                (b, h) -> { b.writeUtf(h.power(), 256); b.writeUUID(h.id()); Fits.write(b, h.name(), 64); b.writeBoolean(h.online()); },
                 b -> new Holder(b.readUtf(256), b.readUUID(), b.readUtf(64), b.readBoolean()));
     }
 
@@ -56,20 +56,18 @@ public record AdminStatePayload(
                              boolean active, boolean canStart, List<String> starts) {
         /** They hold names and live text, and one too long for the packet would disconnect whoever opened the console. (Starts are asked for by their place in the list, never by name.) */
         public EventEntry {
-            title = clip(title, 64);
-            scope = clip(scope, 128);
-            status = clip(status, 1024);
-            starts = starts.stream().map(s -> clip(s, 64)).toList();
+            title = Fits.text(title, 64);
+            scope = Fits.text(scope, 128);
+            status = Fits.text(status, 1024);
+            starts = starts.stream().map(s -> Fits.text(s, 64)).toList();
         }
-
-        private static String clip(String s, int most) { return s.length() <= most ? s : s.substring(0, most - 1) + "…"; }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, EventEntry> STREAM_CODEC = StreamCodec.of(
                 (b, e) -> {
-                    b.writeUtf(e.id(), 64); b.writeUtf(e.title(), 64); b.writeBoolean(e.story());
-                    b.writeUtf(e.scope(), 128); b.writeUtf(e.status(), 1024);
+                    b.writeUtf(e.id(), 64); Fits.write(b, e.title(), 64); b.writeBoolean(e.story());
+                    Fits.write(b, e.scope(), 128); Fits.write(b, e.status(), 1024);
                     b.writeBoolean(e.active()); b.writeBoolean(e.canStart());
-                    b.writeCollection(e.starts(), (buf, s) -> buf.writeUtf(s, 64));
+                    b.writeCollection(e.starts(), (buf, s) -> Fits.write(buf, s, 64));
                 }, b -> new EventEntry(b.readUtf(64), b.readUtf(64), b.readBoolean(), b.readUtf(128), b.readUtf(1024),
                         b.readBoolean(), b.readBoolean(), b.readList(buf -> buf.readUtf(64))));
     }
@@ -85,14 +83,14 @@ public record AdminStatePayload(
 
         public static final StreamCodec<RegistryFriendlyByteBuf, World> STREAM_CODEC = StreamCodec.of(
                 (buffer, w) -> {
-                    buffer.writeUtf(w.eclipse(), 256);
-                    buffer.writeUtf(w.sylar(), 256);
-                    buffer.writeUtf(w.village(), 256);
-                    buffer.writeUtf(w.radio(), 256);
+                    Fits.write(buffer, w.eclipse(), 512);
+                    Fits.write(buffer, w.sylar(), 512);
+                    Fits.write(buffer, w.village(), 512);
+                    Fits.write(buffer, w.radio(), 512);
                     buffer.writeVarInt(w.flags());
                 },
-                buffer -> new World(buffer.readUtf(256), buffer.readUtf(256), buffer.readUtf(256),
-                        buffer.readUtf(256), buffer.readVarInt()));
+                buffer -> new World(buffer.readUtf(512), buffer.readUtf(512), buffer.readUtf(512),
+                        buffer.readUtf(512), buffer.readVarInt()));
     }
 
     /**
@@ -105,21 +103,21 @@ public record AdminStatePayload(
      */
     public record Story(List<Mark> marks, List<Member> cast, Ask ask, List<UUID> there, String going) {
         public static final Story NONE = new Story(List.of(), List.of(), Ask.NONE, List.of(), "");
-        public Story { going = EventEntry.clip(going, 256); }
+        public Story { going = Fits.text(going, 256); }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Story> STREAM_CODEC = StreamCodec.of((b, s) -> {
-            b.writeCollection(s.marks(), (buf, m) -> { buf.writeUtf(m.line(), 64); buf.writeVarInt(m.state()); buf.writeUtf(m.now(), 256); });
-            b.writeCollection(s.cast(), (buf, m) -> { buf.writeUUID(m.id()); buf.writeUtf(m.name(), 64); buf.writeBoolean(m.waited()); buf.writeUtf(m.where(), 64); });
-            b.writeUtf(s.ask().line(), 64); b.writeCollection(s.ask().changes(), (buf, c) -> buf.writeUtf(c, 256)); b.writeUtf(s.ask().refused(), 512);
-            b.writeCollection(s.ask().people(), (buf, c) -> buf.writeUtf(c, 256)); b.writeUtf(s.ask().stuck(), 512);
-            b.writeCollection(s.there(), (buf, id) -> buf.writeUUID(id)); b.writeUtf(s.going(), 256);
+            b.writeCollection(s.marks(), (buf, m) -> { buf.writeUtf(m.line(), 64); buf.writeVarInt(m.state()); Fits.write(buf, m.now(), 256); });
+            b.writeCollection(s.cast(), (buf, m) -> { buf.writeUUID(m.id()); Fits.write(buf, m.name(), 64); buf.writeBoolean(m.waited()); Fits.write(buf, m.where(), 64); });
+            b.writeUtf(s.ask().line(), 64); b.writeCollection(s.ask().changes(), (buf, c) -> Fits.write(buf, c, 256)); Fits.write(b, s.ask().refused(), 512);
+            b.writeCollection(s.ask().people(), (buf, c) -> Fits.write(buf, c, 256)); Fits.write(b, s.ask().stuck(), 512);
+            b.writeCollection(s.there(), (buf, id) -> buf.writeUUID(id)); Fits.write(b, s.going(), 256);
         }, b -> new Story(b.readList(buf -> new Mark(buf.readUtf(64), buf.readVarInt(), buf.readUtf(256))),
                 b.readList(buf -> new Member(buf.readUUID(), buf.readUtf(64), buf.readBoolean(), buf.readUtf(64))),
                 new Ask(b.readUtf(64), b.readList(buf -> buf.readUtf(256)), b.readUtf(512), b.readList(buf -> buf.readUtf(256)), b.readUtf(512)), b.readList(buf -> buf.readUUID()), b.readUtf(256)));
     }
     /** One line of the story: {@code state} 0 not yet, 1 the story is here, 2 it has happened; and how it stands, in a sentence. */
     public record Mark(String line, int state, String now) {
-        public Mark { now = EventEntry.clip(now, 256); }
+        public Mark { now = Fits.text(now, 256); }
     }
     /** Someone who fell with the others: whether Chapter One waits for them, and where they are. */
     public record Member(UUID id, String name, boolean waited, String where) {}
@@ -131,8 +129,8 @@ public record AdminStatePayload(
     public record Ask(String line, List<String> changes, String refused, List<String> people, String stuck) {
         public static final Ask NONE = new Ask("", List.of(), "", List.of(), "");
         public Ask {
-            changes = changes.stream().map(c -> EventEntry.clip(c, 256)).toList(); refused = EventEntry.clip(refused, 512);
-            people = people.stream().map(c -> EventEntry.clip(c, 256)).toList(); stuck = EventEntry.clip(stuck, 512);
+            changes = changes.stream().map(c -> Fits.text(c, 256)).toList(); refused = Fits.text(refused, 512);
+            people = people.stream().map(c -> Fits.text(c, 256)).toList(); stuck = Fits.text(stuck, 512);
         }
     }
 
@@ -174,8 +172,8 @@ public record AdminStatePayload(
     ) {
         /** (Both are put together from what there is to say, and one too long for the packet would disconnect whoever opened the menu.) */
         public PlayerEntry {
-            whereabouts = EventEntry.clip(whereabouts, 128);
-            story = EventEntry.clip(story, 256);
+            whereabouts = Fits.text(whereabouts, 128);
+            story = Fits.text(story, 256);
         }
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
@@ -219,14 +217,13 @@ public record AdminStatePayload(
                     unlimitedEnergy, godMode, whereabouts, story, team, online, build, pending, applied, trees, sets, today, objectives, its);
         }
 
-        private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES =
-                ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).cast();
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES = Fits.lines(256, 64);
 
         public static final StreamCodec<RegistryFriendlyByteBuf, PlayerEntry>
                 STREAM_CODEC = StreamCodec.of(
                         (buffer, entry) -> {
                             UUIDUtil.STREAM_CODEC.encode(buffer, entry.id());
-                            buffer.writeUtf(entry.name(), 64);
+                            Fits.write(buffer, entry.name(), 64);
                             buffer.writeUtf(entry.powerId(), 256);
                             buffer.writeBoolean(entry.awakened());
                             buffer.writeVarInt(entry.level());
@@ -236,16 +233,16 @@ public record AdminStatePayload(
                             buffer.writeVarInt(entry.maximumEnergy());
                             buffer.writeBoolean(entry.unlimitedEnergy());
                             buffer.writeBoolean(entry.godMode());
-                            buffer.writeUtf(entry.whereabouts(), 128);
-                            buffer.writeUtf(entry.story(), 256);
-                            buffer.writeUtf(entry.team(), 64);
+                            Fits.write(buffer, entry.whereabouts(), 128);
+                            Fits.write(buffer, entry.story(), 256);
+                            Fits.write(buffer, entry.team(), 64);
                             buffer.writeBoolean(entry.online());
-                            buffer.writeUtf(entry.build(), 256);
+                            Fits.write(buffer, entry.build(), 256);
                             LINES.encode(buffer, entry.pending());
                             LINES.encode(buffer, entry.applied());
                             Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.trees());
                             MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.sets());
-                            buffer.writeUtf(entry.today(), 128);
+                            Fits.write(buffer, entry.today(), 128);
                             LINES.encode(buffer, entry.objectives());
                             NewPower.STREAM_CODEC.encode(buffer, entry.newPower());
                         },
@@ -284,10 +281,10 @@ public record AdminStatePayload(
      */
     public record NewPower(String set, boolean marked, boolean known, String line) {
         public static final NewPower NONE = new NewPower("", false, false, "");
-        public NewPower { line = line.length() <= 256 ? line : line.substring(0, 255) + "…"; }
+        public NewPower { line = Fits.text(line, 256); }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, NewPower> STREAM_CODEC = StreamCodec.of(
-                (buffer, n) -> { buffer.writeUtf(n.set(), 256); buffer.writeBoolean(n.marked()); buffer.writeBoolean(n.known()); buffer.writeUtf(n.line(), 256); },
+                (buffer, n) -> { buffer.writeUtf(n.set(), 256); buffer.writeBoolean(n.marked()); buffer.writeBoolean(n.known()); Fits.write(buffer, n.line(), 256); },
                 buffer -> new NewPower(buffer.readUtf(256), buffer.readBoolean(), buffer.readBoolean(), buffer.readUtf(256)));
     }
 
@@ -300,8 +297,7 @@ public record AdminStatePayload(
                        int spent, int free, List<String> learned) {
         public int earned() { return levels + training + notes + bosses - taken; }
 
-        private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> NAMES =
-                ByteBufCodecs.stringUtf8(128).apply(ByteBufCodecs.list(64)).cast();
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> NAMES = Fits.lines(128, 64);
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Tree> STREAM_CODEC = StreamCodec.of(
                 (buffer, tree) -> {
@@ -344,27 +340,30 @@ public record AdminStatePayload(
                     "admin_state"
             ));
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<PlayerEntry>> PLAYERS = Fits.list(PlayerEntry.STREAM_CODEC, 512);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<EventEntry>> EVENTS = Fits.list(EventEntry.STREAM_CODEC, 128);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> DIAGNOSTICS = Fits.lines(1024, 64);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> COMMANDS = Fits.lines(1024, 2048);
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Holder>> HOLDERS = Fits.list(Holder.STREAM_CODEC, 1024);
+
     public static final StreamCodec<
             RegistryFriendlyByteBuf,
             AdminStatePayload
     > STREAM_CODEC = StreamCodec.of((b, s) -> {
         b.writeBoolean(s.openScreen()); b.writeBoolean(s.eclipseActive()); b.writeVarInt(s.maximumLevel());
         ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).encode(b, s.powers());
-        PlayerEntry.STREAM_CODEC.apply(ByteBufCodecs.list(512)).encode(b, s.players());
+        PLAYERS.encode(b, s.players());
         World.STREAM_CODEC.encode(b, s.world());
-        EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(96)).encode(b, s.events());
-        ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(64)).encode(b, s.diagnostics());
-        b.writeUtf(s.feedback(), 1024);
-        ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).encode(b, s.commands());
+        EVENTS.encode(b, s.events());
+        DIAGNOSTICS.encode(b, s.diagnostics());
+        Fits.write(b, s.feedback(), 1024);
+        COMMANDS.encode(b, s.commands());
         Story.STREAM_CODEC.encode(b, s.story());
-        Holder.STREAM_CODEC.apply(ByteBufCodecs.list(1024)).encode(b, s.holders());
+        HOLDERS.encode(b, s.holders());
     }, b -> new AdminStatePayload(b.readBoolean(), b.readBoolean(), b.readVarInt(),
             ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).decode(b),
-            PlayerEntry.STREAM_CODEC.apply(ByteBufCodecs.list(512)).decode(b), World.STREAM_CODEC.decode(b),
-            EventEntry.STREAM_CODEC.apply(ByteBufCodecs.list(96)).decode(b),
-            ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(64)).decode(b), b.readUtf(1024),
-            ByteBufCodecs.stringUtf8(1024).apply(ByteBufCodecs.list(1024)).decode(b), Story.STREAM_CODEC.decode(b),
-            Holder.STREAM_CODEC.apply(ByteBufCodecs.list(1024)).decode(b)));
+            PLAYERS.decode(b), World.STREAM_CODEC.decode(b), EVENTS.decode(b), DIAGNOSTICS.decode(b), b.readUtf(1024),
+            COMMANDS.decode(b), Story.STREAM_CODEC.decode(b), HOLDERS.decode(b)));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

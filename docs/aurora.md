@@ -239,9 +239,9 @@ The first time each one happens, a gold line in chat tells you both what it is.
 does sets anything off in the other, unless you both choose it: then you take hands and fire
 [True Blue](power-combos.md#true-blue), a beam that goes through walls.
 
-## The flare (planned)
+## The flare
 
-These wait for the crossing and the flare's story.
+Its part in the story. The turning is still to come, in Chapter Three.
 
 - **How the awakening looks:** night falls round you inside a wide oval of aurora, and it closes in. The lights are drawn
   down out of the sky in a spiral while the iron in the ground stirs, stands up and finds the lines of your field. Then

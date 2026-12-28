@@ -45,7 +45,7 @@ public record MimicMemoryPayload(List<Slot> slots, int selected, int capacity, i
             (b, v) -> {
                 b.writeVarInt(v.slots.size());
                 for (Slot s : v.slots) {
-                    b.writeUtf(s.power, 64); b.writeUtf(s.name, 64); b.writeUtf(s.kind, 16); b.writeBoolean(s.kept); b.writeUtf(s.origin, 40);
+                    b.writeUtf(s.power, 64); Fits.write(b, s.name, 64); b.writeUtf(s.kind, 16); b.writeBoolean(s.kept); b.writeUtf(s.origin, 40);
                     b.writeVarInt(s.setLevel); b.writeVarLong(s.into); b.writeVarLong(s.needed); b.writeBoolean(s.held);
                     b.writeVarInt(s.points); b.writeVarInt(s.totalPoints);
                     b.writeVarInt(s.learned.size());
@@ -54,7 +54,7 @@ public record MimicMemoryPayload(List<Slot> slots, int selected, int capacity, i
                 b.writeVarInt(v.selected + 1); b.writeVarInt(v.capacity); b.writeVarInt(v.level);
                 b.writeVarInt(v.others.size());
                 for (Other o : v.others) {
-                    b.writeUtf(o.power, 64); b.writeUtf(o.name, 64); b.writeUtf(o.kind, 16); b.writeUtf(o.origin, 40);
+                    b.writeUtf(o.power, 64); Fits.write(b, o.name, 64); b.writeUtf(o.kind, 16); b.writeUtf(o.origin, 40);
                     b.writeVarInt(o.setLevel); b.writeBoolean(o.recall);
                 }
                 b.writeBoolean(v.recallReady);
