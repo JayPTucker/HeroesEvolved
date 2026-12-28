@@ -1319,6 +1319,8 @@ Player docs: [village-growth.md](../village-growth.md#only-the-world-makes-villa
 - **Village life runs in both worlds.** Loop over `Villages.worlds(server)`, or take `Villages.world(level)` for the
   one a player means. Never write `server.overworld()` for a village system: the new world's towns stood still until
   each loop was changed. The Eclipse, Starfall, the Company and Isaac's paintings stay in the Overworld on purpose.
+  What such a loop remembers from one pass to the next is kept for each world (`Settlers.ROLLED`): one "last day" for
+  both let the old world's towns roll first, and nobody in the new world ever set out for another town.
 - **The count is a roll of names, not a head count** (`State.roll`: each person and where they were last seen). A town
   wider than what is loaded still counts people in its unloaded end; someone missing from a part that is loaded, or who
   died or was taken (`Settlers.gone`), is struck off.

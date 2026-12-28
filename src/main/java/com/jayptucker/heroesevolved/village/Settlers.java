@@ -80,7 +80,8 @@ public final class Settlers {
     static final int PASS = 100, UNSEEN = 32;
     private static final List<MemoryModuleType<GlobalPos>> PLACES = List.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE,
             MemoryModuleType.POTENTIAL_JOB_SITE, MemoryModuleType.MEETING_POINT);
-    private static long rolledDay = -1;
+    /** The day each world last rolled for who moves ({@link #migrate}): one day for both had the new world's towns never send anyone. */
+    private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, Long> ROLLED = new java.util.HashMap<>();
 
     private Settlers() {}
 
@@ -590,9 +591,7 @@ public final class Settlers {
      * now, sends someone its way.
      */
     static void migrate(ServerLevel level) {
-        long today = Days.today(level);
-        if (today == rolledDay) return;
-        rolledDay = today;
+        if (!rolls(level)) return;
         List<VillageMemory.Village> all = VillageMemory.all(level);
         for (VillageMemory.Village to : all) {
             if (!wants(level, to) || level.random.nextFloat() >= 0.5F) continue;
@@ -601,6 +600,12 @@ public final class Settlers {
             Villager x = goer(level, from);
             if (x != null) send(level, from, to, x);
         }
+    }
+
+    /** Whether {@code level} hasn't rolled today. It has now. */
+    static boolean rolls(ServerLevel level) {
+        Long today = Days.today(level);
+        return !today.equals(ROLLED.put(level.dimension(), today));
     }
 
     /**
@@ -913,5 +918,5 @@ public final class Settlers {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppingEvent event) { rolledDay = -1; ESCORTS.clear(); }
+    public static void stop(ServerStoppingEvent event) { ROLLED.clear(); ESCORTS.clear(); }
 }
