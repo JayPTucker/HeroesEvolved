@@ -14,6 +14,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Getting everybody to a scene | `reborn/Gathering` (`here`, `round`, `put`) |
 | Whom a main quest can't be done without | `reborn/Team` (`Quest`, `may`, `enough`, `missing`) |
 | The nights: visits, watchers, Tomas, fallen light | `nights/`; [below](#the-nights) |
+| The steel coming out at that table, filmed | `reborn/Splinter` (the server's side), `reborn/SteelGeometry` (every beat and place), `client/reborn/SteelFilm`, `SteelProps`, `Figure` (everyone in it, drawn by us), `reborn/SteelScore` |
 | Guynorman's kitchen table, his radios | `reborn/KitchenTable`, `reborn/Radios` (096.30: the radio mod wants three figures and two, and clears any other as it is carried; `Radios.call` is how he talks to them from here on), `turning/Neighbour` |
 | Lily, and her tour | `reborn/Lily`, `reborn/Tour`; the way through any town on foot is `town/TownWay` |
 | Old Peter: the scene, where he is, what he sells | `reborn/PeterScene`, `reborn/OldPeter`, `reborn/PeterShop` |
@@ -452,6 +453,14 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 
 ## Reusable patterns
 
+- **A room that stops in mid-air is drawn by us, all of it** (`SteelFilm`; the steel at the kitchen table). Everyone in the picture is a `Figure`: a player model posed from the film's own clock,
+  so "stopped" is that clock held at one tick for everybody but the one who can still look round. Real players and `FilmBodies` go on breathing. A model baked by hand has `young = true` until it is told
+  otherwise (a small body with a huge head), and any block of the room that the film moves is lent: hidden for the film, and put back in the dark before its last tick, or two ticks after a skip.
+  A thing falling keeps its speed and its turning up to the tick it stops at, or the stop reads as a slow landing.
+- **One face turning into another in the same place** (the steel): the reflection and the real head behind it are lined up on the lens at the cut (`SteelGeometry`), so the eyes don't move and only whose they are does.
+- **A step that was a talk and gets a film in front:** `KitchenTable.begin` plays `Splinter` and hands it `talk` as what comes after. The film sets its own flag at its point of no return
+  (`Splinter.OUT_OF_THEM`), so a world shut afterwards goes straight to "What happened to you?"; before it, nothing has happened and all of it is told again. Switched off, the old script says it all.
+- **A bench stands 400 blocks from the spawn** (`SteelPreview`): the prologue's bunker is under a flat world's spawn, and its alarm lit the windows red.
 - **A line anybody can hear at any time must be true at every beat.** Reading both chapters through (December 26, 2026) found about twenty that were right when they were written and stayed
   on: Peter "can't stop smiling" while Sunborn was kidnapped, Theresa waiting for Lily's cart after Lily had died, the radio quoting Guynorman while he was behind a bolted door. A `default` in a
   `switch` on the beat is where they hide. When a beat is added, or something happens to Lily, Guynorman or Claire, read `OldPeter.second` and `menu`, `Theresa.script`, `Neighbour.nextDoor`,
