@@ -37,6 +37,9 @@ force field is Aurora and sunborn's combined beam. This is how we would restrict
   throw anybody out.
 - **Only `ForceField.burn` takes one down by force, and only `TrueBlue` calls that.** The beam meets `front()`, the outermost skin left. A
   beam whose Aurora or Sunborn may walk through the wall goes straight through it.
+- **What the wall holds is not in the beam's way** (`TrueBlue.bore`). The skins further in lie behind the first, and nobody outside may break a
+  block there, so a bank of earth just behind the face stopped the beam at the second skin for good: on a slope the walls round the ship and
+  Noonday could not be torn (found by four real games, December 2026).
 - **A generator's wall works from `GeneratorField.tick`, not from the level's block entity ticker:** an EMP, stopped time or a kill switch
   skips those, and nothing but the beam may take a wall down. Its battery extracts nothing, so nothing drains it.
 - **It stands only in the new world,** because nobody anywhere else has what breaks it, and never where it would shut others out
