@@ -20,6 +20,7 @@ abstract class UnseenObjectMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void heroesevolved$skipUnseenObjects(Entity entity, Frustum frustum, double cameraX, double cameraY, double cameraZ,
             CallbackInfoReturnable<Boolean> result) {
-        if (!(entity instanceof LivingEntity) && (UnseenClient.hidden(entity.getId()) || MomentFilm.hides(entity))) result.setReturnValue(false);
+        if (UnseenClient.stray(entity)) result.setReturnValue(false);
+        else if (!(entity instanceof LivingEntity) && (UnseenClient.hidden(entity.getId()) || MomentFilm.hides(entity))) result.setReturnValue(false);
     }
 }

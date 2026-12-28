@@ -67,15 +67,16 @@ public final class RelicMoves {
 
     // ------------------------------------------------------------------ which one, and whether it rests
 
-    /** The relic the key is for: in the main hand, else the other, else whichever is on. {@code theirs} says which moves are no use to them. */
+    /** The relic the key is for: in the main hand, else the other, else whichever they put on, else the hilt in their belt. {@code theirs} says which moves are no use to them. */
     public static ItemStack at(Player player, java.util.function.Predicate<Move> theirs) {
         ItemStack[] hands = {player.getMainHandItem(), player.getOffhandItem()};
         for (ItemStack stack : hands) { Move move = Move.of(stack); if (move != null && !theirs.test(move)) return stack; }
+        ItemStack hilt = ItemStack.EMPTY;
         for (Move move : Move.values()) {
             ItemStack worn = theirs.test(move) ? ItemStack.EMPTY : RelicsWorn.worn(player, move.item());
-            if (!worn.isEmpty()) return worn;
+            if (move == Move.HILT) hilt = worn; else if (!worn.isEmpty()) return worn;
         }
-        return ItemStack.EMPTY;
+        return hilt;
     }
 
     private static long rests(ItemStack stack) {

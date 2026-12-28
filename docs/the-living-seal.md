@@ -89,7 +89,8 @@ Opening the portal drags everyone in the room through it ([end-portal.md](end-po
 breach throws them out on the island, about thirty blocks from the middle. The Dragon has been waiting. As the titles pass
 (VOLUME ONE, "EVOLVED" on the stone behind them, then CHAPTER FIVE, "UNSEALED") it glides down out of the dark, lands in front of
 them and rears up over them with its wings wide. Then it brings its head down until its eyes are level with theirs, and
-speaks, in the dialogue box, the light in its hide rising with the words:
+speaks, in the dialogue box, the light in its hide rising with the words. It stands still for it, wings half shut, and only its
+head and jaw move:
 
 > *Twelve eyes, and hands enough to open them. I had begun to think nobody would come.*
 > *I was chained here before your kind had a word for the sky. I have had a long time to listen.*
@@ -101,6 +102,10 @@ can't be hurt and neither can they. Holding Sneak ends the speech once everyone 
 points at who it really is: nobody finds out before the laugh.
 
 Whoever walks in through a portal that is already open meets the Dragon in the air as before, with nothing said.
+
+**No enderman walks through a cutscene.** Through every scene on the island (this one, being thrown off the End, the Dragon's change
+into Sylar, his death) the endermen are gone, and new ones only turn up again once it is over. One you have named or tied up stays
+where it is; you just don't see it while the scene plays.
 
 ## The Dragon: The Living Seal
 

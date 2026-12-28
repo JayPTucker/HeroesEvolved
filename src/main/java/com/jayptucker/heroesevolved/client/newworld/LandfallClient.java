@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -495,8 +496,8 @@ public final class LandfallClient {
 
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (filming()) event.setCanceled(true); }
 
-    /** The letterbox while it films; the strike's white; black as the film ends, until your shut eyes take it over. */
-    @SubscribeEvent public static void bars(RenderGuiEvent.Post event) {
+    /** The letterbox while it films; the strike's white; black as the film ends, until your shut eyes take it over. (Under what is said: see {@code DialogueScreen.drawPassing}.) */
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bars(RenderGuiEvent.Post event) {
         if (stage == Stage.NONE || ThroneFilm.playing()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         var g = event.getGuiGraphics();

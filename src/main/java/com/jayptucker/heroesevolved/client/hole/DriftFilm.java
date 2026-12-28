@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -192,7 +193,7 @@ public final class DriftFilm {
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
 
     /** Out of the black; the flash as space bursts, and the light taking everything. No bars: these are your own eyes. */
-    @SubscribeEvent public static void over(RenderGuiEvent.Post event) {
+    @SubscribeEvent(priority = EventPriority.LOW) public static void over(RenderGuiEvent.Post event) {
         float t = t(event.getPartialTick().getGameTimeDeltaPartialTick(true));
         var g = event.getGuiGraphics();
         if (t < 0) {

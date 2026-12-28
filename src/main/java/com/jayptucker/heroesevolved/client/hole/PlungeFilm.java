@@ -28,6 +28,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
@@ -446,7 +447,8 @@ public final class PlungeFilm {
 
     // ------------------------------------------------------------------ what covers the screen
 
-    @SubscribeEvent public static void over(RenderGuiEvent.Post event) {
+    /** (Under what is said: see {@code DialogueScreen.drawPassing}.) */
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void over(RenderGuiEvent.Post event) {
         if (!playing()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true), t = t(partial);
         GuiGraphics g = event.getGuiGraphics();

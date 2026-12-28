@@ -116,6 +116,7 @@
   ],
   "client": [
     "CrossingMusicMixin",
+    "StrayMotesMixin",
     "SealedClientLevelMixin",
     "ForceFieldPlacedMixin",
     "UpsideDownMixin",

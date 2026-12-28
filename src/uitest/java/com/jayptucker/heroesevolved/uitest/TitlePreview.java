@@ -48,7 +48,9 @@ import java.util.function.Consumer;
 public final class TitlePreview {
     private static final boolean ON = Boolean.getBoolean("heroes.preview.title");
     /** Seconds of film; 0 for photographs. */
-    private static final float FILM = Float.parseFloat(System.getProperty("heroes.preview.film", "0"));
+    private static final float FILM = seconds(System.getProperty("heroes.preview.film", ""));
+    /** (Another preview's {@code -Pfilm=true} comes here too, since every driver is loaded in every run.) */
+    private static float seconds(String film) { return film.matches("[\\d.]+") ? Float.parseFloat(film) : 0; }
     /** Where the film starts, in seconds: a part of it can be filmed again, under the numbers it had. */
     private static final float FROM = Float.parseFloat(System.getProperty("heroes.preview.from", "0"));
     private static final int FPS = Integer.getInteger("heroes.preview.fps", 30);

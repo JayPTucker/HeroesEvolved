@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.item;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.RelicsWornPayload;
-import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -27,8 +26,8 @@ import java.util.WeakHashMap;
 /**
  * Relics on the body (the user, December 28, 2026: "Can they wear them and it be seen on their body?"). One is put on by using it, stays in
  * the pack, and does what it does in a hand while both hands are free. One at a time: putting one on takes the last one off, so a
- * group shares its relics out. Hiro's hilt is always in the belt of a Worldwalker who carries it (its use opens a door); anybody else
- * puts it on as they would the others.
+ * group shares its relics out. Hiro's hilt is outside that: as his sword was on the back of whoever had it, the hilt is in the belt of
+ * whoever carries it, and takes no other's place (the user, December 28, 2026: it "is not on their back but for a second").
  *
  * <p>Which of them is on is the one question {@link #on} answers, for everything a relic does. Other people's screens are told what
  * to draw by {@link RelicsWornPayload} ({@code client/RelicLayer}).
@@ -67,31 +66,35 @@ public final class RelicsWorn {
         return player.isSpectator() ? ItemStack.EMPTY : worn(player, relic);
     }
 
-    /** The {@code relic} {@code player} has put on, or {@link ItemStack#EMPTY}. */
+    /** The {@code relic} {@code player} has put on, or the hilt they carry; {@link ItemStack#EMPTY} for neither. */
     public static ItemStack worn(Player player, Item relic) {
         var pack = player.getInventory();
         for (int i = 0; i < pack.getContainerSize(); i++) {
             ItemStack stack = pack.getItem(i);
-            if (stack.is(relic) && wears(player, stack)) return stack;
+            if (stack.is(relic) && (hilt(stack) || wears(player, stack))) return stack;
         }
         return ItemStack.EMPTY;
     }
 
-    /** Whether the hilt is on {@code p}: a Worldwalker's as soon as they carry it, anybody else's once they put it on. */
+    /** Whether {@code stack} is the hilt, which goes in the belt of whoever carries it by itself. */
+    public static boolean hilt(ItemStack stack) { return stack.is(ModItems.HIRO_SWORD_SHARDS.get()); }
+
+    /** Whether the hilt is on {@code p}: whoever has it, wherever in their pack it is, or on the cursor while they move it about there. */
     public static boolean hilt(ServerPlayer p) {
-        Item hilt = ModItems.HIRO_SWORD_SHARDS.get();
-        return !on(p, hilt).isEmpty() || !p.isSpectator() && NewPowers.wields(p, NewPowers.WORLDWALKING) && p.getInventory().contains(stack -> stack.is(hilt));
+        return !p.isSpectator() && (!worn(p, ModItems.HIRO_SWORD_SHARDS.get()).isEmpty() || hilt(p.containerMenu.getCarried()));
     }
 
     /** The line of a relic's tooltip that says how it is worn, or that it is. */
     public static Component how(ItemStack stack) {
+        if (hilt(stack)) return Component.translatable("relic.heroesevolved.belt").withStyle(ChatFormatting.AQUA);
         return Component.translatable("relic.heroesevolved." + (put(stack) ? "worn" : "wear")).withStyle(put(stack) ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY);
     }
 
     // ------------------------------------------------------------------ on and off
 
-    /** Puts {@code stack} on, or takes it off. */
+    /** Puts {@code stack} on, or takes it off. (The hilt is on already.) */
     public static void toggle(ServerPlayer p, ItemStack stack) {
+        if (hilt(stack)) return;
         boolean on = !wears(p, stack);
         if (on) {
             var pack = p.getInventory();
