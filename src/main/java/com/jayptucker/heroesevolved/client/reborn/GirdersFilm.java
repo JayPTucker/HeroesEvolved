@@ -98,6 +98,7 @@ public final class GirdersFilm {
         if (p.film() == GirdersPayload.FELT && mc.level != null) FeltFilm.begin(p, mc.level); else FeltFilm.stop();
         if (p.film() == GirdersPayload.REUNION && mc.level != null) ReunionFilm.begin(p, mc.level); else ReunionFilm.stop();
         if (p.film() == GirdersPayload.SUPPER && mc.level != null) SupperFilm.begin(p, mc.level); else SupperFilm.stop();
+        if (p.film() == GirdersPayload.STEEL && mc.level != null) SteelFilm.begin(p, mc.level); else SteelFilm.stop();
         if (p.film() != GirdersPayload.GIRDERS || mc.level == null) {
             MomentFilm.stop(REEL);
             told = null;

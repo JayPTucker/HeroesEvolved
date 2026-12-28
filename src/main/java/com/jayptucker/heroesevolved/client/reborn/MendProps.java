@@ -85,22 +85,28 @@ final class MendProps {
             bright.side(p, q, tip, tip, c);
             bright.side(p, q, tail, tail, Held.times(c, .8F));
         }
+        jar(pen, foot, a, UP, s);
+    }
+    /** The jar itself, whatever is in it: his jam jar, that has been on his kitchen table since Chapter One ({@link SteelFilm}). {@code a}: to the right of its label; {@code up}: the way it stands, or falls. */
+    static void jar(Pen pen, Vec3 foot, Vec3 a, Vec3 up, float s) {
+        Vec3 b = a.cross(up);
+        Pen bright = pen.with(Held.BRIGHT);
         // The glass: only its edges, where the light gets hold of it.
         double r = .095 * s;
         Vec3[] at = new Vec3[8];
         for (int i = 0; i < 8; i++) { double w = i * Math.PI / 4; at[i] = a.scale(r * Math.cos(w)).add(b.scale(r * Math.sin(w))); }
         for (int i = 0; i < 8; i++) {
             Vec3 p = foot.add(at[i]), q = foot.add(at[(i + 1) % 8]);
-            bright.side(p, q, q.add(0, .24 * s, 0), p.add(0, .24 * s, 0), Held.times(i % 2 == 0 ? 0x40E6DCFF : 0x26CFC2F0, .9F));
-            if (i % 2 == 0) bright.side(p.scale(1), p.add(at[i].scale(.02)).add(b.scale(.008 * s)), p.add(b.scale(.008 * s)).add(0, .23 * s, 0), p.add(0, .23 * s, 0), 0x90FFF6EC);
+            bright.side(p, q, q.add(up.scale(.24 * s)), p.add(up.scale(.24 * s)), Held.times(i % 2 == 0 ? 0x40E6DCFF : 0x26CFC2F0, .9F));
+            if (i % 2 == 0) bright.side(p.scale(1), p.add(at[i].scale(.02)).add(b.scale(.008 * s)), p.add(b.scale(.008 * s)).add(up.scale(.23 * s)), p.add(up.scale(.23 * s)), 0x90FFF6EC);
         }
-        pen.box(foot, foot.add(0, .012 * s, 0), a, .17F * s, .17F * s, 0xFFB9B4C6);
+        pen.box(foot, foot.add(up.scale(.012 * s)), a, .17F * s, .17F * s, 0xFFB9B4C6);
         // Marmalade, it says. The lid is hers.
-        pen.box(foot.add(0, .235 * s, 0), foot.add(0, .285 * s, 0), a, .2F * s, .2F * s, 0xFFC0443A);
-        for (int i = 0; i < 4; i++) pen.box(foot.add(a.scale((-.075 + .05 * i) * s)).add(0, .283 * s, 0), foot.add(a.scale((-.075 + .05 * i) * s)).add(0, .288 * s, 0), a, .024F * s, .196F * s, i % 2 == 0 ? LINEN : 0xFFC0443A);
-        Vec3 label = foot.add(b.scale(-.098 * s)).add(0, .1 * s, 0);
-        pen.box(label.add(0, -.045 * s, 0), label.add(0, .045 * s, 0), b, .105F * s, .004F * s, LINEN);
-        pen.box(label.add(b.scale(-.003 * s)).add(0, -.02 * s, 0), label.add(b.scale(-.003 * s)).add(0, .018 * s, 0), b, .042F * s, .004F * s, 0xFFE08A2A);
+        pen.box(foot.add(up.scale(.235 * s)), foot.add(up.scale(.285 * s)), a, .2F * s, .2F * s, 0xFFC0443A);
+        for (int i = 0; i < 4; i++) pen.box(foot.add(a.scale((-.075 + .05 * i) * s)).add(up.scale(.283 * s)), foot.add(a.scale((-.075 + .05 * i) * s)).add(up.scale(.288 * s)), a, .024F * s, .196F * s, i % 2 == 0 ? LINEN : 0xFFC0443A);
+        Vec3 label = foot.add(b.scale(-.098 * s)).add(up.scale(.1 * s));
+        pen.box(label.add(up.scale(-.045 * s)), label.add(up.scale(.045 * s)), b, .105F * s, .004F * s, LINEN);
+        pen.box(label.add(b.scale(-.003 * s)).add(up.scale(-.02 * s)), label.add(b.scale(-.003 * s)).add(up.scale(.018 * s)), b, .042F * s, .004F * s, 0xFFE08A2A);
     }
 
     // ------------------------------------------------------------------ every blanket in town
