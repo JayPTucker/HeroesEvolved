@@ -6,7 +6,7 @@ crown, and the Wither coming down before them. D minor, to A, which is the Withe
 Writes build/music-preview/under_the_crown.wav and .mp3. The clock is the film's own, seconds from its first tick.
 
 It is the title's music as Chapter Five has it (all_the_way_down.py): the great tune from its beginning, four bars from the light to the great beast's feet on the ground, the tune's leap as it lands
-under the chapter's name, the man's same call, and the chord before home. What is different is who has the third bar and the fourth. THE GREAT TUNE'S THIRD BAR IS CLAIRE'S OWN TUNE
+under the chapter's name, and the chord before home. What is different is who has the third bar and the fourth. THE GREAT TUNE'S THIRD BAR IS CLAIRE'S OWN TUNE
 (the_name_on_the_sign.py: F E C, D), so as the lens leaves the floor and goes up to her, everyone else leaves too, and it is hers, on a music box and one line of violins, very high up.
 
 Under it from the second bar on there is a heart, two knocks to a beat. It is at its fastest just before it goes quiet for her.
@@ -120,7 +120,9 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(T(1, 1.2) + .18, [("C5", .32), ("D5", 2.05), ("C5", 1.5)], .36, "far"), (T(4) + .18, [("C5", .32), ("D5", 2.45), ("C5", .52), ("Bb4", .4), ("A4", 2.0)], .95, "near")]
+# A sigh, far off, when her tune has ended and before it comes; and once the tune has leapt and is standing on its last note, he comes down past it, from the top. (Neither is a step up and back: he had
+# done that in every scene there was, and the user heard it. "It doesn't need to seem like it's the same thing over and over.")
+CALLS = [(T(3, .25), [("C5", 1.35), ("Bb4", 1.7)], .4, "far"), (T(5) + .25, [("D5", 1.5), ("C5", .9), ("A4", 3.0)], .9, "near")]
 
 
 def singer():
@@ -144,7 +146,7 @@ def drums():
 PLAYED = {"piano": piano, "singer": singer, "beds": S.beds, "violins": violins, "cellos": cellos, "horns": horns, "box": box, "air": air, "crowd": crowd, "drums": drums}
 DESK = scene.desk_with(without=("pluck",), box=-32, light=-29, voice_far=-30, motor=-28)
 SCORE = desk.Score(S.name, LENGTH, PLAYED, DESK, S.silent, scene.GIVE_WAY)
-LEVEL = [(0, 3), (T(0), 3), (T(1), 1.5), (T(1, 3), .5), (T(2), -.5), (T(2, 3), -.5), (T(3), 1.5), (TEAR, 1), (T(4) - .1, -.4), (T(4), -1.6), (T(5), -1.2), (FILM_ENDS, 2), (24, 4), (LENGTH, 4)]
+LEVEL = [(0, 3), (T(0), 3), (T(1), 1.5), (T(1, 3), .5), (T(2), -.5), (T(2, 3), -.5), (T(3), 1), (TEAR, .5), (T(4) - .1, -.8), (T(4), -2.4), (T(5), -2.6), (FILM_ENDS, -1.2), (24, 2), (LENGTH, 3.5)]
 
 if __name__ == "__main__":
     SCORE.main(scene.levelled(LEVEL))

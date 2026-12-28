@@ -30,6 +30,8 @@ DESK = {
     "vibes": (-33, 250, (4000, 0), .35, .8, 1.2), "voice": (-22, 130, None, .62, .36, 1.0), "voice_far": (-28, 150, None, .70, .9, 1.0), "answer": (-32, 150, None, .5, .3, 1.0),
     "air": (-29, 140, (2500, 0), .25, .30, 1.2), "voices": (-27.5, 130, (3000, 0), .40, .45, 1.25), "drums": (-28, 26, (1800, -1), .30, .16, .9), "cymbal": (-36, 300, (6000, 0), .35, .15, 1.0),
 }
+# One note of his, from nothing and back.
+GLIDE = (-30, 180, (3000, -2), .5, 1.0, 1.3)
 GIVE_WAY = {"violins": 4, "cello_song": 3, "voices": 4, "horns": 3, "piano_lead": 2, "bed": 1.5, "piano_hands": 1}
 
 
@@ -131,10 +133,11 @@ class Scene:
             P.cloud(out, a, b - a, notes, "choir:" + vowel, level, up, down, .35, 2800, seed=10 * self.seed + 80 + i, side=.75)
         return {"voices": out}
 
-    def man(self, calls):
+    def man(self, calls, swells=()):
+        """With `swells` [(when, note, seconds, how hard), ...] there is one bus more, "voice_glide": put GLIDE on the desk for it."""
         import voice
-        parts = voice.sing(calls, self.frames, harmony=self.harmony(), seed=self.seed)
-        return {name: parts[name] for name in ("voice", "voice_low", "voice_far", "answer")}
+        parts = voice.sing(calls, self.frames, swells, self.harmony(), self.seed)
+        return {name: parts[name] for name in ("voice", "voice_low", "voice_far", "answer") + (("voice_glide",) if swells else ())}
 
     def drums(self, hits, tops=()):
         """The one big drum, [(second, velocity), ...], and a cymbal that swells to each of `tops`, [(second, dB), ...]."""

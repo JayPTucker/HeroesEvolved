@@ -9,11 +9,16 @@ THERE ARE FOUR OF THEM, because it takes four to open it, so there are four voic
 has the first off their feet, and that voice goes down with them, and the next a third of a second after. As the breach throws them out, one by one, each comes back down onto the note it was taken
 from.
 
-THE FALL IS A LINE THAT ONLY GOES DOWN AND NEVER GETS THERE: by the time one player is at the bottom of it, another has begun it again at the top. It is on the scene's own heartbeat, one in 1.4 s, which is
-two beats; the night tears on its ninth beat and has them on its eleventh. (The hum of the portal is a G, so there is a G or its chord wherever it hums loudest.)
+THE MAN FALLS WITH THEM: E D C B flat, in one breath, over a heart and hardly anything else. (The first version had a line for the strings that went down and began again at the top, sixteenths in the piano and
+the cellos all the way, and four calls that were one call. The user: "a bit much. I love the vocals, but be sure we're not being repetitive with it. It doesn't need to seem like it's the same thing over and
+over".) Under VOLUME ONE he is one low note, from nothing and back. At the chapter's name he does what he hasn't done yet: he climbs, a fourth and a step, to the E he fell from, and stays there. So no two of
+his three have one shape.
 
-THE TITLE HAS THE GREAT TUNE FROM ITS BEGINNING (what_the_sky_let_go.py). Volume Two's has the second half of it, so they are one tune, and the man's call is the same under both chapters' names. A bar is
-3.45 s, four of them from the light to the Dragon's feet on the ground, which is where the tune leaps up; and it stops on the chord before home, because the fight is still to come.
+The fall is on the scene's own heartbeat, one in 1.4 s, which is two beats; the night tears on its ninth beat and has them on its eleventh. From the seventh the violins come up, a step to a chord, as the
+island does. (The hum of the portal is a G, so there is a G or its chord wherever it hums loudest.)
+
+THE TITLE HAS THE GREAT TUNE FROM ITS BEGINNING (what_the_sky_let_go.py). Volume Two's has the second half of it, so they are one tune. A bar is 3.45 s, four of them from the light to the Dragon's feet on the
+ground, which is where the tune leaps up; and it stops on the chord before home, because the fight is still to come.
 
 Two stretches go round for as long as they have to: UNDER (the End loads) and LIGHT (the others are still on their way). Nothing in them begins or ends.
 """
@@ -53,14 +58,14 @@ CHORDS = [
     (T(0), "D1", ["D2", "A2"], ["F3", "A3"]), (T(1), "Bb1", ["Bb2", "F3"], ["D3", "A3"]), (T(2), "A1", ["A2", "F3"], ["C4", "F4"]), (T(3), "G1", ["G2", "D3"], ["Bb3", "D4"]),
     (T(4), "Bb1", ["Bb2", "F3"], ["A3", "D4"]), (T(5), "A1", ["A2", "E3"], ["A3", "D4"]), (T(5, 1.6), "A1", ["A2", "E3"], ["A3", "C#4"]),
 ]
-SWELL = [(0, .3), (HELD, .6), (3.4, .86), (4.6, .56), (UNDER_FROM, .5), (FALL - .1, .5), (FALL, .74), (f(4), .56), (f(8), .8), (f(12), .96), (LIGHT + .6, .74), (LIGHT_FROM, .6), (BREACH - .1, .6), (BREACH, .94), (BREACH + 2.6, .8), (TITLES - .6, .5), (TITLES + .4, .36),
+SWELL = [(0, .3), (HELD, .54), (3.4, .76), (4.6, .5), (UNDER_FROM, .46), (FALL - .1, .46), (FALL, .6), (f(4), .5), (f(8), .66), (f(12), .86), (LIGHT + .6, .68), (LIGHT_FROM, .6), (BREACH - .1, .6), (BREACH, .94), (BREACH + 2.6, .8), (TITLES - .6, .5), (TITLES + .4, .36),
          (T(0), .38), (T(1), .46), (T(2), .56), (T(3), .72), (T(4) - .1, .84), (T(4), .98), (T(5), .84), (T(5, 2), .6), (SPEAKS, .22), (LENGTH, 0)]
 
 # The great tune, as far as its first leap. (bar, beat, note, beats)
 TUNE = [(-1, 3, "A4", 1), (0, 0, "F5", 2), (0, 2, "E5", 1), (0, 3, "D5", 1), (1, 0, "C5", 3), (1, 3, "A4", 1), (2, 0, "F5", 2), (2, 2, "E5", 1), (2, 3, "C5", 1), (3, 0, "D5", 3), (3, 3, "C5", 1),
         (4, 0, "A5", 1.5), (4, 1.5, "Bb5", .5), (4, 2, "G5", 1), (4, 3, "F5", 1), (5, 0, "E5", 3.4)]
-# What only goes down: a step to a beat, from the top of the violins to the bottom of the cellos, in the fall's own chords. The next player begins a bar after the last.
-DOWN = {0: ["A5", "G5", "E5", "D5", "D5", "C5", "Bb4", "F4", "G4", "D4", "E4", "A3"], 4: ["F5", "D5", "C5", "Bb4", "Bb4", "G4", "A4", "E4"], 8: ["D6", "Bb5", "A5", "E5"]}
+# What comes up at them: a step to a chord. (Beat, note, beats.)
+UP = [(6, "F5", 2), (8, "G5", 2), (10, "A5", (LIGHT - FALL) / BEAT - 10)]
 
 
 def tune():
@@ -68,7 +73,7 @@ def tune():
 
 
 def melody():
-    return [(t, P.midi(n), s) for t, n, s in tune()] + [(f(k), P.midi(n), BEAT) for k, n in enumerate(DOWN[0])]
+    return [(t, P.midi(n), s) for t, n, s in tune()] + [(f(k), P.midi(n), BEAT * s) for k, n, s in UP]
 
 
 S = scene.Scene("all_the_way_down", LENGTH, CHORDS, SWELL, 223)
@@ -84,21 +89,11 @@ def tugs():
     return [(HELD + TUG * k, .5 + .07 * k) for k in range(6)]
 
 
-def falling(k):
-    """The `k`th small note of the fall, four to a beat: down the chord from high up, and round to the top again every two beats, a little lower each time."""
-    q = sorted({n % 12 for n in S.chord(f(k / 4))})
-    ladder = [n for n in range(88, 40, -1) if n % 12 in q]
-    return ladder[k % 8 + (k // 8) % 3]
-
-
 def piano():
     lead, hands = [], []
-    for t, v in tugs():
-        hands += [(t, "D1", .8, v), (t, "D2", .8, v - .04)]
-    hands += [(FALL, "D1", 5, .74), (FALL, "D2", 5, .66), (FALL, "A2", 5, .5), (f(4), "Bb1", 3, .56), (f(4), "F2", 3, .46), (f(8), "G1", 1.6, .74), (f(8), "G2", 1.6, .66), (f(10), "A1", 1.8, .78), (f(10), "A2", 1.8, .7), (LIGHT, "Bb1", 5, .7), (LIGHT, "F2", 5, .56)]
-    lead += [(f(k / 4), falling(k), .5, (.3 if k < 16 else .36) + .004 * k + (.05 if k % 4 == 0 else 0)) for k in range(2, 49)]
-    hands += [(BREACH, "G1", 3.4, .84), (BREACH, "G2", 3.4, .76), (BREACH, "D3", 3.4, .6)]
-    hands += [(BREACH + THROWN[i] + FLIGHT, n, .9, .62) for i, n in enumerate(["G1", "G1", "G1", "G1"])] + [(BREACH + 3.6, "A1", 2.4, .46), (BREACH + 3.6, "E2", 2.4, .36)]
+    hands += [(HELD, "D1", 3, .56), (HELD, "D2", 3, .5)]
+    hands += [(FALL, "D1", 5, .66), (FALL, "D2", 5, .58), (FALL, "A2", 5, .42), (f(4), "Bb1", 3, .46), (f(4), "F2", 3, .38), (f(8), "G1", 1.6, .6), (f(8), "G2", 1.6, .52), (f(10), "A1", 1.8, .66), (f(10), "A2", 1.8, .58), (LIGHT, "Bb1", 5, .6), (LIGHT, "F2", 5, .48)]
+    hands += [(BREACH, "G1", 3.4, .74), (BREACH, "G2", 3.4, .66), (BREACH, "D3", 3.4, .5), (BREACH + 3.6, "A1", 2.4, .42), (BREACH + 3.6, "E2", 2.4, .34)]
     lead += [(t, n, s + .5, .44 + .012 * k + (.1 if t >= T(4) - .01 else 0)) for k, (t, n, s) in enumerate(tune())] + [(t, n, s + .4, .5) for t, n, s in shift(tune()[-5:], -12)]
     low = [["D2", "A2", "F3", "A2"], ["Bb1", "F2", "D3", "F2"], ["A1", "F2", "C3", "F3"], ["G1", "D2", "Bb2", "D3"], ["Bb1", "F2", "D3", "F3"], ["A1", "E2", "A2", None]]
     for bar, notes in enumerate(low):
@@ -108,7 +103,7 @@ def piano():
 
 
 def box():
-    vibes = [(FALL, "A5", .42), (f(2), "F5", .3), (f(4), "D6", .36), (f(6), "Bb5", .3), (f(8), "G5", .4), (LIGHT, "D6", .5), (LIGHT + .5, "A5", .36), (T(0), "A5", .3), (T(2), "C6", .3), (T(4), "D6", .46), (T(5), "E5", .3)]
+    vibes = [(FALL, "A5", .42), (f(4), "D6", .32), (LIGHT, "D6", .5), (T(0), "A5", .3), (T(2), "C6", .3), (T(4), "D6", .46), (T(5), "E5", .3)]
     return S.struck((), vibes)
 
 
@@ -129,10 +124,10 @@ def violins():
         S.section(x, who, [(a, n, 3.4)], [(a, .74), (a + FLIGHT, .84), (BREACH + 3.6, .6), (TITLES, .3)], pan, attack=.05, overlap=.1, first=.05, last=.8)
         x = scene.bend(x, [(0, 0), (a - .01, 0), (a, 12), (a + .3, 9), (a + FLIGHT, 0), (LENGTH, 0)])
         out += x * scene.curve([(0, 1), (BREACH + 3.5, 1), (BREACH + 4.6, .0), (LENGTH, 0)])(scene.np.arange(len(x)) / P.RATE)[:, None]
-    loud = [(FALL, .5), (f(4), .52), (f(8), .76), (f(12), .96), (LIGHT + .8, .6), (LIGHT_FROM, .4)]
-    for at, line in DOWN.items():
-        for by, pan in ((0, -.3 if at != 4 else .35),) + (((-12, .3),) if at == 0 else ()):
-            S.section(out, "violins" if by == 0 or at else "violas", shift([(f(at + k), n, BEAT) for k, n in enumerate(line)], by if at == 0 else 0), loud, pan, attack=.12, overlap=.2, first=.25 if at else .1, last=.5)
+    loud = [(f(6), .24), (f(8), .5), (f(10), .72), (f(12), .92), (LIGHT + .8, .6), (LIGHT_FROM, .4)]
+    up = [(f(k), n, BEAT * s) for k, n, s in UP]
+    S.section(out, "violins", up, loud, -.3, attack=.25, overlap=.3, first=1.0, last=.5)
+    S.section(out, "violas", shift(up[1:], -12), loud, .3, attack=.25, overlap=.3, first=.6, last=.5)
     S.section(out, "violins", [(LIGHT, "D5", 1.6)], loud, 0, attack=.1, overlap=.2, first=.1, last=1.2)
     S.section(light, "violins", [(LIGHT, "D6", BREACH - LIGHT)], [(LIGHT, .5), (LIGHT_FROM, .3), (BREACH, .3)], -.2, attack=.3, overlap=.5, first=.3, last=.5)
     S.section(light, "violins", [(UNDER_FROM - 1.2, "A5", FALL - UNDER_FROM + 1.2)], [(UNDER_FROM - 1.2, .2), (UNDER_FROM, .24), (FALL, .24)], .2, attack=.8, overlap=.5, first=1.0, last=.2)
@@ -147,21 +142,18 @@ def violins():
 
 def cellos():
     out, motor = S.blank(), S.blank()
-    S.section(out, "cellos", [(f(0), "D3", 4 * BEAT), (f(4), "Bb2", 4 * BEAT), (f(8), "G3", 2 * BEAT), (f(10), "A3", LIGHT - f(10)), (LIGHT, "Bb3", 2)], [(FALL, .7), (f(4), .56), (f(8), .8), (f(12), .96), (LIGHT + 2, .3)], .2, attack=.08, overlap=.2, first=.05, last=1.4)
-    S.section(out, "cellos", [(BREACH, "G2", 3.6), (BREACH + 3.6, "A2", 2.2)], [(BREACH, .96), (BREACH + 3, .7), (TITLES, .3)], .2, attack=.05, overlap=.2, first=.03, last=1.0)
+    S.section(out, "cellos", [(f(0), "D3", 4 * BEAT), (f(4), "Bb2", 4 * BEAT), (f(8), "G3", 2 * BEAT), (f(10), "A3", LIGHT - f(10)), (LIGHT, "Bb3", 2)], [(FALL, .54), (f(4), .44), (f(8), .64), (f(12), .86), (LIGHT + 2, .3)], .2, attack=.08, overlap=.2, first=.05, last=1.4)
+    S.section(out, "cellos", [(BREACH, "G2", 3.6), (BREACH + 3.6, "A2", 2.2)], [(BREACH, .84), (BREACH + 3, .6), (TITLES, .3)], .2, attack=.05, overlap=.2, first=.03, last=1.0)
     # Against the tune, its own way: up as it comes down.
     S.section(out, "cellos", [(T(0, 2), "A2", BAR / 2), (T(1), "D3", BAR * .75), (T(1, 3), "E3", BAR / 4), (T(2), "F3", BAR * .5), (T(2, 2), "A3", BAR / 2), (T(3), "Bb3", BAR / 2), (T(3, 2), "G3", BAR / 2), (T(4), "D3", BAR), (T(5), "E3", BAR)],
               [(T(0, 2), .3), (T(2), .46), (T(3), .66), (T(4), .96), (T(5), .84), (T(5, 2), .5), (SPEAKS, .1)], .25, attack=.12, overlap=.25, first=.7, last=1.8)
-    loud = scene.curve([(0, .3), (HELD, .5), (3.4, .84), (4.4, .5), (5.6, .2), (FALL, .3), (f(4), .4), (f(8), .72), (f(12), .96), (LIGHT, .4), (T(2), .3), (T(3), .5), (T(4) - .1, .8), (T(4), .9), (T(5), .6), (T(5, 2), .2)])
+    loud = scene.curve([(f(8), .34), (f(12), .84), (LIGHT, .4), (T(3), .34), (T(4) - .1, .8), (T(4), .9), (T(5), .6), (T(5, 2), .2)])
     bows = []
-    for k in range(16):                                                        # two to a tug, until there is nobody left to tug at
-        t = HELD + TUG * k / 2
-        bows.append((t, ["D2", "D3", "D2", "Bb2"][k % 4], .13, float(loud(t)) + (.08 if k % 2 == 0 else -.08)))
-    for k in range(16, 49):
-        t, q = f(k / 4), S.chord(f(k / 4))
-        bows.append((t, [q[1] + 12, q[2], q[-1], q[2]][k % 4], .11, float(loud(t)) - (0 if k % 2 == 0 else .1)))
+    for k in range(16, 25):                                                    # two to a beat, as the night tears and has them
+        t, q = f(k / 2), S.chord(f(k / 2))
+        bows.append((t, [q[1] + 12, q[2]][k % 2], .16, float(loud(t)) - (0 if k % 2 == 0 else .1)))
     for k in range(44):
-        t = T(2, k / 2)
+        t = T(3, k / 2)
         if t > T(5, 1.4):
             break
         q = S.chord(t)
@@ -170,17 +162,17 @@ def cellos():
 
 
 def horns():
-    parts = [(HELD, 4.4, ["D3"], .3, .7, .4, .6), (f(8), f(10), ["G2", "D3"], .7, .8, .08, .1), (f(10), LIGHT, ["A2", "E3"], .8, .96, .06, .1), (LIGHT, LIGHT + 1.6, ["Bb2", "F3"], .86, .3, .05, 1.2),
-             (BREACH, BREACH + 3.4, ["G2", "D3"], .96, .5, .03, .8), (T(3), T(4), ["G2", "D3"], .4, .8, .6, .06), (T(4), T(5), ["Bb2", "F3"], .96, .8, .03, .1), (T(5), T(5, 2.6), ["A2", "E3"], .8, .24, .06, 1.6)]
+    parts = [(f(8), f(10), ["G2", "D3"], .4, .6, .3, .1), (f(10), LIGHT, ["A2", "E3"], .6, .86, .06, .1), (LIGHT, LIGHT + 1.6, ["Bb2", "F3"], .8, .3, .05, 1.2),
+             (BREACH, BREACH + 3.4, ["G2", "D3"], .84, .4, .03, .8), (T(4), T(5), ["Bb2", "F3"], .96, .8, .03, .1), (T(5), T(5, 2.6), ["A2", "E3"], .8, .24, .06, 1.6)]
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(FALL + .35, [("D5", .3), ("E5", 1.9), ("D5", 1.5)], .34, "far"), (f(9) + .1, [("C5", .3), ("D5", 1.35), ("C#5", .55), ("D5", 1.7)], .95, "near"),
-         (T(1, 1.2) + .18, [("C5", .32), ("D5", 2.1), ("C5", 1.5)], .34, "far"), (T(4) + .18, [("C5", .32), ("D5", 2.5), ("C5", .55), ("Bb4", .4), ("A4", 2.0)], .95, "near")]
+CALLS = [(FALL + .35, [("E5", 1.7), ("D5", .75), ("C5", 1.15), ("Bb4", 1.9)], .8, "near"), (T(4, 1.2), [("A4", .65), ("D5", 1.45), ("E5", 3.0)], .9, "near")]
+SWELLS = [(T(0, 2.4), "F4", 5.6, .45)]
 
 
 def singer():
-    return S.man(CALLS)
+    return S.man(CALLS, SWELLS)
 
 
 def air():
@@ -190,22 +182,22 @@ def air():
 
 
 def crowd():
-    return S.crowd([(UNDER_FROM - 1.4, FALL, ["D3", "A3"], "uh", .36, 1.6, .2), (FALL, f(4), ["D3", "A3", "D4"], "uh", .5, .1, .4), (f(8), f(10), ["G3", "Bb3", "D4"], "ah", .7, .1, .1), (f(10), LIGHT, ["A3", "C#4", "E4"], "ah", .86, .06, .1), (LIGHT, BREACH, ["Bb3", "D4", "F4"], "ah", .5, .1, .3),
-                    (BREACH, BREACH + 3.4, ["G3", "Bb3", "D4"], "ah", .84, .04, 1.2), (T(3), T(4), ["G3", "Bb3", "D4"], "uh", .5, 1.4, .1), (T(4), T(5), ["F3", "Bb3", "D4"], "ah", .88, .04, .2), (T(5), T(5, 3), ["E3", "A3", "D4"], "ah", .6, .2, 1.8)])
+    return S.crowd([(UNDER_FROM - 1.4, FALL, ["D3", "A3"], "uh", .36, 1.6, .2), (f(8), f(10), ["G3", "Bb3", "D4"], "uh", .46, .8, .1), (f(10), LIGHT, ["A3", "C#4", "E4"], "ah", .72, .06, .1), (LIGHT, BREACH, ["Bb3", "D4", "F4"], "ah", .42, .1, .3),
+                    (BREACH, BREACH + 3.4, ["G3", "Bb3", "D4"], "ah", .7, .04, 1.2), (T(4), T(5), ["F3", "Bb3", "D4"], "ah", .8, .04, .2), (T(5), T(5, 3), ["E3", "A3", "D4"], "ah", .6, .2, 1.8)])
 
 
 def drums():
-    hits = [(t, v + .1) for t, v in tugs()] + [(t + TAKES, .7) for t in SWEPT]
-    hits += [(UNDER_FROM + 1.4 * k, .4) for k in range(7)] + [(FALL, .8), (f(2), .4), (f(4), .5), (f(6), .5), (f(8), .9), (f(9), .56), (f(10), .92), (f(11), .7), (f(11.5), .74), (LIGHT, .84)]
-    hits += [(BREACH, .96), (BREACH + .4, .8)] + [(BREACH + t + FLIGHT, .74) for t in THROWN]
-    hits += [(T(2), .4), (T(2, 2), .4), (T(3), .56), (T(3, 1), .44), (T(3, 2), .56), (T(3, 3), .64), (T(4), 1), (T(4, 1), .5), (T(4, 2), .7), (T(4, 3), .54), (T(5), .74)]
+    hits = [(t, v) for t, v in tugs()] + [(SWEPT[3] + TAKES, .6)]
+    hits += [(UNDER_FROM + 1.4 * k, .4) for k in range(7)] + [(FALL, .7), (f(2), .36), (f(4), .42), (f(6), .42), (f(8), .74), (f(10), .8), (LIGHT, .74)]
+    hits += [(BREACH, .84)] + [(BREACH + t + FLIGHT, .46 + .05 * i) for i, t in enumerate(THROWN)]
+    hits += [(T(3), .46), (T(3, 2), .5), (T(4), .94), (T(4, 2), .56), (T(5), .64)]
     return S.drums(hits, [(LIGHT, -7), (T(4), -6)])
 
 
 PLAYED = {"piano": piano, "singer": singer, "beds": S.beds, "violins": violins, "cellos": cellos, "horns": horns, "box": box, "air": air, "crowd": crowd, "drums": drums}
-DESK = scene.desk_with(without=("pluck", "box"), light=-33, voice_far=-30, motor=-28, piano_lead=-25)
+DESK = dict(scene.desk_with(without=("pluck", "box", "voice_far"), light=-33, motor=-30, piano_lead=-25), voice_glide=scene.GLIDE)
 SCORE = desk.Score(S.name, LENGTH, PLAYED, DESK, S.silent, scene.GIVE_WAY)
-LEVEL = [(0, 0), (13.9, 0), (LIGHT - 2, -1.8), (LIGHT, -2.5), (BREACH, -2.5), (BREACH + 3, -.8), (TITLES, 1.5), (T(0), 4), (T(2), 3), (T(3, 2), 1), (T(4) - .1, -.8), (T(4), -2.6), (T(5), -2), (SPEAKS, 1), (LENGTH, 1)]
+LEVEL = [(0, 0), (13.9, 0), (FALL, -1.5), (f(8), -1), (LIGHT, -1.5), (LIGHT_FROM, 0), (BREACH - .2, 0), (BREACH, -2), (BREACH + 3, -.8), (TITLES, 1), (T(0), 1.5), (T(2), -.5), (T(3), -1), (T(4) - .1, -1.8), (T(4), -3.6), (T(5), -2.6), (SPEAKS, 1), (LENGTH, 1)]
 
 if __name__ == "__main__":
     SCORE.main(scene.levelled(LEVEL))

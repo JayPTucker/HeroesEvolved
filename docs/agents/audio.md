@@ -221,7 +221,14 @@ and come home, and no note may rub against the tune for over half a second. What
 
 - **Let the chord do it:** he holds a note that belongs, the chord moves under him, and now it aches; then he falls into it (time stopping in How It Ends: D over B flat, then over F, then C).
 - **Hand the note on:** where the piano is about to begin the tune, he ends on the tune's first note, as it begins (the strike, and bar 9 of the wake-up song).
-- **The same place, the same call:** the top of the tune is under the island's last call, CHAPTER ONE and the wake-up song's bar 31, and all three are D C B flat A.
+- **The same place, the same call,** once: the top of the tune is under the island's last call, CHAPTER ONE and the wake-up song's bar 31, and all three are D C B flat A. Not again: see the next one.
+- **Ache and home is how he sings, not a tune, and it had become one.** The user, of the first All the Way Down (December 27, 2026): "a bit much. I love the vocals, but be sure we're not being repetitive with it. It doesn't
+  need to seem like it's the same thing over and over." All four of its calls were a step up and the same step down, and so were 53 of the 83 in the 23 pieces there were. The voice stays; the lines have to differ.
+  Run `py -3 -I tools/music/calls.py NAME`: it says what shape each line has and which come back. **No two calls in one piece have one shape.** Other shapes that ache and come home: falling from the top without stepping up
+  (E D C B flat, with everybody who falls), a leap and a step up that stays there (A D E), a sigh of two notes (C B flat), down a step and then a third (D C A), one low note from nothing and back (`Scene.man`'s `swells`).
+  Two or three calls to a minute are enough, and he answers the tune when it has stopped moving, or has a stretch to himself; he doesn't double its top every time.
+- **"A bit much" is also how many things move at once.** That version had a line that kept starting over at the top, sixteenths in the piano and the cellos, horns, a crowd and a drum on every beat of the fall. What stayed is him, a heart and
+  one chord at a time, and one rising line for the end of it. Take a part out before turning it down.
 - **Not F over a chord whose violas have E,** if another home will do: a half step between home and the strings is no home.
 - **The landing's gains are pinned,** so when he sings something new there, work out the four in `FIXED` that are his (`voice`, `voice_far`, `answer`, `calling`): -19, -29.3 and -32 LUFS over their loudest ten seconds.
 
@@ -319,7 +326,7 @@ again. Rules from it:
   (`MUSIC` lines where what is heard stands still). Look for `PlaySoundEvent` listeners before giving a scene music.
 - **A heartbeat in a scene is its beat.** The fall's was every 28 ticks, so its bar is 1.4 s and the heart was moved by two ticks to stand on it.
 - **VOLUME ONE's titles are one tune.** Chapter Five's (in `all_the_way_down.py`) and Chapter Four's (`under_the_crown.py`, "Under the Crown", `wither/ChapterFourScore`) both have the great tune from its beginning, four bars from the light on the
-  lettering to the beast's feet on the ground, its leap as they land and the man's same call under the chapter's card; VOLUME TWO's has the tune's second half. Chapter Four's third bar is Claire's own tune, because the great tune has it there, and
+  lettering to the beast's feet on the ground, and its leap as they land; the man has something else to sing in each. VOLUME TWO's has the tune's second half. Chapter Four's third bar is Claire's own tune, because the great tune has it there, and
   everyone else leaves as the lens comes up to her cage. **Chapter Three's has the user's own track** (`WayBackMusic.Part.INTRO`, from the moment they land): give it nothing.
 - **Hand over to a fight's own loop by ringing over its first gaps.** The Wither's score begins with a hit and a second and a half of almost nothing; with our last chord dying away there was a hole of 1.3 s at -33 dB. The chord is held four seconds
   longer than the picture, in the loop's own key, and the loop comes in under it as the card goes (`ChapterFourScore.ITS_OWN`).
