@@ -164,7 +164,7 @@ public final class TimeIntroEvents {
         if (com.jayptucker.heroesevolved.time.wayback.WayBackPast.changed(pos)) return true;
         long now = player.level().getGameTime();
         Long told = ROAD_TOLD.get(player.getUUID());
-        if (told == null || now - told >= ROAD_REST) {
+        if (told == null || now - told >= ROAD_REST || now < told) { // (Behind it: another world, opened after the one it was stamped in.)
             ROAD_TOLD.put(player.getUUID(), now);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("wayback.heroesevolved.road_holds")
                     .withStyle(net.minecraft.ChatFormatting.GRAY), true);
