@@ -179,6 +179,9 @@ public final class StoryActorEntity extends PathfinderMob {
         WAITS, UNCAPS, ANSWERS, LOW, HOLDS_HER, HAND_UP, WAVES_ON, ROUND_HIM
     }
 
+    /** From this near, in blocks, whoever is walking goes straight to where they are sent. */
+    private static final double LAST_STEP = 1.6;
+
     private Vec3 walkTarget;
     private double walkSpeed = 0.5;
     private net.minecraft.world.entity.Display.TextDisplay bubble;
@@ -304,6 +307,12 @@ public final class StoryActorEntity extends PathfinderMob {
 
     public boolean arrived() { return walkTarget == null || position().distanceToSqr(walkTarget) < 0.5; }
 
+    /** Stands where it is, and forgets where it was going: a path that is only stopped is asked for again half a second later. */
+    public void halt() {
+        walkTarget = null;
+        getNavigation().stop();
+    }
+
     /**
      * In the air, at {@code at}: the scene moves a flying actor every tick along its own path (SkyFight), and the actor
      * turns to its line of flight (pitch included, which the renderer leans into) or, if barely moving, to {@code look}.
@@ -422,8 +431,11 @@ public final class StoryActorEntity extends PathfinderMob {
         if (bubble != null && (tickCount >= bubbleUntil || bubble.isRemoved())) { bubble.discard(); bubble = null; }
         if (walkTarget == null) return;
         if (arrived()) { getNavigation().stop(); walkTarget = null; return; }
+        if (!getNavigation().isDone()) return;
+        // The game's own path counts the next block as there, and ends up to a block and a half short: the last step is walked straight.
+        if (walkTarget.subtract(position()).horizontalDistanceSqr() < LAST_STEP * LAST_STEP && Math.abs(walkTarget.y - getY()) < 1.2) getMoveControl().setWantedPosition(walkTarget.x, walkTarget.y, walkTarget.z, walkSpeed);
         // A path can be dropped when a door shuts or a player stands in the way: ask again.
-        if (getNavigation().isDone() && tickCount % 10 == 0) getNavigation().moveTo(walkTarget.x, walkTarget.y, walkTarget.z, walkSpeed);
+        else if (tickCount % 10 == 0) getNavigation().moveTo(walkTarget.x, walkTarget.y, walkTarget.z, walkSpeed);
     }
 
     @Override public boolean hurt(DamageSource source, float amount) {

@@ -66,7 +66,12 @@ public final class SwordMotion {
         /** Splitting himself (endgame/InheritanceCopies): another shape in every place he flickers through; and all of him mocking you, a heel brought down as it lands. */
         FLICKER, MOCK,
         /** One finger put out at all of you, and drawn across as its lines land (endgame/InheritanceCrowd). */
-        FINGER
+        FINGER,
+        /**
+         * His reveal (endgame/Reveal): his hands behind his back, in no hurry at all; the last of the Dragon taken off his face, looked at,
+         * and let go of; all that light going into him; and his arms opening on how many of him there are.
+         */
+        CALM, UNMASK, FED, MANY
     }
 
     private static final Swing[] ALL = Swing.values();
@@ -296,6 +301,7 @@ public final class SwordMotion {
             case NONE, GUARD, RECOVER, KNEEL, PROWL, SPENT, HOVER -> 5;
             case LAUGH -> 4;
             case DRINK -> 7;
+            case CALM, UNMASK, FED, MANY -> 9;
             case FLICKER -> .5F;
             case MOCK -> 4;
             default -> 2.5F;
@@ -322,7 +328,7 @@ public final class SwordMotion {
     /** How close a blow is: 0 as it winds up to 1 as it lands, and out again soon after. Between blows, 0. */
     public static float near(Swing swing, int windup, float age) {
         return switch (swing) {
-            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH, DRINK, SURGE, FLICKER, MOCK -> 0;
+            case NONE, GUARD, PROWL, RECOVER, SPENT, KNEEL, REEL, FLINCH, TUMBLE, HOVER, HOLD, COCOON, BACKSTEP, VANISH, CATCH, LAUGH, DRINK, SURGE, FLICKER, MOCK, CALM, UNMASK, FED, MANY -> 0;
             case BREATHES -> 1;
             default -> age < windup ? (float) Math.pow(Beats.between(age, windup * .15F, windup), 1.6) : 1 - Beats.between(age, windup + 2, windup + 9);
         };

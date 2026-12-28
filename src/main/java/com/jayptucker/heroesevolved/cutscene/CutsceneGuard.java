@@ -87,7 +87,9 @@ public final class CutsceneGuard {
     /** (Goals and brains both ask this.) */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void hunt(LivingChangeTargetEvent event) {
-        if (watching(event.getNewAboutToBeSetTarget())) event.setCanceled(true);
+        LivingEntity to = event.getNewAboutToBeSetTarget();
+        // (Nor does anything of theirs go for him while he tells them who he is: endgame/Reveal.)
+        if (to != null && (watching(to) || EndBattle.speaking(to))) event.setCanceled(true);
     }
 
     /** A creeper's blast doesn't throw them either. */

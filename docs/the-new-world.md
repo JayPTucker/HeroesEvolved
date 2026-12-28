@@ -107,7 +107,7 @@ The way there isn't part of a mission.
 | **Lily** | Guynorman's daughter, nineteen, waits outside the front door of the lab with a notebook. She counted the lights that came down, so she knows how many of you there are, and tells you who isn't here yet |
 | **The kitchen table** | Once everyone who fell is in the town, tell Guynorman **We're all here.** He sees to whoever Hiro's sword broke in, and asks what happened. Whoever is hurt answers for all of you. Until then the pieces of the blade stay in them |
 | **A radio each** | On a channel nobody else uses, 096.30. The ones you carried never come through the fall, not even in a bag. It works like any other radio, and it is how he talks to you from then on |
-| **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place |
+| **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place. **She doesn't start without whoever Redshift sleeps in:** it isn't said to be a power, only that somebody is missing. If they leave on the way, she stops and waits, and goes home if they don't come back ([quests that take a team](#quests-that-take-a-team)) |
 | **Petrelli & Bennet** | The last shop, the one that was shut. In a world whose Peter went into the black hole, it is his |
 
 **Everyone is waited for, and nobody is dragged there.** When a scene is ready and somebody of yours is elsewhere in the new world, a
@@ -239,7 +239,7 @@ a team of Evolved people for this.* It can be just them. The others are asked to
 
 | Quest | Whom it takes |
 | --- | --- |
-| The girders at the picture house | whoever Redshift sleeps in |
+| Lily's tour, from its first step to the girders at the picture house | whoever Redshift sleeps in. She asks where the ones who aren't there are, and calls nobody to the picture house until somebody can go through with it. In a world where the tour is already over, she says there is one more thing |
 | Guynorman's table, and the tracker | Aurora and Sunborn |
 | The ship | Aurora and Sunborn. Without them [a wall of force](force-field.md#the-walls-in-the-story) keeps you 24 blocks from her |
 | Noonday, once the pass is yours | Aurora and Sunborn. Without them another keeps you 24 blocks from its fence |

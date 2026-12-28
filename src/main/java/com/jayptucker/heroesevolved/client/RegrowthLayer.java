@@ -133,7 +133,7 @@ public final class RegrowthLayer extends RenderLayer<AbstractClientPlayer, Playe
         float[] core = {Mth.lerp(amount, 1F, 1F), Mth.lerp(amount, .25F, .85F), Mth.lerp(amount, .31F, .63F)};
         // One buffer at a time: asking the source for a second render type ends the first one's batch.
         veinPass(pose, buffers.getBuffer(EffectShaders.debugQuads()), false, model, slim, seed, amount, glow, core);
-        veinPass(pose, buffers.getBuffer(RenderType.lightning()), true, model, slim, seed, amount, glow, core);
+        veinPass(pose, buffers.getBuffer(EffectShaders.lightning()), true, model, slim, seed, amount, glow, core);
     }
 
     private void veinPass(PoseStack pose, VertexConsumer out, boolean bright, PlayerModel<AbstractClientPlayer> model, boolean slim,

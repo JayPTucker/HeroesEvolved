@@ -217,7 +217,10 @@ public final class GiftedMob {
         // Dampened (a Nullifier round, a field, a Suppressor's quiet): all of its power stops at once, not only its next
         // cast (Trello, December 2026: a renegade's hold, flurry and a move's later steps went on through a round).
         boolean dampened = com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob);
-        if (dampened) quiet();
+        // Peter and Claire hear Sylar out (endgame/Reveal): their gifts find a foe by themselves, and went on at him all through his reveal
+        // (the user, December 28, 2026).
+        boolean listens = mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c && com.jayptucker.heroesevolved.endgame.EndBattle.revealing(c);
+        if (dampened || listens) quiet(!listens);
         else {
             runLater(now);
             tickPin(now);
@@ -242,7 +245,7 @@ public final class GiftedMob {
             return;
         }
         if (wits != null) wits.restored();
-        if (GuardianDown.down(mob)) return;
+        if (listens || GuardianDown.down(mob)) return;
         // Peter or Claire asleep in their bed: they wake themselves when a foe comes near (story/companion).
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity && mob.isSleeping()) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
@@ -624,10 +627,10 @@ public final class GiftedMob {
 
     /**
      * Its power switched off: a windup breaks (it staggers), what it holds or pins is let go, a flurry stops, a move's
-     * later steps are dropped, and a grown body shrinks back.
+     * later steps are dropped, and a grown body shrinks back. ({@code broken}: or it only stops, of its own will.)
      */
-    private void quiet() {
-        if (casting != null) cancelCast(true);
+    private void quiet(boolean broken) {
+        if (casting != null) cancelCast(broken);
         later.clear();
         if (guard != null) guard.drop();
         pinned = null;

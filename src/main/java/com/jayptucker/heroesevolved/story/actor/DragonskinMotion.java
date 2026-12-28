@@ -259,6 +259,31 @@ final class DragonskinMotion {
                 .to(after(4), shape().arms(-1.42F, .84F, .16F, .5F, -.3F, .25F).body(BodyPose.torso(8, 38, 5).hips(.6, 1).stand(2.5, 4, 2.5, -4.5).head(-2, -.3)), Ease.SNAP)
                 .to(after(16), prowl, Ease.SMOOTH));
 
+        // His reveal, all of it without a claw on him. Between his lines he has his hands behind his back and his chin a little up, and
+        // walks like that. (His legs are vanilla's.)
+        Shape calm = shape().arms(.62F, .1F, -.34F, .62F, -.1F, .34F).body(BodyPose.torso(-4, 0, 0).head(-3, 0));
+        tracks.put(Swing.CALM, new Track(calm));
+        // The last of the Dragon is on his face: his right hand comes up round and flat over it, has it, and takes it off and down; he
+        // looks at it in his hand; and opens the hand.
+        Shape has = shape().arms(-2.18F, -.62F, .1F, .5F, -.1F, .3F).body(BodyPose.torso(3, -9, 0).head(13, 0));
+        tracks.put(Swing.UNMASK, new Track(calm)
+                .to(.62F, has, Ease.SMOOTH)
+                .to(.8F, has.copy().add(BODY, .05F), Ease.SMOOTH)
+                .to(1, shape().arms(-1.75F, -.2F, .12F, .45F, -.1F, .26F).body(BodyPose.torso(-5, 4, 0).head(-6, 0)), Ease.DRIVE)
+                .to(after(9), shape().arms(-1.32F, .1F, .14F, .3F, 0, .1F).body(BodyPose.torso(2, 8, 2).head(12, .34)), Ease.SMOOTH)
+                .to(after(34), shape().arms(-1.27F, .12F, .16F, .28F, 0, .08F).body(BodyPose.torso(3, 8, 2).head(14, .36)), Ease.SMOOTH)
+                .to(after(40), shape().arms(-1.2F, .4F, .34F, .24F, 0, .02F).body(BodyPose.torso(0, 4, 0).head(-2, .06)), Ease.SNAP)
+                .to(after(56), shape().arms(-.3F, .1F, .16F, .1F, 0, -.1F).body(BodyPose.torso(-3, 0, 0).head(-5, 0)), Ease.SMOOTH));
+        // Every Eclipse: it comes down into his chest, and he stands open to it with his head going back.
+        tracks.put(Swing.FED, new Track(shape().arms(-.3F, .1F, .16F, .1F, 0, -.1F).body(BodyPose.torso(-3, 0, 0).head(-5, 0)))
+                .to(1, shape().arms(-.42F, .1F, .66F, -.42F, -.1F, -.66F).body(BodyPose.torso(-9, 0, 0).hips(0, -1).head(-10, 0)), Ease.SMOOTH)
+                .to(after(26), shape().arms(-.55F, .1F, .86F, -.55F, -.1F, -.86F).body(BodyPose.torso(-15, 0, 0).hips(0, -1.6).head(-17, 0)), Ease.SMOOTH)
+                .to(after(44), shape().arms(-1.0F, -.85F, .05F, .12F, 0, -.2F).body(BodyPose.torso(5, 5, 0).head(6, 0)), Ease.SMOOTH));
+        // His back to them, and his arms go out from his sides as if he were lifting something: every one of him there is.
+        tracks.put(Swing.MANY, new Track(calm)
+                .to(1, shape().arms(-.2F, .1F, 1.12F, -.2F, -.1F, -1.12F).body(BodyPose.torso(-8, 0, 0).hips(0, -1).head(-10, 0)), Ease.SMOOTH)
+                .to(after(60), shape().arms(-.25F, .1F, 1.36F, -.25F, -.1F, -1.36F).body(BodyPose.torso(-13, 0, 0).hips(0, -1.6).head(-15, 0)), Ease.SMOOTH));
+
         // Gone: an arm across his eyes, and he folds up into it.
         tracks.put(Swing.VANISH, new Track(prowl)
                 .to(.5F, shape().arms(-1.9F, -.85F, 0, .3F, 0, -.3F).body(BodyPose.torso(14, 40, 0).stand(2, 3, 2, -4).head(20, .5)), Ease.SNAP)

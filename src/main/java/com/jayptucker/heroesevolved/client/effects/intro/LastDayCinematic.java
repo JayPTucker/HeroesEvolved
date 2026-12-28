@@ -957,7 +957,7 @@ public final class LastDayCinematic {
             quad(fill, m, eye, new Vec3(mouth.x - 3, mouth.y - 3, z), new Vec3(mouth.x + 3, mouth.y - 3, z),
                     new Vec3(mouth.x + 3, mouth.y + 3, z), new Vec3(mouth.x - 3, mouth.y + 3, z), r, g, b, 1);
             if (white > 0) {
-                var glow = buffers.getBuffer(RenderType.lightning());
+                var glow = buffers.getBuffer(EffectShaders.lightning());
                 quad(glow, m, eye, new Vec3(mouth.x - 3, mouth.y - 3, z), new Vec3(mouth.x + 3, mouth.y - 3, z),
                         new Vec3(mouth.x + 3, mouth.y + 3, z), new Vec3(mouth.x - 3, mouth.y + 3, z), 1, 0.92F, 0.8F, 0.6F * white);
             }

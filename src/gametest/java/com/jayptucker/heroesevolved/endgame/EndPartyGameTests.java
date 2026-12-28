@@ -652,7 +652,9 @@ public final class EndPartyGameTests {
             h.assertTrue(e.stage == EndBattle.CHANGE, "He is still talking");
             h.assertTrue(!e.toFreeEnergy(), "The console has nothing to skip to");
             e.tick();
-            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1 && !e.sylar.supercharged(), "An empty suit and plain armor are nothing to him: he fights, with nothing in him");
+            h.assertTrue(e.free == null && e.closing != null, "An empty suit and plain armor are nothing to him: he goes on to his last words");
+            ticks(e, e.closing.length);
+            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1 && !e.sylar.supercharged(), "and he fights, with nothing in him");
         });
     }
 
@@ -721,7 +723,9 @@ public final class EndPartyGameTests {
             h.assertTrue(e.free != null, "He has heard it");
             party.get(1).setHealth(0);
             ticks(e, 2);
-            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1, "With nobody left to take it from, he fights");
+            h.assertTrue(e.stage == EndBattle.CHANGE && e.closing != null, "With nobody left to take it from, he goes on");
+            ticks(e, e.closing.length);
+            h.assertTrue(e.stage == EndBattle.SYLAR && e.duel.supercharge == 1, "and fights");
         });
     }
 

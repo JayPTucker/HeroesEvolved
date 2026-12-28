@@ -197,6 +197,9 @@ final class SuitDrain {
         h.until = Math.max(h.until, until);
     }
 
+    /** Nothing he drained of {@code id}'s fills up again for {@code holds} ticks more. */
+    void keep(UUID id, int holds) { for (Held h : held.getOrDefault(id, List.of())) h.until = Math.max(h.until, e.now() + holds); }
+
     /** Every server tick, before anything of the boss's: whatever filled a drained piece since is let out of it again. */
     void tick() {
         dropped.removeIf(id -> {

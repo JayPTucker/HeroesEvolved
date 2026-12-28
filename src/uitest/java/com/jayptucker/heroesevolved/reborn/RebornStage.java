@@ -141,6 +141,18 @@ public final class RebornStage {
         Lily.actor().place(spot.at(at.x, at.y, at.z), 0);
         return true;
     }
+    /** Redshift sleeps in {@code p}, or nothing does: Lily shows nobody round without it. */
+    public static void redshift(ServerPlayer p, boolean sleeps) {
+        com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(p.server).release(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
+        if (sleeps) com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.assignDormantAbility(p, com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+    }
+    /** The whole town is seen, and it isn't time for what comes after it. */
+    public static void toured(ServerPlayer p) {
+        RebornAdmin.to(p.server, Beat.TOUR);
+        for (Tour.Stop stop : Tour.Stop.values()) Tour.done(p.server, stop);
+        Tour.rest(p.server);
+    }
     /** Lily is about, at his door. */
     public static boolean waitsForTour(ServerPlayer p) { if (!Reborn.at(p.server, Beat.TOUR)) RebornAdmin.to(p.server, Beat.TOUR); return Lily.actor() != null; }
     /** She stays, however far off everybody is (in some towns the picture house is out of sight of his door). */

@@ -270,6 +270,10 @@ you the rumours. Then she goes home and you don't see her until the ship. **New,
 **The tour** is how a player learns what a town is for, and it's where you get to like her. It takes about five minutes. She strolls, at
 about half your walking pace, you follow, and she waits for anyone who falls behind.
 
+**She doesn't set off without whoever the building site at the end of it takes** (the user, December 28, 2026), and says so before the first step:
+*"Not yet. Where's Dana? Go and find them. I'm not doing it twice."* She knows nothing of powers. With everybody there and still nobody it takes:
+*"There's somebody missing. I don't know who, it only feels short."*
+
 | Stop | What she shows you | What you leave with |
 | --- | --- | --- |
 | **The grocer, and the market** | Where to buy and sell, and when market day is | Bread |
