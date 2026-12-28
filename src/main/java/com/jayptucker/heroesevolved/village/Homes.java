@@ -236,6 +236,7 @@ public final class Homes {
         VillageMemory.Village v = VillageMemory.near(level, pos);
         if (v == null || v.board == null) return null;
         for (int i = 0; i < 6; i++) if (v.board.sign(i).equals(pos) || v.board.statusSign(i).equals(pos)) return v;
+        for (int i = 0; i < 2; i++) if (v.board.postSign(i).equals(pos)) return v;
         return null;
     }
 
