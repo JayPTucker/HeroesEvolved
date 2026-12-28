@@ -5,7 +5,7 @@
 Writes build/music-preview/one_of_them_knows.wav and .mp3. The clock is the film's own, seconds from its first tick.
 
 NOTHING IS PLAYED UNTIL EVERY HEAD COMES ROUND (FEELS). For three seconds nobody in that hall moves, and there is only its own hum. Then all of it at once, and what they have felt: the man, from very
-far off, once.
+far off, once. He has the Endborn's own two notes, a half step down, but a fifth above theirs.
 
 The First doesn't look up, and has its two notes (the_landing.py), one to each word: "Too", "late". They are there again as it looks. And "One of them knows" is the great tune (what_the_sky_let_go.py),
 its first bar, going up out of the low strings, because that is who it is talking about. It would come home on the next note. The black comes there instead, with a low D under it that rings on while
@@ -88,7 +88,7 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(FEELS + .1, [("D5", .3), ("E5", 1.1), ("D5", .8)], .8, "far")]
+CALLS = [(FEELS + .1, [("Bb4", 1.0), ("A4", .8)], .8, "far")]
 
 
 def singer():

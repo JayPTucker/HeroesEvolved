@@ -13,7 +13,7 @@ LILY'S TUNE (nine_evenings.py) is in the light before anybody knows whose shadow
 steps of it, and the F sharp at the top is her. Then somebody is across the table, and the F sharp is gone: the Endborn's king had two notes, a half step apart (the_landing.py), and so has
 the First. What it says about the ones they kept is said over her tune again, in the minor, and it stops one note short of home.
 
-As the lamps go, the piano goes down with them, a step to a lamp, and the strings go up the other way. The man calls near as she is there, and into the dark; and the low strings go on counting, because by
+As the lamps go, the piano goes down with them, a step to a lamp, and the strings go up the other way. The man is near twice: two notes up as she is there, and into the dark he drops past the note he wants and comes back up to it. And the low strings go on counting, because by
 then somebody has to run.
 """
 import os
@@ -149,7 +149,7 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(c(4) + .08, [("D5", .3), ("E5", 1.0), ("D5", .72)], .86, "near"), (OUT + .1, [("D5", .32), ("E5", 1.75), ("D5", 1.7)], .95, "near")]
+CALLS = [(c(4) + .08, [("B4", 1.05), ("D5", .9)], .86, "near"), (OUT + .1, [("E5", 1.6), ("C5", .8), ("D5", 1.7)], .95, "near")]
 
 
 def singer():
