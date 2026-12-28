@@ -1,4 +1,4 @@
-// The End portal opened by two powers in a real client (endportal/PlungePreview): the pull, the fall through space, the breach, the Dragon speaking. -Palone, -Paside; -Pfilm=true films it, and with -Pgreet=true only from the Dragon's coming down to its fight (-Psize, -Pfps, -Plive, -Psound, -Pwave). Never bundled into the mod JAR.
+// The End portal opened by two powers in a real client (endportal/PlungePreview): the pull, the fall through space, the breach, the Dragon speaking. -Palone, -Paside; -Pfilm=true films it, and with -Pgreet=true only from the Dragon's coming down to its fight, and with -Pstrays=true endermen keep turning up on the island (-Psize, -Pfps, -Plive, -Psound, -Pwave). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -16,7 +16,7 @@ allprojects {
                         programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.plunge', 'true')
                         if (project.hasProperty('alone')) systemProperty('heroes.preview.alone', 'true')
-                        ['film', 'fps', 'every', 'live', 'settle', 'sound', 'wave', 'greet'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                        ['film', 'fps', 'every', 'live', 'settle', 'sound', 'wave', 'greet', 'strays'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                         if (project.hasProperty('aside')) systemProperty('heroes.preview.aside', 'true')
                     }
                 }

@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
@@ -45,6 +46,20 @@ public abstract class DragonModelPoseMixin {
 
     @Inject(method = "renderToBuffer", at = @At("HEAD"))
     private void heroes$start(PoseStack stack, VertexConsumer buffer, int light, int overlay, int color, CallbackInfo ci) { heroes$lengths = 0; }
+
+    /** The jaw opens and shuts with every wingbeat: not while it stands, or holds its wings still (DragonPose.calm). */
+    @ModifyExpressionValue(method = "renderToBuffer", at = @At(value = "INVOKE", target = "Ljava/lang/Math;sin(D)D", ordinal = 0))
+    private double heroes$jaw(double beat) { return heroes$calm(beat, -1); }
+
+    /** And the whole body, legs and all, rides up and down on it: then it stays about halfway. */
+    @ModifyExpressionValue(method = "renderToBuffer", at = @At(value = "INVOKE", target = "Ljava/lang/Math;sin(D)D", ordinal = 1))
+    private double heroes$bob(double beat) { return heroes$calm(beat, 0); }
+
+    @Unique
+    private double heroes$calm(double beat, double held) {
+        DragonPose pose = entity == null ? null : DragonPose.of(entity, a);
+        return pose == null ? beat : Mth.lerp(pose.calm, beat, held);
+    }
 
     /** Where each bone was drawn, for what the Living Seal wears on it (entity/client/SealBody). */
     @WrapOperation(method = {"renderToBuffer", "renderSide"}, at = @At(value = "INVOKE",

@@ -156,7 +156,12 @@ public final class DialogueScreen extends Screen {
         return r + (255 - r) * 9 / 20 << 16 | g + (170 - Math.min(170, g)) * 9 / 20 << 8 | b + (160 - Math.min(160, b)) * 9 / 20;
     }
 
-    /** ...and is drawn over the HUD, above the hotbar. */
+    /**
+     * ...and is drawn over the HUD, above the hotbar. <b>Nothing else of ours may draw over the HUD at the usual priority</b>:
+     * two listeners at the same one are called in the order their classes are found, which in a packed jar isn't the order of a
+     * development game, and there the Dragon's film laid its black bars over this box (the user, December 28, 2026). A film's bars
+     * are {@code HIGH}, under the box; what shuts everything out is {@code LOW} or {@code LOWEST}, over it ({@code tools/overlay-order.py}).
+     */
     @net.neoforged.bus.api.SubscribeEvent
     public static void drawPassing(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
         DialogueScreen box = passing;

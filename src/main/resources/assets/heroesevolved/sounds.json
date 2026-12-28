@@ -1979,6 +1979,14 @@
       }
     ]
   },
+  "one_of_five": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_of_five",
+        "stream": true
+      }
+    ]
+  },
   "nine_evenings": {
     "sounds": [
       {

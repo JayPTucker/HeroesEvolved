@@ -73,7 +73,7 @@ public final class RebornAdmin {
         return (d.off ? "SWITCHED OFF. " : "") + "Beat " + (d.beat.ordinal() + 1) + " of " + Beat.values().length + ", \"" + d.beat.says + "\" (" + d.beat.id() + ")"
                 + (Beat.BUILT.before(d.beat) ? ", which isn't built yet" : "") + ", for " + String.format(Locale.ROOT, "%.1f", Reborn.days(server)) + " days."
                 + (next == null ? "" : " Lily's tour: stop " + (next.ordinal() + 1) + " of " + Tour.Stop.values().length + " (" + next.name + ")" + (Tour.going() ? "." : ", waiting for somebody to ask her on."))
-                + tower + (d.beat.from(Beat.DONE) ? " " + second(server) : "")
+                + (Splinter.describe().isEmpty() ? "" : " At Guynorman's table: " + Splinter.describe() + ".") + tower + (d.beat.from(Beat.DONE) ? " " + second(server) : "")
                 + " Peter " + (OldPeter.here(server) ? OldPeter.keeps(server) ? "keeps his shop." : "is in this world, and his shop is shut for now." : "isn't in this world: his shop is an ordinary one.")
                 + " It waits for " + (waits.isEmpty() ? "nobody" : String.join(", ", waits)) + "." + (off.isEmpty() ? "" : " Taken off the list: " + String.join(", ", off) + ".")
                 + (Team.anyone(server) ? " ANYONE MAY PASS without the team its quests take." : Team.missing(server).isEmpty() ? ""
@@ -214,6 +214,8 @@ public final class RebornAdmin {
         RebornData.get(server).flag(Listeners.WON, beat.from(Beat.CLAIRE));
         if (beat.before(Beat.COUNTED)) RedLamp.forget(server);
         if (beat.before(Beat.CLAIRE)) RebornData.get(server).unflag(ClaireBack.MET);
+        // The steel is in them still.
+        if (beat.before(Beat.PATCHED)) RebornData.get(server).flag(Splinter.OUT_OF_THEM, false);
         if (beat.before(Beat.QUIET)) RebornData.get(server).flag(Supper.HAS_IT, false);
         // And he hasn't called about the tracker moving, nor marked Noonday for them.
         if (beat.before(Beat.NOONDAY)) { RebornData.get(server).flag(RadioCalls.MOVED, false); RebornData.get(server).flag(com.jayptucker.heroesevolved.turning.Neighbour.MARKED, false); }

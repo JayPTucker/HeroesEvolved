@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * down main street and a side street, in the hall's lobby, at its landmark, a house it builds on
  * an empty lot, and its welcome sign; then the first town's people ({@link TownScenes}): its counters, a talk and a trade
  * at one, and an officer on the street and shooting; and each town's next lane. Run with
- * {@code ./gradlew runClient --init-script tools/town-preview.init.gradle [-Ptowns=2] [-Pseed=...]}; shots land in
+ * {@code ./gradlew runClient --init-script tools/town-preview.init.gradle [-Ptowns=2] [-Pseed=...] [-Ponly=lobby]}; shots land in
  * {@code build/town-preview/screenshots/}, and each town prints a {@code TOWN} line with what it holds.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -85,6 +85,7 @@ public final class TownPreview {
             SCRIPT.add(20);
             SCRIPT.add((Step) (mc, p) -> arrived(p));
             SCRIPT.add((Step) (mc, p) -> board(p));
+            if ("lobby".equals(System.getProperty("heroes.preview.towns.only"))) { SCRIPT.add(100); hall(n); continue; }
             shot(n + "-1-air", 160, (l, b) -> look(l, 60, 62, 46, 0, 0, -8));
             shot(n + "-2-above", 60, (l, b) -> look(l, 1, 105, 0, 0, 0, 0));
             shot(n + "-3-green", 60, (l, b) -> look(l, 10, 5, 6, 0, 8, -30));
@@ -92,7 +93,7 @@ public final class TownPreview {
             shot(n + "-5-main-street-back", 40, (l, b) -> look(l, 62, 6, 1, 0, 4, 0));
             shot(n + "-6-side-street", 60, (l, b) -> side(l));
             shot(n + "-7-landmark", 60, (l, b) -> landmark(l));
-            shot(n + "-8-lobby", 60, (l, b) -> look(l, 1, 2.6, -26, 0, 2.0, -31));
+            hall(n);
             shot(n + "-9-edge", 60, (l, b) -> look(l, -96, 14, 40, -30, 2, 4));
             SCRIPT.add((Step) (mc, p) -> grow(p));
             shot(n + "-a-new-house", 60, (l, b) -> house());
@@ -102,6 +103,16 @@ public final class TownPreview {
             SCRIPT.add(40);
             shot(n + "-c-lane", 80, (l, b) -> TownScenes.laneView(l, plan));
         }
+    }
+
+    /** The hall's lobby: from the doors, its two walls of signs, each wall read close to, and back from the stairs. */
+    private static void hall(String n) {
+        shot(n + "-8-lobby", 60, (l, b) -> lobby(l, 0, 1.7, 4.4, 0, 1.4, -4));
+        shot(n + "-8b-lobby-left", 30, (l, b) -> lobby(l, 1.5, 1.7, 1.5, -4, 1.4, -2));
+        shot(n + "-8c-lobby-right", 30, (l, b) -> lobby(l, -1.5, 1.7, 1, 4, 1.6, -1));
+        shot(n + "-8d-list", 30, (l, b) -> lobby(l, -.6, 1.7, -2, -4, 1.5, -2));
+        shot(n + "-8e-plans", 30, (l, b) -> lobby(l, .6, 1.7, -2, 4, 2, -2));
+        shot(n + "-8f-lobby-from-the-stairs", 30, (l, b) -> lobby(l, 0, 2.2, -4.5, 0, 1.2, 4));
     }
 
     /** The first town's people: a keeper at the counter, what they say, what they sell, an officer on the beat and one shooting. */
@@ -150,6 +161,15 @@ public final class TownPreview {
     private static Vec3[] look(ServerLevel level, double u, double up, double v, double u2, double up2, double v2) {
         int ground = plan.lots().getFirst().ground() + 1;
         return new Vec3[] {spot(u, v, ground + up), spot(u2, v2, ground + up2)};
+    }
+
+    /** In the hall's lobby, from the cell its board is measured from: {@code x} to the right of whoever has just come in, {@code z} toward the doors. */
+    private static Vec3[] lobby(ServerLevel level, double x, double up, double z, double x2, double up2, double z2) {
+        var board = VillageMemory.of(level, Villages.bell(level, plan.bell().atY(plan.lots().getFirst().ground() + 2))).board();
+        Direction out = board.facing(), right = out.getCounterClockWise();
+        Vec3 o = Vec3.atBottomCenterOf(board.origin());
+        return new Vec3[] {o.add(right.getStepX() * x + out.getStepX() * z, up, right.getStepZ() * x + out.getStepZ() * z),
+                o.add(right.getStepX() * x2 + out.getStepX() * z2, up2, right.getStepZ() * x2 + out.getStepZ() * z2)};
     }
 
     private static Vec3 spot(double u, double v, double y) {

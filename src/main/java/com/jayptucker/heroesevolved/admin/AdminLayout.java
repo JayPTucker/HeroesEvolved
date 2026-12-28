@@ -223,7 +223,7 @@ public final class AdminLayout {
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
                     line("town", 1, "The town and the lab", "The white dome, Guynorman, and everyone who fell together round his kitchen table.",
-                            List.of(live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "It is played live, not a film: this goes past it, whoever is there.")),
+                            List.of(film(Cutscene.STEEL), live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "What is said there is played live: this goes past all of it, the film too, whoever is there.")),
                             some("town", "", FirstTownAdmin.ROW, 0, 7, 2, 3, 4, 5, 6)).at(
                             begins("The town", "They stand by the town's bell, met by nobody yet."),
                             stop("table", "The kitchen table", "They stand round Guynorman's table in the lab, and he comes to look at them.")),

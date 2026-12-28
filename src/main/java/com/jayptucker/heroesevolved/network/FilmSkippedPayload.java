@@ -26,6 +26,7 @@ public record FilmSkippedPayload() implements CustomPacketPayload {
             // (Never both: his film begins long after the title is over.)
             if (com.jayptucker.heroesevolved.newworld.Landfall.watching(p)) com.jayptucker.heroesevolved.newworld.Landfall.skipped(p);
             else if (com.jayptucker.heroesevolved.cutscene.ChapterTitles.watching(p)) com.jayptucker.heroesevolved.cutscene.ChapterTitles.skipped(p);
+            else if (com.jayptucker.heroesevolved.reborn.Splinter.watching(p)) com.jayptucker.heroesevolved.reborn.Splinter.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.Girders.watching(p)) com.jayptucker.heroesevolved.reborn.Girders.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.Leaving.watching(p)) com.jayptucker.heroesevolved.reborn.Leaving.skipped(p);
             else if (com.jayptucker.heroesevolved.reborn.TrackerScene.watching(p)) com.jayptucker.heroesevolved.reborn.TrackerScene.skipped(p);

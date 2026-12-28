@@ -31,10 +31,22 @@ public final class DragonPose {
      * and climbed lately, which suits one that only ever flies; standing, a quick turn threw this one on its back.
      */
     public float still;
+    /**
+     * How far the game's own wingbeat is stopped, 0 to 1. That one clock moves far more than the wings: it bobs the whole body by
+     * nearly half a block, weaves the neck and tail and snaps the jaw, twice a second, under any pose laid over it. So wherever it
+     * stands, or a pose holds its wings, the clock all but stops (mixin/EnderDragonPoseMixin) and the bob and the jaw go
+     * (mixin/DragonModelPoseMixin). Only for the Living Seal: whoever else borrows this body sets its clock.
+     */
+    public float calm;
+    /** How fast the wingbeat's clock still runs at {@link #calm} 1: the neck and tail stir about once in five seconds. */
+    public static final float CALM_CLOCK = .1F;
     /** How far a turn banks it and a climb tilts it (degrees), in the air and standing. */
     private static final float BANK = 24, TILT = 38, BANK_STILL = 3, TILT_STILL = 6;
     /** {@link #still} for the Living Seal, eased from one to the other as it lands and leaves. */
-    private static float standing, stood;
+    private static float standing;
+    /** Which Dragon the eases below are for, and the moment they have reached. */
+    private static int eased = -1;
+    private static float stood;
     /** How far its head is down to speak, and how much it is speaking now (endgame/Greeting), eased as it is drawn. */
     private static float proud, bowed, talking;
     /** The whole model's size about its feet (the change folds it to nothing: EndGeometry.foldScale). */
@@ -43,7 +55,7 @@ public final class DragonPose {
     public static final float TAIL_SWING = 34, CURL_RISE = 4.2F;
 
     private DragonPose() {}
-    private static DragonPose p() { return new DragonPose(); }
+    static DragonPose p() { return new DragonPose(); }
     private DragonPose pitch(float v) { pitch = v; return this; }
     private DragonPose roll(float v) { roll = v; return this; }
     private DragonPose lift(float v) { lift = v; return this; }
@@ -181,6 +193,8 @@ public final class DragonPose {
     private static final DragonPose BOWED = p().pitch(-2).head(-.2F).neck(-2.6F).crouch(.35F).jaw(.08F).wings(-.35F, .15F, .35F).front(-.1F).tail(.15F, .3F);
     /** Landed before them, and nothing said yet (the chapter's title hangs before it): reared up over them on its hind legs, wings wide. */
     private static final DragonPose PROUD = p().pitch(17).lift(.9F).head(.1F).neck(-4.2F).jaw(.06F).wings(.75F, 1, 0).front(.55F).tail(0, .6F);
+    /** Its wings when it stands and no move or pose says anything of them: brought in, half shut, as it holds them to speak. */
+    private static final DragonPose REST = p().wings(-.35F, .1F, .5F);
     /** Folding in on itself (EndBattle.CHANGE): wings wrapped close, neck bowed and tail coiled round the body. */
     private static final DragonPose FOLDED = p().head(.65F).neck(4.5F).crouch(1).wings(-.3F, 0, 1).tail(.95F, 1).sway(16).roll(-3);
 
@@ -243,6 +257,26 @@ public final class DragonPose {
         ghost = dragon;
         ghostly = pose;
     }
+    /**
+     * How long since the eases were last moved on, and moves them on to {@code time}. One frame asks for the pose a dozen times, some
+     * of them for the start of the tick, and again for a shader pack's shadows. Time that stepped back and forth inside a tick used to
+     * count each step forward anew, so what should take a second and a half was over in two frames.
+     */
+    static float passed(EnderDragon dragon, float time) {
+        if (dragon.getId() != eased || time < stood - 20) { eased = dragon.getId(); stood = time; }
+        float dt = Mth.clamp(time - stood, 0, 20);
+        stood = Math.max(stood, time);
+        return dt;
+    }
+    /** Standing, whatever of its wings no pose holds is folded, where in the air the game beats them. */
+    static void rest(DragonPose pose) {
+        float hold = Mth.clamp(pose.hold, 0, 1), k = pose.still * (1 - hold);
+        pose.raise = Mth.lerp(k, pose.raise, REST.raise);
+        pose.spread = Mth.lerp(k, pose.spread, REST.spread);
+        pose.sweep = Mth.lerp(k, pose.sweep, REST.sweep);
+        pose.hold = hold + k;
+        pose.calm = Math.max(pose.still, pose.hold);
+    }
     /** The pose for this Dragon now, or null when it isn't the Living Seal (vanilla poses it). */
     public static DragonPose of(EnderDragon dragon, float partial) {
         if (!dragon.level().isClientSide) return null;
@@ -253,7 +287,7 @@ public final class DragonPose {
             // The change: from where the laugh left it, coiling in on itself as it shrinks inside the shell.
             float age = EndClientState.age(partial);
             DragonPose folded = mix(PROPPED, FOLDED, EndGeometry.fold(age));
-            folded.still = 1;
+            folded.still = folded.calm = 1;
             folded.scale = EndGeometry.foldScale(age);
             folded.lift += Mth.sin((dragon.tickCount + partial) * .5F) * .05F * EndGeometry.fold(age); // a shudder as it gives
             return folded;
@@ -294,8 +328,7 @@ public final class DragonPose {
             }
             if (move == Move.BROOD && t < w) pose.jaw += Mth.sin(t * 1.7F) * .08F * open; // the retch working in its throat
         }
-        float time = dragon.tickCount + partial, down = s.has(SealView.AIRBORNE) && view.stage() != EndBattle.FALL ? 0 : 1, dt = Mth.clamp(time - stood, 0, 20);
-        stood = time;
+        float time = dragon.tickCount + partial, down = s.has(SealView.AIRBORNE) && view.stage() != EndBattle.FALL ? 0 : 1, dt = passed(dragon, time);
         standing = down > standing ? Math.min(down, standing + dt / 7) : Math.max(down, standing - dt / 9);
         pose.still = standing;
         if (view.greeting()) {
@@ -330,6 +363,9 @@ public final class DragonPose {
             pose.lift += .5F * heave; pose.pitch += 6 * heave; pose.head -= .3F * heave; pose.neck -= 1.4F * heave;
             pose.jaw = Math.min(1, pose.jaw + .6F * heave);
         }
+        // (The poses mixed in above know nothing of where it stands.)
+        pose.still = standing;
+        rest(pose);
         return pose;
     }
 }

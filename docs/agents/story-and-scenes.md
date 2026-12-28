@@ -905,7 +905,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   back in one jump when someone logs in. "Online" is `SolarFlare.everyone`: the player list plus the bodies tests step,
   since a test's players are never in the list.
 - **Say "storm" before "fire".** Until its last day, the flare is a geomagnetic storm that builds (auroras, radio static
-  through `RadioVoice.hiss`, brownouts that stop and never drain: `GridDisruption.brownout`, a gentle field, coming
+  through `RadioVoice.hiss`, in the old world only: reborn.md, "Nothing plays on a radio"; brownouts that stop and never drain: `GridDisruption.brownout`, a gentle field, coming
   closer together by `FlareGeometry.brownoutGap`). Its numbers live in `FlareGeometry` for the server, the sky and the
   HUD. The user's December 18 "Storm, no heat" was replaced on December 19 ("Its last day, building"): `heat` is 0
   before `CLOSE` (.75), then a tenth building as a square to 1 at the hit. The sun's whitening and the sky's bleach read
@@ -1157,6 +1157,11 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
 - **A film's bars are drawn at HIGH priority, under the box of what is said** (`RenderGuiEvent.Post`: `MomentFilm.bars`,
   `LastCutFilm.bars`). `DialogueScreen.drawPassing` is at the ordinary one, and two handlers at the same priority run in whatever
   order the classes were found: at the black hole the lower bar covered every line but the name over it.
+  **A dev run can't show it: the packed jar finds the classes in the opposite order.** The Dragon's greeting shipped with its bars over
+  the box while every film of it looked right (December 28, 2026: only the name was left, and with ImmediatelyFast, which draws letters
+  last, dark ink on the black bar). So nothing but the box may listen to `RenderGuiEvent.Post` at the ordinary priority: HIGH goes
+  under it, LOW over it. `tools/overlay-order.py --check` fails otherwise, here and on GitHub. To see a scene in the jar's order, run its
+  preview with `-Dheroes.preview.reversed=true` (`uitest/ReversedListeners`).
 - **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
   to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
   class the server reads too, so the server's lines and the client's cuts agree.
