@@ -150,6 +150,10 @@ public final class SignalFilm {
     }
     private static void ending() {
         ServerPlayer you = level.getServer().getPlayerList().getPlayers().getFirst();
+        // (What is seen is the mouth of it now, and it is a hundred blocks from the hall.)
+        Vec3 near = spot(44, 4, MZ);
+        you.teleportTo(level, near.x, near.y, near.z, 90, 10);
+        com.jayptucker.heroesevolved.story.dialogue.Speech.cut(List.of(you));
         com.jayptucker.heroesevolved.reborn.NineFifteen.begin(run, FOUR.stream().map(f -> f.p).toList());
         com.jayptucker.heroesevolved.reborn.NineFifteen.shows(you);
         com.jayptucker.heroesevolved.reborn.RedLampStage.watches(you);
@@ -172,68 +176,75 @@ public final class SignalFilm {
         away(held, SHIFT, SUN, AURORA, WALKER);
         held.at(0, him(128, MZ, 90));
         // On his line, with his hammer; and they are on it.
-        scene("him", 120).at(0, him(132, N, 90)).at(0, stand(SHIFT, 108, MZ - 1)).at(0, stand(SUN, 106.6, MZ + 2)).at(0, stand(AURORA, 107, MZ - 4)).at(0, stand(WALKER, 105.4, MZ))
-                .at(6, () -> fight().stage(false)).at(20, line("You're on the line.")).at(119, () -> fight().stage(true))
-                .at(40, run(SHIFT, .12, 111, MZ - .4)).at(46, run(SUN, .12, 109.6, MZ + 3)).at(50, run(AURORA, .12, 110, MZ - 4))
-                .lens(0, 120, 104.4, 1.5, MZ + 3.6, 122, 2.2, MZ - 1.6, 107, 1.4, MZ + 4.6, 124, 2, MZ - 2);
+        scene("him", 124).at(0, him(121.4, N, 90)).at(0, stand(SHIFT, 110.4, MZ - 1.6)).at(0, stand(SUN, 109, MZ + 3.4)).at(0, stand(AURORA, 109.4, MZ - 4.4)).at(0, stand(WALKER, 107.6, MZ - .2))
+                .at(20, line("You're on the line."))
+                .at(40, run(SHIFT, .1, 112.4, MZ - 1.2)).at(46, run(SUN, .1, 113.6, MZ + 3.4)).at(50, run(AURORA, .1, 111.4, MZ - 4.4)).at(84, says(Aspect.RED))
+                .lens(0, 124, 107.4, 1.5, MZ + 1.4, 119, 2.1, MZ - 1.4, 113.4, 1.3, MZ + 1.2, 121.4, 2.4, MZ - 2.6);
         // On red nothing arrives: not what they throw, and not what they were a step ago. And then all of it does.
-        scene("red", 170).at(0, him(126, MZ, 90)).at(0, stand(SHIFT, 113, MZ + 3)).at(0, stand(SUN, 112, MZ - 4)).at(0, stand(AURORA, 109, MZ + 1)).at(0, stand(WALKER, 111, MZ + 5))
+        scene("red", 170).at(0, him(125, MZ, 90)).at(0, stand(SHIFT, 113.6, MZ + 1.6)).at(0, stand(SUN, 113, MZ - 4)).at(0, stand(AURORA, 111.6, MZ - .4)).at(0, stand(WALKER, 112.4, MZ + 3))
                 .at(4, says(Aspect.RED)).at(16, line("Nine-fourteen. And a second. It's always been nine-fourteen and a second."))
-                .at(18, run(SHIFT, .34, 118, MZ - 3.6, 122.4, MZ - 1.4)).at(22, shoots(AURORA)).at(28, shoots(SUN)).at(34, shoots(AURORA)).at(42, shoots(SUN)).at(48, shoots(AURORA)).at(30, run(WALKER, .3, 117, MZ + 5.4, 122.6, MZ + 1.6))
-                .at(66, hit(SHIFT, 9)).at(70, hit(WALKER, 8)).at(78, hit(SHIFT, 9)).at(82, hit(WALKER, 8)).at(90, hit(SHIFT, 9)).at(94, hit(WALKER, 8)).at(98, run(SHIFT, .34, 119.4, MZ + 4.6)).at(100, run(WALKER, .32, 118.6, MZ + 6))
+                .at(18, run(SHIFT, .34, 117.4, MZ - 3.2, 121.4, MZ - 1.4)).at(22, shoots(AURORA)).at(28, shoots(SUN)).at(34, shoots(AURORA)).at(42, shoots(SUN)).at(48, shoots(AURORA)).at(30, run(WALKER, .3, 117.4, MZ + 3, 121.8, MZ + 1.6))
+                .at(66, hit(SHIFT, 9)).at(70, hit(WALKER, 8)).at(78, hit(SHIFT, 9)).at(82, hit(WALKER, 8)).at(90, hit(SHIFT, 9)).at(94, hit(WALKER, 8)).at(98, run(SHIFT, .34, 121.6, MZ - 5)).at(100, run(WALKER, .32, 117.6, MZ + 4.6))
                 .at(128, says(Aspect.CLEAR))
-                .lens(0, 90, 111, 3.4, MZ + 7, 122, 1.8, MZ - .4, 113, 2.8, MZ + 6.8, 123.4, 1.8, MZ).lens(90, 170, 116.6, 4.2, MZ - 6.6, 121.4, 1.4, MZ + 1.4, 115.4, 3.8, MZ - 6.8, 121.6, 1.5, MZ + 1.6);
+                .lens(0, 90, 112.6, 2.6, MZ + 5.2, 121.4, 1.6, MZ - .6, 115.4, 2, MZ + 4.8, 123, 1.8, MZ).lens(90, 170, 116.4, 3, MZ - 5.2, 122, 1.4, MZ + .8, 117.4, 2.4, MZ - 4.6, 123, 1.6, MZ + .4);
         // Three taps, that haven't landed.
-        scene("taps", 170).at(0, him(121, MZ, 90)).at(0, stand(SHIFT, 116.6, MZ + 2.4)).at(0, stand(SUN, 118, MZ - 2.6)).at(0, stand(AURORA, 113.4, MZ - 1.4)).at(0, stand(WALKER, 110, MZ + 4.6))
+        scene("taps", 170).at(0, him(121, MZ, 90)).at(0, stand(SHIFT, 117.6, MZ + 3.4)).at(0, stand(SUN, 118, MZ - 2.6)).at(0, stand(AURORA, 113.4, MZ - 1.4)).at(0, stand(WALKER, 107, MZ - 2.6))
                 .at(2, says(Aspect.RED)).at(16, cast(SignalAct.TAP, SHIFT)).at(44, cast(SignalAct.TAP, SUN)).at(72, cast(SignalAct.TAP, AURORA))
-                .at(108, run(SHIFT, .3, 115.6, MZ + 5.6)).at(112, run(AURORA, .3, 110.2, MZ - 3.4)).at(114, run(SUN, .3, 115.4, MZ - 6.2))
+                .at(108, run(SHIFT, .3, 117.2, MZ + 5.6)).at(112, run(AURORA, .3, 110.2, MZ - 3.4)).at(114, run(SUN, .3, 115.4, MZ - 6))
                 .at(136, says(Aspect.CLEAR))
-                .lens(0, 170, 109.6, 2.7, MZ + 6.4, 117.6, 1.9, MZ - .4, 110.6, 2.4, MZ + 5.6, 117.2, 1.7, MZ - .8);
+                .lens(0, 170, 111.2, 2.2, MZ + 5.2, 118, 1.8, MZ - .6, 112.4, 1.9, MZ + 4.8, 117.4, 1.6, MZ - .8);
         // Level, and get your head down; low, and jump. And he has gone round too far.
-        scene("neck", 200).at(0, him(118, MZ, 90)).at(0, stand(SHIFT, 115, MZ + 1)).at(0, stand(SUN, 117, MZ - 3)).at(0, stand(AURORA, 108, MZ - 3)).at(0, stand(WALKER, 109, MZ + 4))
+        scene("neck", 200).at(0, him(118, MZ, 90)).at(0, stand(SHIFT, 115.2, MZ - 1)).at(0, stand(SUN, 116.4, MZ - 3)).at(0, stand(AURORA, 108, MZ - 3)).at(0, stand(WALKER, 107, MZ + 1))
                 .at(4, cast(SignalAct.NECK, SHIFT)).at(22, low(SHIFT, true)).at(24, low(SUN, true)).at(62, low(SHIFT, false)).at(62, low(SUN, false))
                 .at(72, cast(SignalAct.KNEE, SHIFT)).at(101, () -> { jump(SHIFT).run(); jump(SUN).run(); })
-                .at(134, run(SHIFT, .3, 116.4, MZ + .8)).at(134, run(SUN, .3, 117.6, MZ - 1.6)).at(144, hit(SHIFT, 9)).at(150, hit(SUN, 9)).at(158, hit(SHIFT, 9)).at(166, hit(SUN, 9))
-                .lens(0, 200, 111, 2.2, MZ + 5.4, 117.6, 1.5, MZ - .2, 111.6, 1.9, MZ + 4.6, 117.6, 1.6, MZ - .2);
+                .at(134, run(SHIFT, .3, 116.2, MZ - .6)).at(134, run(SUN, .3, 117.4, MZ - 1.8)).at(144, hit(SHIFT, 9)).at(150, hit(SUN, 9)).at(158, hit(SHIFT, 9)).at(166, hit(SUN, 9))
+                .lens(0, 200, 112.4, 1.7, MZ + 4.2, 117.4, 1.5, MZ - .8, 112.9, 1.5, MZ + 3.6, 117.4, 1.5, MZ - .8);
         // The points. What is due comes down his line, and not theirs.
         scene("points", 230).at(0, him(124, S, 90)).at(0, () -> { Vec3 l = Tunnel.lever(run, 2).position().subtract(Vec3.atLowerCornerOf(run.corner)); double in = Math.signum(MZ - l.z); stand(AURORA, l.x - 1, l.z + in).run(); stand(SUN, l.x + 1, l.z + in).run(); })
                 .at(0, stand(SHIFT, 113, MZ + 1)).at(0, stand(WALKER, 111, MZ - 2)).at(0, () -> fight().trainDue(0)).at(4, says(Aspect.RED))
                 .at(120, says(Aspect.CLEAR)).at(132, line("That's not the right road. That's not the—"))
                 .at(158, run(SHIFT, .36, 122, S - 1.2)).at(160, run(WALKER, .34, 122.6, S + 1.6)).at(182, hit(SHIFT, 9)).at(188, hit(WALKER, 9)).at(196, hit(SHIFT, 9)).at(204, hit(WALKER, 9)).at(212, hit(SHIFT, 9))
-                .lens(0, 100, 112, 2.4, MZ + 6.4, 117.6, 1.4, MZ - 6, 113, 2.2, MZ + 6, 119.6, 1.6, MZ - 3).lens(100, 230, 114.4, 2.6, MZ - 5.4, 128, 1.9, MZ + 1.8, 115.6, 2.2, MZ - 4.6, 125, 1.4, MZ + 2.4);
+                .lens(0, 60, 112, 2.4, MZ + 5.2, 117.6, 1.4, MZ - 6, 113, 2.2, MZ + 5, 119.6, 1.6, MZ - 3).lens(60, 230, 114.4, 2.6, MZ - 5.4, 128, 1.9, MZ + 1.8, 115.6, 2.2, MZ - 4.6, 125, 1.4, MZ + 2.4);
         for (int t = 26; t < 120; t += 4) SCENES.getLast().at(t, SCENES.getLast().name.equals("points") ? lever() : () -> {});
         // The other arm.
         scene("arms", 150).at(0, him(126, MZ, 90)).at(0, stand(SHIFT, 116, MZ + 3)).at(0, stand(SUN, 114.4, MZ - 3)).at(0, stand(AURORA, 112, MZ)).at(0, stand(WALKER, 113, MZ + 5))
                 .at(6, () -> fight().onward()).at(12, line("Both roads, then."))
-                .lens(0, 150, 118.6, 2.2, MZ + 4, 125.6, 2.7, MZ, 120, 1.9, MZ + 3, 125.8, 2.5, MZ);
+                .lens(0, 150, 121.4, 1.9, MZ + 5, 126, 2.5, MZ - .2, 123.2, 1.6, MZ + 4.8, 126, 2.6, MZ);
         // The hall is cut in two.
-        scene("halves", 210).at(0, part(2)).at(0, him(SignalGeometry.SEAM, MZ - 3.4, 0)).at(0, stand(SHIFT, 114, MZ + 2)).at(0, stand(SUN, 127.6, MZ + 3)).at(0, stand(AURORA, 116.6, MZ + 5)).at(0, stand(WALKER, 125, MZ + 5.4))
-                .at(4, says(Aspect.WEST)).at(20, drops(SHIFT)).at(30, drops(AURORA)).at(38, drops(SUN)).at(44, run(SUN, .32, 130.4, MZ + 5)).at(50, run(SHIFT, .32, 117.2, MZ - 1.4)).at(56, run(AURORA, .3, 112.4, MZ + 4.6))
-                .at(96, says(Aspect.EAST)).at(116, drops(WALKER)).at(126, drops(SUN)).at(134, drops(SHIFT)).at(140, run(SHIFT, .34, 112.6, MZ + 2)).at(146, run(WALKER, .32, 128, MZ + 1.8)).at(150, run(SUN, .32, 126.4, MZ + 6))
-                .lens(0, 210, 119.4, 5, MZ + 7, 120.8, 1.3, MZ - 1.4, 122.2, 4.4, MZ + 7, 120.8, 1.3, MZ - 1.2);
-        // It's going out.
-        scene("cracks", 260).at(0, part(2)).at(0, him(125, MZ, 90)).at(0, stand(SHIFT, 116, MZ + 3)).at(0, stand(SUN, 114.4, MZ - 3)).at(0, stand(AURORA, 112, MZ)).at(0, stand(WALKER, 113, MZ + 5))
+        scene("halves", 210).at(0, part(2)).at(0, him(SignalGeometry.SEAM, MZ - 3.4, 0)).at(0, stand(SHIFT, 116.6, MZ + .8)).at(0, stand(SUN, 125.2, MZ + 1.4)).at(0, stand(AURORA, 118.2, MZ + 2.8)).at(0, stand(WALKER, 123.8, MZ + 3))
+                .at(4, says(Aspect.WEST)).at(20, drops(SHIFT)).at(30, drops(AURORA)).at(38, drops(SUN)).at(44, run(SUN, .32, 127.4, MZ + 3)).at(50, run(SHIFT, .32, 118.2, MZ - 1.6)).at(56, run(AURORA, .3, 115.4, MZ + 3))
+                .at(96, says(Aspect.EAST)).at(116, drops(WALKER)).at(126, drops(SUN)).at(134, drops(SHIFT)).at(140, run(SHIFT, .34, 115.6, MZ + 1)).at(146, run(WALKER, .32, 126, MZ + .6)).at(150, run(SUN, .32, 124.4, MZ + 3.4))
+                .lens(0, 210, 119.8, 4.4, MZ + 6.2, 121, 1, MZ - .8, 122, 3.9, MZ + 6.2, 121, 1, MZ - .6);
+        // It's going out; and every time his arm dips, all of it comes on.
+        scene("cracks", 270).at(0, part(2)).at(0, him(128, MZ, 90)).at(0, stand(SHIFT, 116, MZ + 3)).at(0, stand(SUN, 114.4, MZ - 3)).at(0, stand(AURORA, 112, MZ)).at(0, stand(WALKER, 113, MZ + 5))
                 .at(4, () -> fight().onward()).at(36, line("Leave it lit. Please leave it lit."))
-                .at(100, says(Aspect.RED)).at(140, () -> fight().dipsNow()).at(200, () -> fight().dipsNow())
-                .lens(0, 100, 119, 2, MZ + 2.4, 125, 2.3, MZ, 120.4, 1.8, MZ + 1.8, 125, 2.4, MZ).lens(100, 260, 114.6, 2.4, MZ + 3.4, 136, 2.8, MZ, 113, 2.1, MZ + 2.6, 137, 3.2, MZ);
+                .at(100, says(Aspect.RED)).at(132, dips()).at(150, says(Aspect.RED)).at(176, dips()).at(196, says(Aspect.RED)).at(220, dips()).at(242, says(Aspect.RED))
+                .lens(0, 100, 122, 2, MZ + 2.4, 128, 2.3, MZ, 123.4, 1.8, MZ + 1.8, 128, 2.4, MZ).lens(100, 270, 125.6, 2, MZ + 4, 133, 2.3, MZ - .6, 124.4, 1.6, MZ + 3.4, 132, 2.3, MZ - .4);
         // On one knee, and it is still up.
-        scene("holds", 170).at(0, kneels(3)).at(0, stand(SHIFT, 121, MZ + 3.6)).at(0, stand(SUN, 121, MZ + 2)).at(0, stand(AURORA, 122, MZ - 3)).at(0, stand(WALKER, 120, MZ))
-                .at(20, () -> under(SUN, 1.6)).at(26, () -> under(AURORA, 2.5)).at(32, () -> under(WALKER, 3.4)).at(76, line("How fast are you?"))
-                .at(110, run(SHIFT, .85, 136, MZ + 5, 143, TunnelGeometry.CZ + 6.4, 151, TunnelGeometry.CZ + 6.4))
-                .lens(0, 170, 117.4, 1.7, MZ + 4.4, 126, 1.7, MZ - .2, 118.4, 1.4, MZ + 3.6, 126.6, 1.7, MZ);
+        scene("holds", 150).at(0, kneels(3)).at(0, stand(SHIFT, 123.4, MZ + 2)).at(0, stand(SUN, 122.2, MZ + .6)).at(0, stand(AURORA, 122.6, MZ - 4.4)).at(0, stand(WALKER, 121.6, MZ - 1.4))
+                .at(14, () -> under(SUN, 1.6)).at(20, () -> under(AURORA, 3.4)).at(26, () -> under(WALKER, 2.5))
+                .at(84, run(SHIFT, .7, 129, MZ + 3.6, 136, MZ + 5, 143, TunnelGeometry.CZ + 6.4, 151, TunnelGeometry.CZ + 6.4))
+                .lens(0, 150, 119.8, 1.6, MZ - .4, 126, 1.8, MZ - 1, 121.2, 1.4, MZ - 1, 126.4, 1.8, MZ - 1.2);
         // Nell is the last of them.
-        scene("nell", 170).at(0, kneels(1)).at(0, () -> { under(SUN, 1.6); under(AURORA, 2.5); under(WALKER, 3.4); for (int i : new int[] {SUN, AURORA, WALKER}) FOUR.get(i).p.setPos(FOUR.get(i).to); })
-                .at(0, stand(SHIFT, 151, TunnelGeometry.CZ + 6.4)).at(2, () -> { Vec3 at = seat(); run(SHIFT, .7, at.x, at.z).run(); }).at(44, run(SHIFT, .7, 157, TunnelGeometry.CZ + 6.4, 143, TunnelGeometry.CZ + 6.4, 134, MZ + 5, 122, MZ + 3))
-                .lens(0, 66, 152.4, 2, TunnelGeometry.CZ + 7.2, 160, 1.9, TunnelGeometry.CZ + 4, 151.6, 1.8, TunnelGeometry.CZ + 6.8, 158, 1.5, TunnelGeometry.CZ + 5.4)
-                .lens(66, 170, 119.6, 1.6, MZ + 5.4, 134, 1.6, MZ + 3.4, 118.4, 1.6, MZ + 5, 126, 1.6, MZ + .4);
+        scene("nell", 68).at(0, () -> { ServerPlayer you = level.getServer().getPlayerList().getPlayers().getFirst(); Vec3 half = spot(94, 5, MZ); you.teleportTo(level, half.x, half.y, half.z, 90, 20); }).at(0, kneels(1)).at(0, () -> { under(SUN, 1.6); under(AURORA, 3.4); under(WALKER, 2.5); for (int i : new int[] {SUN, AURORA, WALKER}) FOUR.get(i).p.setPos(FOUR.get(i).to); })
+                .at(0, stand(SHIFT, 153.6, TunnelGeometry.CZ + 5)).at(12, run(SHIFT, .45, 155.2, TunnelGeometry.CZ - 3.2)).at(46, run(SHIFT, .5, 153, TunnelGeometry.CZ + 4.6))
+                .at(44, () -> { if (Integer.bitCount(fight().rescue().off()) < 7) warn("she is still aboard"); })
+                .lens(0, 68, 159, 2.4, TunnelGeometry.CZ - 6, 156, 3.6, TunnelGeometry.CZ - 1.4, 158, 2, TunnelGeometry.CZ - 5.8, 154.8, 2.2, TunnelGeometry.CZ - 3);
+        // All seven are out. He looks round, and lets it come down.
+        scene("lets", SignalAct.LETS_GO.length + 2).at(0, kneels(0)).at(0, stand(SHIFT, 134, MZ + 4.6)).at(0, run(SHIFT, .5, 126.4, MZ + 3.8)).at(4, line("How fast are you?"))
+                .at(12, run(SUN, .3, 121, MZ - 4.6)).at(14, run(AURORA, .3, 120, MZ - 5)).at(16, run(WALKER, .3, 119.4, MZ - 3))
+                .lens(0, SignalAct.LETS_GO.length + 2, 120.6, 1.7, MZ + 2.6, 126, 1.9, MZ - .4, 121.8, 1.5, MZ + 1.8, 126.2, 1.9, MZ - .4);
         // (client/reborn/NineFifteenFilm has the camera.)
         scene("film", com.jayptucker.heroesevolved.reborn.NineFifteenGeometry.ENDS + (FilmRoll.LIVE ? 60 : 6)).at(0, SignalFilm::ending).lens(0, 500, 20, 2, MZ, 34, 2, MZ, 20, 2, MZ, 34, 2, MZ);
     }
+    /** His arm dips, and the 9:14 comes on. */
+    private static Runnable dips() { return () -> { if (!fight().dipsNow()) warn("his arm didn't dip"); }; }
     private static Runnable drops(int who) { return () -> fight().drops(FOUR.get(who).p); }
     /** He is on one knee, and all but {@code n} of the seven are out. */
     private static Runnable kneels(int n) {
         return () -> {
             part(3).run();
+            if (fight() == null) return;
             if (fight().rescue() == null) { him(126, MZ, 90).run(); fight().onward(); fight().tick(); }
             if (fight().rescue() == null) warn("he isn't on his knee"); else fight().rescue().saves(n);
         };
@@ -245,12 +256,6 @@ public final class SignalFilm {
         f.then.clear();
         f.to = ground(a);
         f.speed = .3;
-    }
-    /** Beside whoever is still aboard, in the tunnel's own cells. */
-    private static Vec3 seat() {
-        TunnelGeometry.Aboard a = TunnelGeometry.ABOARD.get(TunnelGeometry.NELL);
-        Vec3 at = TunnelGeometry.CARS.get(a.car()).point(a.x(), a.y(), a.z(), 0);
-        return new Vec3(at.x, 0, TunnelGeometry.CZ + 3.2);
     }
 
     // ------------------------------------------------------------------
@@ -300,7 +305,7 @@ public final class SignalFilm {
             for (Runnable act : s.acts.getOrDefault(in, List.of())) try { act.run(); } catch (RuntimeException error) { warn(s.name + ": " + error); error.printStackTrace(); }
             if (in == 0) cut();
         }
-        FOUR.forEach(SignalFilm::moves);
+        if (!filming) FOUR.forEach(SignalFilm::moves);
         if (filming && com.jayptucker.heroesevolved.reborn.NineFifteen.tick()) filming = false;
         clock = now + 1;
     }
@@ -333,7 +338,7 @@ public final class SignalFilm {
     private static void setUp(MinecraftServer server, UUID id) {
         ServerPlayer you = server.getPlayerList().getPlayer(id);
         String[] names = {"one", "two", "three", "four"};
-        long[] looks = {12, 3, 8, 5};
+        long[] looks = {2, 5, 4, 1};
         for (int i = 0; i < 4; i++) {
             Vec3 at = spot(106 + i, 0, MZ - 3 + 2 * i);
             ServerPlayer p = WorldwalkingPreviewLink.other(level, at, -90, names[i], POWERS[i], new UUID(0x5a5aL * (i + 3), looks[i] * 0x9E3779B97F4A7C15L));
@@ -425,8 +430,12 @@ public final class SignalFilm {
 
     @SubscribeEvent public static void looks(RenderFrameEvent.Pre e) {
         if (!on() || state < 2 || SCENES.isEmpty()) return;
+        // (The mouth of the tunnel is looked at before it begins: what nobody has looked at yet isn't built, and the ending opens on it.)
+        if (!FilmRoll.rolling() && wait > 0 && wait < 90) { TempestCamera.fix(spot(20, 2, MZ + (wait % 30) * .1 - 1.5), spot(50 + wait % 30, 2 + wait / 45 * 3, MZ)); return; }
         Scene s = scene();
-        if (s == null || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()) return;
+        if (s == null) return;
+        // (A film of the game's own has its own.)
+        if (com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()) { TempestCamera.fix(null, null); return; }
         double in = Math.max(0, seconds() - s.began);
         Lens l = s.lenses.getLast();
         for (Lens each : s.lenses) if (in < each.to) { l = each; break; }

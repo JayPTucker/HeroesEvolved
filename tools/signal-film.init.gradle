@@ -1,6 +1,6 @@
 // The Signalman's fight as four players fight it, the seven carried out of the 9:14, and "Nine-fifteen", filmed in one go in a tunnel in the new world
 // (signal/SignalFilm, FilmRoll): build/signal-film/film/.
-// -Ponly=train,him,red,taps,neck,points,arms,halves,cracks,holds,nell,film: only those scenes. -Pfps, -Psize; -Plive=true -Psound=true -Pwave=<file>: its sound.
+// -Ponly=train,him,red,taps,neck,points,arms,halves,cracks,holds,nell,lets,film: only those scenes. -Pfps, -Psize; -Plive=true -Psound=true -Pwave=<file>: its sound.
 // Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {

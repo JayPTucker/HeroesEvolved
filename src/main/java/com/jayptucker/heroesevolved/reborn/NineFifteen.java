@@ -71,6 +71,8 @@ public final class NineFifteen {
         Scene s = scene = new Scene(run, show);
         // (The one who has been stood there waiting is in it.)
         RedLamp.leave();
+        // (He may still be asking somebody how fast they are.)
+        Speech.cut(round);
         Vec3 corner = corner(run);
         for (int i = 0; i < round.size(); i++) {
             ServerPlayer p = round.get(i);

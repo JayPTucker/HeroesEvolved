@@ -429,8 +429,10 @@ public final class DialogueScreen extends Screen {
         boolean film = overlay && (com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing() || com.jayptucker.heroesevolved.client.hole.PlungeFilm.greeting());
         // The same mid-fight in the End, where he and every copy of him are on the screen, and so is what they do next.
-        boolean small = film || overlay && speaker instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity him && him.inheritance()
-                && com.jayptucker.heroesevolved.endgame.EndClientState.view().stage() == com.jayptucker.heroesevolved.endgame.EndBattle.SYLAR;
+        // And from the Signalman, who says each thing as he does it: the box stood in front of the second arm going on.
+        boolean small = film || overlay && (speaker instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity him && him.inheritance()
+                && com.jayptucker.heroesevolved.endgame.EndClientState.view().stage() == com.jayptucker.heroesevolved.endgame.EndBattle.SYLAR
+                || page.name().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents said && said.getKey().equals("entity.heroesevolved.signalman"));
         boolean portrait = !narration && !small;
         int boxW = Math.min(width - 16, small ? 330 : 460);
         int panel = portrait ? PORTRAIT + 12 : 0;

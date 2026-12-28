@@ -49,7 +49,7 @@ public final class RebornAdmin {
             "He throws them out of supper, or it is over", "The three nights are over", "They have read what he left", "He comes to town, or it strikes six",
             "Sunborn is taken, or they are up; then the nine are counted in", "The page is read, the masts are turned, or he lets go",
             "Peter sends them, or the last night goes one step on", "Wear selected out for two days, or they are rested at once",
-            "Supper in the barn is over", "Hugh says where his lamp is, or the train comes in, or the lamp is given"};
+            "Supper in the barn is over", "Hugh's lamp: he says where, the train comes in, he gives it"};
     /** The buttons that are about somebody. */
     private static final int WITHOUT = 3, WITH = 4, RADIO = 9, TRACKER = 15, PASS = 19, SCARF = 22, WORN = 33;
     static final int ANYONE = 16;
