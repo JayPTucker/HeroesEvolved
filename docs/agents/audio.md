@@ -299,6 +299,17 @@ again. Rules from it:
   runs through the run to the button, but its cuts are 2.1, 2.0, 1.9, 1.7, 1.5, 1.4 and 1.35 s apart: that is an accelerando, so each gap is a bar of four and the great tune's eight bars end on the slam.
   **If no tempo fits, look at whether the gaps shrink evenly.** Stopped time then goes at the film's own heartbeat (1.2 s). A tune somebody never finishes says it for them: Lily's stops a note short of home every
   time after the glass opens, and that note, an octave up, is the first of the tune under the title.
+- **Look for a beat in what they say** (`counting_for_years.py`, "Counting for Years", `reborn/HallScore`; December 27, 2026). "We've been counting for years" and "Noon will tell us" ask for a clock, and Noonday's
+  locked hall had one in it already: from the open case to the last lamp is eleven even steps of 2.29 s, with the reveal on the fifth stroke, "Noon" on the tenth, the First folding away on the eleventh and the dark on
+  the twelfth. A search over two landmarks and a number of steps finds that in a minute. The bell is a tubular bell (`kit.py`, "bells") slowed under C4; its own partials are up to a quarter tone out, so it stays under everybody else.
+- **Something that moves on the screen can play the tune** (`half_of_a_name.py`, "Half of a Name", `reborn/ColdScore`; December 27, 2026). Lily is folded away in the middle of a name and her lamp rolls down the
+  deck slower and slower. Its place is a formula (`ShipGeometry.lamp`), so the music box has a note at each ninth part of the way, worked out from the same formula: her first phrase without its last note, stopping
+  where the lamp stops. Everything before that is on one beat of .98 s, found the way the hall's clock was.
+- **A scene's own sounds have notes: measure them before choosing the key** (`both_hands.py`, `reborn/BeamScore`; December 27, 2026). The beam (`reborn/beam_1`) rings on D5 and A5 for three seconds after it is
+  gone, and Lily's tracker beeps a B. So that piece is in D, with only D and A while it shines, and begins on a G chord, whose third is the beep. In any other key the film would have been out of tune with its music.
+- **When somebody in a scene stops, the beat stops, not the music** (`one_look_back.py`, `reborn/LeavingScore`). The run has one beat of .475 s through every picture and the dark between them. It ends as one of them
+  looks back, a music box goes on alone, and the last second of that swells into the run again, so the way back in is a rise of 7 dB and not a blow.
+- **A silence the scene has already is kept** (`one_of_them_knows.py`, `newworld/FeltScore`): nothing plays until every head in the hall comes round. A piece may begin late; what it may not do is stop in the middle.
 - **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
   music on, and write the silence into the piece (over the white there is one voice and one line of violins).
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its

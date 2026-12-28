@@ -1995,6 +1995,46 @@
       }
     ]
   },
+  "one_look_back": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_look_back",
+        "stream": true
+      }
+    ]
+  },
+  "both_hands": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/both_hands",
+        "stream": true
+      }
+    ]
+  },
+  "one_of_them_knows": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_of_them_knows",
+        "stream": true
+      }
+    ]
+  },
+  "half_of_a_name": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/half_of_a_name",
+        "stream": true
+      }
+    ]
+  },
+  "counting_for_years": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/counting_for_years",
+        "stream": true
+      }
+    ]
+  },
   "her_side_of_the_door": {
     "sounds": [
       {

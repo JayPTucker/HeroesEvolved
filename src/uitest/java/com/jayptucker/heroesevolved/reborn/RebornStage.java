@@ -161,6 +161,22 @@ public final class RebornStage {
         Vec3 at = BarnNight.middle(com.jayptucker.heroesevolved.town.FirstTown.barn(w));
         Gathering.put(p, w, at, Vec3.atCenterOf(com.jayptucker.heroesevolved.town.FirstTown.barn(w).door()));
     }
+    /** The iron is down and Lily is safe, with Peter there: everybody is about to run. */
+    public static void fell(ServerPlayer p) {
+        ServerLevel w = NewWorld.world(p.server);
+        Vec3 at = com.jayptucker.heroesevolved.town.PictureHouse.spot(w).at(15, 1, 2);
+        RebornAdmin.to(p.server, Beat.GIRDERS);
+        OldPeter.lend(true);
+        OldPeter.bring(w, BlockPos.containing(at));
+        if (Lily.actor() == null) Lily.lend(StoryActorEntity.spawn(w, StoryActorEntity.Role.LILY, at, 0, "preview")); else Lily.lend(true);
+    }
+    /** And they run. */
+    public static void runs(ServerPlayer p, java.util.List<? extends ServerPlayer> others) {
+        ServerLevel w = NewWorld.world(p.server);
+        java.util.List<ServerPlayer> all = new java.util.ArrayList<>(others);
+        all.addFirst(p);
+        Leaving.begin(w, com.jayptucker.heroesevolved.town.PictureHouse.spot(w), all);
+    }
     /** Aurora (0) or Sunborn (1) sleeps in {@code p}. */
     public static void asleep(ServerPlayer p, int which) {
         // (Whoever stood in for them in the scene before had it, and nobody else can while it is claimed.)

@@ -20,21 +20,21 @@ is in [new-world.md](new-world.md#the-first-town).
 | What Hiro's hilt opens, worked out with a Worldwalker; the hilt handed back | `reborn/HiltLesson`, `OldPeter.Front` (the shop's front door), then `worldwalking/ShopDoor` |
 | What he tells anyone who asks about the land, the nights, the ores and what they make | `reborn/PeterLand`; `Dialogue.join` lets a friend sit in on it |
 | "NO!": the sun struck, the girders, the film of it, who runs | `reborn/Girders` (the blow itself is [new-world.md](new-world.md#the-day-the-sun-is-struck)'s), numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
-| The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
+| The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm`; its music is written to its beats (`LeavingScore`) |
 | Peter showing them his barn, its first night and first light | `reborn/BarnNight` (`arrived`, `script`, `dawnScript`) |
 | Which powers are kept asleep for the story | `reborn/Holding`: the one question, asked by `AwakeningService.answers`, `Sleepers.wake` and the Journal's "Something Else" |
 | Aurora and Sunborn stirring (crater, first light, his call) | `reborn/Stirring`, drawn by `client/effects/setpiece/StirArt` |
 | The quiet days on the radio, and the call for help | `reborn/RadioCalls`, which counts days from `RebornData.fell` (the girders) |
-| The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall` |
+| The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall`; its music is written to its beats, and goes on under what he says after (`BeamScore`) |
 | Lily's tracker | `reborn/TrackerItem` (points at `Dungeons.freighter`), needle in `client/DungeonClient`, drawn by `tools/generate-lilys-tracker.py` |
 | The ship: who may come near, the dark across her door, Tomas by it | `reborn/Ship`, numbers in `ShipGeometry`, drawn by `client/effects/setpiece/ShipArt` from `ShipDarkPayload` |
-| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
+| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion`; its music is written to its beats, and to the lamp's roll (`ColdScore`) |
 | Where Noonday is, for the tracker and the map | `reborn/Noonday` |
 | The wall of force round the ship and Noonday, which only True Blue tears | `reborn/QuestWalls`, on `forcefield/StoryField` ([force-field.md](force-field.md)) |
 | Who counts as near a quest's place, and where somebody is put down outside it | `reborn/KeepOut` |
 | Which of it is a mission, so that whoever dies in it keeps everything | `mission/Missions` ([missions.md](missions.md)): a new quest is a line there |
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
-| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands`; the door's music is written to its beats (`DoorScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
+| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands`; the hall's music and the door's are written to their beats (`HallScore`, `DoorScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
 | Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans), [the night he comes to town](#chapter-two-the-night-he-comes-to-town) |
 | Theresa, in a town of her own | `turning/Theresa` |
