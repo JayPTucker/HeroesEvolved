@@ -401,15 +401,24 @@ public final class Dungeons {
         if (stale || slept) reset(run);
     }
 
+    /** As far round {@code run} as whoever is near it is watched. */
+    private static AABB about(Run run) {
+        Blueprint blue = Blueprint.load(run.plan.blueprint());
+        Vec3 corner = Vec3.atLowerCornerOf(run.corner);
+        return new AABB(corner, corner.add(blue.width(), blue.height(), blue.depth())).inflate(WATCHED);
+    }
+
     /**
      * Keeps {@code p} to the way through: into the first room from outside, and on only through gates that are open. Found
      * anywhere else (in a wall, past a shut gate, folded or thrown or dropped into a room from outside), they are put back
      * where they last rightly stood. Returns whether they are near enough for the rooms to run.
      */
     private static boolean watch(Run run, ServerPlayer p) {
-        Blueprint blue = Blueprint.load(run.plan.blueprint());
-        AABB all = new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(blue.width(), blue.height(), blue.depth()));
-        if (!all.inflate(WATCHED).contains(p.position())) { GOOD.remove(p.getUUID()); return false; }
+        if (!about(run).contains(p.position())) {
+            // (Only once they are away from every one of them: with the ship standing too, whoever climbed the lighthouse was thrown out of it.)
+            if (RUNS.values().stream().noneMatch(other -> other.level == run.level && about(other).contains(p.position()))) GOOD.remove(p.getUUID());
+            return false;
+        }
         if (p.isSpectator() || p.isCreative() || !p.isAlive()) return true;
         Vec3 good = GOOD.get(p.getUUID()), barred = run.plan.bars(run, p, good);
         if (barred != null) { rightly(p, barred); return true; }

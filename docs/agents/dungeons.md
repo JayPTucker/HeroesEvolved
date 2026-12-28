@@ -47,6 +47,9 @@ way through, and the fights are the Endborn's.
   found the room won. So `Run` holds it with `VillageTickets` from waking to its end, and a fight whose foes are gone some other way says so
   (`Fight.lost`) and starts again: a new kind of room with a boss of its own answers `lost` for them. When the server stops every fight ends
   (`Dungeons.stopping`), its film too. Tests: `LighthouseGameTests.whoeverUnloadsWithAFloorIsNotBeaten`, `aKeeperWhoUnloadsIsNotBeaten`.
+- **Two dungeons stand at once from Chapter Two on** (the freighter stays), and `Dungeons.tick` asks each about every player. What is kept by player
+  (`GOOD`, where they last rightly stood) is only let go when they are away from all of them: the ship once forgot it every tick, so whoever climbed
+  past the lighthouse's first room was put back at its door. A test or a replay of Chapter Two needs a world with the ship in it.
 - **Its fights are fixed in time** (`time/FixedInTime`): a room's Endborn (`EndbornEntity.kept`) and the keeper are never
   rewound, nobody counts as gone while their death can still be undone, and `Run.end` settles the room, so no rewind
   reaches back across a win for its prizes.

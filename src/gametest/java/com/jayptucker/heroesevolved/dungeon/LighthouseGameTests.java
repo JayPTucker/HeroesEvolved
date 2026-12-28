@@ -158,11 +158,34 @@ public final class LighthouseGameTests {
         then(h, 6, () -> {
             first[0] = fight(h, run);
             first[0].wakes();
+            // (What an earlier test let fall up here can come back with its chunk.)
+            run.level.getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.containing(run.world(MX, LAMP + 2, MZ))).inflate(16)).forEach(Entity::discard);
             first[0].him().setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
         });
         then(h, 12, () -> {
             h.assertTrue(run.open() == TOP && fight(h, run) != first[0] && !fight(h, run).him().isRemoved(), "He is up there again: " + run.open());
             h.assertTrue(run.level.getEntitiesOfClass(ItemEntity.class, new AABB(BlockPos.containing(run.world(MX, LAMP + 2, MZ))).inflate(16)).isEmpty(), "and has left nothing");
+            clean(h);
+            h.succeed();
+        });
+    }
+
+    /** Chapter One's ship still stands when they come here: that she is far off says nothing about where they may be in this one. */
+    @GameTest(template = "rewind_empty", batch = "lighthouse_ship", timeoutTicks = 400)
+    public static void itIsClimbedWithTheShipStandingToo(GameTestHelper h) {
+        Run run = stand(h);
+        Dungeons.build(level(h), Dungeons.byName(Freighter.NAME), ORIGIN.offset(0, 0, 640));
+        FreighterGameTests.skipTo(run, WATCH);
+        ServerPlayer p = player(run, Lighthouse.inside(run));
+        Vec3 up = Vec3.atBottomCenterOf(run.marked("spawn:bunks").getFirst());
+        then(h, 4, () -> p.setPos(up));
+        then(h, 12, () -> {
+            h.assertTrue(p.position().distanceTo(up) < 3, "Up in the bunks, where they walked to: " + run.room(p.position()) + ", " + p.position().subtract(up));
+            // (And past a gate that is shut they are still put back.)
+            p.setPos(up(run, 45, 8));
+        });
+        then(h, 20, () -> {
+            h.assertTrue(run.room(p.position()) != TOP && p.position().distanceTo(up) < 3, "Not past a shut gate: " + run.room(p.position()));
             clean(h);
             h.succeed();
         });
