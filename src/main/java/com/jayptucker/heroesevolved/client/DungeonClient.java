@@ -57,6 +57,6 @@ public final class DungeonClient {
 
     @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
     static final class Leaving {
-        @SubscribeEvent static void out(ClientPlayerNetworkEvent.LoggingOut event) { SealedPayload.forget(); NeedlePayload.forget(); TrainPayload.forget(); com.jayptucker.heroesevolved.signal.PassingPayload.forget(); }
+        @SubscribeEvent static void out(ClientPlayerNetworkEvent.LoggingOut event) { SealedPayload.forget(); NeedlePayload.forget(); TrainPayload.forget(); com.jayptucker.heroesevolved.signal.PassingPayload.forget(); com.jayptucker.heroesevolved.signal.HungPayload.show(com.jayptucker.heroesevolved.signal.HungPayload.NOTHING); }
     }
 }

@@ -1,14 +1,20 @@
 package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.combat.BossRematch;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.nights.FallenLight;
+import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.reborn.Undercroft;
 import com.jayptucker.heroesevolved.signal.Passing;
 import com.jayptucker.heroesevolved.signal.PassingPayload;
+import com.jayptucker.heroesevolved.signal.SignalFight;
+import com.jayptucker.heroesevolved.signal.SignalGeometry;
 import com.jayptucker.heroesevolved.signal.SignalLever;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -18,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -65,6 +72,7 @@ public final class Tunnel extends Dungeon {
         return switch (room) {
             case ON_THE_LINE -> new Line(run);
             case TRAIN_ROOM -> new Held(run);
+            case IN_THE_HALL -> SignalFight.begin(run);
             default -> null;
         };
     }
@@ -174,6 +182,23 @@ public final class Tunnel extends Dungeon {
             return false;
         }
         @Override public String describe() { return "The train: nobody has been round it yet"; }
+    }
+
+    // ------------------------------------------------------------------ after him
+
+    /** The 9:14 has arrived, with nobody in it. What everybody in there gets. */
+    public static void beaten(Run run, List<ServerPlayer> winners) {
+        ServerLevel level = run.level;
+        Vec3 at = run.world(SignalGeometry.SEAM, FEET, MZ);
+        level.addFreshEntity(FallenLight.piece(level, at.add(0, 1, 0)));
+        ExperienceOrb.award(level, at.add(0, 1, 0), 260);
+        for (ServerPlayer p : winners) {
+            p.sendSystemMessage(Component.translatable("dungeon.heroesevolved.tunnel.beaten").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            MasteryService.awardWorldEvent(p, 170);
+            BossRematch.won(p, BossRematch.Boss.SIGNALMAN);
+        }
+        train(run, ARRIVED);
+        Dungeons.sync(level.getServer());
     }
 
     // ------------------------------------------------------------------ where it stands

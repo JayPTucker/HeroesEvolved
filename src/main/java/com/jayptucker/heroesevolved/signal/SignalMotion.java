@@ -93,13 +93,13 @@ public final class SignalMotion {
     }
     /** The arm drawn back level behind him, and then all the way round at the height of a neck. */
     private static Keys neck(SignalPose at) {
-        return Keys.from(at).at(10, Ease.OUT, k -> k.arm(.18).front(-.5).chest(0, 2.62, .05)).at(ROUND_TELL - 2, k -> k.front(-.75).arm(.02).footR(-.2, 0, .4).footL(.25, 0, -.35)).at(ROUND_TELL + 4, Ease.HIT, k -> k.front(.1).arm(0).chest(.05, 2.66, 0))
+        return Keys.from(at).at(10, Ease.OUT, k -> k.arm(.18).front(-.5).chest(0, 2.62, .05)).at(ROUND_TELL - 4, k -> k.front(-.75).arm(.02).footR(-.2, 0, .4).footL(.25, 0, -.35)).at(ROUND_TELL, Ease.HIT, k -> k.front(.1).arm(0).chest(.05, 2.66, 0))
                 .holds(ROUND_TELL + ROUND - 4).at(ROUND_TELL + ROUND, k -> k.front(.1).sway(.5));
     }
     /** The other way, bent low, at the height of a knee. */
     private static Keys knee(SignalPose at) {
-        return Keys.from(at.copy().arm(0).front(.1)).at(10, k -> k.arm(-.3).front(.6)).at(ROUND_TELL - 2, k -> k.arm(-.52).front(.95).hip(0, 1.15, 0).chest(.35, 2, .1).head(.65, 2.45, .05).footR(.45, 0, .45).footL(-.45, 0, -.4))
-                .at(ROUND_TELL + 6, Ease.HIT, k -> k.front(.1)).holds(ROUND_TELL + ROUND);
+        return Keys.from(at.copy().arm(0).front(.1)).at(10, k -> k.arm(-.3).front(.6)).at(ROUND_TELL - 4, k -> k.arm(-.52).front(.95).hip(0, 1.15, 0).chest(.35, 2, .1).head(.65, 2.45, .05).footR(.45, 0, .45).footL(-.45, 0, -.4))
+                .at(ROUND_TELL, Ease.HIT, k -> k.front(.1)).holds(ROUND_TELL + ROUND);
     }
     /** Round with it, and on round, and bent over it with his back to whoever it was meant for. */
     private static Keys over(SignalPose at) {

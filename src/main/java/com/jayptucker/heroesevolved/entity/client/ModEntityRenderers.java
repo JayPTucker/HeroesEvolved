@@ -67,6 +67,7 @@ public final class ModEntityRenderers {
         // Drawn with him, or by client/effects/setpiece/GuyArt.
         event.registerEntityRenderer(ModEntities.GUYNORMAN_PIECE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.LIGHTHOUSE_KEEPER.get(), KeeperRenderer::new);
+        event.registerEntityRenderer(ModEntities.SIGNAL_BLOW.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SIGNALMAN.get(), SignalmanRenderer::new);
         event.registerEntityRenderer(ModEntities.COMPANION.get(), CompanionRenderer::new);
         event.registerEntityRenderer(ModEntities.EMP_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);

@@ -19,6 +19,9 @@ public final class SignalGeometry {
     /** What one blow and one second may take of him; what all that hung in the red may take in the second it lands; and what a blow counts for from a plain weapon, or from no player. */
     public static final float HIT_CAP = .06F, SECOND_CAP = .045F, HIT_FLOOR = 12, NON_PLAYER_CAP = 3, PLAIN = .7F, PIERCE = .3F, HEAVY_SHARE = .05F;
     public static final int OWED = 5;
+    /** How much more both of those let through while the lamp is bare; for how long all that hung in the red is still landing; and how many blows can hang. */
+    public static final float BARE = 1.5F;
+    public static final int LANDS_FOR = 12, HUNG_MOST = 80;
     /** With his back to you, and with the lamp bare. */
     public static final float OPEN = 1.5F, DOUBLE = 2;
     public static final int IDLE = 200;
@@ -38,6 +41,12 @@ public final class SignalGeometry {
     public static final int RED_ONE = 100, RED_TWO = 80, HALVES = 80, HALVES_SOON = 60;
     /** How long the arm stays at clear before it hangs again. */
     public static final int CLEAR = 34;
+    /** How long it hangs and says nothing. */
+    public static final int RESTS = 96;
+    /** Whoever has Sunborn has their own light about them, this far, while there is this much of it left in them: it isn't red in that. */
+    public static final double DAY = 4, DAY_LEFT = .15;
+    /** How long until the same power can lock his arm or his feet again. */
+    public static final int POWER_AGAIN = 400;
     /** More than this much of him landing in one second, and he is down for that long. */
     public static final float KNOCKED = .1F;
     public static final int DOWN = 100;
@@ -47,6 +56,8 @@ public final class SignalGeometry {
     public static final double STEP = 2, HOME = 1.15, STEP_WIDE = .85;
     public static final float STEP_HURT = 3;
     public static final int STEPS_MOST = 24;
+    /** What each does to him, if they are somebody's whose light was always late. */
+    public static final float STEP_HIM = .006F;
 
     // ---- three taps
     public static final int TAP_LANDS = 14, TAP_ENDS = 26, FALLS = 4;
@@ -55,6 +66,8 @@ public final class SignalGeometry {
     public static final float TAP_HURT = 9;
     /** How many plain hits break one that hangs. */
     public static final int BREAKS = 3;
+    /** What one does to him that goes in at one seam and comes out of another over his own head. */
+    public static final float SENT_HOME = .03F;
     /** On the clear side of the hall there is nothing to hold it: it falls as soon as it has been seen. */
     public static final int WEIGHT_FALLS = 22;
 
@@ -64,6 +77,10 @@ public final class SignalGeometry {
     /** What it takes off him, and how long he is down for it. */
     public static final float TRAIN_TAKES = .05F;
     public static final int HIT_BY_IT = 120;
+    /** In the second part he is off the lines until this long before it clears. */
+    public static final int STEPS_ACROSS = 16;
+    /** What it costs somebody very heavy to stop a train, and how near its front they have to be. */
+    public static final double STOPS_COST = 14, STOPS = 7;
 
     // ---- neck and knee
     public static final int ROUND_TELL = 26, ROUND = 24, OVER = 40;
@@ -90,11 +107,15 @@ public final class SignalGeometry {
     public static final int DIPS = 8, DIP = 24, DIP_MORE = 2, STEADY = 96, HITS_COST = 6, LOCKED = 120;
     /** How much of the hall goes with each dip. */
     public static final double DIP_TAKES = 2;
+    /** What it does to whoever is where it is going. */
+    public static final float FALL_HURT = 4;
 
     // ---- get them off
     /** How long he can hold it by himself, and how much longer for each pair of hands; and how long it takes him to get it up again. */
     public static final int HOLDS = 400, HOLDS_MORE = 100, SLIPS = 50;
     public static final double UNDER = 1.9;
+    /** How near a carriage somebody has to be to get one of them out of it: in at the door and out again is all one step. */
+    public static final double REACHES_IN = 3.6;
 
     public static double smooth(double a, double b, double x) { double k = Mth.clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
     /** The seam between the two halves of the hall, in the blueprint's own cells. */
