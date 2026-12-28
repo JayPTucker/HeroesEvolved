@@ -1,7 +1,11 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,6 +30,9 @@ public final class UnseenClient {
     }
 
     public static boolean hidden(int entity) { return HIDDEN.contains(entity); }
+
+    /** Whether {@code entity} is an enderman in a scene on the End's island: none is in its picture, not even one the server lets stay ({@code cutscene/CutsceneGuard.clear}). */
+    public static boolean stray(Entity entity) { return entity instanceof EnderMan && CutsceneGuard.end(entity.level()) && TempestCamera.filming(); }
 
     /**
      * Whether this client must not see {@code entity} where it really stands: hidden (Fade, Vanishing Touch) or

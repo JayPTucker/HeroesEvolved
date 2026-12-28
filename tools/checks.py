@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run the quick checks at once, in parallel, with one line each (and the tail of any that fails).
 
-    py -3 tools/checks.py            blueprints, skill content, balance, poses, configured numbers in text, clocks
+    py -3 tools/checks.py            blueprints, skill content, balance, poses, configured numbers in text, what may
+                                     draw over the dialogue box, clocks
     py -3 tools/checks.py --build    the same, plus ./gradlew build (what GitHub runs before the game tests)
 
 Blueprint validation and the skill-content check are what GitHub runs. balance.py --check and pose-audit.py --check
@@ -30,6 +31,7 @@ def checks(build):
         ("balance", py + ["tools/balance.py", "--check"]),
         ("poses", py + ["tools/pose-audit.py", "--check"]),
         ("configured text", py + ["tools/configured-text.py", "--check"]),
+        ("overlay order", py + ["tools/overlay-order.py", "--check"]),
         ("clocks", py + ["tools/clock-check.py", "--check"]),
     ]
     if build:

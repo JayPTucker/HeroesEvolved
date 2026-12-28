@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.hole.PlungeFilm;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
+import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
@@ -24,6 +25,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -32,6 +34,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -83,6 +87,9 @@ public final class PlungePreview {
     private static String capture;
 
     /** Filmed; and only what the Dragon says, and the first of the fight. */
+    /** {@code -Pstrays=true}, with {@code -Pgreet=true}: {@link #strays}. */
+    private static final boolean STRAYS = Boolean.getBoolean("heroes.preview.strays");
+    private static int strays;
     private static final boolean FILM = Boolean.getBoolean("heroes.preview.film"), GREET = FILM && Boolean.getBoolean("heroes.preview.greet");
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.plunge"); }
@@ -242,6 +249,7 @@ public final class PlungePreview {
             if (part != PlungePayload.GREET || t < PlungeGeometry.COMES) return;
             if (!FilmRoll.rolling()) FilmRoll.roll("PLUNGE");
             FilmRoll.mark(t < PlungeGeometry.SPEAKS ? "comes" : "speaks");
+            if (STRAYS && (int) t / 40 > strays) { strays = (int) t / 40; server(PlungePreview::strays); }
             if (part > shotPart && t >= STILL[part]) { shotPart = part; capture = PARTS[part] + ".png"; }
             return;
         }
@@ -253,6 +261,21 @@ public final class PlungePreview {
         for (String must : List.of("pull", "space", "arrive", "greet")) PreviewQuiet.check("PLUNGE_" + must.toUpperCase(Locale.ROOT), FilmRoll.seen(must), "they saw it");
         FilmRoll.cut();
         PreviewQuiet.quit();
+    }
+
+    /** Endermen turn up beside the Dragon every two seconds, one of them somebody's own: none may be seen in the scene. */
+    private static void strays(ServerPlayer p) {
+        var end = p.getServer().getLevel(Level.END);
+        var there = end.getEntities(EntityType.ENDERMAN, e -> true);
+        PreviewQuiet.report("PLUNGE_STRAYS " + there.size() + " endermen are on the island, " + there.stream().filter(Entity::hasCustomName).count() + " of them named");
+        Vec3 at = EndBattle.greeting() ? EndBattle.current().dragon.position() : p.position();
+        for (int i = 0; i < 6; i++) {
+            var stray = EntityType.ENDERMAN.create(end);
+            Vec3 spot = at.add(8 * Math.cos(i), 0, 8 * Math.sin(i));
+            stray.moveTo(spot.x, EndGeometry.waveHeight(end, spot.x, spot.z, spot.y), spot.z, 60 * i, 0);
+            if (i == 0) { if (there.stream().anyMatch(Entity::hasCustomName)) continue; stray.setCustomName(Component.literal("Theirs")); }
+            end.addFreshEntity(stray);
+        }
     }
 
     private static void outside(float t) {

@@ -7,19 +7,27 @@ import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.endportal.Plunge;
 import com.jayptucker.heroesevolved.flare.SolarFlare;
 import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.story.bunker.BunkerService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
 import com.jayptucker.heroesevolved.wither.ClaireCage;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,6 +36,9 @@ import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * No mob attacks anyone in a cutscene (the user, December 22, 2026): none takes them for a target, whoever was after them
@@ -42,6 +53,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class CutsceneGuard {
     /** How far off a mob that was after them is made to lose them (blocks), and how often it is looked for (ticks). */
     private static final int REACH = 64, EVERY = 5;
+    /** Everything this near the middle of the End is its main island: past it there is nothing for hundreds of blocks. */
+    private static final double ISLAND = 400;
 
     private CutsceneGuard() {}
 
@@ -86,7 +99,33 @@ public final class CutsceneGuard {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % EVERY != 0) return;
-        for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) if (watching(p)) lose(p);
+        Set<ServerLevel> scenes = new HashSet<>();
+        for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) if (watching(p)) {
+            lose(p);
+            if (end(p.level())) scenes.add(p.serverLevel());
+        }
+        scenes.forEach(CutsceneGuard::clear);
+    }
+
+    /** The End, or the new world's, where the console shows the End's scenes on their own (Rehearsal). */
+    public static boolean end(Level level) { return level.dimension().equals(Level.END) || level.dimension().equals(NewWorld.END); }
+
+    /**
+     * No enderman stands about in a scene on the End's island (the user, December 28, 2026: "during the cutscenes we need all the endermen to
+     * despawn or go away"): each goes as it would have by itself, without a sound, for as long as the scene lasts. One that is somebody's
+     * ({@link #kept}) stays where it is, and is only left out of the picture, as any is that spawns between two looks (client/UnseenClient.stray).
+     */
+    public static void clear(ServerLevel end) {
+        for (EnderMan stray : end.getEntities(EntityTypeTest.forClass(EnderMan.class), e -> e.isAlive() && Math.hypot(e.getX(), e.getZ()) < ISLAND && !kept(e))) {
+            // (What it had picked up may have been somebody's.)
+            if (stray.getCarriedBlock() != null) Block.popResource(end, stray.blockPosition(), new ItemStack(stray.getCarriedBlock().getBlock()));
+            stray.discard();
+        }
+    }
+
+    /** Named, led, ridden or taken in by somebody: the game would never have it despawn. */
+    private static boolean kept(EnderMan e) {
+        return e.hasCustomName() || e.isPersistenceRequired() || e.isLeashed() || e.isPassenger() || e.isVehicle() || Allies.taken(e);
     }
 
     /** Whoever was after {@code p} when it began loses them. */
