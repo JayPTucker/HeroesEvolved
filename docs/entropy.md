@@ -303,26 +303,22 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Entropy's element is decay. Reactions happen on their own. All of these work now. 
+Entropy's element is decay. Reactions happen on their own. All of these work now.
+The first time each one happens, a gold line in chat tells you both what it is.
 The ones between the five from Redshift to Entropy are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | Rusted iron flakes into twice as many Lodes when it's torn, and rust spreads across a magnetized foe without touching |
-| Sunborn (light) | Old things dry out in its light, and crumble without being hit |
-| Worldwalking (the between) | A foe that's been exiled comes back aged, its armour rusted |
+| Aurora (iron) | **Rust Belt.** Rusted iron flakes into twice as many Lodes when it's torn, and rust spreads across a magnetized foe without touching |
+| Sunborn (light) | **Bone Dry.** Old things dry out in its light, and crumble without being hit |
+| Worldwalking (the between) | **Years Go By.** A foe that's been exiled comes back aged, its armour rusted |
 | Redshift (speed) | **Stripped.** Your print on a runner's back is on every late image. Each one that goes through a foe on its way home ages the next piece of them, and the last one knocks |
 | Heavyweight (strength) | **Tread Lightly.** With four weights or more on them, a Heavyweight's every step breaks whatever you have made old around them |
 | Shade (shadow) | **Moth-Eaten.** Your print on their shadow runs on into every shadow it touches. The foes' shadows go to holes, then so do they |
 | Overgrowth (growth) | **Come Up Roses.** Whatever you've made old and somebody breaks comes up as roses, and each one bursts and breaks the next old thing |
 | Duplication (copies) | **Spread Thin.** Rot on one of them is shared out between all of them. With five of them it goes five times slower |
-| Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
-
-Waiting for the other half to be built:
-
-| With | What will happen |
-| --- | --- |
+| Mirage (illusion) | **Too Tired to Doubt.** Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
 
 ## The world feeds it (never switches it off)
 

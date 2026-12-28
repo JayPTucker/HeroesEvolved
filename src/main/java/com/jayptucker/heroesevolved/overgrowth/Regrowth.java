@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.overgrowth;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -25,7 +26,8 @@ import java.util.List;
 /**
  * Burnt land comes back: round whatever ripens, bare earth under an open sky turns to grass again, and what stood dead in
  * it flowers. It undoes only what {@code hazard/Scorch} and {@code flare/FlareLand} do (grass to dirt, plants to dead
- * bushes), a few columns a tick, and only where its planter may build.
+ * bushes), a few columns a tick, and only where its planter may build. Ground that only stands there for a while (a
+ * Worldwalker's borrowed earth) is nobody's burnt land.
  */
 final class Regrowth {
     /** Bare ground that was grass before something burnt it ({@code tags/block/burnt_ground}). */
@@ -43,7 +45,7 @@ final class Regrowth {
         for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
             if (x * x + z * z > radius * radius || !level.hasChunkAt(middle.offset(x, 0, z))) continue;
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.offset(x, 0, z)).below();
-            if (Math.abs(top.getY() - at.y) < 6 && level.getBlockState(top).is(BURNT) && WorldMutationPolicy.mayAffect(p, level, top)) burnt.add(top);
+            if (Math.abs(top.getY() - at.y) < 6 && level.getBlockState(top).is(BURNT) && !TemporaryBlocks.isTemporary(level, top) && WorldMutationPolicy.mayAffect(p, level, top)) burnt.add(top);
         }
         if (burnt.isEmpty()) return;
         burnt.sort(Comparator.comparingDouble(b -> b.distSqr(middle)));
@@ -53,7 +55,7 @@ final class Regrowth {
             @Override protected boolean tick() {
                 for (int n = 0; n < 2 && i < burnt.size(); n++, i++) {
                     BlockPos earth = burnt.get(i), over = earth.above();
-                    if (!level.getBlockState(earth).is(BURNT)) continue;
+                    if (!level.getBlockState(earth).is(BURNT) || TemporaryBlocks.isTemporary(level, earth)) continue;
                     BlockState above = level.getBlockState(over);
                     if (!above.isAir() && !above.canBeReplaced() || !above.getFluidState().isEmpty() || !WorldMutationPolicy.place(p, level, earth, Blocks.GRASS_BLOCK.defaultBlockState())) continue;
                     if (above.is(Blocks.DEAD_BUSH) || above.isAir() && p.getRandom().nextInt(4) == 0) {

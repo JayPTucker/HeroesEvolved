@@ -6,7 +6,9 @@ import com.jayptucker.heroesevolved.network.AgedBlocksPayload;
 import com.jayptucker.heroesevolved.network.AgedBlocksPayload.Cell;
 import com.jayptucker.heroesevolved.network.AgedBlocksPayload.Kind;
 import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.vibe.BlockMemory;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
@@ -158,7 +160,10 @@ public final class Surfaces {
     /** Sunborn's light on old stone: that one block of it dries out and drops. */
     public static void lit(ServerPlayer p, BlockPos pos) {
         long now = p.serverLevel().getGameTime();
-        for (Patch patch : List.copyOf(PATCHES)) if (patch.level == p.serverLevel() && (patch.owner == p || com.jayptucker.heroesevolved.team.Allies.allied(p, patch.owner)) && patch.old(pos, now)) { crumble(patch.owner, Vec3.atCenterOf(pos), List.of(pos), 2, WALL_BACK, Kind.FALL); return; }
+        for (Patch patch : List.copyOf(PATCHES)) if (patch.level == p.serverLevel() && (patch.owner == p || com.jayptucker.heroesevolved.team.Allies.allied(p, patch.owner)) && patch.old(pos, now)) {
+            if (crumble(patch.owner, Vec3.atCenterOf(pos), List.of(pos), 2, WALL_BACK, Kind.FALL) > 0) Together.did(p, NewPowers.SUNBORN, patch.owner, NewPowers.ENTROPY, "bone_dry");
+            return;
+        }
     }
 
     // ---- Taking it out

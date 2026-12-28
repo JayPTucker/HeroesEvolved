@@ -119,9 +119,6 @@ nothing is sent while it moves. A `Daisy` and a `Rose` are plants that don't cou
 With **Duplication**: `Finds.lookedAfter`, asked by `duplication/Reactions.tick`. With **Mirage** (a false hedge with a real
 one hidden in it): `mirage/MirageReactions`.
 
-| Power | What to add |
-| --- | --- |
-
 ## Defaults waiting for the user
 
 The design page's eight questions were built as it suggested; they are listed on [overgrowth.md](../../overgrowth.md),

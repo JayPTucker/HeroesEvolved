@@ -171,7 +171,7 @@ public final class OvergrowthNodes {
     static boolean wakes(LivingEntity t) {
         Slept s = ASLEEP.remove(t.getUUID());
         if (s == null || t.level().getGameTime() >= s.until) return false;
-        Captives.free(t);
+        Captives.free(t, s.by);
         return true;
     }
 

@@ -332,6 +332,25 @@ public final class HeavyweightGameTests {
         hero.finish(660, () -> hero.ok(h.getBlockState(new BlockPos(5, 2, 5)).is(Blocks.COBBLESTONE) && h.getBlockState(new BlockPos(5, 3, 5)).is(Blocks.COBBLESTONE), "The first one has mended"));
     }
 
+    /** The banks Make Way throws up are copies of the ground: no ore to be had out of them, no bedrock or barrier among them, and gone in ten seconds. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.make_way", timeoutTicks = 400)
+    public static void theBanksOfMakeWayAreNobodysToKeep(GameTestHelper h) {
+        NewHero hero = hero(h, 20, "make_way");
+        for (int z = 2; z <= 9; z++) { h.setBlock(new BlockPos(3, 1, z), Blocks.DIAMOND_BLOCK); h.setBlock(new BlockPos(7, 1, z), Blocks.BARRIER); }
+        hero.after(2, () -> tap(hero, BARGE));
+        hero.after(30, () -> {
+            BlockPos bank = null;
+            for (int z = 2; z <= 9; z++) {
+                hero.ok(h.getBlockState(new BlockPos(7, 2, z)).isAir(), "No copy of a barrier at " + z + ": " + h.getBlockState(new BlockPos(7, 2, z)));
+                if (h.getBlockState(new BlockPos(3, 3, z)).is(Blocks.DIAMOND_BLOCK)) bank = h.absolutePos(new BlockPos(3, 3, z));
+            }
+            hero.ok(bank != null, "A bank of what is underfoot, two high");
+            h.getLevel().destroyBlock(bank, true);
+            hero.ok(h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(bank).inflate(2)).isEmpty(), "and nothing to be had out of it");
+        });
+        hero.finish(260, () -> { for (int z = 2; z <= 9; z++) hero.ok(h.getBlockState(new BlockPos(3, 2, z)).isAir() && h.getBlockState(new BlockPos(3, 1, z)).is(Blocks.DIAMOND_BLOCK), "Down again at " + z); });
+    }
+
     /** An arrow caught is an arrow thrown back; what they carry stops the next. */
     @GameTest(template = "rewind_empty", batch = "heavyweight.catch", timeoutTicks = 160)
     public static void gotItCatchesAShotAndSendsItBack(GameTestHelper h) {
@@ -495,26 +514,85 @@ public final class HeavyweightGameTests {
 
     // ---- What others do to it
 
-    /** Through a friend's Sunspot it lands white-hot; into a Worldwalker's seam it comes out twice as hard. */
-    @GameTest(template = "rewind_empty", batch = "heavyweight.reactions", timeoutTicks = 100)
+    /** Into one seam and out of its other end, twice as hard, on somebody it was never thrown at. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.seam", timeoutTicks = 160)
     public static void aThrowGoesThroughASeamTwiceAsHard(GameTestHelper h) {
-        NewHero hero = hero(h, 10), walker = new NewHero(h, NewPowers.WORLDWALKING, 10);
-        Pillager foe = hero.foe(4, 6, true);
+        NewHero hero = hero(h, 10), walker = new NewHero(h, NewPowers.WORLDWALKING, 10, true);
+        Pillager foe = hero.foe(5, 9, true);
         hero.ally(walker);
         hero.check(() -> {
-            walker.p.setPos(hero.at(9, 2, 10));
-            Vec3 in = hero.p.position().add(0, 1.2, 4), out = foe.position().add(-2, 1.2, 0);
+            walker.p.setPos(hero.at(1, 2, 1));
+            Vec3 in = hero.p.position().add(0, 1.4, 4), out = foe.position().add(0, 1.4, -3);
             Seams.open(walker.p, in, new Vec3(0, 1, 0), 2.4, 1.4, false, 0, 200);
             Seams.open(walker.p, out, new Vec3(0, 1, 0), 2.4, 1.4, false, 1, 200);
-            load(hero.p, Blocks.STONE.defaultBlockState());
-            hero.look(in); tap(hero, HURL);
         });
-        hero.after(12, () -> {
-            Throws.Flight[] seen = new Throws.Flight[1];
-            for (Throws.Flight f : Casts.all(Throws.Flight.class)) if (f.p == hero.p) seen[0] = f;
-            hero.ok(seen[0] == null || seen[0].middle().distanceTo(hero.p.position()) < 20, "It is somewhere sensible");
+        hero.after(14, () -> { load(hero.p, Blocks.STONE.defaultBlockState()); hero.ready(); hero.look(hero.p.position().add(0, 1.6, 4)); tap(hero, HURL); });
+        hero.finish(60, () -> {
+            hero.bothTold(walker, "twice_as_hard");
+            walker.clean();
+            hero.ok(hurt(foe) > 0, "Out of the other end, on the one standing there: " + hurt(foe));
         });
-        hero.finish(60, () -> { walker.clean(); hero.ok(Load.empty(hero.p), "It left the hands"); });
+    }
+
+    /** Down through a friend's Sunspot, it comes out white-hot. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.sunspot", timeoutTicks = 160)
+    public static void aThrowThroughASunspotIsWhiteHot(GameTestHelper h) {
+        NewHero hero = hero(h, 10), sun = new NewHero(h, NewPowers.SUNBORN, 10, true);
+        Pillager foe = hero.foe(0, 11, true);
+        hero.ally(sun);
+        hero.check(() -> {
+            com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.fill(sun.p);
+            sun.p.setPos(hero.at(1, 2, 2));
+            sun.look(hero.at(5, 2, 7));
+            sun.ok(sun.press("sunborn_sunspot") == AbilityUseResult.SUCCESS, "Fixture: a Sunspot, told " + sun.told);
+        });
+        hero.after(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.FOCUS + 3, () -> {
+            hero.ok(hurt(foe) == 0, "Fixture: the light itself doesn't reach them");
+            load(hero.p, Blocks.STONE.defaultBlockState()); hero.ready(); hero.look(Casts.centre(foe)); tap(hero, HURL);
+        });
+        hero.finish(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.FOCUS + 50, () -> {
+            sun.release("sunborn_sunspot");
+            hero.bothTold(sun, "too_hot_to_handle");
+            sun.clean();
+            hero.ok(hurt(foe) > 0, "It gets there: " + hurt(foe));
+        });
+    }
+
+    /** Thrown iron bends to whoever a friend's Lode has magnetized. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.magnet", timeoutTicks = 160)
+    public static void thrownIronFindsWhoeverIsMagnetized(GameTestHelper h) {
+        NewHero hero = hero(h, 10), aurora = new NewHero(h, NewPowers.AURORA, 20, true, "aurora_magnetize");
+        Pillager foe = hero.foe(3.5, 9, true);
+        hero.ally(aurora);
+        hero.check(() -> {
+            aurora.p.setPos(hero.at(1, 2, 1));
+            com.jayptucker.heroesevolved.aurora.AuroraField.magnetize(aurora.p, foe);
+            load(hero.p, Blocks.IRON_BLOCK.defaultBlockState());
+            // Straight ahead, which is well past them.
+            hero.look(hero.p.getEyePosition().add(0, .6, 6)); tap(hero, HURL);
+        });
+        hero.finish(50, () -> {
+            hero.bothTold(aurora, "drawn_to_it");
+            aurora.clean();
+            hero.ok(hurt(foe) > 0, "It turned to them: " + hurt(foe));
+        });
+    }
+
+    /** What comes up from under a boss is a piece of the ground, not a second block of it: put down, it is only there a while. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.rug", timeoutTicks = 100)
+    public static void theGroundUnderABossIsNotCopied(GameTestHelper h) {
+        NewHero hero = hero(h, 10);
+        BlockPos down = h.absolutePos(new BlockPos(5, 2, 5));
+        hero.check(() -> {
+            load(hero.p, Blocks.DIAMOND_BLOCK.defaultBlockState());
+            hero.p.setShiftKeyDown(true);
+            hero.look(Vec3.atBottomCenterOf(down));
+            tap(hero, HURL);
+            hero.p.setShiftKeyDown(false);
+            hero.ok(h.getLevel().getBlockState(down).is(Blocks.DIAMOND_BLOCK), "Down where they look, told " + hero.told);
+            hero.ok(com.jayptucker.heroesevolved.cryo.TemporaryBlocks.isTemporary(h.getLevel(), down), "and nobody's to keep");
+        });
+        hero.finish(2, () -> com.jayptucker.heroesevolved.cryo.TemporaryBlocks.restore(h.getLevel(), down, null));
     }
 
     // ---- The Whole House

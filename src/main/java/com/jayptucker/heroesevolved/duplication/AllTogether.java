@@ -190,7 +190,7 @@ final class AllTogether {
             sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, .5F);
             return false;
         }
-        @Override protected void end() { flag(p, LIFTING, false); if (foe.isAlive()) Captives.free(foe); }
+        @Override protected void end() { flag(p, LIFTING, false); if (foe.isAlive()) Captives.free(foe, p); }
     }
 
     /** One of them throws the other down on it, heels first. */

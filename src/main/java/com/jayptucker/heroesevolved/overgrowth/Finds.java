@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Techniques;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.Kind;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.worldwalking.Seams;
@@ -243,6 +244,7 @@ public final class Finds {
                 if (next == null) continue;
                 Seams.through(in, out);
                 Tendril.also(p, out.at(), next);
+                Together.did(p, NewPowers.OVERGROWTH, in.owner, NewPowers.WORLDWALKING, "through_the_cracks");
             }
             return;
         }

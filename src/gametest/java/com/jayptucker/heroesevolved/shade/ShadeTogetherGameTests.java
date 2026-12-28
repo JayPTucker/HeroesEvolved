@@ -142,4 +142,62 @@ public final class ShadeTogetherGameTests {
         });
         shade.finish(4, () -> {});
     }
+
+    // ---- A friend's light throws the shadow
+
+    /** At night, beside an Aurora: her glow is all the light there is, and the foe's shadow falls away from her. */
+    @GameTest(template = "rewind_empty", batch = "together.glow", timeoutTicks = 60)
+    public static void anAurorasGlowThrowsAShadow(GameTestHelper h) {
+        lit(h, NewPowers.AURORA, "glow_in_the_dark", (friend, foe) -> friend.p.setPos(foe.position().add(3, 0, 0)));
+    }
+    /** At night, by a light a Sunborn has hung. */
+    @GameTest(template = "rewind_empty", batch = "together.lamp", timeoutTicks = 100)
+    public static void aHungLightThrowsAShadow(GameTestHelper h) {
+        lit(h, NewPowers.SUNBORN, "long_shadows", (friend, foe) -> {
+            com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.fill(friend.p);
+            friend.p.setPos(foe.position().add(4, 0, -4));
+            friend.look(foe.position().add(4, .3, 0));
+            friend.p.setShiftKeyDown(true);
+            friend.ok(friend.press("sunborn_flash") == AbilityUseResult.SUCCESS, "Fixture: a flare, told " + friend.told);
+            friend.release("sunborn_flash");
+            friend.p.setShiftKeyDown(false);
+        });
+    }
+    /** At noon, by a Worldwalker's seam: the evening of the old land comes through it. */
+    @GameTest(template = "rewind_empty", batch = "together.evening", timeoutTicks = 100)
+    public static void aSeamsEveningThrowsAShadow(GameTestHelper h) {
+        lit(h, NewPowers.WORLDWALKING, "evening_light", (friend, foe) ->
+                com.jayptucker.heroesevolved.worldwalking.Seams.open(friend.p, foe.position().add(3, 1.4, 0), new net.minecraft.world.phys.Vec3(0, 1, 0), 2.4, 1, false, 0, 200));
+    }
+    private static void lit(GameTestHelper h, net.minecraft.resources.ResourceLocation power, String id, java.util.function.BiConsumer<NewHero, Pillager> light) {
+        ShadeFixture.hour(h, power.equals(NewPowers.WORLDWALKING) ? NOON : NIGHT_TIME);
+        NewHero shade = hero(h, true), friend = new NewHero(h, power, 10, true);
+        friend.p.setPos(shade.at(1, 2, 1));
+        Pillager foe = shade.foe(0, 5, true);
+        shade.check(() -> { shade.ally(friend); light.accept(friend, foe); });
+        shade.finish(24, () -> {
+            Shadows.clear();
+            Shadows.Fall fall = Shadows.fall(foe);
+            ShadeService.blow(shade.p, foe, 2, foe.position().add(0, 0, 1));
+            boolean both = shade.knows(id) && friend.knows(id);
+            String told = shade.knows(id) + ", " + friend.knows(id);
+            friend.clean();
+            shade.ok(fall.lies() && fall.light().lamp() != null && fall.along().x < -.5, "Their light throws it, away from them: " + fall.light() + " " + fall.along());
+            shade.ok(both, "Both are told of " + id + ": " + told);
+        });
+    }
+
+    /** A dusk drinks an enemy's sunlight, never a friend's. */
+    @GameTest(template = "rewind_empty", batch = "together.dusk", timeoutTicks = 60)
+    public static void aFriendsDuskLetsTheirLightThrough(GameTestHelper h) {
+        ShadeFixture.hour(h, NOON);
+        NewHero shade = hero(h, true), sun = new NewHero(h, NewPowers.SUNBORN, 10, true), other = new NewHero(h, NewPowers.SUNBORN, 10, true);
+        Pillager foe = shade.foe(0, 5, true);
+        shade.check(() -> { shade.pvp(); shade.ally(sun); Dusk.lay(shade.p, foe.position(), 4, 100); });
+        shade.finish(24, () -> {
+            double friend = Dusk.dims(sun.p, foe), enemy = Dusk.dims(other.p, foe);
+            sun.clean(); other.clean();
+            shade.ok(friend == 1 && enemy == .6, "All of a friend's, some of an enemy's: " + friend + ", " + enemy);
+        });
+    }
 }

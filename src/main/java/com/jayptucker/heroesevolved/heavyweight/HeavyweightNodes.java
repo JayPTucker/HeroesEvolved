@@ -152,7 +152,7 @@ final class HeavyweightNodes {
             if (h.body != null) {
                 h.body.stopRiding();
                 Load.place(h.body, p, at.subtract(0, h.body.getBbHeight() / 2, 0));
-                if (h.living() != null) { Captives.free(h.living()); OneMore.down(p, h.living(), 20); }
+                if (h.living() != null) { Captives.free(h.living(), p); OneMore.down(p, h.living(), 20); }
             } else {
                 Load.spill(h, to.position());
                 show(p, Piece.HEAVY_BREACH, at, at.add(0, -1, 0), Math.clamp(h.shape.reach(), .6, 2), null, Block.getId(h.material()));
