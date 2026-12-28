@@ -338,12 +338,18 @@ again. Rules from it:
   sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
   is at -20.8 dB over the last cut and the game's whole mix at -18.5 dB (RMS, both sliders full). Make the next scene's music as loud as this one.
-- **A new part inside a finished recording** (the 2,473 tries inside stopped time, 25 s; the user: "Love it", and "no wails during the timelapse"): one number
+- **A new part inside a finished recording** (the 2,473 tries inside stopped time, 25 s, and 46 s since December 27, 2026; the user: "Love it", and "no wails during the timelapse"): one number
   in `PUT_IN` in `how_it_ends.py` (where it goes in, on the clock the rest is written in, and how long it is), and the same number in `EndingScore`, moves everything after
   it. Four are in: the tries, the later self's goodbye, Claire's last line and Sylar not healing. Put a part in between two bars, never inside one, or that bar's last
   notes go with what comes after it; a line played beat after beat (`own` in `cello_song`) has to be split there by hand. First prove that with 0 no note changes and with 20 every later one moves by 20; only
   then write the part. It is written on the scene's own ticks (`THROWN_BACK`, `GOES`): the tune sets off and is thrown back to its first note, less far each time.
   `wordless` in `desk.Score` is where not even an echo of the man is heard.
+  Making a part longer later is the same number again, and every beat of the part itself by hand. New notes go at the end of each player's function, and new spans at
+  the end of `AIR` and in clouds of their own, so that the rest is drawn as it was; then compare the new file with the old one outside the part (same place to the sample).
+- **When a scene wants silence at its peak** ("THINK!", and all of it gone at once), everything that hits, bows and sings stops together, and one low open fifth stays under
+  the room's own echo: 12 dB down, at 5 dB in .4 s. It reads as silence, and it is not the cut-off the user disliked. And one thing the listener knows by heart may stop a
+  note short twice (the tune, as he counts, and as the hand is held out to him): the note that is missing says the line that nobody speaks.
+- **Leave a sound of the film alone:** where the scene has a heartbeat that runs away, no drum beats against it; the short bows get faster in its place.
 - **A climb with blows in it that keep no time** (Sylar breaking, eight times in 14 s): the blows, the chords and the top line fall on the film's own ticks (`CRACKS`), each a
   step higher than the last, and the pulse under them is already the next part's, counted back from where it lands (`R`). So it lands without a change of time.
 - **What waits for something of unknown length goes round in whole bars:** four bars (271.2 to 287.5 s) while the new world loads, two while a big End is

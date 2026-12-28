@@ -23,7 +23,7 @@ public final class EndingScore {
      * Peter and the one who stabbed him say to each other, Claire's last line to him, and his not healing and going up. Everything after one of them is written
      * as it was without it, and this much later.
      */
-    private static final double TRIES = 25, PARTING = 16.5, HERS = 6.7, RISING = 9.1, ALL = TRIES + PARTING + HERS + RISING;
+    private static final double TRIES = 46, PARTING = 16.5, HERS = 6.7, RISING = 9.1, ALL = TRIES + PARTING + HERS + RISING;
     /** Seconds into the recording: his last hit (what comes before it is how it would have ended), what Peter and Claire say to him, his last words, and the end of them, as he breaks. */
     public static final double LAST_HIT = UndoneGeometry.LEAD / 20.0, TALK = TRIES + PARTING + 55.9,
             WORDS = TRIES + PARTING + HERS + 102.65, STRIKE = TRIES + PARTING + HERS + 126.65;
