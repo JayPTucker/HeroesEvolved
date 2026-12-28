@@ -118,6 +118,9 @@ is in [new-world.md](new-world.md#the-first-town).
   film ends, and what is only half done is undone or finished in `ServerStoppingEvent`, before the save (`IronDoor.stopping`,
   `Girders.stopping`). Before that, a world shut while the iron door closed came back with a wreck nothing knew was one.
 - **What is real happens on the server at the film's own tick:** the wall goes at `OFF`, both powers wake at `OFF`, the clock leaves its frame at `CLOCK`.
+- **A thing the film draws and then leaves lying is put down for real only once the film is over** (`ColdRoom.lamp`, never while there is a `scene`). `keep` runs every second and goes by the flag that she is
+  taken, which is set in the middle of the film: the real lamp lay where it would stop two seconds before the drawn one had rolled there, and there were two. A showing takes the real one away first (`away`) and puts
+  it back. And the word that a film is over goes to **everybody it began for** (`off`), not only to who still watches: whoever skipped it goes on drawing its things by its clock.
 - **Broken off before the point of no return, nothing has happened** and it is told again (`broken`); after it, `finish` does all that
   was left at once. Skipped by everyone, or switched off in the console, is the same `finish`.
 - **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen

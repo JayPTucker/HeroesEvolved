@@ -112,9 +112,11 @@ public final class ColdRoom {
         final List<ServerPlayer> everyone;
         final Map<UUID, ServerPlayer> watching = new LinkedHashMap<>();
         final boolean show;
+        /** Her lamp from the first time still lay there as a showing began: it is put back after it. */
+        final boolean lay;
         int t = -1;
-        Scene(Run run, NavigatorEntity keeper, StoryActorEntity lily, EndbornEntity tall, List<ServerPlayer> everyone, boolean show) {
-            this.run = run; this.world = run.level; this.keeper = keeper; this.lily = lily; this.tall = tall; this.everyone = everyone; this.show = show;
+        Scene(Run run, NavigatorEntity keeper, StoryActorEntity lily, EndbornEntity tall, List<ServerPlayer> everyone, boolean show, boolean lay) {
+            this.run = run; this.world = run.level; this.keeper = keeper; this.lily = lily; this.tall = tall; this.everyone = everyone; this.show = show; this.lay = lay;
         }
         Vec3 at(Vec3 in) { return run.world(in.x, in.y, in.z); }
         void sound(Vec3 in, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) { Vec3 at = at(in); world.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch); }
@@ -161,7 +163,7 @@ public final class ColdRoom {
         tall.place(at(run, TALL), 160);
         tall.act(Act.LURK);
         world.addFreshEntity(tall);
-        Scene s = scene = new Scene(run, by, her, tall, all, show);
+        Scene s = scene = new Scene(run, by, her, tall, all, show, away());
         for (int i = 0; i < all.size(); i++) {
             ServerPlayer p = all.get(i);
             TimeIntroService.suspendPowers(p);
@@ -225,13 +227,16 @@ public final class ColdRoom {
     /** As much of a name as she gets out. */
     static String half(String name) { return name.substring(0, name.offsetByCodePoints(0, (name.codePointCount(0, name.length()) + 1) / 2)) + "—"; }
 
+    /** Off every screen, also of those who skipped it: theirs goes on drawing her lamp by the film's clock, and once it is over the real one lies there. */
+    private static void off(Scene s) { for (ServerPlayer p : s.everyone) if (!p.hasDisconnected() && p.level() == s.world) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP); }
+
     /** It has played, or been skipped by everyone, or is switched off: she is gone, and the Navigator is on them. */
     private static void played(Scene s) {
         scene = null;
-        for (ServerPlayer p : s.watching.values()) PacketDistributor.sendToPlayer(p, GirdersPayload.STOP);
+        off(s);
         if (!s.lily.isRemoved()) s.lily.discard();
         if (!s.tall.isRemoved() && !s.tall.leaving()) s.tall.discard();
-        if (s.show) return;
+        if (s.show) { if (s.lay) lamp(s.run); return; }
         // Everybody left in the middle of it, before it took her: none of it has happened.
         if (s.watching.isEmpty() && s.t < TAKES && s.everyone.stream().noneMatch(p -> p.isAlive() && p.level() == s.world)) return;
         data(s.run).flag(TAKEN, true);
@@ -245,7 +250,7 @@ public final class ColdRoom {
     /** The hold is empty again, or she is beaten. */
     public static void stop(Run run) {
         Scene s = scene;
-        if (s != null && !s.show) { s.watching.clear(); s.everyone.clear(); played(s); }
+        if (s != null && !s.show) { off(s); s.watching.clear(); s.everyone.clear(); played(s); }
         keeper = null;
     }
     /** The pods, for the console and the tests. */
@@ -283,14 +288,21 @@ public final class ColdRoom {
 
     // ------------------------------------------------------------------ what stands along the walls
 
-    /** The lamp that rolled out of her hand lies where it stopped. */
+    /** The lamp that rolled out of her hand lies where it stopped: only once the film is over, which draws its own all the way there. */
     private static void lamp(Run run) {
-        if (lamp != null && !lamp.isRemoved()) return;
+        if (scene != null || lamp != null && !lamp.isRemoved()) return;
         Vec3 at = at(run, LAMP_TO);
         // (A lantern is all in the lower half of its block, and this one lies on its side.)
         var turn = lies();
         var low = turn.transform(new org.joml.Vector3f(0, .22F, 0));
         if (run.level.isPositionEntityTicking(BlockPos.containing(at))) lamp = Prop.drop(run.level, ShipGeometry.lamp(LAMP_STOPS).add(Vec3.atLowerCornerOf(run.corner)).add(low.x, low.y, low.z), Blocks.LANTERN.defaultBlockState(), turn);
+    }
+    /** Takes it away again; whether there was one. */
+    private static boolean away() {
+        boolean lay = lamp != null && !lamp.isRemoved();
+        if (lay) lamp.discard();
+        lamp = null;
+        return lay;
     }
     /** Lily behind hers, awake, or null while that chunk is asleep. */
     private static @Nullable StoryActorEntity lily(Run run) {
@@ -647,7 +659,7 @@ public final class ColdRoom {
     static String skip(MinecraftServer server) {
         Run run = Dungeons.run(Freighter.NAME);
         if (run == null) return "The freighter isn't standing yet.";
-        if (scene != null) { Scene s = scene; s.watching.values().forEach(p -> PacketDistributor.sendToPlayer(p, GirdersPayload.STOP)); s.t = END; played(s); return "The film is over: Lily is gone, and the Navigator is loose."; }
+        if (scene != null) { Scene s = scene; s.t = END; played(s); return "The film is over: Lily is gone, and the Navigator is loose."; }
         if (Reborn.at(server, Beat.ABOARD)) { beaten(run); return "The Navigator counts as beaten for the story: the pods begin to fold away."; }
         if (!Reborn.at(server, Beat.GLASS)) return "Nothing is going on in the cold room.";
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); talk = null; }
@@ -663,7 +675,7 @@ public final class ColdRoom {
     static void to(MinecraftServer server, Beat beat) {
         Run run = Dungeons.run(Freighter.NAME);
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); talk = null; }
-        if (scene != null) { Scene s = scene; s.t = -1; s.watching.values().forEach(p -> PacketDistributor.sendToPlayer(p, GirdersPayload.STOP)); s.watching.clear(); s.everyone.clear(); played(s); }
+        if (scene != null) { Scene s = scene; s.t = -1; off(s); s.watching.clear(); s.everyone.clear(); played(s); }
         clear();
         RebornData d = RebornData.get(server);
         if (beat.before(Beat.GLASS)) d.flag(TAKEN, false);
@@ -676,7 +688,7 @@ public final class ColdRoom {
     private static void clear() {
         home();
         if (lily != null) { lily.discard(); lily = null; }
-        if (lamp != null) { lamp.discard(); lamp = null; }
+        away();
         WARMED.clear();
         ON.clear();
         since = 0;
@@ -717,7 +729,7 @@ public final class ColdRoom {
             }
             by = NavigatorEntity.actor(run, at(run, WHEEL));
             if (by == null) return;
-            play(run, by, List.of(p), true);
+            play(run, by, new ArrayList<>(List.of(p)), true);
             s = scene;
         }
         @Override public boolean tick(ServerPlayer p, int t) { return s == null || step(s); }
