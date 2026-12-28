@@ -68,10 +68,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Village projects. Every remembered village puts up a notice board by its bell (six signs over a chest) and posts what it
- * wants to build next: one of its own kind's vanilla buildings (a house, a farm, a workshop), asking for what that building
- * is made of. Players fill the chest; the village takes what it still needs, the signs count it, and once it has it all its
- * people build it over two days ({@link Growth#grow(ServerLevel, VillageMemory.Village, ResourceLocation)}, {@link Rebuild}).
+ * Village projects. Every remembered village puts up a notice board by its bell (six signs over a chest; a generated
+ * town hangs its signs on the walls of its hall instead) and posts what it wants to build next: one of its own kind's
+ * vanilla buildings (a house, a farm, a workshop), asking for what that building is made of. Players fill the chest; the
+ * village takes what it still needs, the signs count it, and once it has it all its people build it over two days
+ * ({@link Growth#grow(ServerLevel, VillageMemory.Village, ResourceLocation)}, {@link Rebuild}).
  * Only villages that are loaded and ticking do any of this. What the player sees: {@code docs/village-growth.md}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -264,32 +265,54 @@ public final class Projects {
      * Where a village's board stands: {@code origin} is the ground cell under its middle, {@code facing} the way its signs
      * face (toward the bell). Cells are counted from the reader's left ({@code x}), up ({@code y}) and toward the reader
      * ({@code z}).
+     *
+     * <p>A generated town's hangs on the {@code walls} of its hall's lobby instead (Jay, December 28, 2026: "Instead of these
+     * up on the same banner, have them up on the sides in the town hall"). There {@code origin} is the middle of the lobby's
+     * floor and {@code facing} the way to its doors, so coming in, what the town is gathering for is on the left wall, over its
+     * chest, and who lives there and what it builds next are on the right.
      */
     public static final class Board {
+        /** From the middle of the lobby to the cells along its side walls ({@code town_hall}'s blueprint). */
+        private static final int WALL = 4;
         final BlockPos origin;
         final Direction facing;
-        Board(BlockPos origin, Direction facing) { this.origin = origin.immutable(); this.facing = facing; }
+        final boolean walls;
+        Board(BlockPos origin, Direction facing, boolean walls) { this.origin = origin.immutable(); this.facing = facing; this.walls = walls; }
         public BlockPos origin() { return origin; }
         public Direction facing() { return facing; }
+        /** Whether its signs hang on a hall's walls, not on a board of their own. */
+        public boolean walls() { return walls; }
         /** The reader's right, looking at the signs. */
         Direction right() { return facing.getCounterClockWise(); }
         public BlockPos at(int x, int y, int z) { return origin.relative(right(), x).above(y).relative(facing, z); }
-        public BlockPos chest() { return at(0, 0, 1); }
+        public BlockPos chest() { return walls ? at(-WALL, 0, -2) : at(0, 0, 1); }
+        /** The way the chest opens and the material list over it faces. */
+        public Direction front() { return walls ? right() : facing; }
+        /** Where someone stands to fill the chest. */
+        public BlockPos counter() { return chest().relative(front()); }
         /** Sign {@code i}: 0 to 2 along the top row from the left, 3 to 5 along the bottom. */
-        public BlockPos sign(int i) { return at(i % 3 - 1, i < 3 ? 2 : 1, 1); }
-        /** Reverse face, numbered from that reader's left: current work and future builds. */
-        public BlockPos statusSign(int i) { return at(1 - i % 3, i < 3 ? 2 : 1, -1); }
-        /** On the posts, facing the reader: 0 the Population sign (left post), 1 the Neighbours sign (right post). */
-        public BlockPos postSign(int i) { return at(i == 0 ? -2 : 2, 1, 1); }
+        public BlockPos sign(int i) { return walls ? at(-WALL, i < 3 ? 2 : 1, -1 - i % 3) : at(i % 3 - 1, i < 3 ? 2 : 1, 1); }
+        /** Current work and future builds, numbered from their own reader's left: a board's reverse face, or a hall's other wall. */
+        public BlockPos statusSign(int i) { return walls ? at(WALL, i < 3 ? 2 : 1, i % 3 - 3) : at(1 - i % 3, i < 3 ? 2 : 1, -1); }
+        /** The way {@link #statusSign} faces. */
+        public Direction back() { return front().getOpposite(); }
+        /** 0 the Population sign, 1 the Neighbours sign: on a board's left and right posts, or one over the other nearest a hall's doors. */
+        public BlockPos postSign(int i) { return walls ? at(WALL, i == 0 ? 2 : 1, 1) : at(i == 0 ? -2 : 2, 1, 1); }
+        /** The way {@link #postSign} faces. */
+        public Direction postFacing() { return walls ? back() : facing; }
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
             t.putLong("origin", origin.asLong());
             t.putInt("facing", facing.get2DDataValue());
+            t.putBoolean("walls", walls);
             return t;
         }
 
-        static Board load(CompoundTag t) { return new Board(BlockPos.of(t.getLong("origin")), Direction.from2DDataValue(t.getInt("facing"))); }
+        /** (One saved in a hall before its signs went up on the walls has no "walls": {@link #toTheWalls} moves it.) */
+        static Board load(CompoundTag t) {
+            return new Board(BlockPos.of(t.getLong("origin")), Direction.from2DDataValue(t.getInt("facing")), t.getBoolean("walls"));
+        }
     }
 
     /** The board's wood, after the village's kind. */
@@ -310,10 +333,22 @@ public final class Projects {
     /**
      * What the board is made of, in the order it goes up (so each thing is put down after what holds it): two posts, a
      * backboard two high, a slab roof with a lantern on each post, six signs on its face (and six on its back), one on
-     * each post (village/Settlers: who lives there, and the towns near it), and the chest at its foot.
+     * each post (village/Settlers: who lives there, and the towns near it), and the chest at its foot. In a hall, the signs
+     * and the chest alone: its walls hold them.
      */
     static List<Cell> layout(Board b, Wood w) {
         List<Cell> cells = new ArrayList<>();
+        if (!b.walls) stand(cells, b, w);
+        BlockState sign = w.sign().defaultBlockState();
+        for (int i = 0; i < 6; i++) cells.add(new Cell(b.sign(i), sign.setValue(WallSignBlock.FACING, b.front())));
+        for (int i = 0; i < 6; i++) cells.add(new Cell(b.statusSign(i), sign.setValue(WallSignBlock.FACING, b.back())));
+        for (int i = 0; i < 2; i++) cells.add(new Cell(b.postSign(i), sign.setValue(WallSignBlock.FACING, b.postFacing())));
+        cells.add(new Cell(b.chest(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, b.front())));
+        return cells;
+    }
+
+    /** What a free-standing board's signs hang on: its posts, backboard, roof and lanterns. */
+    private static void stand(List<Cell> cells, Board b, Wood w) {
         BlockState log = w.log().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
         for (int y = 0; y <= 2; y++) { cells.add(new Cell(b.at(-2, y, 0), log)); cells.add(new Cell(b.at(2, y, 0), log)); }
         for (int y = 1; y <= 2; y++) for (int x = -1; x <= 1; x++) cells.add(new Cell(b.at(x, y, 0), w.planks().defaultBlockState()));
@@ -321,22 +356,33 @@ public final class Projects {
         BlockState lantern = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false);
         cells.add(new Cell(b.at(-2, 3, 0), lantern));
         cells.add(new Cell(b.at(2, 3, 0), lantern));
-        for (int i = 0; i < 6; i++) cells.add(new Cell(b.sign(i), w.sign().defaultBlockState().setValue(WallSignBlock.FACING, b.facing)));
-        for (int i = 0; i < 6; i++) cells.add(new Cell(b.statusSign(i), w.sign().defaultBlockState().setValue(WallSignBlock.FACING, b.facing.getOpposite())));
-        for (int i = 0; i < 2; i++) cells.add(new Cell(b.postSign(i), w.sign().defaultBlockState().setValue(WallSignBlock.FACING, b.facing)));
-        cells.add(new Cell(b.chest(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, b.facing)));
+    }
+
+    /** The hall's walls, which the boards behind the signs are let into. */
+    private static final Block PLASTER = Blocks.WHITE_TERRACOTTA;
+
+    /** The boards let into a hall's walls behind its signs, in place of the plaster there. They stay when the signs come down. */
+    static List<Cell> panels(Board b, Wood w) {
+        List<Cell> cells = new ArrayList<>();
+        if (!b.walls) return cells;
+        BlockState planks = w.planks().defaultBlockState();
+        for (int i = 0; i < 6; i++) {
+            cells.add(new Cell(b.sign(i).relative(b.back()), planks));
+            cells.add(new Cell(b.statusSign(i).relative(b.front()), planks));
+        }
+        for (int i = 0; i < 2; i++) cells.add(new Cell(b.postSign(i).relative(b.front()), planks));
         return cells;
     }
 
     private static final String HALL = "town/civic/town_hall";
 
-    /** A generated town's board: in the lobby of its hall, where the hall's blueprint marks it, facing the doors. Null in a village. */
+    /** A generated town's board: on the walls of its hall's lobby, measured from the cell the hall's blueprint marks. Null in a village. */
     private static Board hall(ServerLevel level, BlockPos bell) {
         for (Home h : generated(level, bell)) {
             if (!h.template().getPath().equals(HALL)) continue;
             BlockPos cell = com.jayptucker.heroesevolved.structure.Blueprint.load(HALL).markerOffsets("board").getFirst();
             BlockPos at = StructureTemplate.transform(cell, net.minecraft.world.level.block.Mirror.NONE, h.rotation(), BlockPos.ZERO).offset(h.origin());
-            return new Board(at, h.rotation().rotate(Direction.NORTH));
+            return new Board(at, h.rotation().rotate(Direction.NORTH), true);
         }
         return null;
     }
@@ -374,7 +420,7 @@ public final class Projects {
         if (!level.hasChunkAt(column)) return null;
         int y = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).getY();
         if (Math.abs(y - bell.getY()) > 3) return null;
-        Board b = new Board(new BlockPos(x0, y, z0), facing);
+        Board b = new Board(new BlockPos(x0, y, z0), facing, false);
         for (int x = -2; x <= 2; x++)
             for (int z = -2; z <= 2; z++) {
                 BlockPos ground = b.at(x, -1, z);
@@ -398,7 +444,11 @@ public final class Projects {
     static void build(ServerLevel level, VillageMemory.Village v) {
         Board b = v.board;
         if (b == null) return;
-        for (Cell c : layout(b, wood(Growth.kind(level, v.bell)))) {
+        Wood wood = wood(Growth.kind(level, v.bell));
+        for (Cell c : panels(b, wood))
+            if (level.hasChunkAt(c.pos()) && level.getBlockState(c.pos()).is(PLASTER) && !PlayerBuilt.is(level, c.pos()))
+                level.setBlock(c.pos(), c.state(), Block.UPDATE_ALL);
+        for (Cell c : layout(b, wood)) {
             if (!level.hasChunkAt(c.pos())) continue;
             BlockState now = level.getBlockState(c.pos());
             if (now.is(c.state().getBlock())) continue;
@@ -415,6 +465,28 @@ public final class Projects {
             if (level.getBlockEntity(c.pos()) instanceof SignBlockEntity sign) sign.setWaxed(true);
         }
         signs(level, v);
+    }
+
+    /**
+     * A town whose board still stands in the middle of its lobby (up to December 28, 2026 they all did) hangs its signs on the
+     * walls instead, with what was in the old chest in the new one. It waits while anything stands where the chest goes, so
+     * nothing given is ever left without one.
+     */
+    private static void toTheWalls(ServerLevel level, VillageMemory.Village v) {
+        Board old = v.board;
+        String kind = Growth.kind(level, v.bell);
+        if (old.walls || !kind.equals(Growth.TOWN)) return;
+        Board b = hall(level, v.bell);
+        if (b == null) return;
+        Wood wood = wood(kind);
+        for (Board each : List.of(old, b)) for (Cell c : layout(each, wood)) if (!level.hasChunkAt(c.pos())) return;
+        BlockState there = level.getBlockState(b.chest());
+        if (!there.isAir() && !(there.canBeReplaced() && there.getFluidState().isEmpty())) return;
+        v.board = b;
+        VillageMemory.get(level).setDirty();
+        build(level, v);
+        Towns.takeDown(level, old, kind, level.getBlockEntity(b.chest()) instanceof ChestBlockEntity c ? c : null);
+        HeroesEvolved.LOGGER.info("{}'s notice board moved from the middle of its hall to the walls", v.name);
     }
 
     /** Whether every piece of the board is standing. */
@@ -1025,6 +1097,7 @@ public final class Projects {
     public static void consider(ServerLevel level, VillageMemory.Village v) {
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
         long now = level.getGameTime(), day = Days.today(level);
+        if (v.board != null) toTheWalls(level, v);
         if (v.board == null) {
             Long looked = LOOKED.get(v.bell.asLong());
             if (looked != null && now - looked < RETRY && now >= looked) return;
@@ -1118,7 +1191,7 @@ public final class Projects {
     // The signs
     // ------------------------------------------------------------------
 
-    /** Writes the board's signs (six on its face, six on its back, one on each post), where they've changed. */
+    /** Writes the board's signs (six on its face, six on its back, one on each post; in a hall, on its two walls), where they've changed. */
     public static void signs(ServerLevel level, VillageMemory.Village v) {
         if (v.board == null) return;
         Component[][] text = text(level, v);
@@ -1192,7 +1265,7 @@ public final class Projects {
             lines[sign][line + 1] = Component.literal(p.has(m) ? "Done (" + need + ")" : have + " / " + need);
             k++;
         }
-        if (lines[5][3].getString().isEmpty()) lines[5][3] = Component.literal("Plans on back");
+        if (lines[5][3].getString().isEmpty()) lines[5][3] = Component.literal(v.board != null && v.board.walls ? "Plans opposite" : "Plans on back");
         return lines;
     }
 

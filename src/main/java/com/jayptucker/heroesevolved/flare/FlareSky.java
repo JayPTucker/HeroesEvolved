@@ -21,7 +21,7 @@ public record FlareSky(Kind kind, float progress, float swelter) {
     public enum Kind { NONE,
         /** The old world's own flare. */
         OLD,
-        /** The new world from the day its sun is struck, before anyone knows: auroras, static, a scar on the sun, lamps that falter. No flare seen coming. */
+        /** The new world from the day its sun is struck, before anyone knows: auroras, a scar on the sun, lamps that falter. No flare seen coming. */
         SIGNS,
         /** The new world's two and a half weeks, and after them. */
         COMING }
