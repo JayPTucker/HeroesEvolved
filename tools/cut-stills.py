@@ -12,6 +12,8 @@
                                                            --at=-810 is 190 on the cut's own clock (less 1000); HIM_DOWN
                                                            for him in the parting (PartingGeometry), ticks into it
     py -3 tools/cut-stills.py --parting --at 300,350,440   with whoever came back still there (the ending that is undone)
+    py -3 tools/cut-stills.py --tries --at 773,804,1116    all the times they tried it, from the mark scratched before the lens, on
+                                                           that film's own clock (TriesGeometry)
 
 Bodies are posed by the mod's own code (endgame/LastCutMotion, client/CutPoses) and seen through the film's own lens
 (client/hole/BurstLens), on a plain floor: judge poses and framing here, and effects, skins and ground in
@@ -47,6 +49,7 @@ def main():
     ask.add_argument("--grip", action="store_true")
     ask.add_argument("--other-side", action="store_true")
     ask.add_argument("--parting", action="store_true")
+    ask.add_argument("--tries", action="store_true")
     ask.add_argument("--fresh", action="store_true")
     a = ask.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -64,6 +67,8 @@ def main():
     picture = OUT / "stills.png"
     if a.grip:
         print(run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "stab", picture, a.at or "3,12,34,77"))
+    elif a.tries:
+        print(run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "tries", picture, a.at or "758,766,773,782,804,830,846,856,885,900,908,930"))
     elif a.actor:
         run(java / "java", f"@{CLASSPATH}", "CutStills", skin, "actor", picture, a.actor, a.at or "0,2,4,6,8,10,13,16,20,25,30,40")
     elif a.pose:

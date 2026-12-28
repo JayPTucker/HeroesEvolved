@@ -512,8 +512,8 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   holes out of its quads, for the one who watches and for everyone the fire takes; see [compat.md](../../../../docs/agents/compat.md), "Armour another mod draws itself".
 - **Every other time they tried** (the user: "a timelapse almost in that exact area ... seeing another version of themselves, talking to another one of him ... Different
   variations of him would have different armor on, some skin burned, some of the armor burned, one with a sword broken ... 'Only one.. out of 2,473
-  timelines...' then the camera would switch angles on them 'Shit.'"). `endgame/TriesGeometry` (beats, who is where and when, the twelve looks), `TriesMotion` and
-  `client/TriesPoses` (eight gestures), `client/hole/TriesFilm` (the bodies, sounds), `TriesLens`, `setpiece/TriesArt`, `client/aged/ScorchedSkin`. The one idea it
+  timelines...' then the camera would switch angles on them 'Shit.'"). `endgame/TriesGeometry` (beats, who is where and when, the fifteen looks), `TriesMotion` and
+  `client/TriesPoses` (thirteen gestures), `client/hole/TriesFilm` (the bodies, sounds), `TriesLens`, `setpiece/TriesArt`, `client/aged/ScorchedSkin`. The one idea it
   all follows from: that stopped second is where every one of the timelines ends, so whoever they were in each is there too, and there is a mark in the ground for each.
   - **A timelapse is a lens that doesn't move.** One tripod for the whole of it, and only they change; it reads at once, and nothing has to be explained.
   - **A version of a player is a client-only `RemotePlayer`** (`UndoneFilm.Themself`) with their skin and other things in its slots: every layer (armour, trims, other
@@ -527,6 +527,18 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
     not on the one that was said to, until the blade bursts and they come down in the dust, and then to the end.
     The fall's small cuts went brown and were lost in the light of the fire: wounds seen in gold light need whole runs of nearly opaque deep red, two pixels wide at
     their widest (`grime_cuts_worn`, in `tools/generate-grime.py`), and one of them down the middle of the face, where the camera looks.
+  - **Twenty-one seconds more of it** (the user: "I also want to see mirages of the space time user, cuts of them talking between themselves, adding a tally mark to the ground, lines such as '395...
+    didn't work' 'But if {player} kills Peter...' '... no that didn't work' 'THINK. THINK!' almost driving themselves, mad, visibly exhausted from how long they've been going at this"). The new cuts
+    follow one of them (`COUNTING`, then `GONE_WHITE`: the same one, white-haired, two thousand marks later), because nobody can be seen to wear out who is only seen once. Hope is given to
+    somebody else each time and taken by one who doesn't even look up from their marks: that is the exhaustion, not a slumped back.
+  - **A mirage isn't a pale body, it is a bad pair of eyes:** the body twice over, thin, the two never quite together (`client/hole/TriesMirages`), further apart with every blow and as the eyes close.
+    It is drawn after the fire (`AFTER_PARTICLES`, low priority), or it leaves a hole in the fire where it stands, and has no shadow. What gives them away is that they all begin to do
+    what the real one does. The last of them is who they were before any of it: the one version nobody had seen.
+  - **A body only a client has isn't on the ground until it is told** (`setOnGround(true)` in `UndoneFilm.Themself`), and with nothing under it `BodyRig.standing` leaves out its stance: for two days
+    everyone who was meant to kneel in this film stood up straight, and only plain figures (`cut-stills.py --tries`) beside the game's own pictures showed it.
+  - **A face with a fire behind it is black.** While the lens is close, the bodies are lit as if the ground gave the light back (`TriesFilm.firelit`, through `LampLitMixin`); from far off they stay dark against it.
+  - **A hand on a thing that moves:** the point of the sword is on the stroke (`TriesMarks.counted`, `TriesGeometry.scored`), the hands follow it by half as much (`TriesFilm.held`), and the fists are put
+    on the grip (`BodyMotion.hold`) while the body only leans. The mark is really the 395th in the list of them, moved to where there is room to kneel at it.
   - The music is written to these beats (`endgame/EndingScore`): move one and both have to move.
 - **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
   `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never
@@ -712,7 +724,9 @@ I will ALWAYS haunt all of you' he cracks more, rising into the air, waves of en
 hole.  Claire would cover her mouth, 'HOLY-' but before she can finish the sentence, she's picked up off the ground". Classes:
 `endgame/PartingGeometry` (beats and places), `client/hole/PartingFilm`, `BurstLens.parts`, `EndGeometry.WAVES` and `SPLITS`, `GripGeometry`
 (the waves, the shoves, how he shrinks), `RuptureMotion`, `GripArt.aloft` and `implodes`, actor poses `AGHAST, BUFFETED, GASPS`,
-`tools/generate-rupture.py`. What it taught:
+`tools/generate-rupture.py`. December 27, 2026, the user: "Just change it to, 'I.. I'm so sorry...' and then they fade away out of the timeline
+as they no longer exist": the rest of the old line is gone, and no beat after it moved (`HEARS`, `ANSWERS`, `SORRY`): the time is them failing to
+answer. What it taught:
 
 - **A new part goes in where the clock already stands still.** The parting is held time in the last cut's own clock, after the others have
   seen to the wounded one (`LastCutPayload.held`), so every beat after it, and every test and console skip, moved by itself.
