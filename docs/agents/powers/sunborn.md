@@ -73,6 +73,9 @@ the instant the light leaves, then the recoil runs down through the back foot.
 - **The crescent** (`SUN_CRESCENT`) has its own legs: the heel goes low across and sweeps up and out, the same way its arc
   of light is drawn, on `CRESCENT_SWEPT`. It first borrowed firebending's roundhouse and looked the same as Aurora's kick.
 - **The awakening** is `SUN_AWAKEN`, until `SunbornMotion.AWAKENED`.
+- **In their own eyes the arm is held straight out, from the bottom of the view to just off the crosshair,** and the held
+  beam, the slugs and the flares leave that fist (`SunbornBody.held`, `OwnHand.start`). It once stood in the middle of the
+  view while the arm lay across it, and the user called it "so broken looking" (December 28, 2026).
 
 ## Reusable patterns
 
