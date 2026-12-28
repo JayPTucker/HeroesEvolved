@@ -61,12 +61,16 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the one before it. Each machine runs `python3 tools/test.py --all --part 3/8`, and the last job, "Every test", joins their results: it is
   green only if every part finished and every test was in exactly one of them. Read its log first: every failure is there, by name.
   - **Who gets which** is worked out by `harness/TestShards` from `src/gametest/resources/heroes-test-seconds.txt`: whole classes, but the
-    batches of a long one apart. When the last job says the parts are uneven, copy the timings it prints into that file.
+    batches of a long one apart. What is quick or not in the file goes where its name says, so a new test moves nobody else's. When the last
+    job says the parts are uneven, copy the timings it prints into that file: that deals everything out anew, so do it in a change of its own.
     Every machine works the whole deal out by itself, so nothing in it may depend on the order things are found in: classes are listed in
     the disk's order, and two tests of one name in different classes once gave two machines different answers (70 tests ran twice). The
     parts now send a hash of the deal along, and the last job fails if they differ.
-  - **Every part starts with nobody's leftovers,** and a new test class can move others to another part. A test that leans on what
-    another left (a chunk it loaded, an event it ended) then fails for the first time. It was always wrong: mend the test.
+  - **Every part starts with nobody's leftovers.** Dealt out anew, a test that leans on what another left (a chunk it loaded, an event it
+    ended) or trips over it (hay in Peter's barn, a night already settled) fails for the first time. It was always wrong: mend the test, by
+    having it set what it needs at its start.
+  - **"Failed only in the big run"? Run that part here:** `python3 tools/test.py --all --part 5/8`, six minutes. The tests of a part run in
+    the same order on every machine, so what fails by its order fails again.
   - The same by hand: `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` runs everything on one server, with
     its log in `build/rewind-gametest-world/logs/latest.log`; `py -3 tools/test.py --summary <that log>` lists what failed.
 - **Every run also checks dedicated-server safety.** The server starts with `tools/ClientClassTracer.java`'s agent, and the run fails if
@@ -554,6 +558,8 @@ takes about a minute and a half, and runs in the full suite.
   - *Land the server is meant to make while it goes on ticking.* A game test's ticks don't wait for one another, so 1,200 can be over in a
     second or two, before the threads that make land have had any time. `LoadedGround.giveItTime(h)` makes each last 20 ms
     (`NewWorldGameTests.landIsThereOnlyOnceItIsMade`).
+  - *Something another test left hanging over the plot.* Plots are a few blocks apart, and the game clears twenty blocks over the one it is
+    about to use. Tests with `skyAccess = true` get everything over them cleared (`harness/OpenSky`), and the log names what was there.
   - *Something the whole world has one of,* counted up by another test. The hilt a test held was already an old one, because a test before
     it had handed one out. Set it to what the test needs at the start and put it back at the end (`ShopDoorGameTests.thereIsOneHilt`).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes

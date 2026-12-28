@@ -205,6 +205,9 @@ public final class MendingGameTests {
             h.assertTrue(barn != null && shop != null, "There is a barn, and a shop");
             hold(s, barn.cell(7, 1, 10));
             hold(s, shop.cell(6, 1, 6));
+            // Another test may have had him in this barn: its story was put back when it ended, and his hay wasn't.
+            s.data.flag(Bedside.LAID, true);
+            Bedside.undo(s.world);
             for (ServerPlayer p : s.both()) {
                 s.into(p, barn.cell(7, 1, 3));
                 // (It isn't asleep in them any more, so long after the crater.)

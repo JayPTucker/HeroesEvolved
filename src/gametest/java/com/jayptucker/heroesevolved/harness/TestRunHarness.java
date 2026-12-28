@@ -33,6 +33,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -122,7 +123,7 @@ public final class TestRunHarness {
         GlobalTestReporter.replaceWith(new ResultsReporter(previous));
     }
 
-    /** Takes out of the list what the filter file and this server's share leave out. */
+    /** Takes out of the list what the filter file and this server's share leave out, and readies what stays. */
     static void pick(List<TestFunction> functions) throws IOException {
         Path filterFile = results.resolveSibling(FILTER);
         if (Files.exists(filterFile)) {
@@ -142,6 +143,9 @@ public final class TestRunHarness {
             // (The deal goes with it, so whoever joins the parts sees that every server worked out the same one.)
             write("SHARD\t" + shard.strip() + "\t" + functions.size() + "\t" + before + "\t" + Integer.toHexString(deal.hashCode()));
         }
+        functions.replaceAll(OpenSky::over);
+        // (Found in the disk's order. In one order everywhere, what fails on one machine fails on the next, with the same --part.)
+        functions.sort(Comparator.comparing(TestRunHarness::key));
         write("RUN\t" + functions.size());
     }
 
