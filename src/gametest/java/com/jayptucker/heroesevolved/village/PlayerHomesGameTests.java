@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.Villager;
@@ -21,7 +22,9 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -90,22 +93,38 @@ public final class PlayerHomesGameTests {
         h.succeed();
     }
 
+    /** What {@code saved} says, in no order: a map writes its chunks in whatever order it holds them, and one read back holds them in another. */
+    private static Set<Object> kept(CompoundTag saved) {
+        Set<Object> out = new HashSet<>(saved.getList("beds", Tag.TAG_COMPOUND));
+        CompoundTag worlds = saved.getCompound("built");
+        for (String world : worlds.getAllKeys()) {
+            long[] all = worlds.getLongArray(world);
+            for (int i = 0; i + 1 < all.length; i += 2) out.add(List.of(world, all[i], all[i + 1]));
+        }
+        return out;
+    }
+
     /** What a whole search asks is mostly land nobody has loaded. */
     @GameTest(template = "rewind_empty", timeoutTicks = 4000, batch = "homes.far")
     public static void aHomeIsKnownOfWhenNobodyIsThereAndAfterARestart(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos corner = new BlockPos(72_020, 200, 72_004);
         BoundingBox house = PlayerHomesTestSupport.house(level, corner);
+        // (And all down a street: what is kept comes back whole, though not in the order it was written.)
+        List<BoundingBox> street = new ArrayList<>();
+        for (int i = 1; i <= 6; i++) street.add(PlayerHomesTestSupport.house(level, corner.south(i * 48)));
         h.assertTrue(home(level, corner), "Somebody lives there");
+        for (BoundingBox b : street) h.assertTrue(PlayerHomes.near(level, b, 0), "and all down the street");
         h.startSequence().thenWaitUntil(() -> h.assertTrue(level.getChunkSource().getChunkNow(corner.getX() >> 4, corner.getZ() >> 4) == null, "It is out of sight"))
                 .thenExecute(() -> {
                     h.assertTrue(home(level, corner) && !home(level, corner.west(4)), "and still known of");
                     CompoundTag saved = PlayerHomes.get(level.getServer()).save(new CompoundTag(), level.registryAccess());
                     PlayerHomes back = PlayerHomes.load(saved, level.registryAccess());
-                    h.assertTrue(back.knows(level, new ChunkPos(corner)) && back.save(new CompoundTag(), level.registryAccess()).equals(saved), "After a restart too");
+                    h.assertTrue(back.knows(level, new ChunkPos(corner)) && kept(back.save(new CompoundTag(), level.registryAccess())).equals(kept(saved)), "After a restart too");
                     level.getChunk(corner);
                     PlayerHomesTestSupport.clear(level, house);
                     h.assertTrue(!home(level, corner), "Until it is taken down");
+                    for (BoundingBox b : street) { level.getChunk(b.getCenter()); PlayerHomesTestSupport.clear(level, b); }
                 }).thenSucceed();
     }
 
