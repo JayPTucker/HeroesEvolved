@@ -37,8 +37,9 @@ import org.lwjgl.system.MemoryStack;
  * was paused, which stops its sounds too.</p>
  */
 final class FilmScore {
-    /** Ticks: a cross-over; the last of it as it is told to go; how long a player has to have begun before it is thought lost. */
-    private static final int ACROSS = 32, AWAY = 60, LOST = 40;
+    /** Ticks: the last of it as it is told to go; a cross-over; how long a player has to have begun before it is thought lost. */
+    static final int AWAY = 60;
+    private static final int ACROSS = 32, LOST = 40;
     /** The game asks for a second at a time and keeps four of them ahead: after the first few it is given this many instead. */
     private static final int AHEAD = 5;
 
@@ -101,7 +102,8 @@ final class FilmScore {
     }
 
     /** It goes away. */
-    void fade() { for (Player p : players) p.leave(AWAY); }
+    void fade() { fade(AWAY); }
+    void fade(int ticks) { for (Player p : players) p.leave(ticks); }
 
     /** Nothing of it, at once. */
     void cut() {

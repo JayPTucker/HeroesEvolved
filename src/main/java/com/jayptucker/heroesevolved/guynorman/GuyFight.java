@@ -159,8 +159,8 @@ public final class GuyFight {
         f.nearest(f.fighters()).ifPresent(p -> g.face(yaw(at, p.position())));
         f.size();
         g.setHealth(g.getMaxHealth());
+        g.sings(true);
         level.addFreshEntity(g);
-        // MUSIC HOOK (the user's own theme): his fight, one loop for each part (part()).
         f.sound(at, SoundEvents.WARDEN_EMERGE, 2, .8F);
         return f;
     }
@@ -207,8 +207,8 @@ public final class GuyFight {
         g.face(yaw(at, fist == null ? foot : fist));
         f.size();
         g.setHealth(g.getMaxHealth());
+        g.sings(true);
         level.addFreshEntity(g);
-        // MUSIC HOOK (the user's own theme): he is only fought here until he lets go of the light three times.
         if (fist != null) GuyMoves.hang(f, f.ground(fist));
         return f;
     }

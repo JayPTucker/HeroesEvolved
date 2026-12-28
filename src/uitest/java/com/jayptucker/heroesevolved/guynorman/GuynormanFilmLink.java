@@ -24,6 +24,8 @@ public final class GuynormanFilmLink {
         f.him().face(yaw);
         f.him().show(f.things());
     }
+    /** His music goes on to that of {@code part}, though he doesn't: for a film that shows all of him in a minute. */
+    public static void sounds(int part) { if (GuyFight.now() != null) GuyFight.now().him().part(part); }
     public static void face(float yaw) { if (GuyFight.now() != null) GuyFight.now().him().face(yaw); }
     /** He begins {@code act}, meant for {@code p}. */
     public static boolean begin(GuyAct act, ServerPlayer p) {

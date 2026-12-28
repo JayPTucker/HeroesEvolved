@@ -1923,6 +1923,22 @@
       }
     ]
   },
+  "everything_twice": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/everything_twice",
+        "stream": true
+      }
+    ]
+  },
+  "one_slice_at_a_time": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_slice_at_a_time",
+        "stream": true
+      }
+    ]
+  },
   "all_of_it": {
     "sounds": [
       {

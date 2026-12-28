@@ -30,8 +30,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Guynorman as the arm has him (docs/guynorman.md): five blocks of him bent under the thing his arm has become. {@link GuyFight} runs his
@@ -49,6 +52,16 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     private static final EntityDataAccessor<Vector3f> AIM = SynchedEntityData.defineId(GuyEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<BlockPos> HOME = SynchedEntityData.defineId(GuyEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<CompoundTag> THINGS = SynchedEntityData.defineId(GuyEntity.class, EntityDataSerializers.COMPOUND_TAG);
+
+    /** Whether he is fought to his music: not on the nights he is only passing. */
+    private static final EntityDataAccessor<Boolean> SINGS = SynchedEntityData.defineId(GuyEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final Set<GuyEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
+    /** The one this client sees fought, never a film's own ({@code client/sound/BossMusic}). */
+    public static @Nullable GuyEntity fought() {
+        for (GuyEntity g : CLIENT) if (g.played == null && !g.isRemoved()) return g;
+        return null;
+    }
 
     @Nullable GuyFight fight;
     /** What a screen remembers of him from one frame to the next (entity/client/GuyRenderer). */
@@ -87,6 +100,7 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
         b.define(AIM, new Vector3f());
         b.define(HOME, BlockPos.ZERO);
         b.define(THINGS, new CompoundTag());
+        b.define(SINGS, false);
     }
 
     // ---------------------------------------------------------------- what he shows
@@ -99,6 +113,8 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
         entityData.set(ACT, act.ordinal() | (++acts & 1023) << 6 | windup << 16);
     }
     public void part(int part) { entityData.set(PART, part); }
+    void sings(boolean now) { entityData.set(SINGS, now); }
+    public boolean sings() { return entityData.get(SINGS); }
     public void gone(int mask) { entityData.set(GONE, mask); }
     public void broke(GuyBlade blade) { entityData.set(BROKE, blade.ordinal()); }
     /** How big his arm is, and what it was before it grew. */
@@ -159,6 +175,7 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     @Override public void tick() {
         double x = getX(), z = getZ();
         super.tick();
+        if (level().isClientSide) CLIENT.add(this);
         if (!level().isClientSide && fight != null && !fight.owns(this)) { discard(); return; }
         double gone = Math.hypot(getX() - x, getZ() - z);
         walkedBefore = walked;
