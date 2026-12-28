@@ -16,54 +16,94 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
  * Deals a run's tests out to several servers, each of which works out the same deal by itself. A batch is never split (its tests
- * may lean on each other), and the longest are dealt first, each to whoever has the least so far. How long a batch takes is read
- * from {@value #SECONDS}, which {@code tools/test.py --times} rewrites from a run's own results; a batch it doesn't name counts by
- * its number of tests. A stale file only makes the parts uneven: every test is always in exactly one of them.
+ * may lean on each other), a class only when it is a long one, and the longest are dealt first, each to whoever would be done with it
+ * soonest. How long a batch takes is read from {@value #SECONDS}, which {@code tools/test.py --times} rewrites from a run's own
+ * results; a batch it doesn't name counts by its number of tests. A stale file only makes the parts uneven: every test is always in
+ * exactly one of them.
  */
 final class TestShards {
     static final String SECONDS = "/heroes-test-seconds.txt";
     /** What a batch nobody has timed takes, and each test in it. */
     private static final double BATCH = .1, TEST = .05;
+    /** A class that takes longer than this is dealt out a batch at a time. */
+    private static final double LONG = 20;
+    /**
+     * What the first test of a package costs a server on top: it makes the land or the city that the others then find standing
+     * (seen in the first run on eight machines: {@code reborn.ship.shown} takes 1 s in a whole run and took 46 there).
+     */
+    private static final Map<String, Double> OPENS = Map.of("reborn", 27.0, "town", 22.0);
 
     private TestShards() {
     }
 
-    /** The tests that are not in part {@code shard}, written {@code 2/8} (the second of eight). */
-    static Predicate<TestFunction> others(Collection<TestFunction> functions, String shard) throws IOException {
+    /** What is dealt out in one piece: a class's batches, or a single one. {@code place}: its package, by its first name. */
+    private record Piece(String name, String place, Set<String> batches, double seconds) {
+    }
+
+    /** The tests that are not in part {@code shard}, written {@code 2/8} (the second of eight). {@code owner}: the class a test came from. */
+    static Predicate<TestFunction> others(Collection<TestFunction> functions, String shard, Function<TestFunction, String> owner) throws IOException {
         String[] of = shard.split("/");
         int mine = Integer.parseInt(of[0].strip()), parts = Integer.parseInt(of[1].strip());
         if (mine < 1 || mine > parts)
             throw new IllegalArgumentException("No part " + shard);
         Map<String, Integer> tests = new TreeMap<>();
-        for (TestFunction function : functions)
+        Map<String, String> classes = new HashMap<>();
+        for (TestFunction function : functions) {
             tests.merge(function.batchName(), 1, Integer::sum);
-        Set<String> kept = deal(tests, seconds(), parts).get(mine - 1);
+            // (A batch two classes share goes with the first of them by name, whatever order they were found in.)
+            classes.merge(function.batchName(), String.valueOf(owner.apply(function)), (a, b) -> a.compareTo(b) <= 0 ? a : b);
+        }
+        Set<String> kept = deal(tests, classes, seconds(), parts).get(mine - 1);
         return function -> !kept.contains(function.batchName());
     }
 
-    /** Which batches each part gets. {@code tests}: how many tests each batch has. */
-    static List<Set<String>> deal(Map<String, Integer> tests, Map<String, Double> seconds, int parts) {
-        Map<String, Double> takes = new HashMap<>();
+    /** Which batches each part gets. {@code tests}: how many tests each batch has. {@code classes}: the class each came from. */
+    static List<Set<String>> deal(Map<String, Integer> tests, Map<String, String> classes, Map<String, Double> seconds, int parts) {
+        Map<String, Double> takes = new HashMap<>(), whole = new HashMap<>();
         tests.forEach((batch, count) -> takes.put(batch, seconds.getOrDefault(batch, BATCH + TEST * count)));
-        List<String> longestFirst = new ArrayList<>(tests.keySet());
-        longestFirst.sort(Comparator.comparingDouble((String batch) -> -takes.get(batch)).thenComparing(Comparator.naturalOrder()));
+        tests.keySet().forEach(batch -> whole.merge(classes.get(batch), takes.get(batch), Double::sum));
+        Map<String, Piece> pieces = new TreeMap<>();
+        for (String batch : new TreeMap<>(tests).keySet()) {
+            String type = classes.get(batch), name = whole.get(type) > LONG ? type + " " + batch : type;
+            Piece piece = pieces.computeIfAbsent(name, n -> new Piece(n, place(type), new HashSet<>(), 0));
+            piece.batches.add(batch);
+            pieces.put(name, new Piece(name, piece.place, piece.batches, piece.seconds + takes.get(batch)));
+        }
+        List<Piece> longestFirst = new ArrayList<>(pieces.values());
+        longestFirst.sort(Comparator.comparingDouble((Piece piece) -> -piece.seconds).thenComparing(Piece::name));
         List<Set<String>> dealt = new ArrayList<>();
-        for (int i = 0; i < parts; i++)
+        List<Set<String>> opened = new ArrayList<>();
+        for (int i = 0; i < parts; i++) {
             dealt.add(new HashSet<>());
+            opened.add(new HashSet<>());
+        }
         double[] sum = new double[parts];
-        for (String batch : longestFirst) {
-            int least = 0;
-            for (int i = 1; i < parts; i++)
-                if (sum[i] < sum[least])
-                    least = i;
-            dealt.get(least).add(batch);
-            sum[least] += takes.get(batch);
+        for (Piece piece : longestFirst) {
+            int best = 0;
+            double done = Double.MAX_VALUE;
+            for (int i = 0; i < parts; i++) {
+                double then = sum[i] + piece.seconds + (opened.get(i).contains(piece.place) ? 0 : OPENS.getOrDefault(piece.place, 0.0));
+                if (then < done) {
+                    done = then;
+                    best = i;
+                }
+            }
+            dealt.get(best).addAll(piece.batches);
+            opened.get(best).add(piece.place);
+            sum[best] = done;
         }
         return dealt;
+    }
+
+    /** {@code reborn} for {@code com.jayptucker.heroesevolved.reborn.ShipGameTests}. */
+    private static String place(String type) {
+        String[] names = type.split("\\.");
+        return names.length > 4 ? names[3] : "";
     }
 
     private static Map<String, Double> seconds() throws IOException {

@@ -9,6 +9,32 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running one
 
+- **`py -3 tools/preview.py <name> [its own -P options]`** runs `tools/<name>-preview.init.gradle` and prints its checks, the verdict and the
+  new pictures:
+
+  | Command | Does |
+  | --- | --- |
+  | `py -3 tools/preview.py new-powers -Ppower=aurora -Pscenes=b01` | one run, in a game of its own |
+  | `py -3 tools/preview.py new-powers -Ppower=aurora -Pscenes=b01 --stay` | the same in a game that stays up: **use this while you work on a look** |
+  | `py -3 tools/preview.py new-powers -Ppower=aurora --sheet` | also lays every new picture on one, `sheet.jpg`, so a run is looked at in one go |
+  | `py -3 tools/preview.py awakening --with shaders` | with another init script after the preview's own |
+  | `py -3 tools/preview.py --list sylar` | the previews there are, with these words |
+  | `py -3 tools/preview.py --stop` | closes the game that `--stay` left up |
+
+  - **`--stay`** saves the minute that starting the game takes. Measured in a cloud container: one scene of a power, 62 s in a new game, 20 s
+    in one that is up, 39 s when a texture changed too (the game loads all its pictures again). The next preview may be another one, with
+    other options. What you changed is put into the game first: code, textures, models, shaders, sounds. It starts a new game by itself, and
+    says why, for a mixin, an event listener, a static value of the mod's, or anything under `data/` (blueprints, balance).
+  - **Take the pictures you show from a run without `--stay`.** A game that has been through ten worlds isn't quite a new one.
+  - **How a driver starts over:** the agent in `tools/hot/Hot.java` puts back every static field of `src/uitest` as it was when the class was
+    loaded, and `uitest/PreviewStay` leaves the world, restores the options and shows the title screen, where every driver begins. So a
+    driver keeps its state in its own static fields, and ends with `PreviewQuiet.quit()`; what it changes in the mod's own statics or the game's it
+    puts back itself.
+  - Edit and compile while a preview runs: its game runs a copy of the classes. A preview whose script puts files in place just before the
+    start (a shader pack, another mod's jar) goes through Gradle as before, and can't stay up.
+  - On a cloud machine it brings its own screen (Xvfb) and draws in software, 5 to 15 frames a second. Pictures late or missing:
+    `-Dheroes.preview.tickrate=8`.
+  - Gradle alone still works: `./gradlew runClient --init-script tools/<name>-preview.init.gradle`.
 - **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth`, `entropy`, `duplication`, `mirage`, the reworked `time_manipulation`, or `together` for the reactions from `redshift` to `mirage`; `uitest/NewPowersPreview`): every
   move of one power, from the side, at noon and at night, and in first person, with foes that can really be thrown;
   `"-Pscenes=(b03|c0).*"` picks scenes, `-Ptag=name` gives a run its own folder so two runs of one power can go side by side (start the second once the first game is up: they share a generated argument file), scene `z01-crowd` reports what six fighters casting at once cost the processor and the graphics card (run it alone), and the run fails if any press is refused. Two powers can be shot at once, with a shader pack too. The game
@@ -201,6 +227,25 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   (`ProloguePreview.BARE`), because the chat box covers the lower third of the frame.
 - **A spectator left in front of a fixed camera cuts a hole in the picture.** Its own head is drawn as a nearly clear box before block entities are, so
   the chart room's wall and book vanished behind it. Stand the player behind the scenery (`FreighterPreview.landfalls`).
+
+## Looking into a running game
+
+`py -3 tools/live.py` reaches every game that it, `tools/test.py` or `tools/preview.py` started. Use it before you add a log line and start again:
+
+| Command | Does |
+| --- | --- |
+| `py -3 tools/live.py start server`, then `start Ann Ben` | a development server on this machine, and a real game for each player, already in it |
+| `py -3 tools/live.py swap` | compiles, and puts what changed into every game that is up (about 8 s); says so when a change needs a new start |
+| `py -3 tools/live.py run 'player.getHealth()'` | runs Java on the server's thread and prints what it returns; `server`, `level` and `player` are there. `--client` for the client's side (`mc`), `--beside Undercroft` to reach that package's own members, `--file` for more than a line |
+| `py -3 tools/live.py ask SuperMeter#FULL` | a static field, or what a static method returns |
+| `py -3 tools/live.py stuck` | what the game's own threads are at, twice: the same place both times is where it hangs |
+| `py -3 tools/live.py errors` | every exception in its log, once each, with our own lines |
+| `py -3 tools/live.py stop` | closes them |
+
+- **`--in <name>`** picks one when several are up; the first column of `py -3 tools/live.py` is the name.
+- **A test or preview that waits for something** can be asked what it sees while it waits: run it with `--stay`, or simply while it runs.
+- **What `run` changes stays changed** for the rest of that game: don't take a verdict from it afterwards.
+- For the four-player quests in a cloud container there is room for a server and about four games, and nothing beside them (`--heap 2G`).
 
 ## Where a held item's axes point
 

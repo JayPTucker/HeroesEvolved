@@ -55,7 +55,10 @@ GRADLE_OUT = WORLD / "gradle-output.txt"
 LATEST_LOG = WORLD / "logs/latest.log"
 LAUNCH = WORLD / "launch.txt"
 COMPILED = ROOT / "build/test-run-world/compiled.txt"
+COMPILE = ["testServerLaunch", "--init-script", "tools/test.init.gradle"]
+MODDEV = ROOT / "build/moddev"
 RERUN_LIMIT = 10
+ON_GITHUB = os.environ.get("GITHUB_ACTIONS") == "true"
 
 EXIT_PASS, EXIT_FAIL, EXIT_BROKEN, EXIT_FLAKY = 0, 1, 2, 3
 
@@ -282,34 +285,43 @@ def join(folder, parts, index):
         took = [sum(r["spent"].values()) for r in found]
         lines.append("Seconds of tests on each machine: " + ", ".join(f"{t:.0f}" for t in took) + ".")
         if max(took) > 1.6 * sum(took) / len(took) + 30:
-            lines.append("The parts are uneven. To deal them out afresh: py -3 tools/test.py --times <the results-* files>.")
+            lines.append("The parts are uneven. The timings under this say what each batch took: put them in heroes-test-seconds.txt.")
     text = "\n".join(lines)
     print(text)
+    # Where nobody can download the artifacts (a cloud machine), the log is the way to them.
+    print("::group::What each batch took" if ON_GITHUB else "What each batch took:")
+    print("".join(timings(found)[1]) + ("::endgroup::" if ON_GITHUB else ""))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write(text + "\n")
     return EXIT_PASS if ok else EXIT_FAIL
 
 
-def rewrite_seconds(paths):
-    """The timings the parts are dealt out by, from the SPENT lines of runs' results (GitHub's, as its machines are the ones that wait)."""
+def timings(found):
+    """How many batches these results timed, and the lines of heroes-test-seconds.txt for the slower ones."""
     spent = {}
-    for path in paths:
-        for batch, took in read_results(Path(path))["spent"].items():
+    for results in found:
+        for batch, took in results["spent"].items():
             spent.setdefault(batch, []).append(took)
     slow = sorted(((sum(t) / len(t), b) for b, t in spent.items() if sum(t) / len(t) >= .5), key=lambda x: (-x[0], x[1]))
+    return len(spent), [f"{took:.1f} {batch}\n" for took, batch in slow]
+
+
+def rewrite_seconds(paths):
+    """The timings the parts are dealt out by, from the SPENT lines of runs' results (GitHub's, as its machines are the ones that wait)."""
+    count, lines = timings([read_results(Path(path)) for path in paths])
     with open(SECONDS, "w", encoding="utf-8", newline="\n") as out:
         out.write("# How long the slower test batches take on GitHub, in seconds, so harness/TestShards can deal the suite out evenly.\n"
-                  "# Written by tools/test.py --times <results>; not by hand.\n")
-        out.writelines(f"{took:.1f} {batch}\n" for took, batch in slow)
-    print(f"{rel(SECONDS)}: {len(slow)} of {len(spent)} batches take half a second or more")
+                  "# Written by tools/test.py --times <results>, or copied from the last job of a GitHub run.\n")
+        out.writelines(lines)
+    print(f"{rel(SECONDS)}: {len(lines)} of {count} batches take half a second or more")
 
 
 # ---------------------------------------------------------------- running
 
 def compile_tests(extra):
     """Compiles the mod and the tests, and has Gradle write down how a test server is started. Returns (worked, seconds)."""
-    return gamekit.compile_with(["testServerLaunch", "--init-script", "tools/test.init.gradle", *extra], GRADLE_OUT, COMPILED,
+    return gamekit.compile_with([*COMPILE, *extra], GRADLE_OUT, COMPILED,
                                 ["src/gametest", "tools/test.init.gradle", "tools/client-class-tracer.gradle", "tools/ClientClassTracer.java"],
                                 "\n".join(extra) + "\n")
 
@@ -338,12 +350,12 @@ def start_server(world, classes, filter_lines, part=None, heap=None, stay=False)
     env = {"HEROES_TEST_SHARD": part or ""}
     if stay:
         env["HEROES_TEST_STAY"] = "1"
-        jvm.append(f"-javaagent:{gamekit.hot_jar()}")
-        better = gamekit.hot_java()
-        if better:
-            home = better
-            jvm.append("-XX:+AllowEnhancedClassRedefinition")
-    return gamekit.start_game("gameTestServer", world, classpath, folders, jvm=jvm, java=home, env=env, output=world / "game-output.txt")
+        better, more, _ = gamekit.hot()
+        home = better or home
+        jvm += more
+    return gamekit.start_game(MODDEV / "gameTestServerRunVmArgs.txt", MODDEV / "gameTestServerRunProgramArgs.txt", world, classpath, folders,
+                              jvm=jvm, java=home, env=env, output=world / "game-output.txt", compiled_by=COMPILE,
+                              copies={classes / name: gamekit.CLASSES / name for name in CLASS_FOLDERS})
 
 
 def write_filter(world, filter_lines):
@@ -931,7 +943,7 @@ def main(argv):
 
 def on_github(kind, title, message):
     """Shows on GitHub's page of the run, so a failure can be read without its logs."""
-    if os.environ.get("GITHUB_ACTIONS") == "true":
+    if ON_GITHUB:
         line = " ".join(message.split())[:900].replace("%", "%25")
         print(f"::{kind} title={title}::{line}")
 

@@ -135,7 +135,7 @@ public final class TestRunHarness {
         String shard = System.getenv(SHARD);
         if (shard != null && !shard.isBlank()) {
             int before = functions.size();
-            functions.removeIf(TestShards.others(functions, shard.strip()));
+            functions.removeIf(TestShards.others(functions, shard.strip(), function -> OWNERS.getOrDefault(key(function.testName()), "")));
             LOGGER.info("Part {} of the tests: {} of {}", shard, functions.size(), before);
             write("SHARD\t" + shard.strip() + "\t" + functions.size() + "\t" + before);
         }

@@ -155,16 +155,17 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 ## Commands
 
 - **Build:** `./gradlew build`.
-- **Game tests:** `py -3 tools/test.py <Class | Class.method | package | --failed | --all>` compiles every test (no
-  helper lists), runs the named ones, prints only the verdict (failures with file:line), re-runs failures alone once and
-  never hangs at shutdown; `--summary <log>` reads any log, CI's too. GitHub runs
-  `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`. More: [testing.md](docs/agents/testing.md).
+- **Game tests:** `py -3 tools/test.py <Class | Class.method | package | --failed | --changed | --all>` prints only the verdict.
+  **While you work add `--stay`:** the server stays up and takes your changes (4 to 12 s an answer). `--changed`: what your change can
+  touch. GitHub runs everything, for pull requests and `main` only. More: [testing.md](docs/agents/testing.md).
 - **Checks:** `py -3 tools/checks.py`: blueprints, skill content and `configured-text.py --check` (no text types out a number a server can change; GitHub runs these three), `balance.py`,
   `pose-audit.py` and `clock-check.py --check`; `--build` adds the build.
-- **Previews:** `./gradlew runClient --init-script tools/<name>-preview.init.gradle`; screenshots land in
-  `build/<name>-preview/screenshots/`. A new preview script applies `tools/preview-result.gradle` so it passes or fails
-  honestly. Rules and the list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
-- **On this Windows machine** Python is `py -3` (or `python`, not `python3`), `JAVA_HOME` is already a Java 21 JDK, and
+- **Previews:** `py -3 tools/preview.py <name> [-P...]`, with `--stay` while you work (a third of the time); pictures land in
+  `build/<name>-preview/screenshots/`. A new script applies `tools/preview-result.gradle`, to fail honestly. Rules and the list:
+  [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
+- **A running game:** `py -3 tools/live.py` starts a server and games, puts new code in, runs a line of Java inside, shows where one hangs
+  (previews.md, "Looking into a running game"). Try it before adding a log line.
+- **On a cloud machine** plain `./gradlew` compiles, and Python is `python3`. **On this Windows machine** it is `py -3` (or `python`), `JAVA_HOME` is already a Java 21 JDK, and
   `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them (a shell heredoc
   has turned Python's `\n` escapes into real newlines). Git stores LF (`core.autocrlf`), so a
   file saved with LF commits unchanged: never write scripts to restore CRLF. Blender 5.0 is in

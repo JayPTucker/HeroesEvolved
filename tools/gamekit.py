@@ -9,16 +9,19 @@ starts the game afresh.
 """
 
 import glob
+import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CLASSES = ROOT / "build/classes/java"
 RESOURCES = ROOT / "build/resources"
+GAMES = ROOT / "build/games"
 HOT_JAR = ROOT / "build/hot/hot.jar"
 WINDOWS = os.name == "nt"
 ON_CLOUD = os.environ.get("CLAUDE_CODE_REMOTE") == "true"
@@ -162,6 +165,21 @@ def hot_java():
     return chosen or None
 
 
+def libraries_for(java):
+    """What a client needs in its environment on a Java from the Nix cache: that one looks for libraries only in its own store."""
+    if not str(java).startswith("/nix/"):
+        return {}
+    links = ROOT / "build/hot/libraries"
+    if not links.exists():
+        # The system's libraries for the screen and the graphics, but never its C library: Java has brought its own.
+        links.mkdir(parents=True)
+        known = subprocess.run(["ldconfig", "-p"], capture_output=True, text=True).stdout
+        for name, path in re.findall(r"^\s*(\S+) \(.*x86-64.*\) => (\S+)$", known, re.M):
+            if not re.match(r"(ld-linux|lib(c|m|dl|rt|pthread|resolv|util|anl|nsl|nss_.*|thread_db|BrokenLocale|mvec|c_malloc_debug|memusage|pcprofile|stdc\+\+|gcc_s))[.-]", name) and not (links / name).exists():
+                (links / name).symlink_to(path)
+    return {"LD_LIBRARY_PATH": str(links)}
+
+
 def hot_jar():
     """The agent in tools/hot, compiled if it changed."""
     source = ROOT / "tools/hot/Hot.java"
@@ -192,25 +210,96 @@ def argument_file(path):
     return [line for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
 
 
-def start_game(kind, folder, classpath, mod_folders, jvm=(), program=(), java=None, env=None, output=None, drop=()):
+def start_game(vm_file, program_file, folder, classpath, mod_folders, jvm=(), program=(), java=None, env=None, output=None, compiled_by=(), copies=None):
     """Starts a game as Gradle's run task would, in {@code folder}, without Gradle.
 
-    kind: ModDevGradle's name for the run (gameTestServer, client, server), whose argument files Gradle has written.
+    vm_file, program_file: the argument files ModDevGradle wrote for the run (build/moddev/<run>RunVmArgs.txt), or a copy of them.
     mod_folders: the class and resource folders that are the mod. classpath: Gradle's own for the run, as a string.
+    compiled_by, copies: for tools/live.py, the Gradle arguments that compile it again, and which of the folders are copies of what.
     """
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    vm = [line for line in argument_file(ROOT / f"build/moddev/{kind}RunVmArgs.txt") if not line.startswith(tuple(drop) + ("-javaagent",))]
+    vm = [line for line in argument_file(vm_file) if not line.startswith("-javaagent")]
     arguments = folder / "vm-args.txt"
     arguments.write_text("\n".join(vm + list(jvm)) + "\n", encoding="utf-8")
     runner = java_of(java or java_home())
     command = [str(runner), "-Dfml.modFolders=" + os.pathsep.join("heroesevolved%%" + str(f) for f in mod_folders), f"@{arguments}",
                "-Dfile.encoding=UTF-8", "-Duser.country=US", "-Duser.language=en", "-cp", classpath, "net.neoforged.devlaunch.Main",
-               f"@{ROOT / f'build/moddev/{kind}RunProgramArgs.txt'}", *program]
+               f"@{program_file}", *program]
     out = open(output, "w", encoding="utf-8", errors="replace") if output else subprocess.DEVNULL
     apart = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}
-    return subprocess.Popen(command, cwd=folder, env={**os.environ, **(env or {})}, stdin=subprocess.DEVNULL, stdout=out,
+    game = subprocess.Popen(command, cwd=folder, env={**os.environ, **(env or {})}, stdin=subprocess.DEVNULL, stdout=out,
                             stderr=subprocess.STDOUT, **apart)
+    GAMES.mkdir(parents=True, exist_ok=True)
+    (GAMES / f"{game.pid}.json").write_text(json.dumps({
+        "pid": game.pid, "folder": str(folder), "classpath": classpath, "vm_file": str(vm_file), "compiled_by": list(map(str, compiled_by)),
+        "copies": {str(k): str(v) for k, v in (copies or {}).items()}}), encoding="utf-8")
+    return game
+
+
+def games():
+    """Every game these tools started that is still up, the oldest first, as start_game wrote it down."""
+    found = []
+    for note in sorted(GAMES.glob("*.json"), key=lambda p: p.stat().st_mtime) if GAMES.exists() else []:
+        try:
+            game = json.loads(note.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if alive(game["pid"]):
+            found.append(game)
+        else:
+            note.unlink(missing_ok=True)
+    return found
+
+
+class Launch:
+    """How Gradle would start a game, as tools/launch.init.gradle wrote it down."""
+
+    def __init__(self, file):
+        self.vm_file, self.program_file = Path(str(file) + ".vm"), Path(str(file) + ".program")
+        self.java, self.classpath, self.folder, folders = Path(file).read_text(encoding="utf-8").splitlines()[:4]
+        self.home, self.folder = Path(self.java).parent.parent, Path(self.folder)
+        self.folders = [Path(f) for f in folders.split(os.pathsep)]
+
+    def copy(self, to):
+        """The mod's folders copied into {@code to}, one numbered folder for each: a game runs those. Returns {copy: folder}."""
+        copies = {}
+        for i, folder in enumerate(self.folders):
+            copies[Path(to) / str(i)] = folder
+            if folder.exists():
+                copy_classes(folder, Path(to) / str(i))
+        return copies
+
+    def start(self, folder, copies, jvm=(), java=None, compiled_by=(), **more):
+        where = {str(f): str(c) for c, f in copies.items()}
+        classpath = os.pathsep.join(where.get(p, p) for p in self.classpath.split(os.pathsep))
+        return start_game(self.vm_file, self.program_file, folder, classpath, list(copies), jvm=jvm, java=java or self.home,
+                          compiled_by=compiled_by, copies=copies, output=Path(folder) / "game-output.txt", **more)
+
+
+def hot(java_wanted=True):
+    """What a game needs to take changed code while it runs: (its Java or None for the usual one, arguments, environment)."""
+    java = hot_java() if java_wanted else None
+    return java, [f"-javaagent:{hot_jar()}"] + (["-XX:+AllowEnhancedClassRedefinition"] if java else []), libraries_for(java) if java else {}
+
+
+def screen(width=1920, height=1080):
+    """The environment for a client: with a screen of its own where there is none (it goes when the game does)."""
+    env = {}
+    if ON_CLOUD:
+        env.update(ALSOFT_DRIVERS="null", LIBGL_ALWAYS_SOFTWARE="1")
+    if WINDOWS or sys.platform == "darwin" or os.environ.get("DISPLAY"):
+        return env
+    if not shutil.which("Xvfb"):
+        sys.exit("There is no screen here and no Xvfb to stand in for one.")
+    read, write = os.pipe()
+    size = f"{max(1920, int(width))}x{max(1080, int(height))}x24"
+    subprocess.Popen(["Xvfb", "-displayfd", str(write), "-screen", "0", size, "-nolisten", "tcp", "-terminate"], pass_fds=[write],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    os.close(write)
+    with os.fdopen(read) as said:
+        env["DISPLAY"] = ":" + said.readline().strip()
+    return env
 
 
 def alive(pid):

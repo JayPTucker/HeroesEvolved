@@ -213,7 +213,7 @@ public final class Hot {
         for (MethodNode method : node.methods)
             for (AnnotationNode a : annotations(method.visibleAnnotations, method.invisibleAnnotations))
                 if (a.desc.endsWith("/SubscribeEvent;"))
-                    found.add(method.name + method.desc + a.values);
+                    found.add(method.name + method.desc + (a.values == null ? "" : Arrays.deepToString(a.values.toArray())));
         return found;
     }
 
@@ -258,7 +258,8 @@ public final class Hot {
 
     // ---- a preview's drivers, over again ----
 
-    private static final String AGAIN = "heroes$again", OVER = "com/jayptucker/heroesevolved/uitest/PreviewQuiet", STOP = OVER + "$Over";
+    private static final String AGAIN = "heroes$again", OVER = "com/jayptucker/heroesevolved/uitest/PreviewQuiet", STOP = OVER + "$Over",
+            STAY = "com/jayptucker/heroesevolved/uitest/PreviewStay";
     /** The compiled drivers. */
     private static volatile Path drivers;
 
@@ -266,7 +267,7 @@ public final class Hot {
         @Override
         public byte[] transform(ClassLoader loader, String name, Class<?> redefined, java.security.ProtectionDomain domain, byte[] bytes) {
             // (Classes put in later by swap come through here too, and must be given the same.)
-            if (name == null || !name.startsWith("com/jayptucker/") || name.equals(OVER) || name.equals(STOP) || !Files.exists(drivers.resolve(name + ".class")))
+            if (name == null || !name.startsWith("com/jayptucker/") || name.startsWith(OVER) || name.startsWith(STAY) || !Files.exists(drivers.resolve(name + ".class")))
                 return null;
             try {
                 return ready(bytes);

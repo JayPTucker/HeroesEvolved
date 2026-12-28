@@ -1,25 +1,26 @@
-// What tools/preview.py needs from Gradle: give it after a preview's own init script. It compiles the mod and the preview, and writes
-// down what the game is started with, so preview.py can start it itself and keep it (--stay). Its file is the run's own: Gradle's
-// argument files in build/moddev are written over by the next preview.
-//   ./gradlew previewLaunch --init-script tools/<name>.init.gradle [-P...] --init-script tools/preview.init.gradle -PlaunchFile=<file>
+// What tools/preview.py and tools/live.py need from Gradle to start a game themselves, and keep it. It compiles what the game needs and
+// writes down what Gradle would start it with, in a file of its own: Gradle's argument files in build/moddev are written over by the next run.
+//   ./gradlew gameLaunch [--init-script tools/<name>-preview.init.gradle -P...] --init-script tools/launch.init.gradle -PlaunchFile=<file> [-PlaunchRun=server]
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
-            def run = tasks.named('runClient').get()
+            def name = (findProperty('launchRun') ?: 'client').toString()
+            def run = tasks.named('run' + name.capitalize()).get()
             def runClasspath = run.classpathProvider
             def launcher = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
             def directory = run.gameDirectory
             def launch = project.file(project.property('launchFile'))
             def folders = neoForge.mods.collectMany { mod -> mod.modSourceSets.get().collectMany { it.output.classesDirs.files + [it.output.resourcesDir] } }*.absolutePath
             def moddev = layout.buildDirectory.dir('moddev').get().asFile
-            tasks.register('previewLaunch') {
+            tasks.register('gameLaunch') {
                 dependsOn(run.taskDependencies)
                 outputs.upToDateWhen { false }
                 doLast {
                     launch.parentFile.mkdirs()
                     launch.setText([launcher.get(), runClasspath.asPath, directory.get().asFile.absolutePath, folders.join(File.pathSeparator)].join('\n') + '\n', 'UTF-8')
-                    new File(launch.path + '.vm').setText(new File(moddev, 'clientRunVmArgs.txt').getText('UTF-8'), 'UTF-8')
-                    new File(launch.path + '.program').setText(new File(moddev, 'clientRunProgramArgs.txt').getText('UTF-8'), 'UTF-8')
+                    ['Vm', 'Program'].each { kind ->
+                        new File(launch.path + '.' + kind.toLowerCase()).setText(new File(moddev, name + 'Run' + kind + 'Args.txt').getText('UTF-8'), 'UTF-8')
+                    }
                 }
             }
         }

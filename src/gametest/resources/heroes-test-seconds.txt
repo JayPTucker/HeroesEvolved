@@ -1,5 +1,5 @@
 # How long the slower test batches take on GitHub, in seconds, so harness/TestShards can deal the suite out evenly.
-# Written by tools/test.py --times <results>; not by hand.
+# Written by tools/test.py --times <results>, or copied from the last job of a GitHub run.
 113.6 builds_level
 88.1 firsttown.seeds
 83.9 firsttown.real
