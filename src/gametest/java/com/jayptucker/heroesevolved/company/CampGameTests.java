@@ -227,7 +227,8 @@ public final class CampGameTests {
                     new ArrayList<>(drops.stream().map(d -> new net.minecraft.world.entity.item.ItemEntity(level, lamp.getX(), lamp.getY(), lamp.getZ(), d)).toList()),
                     null, net.minecraft.world.item.ItemStack.EMPTY);
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(dropped);
-            h.assertTrue(!drops.isEmpty() && dropped.getDrops().isEmpty(), "and drop nothing broken");
+            // Called off, or its drops taken out: the camp's blocks are borrowed ones too, and whichever listener comes first settles it.
+            h.assertTrue(!drops.isEmpty() && (dropped.isCanceled() || dropped.getDrops().isEmpty()), "and drop nothing broken");
         } catch (RuntimeException | AssertionError e) { cleanup(h, camp, person, ground); throw e; }
         camp.age(Camp.LASTS);
         Villager prisoner = camp.prisoner();
