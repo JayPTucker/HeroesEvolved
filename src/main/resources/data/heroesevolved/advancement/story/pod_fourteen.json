@@ -8,7 +8,7 @@
     "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": true,
-    "hidden": false
+    "hidden": true
   },
   "parent": "heroesevolved:story/six_fifteen",
   "criteria": {

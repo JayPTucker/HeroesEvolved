@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.story.sylar.SylarGeometry;
 import com.jayptucker.heroesevolved.telepathy.FutureVisions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -49,15 +48,13 @@ public record StoryJournalPayload(
 
     /** The most of each that fits: more than a packet holds drops the player from a server. */
     public static final int LEAD = 512, SOFAR = 1024, ROLL = 64;
-    private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> STRINGS =
-            ByteBufCodecs.stringUtf8(512).apply(ByteBufCodecs.list(64)).cast();
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> STRINGS = Fits.lines(512, 64);
 
     public StoryJournalPayload {
-        lead = fits(lead, LEAD);
-        sofar = fits(sofar, SOFAR);
+        lead = Fits.text(lead, LEAD);
+        sofar = Fits.text(sofar, SOFAR);
         if (roll.size() > ROLL) roll = List.copyOf(roll.subList(0, ROLL));
     }
-    private static String fits(String text, int most) { return text.length() <= most ? text : text.substring(0, most - 1) + "…"; }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StoryJournalPayload> STREAM_CODEC =
             StreamCodec.of((buffer, payload) -> {

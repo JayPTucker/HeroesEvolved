@@ -465,6 +465,21 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Time anything in a run by the run's own clock.** A spawned helper entity's `tickCount` did not advance in the
   test world (Between Heartbeats' illusions), so a window measured on it never opened.
 
+## Letting chance look for faults
+
+What found faults that reading three times had not (the sweep of December 28, 2026). Each is an hour's throwaway test:
+
+- **A monkey on every screen:** a real client opens each of our screens and clicks, drags, scrolls and types at random spots,
+  thousands of times, with a printed seed. It found the Suit Fabricator crashing on a suit's tab with no piece chosen:
+  `List.of(...)` throws on `indexOf(null)` and `contains(null)`, where an `ArrayList` answers -1 and false. Ask for null first.
+- **Every payload there and back:** fill each record with random values, encode it, decode it, compare. Then send the ones a client
+  may send to a real server. Out-of-range values that come back changed are not faults; an exception with values the game makes is.
+- **Everything saved:** fill every `SavedData`, block entity and entity by reflection, save, load, compare. What differs has to be
+  something that is not meant to be kept.
+- **Skill trees:** buy at random until nothing more can be bought, at random levels: points never below zero, never two versions of
+  one move, never more capstones than the level holds, and every node bought at least once.
+- **Every block with every tool:** a block a player can hold has to come back with some tool.
+
 ## Two powers at once
 
 `newpower/PairSweepGameTests` makes a test for every two of the ten powers, as friends (`newpower.pair.shade.with.entropy`) and

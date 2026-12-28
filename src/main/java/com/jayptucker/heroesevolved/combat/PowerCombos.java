@@ -275,6 +275,14 @@ public final class PowerCombos {
         return FightingStyles.wields(player, power);
     }
 
+    /**
+     * Whether any two-player move at all is this player's to come to, whatever their Power Level is now: one of {@link #COMBOS}, or True Blue.
+     * Eight of the new world's ten powers have none, so nothing may send their players to one ({@code journal/Objectives.listed}).
+     */
+    public static boolean any(ServerPlayer player) {
+        return com.jayptucker.heroesevolved.combo.TrueBlue.theirs(player) || COMBOS.stream().anyMatch(c -> holds(player, c.first()) || holds(player, c.second()));
+    }
+
     /** The combo these two can play, with its parts given out, or null. */
     public static Match match(ServerPlayer a, ServerPlayer b) {
         if (a == b) return null;

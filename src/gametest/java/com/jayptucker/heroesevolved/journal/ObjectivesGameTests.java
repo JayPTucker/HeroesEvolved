@@ -1,6 +1,12 @@
 package com.jayptucker.heroesevolved.journal;
 
 import com.jayptucker.heroesevolved.compat.ftbquests.FtbQuestsChapter;
+import com.jayptucker.heroesevolved.data.LifelongFlags;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.newpower.NewHero;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
+import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -39,6 +45,8 @@ public final class ObjectivesGameTests {
             h.assertTrue((o.check() == null) == (o.id().equals(Objectives.COMBO) || o.id().equals(Objectives.VILLAGE)),
                     o.id() + ": only the combo and the village are reported by their own systems alone");
         }
+        for (String id : Objectives.NEW_GIFTS) h.assertTrue(Objectives.find(id) != null && lang.containsKey("objective.heroesevolved." + id + ".hint.new_gift"),
+                id + " has a hint of its own for the new world's powers");
         for (var part : Objectives.Part.values()) h.assertTrue(lang.containsKey(part.key()), part + " has a name");
         h.succeed();
     }
@@ -81,6 +89,27 @@ public final class ObjectivesGameTests {
         } finally {
             player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.OBJECTIVES, was);
             player.getInventory().clearContent();
+        }
+        h.succeed();
+    }
+
+    /** Of the new world's ten powers only Aurora and Sunborn have a combo: whoever crossed is sent to one only if they could ever do it. */
+    @GameTest(template = "rewind_empty", batch = "objectives.combo")
+    public static void onlyWhoeverHasAComboInTheNewWorldIsSentToOne(GameTestHelper h) {
+        var combo = Objectives.find(Objectives.COMBO);
+        for (var power : NewPowers.all()) {
+            NewHero hero = new NewHero(h, power, 1);
+            boolean has = power.equals(NewPowers.AURORA) || power.equals(NewPowers.SUNBORN);
+            try {
+                h.assertTrue(Objectives.listed(hero.p, combo), "In the old world it is everybody's");
+                NewWorldTestSupport.crossed(hero.p.server, hero.p.getUUID(), "hero", null);
+                h.assertTrue(Objectives.listed(hero.p, combo) == has, power + (has ? " has True Blue to come to" : " has no combo, and isn't sent to one"));
+                Objectives.complete(hero.p, Objectives.COMBO);
+                h.assertTrue(Objectives.listed(hero.p, combo), "Whoever has done it keeps it");
+            } finally {
+                NewWorldTestSupport.forget(hero.p.server, hero.p.getUUID());
+                hero.clean();
+            }
         }
         h.succeed();
     }
@@ -134,6 +163,28 @@ public final class ObjectivesGameTests {
         Files.writeString(file, "edited");
         h.assertTrue(!FtbQuestsChapter.write(file) && Files.readString(file).equals("edited"), "A pack's own copy is never overwritten");
         Files.deleteIfExists(file);
+        h.succeed();
+    }
+
+    /** The first of them all: it waited for an advancement of an episode long retired, and nobody could do it. */
+    @GameTest(template = "rewind_empty", batch = "objectives.last_day")
+    public static void whoeverLivedTheLastDayHasDoneItAndWhoeverWokeWithoutItIsNotSentTo(GameTestHelper h) {
+        NewHero hero = new NewHero(h, NewPowers.AURORA, 1);
+        var o = Objectives.find(Objectives.LAST_DAY);
+        try {
+            LifelongFlags.clear(hero.p, PrologueService.SLEPT);
+            hero.p.setData(ModDataAttachments.BUNKER_AWOKEN, false);
+            Objectives.reset(hero.p);
+            h.assertTrue(Objectives.next(hero.p) == o && !Objectives.check(hero.p).contains(o.id()), "It is a new player's first");
+            LifelongFlags.set(hero.p, PrologueService.SLEPT);
+            h.assertTrue(!Objectives.check(hero.p).contains(o.id()), "Nothing pops up over the hundred and three years");
+            hero.p.setData(ModDataAttachments.BUNKER_AWOKEN, true);
+            h.assertTrue(Objectives.check(hero.p).contains(o.id()) && Objectives.listed(hero.p, o), "Done as they wake, and theirs");
+            LifelongFlags.clear(hero.p, PrologueService.SLEPT);
+            Objectives.reset(hero.p);
+            Objectives.check(hero.p);
+            h.assertTrue(!Objectives.listed(hero.p, o) && Objectives.next(hero.p) != o, "Who woke without it can't go back for it");
+        } finally { hero.clean(); }
         h.succeed();
     }
 }

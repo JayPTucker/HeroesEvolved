@@ -171,7 +171,7 @@ public final class JournalScreen extends HeroScreen {
                 rows.add(new Row(null, part, y, 14, List.of()));
                 y += 14;
             }
-            List<FormattedCharSequence> hint = font.split(o.hint(), textW);
+            List<FormattedCharSequence> hint = font.split(ClientObjectives.hint(o), textW);
             int h = Math.max(24, 12 + hint.size() * 9 + 4);
             rows.add(new Row(o, part, y, h, hint));
             y += h;
