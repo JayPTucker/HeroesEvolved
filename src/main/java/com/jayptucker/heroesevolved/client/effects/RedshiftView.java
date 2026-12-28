@@ -150,6 +150,7 @@ public final class RedshiftView {
 
     private static void places(ClientLevel level, Vec3 eye, float partial, List<Vector4f> places, List<Vector4f> own, float[] rim) {
         if (film(eye, partial, places, own, rim)) return;
+        TunnelRed.places(level, eye, partial, places, own);
         List<TimeFlowPayload.Field> light = ClientTimeFlow.light();
         if (light.isEmpty()) { HELD.clear(); return; }
         double now = level.getGameTime() + (double) partial;

@@ -1,0 +1,255 @@
+package com.jayptucker.heroesevolved.dungeon;
+
+import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.signal.PassingPayload;
+import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
+import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.function.Consumer;
+
+import static com.jayptucker.heroesevolved.dungeon.TunnelGeometry.*;
+
+/**
+ * The tunnel the 9:14 never came out of, photographed where it really stands in the new world: the cutting and its mouth, the line, the
+ * train as it hangs, and the hall. Run with {@code py -3 tools/preview.py tunnel}; shots land in {@code build/tunnel-preview/screenshots/}.
+ */
+@EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
+public final class TunnelPreview {
+    private static final String TAG = "TUNNEL_PREVIEW";
+    private static final Dungeon PLAN = Dungeons.byName(Tunnel.NAME);
+    private static final boolean TOWN = false;
+    private record Step(int after, Runnable run) {}
+    private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
+    private static boolean started, planned;
+    private static int ticks, age, wait, photos;
+    private static String pending;
+    private static volatile Run run;
+
+    private static boolean on() { return Boolean.getBoolean("heroes.preview.tunnel"); }
+
+    // ------------------------------------------------------------------ the driver
+
+    private static void then(int wait, Runnable step) { STEPS.add(new Step(wait, step)); }
+    private static void server(int wait, Consumer<ServerPlayer> action) {
+        then(wait, () -> {
+            var mc = Minecraft.getInstance();
+            var id = mc.player.getUUID();
+            var server = mc.getSingleplayerServer();
+            server.execute(() -> PreviewQuiet.guard("server step", () -> action.accept(server.getPlayerList().getPlayer(id))));
+        });
+    }
+    /** Looks from one spot of its own numbers to another, and photographs it {@code settle} ticks later. */
+    private static void shot(int settle, String name, double x, double y, double z, double lx, double ly, double lz) {
+        then(0, () -> TempestCamera.fix(run.world(x, y, z), run.world(lx, ly, lz)));
+        snap(settle, name);
+    }
+    private static void snap(int wait, String name) { then(wait, () -> pending = name + ".png"); then(2, () -> {}); }
+    private static void put(int wait, double x, double y, double z, float yaw) {
+        server(wait, p -> { Vec3 at = run.world(x, y, z); p.teleportTo(run.level, at.x, at.y, at.z, yaw, 0); p.setDeltaMovement(Vec3.ZERO); Dungeons.rightly(p, at); });
+    }
+    private static void mode(GameType type) {
+        server(0, p -> {
+            p.setGameMode(type);
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 200_000, 4, false, false, false));
+            p.setHealth(p.getMaxHealth());
+            if (type == GameType.CREATIVE) { p.getAbilities().flying = true; p.onUpdateAbilities(); }
+        });
+    }
+    private static void time(int of) { server(0, p -> p.getServer().overworld().setDayTime(of)); then(20, () -> {}); }
+
+    // ------------------------------------------------------------------ the scenes
+
+    private static void scene(String name, Runnable scene) { if (name.matches(System.getProperty("heroes.preview.scenes", ".*"))) scene.run(); }
+
+    private static void plan() {
+        scene("outside", TunnelPreview::outside);
+        scene("line", TunnelPreview::line);
+        scene("train", TunnelPreview::train);
+        scene("hall", TunnelPreview::hall);
+        scene("light", TunnelPreview::light);
+        then(10, () -> {
+            PreviewQuiet.report(TAG + " photographed " + photos);
+            PreviewQuiet.quit();
+        });
+    }
+    /** Every gate is up. */
+    private static void open() { server(0, p -> { while (!run.cleared()) run.won(); }); then(30, () -> {}); }
+
+    private static void outside() {
+        mode(GameType.SPECTATOR);
+        put(0, 20, FEET + 3, MZ, -90);
+        shot(320, "a1-from-the-field", -26, GROUND + 14, CZ - 22, 26, GROUND - 4, MZ);
+        shot(10, "a2-down-the-cutting", 3.5, GROUND + 1.6, CZ - 5.5, 30, FEET + 3, MZ);
+        shot(10, "a3-the-mouth", 17, FEET + 2.2, MZ + 1, 34, FEET + 5.4, MZ);
+        shot(10, "a4-the-hut", 22.5, FEET + 3.4, CZ - 3, 19.5, FEET + 1.4, CZ + 9);
+        put(0, 92, GROUND + 14, CZ + 26, -90);
+        shot(100, "a5-the-shaft", 90, GROUND + 9, CZ + 28, 105, GROUND + 2, CZ + 13);
+        shot(10, "a6-from-over-it", 40, GROUND + 34, CZ + 44, 70, GROUND, CZ);
+    }
+    private static void line() {
+        mode(GameType.SPECTATOR);
+        put(0, 44, FEET + 1, MZ, -90);
+        shot(100, "b1-in-from-the-mouth", 34.5, FEET + 1.7, MZ, 70, FEET + 2, MZ);
+        shot(6, "b2-a-hole-in-the-wall", 54, FEET + 1.6, CZ + 3.4, 60.6, FEET + 1.4, CZ - 5);
+        put(0, 76, FEET + 1, MZ, -90);
+        shot(40, "b3-the-long-gap", 63, FEET + 1.7, CZ - 2.5, 92, FEET + 2, CZ + 1);
+        shot(6, "b4-the-end-of-it", 80, FEET + 1.8, CZ + 3.6, 96, FEET + 2.2, CZ - 2);
+        open();
+        shot(6, "b5-the-way", 94.5, FEET + 1.7, CZ - 11.5, 120, FEET + 1.6, CZ - 11.5);
+    }
+    private static void train() {
+        open();
+        mode(GameType.SPECTATOR);
+        put(0, 160, FEET + 2, CZ - 5, -90);
+        shot(100, "c1-out-of-the-way", 152.5, FEET + 1.7, CZ - 6.5, 166, FEET + 3.5, CZ + 1);
+        shot(6, "c2-his-chair", 168, FEET + 2, CZ - 3.6, 160, FEET + 1.4, CZ - 7);
+        shot(6, "c3-the-window", 160.6, FEET + 2.4, CZ - 5.4, 161.6, FEET + 4, CZ);
+        shot(6, "c4-from-the-back", 181, FEET + 5, CZ + 4, 160, FEET + 3, CZ);
+        shot(6, "c5-the-far-side", 178, FEET + 1.7, CZ + 6.4, 158, FEET + 3.4, CZ + 1);
+        shot(6, "c0-from-his-chair", 161.6, FEET + 1.7, CZ - 4.6, 161.9, FEET + 4.5, CZ - 1);
+        window("c7-nell", NELL, 1.6);
+        window("c8-the-third-carriage", 0, 2.4);
+        window("c9-the-first-carriage", 2, 2.6);
+        shot(6, "ca-the-slate", 160.8, FEET + 1.9, CZ - 5.2, 160.4, FEET + 1.8, CZ - 8);
+        shot(6, "c6-the-heading", 157, FEET + 1.7, CZ + 7, 143, FEET + 1.4, CZ + 6.2);
+    }
+    /** From outside the window of the {@code i}th of the seven, that far off. */
+    private static void window(String name, int i, double off) {
+        Aboard a = ABOARD.get(i);
+        Vec3 at = CARS.get(a.car()).point(a.x() + .3, a.y() + 1.15, a.z(), 0), from = CARS.get(a.car()).point(a.x() + 1.1, a.y() + 1.35, a.z() + off, 0);
+        shot(6, name, from.x, from.y, from.z, at.x, at.y, at.z);
+    }
+    private static void hall() {
+        open();
+        mode(GameType.SPECTATOR);
+        put(0, 120, FEET + 1, MZ, -90);
+        shot(100, "d1-the-engine", 126, FEET + 1.7, CZ + 2.5, 142, FEET + 2.4, CZ);
+        shot(6, "d2-the-hall", 139, FEET + 2.4, CZ + 6, 104, FEET + 2, CZ - 1);
+        shot(6, "d3-from-the-far-end", 102, FEET + 1.7, CZ, 140, FEET + 3, CZ);
+        shot(6, "d4-the-stair", 105.5, FEET + 1.7, CZ + 7, 105.5, FEET + 3, CZ + 14);
+    }
+
+    /** The 9:14 as this client would be told of it, {@code age} ticks into what it does. */
+    private static void passes(boolean hall, PassingPayload.Phase phase, int lines, int lit, int age, boolean red) {
+        then(0, () -> { PassingPayload.show(new PassingPayload(hall, phase, lines, lit, SINGS, age, red), Minecraft.getInstance().level.getGameTime()); });
+    }
+    private static void light() {
+        mode(GameType.SPECTATOR);
+        put(0, 66, FEET + 1, MZ, -90);
+        passes(false, PassingPayload.Phase.SINGS, 1, 1, 0, false);
+        shot(100, "e0-a-lever", 60.2, FEET + 1.7, CZ - .6, 62.7, FEET + .9, CZ - 3.8);
+        passes(false, PassingPayload.Phase.SINGS, 1, 1, 24, false);
+        shot(10, "e1-the-rails-sing", 62, FEET + 1.7, CZ + 2.6, 92, FEET + 1.4, CZ - 1.5);
+        passes(false, PassingPayload.Phase.RUNS, 1, 1, 4, false);
+        snap(4, "e2-it-comes");
+        passes(false, PassingPayload.Phase.RUNS, 1, 1, 9, false);
+        shot(3, "e3-it-goes-by", 65, FEET + 1.7, CZ + 4.6, 56, FEET + 1.9, CZ - 2.5);
+        passes(false, PassingPayload.Phase.RUNS, 1, 1, 8, true);
+        shot(14, "e4-held-at-red", 57, FEET + 1.7, CZ + 3.2, 80, FEET + 1.8, CZ - 1.5);
+        passes(false, PassingPayload.Phase.SINGS, 3, 3, 30, true);
+        shot(14, "e5-the-line-at-red", 64, FEET + 1.7, CZ, 92, FEET + 1.8, CZ);
+        passes(false, PassingPayload.Phase.QUIET, 0, 0, 0, false);
+    }
+
+    // ------------------------------------------------------------------ the clock
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
+        if (!on()) return;
+        var mc = Minecraft.getInstance();
+        ticks++;
+        if (!started && ticks > 40 && mc.screen != null && mc.getOverlay() == null) {
+            started = true;
+            mc.options.pauseOnLostFocus = false;
+            mc.options.renderDistance().set(14);
+            var rules = new GameRules();
+            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+            rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+            rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            mc.createWorldOpenFlows().createFreshLevel("Tunnel-" + System.currentTimeMillis(),
+                    new LevelSettings("Tunnel preview", GameType.CREATIVE, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
+                    new WorldOptions(77L, TOWN, false),
+                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+        }
+        if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (age >= 100) mc.getToasts().clear();
+        ++age;
+        var server = mc.getSingleplayerServer();
+        var id = mc.player.getUUID();
+        if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
+        if (age == 110) {
+            server.execute(() -> PreviewQuiet.guard("build", () -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                CryoChamberService.release(p);
+                p.setGameMode(GameType.CREATIVE);
+                p.removeAllEffects();
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                ServerLevel level = server.getLevel(NewWorld.WORLD);
+                server.overworld().setDayTime(5_000);
+                level.setWeatherParameters(24000, 0, false, false);
+                p.teleportTo(level, .5, 160, .5, -90, 0);
+                p.getAbilities().flying = true; p.onUpdateAbilities();
+                if (TOWN) com.jayptucker.heroesevolved.town.FirstTown.await(level);
+                long from = System.nanoTime();
+                Dungeons.placeNow(level, PLAN, p.position());
+                PreviewQuiet.report(TAG + " a place chosen in " + (System.nanoTime() - from) / 1_000_000 + " ms");
+                // (Forty places at random: now and then none of them is wide and dry enough.)
+                for (int i = 0; i < 6 && Dungeons.run(Tunnel.NAME) == null; i++) PreviewQuiet.report(TAG + " " + DungeonAdmin.goNow(p, PLAN) + " (" + (System.nanoTime() - from) / 1_000_000 + " ms)");
+                run = Dungeons.run(Tunnel.NAME);
+                PreviewQuiet.check(TAG, run != null, "it stands somewhere in the new world: " + DungeonAdmin.status(server));
+            }));
+            return;
+        }
+        if (age == 200) { mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
+        if (age < 240) return;
+        if (run == null) { if (age > 2400) { PreviewQuiet.report(TAG + " FAIL it was never built"); PreviewQuiet.quit(); } return; }
+        if (!planned) { planned = true; plan(); }
+        if (mc.level.dimension() != NewWorld.WORLD) return;
+        wait++;
+        while (!STEPS.isEmpty() && wait >= STEPS.peek().after()) {
+            Step step = STEPS.poll();
+            wait = 0;
+            PreviewQuiet.guard("step", step.run());
+            if (!STEPS.isEmpty() && STEPS.peek().after() > 0) break;
+        }
+    }
+
+    @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        if (pending == null) return;
+        var mc = Minecraft.getInstance();
+        try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Path out = mc.gameDirectory.toPath().resolve("screenshots").resolve(pending);
+            Files.createDirectories(out.getParent());
+            image.writeToFile(out);
+            photos++;
+            System.out.println(TAG + " capture " + pending);
+        } catch (Exception ex) { PreviewQuiet.report(TAG + " FAIL capture " + pending + ": " + ex); }
+        pending = null;
+    }
+}
