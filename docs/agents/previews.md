@@ -238,6 +238,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | `py -3 tools/live.py swap` | compiles, and puts what changed into every game that is up (about 8 s); says so when a change needs a new start |
 | `py -3 tools/live.py run 'player.getHealth()'` | runs Java on the server's thread and prints what it returns; `server`, `level` and `player` are there. `--client` for the client's side (`mc`), `--beside Undercroft` to reach that package's own members, `--file` for more than a line |
 | `py -3 tools/live.py ask SuperMeter#FULL` | a static field, or what a static method returns |
+| `py -3 tools/live.py look Ann` | a screenshot of what that game shows now |
 | `py -3 tools/live.py stuck` | what the game's own threads are at, twice: the same place both times is where it hangs |
 | `py -3 tools/live.py errors` | every exception in its log, once each, with our own lines |
 | `py -3 tools/live.py stop` | closes them |

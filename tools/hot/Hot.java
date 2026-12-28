@@ -495,6 +495,8 @@ public final class Hot {
             t = t.getCause();
         StringWriter out = new StringWriter();
         t.printStackTrace(new PrintWriter(out, true));
-        return out.toString().lines().limit(25).reduce((a, b) -> a + "\n" + b).orElse(String.valueOf(t));
+        // (Below the first line of this class is only how the question got there.)
+        return out.toString().lines().takeWhile(line -> !line.startsWith("\tat Hot.") && !line.contains("jdk.internal.reflect")).limit(25)
+                .reduce((a, b) -> a + "\n" + b).orElse(String.valueOf(t));
     }
 }

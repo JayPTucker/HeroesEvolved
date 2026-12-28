@@ -9,6 +9,7 @@
     py -3 tools/live.py ask SuperMeter#FULL NewWorld#world    a static field's value, or what a static method returns
     py -3 tools/live.py run 'player.getHealth()'              runs a line of Java in the game and prints what it gives
     py -3 tools/live.py run --file try.java --in server       the same with a few lines ("return ..." prints something)
+    py -3 tools/live.py look Ann                              a screenshot of what that game shows
     py -3 tools/live.py stuck                                 what a game that hangs is doing right now
     py -3 tools/live.py errors                                the exceptions in its log, each once
     py -3 tools/live.py stop [name]                           closes one, or all of them
@@ -111,6 +112,11 @@ def start(names, heap):
                     "spawn-protection=0", "gamemode=creative", "enable-command-block=true", "motd=Heroes Evolved, live"]) + "\n", encoding="utf-8")
         else:
             env.update(gamekit.screen())
+            if not (folder / "options.txt").exists():
+                # Past the questions a first start asks, which would keep a player out of the server; and no pause while you type elsewhere.
+                (folder / "options.txt").write_text("\n".join([
+                    "version:3955", "onboardAccessibility:false", "skipMultiplayerWarning:true", "joinedFirstServer:true", "tutorialStep:none",
+                    "pauseOnLostFocus:false"]) + "\n", encoding="utf-8")
             if name != "client":
                 program = ["--username", name]
                 if any(name_of(g) == "server" for g in gamekit.games()):
@@ -172,8 +178,8 @@ def into(game):
             left += [f for f in changed + gone if not f.startswith("assets/")]
     parts = [f"{classes} classes changed"] if classes else []
     if assets:
-        run(game, RELOAD, "client", None)
-        parts.append(f"{assets} assets changed, it is loading them again")
+        if "has no client" not in run(game, RELOAD, "client", None):
+            parts.append(f"{assets} assets changed, it is loading them again")
     if left:
         parts.append(f"{left[0]} changed too" + (f" and {len(left) - 1} more" if len(left) > 1 else "") + ": /reload takes recipes, tags and loot; for anything else (blueprints, balance) start it again")
     return "; ".join(parts) or "nothing to change"
@@ -247,6 +253,18 @@ def run(game, code, side, beside):
     return "It doesn't compile.\n" + first
 
 
+def look(game):
+    """A picture of the game as it is now, HUD and open screen included."""
+    name = time.strftime("look-%H%M%S.png")
+    said = run(game, f"net.minecraft.client.Screenshot.grab(mc.gameDirectory, \"{name}\", mc.getMainRenderTarget(), c -> {{ }}); return \"\";", "client", None)
+    picture = Path(game["folder"]) / "screenshots" / name
+    for _ in range(50):
+        if picture.exists() and picture.stat().st_size:
+            return str(picture.relative_to(ROOT))
+        time.sleep(.1)
+    return said or "It took no picture."
+
+
 def stuck(game):
     """What the game's own threads are at, twice, half a second apart: the same place both times is where it hangs."""
     jcmd = Path(gamekit.java_home()) / "bin" / ("jcmd.exe" if gamekit.WINDOWS else "jcmd")
@@ -281,7 +299,7 @@ def errors(game):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", nargs="?", choices=["list", "start", "swap", "ask", "run", "stuck", "errors", "stop"], default="list")
+    parser.add_argument("command", nargs="?", choices=["list", "start", "swap", "ask", "run", "look", "stuck", "errors", "stop"], default="list")
     parser.add_argument("what", nargs="*")
     parser.add_argument("--in", dest="game", help="which game, by the name the list shows")
     parser.add_argument("--client", action="store_true", help="on the client's side (ask, run)")
@@ -304,6 +322,8 @@ def main():
     elif args.command == "run":
         code = Path(args.file).read_text(encoding="utf-8") if args.file else " ".join(args.what) or sys.stdin.read()
         print(run(one(args.game), code, side, args.beside))
+    elif args.command == "look":
+        print(look(one(args.game or (args.what[0] if args.what else None))))
     elif args.command == "stuck":
         stuck(one(args.game or (args.what[0] if args.what else None)))
     elif args.command == "errors":
