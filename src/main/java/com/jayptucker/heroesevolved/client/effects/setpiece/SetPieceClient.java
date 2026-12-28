@@ -115,7 +115,9 @@ public final class SetPieceClient {
      * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the
      * mob's own clock, which already bends; the time power's own pieces (TIME_*) keep their pace, as its field does. A
      * piece on someone who moves in bent time (the traveller, a speedster, a guest) keeps its pace, except one that
-     * flies away from them into the field, which slows or hangs once it has left the hand. Anything else runs at the
+     * flies away from them into the field, which slows or hangs once it has left the hand; so does one on whoever holds
+     * light, or a friend of theirs in it (the Red Signal Lamp's own beams ran at a sixth and outlived its light by five
+     * seconds). Anything else runs at the
      * pace of the field it is in (for a shot, the slower of where it left and where it lands), area or server-wide.
      */
     static float rate(Active a, ClientLevel level) {
@@ -125,8 +127,10 @@ public final class SetPieceClient {
         boolean mover = e != null ? com.jayptucker.heroesevolved.client.ClientTimeFlow.style(e) != com.jayptucker.heroesevolved.time.TimeFlow.NONE
                 : !HAZARDS.contains(a.piece) && com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
         boolean flies = a.origin.distanceToSqr(a.target) > 2.25;
-        if (!flies) return mover ? 1 : rateAt(e != null ? e.position() : a.origin);
-        if (mover) return a.age(0) >= leave(a.piece) ? rateAt(a.target) : 1;
+        float own = e != null ? com.jayptucker.heroesevolved.client.ClientTimeFlow.fieldRate(e) : rateAt(a.origin);
+        if (!flies) return mover ? 1 : own;
+        // (Whoever holds light, or a friend of theirs in it, moves as a traveller does: they aren't slowed, and what has left them is.)
+        if (mover || e != null && own >= 1 && rateAt(e.position()) < 1) return a.age(0) >= leave(a.piece) ? rateAt(a.target) : 1;
         return Math.min(rateAt(a.origin), rateAt(a.target));
     }
 

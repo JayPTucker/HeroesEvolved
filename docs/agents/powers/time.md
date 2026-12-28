@@ -722,6 +722,9 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   apart) runs at the slower of its two ends, and a mover's shot flies its first `leave` ticks (a third of the piece,
   at most 3) at full pace so it visibly leaves the hand. Ask `ClientTimeFlow.fieldRate`, never `rate` or `stopped`:
   `stopped` is true for the field's owner too, and `rate` includes a scene's film, which times its own pieces.
+  **For a piece on somebody, ask `fieldRate(entity)`:** held light (Slow Light, the Red Signal Lamp) spares its holder and
+  their friends on the server, but they aren't movers, so by place alone the lamp's own beams ran at a sixth and hung five
+  seconds after its light was out. A photograph taken by the piece's age showed the ground no longer red at tick 24 of 106.
 - **A stopped creature still finishes the client's smoothing.** The client draws every creature about three ticks behind
   the server, so cancelling its tick the moment time stopped left it short of where the server held it: 5.4 blocks for
   the End Dragon on a breath run, and powers aimed at the one on screen met nothing. `ClientMobTime.settle` carries the
