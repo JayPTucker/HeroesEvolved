@@ -389,10 +389,24 @@ with the land and end where it drops away or meets water, so no two towns have t
 - **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
   doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
   foot. The bell hangs in the green out front.
-- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
-  main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
-  church, a garden and flats.
-- **One landmark** closes a side street: an observatory, a radio telescope or a water tower.
+- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a bakery, a tailor and a post office are
+  shuffled along main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a
+  garage, a church, a garden, flats, and three of these:
+
+  | Building | What is in it |
+  | --- | --- |
+  | **Fire station** | An engine standing ready in one of two bays, bunks upstairs with a pole down from them, and a tower where the hoses hang to dry. Its ladder goes up to the roof |
+  | **Library** | One great room under a glass lantern, with a gallery of books round it |
+  | **School** | Two classrooms off a hall, and a playground behind: swings, a slide, a sandpit, hopscotch |
+  | **Clinic** | A waiting room and a ward, the doctor's flat above, and a garden on the roof |
+  | **Park** | A bandstand, a pond with a bridge over it, benches and an old tree |
+
+  No town has all of them, so two towns are seldom proud of the same things.
+- **One landmark** closes a side street: an observatory, a radio telescope, a water tower, a **windmill** whose miller
+  lives between the grain and the stones, or a **railway halt** with a steam engine standing at the platform. You can
+  climb into its cab. It goes nowhere: nobody has found the rest of the track.
+- **Houses** are bungalows, porch houses, foursquares, terraces, thatched cottages, and painted houses with a turret on
+  the corner. Flats come as walk-ups, or as five homes piled on top of each other with a stair up the outside.
 - **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.
 - **Empty lots.** Some lots along the side streets are bare grass. The town builds its new homes on those first, facing
   the street.
@@ -432,6 +446,7 @@ you got today?** Each has six things to sell and buys three, all for emeralds, a
 | Hardware store | Iron tools, glass, lanterns, 9mm ammunition | Coal, gunpowder, copper |
 | Pharmacy | Potions, golden apples | Bottles, spider eyes, kelp |
 | Butcher's | Cooked meat | Raw meat |
+| Bakery | Bread, cakes, cookies, pies | Wheat, eggs, pumpkins |
 | Tailor's | Leather clothes, wool, paintings | Wool, string, leather |
 | Post office | Radios, maps, compasses, saddles | Paper, feathers, ink |
 | Hotel | Beds, candles, cake | Wool, feathers, eggs |

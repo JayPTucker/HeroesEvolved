@@ -55,30 +55,29 @@ palette:
   x = bookshelf
   y = spruce_stairs[facing=west]
   z = spruce_fence[east=false,north=false,south=false,west=false]
-  0 = air @villager
-  1 = furnace[facing=north]
-  2 = cauldron
-  3 = smooth_stone
-  4 = chest[facing=west] @loot:town_home
-  5 = orange_carpet
-  6 = orange_bed[facing=south,part=foot]
-  7 = ladder[facing=north]
-  8 = orange_bed[facing=south,part=head]
-  9 = potted_fern
-  ! = candle[lit=true]
-  $ = dark_oak_trapdoor[facing=north,half=top,open=false]
-  % = red_nether_brick_stairs[facing=east]
-  & = red_nether_brick_stairs[facing=west,half=top]
-  * = red_nether_brick_stairs[facing=east,half=top]
-  + = red_nether_brick_stairs[facing=west]
-  = = decorated_pot[facing=south]
-  ? = red_nether_brick_slab[type=top]
-  ^ = red_nether_brick_slab[type=bottom]
-  ~ = flower_pot
-  < = spruce_trapdoor[facing=west,half=bottom,open=true]
-  > = campfire[lit=true]
-  / = spruce_trapdoor[facing=east,half=bottom,open=true]
-  | = spruce_trapdoor[facing=south,half=bottom,open=true]
+  0 = furnace[facing=north]
+  1 = cauldron
+  2 = smooth_stone
+  3 = chest[facing=west] @loot:town_home
+  4 = orange_carpet
+  5 = orange_bed[facing=south,part=foot]
+  6 = ladder[facing=north]
+  7 = orange_bed[facing=south,part=head]
+  8 = potted_fern
+  9 = candle[lit=true]
+  ! = dark_oak_trapdoor[facing=north,half=top,open=false]
+  $ = red_nether_brick_stairs[facing=east]
+  % = red_nether_brick_stairs[facing=west,half=top]
+  & = red_nether_brick_stairs[facing=east,half=top]
+  * = red_nether_brick_stairs[facing=west]
+  + = decorated_pot[facing=south]
+  = = red_nether_brick_slab[type=top]
+  ? = red_nether_brick_slab[type=bottom]
+  ^ = flower_pot
+  ~ = spruce_trapdoor[facing=west,half=bottom,open=true]
+  < = campfire[lit=true]
+  > = spruce_trapdoor[facing=east,half=bottom,open=true]
+  / = spruce_trapdoor[facing=south,half=bottom,open=true]
 signs:
   name white glow = THE LONG LOAF|BAKERY
 
@@ -183,21 +182,21 @@ __vw___wv__
 HRRRRHRRRRH
 RK.......xR
 R...yzP...R
-R...0.....R
-H.....K123H
+R.........R
+H.....K012H
 R.RRIRRRRRR
-R.R......4R
-R.R..555..R
+R.R......3R
+R.R..444..R
 H.R......TH
-R.R...66.TR
-R.R.7K88..R
+R.R...55.TR
+R.R.6K77..R
 HRRRRHRRRRH
 ___________
 
 layer 7:
 ___________
 HRbbRHRbbRH
-R9.......xR
+R8.......xR
 R....h....R
 R.........R
 H.........H
@@ -206,7 +205,7 @@ R.R.......R
 R.R.......R
 H.R......TH
 R.R......TR
-R.R.7!....R
+R.R.69....R
 HRRRRHbbRRH
 ___________
 
@@ -216,111 +215,111 @@ HRbbRHRbbRH
 R.........R
 R.........R
 R..l......R
-Hl....$..$H
+Hl....!..!H
 R.RRRRRRRRR
 R.R.......R
 R.R....l..R
 H.R......TH
 R.R......TR
-R.R.7.....R
+R.R.6.....R
 HRRRRHbbRRH
 ___________
 
 layer 9:
-%&_______*+
-%ttttttttt+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEEEEEEEE+
-%EEE$EEEEE+
-%ttttttttt+
-%&_______*+
+$%_______&*
+$ttttttttt*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEEEEEEEE*
+$EEE!EEEEE*
+$ttttttttt*
+$%_______&*
 
 layer 10:
-_%&_____*+_
-_%RRHbHRR+_
-_%.......+_
-_%.......+_
-_%.K...x.+_
-_%.N.5...+_
-_%...5...+_
-_%...5.=.+_
-_%.S.5...+_
-_%.......T_
-_%.......T_
-_%.......+_
-_%RRHbHRR+_
-_%&_____*+_
+_$%_____&*_
+_$RRHbHRR*_
+_$.......*_
+_$.......*_
+_$.K...x.*_
+_$.N.4...*_
+_$...4...*_
+_$...4.+.*_
+_$.S.4...*_
+_$.......T_
+_$.......T_
+_$.......*_
+_$RRHbHRR*_
+_$%_____&*_
 
 layer 11:
-__%&___*+__
-__%RHbHR+__
-__%.....+__
-__%.....+__
-__%.....+__
-__%.....+__
-__%.....+__
-__%.....+__
-__%.....+__
-__%.....+T_
-__%.....+T_
-__%.....+__
-__%RHbHR+__
-__%&___*+__
+__$%___&*__
+__$RHbHR*__
+__$.....*__
+__$.....*__
+__$.....*__
+__$.....*__
+__$.....*__
+__$.....*__
+__$.....*__
+__$.....*T_
+__$.....*T_
+__$.....*__
+__$RHbHR*__
+__$%___&*__
 
 layer 12:
-___%&_*+___
-___%HRH+___
-___%...+___
-___%...+___
-___%...+___
-___%...+___
-___%...+___
-___%...+___
-___%...+___
-___%...+_T_
-___%...+_T_
-___%...+___
-___%HRH+___
-___%&_*+___
+___$%_&*___
+___$HRH*___
+___$...*___
+___$...*___
+___$...*___
+___$...*___
+___$...*___
+___$...*___
+___$...*___
+___$...*_T_
+___$...*_T_
+___$...*___
+___$HRH*___
+___$%_&*___
 
 layer 13:
-____%?+____
-____%H+____
-____%.+____
-____%.+____
-____%l+____
-____%.+____
-____%.+____
-____%.+____
-____%.+____
-____%l+__T_
-____%.+__T_
-____%.+____
-____%H+____
-____%?+____
+____$=*____
+____$H*____
+____$.*____
+____$.*____
+____$l*____
+____$.*____
+____$.*____
+____$.*____
+____$.*____
+____$l*__T_
+____$.*__T_
+____$.*____
+____$H*____
+____$=*____
 
 layer 14:
-_____^_____
-_____^_____
-_____^_____
-_____^_____
-_____^_____
-_____^_____
-_____^_____
-_____^_____
-_____^_____
-_____^___T_
-_____^___T_
-_____^_____
-_____^_____
-_____^_____
+_____?_____
+_____?_____
+_____?_____
+_____?_____
+_____?_____
+_____?_____
+_____?_____
+_____?_____
+_____?_____
+_____?___T_
+_____?___T_
+_____?_____
+_____?_____
+_____?_____
 
 layer 15-16:
 ___________
@@ -348,9 +347,9 @@ ___________
 ___________
 ___________
 ___________
-_________~_
-________<>/
-_________|_
+_________^_
+________~<>
+_________/_
 ___________
 ___________
 

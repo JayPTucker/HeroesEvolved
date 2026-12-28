@@ -1,0 +1,29 @@
+// A town's buildings along one street in a flat world, photographed by uitest/TownBuildingsPreview into
+// build/town-buildings-preview/screenshots/. -Pbuildings=shops/bakery,civic/library (all the later ones without it),
+// -Pviews=front,east,west,back,above,room,night,street,whole. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('townBuildingsPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/town-buildings-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.town_buildings.on', 'true')
+                        systemProperty('heroes.preview.town_buildings', project.findProperty('buildings') ?: '')
+                        systemProperty('heroes.preview.town_buildings.views', project.findProperty('views') ?: '')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('townBuildingsPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

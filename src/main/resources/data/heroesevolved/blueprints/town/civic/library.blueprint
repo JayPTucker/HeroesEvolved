@@ -38,9 +38,9 @@ palette:
   g = candle[candles=2,lit=true]
   h = candle[candles=3,lit=true]
   i = glass_pane[east=true,north=false,south=false,west=true]
-  j = lantern[hanging=true]
-  k = dark_oak_wall_sign[facing=north] @sign:name
-  l = dark_prismarine
+  j = dark_prismarine
+  k = lantern[hanging=true]
+  l = dark_oak_wall_sign[facing=north] @sign:name
   m = dark_prismarine_stairs[facing=east]
   n = dark_prismarine_stairs[facing=west,half=top]
   o = dark_prismarine_stairs[facing=east,half=top]
@@ -58,16 +58,17 @@ palette:
   0 = sandstone_stairs[facing=east,half=top]
   1 = sandstone_stairs[facing=west,half=top]
   2 = sandstone_slab[type=bottom]
-  3 = dark_prismarine_stairs[facing=south,shape=outer_left]
-  4 = dark_prismarine_stairs[facing=south]
-  5 = dark_prismarine_stairs[facing=south,shape=outer_right]
-  6 = chain
-  7 = dark_prismarine_stairs[facing=north,shape=outer_right]
-  8 = dark_prismarine_stairs[facing=north]
-  9 = dark_prismarine_stairs[facing=north,shape=outer_left]
-  ! = dark_prismarine_slab[type=top]
-  $ = dark_prismarine_slab[type=bottom]
-  % = end_rod[facing=up]
+  3 = sandstone_stairs[facing=north,half=top]
+  4 = dark_prismarine_stairs[facing=south,shape=outer_left]
+  5 = dark_prismarine_stairs[facing=south]
+  6 = dark_prismarine_stairs[facing=south,shape=outer_right]
+  7 = chain
+  8 = dark_prismarine_stairs[facing=north,shape=outer_right]
+  9 = dark_prismarine_stairs[facing=north]
+  ! = dark_prismarine_stairs[facing=north,shape=outer_left]
+  $ = dark_prismarine_slab[type=top]
+  % = dark_prismarine_slab[type=bottom]
+  & = end_rod[facing=up]
 signs:
   name white glow = PUBLIC|LIBRARY
 
@@ -107,7 +108,7 @@ _AGGGGGGGGGGGGGA_
 _AGGGGGGGGGGGGGA_
 AAGGGGGGGGGGGGGAA
 _AAAAAAAAAAAAAAA_
-_________________
+__A___A___A___A__
 
 layer 2:
 _________________
@@ -126,7 +127,7 @@ RKS.O..O.O..O.TKR
 _KN.....X.Y...NK_
 JKNZZNNNNNNNZZNKJ
 _KKKKKKKKKKKKKKK_
-_________________
+__JRR_JRRRJ_RRJ__
 
 layer 3:
 _________________
@@ -144,8 +145,8 @@ _e...N.........e_
 _e..O..O.O..O..e_
 _HN...........NH_
 KHN..NNNNNNN..NHK
-_KHiiHHHHHHHiiHK_
-_________________
+_KHiiHHJjJHHiiHK_
+__K___K___K___K__
 
 layer 4:
 _________________
@@ -163,46 +164,46 @@ _e...N.........e_
 _e..O..O.O..O..e_
 _HN...........NH_
 KHN..NNNNNNN..NHK
-_KHiiHHHHHHHiiHK_
-_________________
+_KHiiHHJjJHHiiHK_
+__K___K___K___K__
 
 layer 5:
 _________________
 _________________
 ___a__a___a__a___
-_____j_____j_____
+_____k_____k_____
 KKiaHHaKKKaHHaiKK
 _H..O.......O..H_
 _e.............e_
-_e.j.........j.e_
+_e.k.........k.e_
 _H..O.......O..H_
 KH.............HK
 _H...V.........H_
-_e.j.N.......j.e_
+_e.k.N.......k.e_
 _e..O..O.O..O..e_
-_H...j..j..j...H_
+_H...k..k..k...H_
 KH.............HK
-_KHHHHHHHHHHHHHK_
-_________________
+_KHHHHHJjJHHHHHK_
+__K___K___K___K__
 
 layer 6:
 _________________
-________k________
+________l________
 ___KKKKKKKKKKK___
 ___KGGGGGGGGGK___
-KKlHHHHHHHHHHHlKK
+KKjHHHHHHHHHHHjKK
 _HGGG.......GGGH_
-_lGGG.......GGGl_
-_lGGG.......GGGl_
+_jGGG.......GGGj_
+_jGGG.......GGGj_
 _HGGG.......GGGH_
 KHGGG.......GGGHK
 _HGGG.......GGGH_
-_lGGGV......GGGl_
-_lGGGGGGGGGGGGGl_
+_jGGGV......GGGj_
+_jGGGGGGGGGGGGGj_
 _HGGGGGGGGGGGGGH_
 KHGGGGGGGGGGGGGHK
-_KHHHHHHHHHHHHHK_
-_________________
+_KHjjHHJjJHHjjHK_
+__K___K___K___K__
 
 layer 7:
 _________________
@@ -220,8 +221,8 @@ _eS.r.......r.Te_
 _sU.u.vwwwwwx.Ut_
 _HN...........NH_
 KHN..NNNNNNNyZNHK
-_KHiiHHHHHHHizHK_
-_________________
+_KHiiHHJjJHHizHK_
+__K___K___K___K__
 
 layer 8:
 _________________
@@ -239,8 +240,8 @@ _e.............e_
 _e.............e_
 _HN...........NH_
 KHN..NNNNNNN..NHK
-_KHiiHHHHHHHiiHK_
-_________________
+_KHiiHHJjJHHiiHK_
+__K___K___K___K__
 
 layer 9:
 _________________
@@ -250,35 +251,35 @@ ____mn_____op____
 0KHHHHHHHHHHHHHK1
 _H.............H_
 2H.............H2
-2H.j.........j.H2
+2H.k.........k.H2
 _H.............H_
 0H.............H1
 _H.............H_
-2H.j.........j.H2
+2H.k.........k.H2
 2H.............H2
-_H...j.....j...H_
+_H...k.....k...H_
 0H.............H1
 _KHHHHHHHHHHHHHK_
-_________________
+__322_32223_223__
 
 layer 10:
 _________________
 _____mn___op_____
 _____mHHHHqp_____
 _____mn___op_____
-34444444444444445
+45555555555555556
 mK.............Kp
 mK.............Kp
-mK.6.........6.Kp
+mK.7.........7.Kp
 mK.............Kp
 mK.............Kp
 mK.............Kp
-mK.6.........6.Kp
+mK.7.........7.Kp
 mK.............Kp
-mK...6.....6...Kp
+mK...7.....7...Kp
 mK.............Kp
 mKKKKKKKKKKKKKKKp
-78888888888888889
+8999999999999999!
 
 layer 11:
 _________________
@@ -286,53 +287,53 @@ ______mn_op______
 ______mHHHp______
 ______mn_op______
 ______mHHHp______
-_344444444444445_
+_455555555555556_
 _mG...........Gp_
-_m.6.........6.p_
+_m.7.........7.p_
 _m.............p_
 _m.............p_
-_m.....j.j.....p_
-_m.6.........6.p_
+_m.....k.k.....p_
+_m.7.........7.p_
 _m.............p_
-_m...6.....6...p_
+_m...7.....7...p_
 _mG...........Gp_
-_788888888888889_
+_89999999999999!_
 _________________
 
 layer 12:
 _________________
-_______m!p_______
+_______m$p_______
 _______mHp_______
-_______m!p_______
+_______m$p_______
 _______mHp_______
 _______mHp_______
-__3444444444445__
-__m6.........6p__
+__4555555555556__
+__m7.........7p__
 __m...........p__
 __m...........p__
-__m....6.6....p__
-__m6.........6p__
+__m....7.7....p__
+__m7.........7p__
 __m...........p__
-__mG.6.....6.Gp__
-__7888888888889__
+__mG.7.....7.Gp__
+__899999999999!__
 _________________
 _________________
 
 layer 13:
 _________________
-________$________
-________$________
-________$________
-________$________
-________$________
-________$________
-___34444444445___
+________%________
+________%________
+________%________
+________%________
+________%________
+________%________
+___45555555556___
 ___mG.......Gp___
 ___m.........p___
-___m...6.6...p___
+___m...7.7...p___
 ___m.........p___
 ___mG.......Gp___
-___78888888889___
+___8999999999!___
 _________________
 _________________
 _________________
@@ -348,7 +349,7 @@ _________________
 _________________
 ____mKKKKKKKp____
 ____mK.....Kp____
-____mK.6.6.Kp____
+____mK.7.7.Kp____
 ____mK.....Kp____
 ____mKKKKKKKp____
 _________________
@@ -367,7 +368,7 @@ _________________
 _________________
 _____KiiKiiK_____
 _____e.....e_____
-_____e.6.6.e_____
+_____e.7.7.e_____
 _____e.....e_____
 _____KiiKiiK_____
 _________________
@@ -383,13 +384,13 @@ _________________
 _________________
 _________________
 _________________
-____344444445____
+____455555556____
 ____mKKKKKKKp____
 ____mKKKKKKKp____
 ____mKKKKKKKp____
 ____mKKKKKKKp____
 ____mKKKKKKKp____
-____788888889____
+____89999999!____
 _________________
 _________________
 _________________
@@ -403,11 +404,11 @@ _________________
 _________________
 _________________
 _________________
-_____3444445_____
-_____mlllllp_____
-_____mlllllp_____
-_____mlllllp_____
-_____7888889_____
+_____4555556_____
+_____mjjjjjp_____
+_____mjjjjjp_____
+_____mjjjjjp_____
+_____899999!_____
 _________________
 _________________
 _________________
@@ -423,9 +424,9 @@ _________________
 _________________
 _________________
 _________________
-______34445______
-______mlllp______
-______78889______
+______45556______
+______mjjjp______
+______8999!______
 _________________
 _________________
 _________________
@@ -443,7 +444,7 @@ _________________
 _________________
 _________________
 _________________
-________%________
+________&________
 _________________
 _________________
 _________________

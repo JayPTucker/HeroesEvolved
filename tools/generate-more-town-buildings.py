@@ -262,7 +262,6 @@ def bakery(g):
     g.box(9, 10, 9, 9, 16, 10, 'bricks'); g.pot_on(9, 17, 10); g.put(9, 17, 9, 'flower_pot')
     g.put(0, 1, 13, 'barrel[facing=up]'); g.put(1, 1, 13, 'white_wool'); g.put(9, 1, 13, log('spruce', 'x', False)); g.put(10, 1, 13, log('spruce', 'x', False)); g.put(10, 2, 13, log('spruce', 'x', False))
     g.sign(5, 5, 0, 'north', 'name', 'THE LONG LOAF|BAKERY')
-    g.person(4, 6, 4)
     return g
 
 
@@ -414,6 +413,11 @@ def library(g):
         for x in (x0, x0 + 1):
             for y in (3, 4, 7, 8):
                 g.put(x, y, 15, 'glass_pane')
+            g.put(x, 6, 15, D); g.put(x, 2, 16, slab('sandstone', True)); g.put(x, 9, 16, slab('sandstone'))
+    for x in (2, 6, 10, 14):                     # the back has its piers too, and a blind window where the shelves stand
+        g.put(x, 1, 16, P); g.put(x, 2, 16, 'chiseled_sandstone'); g.box(x, 3, 16, x, 8, 16, C); g.put(x, 9, 16, st('sandstone', 'north', True))
+    for x in (7, 8, 9):
+        g.box(x, 3, 15, x, 8, 15, D if x == 8 else 'chiseled_sandstone'); g.put(x, 2, 16, slab('sandstone', True)); g.put(x, 9, 16, slab('sandstone'))
     # The porch.
     for x in (3, 6, 10, 13):
         for z in (2, 4):
@@ -659,6 +663,9 @@ def clinic(g):
     for x in (11, 13):
         for y in range(1, 7):
             g.put(x, y, 3, T)
+    g.box(12, 2, 11, 12, 11, 11, T)              # a strip of windows up the back
+    for y in (3, 7, 8, 11):
+        g.put(12, y, 11, 'glass_pane')
     g.box(14, 2, 6, 14, 3, 7, 'glass_pane'); g.box(14, 7, 6, 14, 8, 7, 'glass_pane'); g.box(14, 11, 6, 14, 11, 7, 'glass_pane')
     g.box(11, 0, 4, 13, 0, 10, 'smooth_stone'); g.box(11, 5, 4, 13, 5, 10, 'birch_planks'); g.box(11, 9, 4, 13, 9, 10, 'birch_planks')
     g.flight(11, 5, 0, 5, wood='birch', fill=Q); g.flight(13, 9, 5, 4, south=False, wood='birch', fill=Q)
@@ -767,7 +774,7 @@ def park(g):
         g.put(x, 2, z, 'birch_fence')
         if corner:
             g.box(x, 2, z, x, 4, z, 'birch_fence')
-        g.put(x, 5, z, 'white_concrete')
+        g.put(x, 5, z, 'warped_planks')
     for x in (4, 5, 6):                         # the way up, towards the gate
         g.put(x, 1, cz - 4, st('stone_brick', 'south')); g.put(x, 0, cz - 4, 'stone_bricks')
     g.put(5, 2, cz - 3, '.')
@@ -957,7 +964,7 @@ def depot(g):
                 g.put(x, 7 + i, z, B if z == 10 else 'spruce_planks')
         for z in range(9, 13 + i):
             g.put(4 + i, 7 + i, z, st('spruce', 'east')); g.put(12 - i, 7 + i, z, st('spruce', 'west'))
-    for z in range(9, 16):
+    for z in range(9, 14):                       # as far as the ridge it runs into
         g.put(8, 11, z, slab('spruce'))
     for x, y in ((7, 8), (8, 9), (9, 8), (8, 7), (8, 8), (7, 9), (9, 9)):
         g.put(x, y, 10, T if (x, y) != (8, 8) else 'white_concrete')
@@ -1011,19 +1018,19 @@ def loco(g, x, z):
     G, S, B, R, Y = 'dark_prismarine', 'polished_blackstone', 'black_concrete', 'red_concrete', 'yellow_terracotta'
     P = 'polished_blackstone_brick'
     c = z + 2
-    def wheel(cx, r):                           # both sides, standing on the rails' level
+    def wheel(cx, big=True):
+        """One on each side, standing at the rails' level: three across with its corners rounded off, or two."""
         for side in (z, z + 4):
-            if r == 1:
-                for dx in (0, 1):
-                    for dy in (0, 1):
-                        g.put(cx + dx, 1 + dy, side, B)
-            else:
-                for dx in (-1, 0, 1):
-                    for y in (1, 2, 3):
-                        g.put(cx + dx, y, side, R if dx == 0 and y == 2 else B)
+            if not big:
+                for dx, f in ((0, 'east'), (1, 'west')):
+                    g.put(cx + dx, 1, side, st('blackstone', f, True)); g.put(cx + dx, 2, side, st('blackstone', f))
+                continue
+            for dx in (-1, 0, 1):
+                for y in (1, 2, 3):
+                    g.put(cx + dx, y, side, R if not dx and y == 2 else B if not dx or y == 2 else st('blackstone', 'east' if dx < 0 else 'west', y == 1))
     for xx in range(x + 1, x + 13):             # the frame between the wheels
         g.box(xx, 2, z + 1, xx, 3, z + 3, S)
-    wheel(x + 6, 2); wheel(x + 9, 2); wheel(x + 2, 1)
+    wheel(x + 5); wheel(x + 9); wheel(x + 2, False)
     # Buffer beam and cowcatcher.
     g.box(x + 1, 3, z, x + 1, 3, z + 4, R)
     for zz in range(z + 1, z + 4):
@@ -1079,11 +1086,7 @@ def loco(g, x, z):
     for xx in (x + 14, x + 15, x + 16):
         for zz in (z, z + 4):
             g.put(xx, 5, zz, Y if xx == x + 15 else G)
-    for xx in (x + 13, x + 15):
-        for zz in (z, z + 4):
-            for dx in (0, 1):
-                for y in (1, 2):
-                    g.put(xx + dx, y, zz, B)
+    wheel(x + 13, False); wheel(x + 15, False)
 
 
 # ============================================================================================================= houses
@@ -1425,7 +1428,7 @@ def stacks(g):
     g.put(0, 1, 14, 'barrel[facing=up]'); g.put(1, 1, 14, 'barrel[facing=up]'); g.put(1, 2, 14, 'barrel[facing=east]')
     for x in (12, 13, 14, 15, 16):
         g.put(x, 0, 14, 'grass_block'); g.put(x, 1, 14, ('azalea' if x % 2 else 'flowering_azalea') + '_leaves[persistent=true]')
-    g.person(4, 1, 9); g.person(4, 6, 9); g.person(12, 6, 8); g.person(5, 16, 11)
+    g.person(4, 1, 9); g.person(12, 6, 8); g.person(5, 16, 11)
     return g
 
 

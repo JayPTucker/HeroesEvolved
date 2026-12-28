@@ -9,103 +9,106 @@ palette:
   D = polished_deepslate
   E = stone_bricks
   F = grass_block
-  G = black_concrete
-  H = blackstone_stairs[facing=east]
-  I = blackstone
-  J = stripped_dark_oak_log[axis=y]
-  K = dark_oak_fence[east=false,north=true,south=true,west=false]
-  L = smooth_sandstone
-  M = yellow_terracotta
-  N = stone_brick_stairs[facing=west]
-  O = smooth_stone
-  P = stripped_spruce_log[axis=y]
-  Q = azalea_leaves[persistent=true]
-  R = barrel[facing=up]
-  S = white_wool
-  T = flowering_azalea_leaves[persistent=true]
-  U = red_concrete
-  V = polished_blackstone
-  W = spruce_stairs[facing=north]
-  X = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=none]
-  Y = dark_oak_stairs[facing=south]
-  Z = barrel[facing=east]
-  a = dark_oak_door[facing=south,half=lower,hinge=left]
-  b = bricks
-  c = chest[facing=south] @loot:town_shop
-  d = bookshelf
-  e = red_bed[facing=north,part=head]
-  f = dark_oak_stairs[facing=west]
-  g = air @villager
-  h = dark_oak_planks
-  i = red_bed[facing=north,part=foot]
-  j = dark_oak_stairs[facing=east]
-  k = dark_oak_fence[east=true,north=false,south=false,west=false]
-  l = furnace[facing=east,lit=true]
-  m = dark_oak_door[facing=east,half=lower,hinge=left]
-  n = cartography_table
-  o = smoker[facing=north,lit=true]
-  p = cauldron
-  q = dark_oak_fence[east=false,north=false,south=false,west=false]
-  r = glass_pane[east=true,north=false,south=false,west=true]
-  s = glass_pane[east=false,north=false,south=false,west=true]
-  t = dark_oak_door[facing=south,half=upper,hinge=left]
-  u = glass_pane[east=true,north=false,south=false,west=false]
-  v = iron_bars
-  w = glass_pane[east=false,north=true,south=true,west=false]
-  x = candle[candles=2,lit=true]
-  y = dark_oak_pressure_plate
-  z = dark_oak_door[facing=east,half=upper,hinge=left]
-  0 = potted_fern
-  1 = dark_oak_trapdoor[facing=north,half=bottom,open=false]
-  2 = dark_prismarine
-  3 = polished_blackstone_brick_stairs[facing=south,half=top]
-  4 = dark_prismarine_stairs[facing=south,half=top]
-  5 = black_concrete_powder
-  6 = polished_blackstone_bricks
-  7 = polished_blackstone_brick_stairs[facing=north,half=top]
-  8 = dark_prismarine_stairs[facing=north,half=top]
-  9 = dark_oak_trapdoor[facing=south,half=bottom,open=false]
-  ! = spruce_fence[east=true,north=false,south=false,west=true]
-  $ = spruce_fence[east=false,north=true,south=true,west=false]
-  % = polished_blackstone_button[face=wall,facing=west]
-  & = dark_oak_trapdoor[facing=west,half=top,open=false]
-  * = dark_oak_trapdoor[facing=east,half=top,open=false]
-  + = lantern[hanging=true]
-  = = dark_oak_fence[east=false,north=false,south=false,west=true]
-  ? = dark_oak_wall_sign[facing=north] @sign:name
-  ^ = dark_prismarine_slab[type=bottom]
-  ~ = polished_blackstone_brick_stairs[facing=south]
-  < = dark_prismarine_stairs[facing=south]
-  > = polished_blackstone_brick_stairs[facing=north]
-  / = dark_prismarine_stairs[facing=north]
-  | = birch_stairs[facing=south]
-  ; = stripped_spruce_log[axis=x]
-  , = stripped_spruce_log[axis=z]
-  { = polished_blackstone_brick_slab[type=bottom]
-  } = lantern
-  ( = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=low]
-  ) = spruce_slab[type=bottom]
-  - = spruce_stairs[facing=east]
-  α = spruce_stairs[facing=west]
-  β = spruce_stairs[facing=south,shape=outer_left]
-  γ = spruce_stairs[facing=south]
-  δ = spruce_stairs[facing=north,shape=outer_right]
-  ε = spruce_stairs[facing=north,shape=outer_left]
-  ζ = smooth_sandstone_slab[type=bottom]
-  η = air @frame:clock:north
-  θ = white_concrete
-  ι = spruce_stairs[facing=south,shape=outer_right]
-  κ = dark_oak_trapdoor[facing=north,half=bottom,open=true]
-  λ = dark_oak_trapdoor[facing=west,half=bottom,open=true]
-  μ = campfire[lit=true]
-  ν = dark_oak_trapdoor[facing=east,half=bottom,open=true]
-  ξ = dark_oak_trapdoor[facing=south,half=bottom,open=true]
-  π = polished_blackstone_brick_stairs[facing=east]
-  ρ = polished_blackstone_brick_stairs[facing=west]
-  σ = spruce_trapdoor[facing=north,half=bottom,open=true]
-  τ = spruce_trapdoor[facing=west,half=bottom,open=true]
-  υ = spruce_trapdoor[facing=east,half=bottom,open=true]
-  φ = spruce_trapdoor[facing=south,half=bottom,open=true]
+  G = blackstone_stairs[facing=east,half=top]
+  H = blackstone_stairs[facing=west,half=top]
+  I = black_concrete
+  J = blackstone_stairs[facing=east]
+  K = blackstone
+  L = stripped_dark_oak_log[axis=y]
+  M = dark_oak_fence[east=false,north=true,south=true,west=false]
+  N = smooth_sandstone
+  O = yellow_terracotta
+  P = stone_brick_stairs[facing=west]
+  Q = smooth_stone
+  R = stripped_spruce_log[axis=y]
+  S = azalea_leaves[persistent=true]
+  T = barrel[facing=up]
+  U = white_wool
+  V = flowering_azalea_leaves[persistent=true]
+  W = blackstone_stairs[facing=west]
+  X = red_concrete
+  Y = polished_blackstone
+  Z = spruce_stairs[facing=north]
+  a = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=none]
+  b = dark_oak_stairs[facing=south]
+  c = barrel[facing=east]
+  d = dark_oak_door[facing=south,half=lower,hinge=left]
+  e = bricks
+  f = chest[facing=south] @loot:town_shop
+  g = bookshelf
+  h = red_bed[facing=north,part=head]
+  i = dark_oak_stairs[facing=west]
+  j = air @villager
+  k = dark_oak_planks
+  l = red_bed[facing=north,part=foot]
+  m = dark_oak_stairs[facing=east]
+  n = dark_oak_fence[east=true,north=false,south=false,west=false]
+  o = furnace[facing=east,lit=true]
+  p = dark_oak_door[facing=east,half=lower,hinge=left]
+  q = cartography_table
+  r = smoker[facing=north,lit=true]
+  s = cauldron
+  t = dark_oak_fence[east=false,north=false,south=false,west=false]
+  u = glass_pane[east=true,north=false,south=false,west=true]
+  v = glass_pane[east=false,north=false,south=false,west=true]
+  w = dark_oak_door[facing=south,half=upper,hinge=left]
+  x = glass_pane[east=true,north=false,south=false,west=false]
+  y = iron_bars
+  z = glass_pane[east=false,north=true,south=true,west=false]
+  0 = candle[candles=2,lit=true]
+  1 = dark_oak_pressure_plate
+  2 = dark_oak_door[facing=east,half=upper,hinge=left]
+  3 = potted_fern
+  4 = dark_oak_trapdoor[facing=north,half=bottom,open=false]
+  5 = dark_prismarine
+  6 = polished_blackstone_brick_stairs[facing=south,half=top]
+  7 = dark_prismarine_stairs[facing=south,half=top]
+  8 = black_concrete_powder
+  9 = polished_blackstone_bricks
+  ! = polished_blackstone_brick_stairs[facing=north,half=top]
+  $ = dark_prismarine_stairs[facing=north,half=top]
+  % = dark_oak_trapdoor[facing=south,half=bottom,open=false]
+  & = spruce_fence[east=true,north=false,south=false,west=true]
+  * = spruce_fence[east=false,north=true,south=true,west=false]
+  + = polished_blackstone_button[face=wall,facing=west]
+  = = dark_oak_trapdoor[facing=west,half=top,open=false]
+  ? = dark_oak_trapdoor[facing=east,half=top,open=false]
+  ^ = lantern[hanging=true]
+  ~ = dark_oak_fence[east=false,north=false,south=false,west=true]
+  < = dark_oak_wall_sign[facing=north] @sign:name
+  > = dark_prismarine_slab[type=bottom]
+  / = polished_blackstone_brick_stairs[facing=south]
+  | = dark_prismarine_stairs[facing=south]
+  ; = polished_blackstone_brick_stairs[facing=north]
+  , = dark_prismarine_stairs[facing=north]
+  { = birch_stairs[facing=south]
+  } = stripped_spruce_log[axis=x]
+  ( = stripped_spruce_log[axis=z]
+  ) = polished_blackstone_brick_slab[type=bottom]
+  - = lantern
+  α = polished_blackstone_wall[east=none,north=none,south=none,up=true,west=low]
+  β = spruce_slab[type=bottom]
+  γ = spruce_stairs[facing=east]
+  δ = spruce_stairs[facing=west]
+  ε = spruce_stairs[facing=south,shape=outer_left]
+  ζ = spruce_stairs[facing=south]
+  η = spruce_stairs[facing=north,shape=outer_right]
+  θ = spruce_stairs[facing=north,shape=outer_left]
+  ι = smooth_sandstone_slab[type=bottom]
+  κ = air @frame:clock:north
+  λ = white_concrete
+  μ = spruce_stairs[facing=south,shape=outer_right]
+  ν = dark_oak_trapdoor[facing=north,half=bottom,open=true]
+  ξ = dark_oak_trapdoor[facing=west,half=bottom,open=true]
+  π = campfire[lit=true]
+  ρ = dark_oak_trapdoor[facing=east,half=bottom,open=true]
+  σ = dark_oak_trapdoor[facing=south,half=bottom,open=true]
+  τ = polished_blackstone_brick_stairs[facing=east]
+  υ = polished_blackstone_brick_stairs[facing=west]
+  φ = spruce_trapdoor[facing=north,half=bottom,open=true]
+  χ = spruce_trapdoor[facing=west,half=bottom,open=true]
+  ψ = spruce_trapdoor[facing=east,half=bottom,open=true]
+  ω = spruce_trapdoor[facing=south,half=bottom,open=true]
 signs:
   name white glow = STATION|TRAINS WHEN WE|FIND THE TRACK
 
@@ -134,207 +137,207 @@ FFFFFFFFFFFFFFFFFFFFF
 
 layer 1:
 _____________________
-__GG_GGGGGG__GGGG____
-HI_______________J___
-HI_______________K___
-HI_______________J___
-__GG_GGGGGG__GGGG____
-LMLMLMLMLMLMLMLMLMN__
-OOOOOOOOOOOOOOOOOON__
-OOOOOOOOOOOOOOOOOON__
-OOOOOOOOOOOOOOOOOON__
+__GHGIH_GIH__GHGH____
+JK_______________L___
+JK_______________M___
+JK_______________L___
+__GHGIH_GIH__GHGH____
+NONONONONONONONONOP__
+QQQQQQQQQQQQQQQQQQP__
+QQQQQQQQQQQQQQQQQQP__
+QQQQQQQQQQQQQQQQQQP__
 _EEEEEEEEEEEEEEE_____
-_ECCCCCCCCCCCCCE_P_P_
+_ECCCCCCCCCCCCCE_R_R_
 _ECCCCCCCCCCCCCE_____
-_ECCCCCCCCCCCCCE_P_P_
+_ECCCCCCCCCCCCCE_R_R_
 _ECCCCCCCCCCCCCE_____
-_ECCCCCCCCCCCCCE____Q
+_ECCCCCCCCCCCCCE____S
 _ECCCCCCCCCCCCCE_____
-_ECCCCCCCCCCCCCE__RR_
-_EEEEEEEEEEEEEEE___S_
-____________________Q
-_Q_T_Q_T_Q_T_Q_T_Q___
+_ECCCCCCCCCCCCCE__TT_
+_EEEEEEEEEEEEEEE___U_
+____________________S
+_S_V_S_V_S_V_S_V_S___
 
 layer 2:
 _____________________
-__GG_GUGGUGVVGGGG____
-_IVVVVVVVVVVV_VVVU___
-_IVVVVVVVVVVVVVVVU___
-_IVVVVVVVVVVV_VVVU___
-__GG_GUGGUGVVGGGG____
-____________W________
+__JWIXI_IXIYYJWJW____
+_KYYYYYYYYYYY_YYYX___
+_KYYYYYYYYYYYYYYYX___
+_KYYYYYYYYYYY_YYYX___
+__JWIXI_IXIYYJWJW____
+____________Z________
 _____________________
-_X___X___X___X__X____
-___YY_ZR____C_YY_____
-_LEEEEELaLEEEEEL_____
-_E........bcdReE_P_P_
-_Ef.....g.bh..iE_____
-_Ef.......bhj..E_P_P_
-_E.YYYY...b.g..E_____
-_E........b...kE_____
-_El.......m....E_____
-_ER..nd..Rb.RopE_____
-_LEEEEEEEEEEEEEL_____
+_a___a___a___a__a____
+___bb_cT____C_bb_____
+_NEEEEENdNEEEEEN_____
+_E........efgThE_R_R_
+_Ei.....j.ek..lE_____
+_Ei.......ekm..E_R_R_
+_E.bbbb...e.j..E_____
+_E........e...nE_____
+_Eo.......p....E_____
+_ET..qg..Te.TrsE_____
+_NEEEEEEEEEEEEEN_____
 _____________________
 _____________________
 
 layer 3:
 _____________________
-_U___GGGGGGhh_VVV____
-_UVVVVVVVVVhhhVVV____
-_UVVVVVVVVVhhhVVV____
-_UVVVVVVVVVhhhVVV____
-_U___GGGGGGhh_VVV____
+_X__JIW_JIWkk_YYY____
+_XYYYYYYYYYkkkYYY____
+_XYYYYYYYYYkkkYYY____
+_XYYYYYYYYYkkkYYY____
+_X__JIW_JIWkk_YYY____
 _____________________
 _____________________
-_q___q___q___q__q____
-______S______________
-_LbrrbbstubbrrbL_____
-_b........b....b_P_P_
-_b........v....b_____
-_w........vx...w_P_P_
-_w........b....w_____
-_w........b...yw_____
-_b........z....b_____
-_b....0...b....b_____
-_LbrrbbbbbbbrrbL_____
+_t___t___t___t__t____
+______U______________
+_NeuueevwxeeuueN_____
+_e........e....e_R_R_
+_e........y....e_____
+_z........y0...z_R_R_
+_z........e....z_____
+_z........e...1z_____
+_e........2....e_____
+_e....3...e....e_____
+_NeuueeeeeeeuueN_____
 _____________________
 _____________________
 
 layer 4:
 _____________________
-___1111111222_222____
-__333444444.._552____
-__66622222l.._552____
-__777888888.._552____
-___999999922._222____
+___4444444555_555____
+__666777777.._885____
+__99955555o.._885____
+__!!!$$$$$$.._885____
+___%%%%%%%55._555____
 _____________________
 _____________________
-_q___q___q___q__q____
+_t___t___t___t__t____
 _____________________
-_LbrrbbLLLbbrrbL_____
-_b........b....b_P!P_
-_b........v....b_$_$_
-_w........v....w_P!P_
-_w........b....w_____
-_w........b....w_____
-_b........b....b_____
-_b........b....b_____
-_LbrrbbbbbbbrrbL_____
+_NeuueeNNNeeuueN_____
+_e........e....e_R&R_
+_e........y....e_*_*_
+_z........y....z_R&R_
+_z........e....z_____
+_z........e....z_____
+_e........e....e_____
+_e........e....e_____
+_NeuueeeeeeeuueN_____
 _____________________
 _____________________
 
 layer 5:
 _____________________
-__________2.._2M2____
-__666M22222.._552____
-_%V66222222.._552____
-__666M22222.._552____
-__________2.._2M2____
+__________5.._5O5____
+__999O55555.._885____
+_+Y99555555.._885____
+__999O55555.._885____
+__________5.._5O5____
 _____________________
 _____________________
-&q*+&q*+&q*+&q*+=*___
-________?____________
-_LbLLbbbbbbbLLbL_____
-_b........b....b_P_P_
-_b........b....b_____
-_b........b....b_P_P_
-_b........b....b_____
-_b........b....b_____
-_b........b....b_____
-_b........b....b_____
-_LbbbbbbbbbbbbbL_____
+=t?^=t?^=t?^=t?^~?___
+________<____________
+_NeNNeeeeeeeNNeN_____
+_e........e....e_R_R_
+_e........e....e_____
+_e........e....e_R_R_
+_e........e....e_____
+_e........e....e_____
+_e........e....e_____
+_e........e....e_____
+_NeeeeeeeeeeeeeN_____
 _____________________
 _____________________
 
 layer 6:
 _____________________
-__________222_^^^____
-__~~~<<<<<2.._..^____
-__666M22222.+_5.^____
-__>>>/////2.._..^____
-__________222_^^^____
+__________555_>>>____
+__///|||||5.._..>____
+__999O55555.^_8.>____
+__;;;,,,,,5.._..>____
+__________555_>>>____
 _____________________
-||||||||||||||||||___
-hhhhhhhhhhhhhhhhhh___
-hhhhhhhhhhhhhhhhhh___
-_LLLLLLLLLLLLLLL_____
-_L.............L_P;P_
-_L.............L_,_,_
-_L...+.........L_P;P_
-_L..........+..L_____
-_L......+......L_____
-_L...+.........L_____
-_L.............L_____
-_LLLLLLLLLLLLLLL_____
+{{{{{{{{{{{{{{{{{{___
+kkkkkkkkkkkkkkkkkk___
+kkkkkkkkkkkkkkkkkk___
+_NNNNNNNNNNNNNNN_____
+_N.............N_R}R_
+_N.............N_(_(_
+_N...^.........N_R}R_
+_N..........^..N_____
+_N......^......N_____
+_N...^.........N_____
+_N.............N_____
+_NNNNNNNNNNNNNNN_____
 _____________________
 _____________________
 
 layer 7:
 _____________________
-__________{{{{_______
-__________6666_______
-__}(__2_M_6666_______
-__________6666_______
-__________{{{{_______
+__________))))_______
+__________9999_______
+__-α__5_O_9999_______
+__________9999_______
+__________))))_______
 _____________________
 _____________________
-))))))))))))))))))___
-))))-)))))))α)))))___
-βγγγ-bbbLbbbαγγγγCPC_
--CCC-CCCCCCCαCCCCCCCC
--CCC-CCCCCCCαCCCPCCCP
--CCCCCCCCCCCCCCCCCCCC
--CCCCCCCCCCCCCCCαCPC_
--CCCCCCCCCCCCCCCα____
--CCCCCCCCCCCCbCCα____
--CCCCCCCCCCCCCCCα____
--CCCCCCCCCCCCCCCα____
-δWWWWWWWWWWWWWWWε____
+ββββββββββββββββββ___
+ββββγβββββββδβββββ___
+εζζζγeeeNeeeδζζζζCRC_
+γCCCγCCCCCCCδCCCCCCCC
+γCCCγCCCCCCCδCCCRCCCR
+γCCCCCCCCCCCCCCCCCCCC
+γCCCCCCCCCCCCCCCδCRC_
+γCCCCCCCCCCCCCCCδ____
+γCCCCCCCCCCCCeCCδ____
+γCCCCCCCCCCCCCCCδ____
+γCCCCCCCCCCCCCCCδ____
+ηZZZZZZZZZZZZZZZθ____
 _____________________
 
 layer 8:
 _____________________
 _____________________
 _____________________
-___X__^_ζ____________
+___a__>_ι____________
 _____________________
 _____________________
 _____________________
 _____________________
 _____________________
-_____-__η__α_________
-_____-bLθLbα_____hPh_
-_βγγγ-CCCCCαγγγιhCCCh
-_-CCC-CCCCCαCCCαPCCCP
-_-CCC-CCCCCαCCCαhCCCh
-_-CCCCCCCCCCCCCα_hPh_
-_-CCCCCCCCCCCCCα_____
-_-CCCCCCCCCCCbCα_____
-_-CCCCCCCCCCCCCα_____
-_δWWWWWWWWWWWWWε_____
+_____γ__κ__δ_________
+_____γeNλNeδ_____kRk_
+_εζζζγCCCCCδζζζμkCCCk
+_γCCCγCCCCCδCCCδRCCCR
+_γCCCγCCCCCδCCCδkCCCk
+_γCCCCCCCCCCCCCδ_kRk_
+_γCCCCCCCCCCCCCδ_____
+_γCCCCCCCCCCCeCδ_____
+_γCCCCCCCCCCCCCδ_____
+_ηZZZZZZZZZZZZZθ_____
 _____________________
 _____________________
 
 layer 9:
 _____________________
 _____________________
-___κ_________________
-__λμν________________
-___ξ_________________
+___ν_________________
+__ξπρ________________
+___σ_________________
 _____________________
 _____________________
 _____________________
 _____________________
-______-___α__________
-______-LLLα______CPC_
-______-CCCα_____CCCCC
-__βγγγ-CCCαγγγι_PCCCP
-__-CCC-CCCαCCCα_CCCCC
-__-CCC-CCCαCCCα__CPC_
-__-CCCCCCCCCCCα______
-__-CCCCCCCCCCbα______
-__δWWWWWWWWWWWε______
+______γ___δ__________
+______γNNNδ______CRC_
+______γCCCδ_____CCCCC
+__εζζζγCCCδζζζμ_RCCCR
+__γCCCγCCCδCCCδ_CCCCC
+__γCCCγCCCδCCCδ__CRC_
+__γCCCCCCCCCCCδ______
+__γCCCCCCCCCCeδ______
+__ηZZZZZZZZZZZθ______
 _____________________
 _____________________
 _____________________
@@ -349,14 +352,14 @@ _____________________
 _____________________
 _____________________
 _____________________
-_______-_α___________
-_______-bα_______CPC_
-_______-Cα______CCCCC
-_______-Cα______PCCCP
-___βγγγ-γαγγγι__CCCCC
-___-CCC-CαCCCα___CPC_
-___-CCC-CαCCCα_______
-___δWWWWWWWWWb_______
+_______γ_δ___________
+_______γeδ_______CRC_
+_______γCδ______CCCCC
+_______γCδ______RCCCR
+___εζζζγζδζζζμ__CCCCC
+___γCCCγCδCCCδ___CRC_
+___γCCCγCδCCCδ_______
+___ηZZZZZZZZZe_______
 _____________________
 _____________________
 _____________________
@@ -372,14 +375,14 @@ _____________________
 _____________________
 _____________________
 _____________________
-________)____________
-________)________hPh_
-________)_______hCCCh
-________)_______PCCCP
-________)_______hCCCh
-____γγγγ)γγγγ____hPh_
-____WWWW)WWWW________
-_____________b_______
+________β____________
+________β________kRk_
+________β_______kCCCk
+________β_______RCCCR
+________β_______kCCCk
+____ζζζζζζζζζ____kRk_
+____ZZZZZZZZZ________
+_____________e_______
 _____________________
 _____________________
 _____________________
@@ -396,13 +399,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-_________________~~~_
-________________π666ρ
-________________π666ρ
-________________π666ρ
-______)))))______>>>_
+_________________///_
+________________τ999υ
+________________τ999υ
+________________τ999υ
+______βββββ______;;;_
 _____________________
-_____________b_______
+_____________e_______
 _____________________
 _____________________
 _____________________
@@ -420,13 +423,13 @@ _____________________
 _____________________
 _____________________
 _____________________
-__________________~__
-_________________π6ρ_
-__________________>__
+__________________/__
+_________________τ9υ_
+__________________;__
 _____________________
-_____________σ_______
-____________τμυ______
 _____________φ_______
+____________χπψ______
+_____________ω_______
 _____________________
 _____________________
 _____________________
@@ -444,7 +447,7 @@ _____________________
 _____________________
 _____________________
 _____________________
-__________________6__
+__________________9__
 _____________________
 _____________________
 _____________________
