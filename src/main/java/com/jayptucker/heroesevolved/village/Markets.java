@@ -133,6 +133,7 @@ public final class Markets {
         if (tier == Projects.Tier.HAMLET) return;
         if (time >= 12_000 && marketDay(v, day + 1) && v.marketNews != day) {
             v.marketNews = day;
+            VillageMemory.get(level).setDirty();
             BandChatter.news(level, v.bell, "Market day in " + v.name + " tomorrow. Bring your emeralds.", (int) Days.DAY);
         }
         boolean someone = near(level, v.bell);
@@ -165,6 +166,7 @@ public final class Markets {
         m.seen = level.getGameTime();
         String kind = Growth.kind(level, v.bell);
         Growth.Mood mood = Growth.mood(level, v);
+        PlayerHomes.Near homes = PlayerHomes.round(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(v.bell).inflatedBy(24), PlayerHomes.STEP);
         for (Kind k : kinds.subList(0, want)) {
             BlockPos at = null;
             Direction facing = null;
@@ -175,7 +177,7 @@ public final class Markets {
                     int x = v.bell.getX() + (int) Math.round(Math.cos(a) * r), z = v.bell.getZ() + (int) Math.round(Math.sin(a) * r);
                     Direction f = Direction.getNearest((float) (v.bell.getX() - x), 0F, (float) (v.bell.getZ() - z));
                     BlockPos c = fit(level, v.bell, x, z, f);
-                    if (c == null) continue;
+                    if (c == null || homes.within(c, PlayerHomes.STEP + 1)) continue;
                     // Stalls stand apart, on the ground, never on (or against) another stall.
                     boolean apart = true;
                     for (BlockPos o : m.stalls) if (Math.abs(o.getX() - c.getX()) + Math.abs(o.getZ() - c.getZ()) < 5) apart = false;

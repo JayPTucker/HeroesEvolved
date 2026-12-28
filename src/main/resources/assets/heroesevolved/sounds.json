@@ -1872,10 +1872,202 @@
       }
     ]
   },
+  "everything_twice": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/everything_twice",
+        "stream": true
+      }
+    ]
+  },
+  "one_slice_at_a_time": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_slice_at_a_time",
+        "stream": true
+      }
+    ]
+  },
+  "two_hundred_and_eleven": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/two_hundred_and_eleven",
+        "stream": true
+      }
+    ]
+  },
+  "all_of_it": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/all_of_it",
+        "stream": true
+      }
+    ]
+  },
+  "come_down_love": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/come_down_love",
+        "stream": true
+      }
+    ]
+  },
+  "is_she_in": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/is_she_in",
+        "stream": true
+      }
+    ]
+  },
   "nine_evenings": {
     "sounds": [
       {
         "name": "heroesevolved:music/nine_evenings",
+        "stream": true
+      }
+    ]
+  },
+  "nine_and_one": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/nine_and_one",
+        "stream": true
+      }
+    ]
+  },
+  "up_you_get": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/up_you_get",
+        "stream": true
+      }
+    ]
+  },
+  "not_that_way": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/not_that_way",
+        "stream": true
+      }
+    ]
+  },
+  "the_gap": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/the_gap",
+        "stream": true
+      }
+    ]
+  },
+  "what_he_held": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/what_he_held",
+        "stream": true
+      }
+    ]
+  },
+  "all_the_way_down": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/all_the_way_down",
+        "stream": true
+      }
+    ]
+  },
+  "under_the_crown": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/under_the_crown",
+        "stream": true
+      }
+    ]
+  },
+  "what_you_carried": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/what_you_carried",
+        "stream": true
+      }
+    ]
+  },
+  "somewhere_else": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/somewhere_else",
+        "stream": true
+      }
+    ]
+  },
+  "one_look_back": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_look_back",
+        "stream": true
+      }
+    ]
+  },
+  "both_hands": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/both_hands",
+        "stream": true
+      }
+    ]
+  },
+  "one_of_them_knows": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/one_of_them_knows",
+        "stream": true
+      }
+    ]
+  },
+  "half_of_a_name": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/half_of_a_name",
+        "stream": true
+      }
+    ]
+  },
+  "counting_for_years": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/counting_for_years",
+        "stream": true
+      }
+    ]
+  },
+  "her_side_of_the_door": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/her_side_of_the_door",
+        "stream": true
+      }
+    ]
+  },
+  "a_lamp_in_the_window": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/a_lamp_in_the_window",
+        "stream": true
+      }
+    ]
+  },
+  "over_there": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/over_there",
+        "stream": true
+      }
+    ]
+  },
+  "six_oclock": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/six_oclock",
         "stream": true
       }
     ]

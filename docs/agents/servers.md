@@ -109,6 +109,12 @@ a test posts that event to the handler and looks at what is left (`CompanionGame
   the server can't encode it and drops the player (Claire's nine replies against the dialogue box's eight, December
   2026). Give a capped list one shared constant, cut to it in the payload's compact constructor, and keep what feeds
   it inside the cap on purpose (`DialoguePayload.MAX_REPLIES`, paged by `Dialogue.Script.ask`).
+- **Words written by the game or by people go through `network/Fits`.** `writeUtf(s, 256)` doesn't cut a longer line, it throws,
+  and whoever was to get the packet is dropped from the server. The console's status line for Sylar grew to 293 characters
+  during his fight, so opening the admin menu threw the admin out (December 28, 2026). `Fits.write`, `Fits.text`, `Fits.lines`
+  and `Fits.list` cut to what the packet carries; ids and enum names can stay as they are.
+  `AdminStoryGameTests.theLongestStateStillFitsItsPacket` encodes the longest state there can be. Copy it for a payload that carries a
+  status line.
 - **The multiplayer check is the test for that** (below). Run it after adding or changing payloads, and bump the
   registrar's version string (`VersionMismatch.NETWORK`) when the set of payloads changes.
 - **A serverbound handler must check its sender.** Anyone on a server can send any payload with any values.
@@ -403,6 +409,10 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   A beat that lasts over 9,000 ticks fails with what the story was waiting for, and the run goes on from the next one. Run it after
   changing any beat, objective or film of the chapter. `-PcheckFrom=<beat>` (`barn`, `ship`), on every
   run, plays on from one beat in the world the last run left: nothing is staged then, and the people come back where they were.
+- **All of Chapter Two with real players** (`reborn/SecondCheck`, played by `ChapterCheck`): the same, with `-PcheckTwo=true` as well, or
+  `-PcheckFrom=done` in a world an earlier run landed in, which saves the fall. The four have the powers its quests ask for, at Power Level 20. They are only taken where the Journal sends them, the
+  hour is brought on and whoever has to be beaten is struck; parts that wait for people's own hands (his rooms in the lighthouse, the street's houses,
+  the shield) are given a while as they are, then ended from the console, so every scene still comes from the story's own step.
 - **How smoothly a film plays** (`cutscene/FilmPerf`): `py -3 tools/modpack-check.py "<instance>" --films
   chapterthree*4,chapterfour*4,plunge,greeting,death --label after --shaders off`, the same with `--jar <an older check jar>
   --label before`, then `py -3 tools/film-perf.py before after`. Read `moves` first: the frame rate can be 341 while the

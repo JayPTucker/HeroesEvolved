@@ -170,7 +170,7 @@ public final class Tour {
 
     private static void walk(ServerLevel world, TownPlan plan, StoryActorEntity her, Stop next, List<ServerPlayer> with) {
         BlockPos to = next.at(plan);
-        if (to == null) { RebornData.get(world.getServer()).stop++; return; }   // (every first town has them all)
+        if (to == null) { RebornData d = RebornData.get(world.getServer()); d.stop++; d.setDirty(); return; }   // (every first town has them all)
         if (way.isEmpty()) { way = TownWay.between(plan, her.blockPosition(), to); at = 0; stuck = 0; nearest = Double.MAX_VALUE; }
         BlockPos step = ground(world, way.get(at));
         Vec3 here = Vec3.atBottomCenterOf(step);
@@ -312,7 +312,7 @@ public final class Tour {
                 "I was mostly shouting.", "I know! I heard you! I thought it was gulls."),
         SECRET("Can you keep a secret?", "Yes.", "Good. I can't. I'm practising.", "That depends.", "That's what people say who can. I'm going to put you down as a yes.",
                 "No.", "At least you said. Most people say yes and then it's all over the bakery."),
-        WHERE("If you could go anywhere. Now. Where?", "Home.", "Is it far? ...It's far, isn't it. I'll draw it, if you tell me what it looks like.", "The sea.", "I've never seen it! I've never been past the mill. You can smell it, some days.",
+        WHERE("If you could go anywhere. Now. Where?", "Home.", "Is it far? ...It's far, isn't it. I'll draw it, if you tell me what it looks like.", "The sea.", "I've never seen it! It's two hundred miles. The furthest I've ever been is Mum's.",
                 "Back up.", "Really? After that? ...Yeah. Me too."),
         DARK("Are you scared of the dark?", "A bit.", "Me too. Don't put that about.", "Not any more.", "What happened? No. You don't have to say.",
                 "It should be scared of me.", "I'm going to write that down exactly how you said it."),

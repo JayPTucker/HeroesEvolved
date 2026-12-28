@@ -750,6 +750,27 @@ public final class FieldGameTests {
                 () -> { h.assertTrue(s.generator.field().shut() && s.generator.field().burnt() == 0, "Their own wall they shoot straight through"); return true; }));
     }
 
+    /** What stands just behind its first skin, which nobody outside may break, is no shield to the skins further in. */
+    @GameTest(template = "rewind_empty", batch = "force_field.behind", timeoutTicks = 1200)
+    public static void whatIsBehindItIsNoShieldToIt(GameTestHelper h) {
+        Ground s = new Ground(h, LEVELS);
+        s.generator.reach(1);
+        s.generator.owned(java.util.UUID.randomUUID(), "Nobody");
+        ServerPlayer aurora = s.one(NewPowers.AURORA, s.at(-.8, 0, -13)), sunborn = s.one(NewPowers.SUNBORN, s.at(.8, 0, -13));
+        // A bank of earth from the face of the wall inward.
+        List<BlockPos> bank = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(s.at.offset(-3, 0, -radius(1)), s.at.offset(3, 4, 3 - radius(1)))) bank.add(p.immutable());
+        s.play(List.of(
+                s::up,
+                () -> {
+                    for (BlockPos p : bank) s.world.setBlock(p, s.generator.shape().holds(Vec3.atCenterOf(p)) ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                    TrueBlue.start(new TrueBlue.Pair(aurora, sunborn));
+                    return true;
+                },
+                () -> { h.assertTrue(TrueBlue.running(aurora) || !s.generator.field().shut(), "One beam goes through all of it: " + s.generator.field().burnt()); return !s.generator.field().shut(); },
+                () -> { TrueBlue.stop(aurora); for (BlockPos p : bank) s.world.setBlock(p, Blocks.AIR.defaultBlockState(), 2); return true; }));
+    }
+
     /** Half burnt, it grows back. */
     @GameTest(template = "rewind_empty", batch = "force_field.grows", timeoutTicks = 1200)
     public static void whatTheBeamLeavesGrowsBack(GameTestHelper h) {
@@ -792,6 +813,27 @@ public final class FieldGameTests {
                     return true;
                 },
                 s::up));
+    }
+
+    /** Broken, picked up and set down again, it is still broken for as long as it was; mended, its item says nothing of it. */
+    @GameTest(template = "rewind_empty", batch = "force_field.picked_up", timeoutTicks = 600)
+    public static void pickingItUpDoesNotMendIt(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.play(List.of(
+                s::up,
+                () -> { s.generator.broken(); return true; },
+                s.wait(3),
+                () -> {
+                    ItemStack held = Block.getDrops(s.world.getBlockState(s.at), s.world, s.at, s.generator).getFirst();
+                    var again = new ForceFieldGeneratorBlockEntity(s.at, s.world.getBlockState(s.at));
+                    again.setLevel(s.world);
+                    again.applyComponentsFromItemStack(held);
+                    h.assertTrue(again.fieldLevel() == 2 && again.down() > 0 && again.down() == s.generator.down(), "Set down again it is down as long: " + again.down() + " of " + s.generator.down());
+                    s.generator.mended();
+                    held = Block.getDrops(s.world.getBlockState(s.at), s.world, s.at, s.generator).getFirst();
+                    h.assertTrue(!held.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "One that isn't broken carries nothing of it");
+                    return true;
+                }));
     }
 
     /** The console: one given, brought down and mended, by hand and by command. */

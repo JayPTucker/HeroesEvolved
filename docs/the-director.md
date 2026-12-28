@@ -5,8 +5,9 @@ hits it. This page is how a group stops it, or turns it afterwards if they were 
 you because you were slow.
 
 **With the story of [Volume Two](volume-two-chapter-one.md) you meet the Director sooner,** at the end of Chapter One: he is what stands between you and
-Noonday's door ([in the story](#in-the-story)). Turning the flare belongs to the chapter after it. Until that chapter is in, nobody there can tell you how, and the countdown waits at its
-last day.
+Noonday's door ([in the story](#in-the-story)). Turning the flare belongs to the chapter after it, "Truth and Consequences": Peter finds the plan on the back of Guynorman's drawing, sends you to the masts, and marks the nearest on
+a map. He and Claire are on the radio as each of them goes up, and [Guynorman comes for the third](guynorman.md#he-comes-for-the-light). After that all three lights lean over the hills
+and come down at Noonday. (From the third mast on the ring in Noonday's yard does nothing in the story: what is left happens on [the last night](guynorman.md#the-last-night), and the countdown stands still with a few hours left until it begins.)
 
 | Step | What you do | Who tells you |
 | --- | --- | --- |
@@ -97,6 +98,13 @@ He walks out into the yard as soon as those the quest needs, **Aurora and Sunbor
 - **The iron on the way down stays shut** until he is beaten, pass or no pass.
 - It pays story Mastery to everyone the chapter is about, and the Noon Glass to everyone who fought.
 - He's beaten for good. When the day comes to turn the flare, the ring goes straight to the push.
+
+### His music
+
+"Two Hundred and Eleven", the number of times he ran it. A bell counts to eleven, over and over, and where the twelfth stroke should be there is his No. His tune is always answered by itself upside down, from the
+other side, as in a mirror: there is one more mirror in each part of the fight, and in the last one it has to go somewhere and climbs. When he is down, it strikes twelve.
+
+It goes with the fight in the yard, in the story and whenever he is fought again. The push has none of its own.
 
 ## The push
 

@@ -198,6 +198,7 @@ public final class GreatBuildGameTests {
      */
     @GameTest(template = "rewind_empty", batch = "builds_great", timeoutTicks = 400000)
     public static void aWholeTownIsCopiedAndComesDown(GameTestHelper h) {
+        SetDown.clock = java.lang.management.ManagementFactory.getThreadMXBean()::getCurrentThreadCpuTime;
         BuildFalls.cancel();
         NewWorldGameTests.clean(h);
         var server = h.getLevel().getServer();
@@ -316,6 +317,7 @@ public final class GreatBuildGameTests {
             h.assertTrue(BuildFalls.near(world, land.offset(f.round() + 30, 0, 0), 40) && !BuildFalls.near(world, land.offset(0, 0, 100000), 40), "And nobody will come down on it");
             h.assertTrue(f.land.subtract(p.position()).horizontalDistance() > f.round() + 20, "Nor on top of them");
             h.assertTrue(f.setting.slowest < 60_000_000 || SIDE > 200, "The server is never held up: " + f.setting.slowest / 1_000_000 + " ms");
+            SetDown.clock = System::nanoTime;
             BuildFalls.cancel();
             BuildAdmin.remove(server, "town");
             NewWorldGameTests.clean(h);
@@ -402,7 +404,7 @@ public final class GreatBuildGameTests {
             boolean great = size[0] > BuildCopy.GREAT;
             int near = great ? size[1] + 40 : BuildFalls.NEAR, far = great ? near + 140 : BuildFalls.FAR;
             long from = System.nanoTime();
-            BuildGround.Found found = BuildGround.find(world, new Vec3(300, 80, 300), near, far, size[0], size[1], taken, FirstTown.stands(world), 11, 0);
+            BuildGround.Found found = BuildGround.find(world, new Vec3(300, 80, 300), near, far, size[0], size[1], taken, FirstTown.stands(world), LandingGroundGameTests.NOBODY, 11, 0);
             h.assertTrue(found != null, "There is ground for one " + size[0] + " wide");
             HeroesEvolved.LOGGER.info("BUILDS GROUND for one {} wide: {}, {} blocks off, {} tries, {} ms, {}", size[0], found.at().toShortString(), Math.round(Math.hypot(found.at().getX() - 300, found.at().getZ() - 300)), found.tries(), (System.nanoTime() - from) / 1_000_000, lay(world, found.at(), size[0]));
             for (BuildGround.Taken t : taken) h.assertTrue(Math.hypot(t.x() - found.at().getX(), t.z() - found.at().getZ()) >= t.round() + size[1], "Clear of the others");

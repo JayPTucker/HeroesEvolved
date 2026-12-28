@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
 import com.jayptucker.heroesevolved.time.wayback.WayBackPast;
+import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import com.jayptucker.heroesevolved.wither.WitherArena;
 import net.minecraft.client.Minecraft;
@@ -45,19 +46,23 @@ import java.util.function.Consumer;
  * Claire's fight through a real breach, the whole title and the fight after it, and then a real trip into the stopped second,
  * its title skipped halfway with Sneak held. Run:
  * {@code ./gradlew runClient --init-script tools/chapter-title-preview.init.gradle}; photographs in
- * {@code build/chapter-title-preview/screenshots/}.
+ * {@code build/chapter-title-preview/screenshots/}. {@code -Pfilm=true}: Chapter Four's alone, filmed, or played for its sound
+ * ({@link FilmRoll}: {@code -Plive -Psound -Pwave}), up to a few seconds of the Wither's own score.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ChapterTitlePreview {
     private static final Vec3 HOME = new Vec3(200.5, -60, 200.5);
     private static final int EVERY = Integer.getInteger("heroes.preview.every", 60), SKIP = 150;
 
+    private static final boolean FILM = Boolean.getBoolean("heroes.preview.film");
+
     private static boolean started;
     private static int startup, age, part, since, shots, after;
     private static String capture;
     private static volatile int past = -1;
     private static volatile boolean seen, speaking;
-    private static boolean covered;
+    /** Whether the user's own track played under Chapter Three's title whenever it was looked for. */
+    private static boolean covered, own = true;
 
     private static void server(Consumer<ServerPlayer> task) {
         var mc = Minecraft.getInstance();
@@ -78,7 +83,7 @@ public final class ChapterTitlePreview {
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(10);
             mc.options.fov().set(70);
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FILM && FilmRoll.LIVE ? 1D : 0D);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
@@ -103,6 +108,8 @@ public final class ChapterTitlePreview {
             p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));
         });
+        if (FILM && age == 280) server(p -> FilmRoll.level(p.getServer()));
+        if (FILM && age == 290) FilmRoll.clock();
         if (age == 300) {
             next();
             server(p -> {
@@ -117,6 +124,7 @@ public final class ChapterTitlePreview {
         if (since > 20 * 120) { check(false, "part " + part + " never ended"); PreviewQuiet.quit(); part = 0; return; }
         float t = ChapterFilm.t(0);
         String name = part == 1 ? "four" : "three";
+        if (FILM) { film(t); return; }
         Chapter chapter = part == 1 ? Chapter.FOUR : Chapter.THREE;
         if (t >= 0 && t / EVERY >= shots) { capture = String.format(Locale.ROOT, "%d-%s-%04d.png", part, name, (int) t); shots = (int) t / EVERY + 1; }
         if (since % 4 == 0) server(p -> {
@@ -127,6 +135,7 @@ public final class ChapterTitlePreview {
         });
         // The second one is skipped partway, as a player does it.
         // (A real trip loads a new world: its loading screen once covered the whole title.)
+        if (part == 2 && t > 60 && t < SKIP - 5) own &= com.jayptucker.heroesevolved.client.sound.WayBackMusic.playing() == com.jayptucker.heroesevolved.client.sound.WayBackMusic.Part.INTRO;
         if (t > 1 && mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) covered = true;
         if (part == 2 && t >= SKIP && t < SKIP + 60) mc.options.keyShift.setDown(true);
         if (shots == 0 || t >= 0) return;
@@ -143,9 +152,22 @@ public final class ChapterTitlePreview {
             next();
         } else {
             check(seen && past > 0 && shots <= SKIP / EVERY + 2, "the title was skipped with Sneak, it counts, and the moment runs (" + past + ")");
+            check(own, "the way back's own track plays under its title");
             part = 0;
             PreviewQuiet.quit();
         }
+    }
+
+    /** Chapter Four's title from its first tick (it stands by before that), and what comes after it. */
+    private static void film(float t) {
+        if (!FilmRoll.rolling() && shots == 0 && ChapterFilm.four() >= 0) { FilmRoll.roll("CHAPTER_FOUR"); FilmRoll.mark("title"); shots = 1; }
+        if (shots == 0 || t >= 0) { if (shots == 1 && t >= 340) { capture = "1-four.png"; shots = 2; } return; }
+        if (after++ == 0) FilmRoll.mark("after");
+        if (after < 120) return;
+        check(FilmRoll.seen("title") && FilmRoll.seen("after"), "the title and what comes after it");
+        FilmRoll.cut();
+        part = 0;
+        PreviewQuiet.quit();
     }
 
     /** The trip, tried until the owner is free to go. */
@@ -162,6 +184,7 @@ public final class ChapterTitlePreview {
 
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Post event) {
+        if (FILM && Boolean.getBoolean("heroes.preview.chaptertitle")) FilmRoll.frame();
         if (capture == null) return;
         var mc = Minecraft.getInstance();
         try (var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

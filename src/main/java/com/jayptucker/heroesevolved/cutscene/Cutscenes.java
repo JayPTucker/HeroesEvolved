@@ -123,6 +123,12 @@ public final class Cutscenes {
             case SIX -> new com.jayptucker.heroesevolved.reborn.NightCall.Showing(true);
             case MORNING -> new com.jayptucker.heroesevolved.reborn.Morning.Showing();
             case COUNTED -> new com.jayptucker.heroesevolved.reborn.CountedIn.Showing();
+            case KITE -> new com.jayptucker.heroesevolved.reborn.ThirdMast.Showing(false);
+            case GOES -> new com.jayptucker.heroesevolved.reborn.ThirdMast.Showing(true);
+            case PULLS -> new com.jayptucker.heroesevolved.reborn.LastNight.Showing(com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film.PULLS);
+            case CLIMBS -> new com.jayptucker.heroesevolved.reborn.LastNight.Showing(com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film.CLIMBS);
+            case HOLDS -> new com.jayptucker.heroesevolved.reborn.LastNight.Showing(com.jayptucker.heroesevolved.reborn.LastNightGeometry.Film.HOLDS);
+            case MENDS -> new com.jayptucker.heroesevolved.reborn.Mending.Showing();
         };
     }
 

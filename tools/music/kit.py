@@ -262,6 +262,8 @@ KIT = {
     "marimba": (VCSL, "Idiophones/Struck Idiophones/Marimba/*.wav", NOTE + r"_(?P<v>soft|med|loud)", 1.0,
                 {"layers": ["soft", "med", "loud"]}),
     "chimes": (VCSL, "Idiophones/Struck Idiophones/Hand Chimes/*.wav", r"sus_" + NOTE, 3.0, {}),
+    # Tubular bells, loudest an octave over what is written. Under C4 they are slowed down, and are a clock in a big room.
+    "bells": (VCSL, "Idiophones/Struck Idiophones/Tubular Bells 2/*.wav", r"hit_" + NOTE + r"_v(?P<v>\d)", 4.0, {}),
 }
 
 

@@ -26,10 +26,19 @@ For now an **admin marks the builds**. Later the game will find them by itself, 
 Your build in the old world is **not touched**. What falls is a copy.
 
 - It comes down **120 to 260 blocks away**, on open land: never within 80 blocks of a player, on anything a player has
-  built, or on a town or other structure. **A great one comes down further off,** so that nobody is under any part of it: a
+  built, or on a town or other structure. In steep country it may go further to find level ground, a few hundred blocks more.
+- **Never on the first town.** The whole wreck, down to its last loose block, lies at least 24 blocks clear of the town's
+  houses, its streets and Peter's barn. It keeps off the place where the light of Chapter Two comes down as well.
+- **Never at anybody's door.** It keeps 24 blocks clear of wherever a player [lives](village-growth.md#nothing-is-built-at-your-door).
+- **Never floating.** It picks level ground: no cliff's edge, no ravine, no island in the sky. The ground is then filled up
+  under all of it that stood on land before, however deep, with a slope of earth down from there. A house built on a hillside
+  gets its hillside back under its upper rooms, a cellar goes into the ground, and a cave right under the floor is filled. What
+  comes loose as it breaks falls onto whatever is under it.
+- **A great one comes down further off,** so that nobody is under any part of it: a
   town 144 blocks wide at least 160 blocks away, one 512 wide at least 420, and more if there is no good ground nearer. It
   keeps its whole width clear of every player, the first town and the ring round it where everyone lands, Noonday, the relay
-  masts and every other build that falls.
+  masts, the Halcyon Drift, the lighthouse and every other build that falls.
+- **If there is no open ground for it round you,** it stays up and looks again 45 seconds later, round wherever you are then.
 - **Whoever comes to the new world later** doesn't land on a build that has already come down there.
 - It comes **once**. If you have more than one, the next follows 45 seconds later or more.
 - Leave before it comes and it waits for you.
@@ -76,12 +85,13 @@ that will be.
 
 It breaks in chunks and never in random holes. The big piece is what stood round the bed, or the thickest part of the
 build without one. If the box holds several houses that don't touch, the next one comes too, beside it. A part that hung in
-the air comes down to the ground. Broken edges are charred. At most about 3,000 blocks lie round the big piece: a bigger
+the air comes down to the ground. Each smaller piece lies on the most level spot near where it was thrown. Broken edges are charred. At most about 3,000 blocks lie round the big piece: a bigger
 build keeps more of itself in one piece instead.
 
 **A great build is torn all over instead of at one end.** Bites as wide as a house are gone out of every part of it, about as
 much out of one as out of another, so something of every street still stands, and most of what was torn off lies near where it stood. At most about 12,000 blocks
-lie loose. The ground it stood on comes with it, partly burnt, and the new world's land is raised or dug to meet it.
+lie loose. The ground it stood on comes with it, partly burnt, and the new world's land is raised or dug to meet it, sloping up or down
+to it over 32 blocks all round.
 
 What is left counts as built by a player, so towns leave it alone.
 
@@ -109,7 +119,7 @@ Everything is under `/heroesevolved builds` (permission level 2), and the admin 
 | `builds refresh [name]` | Copies one or all of them again now |
 | `builds remove <name>` | Forgets it and its copies (never what stands in the world) |
 | `builds space [player]` | Shows them the space scene with the builds in it |
-| `builds drop <name> [player]` | A test: brings it down near them now, in whatever world they are in. **It leaves a real crater and a real wreck**, and doesn't count as having come down |
+| `builds drop <name> [player]` | A test: brings it down near them now, in whatever world they are in. **It leaves a real crater and a real wreck**, and doesn't count as having come down. It looks for ground only once: if there is none, they are told so and nothing falls |
 | `builds again <name>` | One that has come down may come again |
 
 - **There is no largest box.** Mark the whole base ([how big](#how-big)).

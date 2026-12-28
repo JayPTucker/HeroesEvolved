@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -54,7 +55,10 @@ public abstract class Fought implements Dungeon.Fight {
     protected void gift(EndbornEntity e) {
         if (e != null) GiftedMobs.bestow(e, DungeonData.get(run.level.getServer()).lost(run.level.random), Rarity.RARE, true, Gift.Origin.WILD, null, null);
     }
-    protected int standing() { foes.removeIf(e -> e.isRemoved() || !e.isAlive()); return foes.size(); }
+    /** Gone with the ground it stood on, not beaten: an entity whose chunk unloads is removed too. */
+    protected static boolean unloaded(Entity e) { return e.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK || e.getRemovalReason() == Entity.RemovalReason.UNLOADED_WITH_PLAYER; }
+    @Override public boolean lost() { return foes.stream().anyMatch(Fought::unloaded); }
+    protected int standing() { foes.removeIf(e -> !unloaded(e) && !e.isAlive()); return foes.size(); }
     /** One more for every two people past the first. */
     protected int extra() { return Math.max(0, run.fighters(room).size() - 1) / 2 + (run.fighters(room).size() > 1 ? 1 : 0); }
     protected void say(String key) {

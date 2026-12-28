@@ -11,13 +11,17 @@ import com.jayptucker.heroesevolved.registry.ModItems;
 import com.mojang.logging.LogUtils;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import org.slf4j.Logger;
 
@@ -39,6 +43,34 @@ public final class HeroesJeiPlugin implements IModPlugin {
 
     @Override public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "jei");
+    }
+
+    /**
+     * Stacks of one item that aren't the same thing: given blood and taken blood (all the way to the Formula, whose odds they set),
+     * and a force field generator of each level. Without this JEI lists only the first of them. Only its lists tell them
+     * apart ({@code UidContext.Ingredient}): a recipe takes either, so looking one up finds the recipe from both.
+     */
+    @Override public void registerItemSubtypes(ISubtypeRegistration registration) {
+        guard("subtypes", () -> {
+            for (ItemLike item : new ItemLike[] {ModItems.BLOOD_SAMPLE.get(), ModItems.ISOLATED_CATALYST.get(), ModItems.FORMULA_VIAL.get(), ModItems.FORMULA_SYRINGE.get()})
+                kinds(registration, item, stack -> {
+                    var purity = stack.get(ModItems.BLOOD_PURITY.get());
+                    return purity == null ? null : purity.donated();
+                });
+            kinds(registration, ModItems.FORCE_FIELD_GENERATOR.get(), stack -> stack.get(ModItems.FIELD_LEVEL.get()));
+        });
+    }
+
+    private static void kinds(ISubtypeRegistration registration, ItemLike item, java.util.function.Function<ItemStack, Object> kind) {
+        registration.registerSubtypeInterpreter(item.asItem(), new ISubtypeInterpreter<ItemStack>() {
+            @Override public Object getSubtypeData(ItemStack stack, UidContext context) {
+                return context == UidContext.Ingredient ? kind.apply(stack) : null;
+            }
+            @Override public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                Object data = getSubtypeData(stack, context);
+                return data == null ? "" : data.toString();
+            }
+        });
     }
 
     @Override public void registerCategories(IRecipeCategoryRegistration registration) {

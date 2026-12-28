@@ -2,16 +2,14 @@ package com.jayptucker.heroesevolved.newpower;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.cutscene.Cutscenes;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
-import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.events.AwakeningService;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.intro.PowerIntroService;
 import com.jayptucker.heroesevolved.intro.Surge;
-import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.village.Days;
@@ -98,7 +96,7 @@ public final class Sleepers {
 
     /** In the new world, on their feet, with nothing playing in front of them. */
     static boolean up(ServerPlayer p) {
-        return p.isAlive() && !p.isSpectator() && NewWorld.is(p.level().dimension()) && !Landfall.falling(p) && !LastCut.watching(p) && !Cutscenes.showing(p);
+        return p.isAlive() && !p.isSpectator() && NewWorld.is(p.level().dimension()) && !CutsceneGuard.watching(p);
     }
 
     // ---- The draw
@@ -203,7 +201,7 @@ public final class Sleepers {
         if (!kept(p)) drawTogether(server, server.getPlayerList().getPlayers());
         if (!kept(p)) return null;
         SleeperData.Sleeper s = SleeperData.get(server).of(p.getUUID());
-        s.shown = true;
+        if (!s.shown) { s.shown = true; SleeperData.get(server).setDirty(); }
         return s.power;
     }
 

@@ -211,9 +211,9 @@ public final class CompassTree {
             case HEAVYWEIGHT -> new float[] {1, 1.2F, 1, 1.2F};
             case SHADE -> new float[] {.85F, 1.15F, .75F, .9F};
             case OVERGROWTH -> new float[] {1.25F, 1.5F, 1.35F, 1.75F};
-            case ENTROPY -> new float[] {1.25F, 1.5F, 1.35F, 1.55F};
+            case ENTROPY -> new float[] {1.6F, 1.6F, 1.45F, 1.6F};
             case DUPLICATION -> new float[] {1.35F, 1.35F, 1.05F, 1.5F};
-            case MIRAGE -> new float[] {1.6F, 2.25F, 1.95F, 2.15F};
+            case MIRAGE -> new float[] {1.85F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
             case PYRO -> new float[] {1.35F, 1.42F, 1.5F, 1.35F};
             case GEO, CRYO, FLIGHT, RADIATION -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
@@ -232,7 +232,7 @@ public final class CompassTree {
             case HEAVYWEIGHT -> branch == 3 ? .085F : .06F;
             case SHADE, OVERGROWTH -> .045F;
             case ENTROPY -> .065F;
-            case DUPLICATION -> side(branch) ? .055F : .13F;
+            case DUPLICATION -> side(branch) ? .055F : .145F;
             case MIRAGE -> side(branch) ? .09F : .075F;
             case ELECTRO, PYRO -> .035F;
             case HYDRO, GEO, CRYO, FLIGHT, RADIATION -> .055F;

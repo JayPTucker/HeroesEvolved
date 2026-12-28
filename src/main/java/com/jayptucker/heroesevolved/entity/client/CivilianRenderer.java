@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Odessa's people, drawn as people: the player model in one of {@link CivilianEntity#LOOKS} everyday skins
- * ({@code tools/GenerateCivilianSkins.java}), with the Last Day's dust and blood once the wave has gone over them and
+ * ({@code tools/generate-townspeople.py}), with the Last Day's dust and blood once the wave has gone over them and
  * frost when they're sealed in a frosted pod.
  */
 public final class CivilianRenderer extends HumanoidMobRenderer<CivilianEntity, PlayerModel<CivilianEntity>> {

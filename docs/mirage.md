@@ -306,6 +306,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 Mirage's element is light that lies. Reactions happen on their own, and nobody presses
 anything. All of these work now.
+The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |

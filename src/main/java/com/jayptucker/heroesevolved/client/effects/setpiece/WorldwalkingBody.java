@@ -57,7 +57,7 @@ final class WorldwalkingBody {
             ClientWaymarks.keep(id -> { Held h = ClientReserves.get(id, "worldwalking"); return c.level.getEntity(id) != null && (h == null || h.flag(WorldwalkingService.CHOOSING) || h.since(WorldwalkingService.CHOOSING, 0) == 0 && c.level.getGameTime() - ClientWaymarks.choosing().get(id).since() < 8); });
             ClientWaymarks.choosing().forEach((id, w) -> { if (c.level.getEntity(id) instanceof LivingEntity body) choices(c, body, w, t); });
         }
-        for (Held held : ClientReserves.of("worldwalking")) {
+        for (Held held : ClientReserves.drawn("worldwalking")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()
                     || body.position().distanceToSqr(c.camera()) > 200 * 200) continue;
             bearer(c, held, body, t);
@@ -148,7 +148,7 @@ final class WorldwalkingBody {
         Vec3 feet = body.getPosition(p), chest = feet.add(0, body.getBbHeight() * .62, 0);
         BodyTrace.Limbs l = self ? null : BodyTrace.of(body);
         // Shatterpoint: time breaks in panes all round them for as long as it lasts.
-        if (h.surging()) {
+        if (h.surging() && !com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()) {
             float k = Math.min(1, h.lit(p) + .35F);
             WorldwalkingArt.stutter(c, feet, self ? 5.2 : 4.2, .4F * k, t, 51, 16, 2.6);
             if (!self && c.glow()) { c.glow(chest, 1, VIOLET, .35F * k); c.glow(chest, .4F, WHITE, .3F * k); }

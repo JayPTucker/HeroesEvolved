@@ -4,10 +4,13 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -160,6 +164,22 @@ public final class CampGameTests {
         }
     }
 
+    /** Not in anybody's home, nor by one (the user, December 27, 2026). */
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "company.camp.homes")
+    public static void aCampIsPitchedFarFromWhereSomebodyLives(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Vec3 taken = new Vec3(74_000, 200, 74_000);
+        List<BoundingBox> homes = new ArrayList<>();
+        try {
+            for (int i = 0; i < 3; i++) homes.add(PlayerHomesTestSupport.house(level, BlockPos.containing(taken.add(Math.cos(i * 2.1) * 128, 0, Math.sin(i * 2.1) * 128))));
+            for (int i = 0; i < 300; i++) {
+                Vec3 at = Camp.candidate(level, taken, i % 6);
+                for (BoundingBox home : homes) h.assertTrue(!home.inflatedBy(PlayerHomes.FAR).intersects((int) at.x - Camp.R, (int) at.z - Camp.R, (int) at.x + Camp.R, (int) at.z + Camp.R), "Far from " + home + ": " + at);
+            }
+        } finally { for (BoundingBox home : homes) PlayerHomesTestSupport.clear(level, home); }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "company.camp.pitch")
     public static void aCampHoldsThemAndPacksUpLeavingTheGroundAsItWas(GameTestHelper h) {
         BlockPos ground = ground(h);
@@ -198,6 +218,7 @@ public final class CampGameTests {
             h.assertTrue(camp.drones().size() == 2, "Two drones up from its pads: " + camp.drones().size());
             h.assertTrue(camp.patrol().size() == 4, "and a round of four points for the guards");
             h.assertTrue(camp.stage() == Camp.Stage.HOLDING && Camp.all().contains(camp), "Holding them");
+            h.assertTrue(!PlayerHomes.near(level, new BoundingBox(ground).inflatedBy(Camp.R), 0), "Its bunks and crates are nobody's home");
             // Its blocks are no quarry.
             BlockPos lamp = BlockPos.containing(Vec3.atBottomCenterOf(ground).add(CampLayout.lamps()[0]));
             h.assertTrue(Camp.scenery(level, lamp) && !Camp.scenery(level, ground.offset(40, 0, 40)), "Its blocks are known as its own");
@@ -206,7 +227,8 @@ public final class CampGameTests {
                     new ArrayList<>(drops.stream().map(d -> new net.minecraft.world.entity.item.ItemEntity(level, lamp.getX(), lamp.getY(), lamp.getZ(), d)).toList()),
                     null, net.minecraft.world.item.ItemStack.EMPTY);
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(dropped);
-            h.assertTrue(!drops.isEmpty() && dropped.getDrops().isEmpty(), "and drop nothing broken");
+            // Called off, or its drops taken out: the camp's blocks are borrowed ones too, and whichever listener comes first settles it.
+            h.assertTrue(!drops.isEmpty() && (dropped.isCanceled() || dropped.getDrops().isEmpty()), "and drop nothing broken");
         } catch (RuntimeException | AssertionError e) { cleanup(h, camp, person, ground); throw e; }
         camp.age(Camp.LASTS);
         Villager prisoner = camp.prisoner();

@@ -42,6 +42,14 @@ way through, and the fights are the Endborn's.
 - **A room's life** (`Run`): asleep, awake once someone is three blocks past its door, won, and its gate draws up a row
   at a time. Empty for ten seconds, it starts again. Won rooms are kept a Minecraft day (`FORGETS`), and a cleared
   dungeon wakes after three (`WAKES_AGAIN`), whole again.
+- **A room is held loaded while it is fought, and what unloads isn't beaten.** With everybody dead or gone home its chunks were let go
+  before those ten seconds were up; whoever unloads with a chunk is removed, `standing()` counted that as beaten, and the next to walk in
+  found the room won. So `Run` holds it with `VillageTickets` from waking to its end, and a fight whose foes are gone some other way says so
+  (`Fight.lost`) and starts again: a new kind of room with a boss of its own answers `lost` for them. When the server stops every fight ends
+  (`Dungeons.stopping`), its film too. Tests: `LighthouseGameTests.whoeverUnloadsWithAFloorIsNotBeaten`, `aKeeperWhoUnloadsIsNotBeaten`.
+- **Two dungeons stand at once from Chapter Two on** (the freighter stays), and `Dungeons.tick` asks each about every player. What is kept by player
+  (`GOOD`, where they last rightly stood) is only let go when they are away from all of them: the ship once forgot it every tick, so whoever climbed
+  past the lighthouse's first room was put back at its door. A test or a replay of Chapter Two needs a world with the ship in it.
 - **Its fights are fixed in time** (`time/FixedInTime`): a room's Endborn (`EndbornEntity.kept`) and the keeper are never
   rewound, nobody counts as gone while their death can still be undone, and `Run.end` settles the room, so no rewind
   reaches back across a win for its prizes.
@@ -54,6 +62,7 @@ way through, and the fights are the Endborn's.
   tried if something does (`Dungeons.clear`). **Whoever else puts something down asks `Dungeons.near`:** her place is chosen long before she is
   built, and until then nothing in the land shows it (an old build could fall there). A structure is a square, so ask `Starts` for ground, never
   measure to the middle of where it starts: a town whose corner lay on the spot was missed that way, for great builds too. Tests: `SitingGameTests`, `BuildGameTests.noBuildComesDown...`.
+  `Dungeons.clear` also keeps `PlayerHomes.FAR` (64) from any player's home ([village-events.md](village-events.md)), and `find` asks again just before one is built: if somebody has moved in, it goes somewhere else.
 
 ## The freighter
 

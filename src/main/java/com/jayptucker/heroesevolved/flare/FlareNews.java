@@ -46,10 +46,10 @@ public final class FlareNews {
             {"It's true about the sun. Somebody got into a government place and read their own papers. There's a flare coming.",
                     "They knew. The survey people knew from the day it was hit, and they told us it was the weather.", "Anyone who can dig a cellar in {town}, come and see the mayor.",
                     "This is {town}. If you're reading the sky, read it to us too. We'd sooner know.", "My radio's nothing but hiss at noon now. That'll be it, won't it? The sun."},
-            // The last week.
+            // The last week. (In the story Guynorman is out looking for his daughter by now, or has bolted his door: nobody says that he is in, or that he has a plan.)
             {"This is {town}. Under a week, going by those papers. If you've a cellar and room in it, say so on this band.", "You can see it now, round the sun. Like surf. I wish I hadn't looked.",
                     "Fill your baths. Fill your buckets. Fill the boots you don't wear.", "The road out of {town} was carts end to end this morning. Where do they think they're going? It's the same sun.",
-                    "There's a fellow at the observatory says it can be done something about. He says it very fast."},
+                    "If anybody runs into that fellow from the observatory, ask him what's to be done about it. He says it very fast, so take a pencil."},
             // The last three days.
             {"{town} here. The grocer's locked up and gone, and there's people carrying shelves out of the door.", "Please. If anybody has room underground, two children, one's small.",
                     "They say there's days. It fills half the sky, how can there be days?", "Whoever took the pump handle off the green, bring it back. We all still have to drink.",
@@ -75,12 +75,19 @@ public final class FlareNews {
                     "I thought the lights in the sky were pretty. Now I draw the curtains.", "We're putting blankets and water in the hall's cellar. If you know more than we do, say so.",
                     "Those purple lights, the hole in the sky, and now the sun. What did we ever do?", "My radio hisses at noon, every noon. I used to thump it. Poor thing was only telling me."},
             {"You can see it. Hold your hand over the sun and look at the edges.", "Half of our road's packed up and gone. I'd go too, if there was a where.", "I've been in the cellar twice this week just to see if I could stand it.",
-                    "The man at the observatory says there may be something in it, turning it. I've known him years. He once turned a cartwheel in church."},
+                    "If anybody can think of something, it's the man from the observatory. I've known him years. He once turned a cartwheel in church."},
             {"Take what you want from the shops, everyone else has.", "I'm out of things to say to the children.", "Days. That's what's left. I painted my fence this morning. I don't know why."},
             {"Get indoors! What are you doing out here?", "It's today. Get under a roof!"},
             {"Don't go out by day. Not for anything.", "It's cooler after dark. That's when we fetch things."},
             {"It's only the sun! Look at it! It's only the sun!", "They bent it. Somebody bent it. I'd like to shake a hand, if I knew whose.", "I've put the shelves back in the shop. Most of them. Don't tell the grocer.",
                     "I looked straight at it this morning for a second, to be sure. No mark. Not a scratch."}};
+
+    /** On its last day, standing still ({@link FlareWatch#stands}): on the radio, and in the street. */
+    private static final String[] STILL_RADIO = {"This is {town}. It's stopped. I've had the binoculars on it since breakfast, through a colander, and it hasn't moved an inch.",
+            "Whatever's holding that up there, {town} would like to say thank you, and please don't sneeze.", "Do your washing after dark. Do everything after dark. It's cooler, and you can still see to do it.",
+            "The council in {town} says to carry on as usual. The council's been in the cellar since Tuesday.", "If your grass has gone, it's gone everywhere, so stop looking at your neighbours like that."},
+            STILL_STREET = {"It just hangs there. Like something's got hold of it.", "I've stopped looking up. I look at people's shoes now.", "It moved the other night. I felt it move. Then it stopped again, as if somebody'd caught it.",
+                    "Stay on this side of the street, there's shade. We've all moved over to this side."};
 
     private static final String[][] LAMPS = {{"There they go again.", "Every lamp in the street!", "It's the weather. So they say.", "That's three times this week.", "Not the lamps again..."},
             {"That's the sun doing that.", "It's getting worse.", "They go blue every time now.", "Don't. Not tonight."}};
@@ -88,10 +95,12 @@ public final class FlareNews {
     public static String lamps(MinecraftServer server, RandomSource random) { return pick(LAMPS[FlareWatch.revealed(server) ? 1 : 0], random); }
 
     /** A line for the radio, from {@code town}. */
-    public static String radio(MinecraftServer server, String town, RandomSource random) { return pick(RADIO[stage(server).ordinal()], random).replace("{town}", town); }
+    public static String radio(MinecraftServer server, String town, RandomSource random) { return pick(still(server) ? STILL_RADIO : RADIO[stage(server).ordinal()], random).replace("{town}", town); }
 
     /** What anyone in the street may say of it now. */
-    public static String[] street(MinecraftServer server) { return STREET[stage(server).ordinal()].clone(); }
+    public static String[] street(MinecraftServer server) { return (still(server) ? STILL_STREET : STREET[stage(server).ordinal()]).clone(); }
+
+    private static boolean still(MinecraftServer server) { return stage(server) == Stage.LAST_DAY && FlareWatch.stands(server); }
 
     private static String pick(String[] lines, RandomSource random) { return lines[random.nextInt(lines.length)]; }
 }

@@ -11,7 +11,13 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.turning.Masts;
+import com.jayptucker.heroesevolved.turning.Turning;
+import com.jayptucker.heroesevolved.turning.TurningData;
 import com.jayptucker.heroesevolved.village.Days;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
 import com.jayptucker.heroesevolved.worldwalking.WalkerData;
@@ -23,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -169,6 +176,47 @@ public final class ChapterTwoGameTests {
         h.succeed();
     }
 
+    /** The second page: he reads it out and the masts can be turned; the third of them is Guynorman's, and then all of their lights go one way. */
+    @GameTest(template = "rewind_empty", batch = "reborn.two.masts", timeoutTicks = 200)
+    public static void theSecondPageSendsThemToTheMasts(GameTestHelper h) {
+        TurningData turning = TurningData.get(h.getLevel().getServer());
+        turning.clear();
+        try (BeamGameTests.Told s = new BeamGameTests.Told(h, true)) {
+            StoryActorEntity him = StoryActorEntity.spawn(h.getLevel(), Role.PETER_OLD, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 3))), 0, "reborn_test");
+            s.data.beat = Beat.COUNTED;
+            Dialogue.Script page = new Dialogue.Script();
+            SecondPage.says(page, s.left, him, then -> {});
+            List<String> all = new ArrayList<>(DialogueTestSupport.lines(page));
+            h.assertTrue(all.size() >= 9 && all.stream().anyMatch(l -> l.contains("masts first")), "He reads it out: " + all);
+            all.forEach(l -> said(h, l));
+            if (Reborn.at(s.server, Beat.COUNTED)) SecondPage.begin(s.server);
+            h.assertTrue(Reborn.at(s.server, Beat.MASTS) && turning.plan, "and they know what the masts are for: " + Reborn.beat(s.server));
+            for (int i = 0; i < Masts.NEEDED; i++) {
+                h.assertTrue(!ThirdMast.turned(s.server) && Turning.lead(s.server, s.left).contains("second page"), "Not before there are three: " + i + ", " + Turning.lead(s.server, s.left));
+                turning.masts.add(new BlockPos(i * 900, 80, 0));
+            }
+            h.assertTrue(ThirdMast.turned(s.server) && Reborn.at(s.server, Beat.KITE) && !ThirdMast.turned(s.server), "The third is his: " + Reborn.beat(s.server));
+            h.assertTrue(ThirdMast.meet(s.server).equals(BlockPos.ZERO) && Turning.lead(s.server, s.left).contains("let go"), "He has it: " + Turning.lead(s.server, s.left));
+            // (From farther back as well: with all three turned he would come the moment they had read the page.)
+            for (Beat back : List.of(Beat.COUNTED, Beat.MASTS)) {
+                RebornAdmin.to(s.server, back);
+                h.assertTrue(Reborn.at(s.server, back) && turning.masts.size() == Masts.NEEDED - 1, "Taken back, one of them listens again: " + turning.masts.size());
+            }
+            RebornAdmin.to(s.server, Beat.FOLLOWS);
+            h.assertTrue(Turning.lead(s.server, s.left).contains("Noonday"), "They all go one way: " + Turning.lead(s.server, s.left));
+            for (Beat beat : List.of(Beat.MASTS, Beat.KITE, Beat.FOLLOWS)) {
+                s.data.beat = beat;
+                StoryActorEntity her = StoryActorEntity.spawn(h.getLevel(), Role.CLAIRE_FALLEN, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))), 0, "reborn_test");
+                List<String> words = new ArrayList<>(DialogueTestSupport.lines(ClaireBack.script(s.left, her)));
+                words.forEach(l -> said(h, l));
+                h.assertTrue(!words.isEmpty(), "She has something to say at " + beat);
+                her.discard();
+            }
+            him.discard();
+        } finally { turning.clear(); EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
     /** The morning after he is told; the wood; who was there first; who is behind the tree; and, on foot, the bell. */
     @GameTest(template = "rewind_empty", batch = "reborn.two.played", timeoutTicks = 24000)
     public static void sheComesHomeOnFoot(GameTestHelper h) {
@@ -252,6 +300,33 @@ public final class ChapterTwoGameTests {
         Runnable was = s.after;
         s.after = () -> { was.run(); ShopDoor.shut(walker); WalkerData.get(s.server).forget(walker.getUUID()); Hilt.broke(s.server); };
         s.play(h, steps);
+    }
+
+    /** It never comes down by anybody's house (the user, December 27, 2026): not when a place is chosen, nor if somebody has moved in by then, and there is always another. */
+    @GameTest(template = "rewind_empty", batch = "reborn.two.homes", timeoutTicks = 12000)
+    public static void itComesDownFarFromWhereSomebodyLives(GameTestHelper h) {
+        BeamGameTests.Told s = begin(h);
+        s.play(h, List.of(() -> {
+            List<BoundingBox> homes = new ArrayList<>();
+            try {
+                CrashGeometry.Place first = CrashSite.now(s.world);
+                h.assertTrue(first != null, "It came down somewhere");
+                for (boolean chosen : new boolean[] {false, true}) {
+                    // (The same places are found again: nothing about them is any different but the house.)
+                    CrashSite.forget();
+                    s.data.flag(CrashSite.DUG, false);
+                    CrashGeometry.Place was = chosen ? s.data.crash : first;
+                    BoundingBox lies = CrashSite.box(was);
+                    homes.add(PlayerHomesTestSupport.house(s.world, new BlockPos(lies.minX() - 40, 280, lies.getCenter().getZ())));
+                    if (!chosen) s.data.crash = null;
+                    CrashGeometry.Place now = CrashSite.now(s.world);
+                    h.assertTrue(now != null && !now.crater().equals(was.crater()), "Somewhere else: " + now);
+                    BoundingBox box = CrashSite.box(now);
+                    for (BoundingBox home : homes) h.assertTrue(!home.inflatedBy(PlayerHomes.FAR).intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ()), "Far from them: " + box + " and " + home);
+                }
+            } finally { for (BoundingBox home : homes) PlayerHomesTestSupport.clear(s.world, home); }
+            return true;
+        }));
     }
 
     /** Without the one it takes it doesn't begin, and nobody gets near; the console puts it anywhere, and takes it back. */
@@ -409,6 +484,8 @@ public final class ChapterTwoGameTests {
                 () -> Listeners.fighting(),
                 () -> {
                     h.assertTrue("crash".equals(Missions.at(s.left)) && Reborn.track(s.left).line().contains("seam"), "In it: " + Missions.at(s.left) + ", " + Reborn.track(s.left));
+                    // (With all of them dead and home again, whoever unloads with the wood would count as beaten.)
+                    h.assertTrue(VillageTickets.held(Listeners.HELD), "and the wood is held for as long as it lasts");
                     met[0] = Listeners.alive().size();
                     return true;
                 },
@@ -430,6 +507,7 @@ public final class ChapterTwoGameTests {
                 },
                 () -> Listeners.won(s.server),
                 () -> {
+                    h.assertTrue(!VillageTickets.held(Listeners.HELD), "The wood is let go of");
                     for (ServerPlayer p : s.both()) h.assertTrue(s.data.did(Deed.CRASH, p.getUUID()), "It counts");
                     // (Nobody ticks them, so the last blow would have only just landed for good, and nobody is asked anywhere in a fight.)
                     for (ServerPlayer p : s.both()) p.setLastHurtByMob(null);

@@ -99,7 +99,9 @@ public final class ExpansionSkills {
     public static void tick(MinecraftServer server) {
         CryoTechniqueService.tick(server);
     }
+    /** The player lost their power, or its tree is being reset: whatever they had going lets go, a Super too. */
     public static void forget(ServerPlayer p) {
+        Signatures.forget(p);
         CryoTechniqueService.forget(p);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) forget(p); }

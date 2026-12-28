@@ -191,8 +191,14 @@ public final class FirstTownPreview {
         if (wants("nights")) nights();
         if (wants("guards")) guards();
         if (wants("ship")) ship();
+        if (wants("runfilm")) runFilm();
+        if (wants("handsfilm")) handsFilm();
+        if (wants("knowsfilm")) knowsFilm();
+        if (wants("coldfilm")) coldFilm();
         if (wants("noonday")) noonday();
         if (wants("door")) door();
+        if (wants("hallfilm")) hallFilm();
+        if (wants("doorfilm")) doorFilm();
         if (wants("home")) home();
         if (wants("town")) {
             shot("b-town-1-air", 260, w -> town(w, 70, 70, 60), w -> town(w, 0, 0, -6));
@@ -825,6 +831,7 @@ public final class FirstTownPreview {
     /** The night he comes to town: both films, and a little of what is between them ({@code ,film}: every tick of them, for a video). */
     private static void nightCall() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         time(21_000);
         step(CallStage::ready);
         step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(50, 3, .2); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return true; });
@@ -860,7 +867,7 @@ public final class FirstTownPreview {
         step(CallStage::strikes);
         for (int wait : new int[] {8, 22, 70, 20}) { SCRIPT.add(wait); step(CallStage::who); }
         step(CallStage::over);
-        SCRIPT.add(30);
+        SCRIPT.add(FilmRoll.LIVE ? 160 : 30);                                  // (its music goes on past the last picture)
         step(p -> { PreviewQuiet.report("NIGHT " + CallStage.now(p) + ", " + p.position() + ", clock " + p.getServer().overworld().getDayTime()); return true; });
         look(true);
         SCRIPT.add(new Shot("n-after"));
@@ -869,6 +876,7 @@ public final class FirstTownPreview {
     /** The nine from under the lighthouse come home, filmed frame by frame ({@link FilmRoll}); {@code ,nobody}: with nobody who was the tenth. */
     private static void counted() {
         landed();
+        if (FilmRoll.LIVE) step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(1D)); return true; });
         time(23_600);
         step(CallStage::ready);
         step(p -> { ServerLevel w = p.serverLevel(); Vec3 at = MainStreet.of(w).view.at(50, 3, .2); NewWorld.moving(p, () -> p.teleportTo(w, at.x, at.y, at.z, 0, 0)); return true; });
@@ -891,6 +899,7 @@ public final class FirstTownPreview {
         step(p -> { List<ServerPlayer> all = new ArrayList<>(List.of(p)); all.addAll(FRIENDS); return CallStage.counts(all); });
         step(p -> { if (!com.jayptucker.heroesevolved.client.reborn.CountedFilm.playing()) return false; Minecraft.getInstance().execute(() -> { FilmRoll.roll("COUNTED"); FilmRoll.mark("counted"); }); return true; });
         step(CallStage::counted);
+        if (FilmRoll.LIVE) SCRIPT.add(160);                                    // (its music goes on past the last picture)
         step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
         step(p -> { FRIENDS.forEach(q -> q.discard()); return true; });
     }
@@ -1637,6 +1646,126 @@ public final class FirstTownPreview {
     /** Noonday as the story has it: the keep-out, the locked hall, the run in the dark, the iron door, the title, and the empty dome. */
     /** Only its iron door, all three of them up there at once: {@code -Ponly=door}. */
     private static void door() {
+        atTheDoor();
+        ironDoor();
+    }
+    /** The same, filmed in one go as whoever runs sees it ({@link FilmRoll}): {@code -Ponly=doorfilm}. */
+    private static void doorFilm() {
+        atTheDoor();
+        filmed("DOOR", NoonStage::door, com.jayptucker.heroesevolved.client.reborn.DoorFilm::playing, p -> { NoonStage.aims(FRIENDS.get(1)); return !NoonStage.doorPlays(); }, FilmRoll.LIVE ? 160 : 2);
+    }
+    /** The locked hall, and the first of the run in the dark, filmed in one go: {@code -Ponly=hallfilm}. */
+    private static void hallFilm() {
+        atNoonday(NoonStage::beaten);
+        step(p -> { NoonStage.put(p, 25.5, 8, 28.6, 25.5, 9, 26.5); return true; });
+        SCRIPT.add(20);
+        step(p -> { NoonStage.pass(p); return true; });
+        step(NoonStage::opened);
+        SCRIPT.add(40);
+        filmed("HALL", NoonStage::hall, com.jayptucker.heroesevolved.client.reborn.HallFilm::playing, p -> !NoonStage.hallPlays(), FilmRoll.LIVE ? 180 : 136);
+    }
+    /** The run out of town on its own, filmed in one go: {@code -Ponly=runfilm}. */
+    private static void runFilm() {
+        landed();
+        SCRIPT.add(60);
+        step(RebornStage::waitsForTour);
+        step(p -> {
+            com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p);
+            RebornStage.keep();
+            RebornStage.stand(p, "girders_player", 0, marked(p.serverLevel(), "girders_lily", 1));
+            FRIENDS.clear();
+            return true;
+        });
+        SCRIPT.add(260);   // the street is built round them
+        friends();
+        step(p -> { RebornStage.fell(p); return true; });
+        SCRIPT.add(40);
+        filmed("RUN", (q, i) -> { if (i == 0) RebornStage.runs(q, FRIENDS); }, com.jayptucker.heroesevolved.client.reborn.LeavingFilm::playing, p -> !RebornStage.filming(p), FilmRoll.LIVE ? 170 : 130);
+    }
+    /** The two hands on the tracker, and what Guynorman says after, filmed in one go: {@code -Ponly=handsfilm}. */
+    private static void handsFilm() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            RebornStage.asleep(p, 0);
+            Vec3 at = lab(p.serverLevel(), 10, 1, -8);
+            p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0);
+            RebornStage.calls(p);
+            return true;
+        });
+        time(26_000);
+        SCRIPT.add(70);
+        step(p -> {
+            String[] names = {"Robin", "Ash", "Morgan"};
+            net.minecraft.world.item.Item[] worn = {net.minecraft.world.item.Items.LEATHER_CHESTPLATE, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE, net.minecraft.world.item.Items.IRON_LEGGINGS};
+            RebornStage.stand(p, "table_player", 0, marked(p.serverLevel(), "table_middle", 1));
+            for (int i = 0; i < 3; i++) friend(p, names[i], marked(p.serverLevel(), "table_player", 0).add(.2 * i, 0, 0), worn[i]);
+            RebornStage.asleep(FRIENDS.get(0), 1);
+            return true;
+        });
+        step(p -> RebornStage.withGuy());
+        SCRIPT.add(40);
+        filmed("HANDS", (q, i) -> { if (i == 0) RebornStage.through(q); }, com.jayptucker.heroesevolved.client.reborn.BeamFilm::playing, p -> !RebornStage.filming(p), FilmRoll.LIVE ? 200 : 158);
+    }
+    /** The First feeling the first power wake, as the console shows it, filmed in one go: {@code -Ponly=knowsfilm}. */
+    private static void knowsFilm() {
+        landed();
+        SCRIPT.add(260);   // the town is built round them, or the server is too busy with it to keep up with the frames
+        step(p -> { FRIENDS.clear(); return true; });
+        filmed("KNOWS", (q, i) -> PreviewQuiet.report("FIRST_TOWN " + com.jayptucker.heroesevolved.cutscene.Cutscenes.play(q, List.of(com.jayptucker.heroesevolved.cutscene.Cutscene.FELT))),
+                com.jayptucker.heroesevolved.client.newworld.FeltFilm::playing, p -> !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p), FilmRoll.LIVE ? 130 : 92);
+    }
+    /** Lily taken out of the glass, and the first of the fight, filmed in one go: {@code -Ponly=coldfilm}. */
+    private static void coldFilm() {
+        landed();
+        step(p -> {
+            FRIENDS.clear();
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1_000_000, 4, false, false, false));
+            ShipStage.start(p);
+            return true;
+        });
+        SCRIPT.add(140);
+        step(p -> { ShipStage.aboard(p); ShipStage.put(p, -15, 4, 10, -90); return true; });
+        SCRIPT.add(20);
+        step(p -> {
+            friend(p, "Robin", p.position(), net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+            friend(p, "Ash", p.position(), net.minecraft.world.item.Items.IRON_CHESTPLATE);
+            ShipStage.power(FRIENDS.get(0), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            ShipStage.power(FRIENDS.get(1), com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT);
+            FRIENDS.forEach(q -> q.tickCount = 100);
+            return true;
+        });
+        SCRIPT.add(10);
+        step(p -> { ShipStage.won(p); ShipStage.put(p, 100, 3, 11.5, -90); return true; });
+        SCRIPT.add(80);
+        filmed("GLASS", ShipStage::mark, com.jayptucker.heroesevolved.client.reborn.ColdFilm::playing, p -> ShipStage.film() == 0, FilmRoll.LIVE ? 180 : 136);
+    }
+    /** A film from its first tick to {@code after} ticks past its last (its music goes on past the last picture), everyone put {@code where} it begins. */
+    private static void filmed(String name, java.util.function.BiConsumer<ServerPlayer, Integer> where, java.util.function.BooleanSupplier playing, java.util.function.Predicate<ServerPlayer> over, int after) {
+        step(p -> {
+            Minecraft.getInstance().execute(() -> {
+                var o = Minecraft.getInstance().options;
+                o.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+                o.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
+                o.guiScale().set(0);
+                Minecraft.getInstance().resizeDisplay();
+            });
+            return true;
+        });
+        look(true);
+        step(p -> { FilmRoll.level(p.getServer()); return true; });
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::clock); return true; });
+        SCRIPT.add(10);
+        step(p -> { for (int i = 0; i < FRIENDS.size(); i++) where.accept(FRIENDS.get(i), i + 1); where.accept(p, 0); return true; });
+        step(p -> { if (!playing.getAsBoolean()) return false; Minecraft.getInstance().execute(() -> { FilmRoll.roll(name); FilmRoll.mark(name.toLowerCase(java.util.Locale.ROOT)); }); return true; });
+        step(over::test);
+        SCRIPT.add(after);
+        step(p -> { Minecraft.getInstance().execute(FilmRoll::cut); return true; });
+    }
+    /** All three of them in the new world, with what the door needs, and the story at the run. */
+    private static void atTheDoor() { atNoonday(NoonStage::run); }
+    /** All three of them outside its fence, with what it needs of them, and the story moved on by {@code to}. */
+    private static void atNoonday(java.util.function.Consumer<ServerPlayer> to) {
         landed();
         step(p -> {
             FRIENDS.clear();
@@ -1650,13 +1779,12 @@ public final class FirstTownPreview {
             ShipStage.power(FRIENDS.get(1), com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
             FRIENDS.forEach(q -> q.tickCount = 100);
             NoonStage.start(p);
-            NoonStage.run(p);
+            to.accept(p);
             NoonStage.outside(p, 20.5, -40);
             return true;
         });
         SCRIPT.add(200);
         step(NoonStage::loaded);
-        ironDoor();
     }
     private static void ironDoor() {
         // The door.

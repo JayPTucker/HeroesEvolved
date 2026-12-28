@@ -49,9 +49,9 @@ public final class Greeting {
     private final EnderDragon dragon;
     private final Vec3 in, stand;
     private final Supplier<List<ServerPlayer>> people;
-    private final List<Integer> words = new ArrayList<>();
+    private final List<Integer> words = spoken();
     /** When it has done speaking: what is left is counted from here. */
-    private int last;
+    private int last = words.getLast();
     private int t;
     private boolean begun, hushed, over, changed;
     private String was = "";
@@ -64,13 +64,14 @@ public final class Greeting {
         this.people = people;
         Vec3 before = stands(at, in);
         stand = new Vec3(before.x, EndGeometry.waveHeight(level, before.x, before.z, at.y + .1) - .1, before.z);
-        int next = SPEAKS;
-        for (int i = 0; i < LINES; i++) {
-            words.add(next);
-            next += Speech.ticks(line(i)) + GAP;
-        }
-        words.add(last = next);
         hold();
+    }
+
+    /** When it says each line and, last, when it has done, as long as nobody cuts it short: its music is written to these ({@code endportal/GreetingScore}). */
+    static List<Integer> spoken() {
+        List<Integer> at = new ArrayList<>(List.of(SPEAKS));
+        for (int i = 0; i < LINES; i++) at.add(at.getLast() + Speech.ticks(line(i)) + GAP);
+        return at;
     }
 
     public static Component line(int i) { return Component.translatable(LINE + i); }
@@ -147,7 +148,8 @@ public final class Greeting {
         }
         if (t == BOWED - 12) sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, 2.5F, .5F);
         if (after < 0 && !hushed) for (int i = 0; i < LINES; i++) if (t == words.get(i)) {
-            sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, 1.6F, .42F + .03F * i);
+            // (Under the words and under their music: at this pitch it goes on for as long as a line does.)
+            sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, .7F, .42F + .03F * i);
             for (ServerPlayer p : people.get()) Speech.voice(p, NAME, VOICE, line(i), false);
         }
         if (hushed && after < LEAVES - 1) return;

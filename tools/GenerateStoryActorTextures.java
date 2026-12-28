@@ -14,7 +14,7 @@ import java.util.Random;
  *   plaid flannel over a brown tee, worn jeans and work boots; and an emissive layer of light coming up through his skin,
  *   drawn with the eyes render type (black is nothing, light is added).</li>
  * </ul>
- * Claire, Peter and Sylar are drawn by {@code tools/generate-companion-skins.py}. The rest follow the user's references for
+ * Claire, Peter, Lily, Theresa, Guynorman and Sylar are drawn by {@code tools/generate-companion-skins.py}. The rest follow the user's references for
  * the characters' general look (hair, build, the colours and cut of their clothes); every pixel is drawn here.
  *
  * <pre>java tools/GenerateStoryActorTextures.java</pre>
@@ -26,8 +26,6 @@ public final class GenerateStoryActorTextures {
         write(noah(), "noah_bennet.png");
         write(ted(), "ted_sprague.png");
         write(tedGlow(), "ted_sprague_glow.png");
-        write(guynorman(), "guynorman.png");
-        write(theresa(), "theresa.png");
         write(dust(VILLAGER_PARTS, 3103), "last_day_dust_villager.png");
         write(blood(VILLAGER_BLOOD, 3104), "last_day_blood_villager.png");
         write(glassesFrame(), "../item/horn_rimmed_glasses_frame.png");
@@ -331,99 +329,6 @@ public final class GenerateStoryActorTextures {
         weave(image, random, 16, 0, 31, 15, 3);
         weave(image, random, 8, 0, 15, 7, 3);
         weave(image, random, 32, 0, 63, 12, 4);
-        return image;
-    }
-
-    // ------------------------------------------------------------------
-    // The Last Day's neighbours: Guynorman and Theresa
-    // ------------------------------------------------------------------
-
-    /**
-     * Guynorman, a neighbour from the Odessa Arms on his day off: sandy-brown hair cut short, a friendly open face with a
-     * day's stubble; a teal polo shirt with a white-tipped collar, khaki chinos with a brown belt, white sneakers, and a
-     * cheap black watch on his left wrist.
-     */
-    private static BufferedImage guynorman() {
-        Random random = new Random(2201);
-        int skin = rgb(230, 190, 160), polo = rgb(38, 132, 138), khaki = rgb(190, 168, 124), shoe = rgb(236, 234, 228);
-        BufferedImage image = figure(skin, polo, 5, khaki, shoe);
-        int hair = rgb(142, 104, 66), dark = rgb(110, 78, 48), light = rgb(170, 132, 88);
-        shortHair(image, hair, 1);
-        image.setRGB(14, 9, hair); image.setRGB(15, 9, hair); image.setRGB(8, 9, hair);
-        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 3 + 1) % 8, light);
-        face(image, skin, dark, rgb(96, 120, 70), rgb(186, 128, 112));
-        // A smile, crow's feet, and a day's stubble along the jaw.
-        image.setRGB(10, 14, rgb(176, 110, 98)); image.setRGB(13, 14, rgb(176, 110, 98)); fill(image, 11, 14, 12, 14, rgb(232, 220, 210));
-        image.setRGB(8, 11, shade(skin, -14)); image.setRGB(15, 11, shade(skin, -14));
-        int stubble = rgb(196, 160, 132);
-        for (int x = 8; x <= 15; x++) if (x % 2 == 1) image.setRGB(x, 15, stubble);
-        fill(image, 0, 14, 7, 15, stubble); fill(image, 16, 14, 23, 15, stubble);
-        // The polo: a white-tipped collar, a placket with two buttons, a sleeve band.
-        int collar = shade(polo, -24);
-        fill(image, 21, 20, 26, 20, collar); image.setRGB(21, 21, collar); image.setRGB(26, 21, collar);
-        fill(image, 22, 20, 25, 20, rgb(240, 240, 236));
-        fill(image, 23, 21, 24, 23, skin); image.setRGB(23, 24, collar); image.setRGB(24, 24, collar);
-        image.setRGB(24, 22, rgb(236, 236, 232)); image.setRGB(24, 24, rgb(236, 236, 232));
-        for (int[] arm : ARMS) fill(image, arm[0], arm[1] + 4 + 4, arm[0] + 15, arm[1] + 4 + 4, shade(polo, -18));
-        // A brown belt at the waist, a crease down each leg, sneaker soles.
-        fill(image, 16, 31, 39, 31, rgb(92, 62, 38));
-        image.setRGB(23, 31, rgb(196, 178, 120));
-        for (int[] leg : LEGS) {
-            fill(image, leg[0] + 5, leg[1] + 4, leg[0] + 5, leg[1] + 12, shade(khaki, -16));
-            fill(image, leg[0], leg[1] + 15, leg[0] + 15, leg[1] + 15, rgb(196, 194, 188));
-        }
-        // The watch on his left wrist.
-        fill(image, 36, 62, 39, 62, rgb(24, 24, 26)); image.setRGB(37, 62, rgb(150, 160, 170));
-        weave(image, random, 16, 20, 39, 31, 3);
-        weave(image, random, 40, 20, 55, 31, 3);
-        weave(image, random, 32, 52, 47, 63, 3);
-        weave(image, random, 0, 20, 15, 31, 2);
-        weave(image, random, 16, 52, 31, 63, 2);
-        weave(image, random, 0, 0, 31, 7, 3);
-        return image;
-    }
-
-    /**
-     * Theresa, his wife: dark curly hair to the shoulders, a mustard cardigan open over a white top, blue jeans and brown
-     * flats. Her curls stand off the head on the outer layer.
-     */
-    private static BufferedImage theresa() {
-        Random random = new Random(2202);
-        int skin = rgb(204, 156, 122), top = rgb(238, 236, 230), cardigan = rgb(206, 156, 52), jeans = rgb(64, 86, 128), shoe = rgb(110, 72, 44);
-        BufferedImage image = figure(skin, cardigan, 12, jeans, shoe);
-        int hair = rgb(44, 30, 24), dark = rgb(26, 18, 14), light = rgb(76, 52, 40);
-        fill(image, 8, 0, 15, 7, hair);
-        fill(image, 0, 8, 7, 15, hair); fill(image, 16, 8, 23, 15, hair); fill(image, 24, 8, 31, 15, hair);
-        fill(image, 8, 8, 15, 8, hair); image.setRGB(8, 9, hair); image.setRGB(15, 9, hair); image.setRGB(9, 9, hair);
-        for (int y = 10; y <= 14; y++) { image.setRGB(8, y, hair); image.setRGB(15, y, hair); }
-        face(image, skin, dark, rgb(70, 46, 30), rgb(170, 96, 92));
-        // Curls everywhere: a dark speckle through the hair, and the volume on the outer layer.
-        for (int x = 0; x <= 31; x++) for (int y = 0; y <= 15; y++)
-            if (image.getRGB(x, y) == hair && (x * 3 + y * 5) % 7 < 2) image.setRGB(x, y, (x + y) % 2 == 0 ? dark : light);
-        box(image, HAT_X, HAT_Y, 8, 8, 8, hair);
-        fill(image, 41, 9, 46, 15, 0);
-        fill(image, 40, 11, 47, 15, 0);
-        fill(image, 32, 14, 39, 15, 0); fill(image, 48, 14, 55, 15, 0);
-        for (int x = 32; x <= 63; x++) for (int y = 0; y <= 15; y++) {
-            int c = image.getRGB(x, y);
-            if ((c >>> 24) != 0 && (x + y * 3) % 4 == 0) image.setRGB(x, y, dark);
-            if ((c >>> 24) != 0 && (x * 5 + y) % 9 == 0) image.setRGB(x, y, light);
-        }
-        // The white top inside the open cardigan, and the cardigan's ribbed hem and cuffs.
-        fill(image, 22, 20, 25, 31, top);
-        fill(image, 23, 20, 24, 21, skin);
-        fill(image, 21, 20, 21, 31, shade(cardigan, -22)); fill(image, 26, 20, 26, 31, shade(cardigan, -22));
-        for (int x = 16; x <= 39; x += 2) image.setRGB(x, 31, shade(cardigan, -26));
-        for (int[] arm : ARMS) {
-            fill(image, arm[0], arm[1] + 4 + 10, arm[0] + 15, arm[1] + 4 + 10, shade(cardigan, -20));
-            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
-        }
-        for (int[] leg : LEGS) fill(image, leg[0], leg[1] + 14, leg[0] + 15, leg[1] + 15, shoe);
-        weave(image, random, 16, 20, 39, 31, 4);
-        weave(image, random, 40, 20, 55, 31, 4);
-        weave(image, random, 32, 52, 47, 63, 4);
-        weave(image, random, 0, 20, 15, 31, 3);
-        weave(image, random, 16, 52, 31, 63, 3);
         return image;
     }
 

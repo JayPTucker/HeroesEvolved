@@ -157,7 +157,7 @@ public final class NightCall {
         if (scene != null || server.getTickCount() % 20 != 9) return;
         ServerLevel world = NewWorld.world(server);
         if (world == null) return;
-        if (!RebornData.get(server).kept().isEmpty()) NightTown.restore(world);
+        if (!RebornData.get(server).kept().isEmpty() && !LastNight.keeps()) NightTown.restore(world);
         if (!waits(server)) { waited = 0; return; }
         long now = Days.clock(server.overworld());
         if (!due(RebornData.get(server).since, now) && !(Reborn.at(server, Beat.NIGHT) && Math.floorMod(now, Days.DAY) >= THREE && Math.floorMod(now, Days.DAY) < LATE)) { waited = 0; return; }
@@ -442,7 +442,8 @@ public final class NightCall {
         server.forceTimeSynchronization();
         // (Whoever helped and had gone home again by six was there too.)
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (there.contains(p.getUUID())) Reborn.credit(p, Deed.SIX);
-        for (ServerPlayer p : all) if (!p.hasDisconnected()) { Reborn.credit(p, Deed.SIX); tells(p, saved, hurt, missing); }
+        Reborn.credit(server, all, Deed.SIX);
+        for (ServerPlayer p : all) if (!p.hasDisconnected()) tells(p, saved, hurt, missing);
         Reborn.go(server, Beat.TAKEN);
         if (missing != null && !missing.hasDisconnected()) Undercroft.takes(missing);
     }

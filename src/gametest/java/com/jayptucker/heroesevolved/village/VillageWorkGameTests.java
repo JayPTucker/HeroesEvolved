@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -44,6 +45,7 @@ public final class VillageWorkGameTests {
     }
 
     private static List<Villager> people(GameTestHelper h, BlockPos near, int n) {
+        LoadedGround.hold(h, near);  // A building site is a chunk or two from the arena, where nobody is found until its chunk has let them in.
         List<Villager> out = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             Villager v = EntityType.VILLAGER.create(h.getLevel());

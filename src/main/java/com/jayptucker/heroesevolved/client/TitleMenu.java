@@ -2,25 +2,42 @@ package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
-/** The title reveal and the layout of the built-in Minecraft menu buttons. */
+/**
+ * The 2.0 title screen: the sun comes up behind a world of blocks, the moon covers it, and an aurora catches all round the
+ * world in the dark, with the covered sun for the O of the name ({@link TitleScene} has its beats). This lays its pieces over
+ * one another, draws the name, and arranges and draws the game's own buttons.
+ *
+ * <p>Everyone sees it before they have played a minute, so nothing on it tells the story: no struck sun, no black hole.
+ */
 public final class TitleMenu {
-    public static final long CONTROLS_REVEAL_MS = 5750;
-    private static final ResourceLocation ODESSA = texture("odessa");
+    /** When the buttons begin to show; a click or Escape before then goes straight there. */
+    public static final long CONTROLS_REVEAL_MS = 5900;
     private static final ResourceLocation WORDMARK = texture("wordmark");
-    private static final int SKY_WIDTH = 1672;
-    private static final int SKY_HEIGHT = 941;
-    private static final int ECLIPSE_LETTER = 52;
+    private static final ResourceLocation WORDMARK_SHADOW = texture("wordmark_shadow");
     private static final int ROW_STEP = 23;
     private static final int[] LETTER_CENTERS = {-252, -154, -55, 155, 252};
+    /** The aurora's own colours, for the edge of the button the player is on. */
+    private static final int TEAL = 0x1FC7B8, GREEN = 0x5EFF9A;
+    private static final int STRETCHES = 8;
+
+    /** When the title now up began, by the game's clock: the other menus go on from it. */
+    private static long began;
+    /** The menu whose background has just been drawn here, and is not to be blurred. */
+    private static Screen clear;
 
     private TitleMenu() {}
 
@@ -28,72 +45,95 @@ public final class TitleMenu {
         return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/gui/title/" + name + ".png");
     }
 
+    /** The title screen itself, {@code age} seconds after it began. */
     public static void render(GuiGraphics graphics, int width, int height, boolean demo, float age, float motion) {
-        graphics.fill(0, 0, width, height, 0xFF000000);
+        long now = Util.getNanos(), start = now - (long) (age * 1e9);
+        boolean anew = start - began > 500_000_000L;
+        began = start;
+        TitleScene scene = TitleScene.at(width, height, menuTop(height, demo), age, motion);
+        draw(graphics, scene.seen(TitleCamera.title(scene.view(), anew, now, motion)));
+    }
+
+    /**
+     * Any other menu outside a world: the same sky, from that menu's own place on the Earth ({@link TitlePlace}), with the camera
+     * flying there. False if there is no Earth to show, and the game's own background has to do.
+     */
+    public static boolean behind(GuiGraphics graphics, Screen screen) {
+        if (!TitleSky.ready()) return false;
+        Minecraft minecraft = Minecraft.getInstance();
+        long now = Util.getNanos();
+        // No title yet, as when the game was started straight into a server: as if there had been one a while ago.
+        if (began == 0) began = now - 20_000_000_000L;
+        float motion = minecraft.options.panoramaSpeed().get().floatValue();
+        TitleScene scene = TitleScene.at(screen.width, screen.height, menuTop(screen.height, false), (now - began) / 1e9F, motion);
+        draw(graphics, scene.seen(TitleCamera.menu(screen, TitleScene.room(screen.width, screen.height), now, motion)));
+        clear = screen;
+        return true;
+    }
+
+    /** Asked before a menu's background is blurred: not when it is ours, which is there to be seen. */
+    public static boolean stayClear(Screen screen) {
+        boolean ours = clear == screen;
+        clear = null;
+        return ours;
+    }
+
+    private static void draw(GuiGraphics graphics, TitleScene scene) {
+        int width = scene.width(), height = scene.height();
+        float age = scene.age();
+        graphics.flush();
+        RenderSystem.disableDepthTest();
+        TitleStars.draw(graphics, scene);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        boolean risen = TitleEclipse.risen(scene);
+        if (!risen) TitleEclipse.draw(graphics, scene);
+        tint(graphics, 1);
+        TitleSky.draw(graphics, scene);
+        // The land under the buttons goes dark, for them to be read on.
+        int dusk = Math.round(184 * TitleScene.ease(age, 3.6F, 6.4F) * scene.view().dusk());
+        graphics.fillGradient(0, height / 2, width, height, 0x0001040A, dusk << 24 | 0x01040A);
         graphics.flush();
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        int menuY = menuTop(height, demo);
-        float titleScale = Math.min(width * 0.70F / 560, menuY / 191.0F);
-        TitleStars.draw(graphics, width, height, age, motion);
-        sky(graphics, width, height, age, motion);
-        TitleAurora.draw(graphics, width, height, age, motion);
-        wordmark(graphics, width, menuY, titleScale, age, motion);
-        TitleEclipse.draw(graphics, width, height, width / 2.0F + ECLIPSE_LETTER * titleScale,
-                menuY * 0.55F, titleScale, age, motion);
+        if (risen) TitleEclipse.draw(graphics, scene);
+        name(graphics, scene);
         graphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
     }
 
-    private static void sky(GuiGraphics graphics, int width, int height, float age, float motion) {
-        float drift = age * motion;
-        float distance = 1.035F + 0.075F * (1 - ease(age, TitleEclipse.DOCK_START, 6.6F)) * motion;
-        float cover = Math.max((float) width / SKY_WIDTH, (float) height / SKY_HEIGHT) * distance;
-        var pose = graphics.pose();
-        pose.pushPose();
-        pose.translate((width - SKY_WIDTH * cover) / 2 + width * 0.012F * Mth.sin(drift * 0.18F),
-                (height - SKY_HEIGHT * cover) / 2, 0);
-        pose.scale(cover, cover, 1);
-        tint(graphics, ease(age, 4.05F, 6.25F));
-        graphics.blit(ODESSA, 0, 0, 0, 0, SKY_WIDTH, SKY_HEIGHT, SKY_WIDTH, SKY_HEIGHT);
-        pose.popPose();
-    }
-
-    private static void wordmark(GuiGraphics graphics, int width, int menuY, float scale, float age, float motion) {
-        if (scale <= 0 || age < 4.35F) return;
+    private static void name(GuiGraphics graphics, TitleScene scene) {
+        float age = scene.age(), all = Mth.clamp(scene.view().name(), 0, 1);
+        if (scene.scale() <= 0 || age < 4.35F || all < 0.01F) return;
 
         var pose = graphics.pose();
         pose.pushPose();
-        pose.translate(width / 2.0F, menuY * 0.55F, 0);
-        pose.scale(scale, scale, 1);
-
-        for (int i = 0; i < LETTER_CENTERS.length; i++) {
-            // The letters nearest the eclipse resolve first.
-            int distance = Math.min(Math.abs(i - 2), Math.abs(i - 3));
-            float delay = distance * 0.09F;
-            float reveal = ease(age, 4.35F + delay, 5.65F + delay);
-            int center = LETTER_CENTERS[i];
-            int slide = Math.round((center < 0 ? -15 : 15) * (1 - reveal) * motion);
-            int x = center - 64 + slide;
-            graphics.setColor(0.025F, 0.06F, 0.09F, reveal * 0.65F);
-            graphics.blit(WORDMARK, x, -60, 128, 128, i * 256, 0, 256, 256, 1280, 384);
-            tint(graphics, reveal);
-            graphics.blit(WORDMARK, x, -62, 128, 128, i * 256, 0, 256, 256, 1280, 384);
+        pose.translate(scene.width() / 2.0F, scene.nameY(), 0);
+        pose.scale(scene.scale(), scene.scale(), 1);
+        // All the shadows first, or one letter's lies on the next.
+        for (int pass = 0; pass < 2; pass++) {
+            ResourceLocation picture = pass == 0 ? WORDMARK_SHADOW : WORDMARK;
+            for (int i = 0; i < LETTER_CENTERS.length; i++) {
+                // The letters nearest the eclipse resolve first.
+                int distance = Math.min(Math.abs(i - 2), Math.abs(i - 3));
+                float reveal = TitleScene.ease(age, 4.35F + distance * 0.09F, 5.65F + distance * 0.09F);
+                int center = LETTER_CENTERS[i];
+                float slide = (center < 0 ? -15 : 15) * (1 - reveal) * scene.motion();
+                pose.pushPose();
+                pose.translate(center + slide, 0, 0);
+                // (A shadow as quick as its letter would come first, as a smudge.)
+                tint(graphics, all * (pass == 0 ? reveal * reveal * reveal : reveal));
+                graphics.blit(picture, -64, -62, 128, 128, i * 256, 0, 256, 256, 1280, 384);
+                pose.popPose();
+            }
+            tint(graphics, all * TitleScene.ease(age, 5.1F, 6.05F));
+            graphics.blit(picture, -192, 34, 384, 64, 0, 256, 768, 128, 1280, 384);
         }
-
-        tint(graphics, ease(age, 5.1F, 6.05F));
-        graphics.blit(WORDMARK, -192, 34, 384, 64, 0, 256, 768, 128, 1280, 384);
         pose.popPose();
     }
 
     static void tint(GuiGraphics graphics, float alpha) {
         graphics.setColor(1, 1, 1, alpha);
-    }
-
-    static float ease(float age, float from, float to) {
-        float t = Mth.clamp((age - from) / (to - from), 0, 1);
-        return t * t * (3 - 2 * t);
     }
 
     public static void arrange(TitleScreen screen, boolean demo) {
@@ -142,15 +182,46 @@ public final class TitleMenu {
         }
 
         boolean focused = button.active && button.isHoveredOrFocused();
-        int background = focused ? 0xEE233B4B : 0xD0081520;
-        int border = focused ? 0xFFE8D6AE : primary ? 0xC799AEB4 : 0x88577383;
         int text = button.active ? 0xFFF0F8FF : 0xFF9AA8B3;
         int x = button.getX(), y = button.getY();
         int right = x + button.getWidth(), bottom = y + button.getHeight();
-        graphics.fill(x, y, right, bottom, fade(background, opacity));
-        graphics.renderOutline(x, y, button.getWidth(), button.getHeight(), fade(border, opacity));
+        graphics.fill(x, y, right, bottom, fade(focused ? 0xE6072026 : 0xBE030811, opacity));
+        if (focused) {
+            graphics.fillGradient(x + 1, y + 1, right - 1, bottom - 1, TEAL, fade(0x46000000 | TEAL, opacity));
+            aurora(graphics, x, y, right, bottom, opacity);
+        } else {
+            graphics.renderOutline(x, y, button.getWidth(), button.getHeight(), fade(primary ? 0xB08FB9BE : 0x7A5A8390, opacity));
+        }
         button.renderString(graphics, font, fade(text, opacity));
         return true;
+    }
+
+    /** The edge of the button they are on: the aurora's light, running round it. */
+    private static void aurora(GuiGraphics graphics, int left, int top, int right, int bottom, float opacity) {
+        float time = (Util.getMillis() % 3_600_000) / 1000F * Minecraft.getInstance().options.panoramaSpeed().get().floatValue();
+        int wide = right - left;
+        for (int i = 0; i < STRETCHES; i++) {
+            int from = left + wide * i / STRETCHES, to = left + wide * (i + 1) / STRETCHES;
+            int a = fade(light(i, time), opacity), b = fade(light(i + 1, time), opacity);
+            sideways(graphics, from, top, to, top + 1, a, b);
+            sideways(graphics, from, bottom - 1, to, bottom, a, b);
+        }
+        graphics.fill(left, top + 1, left + 1, bottom - 1, fade(light(0, time), opacity));
+        graphics.fill(right - 1, top + 1, right, bottom - 1, fade(light(STRETCHES, time), opacity));
+    }
+
+    private static int light(int stretch, float time) {
+        return 0xFF000000 | FastColor.ARGB32.lerp(0.5F + 0.5F * Mth.sin(stretch * 0.8F - time * 0.9F), TEAL, GREEN);
+    }
+
+    /** A strip that goes from one colour to another along its length ({@code fillGradient} only goes down). */
+    private static void sideways(GuiGraphics graphics, int left, int top, int right, int bottom, int from, int to) {
+        var matrix = graphics.pose().last().pose();
+        var strip = graphics.bufferSource().getBuffer(RenderType.gui());
+        strip.addVertex(matrix, left, top, 0).setColor(from);
+        strip.addVertex(matrix, left, bottom, 0).setColor(from);
+        strip.addVertex(matrix, right, bottom, 0).setColor(to);
+        strip.addVertex(matrix, right, top, 0).setColor(to);
     }
 
     private static int fade(int argb, float opacity) {

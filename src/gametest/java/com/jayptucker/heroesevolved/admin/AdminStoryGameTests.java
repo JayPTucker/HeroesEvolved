@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.admin;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Line;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
@@ -196,12 +197,14 @@ public final class AdminStoryGameTests {
             }
             // It comes after the old one's end, which nobody here has lived.
             h.assertTrue(EndData.get(server).completed && TimeCrack.cracked(server) && !BlackHole.open(server) && PeterData.get(server).crossed() && ClaireData.get(server).crossed(), "The old world's story is over");
-            h.assertTrue(Reborn.at(server, Beat.COUNTED) && turning.plan && turning.masts.isEmpty(), "The nine are home, and he has his plan");
+            h.assertTrue(Reborn.at(server, Beat.MASTS) && turning.plan && turning.masts.isEmpty(), "The nine are home, and his second page is read");
             turning.charge.put(new BlockPos(9, 0, 0), .5F);
             AdminStory.go(server, p, "masts");
             h.assertTrue(turning.plan && turning.charge.isEmpty() && turning.beaten > 0, "A mast begun is not begun at the start of its own line");
             for (int i = 0; i < Masts.NEEDED; i++) turning.masts.add(new BlockPos(i, 0, 0));
-            h.assertTrue(stands(server, Side.NEW, p).equals("flare") && AdminStory.ask(server, p, "flare").refused().contains("already"), "Three masts, and he was beaten long ago");
+            h.assertTrue(stands(server, Side.NEW, p).equals("kite"), "Three masts, and he comes for the light of the third: " + stands(server, Side.NEW, p));
+            put(h, server, p, AdminLayout.line("kite"));
+            h.assertTrue(Reborn.at(server, Beat.KITE) && turning.masts.size() == Masts.NEEDED, "He is at it");
             FlareWatch.clear(server);
             turning.beaten = 0;
             put(h, server, p, AdminLayout.line("flare"));
@@ -214,7 +217,7 @@ public final class AdminStoryGameTests {
             h.assertTrue(Reborn.at(server, Beat.TOWN) && !turning.plan && turning.beaten == 0 && !FlareWatch.revealed(server), "Back at the start, nobody knows of any flare");
             // Every beat is on a line, and none is on an earlier line than the beat before it.
             int last = 1;
-            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminStory.MASTS, beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
+            for (Beat beat : Beat.values()) { h.assertTrue(AdminStory.number(beat) >= last && AdminStory.number(beat) <= AdminLayout.line("flare").number(), beat + " is on line " + AdminStory.number(beat)); last = AdminStory.number(beat); }
 
             // Who has to be there.
             Member ben = member(server, friend);
@@ -280,6 +283,33 @@ public final class AdminStoryGameTests {
             var action = new AdminActionPayload(Action.STORY_WAIT, admin.getUUID(), UUID.randomUUID().toString(), 1);
             AdminActionPayload.STREAM_CODEC.encode(buffer, action);
             h.assertTrue(AdminActionPayload.STREAM_CODEC.decode(buffer).equals(action), "and the names' buttons");
+        } finally { OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), admin); }
+        h.succeed();
+    }
+
+    /** However long the lines on the World page and a player's page get, and however many edits wait: opening the console never drops whoever opened it. */
+    @GameTest(template = "rewind_empty", batch = "admin.story.packet")
+    public static void theLongestStateStillFitsItsPacket(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        String longest = "x".repeat(3000);
+        List<String> many = java.util.Collections.nCopies(5000, longest);
+        var player = new AdminStatePayload.PlayerEntry(UUID.randomUUID(), longest, "", false, 0, 0, 0, 0, 0, false, false, longest, longest, longest, false, longest, many, many, List.of(), List.of(), longest, many);
+        var state = new AdminStatePayload(true, false, 20, List.of(), List.of(player), new AdminStatePayload.World(longest, longest, longest, longest, 3), List.of(), many, longest, many);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
+        AdminStatePayload.STREAM_CODEC.encode(buffer, state);
+        AdminStatePayload back = AdminStatePayload.STREAM_CODEC.decode(buffer);
+        h.assertTrue(buffer.readableBytes() == 0, "It is read whole");
+        h.assertTrue(back.world().sylar().endsWith("…") && back.world().flags() == 3, "A line too long is cut short, and what comes after it is still right");
+        h.assertTrue(back.players().getFirst().pending().size() == 64 && back.players().getFirst().objectives().size() == 64, "A list too long is cut short");
+        // What there really is has to fit whole: a command cut off the end of the list is a command nobody finds.
+        var admin = OfflineAdminGameTests.operator(h);
+        try {
+            AdminStatePayload real = AdminService.state(admin, true, admin.getUUID(), "");
+            AdminStatePayload.STREAM_CODEC.encode(buffer, real);
+            AdminStatePayload came = AdminStatePayload.STREAM_CODEC.decode(buffer);
+            h.assertTrue(came.commands().equals(real.commands()) && !real.commands().isEmpty(), "Every command arrives (" + real.commands().size() + ")");
+            h.assertTrue(came.events().size() == real.events().size() && came.diagnostics().equals(real.diagnostics()), "and every event (" + real.events().size() + ")");
+            HeroesEvolved.LOGGER.info("The console carries {} commands, {} events, {} diagnostics", real.commands().size(), real.events().size(), real.diagnostics().size());
         } finally { OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), admin); }
         h.succeed();
     }

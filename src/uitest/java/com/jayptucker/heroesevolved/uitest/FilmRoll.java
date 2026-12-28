@@ -85,6 +85,8 @@ public final class FilmRoll {
 
     public static boolean rolling() { return rolling && !done; }
     public static String scene() { return scene; }
+    /** The last frame taken. */
+    static int taken() { return frames; }
     public static double seconds() { return (Util.getNanos() - rolledAt) / 1e9; }
     /** Whether {@code scene} was ever on the screen. */
     public static boolean seen(String scene) { return MARKS.toString().contains("\t" + scene + "\t"); }

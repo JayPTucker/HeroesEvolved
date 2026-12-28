@@ -2,12 +2,12 @@
 hangs before the flaring sun after it (client/newworld/VolumeTitle; newworld/VolumeGeometry); and the first volume's and the
 End's chapter's, as the Dragon comes (client/hole/ChapterTitle; endportal/ChapterGeometry), and the way back's and Claire's
 fight's (client/effects/ChapterFilm; ChapterThreeGeometry, ChapterFourGeometry), and the second volume's second, in the sky over
-Noonday (client/reborn/DoorFilm): white capitals with a soft shadow,
+Noonday (client/reborn/DoorFilm), and its third's, on black as Peter's supper ends (client/reborn/MendFilm): white capitals with a soft shadow,
 transparent round them.
 
     py -3 tools/generate-volume-title.py [name ...]
 
-Writes volume_one.png, volume_two.png and the chapters' (chapter_one.png to chapter_five.png) (or those named) in src/main/resources/assets/heroesevolved/textures/effect. Their size in blocks is VolumeGeometry's
+Writes volume_one.png, volume_two.png and the chapters' (chapter_one.png to chapter_five.png, and the_catalyst.png) (or those named) in src/main/resources/assets/heroesevolved/textures/effect. Their size in blocks is VolumeGeometry's
 WIDTH and HEIGHT, which must keep the pictures' shape (2048 by 768). The letters are Copperplate Gothic Bold, which ships
 with Windows (C:/Windows/Fonts/COPRGTB.TTF): only the picture is kept, never the font. Its small letters are small capitals,
 so the name is typed the way the user's reference has it: a full capital and small ones after.
@@ -32,6 +32,8 @@ TITLES = {
     "chapter_four": [("CHAPTER FOUR", 200, 256), ("\"Fight or Flight\"", 176, 540)],
     "chapter_five": [("CHAPTER FIVE", 224, 250), ("\"Unsealed\"", 200, 540)],
     "chapter_two": [("CHAPTER TWO", 224, 250), ("\"Truth and Consequences\"", 120, 540)],
+    # Volume Two's third (the first volume's has the plain name).
+    "the_catalyst": [("CHAPTER THREE", 200, 256), ("\"The Catalyst\"", 176, 540)],
 }
 SHADOW = (9, 11, 9, 0.8)  # how far right and down, how soft, how dark
 # A wide dark haze behind the letters that hang before the sun or the Dragon, and those that lie on pale end stone: how soft

@@ -444,6 +444,12 @@ public enum ArmPose {
      *  air and held; running for the door with everything hanging, by nobody's own light; the reach for a door that is shutting, the blows on it, and being torn off it; doing the tearing; both
      *  hands up under the blast, and a hand laid on that back to lend it the sun; down against it; and the scarf looked at. */
     RB_GLASS, RB_CATCH, RB_SLOW, RB_TOO_LATE, RB_DRAG, RB_SHIELD, RB_LEND, RB_COVER, RB_SCARF,
+    /** The last night (reborn/LastNight; all held): both arms out to the sides with a whole sky on them; the same from when it closes to
+     *  when they are on their knees; a hand into an arm that isn't an arm any more, and what was in it out; and down beside somebody. */
+    RB_HOLDS, RB_GIVES, RB_TAKE, RB_BESIDE,
+    /** Supper in the barn (reborn/Mending; all held): sat on the floor; a plate taken from whoever is on their left and given to whoever is on their right; and an
+     *  arm out to somebody on the right, and to somebody on the left. */
+    RB_FLOOR, RB_PASSES, RB_TO_RIGHT, RB_TO_LEFT,
     /** Shade (shade/ShadeMotion, client/ShadePoses): low, folded, and the hand stops while the shadow's goes on. Sitting up
      *  after Turnabout and the blink of somebody thrown into the light; the dive, the drop, lying under (held), up out of
      *  it and up running; both fists; a tap; the trip on the run; the reach and its wait (held); the snap; the leap and
@@ -603,6 +609,9 @@ public enum ArmPose {
     END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST,
     /** Whoever came back, once it is done and everyone has seen them (endgame/PartingGeometry): walking in, looked to, answering for it, and going. */
     END_PARTING,
+    /** What all of that does to them (endgame/TriesMotion, held, shown only by the same film): scratching the mark of one more, and asleep on the hilt; with an
+     *  idea, until they are told; at their own head; down on a knee, and up to a hand that isn't there; and whoever is holding it down to them. */
+    END_TALLY, END_HOPES, END_THINKS, END_BREAKS, END_OFFERS,
     /** Pyrokinesis remade (pyro/PyroMotion, client/PyroPoses): the long breath in (held), a puff, the hold (held), an ember put out into
      *  the ground, the lid shut, the arms flung wide, a fire snatched, a low run on the jets (held), thrown by their own burst, Runaway
      *  starting, and out of puff with their hands on their knees (held). */

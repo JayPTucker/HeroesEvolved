@@ -38,6 +38,8 @@ public final class ShipStage {
         power(p, NewPowers.AURORA);
         PreviewQuiet.report("SHIP " + DungeonAdmin.goNow(p, Dungeons.ALL.getFirst()));
     }
+    /** Past Tomas: the dark across her door is open. */
+    public static void aboard(ServerPlayer p) { PreviewQuiet.report("SHIP " + RebornAdmin.to(p.server, Beat.ABOARD)); }
     /** Back to where nobody has met Tomas: whoever is put at her door has, and then her wall counts as torn. */
     public static void unmet(ServerPlayer p) { RebornAdmin.to(p.server, Beat.TRACKER); }
     public static boolean out(ServerPlayer p) { return run() != null && Ship.off(run(), p.position()) > Ship.KEEP; }

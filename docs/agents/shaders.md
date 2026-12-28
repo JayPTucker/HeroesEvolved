@@ -141,6 +141,17 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   off round the scene (`setShaderFogStart`/`End` to `Float.MAX_VALUE`, put back after). Without a pack nothing shows
   either mistake, so photograph such a scene with one on. When a scene is missing under a pack, log the mask, the depth
   function, the bound framebuffer and a `glReadPixels` of the depth before guessing at the cause.
+- **Light goes into the picture alone** (`EffectShaders.light(true)`, then `false`; `SetPieceClient` does it for its SOFT and GLOW passes).
+  Complementary's `gbuffers_lightning` writes `DRAWBUFFERS:064`: the colour, and what the pixel is made of, for its reflections later. Additive
+  or not, a glow laid over a wall wrote its own there, so the whole disc of it, out to where its alpha is nothing, showed at night as a hard,
+  bluish round (a candle on a table, December 26, 2026). `glColorMaski` keeps the other buffers as the wall left them. Only for Complementary
+  (`IrisLink.complementary()`): another pack may keep its picture in one of the others. When an effect has an edge where its alpha is 0, look
+  at what else the pack's program writes, not at the falloff.
+- **A dark laid under a film's own people goes over them under a pack.** Without one, `effects/Gloom` darkens the world and the film draws its
+  people on top. A pack has a picture only once it is done, so there the dark is drawn from `MomentFilm.Reel.grade` and covers everybody. `Gloom`
+  goes no darker than half there (`PACKS`; the pack's rooms are dark already), and a face far from the lamp needs the pool of light put round it
+  (`MendFilm.dark`, Theresa's close-up, December 26, 2026). Look at every close-up of a dark film with a pack on: `tools/mend-film.init.gradle
+  -Pshots=... -Pfps=4` with the shaders script takes one about every twenty seconds.
 - **Blended and glowing passes are lifted under a pack** (`EffectShaders.lift()`, 1.35, through
   `RenderSystem.setShaderColor`; `SetPieceClient` does it for its SOFT and GLOW passes). The pack's sky is brighter
   than vanilla's and its tonemap pulls whites down: Flight's light-grey vapour matched the haze and read grey, and the
@@ -167,6 +178,16 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   - **many sheets deep, the pack's bloom turns light white.** Curtains and marks are drawn at 0.4 and 0.5 of their light;
   - **step the numbers that make a tile** (`canon`, `paint`), or a changing one asks for a new texture every frame;
   - glass bends nothing, lamps are left to the pack's bloom, and iron falls back to plain bars.
+- **Dark, soft pictures (Shade's shadows, `setpiece/ShadeFilm`) go through `position_tex`,** which a pack draws with
+  `gbuffers_textured`. Three things came out wrong with Complementary Unbound r5.10.1 (December 2026), and `ShadeFilm.send` and
+  `drawn` put them right:
+  - its `IPBR_PARTICLE_FEATURES` takes any texture **under 1100 across** for a particle's, and whatever is dark and see-through
+    in it for campfire smoke, at half its alpha: every soft edge broke into a ragged one. The picture is the left end of a
+    texture 1104 wide under a pack, and the UVs stop at `span`;
+  - the texel is lit like a wall, so black came out grey: `setShaderColor` at .35 lying and .55 standing;
+  - it blends in light, not in screen colours, so what stands takes more alpha (`THICK`) to look as it does without a pack.
+  Its depth (`EffectDepth`) covers only what is mostly opaque: depth under the soft edge kept the pack's haze off it, and that drew a pale
+  line round the whole body.
 - **A picture of ours laid in a pack's sky as it is: vanilla's glint shader.** `render/StruckSun` works the sun out per pixel
   with our own core shader (`heroes_sun`), into a 1024 picture in `RenderFrameEvent.Pre`, and lays that in the sky at
   `AFTER_PARTICLES`. Which vanilla getter lays it was found by trying each under Complementary (December 23, 2026):

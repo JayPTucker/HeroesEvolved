@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.builds.BuildGround;
 import com.jayptucker.heroesevolved.builds.BuildWork;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
@@ -12,6 +13,7 @@ import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.turning.NoonGeometry;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import net.minecraft.core.BlockPos;
@@ -72,6 +74,11 @@ public final class CrashSite {
     private static @Nullable CompletableFuture<List<Search.Fit>> looking;
     /** Places found that are still to be had: if somebody has built on the first, the next. Null until it has been looked for. */
     private static @Nullable List<Search.Fit> fits;
+    /** How many times it has been looked for all over again, because everywhere that was found has been built on since; how often it may be, and from which on it is enough not to be at anybody's door. */
+    private static int again;
+    private static final int AGAIN = 12, NEARER = 4;
+    /** Whether the last of what was found was refused once its ground could be seen. */
+    private static boolean refused;
 
     private CrashSite() {}
 
@@ -98,10 +105,20 @@ public final class CrashSite {
     /** What has been looked at is forgotten: a test moves the town. */
     static void forget() {
         if (search != null) search.stopping = true;
-        search = null; looking = null; fits = null;
+        search = null; looking = null; fits = null; again = 0; refused = false;
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { forget(); }
 
+    /** The ground it takes up, dug yet or not (its heights mean nothing), or null before the light has chosen any. */
+    public static @Nullable BoundingBox ground(ServerLevel world) {
+        CrashGeometry.Place place = NewWorld.WORLD.equals(world.dimension()) ? place(world.getServer()) : null;
+        return place == null ? null : box(place);
+    }
+    /** Whether the way the light came down, dug yet or not, is within {@code r} blocks of {@code at}: no build from the old world comes down on it. */
+    public static boolean near(ServerLevel world, BlockPos at, int r) {
+        BoundingBox box = ground(world);
+        return box != null && Math.hypot(at.getX() - Mth.clamp(at.getX(), box.minX(), box.maxX()), at.getZ() - Mth.clamp(at.getZ(), box.minZ(), box.maxZ())) < r;
+    }
     private static boolean near(ServerLevel world, CrashGeometry.Place place, double within) {
         for (ServerPlayer p : world.players()) {
             double[] at = place.of(p.getX(), p.getZ());
@@ -109,8 +126,10 @@ public final class CrashSite {
         }
         return false;
     }
-    private static void hold(ServerLevel world, CrashGeometry.Place place) {
-        VillageTickets.hold(world, BlockPos.containing(place.at((REACH - BEYOND) / 2.0, 0)), KEY, 7);
+    private static void hold(ServerLevel world, CrashGeometry.Place place) { hold(world, place, KEY); }
+    /** Keeps all of it loaded, under {@code key}, however far everybody is. */
+    static void hold(ServerLevel world, CrashGeometry.Place place, String key) {
+        VillageTickets.hold(world, BlockPos.containing(place.at((REACH - BEYOND) / 2.0, 0)), key, 7);
     }
     private static List<ChunkPos> chunks(CrashGeometry.Place place) {
         BoundingBox box = box(place);
@@ -118,7 +137,7 @@ public final class CrashSite {
     }
     private static boolean loaded(ServerLevel world, CrashGeometry.Place place) { return chunks(place).stream().allMatch(c -> VillageTickets.there(world, c.x, c.z)); }
     /** Everything it takes up, as far as anything of it is dug, burnt or cut. */
-    private static BoundingBox box(CrashGeometry.Place place) {
+    static BoundingBox box(CrashGeometry.Place place) {
         double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
         for (int along : new int[] {-BEYOND, REACH}) for (int across : new int[] {-ASIDE, ASIDE}) {
             Vec3 at = place.at(along, across);
@@ -129,10 +148,10 @@ public final class CrashSite {
 
     /** Dug if it is ready to be, or another place chosen if somebody has built there since; whichever it was, nothing is held any more. */
     private static void open(ServerLevel world, CrashGeometry.Place place) {
-        if (chunks(place).stream().anyMatch(c -> PlayerBuilt.touched(world.getChunk(c.x, c.z)))) {
-            HeroesEvolved.LOGGER.info("Somebody has built where the light was to come down, at {}: looking for another place", place.crater().toShortString());
+        if (chunks(place).stream().anyMatch(c -> PlayerBuilt.touched(world.getChunk(c.x, c.z))) || lived(PlayerHomes.round(world, box(place), PlayerHomes.FAR), place)) {
+            HeroesEvolved.LOGGER.info("Somebody has built or lives where the light was to come down, at {}: looking for another place", place.crater().toShortString());
             RebornData.get(world.getServer()).crash = null;
-            if (fits != null) fits.removeIf(f -> f.place.crater().closerThan(place.crater(), 100));
+            if (fits != null) { fits.removeIf(f -> f.place.crater().closerThan(place.crater(), 100)); refused = true; }
             // (It was chosen before the server was last stopped: looked for again, and not there.)
             else search = new Search(world, place.crater());
         } else {
@@ -184,15 +203,31 @@ public final class CrashSite {
             looking = null;
             if (fits.isEmpty()) HeroesEvolved.LOGGER.warn("No ground for the light of Chapter Two anywhere round the first town");
         }
-        // (A great build has come down there meanwhile.)
-        while (!fits.isEmpty() && BuildGround.taken(new ChunkPos(fits.getFirst().place.crater()))) fits.removeFirst();
-        if (fits.isEmpty()) return false;
+        // (A build has come down there meanwhile, or is about to.)
+        boolean any = !fits.isEmpty();
+        while (!fits.isEmpty() && (BuildGround.taken(new ChunkPos(fits.getFirst().place.crater())) || BuildFalls.near(world, box(fits.getFirst().place), 8)
+                || lived(PlayerHomes.round(world, box(fits.getFirst().place), PlayerHomes.FAR), fits.getFirst().place))) fits.removeFirst();
+        if (fits.isEmpty()) {
+            // (Everywhere is somebody's, or by somebody's door: other places, nearer if it must be, and the story goes on.)
+            if (again > 0 ? again >= AGAIN : !any && !refused && (search == null || search.homes.homes().isEmpty())) return false;
+            again++;
+            refused = false;
+            fits = null;
+            search = new Search(world, null);
+            return look(world);
+        }
         CrashGeometry.Place found = fits.getFirst().place;
         RebornData data = RebornData.get(world.getServer());
         data.crash = found;
         data.setDirty();
         HeroesEvolved.LOGGER.info("The light of Chapter Two comes down at {}, going {}", found.crater().toShortString(), Math.round(found.yaw()));
         return true;
+    }
+
+    /** Whether somebody's home is near what {@code place} takes up. */
+    private static boolean lived(PlayerHomes.Near homes, CrashGeometry.Place place) {
+        BoundingBox box = box(place);
+        return homes.beside(box.minX(), box.minZ(), box.maxX(), box.maxZ(), again < NEARER ? PlayerHomes.FAR : PlayerHomes.BESIDE);
     }
 
     /** One look round a world's first town, on a thread of its own: all it needs of the world is taken down beforehand, or may be asked by any thread. */
@@ -205,6 +240,7 @@ public final class CrashSite {
         private final List<AABB> dungeons;
         private final @Nullable Vec3 noonday;
         private final FirstTown.@Nullable Stands town;
+        private final PlayerHomes.Near homes;
         private final @Nullable BlockPos but;
         private final int sea;
         private final List<Fit> fits = new ArrayList<>();
@@ -216,9 +252,10 @@ public final class CrashSite {
             this.world = world;
             this.but = but;
             bell = FirstTown.bell(world);
-            random = RandomSource.create(world.getSeed() * 31 + 0xC1A12EL);
+            random = RandomSource.create(world.getSeed() * 31 + 0xC1A12EL + again);
             dungeons = List.copyOf(Dungeons.places(world));
             town = FirstTown.stands(world);
+            homes = PlayerHomes.round(world, new BoundingBox(bell).inflatedBy(FURTHEST * 4 + REACH), PlayerHomes.FAR);
             sea = world.getSeaLevel();
             var site = Noonday.site(world.getServer());
             noonday = site == null ? null : NoonGeometry.tower(site);
@@ -265,7 +302,7 @@ public final class CrashSite {
             // (Nothing to be gained by looking closer at a place worse than several there are.)
             if (fits.stream().filter(f -> f.worth > worth).count() >= 6) return;
             BlockPos start = BlockPos.containing(at.at(REACH, 0));
-            if (but != null && but.closerThan(at.crater().atY(but.getY()), 100)) return;
+            if (but != null && but.closerThan(at.crater().atY(but.getY()), 100) || lived(homes, at)) return;
             for (BlockPos p : new BlockPos[] {at.crater(), BlockPos.containing(at.at(REACH / 2.0, 0)), start}) {
                 if (town != null && town.near(p.atY(bell.getY()), CLEAR_TOWN) || BuildGround.taken(new ChunkPos(p))) return;
                 if (noonday != null && Math.hypot(p.getX() - noonday.x, p.getZ() - noonday.z) < CLEAR_NOONDAY) return;
@@ -329,7 +366,7 @@ public final class CrashSite {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         for (int floor = floor(world, x, z); p.getY() >= floor; p.move(Direction.DOWN)) {
             BlockState s = world.getBlockState(p);
-            if (!stalk(s) || PlayerBuilt.is(world, p)) continue;
+            if (!BuildGround.stalk(s) || PlayerBuilt.is(world, p)) continue;
             if (!(s.getBlock() instanceof HugeMushroomBlock)) { world.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL); continue; }
             ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(p.immutable()));
             for (int taken = 0; !next.isEmpty() && taken < 400; ) {
@@ -341,7 +378,6 @@ public final class CrashSite {
             }
         }
     }
-    private static boolean stalk(BlockState s) { return s.is(Blocks.BAMBOO) || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.CACTUS) || s.getBlock() instanceof HugeMushroomBlock; }
 
     /** Whether a tree there is in her way, black, singed, or none of it. */
     private static void tree(ServerLevel world, Column c, List<BlockPos> snags, RandomSource random) {
@@ -377,7 +413,7 @@ public final class CrashSite {
         for (int y = top; y >= from; y--) {
             BlockPos at = new BlockPos(c.x, y, c.z);
             BlockState s = world.getBlockState(at);
-            if (!(s.is(BlockTags.LOGS) || Timber.grown(s) || stalk(s) || s.is(Blocks.VINE) || s.is(Blocks.SNOW)) || PlayerBuilt.is(world, at)) continue;
+            if (!(s.is(BlockTags.LOGS) || Timber.grown(s) || BuildGround.stalk(s) || s.is(Blocks.VINE) || s.is(Blocks.SNOW)) || PlayerBuilt.is(world, at)) continue;
             world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             cut.add(at);
         }
@@ -389,7 +425,7 @@ public final class CrashSite {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         while (p.getY() > world.getMinBuildHeight()) {
             BlockState s = world.getBlockState(p);
-            if (!(s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(Blocks.BLACKSTONE_WALL) || Scorch.burnable(s) || stalk(s))) break;
+            if (!(s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(Blocks.BLACKSTONE_WALL) || Scorch.burnable(s) || BuildGround.stalk(s))) break;
             p.move(Direction.DOWN);
         }
         return p.getY() + 1;

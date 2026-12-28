@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.builds;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -15,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -25,9 +25,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 /**
  * Sets a {@link Wreck} down where it struck, as much of it in a tick as there is time for ({@link #step}), so nobody's game
@@ -65,40 +67,31 @@ final class SetDown {
     private final List<BlockPos> set;
     private final Set<BlockPos> stores;
     private final LongOpenHashSet had = new LongOpenHashSet();
+    /** Which of it are loose ones, that lie on whatever was there. */
+    private final Set<BlockPos> loose = new HashSet<>();
     /** What is written on them or kept in them, put there once they all stand. */
     private final Map<BlockPos, CompoundTag> inside = new HashMap<>();
     private final @Nullable Sorted sorted;
+    private final BlockPos foot;
     private Phase phase = Phase.GROUND;
     private List<Put> puts = new ArrayList<>();
     private List<BlockPos> holders = List.of();
     /** How far through what it is at: {@code puts}, {@code set} or {@code holders}; and which chunk of a great one, and column in it. */
     private int next, chunk = -1, column = 256;
+    /** How many columns of a small one's bed, and how many small pieces, are laid. */
+    private int bed, piece;
     /** How many of {@code set} stand, as they are gone through at the end. */
     private int stand;
     /** Blocks changed, and the longest any one step took, in nanoseconds (tests). */
     int changed;
     long slowest;
+    /** What {@link #slowest} is measured by (a test asks for the thread's own time: a busy machine's pauses are not its work). */
+    static LongSupplier clock = System::nanoTime;
 
     /** One that isn't great: its crater is dug, and its foot is in it. */
     SetDown(ServerLevel level, Wreck wreck, BlockPos at, List<BlockPos> set, Set<BlockPos> stores) {
         this.level = level; this.wreck = wreck; this.middle = at; this.set = set; this.stores = stores; this.sorted = null;
-        BlockPos foot = at.below(2);
-        BlockState rubble = Blocks.COARSE_DIRT.defaultBlockState();
-        // The ground still under it, so the big piece rests on something.
-        Long2IntOpenHashMap lowest = new Long2IntOpenHashMap();
-        lowest.defaultReturnValue(Integer.MAX_VALUE);
-        for (Wreck.Cell c : wreck.big) { long column = BlockPos.asLong(c.at().getX(), 0, c.at().getZ()); lowest.put(column, Math.min(lowest.get(column), c.at().getY())); }
-        lowest.forEach((column, y) -> {
-            if (y > 2) return;
-            int x = foot.getX() + BlockPos.getX(column), z = foot.getZ() + BlockPos.getZ(column);
-            for (int k = 1; k <= 7; k++) {
-                BlockPos p = new BlockPos(x, foot.getY() + y - k, z);
-                if (level.getBlockState(p).isCollisionShapeFullBlock(level, p)) break;
-                puts.add(new Put(p, (x * 7 + z * 13 + k) % 3 == 0 ? Blocks.GRAVEL.defaultBlockState() : rubble, null));
-            }
-        });
-        // (From the bottom, or gravel would fall.)
-        puts.sort(Comparator.comparingInt(p -> p.at.getY()));
+        foot = at.below(2);
         for (BlockPos room : wreck.rooms) puts.add(new Put(foot.offset(room), Blocks.AIR.defaultBlockState(), null));
         for (Wreck.Cell c : wreck.big) puts.add(new Put(foot.offset(c.at()), c.state(), c.data()));
     }
@@ -106,30 +99,41 @@ final class SetDown {
     /** A great one. */
     SetDown(ServerLevel level, Sorted sorted, BlockPos at, List<BlockPos> set, Set<BlockPos> stores) {
         this.level = level; this.wreck = sorted.wreck; this.middle = at; this.set = set; this.stores = stores; this.sorted = sorted;
+        foot = sorted.foot;
     }
 
     /** Goes on for up to {@code nanos}; true once all of it stands. */
     boolean step(long nanos) {
-        long from = System.nanoTime();
+        long from = System.nanoTime(), began = clock.getAsLong();
         while (phase != Phase.DONE) {
             // (The clock is looked at now and then: asking it costs as much as a block does. A column dug out of a hill is many.)
             for (int i = 0, most = changed + 100; i < 48 && changed < most && phase != Phase.DONE; i++) one();
             if (System.nanoTime() - from > nanos) break;
         }
-        slowest = Math.max(slowest, System.nanoTime() - from);
+        slowest = Math.max(slowest, clock.getAsLong() - began);
         free();
         return phase == Phase.DONE;
     }
+
+    /** Whether it has put anything down at {@code at}. */
+    boolean has(long at) { return had.contains(at); }
 
     /** The next bit of it. */
     private void one() {
         switch (phase) {
             case GROUND, ROUND -> {
+                // (What a small one rests on comes before it does.)
+                if (sorted == null && wreck.bed != null && bed < wreck.bed.free().length) {
+                    Wreck.Land land = wreck.bed;
+                    changed += BuildGround.hold(level, land, foot, foot.getX() + land.x0() + bed / land.deep(), foot.getZ() + land.z0() + bed % land.deep(), level.random);
+                    bed++;
+                    return;
+                }
                 if (next < puts.size()) { put(puts.get(next++)); return; }
                 if (phase == Phase.GROUND && sorted != null) {
                     if (column < 256) {
                         long c = sorted.chunks[chunk];
-                        changed += BuildGround.shape(level, wreck.land, sorted.foot, ChunkPos.getX(c) * 16 + (column & 15), ChunkPos.getZ(c) * 16 + (column >> 4), level.random);
+                        changed += BuildGround.shape(level, wreck.land, foot, ChunkPos.getX(c) * 16 + (column & 15), ChunkPos.getZ(c) * 16 + (column >> 4), level.random);
                         if (++column == 256) take(sorted.puts.remove(c));
                         return;
                     }
@@ -137,7 +141,9 @@ final class SetDown {
                     // (Whatever lies past the ground it was given: nothing should.)
                     if (!sorted.puts.isEmpty()) { take(sorted.puts.remove(sorted.puts.keySet().iterator().nextLong())); return; }
                 }
-                if (phase == Phase.GROUND) { take(round()); phase = Phase.ROUND; return; }
+                phase = Phase.ROUND;
+                if (piece < wreck.small.size()) { take(lay(wreck.small.get(piece++))); return; }
+                if (piece++ == wreck.small.size()) { take(strewn()); return; }
                 puts = List.of();
                 holders = List.copyOf(inside.keySet());
                 go(Phase.CONTENTS);
@@ -149,6 +155,7 @@ final class SetDown {
                 if (next == set.size()) { set.subList(stand, next).clear(); go(Phase.DONE); return; }
                 BlockPos p = set.get(next++);
                 if (level.getBlockState(p).isAir()) return;
+                if (loose.contains(p)) p = rest(p);
                 PlayerBuilt.mark(level, p);
                 set.set(stand++, p);
             }
@@ -159,32 +166,99 @@ final class SetDown {
     private void go(Phase to) { phase = to; next = 0; }
     private void take(@Nullable List<Put> more) { puts = more == null ? List.of() : more; next = 0; }
 
-    /** The small pieces, each on the ground at its middle, and the loose ones, which find the ground when their turn comes: some lie on others. */
-    private List<Put> round() {
-        List<Put> out = new ArrayList<>();
-        for (Wreck.Piece p : wreck.small) {
-            int x = middle.getX() + p.x(), z = middle.getZ() + p.z(), y = BuildGround.surface(level, x, z);
-            for (Wreck.Cell c : p.cells()) out.add(new Put(new BlockPos(x, y, z).offset(c.at()), c.state(), c.data()));
+    /**
+     * A small piece where it comes to rest: where it was thrown, or if that is the edge of a drop or the side of a hill, on the most
+     * level ground a few steps off; and whatever of it has nothing under it there is given some.
+     */
+    private List<Put> lay(Wreck.Piece piece) {
+        List<BlockPos> foot = new ArrayList<>();
+        LongOpenHashSet columns = new LongOpenHashSet();
+        // (From the bottom up, as they are sorted: the lowest of each column first.)
+        // (What sticks out of it higher up is over the ground it lies on, not over a drop.)
+        for (Wreck.Cell c : piece.cells()) if (columns.add(BlockPos.asLong(c.at().getX(), 0, c.at().getZ()))) foot.add(c.at().getY() < 2 ? c.at() : c.at().atY(0));
+        // (No further out than anything was thrown: the ground there was never looked over.)
+        int most = Math.max(Math.abs(piece.x()), Math.abs(piece.z())), rough = Integer.MAX_VALUE, x = 0, y = 0, z = 0;
+        double thrown = Math.hypot(piece.x(), piece.z());
+        for (int k = 0; k < 40 && rough > 1; k++) {
+            double ox = Math.clamp(piece.x() + Math.cos(k * 2.4) * k * .4, -most, most), oz = Math.clamp(piece.z() + Math.sin(k * 2.4) * k * .4, -most, most);
+            // (Nor out towards a corner, which is further off than either side.)
+            double in = Math.min(1, thrown / Math.max(1, Math.hypot(ox, oz)));
+            int px = middle.getX() + (int) Math.round(ox * in), pz = middle.getZ() + (int) Math.round(oz * in);
+            int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, on = 0;
+            for (BlockPos c : foot) {
+                int h = top(px + c.getX(), pz + c.getZ());
+                if (had.contains(BlockPos.asLong(px + c.getX(), h - 1, pz + c.getZ()))) on = 4;
+                low = Math.min(low, h);
+                high = Math.max(high, h);
+            }
+            if (high - low + on >= rough) continue;
+            rough = high - low + on;
+            x = px; z = pz; y = low + Math.min(high - low + 1 >> 1, 3);
         }
+        List<Put> out = new ArrayList<>();
+        for (BlockPos c : foot) for (int at = top(x + c.getX(), z + c.getZ()); at < y + c.getY(); at++) out.add(new Put(new BlockPos(x + c.getX(), at, z + c.getZ()), Blocks.COARSE_DIRT.defaultBlockState(), null));
+        for (Wreck.Cell c : piece.cells()) out.add(new Put(new BlockPos(x, y, z).offset(c.at()), c.state(), c.data()));
+        return out;
+    }
+
+    /** The first free block over the ground at a column, or over what has been set down there. */
+    private int top(int x, int z) { return BuildGround.surface(level, x, z, had::contains); }
+
+    /** The loose ones, which find the ground when their turn comes: some lie on others. */
+    private List<Put> strewn() {
+        List<Put> out = new ArrayList<>();
         for (Wreck.Loose l : wreck.loose) out.add(new Put(new BlockPos(middle.getX() + l.x(), Integer.MIN_VALUE, middle.getZ() + l.z()), l.state(), l.data()));
         return out;
     }
 
     private void put(Put put) {
-        BlockPos at = put.at.getY() == Integer.MIN_VALUE ? new BlockPos(put.at.getX(), BuildGround.surface(level, put.at.getX(), put.at.getZ()), put.at.getZ()) : put.at;
+        BlockPos at = put.at.getY() == Integer.MIN_VALUE ? new BlockPos(put.at.getX(), top(put.at.getX(), put.at.getZ()), put.at.getZ()) : put.at;
         if (!level.isInWorldBounds(at) || !level.getWorldBorder().isWithinBounds(at) || PlayerBuilt.is(level, at)) return;
         boolean holds = Stores.is(put.state);
-        if (stores.contains(at)) { if (!holds) return; while (stores.contains(at)) at = at.above(); }
+        // (Nothing falls over a store, or over what somebody wrote on another piece. Another store lands on top, or all that is in it would be lost.)
+        if (keeps(at)) { if (!holds) return; while (keeps(at)) at = at.above(); }
         BlockState was = level.getBlockState(at);
-        // (Nor does one piece fall over what somebody wrote on another.)
-        if (was.getDestroySpeed(level, at) < 0 || phase == Phase.ROUND && Salvage.written(was) && had.contains(at.asLong())) return;
-        if (put.state.isAir()) { if (!was.isAir() && level.setBlock(at, put.state, Block.UPDATE_CLIENTS)) changed++; return; }
+        if (was.getDestroySpeed(level, at) < 0) return;
+        if (put.state.isAir()) {
+            if (!was.isAir() && level.setBlock(at, put.state, Block.UPDATE_CLIENTS)) changed++;
+            // (Sand or gravel over a room would come down into it as soon as anything stirred, from under whatever lies there.)
+            BlockState over = level.getBlockState(at.above());
+            if (over.getBlock() instanceof FallingBlock && !had.contains(at.above().asLong()) && level.setBlock(at.above(), firm(over), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) changed++;
+            return;
+        }
         if (!level.setBlock(at, put.state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) return;
         changed++;
         if (put.data != null) inside.put(at.immutable(), put.data);
         if (holds) stores.add(at.immutable());
         if (had.add(at.asLong())) set.add(at);
+        if (put.at.getY() == Integer.MIN_VALUE) loose.add(at);
     }
+
+    /** What stays where it is of what looks the same as {@code falls}. */
+    private static BlockState firm(BlockState falls) {
+        return (falls.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE : falls.is(BlockTags.SAND) ? Blocks.SANDSTONE : falls.is(Blocks.GRAVEL) ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState();
+    }
+
+    /** What a loose one lay on may have gone since (it fell, or burnt, or somebody dug): it is given something to lie on, or lies where it would have fallen to. Where it is then. */
+    private BlockPos rest(BlockPos at) {
+        BlockState lies = level.getBlockState(at);
+        // (A sign on a wall was given its wall.)
+        if (Salvage.written(lies) && hung(lies) != Direction.DOWN) return at;
+        BlockPos on = at.below();
+        while (at.getY() - on.getY() < 40 && level.isInWorldBounds(on) && FallingBlock.isFree(level.getBlockState(on))) on = on.below();
+        int gap = at.getY() - on.getY() - 1;
+        if (gap == 0) return at;
+        if (gap > 3 && !stores.contains(at)) {
+            level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(on.above(), lies, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            return on.above();
+        }
+        for (BlockPos p = at.below(); p.getY() > on.getY(); p = p.below()) if (level.setBlock(p, wreck.filler, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) PlayerBuilt.mark(level, p);
+        return at;
+    }
+
+    /** Whether what has already been set down at {@code at} stays, whatever comes down on it. */
+    private boolean keeps(BlockPos at) { return stores.contains(at) || phase == Phase.ROUND && had.contains(at.asLong()) && Salvage.written(level.getBlockState(at)); }
 
     /** (Not as each is set down: Create's vaults join up as they are placed, and one filled after that came apart.) */
     private void contents(BlockPos at) {

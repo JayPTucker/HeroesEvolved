@@ -61,7 +61,7 @@ in full and what its photographs put right.
 | [Redshift](agents/powers/redshift.md) | Light arrives late | Colour that carries meaning: teal coming, hot magenta here, ember red leaving. A smear is a surface, never a line. Rings bunch ahead and spread behind. The body stops first and its red is still running up behind it |
 | [Worldwalking](agents/powers/worldwalking.md) | Cut the world and step through | Plan, then cut: a silver glow along the line, then the seam, then a pane of the world falling out of it. One real place behind every seam. The shards sit in the hand as a sword does |
 | [Heavyweight](agents/powers/heavyweight.md) | Slate presses, chalk plans, bruise gives way | Weight without light: one slab per weight carried, chalk marks first, ground that dents instead of ringing. The hips go first and the load goes last |
-| [Shade](agents/powers/shade.md) | Every shadow is a real one, and it moves first | Flat always, and exact: hands and people with fingers and edges (`ShadeOutline`), never blobs. The shadow goes a tick before the body. A whole power drawn dark, readable at noon |
+| [Shade](agents/powers/shade.md) | Every shadow is a real one, and it moves first | Soft on the ground, with the grass showing through (`ShadeFilm`), and a round, lit body where it stands (`ShadeFlesh`): hands and people with fingers (`ShadeOutline`), never blobs, never a cut-out with an outline. The shadow goes a tick before the body. A whole power drawn dark, readable at noon |
 | [Overgrowth](agents/powers/overgrowth.md) | Grown, never scaled | A plant gets longer, puts out leaves, then flowers, always solid and lit. Seed leaves are the plan. Picking it takes the whole of it down |
 | [Entropy](agents/powers/entropy.md) | The effect is the surface | It repaints the thing's own pixels (`AgedSkin`, `AgedTiles`), out from a print with five fingers in it. A thing sags before it falls, and its dust comes home. No aura, no smoke, no glow |
 
@@ -147,7 +147,8 @@ Each of these was paid for in a photograph.
 | Light and matter plain triangles can't be: a star, a corona, plasma, glass, caustics, light that throws shadows, aurora curtains, a mark on real ground, polished iron, a rift | **`Radiance`** (one per-pixel shader, `heroes_radiance`): `star`, `corona`, `eclipse`, `plasma`, `hoop`, `column`, `rays`, `shaft`, `panel`, `spectrum`, `halo`, `lens`, `lamp`, `caustic`, `scar`, `drain`, `veil`, `field`, `lane`, `rift`, `iron`, `glow`. Called in any pass, drawn between SOFT and GLOW | `SunbornArt`, `AuroraArt`, `BeamArt` |
 | Something large that mostly stands still (a tree, a hedge, a wall of parts) | `Canvas.Recording`: built once, replayed each frame, bent by a `Warp` for wind or walking | `OvergrowthPlants` |
 | Repainting a real thing: a mob's skin, a block's own texture | `client/aged` (`AgedSkin`, `AgedTiles`, `Ageing.tone`) | every Entropy mark |
-| A true shadow or silhouette of a body | `ShadeOutline`, `ShadeShapes` | all of Shade |
+| A true shadow or silhouette of a body; any soft shadow on the ground | `ShadeOutline`, `ShadeShapes.ink` (a soft picture, `ShadeFilm`) | all of Shade |
+| A thing of darkness that stands up: a hand, a beast, a figure | `ShadeFlesh`: a list of bones, painted from where the eye is, with light on it and its foot melted into the ground | Shade's hands, beasts and doubles |
 | Air or space that bends what is behind it | `Refraction.band` / `halo` / `streak`, queued in the SOFT pass, flushed through `heroes_refract` | Chapter One's torn sky (`SkyRiftArt`), the End's last fights |
 | Something with no fixed length that follows state | A client mirror fed by its own payload, drawn each frame from `drawLive(Canvas)`; the resource on the body is a `newpower/Reserve`, with its rings in `client/ClientReserves` | Lodes, Daylight, Shards, Bark |
 | An animation timed by a state change | Bit flags in the power's visual-state payload; the client stamps when a flag changes and draws from the phase's age | held moves |
@@ -242,10 +243,11 @@ hole"; the timelines, the parting and his end are the parts to watch). The user,
 far. Like all of our cut scenes need to be this good and creative with storytelling." Every new one is held to it. What it does that ours didn't use to:
 
 - **One idea, and it is a story idea.** "They have already lost this, two thousand four hundred and seventy-two times." Every beat, prop and picture is that idea again: the marks
-  scratched in the ground, the burnt armor, the sword looked at, "I'm… so sorry". Write the idea in one sentence before any beat; what doesn't come from it goes.
+  scratched in the ground, the burnt armor, the sword looked at, "I.. I'm so sorry...". Write the idea in one sentence before any beat; what doesn't come from it goes.
 - **Show it before anyone says it.** The timelines are seen, one and then five and then fifty, before the number is spoken, and the number spoken is the number of marks. A
   line then lands on something the player already understands. Nobody explains a scene.
-- **Few words, and they cost something.** A stammer, a word cut off by what happens next, an oath under the breath, a line said to the ground and finished to a face. Each has its whole time in the box
+- **Few words, and they cost something.** A stammer, a word cut off by what happens next, an oath under the breath, a line begun to the ground and finished to a face. When a line gets shorter, the time it had goes to whoever says it:
+  "I'm… so sorry for what is to come" became "I.. I'm so sorry...", and what it no longer says they now fail to say, a hand half out and down again. Each has its whole time in the box
   (a test counts it), and there is quiet round it. The user's own lines are used letter for letter.
 - **What has happened stays on people.** Burnt armor, blood, dust, a broken sword and steel in the chest are kept to the end of the film and past it. Whoever isn't there yet when it happens has none of it.
 - **Everyone in the picture is acting.** Peter's hands go to his head while he asks. Those kneeling by the wounded one look round when the others do. Whoever is only listening looks at whoever is speaking.
@@ -256,6 +258,9 @@ far. Like all of our cut scenes need to be this good and creative with storytell
 - **Big, then small, then big.** An island burning, and then one person sighing at a sword. The large things are large because of the small ones between them.
 - **Sound tells it with the picture off.** Time stops with one short cue and then nothing. Music, where there is any, is written to the beat list; the beats are numbers in one geometry class, and once the music
   is on them they don't move without whoever writes it being told.
+- **An arm before the lens is the game's own.** The user, December 26, 2026, of two films with hands that had fingers: "they need to be just normal minecraft hands ... just make them default minecraft ones and dont ever make them
+  stretch." So it is the plain 4 x 4 x 12 box in its owner's skin, slim where they are slim, whole, at one size along all of its length, with no fingers and no thumb: `client/reborn/Held.arms` and its `Pen.arm`. It is drawn big enough
+  for its shoulder end to lie outside the picture. A thing is held by lying against the end of it, as in the game; what the hand *does* is told by where the arm goes.
 - **It never takes anything from the player.** Nobody in it is really hurt or moved, it plays the same for whoever watches, it is right with anyone missing (Peter, Claire, friends, the one it is about), and it keeps to
   reduced flashing and the shake setting.
 

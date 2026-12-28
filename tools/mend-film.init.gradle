@@ -1,0 +1,32 @@
+// The barn, supper and the page as somebody at that supper sees them (reborn/MendPreview, FilmRoll): build/mend-film/film/, the pictures by half and tick.
+// -Pshots=b40,b200-300/20,s900: those ticks of the barn's half and the shop's, on a flat world with the two buildings on it. -Pask=<file>: it stays open, and
+// takes whatever ticks are written to that file (which it then deletes) until that says quit. -Psize.
+// -Pwhole=true: all of it in one go in the real town, played by the story itself (reborn/SupperFilm), with -Pfps; -Plive=true -Psound=true -Pwave=<file>: its sound.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('mendFilm') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/mend-film${project.findProperty('tag') ?: ''}")
+                        def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.mendfilm', 'true')
+                        ['shots', 'ask', 'whole'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.mendfilm.' + it, project.property(it)) }
+                        ['distance', 'fps', 'every', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('mendFilmClasses')) }
+            // Pass when every picture was taken (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

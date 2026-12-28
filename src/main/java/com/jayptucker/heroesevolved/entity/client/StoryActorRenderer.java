@@ -36,7 +36,7 @@ import java.util.Map;
  */
 public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEntity, PlayerModel<StoryActorEntity>> {
     private static final ResourceLocation[] SKINS = new ResourceLocation[Role.values().length];
-    private static final ResourceLocation TED_GLOW = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/ted_sprague_glow.png");
+    private static final ResourceLocation TED_GLOW = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/ted_sprague_glow.png"), ASLEEP = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/claire_asleep.png");
 
     static {
         for (Role role : Role.values())
@@ -52,6 +52,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case PETER_WORN -> "peter_worn";
                 case CLAIRE_REFUGE -> "claire_refuge";
                 case CLAIRE_FALLEN -> "claire_fallen";
+                case CLAIRE_MENDED -> "claire_mended";
                 case PETER_BANDAGED -> "peter_bandaged";
                 case PETER_MENDING -> "mending_clothes";
                 case LILY -> "lily";
@@ -191,9 +192,10 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
 
     @Override public void render(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         Role role = actor.role();
-        // Claire's and Lily's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
-        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.CLAIRE_FALLEN || role == Role.LILY || role == Role.LILY_BARE
+        // Claire's, Lily's and Theresa's skins are drawn for slim arms, and a double of a player has that player's; everyone else is wide.
+        model = role == Role.CLAIRE || role == Role.CLAIRE_REFUGE || role == Role.CLAIRE_FALLEN || role == Role.CLAIRE_MENDED || role == Role.LILY || role == Role.LILY_BARE || role == Role.THERESA
                 || role == Role.TRAVELER && skin(actor).model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
+        model.rightArm.visible = model.rightSleeve.visible = !actor.armHeld;
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.
         if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && !IntroScene.isStill() && TimeIntroService.isCity(actor.level())
                 && IntroScene.t(partial) >= 0) return;
@@ -345,6 +347,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
 
     @Override public ResourceLocation getTextureLocation(StoryActorEntity actor) {
         if (actor.role() == Role.TRAVELER) return skin(actor).texture();
+        if (actor.role() == Role.CLAIRE_MENDED && actor.shownPose == StoryActorEntity.Pose.CURLED) return ASLEEP;
         return SKINS[actor.role().ordinal()];
     }
 

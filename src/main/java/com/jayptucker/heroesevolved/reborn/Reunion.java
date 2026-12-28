@@ -350,7 +350,7 @@ public final class Reunion {
         over();
         if (opened != null) ShopDoor.shut(opened);
         if (s == null || !Reborn.at(server, Beat.CLAIRE)) return;
-        for (ServerPlayer p : s.everyone) if (!p.hasDisconnected()) Reborn.credit(p, Deed.BELL);
+        Reborn.credit(server, s.everyone, Deed.BELL);
         Reborn.go(server, Beat.HOME);
     }
 

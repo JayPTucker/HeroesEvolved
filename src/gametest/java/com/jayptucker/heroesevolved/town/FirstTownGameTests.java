@@ -200,7 +200,8 @@ public final class FirstTownGameTests {
         TownGameTests.structures(world, true);
         try {
             FirstTown.forget(world);
-            // Other tests of a full run have been in this world too: ground they made is passed over, as the game itself does (FirstTown.ready).
+            // Other tests of a full run have been in this world too: ground they made is passed over, as the game itself does (FirstTown.ready). The story's tests
+            // alone make five towns of it (FirstTownTestSupport), and in some orders every one of them has been before this.
             Set<ChunkPos> spoilt = new java.util.HashSet<>();
             FirstTown.Found f;
             do f = FirstTown.Search.of(world, Set.copyOf(spoilt)).run(() -> false);
@@ -420,8 +421,12 @@ public final class FirstTownGameTests {
             h.assertTrue(p.position().distanceTo(was) < 1, "They are back where they stood: " + p.position() + ", from " + was);
         } finally { p.leave(); }
         // Its pictures are there, and told to nobody; the lab's own, over them, are.
-        var pictures = world.getEntitiesOfClass(net.minecraft.world.entity.decoration.HangingEntity.class, net.minecraft.world.phys.AABB.of(rooms.box()));
-        var above = world.getEntitiesOfClass(net.minecraft.world.entity.decoration.HangingEntity.class, net.minecraft.world.phys.AABB.of(rooms.box().moved(0, Downstairs.DEEP + 1, 0)));
+        // (The land was made in this tick: what hangs on it is let in after that.)
+        java.util.function.Function<BoundingBox, List<net.minecraft.world.entity.decoration.HangingEntity>> hung = b -> world.getEntitiesOfClass(net.minecraft.world.entity.decoration.HangingEntity.class, net.minecraft.world.phys.AABB.of(b));
+        BoundingBox over = rooms.box().moved(0, Downstairs.DEEP + 1, 0);
+        com.jayptucker.heroesevolved.harness.LoadedGround.until(world, () -> hung.apply(rooms.box()).size() >= 10 && hung.apply(over).size() >= 15);
+        var pictures = hung.apply(rooms.box());
+        var above = hung.apply(over);
         h.assertTrue(pictures.size() >= 10 && pictures.stream().allMatch(Downstairs::secret), "Pictures on its walls, all kept quiet: " + pictures.size());
         h.assertTrue(above.size() >= 15 && above.stream().noneMatch(Downstairs::secret), "and clocks and drawings over it that aren't: " + above.size());
         // Chapter Two finds it.

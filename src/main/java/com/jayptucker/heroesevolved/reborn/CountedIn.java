@@ -184,7 +184,7 @@ public final class CountedIn {
         over(server, all);
     }
     private static void over(MinecraftServer server, List<ServerPlayer> all) {
-        for (ServerPlayer p : all) if (!p.hasDisconnected()) Reborn.credit(p, Deed.COUNTED);
+        Reborn.credit(server, all, Deed.COUNTED);
         Reborn.go(server, Beat.COUNTED);
         // (Whoever got here after dark has seen them come home in the morning, and it is.)
         ServerLevel clock = server.overworld();

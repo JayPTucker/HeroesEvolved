@@ -64,10 +64,11 @@ so nothing is duplicated or lost, and keep the index complete.
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves; Camera Mod; drawing on armor another mod draws itself (the MekaSuit) | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
 | Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu, the Discord link | [servers.md](docs/agents/servers.md), [multiplayer.md](docs/multiplayer.md), [discord.md](docs/discord.md) |
+| The title screen and its intro | [title-screen.md](docs/agents/title-screen.md) |
 | Shader packs (Iris), render stages, the shaders or RenderTypes world effects draw with | [shaders.md](docs/agents/shaders.md) |
 | Writing, running or fixing game tests, or the effect geometry check | [testing.md](docs/agents/testing.md) |
 | Screenshots of anything in game | [previews.md](docs/agents/previews.md) |
-| A trailer, teaser or any video of the mod (shots, camera moves, slow motion, grade, titles, its music) | **the trailer skill**: [.claude/skills/minecraft-trailer/SKILL.md](.claude/skills/minecraft-trailer/SKILL.md), then the plan in [docs/trailer/storyboard.md](docs/trailer/storyboard.md) and the lessons in [previews.md](docs/agents/previews.md), "Filming the trailer". Its music: the skill's "Scoring" and [trailer-music.md](.claude/skills/minecraft-trailer/references/trailer-music.md), or "A finished track instead" for a Suno track |
+| A trailer, teaser or any video of the mod (shots, camera moves, slow motion, grade, titles, its music) | **the trailer skill**: [.claude/skills/minecraft-trailer/SKILL.md](.claude/skills/minecraft-trailer/SKILL.md), then the plan in [docs/trailer/storyboard.md](docs/trailer/storyboard.md) and the lessons in [previews.md](docs/agents/previews.md), "Filming the trailer". Its music: the skill's "Scoring" |
 
 ### Powers
 
@@ -154,16 +155,16 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 ## Commands
 
 - **Build:** `./gradlew build`.
-- **Game tests:** `py -3 tools/test.py <Class | Class.method | package | --failed | --all>` compiles every test (no
-  helper lists), runs the named ones, prints only the verdict (failures with file:line), re-runs failures alone once and
-  never hangs at shutdown; `--summary <log>` reads any log, CI's too. GitHub runs
-  `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`. More: [testing.md](docs/agents/testing.md).
+- **Game tests:** `py -3 tools/test.py <Class | Class.method | package | --failed | --changed | --all>` prints only the verdict.
+  **While you work add `--stay`:** the server stays up and takes your changes (4 to 12 s). `--changed`: what your change can
+  touch. GitHub runs everything for pull requests and `main`. More: [testing.md](docs/agents/testing.md).
 - **Checks:** `py -3 tools/checks.py`: blueprints, skill content and `configured-text.py --check` (no text types out a number a server can change; GitHub runs these three), `balance.py`,
   `pose-audit.py` and `clock-check.py --check`; `--build` adds the build.
-- **Previews:** `./gradlew runClient --init-script tools/<name>-preview.init.gradle`; screenshots land in
-  `build/<name>-preview/screenshots/`. A new preview script applies `tools/preview-result.gradle` so it passes or fails
-  honestly. Rules and the list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
-- **On this Windows machine** Python is `py -3` (or `python`, not `python3`), `JAVA_HOME` is already a Java 21 JDK, and
+- **Previews:** `py -3 tools/preview.py <name> [-P...]`, with `--stay` while you work (3x faster); pictures land in
+  `build/<name>-preview/screenshots/`. Rules, list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
+- **A running game:** `py -3 tools/live.py` starts a server and games, swaps code in, runs Java inside, finds hangs
+  (previews.md, "Looking into a running game"). Try it before a log line.
+- **In the cloud** plain `./gradlew` compiles and Python is `python3`. **On this Windows machine** it is `py -3` (or `python`), `JAVA_HOME` is already a Java 21 JDK, and
   `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them (a shell heredoc
   has turned Python's `\n` escapes into real newlines). Git stores LF (`core.autocrlf`), so a
   file saved with LF commits unchanged: never write scripts to restore CRLF. Blender 5.0 is in
@@ -176,7 +177,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 - **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
   (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), does a wall of force stand between (`Fields.parts`), may an old event start here (`WorldEvent.on`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
-  (`BossLocks.key`), may this hold Sylar (`OwnClock`, `Unbound`), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
+  (`BossLocks.key`), may this hold Sylar (`OwnClock`, `Unbound`), is a player's home near (`PlayerHomes`: ask before building), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one
   class on `FightingStyles`; a combo is one object on `PowerCombos`; a gifted mob uses `GiftedMobs.bestow`.
@@ -232,9 +233,9 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 
 ## Stamina and balance
 
-Every cost, cooldown, per-second drain and unlock tier is set in one place. The rules and the full table are in
-[docs/stamina-balance.md](docs/stamina-balance.md). How the code is built is in [kit-design.md](docs/agents/kit-design.md), "Stamina:
-how it is built"; read it before touching a cost.
+Every cost, cooldown, per-second drain and unlock tier is set in one place. The rules and the table are in
+[docs/stamina-balance.md](docs/stamina-balance.md). Read [kit-design.md](docs/agents/kit-design.md), "Stamina:
+how it is built", before touching a cost.
 
 - **Change numbers in `tools/balance.py`, never by hand.** It holds the rules (about 2 stamina per point of damage at
   the unlock tier, +40% per extra target, 3 per second of control, 0.35 per block, a band per key) and every core

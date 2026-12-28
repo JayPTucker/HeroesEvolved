@@ -28,6 +28,8 @@ final class Undone {
     private static final double MOST = 84, LEAST = 14;
     /** How far short of the island's edge they stop. */
     private static final double EDGE = 4.5;
+    /** How many blocks nearer him they may come down for flat ground all round them. */
+    private static final double STEPS = 18;
 
     private final LastCut cut;
     Scene scene;
@@ -69,7 +71,7 @@ final class Undone {
 
     /**
      * Nearly off the island: the way with the most ground under it, turned as little as may be from where they stood before
-     * him, with nothing to hit on the way (the towers) and level enough to roll on at the end of it.
+     * him, with nothing to hit on the way (the towers) and level enough to roll on at the end of it; and flat round there, for all that is done on that spot afterwards.
      */
     private static Vec3[] furthest(ServerLevel level, Vec3 him, Body b, Vec3 facing) {
         double most = Math.min(MOST, Math.max(LEAST + EDGE, (level.getServer().getPlayerList().getViewDistance() - 2) * 16.0 - 14)), best = -1000;
@@ -87,12 +89,24 @@ final class Undone {
             for (double d = Math.min(most, edge - EDGE); d >= LEAST && d - less > best; d -= 2) {
                 Vec3[] at = roll(level, him, b, way, d, Mth.clamp(d * .19, 2.5, 13));
                 if (at == null) continue;
-                best = d - less;
+                double good = d - less - STEPS * steps(level, at[1]);
+                if (good <= best) continue;
+                best = good;
                 out = at;
-                break;
             }
         }
         return out == null ? thrown(level, him, b, LEAST) : out;
+    }
+
+    /** How much of the ground round {@code at} is higher or lower than it, 0 to 1: where everyone they have been stands, kneels and scratches marks (endgame/TriesGeometry). */
+    static double steps(ServerLevel level, Vec3 at) {
+        int all = 0, off = 0;
+        for (int x = -4; x <= 4; x += 2) for (int z = -4; z <= 4; z += 2) {
+            Double top = LastCut.top(level, at.add(x, 0, z), at.y + 3, at.y - 3);
+            all++;
+            if (top == null || Math.abs(top - at.y) > .3) off++;
+        }
+        return off / (double) all;
     }
 
     /** Anyone else: out past where he had them, about {@code want} from him, or as near that as there is room. */
@@ -148,6 +162,14 @@ final class Undone {
         }
         if (cut.stabber == null) return;
         if (u == UndoneGeometry.SAYS) theirs("endgame.heroesevolved.undone.no", false);
+        // (Whoever is saying it, it is them: a little lower the longer they have been at it.)
+        if (u == TriesGeometry.COUNTS) theirs("endgame.heroesevolved.undone.counts", false, 92);
+        if (u == TriesGeometry.ASKS) theirs(idea(), false, 104);
+        if (u == TriesGeometry.ANSWERS) theirs("endgame.heroesevolved.undone.stale", false, 84);
+        if (u == TriesGeometry.TALK + 2) theirs("endgame.heroesevolved.undone.head", false, 104);
+        if (u == TriesGeometry.TALK_TWO + 2) theirs("endgame.heroesevolved.undone.grew", false, 84);
+        if (u == TriesGeometry.HITS) theirs("endgame.heroesevolved.undone.think", false, 92);
+        if (u == TriesGeometry.HITS_AGAIN) theirs("endgame.heroesevolved.undone.think_again", true, 100);
         if (u == TriesGeometry.ONLY) theirs("endgame.heroesevolved.undone.only", false);
         if (u == TriesGeometry.SWEARS) theirs("endgame.heroesevolved.undone.shit", false);
         // (And nobody is left who said it.)
@@ -166,7 +188,16 @@ final class Undone {
         if (p == PartingGeometry.GOES) HeroesEvolved.LOGGER.info("Whoever came back was never there");
     }
 
-    private void theirs(String key, boolean shout) {
-        for (ServerPlayer p : LastCut.scene()) Speech.say(p, cut.stabber, cut.stabber.getDisplayName(), 100, Component.translatable(key), shout, 128);
+    /** What nobody has tried yet, as far as whoever says it knows: one of the others there, whichever it is, killing Peter. */
+    private Component idea() {
+        List<ServerPlayer> others = LastCut.scene().stream().filter(p -> p != cut.stabber && !p.isSpectator()).toList();
+        return others.isEmpty() ? Component.translatable("endgame.heroesevolved.undone.idea_alone")
+                : Component.translatable("endgame.heroesevolved.undone.idea", others.get(cut.level.random.nextInt(others.size())).getName());
+    }
+
+    private void theirs(String key, boolean shout) { theirs(key, shout, 100); }
+    private void theirs(String key, boolean shout, int voice) { theirs(Component.translatable(key), shout, voice); }
+    private void theirs(Component line, boolean shout, int voice) {
+        for (ServerPlayer p : LastCut.scene()) Speech.say(p, cut.stabber, cut.stabber.getDisplayName(), voice, line, shout, 128);
     }
 }

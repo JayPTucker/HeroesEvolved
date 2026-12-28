@@ -29,6 +29,8 @@ public final class NoonStage {
         PreviewQuiet.check("NOON_SITE", Noonday.site(p.server) != null, "There is a Noonday near the first town: " + Noonday.site(p.server));
         RebornAdmin.start(p.server, p, 19);
     }
+    /** The Director beaten, and the hall not opened yet. */
+    public static void beaten(ServerPlayer p) { PreviewQuiet.report("NOON " + RebornAdmin.to(p.server, Beat.HALL)); }
     /** Straight to the run: the hall read, and every lamp out. */
     public static void run(ServerPlayer p) { PreviewQuiet.report("NOON " + RebornAdmin.to(p.server, Beat.RUN)); }
     /** Stands {@code p} at a point of the drawing, looking at another. */

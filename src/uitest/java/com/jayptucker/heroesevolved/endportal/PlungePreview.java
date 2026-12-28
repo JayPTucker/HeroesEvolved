@@ -15,6 +15,7 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -63,7 +64,9 @@ import java.util.function.Consumer;
  * The End portal opened by four players' powers in a stronghold's room, one on each side, and everything after
  * (endportal/Plunge): dragged in, the fall through space, the breach over the real End's island, the Dragon speaking, and
  * its fight beginning. Photographs every few ticks of each part, by that part's own clock, in
- * {@code build/plunge-preview/screenshots/}. {@code -Palone=true}: one player, the offerings already made.
+ * {@code build/plunge-preview/screenshots/}. {@code -Palone=true}: one player, the offerings already made. {@code -Pfilm=true}: filmed
+ * instead, from the last offering to the Dragon's first word, or played for its sound ({@link FilmRoll}: {@code -Plive -Psound -Pwave}).
+ * With {@code -Pgreet=true} the film is only from the Dragon's coming down to the first seconds of its fight.
  * Run: {@code ./gradlew runClient --init-script tools/plunge-preview.init.gradle}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -72,11 +75,15 @@ public final class PlungePreview {
     private static final String[] PARTS = {"", "1-pull", "2-space", "3-arrive", "4-greet"};
     /** Ticks between photographs of each part. */
     private static final int[] EVERY = {0, 5, 6, 4, 14};
+    private static final int[] STILL = {0, 40, 60, 50, 330};
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
     private static boolean started, done;
     private static int startup, age, shotPart, shotAt, waited, fighting;
     private static float from = -1;
     private static String capture;
+
+    /** Filmed; and only what the Dragon says, and the first of the fight. */
+    private static final boolean FILM = Boolean.getBoolean("heroes.preview.film"), GREET = FILM && Boolean.getBoolean("heroes.preview.greet");
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.plunge"); }
 
@@ -156,7 +163,8 @@ public final class PlungePreview {
             started = true;
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(12);
-            mc.options.guiScale().set(3);
+            mc.options.guiScale().set(FILM ? 0 : 3);
+            if (FILM) mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
             mc.options.fov().set(70);
             mc.resizeDisplay();
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
@@ -190,6 +198,9 @@ public final class PlungePreview {
                 friend(p, "Ash", ModAbilities.TIME_MANIPULATION_ID, 0, 1, 2, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_SWORD);
                 friend(p, "Robin", ModAbilities.CRYOKINESIS_ID, -2, 1, 0, Items.GOLDEN_HELMET, Items.IRON_LEGGINGS);
             });
+            // (The server is let off the ticks it fell behind by, and from here the film's clock is the game's.)
+            case 180 -> { if (FILM) server(p -> FilmRoll.level(p.getServer())); }
+            case 190 -> { if (FILM) { FilmRoll.clock(); if (!GREET) { FilmRoll.roll("PLUNGE"); FilmRoll.mark("room"); } } }
             case 200 -> {
                 if (!alone) { com.jayptucker.heroesevolved.input.ModKeyMappings.ABILITY_1.setDown(true); server(p -> { for (ServerPlayer q : FRIENDS) AbilityUseService.activateKey(q, 1, false); }); }
             }
@@ -202,6 +213,7 @@ public final class PlungePreview {
         if (now != null && PlungeFilm.playing()) {
             com.jayptucker.heroesevolved.input.ModKeyMappings.ABILITY_1.setDown(false);
             int part = now.part();
+            if (FILM) { film(part, part == PlungePayload.SPACE ? PlungeFilm.space(0) : PlungeFilm.t(0)); return; }
             if (part != shotPart) { shotPart = part; shotAt = 0; }
             float t = part == PlungePayload.SPACE ? PlungeFilm.space(0) : PlungeFilm.t(0);
             if (t >= shotAt) {
@@ -212,6 +224,7 @@ public final class PlungePreview {
             // From across the room too, once it has them: what it looks like to be beside it.
             if (part == PlungePayload.PULL) outside(t);
         } else if (shotPart == PlungePayload.GREET && !done) {
+            if (GREET && waited == 0) FilmRoll.mark("fight");
             if (++waited == 1) server(p -> PreviewQuiet.check("PLUNGE_LANDED", p.level().dimension().equals(Level.END) && EndBattle.current() != null, "they are in the End, and the fight there: " + EndBattle.status(p.getServer())));
             if (waited == 20) capture = "5-after-0020.png";
             if (waited == 70) capture = "5-after-0070.png";
@@ -219,8 +232,27 @@ public final class PlungePreview {
                 server(p -> PreviewQuiet.check("PLUNGE_FIGHTS", EndBattle.current() != null && EndBattle.current().stage == EndBattle.DRAGON && !Plunge.running(), "the Dragon's fight is on: " + EndBattle.status(p.getServer())));
                 capture = "5-after-0110.png";
             }
-            if (waited == 130) { done = true; PreviewQuiet.quit(); }
+            if (waited == (GREET ? 190 : 130)) { done = true; if (FILM) FilmRoll.cut(); PreviewQuiet.quit(); }
         } else if (shotPart > 0 && ++waited > 900) { PreviewQuiet.report("PLUNGE FAIL stuck after part " + shotPart); PreviewQuiet.quit(); }
+    }
+
+    /** Each part is a mark, and so are the waits between them: the End loading, and the others still on their way. */
+    private static void film(int part, float t) {
+        if (GREET) {
+            if (part != PlungePayload.GREET || t < PlungeGeometry.COMES) return;
+            if (!FilmRoll.rolling()) FilmRoll.roll("PLUNGE");
+            FilmRoll.mark(t < PlungeGeometry.SPEAKS ? "comes" : "speaks");
+            if (part > shotPart && t >= STILL[part]) { shotPart = part; capture = PARTS[part] + ".png"; }
+            return;
+        }
+        FilmRoll.mark(part == PlungePayload.SPACE ? t <= 0 ? "under" : t >= PlungeGeometry.LENGTH ? "light" : "space" : part == PlungePayload.ARRIVE && t < 0 ? "light" : PARTS[part].substring(2));
+        // (One still of each, for the run's own audit: well into it, since most of them begin black or white.)
+        if (part > shotPart && t >= STILL[part]) { shotPart = part; capture = PARTS[part] + ".png"; }
+        if (part != PlungePayload.GREET || t < PlungeGeometry.SPEAKS + 40 || done) return;
+        done = true;
+        for (String must : List.of("pull", "space", "arrive", "greet")) PreviewQuiet.check("PLUNGE_" + must.toUpperCase(Locale.ROOT), FilmRoll.seen(must), "they saw it");
+        FilmRoll.cut();
+        PreviewQuiet.quit();
     }
 
     private static void outside(float t) {
@@ -231,6 +263,7 @@ public final class PlungePreview {
     }
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {
+        if (FILM && on() && !done) FilmRoll.frame();
         if (capture == null) return;
         var mc = Minecraft.getInstance();
         try (var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

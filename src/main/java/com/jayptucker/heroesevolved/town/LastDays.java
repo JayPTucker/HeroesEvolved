@@ -68,8 +68,8 @@ public final class LastDays extends SavedData {
     private final Map<Long, Set<Long>> boarded = new HashMap<>(), broken = new HashMap<>();
 
     /** One thing to do to one block, and when. */
-    private record Job(ServerLevel level, BlockPos at, BlockState to, boolean smash) {}
-    private static final ArrayDeque<Job> JOBS = new ArrayDeque<>();
+    record Job(ServerLevel level, BlockPos at, BlockState to, boolean smash) {}
+    static final ArrayDeque<Job> JOBS = new ArrayDeque<>();
 
     private LastDays() {}
 
@@ -170,21 +170,38 @@ public final class LastDays extends SavedData {
     /** The axis its street door faces along: a drawing faces north. */
     private static Direction.Axis front(Projects.Home h) { return h.rotation().rotate(Direction.NORTH).getAxis(); }
 
-    /** It is over: boards down, and builders sent to every broken shop. */
+    /**
+     * It is over: boards down, and builders sent to every broken shop. Each building stays on its list until that is seen to be
+     * done: whoever comes home first stands at one end of the town while the other isn't loaded, and may walk off again before
+     * the last board is down. Struck off at once, those houses stayed boarded up for good.
+     */
     private void mend(ServerLevel level, VillageMemory.Village v) {
-        Set<Long> up = boarded.remove(v.bell().asLong()), down = broken.remove(v.bell().asLong());
-        setDirty();
+        Set<Long> up = boarded.getOrDefault(v.bell().asLong(), Set.of()), down = broken.getOrDefault(v.bell().asLong(), Set.of()), stillUp = new HashSet<>(), stillDown = new HashSet<>();
         for (Projects.Home h : Projects.pieces(level, v)) {
-            if (up != null && up.contains(h.origin().asLong()))
-                for (Map.Entry<BlockPos, BlockState> e : Repairs.wanted(level, v, h).entrySet())
-                    if (window(e.getValue()) && level.hasChunkAt(e.getKey()) && boards(level.getBlockState(e.getKey())) && !PlayerBuilt.is(level, e.getKey())) JOBS.add(new Job(level, e.getKey(), e.getValue(), false));
-            if (down != null && down.contains(h.origin().asLong())) {
+            long at = h.origin().asLong();
+            boolean boards = up.contains(at), smashed = down.contains(at);
+            if (!boards && !smashed) continue;
+            Map<BlockPos, BlockState> drawn = level.hasChunkAt(h.origin()) ? Repairs.wanted(level, v, h) : null;
+            if (drawn == null || !drawn.keySet().stream().allMatch(level::hasChunkAt)) {
+                if (boards) stillUp.add(at);
+                if (smashed) stillDown.add(at);
+                continue;
+            }
+            if (boards) for (Map.Entry<BlockPos, BlockState> e : drawn.entrySet())
+                if (window(e.getValue()) && boards(level.getBlockState(e.getKey())) && !PlayerBuilt.is(level, e.getKey())) {
+                    JOBS.add(new Job(level, e.getKey(), e.getValue(), false));
+                    stillUp.add(at);
+                }
+            if (smashed) {
                 doors(level, v, h, false);
                 Repairs.plan(level, v, h);
             }
         }
+        left(boarded, v, stillUp);
+        left(broken, v, stillDown);
+        setDirty();
     }
-
+    private static void left(Map<Long, Set<Long>> in, VillageMemory.Village v, Set<Long> homes) { if (homes.isEmpty()) in.remove(v.bell().asLong()); else in.put(v.bell().asLong(), homes); }
     private void note(Map<Long, Set<Long>> in, VillageMemory.Village v, Projects.Home h) { in.computeIfAbsent(v.bell().asLong(), k -> new HashSet<>()).add(h.origin().asLong()); setDirty(); }
 
     // ------------------------------------------------------------------

@@ -34,8 +34,8 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
 - **One entity for every scripted character.** `StoryActorEntity` is an unsaved, invulnerable `PathfinderMob` with
   no goals. A synced `Role` picks the skin (`StoryActorRenderer`, Ted adds a glow layer) and a synced `Pose` picks
   the arms. The script drives it with `walkTo`, `face`, `place` and `say` (chat as `<Name>` plus a speech bubble).
-  Spawn with a scene tag and remove by it. Add a role and a skin in `tools/GenerateStoryActorTextures.java` for the
-  next character; don't write another entity.
+  Spawn with a scene tag and remove by it. Add a role for the next character, and a skin in `tools/generate-companion-skins.py`, which draws people the player
+  looks in the face (the crowd, the police, Noonday's people and the Director are drawn the same way by `tools/generate-townspeople.py`; only Noah's and Ted's, from `tools/GenerateStoryActorTextures.java`, are still flat); don't write another entity.
 - **Sylar is his own entity, actor and boss in one.** A scene that moves a `SylarEntity` that isn't fighting (no goals,
   no bar; the retired avenue at 6:14 and Night Three did) poses him with `scenePose(SylarEntity.Pose)` (the old `SylarPowers.Pose` is
   gone) and walk him with his navigation. `actor(true)` makes him a still, unhurtable actor who watches the nearest
@@ -342,8 +342,8 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   (`ZOMBIE_ATTACK_IRON_DOOR` at the vault door, so it fades as you go down the corridor). Their cries through the door
   were chat and went with the rest of the Last Day's chat.
 - **Odessa's people are `story/actor/CivilianEntity`, never villagers** (December 2026: "We don't want villagers").
-  A `PathfinderMob` drawn by `CivilianRenderer` on the player model in one of 48 skins (`tools/GenerateCivilianSkins.java`,
-  which also writes a contact sheet to `build/civilian-skins.png`; change the generator, never the PNGs). It has no brain:
+  A `PathfinderMob` drawn by `CivilianRenderer` on the player model in one of 48 skins (`tools/generate-townspeople.py`:
+  one line of its table each, `who(24, 'peach', 'grey', 'balding', …, sweater('sky'), trousers('washed'), 'black')`; `--sheet out.png` shows them all round; change the generator, never the PNGs. **A look's number is saved in worlds and named in scenes, so a number keeps its person**: the clothes, hair and face it has). It has no brain:
   scenes call `walk(to, speed, close)`, `stopWalking`, `look(...)` and `child(true)` (SCALE 0.62), where villagers had
   `WALK_TARGET`/`LOOK_TARGET` memories. It is invulnerable, silent, saved, opens doors, and counts as a person for the
   arms carry (`CarryGeometry.biped`; the rubble test caught it held like a pig). Make one with
@@ -1160,6 +1160,13 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
 - **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
   to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
   class the server reads too, so the server's lines and the client's cuts agree.
+- **What a film takes off the screen is taken off in `MomentFilm`,** for all of them: the hand, the HUD and the names over people's heads. The names were once a list of films in
+  `GirdersFilm`, the newer films were never put on it, and previews don't show it, because their people are stand-ins with no names. Four real games did.
+- **Real players bring their light to a film.** A Sunborn's halo and an Aurora's curtains are drawn on whoever has the power, wherever the lens is: standing beside it for a close-up of
+  somebody else, one of them blew the whole picture white. `ClientReserves.drawn` (what every `<Power>Body` walks) leaves out, while a film plays, whoever `MomentFilm.blinds` names:
+  out of the picture, or right beside the lens and not what it looks at. A new body drawing walks `drawn`, not `of`; look at a new film with four real games before it is called done.
+- **What a power does by itself waits for the scene to end.** A Worldwalker's heart skipped in the middle of a supper, and panes of broken time hung over a close-up.
+  Anything that begins without a key (a skipped heartbeat, a power waking) asks `CutsceneGuard.watching(p)`, never a list of its own of the scenes it knows about.
 - **Someone half here is the player, faded:** `StoryActorEntity.doubleOf` names whose skin and armour they wear,
   `StoryActorRenderer.later` draws them through `Likeness.faded` at `ButterflyGeometry.presence(t)`, plus two pale copies
   sliding apart as they go. Their hands are drawn empty: the sword stood across the hands they look down at.
@@ -1191,7 +1198,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 | The timeline, one question | `ClaireStory.stolen(server)` (`ClaireData.stolenAt`, or her stage past NONE); `stealNow`, `bookNow` for the console |
 | What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`, her inscribed guide) |
 | The film of a stolen world | `Finale.stolen` (`claireShown`, `thiefShown`), appended after the takers in `encodeTakers`; `LastDayCinematic.hall` and `stolen` |
-| Her look and lines | The cage's actor and a just-freed `CompanionEntity.Role.CLAIRE` wear `claire_bennet.png`, then `claire_refuge.png` once `changed()`. Claire's, Peter's and Sylar's skins come from `tools/generate-companion-skins.py` (`--sheet out.png` shows every side); the clothes, colours and hair follow the user's reference pictures, but every pixel is painted and the badge is ours; Claire is on the slim-armed model; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
+| Her look and lines | The cage's actor and a just-freed `CompanionEntity.Role.CLAIRE` wear `claire_bennet.png`, then `claire_refuge.png` once `changed()`. Claire's, Peter's, Lily's, Theresa's, Guynorman's and Sylar's skins come from `tools/generate-companion-skins.py` (`--sheet out.png` shows every side); the clothes, colours and hair follow the user's reference pictures, but every pixel is painted and the badge is ours; Claire is on the slim-armed model; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
 | Tests, photographs | `time/wayback/WayBackTheftGameTests`; the way back preview's shots `28a` to `28d` |
 
 - **Someone new in a held film is a server actor; the film's own people stay the clients'.** Claire and Noah are drawn
@@ -1525,6 +1532,11 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
   round it. `OdessaRuins.Terrain` snapshots each block before placement, picks a footing from the lower quartile of
   the lot, and keeps every original soil block and rooted tree. Only exposed downhill foundations are filled; road
   fragments follow the real surface and fade at the edges. Test an actual hill and trunk, not just a flat fixture.
+- **A fixed place may be somebody's by now** (the user, December 27, 2026: nothing of ours is built in or by a player's home). The bunker and Odessa belong
+  at the world's spawn, and this mod is added to worlds that have been lived in. `BunkerBuilder.under` looks for the nearest place whose lobby lies clear of every
+  [home](village-events.md) when the bunker is first built, and `OdessaRuins` leaves out each of its blocks with one in or beside it (`spared`, saved: it isn't built, or
+  finished later). The stair's grading keeps off players' blocks (`BunkerStair.Builder.set`). Both load the land they ask about: a house from before the mod is known only by what stands in it.
+  `OdessaRuinsGameTests.aBlockSomebodyLivesInIsLeftAsItWas`.
 - **Ruins must not be ore deposits.** `RuinMaterials.safe` is shared by the city, Primatech's ruin and its surface
   stair rails. It substitutes masonry or timber for metals, gems, quartz, storage blocks and valuable machinery,
   preserving stair, slab and door properties. Both city and Primatech tests scan the finished blocks for violations;

@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.forcefield.StoryField;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
@@ -23,6 +24,7 @@ import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.town.LabWreck;
 import com.jayptucker.heroesevolved.town.Observatory;
 import com.jayptucker.heroesevolved.turning.Neighbour;
 import com.jayptucker.heroesevolved.turning.NoonFight;
@@ -262,7 +264,8 @@ public final class NoonGameTests {
         ServerPlayer aurora = s.all.get(1), sunborn = s.all.get(2);
         for (ServerPlayer p : s.all) p.setPos(far.add(p == sunborn ? s.at(0, 0, -60).subtract(s.at(0, 0, 0)) : Vec3.ZERO));
         s.play(h, List.of(
-                s.wait(4),
+                // (The one played before this may have left it open: it takes its time to shut.)
+                () -> StoryField.of(QuestWalls.NOONDAY) instanceof StoryField wall && wall.shut(),
                 () -> { s.walk(0, near); s.walk(1, near); return true; },
                 s.wait(3),
                 () -> {
@@ -695,8 +698,14 @@ public final class NoonGameTests {
         s.server.overworld().setDayTime(40 * Days.DAY + 15_000);
         // (To Peter somebody who didn't fall was born here.)
         NewWorldTestHelp.land(p, out);
+        // (With their back to it from the start. They come down facing south, and in one town of four that is the door: one run in some dozens looked
+        // whether anybody reads the note in that very tick.)
+        s.put(0, door);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, door.add(door.subtract(Vec3.atCenterOf(note))));
         s.play(h, List.of(
-                () -> { s.put(0, door); p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, door.add(door.subtract(Vec3.atCenterOf(note)))); return Aftermath.dark(s.server); },
+                // (A story played before this one may have left his lab broken up, with four of its lamps gone.)
+                () -> LabWreck.set(s.world, LabWreck.Part.GROUND, false),
+                () -> Aftermath.dark(s.server),
                 s.wait(45),
                 () -> {
                     h.assertTrue(s.world.getBlockState(note).getBlock() instanceof WallSignBlock && Reborn.at(s.server, Beat.AFTER), "There is a note by his door, and nobody with their back to it has read it");
@@ -752,7 +761,7 @@ public final class NoonGameTests {
     // ------------------------------------------------------------------ helpers
 
     /** A Noonday in the air over the new world, and the people of the story by it, at a beat of it. */
-    private static final class Story implements AutoCloseable {
+    static final class Story implements AutoCloseable {
         final MinecraftServer server;
         final ServerLevel world;
         final RebornData data;
@@ -763,6 +772,7 @@ public final class NoonGameTests {
         final List<ServerPlayer> all = new ArrayList<>();
         final List<ChunkPos> held = new ArrayList<>();
         final List<Blueprint.Cell> gone = new ArrayList<>();
+        final Found found;
         Runnable after = () -> {};
         private boolean closed;
 
@@ -772,6 +782,7 @@ public final class NoonGameTests {
             world = NewWorld.world(server);
             data = RebornData.get(server);
             before = data.save(new CompoundTag(), server.registryAccess());
+            found = Found.now(server);
             clock = server.overworld().getDayTime();
             town = new FirstTownTestSupport(h);
             site = new Site(new BlockPos(6_030, 150, 6_010), Rotation.CLOCKWISE_90);
@@ -862,7 +873,9 @@ public final class NoonGameTests {
                 if (closed) return;
                 try {
                     if (++at[1] > 3_000) throw new GameTestAssertException("Step " + at[0] + " never came: " + Reborn.beat(server) + ", " + NoonTower.describe(world, site) + ", " + LastRun.describe() + ", hall " + DeepHall.ticks() + ", door " + IronDoor.ticks()
-                            + ", " + all.stream().map(p -> NoonTower.in(site, p.position()).toString()).toList() + ", Lily " + lily() + ", iron " + shut() + ", lit " + lit() + ", door " + leaf(52) + "/" + leaf(55));
+                            + ", " + all.stream().map(p -> NoonTower.in(site, p.position()).toString()).toList() + ", Lily " + lily() + ", iron " + shut() + ", lit " + lit() + ", door " + leaf(52) + "/" + leaf(55)
+                            + ", Eclipse " + com.jayptucker.heroesevolved.events.EclipseService.phase(server, com.jayptucker.heroesevolved.data.EclipseSky.NEW) + ", health " + all.stream().map(ServerPlayer::getHealth).toList() + ", missing " + Team.missing(server)
+                            + ", films " + all.stream().map(Cutscenes::showing).toList() + ", he fights " + (com.jayptucker.heroesevolved.guynorman.GuyFight.now() != null) + ", moving " + com.jayptucker.heroesevolved.admin.AdminJump.leaving() + ", clock " + server.overworld().getDayTime() + ", the last night " + LastNight.part() + " " + LastNight.describe());
                     if (steps.get(at[0]).getAsBoolean()) { at[0]++; at[1] = 0; }
                     if (at[0] == steps.size()) { close(); h.succeed(); }
                 } catch (RuntimeException | Error broken) { close(); throw broken; }
@@ -878,6 +891,7 @@ public final class NoonGameTests {
             FlareWatch.clear(server);
             NoonFight.stop();
             TurningData.get(server).beaten = 0;
+            found.back(world);
             NoonTower.to(server, Beat.TOWN);
             for (EndbornEntity e : world.getEntitiesOfClass(EndbornEntity.class, NoonTower.box(site).inflate(6))) e.discard();
             for (StoryActorEntity a : world.getEntitiesOfClass(StoryActorEntity.class, NoonTower.box(site).inflate(6))) a.discard();

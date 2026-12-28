@@ -221,7 +221,18 @@ and come home, and no note may rub against the tune for over half a second. What
 
 - **Let the chord do it:** he holds a note that belongs, the chord moves under him, and now it aches; then he falls into it (time stopping in How It Ends: D over B flat, then over F, then C).
 - **Hand the note on:** where the piano is about to begin the tune, he ends on the tune's first note, as it begins (the strike, and bar 9 of the wake-up song).
-- **The same place, the same call:** the top of the tune is under the island's last call, CHAPTER ONE and the wake-up song's bar 31, and all three are D C B flat A.
+- **The same place, the same call,** once: the top of the tune is under the island's last call, CHAPTER ONE and the wake-up song's bar 31, and all three are D C B flat A. Not again: see the next one.
+- **Ache and home is how he sings, not a tune, and it had become one.** The user, of the first All the Way Down (December 27, 2026): "a bit much. I love the vocals, but be sure we're not being repetitive with it. It doesn't
+  need to seem like it's the same thing over and over." All four of its calls were a step up and the same step down, and so were 53 of the 83 in the 23 pieces there were. The voice stays; the lines have to differ.
+  Run `py -3 -I tools/music/calls.py NAME`: it says what shape each line has and which come back. **No two calls in one piece have one shape.** Other shapes that ache and come home: falling from the top without stepping up
+  (E D C B flat, with everybody who falls), a leap and a step up that stays there (A D E), a sigh of two notes (C B flat), down a step and then a third (D C A), one low note from nothing and back (`Scene.man`'s `swells`).
+  Two or three calls to a minute are enough, and he answers the tune when it has stopped moving, or has a stretch to himself; he doesn't double its top every time.
+  The user on the second versions: "That sounds a lot better yeah" (the same evening). So six more pieces got lines of their own, by what happens in the scene: he hangs on a note outside the chord and drops as time stops (E C); he climbs, and
+  is on the last note before its chord is (B flat, C sharp, D into the white, `her_side_of_the_door.py`); past the note and back up to it (E C D, `counting_for_years.py`); two notes only, for half of a name (C D); a leap for everybody running
+  (C F D, `one_look_back.py`); down with the chords and past home (E D C sharp D, `both_hands.py`); the Endborn's own half step, a fifth above theirs (B flat A, `one_of_them_knows.py`). Only his part is played again (`--only singer`): the
+  rest of the balance stays where the user liked it. He isn't in F5 for long: it is the top of what the singer has.
+- **"A bit much" is also how many things move at once.** That version had a line that kept starting over at the top, sixteenths in the piano and the cellos, horns, a crowd and a drum on every beat of the fall. What stayed is him, a heart and
+  one chord at a time, and one rising line for the end of it. Take a part out before turning it down.
 - **Not F over a chord whose violas have E,** if another home will do: a half step between home and the strings is no home.
 - **The landing's gains are pinned,** so when he sings something new there, work out the four in `FIXED` that are his (`voice`, `voice_far`, `answer`, `calling`): -19, -29.3 and -32 LUFS over their loudest ten seconds.
 
@@ -278,16 +289,99 @@ again. Rules from it:
   every note is on one of the film's own ticks, the chord changes with each evening and the strings climb a step with each clock. A film with its own ticking and
   breaking keeps the top of the sound for those: no wood in the music. The film's chime was a half step off the tune and sings its first note now (`SupperFilm.heard`):
   **look for the notes among a film's effects** (note blocks, bells, amethyst) and put them in the music's key, or the music in theirs. `desk.held` is the low strings holding a list of chords.
+- **Two films of one night have a piece each** (`is_she_in.py`, `six_oclock.py`, `reborn/NightScore`; December 26, 2026). What the film does to its picture, the music does too:
+  every lamp that goes out takes a voice of the first chord with it, the picture that sticks three times has three notes that stick, and he walks home at one beat to a step
+  (11 ticks). Lamps that come on at times only the street knows ring in the music's key, so nothing has to wait for them. A piece in which nobody sings near needs no `voice` bus.
+- **Look for a tempo before bending one** (`nine_and_one.py`, `all_of_it.py`, `reborn/LighthouseScore`; December 26, 2026). The nine's film has eleven pages at uneven times, set by how long
+  its lines are. Trying every beat from .2 to .34 s against them found one, .25 s, that all eleven fall on within a tenth of a second: the pulse stays even, and only the length of a bar
+  changes (fours, and threes before a page). Lily's tune has eleven notes, one to a page, so the missing man is a missing note. A film that can leave a part of itself out jumps on its
+  own clock, and the music crosses over there by itself (`FilmMarks`, more than three seconds away): begin both sides of the gap alike.
+  Take the beats from the game, not from a sum of your own: `DialogueTiming.ticks` adds in floats, so a line is a tick longer or shorter than it should be, and over a whole film that was .15 s.
+- **A thing in the picture can be one note** (`come_down_love.py`, `over_there.py`, `reborn/KiteScore`; December 26, 2026). The third mast's light is a note held high up: plucked at, it goes flat; wound in,
+  it comes down the scale a bar to a pull; bent over the hills, it bends into another key, where the note that was home is still there and is the third of somewhere else. Lily's tune has
+  never got to its last note where he is ("Six" stops one short), and gets there as he walks after it. Where a film has feet of its own, the music has no drum.
+- **One picture for five pieces** (`up_you_get.py`, `not_that_way.py`, `the_gap.py`, `reborn/LastNightScore`; `what_he_held.py`, `a_lamp_in_the_window.py`, `reborn/MendScore`; December 26, 2026). The last
+  night and the supper after it are about two people with their arms held out and a gap between them, so the music is two notes held apart, D and A, and what is between them: F sharp is Lily's
+  light (major), F is Claire, whose own tune begins on it (minor), and with neither it is bare. That says what happens without a new tune for it: he pulls the light down and the chord turns
+  minor; the shield closes on one note, and their hands miss each other by the note nobody plays; the page burns from its middle. **Find the scene's picture first, and then the interval that is it.**
+  When the film changed (two beams that become one, and a flare that is only further off), the picture's idea could be played: two lines that meet on one note, and three steps up to the light's note
+  that stop half a step short of it (F for F sharp). A danger that has not gone doesn't get its last chord.
+- **A film can speed up like a drummer** (`her_side_of_the_door.py`, "Her Side of the Door", `reborn/DoorScore`; December 27, 2026). The iron door, Lily's goodbye, the chapter's title and the sky. No one beat
+  runs through the run to the button, but its cuts are 2.1, 2.0, 1.9, 1.7, 1.5, 1.4 and 1.35 s apart: that is an accelerando, so each gap is a bar of four and the great tune's eight bars end on the slam.
+  **If no tempo fits, look at whether the gaps shrink evenly.** Stopped time then goes at the film's own heartbeat (1.2 s). A tune somebody never finishes says it for them: Lily's stops a note short of home every
+  time after the glass opens, and that note, an octave up, is the first of the tune under the title.
+- **Look for a beat in what they say** (`counting_for_years.py`, "Counting for Years", `reborn/HallScore`; December 27, 2026). "We've been counting for years" and "Noon will tell us" ask for a clock, and Noonday's
+  locked hall had one in it already: from the open case to the last lamp is eleven even steps of 2.29 s, with the reveal on the fifth stroke, "Noon" on the tenth, the First folding away on the eleventh and the dark on
+  the twelfth. A search over two landmarks and a number of steps finds that in a minute. The bell is a tubular bell (`kit.py`, "bells") slowed under C4; its own partials are up to a quarter tone out, so it stays under everybody else.
+- **Something that moves on the screen can play the tune** (`half_of_a_name.py`, "Half of a Name", `reborn/ColdScore`; December 27, 2026). Lily is folded away in the middle of a name and her lamp rolls down the
+  deck slower and slower. Its place is a formula (`ShipGeometry.lamp`), so the music box has a note at each ninth part of the way, worked out from the same formula: her first phrase without its last note, stopping
+  where the lamp stops. Everything before that is on one beat of .98 s, found the way the hall's clock was.
+- **A scene's own sounds have notes: measure them before choosing the key** (`both_hands.py`, `reborn/BeamScore`; December 27, 2026). The beam (`reborn/beam_1`) rings on D5 and A5 for three seconds after it is
+  gone, and Lily's tracker beeps a B. So that piece is in D, with only D and A while it shines, and begins on a G chord, whose third is the beep. In any other key the film would have been out of tune with its music.
+- **When somebody in a scene stops, the beat stops, not the music** (`one_look_back.py`, `reborn/LeavingScore`). The run has one beat of .475 s through every picture and the dark between them. It ends as one of them
+  looks back, a music box goes on alone, and the last second of that swells into the run again, so the way back in is a rise of 7 dB and not a blow.
+- **A silence the scene has already is kept** (`one_of_them_knows.py`, `newworld/FeltScore`): nothing plays until every head in the hall comes round. A piece may begin late; what it may not do is stop in the middle.
+- **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
+  music on, and write the silence into the piece (over the white there is one voice and one line of violins).
+- **A scene in parts that wait for one another** (`all_the_way_down.py`, "All the Way Down", `endportal/PlungeScore`, `client/sound/PlungeMusic`; December 27, 2026). Being dragged into the End is a pull, a fall over the loading End,
+  a light until everyone's game is ready, a breach and the titles, and nobody knows how long the two waits are. The recording has a clock of its own with a stretch of whole bars for each wait: what is wanted goes round in it (`under`, `lit`)
+  until the next part begins, and that part's first beat is a blow, so it is come in on hard and on time from anywhere in the bars. The functions are pure, and the test plays them for one to twelve players, any wait and a skip.
+- **A film that hushes the game hushes the music too.** `PlungeFilm` lets only its own sounds through in the fall, by a list: the music was asked for every tick and never sounded, and only a live run's log said so
+  (`MUSIC` lines where what is heard stands still). Look for `PlaySoundEvent` listeners before giving a scene music.
+- **A heartbeat in a scene is its beat.** The fall's was every 28 ticks, so its bar is 1.4 s and the heart was moved by two ticks to stand on it.
+- **VOLUME ONE's titles are one tune.** Chapter Five's (in `all_the_way_down.py`) and Chapter Four's (`under_the_crown.py`, "Under the Crown", `wither/ChapterFourScore`) both have the great tune from its beginning, four bars from the light on the
+  lettering to the beast's feet on the ground, and its leap as they land; the man has something else to sing in each. VOLUME TWO's has the tune's second half. Chapter Four's third bar is Claire's own tune, because the great tune has it there, and
+  everyone else leaves as the lens comes up to her cage. **Chapter Three's has the user's own track** (`WayBackMusic.Part.INTRO`, from the moment they land): give it nothing.
+- **A piece that hands over to the user's track is written backwards from it** (`what_you_carried.py`, "What You Carried", `endportal/GreetingScore`: what the Dragon says before its fight; December 27, 2026). Measure the track's first
+  seconds (its key, its lowest notes), only measure it, and end on its first chord as it comes in under yours: the piece is in D minor and climbs to the fight's E in its last two bars. The user wanted "just instrumentals" there, so nobody
+  sings, not even a crowd, and the cellos have the lines: two bars to each thing it says. The words set the times (`Greeting.spoken()`), so a line changed in `en_us.json` fails `EndScenesScoreGameTests`: write the music to it again.
+  **What a speaker's own voice does to the music under it is only in a live run.** The Dragon's growl under each line is one short sound at under half its pitch, so it lasts as long as the line, and it stood 17 dB over the music. The growl came
+  down 6 dB (`.7F`) and the piece's quiet two thirds came up as much: find the piece in the recording, take it out, and compare the two second by second.
+- **What happens at both ends of a fight can be one idea** (`somewhere_else.py`, "Somewhere Else", `endgame/CastOffScore`: everyone down, and thrown off the End). It begins with the four notes the Dragon's speech began with, slower.
+  It goes home with them over the change of worlds: `new Scene(...).carried()` in `client/sound/SceneMusic` is all a scene needs for that, and what is after the change keeps to nothing, because nobody knows how long the loading is.
+- **Hand over to a fight's own loop by ringing over its first gaps.** The Wither's score begins with a hit and a second and a half of almost nothing; with our last chord dying away there was a hole of 1.3 s at -33 dB. The chord is held four seconds
+  longer than the picture, in the loop's own key, and the loop comes in under it as the card goes (`ChapterFourScore.ITS_OWN`).
+- **A piece for a fight** (`everything_twice.py`, "Everything Twice": Guynorman; `one_slice_at_a_time.py`, "One Slice at a Time": the lighthouse's keeper; December 28, 2026: "I dont have songs for them, you'll have to make some?";
+  the user on both: "Yes it sounds good"; and `two_hundred_and_eleven.py`, "Two Hundred and Eleven": the Director).
+  A fight has no clock, so the recording has a stretch for each of its parts: a blow, a few bars that are heard once, the bars that go round, and a pad, the first bars of the round played again, so the game can cross from the end of the
+  round into its beginning while both play the same. The numbers are in the script (`fight.Stretch`) and in one record (`sounds/FightScore`; `GuyScore`, `KeeperScore` and `DirectorScore` are the three there are); `FightScore.Follower` is pure and says where
+  the music should be; `client/sound/BossMusic` asks it once a tick and `FilmScore` plays it. **For the next boss: a script, a record, one line in `BossMusic.FIGHTS`.** What cost time:
+  - **The idea of the fight is the form of the music.** He breaks everything twice, so every bar comes twice; the lamp goes round in 240 ticks, so four bars do; the Director never got to noon, so a bar has eleven
+    steps (3 + 3 + 3 + 2) and the bell never strikes twelve until he is down. Take the bar from the fight's own swing in ticks, so blows and beats meet by themselves.
+  - **It is dry and struck beside a film's.** Measured against the user's own fight tracks (centroid 310 to 450 Hz, .2 to .36 of it struck, 2.5 to 5 low strokes a second), the first take was all hall. `fight.nearer` halves the hall,
+    `fight.Skins` are hand drums, `fight.spiccato` short bows. A pad that isn't as loud as the bars it stands for is heard as a dip: compare the two by the second.
+  - **A next part comes in on the next bar** (a beat, where a bar is three seconds), **the last blow at once.** A film on the screen has the music; the fight's goes in twelve ticks and begins again on its part's own blow.
+  - **Two of anything want to be told apart by where they are.** His tune is answered by itself upside down (G dorian is its own mirror image, so every chord has one that it is seen as): as a second voice over the first it
+    was mud; after it, from the other side of the room, it is a mirror. Check every held note against the chord that comes under it later, not only the one it began on: three of its rubs were a note held into the next chord.
+  - **An entity is all a screen knows of a fight,** and only in the world the player is in: one left behind in another world is never told that it is gone (`fought(level)`). Guynorman also only walks through town, so he says himself whether he is fought to music (`GuyEntity.sings`), and a film's own copy of him (`played`) is never asked.
+  - **Check it in a live run:** `BOSSMUSIC` lines in the log (`uitest/MusicLog`) give the part, the place and how often it has begun. A driver that turns the music slider to 0 makes everything look broken, and one that begins
+    while the land is still being made runs the fight at half its speed under music that doesn't wait: begin once `server.getAverageTickTimeNanos()` is under 15 ms (`uitest/turning/DirectorFilm`).
+  - **The bars that are heard once are a way up, not a wait.** After the first blow the Director's stood at -31 dB for four seconds with only a clock in them, 10 dB under the rest: in a yard with footsteps that is music that has
+    stopped. A blow on every bar, each a little stronger and the last one in three, and it is never under -25.
+- **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its
+  own notes. Give it no lambdas: the players are other processes, and a closure can't be sent there. `scene.bend` draws a finished part off its note, as a pulled string is.
+- **A music box is a peak with hardly any loudness.** Set by loudness alone, its first notes in a quiet place stood 21 dB over everything round them (nothing else is over 16). Look at the peaks over
+  the loudness beside them, not only at the loudness, before anybody hears it.
 - **What each part of it is there for:** wood ticks from the moment she is told that she can be hurt, because that is a clock; the tune stops one note short of home as he
   sees her sleeve, and gets that note at the end, under "There's only one man in town who can do it".
 - **How loud it is against the effects is settled:** the user heard the game's own sound for all of it and said "Yes volume is correct". The recording alone
   is at -20.8 dB over the last cut and the game's whole mix at -18.5 dB (RMS, both sliders full). Make the next scene's music as loud as this one.
-- **A new part inside a finished recording** (the 2,473 tries inside stopped time, 25 s; the user: "Love it", and "no wails during the timelapse"): one number
+- **A new part inside a finished recording** (the 2,473 tries inside stopped time, 25 s, and 46 s since December 27, 2026; the user: "Love it", and "no wails during the timelapse"): one number
   in `PUT_IN` in `how_it_ends.py` (where it goes in, on the clock the rest is written in, and how long it is), and the same number in `EndingScore`, moves everything after
   it. Four are in: the tries, the later self's goodbye, Claire's last line and Sylar not healing. Put a part in between two bars, never inside one, or that bar's last
   notes go with what comes after it; a line played beat after beat (`own` in `cello_song`) has to be split there by hand. First prove that with 0 no note changes and with 20 every later one moves by 20; only
   then write the part. It is written on the scene's own ticks (`THROWN_BACK`, `GOES`): the tune sets off and is thrown back to its first note, less far each time.
   `wordless` in `desk.Score` is where not even an echo of the man is heard.
+  Making a part longer later is the same number again, and every beat of the part itself by hand. New notes go at the end of each player's function, and new spans at
+  the end of `AIR` and in clouds of their own, so that the rest is drawn as it was; then compare the new file with the old one outside the part (same place to the sample).
+- **When a scene wants silence at its peak** ("THINK!", and all of it gone at once), everything that hits, bows and sings stops together, and one low open fifth stays under
+  the room's own echo: 12 dB down, at 5 dB in .4 s. It reads as silence, and it is not the cut-off the user disliked. And one thing the listener knows by heart may stop a
+  note short twice (the tune, as he counts, and as the hand is held out to him): the note that is missing says the line that nobody speaks.
+- **A long stretch with no great downbeat needs beats of its own** (`FilmMarks`' second list): between the blast and the last cut there is none for 63 s, and a live run that
+  stuttered as he went off had the music .9 s late all the way through the tries, so "THINK!" missed its blow. `EndingScore.GOES`, `THINK` and `HAND` each come right after
+  something quiet, where the crossing over isn't heard (never put one right after a line played alone, like the hand's: two of it, a little apart, is worse than being late); only
+  the greatest hit (`THINKS`) is a blow it may come in hard on. Measured again: .13 s off there. `UndoneGeometry`'s own beats are held to them by `EndingScoreGameTests`.
+- **Leave a sound of the film alone:** where the scene has a heartbeat that runs away, no drum beats against it; the short bows get faster in its place.
 - **A climb with blows in it that keep no time** (Sylar breaking, eight times in 14 s): the blows, the chords and the top line fall on the film's own ticks (`CRACKS`), each a
   step higher than the last, and the pulse under them is already the next part's, counted back from where it lands (`R`). So it lands without a change of time.
 - **What waits for something of unknown length goes round in whole bars:** four bars (271.2 to 287.5 s) while the new world loads, two while a big End is

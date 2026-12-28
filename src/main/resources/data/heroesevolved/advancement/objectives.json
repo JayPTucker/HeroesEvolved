@@ -87,6 +87,15 @@
     "reborn_counted": {
       "trigger": "minecraft:impossible"
     },
+    "reborn_kite": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_held": {
+      "trigger": "minecraft:impossible"
+    },
+    "reborn_supped": {
+      "trigger": "minecraft:impossible"
+    },
     "reborn_call": {
       "trigger": "minecraft:impossible"
     },
@@ -158,6 +167,9 @@
       "reborn_light",
       "reborn_keeper",
       "reborn_counted",
+      "reborn_kite",
+      "reborn_held",
+      "reborn_supped",
       "reborn_call",
       "reborn_name",
       "reborn_navigator",

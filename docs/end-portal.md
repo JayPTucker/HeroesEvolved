@@ -89,6 +89,10 @@ not. Bring what you need before you finish. It is one unbroken scene of a little
 5. **The Dragon speaks.** It lowers its head to look at you, and says four things. Then it rears, roars and goes up, and the
    fight is on ([the-living-seal.md](the-living-seal.md)).
 
+One piece of music goes through all of it, "All the Way Down": a line for each of you that is pulled down as you are taken, a man's voice
+that falls with you over a heartbeat, and the story's great tune over the titles. It never stops while the End loads or while the others are waited for.
+As the Dragon begins to speak a second one takes over, "What You Carried", for instruments alone, and that leads into the fight's own music.
+
 **Hold Sneak** to skip the fall, or to have seen enough of the titles and the Dragon. Each part ends once everybody in it has seen it or
 skipped it, so nobody is left behind and nobody lands in a fight alone. If you leave the server in the middle, you are saved
 where you stood, or on the island if you were already through.

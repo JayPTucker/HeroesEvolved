@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.time.FixedInTime;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,8 @@ public final class Run {
     static final int EMPTY_TICKS = 200;
     /** How far past its door someone is when a room wakes. */
     private static final int WAKES_AT = 3;
+    /** How many chunks round a room are held while it is fought: its own, whichever end of it they are at, tick to the last. */
+    private static final int HOLDS = 5;
     /** Ticks each row of a gate takes to draw up. */
     private static final int ROW_TICKS = 4;
 
@@ -76,6 +79,7 @@ public final class Run {
         BoundingBox b = plan.rooms().get(room).inside();
         return new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1, b.maxY() + 1, b.maxZ() + 1).move(Vec3.atLowerCornerOf(corner));
     }
+    private String ticket() { return "dungeon:" + plan.name(); }
     /** The furthest room anyone may be in: every gate before it has opened. */
     public int open() { return site.open; }
     public Dungeon.Fight fight() { return fight; }
@@ -111,6 +115,9 @@ public final class Run {
             BoundingBox b = plan.rooms().get(room).inside();
             boolean in = here.stream().anyMatch(p -> p.getX() - corner.getX() >= b.minX() + WAKES_AT);
             if (!in) return;
+            // Held for as long as it is fought: with everybody dead or gone its chunks were let go long before the room started again, and
+            // whoever unloads with a chunk counted as beaten.
+            VillageTickets.hold(level, BlockPos.containing(box(room).getCenter()), ticket(), HOLDS);
             fight = plan.wake(this, room);
             empty = 0;
             if (fight == null) { won(); return; }
@@ -119,7 +126,8 @@ public final class Run {
         if (!here.isEmpty()) empty = 0;
         // While a death in here can still be undone, nobody has left yet.
         else if (!FixedInTime.anyReturning(fought) && ++empty >= EMPTY_TICKS) { startAgain(); return; }
-        if (fight.tick()) won();
+        if (fight.lost()) startAgain();
+        else if (fight.tick()) won();
     }
 
     /** The room being fought is won: what it made goes, and its gate draws up. */
@@ -207,6 +215,7 @@ public final class Run {
             AABB box = box(site.open);
             FixedInTime.settle(level, box.getCenter(), box.getSize() + 8, plan.title(), fought);
         }
+        VillageTickets.release(ticket());
         fought.clear();
     }
 }

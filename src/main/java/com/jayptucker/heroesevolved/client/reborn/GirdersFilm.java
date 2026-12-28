@@ -34,9 +34,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
@@ -444,9 +442,6 @@ public final class GirdersFilm {
             g.fill(w - x1, 0, w - x, h, c);
         }
     }
-
-    /** No names over anybody's head while it plays. */
-    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) { if (playing() || LeavingFilm.playing() || BeamFilm.playing() || ColdFilm.playing() || HallFilm.playing() || DoorFilm.playing() || ReunionFilm.playing() || SupperFilm.playing() || NightFilm.playing()) event.setCanRender(TriState.FALSE); }
 
     @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); HallFilm.stop(); DoorFilm.stop(); ReunionFilm.stop(); SupperFilm.stop(); NightFilm.stop(); }
 

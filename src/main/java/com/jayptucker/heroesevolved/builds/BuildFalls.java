@@ -14,7 +14,9 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
 import com.jayptucker.heroesevolved.radiation.NuclearShields;
+import com.jayptucker.heroesevolved.reborn.CrashSite;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.Scars;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -106,10 +108,14 @@ public final class BuildFalls {
         /** Where it starts from. */
         @Nullable Vec3 from;
         int tries;
-        /** Ground it was refused, for somebody had been there: it doesn't look there again. */
-        private final List<BuildGround.Taken> spoilt = new ArrayList<>();
+        /** The same, before it last began to look. */
+        int before;
+        /** Whether what it found is dry land. */
+        private boolean dry;
+        /** Ground it was refused, for somebody had been there or something of the world's stands there: it doesn't look there again. */
+        final List<BuildGround.Taken> spoilt = new ArrayList<>();
         private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
-        private @Nullable BuildGround.Claim claim;
+        @Nullable BuildGround.Claim claim;
         private @Nullable HeldChunks ground;
         long start, struck;
         /** How long it is in the sky. */
@@ -126,7 +132,7 @@ public final class BuildFalls {
         private final List<Sent> dark = new ArrayList<>();
         private @Nullable CompletableFuture<Void> lit;
         /** Since when it has waited for that, or for its claim. */
-        private long waited;
+        long waited;
         /** What stands of it, once set down, and which of that are chests and the like. */
         final List<BlockPos> set = new ArrayList<>();
         final Set<BlockPos> stores = new HashSet<>();
@@ -136,7 +142,7 @@ public final class BuildFalls {
         }
 
         /** Its copy is read: how much ground it needs, and what it looks like. */
-        private void read(BuildCopy read) {
+        void read(BuildCopy read) {
             copy = read;
             if (great()) { near = Math.max(near, round() + 40); far = Math.max(far, near + 140); }
             var registries = level.registryAccess();
@@ -178,6 +184,8 @@ public final class BuildFalls {
     private static final List<Landed> LANDED = new ArrayList<>();
     /** When each player's next may come. */
     private static final Map<UUID, Long> WHEN = new HashMap<>();
+    /** Builds whose fall broke off: what went wrong would go wrong again, a crater at a time, so they wait for the next start. */
+    private static final Set<Builds.Build> BROKE = new HashSet<>();
     private static @Nullable Fall last;
 
     private BuildFalls() {}
@@ -196,7 +204,11 @@ public final class BuildFalls {
     static void tick(MinecraftServer server) {
         for (Fall f : List.copyOf(FALLS)) if (f.level.getServer() == server) {
             try { step(f); }
-            catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("A falling build broke off", broken); f.stage = Stage.DONE; }
+            catch (RuntimeException broken) {
+                HeroesEvolved.LOGGER.error("A falling build broke off{}", f.build == null ? "" : ": " + f.build.name + " comes again once the server has been started again", broken);
+                if (f.build != null) BROKE.add(f.build);
+                f.stage = Stage.DONE;
+            }
             if (f.stage == Stage.DONE) { FALLS.remove(f); f.let(); }
         }
         long now = server.overworld().getGameTime();
@@ -216,6 +228,7 @@ public final class BuildFalls {
         Long when = WHEN.putIfAbsent(p.getUUID(), now + FIRST);
         if (when == null || now < when) return false;
         for (Builds.Build b : owed) {
+            if (BROKE.contains(b)) continue;
             if (FALLS.stream().anyMatch(f -> f.build == b || f.build != null && f.owner.getUUID().equals(p.getUUID()))) continue;
             WHEN.put(p.getUUID(), now + NEXT);
             FALLS.add(new Fall(world, BuildKeeper.later(p.getServer(), b.name), b, p, NEAR, FAR));
@@ -302,6 +315,9 @@ public final class BuildFalls {
             if (!late && !f.claim.done()) return;
             BlockPos at = f.claim.at;
             boolean free = !late && f.claim.free();
+            // (The most level ground there is, is often a town's: it chose the same again and again, until it had no tries left. What stands there is
+            // remembered, and what it took to find that out doesn't count: there is one place less to be refused each time.)
+            if (!late && !free) { f.spoilt.addAll(f.claim.stand()); f.tries = f.before; }
             f.claim.let();
             f.claim = null;
             if (!free || !free(f, at)) return;
@@ -316,22 +332,30 @@ public final class BuildFalls {
             // (Those still falling have no other place yet than where they will be.)
             if (NewWorld.WORLD.equals(f.level.dimension())) for (BlockPos p : LandingAhead.taken(f.level)) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
             for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
+            // (Nothing in the land shows where these are to stand.)
+            for (AABB b : Dungeons.places(f.level)) taken.add(BuildGround.Taken.of(BoundingBox.fromCorners(BlockPos.containing(b.getMinPosition()), BlockPos.containing(b.getMaxPosition()))));
+            if (CrashSite.ground(f.level) instanceof BoundingBox b) taken.add(BuildGround.Taken.of(b));
             Vec3 from = f.owner.position();
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
             long seed = f.level.random.nextLong();
+            f.before = tries;
             FirstTown.Stands town = FirstTown.stands(f.level);
-            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, seed, tries), BuildWork.AWAY);
+            PlayerHomes.Near homes = PlayerHomes.round(f.level, new BoundingBox(f.owner.blockPosition()).inflatedBy(far + round + BuildGround.FURTHER), PlayerHomes.BESIDE);
+            f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, homes, seed, tries), BuildWork.AWAY);
         }
         if (!f.looking.isDone()) return;
         BuildGround.Found found = f.looking.join();
         f.looking = null;
         if (found == null) {
-            HeroesEvolved.LOGGER.warn("Found nowhere for a build {} blocks wide to come down near {}; it will try again", f.copy.across(), f.owner.getGameProfile().getName());
+            HeroesEvolved.LOGGER.warn("Found nowhere for a build {} blocks wide to come down near {}{}", f.copy.across(), f.owner.getGameProfile().getName(), f.build == null ? "" : "; it will try again");
+            // (One the console dropped comes once, or not at all.)
+            if (f.build == null) say(f.owner, Component.translatable("newworld.heroesevolved.build.nowhere"));
             WHEN.put(f.owner.getUUID(), f.level.getServer().overworld().getGameTime() + NEXT);
             f.stage = Stage.DONE;
             return;
         }
         f.tries = found.tries();
+        f.dry = found.dry();
         if (!free(f, found.at())) return;
         if (f.great()) { f.claim = new BuildGround.Claim(f.level, found.at(), f.round()); f.waited = Util.getMillis(); return; }
         on(f, Vec3.atBottomCenterOf(found.at()));
@@ -359,8 +383,15 @@ public final class BuildFalls {
         }
         if (!f.ground.over() || !f.picture.isDone()) return;
         BlockPos at = BlockPos.containing(f.land);
-        f.land = new Vec3(f.land.x, BuildGround.middle(f.level, at.getX(), at.getZ(), f.copy.across()), f.land.z);
-        if (!free(f, at) || f.tries < BuildGround.ANYWHERE && !f.level.getFluidState(BlockPos.containing(f.land).below()).isEmpty()) { again(f); return; }
+        BuildGround.Lie lie = BuildGround.lie(f.level, at.getX(), at.getZ(), f.copy.across());
+        f.land = new Vec3(f.land.x, lie.middle(), f.land.z);
+        if (!free(f, at)) { again(f); return; }
+        // (A ravine or a pond nobody was told of. A great one's ground is made to fit.)
+        if (!f.great() && (f.dry && lie.wet() || lie.rough() > BuildGround.steepest(f.copy.across(), f.tries) + 3)) {
+            f.spoilt.add(new BuildGround.Taken(at.getX(), at.getZ(), 0));
+            again(f);
+            return;
+        }
         launch(f);
     }
 
@@ -386,12 +417,14 @@ public final class BuildFalls {
     /** The rest of its ground as it loads, for one that didn't wait for it. */
     private static void hold(Fall f) { if (f.ground != null) while (!f.ground.over() && f.ground.next() != null); }
 
-    /** Whether nobody, no other build on its way, nothing of the first town's and no dungeon, built yet or not, is where {@code f} would come down. */
+    /** Whether nobody, nobody's home, no other build on its way, nothing of the first town's (nor anywhere at its doors), no dungeon and no place of the story's, built yet or not, is where {@code f} would come down. */
     static boolean free(Fall f, BlockPos at) {
         int r = f.round(), nobody = f.nobody();
         for (ServerPlayer p : f.level.players()) if (Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < nobody) return false;
         for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null && Math.hypot(o.spot().x - at.getX(), o.spot().z - at.getZ()) < r + o.round() + BuildGround.BESIDE) return false;
-        return !FirstTown.near(f.level, at, r) && !Sealed.near(f.level, at, r) && !Dungeons.near(f.level, at, r + BuildGround.BESIDE);
+        BoundingBox ground = new BoundingBox(at).inflatedBy(r);
+        if (PlayerHomes.round(f.level, ground, PlayerHomes.BESIDE).beside(ground.minX(), ground.minZ(), ground.maxX(), ground.maxZ(), PlayerHomes.BESIDE)) return false;
+        return !FirstTown.near(f.level, at, r + BuildGround.TOWN_BESIDE) && !Sealed.near(f.level, at, r) && !Dungeons.near(f.level, at, r + BuildGround.BESIDE) && !CrashSite.near(f.level, at, r + BuildGround.BESIDE);
     }
 
     private static void launch(Fall f) {
@@ -428,7 +461,7 @@ public final class BuildFalls {
         f.struck = f.level.getGameTime();
         f.stage = Stage.DIG;
         BlockPos at = BlockPos.containing(f.land);
-        Meteors.crash(f.level, f.land, f.strike(), !f.great());
+        Meteors.crash(f.level, f.land, f.strike(), !f.great(), p -> f.setting != null && f.setting.has(p));
         if (f.great()) {
             float blast = f.blast();
             f.under.addAll(f.level.getEntitiesOfClass(LivingEntity.class, new AABB(f.land, f.land).inflate(blast, 48, blast), e -> e.isAlive() && !e.isSpectator()));
@@ -562,6 +595,7 @@ public final class BuildFalls {
         FALLS.clear();
         SMOKING.clear();
         LANDED.clear();
+        BROKE.clear();
         WHEN.clear();
         last = null;
     }

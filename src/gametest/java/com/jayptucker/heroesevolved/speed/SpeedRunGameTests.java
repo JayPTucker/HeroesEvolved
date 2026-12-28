@@ -449,6 +449,8 @@ public final class SpeedRunGameTests {
         try {
             long now = h.getLevel().getServer().overworld().getGameTime(), base = now - SpeedOverrun.REWIND_TICKS - 100;
             Vec3 start = p.position(), far = start.add(100, 0, 0);
+            // On ground nobody holds, what falls there is found by nothing (the rewind takes it back when that ground loads, too late for this).
+            com.jayptucker.heroesevolved.harness.LoadedGround.hold(h, BlockPos.containing(far));
             // A minute ago the friend was a hundred blocks off, with three diamonds: out of the runner's reach then.
             friend.teleportTo(friend.serverLevel(), far.x, far.y, far.z, 0, 0);
             friend.getInventory().add(new ItemStack(Items.DIAMOND, 3));

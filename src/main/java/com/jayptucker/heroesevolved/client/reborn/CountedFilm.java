@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.reborn;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
+import com.jayptucker.heroesevolved.client.reborn.Held.Flat;
 import com.jayptucker.heroesevolved.entity.client.CivilianRenderer;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.network.LighthousePayload;
@@ -14,17 +15,12 @@ import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.village.Days;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -66,14 +62,13 @@ public final class CountedFilm {
     private static final double UNDER = .17;
     /** The one of the nine who takes hers with her, and the one who is a head and a half shorter. */
     private static final int DORRIE = nine(Who.DORRIE), BARNEY = nine(Who.BARNEY), CASS = nine(Who.CASS), HUGH = nine(Who.HUGH), MAE = nine(Who.MAE), ODELL = nine(Who.ODELL), MARGUERITE = nine(Who.MARGUERITE);
-    private static final int HERS_ = 0xFFECC8A6, SLEEVE = 0xFF2C3644, HIS = 0xFFD9AE8C, CUFF = 0xFF7D7466, LEAD = 0xFFC8281E, WOOD = 0xFFE2BE8C, PAINT = 0xFFA83028, BACK = 0xFFE6DCC6;
+    private static final int LEAD = 0xFFC8281E, WOOD = 0xFFE2BE8C, PAINT = 0xFFA83028, BACK = 0xFFE6DCC6;
 
     private static @Nullable LighthousePayload told;
     private static @Nullable Stage stage;
     private static @Nullable ClientLevel where;
     private static final @Nullable CivilianEntity[] WHO = new CivilianEntity[NINE];
     private static final List<DrawnPage> PAGE = new ArrayList<>();
-    private static @Nullable ResourceLocation plain;
     /** The hour it was, for when it is over. */
     private static long hour = -1;
     /** Where the last of them is pinned up: the middle of it, and out from the wall. */
@@ -142,8 +137,8 @@ public final class CountedFilm {
     }
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     private static boolean tenth() { return told != null && told.sun() >= 0; }
-    /** Ticks into the film on this screen, or -1. */
-    private static float t(float partial) { float t = told == null ? -1 : MomentFilm.t(REEL, partial); return t < 0 ? -1 : shows(t, tenth()); }
+    /** Ticks into the film on this screen, or -1 (its music goes by it: {@code client/sound/SceneMusic}). */
+    public static float t(float partial) { float t = told == null ? -1 : MomentFilm.t(REEL, partial); return t < 0 ? -1 : shows(t, tenth()); }
     public static boolean playing() { return t(0) >= 0; }
     /** Whether {@code who} is where the others stood. */
     private static boolean marked(Player who, float s) { return told != null && who.getId() == told.sun() && s >= TENTH + IN + 2 && s < LAST + IN + 6; }
@@ -158,12 +153,6 @@ public final class CountedFilm {
         }
         PAGE.add(DrawnPage.his("tenth", where.getEntity(told.sun()) instanceof Player p ? p.getGameProfile().getName() : "", 77));
         PAGE.add(DrawnPage.hers("dad", ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/guynorman.png"), "DAD", 5, true, false));
-        if (plain == null) {
-            NativeImage bare = new NativeImage(16, 16, false);
-            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { int c = 232 + (x * 7 + y * 13 + x * y * 5) % 23; bare.setPixelRGBA(x, y, 0xFF000000 | c << 16 | c << 8 | c); }
-            plain = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "drawn_page/plain");
-            Minecraft.getInstance().getTextureManager().register(plain, new DynamicTexture(bare));
-        }
     }
 
     // ------------------------------------------------------------------ the nine
@@ -313,22 +302,7 @@ public final class CountedFilm {
 
     // ------------------------------------------------------------------ what is held up before it
 
-    /** A flat thing in the world: its middle, to its right, up it, and out of it toward whoever looks. */
-    private record Flat(Vec3 at, Vec3 right, Vec3 up, Vec3 out) {
-        Vec3 on(double x, double y, double z) { return at.add(right.scale(x)).add(up.scale(y)).add(out.scale(z)); }
-        Flat turned(float roll, float yaw, float pitch) {
-            Vec3 r = right, u = up, o = out;
-            Vec3 a = r.scale(Mth.cos(roll)).add(u.scale(Mth.sin(roll))), b = u.scale(Mth.cos(roll)).subtract(r.scale(Mth.sin(roll)));
-            Vec3 c = a.scale(Mth.cos(yaw)).add(o.scale(Mth.sin(yaw))), d = o.scale(Mth.cos(yaw)).subtract(a.scale(Mth.sin(yaw)));
-            return new Flat(at, c, b.scale(Mth.cos(pitch)).add(d.scale(Mth.sin(pitch))), d.scale(Mth.cos(pitch)).subtract(b.scale(Mth.sin(pitch))));
-        }
-        Flat to(Flat b, float k) { return new Flat(at.lerp(b.at, k), right.lerp(b.right, k).normalize(), up.lerp(b.up, k).normalize(), out.lerp(b.out, k).normalize()); }
-    }
-    private static Flat view(double x, double y, double deep, float s) {
-        Vec3[] lens = lens(s);
-        Vec3 way = lens[1].subtract(lens[0]).normalize(), right = way.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(way);
-        return new Flat(lens[0].add(way.scale(deep)).add(right.scale(x)).add(up.scale(y)), right, up, way.scale(-1));
-    }
+    private static Flat view(double x, double y, double deep, float s) { return Held.view(lens(s), x, y, deep); }
     private static Vec3 seen(float[] at, double deep, float s) { return view(at[0], at[1], deep, s).at(); }
 
     /** Where a page is, across the picture and up it and how far it leans, while it is before the lens; null while it isn't. */
@@ -398,53 +372,18 @@ public final class CountedFilm {
     }
 
     private static int light(Vec3 at) { return LevelRenderer.getLightColor(where, BlockPos.containing(at)); }
-    private static void vertex(VertexConsumer to, PoseStack.Pose pose, Vec3 cam, Vec3 at, int c, float u, float v, int light) {
-        // (Lit the same whichever way it is turned: it is a page in somebody's hand, and what counts is what is on it.)
-        to.addVertex(pose, (float) (at.x - cam.x), (float) (at.y - cam.y), (float) (at.z - cam.z)).setColor(c).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0, 1, 0);
-    }
+    private static Held.Pen pen(Vec3 cam, int light, PoseStack pose, MultiBufferSource buffers) { return new Held.Pen(cam, pose.last(), buffers, light, Held.PLAIN); }
     /** {@code bend}: how far its foot swings out, as paper does that is held by one side. */
     private static void page(Vec3 cam, Flat on, DrawnPage what, PoseStack pose, MultiBufferSource buffers, float bend, Vec3 lit) {
-        int light = light(lit), rows = 8;
-        VertexConsumer to = buffers.getBuffer(RenderType.entityCutout(what.id));
-        PoseStack.Pose p = pose.last();
-        for (int side = 0; side < 2; side++) {
-            if (side == 1) to = buffers.getBuffer(RenderType.entityCutout(plain));
-            for (int i = 0; i < rows; i++) {
-                float a = i / (float) rows, b = (i + 1) / (float) rows, za = bend * a * a - side * .0008F, zb = bend * b * b - side * .0008F;
-                Vec3 lt = on.on(-WIDE / 2, HIGH * (.5 - a), za), rt = on.on(WIDE / 2, HIGH * (.5 - a), za), lb = on.on(-WIDE / 2, HIGH * (.5 - b), zb), rb = on.on(WIDE / 2, HIGH * (.5 - b), zb);
-                int c = side == 0 ? -1 : BACK;
-                if (side == 0) { vertex(to, p, cam, lt, c, 0, a, light); vertex(to, p, cam, lb, c, 0, b, light); vertex(to, p, cam, rb, c, 1, b, light); vertex(to, p, cam, rt, c, 1, a, light); }
-                else { vertex(to, p, cam, rt, c, 0, a, light); vertex(to, p, cam, rb, c, 0, b, light); vertex(to, p, cam, lb, c, 1, b, light); vertex(to, p, cam, lt, c, 1, a, light); }
-            }
-        }
+        pen(cam, light(lit), pose, buffers).paper(on, what.id, WIDE, HIGH, bend, -1, BACK);
     }
-    /** A box along {@code way} from {@code from}, {@code wide} and {@code deep}. Each side of it has its own shade, as the game's own boxes have. */
     private static void box(Vec3 cam, Vec3 from, Vec3 to, Vec3 over, float wide, float deep, int c, int light, PoseStack pose, MultiBufferSource buffers) {
-        Vec3 way = to.subtract(from), side = way.cross(over).normalize().scale(wide / 2), up = side.cross(way).normalize().scale(deep / 2);
-        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(plain));
-        PoseStack.Pose p = pose.last();
-        Vec3[] at = new Vec3[8];
-        for (int i = 0; i < 8; i++) at[i] = (i < 4 ? from : to).add(side.scale((i & 1) == 0 ? -1 : 1)).add(up.scale((i & 2) == 0 ? -1 : 1));
-        int[][] faces = {{0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}, {0, 2, 3, 1}, {4, 5, 7, 6}};
-        for (int[] f : faces) {
-            Vec3 n = at[f[1]].subtract(at[f[0]]).cross(at[f[3]].subtract(at[f[0]])).normalize();
-            Vec3 middle = at[f[0]].add(at[f[2]]).scale(.5), heart = from.add(to).scale(.5);
-            if (n.dot(middle.subtract(heart)) < 0) n = n.scale(-1);
-            float shade = (float) (.78 + .22 * n.y - .06 * Math.abs(n.x));
-            int lit = 0xFF000000 | (int) ((c >> 16 & 255) * shade) << 16 | (int) ((c >> 8 & 255) * shade) << 8 | (int) ((c & 255) * shade);
-            float[][] uv = {{0, 0}, {.25F, 0}, {.25F, .5F}, {0, .5F}};
-            for (int k = 0; k < 4; k++) vertex(out, p, cam, at[f[k]], lit, uv[k][0], uv[k][1], light);
-        }
+        pen(cam, light, pose, buffers).box(from, to, over, wide, deep, c);
     }
-    /** Whoever holds them up has it by the edge: a thumb on it, and the rest behind. {@code open}: she has let go. */
+    /** Whoever holds them up has it by the corner, from behind: the name is on the front of it. {@code open}: she has let go. */
     private static void hand(Vec3 cam, Flat on, PoseStack pose, MultiBufferSource buffers, float open) {
-        int light = light(on.at());
-        double x = -WIDE / 2, y = -.075 - .1 * open, away = -.05 * open;
-        Vec3 wrist = on.on(x - .075 + away, y - .06, -.02), elbow = on.on(x - .26 + away, y - .36, .05);
-        box(cam, on.on(x + .012 + away, y + .015, .012), on.on(x - .06 + away, y - .035, .006), on.out(), .03F, .02F, HERS_, light, pose, buffers);
-        box(cam, on.on(x + .03 + away, y + .03, -.022), wrist, on.out(), .085F, .034F, HERS_, light, pose, buffers);
-        box(cam, wrist, on.on(x - .115 + away, y - .13, -.006), on.out(), .07F, .055F, HERS_, light, pose, buffers);
-        box(cam, on.on(x - .108 + away, y - .118, -.008), elbow, on.out(), .092F, .08F, SLEEVE, light, pose, buffers);
+        double x = -WIDE / 2 - .05 * open, y = -HIGH / 2 + .07 - .1 * open;
+        pen(cam, light(on.at()), pose, buffers).arm(Held.arms("claire_mended", true), false, on.on(x + .008, y, -.056), on.on(x - .2, y - .3, .0), on.out().add(on.right().scale(-.4)), .7F);
     }
     private static void pencil(Vec3 cam, Flat on, float since, PoseStack pose, MultiBufferSource buffers) {
         if (since < -8 || since > TICKS + 9) return;
@@ -466,11 +405,9 @@ public final class CountedFilm {
         box(cam, tip, tip.add(back.scale(.012)), on.out(), .004F, .004F, LEAD, light, pose, buffers);
         box(cam, tip.add(back.scale(.011)), tip.add(back.scale(.024)), on.out(), .009F, .009F, WOOD, light, pose, buffers);
         box(cam, tip.add(back.scale(.023)), tip.add(back.scale(.19)), on.out(), .0135F, .0135F, PAINT, light, pose, buffers);
-        // The hand that has it, and the arm behind that.
-        Vec3 grip = tip.add(back.scale(.05)).add(on.right().scale(.018)), wrist = grip.add(on.right().scale(.085)).add(on.up().scale(-.085)).add(on.out().scale(.01));
-        box(cam, grip.add(on.right().scale(-.034)).add(on.up().scale(.01)), grip.add(on.right().scale(.03)).add(on.up().scale(-.016)), on.out(), .028F, .03F, HIS, light, pose, buffers);
-        box(cam, grip.add(on.right().scale(.01)).add(on.up().scale(-.01)), wrist, on.out(), .078F, .06F, HIS, light, pose, buffers);
-        box(cam, wrist, wrist.add(on.right().scale(.24)).add(on.up().scale(-.34)).add(on.out().scale(.06)), on.out(), .095F, .085F, CUFF, light, pose, buffers);
+        // The hand that has it.
+        Vec3 grip = tip.add(back.scale(.075)).add(on.out().scale(.012));
+        pen(cam, light, pose, buffers).arm(Held.arms("peter_old", false), true, grip, grip.add(on.right().scale(.24)).add(on.up().scale(-.34)).add(on.out().scale(.09)), on.out().add(on.right().scale(.6)), .7F);
     }
     /** What is left of them, in her hands. */
     private static void stack(Vec3 cam, float s, PoseStack pose, MultiBufferSource buffers) {

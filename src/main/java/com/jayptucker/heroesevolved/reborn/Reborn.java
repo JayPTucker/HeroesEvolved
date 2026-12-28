@@ -30,6 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -192,6 +193,18 @@ public final class Reborn {
         cast(server).keySet().forEach(id -> credit(server, id, deed));
     }
 
+    /**
+     * Everyone who was in on something is remembered for {@code deed}: as who they are now, for whoever has died or come back since is
+     * another player to the server; and whoever's game dropped out of it finds it done when they come back.
+     */
+    public static void credit(MinecraftServer server, Collection<ServerPlayer> were, Deed deed) {
+        for (ServerPlayer was : were) {
+            ServerPlayer now = Bearer.online(server, was.getUUID());
+            if (now == null && !was.hasDisconnected()) now = was;
+            if (now != null) credit(now, deed); else credit(server, was.getUUID(), deed);
+        }
+    }
+
     /** {@code p} is remembered for {@code deed}: once, with its objective and what the story teaches a power for it. */
     public static void credit(ServerPlayer p, Deed deed) {
         if (p.getServer() == null || !credit(p.getServer(), p.getUUID(), deed)) return;
@@ -322,6 +335,11 @@ public final class Reborn {
         if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
         if (beat.from(Beat.TAKEN)) out.append(" He came to town that night and knocked on every door in the street, until somebody rang him six o'clock. In the morning one of them wasn't there.");
         if (beat.from(Beat.MORNING)) out.append(" They found them under a lighthouse with no sea, and nine more people with them, off the board in the town hall.");
+        if (beat.from(Beat.KITE)) out.append(" They turned three of the Bureau's masts round to push at the sun.");
+        if (beat.from(Beat.FOLLOWS)) out.append(" Guynorman tried to wind the third one in like the string of a kite, until they made him let go.");
+        if (beat.from(Beat.FOLLOWS) && beat.before(Beat.WORN)) out.append(" Now he is on his way to where the lights come down.");
+        if (beat.from(Beat.WORN)) out.append(" On the last night at Noonday they put a shield up over the whole Earth, and got the shard out of him. The shield held for about as long as a breath, and the flare slid back.");
+        if (beat.from(Beat.MENDING)) out.append(" They had supper round him in Peter's barn, and Peter has started to mend him.");
         return out.toString();
     }
 
@@ -344,6 +362,11 @@ public final class Reborn {
         if (spot == Beat.Spot.LILY) return Tour.to();
         if (spot == Beat.Spot.CRASH) return CrashSite.crater(world);
         if (spot == Beat.Spot.LIGHT) return Undercroft.door(world);
+        if (spot == Beat.Spot.MAST) return SecondPage.mast(world);
+        if (spot == Beat.Spot.NOON) {
+            var noonday = Noonday.site(world.getServer());
+            return noonday == null ? null : BlockPos.containing(com.jayptucker.heroesevolved.turning.NoonGeometry.centre(noonday));
+        }
         if (placed != plan) {
             PLACES.clear();
             placed = plan;
@@ -373,6 +396,8 @@ public final class Reborn {
         if (beat == Beat.SHOP && !OldPeter.here(server)) return new RebornLeadPayload("Go back into the town", Optional.ofNullable(place(world, Beat.Spot.LAB)), beat.chapter());
         // (They are in his house: what he left is to be found by looking round, not by a distance.)
         if (beat == Beat.DOWN && Underneath.in(p)) return new RebornLeadPayload(Underneath.track(server), Optional.empty(), beat.chapter());
+        // (They are there, and each has their own part in it.)
+        if (beat == Beat.NOON && LastNight.track(p) instanceof String part) return new RebornLeadPayload(part, Optional.empty(), beat.chapter());
         if (tells(server)) return new RebornLeadPayload("Tell Peter", Optional.ofNullable(place(world, Beat.Spot.SHOP)), beat.chapter());
         if (line.isEmpty()) return new RebornLeadPayload("", Optional.empty(), beat.chapter());
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)), beat.chapter());
@@ -399,5 +424,5 @@ public final class Reborn {
     }
 
     @SubscribeEvent
-    public static void stopped(ServerStoppedEvent event) { TOLD.clear(); PLACES.clear(); placed = null; }
+    public static void stopped(ServerStoppedEvent event) { TOLD.clear(); PLACES.clear(); placed = null; SecondPage.forget(); }
 }

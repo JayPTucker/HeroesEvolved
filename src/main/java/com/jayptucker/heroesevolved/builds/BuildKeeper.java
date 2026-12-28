@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newworld.NewWorldGen;
 import net.minecraft.Util;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
@@ -158,7 +157,7 @@ public final class BuildKeeper {
         Builds.get(server).copied(b, copy.blocks(), why);
         Path file = file(server, b.name), before = file.resolveSibling(b.name + ".before.nbt");
         // (The copy is held by this until it is on the disk.)
-        writing = writing.thenRunAsync(() -> write(copy.save(), file, before), Util.ioPool());
+        writing = writing.thenRunAsync(() -> write(copy, file, before), Util.ioPool());
         return true;
     }
 
@@ -178,14 +177,14 @@ public final class BuildKeeper {
 
     private static Path file(MinecraftServer server, String name) { return server.getWorldPath(LevelResource.ROOT).resolve("heroesevolved_builds").resolve(name + ".nbt"); }
 
-    private static void write(CompoundTag tag, Path file, Path before) {
+    private static void write(BuildCopy copy, Path file, Path before) {
         try {
             Files.createDirectories(file.getParent());
             Path fresh = file.resolveSibling(file.getFileName() + ".new");
-            NbtIo.writeCompressed(tag, fresh);
+            NbtIo.writeCompressed(copy.save(), fresh);
             if (Files.exists(file)) Files.move(file, before, StandardCopyOption.REPLACE_EXISTING);
             Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) { // (One that got out of here would stop every copy after it from being written, and read.)
             HeroesEvolved.LOGGER.error("Couldn't save the copy of a build to {}", file, e);
         }
     }

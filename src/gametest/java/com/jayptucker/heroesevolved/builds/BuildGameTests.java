@@ -533,6 +533,9 @@ public final class BuildGameTests {
         return new Stood(level, min, max);
     }
 
+    /** Those, copied: as much glass as anybody builds with. */
+    static BuildCopy glassy(ServerLevel level) { return islands(level, plot()).copy(); }
+
     /** Somebody's garden house: as many leaves, flowers, machines and metal blocks as walls. */
     private static Stood garden(ServerLevel level, BlockPos at) {
         BlockPos min = at.offset(0, -4, 0), max = at.offset(31, 16, 31);
@@ -590,6 +593,9 @@ public final class BuildGameTests {
             HeroesEvolved.LOGGER.info("BUILDS HALF {}: {} blocks, {} could come, {} came (big {}, small {}, loose {}, reach {}), {} stand ({} charred, {} parts of ground): {}% of all of it", name[0], copy.blocks(), w.could, w.came(),
                     w.big.size(), w.small.stream().mapToInt(s -> s.cells().size()).sum(), w.loose.size(), w.reach, stands, burnt, now[0].set.size() - stands, Math.round(stands * 1000F / copy.blocks()) / 10F);
             if (stands - burnt < copy.blocks() * .5 && stands < w.could * .97) wrong.add(name[0] + ": " + stands + " of " + copy.blocks() + " stand, " + burnt + " of them charred");
+            LandingGroundGameTests.Hang hang = LandingGroundGameTests.Hang.of(world, now[0]);
+            HeroesEvolved.LOGGER.info("BUILDS HALF {} at {}, {} blocks off: {}", name[0], BlockPos.containing(now[0].land).toShortString(), Math.round(now[0].land.subtract(p.position()).horizontalDistance()), hang);
+            if (hang.hangs() > hang.columns() / 100 || hang.loose() > 0) wrong.add(name[0] + " hangs in the air: " + hang);
             for (BlockPos q : now[0].set) if (!q.closerThan(BlockPos.containing(now[0].land).atY(q.getY()), now[0].round() + 4)) { wrong.add(name[0] + ": thrown past the ground it looked over, " + q); break; }
             now[0] = null;
             h.assertTrue(todo.isEmpty(), "More to come");

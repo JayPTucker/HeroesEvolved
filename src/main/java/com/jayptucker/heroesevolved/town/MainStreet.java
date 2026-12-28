@@ -23,7 +23,7 @@ public final class MainStreet {
     /**
      * A door somebody can knock at from the street: its lower half, which way out of it is, and the lot it lets into.
      *
-     * @param room how many blocks high it is clear in front of it
+     * @param room how many blocks high it is clear in front of it, but for a step up to the street
      */
     public record Door(BlockPos at, Direction out, TownPlan.Lot lot, double down, double right, int room) {
         /** The middle of its sill, on its outer face. */
@@ -104,7 +104,8 @@ public final class MainStreet {
                 if (!(is.getBlock() instanceof DoorBlock) || is.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER || is.getValue(DoorBlock.FACING).getAxis() != out.getAxis()) continue;
                 Vec3 in = Vec3.atBottomCenterOf(at);
                 int room = 0;
-                while (room < 7 && clear(world, at.above(room), out)) room++;
+                // (Where the street climbs there is a step in front of some doors: whoever stands there has their feet on it, and only what is over it is in their way.)
+                while (room < 7 && (room == 0 ? world.getBlockState(at.relative(out)).getCollisionShape(world, at.relative(out)).isEmpty() : clear(world, at.above(room), out))) room++;
                 return new Door(at, out, lot, view.down(in), view.right(in), room);
             }
         }

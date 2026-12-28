@@ -220,6 +220,10 @@ public final class SuperMeter {
                     + ". Until then your class's perk is all it gives."));
             return false;
         }
+        if (com.jayptucker.heroesevolved.reborn.Worn.out(player)) {
+            PowerFeedback.explain(player, Component.translatable("reborn.heroesevolved.worn.super"));
+            return false;
+        }
         if (full(player)) return true;
         PowerFeedback.explain(player, Component.literal("Your Super is charging: " + (int) charge(player) + "%. "
                 + switch (role(player)) {

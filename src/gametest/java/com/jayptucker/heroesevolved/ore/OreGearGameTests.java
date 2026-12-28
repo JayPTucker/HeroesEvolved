@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.ore;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
 import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -11,6 +12,7 @@ import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -59,6 +61,22 @@ public final class OreGearGameTests {
 
     private static void clear(ServerLevel level, BlockPos from, BlockPos to) {
         for (BlockPos b : BlockPos.betweenClosed(from, to)) level.setBlock(b.immutable(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+    }
+
+    /** What a player can hold as a block, they can put down and take up again: with a hand, a pickaxe or a shovel. (Helixite Glass once gave nothing back.) */
+    @GameTest(template = "rewind_empty", batch = "ore.taken_up")
+    public static void everyBlockThatCanBeHeldComesUpAgain(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(2, 2, 2));
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(HeroesEvolved.MOD_ID) || block.asItem() == Items.AIR) continue;
+            var state = block.defaultBlockState();
+            boolean up = false;
+            for (var tool : List.of(Items.AIR, Items.NETHERITE_PICKAXE, Items.NETHERITE_SHOVEL))
+                up |= (!state.requiresCorrectToolForDrops() || new ItemStack(tool).isCorrectToolForDrops(state)) && !Block.getDrops(state, level, at, null, null, new ItemStack(tool)).isEmpty();
+            h.assertTrue(up, block + " is lost when it is broken");
+        }
+        h.succeed();
     }
 
     // ------------------------------------------------------------------ launch pads
@@ -146,6 +164,10 @@ public final class OreGearGameTests {
             level.setBlockAndUpdate(at.below(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
             for (int i = 0; i < 20; i++) HopperBlockEntity.suckInItems(level, (HopperBlockEntity) level.getBlockEntity(at.below()));
             hero.ok(((HopperBlockEntity) level.getBlockEntity(at.below())).isEmpty() && cache.getItem(13).getCount() == 7, "A hopper under it finds a wall");
+            // Down on the bedrock it looks like bedrock, and can still be taken up.
+            float asWall = level.getBlockState(at).getDestroyProgress(p, level, at);
+            cache.look(Blocks.BEDROCK.defaultBlockState());
+            hero.ok(asWall > 0 && level.getBlockState(at).getDestroyProgress(p, level, at) > 0, "It breaks in time, whatever it looks like: " + asWall + ", " + level.getBlockState(at).getDestroyProgress(p, level, at));
             level.destroyBlock(at, true, p);
             var out = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3));
             for (var item : List.of(Items.DIAMOND, Items.CHEST, OreGear.NIGHTGLASS_PANEL.get()))
@@ -244,6 +266,19 @@ public final class OreGearGameTests {
             h.assertTrue(station.getItem(0).is(OreItems.DAYGLASS_SHARD.get()) && station.getItem(0).getCount() == 2 && station.getItem(1).getCount() == 2, "One becomes two: " + station.getItem(0) + ", " + station.getItem(1));
             h.assertTrue(station.getItem(SynthesisStationBlockEntity.INGREDIENT).isEmpty(), "One bottle of saline for all three");
             h.assertTrue(corona - CoronaCellItem.charge(station.getItem(SynthesisStationBlockEntity.CELL)) == 5, "And one brew's Corona");
+
+            // An ore slipped in beside a syringe that is nearly full waits as long as any other, and so does the syringe.
+            station.clearContent();
+            station.stock();
+            station.setItem(0, new ItemStack(ModItems.EMPTY_SYRINGE.get()));
+            station.setItem(SynthesisStationBlockEntity.INGREDIENT, saline.copy());
+            for (int i = 0; i < Brews.BREWING - 10; i++) tick(level, at, station);
+            station.setItem(1, new ItemStack(OreItems.DAYGLASS_SHARD.get()));
+            for (int i = 0; i < 100; i++) tick(level, at, station);
+            h.assertTrue(station.brewing() && station.getItem(1).getCount() == 1 && station.brewed() < .1F, "Not in the syringe's last half second: " + station.getItem(1) + ", " + station.brewed());
+            station.setItem(1, ItemStack.EMPTY);
+            for (int i = 0; i < 5; i++) tick(level, at, station);
+            h.assertTrue(station.getItem(0).is(OreGear.SALINE_SYRINGE.get()), "Taken out again, the syringe is full: " + station.getItem(0));
         } finally { level.removeBlock(at, false); }
         h.succeed();
     }

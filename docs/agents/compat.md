@@ -29,7 +29,7 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   (`render_type` cutout, two cube elements; copy `lead_ore.json`). Full textures with a host we drew ourselves read
   as foreign next to vanilla ores and ignore resource packs (Trello #246). Photograph with `ore-preview.init.gradle`.
 - [ ] Several stacks of one item that mean different things (a component that changes what it is, not just a charge)?
-  Register a subtype interpreter, or JEI shows only the first.
+  Register a subtype interpreter (`HeroesJeiPlugin.registerItemSubtypes`), or JEI shows only the first.
 
 **Recipes and machines**
 

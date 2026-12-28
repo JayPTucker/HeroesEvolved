@@ -70,6 +70,8 @@ public final class ChapterCheck {
 
     /** {@code -Dheroes.check.from=<beat>}: from there on, in a world where the four of them have crossed already, instead of from the fall. */
     public static final String FROM = System.getProperty("heroes.check.from", "");
+    /** {@code -Dheroes.check.two=true}: Chapter Two ({@link SecondCheck}) instead of Chapter One, from the fall and then straight on to the note on the door. */
+    public static final boolean TWO = Boolean.getBoolean("heroes.check.two") || !FROM.isEmpty() && Beat.byId(FROM).from(Beat.DONE);
 
     private static int step, ticks, total, sub, subTicks, strayed;
     private static Beat beat;
@@ -94,6 +96,7 @@ public final class ChapterCheck {
         if (step == 0 && !FROM.isEmpty()) {
             // (The world of an earlier run, and the four of them as they were left in it.)
             line.accept(RebornAdmin.to(server, Beat.byId(FROM)));
+            if (TWO) second(all);
             began = System.currentTimeMillis();
             step = 2;
             ticks = 0;
@@ -146,9 +149,24 @@ public final class ChapterCheck {
         if (all.stream().anyMatch(p -> Landfall.falling(p) || p.level() != world || !p.onGround() && !p.isInWater()) || !Reborn.on(server) || ticks < 100) return false;
         line.accept("everyone is down after " + ticks + " ticks (" + (System.currentTimeMillis() - began) / 1000 + " s): " + all.stream().map(p -> p.getGameProfile().getName() + " " + p.blockPosition().toShortString()).toList()
                 + ", the town's bell at " + FirstTown.bell(world));
+        if (TWO) { line.accept(RebornAdmin.to(server, Beat.DONE)); second(all); }
         step = 2;
         ticks = 0;
         return false;
+    }
+
+    /** The four it takes, as Chapter One would have left them. */
+    private static void second(List<ServerPlayer> all) {
+        List<ResourceLocation> has = List.of(NewPowers.REDSHIFT, NewPowers.WORLDWALKING, NewPowers.AURORA, NewPowers.SUNBORN);
+        for (int i = 0; i < all.size(); i++) {
+            ServerPlayer p = all.get(i);
+            p.setGameMode(GameType.SURVIVAL);
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(has.get(i % has.size())));
+            com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 20);
+            com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
+            Radios.give(p);
+        }
+        line.accept("they have " + powers(all));
     }
 
     // ------------------------------------------------------------------
@@ -185,6 +203,7 @@ public final class ChapterCheck {
         subTicks -= subTicks % 10;
         if (all.stream().anyMatch(p -> !p.isAlive())) return false;
         ServerPlayer lead = all.getFirst();
+        if (TWO) return SecondCheck.plays(server, world, all, lead, beat, ticks);
         switch (beat) {
             case TOWN -> town(server, world, all, lead);
             case PATCHED -> {
@@ -563,13 +582,15 @@ public final class ChapterCheck {
     // Hands
     // ------------------------------------------------------------------
 
+    static void says(String what) { line.accept(what); }
+    static void fails(String what) { fail.accept(what); }
     private static void to(int next) { sub = next; subTicks = 0; }
     /** The {@code i}th of them stays behind at the scene that comes now, to be asked. */
-    private static void strays(List<ServerPlayer> all, int i) { stray = all.size() > 1 ? all.get(i % all.size()).getScoreboardName() : ""; strayed = 0; LEFT.clear(); }
-    private static boolean stray(ServerPlayer p) { return p.getScoreboardName().equals(stray); }
+    static void strays(List<ServerPlayer> all, int i) { stray = all.size() > 1 ? all.get(i % all.size()).getScoreboardName() : ""; strayed = 0; LEFT.clear(); }
+    static boolean stray(ServerPlayer p) { return p.getScoreboardName().equals(stray); }
 
     /** Everybody is at {@code at}, on {@code spots}, but the one who is left to be asked: they are well off, until they say yes. */
-    private static void scene(ServerLevel world, List<ServerPlayer> all, Vec3 at, double reach, List<BlockPos> spots) {
+    static void scene(ServerLevel world, List<ServerPlayer> all, Vec3 at, double reach, List<BlockPos> spots) {
         strayed += 10;
         List<ServerPlayer> there = new ArrayList<>(all);
         for (ServerPlayer p : all) if (stray(p)) {
@@ -581,7 +602,7 @@ public final class ChapterCheck {
     }
 
     /** Each of {@code who} within {@code reach} of {@code at}: whoever isn't, and isn't in the middle of something, is put on one of {@code spots}, or round it. */
-    private static void keep(ServerLevel world, List<ServerPlayer> who, Vec3 at, double reach, List<BlockPos> spots) {
+    static void keep(ServerLevel world, List<ServerPlayer> who, Vec3 at, double reach, List<BlockPos> spots) {
         for (int i = 0; i < who.size(); i++) {
             ServerPlayer p = who.get(i);
             if (!free(p) || p.level() == world && p.position().distanceToSqr(at) <= reach * reach && Math.abs(p.getY() - at.y) < 5) continue;
@@ -589,7 +610,7 @@ public final class ChapterCheck {
             put(world, p, spots.isEmpty() ? near(world, at, a) : Vec3.atBottomCenterOf(spots.get(i % spots.size())), at);
         }
     }
-    private static Vec3 near(ServerLevel world, Vec3 at, double a) {
+    static Vec3 near(ServerLevel world, Vec3 at, double a) {
         for (double r = 2.5; r > .5; r -= .5) {
             BlockPos on = Tour.ground(world, BlockPos.containing(at.x + Math.cos(a) * r, at.y, at.z + Math.sin(a) * r).below());
             Vec3 to = Vec3.atBottomCenterOf(on);
@@ -603,7 +624,7 @@ public final class ChapterCheck {
         Vec3 way = look.subtract(p.getEyePosition());
         p.connection.teleport(to.x, to.y, to.z, Girders.yaw(way), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
     }
-    private static void inside(ServerLevel world, ServerPlayer p, Vec3 to, Vec3 look) { NoonTower.rightly(p, to); Dungeons.rightly(p, to); put(world, p, to, look); }
+    static void inside(ServerLevel world, ServerPlayer p, Vec3 to, Vec3 look) { NoonTower.rightly(p, to); Dungeons.rightly(p, to); put(world, p, to, look); }
     private static Vec3 ground(ServerLevel world, Vec3 at) {
         BlockPos c = BlockPos.containing(at);
         world.getChunk(c);
@@ -611,22 +632,22 @@ public final class ChapterCheck {
     }
     private static Vec3 marked(ServerLevel world, String name, int i) { List<BlockPos> all = FirstTown.marked(world, name); return Vec3.atBottomCenterOf(all.get(i % all.size())); }
     /** As the use key would, with nothing in the hand. */
-    private static void uses(ServerPlayer p, Entity who) { NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, who)); }
+    static void uses(ServerPlayer p, Entity who) { NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, who)); }
 
-    private static boolean free(ServerPlayer p) { return p.isAlive() && Dialogue.of(p) == null && !CutsceneGuard.watching(p) && !Landfall.falling(p) && !TrueBlue.running(p) && !com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(p); }
-    private static boolean idle(List<ServerPlayer> all) { return all.stream().allMatch(ChapterCheck::free); }
+    static boolean free(ServerPlayer p) { return p.isAlive() && Dialogue.of(p) == null && !CutsceneGuard.watching(p) && !Landfall.falling(p) && !TrueBlue.running(p) && !com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(p); }
+    static boolean idle(List<ServerPlayer> all) { return all.stream().allMatch(ChapterCheck::free); }
     private static ServerPlayer whose(List<ServerPlayer> all, ResourceLocation power) { return all.stream().filter(p -> NewPowers.wields(p, power)).findFirst().orElse(null); }
 
     private static long hour(MinecraftServer server) { return Math.floorMod(server.overworld().getDayTime(), 24_000L); }
     /** The hour is brought on to {@code from}, unless it is between that and {@code till} already: never back. */
-    private static void hour(MinecraftServer server, int from, int till) {
+    static void hour(MinecraftServer server, int from, int till) {
         long hour = hour(server), time = server.overworld().getDayTime();
         if (hour >= from && hour < till) return;
         server.overworld().setDayTime(time - hour + from + (hour >= from ? 24_000 : 0));
         server.forceTimeSynchronization();
         line.accept("the hour goes from " + hour + " to " + from + ", day " + RadioCalls.day(server) + " since the girders");
     }
-    private static void nextDay(MinecraftServer server) {
+    static void nextDay(MinecraftServer server) {
         long time = server.overworld().getDayTime();
         server.overworld().setDayTime(time - hour(server) + 24_000 + 1_600);
         server.forceTimeSynchronization();
@@ -636,7 +657,7 @@ public final class ChapterCheck {
         return String.join(", ", all.stream().map(p -> p.getScoreboardName() + " " + com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(p).assignedPower()
                 .map(e -> e.getKey().getPath() + (e.getValue().isUnlocked() ? "" : " asleep")).orElse("nothing")).toList());
     }
-    private static String told(MinecraftServer server, List<ServerPlayer> all) {
+    static String told(MinecraftServer server, List<ServerPlayer> all) {
         StringBuilder out = new StringBuilder("day " + RadioCalls.day(server) + " hour " + hour(server) + "; ");
         for (ServerPlayer p : all) {
             Dialogue.Talk talk = Dialogue.of(p);

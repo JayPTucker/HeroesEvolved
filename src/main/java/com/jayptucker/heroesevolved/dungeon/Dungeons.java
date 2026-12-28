@@ -5,8 +5,10 @@ import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Starts;
+import com.jayptucker.heroesevolved.reborn.Morning;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -31,6 +33,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -148,6 +151,11 @@ public final class Dungeons {
         seal(server);
     }
 
+    /** Every room being fought ends before the world is saved, and its film with it: none of what it made is written down, or goes on in the next world. */
+    @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
+        for (Run run : RUNS.values()) run.end();
+        Morning.stop();
+    }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
         RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear(); FOUND.clear();
         Sealed.server(List.of());
@@ -288,8 +296,9 @@ public final class Dungeons {
         // (Built on land that wasn't made yet, she stopped the server until it was.)
         boolean wanted = plan.wanted(level);
         if ((near <= MAKE_WITHIN || wanted) && LandFirst.made(level, BlockPos.containing(ground.getMinPosition()), BlockPos.containing(ground.getMaxPosition())) && (near <= BUILD_WITHIN || wanted)) {
-            // Somebody has built there since the place was chosen: it goes somewhere else.
-            if (somebodys(level, box(plan, site.origin))) { remove(server, plan.name()); return; }
+            // Somebody has built there, or lives near by, since the place was chosen: it goes somewhere else.
+            BoundingBox box = box(plan, site.origin);
+            if (somebodys(level, box) || PlayerHomes.near(level, box, PlayerHomes.FAR)) { remove(server, plan.name()); return; }
             build(level, plan, site.origin);
         }
     }
@@ -366,7 +375,7 @@ public final class Dungeons {
         if (s != null && s.round != null) s.round.let();
     }
 
-    /** Whether {@code plan} could stand at {@code origin} with {@code standing} round there, clear of all of it and of every build that has come down. */
+    /** Whether {@code plan} could stand at {@code origin} with {@code standing} round there, clear of all of it, of every build that has come down and of wherever a player lives. */
     static boolean clear(ServerLevel level, Dungeon plan, BlockPos origin, List<BoundingBox> standing) {
         BoundingBox box = box(plan, origin), wide = box.inflatedBy(BESIDE);
         for (BoundingBox b : standing) if (b.intersects(wide.minX(), wide.minZ(), wide.maxX(), wide.maxZ())) return false;
@@ -375,7 +384,7 @@ public final class Dungeons {
             Dungeon there = other.name.equals(plan.name()) ? null : byName(other.name);
             if (there != null && box(there, other.origin).inflatedBy(APART).intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ())) return false;
         }
-        return !BuildFalls.near(level, box, BESIDE);
+        return !BuildFalls.near(level, box, BESIDE) && !PlayerHomes.near(level, box, PlayerHomes.FAR);
     }
     /** {@link #ground} in whole blocks. */
     static BoundingBox box(Dungeon plan, BlockPos origin) {
@@ -392,15 +401,24 @@ public final class Dungeons {
         if (stale || slept) reset(run);
     }
 
+    /** As far round {@code run} as whoever is near it is watched. */
+    private static AABB about(Run run) {
+        Blueprint blue = Blueprint.load(run.plan.blueprint());
+        Vec3 corner = Vec3.atLowerCornerOf(run.corner);
+        return new AABB(corner, corner.add(blue.width(), blue.height(), blue.depth())).inflate(WATCHED);
+    }
+
     /**
      * Keeps {@code p} to the way through: into the first room from outside, and on only through gates that are open. Found
      * anywhere else (in a wall, past a shut gate, folded or thrown or dropped into a room from outside), they are put back
      * where they last rightly stood. Returns whether they are near enough for the rooms to run.
      */
     private static boolean watch(Run run, ServerPlayer p) {
-        Blueprint blue = Blueprint.load(run.plan.blueprint());
-        AABB all = new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(blue.width(), blue.height(), blue.depth()));
-        if (!all.inflate(WATCHED).contains(p.position())) { GOOD.remove(p.getUUID()); return false; }
+        if (!about(run).contains(p.position())) {
+            // (Only once they are away from every one of them: with the ship standing too, whoever climbed the lighthouse was thrown out of it.)
+            if (RUNS.values().stream().noneMatch(other -> other.level == run.level && about(other).contains(p.position()))) GOOD.remove(p.getUUID());
+            return false;
+        }
         if (p.isSpectator() || p.isCreative() || !p.isAlive()) return true;
         Vec3 good = GOOD.get(p.getUUID()), barred = run.plan.bars(run, p, good);
         if (barred != null) { rightly(p, barred); return true; }

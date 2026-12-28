@@ -23,12 +23,12 @@ final class ScorchedSkin {
     private ScorchedSkin() {}
 
     private static final Map<SearedArmor.Key, SearedArmor.Paint> PAINTS = new LinkedHashMap<>();
-    private static final int FLUSHED = 0xC4604A, RAW = 0x9C2E20, RAW_D = 0x7A2018, CHAR = 0x1D1310, CHAR_L = 0x3A2620, WHITE = 0xDCD8CE;
+    private static final int FLUSHED = 0xC4604A, RAW = 0x9C2E20, RAW_D = 0x7A2018, CHAR = 0x1D1310, CHAR_L = 0x3A2620, WHITE = 0xDCD8CE, HOLLOW = 0x3A2230;
 
     /** Over the skin of {@code e}, if they are one of them (from {@link AgeLayer}). */
     static void draw(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         Like like = TriesFilm.like(e);
-        if (like == null || like.skin() <= 0 && !like.grey()) return;
+        if (like == null || like.skin() <= 0 && !like.grey() && like.tired() <= 0) return;
         SearedArmor.shown(e, model, false, () -> SearedArmor.skin(PAINTS, e, model, texture, 1, pose, buffers, light, (p, i) -> pixel(p.map, i, p.base[i] & 0xFFFFFF, like)));
     }
 
@@ -36,7 +36,14 @@ final class ScorchedSkin {
         int out = base;
         boolean on = false;
         if (like.grey() && white(map, i)) { out = Ageing.mix(base, Ageing.dim(WHITE, .62F + .55F * Ageing.light(base) + .1F * map.h1[i]), .88F); on = true; }
-        float b = burnt(map, i, like);
+        // Hollow under the eyes, and red at the rims of them.
+        float x = Math.abs(map.x[i]), y = map.y[i];
+        if (like.tired() > 0 && map.place[i] == Place.HEAD.ordinal() && map.z[i] < -.21F && x > .04F && x < .2F && y > 1.575F && y < 1.7F) {
+            out = Ageing.mix(out, y > 1.64F ? FLUSHED : HOLLOW, (y > 1.64F ? .22F : .62F - .1F * map.h1[i]) * like.tired());
+            on = true;
+        }
+        // (Of the hair there is always more left than of the skin: it is what tells how long it has been.)
+        float b = burnt(map, i, like) - (like.grey() && white(map, i) ? .16F : 0);
         if (b > 0) {
             float h2 = map.h2[i];
             if (b < .1F) out = Ageing.mix(out, FLUSHED, .3F + 3.5F * b);

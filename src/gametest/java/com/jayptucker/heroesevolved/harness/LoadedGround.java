@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -34,15 +35,29 @@ public final class LoadedGround {
      * under the full suite forced chunks can take seconds of wall-clock time.
      */
     public static boolean ticking(ServerLevel level, BlockPos... at) {
+        return until(level, () -> Arrays.stream(at).allMatch(level::isPositionEntityTicking));
+    }
+
+    /**
+     * The same until {@code done}. A chunk that {@code getChunk} has just handed over is all there but for its creatures and pictures: they are only found
+     * once the chunk source has got to letting them in, which it does with work of its own that is still waiting then ({@code ChunkHolder.scheduleFullChunkPromotion}).
+     * A test that loads land and looks for what stands or hangs on it in the same tick finds nothing, whenever that land was among the last to be made.
+     */
+    public static boolean until(ServerLevel level, BooleanSupplier done) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        BooleanSupplier all = () -> Arrays.stream(at).allMatch(level::isPositionEntityTicking);
         level.getServer().managedBlock(() -> {
-            if (all.getAsBoolean() || System.nanoTime() >= deadline) return true;
+            if (done.getAsBoolean() || System.nanoTime() >= deadline) return true;
             level.getChunkSource().pollTask();
             return false;
         });
-        return all.getAsBoolean();
+        return done.getAsBoolean();
     }
+
+    /**
+     * For a test about land the server makes while it goes on ticking: each of the test's ticks lasts at least 20 ms. A game test's ticks don't
+     * wait for one another, so 1,200 of them can go by in a second or two, and the land is made on threads that need real time.
+     */
+    public static void giveItTime(GameTestHelper h) { h.onEachTick(() -> LockSupport.parkNanos(20_000_000)); }
 
     /**
      * Waits until the light has caught up with every block changed so far in the chunks of {@code changed}, without moving

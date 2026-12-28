@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.time.intro.city.CityAudit;
 import com.jayptucker.heroesevolved.time.intro.city.CityCanvas;
 import com.jayptucker.heroesevolved.time.intro.city.CityDraw;
 import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
@@ -14,8 +15,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -90,6 +96,38 @@ public final class OdessaRuinsGameTests {
         city = OdessaRuins.load(city.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
         city.tickBuild(level);
         h.assertTrue(looted.isEmpty(), "A finished city never refills a scavenged container after a restart");
+        h.succeed();
+    }
+
+    /** A house from before the mod came to a world stands where it stood (the user, December 27, 2026): the city's blocks round it are never built. */
+    @GameTest(template = "rewind_empty", batch = "odessa.homes", timeoutTicks = 400)
+    public static void aBlockSomebodyLivesInIsLeftAsItWas(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos origin = new BlockPos(60_000, -48, 52_000);
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("started", true);
+        tag.putLong("origin", origin.asLong());
+        OdessaRuins city = OdessaRuins.load(tag, level.registryAccess());
+        int bx = 5, bz = 5, x0 = origin.getX() + CityGrid.originX(bx), z0 = origin.getZ() + CityGrid.originZ(bz);
+        level.getChunk(x0 >> 4, z0 >> 4);
+        BlockPos corner = new BlockPos(x0 + 12, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x0 + 12, z0 + 12) - 1, z0 + 12);
+        var house = PlayerHomesTestSupport.house(level, corner, false);
+        Map<BlockPos, BlockState> before = new HashMap<>();
+        for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) { level.getChunk(x0 + x >> 4, z0 + z >> 4); for (int y = -4; y < 24; y++) { BlockPos p = new BlockPos(x0 + x, corner.getY() + y, z0 + z); before.put(p, level.getBlockState(p)); } }
+        try {
+            while (!city.complete()) city.tickBuild(level);
+            before.forEach((p, was) -> h.assertTrue(level.getBlockState(p) == was, "As it was: " + p.toShortString() + " was " + was + " and is " + level.getBlockState(p)));
+            h.assertTrue(!city.covers(corner) && city.covers(new BlockPos(origin.getX() + CityGrid.originX(1) + 12, 0, origin.getZ() + CityGrid.originZ(1) + 12)), "The rest of the city stands");
+            city = OdessaRuins.load(city.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+            h.assertTrue(city.complete() && !city.covers(corner), "After a restart too");
+            BlockPos shut = BunkerBuilder.under(level);
+            BoundingBox over = PlayerHomesTestSupport.house(level, shut.offset(4, 0, 4).atY(260));
+            try {
+                BlockPos now = BunkerBuilder.under(level);
+                h.assertTrue(Math.hypot(now.getX() - shut.getX(), now.getZ() - shut.getZ()) > 90, "Nor is the bunker dug under anybody: it goes from " + shut.toShortString() + " to " + now.toShortString());
+            } finally { PlayerHomesTestSupport.clear(level, over); }
+            h.assertTrue(BunkerBuilder.under(level).equals(shut), "With nobody there it is where it was");
+        } finally { PlayerHomesTestSupport.clear(level, house); }
         h.succeed();
     }
 

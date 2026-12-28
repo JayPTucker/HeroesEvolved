@@ -87,7 +87,8 @@ public final class FlareSkyRenderer {
         additive();
 
         // Auroras, in the sky's own frame (round the viewer), at night.
-        float night = Mth.clamp(mc.level.getStarBrightness(partial) * 2, 0, 1);
+        // (What its own light takes of the stars, it leaves of them.)
+        float lit = FlareClient.night(partial), night = Mth.clamp(mc.level.getStarBrightness(partial) * 2 / (1 - FlareClient.STARS_GONE * lit), 0, 1);
         // The storm's, not the light's.
         float aurora = FlareClient.overhead() ? night * FlareClient.auroras(partial) * (1 - rain * .6F) : 0;
         if (aurora > .01F) {
@@ -95,6 +96,14 @@ public final class FlareSkyRenderer {
             if (!pack) sky.mulPose(event.getModelViewMatrix());
             if (pack) sky.scale(scale, scale, scale);
             auroras(sky.last().pose(), seconds, aurora);
+        }
+        // And on its last day, what goes by the edge of the world.
+        float past = lit * night * (1 - rain * .7F);
+        if (past > .01F) {
+            PoseStack sky = new PoseStack();
+            if (!pack) sky.mulPose(event.getModelViewMatrix());
+            if (pack) sky.scale(scale, scale, scale);
+            rim(sky.last().pose(), seconds, past, sunAt(mc.level.getDayTime()));
         }
 
         // The sun, in its own frame (the rotation vanilla uses).
@@ -387,6 +396,59 @@ public final class FlareSkyRenderer {
 
     /** Where the wave is drawn: a corner of it, on a sky {@link #SKY_DISTANCE} off along y, the sun in its middle. */
     public interface Ink { void at(float x, float y, float z, float r, float g, float b, float a); }
+
+    // ------------------------------------------------------------------
+    // Its nights
+    // ------------------------------------------------------------------
+
+    /** Sheets of it one behind another round the horizon, and how many steps round. */
+    private static final int RIM = 5, RIM_STEPS = 144;
+
+    /**
+     * Its light by night, on its last day: it is wider than the world by then, so what goes past stands round the whole horizon, highest over where
+     * the sun is under it, in the same sheets of light as the wave by day ({@link FlareGeometry#night}).
+     */
+    private static void rim(Matrix4f m, float seconds, float strength, net.minecraft.world.phys.Vec3 sun) {
+        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        // The body of it, brightest at the edge of the world.
+        for (int s = 0; s < RIM_STEPS; s++) {
+            float a = Mth.TWO_PI * s / RIM_STEPS, b = Mth.TWO_PI * (s + 1) / RIM_STEPS, ha = .8F * rimmed(a, RIM - 1, seconds, strength, sun), hb = .8F * rimmed(b, RIM - 1, seconds, strength, sun);
+            band(buf, m, a, b, -6, -6, 0, 0, WAVE_DEEP, WAVE_GOLD, .3F * strength, .3F * strength, .55F * strength, .55F * strength);
+            band(buf, m, a, b, 0, 0, ha, hb, WAVE_GOLD, WAVE_DEEP, .55F * strength, .55F * strength, 0, 0);
+        }
+        for (int j = RIM - 1; j >= 0; j--) {
+            float up = j / (RIM - 1F), alpha = strength * Mth.lerp(up, .5F, .2F);
+            float[] crest = {Mth.lerp(up, WAVE_GOLD[0], WAVE_DEEP[0]), Mth.lerp(up, WAVE_GOLD[1], WAVE_DEEP[1]), Mth.lerp(up, WAVE_GOLD[2], WAVE_DEEP[2])};
+            for (int s = 0; s < RIM_STEPS; s++) {
+                float a = Mth.TWO_PI * s / RIM_STEPS, b = Mth.TWO_PI * (s + 1) / RIM_STEPS;
+                float ha = rimmed(a, j, seconds, strength, sun), hb = rimmed(b, j, seconds, strength, sun), deep = 5 + 15 * up * strength;
+                float la = alpha * (.7F + .3F * Mth.sin(5 * a - seconds * .7F + j * 2)), lb = alpha * (.7F + .3F * Mth.sin(5 * b - seconds * .7F + j * 2));
+                // Hanging from its crest, a soft edge over it, and the line of the crest itself.
+                band(buf, m, a, b, ha - deep, hb - deep, ha, hb, WAVE_DEEP, crest, 0, 0, la, lb);
+                band(buf, m, a, b, ha, hb, ha + 2 + 7 * up, hb + 2 + 7 * up, crest, WAVE_DEEP, la, lb, 0, 0);
+                band(buf, m, a, b, ha - .5F, hb - .5F, ha, hb, crest, WAVE_LIGHT, 0, 0, la, lb);
+                band(buf, m, a, b, ha, hb, ha + .3F, hb + .3F, WAVE_LIGHT, crest, la, lb, 0, 0);
+            }
+        }
+        BufferUploader.drawWithShader(buf.buildOrThrow());
+    }
+    /** How high sheet {@code j}'s crest stands at {@code bearing}, in degrees. */
+    private static float rimmed(float bearing, int j, float seconds, float strength, net.minecraft.world.phys.Vec3 sun) {
+        float toward = (float) (Mth.sin(bearing) * sun.x - Mth.cos(bearing) * sun.z);
+        float swell = .16F * Mth.sin(3 * bearing + seconds * .16F + j * 1.9F) + .08F * Mth.sin(7 * bearing - seconds * .27F + j * 2.7F);
+        return (3 + (3 + 6.5F * j) * strength) * (1 + swell + .45F * toward);
+    }
+    private static void band(BufferBuilder buf, Matrix4f m, float a, float b, float lowA, float lowB, float highA, float highB, float[] low, float[] high, float la, float lb, float ua, float ub) {
+        colour(buf, m, round(a, lowA), low[0], low[1], low[2], la);
+        colour(buf, m, round(b, lowB), low[0], low[1], low[2], lb);
+        colour(buf, m, round(b, highB), high[0], high[1], high[2], ub);
+        colour(buf, m, round(a, highA), high[0], high[1], high[2], ua);
+    }
+    private static float[] round(float bearing, float elevation) {
+        float e = elevation * Mth.DEG_TO_RAD, flat = Mth.cos(e) * SKY_DISTANCE;
+        return new float[] {Mth.sin(bearing) * flat, Mth.sin(e) * SKY_DISTANCE, -Mth.cos(bearing) * flat};
+    }
 
     // ------------------------------------------------------------------
     // The auroras

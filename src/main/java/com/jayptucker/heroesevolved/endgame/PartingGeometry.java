@@ -11,7 +11,8 @@ import net.minecraft.world.phys.Vec3;
  * everyone gathered round them, they look to Peter. The user, December 25, 2026: "he would instead look to Peter (this is after
  * the present day space time user hits the ground hurt and everyone gathers) Peter would say 'W- what did you do?! You can't step on a
  * butterfly…' and the space-time user from the future would say 'I'm… so sorry for what is to come.  It was the only way' Sylar would be
- * staggered on the ground laughing as we watch the space-time user fade away like in the current cutscene."
+ * staggered on the ground laughing as we watch the space-time user fade away like in the current cutscene." And of what they answer, December
+ * 27, 2026: "Just change it to, 'I.. I'm so sorry...' and then they fade away out of the timeline as they no longer exist."
  *
  * <p>It is put into the last cut after the others have seen to the one the burst threw ({@link LastCutGeometry#TEND}) and before he cracks:
  * the cut's own clock stands still for {@link #TICKS} more ({@link LastCutGeometry#cut}), the same with anyone there and with nobody.
@@ -28,8 +29,8 @@ public final class PartingGeometry {
     public static final int DOWN = 6, FALLEN = 22;
     /** Whoever came back walks in from here, and stands by the second; takes their eyes off the one they were, for Peter. */
     public static final int WALKS = 4, STANDS = 40, REGARDS = 44;
-    /** Peter asks it; he is answered; and the head comes up for the last of it: "It was the only way." */
-    public static final int ASKS = 58, ANSWERS = 150, ONLY = ANSWERS + 32;
+    /** Peter asks it; it is theirs to answer, and for a while they can't; "I.."; and, once that has been got past, their eyes on his: "I'm so sorry..." */
+    public static final int ASKS = 58, HEARS = 150, ANSWERS = 186, SORRY = ANSWERS + 8;
     /** He laughs, from the first of it: a breath through the nose; and then all of it, his face to the sky. */
     public static final int LAUGHS = 232, HOWLS = LAUGHS + 20;
     /** They begin to come apart; and there never was anyone there. */

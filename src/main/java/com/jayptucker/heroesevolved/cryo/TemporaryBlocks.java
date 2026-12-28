@@ -27,6 +27,8 @@ import java.util.Iterator;
  * preserving original states and avoiding containers, occupied blocks and protected
  * terrain. Thaw restores the original state unless someone changed the ice.
  * Restoration is batched during play and completed when the server stops.</p>
+ *
+ * <p>None of it is ever anyone's to keep: mined, it drops nothing ({@code events/CryoEvents}).</p>
  */
 public final class TemporaryBlocks {
     private record Key(ServerLevel level, BlockPos pos) {}
@@ -35,7 +37,25 @@ public final class TemporaryBlocks {
     /** Two holding camps (about 2,500 blocks each with their levelled ground) and the cold powers' walls together. */
     private static final int MAXIMUM_PLACED = 12_000;
 
+    /** Grass with something solid standing on it for a while dies under it, and is green again afterwards: what it was. */
+    private static final java.util.Map<Key, BlockState> TURF = new java.util.HashMap<>();
+
     private TemporaryBlocks() {
+    }
+
+    /**
+     * Whether {@code now} is still what was put there. A fence changes shape when a neighbour goes, leaves count their
+     * distance, and earth greens or dies on its own: none of that is somebody's change, and it must still be taken away.
+     */
+    private static boolean still(BlockState placed, BlockState now) {
+        return now.equals(placed) || !placed.isAir() && now.is(placed.getBlock()) || earth(placed) && earth(now);
+    }
+    private static boolean earth(BlockState state) { return state.is(Blocks.DIRT) || state.getBlock() instanceof net.minecraft.world.level.block.SpreadingSnowyDirtBlock; }
+
+    /** Whether {@code state}, at {@code pos}, is only standing there for a while: nobody gets anything out of it. */
+    public static boolean borrowed(ServerLevel level, BlockPos pos, BlockState state) {
+        Placed placed = PLACED.get(new Key(level, pos));
+        return placed != null && !state.isAir() && still(placed.placed, state);
     }
 
     /**
@@ -86,7 +106,7 @@ public final class TemporaryBlocks {
         BlockState original = level.getBlockState(pos), air = Blocks.AIR.defaultBlockState();
         Placed previous = PLACED.get(key);
         if (original.isAir() || original.getDestroySpeed(level, pos) < 0 || level.getBlockEntity(pos) != null
-                || !original.getFluidState().isEmpty() || previous != null && previous.placed.equals(original)
+                || !original.getFluidState().isEmpty() || previous != null && still(previous.placed, original)
                 || !WorldMutationPolicy.canEdit(player, level, pos)) return false;
         long expires = level.getGameTime() + durationTicks;
         remember(level, new FrostRecovery(key.pos, original, air, expires));
@@ -118,7 +138,7 @@ public final class TemporaryBlocks {
                 || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
         BlockState original = level.getBlockState(pos);
         Placed previous = PLACED.get(key);
-        boolean replacingTemporary = previous != null && previous.placed.equals(original);
+        boolean replacingTemporary = previous != null && still(previous.placed, original);
         if (freezeSolid && replacingTemporary) return false;
         if (replacingTemporary && original.equals(state)) return refresh(level, pos, durationTicks, player);
         boolean water = original.getFluidState().is(Fluids.WATER) && original.is(Blocks.WATER);
@@ -127,7 +147,9 @@ public final class TemporaryBlocks {
         if ((!freezeSolid && !anyGround && !replaceable && !water && !replacingTemporary) || level.getBlockEntity(pos) != null
                 || !level.getEntities(null, occupied).isEmpty()) return false;
         if (player != null && !WorldMutationPolicy.canEdit(player, level, pos)) return false;
-        BlockState saved = replacingTemporary ? previous.original : original;
+        // A Sunborn's light goes out by itself: put back afterwards, nothing would ever put it out.
+        BlockState saved = replacingTemporary ? previous.original
+                : com.jayptucker.heroesevolved.sunborn.SunbornNodes.lights(level, pos) ? Blocks.AIR.defaultBlockState() : original;
         long expires = Math.max(replacingTemporary ? previous.meltAt : 0, level.getGameTime() + durationTicks);
         remember(level, new FrostRecovery(pos.immutable(), saved, state, expires));
         boolean placed;
@@ -141,6 +163,9 @@ public final class TemporaryBlocks {
             return false;
         }
         put(key, new Placed(level, pos.immutable(), saved, state, expires, true));
+        BlockPos under = pos.below();
+        if (level.getBlockState(under).getBlock() instanceof net.minecraft.world.level.block.SpreadingSnowyDirtBlock && !isTemporary(level, under))
+            TURF.putIfAbsent(new Key(level, under), level.getBlockState(under));
         return true;
     }
 
@@ -159,7 +184,7 @@ public final class TemporaryBlocks {
         if (PLACED.size() >= MAXIMUM_PLACED || !level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)) return false;
         BlockState original = level.getBlockState(pos);
         if (original.isAir()) return previous != null && previous.placed.isAir() && refresh(level, pos, durationTicks, player);
-        if (previous != null && previous.placed.equals(original)) return restore(level, pos, null);
+        if (previous != null && still(previous.placed, original)) return restore(level, pos, null);
         if (level.getBlockEntity(pos) != null || original.getDestroySpeed(level, pos) < 0 || !original.getFluidState().isEmpty()) return false;
         if (player != null && !WorldMutationPolicy.canEdit(player, level, pos)) return false;
         BlockState air = Blocks.AIR.defaultBlockState();
@@ -179,14 +204,14 @@ public final class TemporaryBlocks {
 
     public static boolean isTemporary(ServerLevel level, BlockPos pos) {
         Placed placed = PLACED.get(new Key(level, pos));
-        return placed != null && level.hasChunkAt(pos) && level.getBlockState(pos).equals(placed.placed);
+        return placed != null && level.hasChunkAt(pos) && still(placed.placed, level.getBlockState(pos));
     }
 
     public static boolean refresh(ServerLevel level, BlockPos pos, int duration, ServerPlayer owner) {
         Key key = new Key(level, pos.immutable());
         Placed placed = PLACED.get(key);
         // Only the melt time moves and no block changes, so probe without a break event (an ice ride refreshes every tick).
-        if (placed == null || !level.hasChunkAt(pos) || !level.getBlockState(pos).equals(placed.placed)
+        if (placed == null || !level.hasChunkAt(pos) || !still(placed.placed, level.getBlockState(pos))
                 || owner != null && !WorldMutationPolicy.mayAffect(owner, level, pos)) return false;
         long expires = Math.max(placed.meltAt, level.getGameTime() + Math.max(1, duration));
         put(key, new Placed(level, key.pos, placed.original, placed.placed, expires, placed.effects));
@@ -335,15 +360,24 @@ public final class TemporaryBlocks {
             if (placed.level.hasChunkAt(placed.pos)) melt(placed, false);
         }
         PLACED.clear();
+        TURF.clear();
         nextWalk = 0;
+    }
+
+    /** Nothing solid stands at {@code pos} any more: the grass that died under it is grass again. */
+    private static void green(ServerLevel level, BlockPos pos) {
+        BlockPos under = pos.below();
+        BlockState turf = TURF.remove(new Key(level, under));
+        if (turf != null && level.getBlockState(under).is(Blocks.DIRT) && !level.getBlockState(pos).isSolidRender(level, pos)) level.setBlock(under, turf, Block.UPDATE_ALL);
     }
 
     private static void melt(Placed placed, boolean effects) {
         ServerLevel level = placed.level;
         // Someone mined or replaced it already: leave their change alone. (Water or a plant in a hole is nobody's change.)
         BlockState now = level.getBlockState(placed.pos);
-        if (!now.equals(placed.placed) && !(placed.placed.isAir() && !placed.original.isAir() && now.canBeReplaced())) {
+        if (!still(placed.placed, now) && !(placed.placed.isAir() && !placed.original.isAir() && now.canBeReplaced())) {
             forgetRecovery(level, placed.pos);
+            green(level, placed.pos);
             return;
         }
         // Half of a pair (a door, tall grass) comes back without reshaping the other half, which has its own record:
@@ -353,6 +387,7 @@ public final class TemporaryBlocks {
         placing++;
         try { level.setBlock(placed.pos, placed.original, half ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL); }
         finally { placing--; }
+        green(level, placed.pos);
         forgetRecovery(level, placed.pos);
         if (effects) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, placed.placed),
@@ -398,7 +433,7 @@ public final class TemporaryBlocks {
         if (!chunk.hasData(com.jayptucker.heroesevolved.data.ModDataAttachments.FROST_RECOVERY)) return;
         for (FrostRecovery entry : chunk.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.FROST_RECOVERY)) {
             if (new net.minecraft.world.level.ChunkPos(entry.pos()).equals(chunk.getPos())
-                    && chunk.getBlockState(entry.pos()).equals(entry.placed()))
+                    && still(entry.placed(), chunk.getBlockState(entry.pos())))
                 put(new Key(level, entry.pos()), new Placed(level, entry.pos(), entry.original(), entry.placed(), entry.expires(), false));
         }
     }

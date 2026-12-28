@@ -137,7 +137,7 @@ public final class Ribbons {
             if (!hung) return;
             ArmPosePayload.clear(p);
             // Let go: it falls, still wrapped for a moment.
-            if (foe.isAlive()) { Captives.free(foe); Captives.hold(p, foe, Captives.How.HELD, 14); }
+            if (foe.isAlive()) { Captives.free(foe, p); Captives.hold(p, foe, Captives.How.HELD, 14); }
         }
     }
 

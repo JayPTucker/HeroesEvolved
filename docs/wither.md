@@ -339,6 +339,9 @@ at each turn an impact that leaves a pulsing low drone; **Critical Mass** double
 brass and the choir, and adds a high string tremolo and a rising sub into each turn. Phase changes play a stinger (one
 bright hit on a suspended chord, rattles and chains tumbling off it) and cross to the next loop on the next bar.
 
+The chapter's title has music of its own, "Under the Crown": the great tune of the story from its beginning, Claire's own few notes on a
+music box while you look up at her cage, and the tune's leap as the Wither lands. Its last chord rings on while the first loop comes in.
+
 When it dies the fight's music stops; after the detonation its last chord rises out of the ringing (the heartbeat
 failing, a bell, A minor opening to a bare fifth), and as that dies away **the aftermath** fades in: slow blocks of low
 chords (A minor, B-flat, F, D minor) struck bar by bar under a low choir and a far bell, looping while the way out

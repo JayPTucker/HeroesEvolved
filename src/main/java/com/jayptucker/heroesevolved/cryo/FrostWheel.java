@@ -222,7 +222,7 @@ public final class FrostWheel {
         // A flash on the face the rim met, a ring on its plane, chips thrown on along the wheel's way.
         Vec3 centre = foe.getBoundingBox().getCenter(), toward = wheel.subtract(centre).multiply(1, 0, 1);
         Vec3 face = toward.lengthSqr() < 1e-4 ? centre : centre.add(toward.normalize().scale(foe.getBbWidth() * .5));
-        face = new Vec3(face.x, Math.clamp(wheel.y, foe.getY() + .1, foe.getY() + foe.getBbHeight() - .1), face.z);
+        face = new Vec3(face.x, Math.clamp(wheel.y, foe.getY() + Math.min(.1, foe.getBbHeight() * .5), foe.getY() + Math.max(foe.getBbHeight() - .1, foe.getBbHeight() * .5)), face.z);
         Vec3 along = travel.lengthSqr() < 1e-6 ? run.dir : travel.normalize();
         SetPiecePayload.sendSeeded(run.level, Piece.CRYO_WHEEL, face, face.add(along), CUT, null, 0, run.seed);
         run.level.playSound(null, foe.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .7F, 1.6F);

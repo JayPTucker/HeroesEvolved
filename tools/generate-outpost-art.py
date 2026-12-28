@@ -1,5 +1,5 @@
-"""Draws the Bureau of Meridian Survey's art: its emblem, the relay's trace and Noonday's plate of the sun as paintings, and its
-guards' skins (outpost/MeridianGuard). All original.
+"""Draws the Bureau of Meridian Survey's art: its emblem, the relay's trace and Noonday's plate of the sun, as paintings. All
+original. Its guards are tools/generate-townspeople.py's.
 
     py -3 tools/generate-outpost-art.py
 
@@ -173,81 +173,7 @@ def seal():
     painting('meridian_seal', 3, 3, im)
 
 
-# ------------------------------------------------------------------------------------------------ the guards
-def box(px, x, y, w, d, h, c):
-    for yy in range(y, y + d):
-        for xx in range(x + d, x + d + 2 * w):
-            px[xx, yy] = c + (255,)
-    for yy in range(y + d, y + d + h):
-        for xx in range(x, x + 2 * (d + w)):
-            px[xx, yy] = c + (255,)
-
-
-def rect(px, x0, y0, x1, y1, c):
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            px[x, y] = c + (255,)
-
-
-def guard(i, skin, hair, long_hair):
-    """A field coat in slate to the thigh, an orange band on the left arm, dark gloves and boots, a peaked cap with the emblem."""
-    im = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-    px = im.load()
-    coat, dark, light, trousers, boot = (70, 75, 84), (48, 52, 60), (92, 98, 108), (44, 46, 54), (24, 24, 28)
-    box(px, 0, 0, 8, 8, 8, skin)
-    box(px, 16, 16, 8, 4, 12, coat)
-    for ax, ay in ((40, 16), (32, 48)):
-        box(px, ax, ay, 4, 4, 12, coat)
-        rect(px, ax, ay + 13, ax + 15, ay + 15, boot)          # gloves
-        rect(px, ax, ay + 12, ax + 15, ay + 12, dark)          # cuffs
-        rect(px, ax + 8, ay, ax + 11, ay + 3, boot)
-    for lx, ly in ((0, 16), (16, 48)):
-        box(px, lx, ly, 4, 4, 12, trousers)
-        rect(px, lx, ly + 4, lx + 15, ly + 7, coat)            # the coat's skirt
-        rect(px, lx, ly + 8, lx + 15, ly + 8, dark)
-        rect(px, lx, ly + 11, lx + 15, ly + 15, boot)
-        rect(px, lx + 8, ly, lx + 11, ly + 3, boot)
-    # The head: hair at the sides and back, eyes, brows, a mouth.
-    rect(px, 8, 0, 15, 7, hair)
-    rect(px, 0, 8, 7, 11 if not long_hair else 14, hair); rect(px, 16, 8, 23, 11 if not long_hair else 14, hair)
-    rect(px, 24, 8, 31, 13 if not long_hair else 15, hair)
-    rect(px, 5, 11, 7, 15, skin); rect(px, 16, 11, 18, 15, skin)
-    for ex in (9, 13):
-        px[ex, 12] = (238, 238, 236, 255); px[ex + 1, 12] = (58, 66, 80, 255)
-        px[ex, 11] = px[ex + 1, 11] = mix(hair, skin, .25) + (255,)
-    px[11, 13] = px[12, 13] = mix(skin, INK, .18) + (255,)
-    rect(px, 10, 15, 13, 15, mix(skin, (120, 50, 40), .45))
-    # The coat: collar, a double row of buttons, a belt with a radio, pockets, the seal on the back.
-    rect(px, 20, 20, 27, 20, dark); rect(px, 23, 20, 24, 21, (214, 214, 208))
-    for y in range(22, 32):
-        px[24, y] = dark + (255,)
-        if y % 3 == 0 and y < 28:
-            px[22, y] = px[26, y] = (150, 152, 150, 255)
-    rect(px, 16, 28, 39, 28, (30, 30, 34)); rect(px, 23, 28, 24, 28, (176, 176, 168))
-    rect(px, 20, 30, 21, 30, light); rect(px, 26, 30, 27, 30, light)
-    px[27, 22] = ORANGE + (255,); px[27, 23] = (236, 236, 230, 255)
-    for x, y in ((34, 22), (35, 21), (36, 21), (37, 22), (37, 23), (37, 24), (36, 25), (35, 25), (34, 24), (34, 23)):
-        px[x, y] = ORANGE + (255,)
-    for y in range(20, 27):
-        px[36 if y % 2 else 35, y] = (226, 226, 220, 255)
-    # The band on the left arm.
-    rect(px, 32, 53, 47, 55, ORANGE); rect(px, 32, 56, 47, 56, DEEP)
-    px[33, 54] = px[34, 54] = (236, 236, 230, 255)
-    # The cap, on the outer layer: crown, an orange band, the peak, the badge.
-    crown = (40, 43, 50)
-    rect(px, 40, 0, 47, 7, crown)
-    rect(px, 32, 8, 63, 9, crown); rect(px, 32, 10, 63, 10, ORANGE)
-    rect(px, 40, 11, 47, 11, (16, 16, 20)); px[43, 9] = px[44, 9] = (236, 236, 230, 255); px[43, 8] = px[44, 8] = ORANGE + (255,)
-    grain(im, 3, 40 + i)
-    im.save(TEX / 'entity' / f'meridian_guard_{i}.png')
-    print('drew guard', i)
-
-
 if __name__ == '__main__':
     trace()
     plate()
     seal()
-    guard(0, (198, 158, 130), (60, 42, 30), False)
-    guard(1, (122, 82, 58), (26, 22, 22), False)
-    guard(2, (224, 184, 156), (142, 98, 52), True)
-    guard(3, (168, 124, 92), (34, 28, 28), True)

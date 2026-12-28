@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.nights.Nights;
 import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -53,6 +54,7 @@ public final class Listeners {
     static final int MOST = 6, FIRST = 110, EVERY = 240, SWELLS = 24;
     /** Nobody has stood there for this long: it is over for now. */
     private static final int LEFT = 20 * 12;
+    static final String HELD = "reborn:listeners";
     /** One of them that strays further than this from the crater comes back to it. */
     private static final double STRAYS = 58;
 
@@ -196,6 +198,8 @@ public final class Listeners {
     /** Every one of them turns round at once. */
     static void turn(ServerLevel world, CrashGeometry.Place place, ServerPlayer by) {
         doing = Doing.FIGHT;
+        // (With all of them dead and home again the wood was let go of before they had been given up, and everybody in it with it: it was won.)
+        CrashSite.hold(world, place, HELD);
         age = alone = came = 0;
         next = FIRST;
         for (EndbornEntity e : alive()) { face(e, by.position()); e.wake(by); if (e.getTarget() == null) e.setTarget(by); }
@@ -272,6 +276,7 @@ public final class Listeners {
         clear();
     }
     private static void clear() {
+        VillageTickets.release(HELD);
         doing = Doing.NOTHING;
         PACK.clear();
         FOUGHT.clear();

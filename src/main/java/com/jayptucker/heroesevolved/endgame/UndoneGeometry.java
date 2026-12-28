@@ -25,7 +25,7 @@ public final class UndoneGeometry {
     private UndoneGeometry() {}
 
     /** What this adds before the last cut's clock starts. */
-    public static final int LEAD = 1244;
+    public static final int LEAD = 1664;
 
     // ------------------------------------------------------------------ as it happened first (the scene's time)
 
@@ -54,19 +54,19 @@ public final class UndoneGeometry {
      * They see what they have done, and what they haven't; they say it; the sword comes out; it all begins to run back. Between those
      * last two is every other time they have tried ({@link TriesGeometry}): time stands still all through it.
      */
-    public static final int SAYS = 524, DRAWS = 552, REWIND = 1092;
+    public static final int SAYS = 524, DRAWS = 552, REWIND = 1512;
     /** They are gone out of it: back there; and it has all run back to him having hold of them ({@link #ANEW} in the scene). */
-    public static final int LEAVES = 1096, RETURN = 1140, ANEW = 92;
+    public static final int LEAVES = 1516, RETURN = 1560, ANEW = 92;
     /** This time somebody is behind him; the blade is through him; and he lets go of them. */
-    public static final int ARRIVES = 1152, STABS = 1159, DROPS = 1162;
+    public static final int ARRIVES = 1572, STABS = 1579, DROPS = 1582;
     /** How long they take to come down out of it. */
     public static final int FALLS = 7;
     /** What the one behind him shouts past him; they pull the blade out of him, stepping back; and it is out. (They stay: {@link PartingGeometry}.) */
-    public static final int CALLS = 1186, PULLS = 1216, CLEAR = 1225;
+    public static final int CALLS = 1606, PULLS = 1636, CLEAR = 1645;
     /** They get up: whoever that was, and the rest of them. */
-    public static final int STANDS = 1200, OTHERS = 1212;
+    public static final int STANDS = 1620, OTHERS = 1632;
     /** And the sword comes out: the same one, for the first time. */
-    public static final int TAKES = 1236;
+    public static final int TAKES = 1656;
 
     /** One of them: who (an entity's id); where they strike him from; the ground he has them over; and where they come down and lie, thrown. */
     public record Part(int who, Vec3 spot, Vec3 mark, Vec3 land, Vec3 rest) {}

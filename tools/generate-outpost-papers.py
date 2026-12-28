@@ -19,13 +19,17 @@ ruins = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ruins)
 item, book, named, pool, write = ruins.item, ruins.book, ruins.named, ruins.pool, ruins.write
 
+# The night the players fell, which is the day before the sun is struck (or a few): both logs have it.
+TORN = "Day 60. It tore again. Purple, from one side to the other, and things came down out of it, burning. Then it shut, as if it never had."
+
 QUIET = book('Relay Log: Nothing to Report', 'Operator 14',
     "Day 1 at the set. They want to know if the sky means to tear again. I sit under it with a box and write down how loud it is. A quiet job. That's what they promised me.",
     "Day 19. Nothing. Sent it to Noonday. No answer.",
     "Day 40. Nothing. There are starlings on the mast. I've named them.",
-    "Day 52. Nothing. Lost Geoffrey. Found Geoffrey.")
+    "Day 52. Nothing. Lost Geoffrey. Found Geoffrey.",
+    TORN + "\n\nI finally have something to report, and nobody at Noonday is picking up.")
 LOG = book('Relay Log: The Noon Trace', 'Operator 14',
-    "Day 60. Nothing. Sent it to Noonday.",
+    TORN + "\n\nSent it to Noonday. No answer.",
     "Day 61. A bang that put me on the floor. Then a light went over, so bright I saw the bones of my hand, and it went into the sun. Every needle in the hut went with it.",
     "There's a dark line across the face of it now, like a cut that won't close. The trace is up, and always from the same place. Sent that to Noonday. No answer.",
     "Day 62. Every radio for miles hisses at noon. Lamps dip. The pump ran backwards. They ask me in town what it was, and I'm to say weather.",

@@ -47,7 +47,7 @@ final class CircuitArt {
         if (c.solid()) return;
         for (Line line : ClientCircuits.lines()) if (!ClientCircuits.closing(line.owner)) waiting(c, line);
         for (Stroke stroke : ClientCircuits.strokes()) if (stroke.home()) home(c, stroke); else closed(c, stroke);
-        for (Held held : ClientReserves.of("electrokinesis"))
+        for (Held held : ClientReserves.drawn("electrokinesis"))
             if (c.level.getEntity(held.entity) instanceof LivingEntity body && body.isAlive() && !body.isSpectator() && body.position().distanceToSqr(c.camera()) < 96 * 96) {
                 if (body instanceof Player p) carried(c, held, p);
                 // Anyone else carries nothing: all the server says of them is that they are the bolt (gifted/MobBolt).

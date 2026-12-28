@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.village.Growth;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.Rebuild;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import net.minecraft.core.BlockPos;
@@ -107,7 +108,8 @@ public final class TownLanes extends SavedData {
                         if (!Growth.natural(level.getBlockState(ground)) || !level.getFluidState(ground.above()).isEmpty()) return false;
                         for (int y = ground.getY() - 1, top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y <= top; y++) if (PlayerBuilt.is(level, column.atY(y))) return false;
                     }
-                return true;
+                // Nor at anybody's door: a street and its lots keep as far from a home as a village's houses do.
+                return !PlayerHomes.round(level, box, PlayerHomes.BESIDE).beside(box.minX(), box.minZ(), box.maxX(), box.maxZ(), PlayerHomes.BESIDE);
             }
         };
     }

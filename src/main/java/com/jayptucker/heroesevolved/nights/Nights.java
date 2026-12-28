@@ -18,6 +18,7 @@ import com.jayptucker.heroesevolved.reborn.Deed;
 import com.jayptucker.heroesevolved.reborn.Hammering;
 import com.jayptucker.heroesevolved.reborn.RadioCalls;
 import com.jayptucker.heroesevolved.reborn.Reborn;
+import com.jayptucker.heroesevolved.reborn.Worn;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
@@ -132,7 +133,8 @@ public final class Nights {
     /** Whether they come for {@code group} tonight, whatever the hour. */
     static boolean coming(ServerLevel world, NightsData data, Collection<ServerPlayer> group) {
         if (first(data, data.day)) return data.first == data.day || due(world);
-        return data.tonight == Tonight.HUNT || pieces(group) >= PIECES;
+        // (And always for whoever held the shield up, while they have nothing left to hold anything up with.)
+        return data.tonight == Tonight.HUNT || pieces(group) >= PIECES || group.stream().anyMatch(Worn::out);
     }
 
     /** How many pieces of fallen light they carry between them. */
@@ -251,6 +253,7 @@ public final class Nights {
 
     /** A visit is over: whoever lived through it is remembered for it, and the first leaves something behind. */
     private static void over(ServerLevel world, NightHunt hunt) {
+        hunt.ends();
         for (ServerPlayer p : hunt.standing()) Reborn.credit(p, Deed.NIGHT);
         if (hunt.first) Reborn.visited(world.getServer());
     }

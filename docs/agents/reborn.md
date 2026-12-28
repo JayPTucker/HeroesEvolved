@@ -20,21 +20,21 @@ is in [new-world.md](new-world.md#the-first-town).
 | What Hiro's hilt opens, worked out with a Worldwalker; the hilt handed back | `reborn/HiltLesson`, `OldPeter.Front` (the shop's front door), then `worldwalking/ShopDoor` |
 | What he tells anyone who asks about the land, the nights, the ores and what they make | `reborn/PeterLand`; `Dialogue.join` lets a friend sit in on it |
 | "NO!": the sun struck, the girders, the film of it, who runs | `reborn/Girders` (the blow itself is [new-world.md](new-world.md#the-day-the-sun-is-struck)'s), numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
-| The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm` |
+| The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm`; its music is written to its beats (`LeavingScore`) |
 | Peter showing them his barn, its first night and first light | `reborn/BarnNight` (`arrived`, `script`, `dawnScript`) |
 | Which powers are kept asleep for the story | `reborn/Holding`: the one question, asked by `AwakeningService.answers`, `Sleepers.wake` and the Journal's "Something Else" |
 | Aurora and Sunborn stirring (crater, first light, his call) | `reborn/Stirring`, drawn by `client/effects/setpiece/StirArt` |
 | The quiet days on the radio, and the call for help | `reborn/RadioCalls`, which counts days from `RebornData.fell` (the girders) |
-| The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall` |
+| The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall`; its music is written to its beats, and goes on under what he says after (`BeamScore`) |
 | Lily's tracker | `reborn/TrackerItem` (points at `Dungeons.freighter`), needle in `client/DungeonClient`, drawn by `tools/generate-lilys-tracker.py` |
 | The ship: who may come near, the dark across her door, Tomas by it | `reborn/Ship`, numbers in `ShipGeometry`, drawn by `client/effects/setpiece/ShipArt` from `ShipDarkPayload` |
-| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion` |
+| Her last hold: the pods, Lily taken, True Blue, the three men | `reborn/ColdRoom`, film in `client/reborn/ColdFilm`, gestures in `RebornMotion`; its music is written to its beats, and to the lamp's roll (`ColdScore`) |
 | Where Noonday is, for the tracker and the map | `reborn/Noonday` |
 | The wall of force round the ship and Noonday, which only True Blue tears | `reborn/QuestWalls`, on `forcefield/StoryField` ([force-field.md](force-field.md)) |
 | Who counts as near a quest's place, and where somebody is put down outside it | `reborn/KeepOut` |
 | Which of it is a mission, so that whoever dies in it keeps everything | `mission/Missions` ([missions.md](missions.md)): a new quest is a line there |
 | Noonday as the story has it: iron, lamps, Lily behind the glass, the room before and after | `reborn/NoonTower`, places and ticks in `TowerGeometry`; its light on clients is `NoonLightPayload`, drawn by `client/effects/setpiece/TowerArt`. [Below](#the-ending) |
-| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands` |
+| The locked hall and its film; the run; the iron door and its film | `reborn/DeepHall`, `LastRun`, `IronDoor`; films `client/reborn/HallFilm`, `DoorFilm`; what is in anybody's hands in them `client/reborn/FilmHands`; the hall's music and the door's are written to their beats (`HallScore`, `DoorScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The empty lab, the note, telling Peter | `reborn/Aftermath`, `OldPeter.after` |
 | Chapter Two so far | [The crash site and the bell](#chapter-two-the-crash-site-and-the-bell), [at Guynorman's](#chapter-two-at-guynormans), [the night he comes to town](#chapter-two-the-night-he-comes-to-town) |
 | Theresa, in a town of her own | `turning/Theresa` |
@@ -118,6 +118,9 @@ is in [new-world.md](new-world.md#the-first-town).
   film ends, and what is only half done is undone or finished in `ServerStoppingEvent`, before the save (`IronDoor.stopping`,
   `Girders.stopping`). Before that, a world shut while the iron door closed came back with a wreck nothing knew was one.
 - **What is real happens on the server at the film's own tick:** the wall goes at `OFF`, both powers wake at `OFF`, the clock leaves its frame at `CLOCK`.
+- **A thing the film draws and then leaves lying is put down for real only once the film is over** (`ColdRoom.lamp`, never while there is a `scene`). `keep` runs every second and goes by the flag that she is
+  taken, which is set in the middle of the film: the real lamp lay where it would stop two seconds before the drawn one had rolled there, and there were two. A showing takes the real one away first (`away`) and puts
+  it back. And the word that a film is over goes to **everybody it began for** (`off`), not only to who still watches: whoever skipped it goes on drawing its things by its clock.
 - **Broken off before the point of no return, nothing has happened** and it is told again (`broken`); after it, `finish` does all that
   was left at once. Skipped by everyone, or switched off in the console, is the same `finish`.
 - **The console shows it harmlessly** (`Cutscene`, a `Rehearsal` in `Showing`): one player plays every part, and the wall is only gone on their screen
@@ -215,8 +218,8 @@ is in [new-world.md](new-world.md#the-first-town).
 - **The flare's countdown starts as the hall's film ends** (`DeepHall.clock`; the user, December 23, 2026: "when everyone finds the information inside the
   base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
   remembers that the story started it (`DeepHall.CLOCK`), so the console can take it back.
-  **It holds at one day left while there is no Chapter Two** (`FlareWatch.CHAPTER_TWO_TO_COME`, in worlds with the story): make that false when Chapter Two is in, and every held clock runs on
-  from its last day, however long the world was shut. Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
+  **It holds at one day left, and Chapter Two moves it** (`FlareWatch.hold(Beat)`: 24, 18, 12, 6 hours): to bring it nearer, give a beat its hours there, and nothing else. It waits while anyone
+  watches a scene, tells everybody who knows (`flare_watch.nearer.N`), and stands still again (`stands`: fewer fires, other talk in the towns). Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
 
 
 ## The nights
@@ -268,6 +271,8 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
   stopped. Bamboo, cane and giant mushrooms are looked through now, and taken away where it burnt and where anybody stands (`CrashSite.cut`).
 - **Look for a place by what it has to look like, and look further rather than take a bad one.** A town on open grass got a crash site "in a wood" with no tree in it, and a
   desert town got one half up a mesa. The share of wood has to be .8, the crater's own land counts most, and the search widens three times before the best there is will do.
+- **A place found can be somebody's by the time it is used, and the story still has to go on.** `CrashSite` keeps 64 blocks from any player's home (`PlayerHomes`), when it looks and again when it digs.
+  If everywhere it found is taken it looks all over again (twelve times at most, with another seed), and from the fourth on 24 blocks will do.
 - **Asking the generator for the height of the ground costs milliseconds a column,** and a search asks thousands. Two places a tick looked cheap and would have held the server at a few
   ticks a second for a minute. Take down what belongs to the server first (`FirstTown.stands`, `Dungeons.places`), ask the generator on another thread, and ask each column once.
 - **What stands far off is drawn to be seen from there.** The smoke at its true size was a thread from the town. It is as high in the sky from there as from halfway.
@@ -322,7 +327,7 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 | The night: asked over, first film, his round, the bell, second film, dawn | `reborn/NightCall` (`Part` IN, ROUND, SIX), its beats, lines and places in `NightGeometry` |
 | The street: doors and lamps broken and mended, people woken and sent, the bell's strokes | `reborn/NightTown`; what it has taken down is in `RebornData.kept` until it is back, also over a restart |
 | Him from door to door | `guynorman/GuyErrand`, the head of a `GuyFight` that can't be won; what a door is and what is said there is its `Night`, so it is tested without a town |
-| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt` |
+| The films | `client/reborn/NightFilm`; the lamps' light, the seam and the dust `client/effects/setpiece/StreetArt`; their music is written to those beats (`NightScore`; [audio.md](audio.md), "A piece for one scene"), so a changed one means playing it again |
 | The console | `RebornAdmin` button 29 (`night`): he comes, the film is over, it strikes six, he has gone home |
 | Tests | `reborn/NightCallGameTests`, `guynorman/GuyErrandGameTests` |
 | Photographs | `first-town-preview.init.gradle`, `-Ponly=nightcall` (`,six` begins at the round, `,film` every tick), moved along by `reborn/CallStage` |
@@ -333,6 +338,9 @@ Beats `NIGHT` (he is out there, or comes again tonight) and `TAKEN` (he has gone
 - **`Radiance` only draws in the soft pass.** Asked for inside `if (c.glow())` it draws nothing and says nothing. `Radiance.lamp` is what lights the road and whoever stands on it; a glow only
   lights the air.
 - **A drawn door is lit from in front of it.** Lit as a block, its edge beside the wall takes the light from inside the wall: a black stripe down the picture (`BlockRenderer.renderSingleBlock` with one light).
+- **No two towns are the same, and a beat that waits for a place must not wait for a perfect one.** `NightTown.of` once wanted level pavement in front of Peter's door and a house
+  farther down across the street. Where the street climbs there is half a block of step there, so there was no town, no night, and nothing said why: the story stood still
+  (four real games found it; the test town is flat). Now Peter's door is always one of them and the first door is the best there is. A new beat that asks a place of the town needs the same fallback.
 - **Time stands still for whoever plays it, not only on their screens:** `NightCall.hold` sets every world's clock back to three once a second, and whoever sleeps that night is woken at three (`SleepFinishedTimeEvent`).
 
 ## Chapter Two: the lighthouse
@@ -344,14 +352,93 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Who it has, waking them, the light, the iron, what is down there | `reborn/Undercroft`; the flags all begin `lighthouse:` |
 | How the keeper ends, for everybody up there | `reborn/Morning`, `client/reborn/MorningFilm` |
 | The nine counted in, from Peter's radio call to dawn | `reborn/CountedIn`, its beats, lines and places in `CountedGeometry`, `client/reborn/CountedFilm`, the pages in `client/reborn/DrawnPage` |
+| Their music, written to those beats (a changed one means playing it again) | `reborn/LighthouseScore`; [audio.md](audio.md), "A piece for one scene" |
 | Tests | `dungeon/LighthouseGameTests`, `reborn/ChapterTwoGameTests` |
 
 - **`TAKEN` waits for the keeper, `MORNING` for them to come to Peter's door, `COUNTED` is how it stands.** Whoever has Sunborn when `TAKEN` begins is taken; with nobody who has it, nobody is, and the team rule keeps the last stair shut.
+- **A team rule bars the way in, never the way on.** `Undercroft.bars` leaves a floor that has begun alone (`Listeners.bars` does the same): when the Sunborn's game dropped in the
+  keeper's film, everybody else was put out at the door, the room started again and he had to be beaten twice. Whoever dropped is credited too (`KeeperFight.ends`).
 - **A film with one player in it who may not be there.** `CountedGeometry.shows` runs past the tenth page when nobody was the tenth, so there is one list of beats and not two; both sides ask `has` before a beat happens.
 - **Nine people who aren't in the world.** They are only on the screens (`CountedFilm`: civilians with ids below nought), moved a tick ahead of the game with `lerpTo`, which makes them walk by the game's own legs.
 - **A drawing of somebody is made from their skin** (`DrawnPage`): the colours of the face, with its real eyes and brows rubbed out and drawn again by a child. Whoever changes `CountedGeometry.LOOKS` changes both, and the pod they sleep in.
 - **`PAGES` is in the order they come up, `NAMES` in the order of the nine.** The first cut mixed the two, and Little Mae stood behind Dorrie's page.
 - **Faces in the dark at noon.** The game lights people from north and south, so in a street that runs east and west everybody's face is grey. `MomentFilm.Reel.light` gives a film its own two lights for whoever is in it.
+
+## Chapter Two: the third mast
+
+| What | Where |
+| --- | --- |
+| The second page, which mast is next, what Peter and Claire say on the radio | `reborn/SecondPage` |
+| Both films and the fight between them, on the server | `reborn/ThirdMast`; beats, lines and places in `KiteGeometry` |
+| The fight | `guynorman/GuyKite`: the head of a `GuyFight`, as `GuyErrand` is for the night in town |
+| The lens, and the Guynorman in the films | `client/reborn/KiteFilm` |
+| The films' music, written to those beats (a changed one means playing it again) | `reborn/KiteScore`; [audio.md](audio.md), "A piece for one scene" |
+| The light as a string, and as an arc over the hills | `setpiece/KiteArt`; where the arcs come down is `TurningPayload.meet` |
+| Tests | `guynorman/GuyKiteGameTests`, `reborn/ChapterTwoGameTests.theSecondPageSendsThemToTheMasts` |
+
+- **`MASTS` waits for the third mast, `KITE` for him to let go, `FOLLOWS` is how it stands.** `Masts.turn` asks `ThirdMast.turned` first, so nobody's radio line lands in the film. From `MASTS` on the ring in Noonday's
+  yard refuses (`Turning.call`): crouching in it would turn the flare behind the story's back.
+- **The light is drawn from him, not beside him.** `KiteArt` asks for the bones of his hands every frame, in the fight from what he does (`GuyAct.WINDS`, already synced) and in a film from `KiteFilm.shows`, so
+  the string is in his fingers whatever the pose does. `NoonArt.mast` leaves the mast out that `KiteArt.has`.
+- **A thing seen past what is drawn of the world is brought in along its bearing** and drawn as much smaller (`KiteArt.near`): the arcs end a thousand blocks off, and nothing past the far plane is drawn.
+- **A lens on the end of something that is pulled** goes by the same steps the pull is drawn by (`KiteArt.wound`), or it slides while the hands work.
+
+## Chapter Two: the last night
+
+| What | Where |
+| --- | --- |
+| The whole of it on the server: gathering, the two halves, who goes down, the three films | `reborn/LastNight` |
+| Every place, number, beat and line of it | `reborn/LastNightGeometry`, which the server, the lens and the drawing all read |
+| His half of the fight | `guynorman/GuyNight`: the head of a `GuyFight`, as `GuyKite` is; it asks `GuyNight.Shield` for everything of the other half |
+| The lens and the people in the films | `client/reborn/LastNightFilm` |
+| The dome, the ribbons, the floor of light, the tear, the flare as a ceiling and as the edge of a night, the two beams | `setpiece/LastNightArt`; the Earth from out there `LastNightSpace` (the beams meet, the one light goes round, the shield opens; and once more as the flare stands off); the plate, the candle and the shard `LastNightProps` |
+| What every game knows of the shield | `ShieldPayload`, `client/ShieldClient` |
+| The films' music, written to those beats (a changed one means playing it again) | `reborn/LastNightScore`; [audio.md](audio.md), "A piece for one scene" |
+| Tests | `reborn/LastNightGameTests`, `guynorman/GuyNightGameTests` |
+
+- **Each half waits for the other, and is told that it does.** His parts end at a floor of health until the shield has grown (`Shield.open`), and the shield doesn't grow until he is in that part
+  (`LastNight.shield`). Whichever is first gets a line on the screen; without it both looked like a bug.
+- **The night keeps its own list of people** (`Night.everyone`). Whoever is in Peter's shop isn't in Noonday's yard, and may have logged off there: look them up in it, never in the server's list. Whoever logs in again
+  is a new `ServerPlayer`, and takes the old one's place in it.
+- **The films hide the real people and draw their own,** so everybody a film brings in has to be let through its `hides`. Guynorman has his own renderer and none of the events that hide a living entity reach it: `GuyRenderer.unseen`.
+- **The sky belongs to the flare,** which draws itself at midnight too. A film that ends in a dark night has to say so: `LastNightFilm.night` takes the flare's aurora and its light away.
+- **What he does on a turn is asked for on the last tick of his rest** (`rest > 1`, not `> 0`): one tick later he has begun something else, and he never once went for a light.
+
+## Chapter Two: the worn-out days
+
+`reborn/Worn` counts what each of them still has to rest (`RebornData.worn`, in ticks, only while they are here); `client/WornOutClient` is all that anybody sees of it, told by `WornOutPayload`.
+
+- **What anybody asks:** `PlayerEnergyService` for the bar (`Worn.maximum`) and how fast it fills (`Worn.recovery`), the Supers' own check, `nights/Nights` and `nights/NightHunt` for who the Endborn go for.
+- **The flicker leaves drawings out, not particles:** `WornOutClient.blinks(entity, seed, now)` is asked where a power's pieces are drawn, and answers for two ticks at a time, or it reads as a fault of the screen.
+- **The shaking hands come after every other pose** (`mixin/PlayerModelMixin`), so they shake in a gesture too.
+
+## Chapter Two: supper and the page
+
+| What | Where |
+| --- | --- |
+| Gathering, the two halves, what is said, the morning after | `reborn/Mending` |
+| Every place, seat, beat and line of it | `reborn/MendGeometry` |
+| Guynorman in the barn for good, the hay, the stool, the empty chair, the crate; Theresa beside him | `reborn/Bedside` (what she says is in `turning/Theresa`) |
+| The lens, the people, Peter's hands as he sees them | `client/reborn/MendFilm`; the page, the plate, the jar, the blankets, the lamps and the scarred hand `MendProps` |
+| Its music, a piece to a half, written to those beats (a changed one means playing it again) | `reborn/MendScore`; [audio.md](audio.md), "A piece for one scene" |
+| Claire without her bandage | `Role.CLAIRE_MENDED`, which `ClaireBack` gives her from `MENDING` on |
+| A bench that takes a picture of any tick of it | `tools/mend-film.init.gradle`, `reborn/MendPreview`; all of it in the real town, `-Pwhole=true`, `reborn/SupperFilm` |
+| Tests | `reborn/MendingGameTests` |
+
+- **It is dark between the halves for as long as the slowest screen takes.** The players are put in the shop, each screen answers once its land is there (`Mending.ready`), and only then does the second half begin, for all of them at once.
+- **A plate that goes round has one list of who it passes** (`MendGeometry.passes`), so that the server's hands, the lens and the plate agree for one player and for eight, and for a Sunborn who isn't there.
+- **Somebody drawn sitting has their eyes where they sit.** `Doubles.draw` took everybody's eyes to be at standing height, and everyone at supper looked at the floor. Give it `eyes`: .98 for the floor, 1.46 for a chair.
+- **Everybody has something to look at** (`MendGeometry.gaze`), and it is raised as the plate comes near: a head bent right down to its own lap shows the lens its hair.
+- **What a film needs in a place and an admin's showing hasn't got there is lent to that one screen** (`MendFilm.lends` and `back`): the hay, the chair, and light blocks. Nothing is put in the world for it.
+- **Dropped items lie on the floor of a film.** Three "guns" at supper were item entities; `hides` takes `ItemEntity` too.
+- **Wait for a drawing to stand before anything is laid in it.** The barn goes up when somebody first comes near. Hay that was put there a second before was built over (`FirstTown.barnUp`).
+- **A hand the film draws itself** takes the entity's own away with `StoryActorEntity.armHeld`, on that screen. It is always the game's own arm in that person's skin (`Held.arms`, `Pen.arm`; `MendProps.arm` for one that lies in the world): never fingers, never
+  stretched (the user, December 26, 2026). At its real size beside a thing 0.3 across it is `MendFilm.LIFE`; any smaller and its shoulder end floats in the picture.
+  It is 0.7 of a block long, so whoever reaches leans in: the lens comes to within 1.1 blocks of what is held (`barnSees`, the jar and the
+  blankets), or the arm ends in mid-air. Work out where its other end falls in the picture before photographing: it has to be under the edge.
+- **A stage in space has the good light too** (`SpaceStage.stage` flushes `Radiance` between its soft and glowing passes), but its looks are made for things a few blocks across: build the stage that small (`LastNightSpace`: the Earth is 8 blocks) and set
+  `c.daylight = 0`. A lens there can be turned about the way it looks (`roll`), so "up" can be away from the ground in one shot and north in the next.
+- **What is brighter than everything has nothing brighter behind it.** The shield was a white ball with the flare going past before and behind it: the streams are thinned where they cross it on the screen (`LastNightSpace.flare`), and it is green and gold again.
 
 ## Rules for its words
 
@@ -365,6 +452,10 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 
 ## Reusable patterns
 
+- **A line anybody can hear at any time must be true at every beat.** Reading both chapters through (December 26, 2026) found about twenty that were right when they were written and stayed
+  on: Peter "can't stop smiling" while Sunborn was kidnapped, Theresa waiting for Lily's cart after Lily had died, the radio quoting Guynorman while he was behind a bolted door. A `default` in a
+  `switch` on the beat is where they hide. When a beat is added, or something happens to Lily, Guynorman or Claire, read `OldPeter.second` and `menu`, `Theresa.script`, `Neighbour.nextDoor`,
+  `ClaireBack.script`, `Turning.lead`, `FlareNews`, `TownTalk` and `PeterLand` for that beat, and add a line to `TalkKeepsUpGameTests`, which walks the first ones through all of them.
 - **A drawing's cells count from its anchor, a `Site` from its corner.** `outpost/noonday` has `anchor: 0 16 0`, so its lamps were looked for sixteen blocks too low and
   none ever went out. Add `anchorX/Y/Z` to a cell's offset before asking `Site.cell` (`NoonTower.lamps`).
 - **"Near" is not "inside".** The iron door opened for somebody standing in front of it, and the scene began while people still stood at the open doorway: both asked how

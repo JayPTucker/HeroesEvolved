@@ -48,11 +48,13 @@ public final class GuyMesh {
      *
      * @param poses at his feet, turned with him: his left +x, up +y, ahead of him +z, a block long each
      * @param gone  the blades that are broken off
+     * @param shut  his eyes are
      */
-    void draw(PoseStack poses, MultiBufferSource buffers, GuyPose pose, int gone, int light, int overlay) {
+    void draw(PoseStack poses, MultiBufferSource buffers, GuyPose pose, int gone, boolean shut, int light, int overlay) {
         Map<GuyRig.Bone, GuyRig.Placed> bones = GuyRig.bones(pose);
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(BODY));
         for (Map.Entry<GuyRig.Bone, GuyRig.Placed> bone : bones.entrySet()) BoneMesh.put(poses.last(), out, part(bone.getKey(), gone), bone.getValue(), 1, 1, 1, 1, light, overlay);
+        if (shut) BoneMesh.put(poses.last(), out, parts.get("lids"), bones.get(GuyRig.Bone.HEAD), 1, 1, 1, 1, light, overlay);
         double glow = Math.clamp(pose.glow(), 0, 1);
         float lit = (float) (glow * (.35 + .65 * glow) + (1 - glow) * .12);
         VertexConsumer over = buffers.getBuffer(RenderType.entityTranslucentEmissive(LIGHT));

@@ -20,10 +20,12 @@ import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.reborn.RebornTestSupport;
+import com.jayptucker.heroesevolved.reborn.Worn;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.village.Days;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTest;
@@ -66,7 +68,7 @@ public final class NightsGameTests {
     public static void aboutOneNightInThreeAndNeverTwoRunning(GameTestHelper h) {
         try (Out o = new Out(h, 0)) {
             NightsData d = o.data;
-            d.first = -1;
+            d.first = d.day = -1;  // (A night another test had settled, of the same day, would stay as it was.)
             for (int i = 0; i < 12; i++) { o.night(i, Nights.DUSK + 200); Nights.look(o.world); h.assertTrue(d.tonight == Nights.Tonight.NOTHING, "Nothing before the first visit"); }
             d.first = d.lastHunt = 30;
             int came = 0, looked = 0, nights = 400;
@@ -108,12 +110,15 @@ public final class NightsGameTests {
         o.night(0, Nights.SOONEST + 500);
         o.data.first = -1;
         int[] at = {0};
+        String[] held = {""};
         o.play(h, 2_300, () -> "pack " + Nights.HUNTS.stream().map(NightHunt::describe).toList() + ", " + p.getHealth() + " " + q.getHealth() + ", " + p.position() + ", "
                 + o.endborn().stream().map(e -> e.kind() + " " + e.act() + " at " + e.position() + " for " + e.getTarget() + " post " + e.postAt() + " sees " + e.hasLineOfSight(p) + " may " + e.canAttack(p)).toList(), List.of(
                 () -> { o.data.day = -1; h.assertTrue(Missions.at(p) == null && Nights.begin(o.world, List.of(p, q), true), "Somewhere to come from"); return true; },
                 () -> { h.assertTrue("first_night".equals(Missions.at(p)) && "first_night".equals(Missions.at(q)), "The first visit is the story's: " + Missions.at(p)); if (o.endborn().isEmpty()) { at[0]++; return false; } h.assertTrue(at[0] > NightHunt.QUIET, "It is quiet first: " + at[0]); return true; },
                 () -> o.endborn().size() == 3,
                 () -> { at[0] = 0; h.assertTrue(o.endborn().stream().allMatch(e -> e.position().distanceTo(p.position()) > 14), "They come out some way off"); return true; },
+                // (Or, with everybody gone home, they were let go of with the ground, and the first visit was over with no button left.)
+                () -> { held[0] = Nights.HUNTS.getFirst().held; h.assertTrue(VillageTickets.held(held[0]), "The ground they came out on is held"); return true; },
                 () -> {
                     // Four walls, a roof and no way in: for twenty-five seconds not one of them is through it, however they fold.
                     h.assertTrue(o.endborn().stream().noneMatch(e -> new AABB(home).inflate(3, 4, 3).contains(e.position())), "One of them is in the house");
@@ -131,6 +136,7 @@ public final class NightsGameTests {
                 () -> { for (ServerPlayer each : o.players) each.setHealth(20); return Nights.HUNTS.isEmpty(); },
                 () -> {
                     h.assertTrue(o.endborn().isEmpty() && Missions.at(p) == null, "All of them are gone at dawn");
+                    h.assertTrue(!VillageTickets.held(held[0]), "and the ground is let go of");
                     h.assertTrue(o.lying(ModItems.DRIFT_BUTTON.get()) == 1, "One button, and only one: " + o.lying(ModItems.DRIFT_BUTTON.get()));
                     h.assertTrue(o.data.first == Days.today(o.world) && o.data.came.size() == 2 && Nights.behind(o.world), "It is remembered");
                     return true;
@@ -295,6 +301,36 @@ public final class NightsGameTests {
                 },
                 () -> { p.moveTo(stood[0].x + 12, FIELD.getY() + 1, stood[0].z); return true; },
                 () -> o.endborn().isEmpty() && Nights.WATCHERS.isEmpty()));
+    }
+
+    /** Whoever held the shield up and has nothing left ({@code reborn/Worn}): they come every night for as long as it lasts, and for nobody else first, unless somebody else hits them. */
+    @GameTest(template = "rewind_empty", batch = "nights.worn", timeoutTicks = 100)
+    public static void theyComeForWhoeverIsWornOut(GameTestHelper h) {
+        try (Out o = new Out(h, 2)) {
+            ServerPlayer p = o.players.getFirst(), q = o.players.getLast();
+            NightsData data = o.past();
+            data.tonight = Nights.Tonight.NOTHING;
+            h.assertTrue(!Nights.coming(o.world, data, List.of(p, q)), "Not tonight");
+            Worn.out(q, Worn.LASTS);
+            try {
+                h.assertTrue(Nights.coming(o.world, data, List.of(p, q)) && !Nights.coming(o.world, data, List.of(p)), "But they do for whoever is worn out, and whoever is with them");
+                Vec3 at = Vec3.atBottomCenterOf(FIELD.above().east(9));
+                p.setPos(at.add(-3, 0, 0));
+                q.setPos(at.add(-8, 0, 0));
+                EndbornEntity e = NightHunt.one(o.world, at, EndbornEntity.Kind.STRIDER);
+                o.world.addFreshEntity(e);
+                e.setTarget(p);
+                NightHunt.weakest(e, List.of(p, q));
+                h.assertTrue(e.getTarget() == q, "It is them it goes for, whoever stands nearer: " + e.getTarget());
+                e.setLastHurtByMob(p);
+                e.setTarget(p);
+                NightHunt.weakest(e, List.of(p, q));
+                h.assertTrue(e.getTarget() == p, "until somebody else gives it something to think about");
+                e.discard();
+            } finally { Worn.out(q, 0); }
+            h.assertTrue(!Nights.coming(o.world, data, List.of(p, q)), "Rested, they are left alone again");
+        }
+        h.succeed();
     }
 
     /** An old power in a monster: the lost ones first, once each; a piece of it for whoever brings it down, and none for the sun. */

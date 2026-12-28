@@ -106,6 +106,14 @@ public final class NewHero {
     }
     private net.minecraft.world.scores.PlayerTeam team;
 
+    /** Whether they have been told what the two of them do together ({@link Together#found}). */
+    public boolean knows(String id) {
+        ResourceLocation power = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(p).assignedPower().orElseThrow().getKey();
+        return p.getData(ModDataAttachments.POWER_JOURNEY).uses(power.getPath(), "together_" + id) > 0;
+    }
+    /** Both have been told about {@code id}: before either is cleaned away. */
+    public void bothTold(NewHero other, String id) { ok(knows(id) && other.knows(id), "Both are told of " + id + ": " + knows(id) + ", " + other.knows(id)); }
+
     /** Turns the server's PvP on until {@link #clean}: with it off every other player is a friend. */
     public void pvp() {
         if (pvpBefore == null) pvpBefore = p.server.isPvpAllowed();

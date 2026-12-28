@@ -483,6 +483,9 @@ What villages remember (`village/VillageMemory`), ground that heals (`village/Sc
     `client/ClientMayors`, and `MayorSashLayer` asks it. A layer for vanilla and MCA bodies is added to every renderer
     whose type is `EntityType.VILLAGER` or in the `mca` namespace, by its model (`VillagerModel` robe depth 3.62 px,
     `HumanoidModel` clothes 2.62 px), in try/catch.
+  - **A name made from a UUID isn't one of a kind.** `Mayors.nameFor` has 528 names, so now and then a dead mayor and the
+    next had the same one: the town mourned Wynn Underhill as Wynn Underhill took the sash, and a full test run failed
+    once in some hundreds. `newName` steps past the last mayor's name and everyone's in town.
   - **A villager with `setNoAi(true)` is an actor** (`Villagers.isActor`): appointment, the herald and gossip skip it.
     The first mayor tests made their villagers still and nobody could be chosen. Leave test villagers their AI; the
     tests call `Mayors.look` directly, so the villagers barely move.
@@ -657,6 +660,10 @@ where each lives:
   escort's chunks unloaded, and recorded an unloaded prisoner as dead. Ask `CompanyOps.lost(entity)` (removed, not
   destroyed): an operation that loses track of its people is called off with no outcome. `Overloads.tick` does the same
   (an unloaded villager pauses the storm; it resumes from their saved data when they load).
+  - **A whole party dying is the usual way to unload a fight** (December 2026). Everybody wakes up at home, the fight's chunks go
+    within seconds, and `isRemoved()` says every foe is beaten. The new world's own fights had it too: the dungeons' rooms, the crash
+    site (`reborn/Listeners`) and the first night (`nights/NightHunt`) were won, or over, with nobody there. Each now holds its place while it
+    runs. A new fight does both: hold it, and never read removed as beaten.
 - **Hold the place while something happens there.** `VillageTickets.hold(level, at, key[, distance])` keeps chunks
   loaded and entity-ticking (a village's worth by default, `SPOT` for one place); holding the same key elsewhere moves it,
   `releaseAll(prefix)` lets go of an operation's tickets. Overloads, sieges, raids and great meteors held one already;
@@ -910,6 +917,22 @@ A home of your own (`village/Homes`), market days (`village/Markets`) and leavin
   stalls, scars healing, a fallen village's ruin, memorials, guardians lighting forges and harvesting. A home with any
   mark in its box is never offered for rebuilding (`Projects.touched`). Meteors and storms are hazards, not the village,
   and don't ask.
+- **Where a player lives is the other** (`village/PlayerHomes`; the user, December 27, 2026: "make sure any towns or anything from 1.0 or 2.0 don't
+  build into player homes or near them"). `PlayerBuilt` answers for one block in a loaded chunk; this for a whole house, anywhere. **Whatever picks ground
+  to build on asks it**, in either world: `near(level, box, r)` for one place, or `round(level, land, r)` once for a search, whose answer any thread
+  may ask (`beside` leaves height out, `within` doesn't). `BESIDE` (24) for what a village or a town builds and what falls, `FAR` (64) for a whole place of
+  its own, `STEP` (6) for what must stand by a bell. Asked by `Growth`, `Projects.site`, `Markets`, `Statues`, `VillageMemory`'s stones, `Paths`,
+  `TownLanes`, `Camp`, `Dungeons`, `CrashSite`, `BuildGround`, `BunkerBuilder.under`, `OdessaRuins` and `LevelFive`. Not asked by what is generated with the
+  land, before anybody can stand there, nor by meteors.
+  - It keeps one number for each chunk players have built in (how many whole blocks, a bed, a door, a store, the box round them), saved apart from the
+    chunks, so a search over a kilometre of land loads nothing. `PlayerBuilt` tells it what changed; a chunk is counted again when it is asked about, a few each
+    tick, and before it unloads.
+  - **Say what happens when there is nowhere left.** A search that only refuses can stop a story: `CrashSite` looks again, nearer from the fourth time
+    on; a camp isn't pitched; a village's board stands at your door rather than nowhere; `Growth.spot` looks 24 blocks further out.
+  - Homes a village gave away (`Homes.Owned`) are left out, or a town would stop growing round every house it sold.
+  - An old house nobody marked is known by its bed, or furnace and chest, and only where it is loaded: whoever builds at a fixed
+    place (`BunkerBuilder.under`, `OdessaRuins`) loads the land first. What came with a structure, a village's own houses, a camp and the bunker don't count (`ours`).
+  - A test puts one down with `PlayerHomesTestSupport.house` and must take it up again (`clear`), marks and all.
 - **Clear a mark when its block goes, not when someone asks to break it.** `BreakEvent` is also posted as a probe
   (`WorldMutationPolicy.canEdit`), so it can't clear marks. `BlockEvent.NeighborNotifyEvent` with an air state fires on
   real removals; `is` also drops a mark it finds on air. Without the first, a broken block's mark carried over to
@@ -1296,6 +1319,8 @@ Player docs: [village-growth.md](../village-growth.md#only-the-world-makes-villa
 - **Village life runs in both worlds.** Loop over `Villages.worlds(server)`, or take `Villages.world(level)` for the
   one a player means. Never write `server.overworld()` for a village system: the new world's towns stood still until
   each loop was changed. The Eclipse, Starfall, the Company and Isaac's paintings stay in the Overworld on purpose.
+  What such a loop remembers from one pass to the next is kept for each world (`Settlers.ROLLED`): one "last day" for
+  both let the old world's towns roll first, and nobody in the new world ever set out for another town.
 - **The count is a roll of names, not a head count** (`State.roll`: each person and where they were last seen). A town
   wider than what is loaded still counts people in its unloaded end; someone missing from a part that is loaded, or who
   died or was taken (`Settlers.gone`), is struck off.

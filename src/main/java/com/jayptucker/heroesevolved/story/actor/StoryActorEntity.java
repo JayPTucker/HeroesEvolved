@@ -56,7 +56,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Lily once she has thrown somebody her scarf (reborn/IronDoor). */
         LILY_BARE("Lily", ChatFormatting.YELLOW),
         /** Claire as the hole lets go of her, forty-one years late: soot, a torn sleeve, and a hand that won't stop bleeding (reborn/ClaireBack). */
-        CLAIRE_FALLEN("Claire", ChatFormatting.GOLD);
+        CLAIRE_FALLEN("Claire", ChatFormatting.GOLD),
+        /** Her after supper in the barn (reborn/Mending): washed, the sleeve pushed up, and the first scar she has had. */
+        CLAIRE_MENDED("Claire", ChatFormatting.GOLD);
 
         public final String display;
         public final ChatFormatting color;
@@ -160,7 +162,12 @@ public final class StoryActorEntity extends PathfinderMob {
          * his own head (endgame/PartingGeometry). BUFFETED is up off the knee into what is coming off him, a forearm over the eyes, and thrown
          * back by each wave of it; GASPS is both hands over the mouth at what he has turned into, and nearly a word (endgame/GripGeometry).
          */
-        AGHAST, BUFFETED, GASPS
+        AGHAST, BUFFETED, GASPS,
+        /**
+         * Supper in Peter's barn (reborn/Mending): FLOOR is sat on it, hands in the lap; TENDS the same with both of them out before
+         * her on something; BETWEEN has an arm out to somebody on either side; CURLED is asleep in an armchair with the head gone to one side.
+         */
+        FLOOR, TENDS, BETWEEN, CURLED
     }
 
     private Vec3 walkTarget;
@@ -258,6 +265,8 @@ public final class StoryActorEntity extends PathfinderMob {
      * before it with how far into it the actor was, so the renderer blends from one to the other.
      */
     public Pose shownPose = Pose.IDLE, previousPose = Pose.IDLE;
+    /** Only drawn, in a film: a hand has hold of the right arm, and the film draws that arm itself. */
+    public boolean armHeld;
     public float poseSince = -1000, previousAge;
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
@@ -370,7 +379,7 @@ public final class StoryActorEntity extends PathfinderMob {
     public int voice() {
         return switch (role()) {
             case NOAH -> 80;
-            case CLAIRE, CLAIRE_REFUGE, CLAIRE_FALLEN -> 112;
+            case CLAIRE, CLAIRE_REFUGE, CLAIRE_FALLEN, CLAIRE_MENDED -> 112;
             case PETER, PETER_WORN, PETER_BANDAGED, PETER_MENDING -> 95;
             case TED -> 70;
             case SYLAR -> 70;

@@ -170,7 +170,7 @@ public final class GuynormanFilm {
                 .at(50, hit(GREEN, 6)).at(62, hit(GREEN, 6))
                 .lens(0, 104, 13, 7, 4.6, 20.5, .9, 12.4, 18.4, 6.4, 3, 20.5, .9, 12.6);
         // The yard over their heads, and on his.
-        scene("yard", 150).at(0, clean(20.5, 18)).at(0, stand(REDSHIFT, 17, 10)).at(0, stand(WALKER, 23.6, 9)).at(0, stand(GREEN, 26.6, 12)).at(0, stand(HEAVY, 14, 14))
+        scene("yard", 150).at(0, clean(20.5, 18)).at(0, () -> { if (FilmRoll.LIVE) GuynormanFilmLink.sounds(2); }).at(0, stand(REDSHIFT, 17, 10)).at(0, stand(WALKER, 23.6, 9)).at(0, stand(GREEN, 26.6, 12)).at(0, stand(HEAVY, 14, 14))
                 .at(2, cast(GuyAct.YARD, WALKER))
                 .at(34, run(REDSHIFT, 26, 8, .55)).at(40, run(WALKER, 16.6, 6, .3)).at(44, run(GREEN, 20, 5, .3)).at(66, run(REDSHIFT, 17, 7, .6)).at(72, run(GREEN, 28, 9, .3)).at(84, run(WALKER, 22, 8, .3)).at(88, run(REDSHIFT, 26, 11, .6))
                 .at(70, run(HEAVY, 17.6, 15.6, .26)).at(92, () -> HeavyweightPreviewLink.slab(FOUR.get(HEAVY).p)).at(100, tap(HEAVY, "heavyweight_hurl"))
@@ -331,7 +331,7 @@ public final class GuynormanFilm {
             mc.options.renderDistance().set(Integer.getInteger("heroes.preview.distance", 10));
             mc.options.fov().set(62);
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(FilmRoll.LIVE ? 1D : 0D);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);

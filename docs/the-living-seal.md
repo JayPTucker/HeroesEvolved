@@ -554,7 +554,7 @@ floats in it: flight, levitation and slow falling end as it starts.
 ### The ending that is undone
 
 What you see first is **how it would have ended**, and none of it is done to anybody: nobody is hurt or moved, and nothing is lost.
-It lasts 62 seconds.
+It lasts 83 seconds.
 
 | Beat | When (from his last hit) | What players see |
 | --- | --- | --- |
@@ -569,14 +569,18 @@ It lasts 62 seconds.
 | **They stop time** | 25.1 s | At the last second, both hands out, the fire three steps away. A clock opens under their feet and everything stands still, every spark of it. There is the sound of time stopping, and then quiet until they go |
 | **"No…"** | 26.2 s | They look at it. Then Hiro's sword comes out, and they cut the second open |
 | **Again, and again** | 29.8 s | And they are thrown back into it, onto a knee, in that same second. They get up, and go again; and are thrown back again. The camera stays where it is while they come and go, faster and faster. **Every time it is another of them,** in whatever they wore that time and what the fire left of it: iron, gold, diamond, a radiation suit, no armor at all; skin burned raw and black; two whose sword has broken; two who have gone grey at it. One mark is scratched in the ground for every try |
-| **They talk** | 37.8 s | Every one of those timelines ends in this second, so all of them are in it. Two of them go over what doesn't work; then two others; then five, and nobody agrees |
-| **All of them** | 42.8 s | The camera goes up and back over a crowd of them before the fire. They go, one by one and then many at once, until only one is left |
-| **"Only one.. out of 2,473 timelines..."** | 47 to 52 s | The last of them, with the blood and the dust of all of it on them, holds up the sword, looks at it, sighs, and says it. (There really are 2,473 marks in the ground) |
-| **"Shit."** | 52.1 s | The other side of them, and the fire. They raise the sword, and go back once more |
-| **Back** | 54.6 to 57 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
-| **From behind** | 57.6 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** in what is left of that armor, bloody and covered in dust, and his hold on everybody breaks |
-| **"FINISH IT!"** | 59.3 s | They look past him, at the one they were, on a knee among the others, and shout it |
-| **They stay** | 60.8 to 62.2 s | They pull the blade out of him and step back. The one it was shouted to gets up, their armor whole, and draws the same sword for the first time. Whoever came back stands behind him with a hand on their own while it is finished |
+| **"395... didn't work"** | 37.8 s | Down on the ground with one of them, who scratches one more mark across four others with the point of the sword (it is the 395th), leans on it, and says so. Their eyes close, there are two of them, their head drops, and they start awake |
+| **"But if ... kills Peter..."** | 42.4 s | Every one of those timelines ends in this second, so all of them are in it. The one whose sword broke has an idea, with the name of somebody who is really in the End with you. The one who has been at it the longest is scratching marks, and doesn't look up: *... no that didn't work.* And the idea goes out of the other's face |
+| **They talk** | 48.1 s | Two of them go over what doesn't work (*And if we take his head?* *It grew back.*); then two others; then five, and nobody agrees |
+| **"THINK. THINK!"** | 53.1 s | The one who said 395 is on their own, white-haired with it, walking up and down. One after another, see-through, **everyone they have been here comes up round them,** doing all of it at once. They beat the heel of a hand on their own head: *THINK.* Then both, and every one of them does it with them: *THINK!* And there is nobody there |
+| **Their own hand** | 58.9 s | They go down on their knees. Somebody holds out a hand to them: who they were before any of this, the armor whole, not a mark on them. They reach for it, and there was never anyone there |
+| **All of them** | 63.8 s | The camera goes up and back over a crowd of them before the fire. They go, one by one and then many at once, until only one is left |
+| **"Only one.. out of 2,473 timelines..."** | 68 to 73 s | The last of them, with the blood and the dust of all of it on them, holds up the sword, looks at it, sighs, and says it. (There really are 2,473 marks in the ground) |
+| **"Shit."** | 73.1 s | The other side of them, and the fire. They raise the sword, and go back once more |
+| **Back** | 75.6 to 78 s | All of it runs backwards, the fire into him, everyone up off the ground and back through the air, to when he had hold of them all |
+| **From behind** | 78.6 s | This time a seam opens at his back. **The one with Space-Time steps out of it and runs him through,** in what is left of that armor, bloody and covered in dust, and his hold on everybody breaks |
+| **"FINISH IT!"** | 80.3 s | They look past him, at the one they were, on a knee among the others, and shout it |
+| **They stay** | 81.8 to 83.2 s | They pull the blade out of him and step back. The one it was shouted to gets up, their armor whole, and draws the same sword for the first time. Whoever came back stands behind him with a hand on their own while it is finished |
 
 Then the last cut, as below. With nobody in the End who has Space-Time (an admin let them do without), it begins with the last cut.
 
@@ -609,7 +613,7 @@ his energy going up from his chest at whoever carries Hiro's sword.
 | **Sylar goes down** | 0.3 s | His legs go. He is on both knees and a hand, and whoever came back walks in past him |
 | **They look to Peter** | 2.2 s | In what is left of that armor, its edges gone cold, and their own blood |
 | **"What did you do?!"** | 2.9 s | Peter: *W- what did you do?! You can't step on a butterfly…* His hands go out, and then to his own head |
-| **"I'm… so sorry"** | 7.5 s | Their eyes go to the ground for it: *I'm… so sorry for what is to come. It was the only way.* |
+| **"I'm so sorry"** | 7.5 to 11.6 s | Their head comes up, a hand half goes out to him, and nothing comes. It goes down again. Then, the first word to the ground and the rest to his face: *I.. I'm so sorry...* |
 | **Sylar laughs** | 11.6 s | On his knees, a breath of it first, and then all of it, his face to the sky |
 | **They fade** | 13.1 to 15.1 s | Whoever came back comes apart into gold, their sword with them, with him laughing at it. There was never anyone there |
 
@@ -831,6 +835,10 @@ That protection opens safer exploration beyond the main island. Repeat wins can 
 The vanilla four-crystal Dragon respawn remains supported.
 
 ## Music and verification
+
+What the Dragon says before the fight has a piece of its own, "What You Carried": low strings under its words, a beat from "Come, then", and a
+climb through its roar that ends on the fight music's first chord. Nobody sings in it. If it throws you all off, "Somewhere Else" plays, with
+the man's voice on the first beat of its wings, and it goes on quietly until you have come round at home. Both are our own.
 
 The Dragon's fight has the user's own track, "end dragon fight" (`sounds/music/end_dragon_fight.ogg`); Sylar's has the
 user's music from the way back's sword fight (`sylar_wayback_fight`). Both loop, and give way to silence at the fall and to the

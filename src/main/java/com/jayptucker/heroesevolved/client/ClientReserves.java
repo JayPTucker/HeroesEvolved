@@ -9,7 +9,9 @@ import java.util.ArrayDeque;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.ReserveStatePayload;
 import com.jayptucker.heroesevolved.newpower.Reserve;
+import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -113,6 +115,13 @@ public final class ClientReserves {
     public static List<Held> of(String power) {
         List<Held> out = new ArrayList<>();
         for (Held held : HELD.values()) if (held.power.equals(power)) out.add(held);
+        return out;
+    }
+    /** The same, for what is drawn on them: in a film, only those whose light isn't in its way ({@link MomentFilm#blinds}). */
+    public static List<Held> drawn(String power) {
+        List<Held> out = of(power);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null && MomentFilm.playing()) out.removeIf(h -> level.getEntity(h.entity) instanceof Entity e && MomentFilm.blinds(e));
         return out;
     }
 

@@ -82,12 +82,14 @@ public final class ClaireBack {
     /** She is there, at {@code at}: the same one if there is one. */
     static @Nullable StoryActorEntity bring(ServerLevel world, Vec3 at, float yaw) {
         StoryActorEntity her = actor();
-        if (her != null && her.level() == world) { her.place(at, yaw); return her; }
+        if (her != null && her.level() == world && her.role() == looks(world.getServer())) { her.place(at, yaw); return her; }
         leave();
-        claire = StoryActorEntity.spawn(world, Role.CLAIRE_FALLEN, at, yaw, TAG);
+        claire = StoryActorEntity.spawn(world, looks(world.getServer()), at, yaw, TAG);
         if (claire != null) claire.opensDoors();
         return claire;
     }
+    /** Bleeding, until the night he mends her. */
+    private static Role looks(MinecraftServer server) { return Reborn.on(server) && !Reborn.beat(server).before(Beat.MENDING) ? Role.CLAIRE_MENDED : Role.CLAIRE_FALLEN; }
     private static void leave() { if (claire != null) { claire.stopRiding(); claire.discard(); claire = null; } held = 0; }
 
     // ------------------------------------------------------------------
@@ -104,6 +106,7 @@ public final class ClaireBack {
         ServerLevel world = NewWorld.world(server);
         if (world == null || lent) return;
         if (!Reborn.on(server) || Reborn.beat(server).before(Beat.FALL) || Reborn.at(server, Beat.FALL) && !Listeners.won(server)) { if (doing != Doing.NOTHING) stop(); leave(); return; }
+        if (her != null && talk == null && her.role() != looks(server)) leave();
         switch (Reborn.beat(server)) {
             case FALL -> behind(world);
             case CLAIRE -> { if (talk == null) with(world, world.players()); }
@@ -342,11 +345,18 @@ public final class ClaireBack {
                             : Reborn.at(p.server, Beat.TAKEN) ? topic("Are you okay?", "I was counting. That's what you do now, you count. And then the last light came on, and it was just road.",
                             "I've been the one who's missing. Go and get them. And don't take forty-one years.")
                             : Reborn.at(p.server, Beat.COUNTED) ? topic("What did Dorrie say to you?", "She asked me where Lily was. And I always say something. I always, always say something. And I just stood there.",
-                                    "She figured it out from my face. She was really nice about it. That was worse.") : null,
+                                    "She figured it out from my face. She was really nice about it. That was worse.")
+                            : Reborn.at(p.server, Beat.MASTS) ? topic("What can you see from the roof?", "Everything! You can see the lights go up. You can see the whole street looking at them.", "Peter says get down. I said, I've fallen off way higher than this. And he said, not lately.")
+                            : Reborn.at(p.server, Beat.KITE) ? topic("Can you see him?", "I can see the light. It keeps getting shorter. Like somebody's reeling it in.", "Go. Why are you talking to me? Go!")
+                            : Reborn.at(p.server, Beat.FOLLOWS) ? topic("Did you see him go?", "He walked right along under it. He never looked down once. He went through a hedge.", "That's what it looks like, isn't it? Someone who's still looking. I used to think it'd look sad.")
+                            : Reborn.at(p.server, Beat.NOON) ? topic("Are you two staying here?", "He says we are. He's said it four times.", "He's put his coat on twice. So.")
+                            : Reborn.at(p.server, Beat.WORN) ? topic("You came to the gate.", "He had his coat on before you were out of the street. He goes, I'm only going to look.", "...Did it look at me? The light? It felt like it looked at me. That's dumb. Forget it.")
+                            : Reborn.at(p.server, Beat.MENDING) ? topic("Is Peter okay?", "He had the stove going in the middle of the night. It's like a thousand degrees out. He said he was cold.", "And then he put a blanket on me. I was awake. Don't tell him.") : null,
                     Reborn.at(p.server, Beat.COUNTED) ? topic("Can he draw?", "No! It's a potato! It's got arms!", "...He's done me one as well. I've got three fingers. I put it up over my bed.") : null,
-                    sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
+                    Reborn.at(p.server, Beat.MENDING) ? topic("How's the hand?", "The bandage came off. It's going to scar. Look! ...No, look, right there. I did that. That one's mine.", "Peter won't look at it. It's just a scar.")
+                            : sewn ? topic("How's the hand?", "Nine stitches. He talked about soup the whole way through.", "He was so nice to me.")
                             : topic("How's the hand?", "It throbs. Does it always throb? How do you people live like this?"),
-                    topic("What's it like, seeing him?", "This morning he was hauling me out of a hole in the sky. Now he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
+                    topic("What's it like, seeing him?", "One second he's hauling me out of a hole in the sky. The next he can't get the lid off a jar.", "But he does this thing with his eyebrows when he's worried. That's him. That's completely him."),
                     topic("Forty-one years.", "I know. He keeps saying it like it's nothing. He painted my name on a sign. I'd only been gone a second."),
                     topic("Do you remember any of it?", "Falling? No. It was loud, and then it was trees."));
             return s;

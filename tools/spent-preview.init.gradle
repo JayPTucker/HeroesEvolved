@@ -1,4 +1,4 @@
-// Out of lives in the End (endgame/SpentPreview): down on one knee, and the Dragon throwing everyone off the island. Never bundled into the mod JAR.
+// Out of lives in the End (endgame/SpentPreview): down on one knee, and the Dragon throwing everyone off the island. -Pspent=castoff -Pfilm=true films that (-Psize, -Pfps, -Plive, -Psound, -Pwave). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -12,7 +12,9 @@ allprojects {
                 runs {
                     client {
                         gameDirectory = project.file('build/spent-preview')
-                        programArguments.addAll('--width', '1600', '--height', '1000')
+                        def size = (project.findProperty('size') ?: '1600x1000').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        ['film', 'fps', 'every', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                         systemProperty('heroes.preview.spent', 'true')
                         if (project.hasProperty('spent')) systemProperty('heroes.preview.spent.only', project.property('spent'))
                         if (project.hasProperty('friends')) systemProperty('heroes.preview.spent.friends', project.property('friends'))

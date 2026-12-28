@@ -341,6 +341,15 @@ public final class BeamGameTests {
                     return true;
                 },
                 () -> OldPeter.actor() == null && !BarnNight.playing(),
+                // Somebody whose game went as he gave them out finds theirs in the barn, and only the one.
+                () -> {
+                    s.right.getInventory().clearOrCountMatchingItems(x -> x.is(Items.TRIPWIRE_HOOK), -1, s.right.inventoryMenu.getCraftSlots());
+                    RebornData.get(s.server).unflag("key:" + s.right.getUUID());
+                    return true;
+                },
+                () -> { s.keep(BarnNight.middle(barn)); return s.right.getInventory().countItem(Items.TRIPWIRE_HOOK) > 0; },
+                s.wait(25),
+                () -> { for (ServerPlayer p : s.both()) h.assertTrue(p.getInventory().countItem(Items.TRIPWIRE_HOOK) == 1, "One key each, and no more"); return true; },
                 () -> { s.server.overworld().setDayTime(31 * Days.DAY + 100); return true; },
                 () -> s.left.getInventory().countItem(Items.BREAD) > 0,
                 () -> Dialogue.of(s.left) == null && Dialogue.of(s.right) == null && !BarnNight.playing(),
@@ -539,6 +548,7 @@ public final class BeamGameTests {
         final long clock;
         /** Whether the Director had been beaten: the console, sent past him, beats him for them. */
         final int beaten;
+        final Found found;
         final ServerPlayer left, right;
         /** What lies down in the second of them ({@link #into}). */
         net.minecraft.resources.ResourceLocation right_ = NewPowers.SUNBORN;
@@ -555,6 +565,7 @@ public final class BeamGameTests {
             before = data.save(new CompoundTag(), server.registryAccess());
             clock = server.overworld().getDayTime();
             beaten = TurningData.get(server).beaten;
+            found = Found.now(server);
             left = EndBattleGameTests.player(h, 12);
             right = EndBattleGameTests.player(h, 12);
             town = new FirstTownTestSupport(h);
@@ -624,6 +635,7 @@ public final class BeamGameTests {
             KitchenTable.stop();
             TrackerScene.stop();
             BarnNight.stop();
+            found.back(world);
             held.forEach(c -> world.getChunkSource().removeRegionTicket(TicketType.FORCED, c, 2, c));
             RebornData old = RebornData.load(before, server.registryAccess());
             data.restart();

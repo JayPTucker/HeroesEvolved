@@ -1,0 +1,31 @@
+// Photographs the title screen (uitest/TitlePreview): twelve moments of its intro, then the menu in windows of several shapes and GUI scales, then the
+// other menus over their parts of the Earth (place-*), into build/title-preview/screenshots. -Ponly=<parts of shots' names, commas between>. -Pfilm=<seconds> films it from its first black frame instead, as
+// build/title-preview/film/<n>.jpg (-Psize=1280x720 -Pfps=30; -Pfrom=<seconds> films only from there to -Pfilm's second). -Ptour=true -Pfilm=33 films a visit
+// to every menu instead of the intro. -Pfine=<1> is how fine the Earth is drawn: 1.5 is what a good graphics card gets.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('titlePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file((project.findProperty('into') ?: 'build/title-preview').toString())
+                        def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        systemProperty('heroes.preview.title', 'true')
+                        ['only', 'film', 'from', 'tour', 'fps', 'fine'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('titlePreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

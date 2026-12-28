@@ -144,7 +144,7 @@ public final class FeltFilm {
 
     private static void sound(int at) {
         if (stage == null) return;
-        // MUSIC HOOK (the user's own cue): silence until every head comes round (FEELS), and out with the cut after "knows".
+        // Its music (FeltScore) has nothing in it until every head comes round (FEELS), and ends on the cut after "knows".
         if (at == 0) stage.here(SoundEvents.RESPAWN_ANCHOR_AMBIENT, new Vec3(68, DAIS + 1, MIDDLE), 1.6F, .5F);
         if (at == FEELS) {
             MomentFilm.play(SoundEvents.WARDEN_HEARTBEAT, 1.2F, .5F);

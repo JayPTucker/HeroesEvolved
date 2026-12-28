@@ -22,6 +22,8 @@ import java.util.List;
 
 import static com.jayptucker.heroesevolved.client.hole.LastCutFilm.ease;
 import static com.jayptucker.heroesevolved.client.hole.LastCutFilm.look;
+import static com.jayptucker.heroesevolved.endgame.TriesGeometry.BREAKS;
+import static com.jayptucker.heroesevolved.endgame.TriesGeometry.THINK;
 import static com.jayptucker.heroesevolved.endgame.UndoneGeometry.*;
 
 /**
@@ -58,6 +60,13 @@ final class UndoneLens {
         else if (u >= STILL && u < DRAWS) zoom = .8;
         else if (u >= TriesLens.FROM && u < BACK) zoom = TriesLens.zoom(u);
         event.setFOV(event.getFOV() * zoom);
+    }
+
+    /** Not level, while whoever it is on isn't ({@link TriesLens#roll}). */
+    @SubscribeEvent public static void roll(ViewportEvent.ComputeCameraAngles event) {
+        float u = UndoneFilm.u((float) event.getPartialTick());
+        if (u < THINK || u >= BREAKS || !LastCutFilm.playing()) return;
+        event.setRoll(event.getRoll() + TriesLens.roll(u) * com.jayptucker.heroesevolved.client.VisualComfort.shakeScale());
     }
 
     /** The lens, {@code t} on the last cut's clock, with {@code side} the side that is filmed from. */
@@ -282,7 +291,8 @@ final class UndoneLens {
     /** From {@code from} (or as near it as {@code anchor} can be seen from) at {@code at}. */
     static Shot clear(Vec3 anchor, Vec3 from, Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
-        Vec3 eye = mc.level == null ? null : CameraClearance.eye(mc.level, anchor, from, mc.player);
+        // (With no game, tools/cut-stills.py: nothing is in the way.)
+        Vec3 eye = mc == null || mc.level == null ? null : CameraClearance.eye(mc.level, anchor, from, mc.player);
         return look(eye == null ? from : eye, at);
     }
 }

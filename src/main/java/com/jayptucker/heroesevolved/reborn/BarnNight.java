@@ -97,6 +97,8 @@ public final class BarnNight {
         switch (doing) {
             case NOTHING -> {
                 if (Girders.playing() || Leaving.playing()) return;
+                // (Whoever's game went as he gave the keys out, or who was off somewhere, finds theirs in there.)
+                if (Reborn.from(server, Beat.LOW)) for (ServerPlayer p : Gathering.round(world, middle(barn), REACH)) if (Reborn.waitsFor(server, p.getUUID())) give(p);
                 if (due(server) && server.getTickCount() - went >= THERE_AND_BACK) { if (OldPeter.here(server)) to(server, Doing.WAITING); else alone(world, barn); }
                 else if (dawn(server) && OldPeter.here(server) && OldPeter.actor() == null) morning(world, barn);
             }

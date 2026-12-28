@@ -261,6 +261,36 @@ its notice board and market stalls, broken windows and cobwebs when it struggles
 ruin, memorials, and its guardians at work (a farmer guardian never harvests your crops). A building simply goes round
 your blocks, or somewhere else. Take a block away and that spot is open ground again.
 
+### Nothing is built at your door
+
+Where you live, everything this mod builds keeps its distance too, in the old world and the new:
+
+| What | How far from your home it keeps |
+| --- | --- |
+| A village's or a town's new houses, its rebuilt ones and a town's new streets | 24 blocks |
+| [Builds that fall](falling-builds.md) from the old world | 24 blocks |
+| Whole places: the Company's [holding camps](company-notices.md), the [freighter and the lighthouse](relics-and-dungeons.md), where the light of Chapter Two comes down | 64 blocks, or 24 where there is nowhere else for a camp or the light |
+| What has to stand by a village's bell: its notice board, market stalls, statues and memorial stones | 6 blocks |
+| A path to a new house | 3 blocks from your walls, where there is any way round |
+
+**What counts as your home:**
+
+- Walls you put up (20 blocks or more) with a bed in them, or a door and somewhere to keep things: a chest, a barrel, a furnace, a crafting table.
+- Outside a village, anything else you've built of 200 blocks or more, such as a tower or a farm building.
+- The bed or respawn anchor you wake at.
+- A build marked to fall with you into the new world.
+- In the old world, a house from before this mod could tell who built what: a bed, or a furnace with a chest near it, that no village and no ruin came with.
+
+A torch, a fence or a bed in the open isn't a home. Live in the middle of a village and it grows round you, up to 24 blocks further out than it
+would have. A village that has nowhere left to put its notice board but your doorstep still puts it there, because it can't run without one.
+
+A home a village built for you is the exception: it stays one of the village's houses, so its neighbours still go up beside it, never in it.
+
+**The Company's bunker and Odessa's ruins** belong at the world's spawn. In a world that was lived in before the mod came to it, they
+go round you: the bunker is dug under the nearest place where nobody lives, and whichever of the ruined city's blocks has a home in it, or within
+24 blocks, is left as it was. What was built there already stays. The first town, Noonday and the relay stations are there before anybody
+lands, so nobody can have built in their way. Meteors aren't built by anyone: they still fall where they fall.
+
 ## A home of your own
 
 Click any sign on a village's or town's notice board. If the place owes you (you saved it, or did enough for it), it

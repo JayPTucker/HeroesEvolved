@@ -822,6 +822,19 @@ public final class ActorMotion {
                         .head(0, 43).laid(1), Ease.SNAP));
     }
 
+    /** On the floor, the knees a little up. */
+    private static Shape floored() { return shape().legs(-1.5F, .26F, -1.5F, -.26F).knees(.5F, .5F).drop(.6F); }
+
+    static {
+        // Supper in the barn (reborn/Mending) ---------------------------------------------------------------------------------
+
+        TRACKS.put(Pose.FLOOR, new Track(floored().arms(-.7F, -.3F, .04F, -.7F, .3F, -.04F).body(BodyPose.torso(7, 0, 0)).head(4, 0)));
+        TRACKS.put(Pose.TENDS, new Track(floored().arms(-1.12F, -.34F, .02F, -1.12F, .34F, -.02F).body(BodyPose.torso(10, 0, 0)).head(8, 0)));
+        TRACKS.put(Pose.BETWEEN, new Track(floored().arms(-.7F, -.3F, .04F, -.7F, .3F, -.04F).body(BodyPose.torso(5, 0, 0)).head(2, 0))
+                .to(10, floored().arms(-.95F, 0, 1.12F, -.95F, 0, -1.12F).body(BodyPose.torso(1, 0, 0)).head(0, 0), Ease.SMOOTH));
+        TRACKS.put(Pose.CURLED, new Track(seated().arms(-.72F, -.46F, .06F, -.8F, .52F, -.04F).body(BodyPose.torso(9, 0, 9)).head(24, 14)));
+    }
+
     /** How long it takes to come into each pose from the one before, in ticks: quick for a blow, slow for a fall. */
     public static float blendTicks(Pose pose) {
         return switch (pose) {
@@ -906,7 +919,7 @@ public final class ActorMotion {
             case GLANCES -> s.add(RIGHT_ARM + 1, wave(age, 13, .05)).add(LEFT_ARM + 1, wave(age + 4, 13, .05)).add(BODY, (float) Math.toRadians(breath * .6));
             // (Shaking, and it doesn't stop.)
             case LEANS, SWEEPS -> s.add(BODY, (float) Math.toRadians(breath * 1.4 + wave(age, 2.3F, .5))).add(HEAD, wave(age, 2.9F, .015));
-            case AT_TABLE, BENDS, LAYS, LEFT -> s.add(BODY, (float) Math.toRadians(breath * .8)).add(HEAD, wave(age, 47, .02));
+            case AT_TABLE, BENDS, LAYS, LEFT, FLOOR, TENDS, BETWEEN, CURLED -> s.add(BODY, (float) Math.toRadians(breath * .8)).add(HEAD, wave(age, 47, .02));
             case TELLS -> s.add(RIGHT_ARM, wave(age, 17, .5)).add(RIGHT_ARM + 2, wave(age + 3, 13, .3)).add(LEFT_ARM, wave(age + 6, 21, .45)).add(LEFT_ARM + 2, -wave(age, 15, .3))
                     .add(BODY + 1, wave(age, 19, .16)).add(BODY, wave(age, 11, .05)).add(HEAD, wave(age, 9, .06)).add(HEAD + 1, wave(age, 23, .16));
             case LAUGHS -> {

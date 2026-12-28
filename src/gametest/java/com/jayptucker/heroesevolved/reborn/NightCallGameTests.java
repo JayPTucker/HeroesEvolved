@@ -20,8 +20,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -160,6 +163,29 @@ public final class NightCallGameTests {
         s.play(h, steps);
     }
 
+    /** No two towns are the same: where the street climbs there is a step before Peter's door, and his can be the last house on it. There is a night in those too (played with four, there was none). */
+    @GameTest(template = "rewind_empty", batch = "reborn.night.streets", timeoutTicks = 4000)
+    public static void everyStreetHasANight(GameTestHelper h) {
+        BeamGameTests.Told s = begin(h);
+        s.server.overworld().setDayTime(30 * Days.DAY + 9_000);
+        s.play(h, List.of(() -> OldPeter.actor() != null && NightTown.of(s.world) != null, () -> {
+            java.util.Map<BlockPos, BlockState> was = new java.util.LinkedHashMap<>();
+            java.util.function.BiConsumer<BlockPos, BlockState> puts = (at, is) -> { was.putIfAbsent(at, s.world.getBlockState(at)); s.world.setBlock(at, is, 2 | 16); };
+            MainStreet street = MainStreet.of(s.world);
+            MainStreet.Door his = street.doors(s.world).stream().filter(d -> d.is().equals(Tour.Stop.SHOP.building)).findFirst().orElseThrow();
+            try {
+                for (Block step : List.of(Blocks.SMOOTH_STONE_SLAB, Blocks.SMOOTH_STONE)) {
+                    for (int far = 2; far <= 4; far++) puts.accept(his.at().relative(his.out(), far), step.defaultBlockState());
+                    h.assertTrue(NightTown.of(s.world) != null, "A step up to the street, of " + step + ": there is room for him all the same");
+                }
+                for (MainStreet.Door d : street.doors(s.world)) if (d.right() * his.right() < 0 && d.down() > his.down()) puts.accept(d.at(), Blocks.AIR.defaultBlockState());
+                NightTown last = NightTown.of(s.world);
+                h.assertTrue(last != null && last.doors.getFirst().right() * his.right() < 0, "Nobody across the street lives farther on than Peter: he begins across the street all the same");
+            } finally { List.copyOf(was.entrySet()).reversed().forEach(e -> s.world.setBlock(e.getKey(), e.getValue(), 2 | 16)); }
+            return true;
+        }));
+    }
+
     /** The console's way through it, and out of the middle of it: then it hasn't happened, and he comes again. */
     @GameTest(template = "rewind_empty", batch = "reborn.night.console", timeoutTicks = 12000)
     public static void theConsoleBringsHimAndSendsHimHome(GameTestHelper h) {
@@ -173,7 +199,7 @@ public final class NightCallGameTests {
                 () -> OldPeter.actor() != null && NightTown.of(s.world) != null,
                 () -> {
                     first[0] = NightTown.of(s.world).doors.getFirst().at();
-                    wood[0] = s.world.getBlockState(first[0]);
+                    wood[0] = shut(s, first[0]);
                     String said = RebornAdmin.start(s.server, null, 29);
                     h.assertTrue(NightCall.playing() && three(s), said);
                     return true;
@@ -182,9 +208,9 @@ public final class NightCallGameTests {
                 () -> { h.assertTrue(RebornAdmin.start(s.server, null, 29).contains("Peter's door"), "The film is over"); return true; },
                 () -> NightCall.part() == NightCall.Part.ROUND,
                 () -> {
-                    h.assertTrue(!s.world.getBlockState(first[0]).equals(wood[0]), "The door is broken");
+                    h.assertTrue(!shut(s, first[0]).equals(wood[0]), "The door is broken");
                     RebornAdmin.to(s.server, Beat.PLAN);
-                    h.assertTrue(!NightCall.playing() && GuyFight.now() == null && s.world.getBlockState(first[0]).equals(wood[0]), "Broken off, and the street is as it was");
+                    h.assertTrue(!NightCall.playing() && GuyFight.now() == null && shut(s, first[0]).equals(wood[0]), "Broken off, and the street is as it was");
                     s.server.overworld().setDayTime(31 * Days.DAY + 9_000);
                     return true;
                 },
@@ -196,7 +222,7 @@ public final class NightCallGameTests {
                 () -> NightCall.ticks() > 5,
                 () -> { h.assertTrue(RebornAdmin.start(s.server, null, 29).contains("gone home"), "and he goes"); return true; },
                 () -> Reborn.at(s.server, Beat.TAKEN),
-                () -> { h.assertTrue(!NightCall.playing() && s.world.getBlockState(first[0]).equals(wood[0]) && s.data.kept().isEmpty(), "All of it put back"); return true; });
+                () -> { h.assertTrue(!NightCall.playing() && shut(s, first[0]).equals(wood[0]) && s.data.kept().isEmpty(), "All of it put back"); return true; });
         s.play(h, steps);
     }
 
@@ -205,6 +231,11 @@ public final class NightCallGameTests {
     private static long hour(BeamGameTests.Told s) { return Math.floorMod(s.server.overworld().getDayTime(), Days.DAY); }
     /** (The clock is held once a second.) */
     private static boolean three(BeamGameTests.Told s) { return hour(s) >= NightCall.THREE && hour(s) <= NightCall.THREE + 25; }
+    /** What is there, and a door as if it were shut: whoever lives behind it opens it and shuts it when they like. */
+    private static BlockState shut(BeamGameTests.Told s, BlockPos at) {
+        BlockState is = s.world.getBlockState(at);
+        return is.hasProperty(BlockStateProperties.OPEN) ? is.setValue(BlockStateProperties.OPEN, false) : is;
+    }
     private static double near(Vec3 a, Vec3 b) { return Math.hypot(a.x - b.x, a.z - b.z); }
     private static void ring(BeamGameTests.Told s, NightTown town) {
         h(((BellBlock) s.world.getBlockState(town.bell).getBlock()).attemptToRing(s.world, town.bell, Direction.NORTH));

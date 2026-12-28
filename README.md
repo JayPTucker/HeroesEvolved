@@ -135,7 +135,8 @@ macOS / Linux (set `JAVA_HOME` to a Java 21 JDK first):
 ```bash
 ./gradlew runClient
 ./gradlew build
-./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle
+python3 tools/test.py --all            # or a test class, or --changed
+python3 tools/preview.py --list        # photographs of the game
 python3 tools/verify-skill-content.py
 python3 tools/blueprint.py validate src/main/resources/data/heroesevolved/blueprints/*.blueprint
 ./gradlew runClient --init-script tools/blueprint-preview.init.gradle -Pblueprint=bunker_chamber
@@ -146,7 +147,8 @@ Windows:
 ```powershell
 .\gradlew.bat runClient
 .\gradlew.bat build
-.\gradlew.bat runGameTestServer --init-script tools/rewind-gametest.init.gradle
+python tools/test.py --all
+python tools/preview.py --list
 .\tools\verify-effect-geometry.ps1
 python tools/verify-skill-content.py
 ```

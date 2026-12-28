@@ -23,7 +23,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
 | The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE over the first town at dusk) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
 | What the Endborn make of it, after the title: the runner and the First in the ship's throne room | `newworld/ThroneGeometry` (beats, places, lens, lines, shared), `client/newworld/ThroneFilm` (the reel, its Endborn, its sounds), `client/newworld/ThroneSet` (the room), `client/newworld/ThroneStage` (the room, its cast, its black and what is said in it: both scenes' stage), poses `RUNS_IN` and `ENTHRONED` in `EndbornModel`; tests `newworld/ThroneGameTests` ([below](#the-throne-room-scene)) |
-| "Too late. One of them knows.": the First feels the first power that wakes | `nights/Felt` (when, for whom, once), `newworld/FeltGeometry` (beats, places, lens, lines, shared), `client/newworld/FeltFilm` (the reel), pose `FEELS` ([below](#the-second-scene-there)) |
+| "Too late. One of them knows.": the First feels the first power that wakes | `nights/Felt` (when, for whom, once), `newworld/FeltGeometry` (beats, places, lens, lines, shared), `client/newworld/FeltFilm` (the reel), `newworld/FeltScore` (its music: nothing until every head comes round), pose `FEELS` ([below](#the-second-scene-there)) |
 | What the fall burns (half their armor piece by piece, the rest worn down, any radio, and a share of their stacks where the server sets one) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` (0), and for a fallen build's chests `newWorldChestAshPercent` (50) |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
@@ -36,8 +36,8 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Volume Two's story: how far it is, who it waits for, what each player does next | `reborn/Reborn` ([reborn.md](reborn.md)) |
-| Builds from the old world, of any size ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy, its blocks in `Cells`), `BuildReader` with `HeldChunks` (reads one a little each tick), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (its stages, the strike), `BuildGround` (where, the claim on it, its shape), `SetDown` (the blocks, a little each tick), `BuildGeometry` (its way down, shared with the art), `BuildLook` (what is seen of it, at a grain), `BuildSpread` (where each hangs in space), `BuildSky` (sends them); client `client/effects/setpiece/BuildArt` and `BuildModel`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `GreatBuildGameTests` (`-Dheroesevolved.build=512x200` in `_JAVA_OPTIONS` for another size), `builds/BuildsPreview`, `-PcheckOnly=builds` |
-| Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
+| Builds from the old world, of any size ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy, its blocks in `Cells`), `BuildReader` with `HeldChunks` (reads one a little each tick), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (its stages, the strike), `BuildGround` (where, the claim on it, its shape), `SetDown` (the blocks, a little each tick), `BuildGeometry` (its way down, shared with the art), `BuildLook` (what is seen of it, at a grain), `BuildSpread` (where each hangs in space), `BuildSky` (sends them); client `client/effects/setpiece/BuildArt` and `BuildModel`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `LandingGroundGameTests` (cliffs, level ground, the town), `GreatBuildGameTests` (`-Dheroesevolved.build=512x200` in `_JAVA_OPTIONS` for another size), `builds/BuildsPreview` (`-Pland=cliff` for what holds one up on an edge), `-PcheckOnly=builds` |
+| Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py`, their guards' skins `generate-townspeople.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
 | Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to coming round, two minutes), `cutscene-preview` with `-Pscenes=volume` (the title alone) or `throne` (the scene after it); the dedicated server's `-PcheckOnly=hole` |
@@ -384,6 +384,8 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
 - **What a town loses at the end is noted, not guessed** (`LastDays`, saved): which houses are boarded and which shops are
   broken, so that afterwards exactly those are mended, by the town's own builders. It works a pane at a time, never within
   12 blocks of a player, never in a building anyone has built in, and never without `mobGriefing`.
+  A building leaves the list only once it is seen to be mended: a town is wider than what is loaded round whoever comes home to it,
+  and houses struck off all at once stayed boarded up for good. Anything done to a whole town goes by the same rule.
 - **The new world only borrows the clock.** `setDayTime` on its level does nothing; set it on the server's `overworld()`.
 
 ## Towns
@@ -551,7 +553,9 @@ Tests: `FirstTownGameTests` (`HEROES_SEEDS=100` for more worlds). Photographs: `
   box with several.
 - **A config default that changes needs a new key.** `ashPercent` became `packAshPercent` and `chestAshPercent`: every config
   file already written says 80 and would have kept it.
-- **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between.
+- **Nothing crashes on it:** `FirstTown.near` keeps old builds (`BuildFalls`) off the town, the barn and the way between, their whole
+  wreck and `BuildGround.TOWN_BESIDE` more (it may lie at nobody's door), and `BuildGround.takes` off every player's home (`PlayerHomes`, 24). `CrashSite.near` keeps them off Chapter Two's
+  crash, and that is never chosen where one lies.
 - **Nothing is begun in the wheat:** the barn stands 150 to 250 blocks past the last lamp and is no part of the town's structure, so the sets'
   own distances (`exclusion_zone`, ten chunks) don't know of it, and a relay station could stand in the corner of the wheat (one of six barns measured). A structure of ours that
   generates by itself asks `FirstTown.barnMeets` of the ground it would take, as `OutpostStructure` and `TownStructure` do.
@@ -766,8 +770,27 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 - **Something falling must be looked at from where the player stands.** The first way down (a meteor's, from beyond the
   landing toward them) made a house 200 blocks off the size of a thumbnail in a ball of fire. It now starts behind its owner
   and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.
-- **"The ground" in a forest can be a tree trunk:** `MOTION_BLOCKING_NO_LEAVES` counts logs. `BuildFalls.surface` goes down
-  through them.
+- **"The ground" in a forest can be a tree trunk:** `MOTION_BLOCKING_NO_LEAVES` counts logs. `BuildGround.surface` goes down
+  through them, and through bamboo, cane, cactus, giant mushrooms (`stalk`) and the ice on water. Whatever has been set down
+  already is ground too, though it is made of logs: say so (`surface(level, x, z, lies)`).
+- **Nothing hangs in the air** (the user, December 27, 2026: "None of our builds need to be floating off the side of a cliff or
+  anything"). It took all of these, and `LandingGroundGameTests` drops four builds on the edge of a 70-block cliff to keep them:
+  - *Where.* Five heights said a house's ground was level, and the longer it looked the steeper it took, up to sixteen
+    blocks. `BuildGround.rough` looks over all of it, the most level place seen wins, and the search goes further out rather than
+    steeper. `hollow` reads the generator's whole column, for a terrain mod's islands in the sky are dry level land to a height
+    alone. `lie` looks again at the real ground once it is loaded: the generator knows no ravine or pond.
+  - *Under it.* `Wreck.bed` says how high the ground has to come in each column that rested on land where it was built, and on
+    its way down round that; `BuildGround.hold` fills it from whatever is there, however deep, and any cave whose roof the floor
+    took the place of. It used to be seven blocks, and only under the lowest floor: a house built on a slope had
+    its upper half in the air on level land. A great one's (`Wreck.land`) stopped at fifty-six.
+  - *A cellar's floor was its foot,* so the house stood on its cellar and everything wider hung round it. `Breaking.level`:
+    what was dug into the land is dug in again.
+  - *What comes loose.* The broken end sags and slides, a great one's parts sink by different amounts, and a small piece was a ball cut
+    out of whatever was near: each left a block or two in mid-air. `Breaking.crumbs` lets fall whatever touches nothing that
+    stands; `piece` takes only what hangs together; `SetDown.lay` finds a piece level ground a few steps off.
+  - *What is taken from under it afterwards.* One fall in eight still left a block in mid-air. The strike's ring breaks windows for a second or two after
+    the wreck starts to go in, and broke the wreck's own glass (`Impact.keeps` spares it now); and gravel over a cellar that was dug came down
+    into it (`SetDown.firm`). Last of all `SetDown.rest` looks under every loose block again. `nothingIsTakenFromUnderWhatLiesThere`.
 - **A great model stands level while its land is built under it,** so over a bay its underside hung 30 blocks above the water in
   plain sight. The strike's dust now hangs down to whatever was there (`BuildArt.under`, read once, when it strikes).
 - **The dust of a great strike hangs for 300 ticks** (`MeteorGeometry.GREAT_DUST_TICKS`): photograph what is under it later,
@@ -787,6 +810,8 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   landed vault opened the old one's contents, unburnt. `Stores.read` makes each a single new block that finds its
   neighbours again, and takes a QIO array off its frequency. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
   loading each at once took them apart, half joined.
+- **A rule that keeps one thing must not throw another away.** "Nothing falls over a sign" also turned away a barrel that came down on one, with all that was
+  in it: about one great fall in many, seen as "135 of 136 barrels" on GitHub. A store lands on top of whatever stays (`SetDown.keeps`).
 - **Trying real mods without adding them to the build:** put their jars in the `mods` folder of a test run's game directory
   (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load
   too. That is how the vault fault was found: Create, Farmer's Delight, Storage Drawers, Functional Storage, Iron Chests and
@@ -798,6 +823,12 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 - **Never wait on the main thread for a chunk's status.** Asking whether a town may stand near by (`getChunk(...,
   STRUCTURE_STARTS)`) stopped the server for a second. `newworld/Starts` (which `BuildGround.Claim` and `dungeon/Dungeons` ask) holds the chunks by a ticket of its own and
   asks again each tick; what must not be built there meanwhile asks `CLAIMED`.
+- **A search that is refused must remember what refused it.** The best ground there is for a town is often a town's, or the freighter's, and `BuildGround.wide` takes
+  the best it sees. That something stands there is known only once `Claim` has asked, so it chose the same ground again and again until its 200 tries were
+  gone: by the first town, where everybody lands, 7 great builds in 20 found nowhere (December 2026). Nothing landed wrongly; it came late, and one the
+  console dropped never came. Now `Fall.spoilt` keeps the ground of whatever `Claim.stand` found, the tries it took to find out are given back (`Fall.before`), what is
+  known beforehand is said at once (`Dungeons.places`, `CrashSite.ground`), and a place that is taken is drawn again (`DRAWS`) instead of using up a look. The last only for great ones: tried
+  for small ones, it took three times as long and found no more. `aBuildRemembersWhatStoodInItsWay`, `aGreatBuildFindsGroundByTheTown`.
 - **A chunk sent while its light is still being worked out stays black on that client for good:** vanilla sends the rest
   only to the light engine there, which can't know what is missing. So after a great change, wait for
   `ThreadedLevelLightEngine.waitForPendingTasks` of every chunk changed, then send `ClientboundLightUpdatePacket` to

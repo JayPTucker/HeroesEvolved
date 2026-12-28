@@ -346,18 +346,23 @@ public final class Projects {
         return Growth.kind(level, v.bell).equals(Growth.TOWN) ? "up in the town hall" : "up on the board by the bell";
     }
 
-    /** Where {@code bell}'s board goes: a town's hall, or somewhere by the bell with room; natural ground first, then paths and paving. */
+    /**
+     * Where {@code bell}'s board goes: a town's hall, or somewhere by the bell with room; natural ground first, then paths and paving;
+     * and before either of them, away from any player's door. (A village has to have one: where somebody lives all round its bell, it is near them.)
+     */
     static Board site(ServerLevel level, BlockPos bell) {
         Board hall = hall(level, bell);
         if (hall != null) return hall;
         int turn = (int) Math.floorMod(bell.asLong() * 31, 16);
-        for (int pass = 0; pass < 2; pass++)
+        PlayerHomes.Near homes = PlayerHomes.round(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(bell).inflatedBy(BOARD_FURTHEST), PlayerHomes.STEP + 2);
+        for (int pass = homes.homes().isEmpty() ? 2 : 0; pass < 4; pass++)
             for (int r = BOARD_NEAREST; r <= BOARD_FURTHEST; r++)
                 for (int i = 0; i < 24; i++) {
                     double a = (i + turn) * Math.PI * 2 / 24;
                     int x0 = bell.getX() + (int) Math.round(Math.cos(a) * r), z0 = bell.getZ() + (int) Math.round(Math.sin(a) * r);
                     Direction facing = Direction.getNearest((float) (bell.getX() - x0), 0F, (float) (bell.getZ() - z0));
-                    Board b = fit(level, bell, x0, z0, facing, pass == 1);
+                    if (pass < 2 && homes.beside(x0, z0, x0, z0, PlayerHomes.STEP + 2)) continue;
+                    Board b = fit(level, bell, x0, z0, facing, pass % 2 == 1);
                     if (b != null) return b;
                 }
         return null;

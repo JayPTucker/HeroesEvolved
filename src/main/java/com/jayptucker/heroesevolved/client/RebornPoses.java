@@ -35,7 +35,7 @@ public final class RebornPoses {
         set(free, Mth.lerp(done, x, breath), Mth.lerp(done, y, 0), Mth.lerp(done, z, side * .06F));
     }
 
-    /** At the iron door ({@code reborn/IronDoor}). */
+    /** At the iron door ({@code reborn/IronDoor}), and after. (An arm's roll is away from the body as {@code -in} for the main one and {@code in} for the other.) */
     private static void door(PlayerModel<?> model, ArmPose pose, float age, float time, float breath, ModelPart main, ModelPart off, float in) {
         switch (pose) {
             case RB_GLASS -> {
@@ -69,7 +69,7 @@ public final class RebornPoses {
                 x = Mth.lerp(hit, Mth.lerp(reach, .08F, -.35F), -1.56F - .9F * back); y = -in * hit * (.16F + .1F * back);
                 x = Mth.lerp(cover, Mth.lerp(off_, x, -.05F), -.55F); y = Mth.lerp(cover, Mth.lerp(off_, y, 0), -in * .25F);
                 x = Mth.lerp(lay, x, -1.2F); y = Mth.lerp(lay, y, -in * .34F);
-                set(off, Mth.lerp(torn, x, -.7F + .16F * Mth.sin(time * .7F) * (1 - gone)), Mth.lerp(torn, y, -in * .1F), -in * .5F * torn * (1 - gone));
+                set(off, Mth.lerp(torn, x, -.7F + .16F * Mth.sin(time * .7F) * (1 - gone)), Mth.lerp(torn, y, -in * .1F), in * .5F * torn * (1 - gone));
                 if (hit < 1) stride(model, Mth.sin(age * .5F) * (1 - hit));
             }
             case RB_DRAG -> {
@@ -89,23 +89,65 @@ public final class RebornPoses {
                 // One hand flat between somebody's shoulders; the other up against the light.
                 float on = move(age, 0, LENT, Ease.SMOOTH), blow = move(age, LENT_BLOWS - 1, LENT_BLOWS + 3, Ease.SNAP), shake = Mth.sin(time * 2.9F) * .03F * strains(age - LENT_BLOWS);
                 set(main, -1.44F * on + shake, in * .06F * on, 0);
-                set(off, Mth.lerp(blow, .25F * on, -2.0F) + shake, -in * .62F * blow, -in * .3F * on * (1 - blow));
+                set(off, Mth.lerp(blow, .25F * on, -2.0F) + shake, -in * .62F * blow, in * .3F * on * (1 - blow));
             }
             case RB_COVER -> {
                 float up = move(age, 0, 10, Ease.SMOOTH), down = move(age, 16, 26, Ease.SNAP), shake = Mth.sin(time * 2.2F) * .03F * strains(age - 24);
                 set(main, Mth.lerp(down, -1.95F * up, -2.72F) + shake, in * Mth.lerp(down, .35F * up, .75F), 0);
-                set(off, Mth.lerp(down, .3F * up, -2.5F) - shake, -in * .78F * down, -in * .3F * up * (1 - down));
+                set(off, Mth.lerp(down, .3F * up, -2.5F) - shake, -in * .78F * down, in * .3F * up * (1 - down));
             }
             case RB_SCARF -> {
                 float on = move(age, 0, 14, Ease.SMOOTH), up = move(age, 36, 48, Ease.SMOOTH) * (1 - move(age, 92, 112, Ease.SMOOTH));
                 set(main, -on * (.92F + .16F * up) + breath, in * .5F * on, 0);
                 set(off, -on * (.84F + .16F * up) + breath, -in * .54F * on, 0);
             }
+            case RB_HOLDS, RB_GIVES -> {
+                // Straight out to either side, palms up under it. It pushes them back; it tears, and they are flung; at the end they are too heavy, and still a little way out.
+                float t = pose == ArmPose.RB_HOLDS ? Math.min(age, 40) : age, up = move(t, 0, 14, Ease.SMOOTH), on = move(t, ON_IT - 1, ON_IT + 3, Ease.SNAP) * (1 - .6F * move(t, ON_IT + 6, ON_IT + 24, Ease.SMOOTH)),
+                        torn = move(t, TEARS - 1, TEARS + 4, Ease.SNAP) * (1 - .55F * move(t, TEARS + 8, TEARS + 32, Ease.SMOOTH)), push = move(t, PUSHED, PUSHED + 26, Ease.SMOOTH), burst = move(t, BURST, BURST + 4, Ease.SNAP),
+                        done = move(t, BURST + 14, BURST + 44, Ease.SMOOTH), down = move(t, DOWN - 4, DOWN + 6, Ease.DRIVE), shake = Mth.sin(time * 2.6F) * .05F * (pose == ArmPose.RB_HOLDS ? .3F : carries(t));
+                float x = Mth.lerp(burst, -.12F * up + .3F * on + .42F * torn - .5F * push, .5F), out = Mth.lerp(burst, up * (1.5F - .16F * on - .12F * torn + .22F * push), 1.05F);
+                x = Mth.lerp(down, Mth.lerp(done, x, .05F), -.34F); out = Mth.lerp(down, Mth.lerp(done, out, .5F), .56F);
+                // Both hands up over their heads as it leaves them; and back out under it before it is hit.
+                float sends = pose == ArmPose.RB_HOLDS ? 0 : move(t, SENDS - 5, SENDS + 1, Ease.DRIVE) * (1 - move(t, ON_IT - 40, ON_IT - 12, Ease.SMOOTH));
+                x = Mth.lerp(sends, x, -2.86F); out = Mth.lerp(sends, out, .2F);
+                set(main, x + shake, 0, -in * (out + shake + breath));
+                set(off, x - shake, 0, in * (out - shake + breath));
+            }
+            case RB_TAKE -> {
+                // One hand on the arm to hold it still, and the other into it, and back with everything they have; and it is lying in their hand.
+                float reach = move(age, HAND_IN - 10, HAND_IN, Ease.DRIVE), out = move(age, IT_IS_OUT - 6, IT_IS_OUT + 1, Ease.SNAP), look = move(age, IT_IS_OUT + 8, IN_THEIR_HAND + 10, Ease.SMOOTH), shake = Mth.sin(time * 2.7F) * .04F * reach * (1 - out);
+                set(main, Mth.lerp(look, Mth.lerp(out, -1.5F * reach + shake, -1.15F), -1.12F + breath), in * Mth.lerp(look, Mth.lerp(out, -.08F * reach, .55F), -.36F), 0);
+                set(off, Mth.lerp(look, Mth.lerp(out, -1.25F * reach, -.5F), breath), -in * Mth.lerp(out, .34F * reach, 0), in * .7F * out * (1 - look));
+            }
+            case RB_BESIDE -> {
+                float on = move(age, 1, 8, Ease.SMOOTH);
+                set(main, -1.12F * on + breath, -in * .1F * on, 0);
+                set(off, -.5F * on, 0, in * .1F * on);
+            }
+            case RB_FLOOR, RB_PASSES, RB_TO_RIGHT, RB_TO_LEFT -> {
+                boolean right = in < 0;
+                ModelPart r = right ? main : off, l = right ? off : main;
+                set(model.rightLeg, -1.45F, .16F, 0);
+                set(model.leftLeg, -1.45F, -.16F, 0);
+                float reach = move(age, 0, 9, Ease.SMOOTH), still = Mth.sin(time * .1F) * .02F;
+                switch (pose) {
+                    // (By this pose's own clock the plate comes at 4, is looked at, and goes at 20.)
+                    case RB_PASSES -> {
+                        float takes = move(age, 0, 5, Ease.SMOOTH) * (1 - move(age, 6, 13, Ease.SMOOTH)), has = move(age, 5, 12, Ease.SMOOTH) * (1 - move(age, 24, 32, Ease.SMOOTH)), gives = move(age, 15, 21, Ease.SMOOTH) * (1 - move(age, 24, 32, Ease.SMOOTH));
+                        set(l, -.68F - .45F * has - .3F * takes, .26F + .1F * has * (1 - gives), -.95F * takes);
+                        set(r, -.68F - .45F * has - .25F * gives, -.26F - .1F * has * (1 - gives), 1.05F * gives);
+                    }
+                    case RB_TO_RIGHT -> { set(r, Mth.lerp(reach, -.68F, -.95F) + still, -.26F * (1 - reach), .95F * reach); set(l, -.68F, .26F, 0); }
+                    case RB_TO_LEFT -> { set(l, Mth.lerp(reach, -.68F, -.95F) + still, .26F * (1 - reach), -.95F * reach); set(r, -.68F, -.26F, 0); }
+                    default -> { set(r, -.68F + still, -.26F, 0); set(l, -.68F + still, .26F, 0); }
+                }
+            }
             case RB_QUAKE -> {
                 // Out to both sides for something that isn't there, one going up as the other comes down.
                 float out = move(age, 0, 3, Ease.SNAP), rock = Mth.cos((age - 3) * Mth.PI / 8) * (1 - .6F * move(age, 14, 24, Ease.SMOOTH)), shake = Mth.sin(time * 1.5F) * .06F;
-                set(main, (-.55F - .15F * rock) * out, 0, in * (.95F + .28F * rock + shake) * out);
-                set(off, (-.55F + .15F * rock) * out, 0, -in * (.95F - .28F * rock + shake) * out);
+                set(main, (-.55F - .15F * rock) * out, 0, -in * (.95F + .28F * rock + shake) * out);
+                set(off, (-.55F + .15F * rock) * out, 0, in * (.95F - .28F * rock + shake) * out);
             }
             default -> { }
         }
@@ -140,6 +182,7 @@ public final class RebornPoses {
                 case RB_SHIELD -> FirstHand.LOW.to(FirstHand.AHEAD.by(shake, .06, -.04), move(age, 0, 5, Ease.SNAP)).to(FirstHand.GONE, move(age, DROPS, DROPS + 14, Ease.SMOOTH));
                 case RB_LEND -> main ? FirstHand.LOW.to(FirstHand.AHEAD.by(shake, 0, -.06), move(age, 0, LENT, Ease.SMOOTH)) : FirstHand.GONE;
                 case RB_COVER -> FirstHand.LOW.to(FirstHand.UP.by(-.12, 0, .04), move(age, 0, 10, Ease.SMOOTH));
+                case RB_HOLDS, RB_GIVES -> FirstHand.LOW.to(FirstHand.OPEN.by(shake, .1, 0), move(age, 0, 14, Ease.SMOOTH));
                 case RB_QUAKE -> FirstHand.LOW.to(FirstHand.OPEN.by(shake, .05 * Math.cos((age - 3) * Math.PI / 8) * (main ? 1 : -1), 0), move(age, 0, 3, Ease.SNAP));
                 default -> FirstHand.LOW.to(FirstHand.CHEST, move(age, 0, 14, Ease.SMOOTH));
             }).apply(stack, side);

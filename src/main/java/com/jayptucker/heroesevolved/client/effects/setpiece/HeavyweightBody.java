@@ -39,7 +39,7 @@ final class HeavyweightBody {
         long now = c.level.getGameTime();
         HouseView.marks(c);
         for (Handholds.Hold h : List.copyOf(Handholds.known())) if (h.until() > now && h.at().distanceToSqr(c.camera()) < 48 * 48) hold(c, h, Math.min(1, (h.until() - now - c.partial) / 30));
-        for (Held held : ClientReserves.of("heavyweight")) {
+        for (Held held : ClientReserves.drawn("heavyweight")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()
                     || body.position().distanceToSqr(c.camera()) > 200 * 200) continue;
             bearer(c, held, body, t, now);

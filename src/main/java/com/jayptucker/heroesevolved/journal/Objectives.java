@@ -55,7 +55,7 @@ public final class Objectives {
     /** Objectives reported by their own systems. */
     public static final String COMBO = "combo", VILLAGE = "village", WAY_BACK = "way_back", CLAIRE = "claire";
     /** The one power the old world wakes, and the one the new world does. */
-    public static final String AWAKEN = "awaken", WAKE = "reborn_wake";
+    public static final String AWAKEN = "awaken", WAKE = "reborn_wake", LAST_DAY = "last_day";
     /** How often the server asks the questions, in ticks. */
     static final int EVERY = 40;
     /** {@code tracked} values: follow the next open objective, or hide the tracker. */
@@ -87,8 +87,16 @@ public final class Objectives {
     public record Objective(String id, Part part, String icon, List<Reward> rewards, int xp, Predicate<ServerPlayer> check) {
         public Component title() { return Component.translatable("objective.heroesevolved." + id); }
         public Component hint() { return Component.translatable("objective.heroesevolved." + id + ".hint"); }
+        /** The same, for whoever holds {@code power}: the new world's gifts climb past 20, and their one combo is done another way. */
+        public Component hint(@org.jetbrains.annotations.Nullable ResourceLocation power) {
+            return NEW_GIFTS.contains(id) && com.jayptucker.heroesevolved.newpower.NewPowers.is(power)
+                    ? Component.translatable("objective.heroesevolved." + id + ".hint.new_gift") : hint();
+        }
         public ItemStack iconStack() { return new Reward(icon, 1).stack(); }
     }
+
+    /** The ones whose hint reads differently to whoever has one of the new world's powers ({@code .hint.new_gift}). */
+    static final java.util.Set<String> NEW_GIFTS = java.util.Set.of(COMBO, "level_20");
 
     private static Reward r(String item, int count) { return new Reward(item.contains(":") ? item : "minecraft:" + item, count); }
 
@@ -100,8 +108,8 @@ public final class Objectives {
     /** Every objective, in the order the tracker follows them. Keep ids: saves, the advancement and FTB Quests use them. */
     public static final List<Objective> ALL = List.of(
             // The story's first hours.
-            new Objective("last_day", Part.STORY, "minecraft:clock", List.of(r("golden_apple", 1), r("cooked_beef", 8)), 30,
-                    p -> advanced(p, "story/six_fifteen")),
+            new Objective(LAST_DAY, Part.STORY, "minecraft:clock", List.of(r("golden_apple", 1), r("cooked_beef", 8)), 30,
+                    p -> woke(p) && com.jayptucker.heroesevolved.data.LifelongFlags.has(p, com.jayptucker.heroesevolved.story.prologue.PrologueService.SLEPT)),
             new Objective("wake_up", Part.STORY, "minecraft:ice", List.of(r("bread", 8), r("torch", 16)), 20,
                     p -> advanced(p, "wake_up")),
             new Objective("surface", Part.STORY, "minecraft:ladder", List.of(r("iron_pickaxe", 1), r("compass", 1)), 30,
@@ -133,6 +141,9 @@ public final class Objectives {
             told(Deed.SIX, "minecraft:bell", 200, r("golden_apple", 3), r("emerald", 24)),
             told(Deed.KEEPER, "minecraft:sea_lantern", 240, r("diamond", 5), r("golden_apple", 2)),
             told(Deed.COUNTED, "minecraft:paper", 120, r("emerald", 18), r("cake", 1)),
+            told(Deed.KITE, "minecraft:string", 240, r("diamond", 5), r("golden_apple", 2)),
+            told(Deed.HELD, "minecraft:candle", 400, r("diamond", 8), r("golden_apple", 4)),
+            told(Deed.SUPPED, "minecraft:bread", 100, r("cooked_beef", 16), r("lantern", 2)),
             // Growing into the gift.
             new Objective(AWAKEN, Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
                     Objectives::awake),
@@ -185,6 +196,9 @@ public final class Objectives {
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
+    /** Out of their pod in the bunker, whether or not they lived the Last Day before it. */
+    private static boolean woke(ServerPlayer player) { return player.getData(ModDataAttachments.BUNKER_AWOKEN); }
+
     private static java.util.Optional<java.util.Map.Entry<ResourceLocation, com.jayptucker.heroesevolved.ability.data.AbilityProgress>> power(ServerPlayer player) {
         return com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower();
     }
@@ -223,7 +237,12 @@ public final class Objectives {
             Deed deed = Deed.doing(o.id());
             return crossed && (deed == null || Reborn.listed(player, deed));
         }
-        return crossed ? !(o.part() == Part.STORY || o.part() == Part.FIGHTS || o.id().equals(VILLAGE) || o.id().equals(AWAKEN)) : !past(player.server, o.id());
+        // (Nobody who woke in the bunker without it can go back and live it.)
+        if (o.id().equals(LAST_DAY) && woke(player)) return false;
+        if (!crossed) return !past(player.server, o.id());
+        // (Most of the new world's powers have no combo with anybody: only whoever has one is sent to it.)
+        if (o.id().equals(COMBO)) return com.jayptucker.heroesevolved.combat.PowerCombos.any(player);
+        return !(o.part() == Part.STORY || o.part() == Part.FIGHTS || o.id().equals(VILLAGE) || o.id().equals(AWAKEN));
     }
 
     /** Whether this world has done the one called {@code id} for good: whoever wasn't there for it can't do it any more, and isn't sent to. */

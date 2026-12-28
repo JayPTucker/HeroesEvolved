@@ -18,7 +18,9 @@ import com.jayptucker.heroesevolved.mirage.Lie;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.reborn.Deed;
 import com.jayptucker.heroesevolved.reborn.Morning;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
@@ -107,6 +109,8 @@ public final class KeeperFight extends Fought {
     /** Which way the lamp goes round, and since when it has been covered or stuck. */
     private int round = 1, coveredUntil, stuckUntil, roundAt = 420, homeAt = 230, burnAt = 260, turnsAt = 150, swingAt, faceAt, blocked, dark, drank, pass = -1, seenLast;
     private boolean learned, over, staged;
+    /** Who was in on it as he went. */
+    private List<ServerPlayer> beat = List.of();
     private Vec3 point = Vec3.ZERO, lastSeen;
     private @Nullable MirrorEntity glass;
 
@@ -137,7 +141,6 @@ public final class KeeperFight extends Fought {
         }
         f.lens = MirrorEntity.stand(run, MirrorEntity.Kind.LENS, 0, f.foot, 0, f::handled);
         f.lights(10);
-        // MUSIC HOOK (the user's own theme): his fight, one loop for each part (part()).
         return f;
     }
 
@@ -181,9 +184,11 @@ public final class KeeperFight extends Fought {
     // Each tick
     // ------------------------------------------------------------------
 
+    /** He goes only by his own ending: gone any other way, nobody has beaten him, and nothing that follows from it would ever happen. */
+    @Override public boolean lost() { return !over && him.isRemoved() || super.lost(); }
+
     @Override public boolean tick() {
         if (over) return true;
-        if (him.isRemoved()) { over = true; return false; }
         // Bent time holds him: his fight waits, and so does the lamp.
         if (TimeFlow.skips(run.level, BlockPos.containing(him.position()))) { him.waits(); return false; }
         clock++;
@@ -867,11 +872,14 @@ public final class KeeperFight extends Fought {
         to(KeeperAct.DOWN, 0, null);
         lights(4);
         sound(him.position(), SoundEvents.ENDERMAN_DEATH, 1, .4F);
-        Morning.begin(run, winners());
+        beat = winners();
+        Morning.begin(run, beat);
     }
     private boolean ends() {
         if (!Morning.tick()) return false;
         Lighthouse.beaten(run, foot.add(WALL - 1.6, 0, 1.2), winners());
+        // (And whoever's game dropped out of the film.)
+        Reborn.credit(run.level.getServer(), beat, Deed.KEEPER);
         return true;
     }
     /** Who has beaten him: everyone up here as he goes, and whoever fought him and is about. */
@@ -938,7 +946,10 @@ public final class KeeperFight extends Fought {
     /** He is at {@code at}, turned that way, at nothing; nothing burns, and the lamp looks {@code lamp} (staged: it stays there, or goes on round at {@code turns} a tick). */
     public void stands(Vec3 at, double facing, double lamp, double turns) {
         burning.clear();
-        coveredUntil = stuckUntil = 0;
+        coveredUntil = stuckUntil = rest = 0;
+        // Nor is anything great of his due: he would call somebody up the light before he looked round.
+        homeAt = Math.max(homeAt, clock + 200);
+        roundAt = Math.max(roundAt, clock + 200);
         him.cover(0);
         him.teleportTo(at.x, at.y, at.z);
         him.face(KeeperGeometry.yaw(facing));

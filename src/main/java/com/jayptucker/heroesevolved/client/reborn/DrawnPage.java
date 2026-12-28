@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * A page somebody has drawn a face on ({@link CountedFilm}): crayon and pencil, made from the skin of whoever it is of, so that it can't be of
  * anybody else. Two hands draw them: Lily's fills the page, gives everybody bigger eyes than they have and has them smile, whether they were or
- * not, with a sun in the corner; and Peter's, on lined paper, is a stick man.
+ * not, with a sun in the corner; and Peter's, on lined paper, is a stick man. And there is a page of Guynorman's ({@link #gap}, for {@link MendFilm}).
  */
 final class DrawnPage implements AutoCloseable {
     static final int W = 120, H = 160;
@@ -58,6 +58,13 @@ final class DrawnPage implements AutoCloseable {
         p.show();
         return p;
     }
+    /** Guynorman's other page: the two of them with their arms held out, a dome that doesn't close, and nobody where it is open. */
+    static DrawnPage gap(String key) {
+        DrawnPage p = new DrawnPage(key, 41, 0xEAE3CE);
+        p.two();
+        p.show();
+        return p;
+    }
     private static @Nullable NativeImage read(ResourceLocation at) {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(at)) { return NativeImage.read(in); }
         catch (IOException e) { HeroesEvolved.LOGGER.warn("No skin to draw from: {}", at); return null; }
@@ -68,6 +75,48 @@ final class DrawnPage implements AutoCloseable {
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { int c = px[y * W + x]; to.setPixelRGBA(x, y, 0xFF000000 | (c & 0xFF) << 16 | c & 0xFF00 | c >> 16 & 0xFF); }
         texture.upload();
         Minecraft.getInstance().getTextureManager().register(id, texture);
+    }
+    /** Where on Guynorman's page nobody is, across it and down it; and how far round that the pencil went. */
+    static final float GAP_X = 60F / W, GAP_Y = 92F / H;
+    private static final float GAP_WIDE = 17, GAP_HIGH = 21;
+    private float[] shown = {0, 0, 0};
+    /**
+     * As it is now: {@code through}, with a lamp behind it; {@code shadow}, with somebody between it and the lamp; and {@code burnt} so far, from where
+     * nobody is outward.
+     */
+    void now(float through, float shadow, float burnt) {
+        float[] want = {Math.round(through * 64) / 64F, Math.round(shadow * 64) / 64F, Math.round(burnt * 400) / 400F};
+        if (java.util.Arrays.equals(want, shown)) return;
+        shown = want;
+        NativeImage to = texture.getPixels();
+        if (to == null) return;
+        float gx = GAP_X * W, gy = GAP_Y * H, edge = want[2] <= 0 ? -99 : want[2] * 142 - 3;
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+            int c = px[y * W + x], a = 255;
+            float dx = x + .5F - gx, dy = y + .5F - gy, r = Mth.sqrt(dx * dx + dy * dy);
+            if (want[0] > 0) {
+                // (Thin paper: what is behind it comes through, most of all in the middle.)
+                float k = want[0] * (.35F + .65F * Math.max(0, 1 - r / 105));
+                c = rgb((c >> 16 & 255) * (1 + .22F * k) + 20 * k, (c >> 8 & 255) * (1 + .06F * k) + 6 * k, (c & 255) * (1 - .24F * k));
+                c = times(c, 1 - .62F * want[1] * want[0] * asleep(dx, dy));
+            }
+            if (edge > -90) {
+                float at = r * (.86F + .28F * hash(x / 5, y / 5, 3)) + 5 * hash(x, y, 9) + 5 * Mth.sin(x * .17F + y * .11F) - edge;
+                if (at < -5) a = 0;
+                else if (at < -1.5F) c = times(0x1A1210, .6F + .8F * hash(x, y, 2));
+                else if (at < 1) c = hash(x, y, 8) > .35F ? 0xFFB43C : 0xFF6A1E;
+                else if (at < 13) c = times(c, 1 - .62F * (1 - at / 13));
+            }
+            to.setPixelRGBA(x, y, a << 24 | (c & 0xFF) << 16 | c & 0xFF00 | c >> 16 & 0xFF);
+        }
+        texture.upload();
+    }
+    /** How much of somebody asleep in a chair is over {@code (x, y)}, counted from the gap: a head that has dropped to one side, and what she has round her. */
+    private static float asleep(float x, float y) {
+        float turn = .3F, hx = x + 1.5F, hy = y + 9, u = hx * Mth.cos(turn) + hy * Mth.sin(turn), v = hy * Mth.cos(turn) - hx * Mth.sin(turn);
+        float head = Mth.clamp((6.6F - Math.max(Math.abs(u), Math.abs(v) * .98F)) / 1.6F, 0, 1);
+        float half = 6 + 6.5F * Mth.clamp((y + 3) / 7, 0, 1), body = Mth.clamp((half - Math.abs(x - 1)) / 1.8F, 0, 1) * Mth.clamp((y + 3.5F) / 1.6F, 0, 1) * Mth.clamp((19 - y) / 7, 0, 1);
+        return Math.max(head, body);
     }
     @Override public void close() { Minecraft.getInstance().getTextureManager().release(id); }
 
@@ -229,6 +278,41 @@ final class DrawnPage implements AutoCloseable {
         word(name, x, H - 13, 13, INK, seed + 40);
     }
     private static float potato(float a, int q) { return 1 + .13F * Mth.sin(a * 2 + 1 + q * .3F) + .05F * Mth.sin(a * 3); }
+
+    /** (He drew it as he drew everything: fast, and then the one part of it over and over.) */
+    private void two() {
+        float gx = GAP_X * W, gy = GAP_Y * H;
+        for (int k = -1; k <= 1; k += 2) {
+            int light = k < 0 ? 0x3FA66C : 0xE0A02C;
+            float x = gx + k * 39, head = gy - 19, neck = head + 8, hip = neck + 25;
+            // What each of them gives, in crayon, all round them.
+            for (int i = 0; i < 26; i++) { float a = i * Mth.TWO_PI / 26, r = 12 + 3 * hash(i, k, 1); line(x + Mth.cos(a) * r, neck + 4 + Mth.sin(a) * r * 1.7F, x + Mth.cos(a) * (r + 4 + 4 * hash(i, k, 2)), neck + 4 + Mth.sin(a) * (r * 1.7F + 5), light, 2, .6F, seed + i, .7F); }
+            for (int q = 0; q < 2; q++) round(x, head, 6.5F, 7, INK, 2, seed + q * 3 + k, .5F);
+            line(x, neck, x - k, hip, INK, 2, .95F, seed + 1, 1);
+            line(x - k, hip, x - 6, hip + 19, INK, 2, .95F, seed + 2, .8F);
+            line(x - k, hip, x + 6, hip + 19, INK, 2, .95F, seed + 3, .8F);
+            // Out to the side, as far as they go; and the other one out behind.
+            line(x, neck + 7, gx + k * 20, gy - 3, INK, 3, .95F, seed + 4, .8F);
+            for (int f = -1; f <= 1; f++) line(gx + k * 20, gy - 3, gx + k * 16, gy - 3 + f * 3.4F, INK, 1.5F, .9F, seed + 6 + f, .2F);
+            line(x, neck + 7, x + k * 12, neck + 15, INK, 2, .95F, seed + 5, .8F);
+            // The dome over both of them, that each of them holds up half of.
+            for (int q = 0; q < 2; q++) for (int i = 0; i < 9; i++) {
+                float a = Mth.HALF_PI + -k * (Mth.HALF_PI - .16F) * (i / 9F - 1), b = Mth.HALF_PI + -k * (Mth.HALF_PI - .16F) * ((i + 1) / 9F - 1);
+                float ax = gx + k * Math.abs(Mth.cos(a)) * 53, bx = gx + k * Math.abs(Mth.cos(b)) * 53;
+                line(ax, hip + 14 - Math.abs(Mth.sin(a)) * (76 + q * 2), bx, hip + 14 - Math.abs(Mth.sin(b)) * (76 + q * 2), light, 2, .85F, seed + i + q * 11, .8F);
+            }
+        }
+        sun(gx, 17, 9);
+        // Nobody. Round it, and round it, and round it.
+        for (int q = 0; q < 5; q++) round(gx + 1.6F * (hash(q, 1, 7) - .5F), gy + 2 * (hash(q, 2, 7) - .5F), GAP_WIDE - 1.5F + 2.4F * hash(q, 3, 7), GAP_HIGH - 1.5F + 2.6F * hash(q, 4, 7), RED, 2, seed + 50 + q * 19, .9F);
+        // And sums, which don't come out.
+        for (int row = 0; row < 3; row++) for (float x = 14; x < 92 - row * 17; x += 5 + 3 * hash(row, (int) x, 4)) {
+            float y = H - 24 + row * 7, up = 3.4F * hash((int) x, row, 5);
+            line(x, y, x + 3, y - 1.6F - up, PENCIL, 1.3F, .75F, seed + row, .7F);
+            if (hash((int) x, row, 6) > .4F) line(x + 3, y - 1.6F - up, x + 3.4F, y + .6F, PENCIL, 1.3F, .75F, seed + row + 5, .5F);
+        }
+        for (int q = 0; q < 2; q++) line(14, H - 5 + q * 2, 58, H - 6 + q * 2, RED, 1.6F, .85F, seed + 70 + q, .9F);
+    }
 
     /** Where it was pinned up. */
     private void pin() {

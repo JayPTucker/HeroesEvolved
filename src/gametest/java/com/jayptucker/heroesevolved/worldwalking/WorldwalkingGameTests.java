@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
+import com.jayptucker.heroesevolved.cutscene.ChapterTitles;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -365,6 +367,26 @@ public final class WorldwalkingGameTests {
         hero.finish(6 + BEAT_HOLDS + 8, () -> hero.ok(!Heartbeat.skipping(hero.p) && !Heartbeat.frozen(near), "Then it beats again"));
     }
 
+    /** Its panes hung over a close-up at supper once: while the bearer watches a scene it only beats. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.heart.scene", timeoutTicks = 80)
+    public static void theHeartNeverSkipsInAScene(GameTestHelper h) {
+        NewHero hero = hero(h, 12);
+        ChapterTitles.Chapter title = ChapterTitles.Chapter.THREE;
+        hero.check(() -> Heartbeat.next(hero.p, BEAT_WARNING + 1));
+        hero.after(3, () -> {
+            hero.ok(WorldwalkingService.flagged(hero.p, WorldwalkingService.LISTENING), "Its first slow beat is out: it is about to skip");
+            ChapterTitles.begin(title, hero.p.serverLevel(), List.of(hero.p), 1, true, p -> {});
+        });
+        hero.after(4 + BEAT_WARNING, () -> {
+            boolean watching = CutsceneGuard.watching(hero.p), skips = Heartbeat.skipping(hero.p), listens = WorldwalkingService.flagged(hero.p, WorldwalkingService.LISTENING);
+            int wait = Heartbeat.wait(hero.p);
+            ChapterTitles.end(title);
+            Heartbeat.next(hero.p, 4);
+            hero.ok(watching && !skips && !listens && wait > BEAT_WARNING, "It didn't in the scene, and isn't about to: " + watching + ", " + skips + ", " + listens + ", " + wait);
+        });
+        hero.finish(10 + BEAT_WARNING, () -> hero.ok(Heartbeat.skipping(hero.p), "Once the scene is over it skips as it did"));
+    }
+
     // ---- The broken blade
 
     /** Their own hilt draws the pieces onto it from Level 20: every shard comes home for it, the five keys become its own, and they go back. */
@@ -553,11 +575,13 @@ public final class WorldwalkingGameTests {
         NewHero hero = hero(h, 12), aurora = new NewHero(h, NewPowers.AURORA, 12, true);
         aurora.p.setPos(aurora.at(5, 2, 1));
         hero.p.setPos(hero.at(9, 2, 1));
+        hero.ally(aurora);
         Seams.Seam seam = Seams.open(hero.p, aurora.at(5, 3.5, 10), new Vec3(0, 1, 0), THROWN_LENGTH, WIDEST, false, SHARDS.send(hero.p), SEAM_TICKS);
         double was = seam.at().distanceTo(aurora.p.position());
         hero.after(OPENS + 2, () -> { aurora.look(seam.at()); hero.ok(aurora.press("aurora_pull") == AbilityUseResult.SUCCESS, "Pull"); aurora.release("aurora_pull"); });
         hero.finish(40, () -> {
             double now = seam.at().distanceTo(aurora.p.position());
+            hero.bothTold(aurora, "bring_it_here");
             aurora.clean();
             hero.ok(now < was - 3, "The seam came to her: " + was + " to " + now);
         });
@@ -577,6 +601,7 @@ public final class WorldwalkingGameTests {
         hero.after(OPENS + 2, () -> { sun.look(in.at()); hero.ok(sun.press("sunborn_sunshot") == AbilityUseResult.SUCCESS, "Sunshot"); sun.release("sunborn_sunshot"); });
         hero.finish(30, () -> {
             float l = hurt(left), r = hurt(right);
+            hero.bothTold(sun, "in_every_window");
             sun.clean();
             hero.ok(l > 0 && r > 0, "One shot, out of both: " + l + ", " + r);
         });

@@ -1,4 +1,4 @@
-// Every skin of tools/generate-companion-skins.py on the real models (uitest/SkinsPreview). Test driver never ships.
+// Every skin of tools/generate-companion-skins.py on the real models (uitest/SkinsPreview); with -Pcrowd, tools/generate-townspeople.py's. Test driver never ships.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -13,6 +13,7 @@ allprojects {
                     gameDirectory=project.file('build/skins-preview')
                     programArguments.addAll('--width','1600','--height','1000')
                     systemProperty('heroes.preview.skins','true')
+                    if (project.hasProperty('crowd')) systemProperty('heroes.preview.crowd','true')
                 } }
             }
             tasks.named('runClient') { dependsOn(tasks.named('skinsPreviewClasses')) }

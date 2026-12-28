@@ -41,6 +41,8 @@ public final class EndBattleMusic {
         // MUSIC HOOK (the user's own cue): the reveal, from the laugh through the change (EndBattle.CHANGE).
         if(chord!=null&&(v.stage()!=EndBattle.FALL||EndClientState.age(0)>=EndGeometry.CHORD_BREAK))cut();
         if(v.stage()==EndBattle.FALL||v.stage()==EndBattle.CHANGE||v.stage()==EndBattle.VICTORY)return;
+        // Dragged in while it is being fought: not before they are down.
+        if(PlungeMusic.holds()){fade();playing=0;return;}
         int next=v.stage()==EndBattle.DRAGON?DRAGON:SYLAR;
         boolean heard=mc.options.getSoundSourceOptionInstance(SoundSource.MUSIC).get()>0&&mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).get()>0;
         if(playing!=next){mc.getMusicManager().stopPlaying();switchTo(next);}

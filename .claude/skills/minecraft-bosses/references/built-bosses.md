@@ -512,8 +512,8 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   holes out of its quads, for the one who watches and for everyone the fire takes; see [compat.md](../../../../docs/agents/compat.md), "Armour another mod draws itself".
 - **Every other time they tried** (the user: "a timelapse almost in that exact area ... seeing another version of themselves, talking to another one of him ... Different
   variations of him would have different armor on, some skin burned, some of the armor burned, one with a sword broken ... 'Only one.. out of 2,473
-  timelines...' then the camera would switch angles on them 'Shit.'"). `endgame/TriesGeometry` (beats, who is where and when, the twelve looks), `TriesMotion` and
-  `client/TriesPoses` (eight gestures), `client/hole/TriesFilm` (the bodies, sounds), `TriesLens`, `setpiece/TriesArt`, `client/aged/ScorchedSkin`. The one idea it
+  timelines...' then the camera would switch angles on them 'Shit.'"). `endgame/TriesGeometry` (beats, who is where and when, the fifteen looks), `TriesMotion` and
+  `client/TriesPoses` (thirteen gestures), `client/hole/TriesFilm` (the bodies, sounds), `TriesLens`, `setpiece/TriesArt`, `client/aged/ScorchedSkin`. The one idea it
   all follows from: that stopped second is where every one of the timelines ends, so whoever they were in each is there too, and there is a mark in the ground for each.
   - **A timelapse is a lens that doesn't move.** One tripod for the whole of it, and only they change; it reads at once, and nothing has to be explained.
   - **A version of a player is a client-only `RemotePlayer`** (`UndoneFilm.Themself`) with their skin and other things in its slots: every layer (armour, trims, other
@@ -527,6 +527,20 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
     not on the one that was said to, until the blade bursts and they come down in the dust, and then to the end.
     The fall's small cuts went brown and were lost in the light of the fire: wounds seen in gold light need whole runs of nearly opaque deep red, two pixels wide at
     their widest (`grime_cuts_worn`, in `tools/generate-grime.py`), and one of them down the middle of the face, where the camera looks.
+  - **Twenty-one seconds more of it** (the user: "I also want to see mirages of the space time user, cuts of them talking between themselves, adding a tally mark to the ground, lines such as '395...
+    didn't work' 'But if {player} kills Peter...' '... no that didn't work' 'THINK. THINK!' almost driving themselves, mad, visibly exhausted from how long they've been going at this"). The new cuts
+    follow one of them (`COUNTING`, then `GONE_WHITE`: the same one, white-haired, two thousand marks later), because nobody can be seen to wear out who is only seen once. Hope is given to
+    somebody else each time and taken by one who doesn't even look up from their marks: that is the exhaustion, not a slumped back.
+  - **A mirage isn't a pale body, it is a bad pair of eyes:** the body twice over, thin, the two never quite together (`client/hole/TriesMirages`), further apart with every blow and as the eyes close.
+    It is drawn after the fire (`AFTER_PARTICLES`, low priority), or it leaves a hole in the fire where it stands, and has no shadow. What gives them away is that they all begin to do
+    what the real one does. The last of them is who they were before any of it: the one version nobody had seen.
+  - **A body only a client has isn't on the ground until it is told** (`setOnGround(true)` in `UndoneFilm.Themself`), and with nothing under it `BodyRig.standing` leaves out its stance: for two days
+    everyone who was meant to kneel in this film stood up straight, and only plain figures (`cut-stills.py --tries`) beside the game's own pictures showed it.
+  - **A face with a fire behind it is black.** While the lens is close, the bodies are lit as if the ground gave the light back (`TriesFilm.firelit`, through `LampLitMixin`); from far off they stay dark against it.
+  - **A spot a whole film stands on is chosen for it:** the End is all ledges, and a film looked at on flat ground had the scratched mark hanging over the edge of one the next time.
+    `Undone.furthest` gives up as many as 18 blocks of the throw for flat ground four blocks round where they stop, and `TriesMarks` keeps every stroke on its own block beside a step.
+  - **A hand on a thing that moves:** the point of the sword is on the stroke (`TriesMarks.counted`, `TriesGeometry.scored`), the hands follow it by half as much (`TriesFilm.held`), and the fists are put
+    on the grip (`BodyMotion.hold`) while the body only leans. The mark is really the 395th in the list of them, moved to where there is room to kneel at it.
   - The music is written to these beats (`endgame/EndingScore`): move one and both have to move.
 - **An NPC in a film is a `FakePlayer` in the level** (`Understudy`): the client draws it as any player, with the skin its profile carries, once
   `ClientboundPlayerInfoUpdatePacket` has gone out before the entity does. It is not in the player list, the party or `eligible`, never
@@ -712,7 +726,9 @@ I will ALWAYS haunt all of you' he cracks more, rising into the air, waves of en
 hole.  Claire would cover her mouth, 'HOLY-' but before she can finish the sentence, she's picked up off the ground". Classes:
 `endgame/PartingGeometry` (beats and places), `client/hole/PartingFilm`, `BurstLens.parts`, `EndGeometry.WAVES` and `SPLITS`, `GripGeometry`
 (the waves, the shoves, how he shrinks), `RuptureMotion`, `GripArt.aloft` and `implodes`, actor poses `AGHAST, BUFFETED, GASPS`,
-`tools/generate-rupture.py`. What it taught:
+`tools/generate-rupture.py`. December 27, 2026, the user: "Just change it to, 'I.. I'm so sorry...' and then they fade away out of the timeline
+as they no longer exist": the rest of the old line is gone, and no beat after it moved (`HEARS`, `ANSWERS`, `SORRY`): the time is them failing to
+answer. What it taught:
 
 - **A new part goes in where the clock already stands still.** The parting is held time in the last cut's own clock, after the others have
   seen to the wounded one (`LastCutPayload.held`), so every beat after it, and every test and console skip, moved by itself.
@@ -1501,12 +1517,20 @@ Volume Two, Chapter Two's fight (`guynorman/`: `GuyFight` the parts and rules, `
   power's own (a slowed split, a fist sent back, lies). Make the page's table from what the code does, never from the brief: half of the brief's rows had never been built.
 - **Slow a thing on the server and hold its picture.** The slowed split only moves `began` on; the client's pose stops at its last open frame (`Math.min` in `GuyMotion`), so nothing jumps
   back and forth.
+- **Asleep needs shut eyes.** A body that lies still with its eyes open reads as dead or as a bug. His lids are boxes of the head in `tools/generate-guynorman.py` (`lids`), drawn only while `GuyEntity.asleep`
+  says so (`GuyMesh.draw`, `shut`). And lie him so that his face is to be seen: a film that looked at him asleep had four seconds of his elbow.
+- **Who he was and who he is have one head.** His face in `tools/generate-guynorman.py` (`FACE`, `HEAD`) and in the sketches' `guynorman-model.js` is a copy of `guynorman.png`'s, hair and all.
+  Draw his skin again and all three change, with the row his eyes are in: the lit eye and the lids are placed by it.
 - **A blow in two halves** (one past armour) must ask between them whether its target is still in the fight. Somebody carried out by the first half was killed by the second.
 - **`SetPieceClient` skips its pass while nothing is live:** art that reads an entity instead of a payload needs its own `live()` there, or it draws only when something else does.
 - **A held player's view zoomed in** with their speed: whatever holds players with a speed modifier goes into `SpeedCameraEvents`.
 - **Testing:** `steps` in `GuyFightGameTests` moves the fight's own clock (`ahead`) and lets him do only what the test asks. A test's player doesn't die by themselves (`FakePlayer.die` does
   nothing): post the death with `CommonHooks.onLivingDeath`.
 - **Filming four players without four games** (`uitest/GuynormanFilm`): server players with no line to anywhere, moved by the script, and thrown by reading the speed a blow gave them.
+- **The same boss, out for something else, is a head on the same fight** (`GuyErrand` going from door to door, `GuyKite` winding in a mast's light): it only answers "what next", what a blow does to its own
+  count, and what becomes of whoever goes down. Everything he does with the arm, its answers and its drawing came with it. `GuyFight.visits` is all the fight knows: he can't be beaten then.
+- **Teach the trick where it can't kill anybody.** At the third mast he fights with nothing but the blow that lands twice, and says so out loud, before the night it counts.
+- **Judge how long he keeps a hold by both ways of breaking it.** A blow and a power at the mast's foot fill one count (`GuyKite.slips`), so a group with no fighter and a group with no power to spare both get him to let go.
 
 ## The lighthouse's keeper: reusable patterns (December 2026)
 

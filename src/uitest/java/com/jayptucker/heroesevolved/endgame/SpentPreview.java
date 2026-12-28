@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
+import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -63,6 +64,8 @@ public final class SpentPreview {
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
     static final String[] NAMES = {"Hana", "Matt", "Ada", "Ben", "Cam"};
     static final Item[][] WORN = {{Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS}, {Items.IRON_CHESTPLATE, Items.CHAINMAIL_LEGGINGS}, {Items.DIAMOND_CHESTPLATE, Items.IRON_LEGGINGS}, {Items.GOLDEN_CHESTPLATE, Items.LEATHER_LEGGINGS}, {Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS}};
+    /** {@code -Pspent=castoff -Pfilm=true}: filmed from the last of them going down to the first of being home, or played for its sound ({@link FilmRoll}: {@code -Plive -Psound -Pwave}). */
+    private static final boolean FILM = Boolean.getBoolean("heroes.preview.film");
     private static boolean started;
     private static int startup, age, run = -1, runAge;
     private static String capture;
@@ -86,7 +89,7 @@ public final class SpentPreview {
             mc.options.guiScale().set(0);
             mc.options.fov().set(70);
             mc.resizeDisplay();
-            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FILM && FilmRoll.LIVE ? 1D : 0D);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
@@ -111,13 +114,17 @@ public final class SpentPreview {
         if (runAge == 58) server(p -> { var e = EndBattle.current(); for (var d : List.copyOf(p.serverLevel().getEntities(EntityType.ENDER_DRAGON, d -> e == null || d != e.dragon))) d.discard(); });
         // (Peter and Claire step in by themselves, and stand in the way.)
         if (runAge > 62 && runAge % 5 == 0) server(p -> { for (var c : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.story.companion.CompanionEntity.class, p.getBoundingBox().inflate(90))) c.discard(); });
+        if (FILM && runAge == 80) server(p -> FilmRoll.level(p.getServer()));
+        if (FILM && runAge == 86) FilmRoll.clock();
         if (runAge < 90) return;
+        if (FILM && runAge == 90) { FilmRoll.roll("SPENT"); FilmRoll.mark("down"); }
         int t;
         switch (now) {
             case "knee" -> { t = runAge - 90; if (!planned) knee(mc); }
             case "castoff" -> {
                 if (runAge == 90) server(p -> down(p, List.of(p), FRIENDS));
                 t = CastOffFilm.playing() ? (int) CastOffFilm.t(0) : planned ? 10_000 + runAge : -1;
+                if (FILM && planned && !CastOffFilm.playing()) FilmRoll.mark("home");
                 if (!planned && t >= 0) castoff();
             }
             default -> throw new IllegalArgumentException("No such run: " + now);
@@ -137,7 +144,7 @@ public final class SpentPreview {
         Minecraft.getInstance().options.guiScale().set(0);
         Minecraft.getInstance().resizeDisplay();
         Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
-        if (run >= RUNS.size()) PreviewQuiet.quit();
+        if (run >= RUNS.size()) { if (FILM) FilmRoll.cut(); PreviewQuiet.quit(); }
     }
 
     /** The End as it was, with the Dragon's fight on. */
@@ -241,6 +248,7 @@ public final class SpentPreview {
     /** Everyone down: the Dragon's film from end to end, and home. */
     private static void castoff() {
         planned = true;
+        if (FILM) FilmRoll.mark("castoff");
         int last = CastOffGeometry.SPEAKS + com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(CastOff.line());
         for (int at : new int[]{4, 14, 26, 40, 54, CastOffGeometry.LANDS - 2, CastOffGeometry.LANDS + 3, CastOffGeometry.BOWS, CastOffGeometry.BOWS + 12, CastOffGeometry.SPEAKS + 10, last - 10})
             shot(at, String.format(Locale.ROOT, "off-a-%03d.png", at));
@@ -248,13 +256,19 @@ public final class SpentPreview {
         // (The stand-ins can't be sent to another world: they are gone before it is time.)
         on(last + CastOffGeometry.BEATS + CastOffGeometry.HOME - 8, () -> server(p -> { for (ServerPlayer q : FRIENDS) q.remove(Entity.RemovalReason.DISCARDED); FRIENDS.clear(); }));
         int home = 10_000;
-        on(home, () -> { int from = runAge; for (int at : new int[]{12, 24, 34, 44, 60, 90, 130}) shot(10_000 + from + at, String.format(Locale.ROOT, "off-c-home-%03d.png", at)); lens(10_000 + from + 26, () -> by(mc().player, 2.8, 2.4, 1.3)); lens(10_000 + from + 40, () -> { mc().options.setCameraType(CameraType.FIRST_PERSON); return null; }); });
+        on(home, () -> { int from = runAge; for (int at : new int[]{12, 24, 34, 44, 60, 90, 130}) shot(10_000 + from + at, String.format(Locale.ROOT, "off-c-home-%03d.png", at)); 
+            // (Filmed: in their own eyes until those are open, and then from beside them for as long as its music plays.)
+            lens(10_000 + from + (FILM ? 90 : 26), () -> by(mc().player, 2.8, 2.4, 1.3));
+            if (FILM) { on(10_000 + from + 46, () -> mc().options.hideGui = true); on(10_000 + from + 325, () -> {}); }
+            else lens(10_000 + from + 40, () -> { mc().options.setCameraType(CameraType.FIRST_PERSON); return null; });
+        });
         on(home + 1, () -> server(p -> PreviewQuiet.check("SPENT_HOME", p.level().dimension() == Level.OVERWORLD && BossLives.lost(p, BossLives.Fight.FINALE) == 0 && p.getInventory().contains(s -> s.is(ModItems.HIRO_SWORD.get())),
                 "home at " + p.position() + " in " + p.level().dimension().location() + ", " + BossLives.lost(p, BossLives.Fight.FINALE) + " lives lost")));
     }
 
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Post event) {
+        if (FILM && run >= 0 && run < RUNS.size()) FilmRoll.frame();
         if (capture == null) return;
         var mc = Minecraft.getInstance();
         try (var shot = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

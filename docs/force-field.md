@@ -46,7 +46,8 @@ It runs on **Forge Energy (RF/FE)**, from any mod: run a cable to any side. It w
 - **Each skin is one more for the beam to burn through,** a little over half a second each. One whole True Blue goes through
   five, if the Aurora keeps it on the wall. What is left when it stops grows back, ten seconds a skin.
 - **Its battery** holds 10,000,000 FE, and 10,000,000 more for each level after the first. It gives nothing back.
-- **It keeps its level and its charge** when you pick it up.
+- **It keeps its level and its charge** when you pick it up. If its wall has just been broken, it keeps that too: setting it down
+  again doesn't bring the wall back any sooner.
 
 ### Using it
 

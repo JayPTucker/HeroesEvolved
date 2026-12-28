@@ -138,5 +138,5 @@ public final class IsThatAll extends Signatures.Run {
             }
         }));
     }
-    @Override protected void cancel() { for (LivingEntity t : caught) Captives.free(t); }
+    @Override protected void cancel() { for (LivingEntity t : caught) Captives.free(t, player); }
 }

@@ -9,7 +9,7 @@ import com.jayptucker.heroesevolved.network.ChapterTitlePayload;
 import com.jayptucker.heroesevolved.network.FilmReadyPayload;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.newworld.VolumeGeometry;
-import com.jayptucker.heroesevolved.wither.ChapterFourGeometry;
+import com.jayptucker.heroesevolved.wither.ChapterFourScore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -64,8 +64,8 @@ public final class ChapterFilm {
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
 
         @Override public void sound(int at) {
-            // MUSIC HOOK (the user's own cue): start it at 0; the card is there from move.read()[0]. (The Wither's own score waits
-            // until it has landed: ChapterFilm.quiet.)
+            // (Chapter Three has the user's own track under it, from the moment they land: client/sound/WayBackMusic. Chapter Four's music
+            // is wither/ChapterFourScore, and the Wither's own score waits for that: quiet.)
             if (at == move.read()[0] - 14) {
                 MomentFilm.play(SoundEvents.BELL_RESONATE, .55F, .5F);
                 MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, .5F, .5F);
@@ -129,8 +129,11 @@ public final class ChapterFilm {
 
     public static boolean playing() { return t(0) >= 0; }
 
-    /** Whether the Wither's score waits: its chapter's title is on, and it hasn't come down yet. */
-    public static boolean quiet() { float t = t(0); return chapter == Chapter.FOUR && t >= 0 && t < ChapterFourGeometry.LANDS; }
+    /** Where Chapter Four's title is for its music, in ticks, or -1: nothing sounds while it stands by for the others to load. */
+    public static double four() { return chapter == Chapter.FOUR && !standing ? t(0) : -1; }
+
+    /** Whether the Wither's score waits: its chapter's title is on, with its own music. */
+    public static boolean quiet() { float t = t(0); return chapter == Chapter.FOUR && t >= 0 && t < ChapterFourScore.ITS_OWN; }
 
     /** The lens it is filmed with, whatever anyone's own field of view. */
     @SubscribeEvent public static void lens(ViewportEvent.ComputeFov event) {

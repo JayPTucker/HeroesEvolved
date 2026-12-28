@@ -1,7 +1,11 @@
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.*;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.client.effects.setpiece.TriesMarks;
 import com.jayptucker.heroesevolved.client.hole.BurstLens;
+import com.jayptucker.heroesevolved.client.hole.TriesFilm;
+import com.jayptucker.heroesevolved.client.hole.TriesLens;
+import com.jayptucker.heroesevolved.client.hole.UndoneFilm;
 import com.jayptucker.heroesevolved.endgame.*;
 import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.*;
 import com.jayptucker.heroesevolved.entity.client.KneeLeg;
@@ -33,14 +37,14 @@ public class CutStills {
     }
     static Fig fig() { return new Fig(LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot()); }
 
-    static int W = 640, H = 360; static float FOV = 70;
+    static int W = 640, H = 360; static float FOV = 70, ROLL;
     static int[] rgb; static float[] depth; static Matrix4f view, proj; static BufferedImage skin; static int tint;
     static Vec3 eye;
 
     static void begin(TempestCamera.Shot shot) {
         rgb = new int[W * H]; depth = new float[W * H]; Arrays.fill(depth, Float.MAX_VALUE);
         eye = shot.at();
-        view = new Matrix4f().rotate(new Quaternionf().rotationYXZ((float) Math.PI - shot.yaw() * Mth.DEG_TO_RAD, -shot.pitch() * Mth.DEG_TO_RAD, 0).conjugate());
+        view = new Matrix4f().rotate(new Quaternionf().rotationYXZ((float) Math.PI - shot.yaw() * Mth.DEG_TO_RAD, -shot.pitch() * Mth.DEG_TO_RAD, -ROLL * Mth.DEG_TO_RAD).conjugate());
         proj = new Matrix4f().setPerspective(FOV * Mth.DEG_TO_RAD, W / (float) H, .05F, 400);
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) rgb[y * W + x] = 0x14101c + (y * 20 / H) * 0x010102;
         // the ground: end stone squares
@@ -82,6 +86,7 @@ public class CutStills {
             float px = x + .5F, py = y + .5F;
             float w0 = ((sx[1] - px) * (sy[2] - py) - (sx[2] - px) * (sy[1] - py)) / area, w1 = ((sx[2] - px) * (sy[0] - py) - (sx[0] - px) * (sy[2] - py)) / area, w2 = 1 - w0 - w1;
             if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            if (thin && (x + y & 1) != 0) continue;
             float z = 1 / (w0 * iw[0] + w1 * iw[1] + w2 * iw[2]); int i = y * W + x; if (z >= depth[i]) continue;
             float u = (w0 * a[3] * iw[0] + w1 * b[3] * iw[1] + w2 * c[3] * iw[2]) * z, v = (w0 * a[4] * iw[0] + w1 * b[4] * iw[1] + w2 * c[4] * iw[2]) * z;
             int t = tint < 0 ? -tint : skin.getRGB(Math.clamp((int) (u * 64), 0, 63), Math.clamp((int) (v * 64), 0, 63)); if (tint >= 0 && (t >>> 24) < 30) continue;
@@ -89,6 +94,8 @@ public class CutStills {
             depth[i] = z; rgb[i] = mul(t, light);
         }
     }
+    /** Whether what is drawn is to be seen through (every other dot of it). */
+    static boolean thin;
     static int mix(int a, int b, float k) { int o = 0; for (int s = 0; s < 24; s += 8) o |= (int) ((a >> s & 255) * (1 - k) + (b >> s & 255) * k) << s; return o; }
 
     /** One body at feet {@code at}: yaws in Minecraft degrees. */
@@ -100,12 +107,18 @@ public class CutStills {
         if (pose != null) {
             float[] w = LastCutMotion.whole(pose, age, mirrored);
             new com.jayptucker.heroesevolved.render.FightingStylePoseRenderer.Turn(bodyYaw, w[2], w[0], w[1], w[3], 0, 0, 0).apply(st);
-            CutPoses.limbs(m, pose, age, age, m.rightArm, m.leftArm, -1);
+            if (TriesPoses.owns(pose)) TriesPoses.limbs(m, pose, age, m.rightArm, m.leftArm, -1);
+            else if (UndonePoses.owns(pose)) UndonePoses.limbs(m, pose, age, m.rightArm, m.leftArm, -1);
+            else CutPoses.limbs(m, pose, age, age, m.rightArm, m.leftArm, -1);
             BodyPose bent = Gestures.body(pose, age); BodyMotion.bend(m, mirrored ? bent.mirrored() : bent);
             if (pose == ArmPose.END_STAB && age + LastCutGeometry.BLINK_IN >= LastCutGeometry.THRUST - 2) {
                 Vec3 s = LastCutGeometry.front(at, F.reverse()), grip = LastCutGeometry.grip(s, F, age + LastCutGeometry.BLINK_IN), lead = LastCutGeometry.fist(grip, F, true);
                 miss = BodyMotion.hold(m, 1, model(at, bodyYaw, lead), model(at, bodyYaw, LastCutGeometry.fist(grip, F, false)), model(at, bodyYaw, lead.add(LastCutGeometry.along(F))), 1);
                 if (told.add(age)) System.out.printf("age %.1f: fists off the grip by %.2f pixels%n", age, miss);
+            }
+            if (fists != null) {
+                miss = BodyMotion.hold(m, 1, model(at, bodyYaw, fists[0]), model(at, bodyYaw, fists[1]), model(at, bodyYaw, fists[2]), 1);
+                if (!thin && told.add(age)) System.out.printf("age %.1f: fists off the grip by %.2f pixels%n", age, miss);
             }
         }
         st.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
@@ -147,6 +160,8 @@ public class CutStills {
         part.xRot = Mth.lerp(weight, part.xRot, f[at] + x); part.yRot = Mth.lerp(weight, part.yRot, f[at + 1] + y); part.zRot = Mth.lerp(weight, part.zRot, f[at + 2]);
     }
     static float miss;
+    /** Where the fists of the next body drawn belong (TriesFilm.fists), if anywhere. */
+    static Vec3[] fists;
     static final Set<Float> told = new HashSet<>();
     /** A place in the scene on the model of a body at {@code at} (BodyMotion's own, with nobody drawing). */
     static Vector3f model(Vec3 at, float yaw, Vec3 p) {
@@ -154,8 +169,9 @@ public class CutStills {
         return new Vector3f((float) (-across / BodyRig.PIXEL), (float) ((1.501 * .9375 - d.y) / BodyRig.PIXEL), (float) (-ahead / BodyRig.PIXEL));
     }
     /** Hiro's sword in him: the grip, the guard and the blade, as LastCutArt places them. */
-    static void sword(float t) {
-        Vec3 along = LastCutGeometry.along(F), across = F.cross(new Vec3(0, 1, 0)), edge = across.cross(along), grip = LastCutGeometry.grip(S, F, t);
+    static void sword(float t) { sword(LastCutGeometry.grip(S, F, t), LastCutGeometry.along(F), F.cross(new Vec3(0, 1, 0))); }
+    static void sword(Vec3 grip, Vec3 along, Vec3 across) {
+        Vec3 edge = across.cross(along).normalize();
         PoseStack st = new PoseStack(); st.translate(grip.x, grip.y, grip.z);
         st.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(across.toVector3f(), along.toVector3f(), edge.toVector3f())));
         st.scale(.9F * .9375F, .9F * .9375F, .9F * .9375F);
@@ -214,6 +230,8 @@ public class CutStills {
                 float age = Float.parseFloat(s); begin(aim(on.add(from), on));
                 body(front, yaw(F.reverse()), yaw(F.reverse()), 0, ArmPose.END_STAB, age, 0, false, false); sword(age + LastCutGeometry.BLINK_IN); shots.add(done("a " + s));
             }
+        } else if (mode.equals("tries")) {   // tries <u,u,...>  every time they tried it (TriesGeometry), from the first mark scratched before the lens, on the longer film's own clock
+            for (String s : a[3].split(",")) shots.add(tries(Float.parseFloat(s)));
         } else {   // film <friends> <cast> <t,t,...>
             int friends = Integer.parseInt(a[3]); Cast cast = Cast.valueOf(a[4]); if (a.length > 6 && a[6].equals("other")) TO = TO.reverse();
             Vec3 front = LastCutGeometry.front(S, F), land = front.add(F.scale(LastCutGeometry.THROWN)), down = land.subtract(F.scale(LastCutGeometry.SKID));
@@ -232,6 +250,29 @@ public class CutStills {
         BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB); im.setRGB(0, 0, W, H, rgb, 0, W); var g = im.createGraphics();
         int bar = W >= 600 ? Math.round(H * .11F) : 0; g.setColor(java.awt.Color.BLACK); g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
         g.setColor(java.awt.Color.YELLOW); g.drawString(label, 6, 14); g.setColor(java.awt.Color.DARK_GRAY); g.drawRect(0, 0, W - 1, H - 1); return im;
+    }
+
+    static final int[] COATS = {0, 0x8A6A5A, 0x40C0C0, 0xC0C0C0, 0x503848, 0xB08060, 0xE8C040, 0x8A5030, 0x808080, 0xC0B040, 0xC06060, 0xD8D8D8, 0xF0F0F0, 0, 0x8A6A5A};
+    static BufferedImage tries(float u) {
+        TriesFilm.Place place = new TriesFilm.Place(new Vec3(.3, 0, .55), new Vec3(1, 0, 0), new Vec3(0, 0, 1));
+        FOV = 70 * (float) TriesLens.zoom(u); ROLL = u >= TriesGeometry.THINK && u < TriesGeometry.BREAKS ? TriesLens.roll(u) : 0;
+        begin(TriesLens.shot(place, u));
+        Vec3[] ends = TriesMarks.counted(place);
+        Vec3 away = place.away(), side = place.side();
+        tint = -0x201820;
+        if (TriesGeometry.scored(u) > 0) { Vec3 to = ends[0].lerp(ends[1], TriesGeometry.scored(u)), mid = ends[0].lerp(to, .5), way = to.subtract(ends[0]).normalize(); PoseStack st = new PoseStack(); st.translate(mid.x, .01, mid.z);
+            st.mulPose(new Quaternionf().setFromNormalized(new Matrix3f(way.toVector3f(), new Vector3f(0, 1, 0), way.cross(new Vec3(0, 1, 0)).toVector3f()))); box(st, 0, 0, 0, (float) (to.distanceTo(ends[0]) * 8), .1F, .25F); }
+        for (int pass = 0; pass < 2; pass++) for (TriesGeometry.Try t : TriesGeometry.ALL_OF_THEM) {
+            if (t.mirage() != (pass == 1) || !t.here(u) || t.mirage() && t.seen(u) < .3F) continue;
+            Vec3 at = TriesFilm.stands(place, t, u); UndoneFilm.Cue cue = TriesFilm.cue(t, u); float[] looks = TriesFilm.looks(t, u);
+            float yaw = yaw(t.way(away, side, u));
+            thin = t.mirage(); fists = t.act() == TriesGeometry.Act.TALLIES ? TriesFilm.fists(TriesFilm.held(place, u)) : null;
+            if (t.mirage()) at = at.add(side.scale(.12));
+            body(at, yaw, yaw + looks[0], looks[1], cue.pose(), cue.age(), COATS[t.like()], false, false);
+            if (fists != null && !thin) { TriesFilm.Held held = TriesFilm.held(place, u); sword(held.grip(), held.along(), side); }
+            thin = false; fists = null;
+        }
+        return done("u " + u);
     }
 
     /** How long whoever came back is there for after the others have seen to the one it threw (endgame/PartingGeometry). */

@@ -29,7 +29,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Ambrose Pell, Director of the Bureau of Meridian Survey (docs/the-director.md): the man who wrote No. He has no power of
@@ -45,6 +49,13 @@ public final class DirectorEntity extends Monster implements BossLocks.Lockable,
     /** His move and how often he has moved, so the same one twice still starts again: move | count << 5 | windup << 16. */
     private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(DirectorEntity.class, EntityDataSerializers.INT),
             STATE = SynchedEntityData.defineId(DirectorEntity.class, EntityDataSerializers.INT), PHASE = SynchedEntityData.defineId(DirectorEntity.class, EntityDataSerializers.INT);
+
+    private static final Set<DirectorEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
+    /** The one this client sees fought in {@code here} ({@code client/sound/BossMusic}). (One left behind in another world is never told that it is gone.) */
+    public static @Nullable DirectorEntity fought(Level here) {
+        for (DirectorEntity d : CLIENT) if (!d.isRemoved() && d.level() == here) return d;
+        return null;
+    }
 
     NoonFight fight;
     private int moves, movedAt = -1000;
@@ -106,6 +117,7 @@ public final class DirectorEntity extends Monster implements BossLocks.Lockable,
     @Override public void tick() {
         super.tick();
         if (!level().isClientSide && (fight == null || !fight.owns(this))) discard();
+        if (level().isClientSide) CLIENT.add(this);
     }
     @Override protected void customServerAiStep() {}
     @Override public boolean removeWhenFarAway(double distance) { return false; }

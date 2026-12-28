@@ -46,9 +46,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# BalanceDumpGameTests writes this in whichever game-test world ran it: the full suite's, or tools/test.py's. The newer wins.
+# BalanceDumpGameTests writes this in whichever game-test world ran it: Gradle's own full suite's, or one of tools/test.py's. The newest wins.
 DUMPS = [ROOT / "build/rewind-gametest-world/build/balance/actions.json",
-         ROOT / "build/test-run-world/build/balance/actions.json"]
+         *(ROOT / "build").glob("test-*-world*/build/balance/actions.json")]
 DUMP = max(DUMPS, key=lambda p: p.stat().st_mtime if p.exists() else 0)
 TABLE = ROOT / "src/main/resources/data/heroesevolved/power_balance.json"
 TREES = ROOT / "src/main/resources/data/heroesevolved/skill_trees.json"

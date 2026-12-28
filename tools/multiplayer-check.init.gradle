@@ -33,7 +33,8 @@
 // (what two players see of each other in a film while one moves the mouse, skips it and walks off; all three runs, with -PcheckPlayers=2 and -PcheckName=HeroCheck2) and -PcheckOnly=chapter (all of Volume Two, Chapter One, from the fall
 // to the note on the door, as four real games meet it: every box read and answered by a client, one of them left behind at every scene
 // to be asked, one of them dying on the first night; every run, with -PcheckPlayers=4 and three companions, -PcheckSize=400x300 for
-// those; half an hour or more) and -PcheckOnly=crowd (the End fight as four or more meet it,
+// those; half an hour or more; with -PcheckTwo=true on every run it plays Chapter Two instead, from the same fall, and with -PcheckFrom=done
+// or any later beat it goes on from there in the world the last run left) and -PcheckOnly=crowd (the End fight as four or more meet it,
 // each a real game: the shackles, the Dragon and Sylar's three phases while they all run and hit, his new lines on every screen,
 // the copies, One Finger, the Hunger, one of them dying; every run, with -PcheckPlayers=4 and three -PcheckNames) do the same. Never bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
@@ -67,6 +68,7 @@ allprojects {
                         if (!onePower.isEmpty()) systemProperty('heroes.check.power', onePower)
                         if (findProperty('checkPlayers')) systemProperty('heroes.check.players', findProperty('checkPlayers').toString())
                         if (findProperty('checkFrom')) systemProperty('heroes.check.from', findProperty('checkFrom').toString())
+                        if (findProperty('checkTwo')) systemProperty('heroes.check.two', 'true')
                         // (With several games on one machine, nobody takes a quarter of its memory for themselves.)
                         if (findProperty('checkPlayers')) jvmArguments.add('-Xmx3G')
                     }
@@ -84,6 +86,7 @@ allprojects {
                         if (!only.isEmpty()) systemProperty('heroes.check.only', only)
                         if (!onePower.isEmpty()) systemProperty('heroes.check.power', onePower)
                         if (findProperty('checkFrom')) systemProperty('heroes.check.from', findProperty('checkFrom').toString())
+                        if (findProperty('checkTwo')) systemProperty('heroes.check.two', 'true')
                     }
                 }
             }
