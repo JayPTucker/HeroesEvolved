@@ -91,8 +91,8 @@ forward). What it costs is a fifth: they stiffen, sag and go down on a knee.
 - **An "old" colour must keep the base's lights and darks.** The first one mapped everything to one brown with evenly
   sprinkled dark pixels: a face went blank and every mob looked like a spotted potato. `Ageing.old` now stretches the
   base's own light over the brown range, and dark spots only come where the blotch noise is already dark.
-- **Never put roll in a first-person arm** (rig.md says so; `FirstHand.AHEAD` still had it): at that pitch it swings the
-  arm 56 degrees sideways. `EntropyPoses` has its own `AHEAD` and `HIP` with none.
+- **First-person arms are aimed with pitch and yaw alone** (rig.md). `EntropyPoses` has its own `AHEAD` and `HIP`, from
+  before `FirstHand`'s lost the roll that swung them 56 degrees sideways.
 - **A texture-atlas event is a mod-bus event.** A listener for `TextureAtlasStitchedEvent` on the common bus throws the
   first time its class loads, which for `AgedTiles` was the first time anyone aged a block. No test sees that: a
   client-only class has to be photographed once.

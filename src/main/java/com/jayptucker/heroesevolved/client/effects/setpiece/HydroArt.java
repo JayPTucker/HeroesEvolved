@@ -1339,7 +1339,7 @@ final class HydroArt {
         Vec3 right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
         Vec3 cameraUp = right.cross(look).normalize();
         boolean rightSide = (owner.getMainArm() == HumanoidArm.RIGHT) == main;
-        return c.camera().add(look.scale(.77)).add(right.scale(rightSide ? .39 : -.39)).subtract(cameraUp.scale(.43));
+        return OwnHand.at(c, owner, main, c.camera().add(look.scale(.77)).add(right.scale(rightSide ? .39 : -.39)).subtract(cameraUp.scale(.43)));
     }
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }

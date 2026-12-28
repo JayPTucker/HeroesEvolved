@@ -206,12 +206,22 @@ Built in `client/Blend`, `client/BodyMotion` and `client/HandMotion`.
 `FirstPersonArmGeometry` places each arm with a translate and three turns. The arm's cube runs along its own +Y from the
 shoulder, 0.625 blocks to the fist, and pitch -90 points it along the view.
 
-- **In the usual order (yaw, pitch, then roll), roll swings the whole arm sideways; it doesn't turn the hand.** The last
-  `mulPose` acts first, about the arm's own Z axis, and at pitch -90 that is a second yaw. An old power's palms used
-  `roll = -side * 70` for "palm out", and the arms pointed 62° out to the side, lying across the view: the user called
-  them crooked. **Aim a new spot with pitch and yaw alone.** To spin a hand about its own length, make a turn about Y the
-  last `mulPose`. (`FirstHand.AHEAD`, `KICKED` and `HIP` carry a roll too, and the tool measures `AHEAD` at 56° sideways.
-  2.0's hands were photographed and accepted with them, so leave them unless the user finds one crooked.)
+- **An arm that fires is held out: it points where it aims, from below the view.** The user, of Sunborn's beams
+  (December 28, 2026): "your arms go sideways first person and it does not look good, they need to be aiming out like
+  your holding your hand out, not sideways". Two things had broken it, in every power at once:
+  - **A last `mulPose` about Z swings the arm; it doesn't turn the hand.** It acts first, about the arm's own Z axis, and at
+    pitch -90 that is a second yaw. `FirstHand.AHEAD` carried a roll of -65, so all ten new powers' arms lay 56° out across
+    the view. **Aim with pitch and yaw alone,** and never write `Axis.ZP` after the pitch: `FirstHand.roll` leans an arm by as much
+    as it stands up in the view and gives the rest to a turn about the arm's own length, so no roll can aim one sideways.
+  - **A level arm shows where it was cut off.** The arm is a block with an end at the shoulder; lying level at pitch -90 a
+    little below the eye, that end is in view and the arm is a loose block in the air (Quake's palms). Pitch it up from a low,
+    near shoulder (`AHEAD` is -79 from `.37, -.44, -.44`). What still shows its end is tipped about its fist, or sunk if it is
+    raised, until it doesn't: `FirstPersonArmGeometry.rooted`, for every gesture, so a fist stays where its pose put it.
+  `tools/motion-lint.py` finds both (`sideways`, `loose`).
+- **What leaves a hand leaves the hand that is drawn.** `HandMotion.fist` is where the last frame put it, blends and all;
+  `OwnHand.at` (which `ConjureArt.hand` and the other powers' own go through) puts it in the world for the player's field of
+  view, and `OwnHand.start` swaps a place the server sent for it when that place is your own hand. A fixed spot of the view
+  is only what stands in while no gesture has the hand up.
 - **Check where the fist lands before photographing.** Project the shoulder and the fist (0.625 blocks along the arm)
   onto the screen: the hand view is 70° high whatever the player's FOV, so a point is in view while
   `|y| < 0.7 |z|` and `|x| < 0.96 |z|` (1100 by 800). A slam aimed past the bottom edge never shows.

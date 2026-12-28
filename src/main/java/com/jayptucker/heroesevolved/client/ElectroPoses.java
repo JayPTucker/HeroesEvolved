@@ -254,7 +254,7 @@ public final class ElectroPoses {
                         .to(FirstHand.LOW, move(age, SLUNG + 3, CUP_SETTLED, Ease.SMOOTH));
             }
             case ELECTRO_POINT -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.02, .02, 0), move(age, -.8F, 1.4F, Ease.SNAP)).to(FirstHand.AHEAD.by(0, .07, .06).turned(16, 0), Beats.jolt(age, 1.4F, 5) * move(age, 1.4F, 2.6F, Ease.SNAP)) : FirstHand.LOW;
-            case ELECTRO_LANCE -> main ? FirstHand.AHEAD.to(FirstHand.KICKED, .7F * (1 - smooth(age / 6F))) : new FirstHand(.12F, -.52F, -.42F, -70, 36, 0);
+            case ELECTRO_LANCE -> main ? FirstHand.AHEAD.to(FirstHand.KICKED, .7F * (1 - smooth(age / 6F))) : new FirstHand(.3F, -.54F, -.42F, -70, 22, 0);
             case ELECTRO_CALL -> main ? FirstHand.LOW.to(FirstHand.RAISED.by(-.16, -.06 + hum, -.06), move(age, 0, RAISED, Ease.SMOOTH)).to(FirstHand.AHEAD.by(0, -.03, 0), move(age, CALLED - 1, CALLED + 1, Ease.SNAP)).to(FirstHand.LOW, move(age, CALLED + 4, CALL_SETTLED, Ease.SMOOTH))
                     : FirstHand.LOW;
             case ELECTRO_JAB, ELECTRO_CROSS -> {
@@ -265,7 +265,7 @@ public final class ElectroPoses {
             case ELECTRO_SHORT -> main ? FirstHand.RAISED.by(-.1, 0, 0).to(FLOOR, move(age, .4F, SHUT, Ease.DRIVE)).to(FirstHand.LOW, move(age, LIFTS, 16, Ease.SMOOTH)) : FirstHand.LOW.to(FirstHand.GONE, move(age, 0, SHUT, Ease.DRIVE)).to(FirstHand.LOW, move(age, LIFTS, 16, Ease.SMOOTH));
             case ELECTRO_GROUND -> main ? FirstHand.RAISED.by(-.1, 0, 0).to(FLOOR, move(age, DRIVE, DRIVEN, Ease.SNAP)).to(FirstHand.LOW, move(age, 9, 14, Ease.SMOOTH)) : FirstHand.WIDE;
             case ELECTRO_SLAM -> main ? FirstHand.HIP.to(FLOOR, move(age, -.4F, 2, Ease.DRIVE)).to(FirstHand.LOW, move(age, 10, 14, Ease.SMOOTH)) : FirstHand.LOW.to(FirstHand.GONE, move(age, 0, 2, Ease.DRIVE)).to(FirstHand.LOW, move(age, 10, 14, Ease.SMOOTH));
-            case ELECTRO_CLAP -> FirstHand.HIP.to(FirstHand.WIDE.by(-.1, .16, 0), move(age, -.8F, .8F, Ease.SNAP)).to(FirstHand.AHEAD.by(-.12, .02, -.04).turned(0, 12), move(age, .8F, 2.4F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 6, 12, Ease.SMOOTH));
+            case ELECTRO_CLAP -> FirstHand.HIP.to(FirstHand.WIDE.by(-.1, .16, 0), move(age, -.8F, .8F, Ease.SNAP)).to(FirstHand.TOGETHER.by(0, 0, -.04), move(age, .8F, 2.4F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 6, 12, Ease.SMOOTH));
 
             // The side that pulls is hauled in toward the crosshair; the other hangs back on its line.
             case ELECTRO_KEEP -> {

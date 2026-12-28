@@ -15,6 +15,9 @@ reshoot:
   face     both hands raised in front of the face with the arms crossed (Telekinesis's awakening V)
   sliver   a first-person arm with only a sliver on screen, at the edge (Cryokinesis's awakening fling, Skyfall)
   fills    the first-person arms covering more than 45% of the screen (the shared hammer's raised fists)
+  sideways a first-person arm lying out across the view while the body's own hand points ahead (2.0's beams, until the user
+           found them "so broken looking": a roll had swung every one of them 56 degrees outward)
+  loose    the cut-off shoulder end of a first-person arm in view, so it reads as a block floating in the air (Quake's palms)
 
 A shape that is meant (a guard with crossed forearms) goes in tools/motion-lint-expected.txt with its reason:
     CRYO_GUARD face  forearms crossed in front of the face are the guard
@@ -39,6 +42,9 @@ SLIVER = 0.15        # at most this share of the arm on screen...
 GLIMPSE = 0.0        # ...any of it at all (a 1% speck held in a corner read wrong: the Electro awakening)...
 EDGE = 0.85          # ...and all of it past this far toward an edge
 FILLS = 0.55         # share of the screen both first-person arms cover together
+SIDEWAYS = 40        # degrees outward from straight ahead...
+AHEAD = 0.8          # ...while the third-person arm points this much ahead (the cosine)
+LOOSE = 0.15         # share of the shoulder's cut end on screen, in a 16 by 9 window
 LASTS = 2.0          # a first-person sliver or a covered view counts only if it lasts this many ticks (an arm passing
                      # an edge, or a punch thrown across the view, is gone before it reads)
 
@@ -89,6 +95,15 @@ def check(r):
         edge = min(abs(box[0]), abs(box[1])) > EDGE or min(abs(box[2]), abs(box[3])) > EDGE
         if GLIMPSE < vis < SLIVER and edge:
             found.append(("sliver", f"first person: {vis:.0%} of the {name} arm at the edge"))
+        dx, dz = r.get(side + "_dx", 0) * (1 if side == "fr" else -1), r.get(side + "_dz", 0)
+        s = side[1]
+        third = [r[s + "h" + a] - r[s + "s" + a] for a in "xyz"]
+        ahead = -third[2] / (math.sqrt(sum(v * v for v in third)) or 1)
+        out = math.degrees(math.atan2(dx, -dz)) if math.hypot(dx, dz) > .6 and vis > .1 else 0
+        if SIDEWAYS < out < 120 and ahead > AHEAD:
+            found.append(("sideways", f"first person: the {name} arm points {out:.0f} degrees out across the view"))
+        if r.get(side + "_cap", 0) > LOOSE:
+            found.append(("loose", f"first person: the cut end of the {name} arm shows"))
     if r.get("cover", 0) > FILLS:
         found.append(("fills", f"first person: the arms cover {r['cover']:.0%} of the view"))
     return found
@@ -124,7 +139,7 @@ def runs(found):
 
 def lasting(rule, found):
     """First-person rules keep only the runs that last; the others keep every hit."""
-    if rule not in ("sliver", "fills"):
+    if rule not in ("sliver", "fills", "sideways", "loose"):
         return found
     return [hit for run in runs(found) if run[-1][0] - run[0][0] >= LASTS for hit in run]
 
@@ -186,11 +201,11 @@ def main(argv):
                 continue
             worst = found[len(found) // 2][1]
             tag = "expected" if meant else "CHECK"
-            print(f"{tag:8} {pose:22} {rule:7} at ticks {ranges(a for a, _ in found)}: {worst}")
+            print(f"{tag:8} {pose:22} {rule:8} at ticks {ranges(a for a, _ in found)}: {worst}")
             bad += 0 if meant else 1
     stale = [k for k in known if k[0] in poses and k[1] not in hits.get(k[0], {})]
     for pose, rule in stale:
-        print(f"stale    {pose:22} {rule:7} is in motion-lint-expected.txt but no longer found: remove it")
+        print(f"stale    {pose:22} {rule:8} is in motion-lint-expected.txt but no longer found: remove it")
     print(f"{len(poses)} gestures checked: {bad} to look at" + (f", {len(stale)} stale expectations" if stale else ""))
     return 1 if bad or stale else 0
 

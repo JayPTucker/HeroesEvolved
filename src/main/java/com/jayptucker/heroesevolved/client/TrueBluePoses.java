@@ -79,7 +79,7 @@ final class TrueBluePoses {
         hand(pose, main, time, age).by(0, Math.sin(time * .22) * .005, 0).apply(stack, side);
     }
 
-    private static final FirstHand MET = FirstHand.OPEN.by(-.02, -.06, -.08).turned(0, 12);
+    private static final FirstHand MET = new FirstHand(.5F, -.5F, -.44F, -82, 0, 0);
 
     private static FirstHand hand(ArmPose pose, boolean main, float time, float age) {
         if (pose == ArmPose.BLUE_OFFER) return main ? FirstHand.LOW.to(FirstHand.OPEN.by(-.1, -.02, -.06).turned(0, 14), move(age, -.4F, TrueBlueMotion.OUT, Ease.SMOOTH)) : FirstHand.GONE;

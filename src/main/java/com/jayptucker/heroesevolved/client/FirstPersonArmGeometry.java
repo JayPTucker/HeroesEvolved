@@ -22,6 +22,8 @@ import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** Camera-space shoulder anchors. Each arm remains on its own side of the crosshair. */
 public final class FirstPersonArmGeometry {
@@ -32,6 +34,63 @@ public final class FirstPersonArmGeometry {
     }
 
     public static void pose(PoseStack stack, HumanoidArm arm, ArmPose pose, float time, float poseAge) {
+        PoseStack own = new PoseStack();
+        gesture(own, arm, pose, time, poseAge);
+        rooted(own.last().pose(), arm);
+        stack.mulPose(own.last().pose());
+    }
+
+    /** Half the height of the hands' view (always 70 degrees high, whatever the player's own setting) a block away. */
+    private static final float EDGE = .7002F;
+    /** The most an arm is tipped to hide its shoulder, in radians. */
+    private static final float MOST = 75 * Mth.DEG_TO_RAD;
+
+    /**
+     * An arm held out ahead has to come from the body: the model's arm is a block with a cut-off end, and one that lies
+     * level in front of the camera, or slopes down from the middle of the view, shows that end, so it reads as a loose
+     * block in the air and not as an arm. The fist stays exactly where the gesture put it, and the shoulder drops by the
+     * least that takes its end under the bottom of the view. A raised arm already has its shoulder as low as turning can
+     * put it, so that one sinks a little instead. Arms already rooted are left alone, and so are those that come in over the
+     * top of the view or hang down beside it: all by degrees, so a hand moving between them never jumps.
+     */
+    private static void rooted(Matrix4f pose, HumanoidArm arm) {
+        float middle = arm == HumanoidArm.RIGHT ? -1 / 16F : 1 / 16F;
+        if (shows(pose, middle) <= 0) return;
+        Vector3f way = pose.transformDirection(new Vector3f(0, 1, 0)).normalize();
+        Vector3f fist = pose.transformPosition(new Vector3f(middle, 10 / 16F, 0)), end = pose.transformPosition(new Vector3f(middle, -2 / 16F, 0));
+        // Where the shoulder's end is, up the view: 0 its middle, 1 its top edge.
+        float high = end.z < -.05F ? end.y / (-end.z * EDGE) : end.y > 0 ? 1 : 0;
+        float ahead = Math.max(smooth((-way.z - .15F) / .25F), smooth((way.y - .3F) / .3F)) * (1 - smooth((high - .4F) / .5F));
+        float tips = 1 - smooth((way.y - .15F) / .4F);
+        if (ahead <= 0 || fist.z > -.1F) return;
+        if (tips > 0) {
+            float from = 0, to = MOST;
+            for (int i = 0; i < 12; i++) {
+                float half = (from + to) / 2;
+                if (shows(tipped(pose, fist, half), middle) <= 0) to = half; else from = half;
+            }
+            pose.set(tipped(pose, fist, to * ahead * tips));
+        }
+        float left = shows(pose, middle);
+        if (left > 0) pose.translateLocal(0, -left * ahead, 0);
+    }
+
+    /** How far the shoulder's end stands above the bottom of the view, in blocks straight down; 0 or less when it is out of it. */
+    private static float shows(Matrix4f pose, float middle) {
+        float most = -9;
+        for (int i = -1; i <= 1; i += 2) for (int k = -1; k <= 1; k += 2) {
+            Vector3f corner = pose.transformPosition(new Vector3f(middle + i / 8F, -2 / 16F, k / 8F));
+            most = Math.max(most, corner.y - corner.z * EDGE);
+        }
+        return most;
+    }
+
+    /** The arm turned about its fist, its shoulder end down. */
+    private static Matrix4f tipped(Matrix4f pose, Vector3f fist, float tip) {
+        return new Matrix4f().translation(fist).rotateX(tip).translate(-fist.x, -fist.y, -fist.z).mul(pose);
+    }
+
+    private static void gesture(PoseStack stack, HumanoidArm arm, ArmPose pose, float time, float poseAge) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         // Regeneration's hook throws the shared hook's arms; only her body is her own.
         if (pose == ArmPose.REGEN_HOOK) pose = ArmPose.STYLE_HOOK;
@@ -304,8 +363,8 @@ public final class FirstPersonArmGeometry {
     public static Vec3 vibePalm(HumanoidArm arm, ArmPose pose, float age) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         PoseStack stack = new PoseStack();
-        if (VibePoses.owns(pose)) VibePoses.first(stack, arm, side, pose, net.minecraft.client.Minecraft.getInstance().player == null ? 0 : net.minecraft.client.Minecraft.getInstance().player.tickCount, age);
-        else vibe(stack, arm, side, pose, age);
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        pose(stack, arm, pose, player == null ? 0 : player.tickCount, age);
         var palm = stack.last().pose().transformPosition(-side / 16F, .55F, 0, new org.joml.Vector3f());
         return new Vec3(palm.x, palm.y, palm.z);
     }
@@ -892,10 +951,8 @@ public final class FirstPersonArmGeometry {
                 float beat = SonicMotion.downbeat(main ? age : age - .5F);
                 spread = .5F; height = -.42F + .32F * raise - .22F * beat; depth = -.4F; pitch = -90 + 50 * raise - 35 * beat; yaw = -12;
             }
-            // Quake. Every arm is aimed with pitch and yaw alone, never roll: here roll is applied in the arm's own frame,
-            // so it swings the whole arm sideways (at pitch -90 it is a second yaw) and left her palms lying across the
-            // view. Punches and blasts drive straight out, a little inward toward the crosshair, and stay just off it;
-            // the other hand braces low at the edge, pointing the same way.
+            // Quake. Every arm is aimed with pitch and yaw alone. Punches and blasts drive straight out, a little inward
+            // toward the crosshair, and stay just off it; the other hand braces low at the edge, pointing the same way.
             case QUAKE_PALM, QUAKE_PALM_OFF -> {
                 boolean thrusting = main == (pose == ArmPose.QUAKE_PALM);
                 // Driven out, kicked up and back by its own blast, then set again.
@@ -938,11 +995,11 @@ public final class FirstPersonArmGeometry {
                 // Both palms driven out together, kicked back as it opens, then leaned into, with a slow push through it.
                 float shake = Mth.sin(time * 4.3F) * .005F, kick = 1 - Beats.move(age, 1.2F, 7, Ease.SMOOTH);
                 float push = Mth.sin((age - 7) * Mth.TWO_PI / 26) * Beats.move(age, 7, 11, Ease.SMOOTH);
-                spread = .24F + shake; height = (main ? -.38F : -.4F) + .05F * kick + shake; depth = -.56F + .12F * kick + .02F * push;
+                spread = .35F + shake; height = (main ? -.38F : -.4F) + .05F * kick + shake; depth = -.56F + .12F * kick + .02F * push;
                 pitch = -89 + 12 * kick; yaw = 12;
             }
-            // Palms thrust down and back: only the forearms show, in the bottom corners, pointing down.
-            case QUAKE_FLY -> { spread = .44F; height = -.26F; depth = -.46F; pitch = -132; yaw = -8; }
+            // Palms pressed down and out at the bottom corners, riding on what they push away.
+            case QUAKE_FLY -> { spread = .52F; height = -.5F; depth = -.38F; pitch = -88; yaw = -6; }
             case QUAKE_RUMBLE -> {
                 // Each palm presses down in turn, as her weight comes over it.
                 float shake = Mth.sin(time * 4.3F) * .006F, roll14 = Mth.sin(age * Mth.TWO_PI / 14) * (main ? 1 : -1);
@@ -995,12 +1052,12 @@ public final class FirstPersonArmGeometry {
                 // Out of the brace, both palms driven straight out, then thrown up by what they let go.
                 float kick = Beats.move(age, QuakeMotion.THRUST, QuakeMotion.KNOCKED + .4F, Ease.SNAP)
                         - .8F * Beats.move(age, QuakeMotion.KNOCKED + .4F, 8, Ease.SMOOTH);
-                spread = .28F + .06F * kick; height = -.4F + .1F * kick; depth = -.58F + .22F * kick; pitch = -89 + 26 * kick; yaw = 11 - 8 * kick;
+                spread = .35F + .04F * kick; height = -.4F + .1F * kick; depth = -.58F + .22F * kick; pitch = -89 + 26 * kick; yaw = 11 - 8 * kick;
             }
             case QUAKE_RECOIL -> {
                 // Both palms out along the aim, kicked up hard by the blast, then lowered as she lands.
                 float kick = Beats.move(age, 0, 1.5F, Ease.SNAP) - .8F * Beats.move(age, 3, 8, Ease.SMOOTH);
-                spread = .28F + .08F * kick; height = -.4F + .14F * kick; depth = -.58F + .26F * kick; pitch = -89 + 34 * kick; yaw = 11 - 8 * kick;
+                spread = .35F + .05F * kick; height = -.4F + .14F * kick; depth = -.58F + .26F * kick; pitch = -89 + 34 * kick; yaw = 11 - 8 * kick;
             }
             case QUAKE_AWAKEN -> {
                 // Her hands come up into view and shake harder and harder; they are flung out of sight, then rise again.
@@ -1190,7 +1247,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(side * yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        if (roll != 0) stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     private static void flight(PoseStack stack, float side, ArmPose pose, float age) {
@@ -1261,7 +1318,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(side * yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(side * roll));
+        FirstHand.roll(stack, side * roll, pitch);
     }
 
     private static void cryo(PoseStack stack, float side, ArmPose pose, float age) {
@@ -1351,7 +1408,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     /** Invisibility's force fields: the hands hold up a lens, thrust it, sweep out a span, seal and crush a bubble. */
@@ -1405,7 +1462,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     private static void optical(PoseStack stack, float side, ArmPose pose, float age) {
@@ -1424,7 +1481,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, -.38F);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(-87 + open * 8));
-        stack.mulPose(Axis.ZP.rotationDegrees(side * (4 + open * 12)));
+        FirstHand.roll(stack, side * (4 + open * 12), -87 + open * 8);
     }
 
     private static void fire(PoseStack stack, float side, ArmPose pose, float age) {
@@ -1519,7 +1576,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     /**
@@ -1611,7 +1668,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     /**
@@ -1720,7 +1777,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     private static void water(PoseStack stack, float side, boolean main, ArmPose pose, float age) {
@@ -1863,7 +1920,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     /**
@@ -1984,7 +2041,7 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     private static float move(float age, float from, float to, Ease ease) { return Beats.move(age, from, to, ease); }
@@ -2012,6 +2069,6 @@ public final class FirstPersonArmGeometry {
         stack.translate(side * spread, -.42F + tension, depth);
         stack.mulPose(Axis.YP.rotationDegrees(side * (pose == ArmPose.KINETIC_GATHER ? 6 + pull * 8 : 8)));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.ZP.rotationDegrees(side * (pose == ArmPose.KINETIC_GATHER ? 8 : 4)));
+        FirstHand.roll(stack, side * (pose == ArmPose.KINETIC_GATHER ? 8 : 4), pitch);
     }
 }

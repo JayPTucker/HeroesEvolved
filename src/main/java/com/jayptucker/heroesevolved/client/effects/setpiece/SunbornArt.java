@@ -115,11 +115,11 @@ final class SunbornArt {
 
     private static void slug(Canvas c, Active a, float t) {
         float flight = Math.max(1, a.seed()), k = t / flight, s = a.scale();
-        Vec3 way = a.target().subtract(a.origin());
-        if (k < 1) SunbornShapes.slug(c, a.origin().add(way.scale(k)), way, s, 1, (float) way.length() * k);
+        Vec3 from = OwnHand.start(c, a.origin()), way = a.target().subtract(from);
+        if (k < 1) SunbornShapes.slug(c, from.add(way.scale(k)), way, s, 1, (float) way.length() * k);
         // Where it went goes on shining a moment, a soft streak that widens as it cools.
         float cool = unit((t - Math.min(flight, 2)) / 8), streak = .5F * (1 - cool);
-        if (streak > .01F) Radiance.column(c, a.origin(), a.origin().add(way.scale(Math.min(1, k))), .07F * s, (.16F + .12F * cool) * s, 0, streak, mix(SUN, EMBER, cool), .8F, 0);
+        if (streak > .01F) Radiance.column(c, from, from.add(way.scale(Math.min(1, k))), .07F * s, (.16F + .12F * cool) * s, 0, streak, mix(SUN, EMBER, cool), .8F, 0);
     }
 
     private static void ray(Canvas c, Active a, float t) {
@@ -202,11 +202,11 @@ final class SunbornArt {
         boolean signal = a.scale() > 3, thrown = a.scale() <= 1;
         float life = a.seed(), flight = thrown ? 6 : signal ? 24 : 10;
         if (t > life || !c.soft()) return;
-        Vec3 to = a.target();
+        Vec3 from = OwnHand.start(c, a.origin()), to = a.target();
         if (t < flight) {
             float k = t / flight;
-            Vec3 at = a.origin().lerp(to, k).add(0, (signal ? 0 : 1.6) * Math.sin(Math.PI * k), 0);
-            SunbornShapes.slug(c, at, to.subtract(a.origin()), signal ? 2.2F : .9F, 1, 3);
+            Vec3 at = from.lerp(to, k).add(0, (signal ? 0 : 1.6) * Math.sin(Math.PI * k), 0);
+            SunbornShapes.slug(c, at, to.subtract(from), signal ? 2.2F : .9F, 1, 3);
             return;
         }
         if (thrown) return;

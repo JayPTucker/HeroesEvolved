@@ -244,7 +244,7 @@ public final class WorldwalkingPoses {
             case WW_RAISE -> main ? FirstHand.LOW : FirstHand.LOW.to(FirstHand.RAISED.by(.1, -.2, -.14), move(age, 1.5F, RISES, Ease.DRIVE)).to(FirstHand.LOW, move(age, 11, 17, Ease.SMOOTH));
             case WW_DRAW_OUT -> main ? FirstHand.LOW : FirstHand.AHEAD.by(.04, -.08 + .03 * Math.sin(age * Mth.TWO_PI / 10), .04).turned(10, 0);
             case WW_HEAVE -> FirstHand.LOW.to(FirstHand.RAISED.by(.08 + strain, -.14, -.12), move(age, 0, 6, Ease.SMOOTH)).to(FirstHand.AHEAD.by(.02, -.04, -.06), move(age, 9, 11.5F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 15, 22, Ease.SMOOTH));
-            case WW_CLAP -> FirstHand.OPEN.to(FirstHand.WIDE, move(age, 0, 3.5F, Ease.SMOOTH)).to(FirstHand.AHEAD.by(-.16, -.02, 0).turned(0, 14), move(age, 3.5F, 6, Ease.DRIVE)).to(FirstHand.LOW, move(age, 10, 16, Ease.SMOOTH));
+            case WW_CLAP -> FirstHand.OPEN.to(FirstHand.WIDE, move(age, 0, 3.5F, Ease.SMOOTH)).to(FirstHand.TOGETHER, move(age, 3.5F, 6, Ease.DRIVE)).to(FirstHand.LOW, move(age, 10, 16, Ease.SMOOTH));
             case WW_WALK_IN -> FirstHand.CHEST.to(FirstHand.OPEN.by(-.12, 0, 0), move(age, 0, 2, Ease.SMOOTH)).to(FirstHand.WIDE, move(age, 2, WALK_OPENS, Ease.SNAP));
             case WW_HAND -> main ? FirstHand.LOW : FirstHand.LOW.to(FirstHand.AHEAD.by(0, .02, -.08), move(age, 0, 4, Ease.SNAP)).to(FirstHand.CHEST, move(age, 5, 11, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 14, 20, Ease.SMOOTH));
             case WW_STEP -> FirstHand.GONE.to(FirstHand.LOW, move(age, 4, 11, Ease.SMOOTH));
@@ -262,7 +262,7 @@ public final class WorldwalkingPoses {
             case WW_DOORS -> main ? FirstHand.LOW.to(FirstHand.RAISED.by(age > DOORS_OPEN ? .05 * Math.sin((age - DOORS_OPEN) * Mth.TWO_PI / (2 * DOORS_STEP)) : 0, 0, 0), move(age, 2, 6, Ease.SNAP))
                     .to(FirstHand.AHEAD.by(0, -.1, 0), move(age, DOORS_END - 2, DOORS_END, Ease.DRIVE)).to(FirstHand.LOW, move(age, DOORS_END + 6, DOORS_END + 14, Ease.SMOOTH)) : FirstHand.LOW;
             case WW_CIRCLE -> FirstHand.LOW.to(FirstHand.OPEN.by(.14, .02, 0).turned(0, -16), move(age, 0, 8, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 18, 26, Ease.SMOOTH));
-            case WW_CROSSROADS -> FirstHand.LOW.to(FirstHand.AHEAD.by(-.16 + strain, 0, -.02).turned(0, 10), move(age, 0, 6, Ease.SMOOTH)).to(FirstHand.WIDE.by(-.1, .1, 0), move(age, 8, 16, Ease.DRIVE));
+            case WW_CROSSROADS -> FirstHand.LOW.to(FirstHand.TOGETHER.by(strain, .02, -.02), move(age, 0, 6, Ease.SMOOTH)).to(FirstHand.WIDE.by(-.1, .1, 0), move(age, 8, 16, Ease.DRIVE));
             case WW_POCKET -> main ? FirstHand.LOW : FirstHand.LOW.to(FirstHand.AHEAD.by(-.08, -.08, 0).turned(8, 12), move(age, 0, 4, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 9, 14, Ease.SMOOTH));
             case WW_AWAKEN -> {
                 float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON, goes = at + WAKE_GOES, shuts = at + WAKE_SHUTS;

@@ -100,6 +100,7 @@ final class TrueBlueArt {
     private static Vec3 mine(Canvas c, Entity me, int side, Vec3 told, Vec3 way) {
         Vec3 look = me.getViewVector(c.partial()), right = right(me.getViewYRot(c.partial())), up = right.cross(look);
         Vec3 seen = c.camera().add(look.scale(1.05)).add(right.scale(-.44 * side)).subtract(up.scale(.42));
+        if (me instanceof LivingEntity body) seen = OwnHand.at(c, body, (body.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) == side > 0, seen);
         return told.lerp(seen, smooth(.35F, .75F, (float) look.dot(way)));
     }
 

@@ -314,7 +314,7 @@ public final class RedshiftPoses {
             case RS_ESCAPE -> main ? FirstHand.WIDE.by(-.12, .14, -.04).to(FirstHand.UP.by(-.3, .1, 0), move(age, LAPS - 1.5F, LAPS + 1, Ease.SNAP)).to(FirstHand.GONE, move(age, LAPS + 9, LAPS + 14, Ease.SMOOTH)) : FirstHand.GONE;
             case RS_PAST_RED -> FirstHand.HIP.to(FirstHand.WIDE.by(-.04, .16, 0), move(age, -.5F, 3, Ease.SNAP)).to(FirstHand.GONE, move(age, 4, 9, Ease.DRIVE));
             case RS_EXPOSE -> FirstHand.LOW.to(FirstHand.OPEN.by(-.1, .1, 0), move(age, 0, 4, Ease.SMOOTH)).to(FirstHand.WIDE, move(age, 5.5F, 8, Ease.SNAP)).to(FirstHand.GONE, move(age, 9, 13, Ease.SMOOTH));
-            case RS_CLAP -> FirstHand.LOW.to(FirstHand.WIDE.by(0, .1, 0), move(age, -.5F, 2.5F, Ease.SNAP)).to(FirstHand.AHEAD.by(-.24, .02, .02), move(age, 3, 5, Ease.SNAP)).to(FirstHand.GONE, move(age, 11, 18, Ease.SMOOTH));
+            case RS_CLAP -> FirstHand.LOW.to(FirstHand.WIDE.by(0, .1, 0), move(age, -.5F, 2.5F, Ease.SNAP)).to(FirstHand.TOGETHER, move(age, 3, 5, Ease.SNAP)).to(FirstHand.GONE, move(age, 11, 18, Ease.SMOOTH));
             case RS_WAVE_ON -> {
                 float a = age < 13 ? age : age - 10;
                 yield main ? FirstHand.LOW.to(FirstHand.UP.by(-.1, 0, .1), move(a, -.5F, 4, Ease.SMOOTH)).to(FirstHand.OPEN.by(.02, .04, -.08), move(a, 4, 8, Ease.DRIVE)).to(FirstHand.GONE, move(age, 20, 25, Ease.SMOOTH)) : FirstHand.GONE;

@@ -501,7 +501,7 @@ final class AmpArt {
             Vec3 look = p.getViewVector(c.partial);
             Vec3 right = Vec3.directionFromRotation(0, p.getViewYRot(c.partial) + 90);
             Vec3 cameraUp = right.cross(look).normalize();
-            return c.camera().add(look.scale(.58)).add(right.scale(p.getMainArm() == HumanoidArm.RIGHT ? .38 : -.38)).subtract(cameraUp.scale(.42));
+            return OwnHand.at(c, p, true, c.camera().add(look.scale(.58)).add(right.scale(p.getMainArm() == HumanoidArm.RIGHT ? .38 : -.38)).subtract(cameraUp.scale(.42)));
         }
         return AmpGeometry.hand(p, c.partial);
     }

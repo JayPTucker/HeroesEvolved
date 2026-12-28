@@ -19,7 +19,9 @@ allprojects {
                 runs {
                     client {
                         gameDirectory = project.file('build/new-powers-preview-' + shown + (tag ? '-' + tag : ''))
-                        programArguments.addAll('--width', '1100', '--height', '800')
+                        // -Psize=1600x900: another window, to see the first-person hands on a wide screen.
+                        def size = (rootProject.findProperty('size') ?: '1100x800').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.newpowers', 'true')
                         if (project.hasProperty('trace')) systemProperty('heroes.preview.trace', 'true')
                         systemProperty('heroes.newpowers.power', shown)
