@@ -900,57 +900,56 @@
     "power": "radiation",
     "action": "radiation_radiant_touch",
     "unlock": 1,
-    "energy": 14,
+    "energy": 0,
     "cooldown": 20,
-    "base_energy": 15,
+    "base_energy": 0,
     "base_cooldown": 20,
     "role": "basic",
-    "note": "a cone of 3 + tier to up to six"
+    "note": "Radiant Heat: one vent at everyone in front, 7 blocks; held, .35 of one every half second; 10 Core, then 5"
   },
   {
     "power": "radiation",
     "action": "radiation_pulse",
-    "unlock": 2,
-    "energy": 22,
-    "cooldown": 130,
-    "base_energy": 30,
-    "base_cooldown": 160,
+    "unlock": 1,
+    "energy": 0,
+    "cooldown": 16,
+    "base_energy": 0,
+    "base_cooldown": 16,
     "role": "skill",
-    "note": "Fission Leap: a blast and a launch; the slam is free"
+    "note": "Fission Leap: .6 of a vent at their feet and up they go (.9 held); in the air, a slam onto hot ground; 10 Core, 20 held"
   },
   {
     "power": "radiation",
     "action": "radiation_emp",
-    "unlock": 3,
-    "energy": 20,
-    "cooldown": 180,
-    "base_energy": 30,
-    "base_cooldown": 400,
+    "unlock": 2,
+    "energy": 0,
+    "cooldown": 100,
+    "base_energy": 0,
+    "base_cooldown": 100,
     "role": "heavy",
-    "note": "kills machines for 10 s, shoves, reveals, vents Core"
+    "note": "Clean Pulse: a wave that shoves, turns shots and stops machines for 10 s, and takes a dose off friends; 20 Core"
   },
   {
     "power": "radiation",
     "action": "radiation_meltdown_beam",
-    "unlock": 4,
-    "energy": 18,
-    "cooldown": 120,
-    "base_energy": 25,
-    "base_cooldown": 120,
-    "drain": 12,
+    "unlock": 3,
+    "energy": 0,
+    "cooldown": 40,
+    "base_energy": 0,
+    "base_cooldown": 40,
     "role": "skill",
-    "note": "a held beam that spends Core; 12 a second while held (up to 5 s)"
+    "note": "Meltdown Beam: held, a line through everyone for as long as they're over 10 Core; 2 every 2 ticks"
   },
   {
     "power": "radiation",
     "action": "radiation_exploding_man",
-    "unlock": 5,
-    "energy": 120,
-    "cooldown": 6000,
-    "base_energy": 140,
-    "base_cooldown": 12000,
-    "role": "ultimate",
-    "note": "Critical Mass: a 24-block nuclear blast after 25 s"
+    "unlock": 4,
+    "energy": 0,
+    "cooldown": 120,
+    "base_energy": 0,
+    "base_cooldown": 120,
+    "role": "heavy",
+    "note": "Critical Mass: a piece of the Core, thrown, 1.5 vents over 4 blocks, 30 Core; held, all of it: a 24-block blast after 25 s, once in five minutes"
   },
   {
     "power": "phasing",
@@ -2596,6 +2595,46 @@
   {
     "power": "flight",
     "action": "style_flight_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

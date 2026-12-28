@@ -439,6 +439,10 @@ public final class AdminEvents {
                         + " / cancel: every waiting fire put out, whole server",
                 com.jayptucker.heroesevolved.pyro.PyroAdmin.status(server), com.jayptucker.heroesevolved.pyro.PyroAdmin.active(), player,
                 com.jayptucker.heroesevolved.pyro.PyroAdmin.STARTS));
+        out.add(entry("cores", "Cores (Induced Radioactivity)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody cooled and every dose gone, whole server",
+                com.jayptucker.heroesevolved.radiation.RadiationAdmin.status(), com.jayptucker.heroesevolved.radiation.RadiationAdmin.active(), player,
+                com.jayptucker.heroesevolved.radiation.RadiationAdmin.STARTS));
         out.add(entry("heights", "Heights (Flight)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: every twister let go, whole server",
                 com.jayptucker.heroesevolved.flight.FlightAdmin.status(), com.jayptucker.heroesevolved.flight.FlightAdmin.active(), player,
@@ -761,6 +765,7 @@ public final class AdminEvents {
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.start(target, variant);
             case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.start(target, variant);
             case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.start(target, variant);
+            case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.start(target, variant);
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.start(target, variant);
             case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.start(target, variant);
             case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.start(target, variant);
@@ -1042,6 +1047,7 @@ public final class AdminEvents {
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.reset();
             case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.reset();
             case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.reset();
+            case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.reset();
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.reset();
             case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.reset();
             case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.reset(server);

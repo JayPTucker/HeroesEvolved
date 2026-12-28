@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Induced Radioactivity plan</title>
+<meta name="claude:search" content="The design plan for a rework of Induced Radioactivity, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#ff9a3c;--mark:#c3dc6a;--edge:#7a4a26;--deep:#1f130c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone&#x27;s chest glows brighter and brighter as four monsters come at them. They put out both hands, it all leaves at once in a white cone, and the first monster it hits passes it on, green, to the next."></canvas>
+<div>
+<h1>Induced Radioactivity</h1>
+<p>It's in you, and it won't stop building. You can only choose who gets it.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="radioactivity-rework.html">Watch the effect sketches</a> · <a href="radioactivity-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-it-won-t-stop-building">The idea</a><a href="#build-vent-pass-it-on">Build, vent, pass it on</a><a href="#how-it-plays-too-much-all-the-time">How it plays</a><a href="#red-line-the-overcharge">Red Line</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-hot-hands-style">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-it-won-t-stop-building">
+<h2>The idea: it won't stop building <a class="watch" href="radioactivity-rework.html#home">Watch it</a></h2>
+<p>Today your Core goes up when you use the power. So it's a bar you fill, and then a blast you get for filling it.</p>
+<p>Now it's a problem you have. <b>It won't stop building. You can only choose who gets it.</b> In a fight your Core climbs by itself, whatever you do. Every move you've got is a way of letting some of it out, in a different shape, on somebody.</p>
+<ul><li><b>What it is for:</b> long fights, and crowds. Nobody can wait you out.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Core orange</b> is what's in you. <b>White heat</b> is what's coming out. <b>Sick green</b> is what's in them.</li><li><b>Its shapes</b> are rings, one after another, and every ring is on its way out.</li><li><b>Element:</b> too much of everything.</li><li><b>Never</b> a flame, a sunbeam, or a spark for show. Fire burns things and light shines on them. This goes straight through.</li></ul>
+</section>
+<section class="part" id="build-vent-pass-it-on">
+<h2>Build, vent, pass it on <a class="watch" href="radioactivity-rework.html#vent">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>It builds.</b> Two a second, for as long as you're in a fight, and one more for every half-heart you lose. It's on you: a light in your chest, and then all the way down your arms. Everybody can see how much there is.</li><li><b>You vent.</b> Every move lets some out, and that's all it costs. No stamina. A vent lands for <b>3, and one more for every 15 Core you had, up to 4 and half your Level.</b> So the hotter you are, the harder it lands.</li><li><b>It gets into them.</b> Whoever you vent on has a <b>dose</b>, from 1 to 5. It burns them once a second, and goes down by one each time.</li><li><b>They pass it on.</b> Anybody who's within 2 blocks of them catches it, one less than they had. Five gives four, four gives three, until it runs out. Nobody catches the same one twice.</li><li><b>Reach 100, and you start to go.</b> You've got 25 seconds, and nobody in sight will miss it. Get back under half, and it stops.</li><li><b>Outside a fight,</b> it settles down by itself to a warm 10, and stays there. Nothing happens to your house.</li></ul>
+<p>Your vents go round your friends. The big one doesn't.</p>
+</section>
+<section class="part" id="how-it-plays-too-much-all-the-time">
+<h2>How it plays: too much, all the time</h2>
+<ol><li><b>Let it climb.</b> You're hitting for more every second.</li><li><b>Choose a shape.</b> Out of your hands, your feet, your whole body, in a line, or in one piece.</li><li><b>Choose who.</b> One foe in the middle of six is worth more than six on their own.</li><li><b>Know when.</b> The best place to be is just under the top. So is the worst.</li></ol>
+<p>What beats you: peace and quiet, foes who stay well apart, water, cold, and anyone who runs away until you go off.</p>
+</section>
+<section class="part" id="red-line-the-overcharge">
+<h2>Red Line (the overcharge) <a class="watch" href="radioactivity-rework.html#redline">Watch it</a></h2>
+<p>Over 90 Core, press Radiant Heat and Fission Leap together.</p>
+<ul><li><b>For 8 seconds it stays at the top, and you don't go off.</b> Every vent is as hard as you've got, and lets nothing out. So you can do as many as you like.</li><li><b>The price:</b> then it all has to go somewhere. You've got 5 seconds to get under half. If you don't, it goes off in your hands: 6 blocks, and you're on your knees for 2 seconds, and one more for each you stayed past 8.</li><li><b>Somebody can help.</b> Cold, a force field or a runner can take it off you, as they can now.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="radioactivity-rework.html#light">Watch it</a></h2>
+<p>What's lit is how much Core you've got. How far it can go is your Level.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Induced Radioactivity looks</th></tr></thead><tbody>
+<tr><td>1</td><td>A light in your chest, the size of a fist, that shows through your shirt</td></tr>
+<tr><td>10</td><td>It runs down both arms and into your hands. When you're hot, you leave prints</td></tr>
+<tr><td>20</td><td>It gets everywhere. Near the top you can see your ribs, and you light up a room</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Each one's a different way out: hands, feet, everywhere, a line, and the Core itself. The Electromagnetic Pulse comes at Level 3, Meltdown Beam at 6 and Critical Mass at 10, in step with the other powers.</p>
+<section class="move"><h3>Radiant Heat <small>Level 1</small> <a class="watch" href="radioactivity-rework.html#heat">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Both palms. Everyone in front of you, for 6 blocks</dd></div><div><dt>Hold</dt><dd>Leave it open. It's wider, and it goes on until you let go</dd></div><div><dt>In the air</dt><dd>Straight down. It holds you up there</dd></div><div><dt>Sprinting</dt><dd>It comes off you in a wave, and goes on ahead</dd></div><div><dt>Sneaking</dt><dd>One finger, and a lot of care. Melt it, smelt it, dry it, light it</dd></div><div><dt>Right after a dodge</dt><dd>Take the arm that swung. It's got your handprint on it now, and all 5 of your dose</dd></div></dl></section>
+<section class="move"><h3>Fission Leap <small>Level 1</small> <a class="watch" href="radioactivity-rework.html#leap">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Out through your feet. Up you go, 8 blocks</dd></div><div><dt>Hold</dt><dd>Crouch on it first. Twice as high</dd></div><div><dt>In the air</dt><dd>Slam. They're thrown, and the ground stays hot</dd></div><div><dt>Sprinting</dt><dd>Low and long, and the ground's hot all the way behind you</dd></div><div><dt>Sneaking</dt><dd>Let it down into the ground, quietly. It's safe, it's slow, and nobody's hurt</dd></div><div><dt>Right after a dodge</dt><dd>Straight back off the spot you were on. It's hot, and they're standing in it</dd></div></dl></section>
+<section class="move"><h3>Electromagnetic Pulse <small>Level 3</small> <a class="watch" href="radioactivity-rework.html#pulse">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Machines stop, and everyone's shoved back. Twelve blocks</dd></div><div><dt>Hold</dt><dd>Keep it in a moment. It goes twice as far, and shows you who's behind the walls</dd></div><div><dt>In the air</dt><dd>It comes down round them like a bell. Nobody under it can jump, or run</dd></div><div><dt>Sprinting</dt><dd>It goes ahead of you. Traps are dead and iron doors are open before you get there</dd></div><div><dt>Sneaking</dt><dd>Take a friend's poison, or their dose. It goes into your Core</dd></div><div><dt>Right after a dodge</dt><dd>What they swung with stops working. A gun jams, and a sword's too hot to hold</dd></div></dl></section>
+<section class="move"><h3>Meltdown Beam <small>Level 6</small> <a class="watch" href="radioactivity-rework.html#beam">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A lance. It goes through everyone in the line, for 24 blocks</dd></div><div><dt>Hold</dt><dd>The beam. It won't stop until you're cool, or you let go</dd></div><div><dt>In the air</dt><dd>Point it down, and it pushes you up</dd></div><div><dt>Sprinting</dt><dd>A sweep, right across, as you run</dd></div><div><dt>Sneaking</dt><dd>Thin as a wire. Cut a door, or light a cave, for as long as you like</dd></div><div><dt>Right after a dodge</dt><dd>Through them, and through whoever's behind</dd></div></dl></section>
+<section class="move"><h3>Critical Mass <small>Level 10</small> <a class="watch" href="radioactivity-rework.html#mass">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Take a piece of it out, and throw it. It goes off where it lands</dd></div><div><dt>Hold</dt><dd>All of it. Up you go, brighter and brighter, for 25 seconds. And then</dd></div><div><dt>In the air</dt><dd>Drop it. It goes off underneath you, and up you go</dd></div><div><dt>Sprinting</dt><dd>Leave it behind you, and don't look round</dd></div><div><dt>Sneaking</dt><dd>Swallow it. A creeper, a bomb, somebody else's meltdown: it all goes into you</dd></div><div><dt>Right after a dodge</dt><dd>Put it in their hands. They've got 2 seconds</dd></div></dl></section>
+<ul><li><b>A vent that has nothing behind it</b> still lands for 3. You're never without a move.</li><li><b>What melts, boils and smelts today still does.</b> That's Radiant Heat, sneaking.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-hot-hands-style">
+<h2>Movement and fighting: Hot Hands style <a class="watch" href="radioactivity-rework.html#style">Watch it</a></h2>
+<p>It's new. <b>Every blow gets rid of a little of it, and now it's theirs.</b></p>
+<ul><li><b>Three strikes:</b> the <b>push,</b> one flat hand to the chest; the <b>slap,</b> the other one, back across; and then <b>both,</b> with your whole weight behind them. Each leaves its print, and a dose of 1, 1 and 2. Each lets out 3 Core.</li><li><b>Low,</b> it's a hand on their shin.</li><li><b>The dodge is the Side Vent.</b> It goes out of one side of you, and you go the other way. It lets out 5.</li><li><b>The counter is Hold This.</b> You take the fist in your open hand. They've had all 5.</li><li><b>At rest</b> you keep your hands away from your sides, and you don't touch anything you like.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The build</b></td><td>Folded round it, elbows in, shoulders up. The hotter you are, the more you shake</td></tr>
+<tr><td><b>The vent</b></td><td>It opens you. Chest out, head back, arms after the hands</td></tr>
+<tr><td><b>The touch</b></td><td>One flat hand, straight from the shoulder. Then the hand comes away fast</td></tr>
+<tr><td><b>After</b></td><td>You sag. One long breath out, and you can see it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="radioactivity-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Induced Radioactivity.</p>
+<ul><li><b>Fission Leap (Level 1)</b> is the way you travel, and it cools you. You never take a fall from it.</li><li><b>Warm feet (Level 1).</b> Snow and ice melt under you when you're over 40, and you don't slip.</li><li><b>Look, no torch (Level 6).</b> Over 40 you're a light. It's as bright as you're hot.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="radioactivity-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Radiant Heat</td><td><b>Kiln:</b> a second in it, and whatever they're wearing has gone soft. It's only half as good for 5 seconds</td><td><b>Both Ways:</b> it comes out of your back as well</td></tr>
+<tr><td>10</td><td>Fission Leap</td><td><b>Stepping Stones:</b> go again in the air, up to 3 times. Each one's a bit smaller</td><td><b>Hot Landing:</b> the ground stays hot twice as far out, and for 10 seconds</td></tr>
+<tr><td>10</td><td>Electromagnetic Pulse</td><td><b>Second Wave:</b> another one comes back in, 2 seconds later, and brings them with it</td><td><b>Dead Zone:</b> nothing in it starts up again for 8 seconds. Machines, guns, traps, the lot</td></tr>
+<tr><td>14</td><td>Meltdown Beam</td><td><b>Fork:</b> it goes through the first of them and comes out as three</td><td><b>Burn-In:</b> the longer it's on the same one, the hotter it gets, up to double</td></tr>
+<tr><td>14</td><td>Critical Mass</td><td><b>Cluster:</b> it breaks up when it lands. Five little ones</td><td><b>Fuse:</b> it doesn't go off until you say so, or until somebody treads on it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="radioactivity-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Induced Radioactivity has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Meltdown (how it gets out)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Searing Palms</b></td><td>Passive</td><td>Now, on the rule: catch three or more in one vent, and it lets out twice as much, and hits half as hard again</td></tr>
+<tr><td>3</td><td><b>Heat Vent</b></td><td>Active</td><td>Now, on the rule: up to 30 Core at once, in one long roar. The more there was, the wider it is</td></tr>
+<tr><td>6</td><td><b>Chain Vent</b></td><td>Passive</td><td>Now, on the rule: vent on somebody who's already got a dose, and it goes off. Whoever's next to them is burned</td></tr>
+<tr><td>10</td><td><b>Kiln / Both Ways</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Stepping Stones / Hot Landing</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Fission Star</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Fork / Burn-In</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Straight Through</b></td><td>Passive</td><td>Over 80, your vents don't stop for a shield, or for a wall that's only one block thick</td></tr>
+<tr><td>18</td><td><b>Supercritical</b></td><td>Capstone</td><td>Now, on the rule: over 80, anybody you finish goes off as well. Everyone round them has what they had, and you get 10 Core back</td></tr>
+</tbody></table>
+<h3>Reactor (living near the top)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Hot Start</b></td><td>Passive</td><td>Now, on the rule: you come into a fight with 40 Core, not 10</td></tr>
+<tr><td>3</td><td><b>Lead Skin</b></td><td>Active</td><td>Now: 8 seconds of being harder to hurt. Whoever hits you has a dose of 2</td></tr>
+<tr><td>6</td><td><b>Reactor Core</b></td><td>Active</td><td>Now, on the rule: up to 30 Core turns into stamina, for you and every friend within 6 blocks</td></tr>
+<tr><td>10</td><td><b>Safe Venting</b></td><td>Passive</td><td>Now, on the rule: a vent that doesn't touch anyone isn't wasted. Half of it comes back as stamina</td></tr>
+<tr><td>10</td><td><b>Fuel Rod</b></td><td>Active</td><td>Now, on the rule: pull a rod of it out of your chest and throw it, with up to 30 Core inside. It gives a dose to whoever's near. Call it back, and you've got the Core again</td></tr>
+<tr><td>14</td><td><b>Cluster / Fuse</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Steady Hands</b></td><td>Active</td><td>Hands together, and it stops. For 6 seconds your Core doesn't move, whatever happens to you, or whatever you do</td></tr>
+<tr><td>18</td><td><b>Breeder Reactor</b></td><td>Capstone</td><td>Now, on the rule: once a minute, going past 100 puts you straight into Red Line, and there's no price at the end of it</td></tr>
+</tbody></table>
+<h3>Fallout (what they've got)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Geiger</b></td><td>Passive</td><td>You can hear them. Anyone with a dose clicks, and you see them through walls, up to 24 blocks</td></tr>
+<tr><td>3</td><td><b>Decontaminate</b></td><td>Active</td><td>Now, on the rule: every dose, poison and flame within 8 blocks comes off your friends, and goes into you</td></tr>
+<tr><td>6</td><td><b>Glowing Path</b></td><td>Active</td><td>Now: for 8 seconds, everywhere you walk stays hot</td></tr>
+<tr><td>10</td><td><b>Second Wave / Dead Zone</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Quarantine</b></td><td>Active</td><td>Now: a ring, 8 blocks across, for 5 seconds. Nobody who's in it gets out, and they're all in there together</td></tr>
+<tr><td>14</td><td><b>Carrier</b></td><td>Active</td><td>Point at one who's sick. For 6 seconds they give it to everyone they go near, and it doesn't get any less</td></tr>
+<tr><td>14</td><td><b>Half-Life</b></td><td>Passive</td><td>Now, on the rule: hot ground stays hot twice as long, and it's a dose of 2, not 1</td></tr>
+<tr><td>18</td><td><b>Catastrophe</b></td><td>Capstone</td><td>Now, on the rule: slam into hot ground, and every bit of it goes off, all the way to the edge</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="radioactivity-rework.html#signature">Watch it</a></h2>
+<p><b>Fission Star (Level 10, Meltdown).</b> You have this one now, and it stays: a white core grows between your hands, and drifts off slowly, with a ring under it to show how much it'll cover. It goes off at a touch, or when you say.</p>
+<p><b>What's new:</b> it follows the rule, so it hasn't stopped building either. <b>Everyone it drifts past who's sick loses their dose to it, and it grows.</b> Five foes with a bad dose can turn 5 blocks into 8.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="radioactivity-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Point of No Return</b></td><td>As now: you take the foe by the collar, run from orange to white, and go off. What's new is the start. However hot you were when you took hold, that's how hard it lands</td></tr>
+<tr><td>Defense</td><td><b>Lead Heart</b></td><td>As now: 12 seconds under a dome of lead glass that swallows whatever hits it. You can watch it go into the glass. When the dome opens, it all comes out at once, the way you're facing</td></tr>
+<tr><td>Support</td><td><b>Cherenkov Hearth</b></td><td>As now: a reactor's heart at your feet, glowing blue, and everyone round it mends. It runs on your Core. So for 15 seconds, somebody's glad you can't stop</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="radioactivity-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Hot Potato</b></td><td>Catch your own Critical Mass before it lands</td><td>Throw it again. It's bigger. Three times, if you dare</td></tr>
+<tr><td><b>Microwave</b></td><td>Set off a Pulse next to raw food</td><td>It's all cooked. So's anything in a chest within 3 blocks</td></tr>
+<tr><td><b>Bad Idea</b></td><td>Give a creeper all 5</td><td>It turns green, it goes and finds its friends, and then it's everybody's problem</td></tr>
+<tr><td><b>Geyser</b></td><td>Leap from the bottom of deep water</td><td>The water comes with you, 12 blocks up, and so does everyone in it</td></tr>
+<tr><td><b>Slag</b></td><td>Let it down into the same block of stone, five times</td><td>It turns to glowing slag. It never cools, and it'll cook, smelt and light a room for good</td></tr>
+<tr><td><b>Strange Crop</b></td><td>Let it down into a field, just once</td><td>It's all grown by morning. One of them's the size of a house</td></tr>
+<tr><td><b>Nightlight</b></td><td>Sit in the dark for a minute, over 80, and don't vent</td><td>From then on you see in the dark whenever you're over 40</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="radioactivity-rework.html#friends">Watch it</a></h2>
+<p>Its three combos stay: <b>Containment</b> with Invisibility, <b>Ground Zero</b> with Regeneration, and <b>Bottled Sun</b> with Superspeed. So does everything a friend can do to cool you, seal you in, or run it off you. Two are new:</p>
+<ul><li><b>With Hydrokinesis: Cooling Tower.</b> Stand in their water, and it takes 40 Core off you. It all goes up as steam, and it scalds every foe in it, and hides the two of you.</li><li><b>With Electrokinesis: Power Station.</b> Their hand on your back. They take what you can't use, and it comes out of them as lightning.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Long fights: it never stops climbing</td><td>Short ones. You'd only just got going</td></tr>
+<tr><td>Crowds, corridors, doorways: they pass it on</td><td>Foes who stay 3 blocks apart</td></tr>
+<tr><td>Being hurt, and being near things that blow up</td><td>Water, snow and rain: it builds half as fast</td></tr>
+<tr><td>Machines, and people who rely on them</td><td>A full radiation or velocity suit: no dose at all</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Induced Radioactivity there is now</b></td><td>There, you fill the bar. Here, it fills whether you like it or not</td></tr>
+<tr><td><b>Pyrokinesis</b></td><td>Fire goes out if you take its air away. You can't put this out. You can only move it</td></tr>
+<tr><td><b>Sunborn</b></td><td>That one saves up daylight, and can run dry. This has never once run dry</td></tr>
+<tr><td><b>Entropy</b></td><td>That spreads over the thing you touched. This goes from one of them to the next, and it's weaker every time</td></tr>
+<tr><td><b>Vibe</b></td><td>That's about when you hit. This is about where they're standing</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Meltdowns, the shock waves and the crumbling ground. The suits. Being cooled, sealed in or run down by a friend. Shields holding the blast. Hot ground. Bodies that burn away. The mushroom cloud. The awakening, and all three combos</td></tr>
+<tr><td><b>Changes</b></td><td>The Core climbs by itself in a fight, and it's what your moves cost. A dose counts down, and passes on. The five core moves get six presses each. It has a fighting style. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Gamma Lance is Meltdown Beam's tap. Blowback is Fission Leap's press after a dodge. Fallout Boots is its sprinting press. Second Leap is Stepping Stones</td></tr>
+<tr><td><b>Goes</b></td><td>Stamina costs on the five core moves. The three seconds when you've lost control before a meltdown: now you can always do something about it</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>It only climbs in a fight.</b> Living with it all day sounds good on paper. Then you're trying to build a house.</li><li><b>You can always stop your own meltdown.</b> Vent back under half and it's over. If you go off, it's because you left it.</li><li><b>The big one's still the big one.</b> It's 24 blocks, 25 seconds, and once every 5 minutes. A meltdown you didn't choose is half as wide, and it never breaks what somebody's built on a claim.</li><li><b>A dose has an end.</b> It counts down, and it's weaker every time it's passed on. Today it can climb while they stand there. Five in a row take 5, 4, 3, 2 and 1.</li><li><b>Nobody's stuck with it.</b> Water washes off 2 of a dose, milk takes all of it, and so does a friend with this power.</li><li><b>No stamina on the core moves.</b> The Core's what they cost, and they're all on short waits. Skills still cost stamina.</li><li><b>You can't farm it.</b> Hurting yourself doesn't count, and neither do animals.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="radioactivity-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 48}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

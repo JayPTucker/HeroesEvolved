@@ -56,6 +56,8 @@ public final class RadiationUltimates {
     public static final class PointOfNoReturn extends Run {
         public static final int GRAB = 8, HEAT = 12, BURNS = 5, EVERY = 10, WHITE = 62, BLAST = 64, TICKS = 120;
         public static final float BLAST_RADIUS = 8;
+        /** How hot they were when they took hold, 0 to 1: that is how hard it lands. */
+        private double took;
 
         public PointOfNoReturn(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "ground_zero", foe); }
 
@@ -67,6 +69,7 @@ public final class RadiationUltimates {
         private Vec3 front() { return around(base, -1.1, 0, 0); }
 
         @Override protected void open() {
+            took = Core.in(player) / Core.MOST;
             face(foeCentre());
             cue();
             pose(ArmPose.RAD_GRIP, BLAST);
@@ -92,7 +95,7 @@ public final class RadiationUltimates {
             }
             if (age >= HEAT && age < HEAT + BURNS * EVERY && (age - HEAT) % EVERY == 0) {
                 RadiationUltimates.heat(player, foe, 1);
-                foe.igniteForSeconds(3);
+                RadiationSickness.give(foe, player, 2);
                 sound(player.position(), SoundEvents.NOTE_BLOCK_HAT.value(), .6F, 1.4F + (age - HEAT) * .012F);
                 sound(player.position(), SoundEvents.BEACON_AMBIENT, .8F, .6F + heat(age));
             }
@@ -101,11 +104,12 @@ public final class RadiationUltimates {
                 pose(ArmPose.RAD_FLARE, 20);
             }
             if (age == BLAST) {
-                RadiationUltimates.heat(player, foe, 16);
-                RadiationSickness.dose(foe, player, 2, 200);
+                Core.pay(player, Core.MOST);
+                RadiationUltimates.heat(player, foe, (float) (11 + 11 * took));
+                RadiationSickness.give(foe, player, RadiationSickness.DEEPEST);
                 for (LivingEntity t : others(player.position(), BLAST_RADIUS)) {
-                    RadiationUltimates.heat(player, t, 8);
-                    RadiationSickness.dose(t, player, 1, 160);
+                    RadiationUltimates.heat(player, t, (float) (5 + 6 * took));
+                    RadiationSickness.give(t, player, 3);
                     shove(t, player.position(), 1.4, .6);
                 }
                 throwFoe(facing.scale(1.6).add(0, .9, 0));
@@ -124,7 +128,7 @@ public final class RadiationUltimates {
     /**
      * Panels of lead glass lock into a dome round him for twelve seconds. Shots that reach it are swallowed; the blows
      * that find him land two-fifths lighter and their force is kept as heat; foes who stand inside it sicken. When it
-     * ends the panels blow out in a wave of that heat.
+     * ends the panels blow out and it all goes the way they are facing.
      */
     public static final class LeadHeart extends Run {
         public static final int TICKS = 240, INTRO = 22;
@@ -145,7 +149,7 @@ public final class RadiationUltimates {
 
         @Override protected void beat(int age) {
             if (age % 20 == 0 && age < TICKS) piece(Piece.RAD_ULT_LEAD, player.position(), player.position(), (float) RADIUS, player, age / 20);
-            if (age % 40 == 0) for (LivingEntity t : StyleOps.foes(player, player.position(), RADIUS)) RadiationSickness.dose(t, player, 1, 100, 2);
+            if (age % 40 == 0) for (LivingEntity t : StyleOps.foes(player, player.position(), RADIUS)) RadiationSickness.give(t, player, 2);
             Vec3 body = player.getBoundingBox().getCenter();
             for (Projectile shot : shots(body, RADIUS + 1)) {
                 if (shot.position().distanceToSqr(body) > (RADIUS + .5) * (RADIUS + .5)) continue;
@@ -164,8 +168,19 @@ public final class RadiationUltimates {
 
         @Override protected void finish() {
             Vec3 at = player.position();
-            float damage = Math.min(10, 2 + banked / 3);
-            for (LivingEntity t : StyleOps.foes(player, at, RADIUS + 2.5)) { heat(player, t, damage); shove(t, at, 1.3, .4); }
+            float damage = Math.min(14, 3 + banked / 2.5F);
+            // It all comes out at once, the way they're facing.
+            Vec3 way = RadiationMoves.forward(player);
+            for (LivingEntity t : StyleOps.foes(player, at, 11)) {
+                Vec3 to = t.position().subtract(at).multiply(1, 0, 1);
+                boolean front = to.length() < 1.2 || to.normalize().dot(way) > .55;
+                if (!front && to.length() > RADIUS + 1) continue;
+                heat(player, t, front ? damage : damage * .4F);
+                RadiationSickness.give(t, player, front ? 3 : 1);
+                shove(t, at, front ? 1.5 : .7, .4);
+            }
+            Vec3 chest = at.add(0, 1.1, 0);
+            RadiationMoves.show(player, Piece.RAD_CONE, chest, chest.add(way.scale(11)), 6, player, 1);
             piece(Piece.RAD_ULT_LEAD, at, at, (float) RADIUS, player, -1);
             sound(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.2F);
             shake(at, 18, .35F, 8);
@@ -207,13 +222,15 @@ public final class RadiationUltimates {
             if (age % 20 == 0 && age < TICKS) {
                 piece(Piece.RAD_ULT_HEARTH, centre, centre, (float) RADIUS, null, age / 20);
                 sound(centre, SoundEvents.BEACON_AMBIENT, 1, 1.3F);
+                // It runs on their Core: glad they can't stop.
+                int fed = Core.pinned(player) ? 4 : Core.pay(player, 4);
                 for (LivingEntity f : StyleOps.friends(player, centre, RADIUS)) {
-                    StyleOps.heal(f, 1.5F);
-                    f.removeEffect(ModItems.RADIATION_SICKNESS);
+                    StyleOps.heal(f, 1 + fed * .25F);
+                    RadiationSickness.take(f);
                     if (warmed.add(f.getUUID())) StyleOps.effect(f, MobEffects.ABSORPTION, TICKS - age, 1);
                     if (f instanceof ServerPlayer friend) PlayerEnergyService.restore(friend, 4);
                 }
-                for (LivingEntity t : StyleOps.foes(player, centre, 3)) RadiationSickness.dose(t, player, 1, 100, 2);
+                for (LivingEntity t : StyleOps.foes(player, centre, 3)) RadiationSickness.give(t, player, 2);
             }
         }
 

@@ -27,15 +27,8 @@ public final class RadiationEvents {
     @SubscribeEvent public static void onHurt(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && hasAwakenedRadiation(player)
                 && !EclipseService.arePowersSuppressed(player)) {
-            RadiationService.hurtStress(player, event.getNewDamage());
+            RadiationService.hurtStress(player, event.getNewDamage(), event.getSource().getEntity());
             com.jayptucker.heroesevolved.radiation.RadiationSkills.onHurt(player, event.getSource());
-        }
-    }
-    @SubscribeEvent public static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && (com.jayptucker.heroesevolved.radiation.RadiationLeap.cushioned(player)
-                || com.jayptucker.heroesevolved.radiation.Blowback.cushioned(player))) {
-            event.setDistance(0);
-            event.setDamageMultiplier(0);
         }
     }
     @SubscribeEvent public static void onTracking(PlayerEvent.StartTracking event) {
@@ -61,8 +54,8 @@ public final class RadiationEvents {
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && killer != event.getEntity() && hasAwakenedRadiation(killer))
             com.jayptucker.heroesevolved.radiation.RadiationSkills.onKill(killer, event.getEntity());
-        // Whatever dies sick bursts, dosing everything around it: a chain reaction.
-        if (!event.getEntity().level().isClientSide()) com.jayptucker.heroesevolved.radiation.RadiationSickness.chainReaction(event.getEntity());
+        // Whoever dies with some left passes it on.
+        if (!event.getEntity().level().isClientSide()) com.jayptucker.heroesevolved.radiation.RadiationSickness.died(event.getEntity());
     }
 
     public static boolean hasAwakenedRadiation(ServerPlayer player) {

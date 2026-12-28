@@ -22,5 +22,7 @@ public abstract class GlowColourMixin {
         else if (self.level().isClientSide && com.jayptucker.heroesevolved.client.ClientAmp.sees(self)) cir.setReturnValue(com.jayptucker.heroesevolved.client.ClientAmp.OUTLINE);
         // Doppler (Redshift): teal while it comes, red while it goes.
         else if (self.level().isClientSide && com.jayptucker.heroesevolved.client.ClientDoppler.sees(self)) cir.setReturnValue(com.jayptucker.heroesevolved.client.ClientDoppler.colour(self));
+        // Geiger (Induced Radioactivity): sick green, whoever has a dose.
+        else if (self.level().isClientSide && com.jayptucker.heroesevolved.client.ClientGeiger.sees(self)) cir.setReturnValue(com.jayptucker.heroesevolved.client.ClientGeiger.COLOUR);
     }
 }

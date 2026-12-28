@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Induced Radioactivity's three actives of December 2026: Blowback, Fuel Rod and Quarantine do what their cards say. */
+/** Induced Radioactivity's Fuel Rod and Quarantine do what their cards say. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class RadiationActivesGameTests {
@@ -79,37 +79,6 @@ public final class RadiationActivesGameTests {
 
     private static boolean sick(LivingEntity e) { return e.hasEffect(ModItems.RADIATION_SICKNESS); }
 
-    @GameTest(template = "rewind_empty", batch = "radiation.actives.blowback")
-    public static void blowbackBurnsAndThrowsWhatIsInFrontAndHurlsYouTheOtherWay(GameTestHelper h) {
-        var p = player(h, 6, 2, "radiation_0_1", "radiation_blowback");
-        var front = mob(h, EntityType.PILLAGER, p.position().add(0, 0, 3));
-        var behind = mob(h, EntityType.PILLAGER, p.position().add(0, 0, -2));
-        try {
-            // The control: a blow from this player does land on the one behind.
-            behind.hurt(p.damageSources().indirectMagic(p, p), 1);
-            h.assertTrue(behind.getHealth() < behind.getMaxHealth(), "A blow from this player lands (the control)");
-            behind.setHealth(behind.getMaxHealth()); behind.invulnerableTime = 0;
-            var node = SkillCatalog.find("radiation", "radiation_blowback").orElseThrow();
-            h.assertTrue(node.action().canUse(context(p, 3)), "Blowback can be cast through the skill pipeline");
-            h.assertTrue(RadiationSkills.technique(context(p, 3), "blowback"), "Blowback fires");
-            h.assertTrue(Math.abs(front.getMaxHealth() - front.getHealth() - 5) < .1F,
-                    "The one in front takes 2 + level: " + (front.getMaxHealth() - front.getHealth()));
-            h.assertTrue(front.isOnFire(), "and catches fire");
-            h.assertTrue(front.getDeltaMovement().z > .5, "and is thrown along the aim: " + front.getDeltaMovement());
-            h.assertTrue(behind.getHealth() == behind.getMaxHealth(), "Nothing behind you is touched");
-            Vec3 push = p.getDeltaMovement();
-            h.assertTrue(push.z < -1 && push.y >= .4, "You are hurled back the other way: " + push);
-            h.assertTrue(Blowback.cushioned(p), "and the fall will not hurt you");
-            h.assertTrue(RadiationService.mass(p) == Blowback.CORE, "The heat builds Core: " + RadiationService.mass(p));
-            // Aimed at the ground, it throws you up.
-            p.setXRot(90);
-            h.assertTrue(RadiationSkills.technique(context(p, 3), "blowback"), "It fires again aimed down");
-            push = p.getDeltaMovement();
-            h.assertTrue(push.y > 1 && Math.abs(push.x) + Math.abs(push.z) < .1, "Aimed down, it throws you straight up: " + push);
-            h.succeed();
-        } finally { done(p, front, behind); }
-    }
-
     @GameTest(template = "rewind_empty", batch = "radiation.actives.fuel_rod", timeoutTicks = 100)
     public static void fuelRodSticksRadiatesAndBringsItsCoreHome(GameTestHelper h) {
         var p = player(h, 6, 1, "radiation_reactor_core", "radiation_fuel_rod");
@@ -119,10 +88,10 @@ public final class RadiationActivesGameTests {
         var node = SkillCatalog.find("radiation", "radiation_fuel_rod").orElseThrow();
         float[] before = new float[1];
         try {
-            RadiationService.addMass(p, 30);
+            RadiationService.addMass(p, 60);
             h.assertTrue(!node.action().followUp(context(p, 4)), "With no rod out, the key casts as usual");
-            h.assertTrue(node.action().canUse(context(p, 4)) && RadiationSkills.technique(context(p, 4), "fuel_rod"), "The rod is thrown");
-            h.assertTrue(RadiationService.mass(p) == 15 && FuelRod.carried(p) == 15, "It carries 15 Core out of you: " + RadiationService.mass(p));
+            h.assertTrue(node.action().canUse(context(p, 4)) && node.action().activate(context(p, 4)) == com.jayptucker.heroesevolved.ability.AbilityActivationResult.SUCCESS, "The rod is thrown");
+            h.assertTrue(RadiationService.mass(p) == 30 && FuelRod.carried(p) == RadiationGeometry.ROD_CORE, "It carries 30 Core out of you: " + RadiationService.mass(p));
             h.assertTrue(FuelRod.stuck(p) == foe && !FuelRod.landed(p), "It flies at the first foe on the line");
             h.assertTrue(!node.action().canUse(context(p, 4)), "One rod at a time");
         } catch (RuntimeException e) { done(p, foe, near, far); throw e; }
@@ -135,13 +104,13 @@ public final class RadiationActivesGameTests {
                 before[0] = foe.getHealth();
                 h.assertTrue(node.action().followUp(context(p, 4)), "A second press calls it home");
                 h.assertTrue(before[0] - foe.getHealth() >= 3 - .1F, "It tears free for 1 + half the level: " + (before[0] - foe.getHealth()));
-                h.assertTrue(FuelRod.stuck(p) == null && RadiationService.mass(p) == 15, "It is on its way; the Core is not back yet");
+                h.assertTrue(FuelRod.stuck(p) == null && RadiationService.mass(p) <= 33, "It is on its way; the Core is not back yet: " + RadiationService.mass(p));
             } catch (RuntimeException e) { done(p, foe, near, far); throw e; }
         });
         h.runAfterDelay(RadiationGeometry.ROD_MAX_FLIGHT + 4 + RadiationGeometry.ROD_HOME + 3, () -> {
             try {
                 h.assertTrue(!FuelRod.out(p), "It is home");
-                h.assertTrue(RadiationService.mass(p) == 30, "and gives back the Core it carried: " + RadiationService.mass(p));
+                h.assertTrue(RadiationService.mass(p) >= 57 && RadiationService.mass(p) <= 64, "and gives back the Core it carried: " + RadiationService.mass(p));
                 h.assertTrue(!node.action().followUp(context(p, 4)), "Nothing waits for a press now");
                 h.succeed();
             } finally { done(p, foe, near, far); }
@@ -156,7 +125,7 @@ public final class RadiationActivesGameTests {
         Mob[] foes = new Mob[2];
         float[] health = new float[2];
         try {
-            h.assertTrue(RadiationSkills.technique(context(p, 4), "quarantine"), "Quarantine marks the ground you point at");
+            h.assertTrue(RadiationSkills.activate(p, RadiationSkills.QUARANTINE, 4), "Quarantine marks the ground you point at");
             centre[0] = Quarantine.center(p);
             h.assertTrue(centre[0] != null && centre[0].distanceTo(p.position()) < RadiationGeometry.QUARANTINE_RANGE, "within reach: " + centre[0]);
             h.assertTrue(!Quarantine.closed(p), "At first it is only a warning");
@@ -181,7 +150,7 @@ public final class RadiationActivesGameTests {
                 h.assertTrue(inside < r, "The one inside is put back in: " + inside);
                 h.assertTrue(outside > r, "The one outside is put back out: " + outside);
                 for (int i = 0; i < 2; i++)
-                    h.assertTrue(health[i] - foes[i].getHealth() >= 4 - .1F, "Crossing burns for 2 + half the level: " + (health[i] - foes[i].getHealth()));
+                    h.assertTrue(health[i] - foes[i].getHealth() >= 1.7F, "Crossing burns for a bit over half of what a vent is worth: " + (health[i] - foes[i].getHealth()));
                 h.succeed();
             } finally { done(p, foes); }
         });

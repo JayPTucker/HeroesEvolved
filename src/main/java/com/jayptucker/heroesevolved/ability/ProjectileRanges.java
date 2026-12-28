@@ -11,6 +11,6 @@ public final class ProjectileRanges {
     public static final double CHAIN_LIGHTNING = 64, LIVE_CURRENT = 24, BALL_LIGHTNING = 64;
     public static final double VIBE_PALM = 48;
     public static final double FORCE_PUSH = 24, HARD_FORCE_PUSH = 32;
-    public static final double RADIATION_BEAM = 64, GAMMA_LANCE = 80;
+    public static final double RADIATION_BEAM = 64;
     public static final double ARC_LANCE = 80, FOCUSED_SHRIEK = 80;
 }

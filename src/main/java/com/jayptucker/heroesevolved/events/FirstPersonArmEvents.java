@@ -157,7 +157,7 @@ public final class FirstPersonArmEvents {
             if (showSleeve) sleeve.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             // The dirt and blood of the fall into the new world.
             com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, sleeve, event.getPartialTick());
-            float heat = RadiationVisuals.heat(player);
+            float heat = RadiationGlowLayer.arms(player, RadiationVisuals.heat(player));
             if (heat > 0) {
                 var glow = event.getMultiBufferSource().getBuffer(RenderType.eyes(RadiationGlowLayer.TEXTURE));
                 int color = RadiationGlowLayer.color(heat, player.tickCount + event.getPartialTick());

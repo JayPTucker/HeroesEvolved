@@ -227,15 +227,6 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue cryoSpikesCooldownTicks;
         public final ModConfigSpec.IntValue cryoBlizzardEnergyCost;
         public final ModConfigSpec.IntValue cryoBlizzardCooldownTicks;
-        public final ModConfigSpec.IntValue radiationTouchEnergyCost;
-        public final ModConfigSpec.IntValue radiationTouchCooldownTicks;
-        public final ModConfigSpec.IntValue radiationPulseEnergyCost;
-        public final ModConfigSpec.IntValue radiationPulseCooldownTicks;
-        public final ModConfigSpec.IntValue radiationEmpEnergyCost;
-        public final ModConfigSpec.IntValue radiationEmpCooldownTicks;
-        public final ModConfigSpec.IntValue radiationBeamEnergyCost;
-        public final ModConfigSpec.IntValue radiationBeamCooldownTicks;
-        public final ModConfigSpec.IntValue radiationDetonationEnergyCost;
         public final ModConfigSpec.IntValue radiationDetonationCooldownTicks;
         // Hazards: meltdowns, friction and the suits that keep them off
         public final ModConfigSpec.BooleanValue meltdownHazards;
@@ -1037,16 +1028,7 @@ public final class HeroesEvolvedConfig {
                 builder.pop();
 
                 builder.push("radiation");
-                radiationTouchEnergyCost = energy(builder, "radiantTouch", 15);
-                radiationTouchCooldownTicks = cooldown(builder, "radiantTouch", 20);
-                radiationPulseEnergyCost = energy(builder, "radiationPulse", 30);
-                radiationPulseCooldownTicks = cooldown(builder, "radiationPulse", 20 * 8);
-                radiationEmpEnergyCost = energy(builder, "emp", 30);
-                radiationEmpCooldownTicks = cooldown(builder, "emp", 20 * 20);
-                radiationBeamEnergyCost = energy(builder, "meltdownBeam", 25);
-                radiationBeamCooldownTicks = cooldown(builder, "meltdownBeam", 20 * 6);
-                radiationDetonationEnergyCost = energy(builder, "explodingMan", 140);
-                radiationDetonationCooldownTicks = cooldown(builder, "explodingMan", 20 * 600);
+                radiationDetonationCooldownTicks = cooldown(builder, "meltdown", 20 * 300);
                 builder.pop();
 
                 builder.push("hazards");

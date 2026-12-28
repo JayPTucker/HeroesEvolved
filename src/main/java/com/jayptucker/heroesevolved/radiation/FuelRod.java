@@ -36,22 +36,17 @@ import static com.jayptucker.heroesevolved.radiation.RadiationGeometry.ROD_REACH
 import static com.jayptucker.heroesevolved.radiation.RadiationGeometry.ROD_TICKS;
 
 /**
- * Fuel Rod (Reactor, December 2026, in Power Transfer's old place): the caster draws a white-hot rod out of their chest
- * and throws it along the aim, up to {@link RadiationGeometry#ROD_RANGE} blocks. It carries up to
- * {@link RadiationGeometry#ROD_CORE} Core out of them and sticks in the first foe on the line (2 + tier) or in the block
- * it meets. For {@link RadiationGeometry#ROD_TICKS} ticks it radiates: each second every foe within
- * {@link RadiationGeometry#ROD_REACH} blocks of it is dosed, the one it is stuck in too. A second press (a free
- * follow-up) calls it home: it tears free of its foe (1 + tier / 2) and flies back to the hand over
- * {@link RadiationGeometry#ROD_HOME} ticks, giving back the Core it carried as it arrives. Left to burn out, that Core
- * is spent: the Reactor branch's choice between venting now and keeping the heat for later.
+ * Fuel Rod: a rod of it, pulled out of their chest and thrown, with up to {@link RadiationGeometry#ROD_CORE} Core inside. It sticks in the
+ * first foe on the line or in whatever block it meets, and for {@link RadiationGeometry#ROD_TICKS} ticks whoever's within
+ * {@link RadiationGeometry#ROD_REACH} blocks of it has a dose from it once a second. Pressed again, free, it tears loose and flies back to
+ * the hand, and they've got the Core again. Left to burn out, that's gone.
  *
- * <p>The server keeps the drawing's schedule: the rod lands at {@link RadiationGeometry#rodFlight} ticks, the same
- * number the drawing ({@code RAD_ROD}) flies it over, and the Core comes back the tick the homing rod ({@code RAD_ROD_HOME})
- * reaches the hand. A rod keeps its {@code ServerPlayer} and ticks on the server tick.
+ * <p>The server keeps the drawing's schedule: it lands at {@link RadiationGeometry#rodFlight} ticks, the number {@code RAD_ROD} flies it
+ * over, and the Core comes back the tick {@code RAD_ROD_HOME} reaches the hand.
  */
 public final class FuelRod {
-    /** Ticks between the rod's doses, how long each keeps a foe sick, and its cap: stage I only (amplifier 0). */
-    static final int PULSE = 20, DOSE_TICKS = 60, DOSE_CAP = 0;
+    /** Ticks between the rod's doses, and how deep they are. */
+    static final int PULSE = 20, DEPTH = 2;
     /** How far the rod may be from its caster before it is lost. */
     static final double LEASH = 64;
 
@@ -59,6 +54,8 @@ public final class FuelRod {
         final ServerPlayer player;
         final ServerLevel level;
         final int tier, core, flight;
+        /** What a vent was worth when it left them. */
+        final double worth;
         final Vec3 from, to;
         final long thrown;
         /** The foe it will stick in (null for a block), and where on that foe. */
@@ -67,8 +64,8 @@ public final class FuelRod {
         long landed = -1, homing = -1;
         Vec3 homeFrom;
 
-        Rod(ServerPlayer player, int tier, int core, Vec3 from, Vec3 to, LivingEntity stuck, long thrown) {
-            this.player = player; this.level = player.serverLevel(); this.tier = tier; this.core = core; this.from = from; this.to = to; this.stuck = stuck;
+        Rod(ServerPlayer player, int tier, double worth, int core, Vec3 from, Vec3 to, LivingEntity stuck, long thrown) {
+            this.player = player; this.level = player.serverLevel(); this.tier = tier; this.worth = worth; this.core = core; this.from = from; this.to = to; this.stuck = stuck;
             this.thrown = thrown; this.at = from;
             this.flight = RadiationGeometry.rodFlight(from.distanceTo(to));
             if (stuck != null) offset = to.subtract(stuck.position());
@@ -83,7 +80,7 @@ public final class FuelRod {
 
     static boolean activate(ServerPlayer p, int tier) {
         ServerLevel level = p.serverLevel();
-        Vec3 hand = RadiationService.hand(p), eye = p.getEyePosition(), look = p.getLookAngle().normalize();
+        Vec3 hand = RadiationGeometry.hand(p, 1), eye = p.getEyePosition(), look = p.getLookAngle().normalize();
         BlockHitResult wall = level.clip(new ClipContext(eye, eye.add(look.scale(ROD_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         Vec3 end = wall.getType() == HitResult.Type.BLOCK ? wall.getLocation() : null;
         Vec3 limit = end != null ? end : eye.add(look.scale(ROD_RANGE));
@@ -102,14 +99,15 @@ public final class FuelRod {
             return false;
         }
         Vec3 to = foe != null ? hit : end.subtract(look.scale(.15));
-        int core = RadiationService.vent(p, ROD_CORE);
-        Rod rod = new Rod(p, tier, core, hand, to, foe, level.getGameTime());
+        double worth = RadiationGeometry.worth(Core.in(p), RadiationMoves.level(p));
+        int core = Core.pay(p, ROD_CORE);
+        Rod rod = new Rod(p, tier, worth, core, hand, to, foe, level.getGameTime());
         RODS.put(p.getUUID(), rod);
         // The flight, drawn over the same ticks the server lands it at (scale: the flight in ticks; seed: the Core carried).
         SetPiecePayload.sendSeeded(level, Piece.RAD_ROD, hand, to, rod.flight, p, 0, core);
         level.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0F, .7F);
         level.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, .8F, 1.4F);
-        ArmPosePayload.show(p, ArmPose.RAD_POINT, 10);
+        ArmPosePayload.show(p, ArmPose.RAD_REACH_IN, 12);
         if (core > 0) p.displayClientMessage(Component.literal("The rod carries " + core + " Core out of you.").withStyle(ChatFormatting.GOLD), true);
         MasteryService.markPowerUse(p, ModAbilities.RADIATION_ID);
         return true;
@@ -123,13 +121,13 @@ public final class FuelRod {
         long now = level.getGameTime();
         if (rod.landed < 0) rod.at = rod.from.lerp(rod.to, Math.min(1, (now - rod.thrown) / (double) rod.flight));
         if (rod.landed >= 0 && rod.stuck != null && rod.stuck.isAlive()) {
-            Signatures.hit(rod.stuck, PowerDamage.of(p), (1 + rod.tier / 2F) * RadiationService.multiplier(p));
-            SetPiecePayload.send(level, Piece.RAD_DOSE, rod.at, rod.at.add(0, 1, 0), rod.stuck.getBbWidth(), null);
+            Vents.hurt(p, rod.stuck, rod.worth * .6);
+            SetPiecePayload.send(level, Piece.RAD_PRINT, rod.at, rod.at.add(0, 1, 0), 1, rod.stuck);
         }
         rod.stuck = null;
         rod.homing = now;
         rod.homeFrom = rod.at;
-        SetPiecePayload.sendSeeded(level, Piece.RAD_ROD_HOME, rod.at, RadiationService.hand(p), ROD_HOME, p, 0, rod.core);
+        SetPiecePayload.sendSeeded(level, Piece.RAD_ROD_HOME, rod.at, RadiationGeometry.hand(p, 1), ROD_HOME, p, 0, rod.core);
         level.playSound(null, rod.at.x, rod.at.y, rod.at.z, SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, .8F);
         ArmPosePayload.show(p, ArmPose.RAD_GRIP, ROD_HOME + 4);
         return true;
@@ -180,7 +178,7 @@ public final class FuelRod {
         rod.at = rod.to;
         if (rod.stuck != null && rod.stuck.isAlive()) {
             rod.at = rod.stuck.position().add(rod.offset);
-            Signatures.hit(rod.stuck, PowerDamage.of(p), (2 + rod.tier) * RadiationService.multiplier(p));
+            Vents.hurt(p, rod.stuck, rod.worth);
             level.playSound(null, rod.at.x, rod.at.y, rod.at.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.0F, .7F);
         } else {
             rod.stuck = null;
@@ -195,14 +193,13 @@ public final class FuelRod {
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(rod.at, rod.at).inflate(ROD_REACH + 1),
                 e -> RadiationService.hostile(p, e))) {
             if (t != rod.stuck && t.getBoundingBox().getCenter().distanceToSqr(rod.at) > ROD_REACH * ROD_REACH) continue;
-            if (RadiationSickness.dose(t, p, 1, DOSE_TICKS, DOSE_CAP))
-                SetPiecePayload.send(level, Piece.RAD_DOSE, t.getBoundingBox().getCenter(), rod.at, t.getBbWidth(), null);
+            RadiationSickness.give(t, p, DEPTH);
         }
         level.playSound(null, rod.at.x, rod.at.y, rod.at.z, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, .5F, 1.6F);
     }
 
     private static void burnOut(Rod rod, ServerLevel level) {
-        SetPiecePayload.send(level, Piece.RAD_PULSE, rod.at, rod.at.add(0, 1, 0), 1.2F, null);
+        SetPiecePayload.send(level, Piece.RAD_RING, rod.at, rod.at.add(0, 1, 0), 1.2F, null);
         level.playSound(null, rod.at.x, rod.at.y, rod.at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, .8F, .8F);
     }
 

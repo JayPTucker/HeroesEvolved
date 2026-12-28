@@ -57,6 +57,8 @@ SUBJECTS = {
 # (text key or skill node id, config key): why the number there is not that option. Each was read in full. A skill
 # node id stands for its action.heroesevolved.<id>.desc too.
 ALLOWED = {
+    ("action.heroesevolved.radiation_hot_landing.desc", "flight.safeLandingSeconds"): "how long the slam's own ground stays hot, a constant (and safeLandingSeconds is unused)",
+    ("radiation_hot_landing", "flight.safeLandingSeconds"): "the same ground",
     ("jei.heroesevolved.info.eclipse_cores", "sylar.fightMinutes"): "how long an Inheritance Core rests (ore/Inheritance.RESTS), a constant",
     ("jei.heroesevolved.info.eclipse_cores", "progression.mobKillWindowTicks"): "the same rest",
     ("guide.heroesevolved.growth.9", "time.fieldRadius"): "MobScaling.REACH, a constant: the players a monster counts",

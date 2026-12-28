@@ -138,7 +138,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | --- | --- | --- | --- |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
-| Fallout Boots (`radiation_2_0`) | radiation | 3 | Fission Leap (3) |
 | Shared Blood (`regeneration_0_0`) | regeneration | 3 | Blood Gift (3) or Bloodletting |
 | Natural Weapons (`shapeshifting_1_0`) | shapeshifting | 3 | Instinct (3) |
 | Perfect Pitch (`sonic_resonance_1_0`) | sonic_resonance | 3 | Resonant Note (3) |
@@ -184,11 +183,10 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **regeneration_no_holding_back**: 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Weighted damage at unlock: 0 -> 12; budget 11.8 from 25 stamina. Code: `regeneration/NoHoldingBack#strike`.
 - **time_manipulation_singularity**: 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Weighted damage at unlock: 36 -> 9.15; budget 10.5 from 51 stamina. Code: `time/SingularityService#pull,collapse`.
 - **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 10.5; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
-- **radiation_0_1**: 8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5. Weighted damage at unlock: 12.1 -> 7.1; budget 6.79 from 19 stamina. Code: `radiation/RadiationSkills#lance`.
-- **radiation_heat_vent**: 3+vented/5 -> 1.5+vented/30; 4 s burning. Weighted damage at unlock: 5.4 -> 3.9; budget 3.93 from 14 stamina. Code: `radiation/RadiationSkills#heatVent`.
-- **radiation_blowback**: 2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back. Weighted damage at unlock: 1.8 -> 6.8; budget 6 from 24 stamina. Code: `radiation/Blowback#activate`.
-- **radiation_fuel_rod**: 2+tier where it sticks, 1+tier/2 torn free; 8 s of stage-I doses within 3. Weighted damage at unlock: 3.3 -> 7.8; budget 7.86 from 25 stamina. Code: `radiation/FuelRod#land,recall,radiate`.
-- **radiation_quarantine**: 2+tier/2 once to each foe that tries to cross; 2 s burning; a 5 s contaminated patch. Weighted damage at unlock: 1.2 -> 4.7; budget 4.33 from 27 stamina. Code: `radiation/Quarantine#hold`.
+- **radiation_heat_vent**: 1.1 to 1.6 vents, by how much of 30 Core went, to each foe in 9 blocks once, and a dose of 3. Weighted damage at unlock: 2.85 -> 4; budget 3.57 from 13 stamina. Code: `radiation/RadiationSkills#heatVent`.
+- **radiation_carrier**: one sick foe gives it to everyone within 4 for 6 s, as deep as they have it: about 3 a foe. Weighted damage at unlock: 0 -> 3; budget 2.73 from 24 stamina. Code: `radiation/RadiationSkills#carrier`.
+- **radiation_fuel_rod**: a vent where it sticks, .6 of one torn free; 8 s of doses of 2 within 3. Weighted damage at unlock: 3 -> 8.04; budget 7.86 from 25 stamina. Code: `radiation/FuelRod#land,recall,radiate`.
+- **radiation_quarantine**: .6 of a vent once to each foe that tries to cross, and a dose of 2; 5 s of hot ground. Weighted damage at unlock: 1.2 -> 4.98; budget 4.33 from 27 stamina. Code: `radiation/Quarantine#hold`.
 - **sonic_resonance_supersonic**: 3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing. Weighted damage at unlock: 0 -> 7; budget 6.25 from 25 stamina. Code: `sonic/Supersonic#boom`.
 - **sonic_resonance_slapback**: 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s. Weighted damage at unlock: 0 -> 7.65; budget 7.86 from 24 stamina. Code: `sonic/Slapback#cast`.
 - **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
@@ -328,7 +326,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_vibe_rear**: 2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40%. Weighted damage at unlock: 2.92 -> 0.91; budget 1 from 2 stamina. Code: `vibe/VibeStyle`.
 - **style_vibe_flourish**: unlock-tier finisher 5.5 -> 2.5. Weighted damage at unlock: 5.5 -> 2.5; budget 2.5 from 5 stamina. Code: `vibe/VibeStyle`.
 - **style_vibe_low**: unlock-tier low strike 3.5 -> 1.2. Weighted damage at unlock: 3.5 -> 1.2; budget 1.11 from 5 stamina. Code: `vibe/VibeStyle`.
-- **radiation_1_1**: repeated doses stacking to amplifier 5 -> stage-I dose only when not already sick; at most 13 s stage I including tail. Weighted damage at unlock: 21.6 -> 3.9; budget 3.5 from 23 stamina. Code: `radiation/RadiationSkills#onHurt`.
+- **radiation_1_1**: 8 s of Resistance II; whoever hits them has a dose of 2. Weighted damage at unlock: 1.2 -> 2.4; budget 2.5 from 23 stamina. Code: `radiation/RadiationSkills#onHurt`.
 - **style_pyrokinesis_counter**: loaded (.8+.2*tier)*2.2; ignition 5 -> 1 s (normal strike's old base 2+.4*tier). Weighted damage at unlock: 8.28 -> 2.8; budget 2.16 from 8 stamina. Code: `pyro/PyroCombat`.
 - **style_electrokinesis_counter**: loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread. Weighted damage at unlock: 7.07 -> 2.76; budget 2.21 from 8 stamina. Code: `electro/ElectroCombat`.
 - **style_hydrokinesis_counter**: loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull. Weighted damage at unlock: 3.84 -> 1.6; budget 1.82 from 8 stamina. Code: `hydro/HydroCombat`.
@@ -395,6 +393,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_flight_flourish**: both feet from over their head 1.3+.2*tier, 2 blocks wide. Weighted damage at unlock: 0 -> 1.5; budget 1.79 from 5 stamina. Code: `flight/TalonStyle`.
 - **style_flight_low**: flat along the grass .9+.15*tier, their ankles from under them. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `flight/TalonStyle`.
 - **style_flight_counter**: Six O'Clock: behind them and above, and the next kick has 1.85 more (a move counts as a fall of 12 blocks). Weighted damage at unlock: 0 -> 2.72; budget 2.12 from 8 stamina. Code: `flight/TalonStyle`.
+- **style_radiation_lead**: an open hand .8+.12*tier, or the other .85+.13*tier; a dose of 1. Weighted damage at unlock: 0 -> 1.07; budget 1 from 2 stamina. Code: `radiation/HotHandsStyle`.
+- **style_radiation_rear**: an open hand .8+.12*tier, or the other .85+.13*tier; a dose of 1. Weighted damage at unlock: 0 -> 1.07; budget 1 from 2 stamina. Code: `radiation/HotHandsStyle`.
+- **style_radiation_flourish**: both palms 1.4+.22*tier; a dose of 2. Weighted damage at unlock: 0 -> 2.3; budget 2 from 5 stamina. Code: `radiation/HotHandsStyle`.
+- **style_radiation_low**: a hand round the shin 1.1+.16*tier, and they drag it. Weighted damage at unlock: 0 -> 1.77; budget 2 from 5 stamina. Code: `radiation/HotHandsStyle`.
+- **style_radiation_counter**: Hold This: whoever swung has a dose of 5, then a blow at 1.6x. Weighted damage at unlock: 0 -> 2.22; budget 2.12 from 8 stamina. Code: `radiation/HotHandsStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -569,11 +572,11 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `radiation_radiant_touch` | 1 | 14 | 1s | 15 / 1s, Level 1 | a cone of 3 + tier to up to six |
-| 2 | `radiation_pulse` | 3 | 22 | 6.5s | 26 / 6.4s, Level 3 | Fission Leap: a blast and a launch; the slam is free |
-| 3 | `radiation_emp` | 6 | 20 | 9s | 24 / 14s, Level 6 | kills machines for 10 s, shoves, reveals, vents Core |
-| 4 | `radiation_meltdown_beam` | 10 | 18 + 12/s | 6s | 25 / 6s, Level 10 | a held beam that spends Core; 12 a second while held (up to 5 s) |
-| 5 | `radiation_exploding_man` | 15 | 120 | 300s | 140 / 450s, Level 15 | Critical Mass: a 24-block nuclear blast after 25 s |
+| 1 | `radiation_radiant_touch` | 1 | 0 | 1s | 15 / 1s, Level 1 | Radiant Heat: one vent at everyone in front, 7 blocks; held, .35 of one every half second; 10 Core, then 5 |
+| 2 | `radiation_pulse` | 1 | 0 | 0.8s | 26 / 6.4s, Level 3 | Fission Leap: .6 of a vent at their feet and up they go (.9 held); in the air, a slam onto hot ground; 10 Core, 20 held |
+| 3 | `radiation_emp` | 3 | 0 | 5s | 24 / 14s, Level 6 | Clean Pulse: a wave that shoves, turns shots and stops machines for 10 s, and takes a dose off friends; 20 Core |
+| 4 | `radiation_meltdown_beam` | 6 | 0 | 2s | 25 / 6s, Level 10 | Meltdown Beam: held, a line through everyone for as long as they're over 10 Core; 2 every 2 ticks |
+| 5 | `radiation_exploding_man` | 10 | 0 | 6s | 140 / 450s, Level 15 | Critical Mass: a piece of the Core, thrown, 1.5 vents over 4 blocks, 30 Core; held, all of it: a 24-block blast after 25 s, once in five minutes |
 
 ### Phasing
 
@@ -836,16 +839,16 @@ power's Offense Super deals less than its Signature or any of its skills.
 | time_manipulation | Ten Past Ten | super:offense | free | a full Super meter |
 | time_manipulation | Lifeline | super:defense | free | a full Super meter |
 | time_manipulation | Borrowed Hours | super:support | free | a full Super meter |
-| radiation | Gamma Lance | skill | 19 (was 18) | 5s |
-| radiation | Blowback | skill | 24 | 8s |
-| radiation | Heat Vent | skill | 14 (was 10) | 10s |
+| radiation | Heat Vent | skill | 13 (was 10) | 10s |
 | radiation | Fission Star | skill | 52 | 35s |
 | radiation | Lead Skin | skill | 23 (was 24) | 15s |
 | radiation | Reactor Core | skill | 14 (was 6) | 11.25s (was 15s) |
 | radiation | Fuel Rod | skill | 25 (was 26) | 12s |
+| radiation | Steady Hands | skill | 28 (was 30) | 22.5s (was 25s) |
 | radiation | Decontaminate | skill | 20 | 12s |
-| radiation | Quarantine | skill | 27 (was 28) | 16s |
 | radiation | Glowing Path | skill | 27 (was 28) | 20s |
+| radiation | Quarantine | skill | 27 (was 28) | 16s |
+| radiation | Carrier | skill | 24 | 12s |
 | radiation | Point of No Return | super:offense | free | a full Super meter |
 | radiation | Lead Heart | super:defense | free | a full Super meter |
 | radiation | Cherenkov Hearth | super:support | free | a full Super meter |
@@ -1099,7 +1102,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 342 tree actives, signatures and Ultimates, and 154 fighting-style moves across all 20 powers.
+Checked 342 tree actives, signatures and Ultimates, and 161 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1185,13 +1188,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `time_manipulation_hold_that_thought` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hold That Thought: a friend's next 6 s of blows wait, then land at half, never as the last (`time/TimeNodes`) |
 | `time_manipulation_stopped_clock` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stopped Clock: three seconds untouchable and unable to act; caught shots fly back, a striker is held 1 s (`time/StoppedClock`) |
 | `time_manipulation_shortcut` | 3 | 24 | 1 | 0.5 | 0 / 0 blocks | 10.5 / 11.2 | changed | three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Each strike is a free press after the first; a boss is struck but not moved. The first touch takes its second. (`time/Shortcut#strike`) |
-| `radiation_0_1` | 2 | 19 | 2 | 0 | 0 / 0 blocks | 7.1 / 6.79 | changed | 8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5. Venting 15 Core doubles the lance and adds another sickness stage; Core and existing sickness are conditional resources. (`radiation/RadiationSkills#lance`) |
-| `radiation_heat_vent` | 3 | 14 | 2 | 0 | 3 / 0 blocks | 3.9 / 3.93 | changed | 3+vented/5 -> 1.5+vented/30; 4 s burning. Core vented is additional payment; Chain Vent detonates a previously dosed foe. (`radiation/RadiationSkills#heatVent`) |
-| `radiation_reactor_core` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reactor Core toggles heat gain (`radiation/RadiationSkills`) |
-| `radiation_2_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Decontaminate cleans sickness/ground (`radiation/RadiationSkills`) |
-| `radiation_blowback` | 3 | 24 | 2 | 0.25 | 1 / 9 blocks | 6.8 / 6 | changed | 2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back. Foes are thrown along the aim (a boss is not); the caster's fall is cushioned until they land. (`radiation/Blowback#activate`) |
-| `radiation_fuel_rod` | 4 | 25 | 2 | 0 | 3 / 0 blocks | 7.8 / 7.86 | changed | 2+tier where it sticks, 1+tier/2 torn free; 8 s of stage-I doses within 3. Both blows land on the one foe it sticks in, counted here averaged over the two it reaches; every foe within 3 is dosed each second at stage I only (3 s tail). The 15 Core it carries out comes back only if it is recalled. (`radiation/FuelRod#land,recall,radiate`) |
-| `radiation_quarantine` | 3 | 27 | 3 | 1 | 6 / 0 blocks | 4.7 / 4.33 | changed | 2+tier/2 once to each foe that tries to cross; 2 s burning; a 5 s contaminated patch. A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); a boss is burned but walks through. Its patch is priced like Fission Star's. (`radiation/Quarantine#hold`) |
+| `radiation_heat_vent` | 2 | 13 | 2 | 0 | 3 / 0 blocks | 4 / 3.57 | changed | 1.1 to 1.6 vents, by how much of 30 Core went, to each foe in 9 blocks once, and a dose of 3. It costs up to 30 Core besides, so two thirds of the blow is paid for there. (`radiation/RadiationSkills#heatVent`) |
+| `radiation_reactor_core` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reactor Core turns up to 30 Core into stamina, for friends within 6 as well (`radiation/RadiationSkills`) |
+| `radiation_steady_hands` | 4 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Steady Hands: the Core doesn't move for 6 s (`radiation/RadiationSkills`) |
+| `radiation_2_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Decontaminate takes doses, poison and flame off friends within 8 and puts them in the Core (`radiation/RadiationSkills`) |
+| `radiation_carrier` | 4 | 24 | 4 | 0 | 12 / 0 blocks | 3 / 2.73 | changed | one sick foe gives it to everyone within 4 for 6 s, as deep as they have it: about 3 a foe. Conditional: somebody has to be sick already, and the others have to stay near them. (`radiation/RadiationSkills#carrier`) |
+| `radiation_fuel_rod` | 4 | 25 | 2 | 0 | 3 / 0 blocks | 8.04 / 7.86 | changed | a vent where it sticks, .6 of one torn free; 8 s of doses of 2 within 3. Both blows land on the one foe it sticks in, counted here averaged over the two it reaches. The 30 Core it carries out comes back only if it is recalled. (`radiation/FuelRod#land,recall,radiate`) |
+| `radiation_quarantine` | 4 | 27 | 3 | 1 | 6 / 0 blocks | 4.98 / 4.33 | changed | .6 of a vent once to each foe that tries to cross, and a dose of 2; 5 s of hot ground. A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); a boss is burned but walks through. (`radiation/Quarantine#hold`) |
 | `sonic_resonance_0_1` | 2 | 24 | 1 | 0 | 2 / 0 blocks | 11 / 11 | within 30% | 9+tier, one target; leaves Ringing (`sonic/SonicSkills#focused`) |
 | `sonic_resonance_1_1` | 2 | 26 | 3 | 0 | 12 / 0 blocks | 3 / 3.89 | within 30% | 3 (6 on a foe already drawn by a separately paid Note) (`sonic/SonicSkills#dissonant`) |
 | `sonic_resonance_shatter_note` | 3 | 21 | 3 | 0 | 2 / 0 blocks | 4 / 5.28 | within 30% | 4; one burst (`sonic/SonicSkills#shatter`) |
@@ -1511,8 +1514,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_vibe_flourish` | 2 | 5 | 1 | 0 | 0 / 0 blocks | 2.5 / 2.5 | changed | unlock-tier finisher 5.5 -> 2.5 (`vibe/VibeStyle`) |
 | `style_vibe_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1.2 / 1.11 | changed | unlock-tier low strike 3.5 -> 1.2 (`vibe/VibeStyle`) |
 | `style_vibe_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | hop 0; Fold Back 3+.6*tier; counter from behind 1.5+.5*tier. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`vibe/VibeStyle`) |
-| `radiation_glowing_path` | 3 | 27 | 2 | 0 | 0 / 0 blocks | 11.7 / 9.64 | within 30% | 8 s laying 5 s patches; sickness capped at amplifier 2 (1.5/s); overlapping patches do not deal separate direct hits. Upper bound 13 s including the last patch's sickness tail; first stages are weaker. Half-Life/Catastrophe are optional upgrades. (`radiation/RadiationSkills#tick; radiation/RadiationService#tick; radiation/RadiationSickness#applyEffectTick`) |
-| `radiation_1_1` | 2 | 23 | 1 | 0 | 16 / 0 blocks | 3.9 / 3.5 | changed | repeated doses stacking to amplifier 5 -> stage-I dose only when not already sick; at most 13 s stage I including tail. Retaliation no longer refreshes its own pulse timer on every melee blow or climbs to stage VI. Lead Skin still protects its owner. (`radiation/RadiationSkills#onHurt`) |
+| `radiation_glowing_path` | 3 | 27 | 2 | 0 | 0 / 0 blocks | 7.8 / 9.64 | within 30% | 8 s of laying 5 s patches that give a dose of 1 a second. Upper bound 13 s, for a foe that follows them the whole way. Half-Life doubles it. (`radiation/RadiationSkills#tick; radiation/RadiationService#tick`) |
+| `radiation_1_1` | 2 | 23 | 1 | 0 | 18 / 0 blocks | 2.4 / 2.5 | changed | 8 s of Resistance II; whoever hits them has a dose of 2 (`radiation/RadiationSkills#onHurt`) |
 | `style_pyrokinesis_counter` | 2 | 8 | 1 | 0 | 0 / 4.8 blocks | 2.8 / 2.16 | changed | loaded (.8+.2*tier)*2.2; ignition 5 -> 1 s (normal strike's old base 2+.4*tier). Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`pyro/PyroCombat`) |
 | `style_electrokinesis_counter` | 2 | 8 | 1 | 0 | 0 / 4.5 blocks | 2.76 / 2.21 | changed | loaded (2+.4*tier)*1.6 -> (.8+.2*tier)*1.5; three .7x hops add .84x at 40% spread. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`electro/ElectroCombat`) |
 | `style_hydrokinesis_counter` | 2 | 8 | 1 | 0.25 | 0 / 4.6 blocks | 1.6 / 1.82 | changed | loaded (2+.4*tier)*1.6 -> one trip home through them, plus a short pull. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`hydro/HydroCombat`) |
@@ -1603,6 +1606,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_flight_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`flight/TalonStyle`) |
 | `style_flight_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`flight/TalonStyle`) |
 | `style_flight_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.72 / 2.12 | changed | Six O'Clock: behind them and above, and the next kick has 1.85 more (a move counts as a fall of 12 blocks). Earned by a blow slipped; its price is the dodge's. (`flight/TalonStyle`) |
+| `style_radiation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.07 / 1 | changed | an open hand .8+.12*tier, or the other .85+.13*tier; a dose of 1 (`radiation/HotHandsStyle`) |
+| `style_radiation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.07 / 1 | changed | an open hand .8+.12*tier, or the other .85+.13*tier; a dose of 1 (`radiation/HotHandsStyle`) |
+| `style_radiation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 2.3 / 2 | changed | both palms 1.4+.22*tier; a dose of 2 (`radiation/HotHandsStyle`) |
+| `style_radiation_low` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.77 / 2 | changed | a hand round the shin 1.1+.16*tier, and they drag it (`radiation/HotHandsStyle`) |
+| `style_radiation_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`radiation/HotHandsStyle`) |
+| `style_radiation_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`radiation/HotHandsStyle`) |
+| `style_radiation_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.22 / 2.12 | changed | Hold This: whoever swung has a dose of 5, then a blow at 1.6x. Earned by a blow slipped; its price is the dodge's. (`radiation/HotHandsStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

@@ -58,7 +58,6 @@ public final class ExpansionSkills {
             case "saw_it_coming" -> com.jayptucker.heroesevolved.telepathy.SawItComing.canUse(c.player());
             case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
             case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
-            case "blowback", "fuel_rod", "quarantine" -> com.jayptucker.heroesevolved.radiation.RadiationSkills.canUse(c.player(), mechanic);
             case "special_delivery", "delayed_reaction", "close_call" -> com.jayptucker.heroesevolved.speed.SpeedActives.canUse(c.player(), mechanic);
             case "last_one_standing" -> com.jayptucker.heroesevolved.regeneration.LastOneStanding.canUse(c.player());
             case "in_harms_way", "no_holding_back", "pass_it_on" -> com.jayptucker.heroesevolved.regeneration.RegenSkills.canTechnique(c.player(), mechanic);

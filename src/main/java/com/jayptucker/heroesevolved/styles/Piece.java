@@ -1241,7 +1241,21 @@ public enum Piece {
     FLIGHT_BLOW(14), FLIGHT_GUST(18), FLIGHT_SHOVE(16), FLIGHT_BOOM(20), FLIGHT_MARK(44), FLIGHT_LANDING(26), FLIGHT_SNATCH(12),
     // STILL: a column of air that isn't moving (origin the ground, target its top; a second beat at a time). WARM: warm air going up, for a
     // flyer alone. LINE: the line they've just flown, left standing. FIRE: a twister that's been through something burning.
-    FLIGHT_STILL(24), FLIGHT_WARM(44), FLIGHT_LINE(100), FLIGHT_FIRE(10);
+    FLIGHT_STILL(24), FLIGHT_WARM(44), FLIGHT_LINE(100), FLIGHT_FIRE(10),
+    // Induced Radioactivity remade (radiation/RadiationMoves; drawn by CoreArt: rings on their way out, orange for what's in them, white
+    // for what's coming out, sick green for what's in somebody else). CONE: out of the hands, origin to target (scale its half-width at
+    // the end; seed 1 held, 2 and 3 out of the back, 4 a side vent, 5 down). FRONT: a wave rolling origin to target (seed 1: a pulse's).
+    // RAY: a line (scale how thick; seed 0 a lance, 1 re-sent while held, 2 a branch). JET: out of the feet, origin to target. RING:
+    // along the ground (scale how far). BURST: it goes off (scale how far). HOT: hot ground, re-sent each second (scale how far).
+    RAD_CONE(14), RAD_FRONT(18), RAD_RAY(10), RAD_JET(16), RAD_RING(18), RAD_BURST(28), RAD_HOT(32),
+    // DOME: out of all of them (scale how far; seed 1 coming back in, 2 a Dead Zone). BELL: dropping origin to target, and standing.
+    // GATHER: drawn in to origin (scale from how far). DRAW: a stream, origin to target (seed 1 a blast going in, 2 going out to a
+    // friend). PRINT: a hand, left on somebody. EARTHED: let down into the ground.
+    RAD_DOME(24), RAD_BELL(54), RAD_GATHER(14), RAD_DRAW(20), RAD_PRINT(24), RAD_EARTHED(20),
+    // PIECE: a piece of the Core, origin to target (scale its size; seed whose it is, twice over, and one more if it's lying there). MARK: where one's waiting (scale how far). SICK:
+    // a dose going down in a body (scale how deep). PASS: it goes on to the next, origin to target. SKIN: Lead Skin (scale its seconds).
+    // CARRIER: somebody pointed at (scale its seconds).
+    RAD_PIECE(16), RAD_MARK(12), RAD_SICK(24), RAD_PASS(14), RAD_SKIN(160), RAD_CARRIER(120);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

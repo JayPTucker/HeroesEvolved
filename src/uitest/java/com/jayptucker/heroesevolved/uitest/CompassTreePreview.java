@@ -58,6 +58,8 @@ public final class CompassTreePreview {
             {"phasing", 20, 2, 28, "mountain_armor", 38, 49}, {"phasing", 20, 4, 28, "swallow", 0, 0},
             {"cryokinesis", 1, 3, 0, "2_0", 0, 0}, {"cryokinesis", 10, 3, 9, "frost_wheel", 45, 60}, {"cryokinesis", 14, 3, 14, "glass_house", 30, 35}, {"cryokinesis", 20, 3, 28, "absolute_zero", 0, 0},
             {"cryokinesis", 20, 2, 28, "shattered_sky", 38, 49}, {"cryokinesis", 20, 4, 28, "cold_storage", 0, 0},
+            {"radiation", 1, 3, 0, "1_0", 0, 0}, {"radiation", 10, 3, 9, "cluster", 45, 60}, {"radiation", 14, 3, 14, "steady_hands", 30, 35}, {"radiation", 20, 3, 28, "fuse", 0, 0},
+            {"radiation", 20, 2, 28, "reactor", 38, 49}, {"radiation", 20, 4, 28, "containment_dome", 0, 0},
             {"flight", 1, 3, 0, "1_0", 0, 0}, {"flight", 10, 3, 9, "loop_the_loop", 45, 60}, {"flight", 14, 3, 14, "no_fly_zone", 30, 35}, {"flight", 20, 3, 28, "sound_barrier", 0, 0},
             {"flight", 20, 2, 28, "pressure_front", 38, 49}, {"flight", 20, 4, 28, "guardian_angel", 0, 0},
             {"vibe", 1, 3, 0, "sand_on_a_plate", 0, 0}, {"vibe", 10, 3, 9, "left_humming", 45, 60}, {"vibe", 14, 3, 14, "second_sight", 30, 35}, {"vibe", 20, 3, 28, "friends_on_the_dial", 0, 0},

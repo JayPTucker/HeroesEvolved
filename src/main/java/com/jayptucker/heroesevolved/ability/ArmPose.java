@@ -614,5 +614,17 @@ public enum ArmPose {
     WATER_SEND, WATER_GATHER, WATER_CATCH, WATER_LIFT, WATER_LAY, WATER_FLUNG, WATER_TOWED, WATER_LEGS, WATER_TIDE, WATER_LOW,
     /** Cryokinesis remade (cryo/CryoMotion). BREATH: shoulders up, chin down, off two fingers. CRACK: a knuckle, small and exact.
      *  TURN: both hands swing the block round. TOEPICK: all of it stops at once on one toe, palm out. */
-    CRYO_BREATH, CRYO_CRACK, CRYO_TURN, CRYO_TOEPICK
+    CRYO_BREATH, CRYO_CRACK, CRYO_TURN, CRYO_TOEPICK,
+    /** Induced Radioactivity remade (radiation/RadMotion, client/RadiationPoses). OPEN: it goes out of all of them, chest first. HOLD_IN:
+     *  folded round it (held). SAG: one long breath out. BEAM: both hands down a line (held). DOWN: palms at the ground, held up by it
+     *  (held). FINGER: one finger, and a lot of care (held). COIL: down onto it (held). BOUND: low and long. LET_DOWN: on one knee, both
+     *  palms to the ground (held). LAND: down, hard. THROW_OPEN: thrown off the front of them. BELL: pulled down over somebody. */
+    RAD_OPEN, RAD_HOLD_IN, RAD_SAG, RAD_BEAM, RAD_DOWN, RAD_FINGER, RAD_COIL, RAD_BOUND, RAD_LET_DOWN, RAD_LAND, RAD_THROW_OPEN, RAD_BELL,
+    /** GIVE_HERE: both hands out for somebody's trouble, and in. SWEEP: right across. JAB: straight through. REACH_IN: a hand in, and a
+     *  piece of it out. THROW, DROP, LEAVE: what becomes of it. SWALLOW: arms open for it (held). STEADY: hands together. KNEES: it has
+     *  all gone (held). */
+    RAD_GIVE_HERE, RAD_SWEEP, RAD_JAB, RAD_REACH_IN, RAD_THROW, RAD_DROP, RAD_LEAVE, RAD_SWALLOW, RAD_STEADY, RAD_KNEES,
+    /** Hot Hands: one flat hand to the chest, the other back across, both with all their weight, a hand on a shin, a vent out of the left
+     *  side and the right, and a fist taken in an open hand. */
+    RAD_PUSH, RAD_SLAP, RAD_BOTH, RAD_SHIN, RAD_SIDE_LEFT, RAD_SIDE_RIGHT, RAD_TAKE
 }

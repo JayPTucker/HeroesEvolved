@@ -1,0 +1,94 @@
+{
+  "name": "Induced Radioactivity",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "It's in you, and it won't stop building. You can only choose who gets it.",
+  "search": "The design plan for a rework of Induced Radioactivity, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone's chest glows brighter and brighter as four monsters come at them. They put out both hands, it all leaves at once in a white cone, and the first monster it hits passes it on, green, to the next.",
+  "play": {
+    "id": "home",
+    "from": 4,
+    "still": 48
+  },
+  "colours": {
+    "main": "#ff9a3c",
+    "mark": "#c3dc6a",
+    "edge": "#7a4a26",
+    "deep": "#1f130c"
+  },
+  "sketch": {
+    "The idea: it won't stop building": "home",
+    "Build, vent, pass it on": "vent",
+    "Red Line (the overcharge)": "redline",
+    "A body that grows": "light",
+    "Movement and fighting: Hot Hands style": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Radiant Heat": "heat",
+    "Fission Leap": "leap",
+    "Electromagnetic Pulse": "pulse",
+    "Meltdown Beam": "beam",
+    "Critical Mass": "mass"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-it-won-t-stop-building"
+    ],
+    [
+      "Build, vent, pass it on",
+      "build-vent-pass-it-on"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-too-much-all-the-time"
+    ],
+    [
+      "Red Line",
+      "red-line-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-hot-hands-style"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

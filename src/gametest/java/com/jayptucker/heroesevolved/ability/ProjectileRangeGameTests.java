@@ -276,17 +276,6 @@ public final class ProjectileRangeGameTests {
         } });
     }
 
-    @GameTest(template = "rewind_empty", batch = "projectile.gamma", timeoutTicks = 240)
-    public static void gammaLanceReachesSeventyEight(GameTestHelper h) {
-        Lane lane = new Lane(h, ModAbilities.RADIATION_ID);
-        lane.ready(() -> { try (lane) {
-            LivingEntity target = lane.target(78);
-            RadiationSkills.gammaLanceForTest(lane.player, 5);
-            h.assertTrue(target.getHealth() < target.getMaxHealth(), "Gamma Lance reaches 78 blocks");
-            h.succeed();
-        } });
-    }
-
     @GameTest(template = "rewind_empty", batch = "projectile.range10", timeoutTicks = 240)
     public static void sweptShotsFindTheFirstBodyRegardlessOfEntityOrder(GameTestHelper h) {
         Lane lane = new Lane(h, ModAbilities.CRYOKINESIS_ID);

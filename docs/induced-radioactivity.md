@@ -1,55 +1,198 @@
 # Induced Radioactivity
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](radioactivity-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
+## The idea: it won't stop building
 
-A reactor you run hot. Induced Radioactivity is heat, a radiation sickness that spreads through a crowd,
-electromagnetic pulses and, at the top, a nuclear blast. Design source:
-[Radiation Emission](https://heroes.fandom.com/wiki/Radiation_Emission). The numbers below are game design
-choices.
+**It won't stop building. You can only choose who gets it.** In a fight your **Core** climbs by itself, whatever you do. Every move
+you've got is a way of letting some of it out, in a different shape, on somebody.
 
-## Core: the hotter you run, the stronger you are
+- **It builds.** Two a second, for as long as you're in a fight (six seconds since a blow given or taken), and one more for every
+  half-heart somebody takes off you. Hurting yourself doesn't count. In water, rain or snow the two is only one.
+- **You vent.** Every core move lets some out, and that's all it costs. No stamina. A vent lands for **3, and one more for every 15 Core
+  you had, up to 4 and half your Level.** So the hotter you are, the harder it lands.
+- **It gets into them.** Whoever you vent on has a **dose**, from 1 to 5: green rings round them, as many as there are left. It burns
+  them once a second, and goes down by one each time.
+- **They pass it on.** Any foe within 2 blocks of them catches it, one less than they had. Five gives four, four gives three, until it
+  runs out. Nobody catches the same one twice, and one dose never reaches more than 12.
+- **Reach 100, and you start to go.** You've got 25 seconds. **Get back under half, and it stops.**
+- **Outside a fight** it settles down by itself to a warm 10, and stays there. Nothing happens to your house.
 
-Core (the stored "stress") builds as you use your power and as you are hurt. It is fuel as well as a danger.
-The HUD shows **Core** as a ring under your ability keys, with notches at each threshold and the tier named under it.
+Your vents go round your friends. The big one doesn't.
 
-| Core | State | What it does |
+**Three colours** always mean the same thing. **Core orange** is what's in you. **White heat** is what's coming out. **Sick green** is
+what's in them. Your Core is a ring under your keys, with a mark at 40, 80 and 100.
+
+## How it plays: too much, all the time
+
+1. **Let it climb.** You're hitting for more every second.
+2. **Choose a shape.** Out of your hands, your feet, your whole body, in a line, or in one piece.
+3. **Choose who.** One foe in the middle of six is worth more than six on their own.
+4. **Know when.** The best place to be is just under the top. So is the worst.
+
+What beats you: peace and quiet, foes who stay well apart, water, cold, and anyone who runs away until you go off.
+
+**Getting rid of a dose:** water washes off 2 of it, milk takes all of it, and so does a friend with this power. A full radiation or
+velocity suit keeps it out, and so does having this power yourself. The undead aren't spared.
+
+## Red Line (the overcharge)
+
+At 90 Core or more, press Radiant Heat and Fission Leap together.
+
+- **For 8 seconds it stays at the top, and you don't go off.** Every vent is as hard as you've got, and lets nothing out. So you can do
+  as many as you like.
+- **The price:** then it all has to go somewhere. You've got 5 seconds to get under half. If you don't, it goes off in your hands: 6
+  blocks, and you're on your knees for 2 seconds, and one more for each you stayed past 8. Press the two keys again to stop early.
+- **Somebody can help.** Cold, a force field or a runner can take it off you.
+
+## A body that grows
+
+What's lit is how much Core you've got. How far it can go is your Level.
+
+| Level | How Induced Radioactivity looks |
+| --- | --- |
+| 1 | A light in your chest, the size of a fist, that shows through your shirt |
+| 10 | It runs down both arms and into your hands |
+| 20 | It gets everywhere. Near the top you light up a room |
+
+## The five core moves
+
+All five keep their names. Each one's a different way out: hands, feet, everywhere, a line, and the Core itself.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Radiant Heat** | Both palms. Everyone in front of you, for 6 blocks | Leave it open. It's wider, and it goes on until you let go | Straight down. It holds you up there | It comes off you in a wave, and goes on ahead | One finger, and a lot of care. Melt it, smelt it, dry it, light it | Take the arm that swung. It's got your handprint on it now, and all 5 of your dose |
+| 1 | **Fission Leap** | Out through your feet. Up you go, 8 blocks | Crouch on it first. Twice as high | Slam. They're thrown, and the ground stays hot | Low and long, and the ground's hot all the way behind you | Let it down into the ground, quietly. It's safe, it's slow, and nobody's hurt | Straight back off the spot you were on. It's hot, and they're standing in it |
+| 3 | **Electromagnetic Pulse** | Machines stop, and everyone's shoved back. Twelve blocks | Keep it in a moment. It goes twice as far, and shows you who's behind the walls | It comes down round them like a bell. Nobody under it can jump, or run | It goes ahead of you. Traps are dead and iron doors are open before you get there | Take a friend's poison, or their dose. It goes into your Core | What they swung with stops working. A gun jams, and a sword's too hot to hold |
+| 6 | **Meltdown Beam** | A lance. It goes through everyone in the line, for 64 blocks | The beam. It won't stop until you're cool, or you let go | Point it down, and it pushes you up | A sweep, right across, as you run | Thin as a wire. Cut a door, or light a cave, for as long as you like | Through them, and through whoever's behind |
+| 10 | **Critical Mass** | Take a piece of it out, and throw it. It goes off where it lands | All of it. Up you go, brighter and brighter, for 25 seconds. And then | Drop it. It goes off underneath you, and up you go | Leave it behind you, and don't look round | Swallow it. A creeper, a bomb, somebody else's meltdown: it all goes into you | Put it in their hands. They've got 2 seconds |
+
+- **A vent that has nothing behind it** still lands for 3. You're never without a move.
+- **What a finger does:** boils water, thaws ice and snow, dries sponges and mud, melts iron doors, trapdoors, bars and chains, lights
+  campfires, candles and TNT, and smelts any block or dropped item a furnace would. Only where you may build.
+- **Critical Mass, held to the end,** can't be done again for 5 minutes. Sneak and press it to stop, and 8 damage stops it for you.
+- **Machines** stay dead for 5 seconds, and with Dead Zone for 8, and powered ones are drained (see [Powers and machines](machines.md)).
+- **You never take a fall** from Fission Leap.
+- **Warm feet.** Over 40 Core, snow and frosted ice melt under you.
+- **Look, no torch.** From Level 6, over 40 Core you're a light, as bright as you're hot.
+
+## Hot Hands: the fighting style
+
+With no weapon or tool in hand, every blow gets rid of a little of it, and now it's theirs.
+
+| Move | How | What happens |
 | --- | --- | --- |
-| 0–39 | Stable | Normal strength. |
-| 40–79 | **Hot** | Radiation powers deal **25% more damage**, and Radiant Heat sets what it hits alight. A Geiger counter crackles around you. |
-| 60+ | **Glowing** | You glow orange, and radiation leaks onto **enemies** within 3 blocks (never allies). |
-| 80–99 | **Critical** | **50% more damage**; Radiant Heat and a Fission Leap slam give two stages of sickness, and the heat burns longer. |
-| 100 | Meltdown | A 25-second countdown begins with a three-second warning to vent Core before you lose control. |
+| **Push** | Attack | One flat hand to the chest. A dose of 1 |
+| **Slap** | Attack again | The other one, back across. A dose of 1 |
+| **Both** | Attack a third time | Both hands, with your whole weight behind them. A dose of 2, and they're thrown |
+| **Shin** | Crouch and attack | A hand on their shin. They limp |
+| **Side Vent** | Movement and any direction | It goes out of one side of you, and you go the other way. It lets out 5 |
+| **Hold This** | Take a blow in a dodge | You take the fist in your open hand. They've had all 5 |
 
-A Cryokinetic player can hold Ice Blast on you to pause a meltdown and draw out Core. Twelve seconds
-of continuous contact brings you down to 30 Core or less and ends the charge, including an involuntary detonation.
+Each strike lets out 3 Core, and a dose from a strike goes on top of what they had. `fightingStyleStrikes` and `fightingStyleDodges` in
+the client config switch the style off. The rules every style shares are in [fighting-styles.md](fighting-styles.md).
 
-**Radiation Sickness** is a stacking dose in five stages: each second it burns for half a heart per stage
-(armor does not help, and the undead are not spared) and saps attack strength. Whoever holds Induced
-Radioactivity is immune to it. A creature that dies while sick **bursts**, damaging and dosing everything
-around it, so radiation spreads through a crowd as a chain reaction.
+## Move evolutions
 
-## Abilities
+Five times, you pick one of two versions of a core move, for good until a respec.
 
-| Key | Level | Action | What it does |
+| Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| G | 1 | **Radiant Heat** | A white-hot **cone** from your palms burns, doses and **throws back** up to six enemies within 8 blocks, harder the closer they stand. Once you run Hot it sets them alight (longer when Critical). With nothing in reach, the heat works on terrain: it boils source water, thaws ice and melts iron doors, trapdoors or bars (permissions and protection events apply). +6 Core. |
-| H | 2 | **Fission Leap** | A blast under your feet **launches you** about ten blocks up and forward; the shock where you left throws and doses enemies within 3.5 blocks. **Press again in the air to slam** down along your aim (always at least a steep dive): you land in a bigger blast (4 + level / 2 blocks) that throws and doses everything around and leaves the ground **contaminated for 8 seconds**, so anyone who walks in later keeps getting dosed. The second press is free. You take no fall damage from a leap. +8 Core for each blast. |
-| Z | 3 | **Electromagnetic Pulse** (EMP) | Kills redstone within 16 blocks for 10 seconds and powered machines too: Forge Energy machines (Mekanism, Thermal...) are drained and stop, and Create's shafts seize (see [Powers and machines](machines.md)). Its front **shoves enemies within 10 blocks away**, slowed, weakened and revealed. It **vents 25 Core**: your panic button. |
-| X | 4 | **Meltdown Beam** | **Hold** to pour Core out through a thick, piercing heat beam (48-block reach) that you sweep with your aim. Each pulse vents 3 Core and hits everything on the line harder the more Core is left; it ends when you let go, run cool, or after five seconds; past an empty stamina bar it [over-exertion](stamina-balance.md#over-exertion)s until your body gives out. It costs 18 stamina to start and 12 a second while held. Needs 10 Core to start. **Shift** stops it at once. |
-| V | 5 | **Critical Mass** | You **rise off the ground** and glow brighter for **25 seconds** before you detonate. Shift or **8 damage** interrupts a voluntary charge. External containment can stop either kind of detonation. |
+| 10 | Radiant Heat | **Kiln:** a second in it, and whatever they're wearing has gone soft. It's only half as good for 5 seconds | **Both Ways:** it comes out of your back as well |
+| 10 | Fission Leap | **Stepping Stones:** go again in the air, up to 3 times. Each one's a bit smaller | **Hot Landing:** the ground stays hot twice as far out, and for 10 seconds |
+| 10 | Electromagnetic Pulse | **Second Wave:** another one comes back in, 2 seconds later, and brings them with it | **Dead Zone:** nothing in it starts up again for 8 seconds. Machines, guns, traps, the lot |
+| 14 | Meltdown Beam | **Fork:** it goes through the first of them and comes out as three | **Burn-In:** the longer it's on the same one, the hotter it gets, up to double |
+| 14 | Critical Mass | **Cluster:** it breaks up when it lands. Five little ones | **Fuse:** it doesn't go off until you say so, or until somebody treads on it |
 
-A good sequence: **Radiant Heat to build Core → Fission Leap into a crowd → Meltdown Beam from the air →
-slam → EMP to vent** (or let the Core climb and finish with Critical Mass).
+## Skill tree
 
-Action IDs are unchanged (`radiation_pulse` is Fission Leap, `radiation_meltdown_beam` the beam,
-`radiation_exploding_man` Critical Mass), so saved loadouts, balance and config entries still apply.
+All three open from Level 1. Capstones open at Level 18, and a build holds one (two once Evolved, at 20). Any earlier skill in the same
+branch opens the next. What each costs is in [stamina-balance.md](stamina-balance.md).
+
+### Meltdown (how it gets out)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Searing Palms** | Passive | Catch three or more in one vent, and it lets out twice as much, and hits half as hard again |
+| 3 | **Heat Vent** | Active | Up to 30 Core at once, in one long roar. The more there was, the wider it is |
+| 6 | **Chain Vent** | Passive | Vent on somebody who's already got a dose, and it goes off. Whoever's next to them is burned |
+| 10 | **Kiln / Both Ways** | Evolution | See above |
+| 10 | **Stepping Stones / Hot Landing** | Evolution | See above |
+| 10 | **Fission Star** | Signature | [Below](#signature-fission-star) |
+| 14 | **Fork / Burn-In** | Evolution | See above |
+| 14 | **Straight Through** | Passive | Over 80, your vents don't stop for a shield, or for a wall that's only one block thick |
+| 18 | **Supercritical** | Capstone | Over 80, anybody you finish goes off as well. Everyone round them has what they had, and you get 10 Core back |
+
+### Reactor (living near the top)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Hot Start** | Passive | You come into a fight with 40 Core, not 10 |
+| 3 | **Lead Skin** | Active | 8 seconds of being harder to hurt. Whoever hits you has a dose of 2 |
+| 6 | **Reactor Core** | Active | Up to 30 Core turns into stamina, for you and every friend within 6 blocks |
+| 10 | **Safe Venting** | Passive | A vent that doesn't touch anyone isn't wasted. Half of it comes back as stamina |
+| 10 | **Fuel Rod** | Active | Pull a rod of it out of your chest and throw it, with up to 30 Core inside. It gives a dose to whoever's near. Call it back, and you've got the Core again |
+| 14 | **Cluster / Fuse** | Evolution | See above |
+| 14 | **Steady Hands** | Active | Hands together, and it stops. For 6 seconds your Core doesn't move, whatever happens to you, or whatever you do |
+| 18 | **Breeder Reactor** | Capstone | Once a minute, going past 100 puts you straight into Red Line, and there's no price at the end of it |
+
+### Fallout (what they've got)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Geiger** | Passive | You can hear them. Anyone with a dose clicks, and you see them through walls, up to 24 blocks |
+| 3 | **Decontaminate** | Active | Every dose, poison and flame within 8 blocks comes off your friends, and goes into you |
+| 6 | **Glowing Path** | Active | For 8 seconds, everywhere you walk stays hot |
+| 10 | **Second Wave / Dead Zone** | Evolution | See above |
+| 10 | **Quarantine** | Active | A ring, 8 blocks across, for 5 seconds. Nobody who's in it gets out, and they're all in there together |
+| 14 | **Carrier** | Active | Point at one who's sick. For 6 seconds they give it to everyone they go near, and it doesn't get any less |
+| 14 | **Half-Life** | Passive | Hot ground stays hot twice as long, and it's a dose of 2, not 1 |
+| 18 | **Catastrophe** | Capstone | Slam into hot ground, and every bit of it goes off, all the way to the edge |
+
+### Signature: Fission Star
+
+A white core grows between your hands for a second and a half, and drifts off slowly, with a ring under it to show how much it'll cover.
+It goes off when it touches a wall, the ground or a foe, after 27 blocks, or when you **press again**: everyone within **5 blocks** with
+a clear line to it takes **8, and one more a tier**, and a deep dose, and the ground there stays hot for five seconds. **It hasn't stopped
+building, either.** Everyone it drifts past who's sick loses their dose to it, and it grows, up to 8 blocks.
+
+## Classes and Ultimates
+
+| Class | Ultimate | What it does |
+| --- | --- | --- |
+| Offense | **Point of No Return** | You take the foe by the collar, run from orange to white, and go off, from as close as it gets. However hot you were when you took hold, that's how hard it lands: 16 to 27 damage and all 5 of a dose, and 5 to 11 to everyone within 8. It takes all the Core you had |
+| Defense | **Lead Heart** | A dome of lead glass for 12 seconds. Shots are gone, and blows land two-fifths lighter. You can watch it go into the glass. When the dome opens, it all comes out at once, the way you're facing: up to 14 damage, 11 blocks out |
+| Support | **Cherenkov Hearth** | A reactor's heart at your feet, glowing blue, for 15 seconds. Friends within 8 blocks mend, have a layer of hearts over, once, get their stamina back faster, and lose any dose they've got. It runs on your Core, 4 a second. With none it only mends half as well. Foes who come close get a dose of 2 |
+
+## Hidden techniques
+
+Found by experimenting, not bought. The journal of skills shows a blank row for each until you find it; once found, it is yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Hot Potato** | Catch your own Critical Mass before it lands | Throw it again. It's bigger. Three times, if you dare |
+| **Microwave** | Set off a Pulse next to raw food | It's all cooked. So's anything in a chest within 3 blocks |
+| **Bad Idea** | Give a creeper all 5 | It turns green, it goes and finds its friends, and then it's everybody's problem |
+| **Geyser** | Leap from the bottom of deep water | The water comes with you, and so does everyone in it |
+| **Slag** | Let it down (sneak with Fission Leap) into the same block of stone, five times | It turns to glowing slag. It never cools, and whatever's left lying on it cooks or smelts, and it lights a room for good. Break it, and it's only cobblestone |
+| **Strange Crop** | Let it down (sneak with Fission Leap) next to a crop, just once | It's all grown by morning. One of them's the size of a house |
+| **Nightlight** | Sit in the dark for 20 seconds, over 75, and don't vent | From then on you see in the dark whenever you're over 40 |
+
+## With other powers
+
+Besides its [power combos](#power-combos):
+
+- **With Hydrokinesis: Cooling Tower.** Stand in their water, and it takes 40 Core off you. It all goes up as steam. It scalds every foe
+  in it, and hides the two of you.
+- **With Electrokinesis: Power Station.** They sneak, with a hand on your back. They take what you can't use, and it comes out of them as
+  lightning.
+- **With Cryokinesis.** An Ice Blast held on you draws your Core out, and stops a meltdown.
 
 ## Speedsters can hold it in
 
-A speedster (tier 3 and up) can run rings round you when you are Hot or about to blow: the run drains your Core,
+A speedster (tier 3 and up) can run rings round you when you are over 40 Core or about to blow: the run drains your Core,
 and if you are about to detonate (voluntarily or not) it holds the blast in and defuses it after ten seconds that build
 to a climax.
 It can kill the speedster: if the heat would, they burn away to ash on the ring, and the blast still stops. A speedster
@@ -91,83 +234,40 @@ the face turned to the blast.
   shield-maker saves the neighbours who stayed beside a villager's meltdown.
 
 A blast only hurts other players where PvP is on (the server's `pvp` setting); with PvP off it never did.
-The logic is in `radiation/NuclearShields`; the art in `client/effects/setpiece/ShieldArt`.
 
-## Skill tree
+## Awakening
 
-Three branches of six, built around the kit: every node changes how a move plays or ties two moves
-together, and none is a flat stat bonus. Purchases from the older tree carry over (the node IDs are
-unchanged). Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
+The power wakes only to save its owner. For thirty seconds you can't hold it in: you rise, the heat pours off you, and anything
+that attacks you or a friend within 8 blocks of you is burned. Nothing you press stops it. Then it goes off, 48 blocks across the whole way
+round, and you come to at the bottom of the crater, on your back, with a few seconds before you can stand. You can't be hurt until you do.
+It only happens once: losing the power and getting it back doesn't repeat it.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Fallout Boots opens at Level 3 with Fission Leap.
+## The blast
 
-| Branch | Passive | Active | Third | Technique | Fifth | Capstone |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Meltdown** (heat and the beam) | **Searing Palms**: Radiant Heat reaches 11 blocks and throws harder; three or more enemies in one cone build twice the Core. | **Gamma Lance**: a lance pierces everything on a line up to 80 blocks for 4 + 0.5 per level and a stage of sickness. With 15 Core it spends it and hits twice as hard with two stages. | **Blowback** (active, 24 stamina, 8 s): both palms throw a blast of white heat along your aim. Enemies within 6 blocks in front take 2 + level, catch fire and are thrown away, and the blowback hurls you about 9 blocks the other way; aim at the ground to be thrown straight up. No fall damage until you land. +5 Core. | **Heat Vent**: dump up to 30 Core into a roaring 9-block cone that burns harder the more you vent, ignites and throws. | **Chain Vent**: every sick enemy Heat Vent hits bursts as if it had died, spreading the sickness. | **Supercritical**: while Critical, every enemy you kill bursts in a small blast and feeds you 5 Core. |
-| **Reactor** (running Core) | **Hot Start**: Core cools half as fast while you rest. | **Lead Skin**: Resistance II for 8 seconds, and melee attackers are dosed. | **Safe Venting**: EMP vents 40 Core and turns half into stamina; each Meltdown Beam pulse restores a point of stamina. | **Reactor Core**: turn up to 20 Core into stamina and give friends within 6 blocks a burst. | **Fuel Rod** (active, 25 stamina, 12 s): draw a white-hot rod out of your chest and throw it up to 32 blocks. It carries up to 15 Core out of you and sticks in the first enemy (2 + level) or in the ground, and for 8 seconds every enemy within 3 blocks of it is dosed each second. **Press again** (free) to call it home: it tears free (1 + half a level) and gives the Core back as it reaches your hand. Left to burn out, that Core is spent. | **Breeder Reactor**: once a minute, reaching 100 Core gives ten seconds of **Overdrive** (radiation hits twice as hard) instead of failing. Vent before it ends. |
-| **Fallout** (the leap and contaminated ground) | **Fallout Boots**: Fission Leap's launch contaminates the ground you left for 5 seconds. | **Decontaminate**: purge harmful effects and flames from you and friends within 8 blocks, then Fire Resistance. | **Quarantine** (active, 27 stamina, 16 s): point at the ground up to 16 blocks away and a green ring 8 blocks across marks it, filling as a warning. Then it closes into a fence of sickly light for 5 seconds and the ground inside is contaminated. An enemy that tries to cross it, in or out, is thrown back, and burned for 2 + half a level the first time. A boss is burned but walks through; you and your friends cross freely. | **Glowing Path**: for 8 seconds you leave contaminated ground wherever you walk. | **Half-Life**: your contaminated ground lasts twice as long and doses two stages at a time. | **Catastrophe**: a slam into ground you contaminated sets it off, 60% wider and half again as strong, leaving a bigger patch. |
-
-**Rank rewards.** Focused Beam, Power Transfer and Second Leap are no longer on the tree (December 2026): each only
-made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
-hold three new actives: Blowback, Fuel Rod and Quarantine. A save that had bought one gets its point back. The move's
-card says what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
+| | How far | How hard |
 | --- | --- | --- |
-| **Focused Beam** | Meltdown Beam | Meltdown Beam deals 30% more damage. |
-| **Power Transfer** | Reactor Core | Reactor Core converts up to 40 Core, and the friends you power dig faster. |
-| **Second Leap** | Fission Leap | Fission Leap can launch you once more in mid-air before you slam. |
+| Your awakening | 48 blocks | 120 at the middle, 32 at the edge |
+| Critical Mass, held to the end | 24 blocks | 80 at the middle, 20 at the edge |
+| A meltdown you didn't choose | 12 blocks | The same, over half the distance |
 
-Builds to try: **Fallout** for a leap-and-slam brawler (Fallout Boots, Fission Leap used to Rank III for Second Leap,
-then a slam into your own patch for a Catastrophe; a Quarantine keeps them standing in it); **Meltdown** for running
-Critical and chaining kills (Heat Vent the sick, then Supercritical bursts; Blowback gets you out when they close in);
-**Reactor** to live at 100 Core in Overdrive and vent it into stamina, parking Core in a Fuel Rod until you want it back.
+Armor and shields count. It leaves a crater with a mushroom cloud over it, and the place stays hot for a minute. It never breaks what
+you couldn't break yourself: claims, spawn protection and unbreakable blocks are left alone. Everyone within 300 blocks feels the
+ground shake. It only hurts other players where the server has PvP on.
 
-### Signature: Fission Star
+## The world feeds it
 
-Under Meltdown, after Blowback. Cup your hands and a **white-hot core grows between them** for a
-second and a half, rings of heat falling in on it, then you throw it. It **drifts out slowly**, a ring on the ground beneath
-it showing what it will cover, and goes off when it touches a wall, the ground or a foe, after 27 blocks, or when you
-**press again**: a white sphere bursts, and everyone within **5 blocks** with a clear line to it takes **8 + tier**, is
-dosed with radiation sickness, and the ground there **stays contaminated** for five seconds.
+| Stronger | Weaker |
+| --- | --- |
+| Long fights: it never stops climbing | Short ones. You'd only just got going |
+| Crowds, corridors, doorways: they pass it on | Foes who stay 3 blocks apart |
+| Being hurt, and being near things that blow up | Water, snow and rain: it builds half as fast |
+| Machines, and people who rely on them | A full radiation or velocity suit: no dose at all |
 
-## How you move
+## Good to know
 
-You are holding back something that wants out. Holding the core folds you tight round your chest and you tremble with
-it; letting it go throws your chest open and your head back, and afterwards you sag forward, spent. A Fission Leap
-crouches you over the blast and throws you up out of it, arms flung down behind; the slam folds you over both fists
-on the way down. Your awakening folds you tighter and tighter for thirty seconds, shaking harder, until your arms are
-thrown wide as the core goes. Blowback throws both palms open at the foe as the recoil carries you back; a Fuel Rod is
-thrown from a pointing hand and caught again in a grip; a Quarantine is pointed onto the ground.
-
-## Look and feel
-
-Every move is drawn in 3D on every nearby client (`client/effects/setpiece/RadiationArt`), in three colours:
-**heat** is orange going white-hot, **sickness** is a sickly yellow-green, and the **EMP** is a cold electric blue.
-
-- **Radiant Heat:** the palms flare white, rings of heat race out and widen into the cone one after another,
-  rays of white heat flicker along it, embers are carried on, and thin haze peels off its end.
-- **Fission Leap:** each blast is the same shape at two sizes: a white flash, a hot shock ring racing over the
-  ground with a green ring of sickness behind it, heat cracks running out, a ball of fire boiling up into smoke,
-  dust rolling out and stones thrown. The launch adds a column of thrust up your path; the slam adds a pillar of
-  light where you struck and a green pool where the ground is contaminated.
-- **Contaminated ground:** a sickly glow with a slowly turning edge, motes rising out of it and bubbles of light
-  popping on it.
-- **EMP:** a pale blue shell bursts out of you, a ring races over the ground to the pulse's edge with current
-  crackling along it, and arcs reach up from you in the first moments.
-- **Meltdown Beam:** a wide orange glow, a hot body and a white core, rings of heat running along it, and
-  smoke where it lands.
-- **Critical Mass:** you swell with light as you rise, rings of heat collapse in on you faster and faster, the
-  ground under you cracks and glows, and dust lifts off it. Then the blast below.
-- **Poses:** every move has its own, and its light leaves the palm you can see (first person too): both hands cupped
-  round the light while heat or a star gathers, palms pushed out as heat and the beam pour from them, both hands
-  flared open for the EMP, Lead Skin and a blast, a grip that takes hold, and a pointed hand for a lance
-  or a chain. The light is shapes, not particles.
-- **Ultimates** ([Classes](classes.md)): **Point of No Return** runs the glow in your chest from orange to white with
-  light spreading through your veins before it goes off; **Lead Heart** locks lead-glass panels into a dome;
-  **Cherenkov Hearth** raises a reactor's heart glowing blue behind a cage of rods.
-- Gifted mobs, villagers and the story's radioactive characters draw the same shapes: their older effects start these
-  pieces on your screen.
+- Walls stop every vent, and so does a raised shield, unless you've got Straight Through.
+- A press you can't use yet says why on the bar, and costs nothing.
+- When it was remade, everyone who had Induced Radioactivity got their skill points back. They kept the power, their Level and their keys.
 
 ## Power combos
 
@@ -181,188 +281,3 @@ shares are in [power-combos.md](power-combos.md).
 | **Containment** | Invisibility | The force-field maker seals the foe in a sphere of force, and you pour your heat into it until it goes critical. The blast goes straight up out of its top: the foe takes all of it, with the sickness, and nothing round it is hurt. |
 | **Ground Zero** | Regeneration | The regenerator seizes the foe and holds on, and you throw a core of heat at the two of them. It goes off: the foe takes the blast and the sickness, foes in the ring take some too, and the regenerator gets up mended. |
 | **Bottled Sun** | Superspeed | You go critical beside the foe while the speedster runs a ring round you both until the wind stands up into a funnel. The funnel holds your blast and vents it straight up: foes inside take it, with the sickness, and nothing outside is hurt. |
-
-## Awakening and stress
-
-The first unlocked acquisition of the power starts a thirty-second uncontrolled
-charge. It wakes only to save its owner, never for an ally (anything attacking a
-friend within eight blocks of them is burned all the same, 3 every half second and
-a dose). Its last three seconds are seen from far off, and the view cuts to black
-at the flash. Ability inputs and direct attempts to vent or calm down cannot stop it.
-Damage and death protection last through the intro's recovery. The buildup uses
-the same reactor light, rising pose, sound, shock waves, lethal radiation field
-and crumbling ground as pressing V for Critical Mass, including its suit protection
-and radiation immunity. The charge ends in the nuclear blast, then settles with
-forty percent stress. The crater clears the ground directly beneath the owner too;
-once it is carved, they teleport to its actual floor and lie on their back.
-For seven seconds the view is forced into first person: black at first, then curved
-eyelids open, falter shut twice and slowly focus up past the crater rim. Movement
-and held items wait until they recover. Their previous camera mode and pose return
-when it ends, including when the intro is interrupted.
-The existing acquisition history prevents removal/regrant from repeating it.
-Started intros retain the existing interruption behavior on logout, dimension
-change, power removal or Eclipse suppression.
-
-Afterward, actual health damage adds three stress per point, capped at one
-hundred. Actions also raise stress. After five seconds without injury, it cools
-at one point per second. At sixty percent radiation leaks onto nearby enemies.
-At one hundred, a three-second warning gives a chance to vent, followed by a
-22-second involuntary charge. Stress is serialized with the player;
-disconnecting does not erase it. Full stress rearms the warning when play resumes.
-Death or power removal resets it. The first-intro protection expires normally:
-ordinary attacks can kill an experienced user.
-
-## Glow and audio
-
-An additive, full-bright orange emission mask follows the player's actual
-animated model, including slim skins, clothing layers and first-person hands.
-The underlying skin stays intact. RGB intensity rises with stress and pulses
-gently; charging starts hot and grows brighter. Four dedicated effect kinds
-provide heat shimmer, expanding shockwave rings, a rising plume, EMP ripples
-and drifting fallout ash.
-
-The original four-second reactor loop combines bass harmonics and a modulated
-whine. A moving sound instance raises pitch and volume throughout the charge,
-including for observers. Tracking updates initialize late observers; completion,
-cancellation, disconnect and dimension changes stop the sound. Identity-checked,
-short-lived client state prevents stale sounds or glow after entity ID reuse.
-Existing Flight, Time Manipulation and city-intro sound assets are preserved.
-Rebuild the original assets with `tools/generate-nuclear-assets.py`.
-
-## Nuclear blast and fallout
-
-The first awakening creates a forty-eight-block spherical blast (ninety-six
-blocks across). Later detonations retain a twenty-four-block radius. The first
-wave deals 120 health damage at its center, tapering to 32 at its boundary;
-later waves deal 80 down to 20, before armor and other normal reductions.
-The damage/visual front reaches its radius in five ticks, and the whole crater
-goes in that same moment, in one tick (`NuclearFallout.carve`), top down. The
-inside of the sphere is cleared without neighbour or shape updates (nothing is
-left there to hear about it); the outer shell, and any block touching water or
-lava, updates fully, so sand falls in, water flows and torches drop at the rim as
-after an ordinary explosion. The crater of a later detonation (and a villager's
-meltdown) is twice its damage reach: radius 48 (`NuclearFallout.CRATER_RADIUS`),
-while the wave still hurts out to 24; the first awakening's crater stays at its
-own 48. In solid stone that is about 235,000 blocks, carved in about 136 ms (one
-tick, measured in `uitest/GiftedPreview`); a radius-24 crater was about 30,000
-blocks in 21 ms. Silent block writes avoid separate break particles and sounds
-for every destroyed block while retaining normal chunk updates. It vaporizes
-ordinary blocks, preserves a small footing for later detonations (the awakening
-clears it and places the owner on the crater floor), ignores fluids and unbreakable
-blocks, and respects build permissions, world borders, spawn protection and
-canceled block-break events. It never deliberately loads chunks and does not
-alter the future-city or Temporal Snapshot dimensions. Normal world writes
-remain visible to Time Rewind. Containers use normal removal behavior.
-
-A radioactive volume remains at the detonation's original location for sixty
-seconds, damaging creatures that enter after the wave. It is dimension-local
-and expires without leaving permanent poison blocks. The owner is immune to
-their own wave and fallout, without the old one-health penalty. Fallout from
-other sources is still dangerous. Blast/EMP work queues are bounded and cleared
-on server shutdown; fallout does not move with a departing owner.
-
-During the thirty-second awakening and the final three seconds of later charges,
-nearby ordinary blocks crack, emit smoke, and eventually crumble.
-Both charges use `MeltdownField` for the expanding decay footprint and its bounded
-block cracks. Protected blocks remain, and crack animations clear when the charge
-ends or is canceled.
-
-All players in the same dimension within three hundred blocks receive ground
-shake, including those exactly on the boundary. It lasts six seconds for the
-awakening and four seconds for later detonations, with distance falloff.
-A blast is centred on the ground under the caster, who has risen a few blocks while charging.
-The explosion is drawn as the Odessa blast from the Time Manipulation vision,
-scaled to the detonation (`MiniBlast`, see [Classes](classes.md#how-they-are-drawn)). It plays fast: the
-flash and fireball snap out in a few ticks and the shock and its dust race out at once, while the mushroom
-cloud still rises and rolls over at its own pace:
-the white flash, the fireball rolling up into a mushroom cap on a stem of dust,
-the dust thrown up at its foot, a pale condensation dome racing out with the
-shock and a ring of dust rolling past the blast radius and settling. The billows
-are real geometry lit by the sun and their own heat; the cloud thins away over
-its last five seconds. The awakening blast (radius 48) is twice the size of a
-later one (radius 24). Anyone arriving late sees it at the age it has reached.
-The fast ground shockwave remains. Radiation's Offense Ultimate,
-**Point of No Return**, goes off at point-blank range in a small version of the same blast. Independent packets
-reach observers within four hundred blocks, refresh their age, and initialize
-players entering the area. Clouds cool into smoke, last thirty seconds and
-fade over their final five seconds. Rendering remains visible on Minimal
-particles and does not require tracking the owner or changing render settings.
-
-## Unique storyline roles
-
-Every registered power has one permanent owner in the world's persistent
-ownership registry. Dormant assignments reserve it immediately; awakening,
-admin grants and replacement commands all enforce the same rule. Ownership
-survives disconnect, death, power removal and server restart. An original owner
-can regain their role, while another player cannot claim it. Eclipse rolls
-select only powers available to that player. With all registered roles claimed,
-additional players remain unassigned rather than receiving duplicates.
-
-On upgrading an existing world, offline player files are scanned before new
-assignments. Existing ownership records take precedence; otherwise duplicate
-legacy claims are resolved deterministically by player-file UUID order. A
-conflicting player receives an unclaimed dormant role on login if one remains.
-The awakening also tells its owner that the heat that burned Odessa has found
-a new body, and tells nearby witnesses who have progressed the Telepathy/city storyline.
-Worlds that already kept Gabriel Gray from the light in the earlier Avenue episode retain that
-outcome. Sylar cannot copy Induced Radioactivity in those worlds. See [Sylar](sylar.md).
-
-## Verification
-
-`RadiationGameTests` also covers the kit: the cone hits and throws what is in front and not behind,
-Critical Core hits harder and burns, doses stack and the caster is immune, a sick creature's death spreads
-the sickness, Fission Leap's launch throws and doses what is close and cushions the caster, a slam lands
-in a blast that leaves contaminated ground dosing latecomers, the held beam drains Core and stops on
-release, a hard enough hit breaks a voluntary charge, and the tree: Gamma Lance pierces a line and hits twice as hard
-with Core to spend, Chain Vent bursts the sick, Fallout Boots, Second Leap (earned by Fission Leap's Rank III) and
-Catastrophe change the leap, Breeder Reactor runs in Overdrive instead of melting down, and Supercritical kills burst and
-feed Core, and EMP vents Core, staggers enemies and shoves them away. `RadiationActivesGameTests` covers the three
-actives of December 2026: Blowback burns and throws what is in front (nothing behind) and hurls the caster back, or
-straight up when aimed down; a Fuel Rod carries 15 Core out, sticks in the first foe, doses what is near it and not
-what is far, tears free on the second press and brings the Core home; a Quarantine is only a warning until it fills,
-then puts a foe trying to walk out back inside and one trying to walk in back outside, burning both. Photograph every power with
-`./gradlew runClient --init-script tools/radiation-preview.init.gradle`
-(screenshots in `build/radiation-preview/screenshots/`, including the blast frame by frame as
-`radiation-8-blast-*.png`).
-
-The isolated server suite checks the complete first awakening, lethal damage
-protection and its expiration, uncancellable first charge, harmful radiation
-against undead, a real forty-block terrain hit, protected blocks and bedrock,
-injury stress, involuntary meltdown, self-immunity, fallout entry/boundary/expiry,
-redstone shutdown/recovery, water/ice/metal heat interactions, voluntary
-cancellation and retained stress on disconnect.
-Existing Cryokinesis, ranged reach, rewind and storyline tests remain included.
-Additional checks cover charge decay and cancellation, heavy wave damage,
-actual shake delivery at 250 and 300 blocks, exclusion at 300.01, independent
-cloud delivery, exclusive dormant/admin claims, saved ownership, offline
-migration and roster exhaustion. Fixtures run in separate batches because the
-production role ownership applies to test players too.
-
-Performance regression checks cover simultaneous dense craters each carved in a
-single tick without per-block break events, and
-cloud heartbeats retaining their original coordinates after the owner moves.
-Silent crater writes also restore through Time Rewind, including container
-contents without duplicate drops. The complete isolated suite has 42 tests.
-The geometry check verifies finite smoke geometry, UVs, colors, camera angles,
-detail levels and the per-cloud vertex limit. These checks do not measure
-client frame rate or guarantee the cost of third-party block callbacks.
-
-`tools/verify-effect-geometry.ps1` also checks wide/slim body and hand meshes,
-orange brightness scaling, all forty-eight effect codecs and radiation state
-start/stop packets. Asset generation verifies finite audio samples and decoded
-headroom. An in-game visual/audio playtest is still needed for subjective glow,
-shader compatibility and sound balance.
-
-
-Camera-anchor correction: the cloud and city cinematic submit camera-relative
-world vertices without applying the event view matrix a second time. The active
-shader supplies that rotation. Geometry regression checks cover camera movement,
-yaw and pitch; server cloud heartbeats retain the original detonation center.
-The ground dust skirt reaches full spread in about 1.4 seconds. The crater is
-carved all at once when the wave reaches its edge, five ticks after the blast.
-
-## Damage and stamina
-
-Heat Vent hits for 1.5 + Core vented / 30 and burns for four seconds. Blowback hits for 2 + tier and burns for three
-seconds; a Fuel Rod for 2 + tier where it sticks and 1 + tier / 2 when it tears free, its doses first-stage only; a
-Quarantine burns a foe that tries to cross for 2 + tier / 2, once, and two seconds of fire. Lead Skin gives an uninfected melee attacker first-stage sickness; repeated hits neither stack nor refresh that dose. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

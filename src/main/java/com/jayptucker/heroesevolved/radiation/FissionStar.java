@@ -28,6 +28,8 @@ public final class FissionStar {
     public static final String ID = "fission_star";
     public static final int CHARGE = 30, FLIGHT = 30, ZONE_TICKS = 100;
     public static final double SPEED = .9, BLAST = 5, ZONE = 4;
+    /** How near it takes a dose off somebody as it drifts by, what each deep of it adds, and the most it can be. */
+    public static final double SIP = 4.5, GROWS = .2, MOST = 8;
 
     private FissionStar() {}
 
@@ -45,6 +47,7 @@ public final class FissionStar {
     static final class Run extends Signatures.Run {
         Vec3 core, velocity;
         int flown;
+        double blast = BLAST;
         boolean gone;
 
         Run(ServerPlayer player, int tier) { super(player, tier); }
@@ -80,7 +83,14 @@ public final class FissionStar {
             }
             core = next;
             flown++;
-            if (flown % 2 == 1) SetPiecePayload.send(level, Piece.RAD_STAR, core, core.add(velocity.scale(2)), (float) BLAST, null);
+            // It hasn't stopped building: whoever it goes by loses what they've got to it.
+            if (blast < MOST && flown % 2 == 0) for (LivingEntity t : Signatures.foes(player, core, SIP, true)) {
+                int took = RadiationSickness.take(t);
+                if (took == 0) continue;
+                blast = Math.min(MOST, blast + GROWS * took);
+                RadiationMoves.show(player, Piece.RAD_DRAW, t.getBoundingBox().getCenter(), core, 1, null, 0);
+            }
+            if (flown % 2 == 1) SetPiecePayload.send(level, Piece.RAD_STAR, core, core.add(velocity.scale(2)), (float) blast, null);
             if (flown >= FLIGHT) { detonate(core); return false; }
             return true;
         }
@@ -95,19 +105,20 @@ public final class FissionStar {
         void detonate(Vec3 at) {
             if (gone) return;
             gone = true;
-            float damage = 8 + tier;
-            for (LivingEntity foe : Signatures.foes(player, at, BLAST, true)) {
+            float damage = (float) (8 + tier + (blast - BLAST));
+            for (LivingEntity foe : Signatures.foes(player, at, blast, true)) {
                 Signatures.hit(foe, player.damageSources().explosion(player, player), damage);
-                RadiationService.irradiate(foe, player, 2, 120);
+                RadiationSickness.give(foe, player, 4);
+                if (Core.counts(player, foe)) Core.fought(player);
                 Vec3 out = foe.position().subtract(at);
                 Signatures.fling(foe, (out.lengthSqr() < 1e-4 ? Vec3.ZERO : out.normalize().scale(.7)).add(0, .4, 0));
             }
             Vec3 ground = groundUnder(at);
-            if (ground != null && ground.distanceToSqr(at) < 6 * 6) RadiationService.contaminate(player, ground, ZONE, ZONE_TICKS);
-            SetPiecePayload.send(level, Piece.RAD_STAR_BLAST, at, ground == null ? at : ground, (float) BLAST, null);
+            if (ground != null && ground.distanceToSqr(at) < 6 * 6) RadiationService.contaminate(player, ground, ZONE + blast - BLAST, ZONE_TICKS);
+            SetPiecePayload.send(level, Piece.RAD_STAR_BLAST, at, ground == null ? at : ground, (float) blast, null);
             level.playSound(null, BlockPos.containing(at), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 2.4F, .6F);
             level.playSound(null, BlockPos.containing(at), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1, .5F);
-            CameraShakePayload.sendAround(level, at, BLAST * 4, 1.4F, 16);
+            CameraShakePayload.sendAround(level, at, blast * 4, 1.4F, 16);
         }
 
         private Vec3 groundUnder(Vec3 at) {

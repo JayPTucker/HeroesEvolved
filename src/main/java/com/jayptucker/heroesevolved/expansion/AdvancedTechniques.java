@@ -176,14 +176,6 @@ public final class AdvancedTechniques {
             case "in_harms_way", "no_holding_back", "pass_it_on" -> {
                 return com.jayptucker.heroesevolved.regeneration.RegenSkills.technique(c, mechanic);
             }
-            // ---------------- Radiation ----------------
-            // Induced Radioactivity's techniques live with the power.
-            case "heat_vent", "reactor_core", "glowing_path" -> {
-                return com.jayptucker.heroesevolved.radiation.RadiationSkills.technique(p, mechanic);
-            }
-            case "blowback", "fuel_rod", "quarantine" -> {
-                return com.jayptucker.heroesevolved.radiation.RadiationSkills.technique(c, mechanic);
-            }
             // ---------------- Sonic Resonance ----------------
             // Sonic Resonance's techniques live with the power.
             case "shatter_note", "echo_map", "quiet_zone", "supersonic", "slapback", "counterpoint" -> {

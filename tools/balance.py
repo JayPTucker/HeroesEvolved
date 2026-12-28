@@ -243,11 +243,13 @@ for i in range(1, 5):
     act(f"power_absorption_taken_{i}", "power_absorption", 1, "basic",
         "the held power's own move: its owner's cost and cooldown, at your own level", passthrough=True, copy=(1, 1))
 # --- Induced Radioactivity
-act("radiation_radiant_touch", "radiation", 1, "basic", "a cone of 3 + tier to up to six", dmg=4, n=3)
-act("radiation_pulse", "radiation", 2, "skill", "Fission Leap: a blast and a launch; the slam is free", dmg=6, n=2, blocks=8)
-act("radiation_emp", "radiation", 3, "heavy", "kills machines for 10 s, shoves, reveals, vents Core", util=20)
-act("radiation_meltdown_beam", "radiation", 4, "skill", "a held beam that spends Core; 12 a second while held (up to 5 s)", fixed=18, cd=6, drain=12)
-act("radiation_exploding_man", "radiation", 5, "ultimate", "Critical Mass: a 24-block nuclear blast after 25 s", fixed=120, cd=300)
+# Made again on the new powers' kit in December 2026 (docs/induced-radioactivity.md): the Core builds by itself, and every move lets some of it out
+# in a different shape. What one is worth is 3, and one more for every 15 Core in them (4 + Level/2 more at most). They cost Core, never stamina.
+act("radiation_radiant_touch", "radiation", 1, "basic", "Radiant Heat: one vent at everyone in front, 7 blocks; held, .35 of one every half second; 10 Core, then 5", fixed=0, cd=1)
+act("radiation_pulse", "radiation", 1, "skill", "Fission Leap: .6 of a vent at their feet and up they go (.9 held); in the air, a slam onto hot ground; 10 Core, 20 held", fixed=0, cd=.8)
+act("radiation_emp", "radiation", 2, "heavy", "Clean Pulse: a wave that shoves, turns shots and stops machines for 10 s, and takes a dose off friends; 20 Core", fixed=0, cd=5)
+act("radiation_meltdown_beam", "radiation", 3, "skill", "Meltdown Beam: held, a line through everyone for as long as they're over 10 Core; 2 every 2 ticks", fixed=0, cd=2)
+act("radiation_exploding_man", "radiation", 4, "heavy", "Critical Mass: a piece of the Core, thrown, 1.5 vents over 4 blocks, 30 Core; held, all of it: a 24-block blast after 25 s, once in five minutes", fixed=0, cd=6)
 # --- Geokinesis (earthbending)
 # Made again on the new powers' kit in December 2026 (docs/geokinesis.md): every stone that goes up leaves a hole its own shape, and the hole
 # is theirs too. What lifts pays for the hole; a stamp that shuts one is a basic, since it needs somebody in it.
@@ -367,7 +369,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -559,24 +561,19 @@ utility_reviews("time/StoppedClock", [("time_manipulation_stopped_clock",
     "Stopped Clock: three seconds untouchable and unable to act; caught shots fly back, a striker is held 1 s")])
 reviewed("time_manipulation_shortcut", "time/Shortcut#strike", "three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet",
          0, 3 * (2 + .5 * 3), ctrl=.5, note="Each strike is a free press after the first; a boss is struck but not moved. The first touch takes its second.")
-reviewed("radiation_0_1", "radiation/RadiationSkills#lance", "8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5", 10, 5, n=2, extra=3.5*.6,
-         note="Venting 15 Core doubles the lance and adds another sickness stage; Core and existing sickness are conditional resources.")
-reviewed("radiation_heat_vent", "radiation/RadiationSkills#heatVent", "3+vented/5 -> 1.5+vented/30; 4 s burning", 3, 1.5, n=2, extra=4*.6, util=3,
-         note="Core vented is additional payment; Chain Vent detonates a previously dosed foe.")
-utility_reviews("radiation/RadiationSkills", [("radiation_1_1", "Lead Skin reduces harm"), ("radiation_reactor_core", "Reactor Core toggles heat gain"),
-    ("radiation_2_1", "Decontaminate cleans sickness/ground"), ("radiation_glowing_path", "Glowing Path lays fallout; see its ground tick in NuclearFallout (separate audit below)")])
-# December 2026: the three actives that took the places of Focused Beam, Power Transfer and Second Leap (now Rank III rewards).
-reviewed("radiation_blowback", "radiation/Blowback#activate", "2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back",
-         0, 2 + 3, n=2, extra=3*.6, ctrl=.25, util=1, blocks=9,
-         note="Foes are thrown along the aim (a boss is not); the caster's fall is cushioned until they land.")
-reviewed("radiation_fuel_rod", "radiation/FuelRod#land,recall,radiate", "2+tier where it sticks, 1+tier/2 torn free; 8 s of stage-I doses within 3",
-         0, (2 + 4 + 1 + 4 / 2) / 2, n=2, extra=(8 + 3) * .5 * .6, util=3,
-         note="Both blows land on the one foe it sticks in, counted here averaged over the two it reaches; every foe within 3 is "
-              "dosed each second at stage I only (3 s tail). The 15 Core it carries out comes back only if it is recalled.")
-reviewed("radiation_quarantine", "radiation/Quarantine#hold", "2+tier/2 once to each foe that tries to cross; 2 s burning; a 5 s contaminated patch",
-         0, 2 + 3 / 2, n=3, extra=2*.6, ctrl=1, util=6,
-         note="A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); "
-              "a boss is burned but walks through. Its patch is priced like Fission Star's.")
+# A vent here is one at 50 Core and the Level the node opens at: 3 + 50/15 = 6.3.
+reviewed("radiation_heat_vent", "radiation/RadiationSkills#heatVent", "1.1 to 1.6 vents, by how much of 30 Core went, to each foe in 9 blocks once, and a dose of 3", 3, 6.3, n=2, factor=.35, extra=3*.6, util=3,
+         note="It costs up to 30 Core besides, so two thirds of the blow is paid for there.")
+utility_reviews("radiation/RadiationSkills", [("radiation_reactor_core", "Reactor Core turns up to 30 Core into stamina, for friends within 6 as well"),
+    ("radiation_steady_hands", "Steady Hands: the Core doesn't move for 6 s"), ("radiation_2_1", "Decontaminate takes doses, poison and flame off friends within 8 and puts them in the Core")])
+reviewed("radiation_carrier", "radiation/RadiationSkills#carrier", "one sick foe gives it to everyone within 4 for 6 s, as deep as they have it: about 3 a foe", 0, 3, n=4, util=12,
+         note="Conditional: somebody has to be sick already, and the others have to stay near them.")
+reviewed("radiation_fuel_rod", "radiation/FuelRod#land,recall,radiate", "a vent where it sticks, .6 of one torn free; 8 s of doses of 2 within 3",
+         0, (6.3 + 6.3 * .6) / 2, n=2, extra=(8 + 2) * .5 * .6, util=3,
+         note="Both blows land on the one foe it sticks in, counted here averaged over the two it reaches. The 30 Core it carries out comes back only if it is recalled.")
+reviewed("radiation_quarantine", "radiation/Quarantine#hold", ".6 of a vent once to each foe that tries to cross, and a dose of 2; 5 s of hot ground",
+         0, 6.3 * .6, n=3, extra=2*.6, ctrl=1, util=6,
+         note="A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); a boss is burned but walks through.")
 reviewed("sonic_resonance_0_1", "sonic/SonicSkills#focused", "9+tier, one target; leaves Ringing", 11, util=2)
 reviewed("sonic_resonance_1_1", "sonic/SonicSkills#dissonant", "3 (6 on a foe already drawn by a separately paid Note)", 3, n=3, util=12)
 reviewed("sonic_resonance_shatter_note", "sonic/SonicSkills#shatter", "4; one burst", 4, n=3, util=2)
@@ -942,7 +939,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "entropy":"entropy/OpenHandStyle",
                "duplication":"duplication/TagStyle",
                "mirage":"mirage/MisdirectionStyle",
-               "time_manipulation":"time/TimeCombat", "flight":"flight/TalonStyle"}
+               "time_manipulation":"time/TimeCombat", "flight":"flight/TalonStyle", "radiation":"radiation/HotHandsStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -1006,11 +1003,9 @@ def amended_review(action, *args, **kwargs):
     reviewed(action, *args, **kwargs)
 
 
-amended_review("radiation_glowing_path", "radiation/RadiationSkills#tick; radiation/RadiationService#tick; radiation/RadiationSickness#applyEffectTick",
-               "8 s laying 5 s patches; sickness capped at amplifier 2 (1.5/s); overlapping patches do not deal separate direct hits", 13*1.5, n=2, factor=.6,
-               note="Upper bound 13 s including the last patch's sickness tail; first stages are weaker. Half-Life/Catastrophe are optional upgrades.")
-amended_review("radiation_1_1", "radiation/RadiationSkills#onHurt", "repeated doses stacking to amplifier 5 -> stage-I dose only when not already sick; at most 13 s stage I including tail", 36, 6.5,
-               factor=.6, util=16, note="Retaliation no longer refreshes its own pulse timer on every melee blow or climbs to stage VI. Lead Skin still protects its owner.")
+reviewed("radiation_glowing_path", "radiation/RadiationSkills#tick; radiation/RadiationService#tick", "8 s of laying 5 s patches that give a dose of 1 a second", 13, n=2, factor=.6,
+         note="Upper bound 13 s, for a foe that follows them the whole way. Half-Life doubles it.")
+reviewed("radiation_1_1", "radiation/RadiationSkills#onHurt", "8 s of Resistance II; whoever hits them has a dose of 2", 2, 4, factor=.6, util=18)
 
 for power, old, new, factor, extra, old_extra, ctrl, blocks in [
     ("pyrokinesis", 2.4*2.2, 1*2.2, 1, .6, 5*.6, 0, 4.8),
@@ -1078,6 +1073,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Flight's, new with its rework. Every blow pushes off whoever it lands on.
     ("flight", .87, 1.5, 2, 1.05, 3, .87 + 1.85, ("a heel on the shoulder, or the rake .75+.12*tier, and up off it", "both feet from over their head 1.3+.2*tier, 2 blocks wide",
         "flat along the grass .9+.15*tier, their ankles from under them", "Six O'Clock: behind them and above, and the next kick has 1.85 more (a move counts as a fall of 12 blocks)")),
+    # Induced Radioactivity's, new with its rework. A blow is up to half as hard again by how hot they are, costs 3 Core, and leaves a dose.
+    ("radiation", .86 * 1.25, 1.84 * 1.25, 1, 1.42 * 1.25, 1, .86 * 1.25 * 1.6 + .5, ("an open hand .8+.12*tier, or the other .85+.13*tier; a dose of 1", "both palms 1.4+.22*tier; a dose of 2",
+        "a hand round the shin 1.1+.16*tier, and they drag it", "Hold This: whoever swung has a dose of 5, then a blow at 1.6x")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1229,7 +1227,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1251,14 +1249,11 @@ SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
-    "radiation_0_1": [("8 + level damage", "4 + 0.5 per level damage")],
-    "radiation_1_1": [("anything that hits you in melee meanwhile is dosed", "melee attackers without Radiation Sickness receive a first-stage dose; further hits do not stack or refresh it")],
     "invisibility_cloak_field": [("One press of Crush closes them all.", "One press of Crush closes them all, each dealing 12% of a single Bubble's crush damage.")],
     "amp_1_1": [("everyone within five blocks takes 6 + level (more with Charge), double where you're closed in", "everyone within five blocks is stunned for five seconds. It spends up to 30 Charge for damage equal to Charge spent / 30, doubled where you're closed in"), ("foes left at half a heart are stunned for five seconds", "damage leaves at least half a heart")],
 }
 DESCRIPTION_DETAILS = {
     "time_manipulation_singularity": "Core tears deal 0.6 + 0.1 per tier each half-second; collapse deals 3 + 0.5 per tier before falloff.",
-    "radiation_heat_vent": "The hit deals 1.5 + Core vented / 30, plus four seconds of burning.",
     "amp_doorbuster": "The blast deals 1.5 damage.",
 }
 CORE_DESCRIPTION_DETAILS = {
@@ -1367,7 +1362,6 @@ USES = {
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
     "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
     "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr", "~regeneration_in_harms_way"],
-    "radiation_1_2": ["radiation_emp|radiation_meltdown_beam"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
     "invisibility_assassin": ["~invisibility_cloak_field", "~invisibility_2_1", "~invisibility_skipping_lens", "~invisibility_pressure_mine"],
     "invisibility_phantom": ["~invisibility_1_1"],
@@ -1412,7 +1406,6 @@ OPENS_LATE = {
     "telepathy_0_2": (10, "Puppet's release (10)"),
     "telepathy_2_0": (3, "Suggestion (3), where Strain starts"),
     "regeneration_0_0": (3, "Blood Gift (3) or Bloodletting"),
-    "radiation_2_0": (3, "Fission Leap (3)"),
     "sonic_resonance_1_0": (3, "Resonant Note (3)"),
     "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),

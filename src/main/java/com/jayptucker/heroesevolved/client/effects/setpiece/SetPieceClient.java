@@ -149,6 +149,7 @@ public final class SetPieceClient {
     public static void add(SetPiecePayload payload) {
         ClientLevel level = Minecraft.getInstance().level;
         Piece piece = Piece.byId(payload.piece());
+        com.jayptucker.heroesevolved.client.ClientGeiger.heard(piece, payload.entity());
         if (level == null || piece == null || !Double.isFinite(payload.origin().lengthSqr()) || !Double.isFinite(payload.target().lengthSqr())
                 || !Float.isFinite(payload.scale())) return;
         if (world != level) { ACTIVE.clear(); world = level; }
@@ -196,6 +197,8 @@ public final class SetPieceClient {
                 return;
             }
         }
+        // Radioactivity's thrown piece is told again as it goes: the new telling takes the old one's place.
+        if (piece == Piece.RAD_PIECE) ACTIVE.removeIf(a -> a.piece == piece && a.seed >> 1 == payload.seed() >> 1);
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
                 level.getGameTime() + Math.min(payload.delay(), 200)));
@@ -552,6 +555,7 @@ public final class SetPieceClient {
             RewindArt.drawLive(c);
             FlightArt.drawLive(c);
             WindArt.drawLive(c);
+            CoreArt.drawLive(c);
             PyroArt.drawLive(c);
             EmberArt.drawLive(c);
             ShapeArt.drawLive(c);

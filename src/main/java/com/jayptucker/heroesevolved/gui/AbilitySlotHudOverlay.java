@@ -305,18 +305,21 @@ public final class AbilitySlotHudOverlay {
                 .label(matter == 0 ? "NO MATTER" : "MATTER", matter == 0 ? 0xFFE08A6A : HudGauges.LABEL));
     }
 
-    /** Induced Radioactivity's Core: notches at Hot, Glowing and Critical; orange when Hot, red when Critical, flashing at 100. */
+    /**
+     * Induced Radioactivity's Core. The notches are under half, where it stops going off, and ninety, where Red Line opens. It says what
+     * is happening to it, and once there is a clock on it, it blinks.
+     */
     private static void radiationCore(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !holds(Resource.CORE)) return;
-        int core = Math.max(0, com.jayptucker.heroesevolved.client.effects.RadiationVisuals.stress(mc.player.getId()));
-        boolean overdrive = com.jayptucker.heroesevolved.client.effects.RadiationVisuals.overdrive(mc.player.getId());
-        String tier = overdrive ? "OVERDRIVE" : core >= 100 ? "VENT NOW!" : core >= 80 ? "CRITICAL" : core >= 60 ? "GLOWING" : core >= 40 ? "HOT" : "CORE";
-        int color = overdrive ? ((mc.level.getGameTime() / 6) % 2 == 0 ? 0xFFFFD040 : 0xFFFFF0A0)
-                : core >= 100 ? ((mc.level.getGameTime() / 4) % 2 == 0 ? 0xFFFFFFFF : 0xFFFF4040)
-                : core >= 80 ? 0xFFFF5A3A : core >= 40 ? 0xFFFFA040 : 0xFFB8E04A;
+        var held = com.jayptucker.heroesevolved.client.ClientReserves.get(mc.player.getId(), "radiation");
+        int core = held != null ? Math.round(held.shown) : Math.max(0, com.jayptucker.heroesevolved.client.effects.RadiationVisuals.stress(mc.player.getId()));
+        boolean red = held != null && held.surging(), going = held != null && held.flag(com.jayptucker.heroesevolved.radiation.Core.GOING),
+                falling = held != null && held.flag(com.jayptucker.heroesevolved.radiation.Core.FALLING), steady = held != null && held.flag(com.jayptucker.heroesevolved.radiation.Core.STEADY);
+        String says = red ? "RED LINE" : falling ? "GET UNDER 50" : going ? "GOING OFF" : steady ? "STEADY" : core >= com.jayptucker.heroesevolved.radiation.Core.LINE ? "NEARLY" : core >= com.jayptucker.heroesevolved.radiation.Core.HOT ? "HOT" : "CORE";
+        int color = red ? 0xFFFFF1D6 : falling || going ? HudGauges.flash() ? 0xFFFFF1D6 : 0xFFFF5A3A : steady ? 0xFFB9C2C6 : core >= com.jayptucker.heroesevolved.radiation.Core.LINE ? 0xFFFF6A2A : core >= com.jayptucker.heroesevolved.radiation.Core.HOT ? 0xFFFF8B2A : 0xFFC98A52;
         gauges.add(HudGauges.Gauge.ring(core / 100F, color).middle(Integer.toString(core))
-                .label(tier, core >= 40 || overdrive ? color : HudGauges.LABEL).notches(0.4F, 0.6F, 0.8F));
+                .label(says, core >= com.jayptucker.heroesevolved.radiation.Core.HOT || red || falling || going || steady ? color : HudGauges.LABEL).notches(.5F, .9F));
     }
 
     /** Sonic Resonance: through every colour, the way Emma sees a rising note; the notch marks a harmonic Note's cost. */

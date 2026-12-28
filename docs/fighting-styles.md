@@ -244,6 +244,20 @@ instead.
 | **Tuck** (side, back) | A roll along the ground, or a flip backwards. |
 | **Six O'Clock** (counter) | You come out behind them, and above. Your next blow counts as a fall from 12 blocks. |
 
+## Hot Hands (Induced Radioactivity)
+
+Every blow gets rid of a little of it, and now it's theirs ([induced-radioactivity.md](induced-radioactivity.md)). Each strike lets out 3
+Core and leaves its print.
+
+| Move | What happens |
+| --- | --- |
+| **Push** (lead) | One flat hand to the chest. A dose of 1. |
+| **Slap** (rear) | The other one, back across. A dose of 1. |
+| **Both** (finisher) | Both hands, with your whole weight behind them. A dose of 2, and they're thrown. |
+| **Shin** (low) | A hand on their shin. They limp for a second. |
+| **Side Vent** (dodge) | It goes out of one side of you, and you go the other way. 5 Core. |
+| **Hold This** (counter) | You take the fist in your open hand. They've had all 5. |
+
 ## Tiger and Crane (Geokinesis)
 
 Geokinesis's earthbending, after Hung Gar. Every blow pulls rock up out of the ground into the hand, and an earthbender

@@ -21,7 +21,7 @@ Plain blocks, inventories and anything without stored energy are never touched.
 
 ## Electromagnetic pulses
 
-**Radiation's Electromagnetic Pulse** (16 blocks, 10 s) and **Electrokinesis's Blackout** (20 blocks, 12 s)
+**Radiation's Electromagnetic Pulse** (12 blocks, 24 held in a moment; 5 s, 8 with Dead Zone) and **Electrokinesis's Blackout** (20 blocks, 12 s)
 open a field. While it lasts:
 
 | Inside the field | What happens |

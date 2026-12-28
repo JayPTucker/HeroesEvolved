@@ -60,7 +60,8 @@ public final class Gestures {
             ArmPose.DUP_WALKING, ArmPose.DUP_SIT, ArmPose.DUP_ASLEEP, ArmPose.DUP_KEEP, ArmPose.DUP_LADDER, ArmPose.DUP_WALL,
             ArmPose.DUP_TAKE, ArmPose.DUP_BESIDE, ArmPose.DUP_TALL, ArmPose.DUP_CHAIN, ArmPose.DUP_ARMS, ArmPose.DUP_AWAKEN,
             ArmPose.MIRAGE_DRIVE, ArmPose.MIRAGE_LEAD, ArmPose.MIRAGE_STIR, ArmPose.MIRAGE_HOUSE, ArmPose.MIRAGE_PRESS, ArmPose.MIRAGE_FACE, ArmPose.MIRAGE_AWAKEN,
-            ArmPose.FLIGHT_OUT, ArmPose.FLIGHT_CLIMB, ArmPose.FLIGHT_FOLD, ArmPose.FLIGHT_HANG, ArmPose.FLIGHT_LIFT);
+            ArmPose.FLIGHT_OUT, ArmPose.FLIGHT_CLIMB, ArmPose.FLIGHT_FOLD, ArmPose.FLIGHT_HANG, ArmPose.FLIGHT_LIFT,
+            ArmPose.RAD_PALMS, ArmPose.RAD_BEAM);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -139,7 +140,9 @@ public final class Gestures {
                     WATER_SEND, WATER_GATHER, WATER_CATCH, WATER_LIFT, WATER_LAY, WATER_FLUNG, WATER_TOWED, WATER_LEGS, WATER_TIDE, WATER_LOW,
                     WATER_AWAKEN -> com.jayptucker.heroesevolved.hydro.HydroMotion.body(pose, age);
             case RAD_CUP, RAD_PALMS, RAD_FLARE, RAD_GRIP, RAD_RAISE, RAD_POINT, RAD_LAUNCH, RAD_DIVE,
-                    RAD_AWAKEN -> com.jayptucker.heroesevolved.radiation.RadMotion.body(pose, age);
+                    RAD_AWAKEN, RAD_OPEN, RAD_HOLD_IN, RAD_SAG, RAD_BEAM, RAD_DOWN, RAD_FINGER, RAD_COIL, RAD_BOUND, RAD_LET_DOWN, RAD_LAND,
+                    RAD_THROW_OPEN, RAD_BELL, RAD_GIVE_HERE, RAD_SWEEP, RAD_JAB, RAD_REACH_IN, RAD_THROW, RAD_DROP, RAD_LEAVE, RAD_SWALLOW,
+                    RAD_STEADY, RAD_KNEES, RAD_PUSH, RAD_SLAP, RAD_BOTH, RAD_SHIN, RAD_SIDE_LEFT, RAD_SIDE_RIGHT, RAD_TAKE -> com.jayptucker.heroesevolved.radiation.RadMotion.body(pose, age);
             case AMP_ZAP, AMP_CUP, AMP_THROW, AMP_BEAM, AMP_TEMPLES, AMP_PALM, AMP_RAISE, AMP_SHOW,
                     AMP_AWAKEN -> com.jayptucker.heroesevolved.amplify.AmpMotion.body(pose, age);
             case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FIRE_PALM, FIRE_LASH, FIRE_FORGE,

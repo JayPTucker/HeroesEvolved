@@ -19,7 +19,7 @@ public final class RadiationHandGlow {
     private static boolean rendering;
     private RadiationHandGlow() {}
     @SubscribeEvent(priority = EventPriority.LOWEST) public static void arm(RenderArmEvent event) {
-        float heat = RadiationVisuals.heat(event.getPlayer());
+        float heat = RadiationGlowLayer.arms(event.getPlayer(), RadiationVisuals.heat(event.getPlayer()));
         if (rendering || heat <= 0 || event.getPlayer().isInvisible()) return;
         var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(event.getPlayer());
         if (!(renderer instanceof PlayerRenderer playerRenderer)) return;

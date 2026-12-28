@@ -16,7 +16,7 @@ Damage, stamina, cooldowns, melee reach and explosion radii keep their own balan
 | Vibe Blast | 24, farther with bands on |
 | Crashing Wave | 32 from the wave's leading starting position |
 | Force Push / Hard Push | 24 / 32 |
-| Meltdown Beam / Gamma Lance | 64 / 80 |
+| Meltdown Beam | 64 |
 | Focused Shriek | 80 |
 | Lode Volley / Flechettes | 26 / 52 |
 | Mass Driver | 48 |

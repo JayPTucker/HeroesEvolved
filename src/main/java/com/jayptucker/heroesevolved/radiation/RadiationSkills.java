@@ -1,323 +1,258 @@
 package com.jayptucker.heroesevolved.radiation;
 
-import com.jayptucker.heroesevolved.ability.PowerDamage;
-import com.jayptucker.heroesevolved.ability.ProjectileRanges;
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.ability.SimpleAction;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.combat.StyleHits;
+import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.network.ArmPosePayload;
+import com.jayptucker.heroesevolved.intro.PowerIntroService;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.Press;
+import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.server.level.ServerLevel;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import static com.jayptucker.heroesevolved.radiation.RadiationMoves.*;
 
 /**
- * Induced Radioactivity's skill tree, built around the kit rather than stat bonuses. Three branches:
- * <ul>
- *   <li><b>Meltdown</b> (heat and the beam): Searing Palms, Gamma Lance, Blowback, Heat Vent → Chain Vent →
- *   Supercritical.</li>
- *   <li><b>Reactor</b> (running Core): Hot Start, Lead Skin, Safe Venting, Reactor Core → Fuel Rod →
- *   Breeder Reactor.</li>
- *   <li><b>Fallout</b> (the leap and contaminated ground): Fallout Boots, Decontaminate, Quarantine, Glowing Path →
- *   Half-Life → Catastrophe.</li>
- * </ul>
- * Node ids are kept from the older tree, so purchases and prerequisites carry over. Since December 2026 three passives
- * that only enlarged one move are that move's Rank III rewards ({@code "rank_perks"} in the tree; {@link #has} still
- * answers them by id): Focused Beam (Meltdown Beam), Power Transfer (Reactor Core) and Second Leap (Fission Leap).
- * Their places hold three actives with classes of their own: {@link Blowback}, {@link FuelRod} and {@link Quarantine}.
+ * Induced Radioactivity's tree. Meltdown is how it gets out, Reactor is living near the top, and Fallout is what they've got. The names
+ * here are what every node is asked for by; most of them are asked where they matter ({@link Vents}, {@link RadiationMoves}, {@link Core}).
+ * What lives here is the eight you press, and what happens when somebody hurts them or dies of them.
  */
 public final class RadiationSkills {
     // Meltdown
-    public static final String SEARING_PALMS = "radiation_0_0", FOCUSED_BEAM = "radiation_0_2",
-            CHAIN_VENT = "radiation_clean_vent", SUPERCRITICAL = "radiation_containment";
+    public static final String SEARING_PALMS = "radiation_0_0", HEAT_VENT = "radiation_heat_vent", CHAIN_VENT = "radiation_clean_vent", KILN = "radiation_kiln", BOTH_WAYS = "radiation_both_ways",
+            STEPPING = "radiation_stepping_stones", HOT_LANDING = "radiation_hot_landing", FORK = "radiation_fork", BURN_IN = "radiation_burn_in", STRAIGHT = "radiation_straight_through", SUPERCRITICAL = "radiation_containment";
     // Reactor
-    public static final String HOT_START = "radiation_1_0", SAFE_VENTING = "radiation_1_2",
-            POWER_TRANSFER = "radiation_power_transfer", BREEDER = "radiation_reactor";
+    public static final String HOT_START = "radiation_1_0", LEAD_SKIN = "radiation_1_1", REACTOR_CORE = "radiation_reactor_core", SAFE_VENTING = "radiation_1_2", FUEL_ROD = "radiation_fuel_rod",
+            CLUSTER = "radiation_cluster", FUSE = "radiation_fuse", STEADY_HANDS = "radiation_steady_hands", BREEDER = "radiation_reactor";
     // Fallout
-    public static final String FALLOUT_BOOTS = "radiation_2_0", SECOND_LEAP = "radiation_2_2",
-            HALF_LIFE = "radiation_wider_path", CATASTROPHE = "radiation_catastrophe";
+    public static final String GEIGER = "radiation_geiger", DECONTAMINATE = "radiation_2_1", GLOWING_PATH = "radiation_glowing_path", SECOND_WAVE = "radiation_second_wave", DEAD_ZONE = "radiation_dead_zone",
+            QUARANTINE = "radiation_quarantine", CARRIER = "radiation_carrier", HALF_LIFE = "radiation_wider_path", CATASTROPHE = "radiation_catastrophe";
 
-    static final int LEAD_SKIN_TICKS = 160, GLOWING_PATH_TICKS = 160, OVERDRIVE_TICKS = 200, OVERDRIVE_COOLDOWN = 1200;
-    private static final Map<UUID, Long> LEAD_SKIN = new HashMap<>(), PATHS = new HashMap<>(), OVERDRIVE = new HashMap<>(),
-            OVERDRIVE_READY = new HashMap<>();
+    static final int LEAD_TICKS = 160, PATH_TICKS = 160, STEADY_TICKS = 120, CARRY_TICKS = 120, SOFT_TICKS = 100, MOST = 30;
+    public static final double GEIGER_REACH = 24;
+    private static final ResourceLocation SOFT = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "kiln");
+    private static final Map<UUID, Long> LEAD = new HashMap<>(), PATHS = new HashMap<>();
+    private static final Map<LivingEntity, Long> SOFTENED = new HashMap<>();
 
     private RadiationSkills() {}
 
     public static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
 
-    private static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
-
-    // ------------------------------------------------------------------
-    // The three branch actives (Gamma Lance, Lead Skin, Decontaminate)
-    // ------------------------------------------------------------------
-
-    public static boolean canUse(AbilityUseContext c, int branch) {
-        return !c.player().isSpectator();
+    // ---- The keys
+    public static AbilityAction action(SkillCatalog.Node node) {
+        return SimpleAction.builder(node.id(), node.level()).cost(node::energy, node::cooldown)
+                .canUse(c -> canUse(c.player(), node.id()))
+                .activate(c -> activate(c.player(), node.id(), c.abilityLevel()))
+                .followUp(c -> { Press.down(c.player(), node.id()); return node.id().equals(FUEL_ROD) && FuelRod.recall(c.player()); })
+                .release(c -> Press.up(c.player(), node.id())).build();
     }
-
-    public static boolean skill(AbilityUseContext c, int branch) {
-        ServerPlayer p = c.player();
-        return switch (branch) {
-            case 0 -> gammaLance(p, c.abilityLevel());
-            case 1 -> leadSkin(p);
-            default -> decontaminate(p);
-        };
-    }
-
-    /**
-     * Gamma Lance: a narrow lance of gamma light up to 40 blocks, through everything on the line: 8 + level damage
-     * and a stage of sickness. With 15 Core to spend it spends it and strikes twice as hard.
-     */
-    static boolean gammaLance(ServerPlayer p, int tier) {
-        ServerLevel level = p.serverLevel();
-        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
-        double reach = ProjectileRanges.GAMMA_LANCE;
-        var hit = level.clip(new ClipContext(eye, eye.add(look.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        Vec3 end = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : eye.add(look.scale(reach));
-        boolean charged = RadiationService.vent(p, 15) == 15;
-        float damage = (4 + .5F * tier) * (charged ? 2 : 1) * RadiationService.multiplier(p);
-        int struck = 0;
-        for (Entity e : level.getEntities(p, new AABB(eye, end).inflate(1), Entity::isAlive)) {
-            if (!(e instanceof LivingEntity t) || !RadiationService.hostile(p, t)) continue;
-            Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
-            double along = to.dot(look);
-            if (along < 0 || along > eye.distanceTo(end) || to.subtract(look.scale(along)).length() > 0.8 + t.getBbWidth() / 2
-                    || level.clip(new ClipContext(eye, t.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
-            t.invulnerableTime = 0;
-            t.hurt(PowerDamage.of(p), damage);
-            RadiationService.irradiate(t, p, charged ? 2 : 1, 140);
-            struck++;
-        }
-        SetPiecePayload.send(level, Piece.RAD_LANCE, RadiationService.hand(p), end, charged ? 1.4F : 0.9F, null);
-        level.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.2F);
-        level.playSound(null, end.x, end.y, end.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 1.4F);
-        ArmPosePayload.show(p, ArmPose.RAD_POINT, 8);
-        if (!charged) RadiationService.addMass(p, 6);
-        MasteryService.markPowerUse(p, ModAbilities.RADIATION_ID);
-        return true;
-    }
-
-    /** Test hook: Gamma Lance straight from the player's aim. */
-    public static boolean gammaLanceForTest(ServerPlayer p, int tier) { return gammaLance(p, tier); }
-
-    /** Lead Skin: Resistance II for eight seconds, and anything that hits you in melee meanwhile is dosed. */
-    static boolean leadSkin(ServerPlayer p) {
-        p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, LEAD_SKIN_TICKS, 1));
-        LEAD_SKIN.put(p.getUUID(), now(p) + LEAD_SKIN_TICKS);
-        SetPiecePayload.send(p.serverLevel(), Piece.RAD_EMP, p.position(), p.position().add(0, 1, 0), 3, null);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.2F, 0.7F);
-        ArmPosePayload.show(p, ArmPose.RAD_FLARE, 8);
-        return true;
-    }
-
-    /** Decontaminate: purges harmful effects and flames from you and friends within 8 blocks, then Fire Resistance. */
-    static boolean decontaminate(ServerPlayer p) {
-        for (ServerPlayer ally : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(8),
-                a -> a == p || p.isAlliedTo(a))) {
-            for (var effect : List.copyOf(ally.getActiveEffects()))
-                if (!effect.getEffect().value().isBeneficial()) ally.removeEffect(effect.getEffect());
-            ally.clearFire();
-            ally.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 160, 0));
-        }
-        SetPiecePayload.send(p.serverLevel(), Piece.RAD_EMP, p.position(), p.position().add(0, 1, 0), 8, null);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 1.5F);
-        return true;
-    }
-
-    // ------------------------------------------------------------------
-    // The three techniques (Heat Vent, Reactor Core, Glowing Path)
-    // ------------------------------------------------------------------
-
-    public static boolean technique(ServerPlayer p, String mechanic) {
-        return switch (mechanic) {
-            case "heat_vent" -> heatVent(p);
-            case "reactor_core" -> reactorCore(p);
-            case "glowing_path" -> glowingPath(p);
+    public static boolean canUse(ServerPlayer p, String id) {
+        if (!RadiationMoves.mine(p) || !has(p, id) || p.isPassenger() || Core.kneeling(p) || RadiationService.voluntary(p) || PowerIntroService.radiationChargeRemaining(p) > 0 || Casts.running(p, Hands.class) != null) return false;
+        return switch (id) {
+            case FUEL_ROD -> FuelRod.canUse(p);
+            case QUARANTINE -> Quarantine.canUse(p);
+            case CARRIER -> pointed(p) != null || refuse(p, "radiation.heroesevolved.nobody_carrying");
+            case HEAT_VENT, LEAD_SKIN, REACTOR_CORE, STEADY_HANDS, DECONTAMINATE, GLOWING_PATH -> true;
             default -> false;
         };
     }
-
-    // ------------------------------------------------------------------
-    // The actives added in December 2026 (Blowback, Fuel Rod, Quarantine), in the places of three Rank III rewards
-    // ------------------------------------------------------------------
-
-    /** The named techniques that need the caster's tier; the older three go on to {@link #technique(ServerPlayer, String)}. */
-    public static boolean technique(AbilityUseContext c, String mechanic) {
-        ServerPlayer p = c.player();
-        return switch (mechanic) {
-            case "blowback" -> Blowback.activate(p, c.abilityLevel());
-            case "fuel_rod" -> FuelRod.activate(p, c.abilityLevel());
-            case "quarantine" -> Quarantine.activate(p, c.abilityLevel());
-            default -> technique(p, mechanic);
+    public static boolean activate(ServerPlayer p, String id, int tier) {
+        boolean done = switch (id) {
+            case HEAT_VENT -> heatVent(p);
+            case LEAD_SKIN -> leadSkin(p);
+            case REACTOR_CORE -> reactorCore(p);
+            case FUEL_ROD -> FuelRod.activate(p, tier);
+            case STEADY_HANDS -> steady(p);
+            case DECONTAMINATE -> decontaminate(p);
+            case GLOWING_PATH -> path(p);
+            case QUARANTINE -> Quarantine.activate(p, tier);
+            case CARRIER -> carrier(p);
+            default -> false;
         };
+        if (done) MasteryService.markPowerUse(p, ModAbilities.RADIATION_ID);
+        return done;
     }
 
-    /** Whether a named technique may start now (asked by {@code ExpansionSkills.canUse}). */
-    public static boolean canUse(ServerPlayer p, String mechanic) {
-        return switch (mechanic) {
-            case "blowback" -> Blowback.canUse(p);
-            case "fuel_rod" -> FuelRod.canUse(p);
-            case "quarantine" -> Quarantine.canUse(p);
-            default -> true;
-        };
+    // ---- What they do
+    /** One long roar. The more there was, the wider it is. */
+    private static boolean heatVent(ServerPlayer p) {
+        double had = Math.min(MOST, Core.in(p)), k = had / MOST;
+        pose(p, ArmPose.RAD_OPEN, 22);
+        Casts.start(new Hands(p) {
+            final Set<UUID> struck = new HashSet<>();
+            final Vents.Vent v = new Vents.Vent(p, had);
+            @Override protected boolean tick() {
+                if (age < 4 || age % 3 != 1) return age < 17;
+                Vec3 way = p.getLookAngle(), from = p.getEyePosition();
+                double cone = .86 - .42 * k, reach = 9;
+                // Everyone it finds has it once, whichever moment of the roar found them.
+                List<LivingEntity> hit = Vents.cone(p, from, way, reach, cone).stream().filter(t -> struck.add(t.getUUID())).toList();
+                Vents.land(v, hit, 1.1 + .5 * k, 3, Vents.along(way, .7 + .5 * k, .32));
+                show(p, Piece.RAD_CONE, palms(p), palms(p).add(way.scale(reach)), reach * Math.tan(Math.acos(cone)), p, 1);
+                sound(p, from, SoundEvents.BLAZE_SHOOT, 1.2F, .45F + age * .01F);
+                CameraShakePayload.sendAround(level, p.position(), 12, .4F, 5);
+                return age < 17;
+            }
+            @Override protected void end() { v.close(); pose(p, ArmPose.RAD_SAG, 16); }
+        });
+        return true;
     }
-
-    /** A free second press: Fuel Rod's recall. False when nothing waits for one, so the key casts as usual. */
-    public static boolean followUp(AbilityUseContext c, String mechanic) {
-        return mechanic.equals("fuel_rod") && FuelRod.recall(c.player());
+    /** Eight seconds of being harder to hurt, and it's catching. */
+    private static boolean leadSkin(ServerPlayer p) {
+        p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, LEAD_TICKS, 1, false, false));
+        LEAD.put(p.getUUID(), Reserve.now(p) + LEAD_TICKS);
+        pose(p, ArmPose.RAD_HOLD_IN, 12);
+        show(p, Piece.RAD_SKIN, p.position(), p.position().add(0, 1, 0), LEAD_TICKS / 20.0, p);
+        sound(p, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.2F, .7F);
+        return true;
     }
-
-    /**
-     * Heat Vent: dump up to 30 Core into a roaring cone eight blocks ahead. Damage grows with what was vented, and it
-     * throws enemies hard and sets them alight. With Chain Vent every sick enemy it hits bursts as if it had died.
-     */
-    static boolean heatVent(ServerPlayer p) {
-        int vented = RadiationService.vent(p, 30);
-        ServerLevel level = p.serverLevel();
-        Vec3 eye = p.getEyePosition(), aim = p.getLookAngle().normalize();
-        boolean chain = has(p, CHAIN_VENT);
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(9), e -> RadiationService.hostile(p, e))) {
-            Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
-            if (to.length() > 9 || to.length() > 1.2 && to.normalize().dot(aim) < 0.6) continue;
-            t.invulnerableTime = 0;
-            t.hurt(PowerDamage.of(p), 1.5F + vented / 30F);
-            t.igniteForSeconds(4);
-            double resist = Math.max(0.2, 1 - t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-            t.setDeltaMovement(new Vec3(aim.x, 0, aim.z).normalize().scale((0.6 + vented / 30.0) * resist).add(0, 0.35 * resist, 0));
-            t.hurtMarked = true;
-            if (t instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
-            if (chain && RadiationSickness.stage(t) >= 0) RadiationSickness.burst(t, p);
+    /** Up to thirty of it, for them and every friend near. */
+    private static boolean reactorCore(ServerPlayer p) {
+        int gone = Core.pinned(p) ? MOST : Core.pay(p, MOST);
+        if (gone <= 0) return refuse(p, "radiation.heroesevolved.empty");
+        PlayerEnergyService.restore(p, gone);
+        for (LivingEntity t : Casts.friends(p, p.position(), 6, false)) if (t instanceof ServerPlayer friend) {
+            PlayerEnergyService.restore(friend, gone);
+            show(p, Piece.RAD_DRAW, p.position().add(0, 1.2, 0), friend.position().add(0, 1.1, 0), 1, friend, 2);
         }
-        SetPiecePayload.send(level, Piece.RAD_HEAT, eye.add(aim.scale(0.6)).add(0, -0.3, 0), eye.add(aim.scale(9)), 1.2F + vented / 30F, null);
-        level.playSound(null, p.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.4F, 0.5F);
-        CameraShakePayload.sendAround(level, p.position(), 12, 0.5F, 6);
-        ArmPosePayload.show(p, ArmPose.RAD_PALMS, 10);
-        if (vented > 0) p.displayClientMessage(Component.literal("You vent " + vented + " Core.").withStyle(ChatFormatting.GOLD), true);
+        pose(p, ArmPose.RAD_OPEN, 16);
+        show(p, Piece.RAD_RING, p.position(), p.position().add(0, 1, 0), 6, null);
+        sound(p, p.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 1, 1.2F);
         return true;
     }
-
-    /** Reactor Core: turn up to 20 Core (40 with Power Transfer, its Rank III reward) into stamina, and give friends within 6 blocks a burst. */
-    static boolean reactorCore(ServerPlayer p) {
-        int vented = RadiationService.vent(p, has(p, POWER_TRANSFER) ? 40 : 20);
-        PlayerEnergyService.restore(p, vented);
-        for (ServerPlayer ally : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(6), a -> a != p && p.isAlliedTo(a))) {
-            PlayerEnergyService.restore(ally, 10 + vented / 4);
-            if (has(p, POWER_TRANSFER)) ally.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 200, 1));
+    /** Hands together, and it stops. */
+    private static boolean steady(ServerPlayer p) {
+        Core.steady(p, STEADY_TICKS);
+        pose(p, ArmPose.RAD_STEADY, 24);
+        show(p, Piece.RAD_GATHER, p.position().add(0, 1.2, 0), p.position(), 1.4, p);
+        sound(p, p.position(), SoundEvents.BEACON_DEACTIVATE, .9F, 1.7F);
+        return true;
+    }
+    /** Every dose, poison and flame comes off them, and goes into whoever asked. */
+    private static boolean decontaminate(ServerPlayer p) {
+        int all = 0;
+        for (LivingEntity t : Casts.friends(p, p.position(), 8, true)) {
+            int n = Pulses.cure(t);
+            if (n == 0) continue;
+            all += n;
+            if (t != p) show(p, Piece.RAD_DRAW, t.getBoundingBox().getCenter(), p.position().add(0, 1.2, 0), 1, p, 0);
         }
-        SetPiecePayload.send(p.serverLevel(), Piece.RAD_CHARGE, p.position(), p.position().add(0, 1, 0), 14, p);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 1.0F, 1.2F);
+        if (all > 0) RadiationService.addMass(p, Math.min(40, 6 * all));
+        pose(p, ArmPose.RAD_GIVE_HERE, 16);
+        show(p, Piece.RAD_DOME, p.position().add(0, 1, 0), p.position().add(0, 2, 0), 8, null, 1);
+        sound(p, p.position(), SoundEvents.BEACON_DEACTIVATE, 1, 1.5F);
+        return true;
+    }
+    private static boolean path(ServerPlayer p) {
+        PATHS.put(p.getUUID(), Reserve.now(p) + PATH_TICKS);
+        pose(p, ArmPose.RAD_LET_DOWN, 14);
+        sound(p, p.position(), SoundEvents.BEACON_ACTIVATE, 1, 1.6F);
+        return true;
+    }
+    /** Whoever they point at, if they've got it. */
+    private static LivingEntity pointed(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        return RadiationSickness.sick(p, 24).stream().filter(t -> t.getBoundingBox().getCenter().subtract(eye).normalize().dot(look) > .9 && StyleHits.exposed(p, eye, t.getBoundingBox().getCenter()))
+                .max(java.util.Comparator.comparingDouble(t -> t.getBoundingBox().getCenter().subtract(eye).normalize().dot(look))).orElse(null);
+    }
+    private static boolean carrier(ServerPlayer p) {
+        LivingEntity t = pointed(p);
+        if (t == null) return false;
+        RadiationSickness.carry(t, CARRY_TICKS);
+        pose(p, ArmPose.RAD_FINGER, 12);
+        show(p, Piece.RAD_RAY, RadiationGeometry.hand(p, 1), t.getBoundingBox().getCenter(), .12, p, 2);
+        show(p, Piece.RAD_CARRIER, t.position(), t.position().add(0, 1, 0), CARRY_TICKS / 20.0, t);
+        sound(p, t.position(), SoundEvents.ZOMBIE_INFECT, .8F, 1.4F);
         return true;
     }
 
-    /** Glowing Path: for eight seconds you leave contaminated ground wherever you walk. */
-    static boolean glowingPath(ServerPlayer p) {
-        PATHS.put(p.getUUID(), now(p) + GLOWING_PATH_TICKS);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.6F);
-        return true;
+    // ---- Kiln
+    /** Whatever they're wearing has gone soft: half as good, for five seconds. */
+    static void soften(ServerPlayer p, LivingEntity t) {
+        var armour = t.getAttribute(Attributes.ARMOR);
+        if (SOFTENED.put(t, t.level().getGameTime() + SOFT_TICKS) == null) sound(p, t.position(), SoundEvents.LAVA_EXTINGUISH, .6F, 1.3F);
+        if (armour != null) armour.addOrUpdateTransientModifier(new AttributeModifier(SOFT, -.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
+    static boolean soft(LivingEntity t) { return SOFTENED.containsKey(t); }
+    private static void harden(LivingEntity t) { var armour = t.getAttribute(Attributes.ARMOR); if (armour != null) armour.removeModifier(SOFT); }
 
-    /** How long the ground you contaminate stays dangerous, and how many stages it doses. */
+    // ---- Hot ground
+    /** How long the ground they leave stays hot, and what it gives. */
     public static int zoneTicks(ServerPlayer p, int ticks) { return has(p, HALF_LIFE) ? ticks * 2 : ticks; }
-    public static int zoneStages(ServerPlayer p) { return p != null && has(p, HALF_LIFE) ? 2 : 1; }
+    public static int zoneDepth(ServerPlayer p) { return p != null && has(p, HALF_LIFE) ? 2 : 1; }
 
-    // ------------------------------------------------------------------
-    // Passives and capstones
-    // ------------------------------------------------------------------
-
-    /** Lead Skin is up: an attacker who hit you in melee is dosed. */
+    // ---- What happens round them
+    /** Lead Skin: whoever hits them has got it now. */
     public static void onHurt(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source) {
-        Long until = LEAD_SKIN.get(p.getUUID());
-        if (until == null || now(p) > until) return;
-        if (source.getDirectEntity() instanceof LivingEntity attacker && attacker == source.getEntity()
-                && RadiationService.hostile(p, attacker) && !attacker.hasEffect(com.jayptucker.heroesevolved.registry.ModItems.RADIATION_SICKNESS)) {
-            RadiationSickness.dose(attacker, p, 1, 120, 0);
+        if (LEAD.getOrDefault(p.getUUID(), -1000L) <= Reserve.now(p)) return;
+        if (source.getDirectEntity() instanceof LivingEntity from && from == source.getEntity() && StyleHits.hostile(p, from)) RadiationSickness.give(from, p, 2);
+    }
+    /** Supercritical: over eighty, anybody they finish goes off as well, and it's ten back. */
+    public static void onKill(ServerPlayer p, LivingEntity dead) {
+        if (!has(p, SUPERCRITICAL) || Core.in(p) <= Core.OVER || !Core.counts(p, dead)) return;
+        Vec3 at = dead.position();
+        int depth = Math.max(2, RadiationSickness.depth(dead));
+        Vents.Vent v = new Vents.Vent(p, 0);
+        // A moment later, or a crowd of them goes off inside one another's deaths.
+        after(p, 3, () -> Masses.blow(v, at.add(0, .5, 0), 3.5, .8, depth));
+        if (!Core.pinned(p)) RadiationService.addMass(p, 10);
+    }
+    /** Each of theirs, every tick: the trail they leave, warm feet, and what they can hear. */
+    static void tick(ServerPlayer p) {
+        long now = Reserve.now(p);
+        if (PATHS.getOrDefault(p.getUUID(), -1000L) > now && now % 8 == 0 && p.onGround()) RadiationService.contaminate(p, p.position(), 2, zoneTicks(p, 100), 14);
+        double core = Core.in(p);
+        if (core > Core.HOT) {
+            if (now % 5 == 0) warm(p);
+            if (now % 10 == 0 && RadiationMoves.level(p) >= 6) com.jayptucker.heroesevolved.sunborn.SunbornNodes.lightBlock(p.serverLevel(), p.position().add(0, 1, 0), 14, (int) Math.clamp(6 + (core - 40) * .15, 6, 15));
+        }
+        if (now % 20 == 3 && has(p, GEIGER)) {
+            int sick = RadiationSickness.sick(p, GEIGER_REACH).size();
+            for (int i = 0; i < Math.min(5, sick); i++) after(p, 1 + p.getRandom().nextInt(18), () -> p.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, .3F, 1.9F));
+        }
+    }
+    /** Snow and ice go from under them. */
+    private static void warm(ServerPlayer p) {
+        BlockPos feet = p.blockPosition();
+        for (BlockPos at : BlockPos.betweenClosed(feet.offset(-1, -1, -1), feet.offset(1, 0, 1))) {
+            var s = p.level().getBlockState(at);
+            boolean snow = s.is(Blocks.SNOW) || s.is(Blocks.POWDER_SNOW), ice = s.is(Blocks.FROSTED_ICE);
+            if (snow && WorldMutationPolicy.canEdit(p, p.serverLevel(), at.immutable())) p.level().removeBlock(at.immutable(), false);
+            else if (ice) p.level().setBlock(at.immutable(), Blocks.WATER.defaultBlockState(), 3);
         }
     }
 
-    /** Supercritical: while Critical, everything you kill bursts in a small blast that feeds you 5 Core. */
-    public static void onKill(ServerPlayer p, LivingEntity dead) {
-        if (!has(p, SUPERCRITICAL) || RadiationService.mass(p) < RadiationService.CRITICAL) return;
-        Vec3 at = dead.position();
-        RadiationLeap.blast(p, at, 3.5, 6 * RadiationService.multiplier(p), 1, 0.8);
-        SetPiecePayload.send(p.serverLevel(), Piece.RAD_SLAM, at, at.add(0, 1, 0), 2.5F, null);
-        p.serverLevel().playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.9F, 1.3F);
-        RadiationService.addMass(p, 5);
-    }
-
-    /**
-     * Breeder Reactor: once a minute, reaching 100 Core runs you hot instead of failing: ten seconds of Overdrive in
-     * which your radiation hits twice as hard. Then you must vent, or containment fails as usual.
-     */
-    public static boolean overdrive(ServerPlayer p) {
-        if (!has(p, BREEDER)) return false;
-        long now = now(p);
-        if (OVERDRIVE.containsKey(p.getUUID()) || now < OVERDRIVE_READY.getOrDefault(p.getUUID(), Long.MIN_VALUE)) return false;
-        OVERDRIVE.put(p.getUUID(), now + OVERDRIVE_TICKS);
-        OVERDRIVE_READY.put(p.getUUID(), now + OVERDRIVE_COOLDOWN);
-        SetPiecePayload.send(p.serverLevel(), Piece.RAD_CHARGE, p.position(), p.position().add(0, 1, 0), 20, p);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.PLAYERS, 1.4F, 0.6F);
-        p.sendSystemMessage(Component.literal("Overdrive! Your radiation burns twice as hot. Vent before it ends.")
-                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-        RadiationService.syncVisuals(p);
-        return true;
-    }
-
-    public static boolean overdriven(ServerPlayer p) {
-        Long until = OVERDRIVE.get(p.getUUID());
-        return until != null && now(p) < until;
-    }
-
-    /** Ticks the trails and the end of Overdrive. */
     static void tick(net.minecraft.server.MinecraftServer server) {
-        Blowback.tick(server);
         FuelRod.tick(server);
         Quarantine.tick(server);
-        for (var e : List.copyOf(PATHS.entrySet())) {
-            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-            if (p == null || !p.isAlive() || now(p) > e.getValue()) { PATHS.remove(e.getKey()); continue; }
-            if (now(p) % 10 == 0 && p.onGround()) RadiationService.contaminate(p, p.position(), 2.5, zoneTicks(p, 100), 6);
-        }
-        for (var e : List.copyOf(OVERDRIVE.entrySet())) {
-            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-            if (p == null) { OVERDRIVE.remove(e.getKey()); continue; }
-            if (now(p) < e.getValue()) continue;
-            OVERDRIVE.remove(e.getKey());
-            RadiationService.syncVisuals(p);
-            // Still at the top: containment fails as usual.
-            if (RadiationService.mass(p) >= RadiationService.MAXIMUM_MASS) RadiationService.addMass(p, 0);
-        }
+        SOFTENED.entrySet().removeIf(e -> { if (e.getKey().isAlive() && e.getKey().level().getGameTime() < e.getValue()) return false; harden(e.getKey()); return true; });
     }
-
-    public static void forget(ServerPlayer p) {
-        LEAD_SKIN.remove(p.getUUID()); PATHS.remove(p.getUUID()); OVERDRIVE.remove(p.getUUID());
-        Blowback.forget(p); FuelRod.forget(p); Quarantine.forget(p);
-    }
-
-    public static void clear() {
-        LEAD_SKIN.clear(); PATHS.clear(); OVERDRIVE.clear(); OVERDRIVE_READY.clear();
-        Blowback.clear(); FuelRod.clear(); Quarantine.clear();
-    }
+    public static void forget(ServerPlayer p) { LEAD.remove(p.getUUID()); PATHS.remove(p.getUUID()); FuelRod.forget(p); Quarantine.forget(p); }
+    public static void clear() { LEAD.clear(); PATHS.clear(); SOFTENED.keySet().forEach(RadiationSkills::harden); SOFTENED.clear(); FuelRod.clear(); Quarantine.clear(); }
 }

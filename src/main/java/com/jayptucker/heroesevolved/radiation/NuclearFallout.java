@@ -49,11 +49,11 @@ public final class NuclearFallout {
         final int radius;
         final boolean awakening;
         boolean terrainFinished;
-        Blast(LivingEntity owner, boolean awakening) {
+        Blast(LivingEntity owner, boolean awakening, int radius) {
             this.owner = owner; level = (ServerLevel) owner.level(); center = groundUnder(owner);
             block = BlockPos.containing(center); began = level.getGameTime();
             this.awakening = awakening;
-            radius = awakening ? AWAKENING_RADIUS : RADIUS;
+            this.radius = radius;
         }
     }
     /** The ground under a caster who has risen a few blocks while charging, or where they are. */
@@ -67,13 +67,15 @@ public final class NuclearFallout {
     public static void begin(ServerPlayer owner) {
         begin(owner, false);
     }
-    public static void begin(LivingEntity owner, boolean awakening) {
+    public static void begin(LivingEntity owner, boolean awakening) { begin(owner, awakening, awakening ? AWAKENING_RADIUS : RADIUS); }
+    /** {@code radius}: a meltdown nobody chose is only half as wide. */
+    static void begin(LivingEntity owner, boolean awakening, int radius) {
         if (!(owner.level() instanceof ServerLevel level)) return;
         if (TimeIntroService.isCity(level)) return;
         // Overlapping detonations refresh their own area rather than growing an unbounded list.
         BLASTS.removeIf(blast -> blast.owner.getUUID().equals(owner.getUUID()));
         if (BLASTS.size() >= 32) BLASTS.removeFirst();
-        Blast blast = new Blast(owner, awakening);
+        Blast blast = new Blast(owner, awakening, radius);
         BLASTS.add(blast);
         cloud(blast, 0);
         if (owner instanceof ServerPlayer player) AbilityEffects.at(player, Kind.NUCLEAR_SHOCKWAVE, blast.radius);
@@ -163,7 +165,7 @@ public final class NuclearFallout {
         boolean mayBreak = player != null ? player.mayBuild()
                 : level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING);
         if (!mayBreak || owner.level() != level) return 0;
-        return carve(level, blast.block, blast.radius == AWAKENING_RADIUS ? AWAKENING_RADIUS : CRATER_RADIUS,
+        return carve(level, blast.block, blast.radius == AWAKENING_RADIUS ? AWAKENING_RADIUS : blast.radius * 2,
                 player, !blast.awakening);
     }
 
@@ -230,7 +232,7 @@ public final class NuclearFallout {
     }
     private static void cloud(Blast blast, int age) {
         NuclearCloudPayload payload = new NuclearCloudPayload(blast.id, blast.level.dimension().location(),
-                blast.center, blast.radius == AWAKENING_RADIUS ? 1.6F : 1, blast.radius, age);
+                blast.center, blast.radius == AWAKENING_RADIUS ? 1.6F : blast.radius < RADIUS ? .6F : 1, blast.radius, age);
         for (ServerPlayer viewer : blast.level.players())
             if (viewer.position().distanceToSqr(blast.center) <= 400 * 400) PacketDistributor.sendToPlayer(viewer, payload);
     }

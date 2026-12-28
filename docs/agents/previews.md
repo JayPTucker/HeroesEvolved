@@ -141,7 +141,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   know it has one. Handing a power over with `setData` skips the power-change path (see the preview gotcha below).
 - **Press the real key to photograph a move** (`AbilityUseService.activateAssignedAction`), not its service method. What
   runs after a move (its generic gesture, sound and cost) is skipped otherwise: the radiation photographs showed new
-  gestures that every player saw replaced. `RadiationPreview.press` also checks that the key really cast.
+  gestures that every player saw replaced. Check that the key really cast, too.
 - **A second player in a scene is a fake one** (`uitest/Mates`), and four things about it have to be done by hand. Send
   `ClientboundPlayerInfoUpdatePacket.createPlayerInitializing` before it is added, or no client ever draws it. Override
   `canHarmPlayer`, or it is nobody's enemy. Nothing ticks it, so it can't be the one who carries or runs: that is the real
@@ -535,7 +535,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `mimicry-preview.init.gradle` | attunement, touch, switching, the memory wheel, then each of the empath's own skills from the side (Borrowed Strike also in first person) | prints `MIMIC_SKILL PASS/FAIL` |
 | `mimicry-sets-preview.init.gradle` | an empath's copied sets (`MimicSets`): the Build page arrows, a copied Pyrokinesis at Set Level 1 and 15 on the Build and Loadout pages, the wheel's Level 10 pick and Level 15 recall | prints `SETS PASS/FAIL` |
 | `pyro-preview.init.gradle`, `firebending-preview.init.gradle` | Flame Flight on real keys (the moves are in `new-powers-preview.init.gradle -Ppower=pyrokinesis`); every firebending move; the pixel-flame particles (`pyro-24`) | `PYRO_CLIENT_REAL_SPEED`: the afterburner's real top, from the client's distance each tick, at least 95% of what the jets ask; `PYRO_CLIENT_PIXEL_FLAMES`: Pyro's particle effects spit `PyroFlameParticle`s |
-| `radiation-preview.init.gradle`, `radiation-tree-preview.init.gradle`, `radiation-intro-preview.init.gradle` | radiation effects, the tree, the first awakening | |
+| `radiation-intro-preview.init.gradle` | Induced Radioactivity's first awakening (its moves are in `new-powers-preview`, `-Ppower=radiation`) | |
 | `regeneration-preview.init.gradle`, `regen-kit-preview.init.gradle` | Regeneration effects; every move, skill and style | |
 | `shapeshift-preview.init.gradle` | every Shapeshifting phase | |
 | `morph-variants-preview.init.gradle` | Shapeshifting keeps a creature's coat: a chestnut wolf and a calico cat beside their copies, then sitting on Sneak, and a ground-level shot of the sitting wolf (checks the form's look, the stand-in's coat and the sit) | |

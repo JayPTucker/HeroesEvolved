@@ -92,6 +92,7 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.regeneration.RegenStyle.STYLE,
             com.jayptucker.heroesevolved.invisibility.ForceStyle.STYLE,
             com.jayptucker.heroesevolved.flight.TalonStyle.STYLE,
+            com.jayptucker.heroesevolved.radiation.HotHandsStyle.STYLE,
             com.jayptucker.heroesevolved.telekinesis.KineticStyle.STYLE,
             com.jayptucker.heroesevolved.vibe.VibeStyle.STYLE,
             com.jayptucker.heroesevolved.time.TimeCombat.STYLE,
