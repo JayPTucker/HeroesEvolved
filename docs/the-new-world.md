@@ -405,8 +405,8 @@ with the land and end where it drops away or meets water, so no two towns have t
 
   No town has all of them, so two towns are seldom proud of the same things.
 - **One landmark** closes a side street: an observatory, a radio telescope, a water tower, a **windmill** whose miller
-  lives between the grain and the stones, or a **railway halt** with a steam engine standing at the platform. You can
-  climb into its cab. It goes nowhere: nobody has found the rest of the track.
+  lives between the grain and the stones, or a **railway halt**: a platform, a station with a clock, a water tower and
+  a few yards of track that end at a buffer stop. No train has ever called.
 - **Houses** are bungalows, porch houses, foursquares, terraces, thatched cottages, and painted houses with a turret on
   the corner. Flats come as walk-ups, or as five homes piled on top of each other with a stair up the outside.
 - **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.

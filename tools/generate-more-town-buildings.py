@@ -7,7 +7,7 @@ own grass, markers for who lives and works there, nothing worth mining.
 
 The first buildings are boxes with a parapet, or houses under one roof. These were asked for so that a street has more than
 that to look at (Jay, December 28, 2026), so each has an outline of its own that can be told from the far end of the street:
-a jettied gable, a hose tower, a dome, a school's cupola, a corner turret, a mill's sails, an engine in steam. They keep to
+a jettied gable, a hose tower, a dome, a school's cupola, a corner turret, a mill's sails, a station's clock. They keep to
 docs/agents/create-schematics.md and the building skill: the shape first, three depths to a wall, a roof darker than the walls
 with its overhang closed underneath, floor at both ends of every stair, every pane joined on both sides, and a way to every room.
 
@@ -904,22 +904,34 @@ def windmill(g):
 
 
 def depot(g):
-    """The railway halt: a steam engine and its tender standing in the street's end, a platform under a canopy, a small brick
-    station behind it and a water tower to fill the tender from. 21 x 21."""
-    ST, PB, DP, R, K = 'dark_prismarine', 'polished_blackstone', 'polished_deepslate', 'red_concrete', 'black_concrete'
-    g.box(0, 0, 0, 20, 0, 20, 'grass_block'); g.box(0, 0, 0, 17, 0, 6, 'gravel')
-    for x in range(0, 18):                      # the line: sleepers, two rails let into the ballast, a buffer stop
-        for z in range(1, 6):
-            if x % 2 == 0:
-                g.put(x, 0, z, 'spruce_planks')
-        g.put(x, 0, 2, DP); g.put(x, 0, 4, DP)
-    for z in (2, 4):
+    """The railway halt: one line of rail that ends at a buffer stop, a platform under a canopy, a small brick station with a
+    clock behind it, and a water tower. No train stands at it (Jay, December 28, 2026: "way too big"). 21 x 21."""
+    R, T0 = 'red_concrete', 'spruce_planks'
+    g.box(0, 0, 0, 20, 0, 20, 'grass_block'); g.box(1, 0, 2, 17, 0, 4, 'gravel')
+    for x in range(2, 17):                      # the line, its first yards lost under the grass
+        g.put(x, 0, 3, T0 if x % 2 else 'gravel'); g.put(x, 1, 3, 'rail[shape=east_west]')
+    for x, z in ((1, 2), (1, 3), (2, 4), (4, 2)):
+        g.put(x, 0, z, 'grass_block')
+    for z in (2, 4):                            # the buffer stop
         g.put(17, 1, z, log('dark_oak')); g.put(17, 2, z, R)
-    g.put(17, 2, 3, R); g.put(17, 1, 3, 'dark_oak_fence')
+    g.put(17, 1, 3, 'dark_oak_fence'); g.put(17, 2, 3, R)
+    for x in (7, 8, 9):                         # the way over it, from the street to the platform
+        for z in range(0, 6):
+            g.put(x, 0, z, T0 if z in (2, 3, 4) else 'stone_bricks')
+        g.put(x, 1, 5, st('stone_brick', 'south'))
+    for x in range(0, 17):
+        if not 6 <= x <= 10:
+            g.put(x, 1, 0, 'spruce_fence')
+    for x in (6, 10):
+        g.box(x, 1, 0, x, 2, 0, 'spruce_fence'); g.put(x, 3, 0, 'lantern')
+    for x, what in ((1, 'fern'), (3, 'poppy'), (4, 'oxeye_daisy'), (12, 'cornflower'), (13, 'fern'), (15, 'poppy')):
+        g.put(x, 1, 1, what)
+    for x, what in ((0, 'fern'), (3, 'short_grass'), (5, 'oxeye_daisy'), (11, 'fern'), (14, 'short_grass')):
+        g.put(x, 1, 5, what)
+    g.put(1, 1, 3, 'short_grass'); g.put(0, 1, 3, 'fern')
     g.box(18, 0, 0, 20, 0, 9, 'packed_mud')
-    loco(g, 0, 1)
     # The platform, one step up, and the canopy over it.
-    g.box(0, 0, 6, 17, 0, 9, 'stone_bricks'); g.box(0, 1, 6, 17, 1, 9, 'smooth_stone'); g.put(12, 2, 6, st('spruce', 'north'))
+    g.box(0, 0, 6, 17, 0, 9, 'stone_bricks'); g.box(0, 1, 6, 17, 1, 9, 'smooth_stone')
     for x in range(0, 18):
         g.put(x, 1, 6, 'yellow_terracotta' if x % 2 else 'smooth_sandstone')
     for z in (6, 7, 8, 9):
@@ -984,7 +996,7 @@ def depot(g):
     g.bed(14, 2, 12, 'north', 'red'); g.put(13, 2, 11, 'barrel[facing=up]')
     g.put(13, 2, 17, 'smoker[facing=north,lit=true]'); g.put(14, 2, 17, 'cauldron'); g.put(12, 2, 17, 'barrel[facing=up]'); g.put(14, 2, 15, 'dark_oak_fence'); g.put(14, 3, 15, 'dark_oak_pressure_plate')
     g.lamp(5, 6, 13); g.lamp(8, 6, 15); g.lamp(12, 6, 14); g.lamp(5, 6, 16)
-    g.sign(8, 5, 9, 'north', 'name', 'STATION|TRAINS WHEN WE|FIND THE TRACK')
+    g.sign(8, 5, 9, 'north', 'name', 'STATION|TRAINS WHEN WE|FIND ONE')
     # The water tower, standing over the way in from the street.
     wx, wz = 18, 12
     for x in (wx - 1, wx + 1):
@@ -1012,84 +1024,6 @@ def depot(g):
     return g
 
 
-def loco(g, x, z):
-    """An engine and tender five wide, broadside on, its nose to the west: the boiler is the main thing, the stack in front
-    the highest, two domes behind it, the cab no higher than they are."""
-    G, S, B, R, Y = 'dark_prismarine', 'polished_blackstone', 'black_concrete', 'red_concrete', 'yellow_terracotta'
-    P = 'polished_blackstone_brick'
-    c = z + 2
-    def wheel(cx, big=True):
-        """One on each side, standing at the rails' level: three across with its corners rounded off, or two."""
-        for side in (z, z + 4):
-            if not big:
-                for dx, f in ((0, 'east'), (1, 'west')):
-                    g.put(cx + dx, 1, side, st('blackstone', f, True)); g.put(cx + dx, 2, side, st('blackstone', f))
-                continue
-            for dx in (-1, 0, 1):
-                for y in (1, 2, 3):
-                    g.put(cx + dx, y, side, R if not dx and y == 2 else B if not dx or y == 2 else st('blackstone', 'east' if dx < 0 else 'west', y == 1))
-    for xx in range(x + 1, x + 13):             # the frame between the wheels
-        g.box(xx, 2, z + 1, xx, 3, z + 3, S)
-    wheel(x + 5); wheel(x + 9); wheel(x + 2, False)
-    # Buffer beam and cowcatcher.
-    g.box(x + 1, 3, z, x + 1, 3, z + 4, R)
-    for zz in range(z + 1, z + 4):
-        g.put(x, 1, zz, st('blackstone', 'east')); g.put(x + 1, 1, zz, 'blackstone'); g.put(x + 1, 2, zz, 'blackstone')
-    # The boiler: eight-sided, dark at the smokebox, a band at each end of the barrel.
-    for xx in range(x + 2, x + 11):
-        fam, full = (P, 'polished_blackstone_bricks') if xx < x + 5 else ('dark_prismarine', G)
-        for y in (4, 5, 6):
-            for zz in range(z + 1, z + 4):
-                side = 'south' if zz == z + 1 else 'north'
-                g.put(xx, y, zz, full if y == 5 or zz == c else st(fam, side, y == 4))
-    g.put(x + 2, 5, c, S); g.put(x + 1, 5, c, 'polished_blackstone_button[face=wall,facing=west]'); g.put(x + 2, 7, c, 'lantern')
-    for zz in range(z + 1, z + 4):
-        for xx in (x + 5, x + 10):
-            if zz != c:
-                g.put(xx, 5, zz, Y)
-        g.put(x + 5, 6, c, Y); g.put(x + 10, 6, c, Y)
-    for xx in range(x + 3, x + 11):             # running boards over the wheels
-        for zz in (z, z + 4):
-            g.put(xx, 4, zz, trap('dark_oak', 'north' if zz == z else 'south', False, False))
-    # Stack, sand dome, steam dome.
-    g.put(x + 3, 7, c, 'polished_blackstone_wall'); g.put(x + 3, 8, c, 'polished_blackstone_wall'); g.put(x + 3, 9, c, 'campfire[lit=true]')
-    for f, (dx, dz) in OUT.items():
-        g.put(x + 3 + dx, 9, c + dz, trap('dark_oak', f))
-    g.put(x + 6, 7, c, G); g.put(x + 6, 8, c, slab('dark_prismarine')); g.put(x + 8, 7, c, Y); g.put(x + 8, 8, c, slab('smooth_sandstone'))
-    # The cab: floor, sides with a window in each, a roof out over them, the fire door, a way up from the platform.
-    a, b = x + 11, x + 12
-    for xx in (a, b):
-        g.box(xx, 3, z, xx, 3, z + 4, 'dark_oak_planks'); g.box(xx, 2, z, xx, 2, z + 4, S)
-        for zz in (z, z + 4):
-            g.put(xx, 4, zz, G); g.put(xx, 5, zz, '.'); g.put(xx, 6, zz, G)
-        for zz in range(z + 1, z + 4):
-            g.box(xx, 4, zz, xx, 6, zz, '.')
-    for zz in range(z, z + 5):
-        for xx in range(a - 1, b + 2):
-            g.put(xx, 7, zz, slab(P) if zz in (z, z + 4) else P + 's')
-        if zz not in (z, z + 4):
-            g.put(a - 1, 5, zz, G); g.put(a - 1, 6, zz, G)
-    for zz in (z, z + 4):
-        g.put(a - 1, 4, zz, G); g.put(a - 1, 5, zz, G); g.put(a - 1, 6, zz, G)
-    g.put(a - 1, 4, c, 'furnace[facing=east,lit=true]')
-    g.put(b, 4, z + 4, '.'); g.put(b, 6, z + 4, G); g.put(b, 3, z + 4, 'dark_oak_planks')
-    g.put(a, 6, c, '.'); g.lamp(b, 6, c)
-    # The tender: on four small wheels, coal heaped behind the cab.
-    for xx in (x + 13,):
-        g.box(xx, 3, z + 1, xx, 3, z + 3, 'dark_oak_planks'); g.box(xx, 2, z + 2, xx, 2, z + 2, S)
-    for xx in range(x + 14, x + 17):
-        g.box(xx, 2, z + 1, xx, 2, z + 3, S); g.box(xx, 3, z, xx, 3, z + 4, S)
-        for zz in range(z, z + 5):
-            for y in (4, 5):
-                g.put(xx, y, zz, G if zz in (z, z + 4) or xx == x + 16 else 'black_concrete_powder')
-            g.put(xx, 6, zz, slab('dark_prismarine') if zz in (z, z + 4) or xx == x + 16 else 'black_concrete_powder' if xx == x + 14 and zz == c else '.')
-    for xx in (x + 14, x + 15, x + 16):
-        for zz in (z, z + 4):
-            g.put(xx, 5, zz, Y if xx == x + 15 else G)
-    wheel(x + 13, False); wheel(x + 15, False)
-
-
-# ============================================================================================================= houses
 def turret_house(g):
     """A painted lady: an eight-sided turret on the corner under a pointed roof, a steep gable beside it, a porch round the
     front with posts and a rail, all of it a step above the garden. 13 x 16."""
@@ -1477,7 +1411,7 @@ BUILDINGS = {
         'cottage_thatch': (B(cottage, 'cream', 13, 16, 14), 'A thatched cottage.'),
     },
     'landmarks': {
-        'depot': (B(depot, 'fire', 21, 17, 21), 'The railway halt, an engine standing at it.'),
+        'depot': (B(depot, 'fire', 21, 17, 21), 'The railway halt, waiting for a train.'),
         'windmill': (B(windmill, 'timbered', 17, 28, 17), 'The windmill, the miller living in it.'),
     },
 }

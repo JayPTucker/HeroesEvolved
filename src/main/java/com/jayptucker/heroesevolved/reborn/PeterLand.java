@@ -84,7 +84,7 @@ final class PeterLand {
     static final List<Topic> TOPICS = List.of(
             // ---------------------------------------------------------- what's out there
             new Topic(About.OUT, "Where's the next town?", ALWAYS, k -> List.of(
-                    "About a mile off, and the one after that's another mile. One's got a library, one's got a windmill, and I know one with a steam engine and fifty feet of track. Go by day.",
+                    "About a mile off, and the one after that's another mile. One's got a library, one's got a windmill, and I know one with a railway station and no trains. Go by day.",
                     "The shops are on the main street. Ask anybody which is which, they love being asked. There's a board in the town hall with what they're short of. Fetch them that, and they'll remember you."), held()),
             new Topic(About.OUT, "Is there a way home?", ALWAYS, k -> List.of(
                     "I looked. You can build a door out of obsidian and light it, and there's a Nether behind it. It's this world's. There's an End as well, if you can find the way down to it, and that's this world's too.",
