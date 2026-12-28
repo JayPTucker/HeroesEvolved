@@ -504,7 +504,7 @@ public final class UndoneFilm {
         for (SoundEvent on : new SoundEvent[]{ModSounds.NUCLEAR_BLAST.get(), ModSounds.TIME_SLOW_START.get(), SoundEvents.FIRE_AMBIENT, SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.FIRECHARGE_USE, SoundEvents.SKELETON_HURT, SoundEvents.BREEZE_CHARGE, SoundEvents.LAVA_EXTINGUISH}) stop(on);
     }
-    private static void stop(SoundEvent sound) { stop(sound.getLocation()); }
+    static void stop(SoundEvent sound) { stop(sound.getLocation()); }
     private static void stop(net.minecraft.resources.ResourceLocation sound) { Minecraft.getInstance().getSoundManager().stop(sound, null); }
     private static void shake(float strength, int ticks) { com.jayptucker.heroesevolved.network.ClientCameraShakeState.start(strength, ticks); }
 }

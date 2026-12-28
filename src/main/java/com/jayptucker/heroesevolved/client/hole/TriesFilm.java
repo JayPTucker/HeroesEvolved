@@ -244,18 +244,19 @@ public final class TriesFilm {
             if (i > 0 && i < 8 && UndoneFilm.now(from, u, (t.in() + t.out()) / 2)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .3F, 1.5F + .05F * i);
         }
         // One more mark, heard as near as it is seen: the point down, and dragged, and dragged again.
-        if (UndoneFilm.now(from, u, SCORES)) { UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .9F, .62F); UndoneFilm.play(there, SoundEvents.GRINDSTONE_USE, .16F, 1.7F); }
-        if (UndoneFilm.now(from, u, SCORES + 7)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .8F, .54F);
+        if (UndoneFilm.now(from, u, SCORES)) { UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .62F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .88F); UndoneFilm.play(there, SoundEvents.GRINDSTONE_USE, .5F, 1.6F); }
+        if (UndoneFilm.now(from, u, SCORES + 7)) { UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .54F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .9F, .78F); }
         if (UndoneFilm.now(from, u, SCORED + 3)) UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .4F, .55F);
         if (UndoneFilm.now(from, u, ASKS + 1)) { UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .7F, .9F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .35F, 1.1F); }
         // Whoever has been at it the longest doesn't stop for a question.
         for (int i = 0; i < 9; i++) if (UndoneFilm.now(from, u, IDEA + 5 + i * 2 * TriesMotion.STROKE)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, u < STALE ? .16F : .3F, 1.15F + .04F * (i % 3));
         // Their own heart, quicker and quicker, and everyone they have been here coming up round them; the heel of a hand; both; and nothing.
-        for (float at = THINK + 6, gap = 17; at < CLEARS - 3; at += gap, gap = Math.max(7, gap - 1.7F)) if (UndoneFilm.now(from, u, at)) UndoneFilm.play(there, SoundEvents.WARDEN_HEARTBEAT, .5F + .9F * (at - THINK) / (CLEARS - THINK), .9F + .25F * (at - THINK) / (CLEARS - THINK));
-        for (int i = 0; i < 4; i++) if (UndoneFilm.now(from, u, THINK + 5 + 11 * i)) UndoneFilm.play(there, SoundEvents.ILLUSIONER_MIRROR_MOVE, .22F + .08F * i, .5F + .07F * i);
+        for (float at = THINK + 6, gap = 17; at < HITS_AGAIN + 4; at += gap, gap = Math.max(7, gap - 1.7F)) if (UndoneFilm.now(from, u, at)) UndoneFilm.play(there, SoundEvents.WARDEN_HEARTBEAT, .5F + .9F * (at - THINK) / (CLEARS - THINK), .9F + .25F * (at - THINK) / (CLEARS - THINK));
+        for (int i = 0; i < 4; i++) if (UndoneFilm.now(from, u, THINK + 5 + 11 * i)) UndoneFilm.play(there, SoundEvents.ILLUSIONER_MIRROR_MOVE, .14F + .05F * i, .5F + .07F * i);
         if (UndoneFilm.now(from, u, HITS + 2)) { UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_WEAK, 1, .55F); UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_NODAMAGE, .7F, .6F); }
         if (UndoneFilm.now(from, u, HITS_AGAIN + 2)) { UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_STRONG, 1, .5F); UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8F, .5F); }
-        if (UndoneFilm.now(from, u, CLEARS - 2)) UndoneFilm.play(there, SoundEvents.ILLUSIONER_MIRROR_MOVE, .6F, .75F);
+        // (Cut off, in the middle of it. The music goes with them: endgame/EndingScore.)
+        if (UndoneFilm.now(from, u, CLEARS)) for (var all : List.of(SoundEvents.WARDEN_HEARTBEAT, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundEvents.PLAYER_ATTACK_STRONG, SoundEvents.PLAYER_ATTACK_KNOCKBACK)) UndoneFilm.stop(all);
         // Down; a hand; and none.
         if (UndoneFilm.now(from, u, BREAKS + TriesMotion.KNEE)) { UndoneFilm.play(there, SoundEvents.PLAYER_BIG_FALL, 1, .7F); UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .9F, .6F); }
         if (UndoneFilm.now(from, u, BREAKS + TriesMotion.FIST)) UndoneFilm.play(there, SoundEvents.PLAYER_SMALL_FALL, 1, .7F);
