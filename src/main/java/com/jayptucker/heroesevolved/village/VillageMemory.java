@@ -395,6 +395,7 @@ public final class VillageMemory extends SavedData {
      * {@code height} blocks, not touching another memorial. Null if there is nowhere.
      */
     static BlockPos spot(ServerLevel level, Village v, int height) {
+        PlayerHomes.Near homes = PlayerHomes.round(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(v.bell).inflatedBy(8), PlayerHomes.STEP);
         for (int ring = 3; ring <= 8; ring++)
             for (int i = 0; i < 16; i++) {
                 double a = i * Math.PI / 8 + ring * 0.37;
@@ -404,7 +405,7 @@ public final class VillageMemory extends SavedData {
                 if (Math.abs(at.getY() - v.bell.getY()) > 4) continue;
                 BlockPos below = at.below();
                 if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) || !level.getFluidState(below).isEmpty()) continue;
-                if (PlayerBuilt.is(level, below)) continue;   // never on a player's floor
+                if (PlayerBuilt.is(level, below) || homes.within(at, PlayerHomes.STEP)) continue;   // never on a player's floor, or at their door
                 boolean room = true;
                 for (int y = 0; y < height; y++) {
                     BlockState s = level.getBlockState(at.above(y));

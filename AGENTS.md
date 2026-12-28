@@ -176,7 +176,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 - **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
   (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), does a wall of force stand between (`Fields.parts`), may an old event start here (`WorldEvent.on`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
-  (`BossLocks.key`), may this hold Sylar (`OwnClock`, `Unbound`), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
+  (`BossLocks.key`), may this hold Sylar (`OwnClock`, `Unbound`), is a player's home near (`PlayerHomes`: ask before building), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one
   class on `FightingStyles`; a combo is one object on `PowerCombos`; a gifted mob uses `GiftedMobs.bestow`.
@@ -232,9 +232,9 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 
 ## Stamina and balance
 
-Every cost, cooldown, per-second drain and unlock tier is set in one place. The rules and the full table are in
-[docs/stamina-balance.md](docs/stamina-balance.md). How the code is built is in [kit-design.md](docs/agents/kit-design.md), "Stamina:
-how it is built"; read it before touching a cost.
+Every cost, cooldown, per-second drain and unlock tier is set in one place. The rules and the table are in
+[docs/stamina-balance.md](docs/stamina-balance.md). Read [kit-design.md](docs/agents/kit-design.md), "Stamina:
+how it is built", before touching a cost.
 
 - **Change numbers in `tools/balance.py`, never by hand.** It holds the rules (about 2 stamina per point of damage at
   the unlock tier, +40% per extra target, 3 per second of control, 0.35 per block, a band per key) and every core

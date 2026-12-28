@@ -913,6 +913,22 @@ A home of your own (`village/Homes`), market days (`village/Markets`) and leavin
   stalls, scars healing, a fallen village's ruin, memorials, guardians lighting forges and harvesting. A home with any
   mark in its box is never offered for rebuilding (`Projects.touched`). Meteors and storms are hazards, not the village,
   and don't ask.
+- **Where a player lives is the other** (`village/PlayerHomes`; the user, December 27, 2026: "make sure any towns or anything from 1.0 or 2.0 don't
+  build into player homes or near them"). `PlayerBuilt` answers for one block in a loaded chunk; this for a whole house, anywhere. **Whatever picks ground
+  to build on asks it**, in either world: `near(level, box, r)` for one place, or `round(level, land, r)` once for a search, whose answer any thread
+  may ask (`beside` leaves height out, `within` doesn't). `BESIDE` (24) for what a village or a town builds and what falls, `FAR` (64) for a whole place of
+  its own, `STEP` (6) for what must stand by a bell. Asked by `Growth`, `Projects.site`, `Markets`, `Statues`, `VillageMemory`'s stones, `Paths`,
+  `TownLanes`, `Camp`, `Dungeons`, `CrashSite`, `BuildGround`, `BunkerBuilder.under`, `OdessaRuins` and `LevelFive`. Not asked by what is generated with the
+  land, before anybody can stand there, nor by meteors.
+  - It keeps one number for each chunk players have built in (how many whole blocks, a bed, a door, a store, the box round them), saved apart from the
+    chunks, so a search over a kilometre of land loads nothing. `PlayerBuilt` tells it what changed; a chunk is counted again when it is asked about, a few each
+    tick, and before it unloads.
+  - **Say what happens when there is nowhere left.** A search that only refuses can stop a story: `CrashSite` looks again, nearer from the fourth time
+    on; a camp isn't pitched; a village's board stands at your door rather than nowhere; `Growth.spot` looks 24 blocks further out.
+  - Homes a village gave away (`Homes.Owned`) are left out, or a town would stop growing round every house it sold.
+  - An old house nobody marked is known by its bed, or furnace and chest, and only where it is loaded: whoever builds at a fixed
+    place (`BunkerBuilder.under`, `OdessaRuins`) loads the land first. What came with a structure, a village's own houses, a camp and the bunker don't count (`ours`).
+  - A test puts one down with `PlayerHomesTestSupport.house` and must take it up again (`clear`), marks and all.
 - **Clear a mark when its block goes, not when someone asks to break it.** `BreakEvent` is also posted as a probe
   (`WorldMutationPolicy.canEdit`), so it can't clear marks. `BlockEvent.NeighborNotifyEvent` with an air state fires on
   real removals; `is` also drops a mark it finds on air. Without the first, a broken block's mark carried over to

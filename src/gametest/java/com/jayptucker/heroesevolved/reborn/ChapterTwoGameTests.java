@@ -15,6 +15,8 @@ import com.jayptucker.heroesevolved.turning.Masts;
 import com.jayptucker.heroesevolved.turning.Turning;
 import com.jayptucker.heroesevolved.turning.TurningData;
 import com.jayptucker.heroesevolved.village.Days;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
 import com.jayptucker.heroesevolved.worldwalking.WalkerData;
@@ -26,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -296,6 +299,33 @@ public final class ChapterTwoGameTests {
         Runnable was = s.after;
         s.after = () -> { was.run(); ShopDoor.shut(walker); WalkerData.get(s.server).forget(walker.getUUID()); Hilt.broke(s.server); };
         s.play(h, steps);
+    }
+
+    /** It never comes down by anybody's house (the user, December 27, 2026): not when a place is chosen, nor if somebody has moved in by then, and there is always another. */
+    @GameTest(template = "rewind_empty", batch = "reborn.two.homes", timeoutTicks = 12000)
+    public static void itComesDownFarFromWhereSomebodyLives(GameTestHelper h) {
+        BeamGameTests.Told s = begin(h);
+        s.play(h, List.of(() -> {
+            List<BoundingBox> homes = new ArrayList<>();
+            try {
+                CrashGeometry.Place first = CrashSite.now(s.world);
+                h.assertTrue(first != null, "It came down somewhere");
+                for (boolean chosen : new boolean[] {false, true}) {
+                    // (The same places are found again: nothing about them is any different but the house.)
+                    CrashSite.forget();
+                    s.data.flag(CrashSite.DUG, false);
+                    CrashGeometry.Place was = chosen ? s.data.crash : first;
+                    BoundingBox lies = CrashSite.box(was);
+                    homes.add(PlayerHomesTestSupport.house(s.world, new BlockPos(lies.minX() - 40, 280, lies.getCenter().getZ())));
+                    if (!chosen) s.data.crash = null;
+                    CrashGeometry.Place now = CrashSite.now(s.world);
+                    h.assertTrue(now != null && !now.crater().equals(was.crater()), "Somewhere else: " + now);
+                    BoundingBox box = CrashSite.box(now);
+                    for (BoundingBox home : homes) h.assertTrue(!home.inflatedBy(PlayerHomes.FAR).intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ()), "Far from them: " + box + " and " + home);
+                }
+            } finally { for (BoundingBox home : homes) PlayerHomesTestSupport.clear(s.world, home); }
+            return true;
+        }));
     }
 
     /** Without the one it takes it doesn't begin, and nobody gets near; the console puts it anywhere, and takes it back. */

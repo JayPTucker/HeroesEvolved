@@ -236,7 +236,7 @@ public final class LevelFive {
             if (bunker.built && bunker.design >= com.jayptucker.heroesevolved.story.bunker.BunkerLayout.STASIS_DESIGN) {
                 pos = bunker.origin.offset(CELL_THREE_HATCH);
             } else {
-                BlockPos spawn = overworld.getSharedSpawnPos().offset(3, 0, 3);
+                BlockPos spawn = clear(overworld, overworld.getSharedSpawnPos().offset(3, 0, 3));
                 pos = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn).below();
             }
             data.hatch(pos);
@@ -244,6 +244,17 @@ public final class LevelFive {
         overworld.getChunk(pos);
         if (!isHatch(overworld.getBlockState(pos))) overworld.setBlock(pos, hatchState(), 3);
         return pos;
+    }
+
+    /** {@code at}, or if somebody lives there the nearest place that isn't at their door. */
+    private static BlockPos clear(ServerLevel overworld, BlockPos at) {
+        int most = 120;
+        var homes = com.jayptucker.heroesevolved.village.PlayerHomes.round(overworld, new net.minecraft.world.level.levelgen.structure.BoundingBox(at).inflatedBy(most), com.jayptucker.heroesevolved.village.PlayerHomes.STEP);
+        for (int r = 0; r <= most; r += 4) for (int i = 0; i < 16; i++) {
+            BlockPos to = at.offset((int) Math.round(Math.cos(i * Math.PI / 8) * r), 0, (int) Math.round(Math.sin(i * Math.PI / 8) * r));
+            if (!homes.beside(to.getX(), to.getZ(), to.getX(), to.getZ(), com.jayptucker.heroesevolved.village.PlayerHomes.STEP)) return to;
+        }
+        return at;
     }
 
     static BlockState hatchState() {

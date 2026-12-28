@@ -99,8 +99,16 @@ public final class Paths {
                 new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(home.rotation()), home.origin());
     }
 
-    /** A walkable route from {@code home}'s doorstep, across existing streets to the bell square. */
+    /** How far a path keeps from a player's walls, if there is any way round. */
+    private static final int CLEAR = 3;
+
+    /** A walkable route from {@code home}'s doorstep, across existing streets to the bell square: not past a player's door, if there is another way. */
     static List<BlockPos> route(ServerLevel level, BlockPos bell, Projects.Home home) {
+        PlayerHomes.Near homes = PlayerHomes.round(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(bell).inflatedBy(SEARCH), CLEAR);
+        List<BlockPos> route = homes.homes().isEmpty() ? List.of() : route(level, bell, home, homes);
+        return route.isEmpty() ? route(level, bell, home, new PlayerHomes.Near(List.of())) : route;
+    }
+    private static List<BlockPos> route(ServerLevel level, BlockPos bell, Projects.Home home, PlayerHomes.Near homes) {
         BlockPos start = doorstep(level, bell, home);
         if (start == null) return List.of();
         var ownPorch = porch(level, bell, home);
@@ -122,7 +130,7 @@ public final class Paths {
                 BlockPos column = at.relative(d);
                 if (Math.abs(column.getX() - bell.getX()) > SEARCH || Math.abs(column.getZ() - bell.getZ()) > SEARCH) continue;
                 BlockPos next = surface(level, column, at.getY(), ownPorch);
-                if (next == null || parent.containsKey(next)) continue;
+                if (next == null || parent.containsKey(next) || homes.within(next, CLEAR)) continue;
                 parent.put(next, at);
                 open.addLast(next);
             }

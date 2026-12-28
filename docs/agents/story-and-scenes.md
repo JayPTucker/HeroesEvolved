@@ -1532,6 +1532,11 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
   round it. `OdessaRuins.Terrain` snapshots each block before placement, picks a footing from the lower quartile of
   the lot, and keeps every original soil block and rooted tree. Only exposed downhill foundations are filled; road
   fragments follow the real surface and fade at the edges. Test an actual hill and trunk, not just a flat fixture.
+- **A fixed place may be somebody's by now** (the user, December 27, 2026: nothing of ours is built in or by a player's home). The bunker and Odessa belong
+  at the world's spawn, and this mod is added to worlds that have been lived in. `BunkerBuilder.under` looks for the nearest place whose lobby lies clear of every
+  [home](village-events.md) when the bunker is first built, and `OdessaRuins` leaves out each of its blocks with one in or beside it (`spared`, saved: it isn't built, or
+  finished later). The stair's grading keeps off players' blocks (`BunkerStair.Builder.set`). Both load the land they ask about: a house from before the mod is known only by what stands in it.
+  `OdessaRuinsGameTests.aBlockSomebodyLivesInIsLeftAsItWas`.
 - **Ruins must not be ore deposits.** `RuinMaterials.safe` is shared by the city, Primatech's ruin and its surface
   stair rails. It substitutes masonry or timber for metals, gems, quartz, storage blocks and valuable machinery,
   preserving stair, slab and door properties. Both city and Primatech tests scan the finished blocks for violations;
