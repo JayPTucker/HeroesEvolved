@@ -49,6 +49,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `tools/gamekit.py` finds IntelliJ's own, `HEROES_JBR` names another, and a cloud machine fetches one.
 - **The whole suite on one computer** takes about 25 minutes with one server and gains from more only while each has a core and a half: on
   a four-core cloud machine three servers took two thirds of one's time. There, run `--changed` and let GitHub run the rest.
+- **A fresh machine** spends some minutes on downloads at its first test. `py -3 tools/ready.py` gets all of it, for tests, previews and
+  live games, before anybody waits: a cloud machine's setup script can run it.
 - **Where tests live.** `src/gametest/java` (NeoForge game tests) and `src/gametest/resources` (test structures such as
   `rewind_empty`, and `data/minecraft/worldgen/world_preset/flat.json`, which lists every dimension the test server has).
   They are loaded only by an init script, so they never ship in the mod's jar. The only plain check outside the game is
@@ -546,6 +548,11 @@ takes about a minute and a half, and runs in the full suite.
   - *Things a structure put down, counted at once.* Pictures and stands of a town placed in the same tick are in the level, but
     `getEntitiesOfClass` sees them only when their chunk has let its entities in. `LoadedGround.until(level, () -> count >= n)`
     waits for that in real time (`FirstTownGameTests.theFirstTownStandsAsItWasChosen`).
+  - *Land the server is meant to make while it goes on ticking.* A game test's ticks don't wait for one another, so 1,200 can be over in a
+    second or two, before the threads that make land have had any time. `LoadedGround.giveItTime(h)` makes each last 20 ms
+    (`NewWorldGameTests.landIsThereOnlyOnceItIsMade`).
+  - *Something the whole world has one of,* counted up by another test. The hilt a test held was already an old one, because a test before
+    it had handed one out. Set it to what the test needs at the start and put it back at the end (`ShopDoorGameTests.thereIsOneHilt`).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
