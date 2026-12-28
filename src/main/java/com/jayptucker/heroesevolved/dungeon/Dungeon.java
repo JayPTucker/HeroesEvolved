@@ -38,6 +38,8 @@ public abstract class Dungeon {
     public interface Fight {
         /** One server tick; true once the room is won. */
         boolean tick();
+        /** What it made has gone some way that is nobody's doing (its chunk was let go, a command took it): it can't be won any more, and starts again. */
+        default boolean lost() { return false; }
         /** Everyone fell or left, or the room is won: what it made is taken away. */
         void stop();
         /** One line for the admin console. */

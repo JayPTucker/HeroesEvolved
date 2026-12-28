@@ -764,7 +764,8 @@ public final class Wreck {
         /** One that lies near where it stood in a great build, a little on the way it was going. */
         void fell(BlockState s, int i) {
             double a = thrown(1.6), d = 1 + 7 * random.nextDouble() * random.nextDouble() + .12 * Math.max(0, copy.y(i) - copy.shape().floor());
-            wreck.loose.add(new Loose(s, within(copy.x(i) - mx + Math.cos(a) * d), within(copy.z(i) - mz + Math.sin(a) * d), null));
+            double x = copy.x(i) - mx + Math.cos(a) * d, z = copy.z(i) - mz + Math.sin(a) * d, in = Math.min(1, most() / Math.max(1, Math.hypot(x, z)));
+            wreck.loose.add(new Loose(s, within(x * in), within(z * in), null));
         }
 
         void pieces(int most) {

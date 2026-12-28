@@ -229,7 +229,7 @@ public final class ThirdMast {
         if (Cutscenes.on(Cutscene.GOES) && !round.isEmpty()) begin(new Scene(world, site, round, true, false)); else over(server, round);
     }
     private static void over(MinecraftServer server, List<ServerPlayer> all) {
-        for (ServerPlayer p : all) if (!p.hasDisconnected()) Reborn.credit(p, Deed.KITE);
+        Reborn.credit(server, all, Deed.KITE);
         Reborn.go(server, Beat.FOLLOWS);
         Turning.sync(server);
     }

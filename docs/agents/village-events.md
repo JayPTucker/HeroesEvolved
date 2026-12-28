@@ -660,6 +660,10 @@ where each lives:
   escort's chunks unloaded, and recorded an unloaded prisoner as dead. Ask `CompanyOps.lost(entity)` (removed, not
   destroyed): an operation that loses track of its people is called off with no outcome. `Overloads.tick` does the same
   (an unloaded villager pauses the storm; it resumes from their saved data when they load).
+  - **A whole party dying is the usual way to unload a fight** (December 2026). Everybody wakes up at home, the fight's chunks go
+    within seconds, and `isRemoved()` says every foe is beaten. The new world's own fights had it too: the dungeons' rooms, the crash
+    site (`reborn/Listeners`) and the first night (`nights/NightHunt`) were won, or over, with nobody there. Each now holds its place while it
+    runs. A new fight does both: hold it, and never read removed as beaten.
 - **Hold the place while something happens there.** `VillageTickets.hold(level, at, key[, distance])` keeps chunks
   loaded and entity-ticking (a village's worth by default, `SPOT` for one place); holding the same key elsewhere moves it,
   `releaseAll(prefix)` lets go of an operation's tickets. Overloads, sieges, raids and great meteors held one already;
@@ -1315,6 +1319,8 @@ Player docs: [village-growth.md](../village-growth.md#only-the-world-makes-villa
 - **Village life runs in both worlds.** Loop over `Villages.worlds(server)`, or take `Villages.world(level)` for the
   one a player means. Never write `server.overworld()` for a village system: the new world's towns stood still until
   each loop was changed. The Eclipse, Starfall, the Company and Isaac's paintings stay in the Overworld on purpose.
+  What such a loop remembers from one pass to the next is kept for each world (`Settlers.ROLLED`): one "last day" for
+  both let the old world's towns roll first, and nobody in the new world ever set out for another town.
 - **The count is a roll of names, not a head count** (`State.roll`: each person and where they were last seen). A town
   wider than what is loaded still counts people in its unloaded end; someone missing from a part that is loaded, or who
   died or was taken (`Settlers.gone`), is struck off.

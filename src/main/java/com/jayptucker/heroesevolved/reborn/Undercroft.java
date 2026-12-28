@@ -221,6 +221,9 @@ public final class Undercroft {
             return null;
         }
         if (under && d.flag(UP)) return p.position();
+        // (A floor they have begun is theirs to finish, and so is the keeper's film: with whoever has Sunborn dropped out of the game, all the
+        // others were put out at the door, and he was up there again with nothing of it done.)
+        if (!under && run.fight() != null && run.room(p.position()) >= 0) return null;
         if (!under && (run.room(p.position()) < 0 || p.getX() < run.world(CX - 13.0, 0, 0).x || Team.may(server, Team.everyone(server), Team.Quest.LIGHTHOUSE))) return null;
         Vec3 to = run.world(4.5, GROUND + 1, MZ);
         KeepOut.put(run.level, p, to, 90, Vec3.ZERO);

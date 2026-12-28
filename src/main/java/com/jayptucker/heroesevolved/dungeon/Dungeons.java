@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.builds.BuildFalls;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Starts;
+import com.jayptucker.heroesevolved.reborn.Morning;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.village.PlayerHomes;
@@ -32,6 +33,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -149,6 +151,11 @@ public final class Dungeons {
         seal(server);
     }
 
+    /** Every room being fought ends before the world is saved, and its film with it: none of what it made is written down, or goes on in the next world. */
+    @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
+        for (Run run : RUNS.values()) run.end();
+        Morning.stop();
+    }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
         RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear(); FOUND.clear();
         Sealed.server(List.of());
@@ -394,15 +401,24 @@ public final class Dungeons {
         if (stale || slept) reset(run);
     }
 
+    /** As far round {@code run} as whoever is near it is watched. */
+    private static AABB about(Run run) {
+        Blueprint blue = Blueprint.load(run.plan.blueprint());
+        Vec3 corner = Vec3.atLowerCornerOf(run.corner);
+        return new AABB(corner, corner.add(blue.width(), blue.height(), blue.depth())).inflate(WATCHED);
+    }
+
     /**
      * Keeps {@code p} to the way through: into the first room from outside, and on only through gates that are open. Found
      * anywhere else (in a wall, past a shut gate, folded or thrown or dropped into a room from outside), they are put back
      * where they last rightly stood. Returns whether they are near enough for the rooms to run.
      */
     private static boolean watch(Run run, ServerPlayer p) {
-        Blueprint blue = Blueprint.load(run.plan.blueprint());
-        AABB all = new AABB(Vec3.atLowerCornerOf(run.corner), Vec3.atLowerCornerOf(run.corner).add(blue.width(), blue.height(), blue.depth()));
-        if (!all.inflate(WATCHED).contains(p.position())) { GOOD.remove(p.getUUID()); return false; }
+        if (!about(run).contains(p.position())) {
+            // (Only once they are away from every one of them: with the ship standing too, whoever climbed the lighthouse was thrown out of it.)
+            if (RUNS.values().stream().noneMatch(other -> other.level == run.level && about(other).contains(p.position()))) GOOD.remove(p.getUUID());
+            return false;
+        }
         if (p.isSpectator() || p.isCreative() || !p.isAlive()) return true;
         Vec3 good = GOOD.get(p.getUUID()), barred = run.plan.bars(run, p, good);
         if (barred != null) { rightly(p, barred); return true; }

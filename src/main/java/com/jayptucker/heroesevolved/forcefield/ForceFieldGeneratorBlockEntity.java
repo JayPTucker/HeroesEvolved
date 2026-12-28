@@ -7,12 +7,14 @@ import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,7 +41,8 @@ public final class ForceFieldGeneratorBlockEntity extends BlockEntity {
     private boolean on = true, anyone;
     private @Nullable UUID owner;
     private String ownerName = "";
-    /** When it may stand again after it was broken, by the world's clock. */
+    /** When it may stand again after it was broken, by the world's clock; and what that is saved as, in the block and in its item. */
+    private static final String DOWN = "down_until";
     private long downUntil;
     /** Whether its wall stood when this was saved. */
     private boolean stood;
@@ -185,7 +188,7 @@ public final class ForceFieldGeneratorBlockEntity extends BlockEntity {
         tag.putBoolean("anyone", anyone);
         if (owner != null) tag.putUUID("owner", owner);
         if (!ownerName.isEmpty()) tag.putString("owner_name", ownerName);
-        tag.putLong("down_until", downUntil);
+        tag.putLong(DOWN, downUntil);
         tag.putBoolean("stood", stood);
     }
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -198,26 +201,32 @@ public final class ForceFieldGeneratorBlockEntity extends BlockEntity {
         anyone = tag.getBoolean("anyone");
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         ownerName = tag.getString("owner_name");
-        downUntil = tag.getLong("down_until");
+        downUntil = tag.getLong(DOWN);
         stood = tag.getBoolean("stood");
     }
 
-    /** Broken, its item keeps its level and its charge. (Not whose it was: whoever sets it down again owns it.) */
+    /**
+     * Broken, its item keeps its level, its charge and how long its wall is still down, or picking it up and setting it down again
+     * would put a wall the beam had just been through straight back. (Not whose it was: whoever sets it down again owns it.)
+     */
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         if (stored() > 0) components.set(ModItems.STORED_ENERGY.get(), stored());
         if (level_ > 1) components.set(ModItems.FIELD_LEVEL.get(), level_);
+        if (down() > 0) components.set(DataComponents.CUSTOM_DATA, CustomData.EMPTY.update(tag -> tag.putLong(DOWN, downUntil)));
     }
     @Override protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
         level_ = reach = FieldGeometry.level(input.getOrDefault(ModItems.FIELD_LEVEL.get(), 1));
         energy.resize(capacity());
         energy.set(input.getOrDefault(ModItems.STORED_ENERGY.get(), 0));
+        downUntil = input.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLong(DOWN);
     }
     @Override public void removeComponentsFromTag(CompoundTag tag) {
         super.removeComponentsFromTag(tag);
         tag.remove("energy");
         tag.remove("level");
+        tag.remove(DOWN);
     }
 
     /** Fills from any side, and gives nothing back. */

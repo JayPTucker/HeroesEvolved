@@ -112,6 +112,12 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
         boolean brewable = station.brewable();
         boolean working = false;
         if (station.brewTime > 0) {
+            // (A bottle put in or taken out may take longer than what was there, or not as long: an ore beside a syringe nearly full waits its five minutes.)
+            int length = station.length();
+            if (length > 0 && length != station.total) {
+                station.brewTime = Math.max(1, length - (station.total - station.brewTime));
+                station.total = length;
+            }
             station.waiting = station.battery.getEnergyStored() < spec.perTick() ? "no_power" : null;
             if (!brewable || !station.items.get(INGREDIENT).is(station.brewing)) {
                 station.brewTime = 0;

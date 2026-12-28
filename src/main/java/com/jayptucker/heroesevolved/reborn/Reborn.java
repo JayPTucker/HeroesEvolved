@@ -30,6 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -190,6 +191,18 @@ public final class Reborn {
         // (Those who are here first: it is theirs to see. Whoever is away finds it done when they come back.)
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (NewWorld.crossed(p)) credit(p, deed);
         cast(server).keySet().forEach(id -> credit(server, id, deed));
+    }
+
+    /**
+     * Everyone who was in on something is remembered for {@code deed}: as who they are now, for whoever has died or come back since is
+     * another player to the server; and whoever's game dropped out of it finds it done when they come back.
+     */
+    public static void credit(MinecraftServer server, Collection<ServerPlayer> were, Deed deed) {
+        for (ServerPlayer was : were) {
+            ServerPlayer now = Bearer.online(server, was.getUUID());
+            if (now == null && !was.hasDisconnected()) now = was;
+            if (now != null) credit(now, deed); else credit(server, was.getUUID(), deed);
+        }
     }
 
     /** {@code p} is remembered for {@code deed}: once, with its objective and what the story teaches a power for it. */

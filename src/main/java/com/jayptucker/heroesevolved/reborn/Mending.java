@@ -225,7 +225,7 @@ public final class Mending {
         if (shop != null) Gathering.put(p, world, NightCall.porch(world, shop, i), Vec3.atBottomCenterOf(shop.doorway()).add(Vec3.atLowerCornerOf(shop.out().getNormal()).scale(9)));
     }
     private static void over(MinecraftServer server, List<ServerPlayer> all) {
-        for (ServerPlayer p : all) if (!p.hasDisconnected()) Reborn.credit(p, Deed.SUPPED);
+        Reborn.credit(server, all, Deed.SUPPED);
         Reborn.go(server, Beat.MENDING);
         // It is the morning after.
         ServerLevel clock = server.overworld();

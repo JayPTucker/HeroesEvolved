@@ -56,6 +56,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -374,7 +375,7 @@ public final class TrueBlue {
         if (run.age == FIRE) goes(run);
         if (run.fires()) {
             Fields.Met wall = Fields.met(run, RANGE);
-            run.reach = bore(run, wall == null ? RANGE : wall.reach());
+            run.reach = bore(run, wall);
             // (A force field: nothing else in either world does anything to one.)
             if (wall != null && !run.stopped && run.reach >= wall.reach() - .8) { run.reach = wall.reach(); run.stopped = true; Fields.burn(run, wall); }
             if ((run.age - FIRE) % BEAT == 0) burn(run);
@@ -450,9 +451,14 @@ public final class TrueBlue {
     // What it goes through
     // ------------------------------------------------------------------
 
-    /** Burns its way out as far as it can this tick, {@code range} blocks at most, and says how far that is. */
-    private static double bore(Run run, double range) {
+    /**
+     * Burns its way out as far as it can this tick, to {@code wall} at most, and says how far that is. Nothing the wall holds is in the
+     * way of its skins: nobody may break it while the wall stands, so a bank of earth or a stone set just behind the first skin
+     * stopped the beam there for good, and no one could tear the wall from that side.
+     */
+    private static double bore(Run run, Fields.@Nullable Met wall) {
         ServerLevel level = run.level;
+        double range = wall == null ? RANGE : wall.reach();
         Vec3 from = run.from(), way = run.way();
         boolean breaks = HeroesEvolvedConfig.COMMON.trueBlueBreaksBlocks.get() && !FixedInTime.scene(level.dimension());
         int left = BORES, shown = 0;
@@ -466,7 +472,7 @@ public final class TrueBlue {
                 BlockState state = level.getBlockState(near);
                 if (state.isAir()) continue;
                 BlockPos cell = near.immutable();
-                if (!seen.add(cell)) continue;
+                if (!seen.add(cell) || wall != null && wall.field().shape().holds(Vec3.atCenterOf(cell))) continue;
                 Vec3 off = Vec3.atCenterOf(cell).subtract(from);
                 double along = off.dot(way), aside = Math.sqrt(Math.max(0, off.lengthSqr() - along * along));
                 boolean core = aside < .6;

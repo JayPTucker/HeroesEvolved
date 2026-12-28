@@ -253,6 +253,7 @@ public final class Nights {
 
     /** A visit is over: whoever lived through it is remembered for it, and the first leaves something behind. */
     private static void over(ServerLevel world, NightHunt hunt) {
+        hunt.ends();
         for (ServerPlayer p : hunt.standing()) Reborn.credit(p, Deed.NIGHT);
         if (hunt.first) Reborn.visited(world.getServer());
     }

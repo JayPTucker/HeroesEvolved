@@ -470,4 +470,23 @@ public final class PopulationGameTests {
             h.succeed();
         } finally { level.removePlayerImmediately(p, Entity.RemovalReason.DISCARDED); }
     }
+
+    /** Somebody may set out for another town once a day in each world with towns: the old world's roll isn't the new one's. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "population.rolls")
+    public static void eachWorldRollsForWhoMoves(GameTestHelper h) {
+        List<ServerLevel> worlds = Villages.worlds(h.getLevel().getServer());
+        h.assertTrue(worlds.size() == 2, "The old world and the new one");
+        ServerLevel old = worlds.getFirst();
+        long time = old.getDayTime();
+        try {
+            for (ServerLevel world : worlds) Settlers.rolls(world);
+            for (ServerLevel world : worlds) h.assertTrue(!Settlers.rolls(world), "Once a day: " + world.dimension().location());
+            old.setDayTime(time + Days.DAY);
+            for (ServerLevel world : worlds) h.assertTrue(Settlers.rolls(world) && !Settlers.rolls(world), "The next day, once each: " + world.dimension().location());
+        } finally {
+            old.setDayTime(time);
+            for (ServerLevel world : worlds) Settlers.rolls(world);
+        }
+        h.succeed();
+    }
 }

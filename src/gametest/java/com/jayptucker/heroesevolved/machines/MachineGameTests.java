@@ -246,6 +246,26 @@ public final class MachineGameTests {
         } finally { gone(p); }
     }
 
+    /** Something put in where another thing was spinning is paid for and spun from the start. */
+    @GameTest(template = "rewind_empty", batch = "machines.swap", timeoutTicks = 20)
+    public static void aThingSwappedInMidSpinIsASpinOfItsOwn(GameTestHelper h) {
+        var centrifuge = put(h, ModBlocks.CENTRIFUGE.get(), CentrifugeBlockEntity.class);
+        centrifuge.stock();
+        centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.BLOOD_SAMPLE.get()));
+        spin(h, centrifuge, 300);
+        int corona = CoronaCellItem.charge(centrifuge.getItem(CentrifugeBlockEntity.CELL));
+        centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(Items.RAW_IRON));
+        spin(h, centrifuge, 50);
+        h.assertTrue(centrifuge.getItem(CentrifugeBlockEntity.OUTPUT).isEmpty() && CoronaCellItem.charge(centrifuge.getItem(CentrifugeBlockEntity.CELL)) == corona - 1,
+                "The iron is only half spun, and paid for: " + centrifuge.getItem(CentrifugeBlockEntity.OUTPUT));
+        centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.BLOOD_SAMPLE.get()));
+        spin(h, centrifuge, CentrifugeBlockEntity.SPIN_TICKS - 5);
+        h.assertTrue(centrifuge.getItem(CentrifugeBlockEntity.OUTPUT).isEmpty() && CoronaCellItem.charge(centrifuge.getItem(CentrifugeBlockEntity.CELL)) == corona - 6, "Blood costs what blood costs");
+        spin(h, centrifuge, 6);
+        h.assertTrue(centrifuge.getItem(CentrifugeBlockEntity.OUTPUT).is(ModItems.ISOLATED_CATALYST.get()), "and comes out in its own time");
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "machines.sift", timeoutTicks = 40)
     public static void looseThingsSpinIntoSmallFinds(GameTestHelper h) {
         var level = h.getLevel();

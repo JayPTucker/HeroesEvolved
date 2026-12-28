@@ -341,6 +341,15 @@ public final class BeamGameTests {
                     return true;
                 },
                 () -> OldPeter.actor() == null && !BarnNight.playing(),
+                // Somebody whose game went as he gave them out finds theirs in the barn, and only the one.
+                () -> {
+                    s.right.getInventory().clearOrCountMatchingItems(x -> x.is(Items.TRIPWIRE_HOOK), -1, s.right.inventoryMenu.getCraftSlots());
+                    RebornData.get(s.server).unflag("key:" + s.right.getUUID());
+                    return true;
+                },
+                () -> { s.keep(BarnNight.middle(barn)); return s.right.getInventory().countItem(Items.TRIPWIRE_HOOK) > 0; },
+                s.wait(25),
+                () -> { for (ServerPlayer p : s.both()) h.assertTrue(p.getInventory().countItem(Items.TRIPWIRE_HOOK) == 1, "One key each, and no more"); return true; },
                 () -> { s.server.overworld().setDayTime(31 * Days.DAY + 100); return true; },
                 () -> s.left.getInventory().countItem(Items.BREAD) > 0,
                 () -> Dialogue.of(s.left) == null && Dialogue.of(s.right) == null && !BarnNight.playing(),

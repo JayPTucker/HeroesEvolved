@@ -17,6 +17,7 @@ import com.jayptucker.heroesevolved.turning.TurningData;
 import com.jayptucker.heroesevolved.village.Days;
 import com.jayptucker.heroesevolved.village.PlayerHomes;
 import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import com.jayptucker.heroesevolved.worldwalking.Hilt;
 import com.jayptucker.heroesevolved.worldwalking.ShopDoor;
 import com.jayptucker.heroesevolved.worldwalking.WalkerData;
@@ -483,6 +484,8 @@ public final class ChapterTwoGameTests {
                 () -> Listeners.fighting(),
                 () -> {
                     h.assertTrue("crash".equals(Missions.at(s.left)) && Reborn.track(s.left).line().contains("seam"), "In it: " + Missions.at(s.left) + ", " + Reborn.track(s.left));
+                    // (With all of them dead and home again, whoever unloads with the wood would count as beaten.)
+                    h.assertTrue(VillageTickets.held(Listeners.HELD), "and the wood is held for as long as it lasts");
                     met[0] = Listeners.alive().size();
                     return true;
                 },
@@ -504,6 +507,7 @@ public final class ChapterTwoGameTests {
                 },
                 () -> Listeners.won(s.server),
                 () -> {
+                    h.assertTrue(!VillageTickets.held(Listeners.HELD), "The wood is let go of");
                     for (ServerPlayer p : s.both()) h.assertTrue(s.data.did(Deed.CRASH, p.getUUID()), "It counts");
                     // (Nobody ticks them, so the last blow would have only just landed for good, and nobody is asked anywhere in a fight.)
                     for (ServerPlayer p : s.both()) p.setLastHurtByMob(null);

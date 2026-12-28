@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 /**
  * Sets a {@link Wreck} down where it struck, as much of it in a tick as there is time for ({@link #step}), so nobody's game
@@ -84,6 +85,8 @@ final class SetDown {
     /** Blocks changed, and the longest any one step took, in nanoseconds (tests). */
     int changed;
     long slowest;
+    /** What {@link #slowest} is measured by (a test asks for the thread's own time: a busy machine's pauses are not its work). */
+    static LongSupplier clock = System::nanoTime;
 
     /** One that isn't great: its crater is dug, and its foot is in it. */
     SetDown(ServerLevel level, Wreck wreck, BlockPos at, List<BlockPos> set, Set<BlockPos> stores) {
@@ -101,13 +104,13 @@ final class SetDown {
 
     /** Goes on for up to {@code nanos}; true once all of it stands. */
     boolean step(long nanos) {
-        long from = System.nanoTime();
+        long from = System.nanoTime(), began = clock.getAsLong();
         while (phase != Phase.DONE) {
             // (The clock is looked at now and then: asking it costs as much as a block does. A column dug out of a hill is many.)
             for (int i = 0, most = changed + 100; i < 48 && changed < most && phase != Phase.DONE; i++) one();
             if (System.nanoTime() - from > nanos) break;
         }
-        slowest = Math.max(slowest, System.nanoTime() - from);
+        slowest = Math.max(slowest, clock.getAsLong() - began);
         free();
         return phase == Phase.DONE;
     }
@@ -175,8 +178,12 @@ final class SetDown {
         for (Wreck.Cell c : piece.cells()) if (columns.add(BlockPos.asLong(c.at().getX(), 0, c.at().getZ()))) foot.add(c.at().getY() < 2 ? c.at() : c.at().atY(0));
         // (No further out than anything was thrown: the ground there was never looked over.)
         int most = Math.max(Math.abs(piece.x()), Math.abs(piece.z())), rough = Integer.MAX_VALUE, x = 0, y = 0, z = 0;
+        double thrown = Math.hypot(piece.x(), piece.z());
         for (int k = 0; k < 40 && rough > 1; k++) {
-            int px = middle.getX() + Math.clamp(Math.round(piece.x() + Math.cos(k * 2.4) * k * .4), -most, most), pz = middle.getZ() + Math.clamp(Math.round(piece.z() + Math.sin(k * 2.4) * k * .4), -most, most);
+            double ox = Math.clamp(piece.x() + Math.cos(k * 2.4) * k * .4, -most, most), oz = Math.clamp(piece.z() + Math.sin(k * 2.4) * k * .4, -most, most);
+            // (Nor out towards a corner, which is further off than either side.)
+            double in = Math.min(1, thrown / Math.max(1, Math.hypot(ox, oz)));
+            int px = middle.getX() + (int) Math.round(ox * in), pz = middle.getZ() + (int) Math.round(oz * in);
             int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE, on = 0;
             for (BlockPos c : foot) {
                 int h = top(px + c.getX(), pz + c.getZ());

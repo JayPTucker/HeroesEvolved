@@ -3591,6 +3591,7 @@
   "subtitles.heroesevolved.power.mirage.end": "The haze clears",
   "subtitles.heroesevolved.power.mirage.strike": "A blow comes from nowhere",
   "subtitles.heroesevolved.power.mirage.dodge": "The ground slides open",
+  "time.heroesevolved.stopped_dial": "Freeze: %s free seconds on the Dial | press again to resume",
   "time.heroesevolved.stopped_held": "Freeze: -%s stamina/s, %ss left | press again to resume",
   "time.heroesevolved.slowed_held": "%3$s (1 in %4$s): -%1$s stamina/s, %2$ss left | press again to resume",
   "time.heroesevolved.slowed_held_speeds": "%3$s, 1 in %4$s | -%1$s stamina/s, %2$ss left | Shift + wheel: speed",
