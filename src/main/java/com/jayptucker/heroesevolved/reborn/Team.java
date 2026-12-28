@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -50,6 +52,8 @@ public final class Team {
     /** How long before somebody is told again, in ticks. */
     private static final int AGAIN = 20 * 20;
     private static final Map<UUID, Integer> TOLD = new HashMap<>();
+    /** Whoever is told as soon as their box is shut, and for which quest. */
+    private static final Map<ServerPlayer, Quest> AFTER = new HashMap<>();
 
     private Team() {}
 
@@ -87,8 +91,12 @@ public final class Team {
         return false;
     }
 
-    /** "This takes a team of Evolved people": with the powers' names only once they are awake, as nobody knows them before. */
+    /**
+     * "This takes a team of Evolved people": with the powers' names only once they are awake, as nobody knows them before. Somebody who is being
+     * talked to is told once that is over: the chat is hidden while the box is up, and the line over the hotbar is gone by the time it shuts.
+     */
     static void refuse(ServerPlayer p, Quest quest) {
+        if (Dialogue.of(p) != null) { AFTER.put(p, quest); return; }
         int now = p.server.getTickCount();
         Integer told = TOLD.get(p.getUUID());
         if (told != null && now - told < AGAIN && now >= told) return;
@@ -98,6 +106,17 @@ public final class Team {
                 : Component.translatable("reborn.heroesevolved.team.powers", Reborn.names(quest.powers.stream().map(com.jayptucker.heroesevolved.newpower.Choices::label).toList()));
         p.sendSystemMessage(line.copy().withStyle(ChatFormatting.GOLD));
         p.displayClientMessage(line.copy().withStyle(ChatFormatting.GOLD), true);
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        if (AFTER.isEmpty()) return;
+        for (var e : List.copyOf(AFTER.entrySet())) {
+            ServerPlayer p = e.getKey();
+            if (!p.isRemoved() && Dialogue.of(p) != null) continue;
+            AFTER.remove(p);
+            if (!p.isRemoved()) refuse(p, e.getValue());
+        }
     }
 
     /** What the story comes to next that takes particular people, or null. */
@@ -120,5 +139,5 @@ public final class Team {
         return quest == null || anyone(server) ? List.of() : lacks(everyone(server), quest);
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { TOLD.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { TOLD.clear(); AFTER.clear(); }
 }

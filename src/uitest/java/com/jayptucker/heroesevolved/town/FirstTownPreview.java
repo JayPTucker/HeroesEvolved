@@ -480,16 +480,18 @@ public final class FirstTownPreview {
         step(p -> { RebornStage.redshift(p, false); RebornStage.hail(p); return true; });
         SCRIPT.add(80);
         see("k-tour-01-not-without-them", 10, before(RebornStage::lily, 2.4, .7), face(RebornStage::lily));
-        step(p -> { RebornStage.through(p); RebornStage.redshift(p, true); return true; });
-        SCRIPT.add(10);
+        step(p -> { RebornStage.through(p); return true; });
+        SCRIPT.add(20);
+        SCRIPT.add(new Shot("k-tour-02-why"));
+        step(p -> { RebornStage.redshift(p, true); return true; });
         step(p -> { RebornStage.hail(p); return true; });
         SCRIPT.add(80);
-        SCRIPT.add(new Shot("k-tour-02-with-them"));
+        SCRIPT.add(new Shot("k-tour-03-with-them"));
         step(p -> { com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p); RebornStage.redshift(p, false); RebornStage.toured(p); return true; });
         SCRIPT.add(10);
         step(p -> { RebornStage.hail(p); return true; });
         SCRIPT.add(80);
-        SCRIPT.add(new Shot("k-tour-03-one-more-thing"));
+        SCRIPT.add(new Shot("k-tour-04-one-more-thing"));
     }
     /** Peter asked about the land, over his counter: every menu, and an answer or two from each, before and after they know about the sun. */
     private static void peter() {

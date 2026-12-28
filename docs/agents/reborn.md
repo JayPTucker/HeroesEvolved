@@ -506,7 +506,11 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
   use `halt()`, never `getNavigation().stop()`: that keeps where they were going, and half a second later they walk on.
 - **A planned way through a street runs into what stands in it.** Lamps, trees and postboxes are set along the same line as `TownWay`'s: `Tour.ground` gives
   the paving beside them. Whatever else holds her up for a second is passed by: any step but the last will do, and near the last is there.
-  `lilyWalksUpToADoorAndTalks` fails if she ever stands or jumps; it walks one leg of one town, so after a change here walk all of them, in several towns.
+  `TownWay` starts from the *nearest* street, which from indoors can be through a wall: out of Peter's corner shop she goes by his door first (`Tour.way`).
+  `lilyWalksUpToADoorAndTalks` and `lilyLeavesPetersShopByItsDoor` fail if she ever stands or jumps; each walks one leg of one town, so after a change
+  here walk every leg, in several towns.
+- **Nobody sees chat while they are talked to.** The box hides it, and a line over the hotbar has gone before the box shuts. The gold "team of Evolved
+  people" was sent as Lily began to speak, and the photograph hadn't got it. `Team.refuse` now waits for the box to shut; do the same for any line of your own.
 - **Let people walk in before asking them.** `Gathering.here` once asked "Are you coming?" of somebody one step outside the door, over the scene
   they were walking into. Whoever is within 48 blocks now has fifteen seconds first.
 - **Write a scene's lines for one player and for seven.** "They're all waiting for you" is wrong when nobody else fell.

@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /** Guynorman's kitchen table, Lily's tour and old Peter's shop: what they say, what they give, what is remembered of it, and who isn't told what. */
 @GameTestHolder("heroesevolved")
@@ -225,8 +226,13 @@ public final class RebornSceneGameTests {
                     Lily.talk(s.left, her);
                     Dialogue.Talk talk = Dialogue.of(s.left);
                     h.assertTrue(talk != null && !talk.asking() && talk.line().contains("Where's Right?"), "But they are elsewhere, and she asks after them: " + (talk == null ? null : talk.line()));
-                    h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") > 0, "It says why");
+                    h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") == 0, "The chat is hidden behind her box");
                     Dialogue.quit(s.left);
+                    return true;
+                },
+                () -> EndBattleGameTests.heard(s.left, "team of Evolved people") > 0,   // (it says why as the box shuts)
+                () -> {
+                    StoryActorEntity her = Lily.actor();
                     Tour.call(s.left);
                     h.assertTrue(Reborn.at(s.server, Beat.PATCHED) && !Tour.going(), "Nobody sets off");
                     // Everybody is there, and it sleeps in none of them.
@@ -307,10 +313,13 @@ public final class RebornSceneGameTests {
                     Tour.talk(s.left, Lily.actor());
                     Dialogue.Talk talk = Dialogue.of(s.left);
                     h.assertTrue(talk != null && talk.line().contains("There is one more thing"), "It isn't over: " + (talk == null ? null : talk.line()));
-                    h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") > 0, "and it says why");
                     Dialogue.advance(s.left);
                     h.assertTrue(talk.line().contains("somebody missing"), "and that somebody is missing: " + talk.line());
                     Dialogue.quit(s.left);
+                    return true;
+                },
+                () -> EndBattleGameTests.heard(s.left, "team of Evolved people") > 0,
+                () -> {
                     h.assertTrue(PlayerAbilityService.assignShared(s.right, NewPowers.REDSHIFT), "Now it sleeps in one of them");
                     return true;
                 },
@@ -329,36 +338,41 @@ public final class RebornSceneGameTests {
      * short of every door for twelve seconds, and was then put in front of it.)
      */
     @GameTest(template = "rewind_empty", batch = "reborn.scenes.leg", timeoutTicks = 9000)
-    public static void lilyWalksUpToADoorAndTalks(GameTestHelper h) {
+    public static void lilyWalksUpToADoorAndTalks(GameTestHelper h) { leg(h, Tour.Stop.GROCER, w -> FirstTown.marked(w, "lily_waits").getFirst()); }
+
+    /** Out of the back of Peter's shop she goes by its door. (On a corner the nearest street is behind it: she walked into the wall, and was put on the far side of it.) */
+    @GameTest(template = "rewind_empty", batch = "reborn.scenes.shopleg", timeoutTicks = 9000)
+    public static void lilyLeavesPetersShopByItsDoor(GameTestHelper h) { leg(h, Tour.Stop.SITE, w -> OldPeter.shop(w).back()); }
+
+    /** She walks from {@code start} to {@code next} with two people behind her. */
+    private static void leg(GameTestHelper h, Tour.Stop next, Function<ServerLevel, BlockPos> start) {
         BeamGameTests.Told s = new BeamGameTests.Told(h, true);
         s.right_ = NewPowers.REDSHIFT;
-        s.after = () -> { Tour.rest(s.server); Lily.lend((StoryActorEntity) null); Lily.lend(false); };
-        BlockPos post = FirstTown.marked(s.world, "lily_waits").getFirst();
+        s.after = () -> { Tour.rest(s.server); Girders.over(); Lily.lend((StoryActorEntity) null); Lily.lend(false); };
+        BlockPos from = start.apply(s.world);
         Vec3[] was = {null};
         int[] still = {0};
-        Runnable follows = () -> {
-            StoryActorEntity her = Lily.actor();
-            if (h.getTick() % 20 == 0) s.hold(her.blockPosition(), 3);
-            for (ServerPlayer p : s.both()) if (p.position().distanceTo(her.position()) > 4) p.moveTo(her.getX() + (p == s.left ? 1.5 : -1.5), her.getY(), her.getZ() + 1);
-        };
         try {
-            s.hold(post, 5);
+            s.hold(from, 5);
             s.server.overworld().setDayTime(30 * Days.DAY + 1_000);
-            for (ServerPlayer p : s.both()) s.into(p, post.offset(p == s.left ? 2 : -2, 0, 0));
-            s.data.beat = Beat.PATCHED;
-            Lily.lend(StoryActorEntity.spawn(s.world, Role.LILY, Vec3.atBottomCenterOf(post), 0, Lily.TAG));
+            for (ServerPlayer p : s.both()) s.into(p, from.offset(p == s.left ? 2 : -2, 0, 0));
+            s.data.beat = Beat.TOUR;
+            s.data.stop = next.ordinal();
+            Lily.lend(StoryActorEntity.spawn(s.world, Role.LILY, Vec3.atBottomCenterOf(from), 0, Lily.TAG));
             Tour.call(s.left);
         } catch (RuntimeException | Error broken) { s.close(); EndBattleGameTests.clean(h); throw broken; }
         s.play(h, List.of(() -> {
+            if (Tour.next(s.server) != next) return true;   // (a stop with a line or two is over before it is looked at)
             StoryActorEntity her = Lily.actor();
-            follows.run();
+            if (h.getTick() % 20 == 0) s.hold(her.blockPosition(), 3);
+            for (ServerPlayer p : s.both()) if (p.position().distanceTo(her.position()) > 4) p.moveTo(her.getX() + (p == s.left ? 1.5 : -1.5), her.getY(), her.getZ() + 1);
             if (Dialogue.of(s.left) != null || Dialogue.of(s.right) != null) {
                 h.assertTrue(still[0] < 10, "She stood at the door for " + still[0] + " ticks before she said a word");
                 return true;
             }
             double went = was[0] == null ? .1 : her.position().subtract(was[0]).horizontalDistance();
             still[0] = went < .01 ? still[0] + 1 : 0;
-            h.assertTrue(went < 1 && still[0] < 40, "On the way to " + Tour.next(s.server) + " she went " + went + " in a tick, and has stood for " + still[0]);
+            h.assertTrue(went < 1 && still[0] < 40, "On the way to " + next + " she went " + went + " in a tick, and has stood for " + still[0] + ", at " + her.position());
             was[0] = her.position();
             return false;
         }));

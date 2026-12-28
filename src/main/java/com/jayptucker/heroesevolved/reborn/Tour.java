@@ -153,11 +153,11 @@ public final class Tour {
         else if (why != null) {
             if (next == null) s.say("That's the whole town, you've had it. There is one more thing, though.");
             s.say(why);
-            Team.refuse(p, Team.Quest.GIRDERS);
         } else if (next == null) s.say("That's the whole town, you've had it. I could do it again backwards?");
         else s.ask("Where were we? " + Character.toUpperCase(next.name.charAt(0)) + next.name.substring(1) + ".", null, Dialogue.option("Lead on.", then -> then.then(() -> call(p))), Dialogue.option("Not yet.", then -> {}));
         her.pose(Pose.TALK);
         Dialogue.start(p, her, her.speakerName(), her.voice(), s, () -> { if (her.isAlive()) her.pose(Pose.IDLE); });
+        if (why != null) Team.refuse(p, Team.Quest.GIRDERS);
     }
 
     // ------------------------------------------------------------------
@@ -226,7 +226,7 @@ public final class Tour {
     private static void walk(ServerLevel world, TownPlan plan, StoryActorEntity her, Stop next, List<ServerPlayer> with) {
         BlockPos to = next.at(plan);
         if (to == null) { RebornData d = RebornData.get(world.getServer()); d.stop++; d.setDirty(); return; }   // (every first town has them all)
-        if (way.isEmpty()) { way = TownWay.between(plan, her.blockPosition(), to); at = 0; stuck = 0; nearest = Double.MAX_VALUE; }
+        if (way.isEmpty()) { way = way(world, plan, her, to); at = 0; stuck = 0; nearest = Double.MAX_VALUE; }
         BlockPos step = ground(world, way.get(at));
         Vec3 here = Vec3.atBottomCenterOf(step);
         double left = her.position().subtract(here).horizontalDistance();
@@ -250,6 +250,19 @@ public final class Tour {
         // (Counted from when she last got any nearer: at a stroll a long street alone takes her more than this.)
         if (left < nearest - .5) { nearest = left; stuck = 0; }
         else if ((stuck += 5) > 20 * 12) { her.place(here, her.getYRot()); stuck = 0; }
+    }
+
+    /**
+     * The way from where she is to {@code to}. While she is still in Peter's shop it begins at its door, whatever street is nearer: where the shop
+     * stands on a corner that is the one behind it, on the other side of a wall.
+     */
+    private static List<BlockPos> way(ServerLevel world, TownPlan plan, StoryActorEntity her, BlockPos to) {
+        OldPeter.Front shop = OldPeter.front(world.getServer());
+        BlockPos street = Stop.SHOP.at(plan);
+        if (shop == null || street == null || !shop.inside(world, her.position())) return TownWay.between(plan, her.blockPosition(), to);
+        List<BlockPos> out = new ArrayList<>(List.of(street));
+        out.addAll(TownWay.between(plan, street, to));
+        return out;
     }
 
     /**
