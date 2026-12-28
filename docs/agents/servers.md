@@ -99,6 +99,11 @@ a test posts that event to the handler and looks at what is left (`CompanionGame
   `ServerPlayer` in place as it succeeds, with `-- -PftbQuests=<a mods folder>` (FTB skips fake players): the test server
   stops like any other.
 
+- **"Saving worlds" could last for ever** (December 2026, a preview closed while Odessa was still being made). Vanilla's `stopServer` lets
+  `ChunkMap.processUnloads` run its queue until it is empty. A chunk whose neighbour is still being generated goes to the back of that same queue,
+  and the neighbour's last step waits for the very thread that is going round. `mixin/StoppingServerMixin` gives each level 20 ms at a time there, so
+  the waiting steps are done in between. Seen with an agent attached to the hung game: `updatingChunkMap` full, `ticketTickCounter` standing still.
+
 ## Packets are only encoded off single-player
 
 - **Single-player and game tests never encode a packet.** The integrated server's connection is in memory and passes

@@ -229,6 +229,8 @@ public final class TunnelPreview {
     private static void meets() {
         mode(GameType.SURVIVAL);
         server(0, p -> {
+            // (With the town there is a story, and nobody comes in without Redshift.)
+            if (TOWN) RedLampStage.redshift(p);
             if (SignalFight.of(run) == null) { hall(run); }
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
         });
@@ -324,7 +326,7 @@ public final class TunnelPreview {
         meets();
         mode(GameType.SURVIVAL);
         put(0, 116, FEET, MZ + 1.5, -84);
-        then(4, () -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); });
+        then(4, () -> { TempestCamera.fix(null, null); Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON); Minecraft.getInstance().options.hideGui = false; });
         snap(30, "k0-bar");
         with(0, (f, p) -> f.says(Aspect.RED));
         then(14, () -> {});
@@ -340,6 +342,7 @@ public final class TunnelPreview {
         snap(30, "k4-bar-cracked");
         with(10, (f, p) -> f.onward());
         snap(120, "k5-bar-holds");
+        then(0, () -> Minecraft.getInstance().options.hideGui = true);
         then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
     }
     private static void rescue() {
@@ -388,7 +391,7 @@ public final class TunnelPreview {
         mode(GameType.CREATIVE);
         server(0, p -> { RedLampStage.counted(p.getServer()); bell(p); });
         waits(() -> RedLampStage.hugh() != null, 900);
-        sees(60, "s0-by-the-bell", 3, 1.2, 1.7, 1.3);
+        sees(60, "s0-by-the-bell", 2.8, -1.4, 1.7, 1.3);
         server(0, p -> { Vec3 at = RedLampStage.before(RedLampStage.hugh(), 2.2, 0, 0); p.teleportTo(run.level, at.x, at.y, at.z, RedLampStage.hugh().getYRot() + 180, 6); RedLampStage.asks(p, RedLampStage.hugh()); });
         then(0, () -> TempestCamera.fix(null, null));
         then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
@@ -403,13 +406,13 @@ public final class TunnelPreview {
         waits(() -> RedLampStage.handing() >= 20, 900);
         for (int at : new int[] {60, 130, 172, 186, 240, 300}) {
             then(0, () -> { Vec3 from = RedLampStage.before(RedLampStage.hugh(), 2.7, 1.9, 1.75), to = RedLampStage.before(RedLampStage.hugh(), .4, 0, .6); TempestCamera.fix(from, to); });
-            STEPS.add(new Step(2, true, () -> pending = "s4-gives-%03d.png".formatted(at), () -> RedLampStage.handing() >= at || wait > 400));
+            STEPS.add(new Step(2, false, () -> pending = "s4-gives-%03d.png".formatted(at), () -> RedLampStage.handing() >= at || wait > 400));
         }
         waits(() -> RedLampStage.handing() < 0, 600);
         shot(30, "s5-all-of-them", DOORSTEP.x - 7, FEET + 2.3, MZ + .6, DOORSTEP.x + 1, FEET + 1, MZ);
         server(0, p -> { RedLampStage.home(p.getServer()); bell(p); });
         waits(() -> beside(Vec3.atCenterOf(RedLampStage.bell(run.level)), 14) && RedLampStage.nell() != null && RedLampStage.others() == NELL, 900);
-        sees(40, "s6-home", 3.6, 1.4, 1.8, 1.1);
+        sees(40, "s6-home", 3, -1.6, 1.8, 1.1);
         then(0, () -> { Vec3 bell = Vec3.atCenterOf(RedLampStage.bell(run.level)); TempestCamera.fix(bell.add(-5, 4.2, 5), bell.add(1, -1, -1)); });
         snap(120, "s7-the-green");
     }
