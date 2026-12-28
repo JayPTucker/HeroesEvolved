@@ -32,10 +32,17 @@ public final class EndingScore {
     /** They strike the new world; the volume's title; the Endborn king, and his order (nothing sounds after it). */
     public static final double LANDED = ALL + 239.45, TITLE = LANDED + NewWorldGeometry.AFTER / 20.0, THRONE = ALL + 272.25, ORDERED = ALL + 285.75, END = ALL + 286.4;
 
+    /**
+     * Inside stopped time, on {@link TriesGeometry}'s beats: they are gone back for the first time; alone, "THINK."; "THINK!", the greatest of it; and the hand held out
+     * to them. It is put right under what is quiet before each of these: between the blast and the last cut is more than a minute with no great downbeat in it, and a
+     * game that stuttered as he went off had it a second late all the way.
+     */
+    public static final double GOES = 29.8, THINK = 55.6, THINKS = 56.7, HAND = 60.6;
+
     /** The great downbeats, in order: the music is in step by each of these, and one that is jumped to is begun on, not faded into. */
-    public static final double[] BLOWS = {16.1, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE + 2.8, STRIKE + 17, ALL + 153.94, ALL + 163.83, LEAP, LANDED, THRONE, ORDERED};
-    /** How it is kept to the films: on every one of those. */
-    public static final FilmMarks MARKS = new FilmMarks(BLOWS, BLOWS);
+    public static final double[] BLOWS = {16.1, THINKS, TRIES + 32.96, TRIES + 38.23, TRIES + 42.02, STRIKE + 2.8, STRIKE + 17, ALL + 153.94, ALL + 163.83, LEAP, LANDED, THRONE, ORDERED};
+    /** How it is kept to the films: on every one of those, and on what is said and done inside stopped time. */
+    public static final FilmMarks MARKS = new FilmMarks(BLOWS, java.util.stream.DoubleStream.concat(java.util.Arrays.stream(BLOWS), java.util.stream.DoubleStream.of(GOES, THINK, HAND)).sorted().toArray());
 
     /** Four bars that go round for as long as the new world takes to load: the same place in the bar at both ends of them. */
     public static final double WAIT_FROM = ALL + 213.88, WAIT_TO = ALL + 230.2;
