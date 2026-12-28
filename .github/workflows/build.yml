@@ -98,7 +98,8 @@ jobs:
   verdict:
     name: Every test
     needs: [build, tests]
-    if: always()
+    # (Not for a run a newer push has stopped: that is no failure.)
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
