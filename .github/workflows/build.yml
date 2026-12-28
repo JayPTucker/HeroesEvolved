@@ -1,6 +1,21 @@
 name: Build
 
-on: [push, pull_request]
+# Once for a pull request's push, and once for what lands on main. A branch without a pull request isn't built by itself: open one, or
+# start this by hand (Actions, Build, Run workflow).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to a pull request stops the run of the one before it. Runs of main are never stopped.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # How many machines share the gameplay tests; the list in the matrix below has to go up to it.
+  PARTS: 8
 
 jobs:
   build:
@@ -8,9 +23,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -30,28 +42,79 @@ jobs:
           python3 tools/verify-skill-content.py
           python3 tools/configured-text.py --check
 
-      # The gameplay tests live in src/gametest and are loaded only for this
-      # run by an init script, so they never ship in the released jar. The
-      # game-test server exits non-zero if any required test fails.
-      - name: Run gameplay tests
-        run: ./gradlew -I tools/rewind-gametest.init.gradle runGameTestServer
+      # So that the downloads and compiled classes kept from main's run hold what the test machines need too.
+      - name: Compile the gameplay tests
+        if: github.event_name != 'pull_request'
+        run: ./gradlew testServerLaunch --init-script tools/test.init.gradle
 
-      # Name each failed test (and any crash) as an annotation on the run, so
-      # the failure can be read without downloading the logs.
-      - name: Report failed gameplay tests
-        if: failure()
-        run: |
-          log=build/rewind-gametest-world/logs/latest.log
-          [ -f "$log" ] || exit 0
-          grep -E 'LogTestReporter.*failed|Exception in server tick loop|required tests failed' "$log" \
-            | cut -c1-900 | sed -E 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //' \
-            | while IFS= read -r line; do echo "::error title=Gameplay test::${line}"; done
-          grep -A12 'Exception in server tick loop' "$log" | head -14 | tr '\n' ' ' | cut -c1-900 \
-            | while IFS= read -r line; do [ -n "$line" ] && echo "::error title=Crash::${line}"; done; true
+  # The gameplay tests live in src/gametest and are loaded only for these runs by an init script, so they never ship in the
+  # released jar. Each machine runs its own part (harness/TestShards deals them out).
+  tests:
+    name: Gameplay tests (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      # Reads what the build job of main's last run kept; nine machines keeping a copy each would push one another out.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Run its part of the gameplay tests
+        run: python3 tools/test.py --all --part ${{ matrix.part }}/${{ env.PARTS }}
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.part }}
+          path: build/test-run-world/test-results-main.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload game test logs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: gametest-logs
-          path: build/rewind-gametest-world/logs/
+          name: gametest-logs-${{ matrix.part }}
+          path: |
+            build/test-run-world/logs/
+            build/test-run-world/gradle-output.txt
+            build/test-run-world/crash-reports/
+
+  # The one to look at: green only if everything above is, and every test was in somebody's part.
+  verdict:
+    name: Every test
+    needs: [build, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Gather the results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: results
+
+      - name: Put them together
+        run: python3 tools/test.py --join results --part ${{ env.PARTS }}
+
+      - name: The build itself
+        if: needs.build.result != 'success' || needs.tests.result != 'success'
+        run: |
+          echo "::error::build: ${{ needs.build.result }}, gameplay tests: ${{ needs.tests.result }}"
+          exit 1

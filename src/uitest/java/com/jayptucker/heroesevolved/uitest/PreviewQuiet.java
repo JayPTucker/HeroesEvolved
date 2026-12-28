@@ -29,7 +29,24 @@ public final class PreviewQuiet {
     private static final java.util.List<String> REPORT = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
     /** When this run began: photographs and crash reports older than this belong to an earlier run. */
-    private static final long STARTED = System.currentTimeMillis();
+    private static long started = System.currentTimeMillis();
+    /** Set from the end of a run until the next begins, in a game that stays up ({@link PreviewStay}): every driver stands still meanwhile. */
+    public static volatile boolean over;
+    /** What {@link #quit} throws in such a game, to leave the driver there and then. The driver's own listener catches it (tools/hot/Hot.java). */
+    public static final class Over extends RuntimeException {
+        Over() { super("The preview is over", null, false, false); }
+    }
+
+    /** Before another run in the same game. */
+    static void again() {
+        started = System.currentTimeMillis();
+        REPORT.clear();
+        FELL.clear();
+        previewing = null;
+        framed = thrownOff = false;
+        photographs = true;
+        over = false;
+    }
     /** Previews that photograph the Last Day itself, and so keep a new player's prologue. */
     private static final java.util.Set<String> KEEP_PROLOGUE = java.util.Set.of("heroes.preview.prologue", "heroes.preview.musiccard");
     /** Preview players already reported as fallen below the world (once each). */
@@ -165,7 +182,7 @@ public final class PreviewQuiet {
     }
 
     private static boolean newer(java.nio.file.Path p) {
-        try { return java.nio.file.Files.getLastModifiedTime(p).toMillis() >= STARTED - 2000; }
+        try { return java.nio.file.Files.getLastModifiedTime(p).toMillis() >= started - 2000; }
         catch (java.io.IOException e) { return false; }
     }
 
@@ -213,6 +230,10 @@ public final class PreviewQuiet {
             java.nio.file.Files.write(game.resolve(RESULT), lines);
         } catch (java.io.IOException e) {
             System.out.println("PREVIEW could not write its result: " + e);
+        }
+        if (PreviewStay.ON) {
+            over = true;
+            throw new Over();
         }
         // End the process without the shutdown that saves the world (vanilla turns saving back on as it stops, and a
         // System.exit runs the client's shutdown hook, which stops the server the same way). On Windows a halt still ends

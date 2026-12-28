@@ -26,7 +26,12 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Claude's cloud machines: Maven Central now and then answers them "429 Too Many Requests", so Google's mirror of it is
+// asked first there, and they can't reach cursemaven.com at all (Create: Sky, below).
+def onCloudMachine = System.getenv('CLAUDE_CODE_REMOTE') == 'true'
+
 repositories {
+    if (onCloudMachine) maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" }
     // Simple Voice Chat's API (henkelmax).
     maven { url = "https://maven.maxhenkel.de/repository/public" }
     // The two required mods themselves, from Modrinth, for development runs and for reading Simple Radio's radios.
@@ -176,7 +181,9 @@ dependencies {
     // Optional mod: Create: Sky (LockBoss; big 3D clouds you can fly through, from CurseForge). Holes in the clouds
     // (sky/CloudHoles) are cut in its clouds by compat/createsky and mixins the mixin plugin applies only when it is
     // installed. All rights reserved, so it is never bundled; dev runs leave it out unless -PcreateSky asks.
-    compileOnly "curse.maven:create-sky-${create_sky_project}:${create_sky_file}"
+    // A cloud machine compiles against a stub of the one class we name instead (tools/cloud/create-sky-stub).
+    if (onCloudMachine) compileOnly sourceSets.create('createSkyStub') { java.srcDirs = ['tools/cloud/create-sky-stub'] }.output
+    else compileOnly "curse.maven:create-sky-${create_sky_project}:${create_sky_file}"
     if (project.hasProperty('createSky')) localRuntime "curse.maven:create-sky-${create_sky_project}:${create_sky_file}"
 
     // Optional mod: FTB Quests (with FTB Library, FTB Teams and Architectury). Nothing compiles against it: the chapter
