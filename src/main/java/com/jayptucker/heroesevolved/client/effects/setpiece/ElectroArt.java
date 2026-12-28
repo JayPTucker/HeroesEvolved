@@ -713,7 +713,7 @@ final class ElectroArt {
         Vec3 right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
         Vec3 cameraUp = right.cross(look).normalize();
         boolean rightSide = (owner.getMainArm() == HumanoidArm.RIGHT) == main;
-        return c.camera().add(look.scale(reach + .13)).add(right.scale(rightSide ? .39 : -.39)).subtract(cameraUp.scale(.43));
+        return OwnHand.at(c, owner, main, c.camera().add(look.scale(reach + .13)).add(right.scale(rightSide ? .39 : -.39)).subtract(cameraUp.scale(.43)));
     }
 
     /** Circuit Thread: current crawling from one conductor to the next, lighting each block's edges as it arrives. */
@@ -1189,8 +1189,8 @@ final class ElectroArt {
         Vec3 look = owner.getViewVector(c.partial);
         Vec3 right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
         Vec3 cameraUp = right.cross(look).normalize();
-        return c.camera().add(look.scale(reach + .13))
-                .add(right.scale(owner.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(cameraUp.scale(.43));
+        return OwnHand.at(c, owner, true, c.camera().add(look.scale(reach + .13))
+                .add(right.scale(owner.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(cameraUp.scale(.43)));
     }
 
     static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }

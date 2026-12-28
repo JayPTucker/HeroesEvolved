@@ -61,7 +61,7 @@ final class ConjureArt {
             Vec3 look = body.getViewVector(c.partial), right = Vec3.directionFromRotation(0, body.getViewYRot(c.partial) + 90);
             Vec3 up = right.cross(look).normalize();
             boolean rightSide = (body.getMainArm() == HumanoidArm.RIGHT) == main;
-            return c.camera().add(look.scale(.75)).add(right.scale(rightSide ? .36 : -.36)).subtract(up.scale(.4));
+            return OwnHand.at(c, body, main, c.camera().add(look.scale(.75)).add(right.scale(rightSide ? .36 : -.36)).subtract(up.scale(.4)));
         }
         return BodyAnchors.mainShoulder(body, c.partial, main).add(body.getViewVector(c.partial).scale(.5));
     }

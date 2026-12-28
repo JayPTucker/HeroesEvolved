@@ -91,7 +91,7 @@ public final class RelicPoses {
                     : FirstHand.LOW.to(FirstHand.OPEN.by(.06, -.1, .02), Beats.jolt(age, APART_TURNED, 8));
             case RELIC_NEEDLE -> main ? FirstHand.LOW.to(READ, move(age, -.5F, 4, Ease.SMOOTH)).to(PULLED.by(.006 * Math.sin(age * 2.1), .005 * Math.sin(age * 2.7), 0), move(age, NEEDLE_SETTLES - 1, GONE, Ease.SNAP))
                     : FirstHand.LOW.to(READ.by(.02, -.12, .05).turned(-6, 16), move(age, -.5F, 4, Ease.SMOOTH)).to(FirstHand.GONE, move(age, NEEDLE_SETTLES - 1, GONE, Ease.SNAP));
-            // The hand held up in front of all of it, flat; the other goes down out of sight to where the lamp hangs, and comes back.
+            // The hand held up in front of all of it; the other goes down out of sight to where the lamp hangs, and comes back.
             case RELIC_LAMP -> main ? FirstHand.LOW.to(STOPS.by(0, .02 * Beats.jolt(age, RED_OUT, 6), -.05 * Beats.jolt(age, RED_OUT, 6)), move(age, RED_TAPPED - .5F, RED_OUT, Ease.SNAP)).to(FirstHand.LOW, move(age, RED_OUT + 11, RED_POSE, Ease.SMOOTH))
                     : FirstHand.LOW.to(FirstHand.GONE, move(age, -.5F, RED_TAPPED - 1.5F, Ease.SMOOTH)).to(FirstHand.LOW, move(age, RED_TAPPED + 3, RED_TAPPED + 11, Ease.SMOOTH));
             default -> FirstHand.CHEST.by(0, .06, -.1).to(LIFTS, move(age, 0, LAMP_RAISED - 2, Ease.DRIVE)).to(FirstHand.LOW, move(age, LAMP_RAISED + LAMP_ROUND, RelicGeometry.LAMP_TICKS, Ease.SMOOTH));
@@ -99,8 +99,8 @@ public final class RelicPoses {
     }
     /** The compass held where it can be read, and out ahead, pulling; and the lens over the top of the view, a hand up each side to it. */
     private static final FirstHand READ = new FirstHand(.2F, -.42F, -.5F, -62, 22, 0), PULLED = new FirstHand(.2F, -.34F, -.62F, -84, 10, 0),
-            STOPS = new FirstHand(.24F, -.2F, -.62F, -96, 4, 4),
-            LIFTS = new FirstHand(.56F, -.24F, -.46F, -30, 2, 12);
+            STOPS = new FirstHand(.31F, -.36F, -.46F, -70, 12, 0),
+            LIFTS = new FirstHand(.56F, -.24F, -.46F, -32, 25, -20);
 
     /** From reading it to being pulled along by it, 0 to 1. */
     static float pulls(float age) { return move(age, NEEDLE_SETTLES - 1, GONE, Ease.SNAP); }

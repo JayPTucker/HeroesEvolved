@@ -926,8 +926,8 @@ final class TelepathyArt {
         Vec3 look = owner.getViewVector(c.partial);
         Vec3 right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
         Vec3 cameraUp = right.cross(look).normalize();
-        return c.camera().add(look.scale(reach + .13))
-                .add(right.scale(owner.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(cameraUp.scale(.43));
+        return OwnHand.at(c, owner, true, c.camera().add(look.scale(reach + .13))
+                .add(right.scale(owner.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(cameraUp.scale(.43)));
     }
 
     private static float[] scaled(float[] v, float k) {

@@ -253,6 +253,14 @@ public final class NewPowersPreview {
         s.add(new Scene("b05-shot-first", FIRST).hud().set(p -> foe(p, 0, 8, false)).tap(shot).shoot(1, 3, 5, 9));
         s.add(new Scene("b06-air-hang", SIDE).set(p -> foe(p, 0, 7, false)).at(-4, p -> Casts.launch(p, new Vec3(0, .75, 0))).tap(shot).shoot(2, 6, 10));
         s.add(new Scene("b07-halo", SIDE).with(12, "sunborn_halo_rounds").set(p -> foe(p, 0, 6, false)).tap(shot).at(12, p -> { CooldownService.clearAll(p); press(p, "halo", shot); release(p, shot); }).at(24, p -> { CooldownService.clearAll(p); press(p, "halo", shot); release(p, shot); }).shoot(8, 20, 27, 29, 32));
+        // In your own eyes: the shot gathered, let go and kicked, by day and by night, then the hammer fanned and the beam held.
+        for (boolean night : new boolean[]{false, true}) {
+            s.add(new Scene(night ? "b09-heavy-first-night" : "b08-heavy-first", FIRST).hud().time(night ? NIGHT : NOON).set(p -> foe(p, 0, 9, false)).hold(shot, 27).shoot(6, 25, 28, 29, 31, 34));
+            s.add(new Scene(night ? "c07-beam-first-night" : "c06-beam-first-day", FIRST).hud().time(night ? NIGHT : NOON).set(p -> foe(p, 0, 9, false)).hold(glass, 30).shoot(6, 20));
+        }
+        s.add(new Scene("b10-six-gun-first", FIRST).hud().with(12, "sunborn_six_gun").set(p -> foe(p, 0, 9, false)).hold(shot, 45).shoot(11, 17, 22, 38));
+        s.add(new Scene("b11-long-gun-first", FIRST).hud().with(12, "sunborn_long_gun").set(p -> foe(p, 0, 12, false)).hold(shot, 27).shoot(20, 29, 31));
+        s.add(new Scene("c08-scythe-first", FIRST).hud().with(12, "sunborn_scythe").set(p -> foe(p, 0, 5, false)).hold(glass, 30).shoot(8, 12, 20, 26));
         s.add(new Scene("c01-beam", SIDE).set(p -> foe(p, 0, 7, false)).hold(glass, 40).shoot(3, 6, 14, 30, 42));
         s.add(new Scene("c02-beam-night", WIDE).time(NIGHT).set(p -> foe(p, 0, 9, false)).hold(glass, 40).shoot(20, 36));
         s.add(new Scene("c03-scythe", WIDE).with(12, "sunborn_scythe").set(p -> { foe(p, 0, 5, false); foe(p, 2.5, 5, false); foe(p, -2.5, 5, false); }).hold(glass, 30).shoot(8, 14, 20, 26));

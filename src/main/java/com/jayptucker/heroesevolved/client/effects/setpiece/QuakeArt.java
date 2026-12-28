@@ -198,7 +198,7 @@ final class QuakeArt {
         if (p == mc.player && mc.options.getCameraType().isFirstPerson()) {
             Vec3 look = p.getViewVector(c.partial), right = Vec3.directionFromRotation(0, p.getViewYRot(c.partial) + 90);
             Vec3 up = right.cross(look).normalize();
-            return c.camera().add(look.scale(.73)).add(right.scale(p.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(up.scale(.43));
+            return OwnHand.at(c, p, true, c.camera().add(look.scale(.73)).add(right.scale(p.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(up.scale(.43)));
         }
         return QuakeGeometry.palm(p, c.partial, false, .6);
     }
