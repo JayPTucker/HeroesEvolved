@@ -123,7 +123,7 @@ What it does to the story:
 | 11 | Claire comes home | |
 | 12 | The End portal opens | Dragged into the End portal; The Dragon speaks |
 | 13 | The Living Seal | Thrown off the End (everyone out of lives) |
-| 14 | Sylar reveals himself | Sylar's death; The ending that is undone (the same, begun with how it would have ended) |
+| 14 | Sylar reveals himself | "You should have seen your faces." (his reveal, from the Dragon's fall to his last word, with a stand-in for each of them); Sylar's death; The ending that is undone (the same, begun with how it would have ended) |
 | 15 | The black hole | The whole ending (his death, space, and the fall with its title, one after another) |
 | After | Sylar's Collection, the re-fight | |
 

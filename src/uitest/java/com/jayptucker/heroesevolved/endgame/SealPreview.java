@@ -161,11 +161,13 @@ public final class SealPreview {
             move("maelstrom", 3, Move.MAELSTROM, new Cam(34, 18, 0, 3), 16, 30, 46, 66, 90),
             move("gale", 3, Move.GALE, WIDE, 14, 24, 34, 48),
             move("unmaking", 3, Move.UNMAKING, new Cam(66, 40, 0, 6, View.ISLAND), 30, 60, 76, 100, 140, 200, 260, 318),
-            new Shot("fall", 3, new Cam(16, 6, 0, -3, View.FLANK), true, (e, p) -> e.dragonDown(p.damageSources().playerAttack(p)), 10, 40, 70, 120, 160),
+            new Shot("fall", 3, new Cam(16, 6, 0, -3, View.FLANK), true, (e, p) -> { bare(); e.dragonDown(p.damageSources().playerAttack(p)); }, 10, 40, 70, 120, 160),
             new Shot("change", 3, new Cam(15, 3, 0, 2, View.ISLAND), false, (e, p) -> e.startChange(), 20, 45, 60, 75, 84, 92, 104, 118, 160, 300)
     ));
     private static int shot = -1, clock, last;
 
+    /** The fall and the change as the fight plays them by itself, from this driver's own cameras (the cutscene is tools/reveal-film.init.gradle's). */
+    private static void bare() { com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.REVEAL, false); }
     private static void at(EndBattle.Encounter e, ServerPlayer p, double off) {
         Vec3 way = new Vec3(-1, 0, -1).normalize(), at = p.position().add(way.scale(off));
         e.seal.landAt(new Vec3(at.x, e.seal.ground(at.x, at.z), at.z), SealGeometry.yaw(way.scale(-1)));

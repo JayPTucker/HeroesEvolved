@@ -108,6 +108,7 @@ public final class Cutscenes {
             case PLUNGE -> new PlungeRehearsal();
             case GREETING -> new GreetingRehearsal();
             case CAST_OFF -> new com.jayptucker.heroesevolved.endgame.CastOffRehearsal();
+            case REVEAL -> new com.jayptucker.heroesevolved.endgame.RevealRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);
             case CHAPTER_FOUR -> new com.jayptucker.heroesevolved.wither.WitherTitle.Showing();
             case GIRDERS -> new com.jayptucker.heroesevolved.reborn.Girders.Showing();

@@ -220,7 +220,24 @@ right. Kept: the stages, the knots and locks, the fall, the reveal, and everythi
 | What a crowd meets | `endgame/Crowd` (every number that grows with it), `InheritanceCrowd` (One Finger, The Hunger), `SealShackles` |
 | Sylar's look | `entity/client/Dragonskin` (claws, wings, tail), `GhostDragon`, `setpiece/InheritanceArt`, `DragonWing` |
 | The sky | `client/effects/EndSky` |
+| His reveal, as one cutscene | `endgame/Reveal` (the server's side, and `Words`, the last he says), `RevealGeometry` (beats, places, his walk), `RevealRehearsal` (the console's); `client/hole/RevealFilm`, `setpiece/RevealArt`, `Dragonskin.mask` |
 | The Dragon's words before the fight | `EndBattle.GREETING`, `endgame/Greeting` ([power-interactions.md](../../../../docs/agents/power-interactions.md)) |
+
+- **Whatever holds players in a speech must hold their friends too, and a gifted mob has two minds.** His reveal held every player and no mob
+  could touch them (`CutsceneGuard`), and Peter and Claire went on hitting him all through it (the user, December 28, 2026). Clearing a
+  companion's target isn't enough: their gift (`gifted/GiftedMob`) finds its own foe and casts by itself. Three places ask
+  `EndBattle.revealing(companion)` or `speaking(entity)`: `CompanionEntity.hearOut`, `GiftedMob.tickInTime` (`listens`), `CutsceneGuard.hunt`.
+- **The last thing he says belongs before the fight, not in it.** Three lines were said as his claws came out. `Reveal.Words` says them first,
+  each with its whole time in the box, film or no film; `EndBattle.lastBeat` begins his fight when the last of them has been read.
+- **One path, two clocks.** `RevealGeometry.him`, `falls` and `sees` say where he and the Dragon are at every tick. The server moves them by it for
+  whoever watches nothing (`Reveal.tick`), and the film moves the bodies on its own screen by it (`RevealFilm.tick`), so nothing hops with the
+  packets: left to the server's, the Dragon was still in the air when the ground broke. It also lets a line be **each player's own**: from `OWN` to
+  `CENTURIES` every screen has him in front of whoever is watching it.
+- **A crowd of one man costs no entities.** The forty of him are client bodies in no world (`RevealFilm.others`), posed and handed to the entity
+  renderer in the film's `stage`. A film that hides whoever isn't in it (`Reel.hides`) hides these too, unless it knows them: the first run
+  showed an empty island.
+- **A thing in his hand is turned by the picture, not by the arm.** The mask went from his face to his palm in the palm's own frame, and its horns
+  filled the lens. It now hangs from the palm's place only, with its face half to him and half to them (`Dragonskin.mask`).
 
 - **Two fights in a row must feel nothing alike.** The Dragon is a huge animal you read from the ground; Sylar is a man an
   arm's length away. The Sylar he replaced hovered nine blocks off and cast flat shapes in a fixed order.
@@ -315,7 +332,7 @@ his Inheritance runs as before; his death opens a black hole (`endgame/hole`). P
   (`Speech`), each holding for its typing plus `Speech.LINGER`; the first preview showed his reveal (4 lines from tick
   150, 65 apart) running into his fight and his last words (4 lines, 70 apart) still typing after the hole had
   swallowed him. `REVEAL_AT`, `ARRIVAL_AT`, `CHANGE_TICKS`, `WORD_AT` and `WORDS_TICKS` are now spaced by each English
-  line's time, and `EndBattleGameTests.hisLinesHaveTimeToBeRead` fails when a longer line needs its beats moved. The
+  line's time, and `EndBattleGameTests.hisLinesHaveTimeToBeRead` fails when a longer line needs its beats moved (then move `RevealGeometry`'s with them). The
   console's skips end his open box (`Encounter.hush`), or the skipped words play on over the next beat.
 - **A death scene's beats live in one geometry class.** `EndGeometry` holds `STRIKE_LAND`, `WAVES`, `SPLITS`, `HOLE_OPEN`,
   `SWALLOWED`, `PAID`; `HoleGeometry` the hole's size, reach and pull. The server (`EndBattle`'s victory, `BlackHole`)

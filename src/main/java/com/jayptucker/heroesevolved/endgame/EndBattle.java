@@ -63,13 +63,19 @@ public final class EndBattle {
         return dragon.getUUID().equals(level.getDragonFight().getDragonUUID());
     }
     public static boolean managed(EnderDragon dragon){
-        if(dragon.level().isClientSide){var v=EndClientState.view();return (dragon.level().dimension().equals(Level.END)&&v.active()||v.greeting())&&v.dragon()==dragon.getId();}
+        if(dragon.level().isClientSide){var v=EndClientState.view();return (dragon.level().dimension().equals(Level.END)&&v.active()||v.greeting()||v.stage()==FALL||v.stage()==CHANGE)&&v.dragon()==dragon.getId();}
         return current!=null&&current.dragon==dragon&&current.stage<=CHANGE||Greeting.standIn(dragon);
     }
     /** Whether {@code p} is living the reveal: from the Dragon's fall until he fights in his own shape (cutscene/CutsceneGuard). */
     public static boolean revealing(ServerPlayer p){
         return current!=null&&(current.stage==FALL||current.stage==CHANGE)&&p.level()==current.level&&(current.party.containsKey(p.getUUID())||inArena(p));
     }
+    /** Whether {@code c} is there for the reveal: they stand and hear it, as everyone does (story/companion/CompanionEntity). */
+    public static boolean revealing(com.jayptucker.heroesevolved.story.companion.CompanionEntity c){
+        return current!=null&&(current.stage==FALL||current.stage==CHANGE)&&com.jayptucker.heroesevolved.story.companion.EndArrival.atFight(current.level,c);
+    }
+    /** Whether {@code e} is the fallen Dragon, or him with something to say first: nothing goes for him yet (cutscene/CutsceneGuard). */
+    public static boolean speaking(Entity e){return current!=null&&(current.stage==FALL||current.stage==CHANGE)&&(e==current.dragon||e==current.sylar);}
     public static boolean rawDragon(){return rawDragon;}
     public static Vec3 flyTarget(EnderDragon dragon){return current!=null&&current.dragon==dragon?current.flyTarget():Greeting.standIn(dragon)?null:dragon.position();}
     public static boolean grounded(EnderDragon dragon){return dragon.level().isClientSide?EndClientState.view().grounded()>0:current!=null&&current.dragon==dragon&&current.grounded>0;}
@@ -515,8 +521,9 @@ public final class EndBattle {
             dragon.setHealth(1);dragon.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
             // Every fighter killed the Ender Dragon, for vanilla's advancements and Apotheosis's world tiers (vanilla credits only the last blow, and only through die).
             com.jayptucker.heroesevolved.combat.BossCredit.slain(party.values(),dragon,false);
-            if(seal!=null)seal.fall();
             Spent.secondWind(this);
+            stage(0,dragon.position());
+            if(seal!=null)seal.fall(scene!=null);
             // MUSIC HOOK (the user's own cue): the victory chord as it falls, broken off at EndGeometry.CHORD_BREAK (client/sound/EndBattleMusic).
             updateBar();broadcast();
         }
@@ -527,25 +534,51 @@ public final class EndBattle {
         }
         /** Where the Dragon lies, and the way it faces: the change's feet. */
         Vec3 lay=Vec3.ZERO;float layYaw;
+        /** The fall and all he says after it, as one cutscene for everybody here (Reveal); null where it is switched off, and for a party that has seen it. */
+        Reveal scene;
+        /** What he says last before he fights (Reveal.Words); null until he gets to it. */
+        Reveal.Words closing;
+        /** They all have places to see it from, {@code from} ticks into it; near {@code near}. */
+        private void stage(int from,Vec3 near){
+            if(scene!=null)scene.stop();
+            scene=null;closing=null;
+            List<ServerPlayer> all=audience().stream().filter(p->p.isAlive()&&!p.isSpectator()&&!sheltered(p)).toList();
+            if(all.isEmpty()||!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.REVEAL))return;
+            for(ServerPlayer p:all){LastCut.letGo(p);p.stopRiding();}
+            scene=new Reveal(level,all,com.jayptucker.heroesevolved.story.companion.EndArrival.atFight(level),near,data.floor,grounded>0,from);
+        }
+        /** One tick of that: {@code t} ticks into it. */
+        private void film(int t){
+            if(scene==null)return;
+            if(scene.enough()){skipReveal();return;}
+            // (Whether he goes for their suits is settled once he has listened: until then it is what he would hear now.)
+            boolean suits=free!=null||(stage==FALL||stageAge<EndGeometry.CHANGE_TICKS)&&!FreeEnergy.charged(this).isEmpty();
+            var last=closing!=null?closing:lastWords();
+            if(t==RevealGeometry.LANDS&&stage==FALL&&seal!=null){seal.down();broadcast();}
+            scene.tick(t,dragon==null||dragon.isRemoved()?null:dragon,sylar==null||sylar.isRemoved()?null:sylar,Reveal.Plan.of(suits,last));
+        }
+        private Reveal.Words lastWords(){return new Reveal.Words(SylarStalk.studiedPage(level.getServer(),fighters()),peterLine(level.getServer()),returning);}
+        /** They have all seen enough: he has said it, he has what was in their suits, and he fights. */
+        void skipReveal(){
+            com.jayptucker.heroesevolved.story.dialogue.Speech.cut(audience());
+            if(dragon!=null&&!dragon.isRemoved())dragon.discard();
+            if(stage==FALL){if(seal!=null)seal.cleanup();stage=CHANGE;returning=false;}
+            if(scene!=null)lay=scene.stood();
+            standUp();if(sylar!=null&&scene!=null)sylar.moveTo(lay.x,lay.y,lay.z,Reveal.turned(scene.to),0);
+            for(ServerPlayer p:live())if(p.level()==level)award(p,"false_victory");
+            if(free==null)free=FreeEnergy.listen(this);
+            if(free!=null)free.atOnce();
+            beginSylar();
+        }
         /** A party that wiped against him come back to him waiting (the Sylar checkpoint): no Dragon, no reveal. */
         boolean returning;
         /** He is taking the charge out of what they wear, the end of his reveal (FreeEnergy); null before, and with nothing to take. */
         FreeEnergy free;
         /** The fall's beats (EndGeometry.FALL_TICKS): it lands and lies still, the chord breaks off, and it laughs. */
         void fallTick(){
-            if(dragon==null||dragon.isRemoved()){unmasked(lay.equals(Vec3.ZERO)?EndGeometry.center(data.floor):lay);return;}
-            if(seal!=null)seal.fallTick();
-            if(stageAge==EndGeometry.LAUGH_AT){
-                // The one line of narration that goes in the dialogue box, in italics (docs/2.0-plan.md, "How the beat plays").
-                Component line=Component.translatable("endgame.heroesevolved.laugh");
-                for(ServerPlayer p:audience())com.jayptucker.heroesevolved.story.dialogue.Dialogue.start(p,p,com.jayptucker.heroesevolved.story.dialogue.Speech.NO_FACE,
-                        Component.empty(),0,new com.jayptucker.heroesevolved.story.dialogue.Dialogue.Script().seen(line,EndGeometry.LAUGH_LINE_TICKS),null);
-            }
-            if(EndGeometry.laughs(stageAge-EndGeometry.LAUGH_AT)){
-                Vec3 head=dragon.head.position();int n=EndGeometry.laughIndex(stageAge-EndGeometry.LAUGH_AT);
-                level.playSound(null,head.x,head.y,head.z,SoundEvents.WITCH_CELEBRATE,SoundSource.HOSTILE,6,.4F+.03F*(n%3));
-                if(n==0)level.playSound(null,head.x,head.y,head.z,SoundEvents.ENDER_DRAGON_GROWL,SoundSource.HOSTILE,3,1.45F);
-            }
+            if(dragon==null||dragon.isRemoved()){unmasked(scene!=null?scene.lay:lay.equals(Vec3.ZERO)?EndGeometry.center(data.floor):lay);return;}
+            if(scene!=null){film(stageAge);if(stage!=FALL)return;}else if(seal!=null)seal.fallTick();
+            Reveal.laughs(dragon,audience(),stageAge-EndGeometry.LAUGH_AT);
             if(stageAge>=EndGeometry.FALL_TICKS)startChange();
         }
         /** The change begins (EndGeometry, "The change"): Shapeshifting's shell, scaled up, closes over the coiled Dragon. */
@@ -565,11 +598,13 @@ public final class EndBattle {
             if(dragon!=null&&!dragon.isRemoved())dragon.discard();
             stage=CHANGE;data.stage=CHANGE;data.checkpoint=SYLAR;data.changed();returning=false;
             lay=new Vec3(at.x,EndGeometry.waveHeight(level,at.x,at.z,data.floor),at.z);layYaw=0;
+            if(scene==null)stage(RevealGeometry.SWAP-1,lay);
+            if(scene!=null){lay=scene.lay;layYaw=EndGeometry.yaw(scene.to);}
             stageAge=EndGeometry.SYLAR_AT-1;change(null,lay.add(0,1.3,0),2);updateBar();broadcast();
         }
         /** The party that wiped against him comes back (the Sylar checkpoint): he is waiting for them, the Seal's rings closing on him. */
         void waiting(){
-            stage=CHANGE;stageAge=0;returning=true;data.stage=CHANGE;data.checkpoint=SYLAR;data.changed();
+            stage=CHANGE;stageAge=0;returning=true;closing=null;data.stage=CHANGE;data.checkpoint=SYLAR;data.changed();
             Vec3 at=EndGeometry.center(data.floor);lay=new Vec3(at.x,EndGeometry.waveHeight(level,at.x,at.z,data.floor),at.z+6);layYaw=180;
             standUp();change(sylar,lay.add(0,1.3,0),1);updateBar();broadcast();
         }
@@ -616,21 +651,25 @@ public final class EndBattle {
                 standUp();for(ServerPlayer p:live())if(p.level()==level)award(p,"false_victory");
             }
             if(stageAge>=EndGeometry.SYLAR_AT&&(sylar==null||sylar.isRemoved()))standUp();
-            int line=EndGeometry.reveal(stageAge);
-            if(line>=0)for(ServerPlayer p:audience())com.jayptucker.heroesevolved.story.dialogue.Speech.say(p,sylar,SylarVoice.NAME,SylarVoice.VOICE,
-                    Component.translatable("endgame.heroesevolved.reveal."+line),false,EndGeometry.ARENA_RADIUS*2);
-            if(stageAge==EndGeometry.ARRIVAL_AT)for(ServerPlayer p:party.values())SylarStalk.arrival(p,sylar);
-            if(stageAge>EndGeometry.SYLAR_AT&&free==null)face();
+            if(scene!=null){film(EndGeometry.FALL_TICKS+stageAge);if(stage!=CHANGE)return;}
+            Reveal.says(sylar,audience(),party.values(),stageAge);
+            if(stageAge>EndGeometry.SYLAR_AT&&free==null&&scene==null)face();
             if(stageAge>=EndGeometry.CHANGE_TICKS)lastBeat(stageAge==EndGeometry.CHANGE_TICKS);
         }
-        /** Where his fight would begin: first he has whatever charge they walked in wearing ({@code listens}: the tick he hears it, or doesn't). */
+        /** Where his fight would begin: first he has whatever charge they walked in wearing ({@code listens}: the tick he hears it, or doesn't), and his last words. */
         private void lastBeat(boolean listens){
             if(listens)free=FreeEnergy.listen(this);
-            if(free==null||free.tick())beginSylar();
+            if(closing==null){
+                if(free!=null&&!free.tick())return;
+                closing=lastWords();
+            }
+            if(free!=null)free.keeps();
+            // (Not a word of it into a fight that is already on, nor into Peter's and Claire's blows: the user, December 28, 2026.)
+            if(closing.tick(sylar,audience()))beginSylar();
         }
         /** The console: on to that beat. Whether anyone here is wearing a charge for it. */
         boolean toFreeEnergy(){
-            if(stage!=CHANGE||free!=null)return false;
+            if(stage!=CHANGE||free!=null||closing!=null)return false;
             if(sylar==null||sylar.isRemoved())standUp();
             if(sylar==null||FreeEnergy.charged(this).isEmpty())return false;
             if(dragon!=null&&!dragon.isRemoved())dragon.discard();
@@ -701,15 +740,13 @@ public final class EndBattle {
             duel=new Inheritance(this,sylar);
             // What he took out of their suits is in him now (skipped by the console before it burst out of him, it isn't).
             if(free!=null){duel.supercharge(free.worth());free=null;}
-            var page=SylarStalk.studiedPage(level.getServer(),fighters());
-            if(page!=null){duel.studied=page;for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.read."+page.getPath());}
-            updateBar();
-            for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.inheritance");
-            // He remembers what you did with Peter on the night he fell (the way back's outcome).
-            String peter=peterLine(level.getServer());
-            if(peter!=null)for(ServerPlayer p:party.values())SylarVoice.say(p,peter);
+            // (He has said so already, and the rest of what he had to say: Reveal.Words.)
+            var page=closing!=null?closing.page:SylarStalk.studiedPage(level.getServer(),fighters());
+            if(page!=null)duel.studied=page;
+            closing=null;if(scene!=null){scene.stop();scene=null;}
+            updateBar();broadcast();
         }
-        /** His line about Peter at the Inheritance, once the way back has brought him home; null in a world where it hasn't. */
+        /** His line about Peter at the end of his reveal, once the way back has brought him home (he remembers what you did with him on the night he fell); null in a world where it hasn't. */
         public static String peterLine(net.minecraft.server.MinecraftServer server){
             return com.jayptucker.heroesevolved.story.companion.PeterData.taken(server)?"endgame.heroesevolved.inheritance.peter_taken":null;
         }
@@ -924,6 +961,7 @@ public final class EndBattle {
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}
         void cleanup(){
             if(greeting!=null){greeting.hush();greeting=null;}
+            if(scene!=null){if(stage==FALL||stage==CHANGE)com.jayptucker.heroesevolved.story.dialogue.Speech.cut(audience());scene.stop();scene=null;}
             Spent.release();if(castOff!=null){castOff.stop();castOff=null;}
             settle();EndChannel.cancelAll();cancelCast();clearHazards();suits.clear();if(duel!=null){duel.end();duel=null;}if(seal!=null)seal.cleanup();
             // Called off before the hole had them: nobody is left in his death's film, unhurt and with no powers, and Peter

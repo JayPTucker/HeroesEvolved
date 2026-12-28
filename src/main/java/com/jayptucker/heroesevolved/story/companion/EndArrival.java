@@ -160,6 +160,16 @@ public final class EndArrival {
         return c.isAlive() && c.level() == end && Math.hypot(c.getX(), c.getZ()) <= EndGeometry.ARENA_RADIUS + 48;
     }
 
+    /** Whichever of the two are at the fight on {@code end}'s island, Peter first. */
+    public static List<CompanionEntity> atFight(ServerLevel end) {
+        List<CompanionEntity> out = new ArrayList<>();
+        for (Role role : Role.values()) {
+            CompanionEntity c = find(end.getServer(), role);
+            if (c != null && atFight(end, c)) out.add(c);
+        }
+        return out;
+    }
+
     /** Missing, and their time has come: at once the first time, {@link #BACK} after they left the fight, once they're up. */
     private static boolean due(EndBattle.Encounter e, Role role) {
         MinecraftServer server = e.level.getServer();

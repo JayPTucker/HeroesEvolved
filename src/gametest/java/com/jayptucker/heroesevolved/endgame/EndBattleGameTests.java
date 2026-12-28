@@ -213,7 +213,9 @@ public final class EndBattleGameTests {
         h.assertTrue(e.stage==EndBattle.CHANGE&&e.dragon.dragonDeathTime==0,"It lies still, laughs, and begins to change ("+e.stage+")");
         for(int i=0;i<EndGeometry.SYLAR_AT+1;i++)e.tick();
         h.assertTrue(e.dragon.isRemoved()&&e.sylar!=null&&e.sylar.isAlive(),"The Dragon's body is gone and Sylar stands in its place");
-        for(int i=0;i<EndGeometry.CHANGE_TICKS&&e.stage==EndBattle.CHANGE;i++)e.tick();
+        while(e.stageAge<EndGeometry.CHANGE_TICKS&&e.stage==EndBattle.CHANGE)e.tick();
+        h.assertTrue(e.stage==EndBattle.CHANGE&&e.closing!=null&&e.closing.length>60,"He has one more thing to say, and nobody fights until he has said it");
+        for(int i=0;i<=e.closing.length+2&&e.stage==EndBattle.CHANGE;i++){h.assertTrue(EndBattle.speaking(e.sylar),"Nothing goes for him while he does");e.tick();if(e.closing==null)break;}
         h.assertTrue(e.stage==EndBattle.SYLAR&&e.sylar.isAlive(),"His reveal ends in the Inheritance");
         h.assertTrue(e.level.getEntitiesOfClass(ExperienceOrb.class,new AABB(-40,30,-40,40,140,40)).isEmpty(),"No early XP escape");
     }finally{clean(h);}h.succeed();}
@@ -247,26 +249,26 @@ public final class EndBattleGameTests {
         int[] reveal=EndGeometry.REVEAL_AT;
         h.assertTrue(reveal[0]>EndGeometry.SYLAR_AT,"He speaks once he stands in the shell");
         for(int i=0;i<reveal.length;i++){
-            // (What he watched of each of them comes after his fourth line, and the last is typed out as his fight begins.)
+            // (What he watched of each of them comes after his fourth line, and after the last their suits, or his last words.)
             boolean last=i+1==reveal.length;int next=last?EndGeometry.CHANGE_TICKS:reveal[i]<EndGeometry.ARRIVAL_AT&&reveal[i+1]>EndGeometry.ARRIVAL_AT?EndGeometry.ARRIVAL_AT:reveal[i+1];
-            int needs=last?com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.reveal."+i)):com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
+            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
             h.assertTrue(next-reveal[i]>=needs,"Reveal line "+i+" needs "+needs+" ticks in the box before his next line, and has "+(next-reveal[i]));
         }
-        // What he watched of them, with numbers as long as a real stalk's: typed out before his fight begins.
+        // What he watched of them, with numbers as long as a real stalk's: said and read before his fight begins.
         String watched=String.format(text.apply("endgame.heroesevolved.arrival.watched"),"12","3");
         for(String arrival:new String[]{watched,text.apply("endgame.heroesevolved.arrival.new"),text.apply("endgame.heroesevolved.arrival.remembered")}){
-            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(arrival),needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(arrival);
+            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(arrival);
             int next=java.util.Arrays.stream(reveal).filter(t->t>EndGeometry.ARRIVAL_AT).min().orElse(EndGeometry.CHANGE_TICKS);
             h.assertTrue(next-EndGeometry.ARRIVAL_AT>=needs,"His arrival line has its time in the box before his next ("+needs+" ticks): "+arrival);
-            h.assertTrue(EndGeometry.RETURN_TICKS-EndGeometry.RETURN_LINE>=typed,"And before it begins again for a party that comes back");
+            h.assertTrue(EndGeometry.RETURN_TICKS-EndGeometry.RETURN_LINE>=needs,"And before it begins again for a party that comes back");
         }
         // What he says when they walk in wearing a charge (FreeEnergy), the first time and when they come back.
         for(String[] free:new String[][]{{"heard","taken"},{"again","again_taken"}}){
             int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.free."+free[0]));
             h.assertTrue(EndGeometry.FREE_LINE>=needs,"free."+free[0]+" needs "+needs+" ticks in the box before his next line, and has "+EndGeometry.FREE_LINE);
             h.assertTrue(EndGeometry.FREE_REACH>=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.free."+free[0]))-2,"His hand goes out as he finishes it");
-            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.free."+free[1]));
-            h.assertTrue(EndGeometry.FREE_TICKS-EndGeometry.FREE_LINE>=typed,"free."+free[1]+" is typed out before his fight ("+typed+" ticks)");
+            int said=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.free."+free[1]));
+            h.assertTrue(EndGeometry.FREE_TICKS-EndGeometry.FREE_LINE>=said,"free."+free[1]+" is said and read before anything else is ("+said+" ticks)");
         }
         int[] words=EndGeometry.WORD_AT;
         for(int i=0;i<words.length;i++){

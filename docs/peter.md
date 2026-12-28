@@ -49,7 +49,7 @@ Saving him changes the night it happened, for everyone.
 | **The Last Day**, for anyone who plays it afterwards | As it always was: the dust takes Peter and Sylar | At the moment the way back held, just after the sword goes in, Sylar folds away in a violet flash and the ones who took Peter stand round him for an instant, hands on him, in their own skins and with no names over them. Then a second flash, and they and he are gone. Nobody is lifted on the sword, and the dust finds an empty street |
 | **Claire's note** in Pod 14 | She saw him die | She saw strangers take him before the dust got there, and Guynorman's plan reads *Find Peter* |
 | **Claire's log** in the ruins | Her Day 590 dreams of the second before the breach closed | Day 590 sees him taken, and she has been looking for him ever since; her last day speaks to him, in case he is the one reading it |
-| **Sylar at the End**, as his Inheritance begins | He says nothing of Peter | *"Petrelli is alive because of you..."* |
+| **Sylar at the End**, the last thing but one in his reveal | He says nothing of Peter | *"Petrelli is alive because of you..."* |
 
 Books are written as they are found, so a note or log someone already picked up stays as it was. The Last Day's film
 changes only for players who live it after he is saved.

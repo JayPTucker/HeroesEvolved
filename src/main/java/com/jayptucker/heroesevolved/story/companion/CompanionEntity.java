@@ -475,6 +475,8 @@ public final class CompanionEntity extends PathfinderMob {
             if (--landing == 0) setPose(net.minecraft.world.entity.Pose.STANDING);
             return;
         }
+        // The Dragon is down, and it is him, and he is talking: they hear him out, as everybody does (endgame/Reveal).
+        if (com.jayptucker.heroesevolved.endgame.EndBattle.revealing(this)) { hearOut(); return; }
         pathed++;
         if (tickCount % 100 == 0) checkBed(level);
         if (isSleeping()) { setAggressive(false); tickSleep(level); return; }
@@ -489,6 +491,15 @@ public final class CompanionEntity extends PathfinderMob {
         }
         // Shown by Jade ("Guarding home"); a player's model ignores it.
         setAggressive(getTarget() != null);
+    }
+
+    /** Nobody to fight and nowhere to go: they stand and look at who is speaking. */
+    private void hearOut() {
+        setTarget(null);
+        setAggressive(false);
+        getNavigation().stop();
+        var e = com.jayptucker.heroesevolved.endgame.EndBattle.current();
+        if (e != null && e.boss() != null) getLookControl().setLookAt(e.boss(), 30, 30);
     }
 
     private void tickFollow(ServerLevel level) {
