@@ -68,13 +68,41 @@ public final class RelicMovesGameTests {
             other.p.getInventory().setItem(PACKED, lens);
             hero.ok(RelicsWorn.worn(other.p, lens.getItem()).isEmpty() && RelicsWorn.seen(other.p).what() == 0, "In somebody else's pack it is only carried");
             other.p.getInventory().setItem(PACKED + 1, new ItemStack(ModItems.HIRO_SWORD_SHARDS.get()));
-            hero.p.getInventory().setItem(PACKED + 1, new ItemStack(ModItems.HIRO_SWORD_SHARDS.get()));
-            hero.ok(RelicsWorn.seen(other.p).what() == RelicsWorn.HILT && RelicsWorn.seen(hero.p).what() == 0, "A Worldwalker's hilt is always in their belt; anybody else has to put it there");
             RelicsWorn.toggle(other.p, lens);
             hero.ok(RelicsWorn.seen(other.p).what() == (RelicsWorn.HILT | RelicsWorn.LENS), "And it takes no other relic's place");
             RelicsWorn.fell(lens);
             hero.ok(!RelicsWorn.put(lens), "Dropped, it is off");
             other.clean();
+        });
+        hero.finish(1, () -> { });
+    }
+
+    /** The hilt is in the belt of whoever carries it, a Space-Time user as much as a Worldwalker: in the hand, put away again, moved about the pack, all the while. */
+    @GameTest(template = "rewind_empty", batch = "relics.belt", timeoutTicks = 60)
+    public static void theHiltStaysInTheBeltOfWhoeverCarriesIt(GameTestHelper h) {
+        NewHero hero = hero(h, ModAbilities.TIME_MANIPULATION_ID), walker = hero(h, NewPowers.WORLDWALKING);
+        hero.check(() -> {
+            for (NewHero one : new NewHero[] {hero, walker}) {
+                ItemStack hilt = new ItemStack(ModItems.HIRO_SWORD_SHARDS.get());
+                String who = one == hero ? "Space-Time" : "Worldwalking";
+                one.p.getInventory().setItem(PACKED, hilt);
+                hero.ok(RelicsWorn.seen(one.p).what() == RelicsWorn.HILT, who + ": in the pack, it is in their belt, with nothing done");
+                one.p.getInventory().setItem(PACKED, ItemStack.EMPTY);
+                one.p.setItemInHand(InteractionHand.MAIN_HAND, hilt);
+                hero.ok(RelicsWorn.seen(one.p).what() == RelicsWorn.HILT, who + ": in the hand (their own screen leaves it out of the belt)");
+                one.p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                one.p.containerMenu.setCarried(hilt);
+                hero.ok(RelicsWorn.seen(one.p).what() == RelicsWorn.HILT, who + ": on the cursor");
+                one.p.containerMenu.setCarried(ItemStack.EMPTY);
+                hero.ok(RelicsWorn.seen(one.p).what() == 0, who + ": given away, it is gone");
+                one.p.getInventory().setItem(PACKED, hilt);
+            }
+            ItemStack lens = wear(hero, ModItems.LIGHTHOUSE_LENS.get(), PACKED + 1);
+            hero.ok(RelicsWorn.seen(hero.p).what() == (RelicsWorn.HILT | RelicsWorn.LENS), "It takes no other relic's place");
+            hero.ok(RelicMoves.at(hero.p, any -> false) == lens, "The key is for the one they put on");
+            RelicsWorn.toggle(hero.p, lens);
+            hero.ok(RelicMoves.Move.of(RelicMoves.at(hero.p, any -> false)) == RelicMoves.Move.HILT, "and with none, for the hilt");
+            walker.clean();
         });
         hero.finish(1, () -> { });
     }

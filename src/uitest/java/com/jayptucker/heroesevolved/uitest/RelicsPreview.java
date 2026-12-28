@@ -197,6 +197,15 @@ public final class RelicsPreview {
             wear("lens-3");
             look("close-lens", P.add(.1, 1.35, -1.2), P.add(0, 1.15, 0));
         }
+        if (only("belt")) {
+            // Somebody with no Worldwalking picks the hilt up and puts it by: it is in the belt from then on, not for a blink.
+            powerless();
+            step(() -> server(p -> { p.getInventory().clearContent(); p.setItemInHand(InteractionHand.MAIN_HAND, relic("hilt")); })); ticks(12);
+            look("belt-1-in-hand", BACK, BODY);
+            step(() -> mc().player.getInventory().selected = 4);
+            shot("belt-2-put-by"); ticks(3); shot("belt-3"); ticks(20); shot("belt-4-a-second-later");
+            step(() -> mc().player.getInventory().selected = 0); ticks(6);
+        }
         if (only("mark")) {
             // The one shape on all three (tools/hiro_mark.py). With no power: a Worldwalker's cracks would lie over it.
             powerless();
