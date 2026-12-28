@@ -152,6 +152,7 @@ public final class TestRunHarness {
     /** Before a run on a server that stayed up: nothing left of what the last one wrote. */
     static void again(GameTestServer server) throws IOException {
         Files.deleteIfExists(results);
+        SleepingLand.again();
         SPENT.clear();
         lastDone = 0;
         seeded = false;

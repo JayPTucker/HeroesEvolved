@@ -566,7 +566,7 @@ def read_results(path):
     if not path.exists():
         return None
     r = {"run": None, "picked": None, "of": None, "pass": [], "fail": [], "done": False, "hung": False, "filter_error": None,
-         "restart": None, "spent": {}, "part": None, "whole": None, "deal": None}
+         "restart": None, "asleep": [], "spent": {}, "part": None, "whole": None, "deal": None}
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         parts = line.split("\t")
         kind = parts[0]
@@ -585,6 +585,8 @@ def read_results(path):
             r["part"], r["whole"], r["deal"] = parts[1], int(parts[3]), parts[4]
         elif kind == "SPENT":
             r["spent"][parts[1]] = int(parts[2]) / 1000
+        elif kind == "ASLEEP":
+            r["asleep"].append((parts[1], parts[2]))
         elif kind == "RESTART":
             r["restart"] = parts[1]
         elif kind == "DONE":
@@ -603,6 +605,7 @@ def put_together(parts):
     for p in parts[1:]:
         whole["run"] = (whole["run"] or 0) + (p["run"] or 0)
         whole["pass"], whole["fail"] = whole["pass"] + p["pass"], whole["fail"] + p["fail"]
+        whole["asleep"] = whole["asleep"] + p["asleep"]
         whole["spent"] = {**whole["spent"], **p["spent"]}
         whole["done"], whole["hung"] = whole["done"] and p["done"], whole["hung"] or p["hung"]
         whole["filter_error"] = whole["filter_error"] or p["filter_error"]
@@ -892,6 +895,9 @@ def main(argv):
     failed = results["fail"]
     for f in failed:
         show_failure(f, index)
+        for where, who in results["asleep"]:
+            if re.search(rf"\.{re.escape(f['name'].rpartition('.')[2])}:", where, re.IGNORECASE):
+                print(f"       Its {who} was put on land that wasn't awake, where nothing finds it: LoadedGround.hold first ({where})")
         on_github("error", "Game test " + f["name"], f.get("message", ""))
     LAST_FAILED.parent.mkdir(parents=True, exist_ok=True)
     LAST_FAILED.write_text("\n".join(f["name"] for f in failed) + ("\n" if failed else ""), encoding="utf-8")
@@ -906,6 +912,9 @@ def main(argv):
     if len(results["pass"]) + len(failed) > 400:
         slow = sorted(results["spent"].items(), key=lambda x: -x[1])[:5]
         print("  Slowest batches: " + ", ".join(f"{batch} {took:.0f} s" for batch, took in slow))
+        if results["asleep"]:
+            print(f"  {len(results['asleep'])} places put a creature on land that wasn't awake (harness/SleepingLand), which can fail another day: "
+                  + ", ".join(f"{where} ({who})" for where, who in sorted(results["asleep"])))
     print("  Log: " + ", ".join(rel(log) for log in done.logs))
 
     required = [f for f in failed if f["required"]]

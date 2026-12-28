@@ -155,6 +155,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Days go by while a suite runs,** for a test's tick takes about a millisecond, and tests set the clock on by more. An Eclipse that came at
   its own noon switched every power off for a minute, and six unrelated tests failed with `POWER_SUPPRESSED` or a missing boost.
   `harness/NoStrayEclipse` lets none come by itself. An event that starts by the clock needs the same.
+- **A creature a test puts outside its plot stands on awake land.** Only the plot's own chunks are held, and until a chunk further out
+  has been let in, nothing finds a creature there and it doesn't tick. That was the cause of a dozen "failed once in the whole suite, passed
+  alone" tests. `harness/SleepingLand` holds the land under every creature a test's own code adds to the overworld. It leaves alone what
+  the mod adds while a test calls it, and other dimensions: `tools/test.py` names those under a test that failed ("was put on land that
+  wasn't awake"). Hold that land first (`LoadedGround.hold`), and hold the way there for anything that walks.
 - **A focused suite can crash on classes we deleted.** Each focused script compiles into its own folder
   (`build/<name>-test-runtime`), and Gradle can leave deleted classes there. The radiation suite still held a retired boss's,
   and crashed the server before any test ran (`does not have member field ... 'elleEnabled'`). If a suite dies on a
