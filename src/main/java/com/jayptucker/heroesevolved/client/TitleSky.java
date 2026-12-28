@@ -27,7 +27,7 @@ import org.lwjgl.opengl.GL33;
 import java.io.IOException;
 
 /**
- * The title screen's Earth, a world of blocks with an aurora standing round it: one shader over the whole screen
+ * The Earth behind the title screen and the other menus, a world of blocks with an aurora standing round it: one shader over the whole screen
  * ({@code shaders/core/heroes_title}), which steps a ray through the blocks and the curtains for every pixel. Its blocks are
  * two pictures ({@code tools/generate-title.py}).
  *
@@ -75,8 +75,13 @@ public final class TitleSky {
         held = fineness;
     }
 
+    /** Whether there is an Earth to look at: its shader loaded, and has drawn whenever it was asked. */
+    static boolean ready() {
+        return shader != null && !broken;
+    }
+
     static void draw(GuiGraphics graphics, TitleScene scene) {
-        if (shader == null || broken) return;
+        if (!ready()) return;
         try {
             watch();
             paint(scene);
@@ -110,11 +115,13 @@ public final class TitleSky {
         RenderSystem.setShaderTexture(0, LAND);
         RenderSystem.setShaderTexture(1, FORM);
         shader.safeGetUniform("Eye").set(scene.eye());
+        TitleView view = scene.view();
+        shader.safeGetUniform("Look").set(view.x(), view.y(), view.z(), high);
         shader.safeGetUniform("Sun").set(scene.sun());
         shader.safeGetUniform("Glow").set(scene.glow());
         shader.safeGetUniform("Rim").set(scene.rim());
-        // Every pixel is told how far it is from the middle of the Earth, in screen heights.
-        float side = 0.5F * scene.width() / scene.height(), bottom = scene.middle() - 1, top = scene.middle();
+        // Every pixel is told how far it is from the place the camera looks at, in screen heights.
+        float side = 0.5F * scene.width() / scene.height(), bottom = view.middle() - 1, top = view.middle();
         BufferBuilder sheet = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         sheet.addVertex(-1, -1, 0).setUv(-side, bottom);
         sheet.addVertex(1, -1, 0).setUv(side, bottom);

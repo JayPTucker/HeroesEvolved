@@ -192,6 +192,7 @@
     "MorphSensesMixin",
     "ForcedGlowMixin",
     "GlowColourMixin",
+    "MenuSkyMixin",
     "TitleScreenMixin",
     "TitleButtonMixin",
     "TitleIconButtonMixin",

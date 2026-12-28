@@ -35,12 +35,13 @@ public final class TitleEclipse {
     static void draw(GuiGraphics graphics, TitleScene scene) {
         float age = scene.age(), crown = scene.crown(), left = 1 - scene.covered();
         float opening = TitleScene.ease(age, 0.02F, 0.16F);
-        if (opening <= 0 || scene.sunScale() <= 0) return;
+        float size = scene.view().sunSize() * scene.height() / HALF;
+        if (opening <= 0 || scene.scale() <= 0) return;
 
         var pose = graphics.pose();
         pose.pushPose();
-        pose.translate(scene.sunX(), scene.sunY(), 0);
-        pose.scale(scene.sunScale(), scene.sunScale(), 1);
+        pose.translate(scene.width() / 2.0F + scene.view().sunX() * scene.height(), scene.view().sunY() * scene.height(), 0);
+        pose.scale(size, size, 1);
         float time = age * scene.motion();
         // The last of the sun, at the corner the moon reaches last.
         float flash = TitleScene.ease(age, 2.9F, TitleScene.TOTALITY) * (1 - TitleScene.ease(age, 3.35F, 4.3F));

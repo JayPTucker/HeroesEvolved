@@ -18,10 +18,10 @@ import net.minecraft.util.Mth;
  * @param day      how much daylight there is
  * @param covered  how far the moon is over the sun
  * @param crown    how much of the light round a covered sun shows
- * @param sunX     the middle of the sun; {@code sunScale} how large it is, as {@code scale} is for the name
+ * @param view     how the Earth is looked at; the title's own unless {@link #seen} gave it another
  */
 record TitleScene(int width, int height, float age, float motion, int menuTop, float scale,
-                  float day, float covered, float crown, float sunX, float sunY, float sunScale) {
+                  float day, float covered, float crown, TitleView view) {
     /** The moon is over the sun. */
     static final float TOTALITY = 3.3F;
     /** The camera is where it stays, and the sun is in the name. */
@@ -37,12 +37,30 @@ record TitleScene(int width, int height, float age, float motion, int menuTop, f
         float nameX = width / 2.0F + ECLIPSE_LETTER * scale, nameY = menuTop * 0.55F;
         float day = ease(age, 0.05F, 0.7F) * (1 - ease(age, 2.1F, TOTALITY));
         float risen = Mth.lerp(ease(age, -0.9F, TOTALITY), 0.80F * height, 0.33F * height);
-        return new TitleScene(width, height, age, motion, menuTop, scale, day, ease(age, 1.5F, TOTALITY), ease(age, 2.95F, 3.5F),
-                Mth.lerp(ease(age, 2.4F, DOCKED), width / 2.0F, nameX), Mth.lerp(ease(age, 2.8F, DOCKED), risen, nameY),
-                Mth.lerp(ease(age, 2.6F, DOCKED), height * 0.115F / TitleEclipse.HALF, scale));
+        float go = ease(age, -0.4F, SETTLED), room = room(width, height);
+        float sunX = Mth.lerp(ease(age, 2.4F, DOCKED), width / 2.0F, nameX), sunY = Mth.lerp(ease(age, 2.8F, DOCKED), risen, nameY);
+        float sunScale = Mth.lerp(ease(age, 2.6F, DOCKED), height * 0.115F / TitleEclipse.HALF, scale);
+        return new TitleScene(width, height, age, motion, menuTop, scale, day, ease(age, 1.5F, TOTALITY), ease(age, 2.95F, 3.5F), new TitleView(
+                FACING - 0.62F * (1 - go) * motion + (Math.max(age - 1, 0) * TURNING * motion) % Mth.TWO_PI,
+                Mth.lerp(ease(age, -0.6F, 4.4F), 0.06F, 0.43F),
+                Mth.lerp(go, 3.3F, 5.4F),
+                Mth.lerp(go, 0.50F, 0.60F) / (room * Mth.lerp(go, 1, 1.32F)),
+                0, 0, 0, Mth.lerp(go, 1.52F, 0.93F),
+                (sunX - width / 2.0F) / height, sunY / height, Math.max(sunScale, 0.001F) * TitleEclipse.HALF / height,
+                0.10F, Mth.lerp(ease(age, 0, TOTALITY), 0.10F, 0.42F), 1, 1));
     }
 
-    /** How far the camera has gone from where it began to where it stays. */
+    /** The same moment, looked at another way. */
+    TitleScene seen(TitleView other) {
+        return new TitleScene(width, height, age, motion, menuTop, scale, day, covered, crown, other);
+    }
+
+    /** How much of a wide window there is, up to 1. A narrow one sees more of the sides, so the Earth and its aurora still fit. */
+    static float room(int width, int height) {
+        return Math.min(1, (float) width / height / 1.6F);
+    }
+
+    /** How far the title's camera has gone from where it began to where it stays. */
     float settled() {
         return ease(age, -0.4F, SETTLED);
     }
@@ -54,24 +72,12 @@ record TitleScene(int width, int height, float age, float motion, int menuTop, f
 
     /** What the Earth's shader is told of the camera: its turn round the world, its tilt, how far off it is, how wide it sees. */
     float[] eye() {
-        float go = settled();
-        // A narrow window sees more of the sides, so the Earth and its aurora still fit.
-        float room = Math.min(1, (float) width / height / 1.6F);
-        return new float[]{
-                FACING - 0.62F * (1 - go) * motion + (Math.max(age - 1, 0) * TURNING * motion) % Mth.TWO_PI,
-                Mth.lerp(ease(age, -0.6F, 4.4F), 0.06F, 0.43F),
-                Mth.lerp(go, 3.3F, 5.4F),
-                Mth.lerp(go, 0.50F, 0.60F) / (room * Mth.lerp(go, 1, 1.32F))};
-    }
-
-    /** How far down the screen the middle of the Earth is, in screen heights. */
-    float middle() {
-        return Mth.lerp(settled(), 1.52F, 0.93F);
+        return new float[]{view.turn(), view.tilt(), view.away(), view.sees()};
     }
 
     /** Where its light comes from, as the camera sees it, and how much daylight there is. */
     float[] sun() {
-        return new float[]{0.10F, Mth.lerp(ease(age, 0, TOTALITY), 0.10F, 0.42F), 0.62F, day};
+        return new float[]{view.light(), view.lightUp(), 0.62F, day};
     }
 
     /** How far round the aurora has caught, how strong it is, its clock and the clouds'. */
