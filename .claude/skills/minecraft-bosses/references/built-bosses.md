@@ -534,6 +534,9 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   - **A mirage isn't a pale body, it is a bad pair of eyes:** the body twice over, thin, the two never quite together (`client/hole/TriesMirages`), further apart with every blow and as the eyes close.
     It is drawn after the fire (`AFTER_PARTICLES`, low priority), or it leaves a hole in the fire where it stands, and has no shadow. What gives them away is that they all begin to do
     what the real one does. The last of them is who they were before any of it: the one version nobody had seen.
+  - **A body only a client has isn't on the ground until it is told** (`setOnGround(true)` in `UndoneFilm.Themself`), and with nothing under it `BodyRig.standing` leaves out its stance: for two days
+    everyone who was meant to kneel in this film stood up straight, and only plain figures (`cut-stills.py --tries`) beside the game's own pictures showed it.
+  - **A face with a fire behind it is black.** While the lens is close, the bodies are lit as if the ground gave the light back (`TriesFilm.firelit`, through `LampLitMixin`); from far off they stay dark against it.
   - **A hand on a thing that moves:** the point of the sword is on the stroke (`TriesMarks.counted`, `TriesGeometry.scored`), the hands follow it by half as much (`TriesFilm.held`), and the fists are put
     on the grip (`BodyMotion.hold`) while the body only leans. The mark is really the 395th in the list of them, moved to where there is room to kneel at it.
   - The music is written to these beats (`endgame/EndingScore`): move one and both have to move.
