@@ -184,6 +184,8 @@ public final class BuildFalls {
     private static final List<Landed> LANDED = new ArrayList<>();
     /** When each player's next may come. */
     private static final Map<UUID, Long> WHEN = new HashMap<>();
+    /** Builds whose fall broke off: what went wrong would go wrong again, a crater at a time, so they wait for the next start. */
+    private static final Set<Builds.Build> BROKE = new HashSet<>();
     private static @Nullable Fall last;
 
     private BuildFalls() {}
@@ -202,7 +204,11 @@ public final class BuildFalls {
     static void tick(MinecraftServer server) {
         for (Fall f : List.copyOf(FALLS)) if (f.level.getServer() == server) {
             try { step(f); }
-            catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("A falling build broke off", broken); f.stage = Stage.DONE; }
+            catch (RuntimeException broken) {
+                HeroesEvolved.LOGGER.error("A falling build broke off{}", f.build == null ? "" : ": " + f.build.name + " comes again once the server has been started again", broken);
+                if (f.build != null) BROKE.add(f.build);
+                f.stage = Stage.DONE;
+            }
             if (f.stage == Stage.DONE) { FALLS.remove(f); f.let(); }
         }
         long now = server.overworld().getGameTime();
@@ -222,6 +228,7 @@ public final class BuildFalls {
         Long when = WHEN.putIfAbsent(p.getUUID(), now + FIRST);
         if (when == null || now < when) return false;
         for (Builds.Build b : owed) {
+            if (BROKE.contains(b)) continue;
             if (FALLS.stream().anyMatch(f -> f.build == b || f.build != null && f.owner.getUUID().equals(p.getUUID()))) continue;
             WHEN.put(p.getUUID(), now + NEXT);
             FALLS.add(new Fall(world, BuildKeeper.later(p.getServer(), b.name), b, p, NEAR, FAR));
@@ -588,6 +595,7 @@ public final class BuildFalls {
         FALLS.clear();
         SMOKING.clear();
         LANDED.clear();
+        BROKE.clear();
         WHEN.clear();
         last = null;
     }
