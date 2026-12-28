@@ -127,17 +127,14 @@ and costs; what a player loses when a place gives way is halved; streaks go to n
 is only for what people made (a log only lying down or stripped); an exile comes back aged only with an Entropy ally
 within 32 blocks; every line of text and all the sounds (made by `tools/generate-power-audio.py entropy`, not listened to).
 
-## Waiting for other powers
+## With the other powers
 
-Built: Aurora (twice the Lodes from rusted iron; rust crosses a magnetized foe), Sunborn (old things crumble in light),
+Aurora (twice the Lodes from rusted iron; rust crosses a magnetized foe), Sunborn (old things crumble in light),
 Worldwalking (an exile comes back aged), and the four with Redshift, Heavyweight, Shade and Overgrowth
 ([new-powers.md](../new-powers.md), "Where the reactions between the five live"). Another power's knock on what is old goes
 through `Ruin`, which only ever breaks what the Entropy who aged it could have. With Duplication, `Places.pace`
 divides by `duplication/Reactions.shares`. Mirage's (nothing false
-ever ages; a worn-out foe believes twice as fast) is a branch of `mirage/Belief`. **Not built, because that power isn't:**
-
-| With | What it should do |
-| --- | --- |
+ever ages; a worn-out foe believes twice as fast) is a branch of `mirage/Belief`.
 
 ## Not done
 
