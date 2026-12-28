@@ -161,7 +161,7 @@ public final class Rescue {
         if (letsGo == 1) {
             f.stopFoes();
             f.act(SignalAct.LETS_GO);
-            for (ServerPlayer p : all()) if (BossLocks.has(p, NewPowers.REDSHIFT)) { f.speaks("How fast are you?", 40); break; }
+            for (ServerPlayer p : all()) if (BossLocks.has(p, NewPowers.REDSHIFT)) { f.speaks("How fast are you?"); break; }
         }
         if (++letsGo < SignalAct.LETS_GO.length) return false;
         Tunnel.train(f.run(), new TrainPayload(TrainPayload.Hang.ARRIVED, 0, 0, ~0));

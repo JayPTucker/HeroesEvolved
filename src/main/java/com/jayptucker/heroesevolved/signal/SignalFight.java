@@ -103,6 +103,8 @@ public final class SignalFight extends Fought {
     /** Every one of them that is on, for {@link #holds}. */
     private static final Set<SignalFight> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
     private static final int COLOUR = 0xFF7A5C;
+    /** How deep he speaks (as {@code StoryActorEntity.voice} counts it). */
+    private static final int VOICE = 62;
 
     final SignalmanEntity him;
     private final double floor;
@@ -240,7 +242,7 @@ public final class SignalFight extends Fought {
         float full = him.getMaxHealth() * (part == 1 ? 1 : part == 2 ? PART_TWO : PART_THREE);
         if (clock - lastHurt > IDLE && clock % 20 == 0 && him.getHealth() < full) him.setHealth(Math.min(full, him.getHealth() + him.getMaxHealth() * IDLE_HEAL));
         if (in.isEmpty()) return false;
-        if (clock == 24) speaks("You're on the line.", 34);
+        if (clock == 24) speaks("You're on the line.");
         powers(in);
         signals(in);
         goesRed();
@@ -315,7 +317,7 @@ public final class SignalFight extends Fought {
                 due = cycle > 0 && cycle % 3 != 0;
                 cycle++;
                 next = clock + GOES_UP + RED_ONE;
-                if (cycle == 1) speaks("Nine-fourteen. And a second. It's always been nine-fourteen and a second.", 74);
+                if (cycle == 1) speaks("Nine-fourteen. And a second. It's always been nine-fourteen and a second.");
                 tell("red", null);
             }
             case RED -> { arm(Aspect.CLEAR); next = clock + CLEAR; }
@@ -605,7 +607,7 @@ public final class SignalFight extends Fought {
     }
     private void hitByIt() {
         if (act == SignalAct.DOWN || busy() && act != SignalAct.OVER) return;
-        speaks("That's not the right road. That's not the—", 40);
+        speaks("That's not the right road. That's not the—");
         lands(run.level.damageSources().magic(), TRAIN_TAKES * him.getMaxHealth(), true);
         if (act == SignalAct.TAKES || act == SignalAct.CRACKS || rescue != null) return;
         down(HIT_BY_IT);
@@ -830,7 +832,7 @@ public final class SignalFight extends Fought {
         arm(Aspect.NONE);
         cycle = 0;
         capsAt = 0;
-        if (part == 1) { to(SignalAct.TAKES, 0, null); speaks("Both roads, then.", 40); }
+        if (part == 1) { to(SignalAct.TAKES, 0, null); speaks("Both roads, then."); }
         else if (part == 2) { part = 3; him.part(3); to(SignalAct.CRACKS, 0, null); }
         else kneels();
     }
@@ -850,7 +852,7 @@ public final class SignalFight extends Fought {
     private void cracks(int age) {
         if (age == 12) { sound(him.position(), SoundEvents.GLASS_BREAK, 2, .5F); sound(him.position(), SoundEvents.AMETHYST_BLOCK_BREAK, 2, .5F); }
         if (age == 24) { sound(him.position(), SoundEvents.ANVIL_LAND, 1.6F, .7F); CameraShakePayload.sendAround(run.level, him.position(), 24, .4F, 8); }
-        if (age == 30) speaks("Leave it lit. Please leave it lit.", 54);
+        if (age == 30) speaks("Leave it lit. Please leave it lit.");
         if (age < SignalGeometry.CRACKS) return;
         say("signalman.part.3");
         dips = 0;
@@ -1020,9 +1022,9 @@ public final class SignalFight extends Fought {
     }
     static void push(ServerPlayer p, Vec3 v) { p.setDeltaMovement(v); p.hurtMarked = true; }
     void sound(Vec3 at, SoundEvent s, float volume, float pitch) { run.level.playSound(null, at.x, at.y, at.z, s, SoundSource.HOSTILE, volume, pitch); }
-    void speaks(String line, int ticks) {
+    void speaks(String line) {
         if (!told.add(line)) return;
-        for (ServerPlayer p : fighters()) Speech.voice(p, Component.translatable("entity.heroesevolved.signalman").withStyle(c -> c.withColor(COLOUR)), ticks, Component.literal(line), false);
+        for (ServerPlayer p : fighters()) Speech.voice(p, Component.translatable("entity.heroesevolved.signalman").withStyle(c -> c.withColor(COLOUR)), VOICE, Component.literal(line), false);
     }
     /** Once in a fight, to everybody in here or to {@code only}. */
     void tell(String key, @Nullable ServerPlayer only) {

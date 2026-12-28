@@ -35,6 +35,19 @@ public final class RedLampStage {
     public static void redshift(ServerPlayer p) { p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(NewPowers.REDSHIFT)); }
     public static void asks(ServerPlayer p, StoryActorEntity who) { RedLamp.interact(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, who)); }
     public static void quiet(ServerPlayer p) { if (Dialogue.of(p) != null) Dialogue.end(Dialogue.of(p)); }
+    /** {@code p} is told of "Nine-fifteen" as it goes on, and what is said in it, though they aren't in it. */
+    @SuppressWarnings("unchecked")
+    public static void watches(ServerPlayer p) {
+        try {
+            var scene = NineFifteen.class.getDeclaredField("scene");
+            scene.setAccessible(true);
+            Object now = scene.get(null);
+            if (now == null) return;
+            var watching = now.getClass().getDeclaredField("watching");
+            watching.setAccessible(true);
+            ((java.util.Map<java.util.UUID, ServerPlayer>) watching.get(now)).put(p.getUUID(), p);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
     /** {@code out} in front of {@code who}'s face, {@code aside} to their left. */
     public static Vec3 before(StoryActorEntity who, double out, double aside, double up) { return who.position().add(new Vec3(-aside, up, out).yRot((float) Math.toRadians(-who.getYRot()))); }
 }

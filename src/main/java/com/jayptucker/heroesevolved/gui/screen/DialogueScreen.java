@@ -61,7 +61,7 @@ public final class DialogueScreen extends Screen {
     private static final Set<StoryActorEntity.Pose> UPRIGHT = EnumSet.of(StoryActorEntity.Pose.IDLE, StoryActorEntity.Pose.WAVE,
             StoryActorEntity.Pose.TALK, StoryActorEntity.Pose.STARTLE, StoryActorEntity.Pose.POINT, StoryActorEntity.Pose.PLEAD,
             StoryActorEntity.Pose.WATCH, StoryActorEntity.Pose.REACH, StoryActorEntity.Pose.SHOVE, StoryActorEntity.Pose.AIM,
-            StoryActorEntity.Pose.GRIP, StoryActorEntity.Pose.HOVER, StoryActorEntity.Pose.WIND);
+            StoryActorEntity.Pose.GRIP, StoryActorEntity.Pose.HOVER, StoryActorEntity.Pose.WIND, StoryActorEntity.Pose.GIVES, StoryActorEntity.Pose.WAITS);
     /**
      * Speakers who exist only in a drawing (no entity in the level), by the negative id the server sends for them:
      * the Last Day's Sylar ({@code LastDayArt}).

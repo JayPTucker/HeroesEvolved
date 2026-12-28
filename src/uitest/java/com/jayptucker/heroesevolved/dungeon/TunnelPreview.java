@@ -62,6 +62,8 @@ public final class TunnelPreview {
     private static String pending;
     private static volatile Run run;
 
+    /** {@code made} with every gate up as far as the hall: for a film of what is in it. */
+    public static void hall(Run made) { while (made.open() < IN_THE_HALL) made.won(); }
     private static boolean on() { return Boolean.getBoolean("heroes.preview.tunnel"); }
 
     // ------------------------------------------------------------------ the driver
@@ -227,7 +229,7 @@ public final class TunnelPreview {
     private static void meets() {
         mode(GameType.SURVIVAL);
         server(0, p -> {
-            if (SignalFight.of(run) == null) { while (run.open() < IN_THE_HALL) run.won(); }
+            if (SignalFight.of(run) == null) { hall(run); }
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
         });
         put(30, 112, FEET, MZ, -90);
@@ -392,26 +394,27 @@ public final class TunnelPreview {
         then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON));
         snap(60, "s1-he-says");
         server(0, RedLampStage::quiet);
-        then(0, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        then(4, () -> { Minecraft.getInstance().setScreen(null); Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK); });
         server(10, p -> { RedLampStage.told(p.getServer()); Vec3 at = run.world(DOORSTEP.x - 4, FEET, MZ + 3); p.teleportTo(run.level, at.x, at.y, at.z, -90, 0); });
-        waits(() -> RedLampStage.hugh() != null, 900);
+        waits(() -> beside(run.world(DOORSTEP.x, FEET, MZ), 14), 900);
         sees(80, "s2-at-the-mouth", 2.6, 1.6, 1.8, 1.3);
         sees(4, "s3-from-behind", -5, 1.4, 2.2, 1.5);
         server(0, p -> { RedLampStage.redshift(p); RedLampStage.in(p.getServer()); });
         waits(() -> RedLampStage.handing() >= 20, 900);
         for (int at : new int[] {60, 130, 172, 186, 240, 300}) {
-            then(0, () -> { Vec3 from = RedLampStage.before(RedLampStage.hugh(), 3.4, 2.2, 1.7), to = RedLampStage.before(RedLampStage.hugh(), .5, 0, 1.15); TempestCamera.fix(from, to); });
+            then(0, () -> { Vec3 from = RedLampStage.before(RedLampStage.hugh(), 2.7, 1.9, 1.75), to = RedLampStage.before(RedLampStage.hugh(), .4, 0, .6); TempestCamera.fix(from, to); });
             STEPS.add(new Step(2, true, () -> pending = "s4-gives-%03d.png".formatted(at), () -> RedLampStage.handing() >= at || wait > 400));
         }
         waits(() -> RedLampStage.handing() < 0, 600);
-        shot(30, "s5-all-of-them", DOORSTEP.x - 11, FEET + 3, MZ + 5, DOORSTEP.x, FEET + 1, MZ);
+        shot(30, "s5-all-of-them", DOORSTEP.x - 7, FEET + 2.3, MZ + .6, DOORSTEP.x + 1, FEET + 1, MZ);
         server(0, p -> { RedLampStage.home(p.getServer()); bell(p); });
-        waits(() -> RedLampStage.nell() != null && RedLampStage.others() == NELL, 900);
+        waits(() -> beside(Vec3.atCenterOf(RedLampStage.bell(run.level)), 14) && RedLampStage.nell() != null && RedLampStage.others() == NELL, 900);
         sees(40, "s6-home", 3.6, 1.4, 1.8, 1.1);
-        then(0, () -> { Vec3 bell = Vec3.atCenterOf(RedLampStage.bell(run.level)); TempestCamera.fix(bell.add(-12, 7, 10), bell); });
+        then(0, () -> { Vec3 bell = Vec3.atCenterOf(RedLampStage.bell(run.level)); TempestCamera.fix(bell.add(-5, 4.2, 5), bell.add(1, -1, -1)); });
         snap(120, "s7-the-green");
     }
     private static void bell(ServerPlayer p) { Vec3 at = Vec3.atBottomCenterOf(RedLampStage.bell(run.level).above(4)); p.teleportTo(run.level, at.x, at.y, at.z, 0, 20); }
+    private static boolean beside(Vec3 at, double r) { var hugh = RedLampStage.hugh(); return hugh != null && hugh.position().distanceTo(at) < r; }
     private static void waits(java.util.function.BooleanSupplier until, int most) { STEPS.add(new Step(0, false, () -> {}, () -> until.getAsBoolean() || wait > most)); }
     /** At Hugh from in front of him, wherever he has got to by then. */
     private static void sees(int settle, String name, double out, double aside, double up, double at) {
@@ -451,6 +454,7 @@ public final class TunnelPreview {
             started = true;
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(14);
+            mc.options.guiScale().set(2);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
