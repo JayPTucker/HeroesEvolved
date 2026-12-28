@@ -338,7 +338,7 @@ def fire_station(g):
         g.box(5, 1, z, 5, 5, z, l.plaster)
     g.door(5, 1, 9, 'east')
     g.put(4, 1, 2, 'barrel[facing=up]'); g.put(4, 2, 2, 'barrel[facing=west]')
-    g.put(2, 1, 8, 'dark_oak_planks'); g.put(2, 1, 9, 'dark_oak_planks'); g.put(2, 2, 8, 'note_block'); g.put(2, 2, 9, 'candle[candles=2,lit=true]'); g.chair(3, 1, 9, 'east', 'dark_oak')
+    g.put(2, 1, 8, 'dark_oak_planks'); g.put(2, 1, 9, 'dark_oak_planks'); g.put(2, 2, 8, 'note_block[instrument=bass]'); g.put(2, 2, 9, 'candle[candles=2,lit=true]'); g.chair(3, 1, 9, 'east', 'dark_oak')
     g.put(2, 1, 13, 'cartography_table'); g.put(3, 1, 13, 'barrel[facing=north]'); g.put(3, 2, 13, 'barrel[facing=north]'); g.loot(4, 1, 13, 'north', 'town_shop')
     g.put(2, 1, 11, 'bookshelf'); g.put(2, 2, 11, 'bookshelf')
     engine(g, 13, 1, 3)
@@ -784,7 +784,7 @@ def park(g):
         g.put(x, 5, z, st('warped', BACK[outward(x, z, cx, cz)]))
     top = cone(g, cx, cz, 3, 6, 'warped', 'warped_planks')
     g.put(cx, top + 1, cz, 'end_rod[facing=up]'); g.lamp(cx, 4, cz)
-    g.put(cx, 2, cz + 2, 'note_block'); g.chair(cx - 1, 2, cz + 1, 'south', 'birch'); g.chair(cx + 1, 2, cz + 1, 'south', 'birch')
+    g.put(cx, 2, cz + 2, 'note_block[instrument=bass]'); g.chair(cx - 1, 2, cz + 1, 'south', 'birch'); g.chair(cx + 1, 2, cz + 1, 'south', 'birch')
     # The pond, stone at its edge, a bridge across its neck.
     pond = {(x, z) for x in range(11, 16) for z in range(6, 15)
             if ((x - 13.4) / 2.6) ** 2 + ((z - 7.6) / 2.2) ** 2 <= 1 or ((x - 13) / 2.4) ** 2 + ((z - 12) / 2.8) ** 2 <= 1 or 12 <= x <= 14 and 8 <= z <= 11}

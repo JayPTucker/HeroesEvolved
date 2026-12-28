@@ -44,7 +44,7 @@ palette:
   m = birch_fence[east=false,north=true,south=true,west=false]
   n = birch_fence[east=false,north=true,south=false,west=false]
   o = birch_stairs[facing=south]
-  p = note_block
+  p = note_block[instrument=bass]
   q = birch_fence[east=true,north=false,south=false,west=false]
   r = birch_fence[east=true,north=true,south=false,west=true]
   s = birch_fence[east=false,north=false,south=false,west=true]

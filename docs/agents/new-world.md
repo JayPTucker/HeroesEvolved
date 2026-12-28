@@ -428,6 +428,8 @@ Photographs: `town-preview.init.gradle`; a building by itself, on a street in a 
   `Design` in a list of `TownPlan` (and in `designs()`, which the tests walk), a line in `Projects.townPlans` if a town may
   build it on a 15 by 17 lot, and for a new shop a `Trade`, its `goods` and a row in `KEEPERS` (`tools/blueprint.py`).
   Never a bell block: a town's people gather at the one on its green.
+  Run `BlueprintPlacementGameTests` as well as `TownGameTests`: it finds a block its neighbours change (a note block on
+  planks is `note_block[instrument=bass]`).
 - **`Town.shapes` misses the corners of stairs that stand the right way up** (it asks for a state's defaults without the
   namespace), so the first buildings' hipped roofs are written with straight corners. `Lot.shapes` has it right.
 - **What no two towns share is `TownPlan.CIVIC`:** three of the five go into the deck past the crossings, with any shop
