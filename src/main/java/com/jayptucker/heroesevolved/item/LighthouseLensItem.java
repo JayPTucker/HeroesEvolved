@@ -10,14 +10,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -28,12 +24,10 @@ import java.util.List;
 /**
  * The Lighthouse Lens (docs/relics-and-dungeons.md): the middle of the lamp its keeper saw by; Sunborn's relic, one in a world
  * ({@link Relics}). It holds a second bar of Daylight. The sun alone fills it, once whoever has Sunborn is full themselves and stands
- * under it with this on them; and in either of their hands it pours back into them as they spend theirs. It lends stamina as
- * every relic does. In anybody's hand it throws what light there is ahead of them, and shows them the way in the dark.
+ * under it with this about them; and in either of their hands, or worn on the chest ({@link RelicsWorn}), it pours back into them as they
+ * spend theirs. On anybody it throws what light there is ahead of them, and shows them the way in the dark.
  */
-public final class LighthouseLensItem extends Item {
-    /** How much longer the stamina bar of the owner of Sunborn is while this is in either of their hands. */
-    public static final int STAMINA = 100;
+public final class LighthouseLensItem extends RelicItem {
     /** What a full one holds: thousandths of its bearer's own bar. */
     public static final int FULL = 1000;
     /** How often it fills or pours, and how long an open noon takes to fill it and it to pour itself out (ticks). */
@@ -41,29 +35,29 @@ public final class LighthouseLensItem extends Item {
     /** How far ahead it lights, how bright, and only where it is darker than this. */
     private static final int AHEAD = 18, BRIGHT = 13, DARK = 8;
 
-    public LighthouseLensItem() { super(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().component(ModItems.STORED_LIGHT, 0)); }
+    public LighthouseLensItem() { super(new Item.Properties().component(ModItems.STORED_LIGHT, 0)); }
 
-    public static boolean held(Player player) { return inHand(player, InteractionHand.MAIN_HAND) || inHand(player, InteractionHand.OFF_HAND); }
-    private static boolean inHand(Player player, InteractionHand hand) { return player.getItemInHand(hand).getItem() instanceof LighthouseLensItem; }
-    /** What it adds to {@code player}'s longest stamina now. */
-    public static int stamina(ServerPlayer player) { return held(player) && NewPowers.wields(player, NewPowers.SUNBORN) ? STAMINA : 0; }
+    /** Whether {@code player} has it in either hand, or on. */
+    public static boolean on(Player player) { return !RelicsWorn.on(player, ModItems.LIGHTHOUSE_LENS.get()).isEmpty(); }
     /** How much of its bar is in it, 0 to 1. */
     public static float light(ItemStack stack) { return Mth.clamp(stack.getOrDefault(ModItems.STORED_LIGHT, 0) / (float) FULL, 0, 1); }
+    /** How far that shows in the glass: 0 none, 1 its eye, 2 the rings round it, 3 all of it (tools/generate-lighthouse-lens.py). */
+    public static int shown(ItemStack stack) { float light = light(stack); return light >= .99F ? 3 : light >= .5F ? 2 : light >= .25F ? 1 : 0; }
     public static void light(ItemStack stack, float share) { stack.set(ModItems.STORED_LIGHT, Math.round(Mth.clamp(share, 0, 1) * FULL)); }
 
     @Override public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (!(entity instanceof ServerPlayer p) || p.tickCount % EVERY != 0) return;
-        boolean mine = p.getMainHandItem() == stack || p.getOffhandItem() == stack;
+        boolean mine = p.getMainHandItem() == stack || p.getOffhandItem() == stack || RelicsWorn.wears(p, stack);
         if (NewPowers.wields(p, NewPowers.SUNBORN)) carries(stack, p, mine);
         if (mine) ahead(p);
     }
 
     /** What it takes from the sun, and what it gives back. */
-    private static void carries(ItemStack stack, ServerPlayer p, boolean inHand) {
+    private static void carries(ItemStack stack, ServerPlayer p, boolean on) {
         Daylight day = Daylight.DAYLIGHT;
         double cap = day.capacity(p), room = cap - day.of(p);
         int has = stack.getOrDefault(ModItems.STORED_LIGHT, 0);
-        if (inHand && has > 0 && room > .5 && !day.surging(p)) {
+        if (on && has > 0 && room > .5 && !day.surging(p)) {
             int pours = (int) Math.min(Math.min(has, (double) FULL * EVERY / POURS), Math.ceil(room / cap * FULL));
             day.give(p, cap * pours / FULL, false);
             day.sync(p, false);
@@ -93,18 +87,14 @@ public final class LighthouseLensItem extends Item {
     /** (It fills and pours in the hand without the hand going down for it each time.) */
     @Override public boolean shouldCauseReequipAnimation(ItemStack was, ItemStack now, boolean slot) { return slot || !ItemStack.isSameItem(was, now); }
 
-    // One of a kind (item/Relics): nothing destroys it on the ground, it never despawns, and the void gives it back.
-    @Override public boolean canBeHurtBy(ItemStack stack, DamageSource source) { return false; }
-    @Override public int getEntityLifespan(ItemStack stack, Level level) { return Integer.MAX_VALUE; }
-    @Override public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) { Relics.keep(entity); return false; }
-
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         String key = "item.heroesevolved.lighthouse_lens.";
         lines.add(Component.translatable(key + "lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         lines.add(Component.translatable("item.heroesevolved.ships_compass.one").withStyle(ChatFormatting.DARK_GRAY));
         lines.add(Component.translatable(key + "stored", Math.round(light(stack) * 100)).withStyle(ChatFormatting.GOLD));
-        lines.add(Component.translatable(key + "stamina", STAMINA).withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable(key + "daylight").withStyle(ChatFormatting.AQUA));
         lines.add(Component.translatable(key + "way").withStyle(ChatFormatting.GRAY));
+        lines.add(com.jayptucker.heroesevolved.relic.RelicMoves.Move.LENS.help().copy().withStyle(ChatFormatting.GREEN));
+        lines.add(RelicsWorn.how(stack));
     }
 }

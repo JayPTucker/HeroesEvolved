@@ -69,6 +69,10 @@ public final class FirstPersonArmGeometry {
             AuroraPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (RelicPoses.owns(pose)) {
+            RelicPoses.first(stack, arm, side, pose, poseAge);
+            return;
+        }
         if (SunbornPoses.owns(pose)) {
             SunbornPoses.first(stack, arm, side, pose, time, poseAge);
             return;

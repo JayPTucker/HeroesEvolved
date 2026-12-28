@@ -1195,6 +1195,11 @@ public enum Piece {
     // ShopDoor.WHOLE or LIGHT (round the one that is really there). KEY: drawn in the air by the shards of whoever turns it (seed their
     // id), as long as it takes. DOOR: standing, told again while it does (seed for how many ticks it has). SHUT: gone.
     WW_SHOP_KEY(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_TURNED + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.KEY_WAITS + 20), WW_SHOP_DOOR(16), WW_SHOP_SHUT(24),
+    // What a relic does for whoever its power isn't (relic/RelicMoves, on RelicGeometry's clock; RelicArt), each bound to them, origin their feet.
+    // APART: loose, until a blow has gone THROUGH. NEEDLE: read and then followed, target the friend it points at, seed their id. LENS: once round,
+    // target a block the way it starts, scale how far it reaches.
+    RELIC_APART(com.jayptucker.heroesevolved.relic.RelicGeometry.APART_LASTS), RELIC_THROUGH(com.jayptucker.heroesevolved.relic.RelicGeometry.APART_PASSES + 12),
+    RELIC_NEEDLE(com.jayptucker.heroesevolved.relic.RelicGeometry.NEEDLE_SETTLES + com.jayptucker.heroesevolved.relic.RelicGeometry.NEEDLE_MOST), RELIC_LENS(com.jayptucker.heroesevolved.relic.RelicGeometry.LAMP_TICKS),
     // Pyrokinesis remade (pyro/Embers and the moves; drawn by EmberArt). DARK: a foe gone dark, bound to it, told again every ten ticks:
     // target (how long it has been, when it turns blue, when it is out), scale its height, seed how often it was stoked. STARVE: a flame
     // leaving origin for the mouth of whoever breathes in (bound to them; scale the size of what it left). OUT: it went out by itself.

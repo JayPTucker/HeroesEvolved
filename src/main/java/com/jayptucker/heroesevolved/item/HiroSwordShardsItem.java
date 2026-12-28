@@ -12,7 +12,8 @@ import java.util.List;
 /**
  * What is left of Hiro's sword once Sylar's dying strike shatters it (time/TimeCrack; docs/2.0-plan.md, "Hiro's
  * sword"): the hilt and the broken blade, in the holder's hands or wherever the sword lay. Kept like a relic (nothing
- * destroys it, it never despawns, the void gives it back), and it does nothing: the way back is closed. Drawn from the
+ * destroys it, it never despawns, the void gives it back), and the way back is closed. It is at the back of the belt of
+ * whoever carries it ({@link RelicsWorn}). Drawn from the
  * sword's own parts (tools/generate-hiro-sword.py).
  */
 public final class HiroSwordShardsItem extends Item {
@@ -37,15 +38,18 @@ public final class HiroSwordShardsItem extends Item {
     /**
      * For a Worldwalker the hilt is two things. Held out, it is turned like a door handle, and the door of Peter's shop opens in front of
      * them ({@code worldwalking/ShopDoor}). A short use of it draws the pieces out of their own body, and puts them back; it never makes
-     * them a sword again ({@code worldwalking/BrokenBlade}).
+     * them a sword again ({@code worldwalking/BrokenBlade}). Anybody else only wears it, which takes no use of it.
      */
     @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResultHolder.pass(stack);
         // The server alone knows who wields what; the client's hand waits on it, so the off hand's item isn't used as well.
         if (player instanceof net.minecraft.server.level.ServerPlayer p) {
-            if (!com.jayptucker.heroesevolved.newpower.NewPowers.wields(p, com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) return net.minecraft.world.InteractionResultHolder.pass(stack);
-        } else if (!com.jayptucker.heroesevolved.network.ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS)) return net.minecraft.world.InteractionResultHolder.pass(stack);
+            if (!com.jayptucker.heroesevolved.newpower.NewPowers.wields(p, com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+                p.displayClientMessage(RelicsWorn.how(stack), true);
+                return net.minecraft.world.InteractionResultHolder.success(stack);
+            }
+        } else if (!com.jayptucker.heroesevolved.network.ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS)) return net.minecraft.world.InteractionResultHolder.success(stack);
         player.startUsingItem(hand);
         return net.minecraft.world.InteractionResultHolder.consume(stack);
     }
@@ -64,6 +68,10 @@ public final class HiroSwordShardsItem extends Item {
         if (com.jayptucker.heroesevolved.network.ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS)) {
             lines.add(Component.translatable("item.heroesevolved.hiro_sword_shards.draw", com.jayptucker.heroesevolved.worldwalking.BrokenBlade.LEVEL).withStyle(ChatFormatting.BLUE));
             lines.add(Component.translatable("item.heroesevolved.hiro_sword_shards." + (com.jayptucker.heroesevolved.worldwalking.Hilt.opens(stack) ? "door" : "stirs")).withStyle(ChatFormatting.BLUE));
+            lines.add(Component.translatable("item.heroesevolved.hiro_sword_shards.mends").withStyle(ChatFormatting.BLUE));
+        } else {
+            lines.add(com.jayptucker.heroesevolved.relic.RelicMoves.Move.HILT.help().copy().withStyle(ChatFormatting.GREEN));
+            lines.add(RelicsWorn.how(stack));
         }
     }
 }

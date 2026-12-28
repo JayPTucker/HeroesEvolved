@@ -3,14 +3,18 @@ package com.jayptucker.heroesevolved.cutscene;
 import com.jayptucker.heroesevolved.endgame.CutsceneStages;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -75,6 +79,27 @@ public final class CutsceneGuardGameTests {
             mobs(h, p, false, "Once he fights");
             stages.dies();
             mobs(h, p, true, "In his death's scene");
+        });
+    }
+
+    /** Through a scene on the End's island no enderman stands about; one somebody has named is theirs to keep. */
+    @GameTest(template = "rewind_empty", batch = "cutscene_guard", timeoutTicks = 12000)
+    public static void theEndermenAreGoneFromTheEndsScenes(GameTestHelper h) {
+        CutsceneStages.run(h, (p, stages) -> {
+            ServerLevel end = p.serverLevel();
+            EnderMan stray = (EnderMan) mob(end, EntityType.ENDERMAN, p), carrier = (EnderMan) mob(end, EntityType.ENDERMAN, p), theirs = (EnderMan) mob(end, EntityType.ENDERMAN, p);
+            Mob husk = mob(end, EntityType.HUSK, p);
+            carrier.setCarriedBlock(Blocks.DIAMOND_BLOCK.defaultBlockState());
+            theirs.setCustomName(Component.literal("Theirs"));
+            try {
+                stages.fall();
+                CutsceneGuard.clear(end);
+                h.assertTrue(stray.isRemoved() && carrier.isRemoved(), "The endermen are still there as it lies fallen");
+                h.assertTrue(!theirs.isRemoved() && !husk.isRemoved(), "Somebody's own enderman, or another mob, went with them");
+                var dropped = end.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6), i -> i.getItem().is(Items.DIAMOND_BLOCK));
+                h.assertTrue(!dropped.isEmpty(), "What one of them carried is lost");
+                dropped.forEach(ItemEntity::discard);
+            } finally { stray.discard(); carrier.discard(); theirs.discard(); husk.discard(); }
         });
     }
 }

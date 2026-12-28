@@ -1,40 +1,45 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.registry.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import org.joml.Matrix4f;
+import net.neoforged.neoforge.client.event.ModelEvent;
 
 /**
  * The Haitian's necklace, worn: the cord comes down from both sides of the neck to the ring and the S pendant hangs on
  * the chest, over the shirt, or just over a chestplate. Drawn from the body part as posed this frame, so it follows
- * every bend. The texture is {@code tools/generate-haitian-necklace-icon.py}'s.
+ * every bend. The model is {@code tools/generate-haitian-necklace.py}'s, made for the chest: 16 of its units are 8 pixels.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class NecklaceLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    public static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/haitian_necklace_worn.png");
-    /** The quad in body-model pixels: 8 wide (the chest), 8 down from the collar. */
-    private static final float HALF_WIDTH = 4 / 16F, DROP = 8 / 16F;
-    /** In front of the shirt's jacket layer (0.25 px), or of a chestplate's outer shell (1 px). */
-    private static final float SKIN = (2 + .3F) / 16F, ARMOUR = (2 + 1.08F) / 16F;
+    private static final ModelResourceLocation WORN =
+            ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "item/haitian_necklace_worn"));
+    /** In front of the shirt's jacket layer (0.25 px), or of a chestplate's outer shell (1 px), and half the pendant's thickness. */
+    private static final float SKIN = (2 + .28F + .2F) / 16F, ARMOUR = (2 + 1.04F + .2F) / 16F;
 
     private NecklaceLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) { super(parent); }
+
+    @SubscribeEvent
+    public static void models(ModelEvent.RegisterAdditional event) { event.register(WORN); }
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.AddLayers event) {
@@ -48,19 +53,12 @@ public final class NecklaceLayer extends RenderLayer<AbstractClientPlayer, Playe
         if (player.isInvisible() || !ClientQuiet.wears(player)) return;
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        float z = -(player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? SKIN : ARMOUR);
-        Matrix4f m = pose.last().pose();
-        VertexConsumer v = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        // Model space: the chest faces -z, y runs down, and -x is the wearer's right (the image's left seen from in front).
-        vertex(v, pose, m, -HALF_WIDTH, 0, z, 0, 0, light);
-        vertex(v, pose, m, -HALF_WIDTH, DROP, z, 0, 1, light);
-        vertex(v, pose, m, HALF_WIDTH, DROP, z, 1, 1, light);
-        vertex(v, pose, m, HALF_WIDTH, 0, z, 1, 0, light);
+        // Model space: the chest faces -z and y runs down, so the model is turned over; its top is the collar.
+        pose.translate(0, 4 / 16F, -(player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? SKIN : ARMOUR));
+        pose.mulPose(Axis.XP.rotationDegrees(180));
+        pose.scale(.5F, .5F, .5F);
+        Minecraft mc = Minecraft.getInstance();
+        mc.getItemRenderer().render(new ItemStack(ModItems.HAITIAN_NECKLACE.get()), ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(WORN));
         pose.popPose();
-    }
-
-    private static void vertex(VertexConsumer v, PoseStack pose, Matrix4f m, float x, float y, float z, float u, float w, int light) {
-        v.addVertex(m, x, y, z).setColor(255, 255, 255, 255).setUv(u, w).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light).setNormal(pose.last(), 0, 0, -1);
     }
 }

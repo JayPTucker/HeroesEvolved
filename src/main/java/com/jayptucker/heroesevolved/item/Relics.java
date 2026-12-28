@@ -99,9 +99,6 @@ public final class Relics extends SavedData {
         return line.toString();
     }
 
-    /** What a relic in {@code player}'s hands adds to their longest stamina, if it is their power's own (each lends the same). */
-    public static int stamina(ServerPlayer player) { return Math.max(HiroSwordItem.stamina(player), Math.max(ShipsCompassItem.stamina(player), LighthouseLensItem.stamina(player))); }
-
     /** Whether {@code stack} is one of a kind: nothing takes it out of a pack by chance. */
     public static boolean is(ItemStack stack) {
         for (Relic relic : Relic.values()) if (stack.is(relic.item())) return true;

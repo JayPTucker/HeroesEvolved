@@ -672,17 +672,18 @@ public final class FreighterGameTests {
 
     // ------------------------------------------------------------------ the compass
 
-    /** In the hands of whoever has Aurora it lends stamina; in anyone's, its needle finds the nearest of their team. */
+    /** In the hands of whoever has Aurora there is room for more Lodes; in anyone's, its needle finds the nearest of their team. */
     @GameTest(template = "rewind_empty", batch = "dungeon_compass", timeoutTicks = 100)
     public static void theCompassAnswersAurora(GameTestHelper h) {
         ServerLevel level = level(h);
         tryNow(h, () -> {
             ServerPlayer aurora = player(level, Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), NewPowers.AURORA), other = player(level, Vec3.atCenterOf(h.absolutePos(new BlockPos(4, 2, 4))), ModAbilities.PYROKINESIS_ID);
-            int plain = PlayerEnergyService.getMaximumEnergy(aurora), theirs = PlayerEnergyService.getMaximumEnergy(other);
+            double plain = com.jayptucker.heroesevolved.aurora.Lodes.LODES.capacity(aurora);
+            int stamina = PlayerEnergyService.getMaximumEnergy(aurora);
             aurora.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SHIPS_COMPASS.get()));
             other.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SHIPS_COMPASS.get()));
-            h.assertTrue(PlayerEnergyService.getMaximumEnergy(aurora) == plain + ShipsCompassItem.STAMINA, "Aurora: 100 more, in either hand");
-            h.assertTrue(PlayerEnergyService.getMaximumEnergy(other) == theirs, "Nobody else");
+            h.assertTrue(com.jayptucker.heroesevolved.aurora.Lodes.LODES.capacity(aurora) == plain + ShipsCompassItem.LODES, "Aurora: four more, in either hand");
+            h.assertTrue(PlayerEnergyService.getMaximumEnergy(aurora) == stamina, "And no more stamina than they had (the user, December 28, 2026)");
             h.assertTrue(ShipsCompassItem.answers(aurora) && !ShipsCompassItem.answers(other), "It answers its own power");
             h.assertTrue(Relics.is(aurora.getOffhandItem()), "It is one of a kind");
         });

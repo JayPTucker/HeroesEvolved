@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.CrossReadyPayload;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -87,7 +88,7 @@ public final class HeldClient {
     }
 
     /** The light between the films and the fall, over everything (nothing of the empty End shows through). */
-    @SubscribeEvent public static void over(RenderGuiEvent.Post event) {
+    @SubscribeEvent(priority = EventPriority.LOW) public static void over(RenderGuiEvent.Post event) {
         if (!held && cover <= 0 || filming()) return;
         event.getGuiGraphics().fill(0, 0, event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight(), color());
         com.jayptucker.heroesevolved.client.newworld.LoadingWord.draw(event.getGuiGraphics(), word());

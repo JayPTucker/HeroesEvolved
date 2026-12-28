@@ -366,7 +366,7 @@ public final class PowerArmPoses {
                 || CryoPoses.owns(pose)
                 || PyroPoses.owns(pose)
                 || HydroPoses.owns(pose)
-                || ElectroPoses.owns(pose) || VibePoses.owns(pose) || TimePoses.owns(pose)) {
+                || ElectroPoses.owns(pose) || VibePoses.owns(pose) || TimePoses.owns(pose) || RelicPoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
@@ -380,6 +380,7 @@ public final class PowerArmPoses {
             else if (ElectroPoses.owns(pose)) ElectroPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (VibePoses.owns(pose)) VibePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (TimePoses.owns(pose)) TimePoses.third(model, pose, id, aimX, aimY, main, other, inward);
+            else if (RelicPoses.owns(pose)) RelicPoses.third(model, pose, id, main, other, inward);
             else if (EntropyPoses.owns(pose)) EntropyPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (DuplicationPoses.owns(pose)) DuplicationPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);

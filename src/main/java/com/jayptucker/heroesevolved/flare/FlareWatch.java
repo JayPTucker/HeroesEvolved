@@ -386,7 +386,7 @@ public final class FlareWatch extends SavedData {
         if (turned(server)) return "The flare was turned aside on day " + (get(server).turned + 1) + ". The sun is quiet.";
         if (left < 0 && revealed(server)) return "The readings are out (" + get(server).knows.size() + " player(s) know), and the countdown starts once they have all read the date in Noonday's locked room. Start the countdown, or Hits in a day, starts it now.";
         if (!struck(server)) return "The sun is whole: nothing has struck it yet. " + (Reborn.on(server) ? "That is on Lily's tour, as she passes the picture house." : "With no story here that comes by itself, by day, once somebody has been here for a day.");
-        if (left < 0) return "Nobody has found the readings: no countdown, and nobody in the new world says a flare is coming. The signs show (auroras, static, the scar, lamps that falter).";
+        if (left < 0) return "Nobody has found the readings: no countdown, and nobody in the new world says a flare is coming. The signs show (auroras, the scar, lamps that falter).";
         if (left == 0) return String.format(java.util.Locale.ROOT, "The flare has hit: %.1f of the world's days ago (counted while someone is in the new world), the land %d%% gone. %d player(s) know.",
                 get(server).after / 24000.0, Math.round(100 * sky(server).swelter()), get(server).knows.size());
         return "The flare hits in " + words(left) + " of real time (" + java.time.Instant.ofEpochMilli(get(server).arrives).truncatedTo(java.time.temporal.ChronoUnit.MINUTES)

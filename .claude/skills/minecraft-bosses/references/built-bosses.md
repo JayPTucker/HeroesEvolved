@@ -51,6 +51,17 @@ numbers a sword could tank.
   `getHeadPartYOffset`, read only by the renderer). `DragonPose` is common-side math from the synced view: an opening
   pose eased in over the first 60% of the windup and held, a strike snapped to over two ticks at the windup's end, held
   for `SealGeometry.hold`, eased back over eight. A feint trembles in its coil.
+- **Stop the native wingbeat's clock, not only the wings.** `EnderDragon.flapTime` also bobs the whole body by nearly half a block, weaves
+  the neck and tail and snaps the jaw, twice a second while it "sits", and none of our poses touched that: it danced on the spot through its
+  own speech (the user, December 28, 2026). `DragonPose.calm` is 1 wherever it stands or a pose holds its wings: the clock runs at a tenth
+  (`EnderDragonPoseMixin`), the bob and the jaw go (`DragonModelPoseMixin`), and no wing sounds play. Standing with no pose for its wings, it
+  folds them (`REST`). `GhostDragon` and `Riftwing` set the clock themselves and are left alone.
+- **Endermen leave for any scene on the island.** `CutsceneGuard.tick` asks who is watching one and has `clear` despawn them (what one carries is
+  dropped); whatever it may not touch, or spawns between two looks, `UnseenClient.stray` leaves out of the picture, purple motes and all, while `TempestCamera.filming`.
+  A new film in the End needs only its usual lines in those two questions. To check: `tools/plunge-preview.init.gradle -Pfilm=true -Pgreet=true -Pstrays=true`.
+- **An eased pose counts each moment once.** `DragonPose.of` is asked a dozen times a frame, half of them for the start of the tick, and
+  again for a shader pack's shadows. Each step back and forth inside a tick counted as time passing, so eases written for a second and a
+  half were over in two frames. `passed` only ever moves on.
 - **Ground marks fill over the server's own number.** The warning's seed carries the ticks its fill runs (windup plus
   the move's travel), so a feint's longer windup and every phase's faster one still fill exactly to the hit.
 - **Marks follow the ground.** Sample `EndGeometry.waveHeight` for each point of a mark, on server and client. (How they look
@@ -466,7 +477,7 @@ down against the Dragon: it throws them all off the End, home. Everyone down aga
   `client/hole/CastOffFilm`): its greeting run backwards on the same reel, `Plunge.stands` and `comes` for where it lands, its Gale for the
   blow.
 - **The letterbox goes under the dialogue box.** `LastCutFilm.bars` drew at the usual priority and covered every word Sylar said. A film's
-  bars are `EventPriority.HIGH`, as `MomentFilm`'s are.
+  bars are `EventPriority.HIGH`, as `MomentFilm`'s are (`tools/overlay-order.py` checks every one).
 - **A camera under someone falling falls with them.** Hung still under the island, the lens saw specks and then nothing: two blocks a tick is
   fast. It hangs five blocks under them and goes down as they do, and the island going away is the movement.
 - Check it: `tools/spent-preview.init.gradle` (`-Pspent=knee,castoff`), and `tools/ending-film.init.gradle -Pdown=true` for Sylar's; tests

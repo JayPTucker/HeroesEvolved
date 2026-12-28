@@ -33,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -559,7 +560,7 @@ public final class LastDayCinematic {
     }
 
     /** Letterbox bars, and the few words said, in the lower bar, until they're out. */
-    @SubscribeEvent public static void bars(RenderGuiEvent.Post event) {
+    @SubscribeEvent(priority = EventPriority.LOW) public static void bars(RenderGuiEvent.Post event) {
         float c = c(event.getPartialTick().getGameTimeDeltaPartialTick(true));
         if (c < 0 || c >= Finale.BLACK) return;
         var g = event.getGuiGraphics();

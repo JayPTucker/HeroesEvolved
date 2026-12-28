@@ -18,6 +18,7 @@ public final class ModPayloads {
         RegisterPayloadHandlersEvent event
     ) {
         event.registrar(VersionMismatch.NETWORK)
+            .playToClient(RelicsWornPayload.TYPE, RelicsWornPayload.STREAM_CODEC, RelicsWornPayload::handle)
             .playToClient(SwordWornPayload.TYPE, SwordWornPayload.STREAM_CODEC, SwordWornPayload::handle)
             .playToServer(SwordMovePayload.TYPE, SwordMovePayload.STREAM_CODEC, SwordMovePayload::handle)
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
@@ -150,6 +151,7 @@ public final class ModPayloads {
             .playToServer(BindKeyPayload.TYPE, BindKeyPayload.STREAM_CODEC, BindKeyPayload::handle)
             .playToServer(GiveUpPayload.TYPE, GiveUpPayload.STREAM_CODEC, GiveUpPayload::handle)
             .playToServer(TotalityPayload.TYPE, TotalityPayload.STREAM_CODEC, TotalityPayload::handle)
+            .playToServer(RelicMovePayload.TYPE, RelicMovePayload.STREAM_CODEC, RelicMovePayload::handle)
             .playToClient(CuffsPayload.TYPE, CuffsPayload.STREAM_CODEC, CuffsPayload::handle)
             .playToServer(StrugglePayload.TYPE, StrugglePayload.STREAM_CODEC, StrugglePayload::handle)
             .playToClient(DownedPayload.TYPE, DownedPayload.STREAM_CODEC, DownedPayload::handle)

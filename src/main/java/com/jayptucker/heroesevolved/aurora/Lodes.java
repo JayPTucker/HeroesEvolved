@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.aurora;
 
+import com.jayptucker.heroesevolved.item.ShipsCompassItem;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -28,9 +29,9 @@ public final class Lodes extends Reserve {
 
     private Lodes() { super(NewPowers.AURORA); }
 
-    /** 8 at Level 1, 20 by Level 30. */
+    /** 8 at Level 1, 20 by Level 30, and as many more as the Ship's Compass has room for. */
     @Override protected boolean refills() { return true; }
-    @Override public double capacity(ServerPlayer p) { return 8 + Math.floor((NewPowers.level(p, NewPowers.AURORA) - 1) * 12 / 29.0 + 1e-6); }
+    @Override public double capacity(ServerPlayer p) { return 8 + Math.floor((NewPowers.level(p, NewPowers.AURORA) - 1) * 12 / 29.0 + 1e-6) + (ShipsCompassItem.answers(p) ? ShipsCompassItem.LODES : 0); }
 
     @Override protected int pause() { return 30; }
 

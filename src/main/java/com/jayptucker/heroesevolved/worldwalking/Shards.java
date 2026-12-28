@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
+import com.jayptucker.heroesevolved.item.RelicsWorn;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.time.PlayerTimeSlow;
@@ -23,6 +24,8 @@ public final class Shards extends Reserve {
     /** What {@link #send} answers besides a shard: none is needed (Shatterpoint), or the bearer broke. */
     public static final int FREE = -1, BROKE = -2;
     public static final int REST = 60, MEND = 100, BROKEN = 200, MOST = 9;
+    /** How many times as fast they mend while the hilt they came off is on them. */
+    public static final int HILT_MENDS = 2;
 
     static final class Set {
         final boolean[] out = new boolean[MOST], cracked = new boolean[MOST];
@@ -146,7 +149,7 @@ public final class Shards extends Reserve {
         Set s = set(p);
         long now = now(p);
         // Keeping them home mends them, one at a time.
-        if (cracked(p) > 0 && !spent(p) && now - s.mendAt >= PlayerTimeSlow.stretch(p, (int) (MEND / WorldwalkingNodes.mending(p, full(p))))) mend(p);
+        if (cracked(p) > 0 && !spent(p) && now - s.mendAt >= PlayerTimeSlow.stretch(p, (int) (MEND / WorldwalkingNodes.mending(p, full(p)) / (RelicsWorn.hilt(p) ? HILT_MENDS : 1)))) mend(p);
         refresh(p);
         return 0;
     }

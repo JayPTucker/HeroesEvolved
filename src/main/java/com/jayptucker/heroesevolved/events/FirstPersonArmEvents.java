@@ -137,6 +137,7 @@ public final class FirstPersonArmEvents {
         boolean showSleeve = player.isModelPartShown(side == HumanoidArm.RIGHT
                 ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE);
         poseStack.pushPose();
+        var view = new org.joml.Matrix4f(poseStack.last().pose());
         try {
             HandMotion.place(poseStack, player, side, frame, player.tickCount + event.getPartialTick());
             var form = com.jayptucker.heroesevolved.client.MorphClient.formArm(player, side);
@@ -159,6 +160,8 @@ public final class FirstPersonArmEvents {
             if (showSleeve) sleeve.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             // The dirt and blood of the fall into the new world.
             com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, sleeve, event.getPartialTick());
+            // A relic it is using.
+            com.jayptucker.heroesevolved.client.RelicLayer.firstPersonArm(poseStack, view, event.getMultiBufferSource(), event.getPackedLight(), player, side, frame.pose(), frame.age());
             float heat = RadiationGlowLayer.arms(player, RadiationVisuals.heat(player));
             if (heat > 0) {
                 var glow = event.getMultiBufferSource().getBuffer(RenderType.eyes(RadiationGlowLayer.TEXTURE));

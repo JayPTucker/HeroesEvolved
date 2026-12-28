@@ -16,22 +16,31 @@ out of them, so that reason never reaches the new world. In 2.0 every new power 
 The light the hole tore out of people fell with them. Where it struck, it soaked into something ordinary and the place
 round it warped. That thing is the relic, and the place is its dungeon.
 
-- **In the hands of its power:** 100 more maximum stamina while held, and one move changed.
-- **In anyone else's:** one small use, so finding a friend's relic is still worth it.
+- **For whoever has its power:** it changes what their power does, always, held or worn. (The first relics lent 100 stamina too, as Hiro's sword
+  does. The user, December 28, 2026: "Keep the 100 stamina for now for Hiro's sword, but the hilt can do something different".)
+- **For anyone else:** something of its own on a key, with a rest after it (the user, the same day), and one small use that never rests, so finding a
+  friend's relic is still worth it. What each does and how it is worn: [relics.md](relics.md#worn-and-the-relic-key).
+- **It is a thing, in 3D,** in the hand, on the ground and on the body ("Make sure the relics are all 3d").
 - **One of each in a world.** It can't be lost or destroyed ([relics.md](relics.md)).
 
-| Power | Relic | Dungeon | What it changes for its power | For anyone else | State |
+| Power | Relic | Dungeon | What it does for its power | For anyone else | State |
 | --- | --- | --- | --- | --- | --- |
-| Aurora | **Ship's Compass** | A freighter lying on dry land, its magnets turning the ceiling into the floor | Thrown Lodes fly home twice as fast | Its needle finds your nearest teammate | **Built** |
-| Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the dark where you look | **Built** |
-| Worldwalking | **Hiro's hilt** (they already carry it) | None: the pieces answering the hilt, from Level 20, is the quest | With its pieces drawn it gives its 100 stamina again. The sword is never whole again | Nothing | **Built** ([the broken blade](worldwalking.md#the-broken-blade-from-level-20)), but for the 100 stamina |
-| Redshift | **Red Signal Lamp** | A railway tunnel with a train still running in it | Stop for three seconds without losing speed | Warns of what is coming at you | Planned |
+| Aurora | **Ship's Compass** | A freighter lying on dry land, its magnets turning the ceiling into the floor | Room for four more Lodes, and thrown ones fly home twice as fast | Its needle finds your nearest teammate. **Follow the needle:** it pulls you to them | **Built** |
+| Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the dark where you look. **Flash:** its beam goes once round you, blinding foes and burning the undead | **Built** |
+| Worldwalking | **Hiro's hilt** (they already carry it) | None: they carry it, and Peter teaches them what it opens | It opens the door of Peter's shop from anywhere, and from Level 20 the pieces of the blade hang over it. Cracked shards mend twice as fast while they carry it. The sword is never whole again | **Come apart:** the next blow goes through you | **Built** ([worldwalking.md](worldwalking.md#the-shop-door)) |
+| Redshift | **Red Signal Lamp** | A railway tunnel with a train still running in it | Run a quarter faster, and stop for three seconds without losing speed | **Red light:** foes and shots near you crawl for a few seconds | **Next:** in Chapter Two, after the lighthouse (the user, December 28, 2026) |
 | Heavyweight | **Wrecker's Chain** | A quarry with its crusher running | Grabs foes one size bigger | Hauls heavy things | Planned |
 | Shade | **Dark Lantern** | A mine where light wakes what sleeps in it | Casts a shadow to step into, even at noon | Hides you while it is shut | Planned |
 | Duplication | **Cracked Hand Mirror** | A hall of mirrors, where you fight yourself | One more copy | Shows who is a copy or a disguise | Planned |
 | Overgrowth | **Seed Tin** | A greenhouse that has eaten its town | Full strength in the desert and at sea | Crops near it grow faster | Planned |
 | Mirage | **Film Reel** | A cinema whose rooms lie | Illusions stay after you leave | Replays what happened in a place | Planned |
 | Entropy | **Rusted Key** | A sunken bank vault where gear wears out | Rusts any lock open | Opens a locked door once a day | Planned |
+
+**Where each one is found** (the user, December 28, 2026: "Each chapter should contain one somewhere", for "the first few powers
+that are given"). At least four people cross, so somebody always has each of the main four powers, and theirs are in the chapters: the
+compass in Chapter One, the lens in Chapter Two, and the lamp in Chapter Two once the lighthouse is over. A group may not have the other six
+powers, so (proposed, from an idea of the user's the same day) those relics lie in boss areas out in the world, and one shows up only
+once somebody has its power.
 
 ## The dungeons
 

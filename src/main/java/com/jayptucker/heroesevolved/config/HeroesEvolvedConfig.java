@@ -70,6 +70,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue newWorldArmorLeft;
         public final ModConfigSpec.IntValue newWorldAshPercent;
         public final ModConfigSpec.IntValue newWorldChestAshPercent;
+        public final ModConfigSpec.IntValue newWorldStoryCallMinutes;
         /** Whether each of the story's cutscenes plays when the story comes to it (cutscene/CutsceneSettings). */
         public final java.util.Map<com.jayptucker.heroesevolved.cutscene.Cutscene, ModConfigSpec.BooleanValue> cutscenes =
                 new java.util.EnumMap<>(com.jayptucker.heroesevolved.cutscene.Cutscene.class);
@@ -466,6 +467,10 @@ public final class HeroesEvolvedConfig {
             newWorldChestAshPercent = builder
                     .comment("The same for what is in the chests of a build that comes down after them (docs/falling-builds.md).")
                     .defineInRange("chestAshPercent", 50, 0, 100);
+            newWorldStoryCallMinutes = builder
+                    .comment("How many minutes pass before the story calls the same player again about the same scene: Peter and the others",
+                            "asking them to come, and Guynorman calling for help over his radio. 0: each asks once and leaves it at that.")
+                    .defineInRange("storyCallMinutes", 10, 0, 120);
             builder.pop();
 
             builder.push("cutscenes");

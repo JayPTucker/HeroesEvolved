@@ -32,7 +32,8 @@ public final class DungeonClient {
         @SubscribeEvent static void setup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 ItemProperties.register(Items.COMPASS, ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> compass(level, stack)));
-                ItemProperties.register(ModItems.SHIPS_COMPASS.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> NeedlePayload.points().orElse(null)));
+                // (Whose teammates are where is only known for this client's own player; on anybody else it wanders.)
+                ItemProperties.register(ModItems.SHIPS_COMPASS.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> entity instanceof net.minecraft.world.entity.player.Player p && !p.isLocalPlayer() ? null : NeedlePayload.points().orElse(null)));
                 ItemProperties.register(ModItems.LIGHTHOUSE_LENS.get(), ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "light"), (stack, level, entity, seed) -> LighthouseLensItem.light(stack));
                 ItemProperties.register(ModItems.LILYS_TRACKER.get(), ANGLE, new CompassItemPropertyFunction((level, stack, entity) -> {
                     var to = stack.get(DataComponents.LODESTONE_TRACKER);

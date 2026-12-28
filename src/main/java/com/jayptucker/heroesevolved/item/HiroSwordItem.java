@@ -17,7 +17,7 @@ import java.util.List;
  * Hiro Nakamura's sword: the katana Sylar carries out of nowhere at the end of the Last Day and runs Peter through with
  * (story/prologue/LastDayFinale). One of a kind: there is one in a world ({@link Relics}: the first duel against Sylar won
  * gives it), and it is never worn down. Our own design (a
- * black lacquered katana, a black wrap, a small gold mark of our own on the grip), drawn by its own model.
+ * black lacquered katana, a black wrap) but for the gold mark on the grip, which is the user's ({@code tools/hiro_mark.py}), drawn by its own model.
  */
 public final class HiroSwordItem extends SwordItem {
     /** How much longer the stamina bar of the owner of Space-Time is while this is in either of their hands. */

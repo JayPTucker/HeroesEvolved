@@ -534,7 +534,7 @@ final class SunbornArt {
         }
         answer(c, a.target(), UP, t - flight, 1.8F, 12);
     }
-    private static Vec3 ground(Canvas c, Vec3 at) {
+    static Vec3 ground(Canvas c, Vec3 at) {
         for (int i = 0; i < 6; i++) { var pos = net.minecraft.core.BlockPos.containing(at.x, at.y - i, at.z); if (!c.level.getBlockState(pos).getCollisionShape(c.level, pos).isEmpty()) return new Vec3(at.x, pos.getY() + 1, at.z); }
         return at.subtract(0, 1, 0);
     }

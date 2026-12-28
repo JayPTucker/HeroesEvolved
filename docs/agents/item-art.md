@@ -6,6 +6,7 @@ armor skill; schematics have [create-schematics.md](create-schematics.md).
 
 | What | Generator |
 | --- | --- |
+| The relics, one 3D model each for the hand, the ground, the pack and the body: Hiro's sword and hilt, the Haitian's necklace, the Ship's Compass, the Lighthouse Lens, and the leather that holds them | `tools/generate-hiro-sword.py`, `generate-haitian-necklace.py`, `generate-ships-compass.py`, `generate-lighthouse-lens.py` (the last two on `relic_boxes.py`), `generate-relic-straps.py`; the mark on the sword and the necklace is `hiro_mark.py`, the user's own picture |
 | Item icons redrawn in December 2026 (vials, syringes, plates, metals, coils, the protective suits' icons, relics, records) and the four ammunition slot icons | `tools/generate-item-icons.py` (`--sheet out.png` writes them all enlarged) |
 | The six machines, textures and models: Centrifuge, Synthesis Station, Suit Fabricator, Ability Dampener, `meteor_radar`, `meteor_deflector`; the cryochamber's item | `tools/generate-machines.py` |
 | The machines' screens (one sheet each) | `tools/generate-machine-screens.py` (`--sheet out.png`) |
