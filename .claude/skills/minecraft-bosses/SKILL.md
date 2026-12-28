@@ -329,7 +329,7 @@ numbers as constants at the top of its entity class and in its doc.
   current boss themes (Sylar, the Wither, the End) are synthesized and waiting to be replaced.
 - **One loop per phase**, cut so they share a tempo and key; change on the next bar at a phase change, with a short
   stinger. The death scene ends the music on a last chord, then silence.
-- **The model is Guynorman's and the lighthouse keeper's** (`client/sound/BossMusic`, `sounds/FightScore`; [audio.md](../../../docs/agents/audio.md), "A piece for a fight"): one recording with a stretch for every
+- **The model is Guynorman's, the lighthouse keeper's and the Director's** (`client/sound/BossMusic`, `sounds/FightScore`; [audio.md](../../../docs/agents/audio.md), "A piece for a fight"): one recording with a stretch for every
   part. A new boss needs a script, a record and one line.
 - **Play it as music.** Use NeoForge's `SelectMusicEvent` to make the boss theme the current music while the player is in
   the arena, as `client/sound/TitleMusic` does for the title screen: it replaces vanilla music and follows the player's
