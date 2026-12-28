@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
+import com.jayptucker.heroesevolved.client.effects.setpiece.TriesMarks;
 import com.jayptucker.heroesevolved.endgame.LastCut;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
 import com.jayptucker.heroesevolved.endgame.SpentMotion;
@@ -20,6 +21,7 @@ import com.jayptucker.heroesevolved.sounds.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -44,7 +46,8 @@ import static com.jayptucker.heroesevolved.endgame.TriesGeometry.*;
  * nearly happened ({@link UndoneFilm}, which asks here first). Everyone in it is the player who can stop time, in what was left of
  * them that time: bodies only this client has ({@link Another}), there for no longer than the film has them there, posed by its
  * clock and from nothing that went before. The lens is {@link TriesLens}; the marks, the light they come and go by and the
- * dial are {@code setpiece/TriesArt}; how each of them is burnt is {@code aged/SearedArmor} and {@code aged/ScorchedSkin}.
+ * dial are {@code setpiece/TriesArt}; how each of them is burnt is {@code aged/SearedArmor} and {@code aged/ScorchedSkin}; and those who
+ * aren't there at all are drawn by {@link TriesMirages}.
  */
 public final class TriesFilm {
     private TriesFilm() {}
@@ -60,6 +63,9 @@ public final class TriesFilm {
             turned = new FilmBodies.Body(at, yaw);
             wears(LOOKS_LIKE.get(of.like()));
         }
+
+        // (Nobody who isn't there has a shadow; what there is of them to see is drawn over the fire: TriesMirages.)
+        @Override public boolean isInvisible() { return of != null && of.mirage() && !TriesMirages.drawing || super.isInvisible(); }
 
         /** Hiro's sword, broken off a third of the way up (tools/generate-hiro-sword.py): only the picture of it, on what is only a picture of them. */
         private static ItemStack snapped() {
@@ -107,16 +113,60 @@ public final class TriesFilm {
 
     /** Where the {@code t}th of them stands, or null with no ground there. */
     public static @Nullable Vec3 stands(Place place, Try t, float u) {
+        if (t.act() == Act.TALLIES) return tallies(place);
         Vec3 at = t.at(place.at, place.away, place.side, u);
         if (t.along() == 0 && t.back() == 0) return at;
-        ClientLevel level = Minecraft.getInstance().level;
         // (The ones who walk go over whatever is under them.)
-        Double top = t.act() == Act.PACES ? ground(level, place, at) : GROUND.computeIfAbsent(t.id(), id -> { Double y = ground(level, place, at); return y == null ? Double.NaN : y; });
+        Double top = t.act() == Act.PACES || t.act() == Act.THINKS ? ground(place, at) : GROUND.computeIfAbsent(t.id(), id -> { Double y = ground(place, at); return y == null ? Double.NaN : y; });
         return top == null || top.isNaN() ? null : new Vec3(at.x, top, at.z);
     }
-    private static @Nullable Double ground(@Nullable ClientLevel level, Place place, Vec3 at) {
-        return level == null ? null : LastCut.top(level, at, place.at.y + 2.2, place.at.y - 3);
+    private static @Nullable Double ground(Place place, Vec3 at) {
+        // (With no game, tools/cut-stills.py: a plain floor.)
+        Minecraft mc = Minecraft.getInstance();
+        return mc == null ? (Double) place.at.y : mc.level == null ? null : LastCut.top(mc.level, at, place.at.y + 2.2, place.at.y - 3);
     }
+
+    // ------------------------------------------------------------------ at the marks
+
+    /** How far back from the mark they kneel; how far before them their hands are, and how high; and how high the point is before it goes in. */
+    private static final double KNEELS_BACK = 1.32, HANDS_OUT = .6, HANDS_UP = .86, LIFTED = .17;
+
+    private static @Nullable Vec3 tallies(Place place) {
+        Vec3[] ends = TriesMarks.counted(place);
+        if (ends == null) return null;
+        Vec3 at = ends[0].lerp(ends[1], .5).subtract(place.away.scale(KNEELS_BACK));
+        Double top = ground(place, at);
+        return top == null ? null : new Vec3(at.x, top, at.z);
+    }
+
+    /** The sword as whoever is at the mark has it: the middle of its grip, and the way to the point. */
+    public record Held(Vec3 grip, Vec3 along) {}
+
+    /**
+     * Where that is at {@code u}: the point down onto the ground, dragged across the four and left in the end of it; the hands over it, going with it by
+     * half as much; and then all their weight on them, lower the further gone they are, until somebody speaks.
+     */
+    public static @Nullable Held held(Place place, float u) {
+        Vec3[] ends = TriesMarks.counted(place);
+        Vec3 at = tallies(place);
+        if (ends == null || at == null) return null;
+        float age = u - TALLY, down = LastCutFilm.ease(age / (SCORES - TALLY)), sleeps = LastCutFilm.ease((age - TriesMotion.DROPS_OFF) / (TriesMotion.OUT_COLD - TriesMotion.DROPS_OFF)) * (1 - Mth.clamp((age - TriesMotion.WAKES) / 3, 0, 1)), sags = LastCutFilm.ease((age - TriesMotion.OVER_WITH) / 14);
+        Vec3 mid = ends[0].lerp(ends[1], .5), point = ends[0].lerp(ends[1], scored(u)).add(0, LIFTED * (1 - down) - .03 * down, 0);
+        float drags = u > SCORES && u < SCORED ? 1 : 0;
+        Vec3 hands = at.add(place.away.scale(HANDS_OUT)).add(0, mid.y - at.y + HANDS_UP - .03 * sags - .09 * sleeps + .008 * drags * Mth.sin(u * 2.7F), 0)
+                .add(place.side.scale(.45 * point.subtract(mid).dot(place.side) * (1 - .6 * sags) + .05 * sleeps));
+        Vec3 along = point.subtract(hands).normalize();
+        return new Held(point.subtract(along.scale(LastCutGeometry.BLADE)), along);
+    }
+
+    /** Whether the sword of {@code e} is drawn where it is held (setpiece/TriesArt), instead of in their hand; and where their fists belong on it, as {@link LastCutClient#fists}. */
+    static boolean scratches(Entity e) { Another a = of(e.getId()); return a != null && a.of.act() == Act.TALLIES; }
+    static Vec3 @Nullable [] fists(LastCutPayload cut, float u) {
+        Place place = place(cut);
+        Held held = place == null ? null : held(place, u);
+        return held == null ? null : fists(held);
+    }
+    public static Vec3[] fists(Held held) { Vec3 lead = held.grip.add(held.along.scale(.045)); return new Vec3[]{lead, held.grip.subtract(held.along.scale(.165)), lead.add(held.along)}; }
 
     // ------------------------------------------------------------------ one tick of it
 
@@ -147,12 +197,26 @@ public final class TriesFilm {
             }
             FilmBodies.put(a, was, at);
             a.setDeltaMovement(Vec3.ZERO);
-            a.walkAnimation.setSpeed(t.act() == Act.PACES ? .55F : 0);
-            // Told, they shake their head at it; the rest keep their eyes on what is before them.
-            float age = u + t.id() * 13, no = t.act() == Act.HEARS ? 24 * Mth.sin(age * .55F) * (float) Math.max(0, Math.sin(age * .11)) : 0;
-            float look = t.act() == Act.HOLDS || t.act() == Act.RAGES || t.act() == Act.COMES ? -14 : t.act() == Act.HEARS && t.faces() < 45 && t.faces() > -45 ? -10 : 0;
-            FilmBodies.turn(a, a.turned, yaw, yaw + no, look, .5F);
+            a.walkAnimation.setSpeed(t.act() == Act.PACES ? .55F : t.act() == Act.THINKS && wandering(u) ? .5F : 0);
+            float[] looks = looks(t, u);
+            FilmBodies.turn(a, a.turned, yaw, yaw + looks[0], looks[1], .5F);
         }
+    }
+
+    /** How far their head is turned from the way they face, and how far down they look, in degrees. */
+    public static float[] looks(Try t, float u) {
+        float age = u + t.id() * 13;
+        return switch (t.act()) {
+            // Told, they shake their head at it.
+            case HEARS -> new float[]{24 * Mth.sin(age * .55F) * (float) Math.max(0, Math.sin(age * .11)), t.faces() < 45 && t.faces() > -45 ? -10 : 0};
+            case HOLDS, RAGES, COMES -> new float[]{0, -14};
+            // ("... no that didn't work": not so much as a look up from it.)
+            case MARKS -> new float[]{t.in() == IDEA ? 9 * Mth.sin((u - ANSWERS) * .42F) * Mth.clamp((u - ANSWERS) / 3, 0, 1) * Mth.clamp((ANSWERS + 26 - u) / 6, 0, 1) : 0, 26};
+            // There was somebody there. (Looked for, on one side and on the other.)
+            case THINKS -> new float[]{t.mirage() ? 0 : 34 * LastCutFilm.ease((u - CLEARS - 5) / 9) - 62 * LastCutFilm.ease((u - CLEARS - 15) / 11), 0};
+            // The rest keep their eyes on what is before them.
+            default -> new float[2];
+        };
     }
 
     static void clear() { gone(); GROUND.clear(); }
@@ -179,6 +243,25 @@ public final class TriesFilm {
             // One more of them, in the ground.
             if (i > 0 && i < 8 && UndoneFilm.now(from, u, (t.in() + t.out()) / 2)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .3F, 1.5F + .05F * i);
         }
+        // One more mark, heard as near as it is seen: the point down, and dragged, and dragged again.
+        if (UndoneFilm.now(from, u, SCORES)) { UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .9F, .62F); UndoneFilm.play(there, SoundEvents.GRINDSTONE_USE, .16F, 1.7F); }
+        if (UndoneFilm.now(from, u, SCORES + 7)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .8F, .54F);
+        if (UndoneFilm.now(from, u, SCORED + 3)) UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .4F, .55F);
+        if (UndoneFilm.now(from, u, ASKS + 1)) { UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .7F, .9F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .35F, 1.1F); }
+        // Whoever has been at it the longest doesn't stop for a question.
+        for (int i = 0; i < 9; i++) if (UndoneFilm.now(from, u, IDEA + 5 + i * 2 * TriesMotion.STROKE)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, u < STALE ? .16F : .3F, 1.15F + .04F * (i % 3));
+        // Their own heart, quicker and quicker, and everyone they have been here coming up round them; the heel of a hand; both; and nothing.
+        for (float at = THINK + 6, gap = 17; at < CLEARS - 3; at += gap, gap = Math.max(7, gap - 1.7F)) if (UndoneFilm.now(from, u, at)) UndoneFilm.play(there, SoundEvents.WARDEN_HEARTBEAT, .5F + .9F * (at - THINK) / (CLEARS - THINK), .9F + .25F * (at - THINK) / (CLEARS - THINK));
+        for (int i = 0; i < 4; i++) if (UndoneFilm.now(from, u, THINK + 5 + 11 * i)) UndoneFilm.play(there, SoundEvents.ILLUSIONER_MIRROR_MOVE, .22F + .08F * i, .5F + .07F * i);
+        if (UndoneFilm.now(from, u, HITS + 2)) { UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_WEAK, 1, .55F); UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_NODAMAGE, .7F, .6F); }
+        if (UndoneFilm.now(from, u, HITS_AGAIN + 2)) { UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_STRONG, 1, .5F); UndoneFilm.play(there, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8F, .5F); }
+        if (UndoneFilm.now(from, u, CLEARS - 2)) UndoneFilm.play(there, SoundEvents.ILLUSIONER_MIRROR_MOVE, .6F, .75F);
+        // Down; a hand; and none.
+        if (UndoneFilm.now(from, u, BREAKS + TriesMotion.KNEE)) { UndoneFilm.play(there, SoundEvents.PLAYER_BIG_FALL, 1, .7F); UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .9F, .6F); }
+        if (UndoneFilm.now(from, u, BREAKS + TriesMotion.FIST)) UndoneFilm.play(there, SoundEvents.PLAYER_SMALL_FALL, 1, .7F);
+        if (UndoneFilm.now(from, u, OFFERS)) UndoneFilm.play(there, SoundEvents.AMETHYST_BLOCK_RESONATE, .7F, .7F);
+        if (UndoneFilm.now(from, u, NOTHING_THERE)) UndoneFilm.play(there, SoundEvents.AMETHYST_BLOCK_CHIME, 1.1F, .6F);
+        if (UndoneFilm.now(from, u, NOTHING_THERE + 3)) UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_LEATHER.value(), .8F, .7F);
         // All of them going: many, and far off, and none of them loud.
         for (int i = 0; i < 7; i++) if (UndoneFilm.now(from, u, THINS + 4 + (ALONE - THINS - 6) * Mth.sqrt(i / 6F))) UndoneFilm.play(there, ModSounds.TIME_BLINK.get(), .22F, 1.5F + .08F * (i % 4));
         if (UndoneFilm.now(from, u, LOOKS - 2)) UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .35F, .6F);
@@ -189,8 +272,10 @@ public final class TriesFilm {
 
     static @Nullable Another of(int entity) { return HERE.isEmpty() || entity > -7_420_000 ? null : HERE.get(-7_420_000 - entity); }
 
-    static UndoneFilm.Cue cue(Another a, float u) {
-        Try t = a.of;
+    static UndoneFilm.Cue cue(Another a, float u) { return cue(a.of, u); }
+    public static UndoneFilm.Cue cue(Try t, float u) {
+        // Every one of them at the same head, at the same time.
+        if (t.mirage() && t.out() == CLEARS && u >= HITS_AGAIN - 5) return new UndoneFilm.Cue(ArmPose.END_THINKS, u - THINK, 43);
         float left = t.out() - u, cut = t.cut();
         if (t.goes() && left < cut) return new UndoneFilm.Cue(ArmPose.END_GOES, TriesMotion.GO * (1 - Math.max(0, left) / cut), 41);
         // (Everyone but the one who has only just come has been at it for a while.)
@@ -205,7 +290,20 @@ public final class TriesFilm {
             case TELLS -> ArmPose.END_TELLS;
             case HEARS -> ArmPose.END_HEARS;
             case PACES -> null;
+            case TALLIES -> ArmPose.END_TALLY;
+            case HOPES -> ArmPose.END_HOPES;
+            case THINKS -> ArmPose.END_THINKS;
+            case BREAKS -> ArmPose.END_BREAKS;
+            case OFFERS -> ArmPose.END_OFFERS;
         };
+        // (What only one of them does is on the film's own beats.)
+        switch (t.act()) {
+            case TALLIES -> age = u - TALLY;
+            case HOPES -> age = u - IDEA;
+            case THINKS -> age = u - THINK;
+            case BREAKS -> age = u - BREAKS;
+            default -> { }
+        }
         // (The two the lens is on begin with it, and what one of them says is what the other hears.)
         if ((t.in() == TALK || t.in() == TALK_TWO) && (t.act() == Act.TELLS || t.act() == Act.HEARS) && t.back() == 0) age = u - t.in() + 4;
         // Both hands out at it, for as long as they are here; and down on the knee for good.
@@ -228,6 +326,17 @@ public final class TriesFilm {
 
     /** How whoever {@code e} is ended up, if they are one of these. */
     public static @Nullable Like like(@Nullable Entity e) { Another a = e == null ? null : of(e.getId()); return a == null ? null : LOOKS_LIKE.get(a.of.like()); }
+    /** Whether {@code e} has the dust and the blood of it on them already (UndoneFilm.filthy): the one the film keeps coming back to. */
+    static boolean filthy(Entity e) { int which = which(e); return which == COUNTING || which == GONE_WHITE; }
+    /** How much of the light of the fire comes back off the ground onto their faces, of 15, while the lens is close enough to read them. (With the whole fire behind them they were only black.) */
+    private static final int BACK_OFF_THE_GROUND = 13;
+    public static int firelit(Entity e, int light) {
+        if (HERE.isEmpty() || !(e instanceof Another)) return light;
+        float u = UndoneFilm.u(0);
+        return u < TALLY || u >= ALL ? light : LightTexture.pack(Math.max(LightTexture.block(light), BACK_OFF_THE_GROUND), LightTexture.sky(light));
+    }
+    /** Everyone who is to be seen and isn't there. */
+    static List<Another> mirages(float u) { return HERE.isEmpty() ? List.of() : HERE.values().stream().filter(a -> a.of.seen(u) > .02F).toList(); }
     /** Which of {@link com.jayptucker.heroesevolved.endgame.TriesGeometry#LOOKS_LIKE} that is, or -1. */
     static int which(Entity e) { Another a = of(e.getId()); return a == null ? -1 : a.of.like(); }
 }

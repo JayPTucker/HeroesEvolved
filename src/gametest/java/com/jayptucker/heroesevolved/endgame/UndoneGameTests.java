@@ -397,7 +397,8 @@ public final class UndoneGameTests {
         // Nobody stands in anybody, whoever the lens has at once.
         for (float u = TriesGeometry.FIRST; u < TriesGeometry.ALONE; u += 1) {
             final float now = u;
-            var here = all.stream().filter(t -> t.here(now) && t.act() != TriesGeometry.Act.PACES).toList();
+            // (Those who aren't there are in nobody's way; and whoever is at the marks is where the mark is.)
+            var here = all.stream().filter(t -> t.here(now) && !t.mirage() && t.act() != TriesGeometry.Act.PACES && t.act() != TriesGeometry.Act.TALLIES).toList();
             for (int i = 0; i < here.size(); i++) for (int j = 0; j < i; j++)
                 h.assertTrue(Math.hypot(here.get(i).along() - here.get(j).along(), here.get(i).back() - here.get(j).back()) > .7, "Room for " + here.get(i) + " and " + here.get(j) + " at " + u);
         }
@@ -409,6 +410,41 @@ public final class UndoneGameTests {
         h.assertTrue(looks.stream().map(TriesGeometry.Like::worn).distinct().count() >= 10 && looks.stream().anyMatch(l -> l.skin() > .5F) && looks.stream().anyMatch(l -> l.skin() == 0) && looks.stream().anyMatch(l -> l.seared() > 0)
                 && looks.stream().anyMatch(l -> l.blade() == TriesGeometry.Blade.BROKEN), "Every one of them ended up another way");
         for (int i = 0; i < looks.size(); i++) { int look = i; h.assertTrue(all.stream().anyMatch(t -> t.like() == look), "Look " + i + " is seen"); }
+        h.succeed();
+    }
+
+    /** The user, December 27, 2026: mirages of them, a tally mark, "395... didn't work", an idea and what becomes of it, and "THINK. THINK!". */
+    @GameTest(template = "rewind_empty", batch = "endgame_undone7", timeoutTicks = 40)
+    public static void theyWearThemselvesOutLookingForAWay(GameTestHelper h) {
+        String counts = line("counts"), idea = Component.translatable("endgame.heroesevolved.undone.idea", "Alex").getString(), stale = line("stale"), think = line("think"), again = line("think_again");
+        h.assertTrue(counts.equals("395... didn't work") && idea.equals("But if Alex kills Peter...") && stale.equals("... no that didn't work") && think.equals("THINK.") && again.equals("THINK!"), "What they say: " + List.of(counts, idea, stale, think, again));
+        // The number is the mark they have just scratched, which wasn't there before it and is all there when they say so.
+        h.assertTrue(counts.startsWith(TriesGeometry.COUNTED + "...") && TriesGeometry.tried(TriesGeometry.SCORES - 1) == TriesGeometry.COUNTED - 1 && TriesGeometry.tried(TriesGeometry.COUNTS) == TriesGeometry.COUNTED, "It is the " + TriesGeometry.tried(TriesGeometry.COUNTS) + "th");
+        h.assertTrue(TriesGeometry.scored(TriesGeometry.SCORES) == 0 && TriesGeometry.scored(TriesGeometry.SCORED) == 1 && TriesGeometry.SCORED < TriesGeometry.COUNTS, "Scratched while the lens is on it");
+        for (float u = TriesGeometry.SCORES; u < TriesGeometry.SCORED; u += .5F) h.assertTrue(TriesGeometry.scored(u + .5F) >= TriesGeometry.scored(u), "and never back over it");
+        // Everything is typed, and there to be read, before the next of it (at least a second; less only where they shout themselves down).
+        int[] at = {TriesGeometry.COUNTS, TriesGeometry.ASKS, TriesGeometry.ANSWERS, TriesGeometry.TALK + 2, TriesGeometry.TALK_TWO + 2};
+        String[] says = {counts, idea, stale, line("head"), line("grew")};
+        for (int i = 0; i < at.length; i++) {
+            int next = i + 1 < at.length ? at[i + 1] : TriesGeometry.HITS, typed = DialogueTiming.ticks(says[i]);
+            h.assertTrue(at[i] + typed + 12 <= next, "Time for \"" + says[i] + "\": " + typed + " of " + (next - at[i]));
+        }
+        h.assertTrue(TriesGeometry.HITS + DialogueTiming.ticks(think) + 10 <= TriesGeometry.HITS_AGAIN && TriesGeometry.HITS_AGAIN + DialogueTiming.ticks(again) <= TriesGeometry.CLEARS, "THINK. And THINK! before there is nobody");
+        // Who isn't there: at the marks, two of them where there is one; then all they have done here; then who they were, and none of them for long.
+        var seen = TriesGeometry.ALL_OF_THEM.stream().filter(TriesGeometry.Try::mirage).toList();
+        h.assertTrue(seen.stream().filter(t -> t.here(TriesGeometry.HITS_AGAIN)).count() >= 10 && seen.stream().noneMatch(t -> t.here(TriesGeometry.CLEARS)), "All round them, and gone at once");
+        h.assertTrue(seen.stream().filter(t -> t.in() >= TriesGeometry.BREAKS).allMatch(t -> t.like() == TriesGeometry.UNHURT && t.out() < TriesGeometry.ALL), "And the last of them is who they were");
+        for (var t : seen) for (float u = TriesGeometry.TALLY; u < TriesGeometry.ALL; u++) h.assertTrue(t.seen(u) >= 0 && t.seen(u) <= 1 && (t.here(u) || t.seen(u) == 0), "Never more than all there");
+        h.assertTrue(TriesGeometry.LOOKS_LIKE.get(TriesGeometry.GONE_WHITE).grey() && TriesGeometry.LOOKS_LIKE.get(TriesGeometry.GONE_WHITE).tired() == 1 && !TriesGeometry.LOOKS_LIKE.get(TriesGeometry.COUNTING).grey(), "Whoever scratched the mark has gone white by the time there are two thousand of them");
+        // Up and down, and never a jump, up to where they stand.
+        var thinks = TriesGeometry.ALL_OF_THEM.stream().filter(t -> t.act() == TriesGeometry.Act.THINKS).findFirst().orElseThrow();
+        Vec3 was = null;
+        for (float u = TriesGeometry.THINK; u < TriesGeometry.BREAKS; u += .5F) {
+            Vec3 now = thinks.at(Vec3.ZERO, new Vec3(1, 0, 0), new Vec3(0, 0, 1), u);
+            h.assertTrue(was == null || now.distanceTo(was) < .1, "They walk, at " + u);
+            h.assertTrue(u < TriesGeometry.HITS - 4 || now.distanceTo(new Vec3(thinks.back(), 0, thinks.along())) < .05, "and stand still for it, at " + u + ": " + now);
+            was = now;
+        }
         h.succeed();
     }
 }

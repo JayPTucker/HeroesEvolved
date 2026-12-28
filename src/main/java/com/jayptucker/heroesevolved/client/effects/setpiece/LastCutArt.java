@@ -165,20 +165,21 @@ public final class LastCutArt {
     }
 
     /** The blade itself in him, for him standing at {@code s} and whoever holds it out along {@code f}. */
-    static void steel(Canvas c, LastCutPayload cut, Vec3 s, Vec3 f, float t) {
-        if (!c.solid() || cut.blade().isEmpty()) return;
-        Vec3 along = along(f), grip = grip(s, f, t);
-        boolean hiro = cut.blade().is(ModItems.HIRO_SWORD.get());
+    static void steel(Canvas c, LastCutPayload cut, Vec3 s, Vec3 f, float t) { steel(c, cut.blade(), grip(s, f, t), along(f), f.cross(UP).normalize()); }
+    /** {@code blade} held at {@code grip}, its point {@code along} from there, flat to whoever looks at it along {@code across}. */
+    static void steel(Canvas c, net.minecraft.world.item.ItemStack blade, Vec3 grip, Vec3 along, Vec3 across) {
+        if (!c.solid() || blade.isEmpty()) return;
+        boolean hiro = blade.is(ModItems.HIRO_SWORD.get());
         // Up its own length is along the blade, and its broad side to the lens, whichever way they stand.
-        Vec3 across = f.cross(UP).normalize(), edge = across.cross(along);
+        Vec3 edge = across.cross(along);
         Quaternionf turn = new Quaternionf().setFromNormalized(new org.joml.Matrix3f(across.toVector3f(), along.toVector3f(), edge.toVector3f()));
         if (hiro) {
             // Its own model with its grip in the fists, as held (client/effects/intro/LastDayCinematic.sword), edge down.
-            c.item(cut.blade(), grip, turn, .9F * .9375F, new Vector3f(0, .5F - 3 / 16F, 0), ItemDisplayContext.NONE, false);
+            c.item(blade, grip, turn, .9F * .9375F, new Vector3f(0, .5F - 3 / 16F, 0), ItemDisplayContext.NONE, false);
         } else {
             // A flat sword's blade runs corner to corner across its picture: turned so that line is the blade.
             turn.rotateY(PI / 2).rotateZ(PI / 4);
-            c.item(cut.blade(), grip, turn, .85F, new Vector3f(.5F - 3.5F / 16, .5F - 3.5F / 16, 0), ItemDisplayContext.NONE, false);
+            c.item(blade, grip, turn, .85F, new Vector3f(.5F - 3.5F / 16, .5F - 3.5F / 16, 0), ItemDisplayContext.NONE, false);
         }
     }
 
