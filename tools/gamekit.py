@@ -287,7 +287,7 @@ def screen(width=1920, height=1080):
     """The environment for a client: with a screen of its own where there is none (it goes when the game does)."""
     env = {}
     if ON_CLOUD:
-        env.update(ALSOFT_DRIVERS="null", LIBGL_ALWAYS_SOFTWARE="1")
+        env.update(ALSOFT_DRIVERS=os.environ.get("ALSOFT_DRIVERS", "null"), LIBGL_ALWAYS_SOFTWARE="1")
     if WINDOWS or sys.platform == "darwin" or os.environ.get("DISPLAY"):
         return env
     if not shutil.which("Xvfb"):
