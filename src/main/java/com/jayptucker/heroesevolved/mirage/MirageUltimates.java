@@ -75,7 +75,7 @@ public final class MirageUltimates {
                 }
             }
         }
-        @Override protected void tidy(boolean broken) { if (broken) for (LivingEntity t : falling) Captives.free(t); }
+        @Override protected void tidy(boolean broken) { if (broken) for (LivingEntity t : falling) Captives.free(t, player); }
     }
 
     /** Safe as Houses: a whole house goes up round the team, and it's real for ten seconds. Nothing gets in; your side shoots out. */

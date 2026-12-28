@@ -171,6 +171,12 @@ public final class SunbornNodes {
         return hung;
     }
 
+    /** Whose light hangs at {@code lamp}, or null. */
+    public static @org.jetbrains.annotations.Nullable ServerPlayer hung(ServerLevel level, Vec3 lamp) {
+        for (Hanging h : Casts.all(Hanging.class)) if (h.level == level && !h.snuffed && h.at.distanceTo(lamp) < (h.radius > 10 ? h.radius * .6 : 0) + 1.5) return h.p;
+        return null;
+    }
+
     static void light(ServerPlayer p, Vec3 at, double radius, int ticks, boolean lamp) { Casts.start(new Hanging(p, at, radius, ticks, lamp)); }
 
     /** Sunlight on the undead: it hurts them and sets nothing alight. */

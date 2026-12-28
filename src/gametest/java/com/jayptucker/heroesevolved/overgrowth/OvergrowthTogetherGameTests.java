@@ -276,4 +276,22 @@ public final class OvergrowthTogetherGameTests {
         });
         hero.finish(46, () -> {});
     }
+
+    // ---- And Worldwalking's borrowed ground
+
+    /** Burnt land comes back green, but earth that is only lent for a while isn't burnt land: greened, it never sank again. */
+    @GameTest(template = "rewind_empty", batch = "together.borrowed", timeoutTicks = 120, skyAccess = true)
+    public static void borrowedEarthIsNobodysBurntLand(GameTestHelper h) {
+        NewHero hero = hero(h, false);
+        var level = h.getLevel();
+        net.minecraft.core.BlockPos burnt = net.minecraft.core.BlockPos.containing(hero.at(7, 2, 5)), lent = burnt.west(4);
+        level.setBlockAndUpdate(burnt, Blocks.DIRT.defaultBlockState());
+        hero.check(() -> hero.ok(com.jayptucker.heroesevolved.cryo.TemporaryBlocks.place(level, lent, Blocks.DIRT.defaultBlockState(), 40, null), "A block of borrowed earth"));
+        hero.after(2, () -> Regrowth.round(hero.p, Vec3.atCenterOf(burnt.west(2)), 4));
+        hero.after(20, () -> {
+            hero.ok(level.getBlockState(burnt).is(Blocks.GRASS_BLOCK), "Burnt land is green again: " + level.getBlockState(burnt));
+            hero.ok(level.getBlockState(lent).is(Blocks.DIRT) && level.getBlockState(lent.above()).isAir(), "Borrowed earth is only borrowed: " + level.getBlockState(lent));
+        });
+        hero.finish(50, () -> hero.ok(level.getBlockState(lent).isAir(), "and it is gone: " + level.getBlockState(lent)));
+    }
 }

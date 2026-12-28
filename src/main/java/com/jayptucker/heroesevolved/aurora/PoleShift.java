@@ -102,5 +102,5 @@ public final class PoleShift extends Signatures.Run {
         slam = age + 1;
         return true;
     }
-    @Override protected void cancel() { for (LivingEntity t : up.keySet()) if (t.isAlive()) Captives.free(t); show(player, Piece.AURORA_CUT, at, at, 1, null, -2); }
+    @Override protected void cancel() { for (LivingEntity t : up.keySet()) if (t.isAlive()) Captives.free(t, player); show(player, Piece.AURORA_CUT, at, at, 1, null, -2); }
 }

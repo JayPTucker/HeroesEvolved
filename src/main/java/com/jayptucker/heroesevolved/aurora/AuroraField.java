@@ -40,6 +40,12 @@ public final class AuroraField {
         return m != null && m.body == t && t.level().getGameTime() < m.until;
     }
 
+    /** Whose Lode it was that magnetized {@code t}, if they are about; or null. */
+    public static @org.jetbrains.annotations.Nullable ServerPlayer magnetizer(LivingEntity t) {
+        Mark m = MAGNETIZED_BODIES.get(t.getUUID());
+        return m != null && magnetized(t) && t.level().getPlayerByUUID(m.by) instanceof ServerPlayer p ? p : null;
+    }
+
     public static void magnetize(ServerPlayer p, LivingEntity t) {
         if (!SkillTreeService.has(p, "aurora_magnetize")) return;
         if (!magnetized(t)) SetPiecePayload.send(p.serverLevel(), Piece.AURORA_MAGNETIZED, Casts.centre(t), t.position(), t.getBbHeight(), t);

@@ -158,8 +158,8 @@ final class HandItOn {
         }
         @Override protected void end() {
             flag(p, WALKING, false);
-            Captives.free(foe);
-            if (foe.isAlive() && foe.distanceTo(p) < 5) { pose(p, ArmPose.ENT_PALMS, 12); Casts.hurl(p, foe, StyleHits.level(p).scale(.9).add(0, .3, 0), damage(p, 3)); Casts.start(new Line(p, foe, 3)); }
+            Captives.free(foe, p);
+            if (foe.isAlive() && foe.distanceTo(p) < 5) { Captives.free(foe); pose(p, ArmPose.ENT_PALMS, 12); Casts.hurl(p, foe, StyleHits.level(p).scale(.9).add(0, .3, 0), damage(p, 3)); Casts.start(new Line(p, foe, 3)); }
         }
     }
 

@@ -466,10 +466,13 @@ public final class OvergrowthGameTests {
         Pillager foe = hero.foe(0, 6, true);
         hero.check(() -> {
             Plant near = Garden.plant(new Burr(hero.p, hero.at(5, 2, 7), new Vec3(0, 1, 0))), far = Garden.plant(new Burr(hero.p, hero.at(5, 2, 2), new Vec3(0, 1, 0)));
+            // Before the ripe one can jump onto them by itself.
+            OvergrowthService.cut(aurora.p, foe);
+            hero.bothTold(aurora, "flying_seeds");
             OvergrowthService.sunlit(sun.p, near.root, 2.5);
             hero.ok(near.ripe() && !far.ripe(), "Ripe at once, where the light falls");
+            hero.bothTold(sun, "full_sun");
         });
-        hero.after(6, () -> OvergrowthService.cut(aurora.p, foe));
         hero.finish(20, () -> { try { hero.ok(Garden.of(hero.p).stream().anyMatch(g -> g instanceof Burr b && b.on == foe), "A Lode's cut leaves a burr"); } finally { sun.clean(); aurora.clean(); } });
     }
 
@@ -489,6 +492,7 @@ public final class OvergrowthGameTests {
         hero.finish(50, () -> { try {
             hero.ok(Tendril.held(hero.p, foe) != null, "The one it was thrown at");
             hero.ok(Tendril.held(hero.p, other) != null, "and the one at the other seam");
+            hero.bothTold(walker, "through_the_cracks");
         } finally { walker.clean(); } });
     }
 

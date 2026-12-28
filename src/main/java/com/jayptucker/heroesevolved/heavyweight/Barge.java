@@ -363,7 +363,9 @@ final class Barge {
             for (int s : new int[]{-2, 2}) {
                 BlockPos foot = BlockPos.containing(floor.add(side.scale(s)).add(0, .1, 0));
                 BlockState of = p.level().getBlockState(foot.below());
-                if (!of.isCollisionShapeFullBlock(p.level(), foot.below()) || p.level().getBlockEntity(foot.below()) != null) continue;
+                // Never a copy of what hands couldn't get out: bedrock and barriers stay where they are.
+                if (!of.isCollisionShapeFullBlock(p.level(), foot.below()) || p.level().getBlockEntity(foot.below()) != null
+                        || of.getDestroySpeed(p.level(), foot.below()) < 0 || of.is(Weighing.NEVER_BLOCK)) continue;
                 for (int y = 0; y < ROAD_HEIGHT; y++) TemporaryBlocks.place(p.serverLevel(), foot.above(y), of, ROAD_STAYS, p);
             }
         }

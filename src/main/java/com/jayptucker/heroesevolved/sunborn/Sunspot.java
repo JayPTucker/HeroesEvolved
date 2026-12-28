@@ -139,19 +139,19 @@ public final class Sunspot {
         @Override protected void end() { if (steering) { show(p, Piece.SUN_SPOT_AT, at, at, 0.05, null, p.getId() | 1 << 30); ArmPosePayload.clear(p); } }
     }
 
-    /** Focal Point: a beam laid into your own column opens it to twice as wide, and it strikes again. */
-    /** Whether anything going from {@code from} to {@code to} passes down through anyone's standing Sunspot (a Heavyweight's throw comes out white-hot). */
-    public static boolean through(net.minecraft.server.level.ServerLevel level, Vec3 from, Vec3 to) {
+    /** Whose standing Sunspot anything going from {@code from} to {@code to} passes down through (a Heavyweight's throw comes out white-hot), or null. */
+    public static @org.jetbrains.annotations.Nullable ServerPlayer through(net.minecraft.server.level.ServerLevel level, Vec3 from, Vec3 to) {
         for (Spot s : Casts.all(Spot.class)) {
             if (s.level != level || s.at == null) continue;
             Vec3 way = to.subtract(from).multiply(1, 0, 1), off = s.at.subtract(from).multiply(1, 0, 1);
             double k = way.lengthSqr() < 1e-6 ? 0 : Math.clamp(off.dot(way) / way.lengthSqr(), 0, 1);
             double y = from.y + (to.y - from.y) * k;
-            if (off.subtract(way.scale(k)).length() < s.reach() && y > s.at.y - 1 && y < s.at.y + 24) return true;
+            if (off.subtract(way.scale(k)).length() < s.reach() && y > s.at.y - 1 && y < s.at.y + 24) return s.p;
         }
-        return false;
+        return null;
     }
 
+    /** Focal Point: a beam laid into your own column opens it to twice as wide, and it strikes again. */
     static void widen(ServerPlayer p, Vec3 beamEnd) {
         for (Spot s : Casts.all(Spot.class)) if (s.p == p && !s.wide && s.age >= s.focus && Math.hypot(beamEnd.x - s.at.x, beamEnd.z - s.at.z) < s.radius) {
             s.wide = true;

@@ -61,7 +61,7 @@ public final class PushingUpDaisies {
             LivingEntity t = on;
             if (t == null || !t.isAlive()) return;
             pulled = true;
-            free(t);
+            Marks.SUNK.off(t); Captives.free(t);
             show(p, Piece.TG_PULLED, root, root.add(0, 1, 0), Math.max(.6, t.getBbHeight() * .5), t, stage());
             sound(p, root, SoundEvents.ROOTED_DIRT_BREAK, 1.4F, .5F);
             sound(p, root, SoundEvents.CAVE_VINES_PICK_BERRIES, 1, .7F);
@@ -69,9 +69,8 @@ public final class PushingUpDaisies {
             Casts.hurl(p, t, new Vec3(0, .25 + .72 * Math.min(1, k), 0), damage(p, 3) * k);
             OvergrowthService.strike(p, t, damage(p, PULLED * k), root.add(0, -1, 0), 1);
         }
-        private void free(LivingEntity t) { Marks.SUNK.off(t); Captives.free(t); }
         /** Cut, burnt or left too long: they are let go of, gently. */
-        @Override protected void let() { if (pulled || on == null || !on.isAlive()) return; free(on); Casts.move(on, new Vec3(0, .42, 0)); }
+        @Override protected void let() { if (pulled || on == null || !on.isAlive()) return; Marks.SUNK.off(on); Captives.free(on, p); Casts.move(on, new Vec3(0, .42, 0)); }
     }
 
     // ---- As enemies

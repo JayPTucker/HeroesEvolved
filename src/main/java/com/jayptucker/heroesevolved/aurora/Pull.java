@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.energy.OverexertionService;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Techniques;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -90,6 +91,7 @@ public final class Pull extends Casts.Cast {
             show(p, Piece.AURORA_PULL, hand(p), seam.pin(), .8, p, -1);
             sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .8F, .7F);
             Casts.start(new Tow(p, seam));
+            Together.did(p, NewPowers.AURORA, seam.owner, NewPowers.WORLDWALKING, "bring_it_here");
             return true;
         }
         Entity thing = foe != null ? foe : loose(p, range);
@@ -163,7 +165,9 @@ public final class Pull extends Casts.Cast {
             }
         }
         // Rusted through, it comes off in flakes: twice as many (Entropy).
-        Lodes.LODES.pulled(p, Casts.centre(foe), com.jayptucker.heroesevolved.entropy.Places.rusted(foe) ? lodes * 2 : lodes);
+        boolean rusted = com.jayptucker.heroesevolved.entropy.Places.rusted(foe);
+        Lodes.LODES.pulled(p, Casts.centre(foe), rusted ? lodes * 2 : lodes);
+        if (rusted) Together.did(p, NewPowers.AURORA, com.jayptucker.heroesevolved.entropy.Places.whose(foe), NewPowers.ENTROPY, "rust_belt");
     }
 
     /** Held: it comes in slowly, helpless, to an arm's length; let go and it is flung past you. */
@@ -193,7 +197,7 @@ public final class Pull extends Casts.Cast {
         return false;
     }
 
-    @Override protected void end() { if (reeling) { flag(p, REELING, false); if (body instanceof LivingEntity foe) Captives.free(foe); } }
+    @Override protected void end() { if (reeling) { flag(p, REELING, false); if (body instanceof LivingEntity foe) Captives.free(foe, p); } }
 
     // ---- What there is to pull
 

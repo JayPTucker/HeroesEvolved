@@ -327,7 +327,7 @@ public final class AuroraNodes {
         }
         @Override protected void end() {
             ArmPosePayload.clear(p);
-            if (foe.isAlive()) { Captives.free(foe); foe.setDeltaMovement(0, -.5, 0); foe.hurtMarked = true; }
+            if (foe.isAlive()) { Captives.free(foe, p); foe.setDeltaMovement(0, -.5, 0); foe.hurtMarked = true; }
         }
     }
 

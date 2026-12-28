@@ -375,6 +375,7 @@ public final class Seams {
             Vec3 speed = to.subtract(from), way = p.getLookAngle(), stand = StepAside.stand(p, out.at(), way);
             if (stand == null) continue;
             StyleHits.blink(p, stand);
+            if (runner && !own) com.jayptucker.heroesevolved.newpower.Together.did(s.owner, NewPowers.WORLDWALKING, p, NewPowers.REDSHIFT, "right_through");
             if (runner) com.jayptucker.heroesevolved.newpower.Casts.launch(p, com.jayptucker.heroesevolved.redshift.Reactions.through(p, to.subtract(0, .95, 0), stand, way));
             else com.jayptucker.heroesevolved.newpower.Casts.launch(p, way.multiply(1, .6, 1).normalize().scale(Math.clamp(speed.length(), .2, 2.2)));
             WAS.put(p.getUUID(), new Stepped(null, now));

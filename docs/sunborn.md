@@ -227,16 +227,17 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Sunborn's element is light. Reactions happen on their own. All of them work now.
+The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |
-| Worldwalking (the between) | A beam into one seam comes out of every other at once, split between them |
-| Entropy (decay) | Old things dry out in your light, and crumble without being hit |
-| Overgrowth (growth) | Every plant a Sunspot touches is ripe at once |
-| Shade (shadow) | Flash and Sunspot burn Shade's shadows away, lift its dusk and throw it up out of the ground. Shade's dusk dims Sunborn's beams, and Shade can close a hand over a flare |
-| Mirage (illusion) | Mirage's lies are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
-| Redshift (speed) | A Sunshot fired into a Redshift's wake is carried along it, and leaves the end of it a third harder |
-| Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
+| Worldwalking (the between) | **In Every Window.** A beam into one seam comes out of every other at once, split between them |
+| Entropy (decay) | **Bone Dry.** Old things dry out in your light, and crumble without being hit |
+| Overgrowth (growth) | **Full Sun.** Every plant a Sunspot touches is ripe at once |
+| Shade (shadow) | **Long Shadows.** A light you hang in the dark throws long shadows, and Shade can reach along any of them. As enemies, Flash and Sunspot burn Shade's shadows away, lift its dusk and throw it up out of the ground, its dusk dims your beams, and it can close a hand over a flare |
+| Mirage (illusion) | **Drink It In.** Mirage's lies are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
+| Redshift (speed) | **Carried Away.** A Sunshot fired into a Redshift's wake is carried along it, and leaves the end of it a third harder |
+| Heavyweight (strength) | **Too Hot to Handle.** A thrown block that passes through Sunspot lands white-hot |
 | Duplication (copies) | **Pass It On.** A shot of yours that comes to one of them is passed hand to hand, and leaves from every hand at once, each at the foe nearest to it |
 
 **Aurora isn't one of them.** Your light goes through an Aurora's Lens and Curtain as if they weren't there, and nothing

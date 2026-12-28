@@ -32,6 +32,11 @@ public final class CryoEvents {
     private CryoEvents() {
     }
 
+    /** What stands only for a while (ice, a bank of earth thrown up, cover) is no quarry: a copy of an ore would be a second ore. */
+    @SubscribeEvent public static void drops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
+        if (TemporaryBlocks.borrowed(event.getLevel(), event.getPos(), event.getState())) event.setCanceled(true);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onServerTick(ServerTickEvent.Post event) {
         CryoService.tick(event.getServer());

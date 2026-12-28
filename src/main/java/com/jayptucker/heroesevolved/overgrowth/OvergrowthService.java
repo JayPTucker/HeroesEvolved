@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Soaring;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.Kind;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -190,6 +191,7 @@ public final class OvergrowthService {
             while (!g.ripe() && g.feed()) { }
             show(g.p, Piece.OG_SPROUT, g.heart(), g.heart().add(0, 1, 0), 1.4, null);
             say(g.p, "overgrowth.heroesevolved.sunlit");
+            Together.did(by, NewPowers.SUNBORN, g.p, NewPowers.OVERGROWTH, "full_sun");
         }
     }
     /** Aurora: burrs ride on her Lodes from beside a friend's plants, and every foe a Lode cuts is planted. */
@@ -201,6 +203,7 @@ public final class OvergrowthService {
             Burr burr = new Burr(g.p, foe, Burr.somewhere(g.p, foe));
             burr.counts = false;
             Garden.plant(burr);
+            Together.did(aurora, NewPowers.AURORA, g.p, NewPowers.OVERGROWTH, "flying_seeds");
             return;
         }
     }

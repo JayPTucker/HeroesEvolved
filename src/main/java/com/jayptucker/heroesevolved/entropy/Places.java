@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.network.AgedPayload;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.Together;
 import com.jayptucker.heroesevolved.progression.EvolutionTrials;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
@@ -132,6 +133,8 @@ public final class Places {
     public static boolean any(@Nullable Entity e) { return of(e) != null; }
     public static List<Body> all() { return List.copyOf(BODIES.values()); }
     public static List<Body> by(ServerPlayer p) { List<Body> out = new ArrayList<>(); for (Body b : BODIES.values()) if (b.owner == p) out.add(b); return out; }
+    /** Whose hand is on it, or null. */
+    public static @Nullable ServerPlayer whose(@Nullable Entity e) { Body b = of(e); return b == null ? null : b.owner; }
     /** Whose iron has rusted, worn or carried (Aurora). */
     public static boolean rusted(LivingEntity t) {
         Body b = of(t);
@@ -204,13 +207,16 @@ public final class Places {
     public static void lit(ServerPlayer p, LivingEntity t) {
         Body b = of(t);
         if (b == null || b.worn() || b.owner == null || b.owner != p && !com.jayptucker.heroesevolved.team.Allies.allied(p, b.owner)) return;
-        breaks(p, t, 15, .6);
+        ServerPlayer by = b.owner;
+        if (breaks(p, t, 15, .6) > 0) Together.did(p, NewPowers.SUNBORN, by, NewPowers.ENTROPY, "bone_dry");
     }
     /** Back out of a Worldwalker's old land, with an Entropy on their side near enough to have a hand in it: years have gone by. */
     public static void exiled(ServerPlayer walker, LivingEntity t) {
         ServerPlayer by = null;
         for (ServerPlayer p : walker.serverLevel().players()) if ((p == walker || com.jayptucker.heroesevolved.team.Allies.allied(walker, p)) && p.distanceToSqr(t) < 32 * 32 && NewPowers.wields(p, NewPowers.ENTROPY)) { by = p; break; }
-        if (by != null) wither(by, t);
+        if (by == null) return;
+        wither(by, t);
+        Together.did(walker, NewPowers.WORLDWALKING, by, NewPowers.ENTROPY, "years_go_by");
     }
 
     /** One place old now, wherever the edge had got to. */
@@ -376,6 +382,7 @@ public final class Places {
                 for (Place place : Place.ALL) if (Stuff.at(other, place).metal()) { at = place; break; }
                 if (at == null || !pulled && !StyleHits.exposed(p, Casts.centre(t), Casts.centre(other))) continue;
                 EntropyService.show(p, Piece.ENT_LEAP, Casts.centre(t), Casts.centre(other), 1, other);
+                if (pulled) Together.did(p, NewPowers.ENTROPY, com.jayptucker.heroesevolved.aurora.AuroraField.magnetizer(t), NewPowers.AURORA, "rust_belt");
             }
             if (!print(p, other, at, new How(true, false, b.life, false, b.step + 1))) continue;
             any = true;

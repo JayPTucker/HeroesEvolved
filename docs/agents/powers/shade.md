@@ -147,9 +147,10 @@ key's band priced one gesture and one beat like a five-second move.
 
 ## Reactions
 
-Built: Sunborn (`Flash`, `Sunspot` and a burning glass call `ShadeNodes.flash`; `Dusk.dims` weakens a beam; a hung flare can
+Built: Sunborn (`Flash`, `Sunspot` and a burning glass call `ShadeNodes.flash`; `Dusk.dims(by, body)` weakens an enemy's beam, never a friend's; a hung flare can
 be covered), Aurora (her Curtain calls `ShadeNodes.shown`; her glow at night counts as a light) and Worldwalking (an open
-seam is a low evening light: `Shadows` asks `Seams`).
+seam is a low evening light: `Shadows` asks `Seams`). `ShadeNodes.lent` tells both players when a blow used a shadow that a
+friend's light threw.
 
 Redshift, Heavyweight, Overgrowth and Entropy too: [new-powers.md](../new-powers.md), "Where the reactions between the five
 live". What is dark because of another power (a grown tree, something held overhead) is a `Shadows.Patch`: add a new one in
