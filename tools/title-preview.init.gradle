@@ -1,6 +1,7 @@
-// Photographs the title screen (uitest/TitlePreview): twelve moments of its intro, then the menu in windows of several shapes and GUI scales, into
-// build/title-preview/screenshots. -Ponly=<parts of shots' names, commas between>. -Pfilm=<seconds> films it from its first black frame instead, as
-// build/title-preview/film/<n>.jpg (-Psize=1280x720 -Pfps=30; -Pfrom=<seconds> films only from there to -Pfilm's second). -Pfine=<1> is how fine the Earth is drawn: 1.5 is what a good graphics card gets.
+// Photographs the title screen (uitest/TitlePreview): twelve moments of its intro, then the menu in windows of several shapes and GUI scales, then the
+// other menus over their parts of the Earth (place-*), into build/title-preview/screenshots. -Ponly=<parts of shots' names, commas between>. -Pfilm=<seconds> films it from its first black frame instead, as
+// build/title-preview/film/<n>.jpg (-Psize=1280x720 -Pfps=30; -Pfrom=<seconds> films only from there to -Pfilm's second). -Ptour=true -Pfilm=33 films a visit
+// to every menu instead of the intro. -Pfine=<1> is how fine the Earth is drawn: 1.5 is what a good graphics card gets.
 // Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
@@ -18,7 +19,7 @@ allprojects {
                         def size = (project.findProperty('size') ?: '1280x720').toString().split('x')
                         programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.title', 'true')
-                        ['only', 'film', 'from', 'fps', 'fine'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                        ['only', 'film', 'from', 'tour', 'fps', 'fine'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                     }
                 }
             }

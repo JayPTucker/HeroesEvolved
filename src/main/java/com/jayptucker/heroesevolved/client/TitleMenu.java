@@ -8,6 +8,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -33,14 +34,53 @@ public final class TitleMenu {
     private static final int TEAL = 0x1FC7B8, GREEN = 0x5EFF9A;
     private static final int STRETCHES = 8;
 
+    /** When the title now up began, by the game's clock: the other menus go on from it. */
+    private static long began;
+    /** The menu whose background has just been drawn here, and is not to be blurred. */
+    private static Screen clear;
+
     private TitleMenu() {}
 
     static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/gui/title/" + name + ".png");
     }
 
+    /** The title screen itself, {@code age} seconds after it began. */
     public static void render(GuiGraphics graphics, int width, int height, boolean demo, float age, float motion) {
+        long now = Util.getNanos(), start = now - (long) (age * 1e9);
+        boolean anew = start - began > 500_000_000L;
+        began = start;
         TitleScene scene = TitleScene.at(width, height, menuTop(height, demo), age, motion);
+        draw(graphics, scene.seen(TitleCamera.title(scene.view(), anew, now, motion)));
+    }
+
+    /**
+     * Any other menu outside a world: the same sky, from that menu's own place on the Earth ({@link TitlePlace}), with the camera
+     * flying there. False if there is no Earth to show, and the game's own background has to do.
+     */
+    public static boolean behind(GuiGraphics graphics, Screen screen) {
+        if (!TitleSky.ready()) return false;
+        Minecraft minecraft = Minecraft.getInstance();
+        long now = Util.getNanos();
+        // No title yet, as when the game was started straight into a server: as if there had been one a while ago.
+        if (began == 0) began = now - 20_000_000_000L;
+        float motion = minecraft.options.panoramaSpeed().get().floatValue();
+        TitleScene scene = TitleScene.at(screen.width, screen.height, menuTop(screen.height, false), (now - began) / 1e9F, motion);
+        draw(graphics, scene.seen(TitleCamera.menu(screen, TitleScene.room(screen.width, screen.height), now, motion)));
+        clear = screen;
+        return true;
+    }
+
+    /** Asked before a menu's background is blurred: not when it is ours, which is there to be seen. */
+    public static boolean stayClear(Screen screen) {
+        boolean ours = clear == screen;
+        clear = null;
+        return ours;
+    }
+
+    private static void draw(GuiGraphics graphics, TitleScene scene) {
+        int width = scene.width(), height = scene.height();
+        float age = scene.age();
         graphics.flush();
         RenderSystem.disableDepthTest();
         TitleStars.draw(graphics, scene);
@@ -51,7 +91,7 @@ public final class TitleMenu {
         tint(graphics, 1);
         TitleSky.draw(graphics, scene);
         // The land under the buttons goes dark, for them to be read on.
-        int dusk = Math.round(184 * TitleScene.ease(age, 3.6F, 6.4F));
+        int dusk = Math.round(184 * TitleScene.ease(age, 3.6F, 6.4F) * scene.view().dusk());
         graphics.fillGradient(0, height / 2, width, height, 0x0001040A, dusk << 24 | 0x01040A);
         graphics.flush();
         RenderSystem.disableDepthTest();
@@ -63,8 +103,8 @@ public final class TitleMenu {
     }
 
     private static void name(GuiGraphics graphics, TitleScene scene) {
-        float age = scene.age();
-        if (scene.scale() <= 0 || age < 4.35F) return;
+        float age = scene.age(), all = Mth.clamp(scene.view().name(), 0, 1);
+        if (scene.scale() <= 0 || age < 4.35F || all < 0.01F) return;
 
         var pose = graphics.pose();
         pose.pushPose();
@@ -82,11 +122,11 @@ public final class TitleMenu {
                 pose.pushPose();
                 pose.translate(center + slide, 0, 0);
                 // (A shadow as quick as its letter would come first, as a smudge.)
-                tint(graphics, pass == 0 ? reveal * reveal * reveal : reveal);
+                tint(graphics, all * (pass == 0 ? reveal * reveal * reveal : reveal));
                 graphics.blit(picture, -64, -62, 128, 128, i * 256, 0, 256, 256, 1280, 384);
                 pose.popPose();
             }
-            tint(graphics, TitleScene.ease(age, 5.1F, 6.05F));
+            tint(graphics, all * TitleScene.ease(age, 5.1F, 6.05F));
             graphics.blit(picture, -192, 34, 384, 64, 0, 256, 768, 128, 1280, 384);
         }
         pose.popPose();

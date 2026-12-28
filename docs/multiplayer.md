@@ -104,4 +104,5 @@ scene or a command isn't a crash either, so nobody is thrown off the spot a scen
 
 Many modpacks use FancyMenu to replace the main menu with one of their own. Heroes Evolved's main menu (the eclipse, the
 aurora round the Earth, its music and its buttons) always takes the main menu's place instead: FancyMenu's layout, and any custom menu set to
-replace the title screen, are left off it. Every other screen FancyMenu customizes stays as the modpack made it.
+replace the title screen, are left off it. Every other screen FancyMenu customizes stays as the modpack made it; the ones it
+leaves alone (the worlds, multiplayer, the options) open over a part of the same Earth.

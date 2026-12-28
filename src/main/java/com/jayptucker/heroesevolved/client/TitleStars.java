@@ -31,12 +31,14 @@ final class TitleStars {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         var matrix = graphics.pose().last().pose();
         float pixel = (float) (1 / net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
+        // They go by as the camera flies off from where the title has it.
+        float aside = TitleCamera.turned() * height, up = TitleCamera.tilted() * height;
         BufferBuilder stars = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0; i < COUNT; i++) {
             float depth = Canvas.hash(3, i), large = (float) Math.pow(Canvas.hash(4, i), 6), kind = Canvas.hash(7, i);
             // The camera rises over the world, and the nearer ones go by a little faster.
-            float x = (Canvas.hash(1, i) * 1.1F - 0.05F) * width;
-            float y = (Canvas.hash(2, i) * 1.25F - 0.02F) * height - (1 - scene.settled()) * scene.motion() * height * (0.10F + 0.10F * depth);
+            float x = Mth.positiveModulo(Canvas.hash(1, i) * 1.1F * width - aside, 1.1F * width) - 0.05F * width;
+            float y = Mth.positiveModulo(Canvas.hash(2, i) * 1.25F * height - up, 1.25F * height) - 0.02F * height - (1 - scene.settled()) * scene.motion() * height * (0.10F + 0.10F * depth);
             float half = Math.max(pixel, height * (0.0011F + 0.0022F * large)) / 2;
             float twinkle = 0.75F + 0.25F * Mth.sin(scene.age() * scene.motion() * (0.6F + 1.7F * Canvas.hash(5, i)) + Canvas.hash(6, i) * Mth.TWO_PI);
             int color = kind < 0.2F ? WARM : kind < 0.5F ? COLD : WHITE;

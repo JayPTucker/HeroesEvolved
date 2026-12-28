@@ -13,11 +13,12 @@
 uniform sampler2D Sampler0;   // earth_land
 uniform sampler2D Sampler1;   // earth_form
 uniform vec4 Eye;             // turn, tilt, how far off, how wide it sees
+uniform vec4 Look;            // the place it looks at, from the middle of the Earth; how many pixels high the picture is
 uniform vec4 Sun;             // where the light comes from, as the camera sees it; how much daylight there is
 uniform vec4 Glow;            // how far round the aurora has caught (0 to 1), how strong it is, its clock, the clouds' clock
 uniform vec4 Rim;             // the light left round the edges when the sun is covered; the lamps; how much there is of all of it; unused
 
-in vec2 spot;                 // from the middle of the Earth, in screen heights, up positive
+in vec2 spot;                 // from the place it looks at, in screen heights, up positive
 
 out vec4 fragColor;
 
@@ -120,7 +121,7 @@ float walk(vec3 from, vec3 way, float start, int most, out ivec3 cell, out vec3 
     if (edge.x >= max(edge.y, edge.z)) side.x = -toward.x;
     else if (edge.y >= edge.z) side.y = -toward.y;
     else side.z = -toward.z;
-    for (int i = 0; i < 190; i++) {
+    for (int i = 0; i < 320; i++) {
         if (i >= most) return -1.0;
         ivec3 here = column(cell);
         if (here.z < 0) return start + gone;
@@ -129,7 +130,8 @@ float walk(vec3 from, vec3 way, float start, int most, out ivec3 cell, out vec3 
         // None past the edges of a face, where the columns of both would run together into a wall.
         float wide = max(max(m.x, m.y), m.z), mid = m.x + m.y + m.z - wide - min(min(m.x, m.y), m.z);
         if (here.z == CLOUDS && here.x < 128 && mid < HALF) {
-            float thick = cloud(here.xy);
+            // (None right before the eye: it goes through them on its way down.)
+            float thick = cloud(here.xy) * smoothstep(5.0, 16.0, start + gone);
             if (thick > veil.y) {
                 veil = vec3(2.0 - abs(side.y), thick, start + gone);
             }
@@ -145,6 +147,48 @@ float walk(vec3 from, vec3 way, float start, int most, out ivec3 cell, out vec3 
         if (max(max(out3.x, out3.y), out3.z) > HALF + HIGHEST + 1.0) return -1.0;
     }
     return -1.0;
+}
+
+// ---------------------------------------------------------------------------------------------- close to
+// (Every choice here has a line of its own: docs/agents/shaders.md, Veil.)
+
+/** A block's own sixteen by sixteen spots, 0 to 1. `on` is where on its side, 0 to 1; `own` is the block's. */
+float speck(vec2 on, vec2 own) {
+    vec2 at = floor(on * 16.0);
+    return 0.62 * hash2(at + own * 17.0) + 0.38 * hash2(floor(at * 0.5) + own * 29.0 + 5.0);
+}
+
+/** The two windows on each wall of a house, some of them dark. */
+float window(vec2 on, float own) {
+    vec2 at = floor(on * 16.0);
+    float across = mod(at.x, 8.0);
+    float glass = step(2.0, across) * step(across, 5.0) * step(5.0, at.y) * step(at.y, 10.0);
+    return glass * step(0.35, hash(floor(at.x / 8.0) + own * 91.0));
+}
+
+/** How bright the lamps of the four columns beside one are, on its own side of the world. */
+float lamplight(ivec2 at) {
+    ivec2 low = ivec2((at.x / 128) * 128, 0), high = low + 127;
+    high.y = 127;
+    return texelFetch(Sampler1, clamp(at + ivec2(1, 0), low, high), 0).g + texelFetch(Sampler1, clamp(at - ivec2(1, 0), low, high), 0).g
+            + texelFetch(Sampler1, clamp(at + ivec2(0, 1), low, high), 0).g + texelFetch(Sampler1, clamp(at - ivec2(0, 1), low, high), 0).g;
+}
+
+/** What a block is made of, seen from close by: spots, turf on its earth, and a house where a lamp is. */
+vec3 matter(vec3 paint, vec2 on, vec2 own, bool top, bool roof, bool wet, bool home) {
+    bool leaves = roof && paint.g > paint.r * 1.25 && paint.g < 0.155;
+    float rough = 0.42;
+    if (leaves) rough = 0.95;
+    if (wet) rough = 0.18;
+    if (home) {
+        paint = vec3(0.34, 0.23, 0.13);
+        if (top) paint = vec3(0.13, 0.065, 0.045);
+        paint *= 0.75 + 0.25 * step(1.0, mod(floor(on.y * 16.0), 4.0));
+    } else if (!top && roof && !leaves && !wet && paint.b < 0.6) {
+        float hang = 12.0 + 2.0 * floor(2.0 * hash2(vec2(floor(on.x * 16.0), 3.0) + own));
+        paint = mix(vec3(0.20, 0.115, 0.06), paint, step(hang, floor(on.y * 16.0)));
+    }
+    return paint * (1.0 + (speck(on, own) - 0.5) * rough);
 }
 
 // ---------------------------------------------------------------------------------------------- the aurora
@@ -232,7 +276,7 @@ void main() {
     vec3 ahead = vec3(turnS * tiltC, -tiltS, turnC * tiltC);
     vec3 right = vec3(turnC, 0.0, -turnS);
     vec3 above = cross(ahead, right);
-    vec3 from = -ahead * Eye.z;
+    vec3 from = Look.xyz - ahead * Eye.z;
     vec3 way = normalize(ahead + (right * spot.x + above * spot.y) * Eye.w);
     vec3 sun = normalize(right * Sun.x + above * Sun.y + ahead * Sun.z);
     float day = Sun.w;
@@ -248,7 +292,7 @@ void main() {
     ivec3 cell;
     vec3 side, veil = vec3(0.0);
     if (span.x < span.y && span.y > 0.0) {
-        float gone = walk(big, way, max(span.x, 0.0), 190, cell, side, veil);
+        float gone = walk(big, way, max(span.x, 0.0), 320, cell, side, veil);
         if (gone >= 0.0) {
             met = gone / HALF;
             cover = 1.0;
@@ -269,6 +313,16 @@ void main() {
             else outward.x = sign(float(cell.x) + 0.5);
             bool onTop = dot(side, outward) > 0.5;
             if (!onTop && !roof) paint = mix(paint, vec3(0.16, 0.13, 0.11), 0.6);
+
+            // How near it is: nothing where a block is under twenty pixels wide, all of it from sixty.
+            float close = 1.0 - smoothstep(0.016, 0.055, gone * Eye.w / Look.w);
+            vec2 own = vec2(col.xy) + float(col.z) * 7.0;
+            bool home = roof && !wet && form.g > 0.30;
+            vec2 on = inFace.xy;
+            if (abs(side.x) > 0.5) on = inFace.zy;
+            if (abs(side.y) > 0.5) on = inFace.xz;
+            on = clamp(on + 0.5, 0.001, 0.999);
+            if (close > 0.0) paint = mix(paint, matter(paint, on, own, onTop, roof, wet, home), close);
 
             // Corners between blocks are darker.
             float nook = 1.0;
@@ -321,7 +375,14 @@ void main() {
             // Lamps in the towns.
             float flicker = 0.85 + 0.15 * sin(Glow.w * 2.0 + 40.0 * hash2(vec2(col.xy)));
             float lamps = form.g * Rim.y * flicker * (1.0 - 0.8 * lit * smoothstep(0.0, 0.3, facing) * day);
-            if (roof) color += mix(vec3(1.0, 0.34, 0.07), vec3(1.0, 0.62, 0.26), form.g) * (lamps * lamps * 1.7);
+            float through = 1.0;
+            if (home) {
+                through = 2.6 * window(on, hash2(own));
+                if (onTop) through = 0.03;
+                through = mix(1.0, through, close);
+            }
+            if (roof) color += mix(vec3(1.0, 0.34, 0.07), vec3(1.0, 0.62, 0.26), form.g) * (lamps * lamps * 1.7 * through);
+            if (close > 0.0) color += paint * vec3(1.0, 0.50, 0.18) * (lamplight(col.xy) * 0.30 * Rim.y * close);
 
             // The air over the far land, gold toward the sun.
             float graze = 1.0 - clamp(-dot(way, outward), 0.0, 1.0);
@@ -348,7 +409,7 @@ void main() {
 
     // The air round its edges: how near the ray came to it.
     if (met > 1e8) {
-        float a = 0.0, b = Eye.z * 2.0;
+        float a = 0.0, b = length(from) + 1.5;
         for (int i = 0; i < 18; i++) {
             float m1 = a + (b - a) * 0.382, m2 = b - (b - a) * 0.382;
             vec3 q1 = max(abs(from + way * m1) - 1.0, 0.0), q2 = max(abs(from + way * m2) - 1.0, 0.0);
@@ -358,9 +419,12 @@ void main() {
         float far = length(max(abs(p) - 1.0, 0.0));
         float air = 0.75 * exp(-far * 34.0) + 0.25 * exp(-far * 9.0);
         float toward = 0.45 + 0.55 * smoothstep(0.75, 1.0, dot(way, sun));
+        // Down in it, it is thick only along the ground.
+        float out1 = smoothstep(0.35, 1.6, length(max(abs(from) - 1.0, 0.0)));
+        air *= mix(exp(-max(way.y, 0.0) * 9.0), 1.0, out1);
         color += air * mix(vec3(0.16, 0.38, 0.95), vec3(1.7, 0.78, 0.30), sunward) * day * 0.9 * toward * (1.0 - cover);
         color += air * vec3(0.18, 0.34, 0.52) * Rim.x * 0.55 * toward * (1.0 - cover);
-        color += exp(-far * 5.0) * vec3(0.015, 0.075, 0.060) * Glow.y * Glow.x * (1.0 - cover) * smoothstep(-0.4, 0.6, p.y);
+        color += exp(-far * 5.0) * mix(0.7 * exp(-max(way.y, 0.0) * 5.0), 1.0, out1) * vec3(0.015, 0.075, 0.060) * Glow.y * Glow.x * (1.0 - cover) * smoothstep(-0.4, 0.6, p.y);
     }
 
     color += aurora(from, way, met, shake, 150, 1.0);
