@@ -41,7 +41,7 @@ public final class WitherMusic {
         boolean inside=mc.level!=null&&mc.player!=null&&mc.level.dimension().equals(WitherGeometry.DIMENSION);
         aftermath(mc,inside);
         RiftWitherEntity boss=inside?mc.level.getEntitiesOfClass(RiftWitherEntity.class,new AABB(mc.player.blockPosition()).inflate(130),e->e.fighting()||e.dying()).stream().findFirst().orElse(null):null;
-        // Its chapter's title is on, and it hasn't come down yet: its score comes in as it lands.
+        // Its chapter's title is on, and has music of its own (ChapterFourScore): its score comes in as that rings out.
         if(boss!=null&&com.jayptucker.heroesevolved.client.effects.ChapterFilm.quiet())return;
         if(boss==null){if(current!=null){current.fade=true;current=null;}phase=requested=beat=0;if(!inside)ended=false;return;}
         if(boss.dying()) {

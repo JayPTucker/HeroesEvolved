@@ -1995,6 +1995,22 @@
       }
     ]
   },
+  "all_the_way_down": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/all_the_way_down",
+        "stream": true
+      }
+    ]
+  },
+  "under_the_crown": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/under_the_crown",
+        "stream": true
+      }
+    ]
+  },
   "one_look_back": {
     "sounds": [
       {

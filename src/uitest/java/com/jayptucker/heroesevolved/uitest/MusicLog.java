@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.client.sound.EndingMusic;
+import com.jayptucker.heroesevolved.client.sound.PlungeMusic;
 import com.jayptucker.heroesevolved.client.sound.SceneMusic;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,10 @@ public final class MusicLog {
         if (!FilmRoll.LIVE || Minecraft.getInstance().level == null) return;
         if (!FilmRoll.WAVE.isEmpty()) hush();
         if (++ticks % 10 != 0) return;
+        if (!Double.isNaN(PlungeMusic.heard()) || !Double.isNaN(PlungeMusic.wanted())) {
+            System.out.println(String.format(Locale.ROOT, "MUSIC %d %.2f %.2f %d false PLUNGE", FilmRoll.heard(), PlungeMusic.wanted(), PlungeMusic.heard(), PlungeMusic.begun()));
+            return;
+        }
         boolean scene = !Double.isNaN(SceneMusic.heard());
         System.out.println(String.format(Locale.ROOT, "MUSIC %d %.2f %.2f %d %b %s", FilmRoll.heard(), scene ? SceneMusic.wanted() : EndingMusic.wanted(), scene ? SceneMusic.heard() : EndingMusic.heard(),
                 scene ? SceneMusic.begun() : EndingMusic.begun(), EndingMusic.song(), scene ? "SCENE" : FilmRoll.scene()));

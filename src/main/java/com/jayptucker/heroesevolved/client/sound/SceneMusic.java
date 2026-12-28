@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.sound;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.ChapterFilm;
 import com.jayptucker.heroesevolved.client.newworld.FeltFilm;
 import com.jayptucker.heroesevolved.client.reborn.BeamFilm;
 import com.jayptucker.heroesevolved.client.reborn.ColdFilm;
@@ -30,6 +31,7 @@ import com.jayptucker.heroesevolved.reborn.NightScore;
 import com.jayptucker.heroesevolved.reborn.ReunionScore;
 import com.jayptucker.heroesevolved.reborn.SupperScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
+import com.jayptucker.heroesevolved.wither.ChapterFourScore;
 import java.util.List;
 import java.util.function.DoubleSupplier;
 import net.minecraft.client.Minecraft;
@@ -51,6 +53,7 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 public final class SceneMusic {
     /** The scenes: the recording, how it is kept to the film, where the film on this screen is in ticks (below 0, it isn't on), and when the film and the recording end in seconds. */
     private static final List<Scene> SCENES = List.of(
+            new Scene("under_the_crown", ChapterFourScore.MARKS, ChapterFilm::four, ChapterFourScore.FILM_ENDS, ChapterFourScore.END),
             new Scene("one_look_back", LeavingScore.MARKS, () -> LeavingFilm.t(0), LeavingScore.FILM_ENDS, LeavingScore.END),
             new Scene("both_hands", BeamScore.MARKS, () -> BeamFilm.t(0), BeamScore.FILM_ENDS, BeamScore.END),
             new Scene("one_of_them_knows", FeltScore.MARKS, () -> FeltFilm.t(0), FeltScore.FILM_ENDS, FeltScore.END),

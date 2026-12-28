@@ -91,6 +91,8 @@ What the player sees: [end-portal.md](../end-portal.md). `endportal/EndPortalRit
   GREET, beats and paths in `PlungeGeometry`, the client's half in `client/hole/PlungeFilm`, the drawing in `setpiece/PlungeArt`.
   Players are moved to the End once, as the portal swallows them, and held where they will land while their own client plays the
   fall over the loading End; the server waits for every client's `PlungeSeenPayload` (or a limit), so slow loaders are waited for.
+- **Its music is one recording through all four parts** ("All the Way Down", `endportal/PlungeScore`, `client/sound/PlungeMusic`), going round in whole bars while anyone is waited for. Move a beat in `PlungeGeometry` and
+  `PlungeScoreGameTests` says which second of the recording no longer fits ([audio.md](audio.md), "A scene in parts that wait for one another"). It ends as the Dragon begins to speak.
 - **On a scripted path, each client moves its own player and the server only follows.** Teleporting a player every tick jerks
   them, and a server velocity drifts. Both sides read the same curve (`PlungeGeometry.hauled`, `flies`) from the same start tick;
   the server puts them right only once, some ticks after they should be down. Fake players have no client, so the server moves those.

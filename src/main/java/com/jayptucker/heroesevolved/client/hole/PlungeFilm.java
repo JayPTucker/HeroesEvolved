@@ -121,7 +121,7 @@ public final class PlungeFilm {
         switch (payload.part()) {
             case PlungePayload.PULL -> { play(new Loop(SoundEvents.WARDEN_HEARTBEAT, Loop.DREAD)); play(new Loop(SoundEvents.BEACON_AMBIENT, Loop.HAUL)); }
             case PlungePayload.SPACE -> { play(new Loop(SoundEvents.BEACON_AMBIENT, Loop.HUM)); play(new Loop(SoundEvents.ELYTRA_FLYING, Loop.WIND)); }
-            // MUSIC HOOK (the user's own cue): the first volume's title.
+            // (Its music, from the portal's opening to the Dragon's first word, is client/sound/PlungeMusic.)
             case PlungePayload.GREET -> play(new Loop(SoundEvents.ELYTRA_FLYING, Loop.AIR));
             default -> { }
         }
@@ -298,7 +298,7 @@ public final class PlungeFilm {
             seen();
             return;
         }
-        if (fell < TEAR && fell % 28 == 16) one(SoundEvents.WARDEN_HEARTBEAT, .6F, .8F);
+        if (fell < TEAR && fell % 28 == HEART) one(SoundEvents.WARDEN_HEARTBEAT, .6F, .8F);
         switch (fell) {
             case 3 -> one(SoundEvents.PORTAL_TRAVEL, .35F, .55F);
             case TURN + 10 -> one(SoundEvents.TRIDENT_RIPTIDE_1.value(), .5F, .5F);
@@ -309,7 +309,8 @@ public final class PlungeFilm {
             default -> { }
         }
     }
-    private static final int LIGHT_AT = PlungeGeometry.LIGHT - 6;
+    /** The heart they hear as they fall is the music's second beat of every two (endportal/PlungeScore). */
+    private static final int LIGHT_AT = PlungeGeometry.LIGHT - 6, HEART = 14;
 
     // ------------------------------------------------------------------ what is seen of it
 
@@ -562,8 +563,9 @@ public final class PlungeFilm {
         @Override public boolean canStartSilent() { return true; }
     }
 
-    /** Only its own sounds in the fall. */
+    /** Only its own sounds in the fall, and its music. */
     @SubscribeEvent public static void hush(PlaySoundEvent event) {
-        if (event.getSound() != null && playing() && part(PlungePayload.SPACE) && !OWN.contains(event.getOriginalSound())) event.setSound(null);
+        if (event.getSound() != null && playing() && part(PlungePayload.SPACE) && !OWN.contains(event.getOriginalSound())
+                && !com.jayptucker.heroesevolved.client.sound.PlungeMusic.is(event.getOriginalSound().getLocation())) event.setSound(null);
     }
 }

@@ -312,6 +312,17 @@ again. Rules from it:
 - **A silence the scene has already is kept** (`one_of_them_knows.py`, `newworld/FeltScore`): nothing plays until every head in the hall comes round. A piece may begin late; what it may not do is stop in the middle.
 - **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
   music on, and write the silence into the piece (over the white there is one voice and one line of violins).
+- **A scene in parts that wait for one another** (`all_the_way_down.py`, "All the Way Down", `endportal/PlungeScore`, `client/sound/PlungeMusic`; December 27, 2026). Being dragged into the End is a pull, a fall over the loading End,
+  a light until everyone's game is ready, a breach and the titles, and nobody knows how long the two waits are. The recording has a clock of its own with a stretch of whole bars for each wait: what is wanted goes round in it (`under`, `lit`)
+  until the next part begins, and that part's first beat is a blow, so it is come in on hard and on time from anywhere in the bars. The functions are pure, and the test plays them for one to twelve players, any wait and a skip.
+- **A film that hushes the game hushes the music too.** `PlungeFilm` lets only its own sounds through in the fall, by a list: the music was asked for every tick and never sounded, and only a live run's log said so
+  (`MUSIC` lines where what is heard stands still). Look for `PlaySoundEvent` listeners before giving a scene music.
+- **A heartbeat in a scene is its beat.** The fall's was every 28 ticks, so its bar is 1.4 s and the heart was moved by two ticks to stand on it.
+- **VOLUME ONE's titles are one tune.** Chapter Five's (in `all_the_way_down.py`) and Chapter Four's (`under_the_crown.py`, "Under the Crown", `wither/ChapterFourScore`) both have the great tune from its beginning, four bars from the light on the
+  lettering to the beast's feet on the ground, its leap as they land and the man's same call under the chapter's card; VOLUME TWO's has the tune's second half. Chapter Four's third bar is Claire's own tune, because the great tune has it there, and
+  everyone else leaves as the lens comes up to her cage. **Chapter Three's has the user's own track** (`WayBackMusic.Part.INTRO`, from the moment they land): give it nothing.
+- **Hand over to a fight's own loop by ringing over its first gaps.** The Wither's score begins with a hit and a second and a half of almost nothing; with our last chord dying away there was a hole of 1.3 s at -33 dB. The chord is held four seconds
+  longer than the picture, in the loop's own key, and the loop comes in under it as the card goes (`ChapterFourScore.ITS_OWN`).
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its
   own notes. Give it no lambdas: the players are other processes, and a closure can't be sent there. `scene.bend` draws a finished part off its note, as a pulled string is.
 - **A music box is a peak with hardly any loudness.** Set by loudness alone, its first notes in a quiet place stood 21 dB over everything round them (nothing else is over 16). Look at the peaks over

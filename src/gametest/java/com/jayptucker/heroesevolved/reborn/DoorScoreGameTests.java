@@ -15,7 +15,8 @@ import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 @GameTestHolder(HeroesEvolved.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class DoorScoreGameTests {
-    private static void same(GameTestHelper h, Object... beats) {
+    /** Each is (what, its tick in the film, its second in the music). Passes the test if they are all the same. */
+    public static void same(GameTestHelper h, Object... beats) {
         for (int i = 0; i < beats.length; i += 3) {
             double film = ((Number) beats[i + 1]).doubleValue() / 20, music = ((Number) beats[i + 2]).doubleValue();
             h.assertTrue(Math.abs(film - music) < .06, beats[i] + " is at %.2f s in the film and %.2f in the music".formatted(film, music));
@@ -85,7 +86,7 @@ public final class DoorScoreGameTests {
         keeps(h, DoorScore.MARKS, TOGETHER, DOOR_END, 11);
         h.succeed();
     }
-    private static void keeps(GameTestHelper h, FilmMarks marks, int from, int end, int often) {
+    public static void keeps(GameTestHelper h, FilmMarks marks, int from, int end, int often) {
         for (double pace : new double[] {1, .99, .97, 1.01}) {
             double heard = from / 20D;
             int crossed = 0, since = 0;
@@ -103,12 +104,15 @@ public final class DoorScoreGameTests {
 
     /** The recordings are there, and are called what the game plays. */
     @GameTest(template = "rewind_empty") public static void theHallsRecordingAndTheIronDoorsAreThere(GameTestHelper h) {
-        for (String name : new String[] {"one_look_back", "both_hands", "one_of_them_knows", "half_of_a_name", "counting_for_years", "her_side_of_the_door"}) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
+        there(h, "one_look_back", "both_hands", "one_of_them_knows", "half_of_a_name", "counting_for_years", "her_side_of_the_door");
+        h.succeed();
+    }
+    public static void there(GameTestHelper h, String... names) {
+        for (String name : names) try (var sounds = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds.json"); var ogg = DoorScore.class.getResourceAsStream("/assets/heroesevolved/sounds/music/" + name + ".ogg")) {
             h.assertTrue(ogg != null && ogg.readNBytes(4)[0] == 'O', "No recording of " + name);
             h.assertTrue(sounds != null && new String(sounds.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("heroesevolved:music/" + name), "sounds.json doesn't know " + name);
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
-        h.succeed();
     }
 }
