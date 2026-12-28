@@ -66,6 +66,7 @@ import java.util.function.Consumer;
  * its fight beginning. Photographs every few ticks of each part, by that part's own clock, in
  * {@code build/plunge-preview/screenshots/}. {@code -Palone=true}: one player, the offerings already made. {@code -Pfilm=true}: filmed
  * instead, from the last offering to the Dragon's first word, or played for its sound ({@link FilmRoll}: {@code -Plive -Psound -Pwave}).
+ * With {@code -Pgreet=true} the film is only from the Dragon's coming down to the first seconds of its fight.
  * Run: {@code ./gradlew runClient --init-script tools/plunge-preview.init.gradle}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -81,7 +82,8 @@ public final class PlungePreview {
     private static float from = -1;
     private static String capture;
 
-    private static final boolean FILM = Boolean.getBoolean("heroes.preview.film");
+    /** Filmed; and only what the Dragon says, and the first of the fight. */
+    private static final boolean FILM = Boolean.getBoolean("heroes.preview.film"), GREET = FILM && Boolean.getBoolean("heroes.preview.greet");
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.plunge"); }
 
@@ -198,7 +200,7 @@ public final class PlungePreview {
             });
             // (The server is let off the ticks it fell behind by, and from here the film's clock is the game's.)
             case 180 -> { if (FILM) server(p -> FilmRoll.level(p.getServer())); }
-            case 190 -> { if (FILM) { FilmRoll.clock(); FilmRoll.roll("PLUNGE"); FilmRoll.mark("room"); } }
+            case 190 -> { if (FILM) { FilmRoll.clock(); if (!GREET) { FilmRoll.roll("PLUNGE"); FilmRoll.mark("room"); } } }
             case 200 -> {
                 if (!alone) { com.jayptucker.heroesevolved.input.ModKeyMappings.ABILITY_1.setDown(true); server(p -> { for (ServerPlayer q : FRIENDS) AbilityUseService.activateKey(q, 1, false); }); }
             }
@@ -222,6 +224,7 @@ public final class PlungePreview {
             // From across the room too, once it has them: what it looks like to be beside it.
             if (part == PlungePayload.PULL) outside(t);
         } else if (shotPart == PlungePayload.GREET && !done) {
+            if (GREET && waited == 0) FilmRoll.mark("fight");
             if (++waited == 1) server(p -> PreviewQuiet.check("PLUNGE_LANDED", p.level().dimension().equals(Level.END) && EndBattle.current() != null, "they are in the End, and the fight there: " + EndBattle.status(p.getServer())));
             if (waited == 20) capture = "5-after-0020.png";
             if (waited == 70) capture = "5-after-0070.png";
@@ -229,12 +232,19 @@ public final class PlungePreview {
                 server(p -> PreviewQuiet.check("PLUNGE_FIGHTS", EndBattle.current() != null && EndBattle.current().stage == EndBattle.DRAGON && !Plunge.running(), "the Dragon's fight is on: " + EndBattle.status(p.getServer())));
                 capture = "5-after-0110.png";
             }
-            if (waited == 130) { done = true; PreviewQuiet.quit(); }
+            if (waited == (GREET ? 190 : 130)) { done = true; if (FILM) FilmRoll.cut(); PreviewQuiet.quit(); }
         } else if (shotPart > 0 && ++waited > 900) { PreviewQuiet.report("PLUNGE FAIL stuck after part " + shotPart); PreviewQuiet.quit(); }
     }
 
     /** Each part is a mark, and so are the waits between them: the End loading, and the others still on their way. */
     private static void film(int part, float t) {
+        if (GREET) {
+            if (part != PlungePayload.GREET || t < PlungeGeometry.COMES) return;
+            if (!FilmRoll.rolling()) FilmRoll.roll("PLUNGE");
+            FilmRoll.mark(t < PlungeGeometry.SPEAKS ? "comes" : "speaks");
+            if (part > shotPart && t >= STILL[part]) { shotPart = part; capture = PARTS[part] + ".png"; }
+            return;
+        }
         FilmRoll.mark(part == PlungePayload.SPACE ? t <= 0 ? "under" : t >= PlungeGeometry.LENGTH ? "light" : "space" : part == PlungePayload.ARRIVE && t < 0 ? "light" : PARTS[part].substring(2));
         // (One still of each, for the run's own audit: well into it, since most of them begin black or white.)
         if (part > shotPart && t >= STILL[part]) { shotPart = part; capture = PARTS[part] + ".png"; }

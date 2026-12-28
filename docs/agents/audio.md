@@ -227,6 +227,10 @@ and come home, and no note may rub against the tune for over half a second. What
   Run `py -3 -I tools/music/calls.py NAME`: it says what shape each line has and which come back. **No two calls in one piece have one shape.** Other shapes that ache and come home: falling from the top without stepping up
   (E D C B flat, with everybody who falls), a leap and a step up that stays there (A D E), a sigh of two notes (C B flat), down a step and then a third (D C A), one low note from nothing and back (`Scene.man`'s `swells`).
   Two or three calls to a minute are enough, and he answers the tune when it has stopped moving, or has a stretch to himself; he doesn't double its top every time.
+  The user on the second versions: "That sounds a lot better yeah" (the same evening). So six more pieces got lines of their own, by what happens in the scene: he hangs on a note outside the chord and drops as time stops (E C); he climbs, and
+  is on the last note before its chord is (B flat, C sharp, D into the white, `her_side_of_the_door.py`); past the note and back up to it (E C D, `counting_for_years.py`); two notes only, for half of a name (C D); a leap for everybody running
+  (C F D, `one_look_back.py`); down with the chords and past home (E D C sharp D, `both_hands.py`); the Endborn's own half step, a fifth above theirs (B flat A, `one_of_them_knows.py`). Only his part is played again (`--only singer`): the
+  rest of the balance stays where the user liked it. He isn't in F5 for long: it is the top of what the singer has.
 - **"A bit much" is also how many things move at once.** That version had a line that kept starting over at the top, sixteenths in the piano and the cellos, horns, a crowd and a drum on every beat of the fall. What stayed is him, a heart and
   one chord at a time, and one rising line for the end of it. Take a part out before turning it down.
 - **Not F over a chord whose violas have E,** if another home will do: a half step between home and the strings is no home.
@@ -328,6 +332,13 @@ again. Rules from it:
 - **VOLUME ONE's titles are one tune.** Chapter Five's (in `all_the_way_down.py`) and Chapter Four's (`under_the_crown.py`, "Under the Crown", `wither/ChapterFourScore`) both have the great tune from its beginning, four bars from the light on the
   lettering to the beast's feet on the ground, and its leap as they land; the man has something else to sing in each. VOLUME TWO's has the tune's second half. Chapter Four's third bar is Claire's own tune, because the great tune has it there, and
   everyone else leaves as the lens comes up to her cage. **Chapter Three's has the user's own track** (`WayBackMusic.Part.INTRO`, from the moment they land): give it nothing.
+- **A piece that hands over to the user's track is written backwards from it** (`what_you_carried.py`, "What You Carried", `endportal/GreetingScore`: what the Dragon says before its fight; December 27, 2026). Measure the track's first
+  seconds (its key, its lowest notes), only measure it, and end on its first chord as it comes in under yours: the piece is in D minor and climbs to the fight's E in its last two bars. The user wanted "just instrumentals" there, so nobody
+  sings, not even a crowd, and the cellos have the lines: two bars to each thing it says. The words set the times (`Greeting.spoken()`), so a line changed in `en_us.json` fails `EndScenesScoreGameTests`: write the music to it again.
+  **What a speaker's own voice does to the music under it is only in a live run.** The Dragon's growl under each line is one short sound at under half its pitch, so it lasts as long as the line, and it stood 17 dB over the music. The growl came
+  down 6 dB (`.7F`) and the piece's quiet two thirds came up as much: find the piece in the recording, take it out, and compare the two second by second.
+- **What happens at both ends of a fight can be one idea** (`somewhere_else.py`, "Somewhere Else", `endgame/CastOffScore`: everyone down, and thrown off the End). It begins with the four notes the Dragon's speech began with, slower.
+  It goes home with them over the change of worlds: `new Scene(...).carried()` in `client/sound/SceneMusic` is all a scene needs for that, and what is after the change keeps to nothing, because nobody knows how long the loading is.
 - **Hand over to a fight's own loop by ringing over its first gaps.** The Wither's score begins with a hit and a second and a half of almost nothing; with our last chord dying away there was a hole of 1.3 s at -33 dB. The chord is held four seconds
   longer than the picture, in the loop's own key, and the loop comes in under it as the card goes (`ChapterFourScore.ITS_OWN`).
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its

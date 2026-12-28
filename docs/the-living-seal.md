@@ -832,6 +832,10 @@ The vanilla four-crystal Dragon respawn remains supported.
 
 ## Music and verification
 
+What the Dragon says before the fight has a piece of its own, "What You Carried": low strings under its words, a beat from "Come, then", and a
+climb through its roar that ends on the fight music's first chord. Nobody sings in it. If it throws you all off, "Somewhere Else" plays, with
+the man's voice on the first beat of its wings, and it goes on quietly until you have come round at home. Both are our own.
+
 The Dragon's fight has the user's own track, "end dragon fight" (`sounds/music/end_dragon_fight.ogg`); Sylar's has the
 user's music from the way back's sword fight (`sylar_wayback_fight`). Both loop, and give way to silence at the fall and to the
 user's own cues later: the victory chord at the fall breaks off as the Dragon lies still (`MUSIC HOOK` in

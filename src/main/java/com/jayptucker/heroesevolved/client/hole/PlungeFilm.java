@@ -165,6 +165,8 @@ public final class PlungeFilm {
     public static boolean playing() { return now != null && slot >= 0 && (!part(PlungePayload.GREET) || t(0) < last() + LOOK_UP); }
     /** The Dragon speaks: its lines run along the foot of the film. */
     public static boolean greeting() { return playing() && part(PlungePayload.GREET); }
+    /** Ticks since the Dragon's first word, for the music it speaks over ({@code endportal/GreetingScore}); below 0, it hasn't begun, or there is none of it on. */
+    public static float spoken() { return greeting() ? t(0) - SPEAKS : -1; }
     /** Ticks into the part, by the level's own clock (the fall's is this client's: {@link #space}); below 0 before it begins. */
     public static float t(float partial) {
         Minecraft mc = Minecraft.getInstance();
