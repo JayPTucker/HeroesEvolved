@@ -391,7 +391,9 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
 ## Towns
 
 The user (December 21, 2026): no huge skyscraper cities, proper towns tied into village growth, a town hall that holds
-the signs. Player page: [the-new-world.md](../the-new-world.md#towns). Tests: `TownGameTests`, `village/TownVillage`.
+the signs. December 28, 2026, on the board that stood in the middle of its lobby: "Instead of these up on the same
+banner, have them up on the sides in the town hall", so they hang on its walls (`Projects.Board.walls`).
+Player page: [the-new-world.md](../the-new-world.md#towns). Tests: `TownGameTests`, `village/TownVillage`.
 Photographs: `town-preview.init.gradle`.
 
 - **Plan first, in the town's own frame.** `TownPlan` decides every street, lot and building from heights alone and is

@@ -10,7 +10,7 @@ town: below (rooms under a building, on its own grid) and outside (Peter's barn,
     py -3 tools/generate-town-buildings.py grocer      # those whose name starts so
 
 Cells with markers: @villager (someone who lives there, exported as a villager), @keeper:<trade> (a shop's keeper, where they
-stand to serve: town/Shops), @officer (a police officer's post: town/Police), @board (the town hall's notice board:
+stand to serve: town/Shops), @officer (a police officer's post: town/Police), @board (the cell the town hall's notice board is measured from:
 its middle ground cell), @mayor (where the mayor stands), @loot:<table>, @sign:<id>, @painting:<variant>:<facing>,
 @frame:<item>:<facing>. Any other name marks a place for a later scene (town/FirstTown.marked; docs/agents/new-world.md lists them).
 No iron, gold, copper or quartz blocks: a town is not an ore deposit (story/bunker/RuinMaterials).
@@ -1065,7 +1065,7 @@ def hotel(g):
 
 # ============================================================================================================= civic
 def town_hall(g):
-    """The town hall: a columned front under a pediment, a clock tower, and the town's notice board standing in its lobby.
+    """The town hall: a columned front under a pediment, a clock tower, and the town's notice board on the side walls of its lobby.
     Offices either side, the council chamber upstairs, stairs on to the roof terrace and the clock room. 23 x 21."""
     l = g.look
     x0, x1, z0, z1, up, roof_y = 1, 21, 3, 18, 6, 11
@@ -1116,7 +1116,8 @@ def town_hall(g):
             g.window([(x, z)], 2, h=3, side=side, sill=False); g.window([(x, z)], 8, side=side, sill=False)
     for x in (4, 18):
         g.window([(x, z1), (x + 1 if x == 4 else x - 1, z1)], 2, side='south'); g.window([(x, z1)], 8, side='south')
-    # Ground floor. The lobby, x 7..15, runs from the doors to the stairs; the board stands in the middle of it.
+    # Ground floor. The lobby, x 7..15, runs from the doors to the stairs. The board's signs go up on its side walls at z 8..12, two and three up,
+    # and its chest at x 15, z 11 (village/Projects.Board): keep them clear.
     for z in range(z0 + 1, z1):
         for x in (6, 16):
             g.box(x, 1, z, x, up - 1, z, l.plaster)
