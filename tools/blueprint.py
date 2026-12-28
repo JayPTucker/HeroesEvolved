@@ -757,7 +757,7 @@ def frames(bp):
 
 # What a town's shopkeepers wear, by @keeper:<trade>. Their goods are ours (town/Shops), whatever their trade.
 KEEPERS = {"grocer": "farmer", "books": "librarian", "hardware": "toolsmith", "pharmacy": "cleric", "butcher": "butcher", "tailor": "shepherd",
-           "post": "cartographer", "hotel": "nitwit", "diner": "butcher", "garage": "weaponsmith"}
+           "post": "cartographer", "hotel": "nitwit", "diner": "butcher", "garage": "weaponsmith", "bakery": "farmer"}
 
 
 def people(bp):
