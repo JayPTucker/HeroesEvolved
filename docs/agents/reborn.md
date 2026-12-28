@@ -268,6 +268,8 @@ in the same `Beat`: `SMOKE`, `FALL`, `CLAIRE`, `HOME`.
   stopped. Bamboo, cane and giant mushrooms are looked through now, and taken away where it burnt and where anybody stands (`CrashSite.cut`).
 - **Look for a place by what it has to look like, and look further rather than take a bad one.** A town on open grass got a crash site "in a wood" with no tree in it, and a
   desert town got one half up a mesa. The share of wood has to be .8, the crater's own land counts most, and the search widens three times before the best there is will do.
+- **A place found can be somebody's by the time it is used, and the story still has to go on.** `CrashSite` keeps 64 blocks from any player's home (`PlayerHomes`), when it looks and again when it digs.
+  If everywhere it found is taken it looks all over again (twelve times at most, with another seed), and from the fourth on 24 blocks will do.
 - **Asking the generator for the height of the ground costs milliseconds a column,** and a search asks thousands. Two places a tick looked cheap and would have held the server at a few
   ticks a second for a minute. Take down what belongs to the server first (`FirstTown.stands`, `Dungeons.places`), ask the generator on another thread, and ask each column once.
 - **What stands far off is drawn to be seen from there.** The smoke at its true size was a thread from the town. It is as high in the sky from there as from halfway.

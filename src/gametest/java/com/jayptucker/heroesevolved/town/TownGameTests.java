@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.town;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.structure.Blueprint;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import com.jayptucker.heroesevolved.village.TownVillage;
 import com.jayptucker.heroesevolved.village.Villages;
 import net.minecraft.core.BlockPos;
@@ -188,6 +189,7 @@ public final class TownGameTests {
             com.jayptucker.heroesevolved.compat.mca.McaCompatGameTests.arrive(100);
             TownPeople.check(h, level, bell, plan);
             TownVillage.check(h, level, bell, plan);
+            streetsKeepAwayFromHomes(h, level, TownStructure.planAt(level, bell));
             var found = TownAudit.of(level, TownStructure.planAt(level, bell));
             found.keySet().removeIf(k -> k.startsWith("empty lot"));   // the ones it has built on since
             found.values().forEach(places -> places.removeIf(p -> p.startsWith("civic/town_hall: ") && p.contains("instead of air")));   // its board
@@ -199,6 +201,21 @@ public final class TownGameTests {
             TownVillage.clean(level, bell);
         }
         h.succeed();
+    }
+
+    /** A new street is not laid by anybody's house, nor a building put on an empty lot by one (the user, December 27, 2026). */
+    private static void streetsKeepAwayFromHomes(GameTestHelper h, ServerLevel level, TownPlan plan) {
+        TownPlan next = plan.grown(TownLanes.land(level));
+        h.assertTrue(next != null, "There is land for another street");
+        BoundingBox lot = next.box(next.lots().getLast().rect(), 0, 0);
+        BoundingBox home = PlayerHomesTestSupport.house(level, new BlockPos(lot.getCenter().getX(), 200, lot.getCenter().getZ()));
+        try {
+            TownPlan other = plan.grown(TownLanes.land(level));
+            if (other != null) for (TownPlan.Lot l : other.lots().subList(plan.lots().size(), other.lots().size())) {
+                BoundingBox box = other.box(l.rect(), 0, 0);
+                h.assertTrue(!home.intersects(box.minX() - 23, box.minZ() - 23, box.maxX() + 23, box.maxZ() + 23), "Another street, away from them: " + box + " and " + home);
+            }
+        } finally { PlayerHomesTestSupport.clear(level, home); }
     }
 
     /** However the town and the lot are turned, a building fills its lot, and pruning trees took none of its own logs. */

@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -242,14 +243,16 @@ public final class Growth {
      * Room for {@code template}: in a generated town, one of the lots it was laid out with and left empty, facing its street.
      * With none left it lays a new lane with more ({@link TownLanes}), and the building waits for that. Where there is no
      * land for one, and in every other village, anywhere open round the bell ({@link #spot}), turned whichever way fits.
+     * Never within {@link PlayerHomes#BESIDE} blocks of a home of a player's own.
      */
     private static Place place(ServerLevel level, BlockPos bell, StructureTemplate template) {
+        PlayerHomes.Near homes = PlayerHomes.round(level, new BoundingBox(bell).inflatedBy(Villages.FURTHEST), PlayerHomes.BESIDE);
         var town = TownStructure.planAt(level, bell);
         if (town != null) {
             if (Rebuild.laying(level, bell) != null) return null;   // its lots are in the plan before the lane is on the ground
             for (TownPlan.Site lot : town.vacant()) {
                 BlockPos corner = lot.corner(template.getSize(lot.turn()));
-                BlockPos fits = corner == null ? null : fits(level, corner.getX(), corner.getZ(), template.getSize(lot.turn()));
+                BlockPos fits = corner == null || beside(homes, corner.getX(), corner.getZ(), template.getSize(lot.turn())) ? null : fits(level, corner.getX(), corner.getZ(), template.getSize(lot.turn()));
                 if (fits != null) return new Place(fits, lot.turn());
             }
             if (TownLanes.lay(level, bell) != null) return null;
@@ -257,7 +260,7 @@ public final class Growth {
         int turn = level.random.nextInt(4);
         for (int k = 0; k < 4; k++) {
             Rotation rotation = Rotation.values()[(turn + k) % 4];
-            BlockPos corner = spot(level, bell, template, rotation);
+            BlockPos corner = spot(level, bell, template, rotation, homes);
             if (corner != null) return new Place(corner, rotation);
         }
         return null;
@@ -383,8 +386,8 @@ public final class Growth {
      * Plans rebuilding {@code old} as {@code target}: the old house comes down (top first; its floor goes back to ground),
      * and the new one goes up facing the street the same way, its front on the old front line, centred on the old house
      * (or shifted a block or two either way if that's where it fits). Outside the old footprint the new one needs open,
-     * level, natural ground, or, where only its upper floor or roof reaches, clear air. Null if it doesn't fit (or
-     * {@code mobGriefing} is off).
+     * level, natural ground, or, where only its upper floor or roof reaches, clear air. Null if it doesn't fit, if a player
+     * lives close by (it isn't made any bigger there), or if {@code mobGriefing} is off.
      */
     public static Rebuild.Site upgrade(ServerLevel level, VillageMemory.Village v, Projects.Home old, ResourceLocation target) {
         return upgrade(level, v, old, target, true);
@@ -416,6 +419,8 @@ public final class Growth {
             minZ = Math.min(minZ, b.pos().getZ()); maxZ = Math.max(maxZ, b.pos().getZ());
         }
         if (oldCells.isEmpty()) return null;
+        BoundingBox stood = new BoundingBox(minX, old.origin().getY(), minZ, maxX, old.origin().getY(), maxZ);
+        if (PlayerHomes.round(level, stood, PlayerHomes.BESIDE).beside(minX, minZ, maxX, maxZ, PlayerHomes.BESIDE)) return null;
         net.minecraft.core.Direction facing = old.rotation().rotate(front(was, old.template()));
         Rotation turn = Rotation.NONE;
         for (Rotation r : Rotation.values()) if (r.rotate(front(next, target)) == facing) turn = r;
@@ -511,16 +516,23 @@ public final class Growth {
     /** The furthest from its bell a village builds: as far as it reaches, so each house at its edge makes room for the next. */
     static int furthest(ServerLevel level, BlockPos bell) { return Villages.reach(level, bell) - Villages.EDGE; }
 
-    /** Where a house of {@code template}'s footprint fits: open, level ground, a block clear all round. Its corner, or null. */
-    static BlockPos spot(ServerLevel level, BlockPos bell, StructureTemplate template, Rotation rotation) {
+    /** Whether a footprint of {@code size} from {@code x0, z0} would be at the door of one of {@code homes}. */
+    private static boolean beside(PlayerHomes.Near homes, int x0, int z0, net.minecraft.core.Vec3i size) {
+        return homes.beside(x0, z0, x0 + size.getX() - 1, z0 + size.getZ() - 1, PlayerHomes.BESIDE);
+    }
+
+    /** Where a house of {@code template}'s footprint fits: open, level ground, a block clear all round, and nowhere near {@code homes}. Its corner, or null. */
+    static BlockPos spot(ServerLevel level, BlockPos bell, StructureTemplate template, Rotation rotation, PlayerHomes.Near homes) {
         net.minecraft.core.Vec3i size = template.getSize(rotation);
+        // Where players live in the middle of it, it grows past them instead of not at all.
+        int furthest = Math.min(Villages.FURTHEST - Villages.EDGE, furthest(level, bell) + (homes.homes().isEmpty() ? 0 : PlayerHomes.BESIDE));
         // Level ground first; then gentle slopes, which the builders dig into and lay a foundation on.
         for (int slope : new int[]{1, SLOPE})
-            for (int ring = NEAREST, furthest = furthest(level, bell); ring <= furthest; ring += 3)
+            for (int ring = NEAREST; ring <= furthest; ring += 3)
                 for (int i = 0, tries = Math.max(20, ring / 2); i < tries; i++) {
                     double a = (i + level.random.nextDouble() * 0.5) * Math.PI * 2 / tries;
                     int x0 = bell.getX() + (int) Math.round(Math.cos(a) * ring), z0 = bell.getZ() + (int) Math.round(Math.sin(a) * ring);
-                    BlockPos corner = fits(level, x0, z0, size, slope);
+                    BlockPos corner = beside(homes, x0, z0, size) ? null : fits(level, x0, z0, size, slope);
                     if (corner != null) return corner;
                 }
         return null;

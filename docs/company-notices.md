@@ -196,7 +196,9 @@ power, the same name). The agents say so: "They brought someone. Wren of Elmwood
 
 Someone the Company takes (a convoy's prisoner, a refugee or a fugitive caught, a fugitive handed over, gift or not) is held for a day
 in a **holding camp** out in the wild, 96 to 160 blocks from where they were taken, on fairly level dry ground, about ten
-seconds after. Up to two camps stand at once.
+seconds after. Up to two camps stand at once. It is pitched 64 blocks or more from any player's
+[home](village-growth.md#nothing-is-built-at-your-door), or at least 24 where there is no room for that; where there isn't
+even that, there is no camp.
 
 - **The camp:** a Company field site 27 blocks square behind a fence of iron bars on dark posts, with a 5-wide gate on
   the south between two warning signs and a floodlight mast on each corner. Inside, on gravel roads: three barred pens

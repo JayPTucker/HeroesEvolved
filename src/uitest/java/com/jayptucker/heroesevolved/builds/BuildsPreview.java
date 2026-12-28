@@ -17,6 +17,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,7 +50,8 @@ import java.util.function.Consumer;
  * Builds from the old world (docs/falling-builds.md), tried with the towns' own buildings. Two scenes, each its own run of
  * about a minute: {@code -Pscene=space} marks one with its box and shows them all adrift, with a hut, a tower, a wall and a
  * whole walled town; {@code -Pscene=fall} brings one down in the new world, from the side, then its wreck from near, above
- * and afar ({@code -Ptown=shops/hotel} for another, {@code -Ptown=great} for the walled town, which finds its own ground).
+ * and afar ({@code -Ptown=shops/hotel} for another, {@code -Ptown=great} for the walled town, which finds its own ground;
+ * {@code -Pland=cliff} sets one down on the edge of a cliff, where none comes by itself, to see what holds it up).
  * {@code ./gradlew runClient --init-script tools/builds-preview.init.gradle -Pscene=fall}; photographs in
  * {@code build/builds-preview-<scene>/screenshots/}.
  */
@@ -66,6 +68,10 @@ public final class BuildsPreview {
 
     private static final String BUILD = System.getProperty("heroes.preview.builds.build", "houses/porch_house_blue");
     private static final boolean GREAT = BUILD.equals("great");
+    /** It is made to come down on the very edge of a cliff, where it never would by itself: what holds it up there is to be seen from below. */
+    private static final boolean CLIFF = "cliff".equals(System.getProperty("heroes.preview.builds.land"));
+    /** The way down from there. */
+    private static volatile Vec3 over = Vec3.ZERO;
     /** After a great one strikes, and after its wreck stands. */
     private static int waited, patience;
     private static final int[] STRUCK = {2, 7, 14, 26, 44, 70}, STOOD = {1, 5, 12, 24, 50, 90};
@@ -213,8 +219,8 @@ public final class BuildsPreview {
             p.getServer().overworld().setDayTime(3000);
         });
         if (SPACE_SCENE) space(mc); else if (GREAT) great(mc); else falling(mc);
-        if (!SPACE_SCENE && fall == null && age > 2400) { PreviewQuiet.report("BUILDS FAIL the land round it never loaded"); end(); return; }
-        if (age > (GREAT ? 6000 : 1500)) { PreviewQuiet.report("BUILDS FAIL it never finished"); end(); }
+        if (!SPACE_SCENE && fall == null && age > (CLIFF ? 5000 : 2400)) { PreviewQuiet.report("BUILDS FAIL the land round it never loaded"); end(); return; }
+        if (age > (GREAT || CLIFF ? 6000 : 1500)) { PreviewQuiet.report("BUILDS FAIL it never finished"); end(); }
     }
 
     private static void end() { done = true; TempestCamera.fix(null, null); PreviewQuiet.quit(); }
@@ -254,8 +260,17 @@ public final class BuildsPreview {
         if (age == 80) server(p -> {
             stand(p.serverLevel(), build, FIRST);
             ServerLevel world = NewWorld.world(p.getServer());
+            for (int i = 0; CLIFF && i < 60_000 && land == null; i++) {
+                int x = -3000 + i % 300 * 20, z = -2000 + i / 300 * 20, y = LandingSpots.height(world, x, z);
+                if (y < 95) continue;
+                for (Direction d : Direction.Plane.HORIZONTAL)
+                    if (LandingSpots.height(world, x + d.getStepX() * 7, z + d.getStepZ() * 7) < y - 18 && LandingSpots.height(world, x + d.getStepX() * 26, z + d.getStepZ() * 26) < y - 24 && Math.abs(LandingSpots.height(world, x - d.getStepX() * 8, z - d.getStepZ() * 8) - y) < 4) {
+                        land = new Vec3(x + .5, y, z + .5);
+                        over = Vec3.atLowerCornerOf(d.getNormal());
+                    }
+            }
             // Open ground not far from the middle of the new world.
-            for (int i = 0; i < 4000 && land == null; i++) {
+            for (int i = 0; !CLIFF && i < 4000 && land == null; i++) {
                 int x = 200 + i % 60 * 24, z = 200 + i / 60 * 24, y = LandingSpots.height(world, x, z);
                 if (y > 66 && y < 110 && LandingSpots.land(world, x, y, z) && flat(world, x, y, z)) land = new Vec3(x + .5, y, z + .5);
             }
@@ -304,7 +319,13 @@ public final class BuildsPreview {
         double r = fall.wreck.reach + 9;
         Vec3[][] views = {{side.scale(r).add(0, 6, 0), new Vec3(0, 0, 0)}, {new Vec3(.7, 0, -.7).scale(r).add(0, 7, 0), Vec3.ZERO}, {new Vec3(.6, 0, .8).scale(r).add(0, 5, 0), Vec3.ZERO},
                 {new Vec3(1, 34, 1), Vec3.ZERO}, {side.scale(120).add(0, 26, 0), new Vec3(0, 14, 0)}};
+        if (CLIFF) {
+            Vec3 along = new Vec3(-over.z, 0, over.x);
+            views = new Vec3[][] {{over.scale(r + 26).add(0, -2, 0), new Vec3(0, -6, 0)}, {over.scale(r + 12).add(along.scale(r + 14)).add(0, 6, 0), new Vec3(0, -4, 0)}, {along.scale(-r - 22).add(over.scale(8)).add(0, 1, 0), new Vec3(0, -5, 0)},
+                    {over.scale(r + 8).add(0, 34, 0), Vec3.ZERO}, {over.scale(80).add(along.scale(20)).add(0, 12, 0), new Vec3(0, -4, 0)}};
+        }
         int view = s / 14;
+        if (CLIFF && view >= views.length) { end(); return; }
         // One of its chests, and what is left in it.
         if (view >= views.length) {
             int c = s - views.length * 14;

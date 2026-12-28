@@ -54,6 +54,7 @@ way through, and the fights are the Endborn's.
   tried if something does (`Dungeons.clear`). **Whoever else puts something down asks `Dungeons.near`:** her place is chosen long before she is
   built, and until then nothing in the land shows it (an old build could fall there). A structure is a square, so ask `Starts` for ground, never
   measure to the middle of where it starts: a town whose corner lay on the spot was missed that way, for great builds too. Tests: `SitingGameTests`, `BuildGameTests.noBuildComesDown...`.
+  `Dungeons.clear` also keeps `PlayerHomes.FAR` (64) from any player's home ([village-events.md](village-events.md)), and `find` asks again just before one is built: if somebody has moved in, it goes somewhere else.
 
 ## The freighter
 

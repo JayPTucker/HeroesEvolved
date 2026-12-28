@@ -85,6 +85,8 @@ public final class Impact {
     final Seat seat;
     /** Who it never touches: whoever struck the ground themselves (null for a meteor). */
     private final @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity spare;
+    /** What its ring breaks no window of: a build that came down with it, set down while the ring still runs. */
+    java.util.function.LongPredicate keeps = p -> false;
     /** What was left of the rock ({@link MeteorGeometry#left}), and the sizes it gives. */
     final float left, blast, shock, trees;
     final int crater;
@@ -524,7 +526,7 @@ public final class Impact {
         for (int y = top; y >= bottom; y--) {
             p.setY(y);
             BlockState s = level.getBlockState(p);
-            if (!(s.is(Tags.Blocks.GLASS_BLOCKS) || s.is(Tags.Blocks.GLASS_PANES)) || s.hasBlockEntity() || s.getDestroySpeed(level, p) < 0) continue;
+            if (!(s.is(Tags.Blocks.GLASS_BLOCKS) || s.is(Tags.Blocks.GLASS_PANES)) || s.hasBlockEntity() || s.getDestroySpeed(level, p) < 0 || keeps.test(p.asLong())) continue;
             if (random.nextFloat() >= chance) continue;
             if (heard < audible) { level.destroyBlock(p, false); heard++; }
             else level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);

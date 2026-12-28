@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.dungeon;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
+import com.jayptucker.heroesevolved.village.PlayerHomes;
+import com.jayptucker.heroesevolved.village.PlayerHomesTestSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -72,6 +74,22 @@ public final class SitingGameTests {
             h.assertTrue(standing.size() > 3, "Something stands round the first town: " + standing.size());
             for (BoundingBox b : standing) for (int x : new int[] {b.minX(), b.maxX()}) for (int z : new int[] {b.minZ(), b.maxZ()})
                 h.assertTrue(Starts.now(world, new BoundingBox(new BlockPos(x, 70, z)), 0).contains(b), "Found at its corner " + x + " " + z + ": " + b);
+        }
+        h.succeed();
+    }
+
+    /** Nor within sight of anybody's door (the user, December 27, 2026): neither when a place is chosen, nor if somebody has moved in before it is built. */
+    @GameTest(template = "rewind_empty", batch = "dungeon_siting.homes", timeoutTicks = 200)
+    public static void aDungeonKeepsAwayFromWhereSomebodyLives(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        Rammer ship = new Rammer(List.of());
+        BlockPos origin = new BlockPos(30_000, 80, 30_000);
+        BoundingBox box = Dungeons.box(ship, origin);
+        h.assertTrue(Dungeons.clear(world, ship, origin, List.of()), "Open country");
+        for (int off : new int[] {PlayerHomes.FAR - 4, PlayerHomes.FAR + 8}) {
+            BoundingBox house = PlayerHomesTestSupport.house(world, new BlockPos(box.maxX() + off, 250, origin.getZ()));
+            try { h.assertTrue(Dungeons.clear(world, ship, origin, List.of()) == off > PlayerHomes.FAR, "Somebody lives " + off + " blocks off"); }
+            finally { PlayerHomesTestSupport.clear(world, house); }
         }
         h.succeed();
     }

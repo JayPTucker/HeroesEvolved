@@ -398,7 +398,7 @@ with the land and end where it drops away or meets water, so no two towns have t
   the street.
 - **New streets.** When the lots run out, the town lays a **lane** off a street it has, eight blocks at a time, with its
   own lamps, a name on the corner and fresh lots along both sides. It goes round what stands there, never through it, and
-  never through anything you built. Only a town with no open land left for a lane builds on loose ground outside.
+  never through anything you built, nor within 24 blocks of [where you live](village-growth.md#nothing-is-built-at-your-door). Only a town with no open land left for a lane builds on loose ground outside.
 - **Welcome signs** stand at both ends of main street, with the town's name and how many live there.
 
 ### Talking to people

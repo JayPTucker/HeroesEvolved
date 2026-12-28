@@ -159,7 +159,10 @@ public final class StoresGameTests {
         h.assertTrue(wrong.isEmpty(), "All that didn't burn is in them, and nothing else: " + wrong);
     }
 
-    /** What is thrown furthest comes down where it will, now and then where somebody's sign has: the chest stands on top of it then, and both are kept. */
+    /**
+     * What is thrown furthest comes down where it will, now and then where somebody's sign has: a piece with a chest on it finds itself a place
+     * beside it, a loose chest stands on top of it, and all of them are kept.
+     */
     @GameTest(template = "rewind_empty", batch = "builds_stores_sign", timeoutTicks = 100)
     public static void aChestThatComesDownOnASignIsNotLost(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -177,13 +180,13 @@ public final class StoresGameTests {
         Set<BlockPos> stood = new HashSet<>();
         SetDown down = new SetDown(level, w, spot, new ArrayList<>(), stood);
         while (!down.step(1_000_000_000L)) { }
-        for (int x : new int[] {-5, 5}) {
-            BlockPos at = spot.offset(x, 0, 0);
-            h.assertTrue(level.getBlockState(at).is(Blocks.OAK_SIGN), "The sign stands: " + level.getBlockState(at));
-            h.assertTrue(stood.contains(at.above()) && level.getBlockEntity(at.above()) instanceof Container c && c.getItem(0).is(Items.APPLE), "and what was in the chest is on it: " + level.getBlockState(at.above()));
-        }
+        for (int x : new int[] {-5, 5}) h.assertTrue(level.getBlockState(spot.offset(x, 0, 0)).is(Blocks.OAK_SIGN), "The sign stands: " + level.getBlockState(spot.offset(x, 0, 0)));
+        BlockPos on = spot.offset(5, 1, 0);
+        h.assertTrue(stood.contains(on) && apples(level, on), "and what was in the loose chest is on it: " + level.getBlockState(on));
+        h.assertTrue(stood.stream().anyMatch(p -> !p.equals(on) && p.closerThan(spot.offset(-5, 0, 0), 5) && level.getBlockState(p.below()).is(Blocks.STONE) && apples(level, p)), "and the other's stands on the ground beside the other: " + stood);
         h.succeed();
     }
+    private static boolean apples(ServerLevel level, BlockPos at) { return level.getBlockEntity(at) instanceof Container c && c.getItem(0).is(Items.APPLE) && c.getItem(0).getCount() == 7; }
 
     private static String name(BlockState s) { return BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(); }
 
