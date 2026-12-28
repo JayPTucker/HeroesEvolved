@@ -905,7 +905,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   back in one jump when someone logs in. "Online" is `SolarFlare.everyone`: the player list plus the bodies tests step,
   since a test's players are never in the list.
 - **Say "storm" before "fire".** Until its last day, the flare is a geomagnetic storm that builds (auroras, radio static
-  through `RadioVoice.hiss`, brownouts that stop and never drain: `GridDisruption.brownout`, a gentle field, coming
+  through `RadioVoice.hiss`, in the old world only: reborn.md, "Nothing plays on a radio"; brownouts that stop and never drain: `GridDisruption.brownout`, a gentle field, coming
   closer together by `FlareGeometry.brownoutGap`). Its numbers live in `FlareGeometry` for the server, the sky and the
   HUD. The user's December 18 "Storm, no heat" was replaced on December 19 ("Its last day, building"): `heat` is 0
   before `CLOSE` (.75), then a tenth building as a square to 1 at the hit. The sun's whitening and the sky's bleach read

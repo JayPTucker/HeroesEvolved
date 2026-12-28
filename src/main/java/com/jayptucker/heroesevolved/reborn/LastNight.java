@@ -170,6 +170,8 @@ public final class LastNight {
         Vec3 yard = NoonGeometry.centre(site);
         BlockPos at = BlockPos.containing(yard);
         if (!VillageTickets.there(world, at.getX() >> 4, at.getZ() >> 4)) return;
+        // (He says the others are there: with nobody there yet he calls nobody.)
+        if (world.players().stream().noneMatch(p -> p.isAlive() && !p.isSpectator() && NoonGeometry.flat(p.position(), yard) < ROUND)) return;
         List<BlockPos> spots = new ArrayList<>();
         for (int i = 0; i < 6; i++) spots.add(BlockPos.containing(LastNightGeometry.at(site, LastNightGeometry.crowd(i))));
         if (!Gathering.here(world, "noon", Team.Quest.LAST, yard, REACH, spots, Radios.peter(), 88, "They're all at Noonday. He's up on that tower with his arm round it. Can you get there? It wants everybody.")) return;

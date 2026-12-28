@@ -233,7 +233,8 @@ public final class Reunion {
         }
         if (OldPeter.actor() != null) her.meet(OldPeter.actor().position());
         if (Gathering.round(world, room, 48).isEmpty()) { over(); return; }
-        if (!Gathering.here(world, "bell", Team.Quest.CRASH, room, INDOORS, List.of(BlockPos.containing(shop.at(9.5, 1, 5.5)), BlockPos.containing(shop.at(8.5, 1, 4.5)), BlockPos.containing(shop.at(8.5, 1, 6.5)),
+        // (Another place than the wood, so another question: whoever wouldn't come to the one is asked to this at once.)
+        if (!Gathering.here(world, "bell_shop", Team.Quest.CRASH, room, INDOORS, List.of(BlockPos.containing(shop.at(9.5, 1, 5.5)), BlockPos.containing(shop.at(8.5, 1, 4.5)), BlockPos.containing(shop.at(8.5, 1, 6.5)),
                 BlockPos.containing(shop.at(7.5, 1, 5.5))), her.speakerName(), her.voice(), "We're at the shop. There's an old man in here with his back to us. Are you coming in?")) return;
         play(world, her, Gathering.round(world, room, INDOORS + 2), false);
     }
