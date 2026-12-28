@@ -232,9 +232,9 @@ public final class CastOff {
             sound(stand, SoundEvents.WARDEN_STEP, 3, .5F);
             SetPiecePayload.sendSeeded(level, Piece.END_BATTLE_IMPACT, stand.add(0, .2, 0), stand, 6, null, 0, 0);
         }
-        if (t == BOWS) sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, 2.5F, .5F);
+        if (t == BOWS) sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, 1, .5F);
         if (t == SPEAKS) {
-            sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, 1.6F, .42F);
+            sound(head, SoundEvents.ENDER_DRAGON_AMBIENT, .7F, .42F);
             for (ServerPlayer p : people.values()) Speech.voice(p, Greeting.NAME, VOICE, line(), false);
         }
         if (after == RAISES) {

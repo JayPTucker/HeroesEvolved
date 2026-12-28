@@ -15,7 +15,7 @@ the first time anybody hears it, and it isn't kind.
 THE LAMP has the rest. It rolls down the deck to them slower and slower (ShipGeometry.lamp), and the music box has a note at every ninth part of the way it goes: C A F G A, Bb G D E. That is all of her first
 phrase but its last note, and it stops where the lamp does. Then the Navigator lets go of the wheel, and what is left are the two notes the Endborn have (the_landing.py).
 
-The man calls from far off for the faces, and near as she is folded away: his note comes home when she is gone.
+The man has two notes each time, because that is all anybody gets to say: down a fourth, far off, for the faces; and near, a step up, as she is folded away. The second comes when she is gone.
 """
 import os
 import sys
@@ -146,7 +146,7 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(b(-3) + .15, [("A4", .3), ("B4", 1.2), ("A4", 1.15)], .4, "far"), (CALLS_OUT + .05, [("D5", .3), ("E5", 1.25), ("D5", 1.6)], .95, "near")]
+CALLS = [(b(-3) + .15, [("G4", 1.3), ("D4", 1.45)], .4, "far"), (CALLS_OUT + .05, [("C5", 1.55), ("D5", 1.9)], .95, "near")]
 
 
 def singer():

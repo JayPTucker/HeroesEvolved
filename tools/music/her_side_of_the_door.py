@@ -14,8 +14,9 @@ THE RUN keeps no time of its own, it only gets quicker, and so does the film: fr
 
 STOPPED TIME goes at a beat to 1.2 s, which is the heart the film has there. The end of it, from "Lily..." to the strike, goes at .8 s (W), and both cracks and the tear fall on that.
 
-The man calls near as everything stops, twice as it fills the room (and his last note is all there is in the white), and under the title with the call every title of ours has had; far
-off for what she says last, and after the strike. The sky has the F as well, on bowed metal: it is the first note of Claire's own tune (the_name_on_the_sign.py), and that is what comes down out
+The man has six lines and no two are alike (calls.py). As everything stops he hangs on an E that isn't in the chord, and drops. As it fills the room he dips and leaps; under the shadow he climbs, and his
+last note is there before its chord is, so it is all there is in the white. Under the title he has the great tune's own first notes, from below its top. Far off: a sigh for what she says last, and after the
+strike one note, from nothing and back. The sky has the F as well, on bowed metal: it is the first note of Claire's own tune (the_name_on_the_sign.py), and that is what comes down out
 of it, once, half as fast. Nobody has heard it yet, and nobody is told.
 """
 import os
@@ -282,13 +283,14 @@ def horns():
     return {"horns": S.chorale(S.blank(), "horns", parts, -.15)}
 
 
-CALLS = [(SLOW + .05, [("C5", .4), ("D5", 2.35), ("C5", 1.5)], .95, "near"), (64.55, [("C5", .3), ("D5", 1.75), ("C5", .95)], .44, "far"),
-         (69.95, [("C5", .3), ("D5", 1.65), ("C5", 1.5)], .88, "near"), (74.1, [("D5", .3), ("E5", 2.15), ("D5", 2.0)], 1, "near"),
-         (101.35, [("C5", .32), ("D5", 2.4), ("C5", .4), ("Bb4", .38), ("A4", 1.6)], .86, "near"), (HEARD + .1, [("Bb4", .3), ("C5", 1.7), ("Bb4", 1.8)], .38, "far")]
+CALLS = [(SLOW + .05, [("E5", 1.55), ("C5", 2.3)], .95, "near"), (64.55, [("A4", 1.6), ("G4", 1.25)], .44, "far"),
+         (69.95, [("C5", 1.15), ("A4", .8), ("E5", .85)], .88, "near"), (74.35, [("Bb4", 1.1), ("C#5", 1.0), ("D5", 2.1)], 1, "near"),
+         (TITLE - .3, [("A4", .3), ("F5", 2.0), ("E5", 1.25), ("C#5", 1.5)], .86, "near")]
+SWELLS = [(LOST - .2, "F4", 5.0, .42)]
 
 
 def singer():
-    return S.man(CALLS)
+    return S.man(CALLS, SWELLS)
 
 
 def air():
@@ -318,6 +320,7 @@ def drums():
 
 PLAYED = {"piano": piano, "singer": singer, "beds": S.beds, "violins": violins, "cellos": cellos, "horns": horns, "box": box, "hangs": hangs, "air": air, "crowd": crowd, "drums": drums}
 DESK = scene.desk_with(without=("pluck",), voice_far=-33.5, box=-35.5)
+DESK["voice_glide"] = scene.GLIDE
 DESK["glass"] = (-28, 200, (4000, 0), .5, .5, 1.2)
 SCORE = desk.Score(S.name, LENGTH, PLAYED, DESK, S.silent, scene.GIVE_WAY)
 LEVEL = [(0, 2), (4, 2), (11, 1.5), (15, 1.5), (20, 1), (27, 0), (28.5, -1), (31.5, -1.5), (36, -.5), (38, 0), (41, -1), (44, 1), (46, 3), (58, 3), (62, 2), (66, .5), (69.5, 0), (71, -1), (76, -1.5), (87, -1.5), (88.5, 1), (90, 3), (97, 3), (100, 1), (102, -.5), (108.5, -.5), (110, 1), (116, 2), (LENGTH, 3)]

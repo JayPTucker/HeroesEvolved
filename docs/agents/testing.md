@@ -535,6 +535,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *A question chance didn't ask.* "She was offered a taken place, and refused it" needs her to be offered one: forty random places
     were all clear once in CI. Draw again until the case comes up, to a deadline, and check the rule on every draw
     (`SitingGameTests.aDungeonGoesWhereNothingStands`).
+  - *A village's houses go up wherever chance puts them.* One time in seven its second went so close to its first that a bigger house no
+    longer fitted there, so "it could be made bigger" failed though no player's home was near. Ask it before the others are built
+    (`PlayerHomesGameTests.aVillageBuildsNothingAtAPlayersDoor`).
+  - *What a map saves, compared as it was written.* A map read back writes its entries in another order. Compare what is in it (`PlayerHomesGameTests.kept`).
 - **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
   every full run here passed):
   - *Two listeners on one event run in another order there.* `@EventBusSubscriber` classes of equal priority register in

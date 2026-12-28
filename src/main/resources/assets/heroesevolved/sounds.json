@@ -2011,6 +2011,22 @@
       }
     ]
   },
+  "what_you_carried": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/what_you_carried",
+        "stream": true
+      }
+    ]
+  },
+  "somewhere_else": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/somewhere_else",
+        "stream": true
+      }
+    ]
+  },
   "one_look_back": {
     "sounds": [
       {
