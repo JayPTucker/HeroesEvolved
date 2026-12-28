@@ -185,5 +185,10 @@ public final class SignalmanEntity extends Monster implements BossLocks.Party {
         target.invulnerableTime = 0;
         target.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DirectorEntity.NOON), this), pierce);
     }
+    /** One that nothing stops: no shield, no armour. */
+    void pierces(LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        target.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DirectorEntity.NOON), this), amount * (fight == null ? 1 : fight.blows()) * BossGear.hearts(target));
+    }
     @Override public List<ServerPlayer> everyone() { return fight == null ? List.of() : fight.fighters(); }
 }

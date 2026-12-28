@@ -230,6 +230,11 @@ public final class ModEntities {
             ENTITY_TYPES.register("lighthouse_keeper", id -> EntityType.Builder.<com.jayptucker.heroesevolved.keeper.KeeperEntity>of(
                     com.jayptucker.heroesevolved.keeper.KeeperEntity::new, MobCategory.MISC)
                     .sized(1.2F, 3.6F).eyeHeight(3.2F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(1).build(id.toString()));
+    /** One blow of the Signalman's, hanging in the red (signal/HangingBlow), drawn by SignalmanArt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.signal.HangingBlow>> SIGNAL_BLOW =
+            ENTITY_TYPES.register("signal_blow", id -> EntityType.Builder.<com.jayptucker.heroesevolved.signal.HangingBlow>of(
+                    com.jayptucker.heroesevolved.signal.HangingBlow::new, MobCategory.MISC)
+                    .sized(1.3F, 1.3F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(2).build(id.toString()));
     /** The Signalman of the 9:14 (signal/SignalFight). */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.signal.SignalmanEntity>> SIGNALMAN =
             ENTITY_TYPES.register("signalman", id -> EntityType.Builder.<com.jayptucker.heroesevolved.signal.SignalmanEntity>of(
@@ -308,6 +313,7 @@ public final class ModEntities {
         event.put(NOON_MIRROR.get(), com.jayptucker.heroesevolved.turning.NoonMirror.createAttributes().build());
         event.put(GUYNORMAN.get(), com.jayptucker.heroesevolved.guynorman.GuyEntity.createAttributes().build());
         event.put(LIGHTHOUSE_KEEPER.get(), com.jayptucker.heroesevolved.keeper.KeeperEntity.createAttributes().build());
+        event.put(SIGNAL_BLOW.get(), com.jayptucker.heroesevolved.signal.HangingBlow.createAttributes().build());
         event.put(SIGNALMAN.get(), com.jayptucker.heroesevolved.signal.SignalmanEntity.createAttributes().build());
         event.put(GUYNORMAN_PIECE.get(), com.jayptucker.heroesevolved.guynorman.GuyPiece.createAttributes().build());
         event.put(MERIDIAN_GUARD.get(), com.jayptucker.heroesevolved.outpost.MeridianGuard.createAttributes().build());

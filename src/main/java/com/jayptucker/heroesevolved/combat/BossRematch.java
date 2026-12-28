@@ -32,7 +32,8 @@ public final class BossRematch {
         RENEGADE("renegade", "renegades"),
         NAVIGATOR("navigator", "the Navigator"),
         DIRECTOR("director", "the Director"),
-        KEEPER("keeper", "the lighthouse's keeper");
+        KEEPER("keeper", "the lighthouse's keeper"),
+        SIGNALMAN("signalman", "the Signalman of the 9:14");
 
         public final String id, title;
         Boss(String id, String title) { this.id = id; this.title = title; }
