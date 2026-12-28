@@ -354,7 +354,10 @@ again. Rules from it:
   - **Two of anything want to be told apart by where they are.** His tune is answered by itself upside down (G dorian is its own mirror image, so every chord has one that it is seen as): as a second voice over the first it
     was mud; after it, from the other side of the room, it is a mirror. Check every held note against the chord that comes under it later, not only the one it began on: three of its rubs were a note held into the next chord.
   - **An entity is all a screen knows of a fight,** and only in the world the player is in: one left behind in another world is never told that it is gone (`fought(level)`). Guynorman also only walks through town, so he says himself whether he is fought to music (`GuyEntity.sings`), and a film's own copy of him (`played`) is never asked.
-  - **Check it in a live run:** `BOSSMUSIC` lines in the log (`uitest/MusicLog`) give the part, the place and how often it has begun. A driver that turns the music slider to 0 makes everything look broken.
+  - **Check it in a live run:** `BOSSMUSIC` lines in the log (`uitest/MusicLog`) give the part, the place and how often it has begun. A driver that turns the music slider to 0 makes everything look broken, and one that begins
+    while the land is still being made runs the fight at half its speed under music that doesn't wait: begin once `server.getAverageTickTimeNanos()` is under 15 ms (`uitest/turning/DirectorFilm`).
+  - **The bars that are heard once are a way up, not a wait.** After the first blow the Director's stood at -31 dB for four seconds with only a clock in them, 10 dB under the rest: in a yard with footsteps that is music that has
+    stopped. A blow on every bar, each a little stronger and the last one in three, and it is never under -25.
 - **`scene.py` holds what every such script had copied from the last one:** the chords, who plays a list of notes into which bus, the drum, the crowd, the man and a desk to begin from. A new score is its
   own notes. Give it no lambdas: the players are other processes, and a closure can't be sent there. `scene.bend` draws a finished part off its note, as a pulled string is.
 - **A music box is a peak with hardly any loudness.** Set by loudness alone, its first notes in a quiet place stood 21 dB over everything round them (nothing else is over 16). Look at the peaks over

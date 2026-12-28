@@ -426,7 +426,7 @@ public final class DirectorFilm {
             if (++wait % 20 == 1) server.execute(() -> goes(MeridianGuard.class));
             if (wait == 160) FilmRoll.clock();
             // (Played live, a fight that begins while the land is still being made runs slower than its music: once the server keeps its pace.)
-            if (wait >= 200 && (!FilmRoll.LIVE || wait > 300 && server.getAverageTickTimeNanos() < 20_000_000L)) { state = 3; server.execute(() -> { FilmRoll.level(server); clock = 0; state = 4; }); }
+            if (wait >= 200 && (!FilmRoll.LIVE || wait > 700 && server.getAverageTickTimeNanos() < 15_000_000L)) { state = 3; server.execute(() -> { FilmRoll.level(server); clock = 0; state = 4; }); }
         }
         if (state == 4 && clock >= 0 && !FilmRoll.rolling()) FilmRoll.roll("DIRECTORFILM");
         if (state == 4 && FilmRoll.rolling()) {
