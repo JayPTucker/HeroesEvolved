@@ -612,5 +612,8 @@ public enum ArmPose {
      *  (held); and the last of them, with the sword before their eyes (held). */
     END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST,
     /** Whoever came back, once it is done and everyone has seen them (endgame/PartingGeometry): walking in, looked to, answering for it, and going. */
-    END_PARTING
+    END_PARTING,
+    /** What all of that does to them (endgame/TriesMotion, held, shown only by the same film): scratching the mark of one more, and asleep on the hilt; with an
+     *  idea, until they are told; at their own head; down on a knee, and up to a hand that isn't there; and whoever is holding it down to them. */
+    END_TALLY, END_HOPES, END_THINKS, END_BREAKS, END_OFFERS
 }

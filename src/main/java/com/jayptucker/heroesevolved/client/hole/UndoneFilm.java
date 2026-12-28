@@ -307,7 +307,7 @@ public final class UndoneFilm {
      * timelines"): on the last of them, and on who they come back as. Whoever that was said to has none of it on them, because none of it has
      * happened to them; until the same sword bursts in their hands and they come down in the dust, and then to the end of the film.
      */
-    public static boolean filthy(@Nullable Entity e) { return e != null && LastCutClient.cut() != null && (later != null && e == later || last(e) || thrown(e)); }
+    public static boolean filthy(@Nullable Entity e) { return e != null && LastCutClient.cut() != null && (later != null && e == later || last(e) || thrown(e) || TriesFilm.filthy(e)); }
     private static boolean thrown(Entity e) { return e.getId() == LastCutClient.cut().stabber() && LastCutClient.wounded(e, 0) >= LastCutGeometry.AIRBORNE; }
     /** Which side of {@code e} the fire was on when it had what they wear (aged/SearedArmor); and which burnt look this is: the same for everyone it is the same on. */
     public static int side(Entity e) { TriesGeometry.Like like = TriesFilm.like(e); return like == null ? 0 : like.side(); }
@@ -350,6 +350,8 @@ public final class UndoneFilm {
             setMainArm(whose.getMainArm());
             for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) setItemSlot(slot, whose.getItemBySlot(slot).copy());
             setItemSlot(EquipmentSlot.MAINHAND, blade);
+            // (Nothing on a client puts them on the ground, and with nothing under it a body has no stance: they knelt standing up.)
+            setOnGround(true);
         }
 
         /** Whose body this is. */
@@ -391,13 +393,14 @@ public final class UndoneFilm {
         later = null;
     }
 
-    /** Whether the blade of the one behind him is drawn running him through ({@code UndoneArt}) instead of in their hand. */
-    static boolean bladeDrawn(Entity e) { float u = u(); return e == later && u >= STABS - 2 && u < CLEAR; }
+    /** Whether the blade of the one behind him is drawn running him through ({@code UndoneArt}) instead of in their hand; or that of whoever has its point in the ground. */
+    static boolean bladeDrawn(Entity e) { float u = u(); return e == later ? u >= STABS - 2 && u < CLEAR : TriesFilm.scratches(e); }
 
     /** Where their fists belong on it, as {@link LastCutClient#fists}. */
     static Vec3 @Nullable [] fists(Entity e, float partial) {
         LastCutPayload cut = LastCutClient.cut();
         if (cut == null || !bladeDrawn(e)) return null;
+        if (e != later) return TriesFilm.fists(cut, u(partial));
         Vec3 out = UndoneGeometry.behind(cut.undone(), cut.ground(), cut.facing()), grip = LastCutGeometry.grip(cut.ground().add(out.scale(PartingGeometry.step(u(partial)))), out, thrust(u(partial))), lead = LastCutGeometry.fist(grip, out, true);
         return new Vec3[]{lead, LastCutGeometry.fist(grip, out, false), lead.add(LastCutGeometry.along(out))};
     }
@@ -501,7 +504,7 @@ public final class UndoneFilm {
         for (SoundEvent on : new SoundEvent[]{ModSounds.NUCLEAR_BLAST.get(), ModSounds.TIME_SLOW_START.get(), SoundEvents.FIRE_AMBIENT, SoundEvents.LIGHTNING_BOLT_THUNDER,
                 SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.FIRECHARGE_USE, SoundEvents.SKELETON_HURT, SoundEvents.BREEZE_CHARGE, SoundEvents.LAVA_EXTINGUISH}) stop(on);
     }
-    private static void stop(SoundEvent sound) { stop(sound.getLocation()); }
+    static void stop(SoundEvent sound) { stop(sound.getLocation()); }
     private static void stop(net.minecraft.resources.ResourceLocation sound) { Minecraft.getInstance().getSoundManager().stop(sound, null); }
     private static void shake(float strength, int ticks) { com.jayptucker.heroesevolved.network.ClientCameraShakeState.start(strength, ticks); }
 }
