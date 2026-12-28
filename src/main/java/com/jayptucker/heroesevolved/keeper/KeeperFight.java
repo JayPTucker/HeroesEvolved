@@ -18,7 +18,9 @@ import com.jayptucker.heroesevolved.mirage.Lie;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.reborn.Deed;
 import com.jayptucker.heroesevolved.reborn.Morning;
+import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
@@ -107,6 +109,8 @@ public final class KeeperFight extends Fought {
     /** Which way the lamp goes round, and since when it has been covered or stuck. */
     private int round = 1, coveredUntil, stuckUntil, roundAt = 420, homeAt = 230, burnAt = 260, turnsAt = 150, swingAt, faceAt, blocked, dark, drank, pass = -1, seenLast;
     private boolean learned, over, staged;
+    /** Who was in on it as he went. */
+    private List<ServerPlayer> beat = List.of();
     private Vec3 point = Vec3.ZERO, lastSeen;
     private @Nullable MirrorEntity glass;
 
@@ -868,11 +872,14 @@ public final class KeeperFight extends Fought {
         to(KeeperAct.DOWN, 0, null);
         lights(4);
         sound(him.position(), SoundEvents.ENDERMAN_DEATH, 1, .4F);
-        Morning.begin(run, winners());
+        beat = winners();
+        Morning.begin(run, beat);
     }
     private boolean ends() {
         if (!Morning.tick()) return false;
         Lighthouse.beaten(run, foot.add(WALL - 1.6, 0, 1.2), winners());
+        // (And whoever's game dropped out of the film.)
+        Reborn.credit(run.level.getServer(), beat, Deed.KEEPER);
         return true;
     }
     /** Who has beaten him: everyone up here as he goes, and whoever fought him and is about. */

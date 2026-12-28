@@ -48,12 +48,13 @@ public final class LighthouseGameTests {
         for (int x = ORIGIN.getX() - CX - 16 >> 4; x <= ORIGIN.getX() - CX + LONG + 16 >> 4; x++)
             for (int z = ORIGIN.getZ() - CZ - 16 >> 4; z <= ORIGIN.getZ() - CZ + WIDE + 16 >> 4; z++) { level.setChunkForced(x, z, on); if (on) level.getChunk(x, z); }
     }
-    private static Run stand(GameTestHelper h) {
+    /** (For the story's tests too, {@code reborn/ShipGameTests}.) */
+    public static Run stand(GameTestHelper h) {
         clean(h);
         hold(level(h), true);
         return Dungeons.build(level(h), Dungeons.byName(Lighthouse.NAME), ORIGIN);
     }
-    private static void clean(GameTestHelper h) {
+    public static void clean(GameTestHelper h) {
         FreighterGameTests.clean(h);
         Dungeons.remove(h.getLevel().getServer(), Lighthouse.NAME);
         for (var e : StreamSupport.stream(level(h).getAllEntities().spliterator(), false).toList())

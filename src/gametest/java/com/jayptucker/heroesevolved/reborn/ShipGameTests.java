@@ -3,11 +3,14 @@ package com.jayptucker.heroesevolved.reborn;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
 import com.jayptucker.heroesevolved.dungeon.CoilEntity;
+import com.jayptucker.heroesevolved.dungeon.Dungeon;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
+import com.jayptucker.heroesevolved.dungeon.Lighthouse;
+import com.jayptucker.heroesevolved.dungeon.LighthouseGameTests;
 import com.jayptucker.heroesevolved.dungeon.NavigatorEntity;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
@@ -524,6 +527,40 @@ public final class ShipGameTests {
     private static void touch(ServerPlayer p, BlockPos pod) {
         NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(p, InteractionHand.MAIN_HAND, pod, new BlockHitResult(Vec3.atCenterOf(pod), Direction.SOUTH, pod, false)));
     }
+
+    /** Whoever has Sunborn drops out of the game while they are in the lighthouse: nobody goes on into it without them, but a floor that has begun goes on. */
+    @GameTest(template = "rewind_empty", batch = "reborn.lighthouse.without", timeoutTicks = 600)
+    public static void aFloorOfTheLighthouseGoesOnWithoutTheirSunborn(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.TAKEN);
+        s.after = () -> LighthouseGameTests.clean(h);
+        Run[] tower = new Run[1];
+        ServerPlayer[] here = new ServerPlayer[2];
+        Dungeon.Fight[] first = new Dungeon.Fight[1];
+        s.play(h, List.of(
+                () -> {
+                    tower[0] = LighthouseGameTests.stand(h);
+                    // (Only the two in the tower are anywhere in the game.)
+                    s.both().forEach(ServerPlayer::discard);
+                    s.data.flag(Undercroft.UP, true);
+                    Vec3 in = Lighthouse.inside(tower[0]).add(2, 0, 0);
+                    here[0] = FreighterGameTests.player(tower[0].level, in, NewPowers.AURORA);
+                    here[1] = FreighterGameTests.player(tower[0].level, in, NewPowers.SUNBORN);
+                    return true;
+                },
+                () -> tower[0].fight() != null,
+                () -> { first[0] = tower[0].fight(); here[1].discard(); return true; },
+                s.wait(12),
+                () -> {
+                    h.assertTrue(tower[0].fight() == first[0] && in(tower[0], here[0]) > 31, "The floor goes on, with them on it: " + in(tower[0], here[0]));
+                    Dungeons.stopping(new net.neoforged.neoforge.event.server.ServerStoppingEvent(s.server));
+                    return true;
+                },
+                s.wait(4),
+                () -> { h.assertTrue(in(tower[0], here[0]) < 31 && tower[0].fight() == null, "Nothing begun, they wait at the door for them: " + in(tower[0], here[0])); return true; }));
+    }
+
+    /** How far into the lighthouse they are: its hall begins at 31, beyond the porch. */
+    private static double in(Run tower, ServerPlayer p) { return p.getX() - tower.corner.getX(); }
 
     /** The two of them by the ship, in a world with the town, at a beat of the story. */
     private static final class Aboard implements AutoCloseable {

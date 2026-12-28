@@ -356,6 +356,8 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
 | Tests | `dungeon/LighthouseGameTests`, `reborn/ChapterTwoGameTests` |
 
 - **`TAKEN` waits for the keeper, `MORNING` for them to come to Peter's door, `COUNTED` is how it stands.** Whoever has Sunborn when `TAKEN` begins is taken; with nobody who has it, nobody is, and the team rule keeps the last stair shut.
+- **A team rule bars the way in, never the way on.** `Undercroft.bars` leaves a floor that has begun alone (`Listeners.bars` does the same): when the Sunborn's game dropped in the
+  keeper's film, everybody else was put out at the door, the room started again and he had to be beaten twice. Whoever dropped is credited too (`KeeperFight.ends`).
 - **A film with one player in it who may not be there.** `CountedGeometry.shows` runs past the tenth page when nobody was the tenth, so there is one list of beats and not two; both sides ask `has` before a beat happens.
 - **Nine people who aren't in the world.** They are only on the screens (`CountedFilm`: civilians with ids below nought), moved a tick ahead of the game with `lerpTo`, which makes them walk by the game's own legs.
 - **A drawing of somebody is made from their skin** (`DrawnPage`): the colours of the face, with its real eyes and brows rubbed out and drawn again by a child. Whoever changes `CountedGeometry.LOOKS` changes both, and the pod they sleep in.
