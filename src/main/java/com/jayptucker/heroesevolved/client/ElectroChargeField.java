@@ -361,7 +361,7 @@ public final class ElectroChargeField {
                 pose.popPose();
             }
             Matrix4f root = pose.last().pose();
-            VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+            VertexConsumer out = buffers.getBuffer(EffectShaders.lightning());
             float now = now(partial);
             int id = player.getId(), slots = slots(share);
             for (int k = 0; k < slots; k++) {
@@ -400,7 +400,7 @@ public final class ElectroChargeField {
             HAND_FRAME[part - 2] = frameNow;
             float chance = chance(share) * .7F;
             if (chance <= 0) return;
-            VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+            VertexConsumer out = buffers.getBuffer(EffectShaders.lightning());
             float now = now(partial);
             int slots = full ? 2 : 1;
             for (int k = 0; k < slots; k++) {
@@ -424,7 +424,7 @@ public final class ElectroChargeField {
             if (hash(seed, 0) >= chance(share) * (full ? 1.1F : .6F)) return;
             float life = now / 3 - window;
             // In the view, "ahead" is away from the camera: bow the arc out in front of the palms.
-            leap(buffers.getBuffer(RenderType.lightning()), HANDS[0], HANDS[1], new Vector3f(0, 0, -1),
+            leap(buffers.getBuffer(EffectShaders.lightning()), HANDS[0], HANDS[1], new Vector3f(0, 0, -1),
                     (1 - .5F * life) * (.55F + .4F * share), seed, full, FIRST_PERSON_LEAP);
         }
 

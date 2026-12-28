@@ -179,7 +179,7 @@ public final class SunVeins extends RenderLayer<AbstractClientPlayer, PlayerMode
         }
         strip(buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE)), at, p, across, lit, .46F, 0, ash ? 41 : 255, ash ? 41 : 190, ash ? 46 : 70, ash ? .85F : .72F * bright, true);
         if (!ash) {
-            VertexConsumer light = buffers.getBuffer(RenderType.lightning());
+            VertexConsumer light = buffers.getBuffer(com.jayptucker.heroesevolved.client.effects.EffectShaders.lightning());
             strip(light, at, p, across, lit, .85F, .02F, 255, 176, 66, .42F * glow, false);
             float[] beads = new float[n];
             for (int i = 0; i < n; i++) beads[i] = lit[i] * (.7F + .3F * Mth.sin(vein.points[i].u * 60 - t * .45F * flow));

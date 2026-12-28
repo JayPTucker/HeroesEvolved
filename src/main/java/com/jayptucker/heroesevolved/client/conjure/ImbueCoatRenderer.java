@@ -183,7 +183,7 @@ public final class ImbueCoatRenderer {
                 if (shine > .02F) shining.add(new float[] {shine, x0, y0, x1, y1, zf + .002F, zb - .002F});
             }
         if (shining.isEmpty()) return;
-        VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer glow = buffers.getBuffer(EffectShaders.lightning());
         float[] c = coat.glowRgb();
         for (float[] g : shining) {
             glowQuad(glow, pose, c, g[0], g[1], g[2], g[5], g[3], g[4], false);
@@ -318,7 +318,7 @@ public final class ImbueCoatRenderer {
                     frost(out, points, px);
                 }
                 case FLAME -> {
-                    VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+                    VertexConsumer out = buffers.getBuffer(EffectShaders.lightning());
                     for (int i = 0; i < crust.size(); i++) {
                         float[] q = crust.get(i);
                         float flicker = .6F + .4F * Mth.sin(time * (1.1F + hash(i)) + i);
@@ -327,7 +327,7 @@ public final class ImbueCoatRenderer {
                     flame(out, points, px);
                 }
                 case CHARGE -> {
-                    VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+                    VertexConsumer out = buffers.getBuffer(EffectShaders.lightning());
                     int frame = (int) (time / 2);
                     for (int i = 0; i < crust.size(); i++) {
                         if (hash(i * 7 + frame) < .15F) continue;
@@ -405,7 +405,7 @@ public final class ImbueCoatRenderer {
                 float s = k * px * (1.3F + .8F * hash(i));
                 cube(out, at(q, s * .7F), s, hash(i + 2) * 6, palette.body(), palette.deep(), 1);
             }
-            VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+            VertexConsumer glow = buffers.getBuffer(EffectShaders.lightning());
             for (int i = 0; i + 1 < points.size(); i += 2) {
                 float[] a = points.get(i), b = points.get(i + 1);
                 ribbon(glow, at(a, 1.4F * px), at(b, 1.4F * px), normal(a), .55F * px * k, palette.bright(), .7F + .2F * Mth.sin(time * .2F + i));

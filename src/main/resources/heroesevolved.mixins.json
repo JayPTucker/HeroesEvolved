@@ -115,6 +115,8 @@
     "StructureManagerAccess"
   ],
   "client": [
+    "WholeEffectsMixin",
+    "WholeEffectsBlendMixin",
     "CrossingMusicMixin",
     "StrayMotesMixin",
     "SealedClientLevelMixin",
