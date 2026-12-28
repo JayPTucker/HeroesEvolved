@@ -544,7 +544,7 @@ public final class Projects {
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "village/town_house_1"),
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "village/town_house_2"));
 
-    /** What a generated town of the new world builds: its own houses, flats and trades (tools/generate-town-buildings.py). */
+    /** What a generated town of the new world builds: its own houses, flats and trades (tools/generate-town-buildings.py and its sibling). */
     private static final List<Plan> TOWN_PLANS = townPlans();
 
     private static List<Plan> townPlans() {
@@ -552,9 +552,12 @@ public final class Projects {
         Object[][] designs = {
                 {"houses/bungalow_brick", "A new house", 2, 0}, {"houses/bungalow_clay", "A new house", 2, 0}, {"houses/bungalow_pine", "A new house", 2, 0},
                 {"houses/porch_house_white", "A new house", 2, 0}, {"houses/porch_house_cream", "A new house", 2, 0}, {"houses/porch_house_blue", "A new house", 2, 0},
+                {"houses/cottage_thatch", "A new house", 2, 0},
                 {"houses/foursquare_brick", "A bigger house", 2, 1}, {"houses/foursquare_tan", "A bigger house", 2, 1}, {"civic/garden", "A market garden", 2, 0},
+                {"houses/turret_house_rose", "A bigger house", 1, 1}, {"houses/turret_house_sage", "A bigger house", 1, 1}, {"civic/clinic", "A clinic", 1, 2},
                 {"houses/walkup_tan", "Flats", 1, 2}, {"shops/grocer", "A grocery", 1, 1}, {"shops/books", "A bookshop", 1, 1},
-                {"shops/butcher", "A butcher's shop", 1, 1}, {"shops/hardware", "A hardware store", 1, 1}, {"shops/tailor", "A tailor's", 1, 1}};
+                {"shops/butcher", "A butcher's shop", 1, 1}, {"shops/hardware", "A hardware store", 1, 1}, {"shops/tailor", "A tailor's", 1, 1},
+                {"shops/bakery", "A bakery", 1, 1}};
         List<Plan> out = new ArrayList<>();
         for (Object[] d : designs)
             out.add(new Plan(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "town/" + d[0]), (String) d[1], (int) d[2], Tier.values()[(int) d[3]]));
