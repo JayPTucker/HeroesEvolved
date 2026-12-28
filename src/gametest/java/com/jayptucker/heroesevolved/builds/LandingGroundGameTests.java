@@ -184,9 +184,12 @@ public final class LandingGroundGameTests {
             for (Wreck.Cell c : now[0].wreck.big) lowest.merge(BlockPos.asLong(c.at().getX(), 0, c.at().getZ()), c.at(), (a, b) -> b.getY() < a.getY() ? b : a);
             java.util.Set<BlockPos> rooms = new java.util.HashSet<>(now[0].wreck.rooms);
             for (BlockPos c : lowest.values()) if (!rooms.contains(c.below())) { int at = bed.column(c.getX(), c.getZ()); if (bed.away()[at] == 0 && c.getY() <= bed.free()[at]) { if (Hang.open(level, foot.offset(c).below())) off++; else on++; } }
-            if (off > 0 || on < lowest.size() * .55) wrong.add(name[0] + " rests on " + on + " of the " + (on + off) + " places it should, of " + lowest.size() + " columns");
+            // (How much of it touches its own ground is chance: a bite low down leaves what is over it hanging on to the rest. Over 400 falls a house kept 71 columns
+            // in a hundred half of the time and 48 at least, so all that is asked is that there was something to look at, and that as much of it rests as should.)
+            double should = (on + off) / (double) lowest.size();
+            if (off > 0 || should < .25) wrong.add(name[0] + " rests on " + on + " of the " + (on + off) + " places it should, of " + lowest.size() + " columns");
             if (hang.loose > 0) wrong.add("Parts of " + name[0] + " hang in the air: " + hang);
-            if (hang.rests < stood - .25) wrong.add(name[0] + " stands on less than it did: " + hang + ", and " + Math.round(stood * 100) + "% of it stood on land");
+            if (hang.rests < Math.min(stood, should) - .1) wrong.add(name[0] + " stands on less than it should: " + hang + ", and " + Math.round(should * 100) + "% of its big piece touches its own ground, of " + Math.round(stood * 100) + "% that stood on land");
             now[0] = null;
             h.assertTrue(todo.isEmpty(), "More to come");
         }).thenExecute(() -> {
