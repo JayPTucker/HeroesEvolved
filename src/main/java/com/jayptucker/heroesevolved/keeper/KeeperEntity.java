@@ -64,6 +64,12 @@ public final class KeeperEntity extends Monster implements BossLocks.Party {
         return there;
     }
 
+    /** The one this client sees fought, never a film's own ({@code client/sound/BossMusic}). */
+    public static @Nullable KeeperEntity fought() {
+        for (KeeperEntity k : CLIENT) if (k.played == null && !k.isRemoved()) return k;
+        return null;
+    }
+
     @Nullable KeeperFight fight;
     /** What a screen remembers of him from one frame to the next (entity/client/KeeperRenderer). */
     public @Nullable Object seen;

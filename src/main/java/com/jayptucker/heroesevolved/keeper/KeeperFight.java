@@ -137,7 +137,6 @@ public final class KeeperFight extends Fought {
         }
         f.lens = MirrorEntity.stand(run, MirrorEntity.Kind.LENS, 0, f.foot, 0, f::handled);
         f.lights(10);
-        // MUSIC HOOK (the user's own theme): his fight, one loop for each part (part()).
         return f;
     }
 

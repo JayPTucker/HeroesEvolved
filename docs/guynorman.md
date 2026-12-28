@@ -139,8 +139,9 @@ He lives, and he doesn't wake up. He lies in Peter's barn under every blanket in
 - **Supper is there the evening after,** for everybody ([what happens](volume-two-chapter-two.md#supper-as-built)).
 - **You can visit from then on.** Now and then the hand with the scarf shuts, and opens again.
 
-## Still to come
+## His music
 
-- **Music:** his theme is the user's own. Until it is there, the fight has the arm's own sounds and no music.
+"Everything Twice": whatever it says, it says again, as his arm does. It is slow and heavy in the yard, climbs once the arm has grown, and in the last part Lily's tune comes through it. The next part of it begins on
+a great beat as his does. At the mast you hear the yard's; the night he only walks through town has none.
 
 How it is built: the bosses skill's [built-bosses.md](../.claude/skills/minecraft-bosses/references/built-bosses.md), "Guynorman, changed".

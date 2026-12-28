@@ -83,6 +83,11 @@ Any power used in the moment before his hook lands gets its user out of it, as i
 | Entropy | Rust in the lamp's foot: it sticks for eight seconds. In his arm, the glass goes dark for five |
 | Heavyweight | Shoves the lamp round to look where they like, and turns it off the way home in one |
 
+### His music
+
+"One Slice at a Time". It begins as his lamp comes on, and goes round with it: it comes from one side, it is on you, it goes off to the other. When he has the lens in his arm it doesn't let go of you any more. When he
+puts the light out everything bright in it goes out too, and what is left is a heart, his stick on the copper, and a few small notes for whoever still shines.
+
 ## Afterwards
 
 He isn't killed. When it is morning he finds the glass by feel, and sits down in front of it. What he kept is on the floor: a coat, a hat, and a lens that is

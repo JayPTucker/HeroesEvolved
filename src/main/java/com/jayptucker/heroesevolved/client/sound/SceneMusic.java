@@ -110,6 +110,12 @@ public final class SceneMusic {
         for (SoundSource source : SoundSource.values()) if (source != SoundSource.MUSIC) sounds.stop(null, source);
     }
 
+    /** Whether a film with a piece of its own is on this screen. */
+    static boolean film() { for (Scene scene : SCENES) if (scene.on) return true; return false; }
+
+    /** Something else begins now: what still rings of a film that is over goes away under it. */
+    static void makesWay() { for (Scene scene : SCENES) if (!scene.on && scene.score.playing()) scene.score.fade(); }
+
     /** Where the one that plays should be and where it is, in seconds into it (NaN, nowhere), and how many times it has begun or crossed over (previews). */
     public static double wanted() { for (Scene s : SCENES) if (s.score.playing()) return s.on ? s.last : Double.NaN; return Double.NaN; }
     public static double heard() { for (Scene s : SCENES) if (s.score.playing()) return s.score.at(); return Double.NaN; }
