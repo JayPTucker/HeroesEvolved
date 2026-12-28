@@ -568,7 +568,9 @@ takes about a minute and a half, and runs in the full suite.
     GitHub `Mercy` ticks before `GiftedMobs`, here after, so `nullifiedItFightsWithASwordOrRuns` failed every build there
     and never here. If the order matters, make the code right for both, and have the test call the other listener itself
     (`Mercy.tick(g)`) so it is staged on every machine. The order is in `debug.log`
-    ("Subscribing @EventBusSubscriber class").
+    ("Subscribing @EventBusSubscriber class"). It can differ between two GitHub runs too: a listener that calls the event
+    off hides it from the ones after, so a check that something drops nothing asks `isCanceled()` as well as for an empty
+    list (`CampGameTests`: a camp's blocks are borrowed ones, and `CryoEvents.drops` calls those off).
   - *Ticks are no clock.* The server runs them flat out: 18 ticks took 53 ms on GitHub. Nothing on another thread can be
     waited for in ticks. For a worker, wait on its own answer in real time, with a limit (`DiscordLinkGameTests.await`);
     a player added with `addNewPlayer` loads the chunks round them in the background, so they may not be there yet.

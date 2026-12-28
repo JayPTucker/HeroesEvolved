@@ -16,16 +16,24 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * how many times it has begun, by how many bytes of sound there were: {@code MUSIC <bytes> <wanted> <heard> <begun> <song> <scene>}; and for a boss's
  * ({@link BossMusic}) {@code BOSSMUSIC <bytes> <part> <heard> <begun> <scene>}.
  *
+ * <p>In every film and every such run it also says each tick which scene this is, for how many ticks, and where the ending's music should be, by the frame and the
+ * bytes of sound: {@code TRACK <frame> <bytes> <wanted> <ticks> <scene>}. By these the sound of one run and the recording itself are laid under the frames of another.</p>
+ *
  * <p>It also closes voice chat's speaker. That opens as a player joins whatever its settings say, and with the sound going to a file it is
  * the same file: its silence would be written over all but the last ten seconds.</p>
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class MusicLog {
-    private static int ticks;
+    private static int ticks, since;
+    private static String scene = "";
 
     private MusicLog() {}
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        if (FilmRoll.rolling()) {
+            if (!scene.equals(FilmRoll.scene())) { scene = FilmRoll.scene(); since = 0; }
+            System.out.println(String.format(Locale.ROOT, "TRACK %d %d %.3f %d %s", FilmRoll.taken(), FilmRoll.heard(), EndingMusic.wanted(), since++, scene));
+        }
         if (!FilmRoll.LIVE || Minecraft.getInstance().level == null) return;
         if (!FilmRoll.WAVE.isEmpty()) hush();
         if (++ticks % 10 != 0) return;

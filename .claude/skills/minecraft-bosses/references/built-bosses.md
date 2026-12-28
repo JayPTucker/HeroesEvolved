@@ -537,6 +537,8 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
   - **A body only a client has isn't on the ground until it is told** (`setOnGround(true)` in `UndoneFilm.Themself`), and with nothing under it `BodyRig.standing` leaves out its stance: for two days
     everyone who was meant to kneel in this film stood up straight, and only plain figures (`cut-stills.py --tries`) beside the game's own pictures showed it.
   - **A face with a fire behind it is black.** While the lens is close, the bodies are lit as if the ground gave the light back (`TriesFilm.firelit`, through `LampLitMixin`); from far off they stay dark against it.
+  - **A spot a whole film stands on is chosen for it:** the End is all ledges, and a film looked at on flat ground had the scratched mark hanging over the edge of one the next time.
+    `Undone.furthest` gives up as many as 18 blocks of the throw for flat ground four blocks round where they stop, and `TriesMarks` keeps every stroke on its own block beside a step.
   - **A hand on a thing that moves:** the point of the sword is on the stroke (`TriesMarks.counted`, `TriesGeometry.scored`), the hands follow it by half as much (`TriesFilm.held`), and the fists are put
     on the grip (`BodyMotion.hold`) while the body only leans. The mark is really the 395th in the list of them, moved to where there is room to kneel at it.
   - The music is written to these beats (`endgame/EndingScore`): move one and both have to move.

@@ -62,13 +62,18 @@ import java.util.function.Consumer;
  *
  * <p>Run: {@code ./gradlew runClient --init-script tools/arrival-film.init.gradle [-Psize=1280x720] [-Pfps=30]}. The frames are
  * {@code build/arrival-film/film/00001.jpg} on, and {@code marks.txt} there says at which frame each scene began.
+ * {@code -Pwhole=true} begins at the blow that brings Sylar down instead of his last line (what {@link EndingFilm} films), with three
+ * others beside them ({@code -Pfriends=}): the whole ending, about six and a half minutes of film.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ArrivalFilm {
     /** How long it goes on once they are on their feet, in seconds. */
     private static final int STANDING = 9;
     /** Given up on after this many seconds of film. */
-    private static final int LONGEST = 420;
+    private static final int LONGEST = Boolean.getBoolean("heroes.preview.whole") ? 720 : 420;
+    /** From the blow that brings him down, and with how many others. */
+    private static final boolean WHOLE = Boolean.getBoolean("heroes.preview.whole");
+    private static final int FRIENDS = Integer.getInteger("heroes.preview.friends", WHOLE ? 3 : 0);
 
     private static boolean started, jumped, done;
     private static int startup, age, up = -1;
@@ -91,6 +96,7 @@ public final class ArrivalFilm {
             mc.options.fov().set(70);
             mc.resizeDisplay();
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(FilmRoll.LIVE ? 1D : 0D);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set("false".equals(System.getProperty("heroes.preview.music")) ? 0D : 1D);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
@@ -107,6 +113,8 @@ public final class ArrivalFilm {
         if (!FilmRoll.rolling() && age % 20 == 0) ClientScreenTintState.clear();
         if (age == 104) server(PrologueService::skip);
         if (age == 110) server(ArrivalFilm::stage);
+        if (age == 160 && FRIENDS > 0) server(p -> EndingFilm.friends(p, FRIENDS));
+        if (age == 196 && FRIENDS > 0) server(p -> EndingFilm.dressed());
         if (age == 170) server(p -> PreviewQuiet.report("ARRIVAL_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
         // The server has fallen behind making the world, and would race through what follows to make it up: it is let off that first.
         if (age == 190) server(p -> FilmRoll.level(p.getServer()));
@@ -114,13 +122,14 @@ public final class ArrivalFilm {
         if (age == 230) server(p -> PreviewQuiet.report("ARRIVAL_CUT " + EndBattle.operatorStart(p, 8)));
         var cut = LastCutClient.cut();
         if (age > 230 && !jumped) {
-            if (cut != null && LastCutClient.t(0) >= 12) {
+            if (WHOLE && cut != null) jumped = true;
+            else if (cut != null && LastCutClient.t(0) >= 12) {
                 jumped = true;
                 server(p -> PreviewQuiet.report("ARRIVAL_LAST_LINE " + EndBattle.operatorStart(p, 9)));
             } else if (age > 2400) { PreviewQuiet.report("ARRIVAL FAIL the last cut never began"); PreviewQuiet.quit(); done = true; }
         }
-        // Rolling from his last line.
-        if (jumped && !FilmRoll.rolling() && cut != null && LastCutClient.t(0) >= cut.after()) {
+        // Rolling from his last line, or from the first of it.
+        if (jumped && !FilmRoll.rolling() && cut != null && (WHOLE || LastCutClient.t(0) >= cut.after())) {
             mc.gui.getChat().clearMessages(true);
             mc.options.hideGui = false;
             FilmRoll.roll("ARRIVAL");
@@ -138,8 +147,9 @@ public final class ArrivalFilm {
                 : LandfallClient.filming() ? "strike" : "up";
         String scene = FilmRoll.scene();
         if (HeldClient.held()) return "inside";
-        if (cut != null && !scene.equals("inside") && (scene.isEmpty() || scene.startsWith("hole") || scene.equals("last line"))) {
+        if (cut != null && !scene.equals("inside") && (scene.isEmpty() || scene.startsWith("hole") || scene.startsWith("last") || scene.equals("undone"))) {
             float t = LastCutClient.t(0);
+            if (t < cut.after()) return t < 0 ? "undone" : "last cut";
             return t >= cut.players() ? "hole takes them" : t >= cut.open() ? "hole" : "last line";
         }
         return scene.equals("waking") ? "up" : scene;
