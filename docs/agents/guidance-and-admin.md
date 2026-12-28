@@ -165,7 +165,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   `tracked` is `""` (follow the next open one), `"-"` (hidden) or an id, which falls back to following when done.
 - **An objective belongs to a world.** `Objectives.listed(player, o)` is the one question for showing, tracking or counting it; Volume
   Two's come from the story's own record ([reborn.md](reborn.md)). The list's length differs from player to player, so never print
-  `ALL.size()` to one.
+  `ALL.size()` to one. It also hides what a player's power can never do (`PowerCombos.any`), and `Objective.hint(power)`
+  words a hint for the new powers where the old one names keys or gifts they don't have.
+- **When an episode is retired, look for what waited on it.** The Last Day lost its avenue, and the advancement
+  `story/six_fifteen` was never granted again; but the first objective of all still asked for it, so nobody could finish it and the
+  tracker stood on it for good (December 28, 2026). Point the objective at what the story does now, and give an advancement
+  nobody can earn `"hidden": true` (those who have it keep it). To look: every id in `data/heroesevolved/advancement` whose
+  only trigger is `minecraft:impossible` has to be named in some Java that still runs.
 - **A tip for someone without a power** goes in `GuidanceData.Hint.HERE`: every other tip waits for a power, and whoever has just
   crossed has none.
 - **`JournalScreen.openAt` counts from the Objectives**, which became chapter 0; previews that open a chapter by

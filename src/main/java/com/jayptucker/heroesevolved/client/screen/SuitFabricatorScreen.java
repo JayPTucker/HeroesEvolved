@@ -235,8 +235,9 @@ public class SuitFabricatorScreen extends MachineScreen<SuitFabricatorMenu> {
             List<SuitPatterns.Suit> suits = SuitPatterns.suits();
             SuitPatterns.Suit suit = suit();
             for (int i = 0; i < suits.size(); i++) if (over(mouseX, mouseY, tabX(i), TABS_Y, TAB_W, TAB_H)) {
-                // The same piece of the other suit: comparing two chestplates is two clicks.
-                int piece = Math.max(0, suit.pieces().indexOf(menu.pattern()));
+                // The same piece of the other suit: comparing two chestplates is two clicks. (Asking an unchanging list where null
+                // is throws: with nothing chosen yet, the first press of a tab closed the game.)
+                int piece = menu.pattern() == null ? 0 : Math.max(0, suit.pieces().indexOf(menu.pattern()));
                 List<SuitPatterns.Pattern> pieces = suits.get(i).pieces();
                 press(SuitPatterns.index(pieces.get(Math.min(piece, pieces.size() - 1))), SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 0.9F);
                 return true;

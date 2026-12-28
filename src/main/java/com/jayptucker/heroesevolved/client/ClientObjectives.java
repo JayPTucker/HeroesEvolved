@@ -54,6 +54,12 @@ public final class ClientObjectives {
     /** Whether the server has sent the objectives yet. */
     public static boolean known() { return states.size() == Objectives.ALL.size(); }
 
+    /** What to do for one of them, as the player's own power has it. */
+    public static net.minecraft.network.chat.Component hint(Objectives.Objective objective) {
+        var power = com.jayptucker.heroesevolved.gui.screen.HeroScreen.power();
+        return objective.hint(power == null ? null : power.abilityId());
+    }
+
     /** 0 open, 1 done with its reward waiting, 2 claimed, 3 not this player's (another world's, or not come to yet). */
     public static int state(Objectives.Objective objective) {
         int i = Objectives.ALL.indexOf(objective);
@@ -170,7 +176,7 @@ public final class ClientObjectives {
             if (next == null && waiting == 0) return;
             Font font = mc.font;
             int w = WIDTH, y = top + above;
-            List<FormattedCharSequence> hint = next == null ? List.of() : font.split(next.hint(), w - 10);
+            List<FormattedCharSequence> hint = next == null ? List.of() : font.split(hint(next), w - 10);
             if (hint.size() > 4) {
                 // Four lines at most, the last ending in an ellipsis rather than mid-sentence.
                 StringBuilder fourth = new StringBuilder();

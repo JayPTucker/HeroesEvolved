@@ -44,9 +44,9 @@ right? Their details are Claude's.
   first signs to the push that turns it ([meridian.md](meridian.md), [the-director.md](the-director.md)).
   What is built and what is left: [2.0-plan.md](2.0-plan.md), "Built so far in 2.0".
   New powers wake there in danger, at the first dawn, or by that world's own Eclipse (December 22, 2026).
-- **Still to do for 2.0,** the biggest first: the new End's Dragon, the other relics and
-  ores, the fallen light, rifts, Faded items, and music for
-  the Director's fight (the user writes the themes; `MUSIC HOOK` in `turning/NoonFight`).
+- **Still to do for 2.0,** the biggest first: the new End's Dragon, the other relics and their dungeons, rifts, Faded
+  items, the 100 stamina Hiro's hilt is to give a Worldwalker with the pieces drawn, and music for the Director's fight
+  (`MUSIC HOOK` in `turning/NoonFight`).
 - **Volume Two, Chapter One** ([volume-two-chapter-one.md](volume-two-chapter-one.md)) is built (December 23, 2026). Left of it:
   playing it through with four people, then setting its numbers.
 - **For the user to decide later** (their word, December 22, 2026): which other mods stay out of the new world (Mekanism,

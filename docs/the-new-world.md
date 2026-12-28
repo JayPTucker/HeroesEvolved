@@ -2,7 +2,7 @@
 
 Sylar's black hole doesn't end anything: it leads somewhere. Everyone it takes falls out of the sky of a **new world**,
 with their power torn out of them, and pieces of the swallowed End come down after them. This page is what players
-see. What is still planned for it (the last two new powers, more relics, finding Claire and Peter) is in [2.0-plan.md](2.0-plan.md).
+see. What is still planned for it is in [2.0-plan.md](2.0-plan.md) and [todo.md](todo.md).
 
 ## Through the hole
 

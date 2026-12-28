@@ -105,7 +105,11 @@ public final class HiddenCacheBlock extends BaseEntityBlock {
         return as.getSoundType(level, pos, by);
     }
     @Override public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) { return new ItemStack(mimic(level, pos).getBlock()); }
-    @Override protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) { return mimic(level, pos).getDestroyProgress(player, level, pos); }
+    /** As long as the wall it looks like takes; its own time where nothing breaks that (bedrock), or a chest hidden down there could never be taken up again. */
+    @Override protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        BlockState as = mimic(level, pos);
+        return as.getDestroySpeed(level, pos) < 0 ? super.getDestroyProgress(state, player, level, pos) : as.getDestroyProgress(player, level, pos);
+    }
     @Override public boolean canHarvestBlock(BlockState state, BlockGetter level, BlockPos pos, Player player) { return true; }
     @Override public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, @Nullable BlockState asked, @Nullable BlockPos from) { return mimic(level, pos); }
 

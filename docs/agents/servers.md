@@ -109,6 +109,12 @@ a test posts that event to the handler and looks at what is left (`CompanionGame
   the server can't encode it and drops the player (Claire's nine replies against the dialogue box's eight, December
   2026). Give a capped list one shared constant, cut to it in the payload's compact constructor, and keep what feeds
   it inside the cap on purpose (`DialoguePayload.MAX_REPLIES`, paged by `Dialogue.Script.ask`).
+- **Words written by the game or by people go through `network/Fits`.** `writeUtf(s, 256)` doesn't cut a longer line, it throws,
+  and whoever was to get the packet is dropped from the server. The console's status line for Sylar grew to 293 characters
+  during his fight, so opening the admin menu threw the admin out (December 28, 2026). `Fits.write`, `Fits.text`, `Fits.lines`
+  and `Fits.list` cut to what the packet carries; ids and enum names can stay as they are.
+  `AdminStoryGameTests.theLongestStateStillFitsItsPacket` encodes the longest state there can be. Copy it for a payload that carries a
+  status line.
 - **The multiplayer check is the test for that** (below). Run it after adding or changing payloads, and bump the
   registrar's version string (`VersionMismatch.NETWORK`) when the set of payloads changes.
 - **A serverbound handler must check its sender.** Anyone on a server can send any payload with any values.

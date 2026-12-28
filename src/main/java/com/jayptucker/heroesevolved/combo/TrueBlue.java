@@ -159,6 +159,9 @@ public final class TrueBlue {
         return (PlayerProgressionService.getPowerLevel(p) >= LEVEL || com.jayptucker.heroesevolved.reborn.ColdRoom.teaches(p)) && PowerCombos.holds(p, power);
     }
 
+    /** Whether the beam is one of the things {@code p} will come to do with a friend, whatever their Power Level is now: an Aurora or a Sunborn. */
+    public static boolean theirs(ServerPlayer p) { return PowerCombos.holds(p, NewPowers.AURORA) || PowerCombos.holds(p, NewPowers.SUNBORN); }
+
     /** What it does more to than burn: a creature that answers to it in its own way. Told each {@link TrueBlueGeometry#BEAT} it stands in it, before it is hurt. */
     public interface Struck { void trueBlue(ServerPlayer aurora, ServerPlayer sunborn); }
 

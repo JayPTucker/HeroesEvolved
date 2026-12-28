@@ -244,9 +244,9 @@ The first time each one happens, a gold line in chat tells you both what it is.
 either of you does sets anything off in the other, unless you both choose it: then you take hands and fire
 [True Blue](power-combos.md#true-blue), a beam that goes through walls.
 
-## The flare (planned)
+## The flare
 
-These wait for the crossing and the flare's story.
+Its part in the story. The turning is still to come, in Chapter Three.
 
 - **How the awakening looks:** a sun comes up at your back and a moon crosses it. The day goes out of the place and
   into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
