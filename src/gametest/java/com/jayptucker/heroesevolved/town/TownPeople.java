@@ -152,7 +152,10 @@ final class TownPeople {
         int left = panes.applyAsInt("shops");
         h.assertTrue(left < windows * .85, "Their windows are in: " + left + " of " + windows);
         LastDays.pass(level, v, com.jayptucker.heroesevolved.flare.FlareNews.Stage.TURNED);
-        LastDays.hurry();
+        // Whoever came home walks off again with every board still up (the land unloads, and what was to be done there is dropped): it is all done when they are back.
+        LastDays.JOBS.clear();
+        h.assertTrue(LastDays.boarded(level, v.bell()) > houses / 2, "The houses still have their boards to come down: " + LastDays.boarded(level, v.bell()) + " of " + houses);
+        for (int i = 0; i < 2; i++) { LastDays.pass(level, v, com.jayptucker.heroesevolved.flare.FlareNews.Stage.TURNED); LastDays.hurry(); }
         for (var site : com.jayptucker.heroesevolved.village.Rebuild.all(level)) if (site.bell().equals(v.bell())) com.jayptucker.heroesevolved.village.Rebuild.hurry(level, site, 400);
         h.assertTrue(LastDays.boarded(level, v.bell()) == 0 && LastDays.broken(level, v.bell()) == 0, "It is over");
         List<String> odd = were.entrySet().stream().filter(e -> (e.getValue().is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES) || e.getValue().is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)) && !level.getBlockState(e.getKey()).is(e.getValue().getBlock()))   // it may join its neighbours better than it did

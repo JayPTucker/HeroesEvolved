@@ -384,6 +384,8 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
 - **What a town loses at the end is noted, not guessed** (`LastDays`, saved): which houses are boarded and which shops are
   broken, so that afterwards exactly those are mended, by the town's own builders. It works a pane at a time, never within
   12 blocks of a player, never in a building anyone has built in, and never without `mobGriefing`.
+  A building leaves the list only once it is seen to be mended: a town is wider than what is loaded round whoever comes home to it,
+  and houses struck off all at once stayed boarded up for good. Anything done to a whole town goes by the same rule.
 - **The new world only borrows the clock.** `setDayTime` on its level does nothing; set it on the server's `overworld()`.
 
 ## Towns
