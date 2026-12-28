@@ -311,6 +311,7 @@ public final class ShopDoorGameTests {
         NewHero hero = hero(h, 1);
         WalkerData data = WalkerData.get(hero.p.getServer());
         int before = data.hilt();
+        data.hilt(0);  // The hilt they are given is the first there was, whoever was handed another earlier in this world.
         ItemEntity[] lies = new ItemEntity[2];
         hero.check(() -> {
             ItemStack first = hero.p.getMainHandItem();

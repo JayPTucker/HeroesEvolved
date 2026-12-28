@@ -1,5 +1,7 @@
 pluginManagement {
     repositories {
+        // Claude's cloud machines ask Google's mirror of Maven Central first (see build.gradle).
+        if (System.getenv('CLAUDE_CODE_REMOTE') == 'true') maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
         gradlePluginPortal()
     }
 }

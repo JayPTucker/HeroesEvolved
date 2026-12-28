@@ -1,0 +1,28 @@
+// What tools/preview.py and tools/live.py need from Gradle to start a game themselves, and keep it. It compiles what the game needs and
+// writes down what Gradle would start it with, in a file of its own: Gradle's argument files in build/moddev are written over by the next run.
+//   ./gradlew gameLaunch [--init-script tools/<name>-preview.init.gradle -P...] --init-script tools/launch.init.gradle -PlaunchFile=<file> [-PlaunchRun=server]
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def name = (findProperty('launchRun') ?: 'client').toString()
+            def run = tasks.named('run' + name.capitalize()).get()
+            def runClasspath = run.classpathProvider
+            def launcher = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+            def directory = run.gameDirectory
+            def launch = project.file(project.property('launchFile'))
+            def folders = neoForge.mods.collectMany { mod -> mod.modSourceSets.get().collectMany { it.output.classesDirs.files + [it.output.resourcesDir] } }*.absolutePath
+            def moddev = layout.buildDirectory.dir('moddev').get().asFile
+            tasks.register('gameLaunch') {
+                dependsOn(run.taskDependencies)
+                outputs.upToDateWhen { false }
+                doLast {
+                    launch.parentFile.mkdirs()
+                    launch.setText([launcher.get(), runClasspath.asPath, directory.get().asFile.absolutePath, folders.join(File.pathSeparator)].join('\n') + '\n', 'UTF-8')
+                    ['Vm', 'Program'].each { kind ->
+                        new File(launch.path + '.' + kind.toLowerCase()).setText(new File(moddev, name + 'Run' + kind + 'Args.txt').getText('UTF-8'), 'UTF-8')
+                    }
+                }
+            }
+        }
+    }
+}

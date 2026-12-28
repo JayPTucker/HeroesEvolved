@@ -33,6 +33,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,6 +51,13 @@ import java.util.Set;
  * batches. With no file (the CI run), every test runs, exactly as before.</li>
  * <li><b>Writes {@value #RESULTS}:</b> one line per finished test with its class, where it failed (file and line from
  * the stack) and its message, so nobody has to read the 9 MB log. The log's own lines are unchanged.</li>
+ * <li><b>Takes its share.</b> With {@value #SHARD}{@code =2/8} in the environment, only the second of eight parts of what the
+ * filter left runs, so GitHub's machines (or a few servers side by side here) go through the whole suite together. Batches
+ * stay whole, and are dealt out so every part takes about as long ({@link TestShards}).</li>
+ * <li><b>Stays up between runs</b> when tools/test.py --stay started it ({@link TestStay}).</li>
+ * <li><b>Says what took the time:</b> a {@code SPENT} line for each batch, in thousandths of a second.</li>
+ * <li><b>Keeps the log short.</b> Vanilla writes the state of every test, one letter each, twenty ticks after the last
+ * time: 120 of the 123 MB of a full run's log. Those lines are left out.</li>
  * <li><b>Puts the run where another was.</b> Vanilla starts the tests at a random spot up to 15 million blocks out, so a
  * test that fails only far out (a float that can't hold half a block past 8,388,608) fails in one run and not the next.
  * If the game folder holds {@value #ORIGIN} ({@code x z}), the run starts there: the level's random is seeded at the end
@@ -66,6 +74,7 @@ public final class TestRunHarness {
     public static final String FILTER = "test-filter.txt";
     public static final String RESULTS = "test-results.txt";
     public static final String ORIGIN = "test-origin.txt";
+    public static final String SHARD = "HEROES_TEST_SHARD";
     /** The bounds {@code GameTestServer.startTests} draws its origin between. */
     static final int ORIGIN_MIN = -14999992, ORIGIN_MAX = 14999992;
     private static long[] origin;
@@ -90,6 +99,9 @@ public final class TestRunHarness {
         } catch (IOException ignored) {
         }
         indexOwners();
+        quietProgress();
+        SPENT.clear();
+        lastDone = 0;
         origin = null;
         seeded = false;
         Path originFile = folder.resolve(ORIGIN);
@@ -102,16 +114,7 @@ public final class TestRunHarness {
             }
         }
         try {
-            List<TestFunction> functions = testFunctions(server);
-            Path filterFile = folder.resolve(FILTER);
-            if (Files.exists(filterFile)) {
-                Filter filter = Filter.read(filterFile);
-                int before = functions.size();
-                functions.removeIf(function -> !filter.matches(function.testName(), OWNERS.get(key(function.testName()))));
-                LOGGER.info("Test filter {} kept {} of {} tests", filterFile.toAbsolutePath(), functions.size(), before);
-                write("FILTER\t" + functions.size() + "\t" + before);
-            }
-            write("RUN\t" + functions.size());
+            pick(testFunctions(server));
         } catch (ReflectiveOperationException | IOException | RuntimeException e) {
             LOGGER.error("Could not apply the test filter; running every test", e);
             write("FILTER_ERROR\t" + oneLine(String.valueOf(e)));
@@ -120,10 +123,74 @@ public final class TestRunHarness {
         GlobalTestReporter.replaceWith(new ResultsReporter(previous));
     }
 
-    /** The end of the first tick, just before {@code GameTestServer.startTests} draws the origin from the overworld's random. */
+    /** Takes out of the list what the filter file and this server's share leave out, and readies what stays. */
+    static void pick(List<TestFunction> functions) throws IOException {
+        Path filterFile = results.resolveSibling(FILTER);
+        if (Files.exists(filterFile)) {
+            Filter filter = Filter.read(filterFile);
+            int before = functions.size();
+            functions.removeIf(function -> !filter.matches(function.testName(), OWNERS.get(key(function))));
+            LOGGER.info("Test filter {} kept {} of {} tests", filterFile.toAbsolutePath(), functions.size(), before);
+            write("FILTER\t" + functions.size() + "\t" + before);
+        }
+        String shard = System.getenv(SHARD);
+        if (shard != null && !shard.isBlank()) {
+            int before = functions.size();
+            List<Set<String>> deal = TestShards.deal(functions, shard.strip(), TestRunHarness::owner);
+            Set<String> kept = deal.get(TestShards.mine(shard) - 1);
+            functions.removeIf(function -> !kept.contains(function.batchName()));
+            LOGGER.info("Part {} of the tests: {} of {}", shard, functions.size(), before);
+            // (The deal goes with it, so whoever joins the parts sees that every server worked out the same one.)
+            write("SHARD\t" + shard.strip() + "\t" + functions.size() + "\t" + before + "\t" + Integer.toHexString(deal.hashCode()));
+        }
+        functions.replaceAll(OpenSky::over);
+        // (Found in the disk's order. In one order everywhere, what fails on one machine fails on the next, with the same --part.)
+        functions.sort(Comparator.comparing(TestRunHarness::key));
+        write("RUN\t" + functions.size());
+    }
+
+    /** Before a run on a server that stayed up: nothing left of what the last one wrote. */
+    static void again(GameTestServer server) throws IOException {
+        Files.deleteIfExists(results);
+        SleepingLand.again();
+        SPENT.clear();
+        lastDone = 0;
+        seeded = false;
+    }
+
+    /** Vanilla's progress bar, a letter for each of five thousand tests, is not worth a line of the log ({@code GameTestServer.tickServer}). */
+    private static void quietProgress() {
+        if (LogManager.getLogger(GameTestServer.class) instanceof org.apache.logging.log4j.core.Logger logger)
+            logger.addFilter(new org.apache.logging.log4j.core.filter.AbstractFilter() {
+                @Override
+                public Result filter(org.apache.logging.log4j.core.LogEvent event) {
+                    String said = event.getMessage().getFormattedMessage();
+                    return said.startsWith("[") && said.endsWith("]") ? Result.DENY : Result.NEUTRAL;
+                }
+            });
+    }
+
+    /** What each batch took: the time since the test before it was over. */
+    private static final Map<String, Long> SPENT = new java.util.TreeMap<>();
+    private static long lastDone;
+
+    private static void spent(GameTestInfo info) {
+        long now = System.nanoTime();
+        SPENT.merge(info.getTestFunction().batchName(), now - lastDone, Long::sum);
+        lastDone = now;
+    }
+
+    /**
+     * The end of a tick. On the first, and the first of each later run, {@code GameTestServer.startTests} is about to draw the origin
+     * from the overworld's random.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void firstTick(ServerTickEvent.Post event) {
-        if (seeded || origin == null || !(event.getServer() instanceof GameTestServer server))
+    public static void tickOver(ServerTickEvent.Post event) {
+        if (!(event.getServer() instanceof GameTestServer server))
+            return;
+        TestStay.tickOver(server, tracker(server));
+        if (lastDone == 0) lastDone = System.nanoTime();
+        if (seeded || origin == null)
             return;
         seeded = true;
         long seed = seedFor(origin[0], origin[1]);
@@ -215,8 +282,12 @@ public final class TestRunHarness {
         }
     }
 
-    /** Which class each test came from, by the name the registry gives it (see GameTestRegistry.turnMethodIntoTestFunction). */
-    private static void indexOwners() {
+    /**
+     * Which class each test came from, by its batch and the name the registry gives it (see GameTestRegistry.turnMethodIntoTestFunction).
+     * The classes are gone through by name: they are found in the order the disk lists them, which is another on another machine, and two
+     * classes can have a test of the same name.
+     */
+    static void indexOwners() {
         OWNERS.clear();
         String holder = GameTestHolder.class.getName();
         ModList.get().getAllScanData().stream()
@@ -224,10 +295,11 @@ public final class TestRunHarness {
                 .filter(annotation -> annotation.annotationType().getClassName().equals(holder))
                 .map(annotation -> annotation.clazz().getClassName())
                 .distinct()
+                .sorted()
                 .forEach(TestRunHarness::indexClass);
     }
 
-    private static void indexClass(String className) {
+    static void indexClass(String className) {
         Class<?> type;
         try {
             type = Class.forName(className, false, TestRunHarness.class.getClassLoader());
@@ -238,9 +310,9 @@ public final class TestRunHarness {
             if (method.isAnnotationPresent(GameTest.class)) {
                 GameTest test = method.getAnnotation(GameTest.class);
                 String prefix = GameTestHooks.prefixGameTestTemplate(method) ? type.getSimpleName().toLowerCase(Locale.ROOT) + "." : "";
-                OWNERS.put(key(prefix + method.getName()), className);
+                OWNERS.put(key(test.batch(), prefix + method.getName()), className);
                 if (!test.template().isEmpty())
-                    OWNERS.putIfAbsent(key(method.getName()), className);
+                    OWNERS.putIfAbsent(key(test.batch(), method.getName()), className);
             } else if (method.isAnnotationPresent(GameTestGenerator.class) && Modifier.isStatic(method.getModifiers())
                     && method.getParameterCount() == 0) {
                 try {
@@ -248,7 +320,7 @@ public final class TestRunHarness {
                     if (method.invoke(null) instanceof Collection<?> made)
                         for (Object function : made)
                             if (function instanceof TestFunction f)
-                                OWNERS.put(key(f.testName()), className);
+                                OWNERS.put(key(f), className);
                 } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
                     // A generator that can't run twice is matched by name only.
                 }
@@ -256,15 +328,23 @@ public final class TestRunHarness {
         }
     }
 
-    private static String key(String name) {
-        return name.toLowerCase(Locale.ROOT);
+    private static String key(String batch, String name) {
+        return batch + " " + name.toLowerCase(Locale.ROOT);
     }
 
-    private static String oneLine(String text) {
+    private static String key(TestFunction function) {
+        return key(function.batchName(), function.testName());
+    }
+
+    private static String owner(TestFunction function) {
+        return OWNERS.getOrDefault(key(function), "");
+    }
+
+    static String oneLine(String text) {
         return text == null ? "" : text.replace('\t', ' ').replace("\r", "").replace('\n', ' ');
     }
 
-    private static synchronized void write(String line) {
+    static synchronized void write(String line) {
         if (results == null)
             return;
         try {
@@ -280,7 +360,7 @@ public final class TestRunHarness {
             delegate.onTestFailed(info);
             at(info);
             Throwable error = info.getError();
-            String owner = OWNERS.getOrDefault(key(info.getTestName()), "");
+            String owner = owner(info.getTestFunction());
             write(String.join("\t", "FAIL", info.getTestName(), info.isRequired() ? "required" : "optional", owner,
                     where(error, owner), oneLine(error == null ? "" : Util.describeError(error))));
         }
@@ -290,10 +370,11 @@ public final class TestRunHarness {
             delegate.onTestSuccess(info);
             at(info);
             write(String.join("\t", "PASS", info.getTestName(), info.isRequired() ? "required" : "optional",
-                    OWNERS.getOrDefault(key(info.getTestName()), "")));
+                    owner(info.getTestFunction())));
         }
 
         private static void at(GameTestInfo info) {
+            spent(info);
             var pos = info.getStructureBlockPos();
             if (pos != null) write("AT\t" + info.getTestName() + "\t" + pos.getX() + " " + pos.getY() + " " + pos.getZ());
         }
@@ -301,6 +382,7 @@ public final class TestRunHarness {
         @Override
         public void finish() {
             delegate.finish();
+            SPENT.forEach((batch, nanos) -> write("SPENT\t" + batch + "\t" + nanos / 1_000_000));
             write("DONE");
         }
 
@@ -345,7 +427,7 @@ public final class TestRunHarness {
                 String kind = line.substring(0, space);
                 String value = line.substring(space + 1).strip();
                 switch (kind) {
-                    case "test" -> tests.add(key(value));
+                    case "test" -> tests.add(value.toLowerCase(Locale.ROOT));
                     case "class" -> classes.add(value);
                     case "package" -> packages.add(value + ".");
                     default -> LOGGER.warn("Ignoring test filter line '{}'", line);
@@ -355,7 +437,7 @@ public final class TestRunHarness {
         }
 
         boolean matches(String testName, String owner) {
-            if (tests.contains(key(testName)))
+            if (tests.contains(testName.toLowerCase(Locale.ROOT)))
                 return true;
             if (owner == null)
                 return false;

@@ -1,11 +1,10 @@
-// The game-test run behind tools/test.py (run that, not this). It is the full suite's run (rewind-gametest.init.gradle)
-// in a world folder of its own, build/test-run-world, so a picked run never touches the CI run's world:
-//  - it compiles the same source set into the same classes folder (rewindGameTest), so switching between a picked run
-//    and the full suite recompiles nothing, and every helper is always there;
-//  - which tests run is decided inside the game by harness/TestRunHarness reading build/test-run-world/test-filter.txt,
-//    so the Gradle configuration (and its configuration cache entry) never changes between picks;
-//  - the server's exit code is ignored here, so the dedicated-server check still runs after failed tests; test.py reads
-//    build/test-run-world/test-results.txt for the verdict.
+// What tools/test.py needs from Gradle (run that, not this). It compiles the mod and every game test, and writes down what a
+// game-test server is started with; test.py starts the servers itself, several at once if asked, each in a world folder of its own
+// under build/test-run-world. So:
+//  - it is the same source set in the same classes folder as rewind-gametest.init.gradle's (rewindGameTest), and every helper is
+//    always there;
+//  - which tests run is decided inside the game by harness/TestRunHarness, so the Gradle configuration (and its configuration cache
+//    entry) never changes between picks.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
       afterEvaluate {
@@ -27,16 +26,23 @@ allprojects {
                 }
             }
         }
-        tasks.named('runGameTestServer') {
-            dependsOn(tasks.named('rewindGameTestClasses'))
-            ignoreExitValue = true
-            // A fresh world and the default config every run, as on GitHub (see rewind-gametest.init.gradle).
-            def staleWorld = project.file('build/test-run-world/world')
-            def staleConfig = project.file('build/test-run-world/config/heroesevolved-common.toml')
-            doFirst { staleWorld.deleteDir(); staleConfig.delete() }
-        }
+        // The agent that catches client-only classes on a server; test.py reads what it wrote (tools/client-class-tracer.gradle).
         ext.clientClassTracerRun = 'gameTestServer'
         apply from: rootProject.file('tools/client-class-tracer.gradle')
+
+        def run = tasks.named('runGameTestServer').get()
+        def runClasspath = run.classpathProvider
+        def launcher = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+        def launch = project.file('build/test-run-world/launch.txt')
+        tasks.register('testServerLaunch') {
+            dependsOn(run.taskDependencies, tasks.named('rewindGameTestClasses'), tasks.named('clientClassTracerJar'))
+            inputs.files(runClasspath)
+            outputs.file(launch)
+            doLast {
+                launch.parentFile.mkdirs()
+                launch.setText(launcher.get() + '\n' + runClasspath.asPath + '\n', 'UTF-8')
+            }
+        }
       }
     }
 }

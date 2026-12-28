@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.endgame.EndData;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -790,6 +791,7 @@ public final class NewWorldGameTests {
      */
     @GameTest(template = "rewind_empty", batch = "newworld_sent", timeoutTicks = 1400)
     public static void theConsoleMakesTheLandBeforeItSendsAnybody(GameTestHelper h) {
+        LoadedGround.giveItTime(h);
         ServerPlayer p = EndBattleGameTests.player(h, 12);
         String said = NewWorldAdmin.cross(p);
         boolean waited = !NewWorld.crossed(p);
@@ -815,6 +817,7 @@ public final class NewWorldGameTests {
     /** Land somebody holds is there once it is made, not from the moment they hold it: whoever read a block of it before stopped the server. */
     @GameTest(template = "rewind_empty", batch = "newworld_there", timeoutTicks = 1200)
     public static void landIsThereOnlyOnceItIsMade(GameTestHelper h) {
+        LoadedGround.giveItTime(h);
         ServerLevel level = h.getLevel();
         BlockPos at = h.absolutePos(BlockPos.ZERO).offset(31_000, 0, 17_000);
         int x = at.getX() >> 4, z = at.getZ() >> 4;
@@ -836,6 +839,7 @@ public final class NewWorldGameTests {
     /** The console's trips wait for the land they go to while the server goes on: put down on land that wasn't made, one player held everybody up until they were timed out. */
     @GameTest(template = "rewind_empty", batch = "newworld_land_first", timeoutTicks = 1200)
     public static void aTripWaitsForItsLand(GameTestHelper h) {
+        LoadedGround.giveItTime(h);
         ServerLevel level = h.getLevel();
         ServerPlayer p = EndBattleGameTests.player(h, 5);
         BlockPos at = h.absolutePos(BlockPos.ZERO).offset(-29_000, 0, 23_000);

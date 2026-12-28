@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -51,6 +52,12 @@ public final class LoadedGround {
         });
         return done.getAsBoolean();
     }
+
+    /**
+     * For a test about land the server makes while it goes on ticking: each of the test's ticks lasts at least 20 ms. A game test's ticks don't
+     * wait for one another, so 1,200 of them can go by in a second or two, and the land is made on threads that need real time.
+     */
+    public static void giveItTime(GameTestHelper h) { h.onEachTick(() -> LockSupport.parkNanos(20_000_000)); }
 
     /**
      * Waits until the light has caught up with every block changed so far in the chunks of {@code changed}, without moving

@@ -68,7 +68,7 @@ public final class NightsGameTests {
     public static void aboutOneNightInThreeAndNeverTwoRunning(GameTestHelper h) {
         try (Out o = new Out(h, 0)) {
             NightsData d = o.data;
-            d.first = -1;
+            d.first = d.day = -1;  // (A night another test had settled, of the same day, would stay as it was.)
             for (int i = 0; i < 12; i++) { o.night(i, Nights.DUSK + 200); Nights.look(o.world); h.assertTrue(d.tonight == Nights.Tonight.NOTHING, "Nothing before the first visit"); }
             d.first = d.lastHunt = 30;
             int came = 0, looked = 0, nights = 400;

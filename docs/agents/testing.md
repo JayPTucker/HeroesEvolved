@@ -7,53 +7,75 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running them
 
-- **Run tests with `py -3 tools/test.py`** (December 2026). It takes any mix of targets and prints a few lines:
+- **Run tests with `py -3 tools/test.py`**. It takes any mix of targets and prints a few lines:
 
   | Command | Runs |
   | --- | --- |
   | `py -3 tools/test.py DialogueGameTests` | a class (simple or full name, or its `.java` path) |
   | `py -3 tools/test.py DialogueGameTests.aSceneThatTakesEveryoneEndsItQuietly` | one test (`Class.method`, `Class#method`, the bare method name, or the lowercase name the log prints) |
   | `py -3 tools/test.py story/dialogue village/overload` | packages, with slashes or dots |
+  | `py -3 tools/test.py DialogueGameTests --stay` | the same on a server that stays up: **use this while you work on something** |
+  | `py -3 tools/test.py --changed` | the tests that what you changed since `main` can touch (`--list` only names them, `--base REV` compares with another commit) |
   | `py -3 tools/test.py --failed` | the tests that failed in the last run |
-  | `py -3 tools/test.py --all` | every test, as CI does, in its own world folder |
-  | `py -3 tools/test.py --summary [log]` | no run: summarises any game-test `latest.log` (CI's artifact, a focused script's) |
+  | `py -3 tools/test.py --all` | every test, shared between as many servers as the machine carries (`--servers N` to say how many) |
+  | `py -3 tools/test.py --summary [log]` | no run: summarises any game-test `latest.log` |
 
-  - **What it prints:** the verdict and counts, the time split into Gradle, server start, tests and stop, and each
-    failure's test, file:line (the test's own line, then the line of ours the error came from) and message. Read that,
-    not the log: a full run's console is 9 MB at DEBUG. Gradle's output is in `build/test-run-world/gradle-output.txt`,
-    the game's in `build/test-run-world/logs/run-main.log` (and `run-rerun.log`).
-  - **A broken run says why:** compile errors with file:line, the dedicated-server check's report, or the crash.
-    A misspelt target is refused before anything starts, with the closest names.
-  - **Failures get one re-run on their own** (up to 10 required failures, skip with `--no-rerun`). One that then passes is
-    reported as "PASSED on its own (failed only in the big run)", never hidden: the order and load flakes below. Check
-    its message names nothing your change touched before calling it a flake.
-  - **Exit code:** 0 passed, 1 a required test failed, 3 failures passed on their own, 2 the run broke (compile error,
-    crash, dedicated-server check, timeout, nothing matched). `--timeout MINUTES` (15 by default, 40 with `--all`) stops
-    a stuck run and its server. Gradle arguments go after `--`: `py -3 tools/test.py compat -- -Pmca`.
-  - **How it works:** `tools/test.init.gradle` is the full suite's run with its own world, `build/test-run-world`. It
-    compiles all of `src/gametest` into the same classes folder as the full suite (so nothing recompiles between the
-    two, and no helper is ever missing), and picks tests inside the game: `harness/TestRunHarness` reads
-    `test-filter.txt` from the world folder on `ServerAboutToStartEvent`, which the game-test server posts before it
-    splits its tests into batches. Gradle's configuration never changes, so its configuration cache stays warm. The
-    harness also writes `test-results.txt` (one line per test) and installs the shutdown watchdog below. With no filter
-    file (the CI run) it narrows nothing.
-  - **Timings** (December 7, 2026, this machine, warm daemon): one class of 7 tests used to give its verdict in about
-    30 s and then hang (7.5 minutes until it was killed); it now finishes in 40 s, and 57 s with the re-run of its one
-    flaky failure. Two packages that needed the root helper listed by hand: 45 s. A typo: refused at once. The full suite is unchanged
-    (1,682 tests; 201 s before, 210 to 220 s after, the spread of other sessions sharing the machine), but prints six
-    lines instead of 9 MB.
+- **While you work on something: `--stay`.** Starting a test server takes 20 to 30 s, and most tests are over in one. With `--stay` it is
+  left up, and the next run puts what you changed into it: measured in a cloud container, a changed test or method is answered in 4 to 12 s
+  instead of 28 to 50. It starts a new server by itself, and says why, when a change can't go into a running one (a mixin, an event
+  listener, a static value worked out as a class loads, a resource). A server nobody asks anything of for 30 minutes closes, and
+  `--stop` closes it at once. **Its world and its statics have been through your earlier runs,** so take the last word from a run
+  without it. `tools/live.py` can look into it while it is up ("Looking into a running game" in [previews.md](previews.md)).
+- **Before you push: `--changed`.** A test class is picked if it names a class you changed, itself or through a helper; failing that, the
+  tests of its package, or those of what uses it. It is a quick look, not the verdict: GitHub runs everything.
+- **You can edit and compile while tests run.** Each server runs a copy of the classes, in its own world folder.
+- **What it prints:** the verdict and counts, the time split into Gradle, server start, tests and stop, and each
+  failure's test, file:line (the test's own line, then the line of ours the error came from) and message. Read that,
+  not the log. Gradle's output is in `build/test-run-world/gradle-output.txt`, the game's in `build/test-run-world/logs/run-main.log`
+  (and `run-rerun.log`); a second server's in `build/test-run-world-2`, and so on, `--stay`'s in `build/test-stay-world`.
+- **A broken run says why:** compile errors with file:line, the dedicated-server check's report, or the crash.
+  A misspelt target is refused before anything starts, with the closest names.
+- **Failures get one re-run on their own** (up to 10 required failures, skip with `--no-rerun`). One that then passes is
+  reported as "PASSED on its own (failed only in the big run)", never hidden: the order and load flakes below. Check
+  its message names nothing your change touched before calling it a flake.
+- **Exit code:** 0 passed, 1 a required test failed, 3 failures passed on their own, 2 the run broke (compile error,
+  crash, dedicated-server check, timeout, nothing matched). `--timeout MINUTES` stops a stuck run and its server. Gradle arguments go
+  after `--`: `py -3 tools/test.py compat -- -Pmca`.
+- **How it works:** `tools/test.init.gradle` compiles all of `src/gametest` and writes down what a test server is started with; `test.py`
+  starts it itself, with no Gradle in between, and skips Gradle when nothing changed. The tests are picked inside the game:
+  `harness/TestRunHarness` reads `test-filter.txt` from the world folder on `ServerAboutToStartEvent`, before the server splits its tests
+  into batches, and writes `test-results.txt` (one line per test, and what each batch took). `harness/TestStay` is the server that stays,
+  and `tools/hot/Hot.java` the agent that changes its classes. That needs JetBrains' Java for anything but the inside of a method:
+  `tools/gamekit.py` finds IntelliJ's own, `HEROES_JBR` names another, and a cloud machine fetches one.
+- **The whole suite on one computer** takes about 25 minutes with one server and gains from more only while each has a core and a half: on
+  a four-core cloud machine three servers took two thirds of one's time. There, run `--changed` and let GitHub run the rest.
+- **A fresh machine** spends some minutes on downloads at its first test. `py -3 tools/ready.py` gets all of it, for tests, previews and
+  live games, before anybody waits: a cloud machine's setup script can run it.
 - **Where tests live.** `src/gametest/java` (NeoForge game tests) and `src/gametest/resources` (test structures such as
   `rewind_empty`, and `data/minecraft/worldgen/world_preset/flat.json`, which lists every dimension the test server has).
   They are loaded only by an init script, so they never ship in the mod's jar. The only plain check outside the game is
   the effect geometry check below.
-- **The whole suite** is what GitHub runs on every push (`.github/workflows/build.yml`):
-  `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`. Every run starts from a fresh world and
-  the mod's default config. Failures are in `build/rewind-gametest-world/logs/latest.log`;
-  `py -3 tools/test.py --summary build/rewind-gametest-world/logs/latest.log` lists them with their files.
-- **The full suite also checks dedicated-server safety.** `rewind-gametest.init.gradle` applies
-  `tools/client-class-tracer.gradle`, which fails the run if any test path loads a client-only class (a real server has
-  none; the dev server has them all). Its log is `build/rewind-gametest-world/client-class-loads.txt`, with the stack
-  of each load. Game tests never encode packets: use the multiplayer check for payloads
+- **GitHub runs the whole suite on eight machines** (`.github/workflows/build.yml`), for each push to a pull request and for what lands on
+  `main`. **A branch without a pull request isn't built:** open one (a draft will do), or start the workflow by hand
+  (`gh api -X POST repos/JayPTucker/HeroesEvolved/actions/workflows/build.yml/dispatches -f ref=<branch>`). A newer push stops the run of
+  the one before it. Each machine runs `python3 tools/test.py --all --part 3/8`, and the last job, "Every test", joins their results: it is
+  green only if every part finished and every test was in exactly one of them. Read its log first: every failure is there, by name.
+  - **Who gets which** is worked out by `harness/TestShards` from `src/gametest/resources/heroes-test-seconds.txt`: whole classes, but the
+    batches of a long one apart. What is quick or not in the file goes where its name says, so a new test moves nobody else's. When the last
+    job says the parts are uneven, copy the timings it prints into that file: that deals everything out anew, so do it in a change of its own.
+    Every machine works the whole deal out by itself, so nothing in it may depend on the order things are found in: classes are listed in
+    the disk's order, and two tests of one name in different classes once gave two machines different answers (70 tests ran twice). The
+    parts now send a hash of the deal along, and the last job fails if they differ.
+  - **Every part starts with nobody's leftovers.** Dealt out anew, a test that leans on what another left (a chunk it loaded, an event it
+    ended) or trips over it (hay in Peter's barn, a night already settled) fails for the first time. It was always wrong: mend the test, by
+    having it set what it needs at its start.
+  - **"Failed only in the big run"? Run that part here:** `python3 tools/test.py --all --part 5/8`, six minutes. The tests of a part run in
+    the same order on every machine, so what fails by its order fails again.
+  - The same by hand: `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` runs everything on one server, with
+    its log in `build/rewind-gametest-world/logs/latest.log`; `py -3 tools/test.py --summary <that log>` lists what failed.
+- **Every run also checks dedicated-server safety.** The server starts with `tools/ClientClassTracer.java`'s agent, and the run fails if
+  any test path loads a client-only class (a real server has none; the dev server has them all). Its log is `client-class-loads.txt` in
+  the world folder, with the stack of each load. Game tests never encode packets: use the multiplayer check for payloads
   ([servers.md](servers.md)).
 - **Focused runs by area.** Name the classes or packages to `tools/test.py`; it compiles every helper, so nothing is
   listed by hand. What each area's tests are called:
@@ -100,7 +122,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does. `py -3 tools/clock-check.py --check` finds a drawing clock that
   stops working in an old world (a `long` time added to a `float`). `py -3 tools/checks.py` runs those five
   at once (`--build` adds the build) and prints one line each, with the tail of any that fails. `balance.py` reads the
-  newer action dump of the two game-test worlds (the full suite's, `tools/test.py`'s).
+  newest action dump of any game-test world.
 - **The land check** (`tools/land-check.init.gradle`, `runServer`, about a minute) makes a real world with nobody in it and
   writes `build/land-check/<name>/land-check.txt`: the old world compared block by block with another run's, 48 landings in the
   new world, ores a chunk, structure sets each world leaves out, and biomes with no monsters. Run it, with and without the
@@ -126,9 +148,18 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 ## Before you blame your change
 
 <!-- from the body-motion audit, November 2026 -->
-- **Don't start a preview or a compile while tests run in the same worktree.** They share `build/classes`: the second
-  build rewrites the classes the test server is still loading, and it dies halfway with a `NoClassDefFoundError` for a
-  class nobody touched (`ConjureRules`, December 22, 2026). Run the tests again on their own.
+- **Don't start a compile while a run that Gradle started itself is going** (`gradlew runClient`, `runGameTestServer`). It runs from
+  `build/classes`: the second build rewrites the classes it is still loading, and it dies halfway with a `NoClassDefFoundError` for a
+  class nobody touched (`ConjureRules`, December 22, 2026). `tools/test.py`, `tools/preview.py` and `tools/live.py` run from copies, so
+  beside those it is safe.
+- **Days go by while a suite runs,** for a test's tick takes about a millisecond, and tests set the clock on by more. An Eclipse that came at
+  its own noon switched every power off for a minute, and six unrelated tests failed with `POWER_SUPPRESSED` or a missing boost.
+  `harness/NoStrayEclipse` lets none come by itself. An event that starts by the clock needs the same.
+- **A creature a test puts outside its plot stands on awake land.** Only the plot's own chunks are held, and until a chunk further out
+  has been let in, nothing finds a creature there and it doesn't tick. That was behind several "failed once in the whole suite, passed
+  alone" tests. `harness/SleepingLand` holds the land under every creature a test's own code adds to the overworld. It leaves alone what
+  the mod adds while a test calls it, and other dimensions: `tools/test.py` names those under a test that failed ("was put on land that
+  wasn't awake"). Hold that land first (`LoadedGround.hold`), and hold the way there for anything that walks.
 - **A focused suite can crash on classes we deleted.** Each focused script compiles into its own folder
   (`build/<name>-test-runtime`), and Gradle can leave deleted classes there. The radiation suite still held a retired boss's,
   and crashed the server before any test ran (`does not have member field ... 'elleEnabled'`). If a suite dies on a
@@ -250,10 +281,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   instead (`helper.startSequence().thenWaitUntil(...)`, as `VillagerMeltdownGameTests.whenTicking` does): sequences
   tick after the map, so scheduling from them is safe. `MeteorGameTests.awaitBody` waits the same way (it once gave up after 80 ticks
   on a far chunk in the full suite; it now waits 180 and its tests have 100 more ticks).
-- **Reading a CI failure without signing in.** The Build workflow's "Report failed gameplay tests" step turns each failed
-  test and any server crash in `latest.log` into an annotation, and annotations are public:
+- **Reading a CI failure without signing in.** `tools/test.py` prints an annotation for each failed test, and annotations are public:
   `https://api.github.com/repos/JayPTucker/HeroesEvolved/check-runs/<job id>/annotations` (the job id is in
-  `.../actions/runs/<run id>/jobs`). `gh` is not installed here. CI's random rarities and test placement differ from
+  `.../actions/runs/<run id>/jobs`). A cloud machine has `gh`, which reads the whole log:
+  `gh api repos/JayPTucker/HeroesEvolved/actions/jobs/<job id>/logs`. It can't download the artifacts there. CI's random rarities and test placement differ from
   yours, so a test that passes every local run can fail every CI run: put the values that decide it in the message.
   `SiegeGameTests.aFalteringRenegadeIsBroughtBack` keeps a per-tick trace for that reason.
   `thelastdayrunsfromapartmenttopod` failed four full runs in a row once another batch was added ("The guards, Noah and
@@ -544,6 +575,13 @@ takes about a minute and a half, and runs in the full suite.
   - *Things a structure put down, counted at once.* Pictures and stands of a town placed in the same tick are in the level, but
     `getEntitiesOfClass` sees them only when their chunk has let its entities in. `LoadedGround.until(level, () -> count >= n)`
     waits for that in real time (`FirstTownGameTests.theFirstTownStandsAsItWasChosen`).
+  - *Land the server is meant to make while it goes on ticking.* A game test's ticks don't wait for one another, so 1,200 can be over in a
+    second or two, before the threads that make land have had any time. `LoadedGround.giveItTime(h)` makes each last 20 ms
+    (`NewWorldGameTests.landIsThereOnlyOnceItIsMade`).
+  - *Something another test left hanging over the plot.* Plots are a few blocks apart, and the game clears twenty blocks over the one it is
+    about to use. Tests with `skyAccess = true` get everything over them cleared (`harness/OpenSky`), and the log names what was there.
+  - *Something the whole world has one of,* counted up by another test. The hilt a test held was already an old one, because a test before
+    it had handed one out. Set it to what the test needs at the start and put it back at the end (`ShopDoorGameTests.thereIsOneHilt`).
   - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
     ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
