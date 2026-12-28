@@ -532,6 +532,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     had usually hurt them by then, not always. Assert what he is doing as well as what came of it.
   - *Judging one random draw.* Where a falling town is torn is chance, and one fall in twenty leaves a corner nearly bare:
     ask it of many draws from fixed seeds (`GreatBuildGameTests.tornAllOver`).
+    The same of a limit set just under what one draw gave: half of the time a house keeps 71 of a hundred columns on its own ground, and at least 48 (400 falls),
+    and a limit of 55 failed one run in forty though nothing hung. Draw it a few hundred times before choosing a limit, or ask what must always
+    be so: that as much rests as should (`LandingGroundGameTests.nothingHangsOffACliff`).
   - *A question chance didn't ask.* "She was offered a taken place, and refused it" needs her to be offered one: forty random places
     were all clear once in CI. Draw again until the case comes up, to a deadline, and check the rule on every draw
     (`SitingGameTests.aDungeonGoesWhereNothingStands`).
