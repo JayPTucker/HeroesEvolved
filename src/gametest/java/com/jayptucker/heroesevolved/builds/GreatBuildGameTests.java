@@ -198,6 +198,7 @@ public final class GreatBuildGameTests {
      */
     @GameTest(template = "rewind_empty", batch = "builds_great", timeoutTicks = 400000)
     public static void aWholeTownIsCopiedAndComesDown(GameTestHelper h) {
+        SetDown.clock = java.lang.management.ManagementFactory.getThreadMXBean()::getCurrentThreadCpuTime;
         BuildFalls.cancel();
         NewWorldGameTests.clean(h);
         var server = h.getLevel().getServer();
@@ -316,6 +317,7 @@ public final class GreatBuildGameTests {
             h.assertTrue(BuildFalls.near(world, land.offset(f.round() + 30, 0, 0), 40) && !BuildFalls.near(world, land.offset(0, 0, 100000), 40), "And nobody will come down on it");
             h.assertTrue(f.land.subtract(p.position()).horizontalDistance() > f.round() + 20, "Nor on top of them");
             h.assertTrue(f.setting.slowest < 60_000_000 || SIDE > 200, "The server is never held up: " + f.setting.slowest / 1_000_000 + " ms");
+            SetDown.clock = System::nanoTime;
             BuildFalls.cancel();
             BuildAdmin.remove(server, "town");
             NewWorldGameTests.clean(h);

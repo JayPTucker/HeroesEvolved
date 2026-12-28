@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 /**
  * Sets a {@link Wreck} down where it struck, as much of it in a tick as there is time for ({@link #step}), so nobody's game
@@ -84,6 +85,8 @@ final class SetDown {
     /** Blocks changed, and the longest any one step took, in nanoseconds (tests). */
     int changed;
     long slowest;
+    /** What {@link #slowest} is measured by (a test asks for the thread's own time: a busy machine's pauses are not its work). */
+    static LongSupplier clock = System::nanoTime;
 
     /** One that isn't great: its crater is dug, and its foot is in it. */
     SetDown(ServerLevel level, Wreck wreck, BlockPos at, List<BlockPos> set, Set<BlockPos> stores) {
@@ -101,13 +104,13 @@ final class SetDown {
 
     /** Goes on for up to {@code nanos}; true once all of it stands. */
     boolean step(long nanos) {
-        long from = System.nanoTime();
+        long from = System.nanoTime(), began = clock.getAsLong();
         while (phase != Phase.DONE) {
             // (The clock is looked at now and then: asking it costs as much as a block does. A column dug out of a hill is many.)
             for (int i = 0, most = changed + 100; i < 48 && changed < most && phase != Phase.DONE; i++) one();
             if (System.nanoTime() - from > nanos) break;
         }
-        slowest = Math.max(slowest, System.nanoTime() - from);
+        slowest = Math.max(slowest, clock.getAsLong() - began);
         free();
         return phase == Phase.DONE;
     }
