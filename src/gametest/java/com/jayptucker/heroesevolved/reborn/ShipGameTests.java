@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.dungeon.Sealed;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
+import com.jayptucker.heroesevolved.network.GirdersPayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -32,9 +33,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -253,8 +258,10 @@ public final class ShipGameTests {
                     h.assertTrue(her[0].getHealth() == was, "Nothing touches her till then");
                     return true;
                 },
-                () -> !ColdRoom.playing(),
+                // The film draws her lamp rolling all the way to where it stops: with the real one there already, there were two.
+                () -> { h.assertTrue(!ColdRoom.playing() || lamps(run) == 0, "Her real lamp doesn't lie there before the film's has got there: " + ColdRoom.describe()); return !ColdRoom.playing(); },
                 () -> {
+                    h.assertTrue(lamps(run) == 1, "and then it does, once: " + lamps(run));
                     h.assertTrue(ColdRoom.taken(s.server) && lily(run) == 0 && !her[0].waiting(), "Lily is gone, and the Navigator is on them");
                     h.assertTrue(run.level.getBlockState(pod(run, HERS)).getValue(CryoChamberBlock.OPEN), "Her glass is open, with nobody behind it");
                     h.assertTrue(TrackerItem.bag(s.server) == null, "Folded away, she can't be heard");
@@ -319,6 +326,59 @@ public final class ShipGameTests {
                     return true;
                 },
                 () -> men(run) == 0));
+    }
+
+    /** Skipped by everybody, it is off all their screens (which would have gone on to draw her lamp rolling), and the real one lies there. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.skipped", timeoutTicks = 3000)
+    public static void skippedByEverybodyItIsOffTheirScreens(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.ABOARD);
+        Run run = s.run;
+        FreighterGameTests.skipTo(run, FreighterGeometry.AFTER);
+        List<GirdersPayload> one = films(s.aurora), other = films(s.sunborn);
+        s.play(h, List.of(
+                s.wait(4),
+                () -> { for (ServerPlayer p : s.both()) s.to(p, mark(run, p == s.aurora ? 0 : 1)); return true; },
+                ColdRoom::playing,
+                () -> { h.assertTrue(last(one) == GirdersPayload.GLASS && last(other) == GirdersPayload.GLASS, "Both of them see it"); ColdRoom.skipped(s.sunborn); return true; },
+                s.wait(20),
+                () -> { h.assertTrue(ColdRoom.playing() && last(other) == GirdersPayload.GLASS, "One of them still watches"); ColdRoom.skipped(s.aurora); return true; },
+                () -> !ColdRoom.playing(),
+                () -> {
+                    h.assertTrue(last(one) == GirdersPayload.NONE && last(other) == GirdersPayload.NONE, "Off both their screens: " + last(one) + ", " + last(other));
+                    h.assertTrue(ColdRoom.taken(s.server) && lamps(run) == 1, "and her lamp lies there: " + lamps(run));
+                    return true;
+                }));
+    }
+
+    /** Shown again by the console where her lamp still lies, the film has only its own, and the real one is back after it; and the story can be moved in the middle of one. */
+    @GameTest(template = "rewind_empty", batch = "reborn.ship.shown", timeoutTicks = 3000)
+    public static void aShowingHasOneLamp(GameTestHelper h) {
+        Aboard s = new Aboard(h, Beat.GLASS);
+        Run run = s.run;
+        FreighterGameTests.skipTo(run, FreighterGeometry.AFTER + 1);
+        s.data.flag("ship:taken", true);
+        ColdRoom.Showing[] shown = {null};
+        int[] t = {0};
+        s.play(h, List.of(
+                () -> lamps(run) == 1,
+                () -> {
+                    s.data.beat = Beat.FAR;
+                    shown[0] = new ColdRoom.Showing();
+                    h.assertTrue(shown[0].refuses(s.aurora) == null, "It can be shown: " + shown[0].refuses(s.aurora));
+                    shown[0].begin(s.aurora);
+                    h.assertTrue(ColdRoom.playing(), "and it is");
+                    return true;
+                },
+                () -> { h.assertTrue(lamps(run) == 0, "Only the film's own: " + t[0]); return shown[0].tick(s.aurora, t[0]++); },
+                () -> { shown[0].end(s.aurora); h.assertTrue(!ColdRoom.playing() && lamps(run) == 1, "and the real one is back: " + lamps(run)); return true; },
+                () -> {
+                    shown[0] = new ColdRoom.Showing();
+                    shown[0].begin(s.aurora);
+                    ColdRoom.to(s.server, Beat.TRACKER);
+                    shown[0].end(s.aurora);
+                    h.assertTrue(!ColdRoom.playing() && lamps(run) == 0, "Put back to before it, there is none: " + lamps(run));
+                    return true;
+                }));
     }
 
     /** One of the men saved with the ship is never read back: the story has him sitting there again if it still needs him. */
@@ -449,6 +509,18 @@ public final class ShipGameTests {
     private static AABB hold(Run run) { return run.box(FreighterGeometry.AFTER).inflate(2); }
     private static int lily(Run run) { return run.level.getEntitiesOfClass(StoryActorEntity.class, hold(run), a -> a.role() == Role.LILY).size(); }
     private static int men(Run run) { return run.level.getEntitiesOfClass(CivilianEntity.class, hold(run).inflate(60, 4, 4), c -> !c.isNoAi() && c.isAlive()).size(); }
+    /** How many lanterns lie about in there. */
+    private static int lamps(Run run) { return run.level.getEntitiesOfClass(Prop.Lying.class, hold(run)).size(); }
+    /** Every word of a film {@code p} is told from here on. */
+    private static List<GirdersPayload> films(ServerPlayer p) {
+        List<GirdersPayload> told = new ArrayList<>();
+        p.connection = new ServerGamePacketListenerImpl(p.server, p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override public boolean hasChannel(ResourceLocation id) { return true; }
+            @Override public void send(Packet<?> packet) { if (packet instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof GirdersPayload film) told.add(film); }
+        };
+        return told;
+    }
+    private static int last(List<GirdersPayload> films) { return films.isEmpty() ? -1 : films.getLast().film(); }
     private static void touch(ServerPlayer p, BlockPos pod) {
         NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(p, InteractionHand.MAIN_HAND, pod, new BlockHitResult(Vec3.atCenterOf(pod), Direction.SOUTH, pod, false)));
     }
