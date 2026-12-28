@@ -898,8 +898,8 @@ public final class PowerArmPoses {
                     firebend(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP,
-                    KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
+            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP,
+                    CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
@@ -1774,14 +1774,6 @@ public final class PowerArmPoses {
                 set(main, Mth.lerp(a * on, -1.5F, aimX), inward * Mth.lerp(a, .45F, .12F) + aimY * a * on, 0);
                 set(off, Mth.lerp(b * on, -1.5F, aimX), -inward * Mth.lerp(b, .45F, .12F) + aimY * b * on, 0);
                 stance(lead, rear, inward, .3F, 0, 0);
-            }
-            case STYLE_HOOK -> {
-                // The lead fist swung round the side, elbow up, across into the target.
-                float swing = smooth(age / 1.8F), recover = smooth((age - 6) / 4F);
-                set(off, Mth.lerp(recover, -1.5F, -1.2F), Mth.lerp(swing, inward * .95F, -inward * .55F) * (1 - recover),
-                        inward * .35F * (1 - recover));
-                set(main, -1.5F, inward * .5F, -inward * .1F);
-                stance(lead, rear, inward, .3F, .1F * swing, 0);
             }
             case VIBE_GROUND -> {
                 // Seam Sweep: a palm flat on the ground under the folded body (VibeMotion), the other forearm across

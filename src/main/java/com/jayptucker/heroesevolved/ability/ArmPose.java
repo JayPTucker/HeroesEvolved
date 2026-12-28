@@ -194,7 +194,7 @@ public enum ArmPose {
      *  turn (spin); the head driven forward (headbutt); shoulder down, charging (tackle); forearms crossed, braced to
      *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
      *  raised to lift something unseen (lift). */
-    STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, 
+    STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, 
     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
     /** A palm of fire thrust out (Thermal Shock, the fire half): dropped into a low horse stance, the rear palm thrust
      *  out at the foe, the lead fist drawn back to the hip. */

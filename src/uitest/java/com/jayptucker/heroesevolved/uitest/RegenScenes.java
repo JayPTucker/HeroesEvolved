@@ -106,7 +106,7 @@ final class RegenScenes {
         s.add(node("h05-lend", field, 20, "regeneration_lend_a_hand").set(p -> { block(p, 0, 0, 8, net.minecraft.world.level.block.Blocks.LEVER.defaultBlockState().setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)); look(p, 0, .3, 8); }).shoot(1, 4, 7, 10, 14, 20));
         s.add(node("h06-revive", near, 20, "regeneration_revive").set(p -> { friends(p, 0, 2); actor(0).setHealth(3); }).shoot(1, 6, 12, 18, 26, 40));
         s.add(node("h07-standing", WIDE, 20, "regeneration_last_one_standing").set(RegenScenes::three).at(40, p -> RegenPreviewLink.hit(p, actor(0), 6)).at(70, p -> RegenPreviewLink.hit(p, actor(1), 6)).shoot(4, 20, 44, 74, 110, 119, 122, 126, 134));
-        for (String name : new String[] {"vital_burst", "undying", "lifebloom"}) s.add(new Scene("i-" + name, WIDE).with(20).set(p -> { three(p); if (name.equals("lifebloom")) friends(p, 3, 1, -3, 1); }).at(0, p -> ultimate(p, name)).shoot(6, 16, 28, 44, 60, 84, 100, 130));
+        for (String name : new String[] {"vital_burst", "undying", "lifebloom"}) s.add(new Scene("i-" + name, WIDE).with(20).set(p -> { three(p); if (name.equals("lifebloom")) { friends(p, 3, 1, -3, 1); RegenPreviewLink.each(p); } }).at(0, p -> ultimate(p, name)).shoot(6, 16, 28, 44, 60, 84, 100, 130));
         s.add(strikes("j01-style", NOON).at(-2, RegenPreviewLink::each)); s.add(strikes("j02-style-night", NIGHT));
         Scene first = new Scene("j03-style-first", FIRST).hud().with(20).set(RegenScenes::one);
         for (int i = 0; i < 3; i++) first.at(i * 10, NewPowersPreview::strike);

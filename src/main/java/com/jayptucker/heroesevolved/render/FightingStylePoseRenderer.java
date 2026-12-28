@@ -145,7 +145,6 @@ public final class FightingStylePoseRenderer {
                 float punch = smooth(age / 1.4F) * (1 - smooth((age - 4) / 4F));
                 twist = (pose == ArmPose.STYLE_CROSS ? 12 : -9) * handed * punch;
             }
-            case STYLE_HOOK -> twist = -22 * handed * smooth(age / 1.8F) * (1 - smooth((age - 6) / 4F));
             // The hammer (Matter Assembly's finisher) arches and folds on the rig: assembly/AssemblyMotion.
             case SPEED_SLIDE -> {
                 float on = smooth(age / 1.5F) * (1 - smooth((age - 8) / 4F));

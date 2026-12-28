@@ -262,9 +262,9 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP,
-                    KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT, SPEED_SKID_BACK,
-                    SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP -> true;
+            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP,
+                    CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT, SPEED_SKID_BACK, SPEED_SKID_LEFT,
+                    SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -1526,14 +1526,6 @@ public final class FirstPersonArmGeometry {
                 float k = (.5F + .5F * (float) Math.sin(age * 3.1F + (main ? 0 : Math.PI))) * on;
                 spread = .42F - .15F * k; depth = -.22F - .32F * k; height = -.42F + .06F * k; pitch = -80 - 8 * k;
                 yaw = side * (6 + 10 * k);
-            }
-            case STYLE_HOOK -> {
-                boolean striking = !main;
-                float swing = smooth(age / 2F) * (1 - smooth((age - 6) / 4F));
-                if (striking) {
-                    spread = .55F - .4F * swing; height = -.4F + .05F * swing; depth = -.25F - .2F * swing;
-                    yaw = side * (-10 + 50 * swing); roll = side * (4 - 40 * swing); pitch = -80;
-                } else { spread = .47F; height = -.48F; pitch = -74; yaw = side * 10; roll = side * 10; }
             }
             case SPEED_SKID_BACK -> {
                 // The lead hand drops toward the ground ahead; the rear arm is flung back out of view.
