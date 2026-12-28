@@ -32,6 +32,8 @@ LEATHER = [hexed(h) for h in (0x1c1210, 0x2c1c16, 0x40291d, 0x573826, 0x74502f)]
 HAIR = [hexed(h) for h in (0x6d6a70, 0x8b888c, 0xa9a7a8, 0xc7c5c2, 0xe6e3dc)]
 SALT, VIOLET, MAN = hexed(0x8d9aa8), hexed(0x6b46a0), hexed(0xa87f6c)
 STUFF = {'cloth': COAT, 'oil': OIL, 'hide': HIDE, 'brass': BRASS, 'leather': LEATHER, 'hair': HAIR}
+# What somebody else made of the same boxes is painted with (tools/generate-signalman.py): (x, y, w, h, side, how light, a roll, options) to a colour, or to nothing.
+MORE = {}
 
 
 class Rolls:
@@ -133,6 +135,10 @@ def face(w, h, side, kind, o):
                 c = [16, 18, 26] if mid < .6 else hexed(0x8fb4c4) if mid < 1.5 else [236, 232, 222]
             elif kind == 'lid':
                 c = mix(MAN, HIDE[2], .25 + .3 * down) if y < H - 1 else mix(MAN, HIDE[0], .7)
+            elif kind in MORE:
+                c = MORE[kind](x, y, W, H, side, k, n, o)
+                if c is None:
+                    continue
             else:
                 c = hexed(kind)
             i = ((Y + y) * SHEET + X + x) * 4
@@ -257,18 +263,18 @@ def build():
         was = now
 
 
-def main():
-    build()
+def save(name):
     img = Image.frombytes('RGBA', (SHEET, SHEET), bytes(sheet))
-    path = ASSETS / 'textures/entity/lighthouse_keeper.png'
+    path = ASSETS / f'textures/entity/{name}.png'
     img.save(path)
     print('PASS:', path, 'rows used:', shelf['y'] + shelf['h'])
     if '--sheet' in sys.argv:
         img.crop((0, 0, SHEET, shelf['y'] + shelf['h'])).resize((SHEET * 3, (shelf['y'] + shelf['h']) * 3), Image.NEAREST).save(sys.argv[sys.argv.index('--sheet') + 1])
-    path = ASSETS / 'models/lighthouse_keeper.json'
+    path = ASSETS / f'models/{name}.json'
     path.write_text(json.dumps({'sheet': SHEET, 'bones': MESH}, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     print('PASS:', path, sum(len(f) for f in MESH.values()), 'faces')
 
 
 if __name__ == '__main__':
-    main()
+    build()
+    save('lighthouse_keeper')

@@ -2,7 +2,12 @@ package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.signal.Aspect;
 import com.jayptucker.heroesevolved.signal.PassingPayload;
+import com.jayptucker.heroesevolved.signal.SignalAct;
+import com.jayptucker.heroesevolved.signal.SignalGeometry;
+import com.jayptucker.heroesevolved.signal.SignalmanEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
@@ -44,10 +49,10 @@ public final class TunnelPreview {
     private static final String TAG = "TUNNEL_PREVIEW";
     private static final Dungeon PLAN = Dungeons.byName(Tunnel.NAME);
     private static final boolean TOWN = false;
-    private record Step(int after, Runnable run) {}
+    private record Step(int after, boolean sees, Runnable run) {}
     private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
     private static boolean started, planned;
-    private static int ticks, age, wait, photos;
+    private static int ticks, age, wait, late, photos;
     private static String pending;
     private static volatile Run run;
 
@@ -55,7 +60,7 @@ public final class TunnelPreview {
 
     // ------------------------------------------------------------------ the driver
 
-    private static void then(int wait, Runnable step) { STEPS.add(new Step(wait, step)); }
+    private static void then(int wait, Runnable step) { STEPS.add(new Step(wait, false, step)); }
     private static void server(int wait, Consumer<ServerPlayer> action) {
         then(wait, () -> {
             var mc = Minecraft.getInstance();
@@ -69,7 +74,7 @@ public final class TunnelPreview {
         then(0, () -> TempestCamera.fix(run.world(x, y, z), run.world(lx, ly, lz)));
         snap(settle, name);
     }
-    private static void snap(int wait, String name) { then(wait, () -> pending = name + ".png"); then(2, () -> {}); }
+    private static void snap(int wait, String name) { STEPS.add(new Step(wait, true, () -> pending = name + ".png")); then(1, () -> {}); }
     private static void put(int wait, double x, double y, double z, float yaw) {
         server(wait, p -> { Vec3 at = run.world(x, y, z); p.teleportTo(run.level, at.x, at.y, at.z, yaw, 0); p.setDeltaMovement(Vec3.ZERO); Dungeons.rightly(p, at); });
     }
@@ -93,6 +98,7 @@ public final class TunnelPreview {
         scene("train", TunnelPreview::train);
         scene("hall", TunnelPreview::hall);
         scene("light", TunnelPreview::light);
+        scene("him", TunnelPreview::him);
         then(10, () -> {
             PreviewQuiet.report(TAG + " photographed " + photos);
             PreviewQuiet.quit();
@@ -153,6 +159,52 @@ public final class TunnelPreview {
         shot(6, "d2-the-hall", 139, FEET + 2.4, CZ + 6, 104, FEET + 2, CZ - 1);
         shot(6, "d3-from-the-far-end", 102, FEET + 1.7, CZ, 140, FEET + 3, CZ);
         shot(6, "d4-the-stair", 105.5, FEET + 1.7, CZ + 7, 105.5, FEET + 3, CZ + 14);
+    }
+
+    // ------------------------------------------------------------------ him
+
+    private static SignalmanEntity him;
+    /** A Signalman of the film's kind, in the middle of the hall: this far into {@code act}, his arm saying {@code says} for {@code since} ticks. */
+    private static void pose(String name, SignalAct act, double age, int part, Aspect says, double since, double x, double y, double z) {
+        then(0, () -> {
+            var where = Minecraft.getInstance().level;
+            Vec3 at = run.world(SignalGeometry.SEAM, FEET, MZ);
+            if (him == null || him.isRemoved()) {
+                him = new SignalmanEntity(ModEntities.SIGNALMAN.get(), where);
+                him.setId(-9140);
+                him.setPos(at);
+                where.addEntity(him);
+            }
+            him.played = new SignalmanEntity.Played(act, age, part, says, since);
+            him.moveTo(at.x, at.y, at.z, 0, 0);
+            him.setOldPosAndRot();
+            him.face(0);
+            him.yRotO = him.yBodyRotO = him.yHeadRotO = 0;
+        });
+        shot(3, name, SignalGeometry.SEAM + x, FEET + y, MZ + z, SignalGeometry.SEAM, FEET + 1.9, MZ);
+    }
+    private static void him() {
+        open();
+        mode(GameType.SPECTATOR);
+        put(0, 120, FEET + 5, MZ + 5, -90);
+        then(80, () -> {});
+        pose("f0-red", SignalAct.WALK, 40, 1, Aspect.RED, 40, 2.6, 1.9, 5.2);
+        pose("f1-clear", SignalAct.WALK, 20, 1, Aspect.CLEAR, 20, 2.6, 1.9, 5.2);
+        pose("f2-hangs", SignalAct.WALK, 20, 1, Aspect.NONE, 60, -3.2, 1.9, 5);
+        pose("f3-his-back", SignalAct.WALK, 20, 1, Aspect.RED, 60, -2.4, 2.6, -5);
+        pose("f4-tap-up", SignalAct.TAP, 9, 1, Aspect.RED, 60, 3.6, 1.6, 4.6);
+        pose("f5-tap-lands", SignalAct.TAP, SignalGeometry.TAP_LANDS, 1, Aspect.RED, 60, 3.6, 1.6, 4.6);
+        pose("f6-neck", SignalAct.NECK, SignalGeometry.ROUND_TELL - 2, 1, Aspect.NONE, 60, 2.6, 1.9, 5.2);
+        pose("f7-knee", SignalAct.KNEE, SignalGeometry.ROUND_TELL - 2, 1, Aspect.NONE, 60, 2.6, 1.9, 5.2);
+        pose("f8-over", SignalAct.OVER, 14, 1, Aspect.NONE, 60, 2.6, 1.9, 5.2);
+        pose("f9-down", SignalAct.DOWN, 40, 1, Aspect.NONE, 60, 3.6, 2.4, 5.2);
+        pose("fa-clips", SignalAct.CLIPS, SignalGeometry.CLIP, 2, Aspect.NONE, 60, 3, 1.9, 4.8);
+        pose("fb-takes", SignalAct.TAKES, SignalGeometry.TAKES_IT, 2, Aspect.NONE, 60, 2.6, 1.9, 5.2);
+        pose("fc-two-arms", SignalAct.WALK, 40, 2, Aspect.WEST, 40, 1.2, 1.9, 6.4);
+        pose("fd-cracks", SignalAct.CRACKS, 40, 3, Aspect.NONE, 60, 2.6, 1.9, 5.2);
+        pose("fe-props", SignalAct.PROPS, 40, 3, Aspect.RED, 60, 2.6, 1.9, 5.2);
+        pose("ff-kneels", SignalAct.KNEELS, 40, 3, Aspect.RED, 60, 2.6, 1.6, 4.8);
+        then(2, () -> { him.discard(); him = null; });
     }
 
     /** The 9:14 as this client would be told of it, {@code age} ticks into what it does. */
@@ -231,7 +283,11 @@ public final class TunnelPreview {
         if (run == null) { if (age > 2400) { PreviewQuiet.report(TAG + " FAIL it was never built"); PreviewQuiet.quit(); } return; }
         if (!planned) { planned = true; plan(); }
         if (mc.level.dimension() != NewWorld.WORLD) return;
+        // (A frame can take longer than a tick here: nothing moves on before the picture is taken, or before the land it shows is drawn.)
+        if (pending != null) return;
         wait++;
+        if (!STEPS.isEmpty() && wait >= STEPS.peek().after() && STEPS.peek().sees() && late < 120 && !mc.levelRenderer.hasRenderedAllSections()) { late++; return; }
+        late = 0;
         while (!STEPS.isEmpty() && wait >= STEPS.peek().after()) {
             Step step = STEPS.poll();
             wait = 0;
