@@ -1327,7 +1327,11 @@ Player docs: [village-growth.md](../village-growth.md#only-the-world-makes-villa
 - **Someone who sets out leaves the roll.** `Settlers.travel` strikes them off the old town's list before taking away
   their mark; before that, a town counted people it had sent away. Only the big test runs caught it.
 - **The board's place is one question:** `Projects.site` (the town hall's `@board` marker first, then the ground by the
-  bell). A town's kind is `Growth.TOWN`; `Growth.place` seats a new building on an empty lot first.
+  bell). A hall's board has `walls`: its signs and chest are cells along the lobby's side walls, measured from that marker,
+  so ask `Board` for a cell or the way it faces (`sign`, `front`, `statusSign`, `back`, `postSign`, `postFacing`, `chest`,
+  `counter`) and never work it out from `facing`. Moving a board that already stands is `Projects.toTheWalls`: the new one
+  goes up first, then `Towns.takeDown` hands it the old chest's things. A town's kind is `Growth.TOWN`; `Growth.place`
+  seats a new building on an empty lot first.
 - **A test's bell** set with `setBlock` has no player's mark, so it is a village's. To test a home, mark it with
   `PlayerBuilt`; to keep two tests' towns apart, use `rememberApart`.
 

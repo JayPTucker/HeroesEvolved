@@ -97,7 +97,7 @@ public final class Workers {
         Projects.Material most = share.keySet().stream().max(java.util.Comparator.comparing(share::get)).orElseThrow();
         carrier.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item(most)));
         carrier.setDropChance(EquipmentSlot.MAINHAND, 0);
-        walk(carrier, v.board.chest().relative(v.board.facing()), 0.6F);
+        walk(carrier, v.board.counter(), 0.6F);
         CARRYING.put(v.bell.asLong(), new Carry(level, carrier.getUUID(), v.bell, share, level.getGameTime()));
     }
 
@@ -241,7 +241,7 @@ public final class Workers {
                 CARRYING.remove(c.bell().asLong());
                 if (carrier != null) carrier.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 give(level, v, c.share());
-            } else if (now % 100 == 0 && v.board != null) walk(carrier, v.board.chest().relative(v.board.facing()), 0.6F);
+            } else if (now % 100 == 0 && v.board != null) walk(carrier, v.board.counter(), 0.6F);
         }
         long time = event.getServer().overworld().getDayTime() % 24_000;
         if (time > Rebuild.WORK_TO && !CREWS.isEmpty())
