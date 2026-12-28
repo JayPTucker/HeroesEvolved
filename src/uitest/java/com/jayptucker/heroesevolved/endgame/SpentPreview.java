@@ -259,7 +259,7 @@ public final class SpentPreview {
         on(home, () -> { int from = runAge; for (int at : new int[]{12, 24, 34, 44, 60, 90, 130}) shot(10_000 + from + at, String.format(Locale.ROOT, "off-c-home-%03d.png", at)); 
             // (Filmed: in their own eyes until those are open, and then from beside them for as long as its music plays.)
             lens(10_000 + from + (FILM ? 90 : 26), () -> by(mc().player, 2.8, 2.4, 1.3));
-            if (FILM) on(10_000 + from + 325, () -> {});
+            if (FILM) { on(10_000 + from + 46, () -> mc().options.hideGui = true); on(10_000 + from + 325, () -> {}); }
             else lens(10_000 + from + 40, () -> { mc().options.setCameraType(CameraType.FIRST_PERSON); return null; });
         });
         on(home + 1, () -> server(p -> PreviewQuiet.check("SPENT_HOME", p.level().dimension() == Level.OVERWORLD && BossLives.lost(p, BossLives.Fight.FINALE) == 0 && p.getInventory().contains(s -> s.is(ModItems.HIRO_SWORD.get())),
