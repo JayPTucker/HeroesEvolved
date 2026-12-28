@@ -54,7 +54,7 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Dungeons {
-    public static final List<Dungeon> ALL = List.of(new Freighter(), new Lighthouse());
+    public static final List<Dungeon> ALL = List.of(new Freighter(), new Lighthouse(), new Tunnel());
 
     /** How far from the first person in the world a dungeon goes, and how many places are looked at (one a tick). */
     static final int NEAREST = 450, FURTHEST = 850, TRIES = 40;

@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.dungeon.NeedlePayload;
 import com.jayptucker.heroesevolved.dungeon.SealedPayload;
+import com.jayptucker.heroesevolved.dungeon.TrainPayload;
 import com.jayptucker.heroesevolved.entity.client.EndbornModel;
 import com.jayptucker.heroesevolved.item.LighthouseLensItem;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -56,6 +57,6 @@ public final class DungeonClient {
 
     @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
     static final class Leaving {
-        @SubscribeEvent static void out(ClientPlayerNetworkEvent.LoggingOut event) { SealedPayload.forget(); NeedlePayload.forget(); }
+        @SubscribeEvent static void out(ClientPlayerNetworkEvent.LoggingOut event) { SealedPayload.forget(); NeedlePayload.forget(); TrainPayload.forget(); com.jayptucker.heroesevolved.signal.PassingPayload.forget(); }
     }
 }

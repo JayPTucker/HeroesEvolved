@@ -1,0 +1,29 @@
+// The client photographs the tunnel the 9:14 never came out of with dungeon/TunnelPreview: the cutting, the line, the train as it hangs,
+// the hall; into build/tunnel-preview/screenshots/. "-Pscenes=(outside|line|train|hall)" picks scenes; -Pgame=<name> runs beside another.
+def scenes = startParameter.projectProperties.getOrDefault('scenes', '.*')
+def game = startParameter.projectProperties.getOrDefault('game', 'tunnel-preview')
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('tunnelPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/${game}")
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.tunnel', 'true')
+                        systemProperty('heroes.preview.scenes', scenes)
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('tunnelPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}
