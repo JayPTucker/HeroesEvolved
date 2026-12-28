@@ -794,6 +794,27 @@ public final class FieldGameTests {
                 s::up));
     }
 
+    /** Broken, picked up and set down again, it is still broken for as long as it was; mended, its item says nothing of it. */
+    @GameTest(template = "rewind_empty", batch = "force_field.picked_up", timeoutTicks = 600)
+    public static void pickingItUpDoesNotMendIt(GameTestHelper h) {
+        Ground s = new Ground(h, 2);
+        s.play(List.of(
+                s::up,
+                () -> { s.generator.broken(); return true; },
+                s.wait(3),
+                () -> {
+                    ItemStack held = Block.getDrops(s.world.getBlockState(s.at), s.world, s.at, s.generator).getFirst();
+                    var again = new ForceFieldGeneratorBlockEntity(s.at, s.world.getBlockState(s.at));
+                    again.setLevel(s.world);
+                    again.applyComponentsFromItemStack(held);
+                    h.assertTrue(again.fieldLevel() == 2 && again.down() > 0 && again.down() == s.generator.down(), "Set down again it is down as long: " + again.down() + " of " + s.generator.down());
+                    s.generator.mended();
+                    held = Block.getDrops(s.world.getBlockState(s.at), s.world, s.at, s.generator).getFirst();
+                    h.assertTrue(!held.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "One that isn't broken carries nothing of it");
+                    return true;
+                }));
+    }
+
     /** The console: one given, brought down and mended, by hand and by command. */
     @GameTest(template = "rewind_empty", batch = "force_field.admin", timeoutTicks = 1200)
     public static void theConsoleHasAllOfIt(GameTestHelper h) {

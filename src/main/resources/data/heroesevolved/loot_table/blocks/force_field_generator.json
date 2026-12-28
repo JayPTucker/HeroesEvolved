@@ -14,7 +14,8 @@
               "source": "block_entity",
               "include": [
                 "heroesevolved:stored_energy",
-                "heroesevolved:field_level"
+                "heroesevolved:field_level",
+                "minecraft:custom_data"
               ]
             }
           ]

@@ -70,7 +70,7 @@ public final class DoseItem extends Item {
     }
 
     @Override public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (target instanceof Enemy || !target.isAlive()) return InteractionResult.PASS;
+        if (target instanceof Enemy || target instanceof net.minecraft.world.entity.decoration.ArmorStand || !target.isAlive()) return InteractionResult.PASS;
         if (player instanceof ServerPlayer giver) give(giver, target, player.getItemInHand(hand), hand);
         return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
