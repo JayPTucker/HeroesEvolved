@@ -33,7 +33,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The dirt and blood of the fall, for a day | `newworld/Grime` (who, since when, and how much is left), `network/GrimePayload`, `client/newworld/GrimeClient`, drawn by the Last Day's `render/LastDayGrimeLayer`, pictures `tools/generate-grime.py`; `grime-preview.init.gradle` |
 | Mixins | `SteelHeartsMixin`, `ColorfulHeartsMaxMixin`, `ColorfulHeartsDrawMixin` (client: the bearer's health bar), `LaidFlatBoundsMixin` (client: a body lying flat drawn from as far as a standing one), `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall), `LandBehindMixin` (client: and built while they look up at the sky) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
-| Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
+| Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` and `tools/generate-more-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Volume Two's story: how far it is, who it waits for, what each player does next | `reborn/Reborn` ([reborn.md](reborn.md)) |
 | Builds from the old world, of any size ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy, its blocks in `Cells`), `BuildReader` with `HeldChunks` (reads one a little each tick), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (its stages, the strike), `BuildGround` (where, the claim on it, its shape), `SetDown` (the blocks, a little each tick), `BuildGeometry` (its way down, shared with the art), `BuildLook` (what is seen of it, at a grain), `BuildSpread` (where each hangs in space), `BuildSky` (sends them); client `client/effects/setpiece/BuildArt` and `BuildModel`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `LandingGroundGameTests` (cliffs, level ground, the town), `GreatBuildGameTests` (`-Dheroesevolved.build=512x200` in `_JAVA_OPTIONS` for another size), `builds/BuildsPreview` (`-Pland=cliff` for what holds one up on an edge), `-PcheckOnly=builds` |
@@ -394,7 +394,7 @@ The user (December 21, 2026): no huge skyscraper cities, proper towns tied into 
 the signs. December 28, 2026, on the board that stood in the middle of its lobby: "Instead of these up on the same
 banner, have them up on the sides in the town hall", so they hang on its walls (`Projects.Board.walls`).
 Player page: [the-new-world.md](../the-new-world.md#towns). Tests: `TownGameTests`, `village/TownVillage`.
-Photographs: `town-preview.init.gradle`.
+Photographs: `town-preview.init.gradle`; a building by itself, on a street in a flat world, `town-buildings-preview.init.gradle`.
 
 - **Plan first, in the town's own frame.** `TownPlan` decides every street, lot and building from heights alone and is
   turned at the end, so tests draw dozens of towns without a world. It is saved in the structure's `TownGround` piece
@@ -419,6 +419,21 @@ Photographs: `town-preview.init.gradle`.
   `WorldGenLevel`, and `Blueprint`'s cache is a concurrent map because `prune` reads it from generation threads.
 - **A set that belongs to the new world alone** goes in the tag `heroesevolved:only_in_new_world` (structure sets), the
   opposite of `left_out_of_new_world`; `NewWorldStructuresMixin` reads both.
+- **Two generators draw the buildings.** `generate-town-buildings.py` has the kit and the first ones;
+  `generate-more-town-buildings.py` (Jay, December 28, 2026: "add on to the builds you find in towns/cities", to a
+  friend's guides, [create-schematics.md](create-schematics.md)) adds twelve with an outline each: bakery, fire station,
+  library, school, clinic, park, windmill, railway halt, turret houses, thatched cottage, stacked flats. **Draw the next
+  one there,** on its `Lot`: `front`, `flank` and `room` take rows of letters, `roof_z` and `roof_x` close the rake under a
+  gable's overhang, `octagon`, `edge_of` and `cone` do round things, `pot_on` smokes a chimney. A new building needs a
+  `Design` in a list of `TownPlan` (and in `designs()`, which the tests walk), a line in `Projects.townPlans` if a town may
+  build it on a 15 by 17 lot, and for a new shop a `Trade`, its `goods` and a row in `KEEPERS` (`tools/blueprint.py`).
+  Never a bell block: a town's people gather at the one on its green.
+  Run `BlueprintPlacementGameTests` as well as `TownGameTests`: it finds a block its neighbours change (a note block on
+  planks is `note_block[instrument=bass]`).
+- **`Town.shapes` misses the corners of stairs that stand the right way up** (it asks for a state's defaults without the
+  namespace), so the first buildings' hipped roofs are written with straight corners. `Lot.shapes` has it right.
+- **What no two towns share is `TownPlan.CIVIC`:** three of the five go into the deck past the crossings, with any shop
+  that found no room between them.
 - **People come from the templates:** each building's blueprint marks its residents (`people(bp)` in
   `tools/blueprint.py`: `@villager`, `@keeper:<trade>`, `@officer`). Count them when adding a building: the first towns
   held 77 people and were too busy to run.

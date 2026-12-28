@@ -62,15 +62,21 @@ public final class TownPlan {
             HOTEL = new Design("shops/hotel", 17, 17), DINER = new Design("shops/diner", 17, 11), GARAGE = new Design("shops/garage", 19, 17);
     static final Design GROCER = new Design("shops/grocer", 11, 14), BOOKS = new Design("shops/books", 9, 14), POST = new Design("shops/post_office", 13, 14);
     static final List<Design> SHOPS = List.of(GROCER, BOOKS, new Design("shops/hardware", 11, 14), new Design("shops/pharmacy", 9, 14),
-            new Design("shops/butcher", 9, 14), new Design("shops/tailor", 9, 14), POST);
+            new Design("shops/butcher", 9, 14), new Design("shops/tailor", 9, 14), new Design("shops/bakery", 11, 14), POST);
+    /** What a town has some of, out past the crossings, and never all: no two towns have the same ones. */
+    static final List<Design> CIVIC = List.of(new Design("civic/fire_station", 19, 16), new Design("civic/library", 17, 17), new Design("civic/school", 21, 21),
+            new Design("civic/clinic", 15, 14), new Design("civic/park", 17, 17));
+    private static final int CIVIC_EACH = 3;
     static final List<Design> LANDMARKS = List.of(new Design("landmarks/observatory", 21, 21), new Design("landmarks/radio_telescope", 19, 19),
-            new Design("landmarks/water_tower", 15, 15));
+            new Design("landmarks/water_tower", 15, 15), new Design("landmarks/windmill", 17, 17), new Design("landmarks/depot", 21, 21));
     static final List<Design> ROWS = List.of(new Design("houses/rowhouse_brown", 7, 14), new Design("houses/rowhouse_red", 7, 14),
             new Design("houses/rowhouse_grey", 7, 14));
-    static final List<Design> FLATS = List.of(new Design("houses/walkup_red", 15, 14), new Design("houses/walkup_tan", 15, 14));
+    static final List<Design> FLATS = List.of(new Design("houses/walkup_red", 15, 14), new Design("houses/walkup_tan", 15, 14),
+            new Design("houses/stacks", 17, 16));
     static final List<Design> HOUSES = List.of(new Design("houses/porch_house_white", 11, 16), new Design("houses/porch_house_cream", 11, 16),
             new Design("houses/porch_house_blue", 11, 16), new Design("houses/bungalow_brick", 13, 14), new Design("houses/bungalow_clay", 13, 14),
-            new Design("houses/bungalow_pine", 13, 14), new Design("houses/foursquare_brick", 13, 16), new Design("houses/foursquare_tan", 13, 16));
+            new Design("houses/bungalow_pine", 13, 14), new Design("houses/foursquare_brick", 13, 16), new Design("houses/foursquare_tan", 13, 16),
+            new Design("houses/turret_house_rose", 13, 16), new Design("houses/turret_house_sage", 13, 16), new Design("houses/cottage_thatch", 13, 14));
     /**
      * What only the first town has ({@link FirstTown}): Guynorman's lab, which is an observatory with the rooms he and Lily
      * live in behind it, and the general store that is Peter's if he is in this world.
@@ -87,7 +93,7 @@ public final class TownPlan {
     /** Every design a town can hold (game tests check each against its template). */
     public static List<Design> designs() {
         List<Design> all = new ArrayList<>(List.of(HALL, GREEN, CHURCH, GARDEN, POLICE, HOTEL, DINER, GARAGE));
-        all.addAll(SHOPS); all.addAll(LANDMARKS); all.addAll(ROWS); all.addAll(FLATS); all.addAll(HOUSES);
+        all.addAll(SHOPS); all.addAll(CIVIC); all.addAll(LANDMARKS); all.addAll(ROWS); all.addAll(FLATS); all.addAll(HOUSES);
         all.add(LAB); all.add(STORE);
         return all;
     }
@@ -374,15 +380,17 @@ public final class TownPlan {
         row(main, 1, west + SIDE + WALK + 1, east - SIDE - WALK - 1, 0, new Deck(shops, null));
         // Beside the green, the trades left over; once every trade has its shop, flats and terraces.
         List<Design> rest = new ArrayList<>(ROWS);
-        rest.add(FLATS.get(random.nextInt(2)));
+        rest.add(FLATS.get(random.nextInt(FLATS.size())));
         row(main, -1, green.u1 + 2, east - SIDE - WALK - 1, 0, new Deck(shops, rest));
         row(main, -1, green.u0 - 2, west + SIDE + WALK + 1, 0, new Deck(shops, rest));
-        // Past the crossings: the places people drive to, then flats and rows of houses.
-        List<Design> out = shuffled(List.of(DINER, GARAGE, CHURCH, FLATS.get(0), FLATS.get(1), GARDEN), random);
-        if (story) {
-            for (Design d : List.copyOf(shops)) if (STORY.contains(d)) { shops.remove(d); out.add(d); }
-            out.sort(java.util.Comparator.comparing(d -> !STORY.contains(d)));
-        }
+        // Past the crossings: any trade that found no room, the places people drive to, some of what a town is proud of, then
+        // flats and rows of houses.
+        List<Design> out = new ArrayList<>(List.of(DINER, GARAGE, CHURCH, GARDEN));
+        out.addAll(shuffled(CIVIC, random).subList(0, CIVIC_EACH));
+        out.addAll(shuffled(FLATS, random).subList(0, 2));
+        out = shuffled(out, random);
+        out.addAll(0, shops);
+        if (story) out.sort(java.util.Comparator.comparing(d -> !STORY.contains(d)));
         for (int side : new int[] {1, -1}) {
             row(main, side, east + SIDE + WALK + 1, main.to(), 2, new Deck(out, outskirts(random)));
             row(main, side, west - SIDE - WALK - 1, main.from(), 2, new Deck(out, outskirts(random)));
