@@ -110,6 +110,27 @@ public final class EndingScoreGameTests {
         h.succeed();
     }
 
+    /** Inside stopped time there is no great downbeat for a minute: a game that stuttered as he went off is put right there all the same, where nothing plays that it would be heard in. */
+    @GameTest(template = "rewind_empty", batch = "ending_score")
+    public static void whatTheyTryIsOnItsBeatHoweverLateItComesToIt(GameTestHelper h) {
+        double[][] beats = {{TriesGeometry.FIRST, EndingScore.GOES}, {TriesGeometry.HITS, EndingScore.THINK}, {TriesGeometry.HITS_AGAIN, EndingScore.THINKS}, {TriesGeometry.OFFERS, EndingScore.HAND}};
+        LastCutPayload cut = cut(Cast.BOTH, true, true);
+        for (double[] b : beats) h.assertTrue(Math.abs(EndingScore.death(cut, (float) b[0] - UndoneGeometry.LEAD, -1) - b[1]) < .001, "The film has moved from under the music's beat at " + b[1]);
+        for (double late : new double[]{0, .45, -.45, .95, -.95, 1.4}) for (int from : new int[]{420, 780, 1140}) {
+            Heard heard = new Heard();
+            heard.at = EndingScore.death(cut, from - UndoneGeometry.LEAD, -1) - late;
+            heard.since = 60;
+            heard.play(UndoneGeometry.REWIND - from, 1, i -> {
+                int u = from + i;
+                for (double[] b : beats) if (u == (int) b[0] + 1 && u > from + 60) heard.beat("late by %.2f from %d, tick %d".formatted(late, from, u), b[1] + .05);
+                return EndingScore.death(cut, u - UndoneGeometry.LEAD, -1);
+            });
+            h.assertTrue(heard.wrong.isEmpty(), "The music went wrong: " + heard.wrong);
+            h.assertTrue(heard.crossed + heard.struck == (late == 0 ? 0 : 1), "It is put right once, and stays: " + heard.where);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "ending_score")
     public static void whoeverIsThereItKeepsToTheScene(GameTestHelper h) {
         StringBuilder all = new StringBuilder();
@@ -166,7 +187,8 @@ public final class EndingScoreGameTests {
         Heard heard = death(cut(Cast.BOTH, true, true), 640, .9);
         System.out.println("ENDING_SCORE slow: " + heard.where);
         h.assertTrue(heard.wrong.isEmpty(), "The music went wrong: " + heard.wrong);
-        h.assertTrue(heard.crossed + heard.struck <= 24, "It crossed over all the time: " + heard.where);
+        // (Five minutes of it: once in eleven or twelve seconds, and the four times inside stopped time that nothing else would put it right.)
+        h.assertTrue(heard.crossed + heard.struck <= 26, "It crossed over all the time: " + heard.where);
         // At half speed as the scene opens and the world is still busy: at most once in three seconds, and no beat is lost.
         Heard busy = new Heard();
         busy.play(16 * 20, .5, i -> EndingScore.death(cut(Cast.BOTH, true, true), i - UndoneGeometry.LEAD, -1));

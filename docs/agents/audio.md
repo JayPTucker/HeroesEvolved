@@ -360,6 +360,10 @@ again. Rules from it:
 - **When a scene wants silence at its peak** ("THINK!", and all of it gone at once), everything that hits, bows and sings stops together, and one low open fifth stays under
   the room's own echo: 12 dB down, at 5 dB in .4 s. It reads as silence, and it is not the cut-off the user disliked. And one thing the listener knows by heart may stop a
   note short twice (the tune, as he counts, and as the hand is held out to him): the note that is missing says the line that nobody speaks.
+- **A long stretch with no great downbeat needs beats of its own** (`FilmMarks`' second list): between the blast and the last cut there is none for 63 s, and a live run that
+  stuttered as he went off had the music .9 s late all the way through the tries, so "THINK!" missed its blow. `EndingScore.GOES`, `THINK` and `HAND` each come right after
+  something quiet, where the crossing over isn't heard (never put one right after a line played alone, like the hand's: two of it, a little apart, is worse than being late); only
+  the greatest hit (`THINKS`) is a blow it may come in hard on. Measured again: .13 s off there. `UndoneGeometry`'s own beats are held to them by `EndingScoreGameTests`.
 - **Leave a sound of the film alone:** where the scene has a heartbeat that runs away, no drum beats against it; the short bows get faster in its place.
 - **A climb with blows in it that keep no time** (Sylar breaking, eight times in 14 s): the blows, the chords and the top line fall on the film's own ticks (`CRACKS`), each a
   step higher than the last, and the pulse under them is already the next part's, counted back from where it lands (`R`). So it lands without a change of time.

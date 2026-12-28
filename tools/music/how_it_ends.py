@@ -159,7 +159,7 @@ CHORDS = sorted(CHORDS + list(zip([STRIKE] + CRACKS[1:], CLIMB)) + [(HAUNTS, ("D
                           (ALONE, Dm), (COPIES + 1, EbD), (THINK, A7), (THINKS, BbDb), (QUIET, Low), (HAND, Bb), (NOBODY, As), (ALL, Gm), (ONE, FA), (ONLY, Dm9)],
                 key=lambda q: q[0])
 
-SWELL = [(0, .34), (5.3, .42), (9, .46), (13, .6), (OFF, .88), (20, .8), (23.5, .78), (STOP, .66), (STOP + 2.2, .40), (GOES[0], .46), (THROWN_BACK[2], .6), (THROWN_BACK[5], .78), (KNEELS - .2, .9), (KNEELS + 1.4, .5), (DOZES, .5), (HOPES - .1, .46), (LIFTS - .5, .5), (NOT_THAT - .4, .66), (NOT_THAT, .6), (SINKS - .3, .48), (TALKING[0], .48), (TALKING[1], .5),
+SWELL = [(0, .34), (5.3, .42), (9, .46), (13, .6), (OFF, .88), (20, .8), (23.5, .78), (STOP, .66), (STOP + 2.2, .40), (GOES[0], .46), (THROWN_BACK[2], .6), (THROWN_BACK[5], .78), (KNEELS - .2, .9), (KNEELS + .8, .46), (COUNTS, .48), (DOZES, .5), (HOPES - .1, .46), (LIFTS - .5, .5), (NOT_THAT - .4, .66), (NOT_THAT, .6), (SINKS - .3, .48), (TALKING[0], .48), (TALKING[1], .5),
          (ALONE, .54), (THINK - .1, .74), (THINKS, .9), (QUIET - .05, .93), (QUIET + .9, .44), (KNEES, .42), (HAND - .1, .4), (HAND + .5, .46), (NOBODY, .46), (ALL - .1, .88), (FEWER, .82), (ONE, .46), (LOOKS + .4, .35), (ONLY, .31), (DAMN + .7, .31), (BACK, .37), (late(31.4), .48), (STAB, .56), (late(35), .46), (THRUST, .56),
          (BURST, .88), (late(44.5), .62), (late(47.5), .4), (Q.at(0), .36), (Q.at(1), .33), (Q.at(2), .4), (Q.at(3), .43), (Q.at(4), .5), (Q.at(4, 3), .4), (D.at(3, 1), .38), (TALK, .34), (late(66), .36), (late(73), .44), (late(80), .54), (late(88), .68), (E.at(10), .84), (E.at(12), .92), (E.at(13), .78), (X.at(0), .64), (X.at(1), .6), (WORDS, .54), (late(107), .38),
          (late(118), .42), (STRIKE, .5), (THROWN - .3, .72), (THROWN, .92), (THROWN + 1.5, .62), (CRACKS[2], .64), (CRACKS[3], .71), (HAUNTS, .76), (RISES, .84), (CRACKS[5], .87), (CRACKS[7], .94), (IMPLODES + .3, .8), (HOLE - .05, .96), (HOLE, .9), (HOLE + 2.5, .68), (late(146), .74), (late(152), .9), (SLIP + .4, .84), (SLIP + 2.8, .5), (CLOCK, .46), (GONE - .3, .84), (GONE + 1.2, .66),
@@ -240,7 +240,7 @@ def violins():
     sing(line[:k - 1] + [(t, n, GOES[0] - t + .4, w)], [(A.at(3, 3), .72), (OFF, .95), (B.at(1), .82), (B.at(2) - .4, .84), (STOP, .66), (STOP + 1.6, .30), (GOES[0], .26)], first=.35, last=1.6)
     # The tries: a step higher every time, and never there.
     rise = [(THROWN_BACK[0], "A4"), (THROWN_BACK[1], "Bb4"), (THROWN_BACK[2], "D5"), (THROWN_BACK[3], "E5"), (THROWN_BACK[5], "G5"), (THROWN_BACK[7], "A5"), (KNEELS, None)]
-    hi.line(out, [(a, P.midi(n), b - a) for (a, n), (b, _) in zip(rise, rise[1:])], [(THROWN_BACK[0], .1), (THROWN_BACK[2], .34), (THROWN_BACK[5], .62), (KNEELS, .86)], attack=.2, overlap=.25, first=1.0, last=1.5)
+    hi.line(out, [(a, P.midi(n), b - a) for (a, n), (b, _) in zip(rise, rise[1:])], [(THROWN_BACK[0], .1), (THROWN_BACK[2], .34), (THROWN_BACK[5], .62), (KNEELS, .86)], attack=.2, overlap=.25, first=1.0, last=.8)
     # All of him at once: the tune, wide open; and when there is one of him left, one note of it, which stays through everything he says and is what the tune goes on from.
     every = tune(T, 0, (4, 5))
     t, n, s, w = every[-1]
@@ -366,7 +366,7 @@ def horns():
     chord(B.at(0), B.at(1), ["D3", "A3", "D4"], .8, .66, .8, .12)
     chord(B.at(1), B.at(2), ["D3", "F3", "Bb3"], .66, .6)
     chord(B.at(2), B.at(2) + 1.2, ["C3", "F3", "A3"], .56, .3, 3.0)
-    chord(THROWN_BACK[3], KNEELS, ["A3", "E4"], .14, .66, 1.4, 1.6)
+    chord(THROWN_BACK[3], KNEELS, ["A3", "E4"], .14, .66, .7, 1.6)
     chord(ALL, ONE, ["D3", "G3", "Bb3"], .8, .3, 1.4, .2)
     chord(C.at(1), BURST, ["C3", "F3", "A3"], .3, .74, .6, 1.2)
     chord(D.at(0), D.at(1), ["Eb3", "G3", "Bb3"], .84, .5, 2.6, .12)
