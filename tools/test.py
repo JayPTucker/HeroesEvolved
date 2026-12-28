@@ -912,9 +912,6 @@ def main(argv):
     if len(results["pass"]) + len(failed) > 400:
         slow = sorted(results["spent"].items(), key=lambda x: -x[1])[:5]
         print("  Slowest batches: " + ", ".join(f"{batch} {took:.0f} s" for batch, took in slow))
-        if results["asleep"]:
-            print(f"  {len(results['asleep'])} places put a creature on land that wasn't awake (harness/SleepingLand), which can fail another day: "
-                  + ", ".join(f"{where} ({who})" for where, who in sorted(results["asleep"])))
     print("  Log: " + ", ".join(rel(log) for log in done.logs))
 
     required = [f for f in failed if f["required"]]
