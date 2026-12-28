@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ import java.util.UUID;
 public final class Team {
     /** The quests, and the powers each takes: only asleep in somebody, where the quest is what wakes them. */
     public enum Quest {
+        /** Lily's tour from its first step ({@link Tour#waits}), and the girders it ends under. */
         GIRDERS(true, NewPowers.REDSHIFT), TABLE(true, NewPowers.AURORA, NewPowers.SUNBORN), SHIP(false, NewPowers.AURORA, NewPowers.SUNBORN), NOONDAY(false, NewPowers.AURORA, NewPowers.SUNBORN),
         /** Chapter Two: the seam at the crash site, and the door home from it. */
         CRASH(false, NewPowers.WORLDWALKING),
@@ -49,6 +52,8 @@ public final class Team {
     /** How long before somebody is told again, in ticks. */
     private static final int AGAIN = 20 * 20;
     private static final Map<UUID, Integer> TOLD = new HashMap<>();
+    /** Whoever is told as soon as their box is shut, and for which quest. */
+    private static final Map<ServerPlayer, Quest> AFTER = new HashMap<>();
 
     private Team() {}
 
@@ -86,8 +91,12 @@ public final class Team {
         return false;
     }
 
-    /** "This takes a team of Evolved people": with the powers' names only once they are awake, as nobody knows them before. */
+    /**
+     * "This takes a team of Evolved people": with the powers' names only once they are awake, as nobody knows them before. Somebody who is being
+     * talked to is told once that is over: the chat is hidden while the box is up, and the line over the hotbar is gone by the time it shuts.
+     */
     static void refuse(ServerPlayer p, Quest quest) {
+        if (Dialogue.of(p) != null) { AFTER.put(p, quest); return; }
         int now = p.server.getTickCount();
         Integer told = TOLD.get(p.getUUID());
         if (told != null && now - told < AGAIN && now >= told) return;
@@ -99,10 +108,21 @@ public final class Team {
         p.displayClientMessage(line.copy().withStyle(ChatFormatting.GOLD), true);
     }
 
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        if (AFTER.isEmpty()) return;
+        for (var e : List.copyOf(AFTER.entrySet())) {
+            ServerPlayer p = e.getKey();
+            if (!p.isRemoved() && Dialogue.of(p) != null) continue;
+            AFTER.remove(p);
+            if (!p.isRemoved()) refuse(p, e.getValue());
+        }
+    }
+
     /** What the story comes to next that takes particular people, or null. */
     static @Nullable Quest next(MinecraftServer server) {
         return switch (Reborn.beat(server)) {
-            case TOUR -> Tour.next(server) == null ? Quest.GIRDERS : null;
+            case PATCHED, TOUR -> Quest.GIRDERS;
             case CALL -> Quest.TABLE;
             case TRACKER, SHIP, ABOARD -> Quest.SHIP;
             case FAR, NOONDAY, HALL, RUN -> Quest.NOONDAY;
@@ -119,5 +139,5 @@ public final class Team {
         return quest == null || anyone(server) ? List.of() : lacks(everyone(server), quest);
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { TOLD.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { TOLD.clear(); AFTER.clear(); }
 }

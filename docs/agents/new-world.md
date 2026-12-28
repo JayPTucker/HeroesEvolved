@@ -831,6 +831,8 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   console dropped never came. Now `Fall.spoilt` keeps the ground of whatever `Claim.stand` found, the tries it took to find out are given back (`Fall.before`), what is
   known beforehand is said at once (`Dungeons.places`, `CrashSite.ground`), and a place that is taken is drawn again (`DRAWS`) instead of using up a look. The last only for great ones: tried
   for small ones, it took three times as long and found no more. `aBuildRemembersWhatStoodInItsWay`, `aGreatBuildFindsGroundByTheTown`.
+  What was free when it began to look may be taken when it ends, seconds later (the lighthouse chooses its place as soon as somebody is in the world): `BuildFalls.refused` gives the
+  tries back for that too, 8 times at most. `aBuildLooksOnWhenItsGroundIsTakenMeanwhile`.
 - **A chunk sent while its light is still being worked out stays black on that client for good:** vanilla sends the rest
   only to the light engine there, which can't know what is missing. So after a great change, wait for
   `ThreadedLevelLightEngine.waitForPendingTasks` of every chunk changed, then send `ClientboundLightUpdatePacket` to

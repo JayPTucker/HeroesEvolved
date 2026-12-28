@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
 import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -64,6 +66,8 @@ public final class RebornMissionGameTests {
             data.beat = Beat.TOUR;
             StoryActorEntity her = StoryActorEntity.spawn(world, Role.LILY, barn, 0, "test:lily");
             Lily.lend(her);
+            // (She shows nobody round without whoever has it.)
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(NewPowers.REDSHIFT));
             at(h, p, barn, null, "Lily, not showing anybody round");
             Tour.call(p);
             at(h, p, barn.add(6, 0, 0), "tour", "Walking the town with her");
