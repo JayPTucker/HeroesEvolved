@@ -9,7 +9,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
 import static com.jayptucker.heroesevolved.endgame.TriesGeometry.COUNTED;
@@ -18,7 +20,7 @@ import static net.minecraft.util.Mth.*;
 
 /**
  * Where every mark they scratched in the ground is (endgame/TriesGeometry has how many of them there are by when): in fives, a stroke across each four, on the
- * tops of the blocks round where they stand, the nearest first, and none in the fire. {@link TriesArt} draws them; {@link TriesFilm} has somebody at the
+ * tops of the blocks round where they stand, the nearest first, none in the fire and none over the edge of a step. {@link TriesArt} draws them; {@link TriesFilm} has somebody at the
  * {@link com.jayptucker.heroesevolved.endgame.TriesGeometry#COUNTED one} that is scratched before the lens, with the point of the sword on it.
  */
 public final class TriesMarks {
@@ -28,6 +30,8 @@ public final class TriesMarks {
     private static final int FIVES = 4, A_BLOCK = 5 * FIVES;
     /** About where the one before the lens is, from where they all began: away from the fire, and toward the side it is filmed from. */
     private static final double BACK = .7, ALONG = -.1;
+    /** How near the edge of a step a stroke may end. */
+    private static final float EDGE = .03F;
 
     /** One stroke of it: where its ends are (from {@link #ox} and {@link #oz}), how high, and how wide. */
     record Mark(float ax, float az, float bx, float bz, float y, float wide) {}
@@ -67,12 +71,14 @@ public final class TriesMarks {
             tops.add(new Top(x, z, y, from.horizontalDistance() + .8 * hash(51, x * 31 + z)));
         }
         tops.sort(Comparator.comparingDouble(Top::far));
-        // The one before the lens is where there is room for whoever is at it.
+        Map<Long, Double> ground = new HashMap<>();
+        for (Top top : tops) ground.put(at(top.x, top.z), top.y);
+        // The one before the lens is where there is room for whoever is at it, and flat ground all round it: the lens is a hand's breadth over it.
         int shown = (COUNTED - 1) / A_BLOCK;
         if (tops.size() > shown) {
             Vec3 wants = marked.add(place.away().scale(BACK)).add(place.side().scale(ALONG));
             int best = 0;
-            for (int i = 1; i < tops.size(); i++) if (off(tops.get(i), wants) < off(tops.get(best), wants)) best = i;
+            for (int i = 1; i < tops.size(); i++) if (off(tops.get(i), wants, ground) < off(tops.get(best), wants, ground)) best = i;
             Top one = tops.get(best);
             tops.set(best, tops.get(shown));
             tops.set(shown, one);
@@ -90,8 +96,31 @@ public final class TriesMarks {
                 az = cz - size / 2 + .05F * hash(59, id + k); bz = cz + size / 2 - .06F * hash(60, id + k);
             } else { ax = cx - .22F; bx = cx + .22F; az = cz + .13F; bz = cz - .12F; }
             float s = sin(turn), o = cos(turn);
-            MARKS.add(new Mark(top.x + .5F + ax * o - az * s, top.z + .5F + ax * s + az * o, top.x + .5F + bx * o - bz * s, top.z + .5F + bx * s + bz * o, (float) top.y + .006F, .013F + .007F * hash(61, id + k)));
+            float[] ends = {.5F + ax * o - az * s, .5F + ax * s + az * o, .5F + bx * o - bz * s, .5F + bx * s + bz * o};
+            within(ends, 0, !level(ground, top, -1, 0), !level(ground, top, 1, 0));
+            within(ends, 1, !level(ground, top, 0, -1), !level(ground, top, 0, 1));
+            MARKS.add(new Mark(top.x + ends[0], top.z + ends[1], top.x + ends[2], top.z + ends[3], (float) top.y + .006F, .013F + .007F * hash(61, id + k)));
         }
     }
-    private static double off(Top top, Vec3 wants) { return Math.hypot(ox + top.x + .5 - wants.x, oz + top.z + .5 - wants.z); }
+    private static long at(int x, int z) { return (long) x << 32 | z & 0xFFFFFFFFL; }
+    /** Whether the block {@code dx} and {@code dz} from {@code top} is as high as it is. */
+    private static boolean level(Map<Long, Double> ground, Top top, int dx, int dz) { Double y = ground.get(at(top.x + dx, top.z + dz)); return y != null && Math.abs(y - top.y) < .01; }
+    /** A stroke stops at the edge of a step: no end of it is over the {@code low} or the {@code high} side of its block ({@code way}: 0 along x, 1 along z). */
+    private static void within(float[] ends, int way, boolean low, boolean high) {
+        for (int e = way; e < 4; e += 2) {
+            float to = clamp(ends[e], low ? EDGE : -1, high ? 1 - EDGE : 2), from = ends[(e + 2) % 4];
+            if (to == ends[e]) continue;
+            int other = e ^ 1;
+            float cut = from == ends[e] ? 0 : clamp((ends[e] - to) / (ends[e] - from), 0, 1);
+            ends[other] = lerp(cut, ends[other], ends[(other + 2) % 4]);
+            ends[e] = to;
+        }
+    }
+    /** How far off where it is wanted, and further for every step beside it. */
+    private static double off(Top top, Vec3 wants, Map<Long, Double> ground) {
+        double off = Math.hypot(ox + top.x + .5 - wants.x, oz + top.z + .5 - wants.z);
+        if (off > 2.5) return off + 100;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (!level(ground, top, x, z)) off += x == 0 || z == 0 ? .5 : .25;
+        return off;
+    }
 }

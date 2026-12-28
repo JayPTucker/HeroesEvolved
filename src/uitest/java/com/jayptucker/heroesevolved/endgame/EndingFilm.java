@@ -101,11 +101,11 @@ public final class EndingFilm {
         if (age % 20 == 0) ClientScreenTintState.clear();
         if (age == 104) server(PrologueService::skip);
         if (age == 110) server(ArrivalFilm::stage);
-        if (age == 160) server(EndingFilm::friends);
+        if (age == 160) server(p -> friends(p, Integer.getInteger("heroes.preview.friends", 3)));
         if (age == 170 && COMPANY) server(p -> PreviewQuiet.report("ENDING_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
         if (age == 190) server(p -> FilmRoll.level(p.getServer()));
         if (age == 192) server(EndingFilm::worn);
-        if (age == 196) server(p -> FRIENDS.forEach(EndingFilm::dressed));
+        if (age == 196) server(p -> dressed());
         if (age == 200 && !FilmRoll.LIVE) FilmRoll.clock();
         if (age == 215 && "before".equals(System.getProperty("heroes.preview.gone"))) server(p -> lost());
         if (age == 226) mc.gui.getChat().clearMessages(true);
@@ -115,10 +115,11 @@ public final class EndingFilm {
 
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
 
-    private static void friends(ServerPlayer p) {
+    /** {@code many} others beside them, who are in the fight and whom the server doesn't tick. */
+    static void friends(ServerPlayer p, int many) {
         var e = EndBattle.current();
         if (!COMPANY) for (var c : e.level.getEntitiesOfClass(com.jayptucker.heroesevolved.story.companion.CompanionEntity.class, p.getBoundingBox().inflate(160))) c.discard();
-        for (int i = 0; i < Integer.getInteger("heroes.preview.friends", 3); i++) {
+        for (int i = 0; i < many; i++) {
             boolean time = SEEN && i == 0;
             ServerPlayer q = ReckoningPreview.friend(p, SpentPreview.NAMES[i], time ? ModAbilities.TIME_MANIPULATION_ID : POWERS[i]);
             q.moveTo(p.getX() + 2 + 1.5 * i, p.getY(), p.getZ() - 1, 0, 0);
@@ -163,6 +164,8 @@ public final class EndingFilm {
         }
         PreviewQuiet.report("ENDING_WORN " + worn + ": " + on.length);
     }
+
+    static void dressed() { FRIENDS.forEach(EndingFilm::dressed); }
 
     /** What they wear and hold, shown to this game: it wasn't told of them yet as they were given it, and they never tick to say it again. */
     private static void dressed(ServerPlayer q) {
