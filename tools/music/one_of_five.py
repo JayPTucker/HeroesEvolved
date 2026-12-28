@@ -244,8 +244,8 @@ DESK = {
     "drums": (-28, 26, (1800, -1), .30, .16, .9), "cymbal": (-34, 300, (6000, 0), .2, .05, 1.0),
 }
 SCORE = desk.Score("one_of_five", LENGTH, PLAYED, DESK, [(STOPS, ROOM, .05), (LENGTH - .3, LENGTH, .25)])
-# The finished mix, evened out: (second, dB).
-LEVEL = [(0, 0), (LENGTH, 0)]
+# The finished mix, evened out: (second, dB). It gives way to the piece as it rings in the dish, and comes in under that.
+LEVEL = [(0, 0), (RINGS - .3, 0), (RINGS - .03, -8), (RINGS + .3, -8), (RINGS + 1.0, -1), (RINGS + 1.6, 0), (LENGTH, 0)]
 
 
 def level(x):

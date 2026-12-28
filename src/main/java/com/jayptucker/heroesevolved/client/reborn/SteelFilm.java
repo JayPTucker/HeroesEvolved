@@ -556,11 +556,12 @@ public final class SteelFilm {
         if (at == GRABS) MomentFilm.play(SoundEvents.WOOD_HIT, 1, .7F);
         if (at == KNOCKS) MomentFilm.play(SoundEvents.GLASS_HIT, .9F, 1.1F);
         if (at == OVER - 1) MomentFilm.play(SoundEvents.TRIDENT_HIT, .35F, 1.8F);
-        if (at == OUT) MomentFilm.play(ModSounds.TIME_SLOW_START.get(), 1, .7F);
+        // (Low: what is heard as it all stops is that nothing is.)
+        if (at == OUT) MomentFilm.play(ModSounds.TIME_SLOW_START.get(), .35F, .7F);
         // One clock that isn't his: whoever's face it is, it is the same one.
         if (at >= MACRO && at < THERE + 4 && (at - MACRO) % 10 == 0) tick((at - MACRO) / 10 % 2 == 1, .55F, 1.7F);
         if (at == TURNS) MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, .5F, 1.4F);
-        if (at == RUNS - 1) MomentFilm.play(ModSounds.TIME_SLOW_END.get(), .9F, 1.1F);
+        if (at == RUNS - 1) MomentFilm.play(ModSounds.TIME_SLOW_END.get(), .6F, 1.1F);
         if (at == CATCHES) { MomentFilm.play(SoundEvents.GLASS_PLACE, .5F, 1.3F); MomentFilm.play(SoundEvents.WOOL_HIT, .7F, .9F); }
         if (at == RINGS) MomentFilm.play(ModSounds.REBORN_DISH.get(), 1, 1);
         if (at == UP + 4) MomentFilm.play(SoundEvents.WOOD_STEP, .5F, .7F);

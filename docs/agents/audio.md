@@ -324,6 +324,8 @@ again. Rules from it:
   `desk.Score`, .05 s), half a second is empty, and the chord it was cut off on comes back as one that stands still (`players.cloud`) for as long as the room does. The five pieces of steel are the five notes of a chord, and
   each leaves it as its piece is touched. A tune told to stop (Lily's, at "no") goes on from its next note when the film gives it back. The first mix had its glasses an octave too high: compare each section's bands with a
   piece that was liked (1600 Hz stood 11 dB over the others). No `voice` bus at all is allowed now (`desk.calling`).
+  Then take the music out of a recording of the game and look at what the effects alone do: the whoosh of time stopping was 4 dB over anything in the music (now a third of it), and the piece ringing in
+  the dish was 11 dB under the chord it rings with (the music gives way there, `LEVEL`).
 - **A silence the scene has already is kept** (`one_of_them_knows.py`, `newworld/FeltScore`): nothing plays until every head in the hall comes round. A piece may begin late; what it may not do is stop in the middle.
 - **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
   music on, and write the silence into the piece (over the white there is one voice and one line of violins).
