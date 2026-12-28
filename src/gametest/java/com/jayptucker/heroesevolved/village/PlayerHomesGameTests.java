@@ -167,7 +167,18 @@ public final class PlayerHomesGameTests {
                     Rebuild.hurry(level, site, 100_000);
                     // (What a village builds has beds and chests in it too.)
                     h.assertTrue(!PlayerHomes.near(level, new BoundingBox(site.center()).inflatedBy(4), 0), "and is nobody's home itself");
-                    if (first == null) first = site;
+                    if (first == null) {
+                        first = site;
+                        // What stands is only made bigger where nobody has moved in beside it. (Asked before the village has other houses:
+                        // it may put the next so close that there is no room for a bigger one, whoever lives where.)
+                        ResourceLocation bigger = Projects.TOWN_HOUSES.getFirst();
+                        h.assertTrue(Growth.upgradeFits(level, v, first.home(), bigger), "The first house could be made bigger");
+                        BlockPos by = first.home().origin().offset(first.home().origin().getX() > bell.getX() ? 18 : -18, 0, 0);
+                        BoundingBox second = PlayerHomesTestSupport.house(level, by.atY(bell.getY() + 12));
+                        try { h.assertTrue(!Growth.upgradeFits(level, v, first.home(), bigger), "not once somebody lives next door"); }
+                        finally { PlayerHomesTestSupport.clear(level, second); }
+                        h.assertTrue(Growth.upgradeFits(level, v, first.home(), bigger), "and again once they have gone");
+                    }
                     List<BlockPos> path = Paths.route(level, bell, site.home());
                     for (BlockPos p : path) h.assertTrue(off(home, p) > 3, "Its path goes round: " + p.toShortString() + " is " + off(home, p) + " off");
                 }
@@ -179,13 +190,6 @@ public final class PlayerHomesGameTests {
                 Markets.close(level, v, false);
                 Statues.Statue statue = Statues.commission(v, hero);
                 h.assertTrue(Statues.raise(level, v, statue, false) && off(home, statue.foot()) > PlayerHomes.STEP, "Nor a statue: " + statue.foot());
-
-                // What stands is only made bigger where nobody has moved in beside it.
-                h.assertTrue(Growth.upgradeFits(level, v, first.home(), Projects.TOWN_HOUSES.getFirst()), "The first house could be made bigger");
-                BlockPos by = first.home().origin().offset(first.home().origin().getX() > bell.getX() ? 18 : -18, 0, 0);
-                BoundingBox second = PlayerHomesTestSupport.house(level, by.atY(bell.getY() + 12));
-                try { h.assertTrue(!Growth.upgradeFits(level, v, first.home(), Projects.TOWN_HOUSES.getFirst()), "not once somebody lives next door"); }
-                finally { PlayerHomesTestSupport.clear(level, second); }
 
                 // Somebody all round the bell, right to the end of the village: nothing is built, and nothing breaks.
                 PlayerHomes.Near everywhere = new PlayerHomes.Near(List.of(new BoundingBox(bell).inflatedBy(Villages.FURTHEST)));
