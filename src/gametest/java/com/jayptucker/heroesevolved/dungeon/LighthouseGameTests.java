@@ -283,7 +283,7 @@ public final class LighthouseGameTests {
         });
     }
 
-    /** In Sunborn's hands it is a longer bar and a second one; in anybody else's it is a lamp. */
+    /** In Sunborn's hands it is a second bar of Daylight; in anybody else's it is a lamp. */
     @GameTest(template = "rewind_empty", batch = "lighthouse_lens", timeoutTicks = 100)
     public static void theLensIsASecondBarOfDaylight(GameTestHelper h) {
         ServerLevel level = h.getLevel();
@@ -293,7 +293,6 @@ public final class LighthouseGameTests {
             ItemStack lens = new ItemStack(ModItems.LIGHTHOUSE_LENS.get()), theirs = lens.copy();
             sun.setItemInHand(InteractionHand.MAIN_HAND, lens);
             other.setItemInHand(InteractionHand.MAIN_HAND, theirs);
-            h.assertTrue(LighthouseLensItem.stamina(sun) == LighthouseLensItem.STAMINA && LighthouseLensItem.stamina(other) == 0, "A longer bar for one of them");
             LighthouseLensItem.light(lens, 1);
             Daylight.DAYLIGHT.spend(sun, Daylight.DAYLIGHT.capacity(sun) * 2);
             double empty = Daylight.DAYLIGHT.of(sun);

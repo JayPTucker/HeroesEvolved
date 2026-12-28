@@ -143,6 +143,9 @@ public final class ClientExiles {
 
     /** Broken into shards: the pieces are drawn ({@code Piece.WW_SCATTER}), and the body isn't there until they are back together. */
     public static boolean inPieces(Entity body) {
+        // (Hiro's hilt does it to anybody, for as long as a blow is going through them.)
+        var through = SetPieceClient.boundTo(Piece.RELIC_THROUGH, body.getId());
+        if (through != null && now() - through.start() < com.jayptucker.heroesevolved.relic.RelicGeometry.APART_PASSES) return true;
         ClientReserves.Held held = ClientReserves.get(body.getId(), "worldwalking");
         if (held == null) return false;
         var piece = SetPieceClient.boundTo(Piece.WW_SCATTER, body.getId());

@@ -105,6 +105,22 @@ public final class WorldwalkingGameTests {
         });
     }
 
+    /** The hilt they came off, anywhere on a Worldwalker, mends them twice as fast (docs/relics-and-dungeons.md). */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.hilt.mends", timeoutTicks = 160)
+    public static void theHiltMendsTwiceAsFast(GameTestHelper h) {
+        NewHero hero = hero(h, 5), without = hero(h, 5);
+        hero.check(() -> {
+            hero.p.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
+            SHARDS.crackAll(hero.p);
+            SHARDS.crackAll(without.p);
+        });
+        hero.finish(Shards.MEND + 12, () -> {
+            hero.ok(SHARDS.cracked(without.p) == 2, "One mended in that time without it: " + SHARDS.cracked(without.p) + " left");
+            hero.ok(SHARDS.cracked(hero.p) == 1, "and two with it: " + SHARDS.cracked(hero.p) + " left");
+            without.clean();
+        });
+    }
+
     /** Drawing Cut and Step Aside together with every shard cracked: cuts that cost no shard and crack nothing, then the break without the harm. */
     @GameTest(template = "rewind_empty", batch = "worldwalking.shatterpoint", timeoutTicks = 300)
     public static void shatterpointCutsForFreeThenBreaks(GameTestHelper h) {

@@ -19,8 +19,9 @@ way through, and the fights are the Endborn's.
 3. **A keeper** extends the boss rules as `NavigatorEntity` does (caps, falloff, `BossGear`, `BossRematch`, party
    scaling, a death scene), goes in `c:bosses`, gets a painted bar (`BossBars`, `PaintedBossBar`) and lets its relic go
    through `Relics.mint`.
-4. **A relic** is an item like `ShipsCompassItem`: a `Relics.Relic` value, `stamina(player)` for the owner of its power
-   (`PlayerEnergyService` asks it), one move changed at that move's own class (`LodeVolley`), one small use for anyone.
+4. **A relic** is an item like `ShipsCompassItem` (a `RelicItem`, which puts itself on when used): a `Relics.Relic` value, something changed for its own
+   power at that power's own class (`Lodes.capacity`, `Shards.income`), one small use for anyone, and a move on the relic key for whoever hasn't got
+   its power. Never stamina (the user, December 28, 2026). All of it: "Relics on the body and on a key" below.
 5. Whoever dies anywhere inside it keeps everything, with nothing to add ([missions.md](missions.md)).
 6. `/heroesevolved dungeon` finds it by its name with no more work. The console's row wants its own buttons (`DungeonAdmin.STARTS`, one block of
    variants a dungeon) and a place in `AdminLayout`'s fights.
@@ -146,6 +147,35 @@ its top), `MirrorEntity`, `reborn/Undercroft` (Sunborn's half and the story), `L
   `Nights.open`, and goes away by itself once no visit knows it. `still()` only looks; `Kind.TOMAS` only talks; `harmless()` is either.
 - **They hunt together** (`flanks`): with one of them that has a power on the same foe, each Strider takes a place at a side of its own (100° from
   that one's line, then 135°), waits there, and comes in as it casts or after `FLANK_WAITS`. Test: `GuardsGameTests.endbornComeRoundTheSides`.
+
+## Relics on the body and on a key
+
+What players see: [relics.md](../relics.md#worn-and-the-relic-key). The user, December 28, 2026: "Can they wear them and it be seen on their body?"; "to players who
+don't have that power, maybe they can toggle the relic"; "Make sure the relics are all 3d"; the hilt "on the users back of their waist".
+
+| What | Where |
+| --- | --- |
+| Which relic is on somebody | `RelicsWorn.on(player, item)`: in either hand, or put on. **The one question**, on both sides, for everything a relic does |
+| Putting one on | `RelicItem` (its use) and `RelicsWorn.toggle`: `worn_by` in the stack's custom data, so it means nothing in another pack. One at a time; a Worldwalker's hilt is outside that |
+| What everybody sees | `RelicsWornPayload` when it changes, `client/RelicLayer`. Each is its own item's model at a smaller scale; only the leather is a texture (`tools/generate-relic-straps.py`) |
+| The key | `ModKeyMappings.RELIC` (I), `RelicMovePayload`, `relic/RelicMoves`: which one it is for, whose it is, how long it rests (`rests_until` on the stack, so handing it round gets nobody a second use) |
+| The three moves | `ComeApart`, `FollowTheNeedle`, `OnceRound`, each a `RelicMoves.Use` (a `Casts.Cast`, so what quiets a power ends it), on `RelicGeometry`'s numbers |
+| Their look | `client/RelicPoses` (arms), `relic/RelicMotion` (body), `setpiece/RelicArt`; the relic itself goes into the hands that use it (`RelicLayer`: `inPalm`, `overhead`, `firstPersonArm`) |
+| Its ring and tip | `HudGauges.relic`, `Hint.RELIC`, both through `ClientRelicsWorn.forKey` |
+
+**A new relic** is a `RelicItem`, a value of `RelicMoves.Move` with its `Use`, a bit of `RelicsWorn` and a place in `RelicLayer`, one thing changed for its own power, its tooltip's
+two lines, its rows in relics.md, and a line of Peter's. Its model is boxes from a generator (`tools/relic_boxes.py`), and it is photographed worn, held, on the ground and in
+use: `tools/relics-preview.init.gradle`.
+
+What failed on the way:
+
+- **A thing worn on the body is seen from every side.** The hilt first hung at the hip and went through the thigh as they walked; the compass still does unless it is pushed out by as far as the
+  thigh comes forward (`RelicLayer.compass`).
+- **In first person a hand hides what it holds.** Drawn in the arm's own space, the compass showed its edge. `firstPersonArm` finds where the hand is and draws the relic in the view's
+  space, nearer the eye than the knuckles and tipped to it.
+- **A beam that starts over your own head is a white bar down your view.** Your own starts two blocks out and fades in.
+- **Slowed for a photograph, arms and effects part.** Gestures run on real time and set pieces on the world's. A preview that slows the ticks gives
+  `ClientArmPoseState.clock` the world's time too (`RelicsPreview.pace`).
 
 ## Generators
 

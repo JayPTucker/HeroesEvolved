@@ -173,10 +173,19 @@ public final class ModKeyMappings {
             "key.categories.heroesevolved"
     );
 
+    /** What a relic does for whoever hasn't got the power it belongs to ({@code relic/RelicMoves}). I is unbound in vanilla. */
+    public static final KeyMapping RELIC = new KeyMapping(
+            "key.heroesevolved.relic",
+            PLAY,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_I,
+            "key.categories.heroesevolved"
+    );
+
     /** Every key we register, for the clash check ({@link KeyConflicts}). */
     public static KeyMapping[] all() {
         return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
-                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, COMBO, SUPER, MOVEMENT, TOTALITY};
+                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, COMBO, SUPER, MOVEMENT, TOTALITY, RELIC};
     }
 
     private ModKeyMappings() {
@@ -205,5 +214,6 @@ public final class ModKeyMappings {
         event.register(SUPER);
         event.register(MOVEMENT);
         event.register(TOTALITY);
+        event.register(RELIC);
     }
 }

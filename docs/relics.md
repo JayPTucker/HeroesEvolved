@@ -1,19 +1,47 @@
 # One of a kind: the necklace, Hiro's sword, the Ship's Compass and the Lighthouse Lens
 
-Three things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
-come out, no second one ever will. Neither can be crafted.
+Some things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
+come out, no second one ever will. None can be crafted.
 
 | Relic | Where it comes from |
 | --- | --- |
 | **The Haitian's necklace** | The first man in the gray suit (a Company **Suppressor**) killed in the world drops it. A Suppressor only knocked down, as in the past, keeps it. Everyone within 32 blocks reads *Something falls from the man in the gray suit's collar: a pale pendant on a suede cord.* |
 | **Hiro Nakamura's sword** | The first duel against Sylar won in the world. As he yields he leaves it point down in the ground, and it goes to the first of the fighters ([sylar.md](sylar.md), "The duel on open ground"). |
 | **The Ship's Compass** (2.0) | The Navigator, in the last hold of the freighter *Halcyon Drift* in the new world, the first time she is beaten ([relics-and-dungeons.md](relics-and-dungeons.md)). |
+| **The Lighthouse Lens** (2.0) | The Keeper, in the lamp room of [the lighthouse with no sea](the-lighthouse.md), the first time he is beaten. |
+
+## Worn, and the relic key
+
+The new world's relics (Hiro's hilt, the Ship's Compass and the Lighthouse Lens) go on the body. **Use one** (right-click) to put it on, and again
+to take it off. It stays in your pack, does everything it does in your hand with both hands free, and everybody sees it:
+
+| Relic | Where it hangs |
+| --- | --- |
+| **Hiro's hilt** | Through a belt at the small of your back, its grip to your main hand's side |
+| **The Ship's Compass** | On a cord from your belt, at the hip. It swings as you walk |
+| **The Lighthouse Lens** | In the middle of a strap across your chest. The more daylight is in it, the brighter it shines |
+
+**One at a time:** putting one on takes the last one off, so a group shares its relics out. A Worldwalker's hilt is the exception. It is in their
+belt whenever they carry it, and takes no other relic's place. Drop a relic, or give it to somebody, and it is off.
+
+**Each one belongs to a power.** Whoever has that power gets what it does all the time and needs no key. For **anybody else** it does something
+when they press the **relic key** (**I**, in Controls), with the relic worn or in a hand:
+
+| Relic | Its own power gets | Anybody else presses the key for | It rests for |
+| --- | --- | --- | --- |
+| **Hiro's hilt** | Worldwalking: it opens the door of Peter's shop, the pieces hang over it from Level 20, and cracked shards mend twice as fast | **Come apart.** You reach behind you and turn it, and hang together by a hair. The next blow or shot in 10 seconds goes straight through you. A fall, fire or hunger still finds you whole | 2 minutes |
+| **The Ship's Compass** | Aurora: room for 4 more Lodes, and thrown Lodes fly home twice as fast | **Follow the needle.** The needle leaves the glass and pulls you to your nearest teammate, up to 64 blocks away, over whatever is between you. Sneak to let go. With nobody to point at, it says so and doesn't rest | 2 minutes |
+| **The Lighthouse Lens** | Sunborn: a second bar of Daylight | **Flash.** You hold it over your head and its beam goes round you once. Foes within 12 blocks go blind for 5 seconds as it passes over them, and the undead burn. Walls keep it off | 90 seconds |
+
+It is the relic that rests, not you: handing it round doesn't get another use out of it. A ring beside your ability keys shows the key while it is ready and
+the time left while it rests. A dampener, the Haitian's necklace or anything else that quiets powers quiets a relic's key too.
 
 ## The Haitian's necklace
 
 **Use it** (right-click) to put it on or take it off. It keeps working from any slot of your inventory while it is on;
 its tooltip says whether it is, it shimmers while worn, and it hangs on your chest for everyone to see: an off-white
-pendant curved like an S, with two short crossbars, on a small silver ring and a brown suede cord.
+pendant curved like an S, with one short bar on the right above and two on the left below, on a small silver ring and a brown suede cord. It is the same
+mark as the gold one on Hiro's sword.
 
 While you wear it:
 
@@ -32,7 +60,7 @@ Take it off and all of it ends at once.
 ## Hiro's sword
 
 A netherite-strength blade that never breaks. It is the sword Sylar carried on the Last Day
-([the-last-day.md](the-last-day.md)): a katana with a black cross-wrapped grip, a small gold mark of its own on both
+([the-last-day.md](the-last-day.md)): a katana with a black cross-wrapped grip, a small gold mark on both
 sides of it, a dark eight-sided guard between brass spacers, a brass collar, and a bright, gently curved blade with a
 temper line wandering along its edge.
 
@@ -88,18 +116,19 @@ of the creative tab and JEI, so it doesn't give the ending away.
 ## The Ship's Compass
 
 The first of the new powers' relics; each will have one ([relics-and-dungeons.md](relics-and-dungeons.md)). Hold it in
-either hand:
+either hand, or wear it:
 
-- **If your power is Aurora,** it adds **100 to your maximum stamina** while you hold it (the bar gets longer; the extra
-  stamina recovers as the rest does), and the **Lodes you throw fly home twice as fast**.
+- **If your power is Aurora,** you have **room for 4 more Lodes**, and the ones you throw **fly home twice as fast**.
+- **For anyone else,** the relic key has the needle pull you to a teammate ([above](#worn-and-the-relic-key)).
 - **For anyone,** its needle points to your nearest teammate in the same world. With no teammate there, it drifts.
 
 ## The Lighthouse Lens
 
-Sunborn's relic, kept by the blind keeper of [the lighthouse with no sea](the-lighthouse.md). Hold it in either hand:
+Sunborn's relic, kept by the blind keeper of [the lighthouse with no sea](the-lighthouse.md). Hold it in either hand, or wear it:
 
-- **If your power is Sunborn,** it adds **100 to your maximum stamina** while you hold it, and it is **a second bar of Daylight**. While you carry it, held or not, the sun fills it once
-  your own bar is full. In your hand it pours back as you spend. Its tooltip says how much is in it.
+- **If your power is Sunborn,** it is **a second bar of Daylight**. While you carry it, held or not, the sun fills it once
+  your own bar is full. In your hand or worn it pours back as you spend. Its tooltip says how much is in it.
+- **For anyone else,** the relic key throws its beam once round you ([above](#worn-and-the-relic-key)).
 - **For anyone,** it lights the dark where you look.
 
 ## They can't be lost
@@ -111,4 +140,4 @@ comes back up to the surface above where it fell (or to the world's spawn if the
 
 The admin menu's **Checks** (Server page) say where each relic stands: still to be found, or out (how, and on which day).
 **Relics: found again** (Powers page) lets all of them be found again, for a world whose relic was deleted by a command; one
-already out stays out there. All three are in the creative tab and JEI has an information page for each.
+already out stays out there. All four are in the creative tab and JEI has an information page for each. **Reset cooldowns** (Powers page) also wakes every relic resting in that player's pack.

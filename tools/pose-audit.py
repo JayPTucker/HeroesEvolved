@@ -48,7 +48,7 @@ POSERS = [JAVA / "client" / name for name in
            "MiragePoses.java",
            "ElectroPoses.java", "VibePoses.java", "TimePoses.java",
            "RebornPoses.java",
-           "TrueBluePoses.java")]
+           "TrueBluePoses.java", "RelicPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}

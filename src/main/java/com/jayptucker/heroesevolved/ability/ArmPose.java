@@ -615,5 +615,8 @@ public enum ArmPose {
     END_PARTING,
     /** What all of that does to them (endgame/TriesMotion, held, shown only by the same film): scratching the mark of one more, and asleep on the hilt; with an
      *  idea, until they are told; at their own head; down on a knee, and up to a hand that isn't there; and whoever is holding it down to them. */
-    END_TALLY, END_HOPES, END_THINKS, END_BREAKS, END_OFFERS
+    END_TALLY, END_HOPES, END_THINKS, END_BREAKS, END_OFFERS,
+    /** The relics' key (relic/RelicMotion, client/RelicPoses): the hilt turned in the belt behind them; the compass read, and then followed, the arm
+     *  with it out ahead of the rest of them (held); and the lens held up over the head while its light goes round. */
+    RELIC_HILT, RELIC_NEEDLE, RELIC_LENS
 }

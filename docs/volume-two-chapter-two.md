@@ -192,7 +192,8 @@ Peter has just got her back, so he hides it. That's the first thing Chapter Thre
 - **Seeing through it is already built.** Vibe's breaches show the real place on the other side and let you walk through both ways, so this door uses the same thing.
 - **In this chapter's opening:** Worldwalking opens the door in the forest, by the crash. Claire's first sight of Peter is through it, with his back turned, winding string.
 - **On the last night,** whoever goes down in the fight wakes up in the shop. The bell over the door rings, Worldwalking opens it, and they walk back into the fight. If Worldwalking is the one who goes down, they open it from the shop side, back to Noonday.
-- **The relic's 100 stamina** starts after the last night, once the shard is out of Guynorman. That's Worldwalking's reward for this chapter.
+- **The relic's 100 stamina** was to start after the last night. The user, December 28, 2026: "the hilt can do something different". Now cracked shards mend
+  twice as fast while they carry it, from the start, and anybody else can use it to let one blow through ([relics.md](relics.md#worn-and-the-relic-key)).
 - **Later on** it can be the handle that opens the way home to the old world, which you already decided the broken sword does.
 
 **If the hilt was left behind (new).** Somebody may have left it in a chest in the old world, where nobody can go back for it. The shards pull it after them: if Worldwalking doesn't have it when Peter needs it, he reaches under the counter. "Is this yours? It came down in the yard last night. Landed standing up." The one in the old world is gone from then on, so there's still only ever one.
@@ -212,8 +213,8 @@ It stands on dry land, miles from any water, with its lamp lit. The Endborn find
 | --- | --- | --- | --- | --- |
 | One | Ship's Compass | Aurora | Aboard the freighter | Built |
 | Two | Lighthouse Lens | Sunborn | Top of the lighthouse | Built |
-| Two | Hiro's hilt | Worldwalking | They carry it, and Peter teaches the door early on. The 100 stamina comes after the last night | The door: decided. The stamina: new |
-| Three | Red Signal Lamp | Redshift | One of the nine people from the lighthouse knows where it is | New |
+| Two | Hiro's hilt | Worldwalking | They carry it, and Peter teaches the door early on | Built |
+| Two | Red Signal Lamp | Redshift | Hugh, one of the nine people from the lighthouse, says where he dropped it. The user moved it here from Chapter Three, December 28, 2026 | Not built |
 
 The other six belong to powers your group may not have, so they stay out of the main story. If somebody in the group has that power, a person you've rescued tells them where theirs is.
 

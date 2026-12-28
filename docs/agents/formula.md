@@ -73,7 +73,12 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   ticks it checks): whether *any* dampening holds them (`Dampening.dampened` or the Eclipse), which greys every key and
   the Super gauge in `AbilitySlotHudOverlay`, and the entity ids of wearers in their world, which `client/NecklaceLayer`
   draws as a 16x16 texture on the chest (over a chestplate when one is worn). The art is
-  `tools/generate-haitian-necklace-icon.py` (icon and worn texture, from the user's photo, our own pixels).
+  `tools/generate-haitian-necklace.py` (one model of boxes for the hand and the chest, from the user's photo).
+- **The mark** on the necklace's pendant, on Hiro's sword and on its hilt is one shape, `tools/hiro_mark.py`, traced from the picture the user
+  sent for it (December 28, 2026: "same color, but should look like this"): one bar on the right above, two on the left below, the lower one
+  shorter. It is their one exception to "emblems are our own", so change where it sits or its size, never its shape. On a grip it is a thin plate each side
+  with a cut-out texture, never mirrored, upright when the blade points up. A pendant is solid, so from behind it is mirrored: it is turned (180
+  about Y) in a hand, for whoever stands in front.
 - **The sword** (`item/HiroSwordItem`, redrawn December 2026 from the user's photo of a black katana): its model and
   its texture come from one generator, `tools/generate-hiro-sword.py` (PIL), which lists the parts as boxes with a
   painter per face, packs one padded region per face on a 512 by 256 sheet at 16 texels a unit, paints each texel by

@@ -38,13 +38,15 @@ public record GuidanceData(boolean enabled, long seen) {
         /** The first time somebody wears a whole charged set of Eclipse armour: the key it has ({@code helix/Totality}). */
         TOTALITY(33, null),
         /** The first time somebody stands in a ring of fire's light ({@code events/Ringlight}). */
-        RINGLIT(34, null);
+        RINGLIT(34, null),
+        /** The first relic somebody has in a hand or on that isn't their own power's: the key it has for them ({@code relic/RelicMoves}). */
+        RELIC(35, null);
 
         /** The new powers' own notes, in the order they are given. */
         private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, THEIR_LINE, CIRCUIT, BEAT, FELL, SECONDS, HANGING, THIRTEENTH, TOGETHER, SELVES);
 
-        /** The new world's notes and the Eclipse armour's, power or no power, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
-        private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, RINGLIT, TOTALITY, LANDING, FIRST_TOWN);
+        /** The new world's notes, the Eclipse armour's and the relics', power or no power, the pressing one first. They come before any other: whoever needs them has just lost everything else. */
+        private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, RINGLIT, TOTALITY, RELIC, LANDING, FIRST_TOWN);
 
         public final int id;
         /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the

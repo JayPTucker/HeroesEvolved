@@ -12,8 +12,8 @@ What makes it read as a katana rather than a stick:
 - the tip (kissaki) is four steps that recede from the edge to the point on the spine line;
 - the guard (tsuba) is an octagon of six boxes with a raised rim, brass spacers either side and a brass collar on the
   blade;
-- the grip is cross-wrapped: dark strips crossing in an X, pale ray-skin diamonds between them, and a gold brush mark of
-  our own on both flat sides.
+- the grip is cross-wrapped: dark strips crossing in an X, pale ray-skin diamonds between them, and the gold mark
+  (hiro_mark.py) on both flat sides, a plate of its own at twice the texels.
 
 The texture is a 512 by 256 sheet at 16 texels per model unit, one padded region per face, packed by a shelf packer; each face's
 painter gets the texel's place on the sword and paints by it, so the temper line and the wrap run on across segments.
@@ -44,6 +44,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from PIL import Image
+
+import hiro_mark
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/heroesevolved"
@@ -130,6 +132,7 @@ class Box:
     tip: float = 0.0                 # 0..1 along the tip
     first_tip: bool = False
     outer: int = 0                   # a guard corner: which local z side faces outward
+    fine: int = 1                    # so many times PER texels to a unit
     uv: dict = field(default_factory=dict)
 
     def extent(self, axis):
@@ -305,6 +308,7 @@ def wrap(p, windows):
     ra, rb = fa % (2 * D), fb % (2 * D)
     # the window column down the middle
     j = round(v / (2 * D))
+    windows = windows and abs(2 * j * D - (MARK_Y - GRIP_Y0) * PER) > D      # (none under the mark)
     dd = abs(u - W / 2) / (WIN_W * W) + abs(v - 2 * j * D) / (WIN_H * D)
     if windows and dd < 1:
         if dd > 0.78:
@@ -342,53 +346,18 @@ def wrap_side(p):
 
 
 # the mark ----------------------------------------------------------------
-def mark_strokes(W):
-    """Our own brush mark, in texels (u toward the edge, v up the grip): a tall stroke that hooks toward the edge at
-    the top, a short bar across its upper third, a flick and a dot at its foot."""
-    c = W / 2
-    return [
-        ([(c, 37), (c - 0.8, 70)], 2.4),
-        ([(c - 0.8, 70), (c + 1.6, 71.6), (c + 4.0, 70.6), (c + 5.0, 68.2), (c + 4.4, 65.6)], 2.2),
-        ([(c - 4.2, 55.5), (c + 4.2, 57.2)], 2.0),
-        ([(c, 37), (c + 3.6, 33.6)], 2.2),
-        ([(c - 3.6, 34.2), (c - 3.6, 34.2)], 3.2),
-    ]
+MARK_TALL, MARK_Y = 3.1, 3.1            # how tall it stands on the grip, and where its middle is: between two of the diamonds
+MARK_EDGE = .055                       # the dark line round it
 
 
-def seg_dist(px, py, ax, ay, bx, by):
-    dx, dy = bx - ax, by - ay
-    l2 = dx * dx + dy * dy
-    t = 0 if l2 == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
-    qx, qy = ax + t * dx, ay + t * dy
-    return math.hypot(px - qx, py - qy)
-
-
-def mark_mask(W, H, mirrored):
-    strokes = mark_strokes(W)
-    mask = [[False] * W for _ in range(H)]
-    for j in range(H):
-        for i in range(W):
-            u = (W - 1 - i if mirrored else i) + 0.5
-            v = (H - 1 - j) * (GRIP_LEN / H) + 0.5
-            for points, width_ in strokes:
-                if any(seg_dist(u, v, *a, *b) < width_ / 2 for a, b in zip(points, points[1:] or points)):
-                    mask[j][i] = True
-                    break
-    return mask
-
-
-def paint_mark(px, x0, y0, W, H, mirrored):
-    mask = mark_mask(W, H, mirrored)
-    inside = lambda i, j: 0 <= i < W and 0 <= j < H and mask[j][i]
-    for j in range(H):
-        for i in range(W):
-            if mask[j][i]:
-                lit = not inside(i - 1, j) or not inside(i, j - 1)
-                shadow = not inside(i + 1, j) or not inside(i, j + 1)
-                c = GOLD_LIGHT if lit and not shadow else GOLD_DARK if shadow and not lit else GOLD
-                px[x0 + i, y0 + j] = (*[int(v) for v in c], 255)
-            elif any(inside(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1)):
-                px[x0 + i, y0 + j] = (*OUTLINE, 255)
+def mark(p):
+    """The gold, lit from the top left, in a thin dark line; nothing off it. Read the same way from either side: it is never mirrored."""
+    x, y, t = (p.a - .5) * p.box.extent(2), (.5 - p.b) * p.box.extent(1), 1 / (PER * p.box.fine)
+    there = lambda dx, dy, more=0.0: hiro_mark.on((x + dx * t) / MARK_TALL, (y + dy * t) / MARK_TALL + .5, more / MARK_TALL)
+    if not there(0, 0):
+        return OUTLINE if there(0, 0, MARK_EDGE) else None
+    lit, shadow = not there(-1, 0) or not there(0, 1), not there(1, 0) or not there(0, -1)
+    return GOLD_LIGHT if lit and not shadow else GOLD_DARK if shadow and not lit else GOLD
 
 
 # ---------------------------------------------------------------- the list of parts
@@ -399,6 +368,9 @@ def parts():
                      {"north": iron, "south": iron, "east": iron, "west": iron, "down": kashira_end}))
     boxes.append(Box("grip", (CX - g[0], GRIP_Y0, CZ - g[1]), (CX + g[0], GRIP_Y1, CZ + g[1]),
                      {"north": wrap_side, "south": wrap_side, "east": wrap_flat, "west": wrap_flat}))
+    w, h, off = MARK_TALL * hiro_mark.WIDE / 2 + .09, MARK_TALL / 2 + .09, g[0] + .02
+    for face, x in (("west", CX - off), ("east", CX + off)):
+        boxes.append(Box("mark, " + face, (x, MARK_Y - h, CZ - w), (x, MARK_Y + h, CZ + w), {face: mark}, fine=2))
     boxes.append(Box("collar", (CX - g[0] - 0.05, GRIP_Y1, CZ - g[1] - 0.05), (CX + g[0] + 0.05, FUCHI_Y1, CZ + g[1] + 0.05),
                      {"north": fuchi, "south": fuchi, "east": fuchi, "west": fuchi}))
     s = g[0] + 0.12, g[1] + 0.12
@@ -475,7 +447,8 @@ def tip(prefix=""):
 def shard_parts():
     """The hilt: the fittings and a stub of blade broken off jagged just above the collar, a segment and a half, the
     spine's flat standing higher than the edge. The rest of the blade is gone (in whoever held it)."""
-    boxes = [b for b in parts() if not b.name.startswith(("blade ", "tip "))]
+    # (The blade's collar stays: it is what the stub stands in. Left out, the stub hung in the air a finger off the guard.)
+    boxes = [b for b in parts() if b.name == "blade collar" or not b.name.startswith(("blade ", "tip "))]
     stump = blade(0, 2, top=(0.55, 0.12))
     for b in stump[-2:]:
         b.faces["up"] = broken
@@ -662,7 +635,8 @@ def pack(boxes):
     for box in boxes:
         for face in box.faces:
             w, h = face_size(box, face)
-            W, H = max(1, math.ceil(w * PER - 1e-6)), max(1, math.ceil(h * PER - 1e-6))
+            per = PER * box.fine
+            W, H = max(1, math.ceil(w * per - 1e-6)), max(1, math.ceil(h * per - 1e-6))
             items.append((H + 2 * PAD, W + 2 * PAD, box, face, W, H))
     items.sort(key=lambda it: (-it[0], -it[1]))
     regions, x, y, row_h = {}, 0, 0, 0
@@ -684,17 +658,16 @@ def paint(boxes, regions):
         for face, painter in box.faces.items():
             x0, y0, W, H = regions[(box.name, face)]
             w, h = face_size(box, face)
+            per = PER * box.fine
             for j in range(-PAD, H + PAD):
                 for i in range(-PAD, W + PAD):
                     ii, jj = max(0, min(W - 1, i)), max(0, min(H - 1, j))
-                    a = min(1.0, (ii + 0.5) / (w * PER))
-                    b = min(1.0, (jj + 0.5) / (h * PER))
+                    a = min(1.0, (ii + 0.5) / (w * per))
+                    b = min(1.0, (jj + 0.5) / (h * per))
                     x, y, z = place(box, face, a, b)
                     c = painter(Texel(face, x, y, z, a, b, ii, jj, W, H, box))
-                    px[x0 + i, y0 + j] = (*[int(round(v)) for v in c], 255)
-            if box.name == "grip" and face in ("east", "west"):
-                paint_mark(px, x0, y0, W, H, mirrored=face == "east")
-            box.uv[face] = [x0 * UVX, y0 * UVY, (x0 + w * PER) * UVX, (y0 + h * PER) * UVY]
+                    px[x0 + i, y0 + j] = (*[int(round(v)) for v in c], 255) if c else (*OUTLINE, 0)
+            box.uv[face] = [x0 * UVX, y0 * UVY, (x0 + w * per) * UVX, (y0 + h * per) * UVY]
     return img
 
 
@@ -716,7 +689,7 @@ def model(boxes, texture="hiro_sword", credit=None):
     return {
         "credit": credit or "Heroes Evolved: Hiro Nakamura's sword, our own katana, written by tools/generate-hiro-sword.py with its "
                   "texture. Grip low on +Y, blade up +Y, so it points forward from a hanging hand; the grip's middle is "
-                  "where the Last Day's film puts Sylar's palm. The gold mark on the grip is our own.",
+                  "where the Last Day's film puts Sylar's palm. The gold mark on the grip is tools/hiro_mark.py's.",
         "parent": "minecraft:block/block",
         "textures": {"s": "heroesevolved:item/" + texture, "particle": "heroesevolved:item/" + texture},
         "elements": elements,

@@ -145,6 +145,7 @@ public final class PlayerGuidance {
         // (In the sky's own ring, not somebody's armour's.)
         if (com.jayptucker.heroesevolved.events.Ringlight.lit(mc.player) && com.jayptucker.heroesevolved.network.ClientEclipseState.ringUp()) due.add(Hint.RINGLIT);
         int me = mc.player.getId();
+        if (!com.jayptucker.heroesevolved.network.ClientRelicsWorn.forKey(mc.player).isEmpty()) due.add(Hint.RELIC);
         if (ClientReserves.get(me, "redshift") instanceof ClientReserves.Held light && light.amount >= 2) due.add(Hint.LATE_LIGHT);
         if (ClientReserves.get(me, "heavyweight") instanceof ClientReserves.Held load && load.away >= 1) {
             due.add(Hint.LOAD);
@@ -188,7 +189,8 @@ public final class PlayerGuidance {
         Minecraft mc = Minecraft.getInstance();
         int width = Math.min(240, g.guiWidth() - 16), x = g.guiWidth() - width - 8, y = 8;
         // (Its key is nobody else's, so it is no part of the Guide's own words.)
-        var lines = mc.font.split(hint == Hint.TOTALITY ? net.minecraft.network.chat.Component.translatable(hint.key(), GuideScreen.key(com.jayptucker.heroesevolved.input.ModKeyMappings.TOTALITY))
+        var own = hint == Hint.TOTALITY ? com.jayptucker.heroesevolved.input.ModKeyMappings.TOTALITY : hint == Hint.RELIC ? com.jayptucker.heroesevolved.input.ModKeyMappings.RELIC : null;
+        var lines = mc.font.split(own != null ? net.minecraft.network.chat.Component.translatable(hint.key(), GuideScreen.key(own))
                 : GuideScreen.text(hint.key(mc.level != null && com.jayptucker.heroesevolved.newworld.NewWorld.is(mc.level))), width - 18);
         // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
         var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
