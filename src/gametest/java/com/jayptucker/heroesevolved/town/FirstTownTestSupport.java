@@ -56,6 +56,24 @@ public final class FirstTownTestSupport implements AutoCloseable {
         plan = FirstTown.plan(world);
     }
 
+    /**
+     * The land Peter's barn waits for before it goes up, for a test to hold and so to have made there and then. Other threads make it in their own time, and a
+     * test's ticks go by as fast as they can: on a busy machine 3,000 of them were over with some of it still to make, and he never lay in his barn (December 2026).
+     */
+    public java.util.List<net.minecraft.core.BlockPos> barnLand() {
+        Barn.Spot barn = FirstTown.barn(world);
+        return barn == null ? java.util.List.of() : Barn.needs(barn).stream().map(c -> new net.minecraft.world.level.ChunkPos(c).getMiddleBlockPosition(64)).toList();
+    }
+
+    /** How it stands with Peter's barn, for a test that waited for it in vain. */
+    public String barn() {
+        Barn.Spot barn = FirstTown.barn(world);
+        if (barn == null) return "no barn";
+        java.util.List<net.minecraft.world.level.ChunkPos> missing = Barn.needs(barn).stream().map(net.minecraft.world.level.ChunkPos::new)
+                .filter(c -> !com.jayptucker.heroesevolved.village.VillageTickets.there(world, c.x, c.z)).toList();
+        return "barn " + (FirstTown.barnUp(world) ? "up" : "not up") + " at " + barn.door().toShortString() + (world.isPositionEntityTicking(barn.door()) ? "" : ", its land asleep") + ", land still to make " + missing;
+    }
+
     /** The land had no room for Peter's barn, until what it returns is run. */
     public Runnable barnless() {
         FirstTown.Data d = FirstTown.Data.of(world);
