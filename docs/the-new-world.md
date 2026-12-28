@@ -355,7 +355,7 @@ under the picture house then is [the story's](volume-two-chapter-one.md#no-redsh
 
 - **Everyone in the new world sees and hears it,** wherever they are, not only whoever is on the tour. (By night or in the rain there is only the bang and the shaking, but the tour is
   by day, and in the scene the sky is clear.)
-- **From then on the sun is struck,** day after day, and the signs begin: lights in the night, a hiss on the radio at noon, lamps that dip
+- **From then on the sun is struck,** day after day, and the signs begin: lights in the night, lamps that dip, and news of radios hissing at noon
   ([meridian.md](meridian.md#the-signs-and-the-flare)). No countdown yet, no storm and no heat.
 - **Nobody knows that it was you.** Nobody says so, either.
 - **In a world with no story** (Volume Two's switched off, or no first town) it comes by itself, on a clear day, once somebody has been in the new world for a day.
@@ -386,9 +386,11 @@ The new world's people live in small towns, on average about a kilometre and a h
 lamps, trees and parked cars, a street or two of houses off it, and the town hall behind its green. The streets climb
 with the land and end where it drops away or meets water, so no two towns have the same outline.
 
-- **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
-  doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
-  foot. The bell hangs in the green out front.
+- **The town hall** has the notice board an ordinary village keeps by its bell, hung along both side walls of the lobby.
+  Coming in, what the town needs is on the left wall, with the chest for it under the signs. On the right are how many
+  live there and the nearest towns, then what the town will build next. The middle of the lobby is open. (Halls whose
+  board stood in the middle move it to the walls by themselves when you come near, with everything in its chest.) The
+  bell hangs in the green out front.
 - **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
   main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
   church, a garden and flats.
@@ -513,6 +515,16 @@ In `config/heroesevolved-common.toml`, under `[newWorld]`:
 The last two replace `ashPercent`, which was 80 for both: a config file from before then takes the new numbers by itself.
 
 What burned is kept with the record of their crossing, so **Undo** can give it back.
+
+## For server owners: how often the story calls
+
+When a scene of the story is waiting and you're somewhere else, you're asked once whether you'll come. Say **Not yet** and
+you're left alone for ten minutes, even if you look in and walk off again. Guynorman's calls for help over his radio keep to the same pace. The
+Journal and the tracker always say where to go. In `config/heroesevolved-common.toml`, under `[newWorld]`:
+
+| Setting | What it does | Usual |
+| --- | --- | --- |
+| `storyCallMinutes` | Minutes before the same player is called again about the same scene, 0 to 120. `0`: once, and never again | `10` |
 
 ## For server owners: the new world's config file
 

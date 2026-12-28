@@ -318,8 +318,11 @@ public final class SolarFlare {
                 // Nothing electric near them: nothing to notice, so it comes round again soon.
                 if (!PowerDip.strike(p, PowerDip.roll(level.getRandom(), progress))) b.nextBrownout = now + 600;
             }
-            // Static breaks in on a carried radio from the first minutes (its light comes first), twice as often once it hits.
-            if (b.nextStatic < 0) b.nextStatic = now + spread(level, STATIC_MIN / 4, STATIC_MIN);
+            // Static breaks in on a carried radio from the first minutes (its light comes first), twice as often once it hits. Never in the
+            // new world: everybody there carries Guynorman's radio, every radio on his channel hears every burst, and Simple Radio plays it
+            // louder than a voice, so six people had one about every fifteen seconds for as long as the sun was struck.
+            if (NewWorld.is(level)) b.nextStatic = -1;
+            else if (b.nextStatic < 0) b.nextStatic = now + spread(level, STATIC_MIN / 4, STATIC_MIN);
             else if (now >= b.nextStatic) {
                 b.nextStatic = now + spread(level, STATIC_MIN, STATIC_MAX) / (hot ? 2 : 1);
                 RadioVoice.hiss(p, ClaireStory.crackle(now ^ p.getUUID().getLeastSignificantBits(), STATIC_SECONDS));

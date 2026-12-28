@@ -192,7 +192,8 @@ public final class TownGameTests {
             streetsKeepAwayFromHomes(h, level, TownStructure.planAt(level, bell));
             var found = TownAudit.of(level, TownStructure.planAt(level, bell));
             found.keySet().removeIf(k -> k.startsWith("empty lot"));   // the ones it has built on since
-            found.values().forEach(places -> places.removeIf(p -> p.startsWith("civic/town_hall: ") && p.contains("instead of air")));   // its board
+            found.values().forEach(places -> places.removeIf(p -> p.startsWith("civic/town_hall: ")
+                    && (p.contains("instead of air") || p.contains("dark_oak_planks instead of white_terracotta"))));   // its board, and the panels behind it
             found.values().removeIf(List::isEmpty);
             found.forEach((kind, places) -> places.forEach(p -> System.out.println("TOWN PLACED " + kind + ": " + p)));
             h.assertTrue(found.isEmpty(), "Nothing wrong with it, its new lane included: " + found);
