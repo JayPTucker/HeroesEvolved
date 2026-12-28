@@ -7,6 +7,10 @@ import com.jayptucker.heroesevolved.keeper.KeeperGeometry;
 import com.jayptucker.heroesevolved.keeper.KeeperScore;
 import com.jayptucker.heroesevolved.sounds.FightScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
+import com.jayptucker.heroesevolved.turning.DirectorEntity;
+import com.jayptucker.heroesevolved.turning.DirectorScore;
+import com.jayptucker.heroesevolved.turning.NoonGeometry;
+import com.jayptucker.heroesevolved.turning.NoonMoves;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
@@ -18,10 +22,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The music of Chapter Two's two bosses keeps to their fights ({@link FightScore}): every part comes in on its blow, goes round for as long as the fight takes, and nothing of it is ever silent. */
+/** The music of Volume Two's three bosses keeps to their fights ({@link FightScore}): every part comes in on its blow, goes round for as long as the fight takes, and nothing of it is ever silent. */
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class FightScoreGameTests {
-    private static final Map<String, FightScore> ALL = Map.of("everything_twice", GuyScore.SCORE, "one_slice_at_a_time", KeeperScore.SCORE);
+    private static final Map<String, FightScore> ALL = Map.of("everything_twice", GuyScore.SCORE, "one_slice_at_a_time", KeeperScore.SCORE, "two_hundred_and_eleven", DirectorScore.SCORE);
 
     /** A fight as slow as one likes, heard as {@code client/sound/FilmScore} plays it: the parts change on a bar, a round is crossed over once in its own length, and only where the same bars are on both sides. */
     @GameTest(template = "rewind_empty") public static void everyPartGoesRoundUntilTheNextBegins(GameTestHelper h) {
@@ -82,13 +86,16 @@ public final class FightScoreGameTests {
         h.succeed();
     }
 
-    /** The bars are the fights' own: the arm's swing, and a quarter of the lamp's round. His second part begins as he takes hold of the lens, and nothing before his lamp is lit. */
+    /** The bars are the fights' own: the arm's swing, a quarter of the lamp's round, and a clock's round but for one step. His second part begins as he takes hold of the lens, and nothing before his lamp is lit. */
     @GameTest(template = "rewind_empty") public static void theBarsAreTheFights(GameTestHelper h) {
         h.assertTrue(KeeperScore.BAR * 4 == KeeperGeometry.TURN, "Four bars aren't once round for the lamp");
         h.assertTrue(GuyScore.SCORE.parts().length == GuyGeometry.SIZES.length, "He has " + GuyGeometry.SIZES.length + " parts");
         h.assertTrue(KeeperScore.part(KeeperAct.WALK, 1, false) == FightScore.NONE && KeeperScore.part(KeeperAct.WALK, 1, true) == 1, "It doesn't wait for his lamp");
         h.assertTrue(KeeperScore.part(KeeperAct.TAKES, 1, true) == 2 && KeeperScore.part(KeeperAct.SNUFF, 3, false) == 3, "His parts aren't the music's");
         h.assertTrue(KeeperScore.part(KeeperAct.DOWN, 3, false) == FightScore.DOWN, "He isn't down");
+        h.assertTrue(DirectorScore.SCORE.parts().length == NoonGeometry.LIT.length, "The Director has " + NoonGeometry.LIT.length + " phases");
+        h.assertTrue(NoonMoves.Move.NOON.windup == 2 * 12 * DirectorScore.STEP, "Noon isn't twice round the clock");
+        h.assertTrue(DirectorScore.part(DirectorEntity.STANDING, 1) == 1 && DirectorScore.part(DirectorEntity.CALLING, 2) == 2 && DirectorScore.part(DirectorEntity.KNEELING, 3) == FightScore.DOWN, "The Director's phases aren't the music's");
         h.succeed();
     }
 

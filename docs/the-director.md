@@ -99,6 +99,13 @@ He walks out into the yard as soon as those the quest needs, **Aurora and Sunbor
 - It pays story Mastery to everyone the chapter is about, and the Noon Glass to everyone who fought.
 - He's beaten for good. When the day comes to turn the flare, the ring goes straight to the push.
 
+### His music
+
+"Two Hundred and Eleven", the number of times he ran it. A bell counts to eleven, over and over, and where the twelfth stroke should be there is his No. His tune is always answered by itself upside down, from the
+other side, as in a mirror: there is one more mirror in each part of the fight, and in the last one it has to go somewhere and climbs. When he is down, it strikes twelve.
+
+It goes with the fight in the yard, in the story and whenever he is fought again. The push has none of its own.
+
 ## The push
 
 Two rings light in the yard: **the field** to the west, **the light** to the east. Each has its bar.

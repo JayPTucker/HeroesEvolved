@@ -1,9 +1,9 @@
-"""What the music of a boss fight needs that a film's doesn't (everything_twice.py, one_slice_at_a_time.py): bars, drums played by hand, and stretches that go round.
+"""What the music of a boss fight needs that a film's doesn't (everything_twice.py, one_slice_at_a_time.py, two_hundred_and_eleven.py): bars, drums played by hand, and stretches that go round.
 
 A fight is as long as it is, so its piece is one recording with a stretch for each part of the fight that goes round until the next part begins. A stretch is an entry, which is
 heard once and begins on a blow (the game strikes it in), then the bars that go round, and then a bar or two more (its pad), which are the first of those bars over again: the game crosses
 over from one to the other while both play the same thing, so nobody hears where it was. The game has these places from the piece's own class (guynorman/GuyScore.java,
-keeper/KeeperScore.java); a test compares them with what is written here.
+keeper/KeeperScore.java, turning/DirectorScore.java); a test compares them with what is written here.
 
     G = fight.Grid(1.3, 12)                          # a bar and the steps in it
     ONE = fight.Stretch(0, 4, 48)                    # begins in bar 0 with four bars of entry, then forty-eight that go round

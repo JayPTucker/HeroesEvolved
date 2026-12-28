@@ -57,9 +57,9 @@ public final class GuyEntity extends Monster implements BossLocks.Lockable, Boss
     private static final EntityDataAccessor<Boolean> SINGS = SynchedEntityData.defineId(GuyEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final Set<GuyEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
-    /** The one this client sees fought, never a film's own ({@code client/sound/BossMusic}). */
-    public static @Nullable GuyEntity fought() {
-        for (GuyEntity g : CLIENT) if (g.played == null && !g.isRemoved()) return g;
+    /** The one this client sees fought in {@code here}, never a film's own ({@code client/sound/BossMusic}). (One left behind in another world is never told that it is gone.) */
+    public static @Nullable GuyEntity fought(Level here) {
+        for (GuyEntity g : CLIENT) if (g.played == null && !g.isRemoved() && g.level() == here) return g;
         return null;
     }
 

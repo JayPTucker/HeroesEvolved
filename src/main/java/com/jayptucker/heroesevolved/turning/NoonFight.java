@@ -140,7 +140,6 @@ public final class NoonFight {
         }
         f.sound(NoonGeometry.centre(site), SoundEvents.BEACON_ACTIVATE, 4, .6F);
         f.sound(NoonGeometry.centre(site), SoundEvents.CONDUIT_ACTIVATE, 4, .7F);
-        // MUSIC HOOK (the user's own theme): the dome going up, then one loop for each of his phases (change()).
         Neighbour.radio(f.fighters(), f.past() ? "There it goes! It's going up! And nobody's there to stop you this time! Field on the left of the line, light on the right!"
                 : "That's it, that's them, all three, I can hear them from here! It's going up! Don't go outside of it, whatever you do, the flare's coming down on the other side!");
         Turning.sync(level.getServer());
@@ -504,7 +503,6 @@ public final class NoonFight {
         director.phase(phase);
         director.state(DirectorEntity.CALLING);
         bar.setName(Component.translatable("turning.heroesevolved.director." + phase));
-        // MUSIC HOOK: his second and third loops.
         line(phase == 2 ? "Noon, then. All of you, out here! Now!" : "It has to go somewhere! It has to go somewhere!");
         if (story) com.jayptucker.heroesevolved.reborn.Yard.radio(fighters(), phase == 2 ? "Hello? What's that noise? Is that glass? If it's a mirror and it goes bright, get behind another one! It only goes where it's pointed!"
                 : "It's light, isn't it? I can hear it humming. It goes in straight lines, that's all it knows! If it's on somebody, get in front of them!");

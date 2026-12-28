@@ -7,10 +7,13 @@ import com.jayptucker.heroesevolved.guynorman.GuyScore;
 import com.jayptucker.heroesevolved.keeper.KeeperEntity;
 import com.jayptucker.heroesevolved.keeper.KeeperScore;
 import com.jayptucker.heroesevolved.sounds.FightScore;
+import com.jayptucker.heroesevolved.turning.DirectorEntity;
+import com.jayptucker.heroesevolved.turning.DirectorScore;
 import java.util.List;
-import java.util.function.IntSupplier;
+import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -18,27 +21,33 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 
 /**
- * The music of Chapter Two's two bosses (docs/agents/audio.md, "A piece for a fight"): one recording each, with a stretch for every part of the fight that goes round until the next one begins
+ * The music of Volume Two's three bosses (docs/agents/audio.md, "A piece for a fight"): one recording each, with a stretch for every part of the fight that goes round until the next one begins
  * ({@link FightScore}). It follows the boss this screen can see: the next part comes in on a blow, on the next bar; he goes down on one; and it is gone while a film has the screen, which has a
  * piece of its own ({@link SceneMusic}), and when he is.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class BossMusic {
-    private static final List<Fight> FIGHTS = List.of(new Fight("everything_twice", GuyScore.SCORE, BossMusic::guynorman), new Fight("one_slice_at_a_time", KeeperScore.SCORE, BossMusic::keeper));
+    private static final List<Fight> FIGHTS = List.of(new Fight("everything_twice", GuyScore.SCORE, BossMusic::guynorman), new Fight("one_slice_at_a_time", KeeperScore.SCORE, BossMusic::keeper),
+            new Fight("two_hundred_and_eleven", DirectorScore.SCORE, BossMusic::director));
     /** Ticks: how fast it makes way for a film. */
     private static final int FOR_A_FILM = 12;
 
     private BossMusic() {}
 
     /** Which part of his fight Guynorman is in. (With a film on he is still there, and nobody sees him; and some nights he is only passing.) */
-    private static int guynorman() {
-        GuyEntity him = GuyEntity.fought();
+    private static int guynorman(Level here) {
+        GuyEntity him = GuyEntity.fought(here);
         return him == null || !him.sings() || him.isInvisible() ? FightScore.NONE : him.act() == GuyAct.DOWN ? FightScore.DOWN : him.part();
     }
 
-    private static int keeper() {
-        KeeperEntity him = KeeperEntity.fought();
+    private static int keeper(Level here) {
+        KeeperEntity him = KeeperEntity.fought(here);
         return him == null ? FightScore.NONE : KeeperScore.part(him.act(), him.part(), him.lamp().power() > 0);
+    }
+
+    private static int director(Level here) {
+        DirectorEntity him = DirectorEntity.fought(here);
+        return him == null ? FightScore.NONE : DirectorScore.part(him.state(), him.phase());
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -63,10 +72,10 @@ public final class BossMusic {
     private static final class Fight {
         private final FilmScore score;
         private final FightScore.Follower place;
-        private final IntSupplier part;
+        private final ToIntFunction<Level> part;
         private final double end;
 
-        Fight(String name, FightScore laid, IntSupplier part) {
+        Fight(String name, FightScore laid, ToIntFunction<Level> part) {
             score = new FilmScore(name, laid.marks());
             place = new FightScore.Follower(laid);
             end = laid.end();
@@ -81,7 +90,7 @@ public final class BossMusic {
             }
             if (mc.isPaused()) { score.tick(); return; }
             boolean down = place.part() == FightScore.DOWN, film = SceneMusic.film();
-            int now = part.getAsInt();
+            int now = part.applyAsInt(mc.level);
             if (film && now != FightScore.DOWN) now = FightScore.NONE;
             // The last blow rings out by itself, over whatever comes next and when he has gone.
             if (down && now != 1) { score.tick(); if (!score.playing()) place.silent(); return; }
