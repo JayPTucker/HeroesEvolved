@@ -243,9 +243,19 @@ public final class TriesFilm {
             // One more of them, in the ground.
             if (i > 0 && i < 8 && UndoneFilm.now(from, u, (t.in() + t.out()) / 2)) UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .3F, 1.5F + .05F * i);
         }
-        // One more mark, heard as near as it is seen: the point down, and dragged, and dragged again.
-        if (UndoneFilm.now(from, u, SCORES)) { UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .62F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .88F); UndoneFilm.play(there, SoundEvents.GRINDSTONE_USE, .5F, 1.6F); }
-        if (UndoneFilm.now(from, u, SCORES + 7)) { UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .54F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .9F, .78F); }
+        // One more mark, heard as near as it is seen: the point down, and dragged, and dragged again. (The scrape alone is lost under the music:
+        // the stone being cut and the steel being ground are what is heard over it.)
+        if (UndoneFilm.now(from, u, SCORES)) {
+            UndoneFilm.play(there, SoundEvents.TRIDENT_HIT_GROUND, .6F, 1.5F);
+            UndoneFilm.play(there, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1, .7F);
+            UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .62F);
+            UndoneFilm.play(there, SoundEvents.GRINDSTONE_USE, .9F, 1.4F);
+        }
+        if (UndoneFilm.now(from, u, SCORES + 7)) {
+            UndoneFilm.play(there, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1, .58F);
+            UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, 1, .54F);
+            UndoneFilm.play(there, SoundEvents.GRINDSTONE_USE, .8F, 1.25F);
+        }
         if (UndoneFilm.now(from, u, SCORED + 3)) UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .4F, .55F);
         if (UndoneFilm.now(from, u, ASKS + 1)) { UndoneFilm.play(there, SoundEvents.ARMOR_EQUIP_CHAIN.value(), .7F, .9F); UndoneFilm.play(there, SoundEvents.AXE_SCRAPE, .35F, 1.1F); }
         // Whoever has been at it the longest doesn't stop for a question.
