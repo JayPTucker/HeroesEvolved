@@ -514,6 +514,16 @@ The last two replace `ashPercent`, which was 80 for both: a config file from bef
 
 What burned is kept with the record of their crossing, so **Undo** can give it back.
 
+## For server owners: how often the story calls
+
+When a scene of the story is waiting and you're somewhere else, you're asked once whether you'll come. Say **Not yet** and
+you're left alone for ten minutes, even if you look in and walk off again. Guynorman's calls for help over his radio keep to the same pace. The
+Journal and the tracker always say where to go. In `config/heroesevolved-common.toml`, under `[newWorld]`:
+
+| Setting | What it does | Usual |
+| --- | --- | --- |
+| `storyCallMinutes` | Minutes before the same player is called again about the same scene, 0 to 120. `0`: once, and never again | `10` |
+
 ## For server owners: the new world's config file
 
 The first time the game starts with the mod, it makes `config/heroesevolved-new-world.toml`. It decides how the new

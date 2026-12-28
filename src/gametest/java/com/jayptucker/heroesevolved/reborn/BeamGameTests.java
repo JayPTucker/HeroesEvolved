@@ -424,6 +424,60 @@ public final class BeamGameTests {
         h.succeed();
     }
 
+    /** Whoever won't come yet is left alone for a good while, however often they look in; Guynorman's radio keeps to the same pace. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.pace", timeoutTicks = 1200)
+    public static void nobodyIsCalledAgainAndAgain(GameTestHelper h) {
+        var minutes = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.newWorldStoryCallMinutes;
+        int usual = minutes.get();
+        try (Told s = new Told(h, true)) {
+            h.assertTrue(usual == 10, "Ten minutes, unless the server says otherwise: " + usual);
+            BlockPos bell = s.town.plan.bell();
+            Vec3 at = Vec3.atBottomCenterOf(bell.offset(300, 0, 0)), far = Vec3.atBottomCenterOf(bell.offset(600, 0, 0));
+            NewWorldTestHelp.land(s.left, BlockPos.containing(at));
+            NewWorldTestHelp.land(s.right, BlockPos.containing(far));
+            for (ServerPlayer p : s.both()) if (!s.world.players().contains(p)) s.world.addNewPlayer(p);
+            s.left.setPos(at);
+            java.util.UUID who = s.right.getUUID();
+            // Whether they are being asked, once the scene has looked for them so many minutes after the last time.
+            java.util.function.BiFunction<String, Integer, Boolean> asks = (id, later) -> {
+                Gathering.ASKED.computeIfPresent(who, (k, v) -> v - later * 60L * 20);
+                h.assertTrue(!Gathering.here(s.world, id, at, 9, List.of(BlockPos.containing(at)), net.minecraft.network.chat.Component.literal("Peter"), 88, "Will you be there?"), "It waits for them");
+                return Dialogue.of(s.right) != null;
+            };
+            Gathering.stop();
+            h.assertTrue(asks.apply("one", 0), "They are asked at once");
+            Dialogue.choose(s.right, 1);
+            h.assertTrue(!asks.apply("one", 0) && !asks.apply("one", 9), "Not yet: nine minutes later he has let them be");
+            // They look in on the others, and are off again.
+            s.right.setPos(at);
+            Gathering.here(s.world, "one", at, 9, List.of(BlockPos.containing(at)), net.minecraft.network.chat.Component.literal("Peter"), 88, "Will you be there?");
+            s.right.setPos(far);
+            h.assertTrue(!asks.apply("one", 0), "Having been there and gone is no reason to call");
+            h.assertTrue(asks.apply("one", 1), "After ten he asks once more");
+            Dialogue.choose(s.right, 0);
+            // They said yes, and were gone before anybody could bring them.
+            float health = s.right.getHealth();
+            s.right.setHealth(0);
+            h.assertTrue(!asks.apply("one", 0), "Nobody asks the dead");
+            s.right.setHealth(health);
+            h.assertTrue(asks.apply("one", 0), "A yes that came to nothing is asked again at once");
+            Dialogue.choose(s.right, 1);
+            h.assertTrue(asks.apply("two", 0), "Another scene is another question");
+            Dialogue.choose(s.right, 1);
+            minutes.set(0);
+            h.assertTrue(!asks.apply("two", 600), "Told to ask only once, they ask only once");
+            minutes.set(usual);
+            Gathering.stop();
+            // And Guynorman, over his radio.
+            RadioCalls.again();
+            java.util.function.Function<Integer, Integer> calls = minute -> { RadioCalls.help(List.of(s.right), minute * 60L * 20); return RadioCalls.CALLED.get(who).times(); };
+            h.assertTrue(calls.apply(0) == 1 && calls.apply(1) == 1 && calls.apply(9) == 1, "He calls once, and waits");
+            h.assertTrue(calls.apply(10) == 2 && calls.apply(19) == 2 && calls.apply(20) == 3, "and calls again every ten minutes");
+            RadioCalls.again();
+        } finally { minutes.set(usual); EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
     /** What is called off in the street under the picture house is put back, and the ground held for the run is let go. */
     @GameTest(template = "rewind_empty", batch = "reborn.beam.calledoff", timeoutTicks = 12000)
     public static void whatIsCalledOffInTheStreetIsPutBack(GameTestHelper h) {

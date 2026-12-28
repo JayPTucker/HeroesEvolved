@@ -499,6 +499,11 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
   3.6 blocks a second, .73 is 2.1). Slower people take longer between two corners, so "stuck" counts from when they last got nearer.
 - **Let people walk in before asking them.** `Gathering.here` once asked "Are you coming?" of somebody one step outside the door, over the scene
   they were walking into. Whoever is within 48 blocks now has fifteen seconds first.
+- **And then leave them be** (Jay, December 28, 2026: "peter calls over radio waaay too often reminding you to continue the story"). It asked again
+  every minute, and forgot it had asked whenever somebody looked in, so coming and going brought the next call in fifteen seconds. How long anybody is
+  left alone is one question, `Gathering.due` (the server's `newWorld.storyCallMinutes`, ten): every reminder that repeats asks it, Guynorman's
+  radio too. Give each place of a scene its own id, or somebody who wouldn't come to the first isn't asked to the second. And a call that says "they're all
+  there" asks first whether anybody is (`LastNight`).
 - **Write a scene's lines for one player and for seven.** "They're all waiting for you" is wrong when nobody else fell.
 - **A seat's height is the chair's top less where the rider's own hips are** (`Prop.sit`, `getVehicleAttachmentPoint`): actors are not
   players, and Peter sat half a block above his bench. The seat is then a little below its block, so `Prop.taken` looks down there too.

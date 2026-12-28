@@ -21,13 +21,16 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * The quiet days, as Guynorman's radio tells them (docs/volume-two-chapter-one.md, "The radio"), and the one place that counts
  * them: from the day the girders fell ({@link RebornData#fell}). On the second morning after it people have stopped talking
  * and Peter's shop is open again; on the fourth he calls for help, once everyone the story waits for is on the server, and
- * goes on calling until they come. He calls once more when they come out of the ship without her ({@link #moved}): there is
+ * goes on calling, now and then ({@link Gathering#due}), until they come. He calls once more when they come out of the ship without her ({@link #moved}): there is
  * another tracker on his wall. Once he has gone out himself it only hisses ({@link Aftermath}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -38,8 +41,8 @@ public final class RadioCalls {
     static final int PATIENCE = 4;
     /** From this hour a morning has begun for him, and until this one he doesn't ring anybody up for nothing. */
     static final int UP = 1_500, LATE = 14_000;
-    /** How long the first night is quiet before he tries it, how long that call is left to be heard, and how long after a call for help he calls again (ticks). */
-    private static final int QUIET = 700, HEARD = 200, AGAIN = 20 * 150;
+    /** How long the first night is quiet before he tries it, and how long that call is left to be heard (ticks). */
+    private static final int QUIET = 700, HEARD = 200;
 
     static final String TEST = "Testing. Testing. This is Guynorman. Pete brought Lily home. She says you had to dash. Over. ...Do I say over?";
     /** The same where there is no Pete to have brought her. */
@@ -60,8 +63,9 @@ public final class RadioCalls {
     private static final double NEAR = 24, BY_HIM = 64;
     private static final int BUSY = 100;
 
-    private static long called = -1;
-    private static int times;
+    /** When he last called each of them for help (server ticks), and how often he has. */
+    record Called(long at, int times) {}
+    static final Map<UUID, Called> CALLED = new HashMap<>();
 
     private RadioCalls() {}
 
@@ -106,10 +110,9 @@ public final class RadioCalls {
         int calls = calls(server);
         if (beat.from(Beat.SHOP) && beat.before(Beat.CALL) && (day > calls || day == calls && morning) && Beat.CALL.before(Beat.BUILT.step(1)) && Reborn.missing(server).isEmpty()) {
             Reborn.go(server, beat = Beat.CALL);
-            called = -1;
-            times = 0;
+            again();
         }
-        if (beat == Beat.CALL) { help(server); return; }
+        if (beat == Beat.CALL) { if (!TrackerScene.playing()) help(listening(server), server.getTickCount()); return; }
         if (day == 0 && Reborn.days(server) * Days.DAY > QUIET && !BarnNight.playing()) quiet(server, "radio:test", OldPeter.here(server) ? TEST : ALONE);
         else if (day >= 1 && day <= QUIET_DAYS.size() && morning) quiet(server, "radio:" + day, QUIET_DAYS.get(day - 1));
     }
@@ -150,15 +153,14 @@ public final class RadioCalls {
     }
 
     /** He calls until they come: whoever has lost theirs reads it in the Journal. */
-    private static void help(MinecraftServer server) {
-        long now = server.getTickCount();
-        if (TrackerScene.playing() || called >= 0 && now - called < AGAIN) return;
-        List<ServerPlayer> all = listening(server);
-        if (all.isEmpty()) return;
-        String line = times == 0 ? HELP : STILL.get((times - 1) % STILL.size());
-        called = now;
-        times++;
-        Radios.call(all, line);
+    static void help(List<ServerPlayer> hear, long now) {
+        for (ServerPlayer p : hear) {
+            Called last = CALLED.get(p.getUUID());
+            if (last != null && !Gathering.due(last.at, now)) continue;
+            int times = last == null ? 0 : last.times;
+            CALLED.put(p.getUUID(), new Called(now, times + 1));
+            Radios.call(List.of(p), times == 0 ? HELP : STILL.get((times - 1) % STILL.size()));
+        }
     }
 
     /** Everyone in the new world with one of his radios on them who isn't in the middle of something. */
@@ -168,7 +170,7 @@ public final class RadioCalls {
     }
 
     /** The console moved the story: he begins from the beginning. */
-    static void again() { called = -1; times = 0; }
+    static void again() { CALLED.clear(); }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { called = -1; times = 0; }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { CALLED.clear(); }
 }

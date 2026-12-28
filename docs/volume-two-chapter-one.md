@@ -195,7 +195,8 @@ Aurora and Sunborn for the other three. Every scene can count on them.
 - **The story has a reason for it.** Lily counted: *"I saw three. Where's your third?"* Guynorman won't start until you're all in, and
   the town is open to you while you wait. **Peter's shop isn't:** there's a note on the door, *"Gone to look at something. Back soon. P."*
 - The Journal says who is missing.
-- **If you're all online but far apart,** everyone gets one question: *be there?* Yes brings you.
+- **If you're all online but far apart,** everyone gets one question: *be there?* Yes brings you. After *Not yet* nobody asks you again
+  for ten minutes (it was one until December 28, 2026, and Peter never let up; [the setting](the-new-world.md#for-server-owners-how-often-the-story-calls)).
 - **If somebody stops playing,** you take them off that list in the admin menu, and can give their power to someone else (decided). They see
   what they missed if they come back.
 - People who join later can watch, but it never waits for them.
