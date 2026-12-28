@@ -142,11 +142,13 @@ public final class UndonePoses {
     private static final Limbs PARTING = Limbs.from(LOW)
             .hold(PartingGeometry.ASKS + 20)
             .to(PartingGeometry.ASKS + 40, Ease.SMOOTH, -.08, 0, .1, .02, 0, .1)
-            .hold(PartingGeometry.ANSWERS - 6)
-            // A hand half out to him, open, with nothing in it; and down.
-            .to(PartingGeometry.ANSWERS + 10, Ease.SMOOTH, -.12, 0, .12, -.92, .02, .16)
-            .hold(PartingGeometry.ANSWERS + 24)
-            .to(PartingGeometry.ONLY + 6, Ease.SMOOTH, -.32, .06, .1, -.24, .06, .12)
+            .hold(PartingGeometry.HEARS)
+            // A hand half out to him, open, with nothing in it; and down, with nothing said; and a little way out again as it is.
+            .to(PartingGeometry.HEARS + 12, Ease.SMOOTH, -.12, 0, .12, -.92, .02, .16)
+            .hold(PartingGeometry.HEARS + 16)
+            .to(PartingGeometry.HEARS + 30, Ease.SMOOTH, -.06, 0, .1, -.1, 0, .1)
+            .hold(PartingGeometry.SORRY - 2)
+            .to(PartingGeometry.SORRY + 9, Ease.SMOOTH, -.24, .05, .1, -.42, .05, .2)
             .hold(PartingGeometry.LAUGHS + 8)
             .to(PartingGeometry.GOES - 4, Ease.SMOOTH, LOW)
             // It is going.

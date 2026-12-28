@@ -148,6 +148,14 @@ final class Undone {
         }
         if (cut.stabber == null) return;
         if (u == UndoneGeometry.SAYS) theirs("endgame.heroesevolved.undone.no", false);
+        // (Whoever is saying it, it is them: a little lower the longer they have been at it.)
+        if (u == TriesGeometry.COUNTS) theirs("endgame.heroesevolved.undone.counts", false, 92);
+        if (u == TriesGeometry.ASKS) theirs(idea(), false, 104);
+        if (u == TriesGeometry.ANSWERS) theirs("endgame.heroesevolved.undone.stale", false, 84);
+        if (u == TriesGeometry.TALK + 2) theirs("endgame.heroesevolved.undone.head", false, 104);
+        if (u == TriesGeometry.TALK_TWO + 2) theirs("endgame.heroesevolved.undone.grew", false, 84);
+        if (u == TriesGeometry.HITS) theirs("endgame.heroesevolved.undone.think", false, 92);
+        if (u == TriesGeometry.HITS_AGAIN) theirs("endgame.heroesevolved.undone.think_again", true, 100);
         if (u == TriesGeometry.ONLY) theirs("endgame.heroesevolved.undone.only", false);
         if (u == TriesGeometry.SWEARS) theirs("endgame.heroesevolved.undone.shit", false);
         // (And nobody is left who said it.)
@@ -166,7 +174,16 @@ final class Undone {
         if (p == PartingGeometry.GOES) HeroesEvolved.LOGGER.info("Whoever came back was never there");
     }
 
-    private void theirs(String key, boolean shout) {
-        for (ServerPlayer p : LastCut.scene()) Speech.say(p, cut.stabber, cut.stabber.getDisplayName(), 100, Component.translatable(key), shout, 128);
+    /** What nobody has tried yet, as far as whoever says it knows: one of the others there, whichever it is, killing Peter. */
+    private Component idea() {
+        List<ServerPlayer> others = LastCut.scene().stream().filter(p -> p != cut.stabber && !p.isSpectator()).toList();
+        return others.isEmpty() ? Component.translatable("endgame.heroesevolved.undone.idea_alone")
+                : Component.translatable("endgame.heroesevolved.undone.idea", others.get(cut.level.random.nextInt(others.size())).getName());
+    }
+
+    private void theirs(String key, boolean shout) { theirs(key, shout, 100); }
+    private void theirs(String key, boolean shout, int voice) { theirs(Component.translatable(key), shout, voice); }
+    private void theirs(Component line, boolean shout, int voice) {
+        for (ServerPlayer p : LastCut.scene()) Speech.say(p, cut.stabber, cut.stabber.getDisplayName(), voice, line, shout, 128);
     }
 }

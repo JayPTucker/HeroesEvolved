@@ -21,7 +21,7 @@ public final class TriesPoses {
     private TriesPoses() {}
 
     public static boolean owns(ArmPose pose) {
-        return switch (pose) { case END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST -> true; default -> false; };
+        return switch (pose) { case END_COMES, END_GOES, END_TELLS, END_HEARS, END_SITS, END_MARKS, END_RAGES, END_LAST, END_TALLY, END_HOPES, END_THINKS, END_BREAKS, END_OFFERS -> true; default -> false; };
     }
 
     // The sword in their hand, down by their side; and the other hand.
@@ -73,12 +73,50 @@ public final class TriesPoses {
             .hold(RAGED - 8)
             .to(RAGED, Ease.SMOOTH, -.6, .3, .1, -.7, .3, .1);
 
+    /** (Both hands are on the grip, wherever TriesFilm has it: BodyMotion.hold. This is where they come to it from.) */
+    private static final Limbs TALLIES = Limbs.from(-1.05, .35, 0, -1.0, .45, 0)
+            .hold(WAKES)
+            .to(WAKES + 3, Ease.SNAP, -.85, .35, 0, -.8, .45, 0);
+
+    // The hand without the sword, open, out to whoever it is; further; and it has nothing in it.
+    private static final Limbs HOPES = Limbs.from(-.3, .1, .12, -.5, .2, .1)
+            .to(HAS_IT, Ease.DRIVE, -.42, .1, .16, -1.32, .05, .12)
+            .hold(HAS_IT + 8)
+            .to(MORE, Ease.SMOOTH, -.5, .15, .18, -1.5, .12, .06)
+            .hold(TOLD_NO)
+            .to(SLUMPS, Ease.SMOOTH, -.1, 0, .1, -.12, 0, .12);
+
+    // A hand in their hair as they walk, the sword let hang; the heel of it to the brow; and both fists.
+    private static final Limbs THINKS = Limbs.from(-.02, 0, .15, -2.32, .52, 0)
+            .hold(STANDS - 4)
+            .to(STANDS, Ease.SMOOTH, -.1, .05, .15, -2.2, .55, 0)
+            .to(HIT - 3, Ease.SMOOTH, -.2, .05, .2, -1.72, .3, .38)
+            .to(HIT, Ease.SNAP, -.15, .05, .16, -2.38, .66, 0)
+            .to(HIT + 8, Ease.SMOOTH, -.4, .1, .16, -2.25, .6, .03)
+            .to(HIT_AGAIN - 4, Ease.SMOOTH, -1.6, .05, .62, -1.65, .05, .66)
+            .to(HIT_AGAIN, Ease.SNAP, -2.3, .66, 0, -2.4, .68, 0)
+            .hold(ALONE_AGAIN + 5)
+            .to(ALONE_AGAIN + 21, Ease.SMOOTH, -.16, .02, .13, -.2, .05, .16);
+
+    // On the sword and a fist, the other arm let fall over the knee; up, and out; shut; and brought in to be looked at.
+    private static final Limbs BREAKS_DOWN = Limbs.from(-.16, .02, .13, -.2, .05, .16)
+            .to(GIVES, Ease.SMOOTH, .15, 0, .4, -.35, 0, .55)
+            .to(FIST, Ease.DRIVE, -.72, .5, 0, -.46, 0, .14)
+            .hold(HEARS_IT + 5)
+            .to(REACHES, Ease.SMOOTH, -.66, .4, .02, -1.98, .02, .04)
+            .hold(SHUTS - 2)
+            .to(SHUTS + 2, Ease.DRIVE, -.7, .45, 0, -1.72, .02, .02)
+            .hold(SHUTS + 7)
+            .to(LOOKS_AT_IT + 6, Ease.SMOOTH, -.72, .5, 0, -1.05, .5, 0);
+
+    private static final double[] OFFERED = {-.1, .05, .14, -1.02, .06, .04};
+
     /** The blade upright before their eyes, and two fingers of the other hand along it. */
     private static final double[] REGARDED = {-1.34, .42, 0, -1.46, .62, 0};
     private static final Limbs LAST = Limbs.from(-.3, .05, .14, -.05, 0, .12)
             .hold(RAISES)
             .to(SEEN, Ease.SMOOTH, REGARDED)
-            .hold(IN)
+            .hold(FILLS)
             .to(OUT, Ease.SMOOTH, -1.42, .4, 0, -1.55, .58, 0)
             .to(SUNK, Ease.SMOOTH, -1.2, .4, 0, -.42, .3, .06)
             .hold(SINKS)
@@ -88,7 +126,7 @@ public final class TriesPoses {
             .hold(SET)
             .to(LIFTS, Ease.SMOOTH, -.7, .2, .2, -.5, .5, .1)
             .to(HIGH, Ease.SMOOTH, -2.85, .3, .1, -2.5, .75, 0)
-            .to(CUTS, Ease.SNAP, -.45, .55, 0, -.4, .6, 0);
+            .to(CUTS_BACK, Ease.SNAP, -.45, .55, 0, -.4, .6, 0);
 
     public static void third(PlayerModel<?> model, ArmPose pose, int id, ModelPart main, ModelPart off, float inward) {
         limbs(model, pose, ClientArmPoseState.ageTicks(id), main, off, inward);
@@ -105,6 +143,11 @@ public final class TriesPoses {
             case END_MARKS -> Limbs.from(SCRATCHES).at(age);
             case END_RAGES -> RAGES.at(Mth.positiveModulo(age, RAGED));
             case END_LAST -> LAST.at(age);
+            case END_TALLY -> TALLIES.at(age);
+            case END_HOPES -> HOPES.at(age);
+            case END_THINKS -> THINKS.at(age);
+            case END_BREAKS -> BREAKS_DOWN.at(age);
+            case END_OFFERS -> Limbs.from(OFFERED).at(age);
             default -> throw new IllegalArgumentException(pose.name());
         };
         switch (pose) {
@@ -120,6 +163,14 @@ public final class TriesPoses {
                 v[0] += .05F * out * Mth.sin(age * 2.9F);
                 v[3] += .05F * out * Mth.sin(age * 2.6F + 1);
             }
+            case END_HOPES -> v[3] += .035F * Mth.sin(age * 1.9F) * Beats.between(age, HAS_IT, HAS_IT + 3) * (1 - Beats.between(age, TOLD_NO, TOLD_NO + 6));
+            case END_THINKS -> {
+                float shakes = Beats.between(age, HIT_AGAIN, HIT_AGAIN + 1) * (1 - Beats.between(age, ALONE_AGAIN, ALONE_AGAIN + 9));
+                v[0] += .05F * shakes * Mth.sin(age * 2.7F);
+                v[3] += .05F * shakes * Mth.sin(age * 2.4F + 1);
+            }
+            // (An arm held up that long, by somebody that tired.)
+            case END_BREAKS -> v[3] += .04F * Mth.sin(age * 1.6F) * Beats.between(age, REACHES - 6, REACHES) * (1 - Beats.between(age, SHUTS + 7, SHUTS + 12));
             default -> { }
         }
         UndonePoses.put(model, v, main, off, inward);

@@ -142,7 +142,7 @@ public final class UndoneMotion {
             .to(LIGHT + 62, WORN, Ease.SMOOTH);
 
     // The parting (ages from when it begins: PartingGeometry). In past him; the eyes off the one they were, for Peter; what he asks, going in; what there
-    // is to say to it, to the ground, and the last of it to his face; back to the one they were; a hand up to see it go; and that will do.
+    // is to say to it, which is nothing, and nothing again; and then to his face; back to the one they were; a hand up to see it go; and that will do.
 
     private static final BodyPose HEAVY = BodyPose.torso(12, 7, 3).hips(.5, -.6).stand(1.5, -2, 1.7, 1.9).head(21, .3);
     private static final Beats PARTING = Beats
@@ -154,11 +154,13 @@ public final class UndoneMotion {
             .to(PartingGeometry.REGARDS + 12, BodyPose.torso(1, 5, 0).hips(0, 0).stand(1.5, -2, 1.6, 1.8).head(-3, .3), Ease.SMOOTH)
             .hold(PartingGeometry.ASKS + 20)
             .to(PartingGeometry.ASKS + 40, HEAVY, Ease.SMOOTH)
-            .hold(PartingGeometry.ANSWERS - 9)
-            .to(PartingGeometry.ANSWERS + 1, BodyPose.torso(-1, 6, 1).hips(.2, 0).stand(1.5, -2, 1.6, 1.8).head(8, .3), Ease.SMOOTH)
-            .to(PartingGeometry.ANSWERS + 13, BodyPose.torso(10, 8, 3).hips(.4, -.4).stand(1.5, -2, 1.7, 1.9).head(15, .3), Ease.SMOOTH)
-            .hold(PartingGeometry.ONLY - 6)
-            .to(PartingGeometry.ONLY + 5, BodyPose.torso(1, 4, 0).hips(.1, .5).stand(1.5, -2.2, 1.6, 2).head(-8, .2), Ease.SMOOTH)
+            .hold(PartingGeometry.HEARS - 1)
+            // Up, with a breath to say it on; and it doesn't come, and they are down over it again.
+            .to(PartingGeometry.HEARS + 9, BodyPose.torso(-2, 6, 1).hips(.2, 0).stand(1.5, -2, 1.6, 1.8).head(3, .3), Ease.SMOOTH)
+            .hold(PartingGeometry.HEARS + 14)
+            .to(PartingGeometry.HEARS + 27, BodyPose.torso(11, 9, 3).hips(.4, -.4).stand(1.5, -2, 1.7, 1.9).head(19, .3), Ease.SMOOTH)
+            .hold(PartingGeometry.SORRY - 3)
+            .to(PartingGeometry.SORRY + 7, BodyPose.torso(1, 4, 0).hips(.1, .5).stand(1.5, -2.2, 1.6, 2).head(-8, .2), Ease.SMOOTH)
             .hold(PartingGeometry.LAUGHS + 8)
             .to(PartingGeometry.GOES - 4, BodyPose.torso(4, -3, 0).hips(.2, 0).stand(1.5, -2, 1.6, 1.8).head(2, .2), Ease.SMOOTH)
             .to(PartingGeometry.GOES + 7, BodyPose.torso(7, 5, 1).hips(.2, -.1).stand(1.5, -2, 1.6, 1.8).head(20, .3), Ease.SMOOTH)
@@ -192,8 +194,8 @@ public final class UndoneMotion {
             }
             case END_PARTING -> {
                 // Every breath of it costs them; and the last of them comes easy.
-                float hard = 1 - Beats.between(age, PartingGeometry.GOES + 10, PartingGeometry.GOES + 27), no = Beats.jolt(age, PartingGeometry.ANSWERS + 15, 30);
-                yield PARTING.at(age).sway(Beats.wave(age, 31, .8 + 1.5 * hard), Beats.wave(age, 57, 1.2) + 5 * no * Math.sin((age - PartingGeometry.ANSWERS - 15) * .4), 0, 0, 0);
+                float hard = 1 - Beats.between(age, PartingGeometry.GOES + 10, PartingGeometry.GOES + 27), no = Beats.jolt(age, PartingGeometry.HEARS + 14, 30);
+                yield PARTING.at(age).sway(Beats.wave(age, 31, .8 + 1.5 * hard), Beats.wave(age, 57, 1.2) + 5 * no * Math.sin((age - PartingGeometry.HEARS - 14) * .4), 0, 0, 0);
             }
             default -> BodyPose.NONE;
         };
