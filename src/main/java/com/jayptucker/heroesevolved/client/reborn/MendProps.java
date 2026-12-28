@@ -103,7 +103,7 @@ final class MendProps {
         pen.box(foot, foot.add(up.scale(.012 * s)), a, .17F * s, .17F * s, 0xFFB9B4C6);
         // Marmalade, it says. The lid is hers.
         pen.box(foot.add(up.scale(.235 * s)), foot.add(up.scale(.285 * s)), a, .2F * s, .2F * s, 0xFFC0443A);
-        for (int i = 0; i < 4; i++) pen.box(foot.add(a.scale((-.075 + .05 * i) * s)).add(up.scale(.283 * s)), foot.add(a.scale((-.075 + .05 * i) * s)).add(up.scale(.288 * s)), a, .024F * s, .196F * s, i % 2 == 0 ? LINEN : 0xFFC0443A);
+        for (int i = 0; i < 4; i++) pen.box(foot.add(a.scale((-.075 + .05 * i) * s)).add(up.scale(.283 * s)), foot.add(a.scale((-.075 + .05 * i) * s)).add(up.scale(.288 * s)), b, .024F * s, .196F * s, i % 2 == 0 ? LINEN : 0xFFC0443A);
         Vec3 label = foot.add(b.scale(-.098 * s)).add(up.scale(.1 * s));
         pen.box(label.add(up.scale(-.045 * s)), label.add(up.scale(.045 * s)), b, .105F * s, .004F * s, LINEN);
         pen.box(label.add(b.scale(-.003 * s)).add(up.scale(-.02 * s)), label.add(b.scale(-.003 * s)).add(up.scale(.018 * s)), b, .042F * s, .004F * s, 0xFFE08A2A);

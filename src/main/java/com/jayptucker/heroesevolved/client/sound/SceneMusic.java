@@ -17,6 +17,7 @@ import com.jayptucker.heroesevolved.client.reborn.MendFilm;
 import com.jayptucker.heroesevolved.client.reborn.MorningFilm;
 import com.jayptucker.heroesevolved.client.reborn.NightFilm;
 import com.jayptucker.heroesevolved.client.reborn.ReunionFilm;
+import com.jayptucker.heroesevolved.client.reborn.SteelFilm;
 import com.jayptucker.heroesevolved.client.reborn.SupperFilm;
 import com.jayptucker.heroesevolved.endgame.CastOffScore;
 import com.jayptucker.heroesevolved.endportal.GreetingScore;
@@ -33,6 +34,7 @@ import com.jayptucker.heroesevolved.reborn.LighthouseScore;
 import com.jayptucker.heroesevolved.reborn.MendScore;
 import com.jayptucker.heroesevolved.reborn.NightScore;
 import com.jayptucker.heroesevolved.reborn.ReunionScore;
+import com.jayptucker.heroesevolved.reborn.SteelScore;
 import com.jayptucker.heroesevolved.reborn.SupperScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import com.jayptucker.heroesevolved.wither.ChapterFourScore;
@@ -60,6 +62,7 @@ public final class SceneMusic {
             new Scene("under_the_crown", ChapterFourScore.MARKS, ChapterFilm::four, ChapterFourScore.FILM_ENDS, ChapterFourScore.END),
             new Scene("what_you_carried", GreetingScore.MARKS, PlungeFilm::spoken, GreetingScore.FILM_ENDS, GreetingScore.END),
             new Scene("somewhere_else", CastOffScore.MARKS, () -> CastOffFilm.t(0), CastOffScore.FILM_ENDS, CastOffScore.END).carried(),
+            new Scene("one_of_five", SteelScore.MARKS, () -> SteelFilm.t(0), SteelScore.FILM_ENDS, SteelScore.END),
             new Scene("one_look_back", LeavingScore.MARKS, () -> LeavingFilm.t(0), LeavingScore.FILM_ENDS, LeavingScore.END),
             new Scene("both_hands", BeamScore.MARKS, () -> BeamFilm.t(0), BeamScore.FILM_ENDS, BeamScore.END),
             new Scene("one_of_them_knows", FeltScore.MARKS, () -> FeltFilm.t(0), FeltScore.FILM_ENDS, FeltScore.END),

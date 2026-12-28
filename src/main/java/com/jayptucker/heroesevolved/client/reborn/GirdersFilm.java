@@ -444,7 +444,7 @@ public final class GirdersFilm {
         }
     }
 
-    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); HallFilm.stop(); DoorFilm.stop(); ReunionFilm.stop(); SupperFilm.stop(); NightFilm.stop(); }
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { told = null; where = null; LeavingFilm.stop(); BeamFilm.stop(); ColdFilm.stop(); HallFilm.stop(); DoorFilm.stop(); ReunionFilm.stop(); SupperFilm.stop(); NightFilm.stop(); SteelFilm.stop(); }
 
     /** For previews: a frame of it as the lens would have it. */
     static @Nullable TempestCamera.Shot frame(float t) { return REEL.shot(t); }

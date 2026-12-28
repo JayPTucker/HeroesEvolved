@@ -146,10 +146,7 @@ public final class SteelFilm {
     static void stop() {
         if (told == null) return;
         MomentFilm.stop(REEL);
-        for (BlockPos at : List.copyOf(LENT.keySet())) {
-            BlockState was = LENT.remove(at);
-            if (where != null && where == Minecraft.getInstance().level && where.getBlockState(at).isAir()) where.setBlock(at, was, 18);
-        }
+        back();
         SteelProps.forget(BARED);
         FRIENDS.clear();
         CANDLES.clear();
@@ -159,13 +156,23 @@ public final class SteelFilm {
         bearer = dressed = null;
     }
 
+    private static void back() {
+        for (BlockPos at : List.copyOf(LENT.keySet())) {
+            BlockState was = LENT.remove(at);
+            if (here() && where.getBlockState(at).isAir()) where.setBlock(at, was, 18);
+        }
+    }
+
     private static boolean here() { return where != null && Minecraft.getInstance().level == where; }
     /** Ticks into the film on this screen, or -1. */
     public static float t(float partial) { return told == null ? -1 : MomentFilm.t(REEL, partial); }
     public static boolean playing() { return t(0) >= 0; }
 
-    /** What was lent goes back with the last of it, or as soon as it is skipped. */
-    @SubscribeEvent public static void over(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) { if (told != null && !playing() && !MomentFilm.waits(REEL) && gone++ > 45) stop(); else if (told == null || playing()) gone = 0; }
+    /** What was lent goes back in the dark at the end of it, or as soon as it is skipped. */
+    @SubscribeEvent public static void over(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        if (told == null || playing() || MomentFilm.waits(REEL)) { gone = 0; if (told != null && t(0) >= END - 1) back(); }
+        else if (gone++ > 2) stop();
+    }
     private static int gone;
 
     // ------------------------------------------------------------------ the lens
@@ -241,7 +248,8 @@ public final class SteelFilm {
         if (t >= CHEST) eyes = new Vec3(6.6, 5, 24.9).lerp(new Vec3(6.9, 3.4, 25.7), k(t, CHEST, CHEST + 20));
         if (stopped(t)) {
             Vec3 jam = jar(OUT).add(0, .12, 0), steel = new Vec3(6.7, 2.8, 24.86);
-            eyes = new Vec3(6.6, 6, 24.7).lerp(jam, k(t, ROOM + 16, ROOM + 34)).lerp(steel, k(t, LOOKS, LOOKS + 14));
+            // (Not in the moment itself: the first anybody sees of it is from across the room.)
+            if (t >= ROOM) eyes = new Vec3(6.6, 6, 24.7).lerp(jam, k(t, ROOM + 16, ROOM + 34)).lerp(steel, k(t, LOOKS, LOOKS + 14));
         } else if (t >= RUNS) eyes = new Vec3(6.55, 3.0, 26.0);
         if (sits > 0) eyes = eyes.lerp(new Vec3(8.4, 2.5, 23.6), sits);
         WHO.looks(eyes).head(-14 * jerk, 0);
@@ -367,9 +375,10 @@ public final class SteelFilm {
                     .left(pot.add(0, .06, -.1)).right(new Vec3(7.0, 2.1, 23.7).lerp(JAR_STOOD.add(.02, .24, -.1), wants));
         }
         // By the end of the table; and then nowhere near far enough.
-        float sees = k(m, KNOCKS, KNOCKS + 4), ran = Mth.clamp((m - KNOCKS - 3) / (moves(CATCHES) - KNOCKS - 3), 0, 1), goes = ran * ran * ran, has = k(t, CATCHES + 6, CATCHES + 24);
+        float sees = k(m, KNOCKS, KNOCKS + 4), ran = Mth.clamp((m - KNOCKS - 3) / (moves(CATCHES) - KNOCKS - 3), 0, 1), goes = ran * ran * ran * ran, has = k(t, CATCHES + 6, CATCHES + 24);
         Vec3 feet = LILYS.lerp(new Vec3(7.95, FLOOR, 23.26), goes);
-        Vec3 jam = jam(t);
+        // (In the stopped second there is a hand's breadth between them.)
+        Vec3 jam = jam(t).add(feet.subtract(jar(OUT)).multiply(1, 0, 1).normalize().scale(.26 * (1 - k(m, OUT, moves(CATCHES)))));
         float bends = goes * (1 - has);
         WHO.stand(LILY, feet, feet.add(-.75, 0, .7)).bent(BodyPose.torso(8 + 34 * bends, 0, 0).stand(1 + 3 * bends, 3 * bends, 1 + 3 * bends, 4 * bends));
         WHO.looks(t < KNOCKS ? NECK.add(.3, 0, 0) : jam.lerp(new Vec3(6.6, 2.7, 25.4), k(t, DISH, DISH + 10) * 1F));
@@ -435,8 +444,7 @@ public final class SteelFilm {
             pen.box(pot, pot.add(0, .2, 0), new Vec3(1, 0, 0), .2F, .2F, 0xFF9C5038);
             pen.box(pot.add(0, .17, 0), pot.add(0, .22, 0), new Vec3(1, 0, 0), .24F, .24F, 0xFFAE5E42);
         }
-        float over = tips(m);
-        Vec3 jam = jam(t), up = t >= CATCHES ? new Vec3(0, 1, 0).lerp(leans(over), 1 - k(t, CATCHES + 4, CATCHES + 20)).normalize() : leans(over);
+        Vec3 jam = jam(t), up = leans(tips(Math.min(m, moves(CATCHES))) * (1 - k(t, CATCHES + 3, CATCHES + 21)));
         jam(pen, jam, up, t);
         // The people.
         them(t).draw(o, light(t < LAID ? CAME.add(0, 1.4, 0) : NECK.add(0, .4, 0)), stack, buffers);
@@ -513,7 +521,7 @@ public final class SteelFilm {
             double x = 5.4 + 3.4 * MendProps.hash(i, 51), y = 2.35 + 1.5 * MendProps.hash(i, 52) + .05 * Math.sin(m * .03 + i), z = 23.9 + 2.3 * MendProps.hash(i, 53) + .06 * Math.sin(m * .021 + 2 * i);
             double s = .0035 + .003 * MendProps.hash(i, 54);
             Vec3 at = new Vec3(x + .04 * Math.cos(m * .025 + i), y, z);
-            if (at.distanceToSqr(lens) < .5) continue;
+            if (at.distanceToSqr(lens) < 1.2) continue;
             bright.box(at.add(0, -s, 0), at.add(0, s, 0), new Vec3(1, 0, 0), (float) (2 * s), (float) (2 * s), 0x90FFE9C0);
         }
     }

@@ -320,6 +320,10 @@ again. Rules from it:
   gone, and Lily's tracker beeps a B. So that piece is in D, with only D and A while it shines, and begins on a G chord, whose third is the beep. In any other key the film would have been out of tune with its music.
 - **When somebody in a scene stops, the beat stops, not the music** (`one_look_back.py`, `reborn/LeavingScore`). The run has one beat of .475 s through every picture and the dark between them. It ends as one of them
   looks back, a music box goes on alone, and the last second of that swells into the run again, so the way back in is a rise of 7 dB and not a blow.
+- **A film that stops dead: cut the music with it, then hold its last chord** (`one_of_five.py`, `reborn/SteelScore`; December 28, 2026). Everything ends in the middle of its bows, hall and all (the `silent` list of
+  `desk.Score`, .05 s), half a second is empty, and the chord it was cut off on comes back as one that stands still (`players.cloud`) for as long as the room does. The five pieces of steel are the five notes of a chord, and
+  each leaves it as its piece is touched. A tune told to stop (Lily's, at "no") goes on from its next note when the film gives it back. The first mix had its glasses an octave too high: compare each section's bands with a
+  piece that was liked (1600 Hz stood 11 dB over the others). No `voice` bus at all is allowed now (`desk.calling`).
 - **A silence the scene has already is kept** (`one_of_them_knows.py`, `newworld/FeltScore`): nothing plays until every head in the hall comes round. A piece may begin late; what it may not do is stop in the middle.
 - **A film's moment of silence must not stop the music.** `SoundManager.stop()` stops that too, and it begins again a second later as if nothing had been written for it: use `SceneMusic.only`, which leaves the
   music on, and write the silence into the piece (over the white there is one voice and one line of violins).
