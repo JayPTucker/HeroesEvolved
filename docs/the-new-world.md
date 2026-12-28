@@ -355,7 +355,7 @@ under the picture house then is [the story's](volume-two-chapter-one.md#no-redsh
 
 - **Everyone in the new world sees and hears it,** wherever they are, not only whoever is on the tour. (By night or in the rain there is only the bang and the shaking, but the tour is
   by day, and in the scene the sky is clear.)
-- **From then on the sun is struck,** day after day, and the signs begin: lights in the night, a hiss on the radio at noon, lamps that dip
+- **From then on the sun is struck,** day after day, and the signs begin: lights in the night, lamps that dip, and news of radios hissing at noon
   ([meridian.md](meridian.md#the-signs-and-the-flare)). No countdown yet, no storm and no heat.
 - **Nobody knows that it was you.** Nobody says so, either.
 - **In a world with no story** (Volume Two's switched off, or no first town) it comes by itself, on a clear day, once somebody has been in the new world for a day.

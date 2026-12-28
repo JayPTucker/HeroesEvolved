@@ -504,6 +504,11 @@ The tower, its mirrors and its keeper: [dungeons.md](dungeons.md#the-lighthouse)
   left alone is one question, `Gathering.due` (the server's `newWorld.storyCallMinutes`, ten): every reminder that repeats asks it, Guynorman's
   radio too. Give each place of a scene its own id, or somebody who wouldn't come to the first isn't asked to the second. And a call that says "they're all
   there" asks first whether anybody is (`LastNight`).
+- **Nothing plays on a radio people carry unless somebody is calling** (Jay, December 28, 2026: "this awful static happens with it in your inv").
+  Whatever goes out over a frequency is heard on every radio tuned to it for about 600 blocks, and Simple Radio plays it some 10 dB louder than it was made. The
+  flare's static was one burst every minute or two for each player: with six on Guynorman's channel that was one about every fifteen seconds, from Lily's tour on.
+  `SolarFlare.step` leaves the new world's radios alone now. A call's crackle is under a
+  second and is played to whoever is being called, not over the frequency (`Radios.call`).
 - **Write a scene's lines for one player and for seven.** "They're all waiting for you" is wrong when nobody else fell.
 - **A seat's height is the chair's top less where the rider's own hips are** (`Prop.sit`, `getVehicleAttachmentPoint`): actors are not
   players, and Peter sat half a block above his bench. The seat is then a little below its block, so `Prop.taken` looks down there too.

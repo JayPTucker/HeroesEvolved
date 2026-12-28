@@ -6,6 +6,9 @@ import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.events.AwakeningService;
+import com.jayptucker.heroesevolved.flare.FlareGeometry;
+import com.jayptucker.heroesevolved.flare.FlareSky;
+import com.jayptucker.heroesevolved.flare.SolarFlare;
 import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.SleeperData;
@@ -13,6 +16,7 @@ import com.jayptucker.heroesevolved.newpower.Sleepers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
+import com.jayptucker.heroesevolved.radio.RadioVoice;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.companion.PeterTestSupport;
@@ -475,6 +479,24 @@ public final class BeamGameTests {
             h.assertTrue(calls.apply(10) == 2 && calls.apply(19) == 2 && calls.apply(20) == 3, "and calls again every ten minutes");
             RadioCalls.again();
         } finally { minutes.set(usual); EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
+    /** Guynorman's radio is quiet in a pack until somebody calls: the struck sun puts no static on it. */
+    @GameTest(template = "rewind_empty", batch = "reborn.beam.quiet", timeoutTicks = 1200)
+    public static void hisRadioIsQuietUntilSomebodyCalls(GameTestHelper h) {
+        try (Told s = new Told(h, true)) {
+            NewWorldTestHelp.land(s.right, s.town.plan.bell().offset(600, 0, 0));
+            h.assertTrue(FlareSky.sunlit(s.right.level().dimension()), "Under the new sun");
+            if (!Radios.one().isEmpty()) {
+                Radios.give(s.right);
+                int before = RadioVoice.onAir();
+                long now = s.world.getGameTime();
+                for (int i = 0; i < 3; i++) SolarFlare.step(s.right, now + i * (FlareGeometry.STATIC_MAX + 1L), 0, 0);
+                h.assertTrue(RadioVoice.tunedTo(s.right) != null, "It is tuned to him");
+                h.assertTrue(RadioVoice.onAir() == before, "Nothing goes out over it: " + (RadioVoice.onAir() - before));
+            }
+        } finally { EndBattleGameTests.clean(h); }
         h.succeed();
     }
 
