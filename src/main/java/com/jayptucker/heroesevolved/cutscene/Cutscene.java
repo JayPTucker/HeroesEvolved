@@ -29,6 +29,7 @@ public enum Cutscene {
             "they land, and the moment runs on at once"),
     CHAPTER_FOUR("chapterfour", "Chapter Four: \"Fight or Flight\"", "the volume's title on the Ossuary's floor, Claire in her cage, and the chapter's before the Wither (only with her in the fight, once for each player)",
             "it drops onto the dais as they come in"),
+    STEEL("steel", "\"That's the only one that's coming\"", "on his kitchen table Guynorman takes what he can of Hiro's sword out of whoever it broke in, and somebody's face is in it", "he does it in the talk at his table, as he says so"),
     GIRDERS("girders", "\"NO!\"", "the load of girders comes down in the first town, and one of them gets Lily out from under it", "the iron is down and she is safe, all at once"),
     LEAVING("leaving", "Out of town", "Peter turns the street's eyes on himself, and everyone runs for his barn", "they are at the barn, and it is dusk"),
     TRACKER("tracker", "The tracker", "two hands meet over Guynorman's table, and Aurora and Sunborn go off through his wall", "the hole is in the wall, and both are awake, all at once"),

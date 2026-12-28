@@ -23,9 +23,12 @@ public final class Grip {
      * {@code along}, passing straight through the fist from back to front. {@code centre} is how far across from its
      * pivot the arm's box is centred (-1 for a wide right arm, .5 for a slim left one).
      */
-    public static Arm hold(Vector3f shoulder, Vector3f grip, Vector3f along, float centre) {
-        Vector3f fist = new Vector3f(centre, FIST, 0), way = new Vector3f(grip).sub(shoulder);
-        float gap = way.length() - fist.length(), give = Math.max(-GIVE, Math.min(GIVE, gap));
+    public static Arm hold(Vector3f shoulder, Vector3f grip, Vector3f along, float centre) { return reach(shoulder, grip, along, centre, FIST, GIVE); }
+
+    /** The same with whatever is {@code down} the arm from its pivot on {@code grip} (its end is 10 down), and a shoulder that gives {@code gives} at most. */
+    public static Arm reach(Vector3f shoulder, Vector3f grip, Vector3f along, float centre, float down, float gives) {
+        Vector3f fist = new Vector3f(centre, down, 0), way = new Vector3f(grip).sub(shoulder);
+        float gap = way.length() - fist.length(), give = Math.max(-gives, Math.min(gives, gap));
         way.normalize();
         // The turn that takes the fist's way to the grip's, and the front of the arm (-z) as near to the blade's as it goes.
         Quaternionf turn = frame(way, along).mul(frame(new Vector3f(fist).normalize(), new Vector3f(0, 0, -1)).conjugate());

@@ -111,6 +111,7 @@ public final class Cutscenes {
             case REVEAL -> new com.jayptucker.heroesevolved.endgame.RevealRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);
             case CHAPTER_FOUR -> new com.jayptucker.heroesevolved.wither.WitherTitle.Showing();
+            case STEEL -> new com.jayptucker.heroesevolved.reborn.Splinter.Showing();
             case GIRDERS -> new com.jayptucker.heroesevolved.reborn.Girders.Showing();
             case LEAVING -> new com.jayptucker.heroesevolved.reborn.Leaving.Showing();
             case TRACKER -> new com.jayptucker.heroesevolved.reborn.TrackerScene.Showing();
