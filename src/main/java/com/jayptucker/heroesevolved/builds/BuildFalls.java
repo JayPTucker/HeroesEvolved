@@ -108,12 +108,14 @@ public final class BuildFalls {
         /** Where it starts from. */
         @Nullable Vec3 from;
         int tries;
+        /** The same, before it last began to look. */
+        int before;
         /** Whether what it found is dry land. */
         private boolean dry;
-        /** Ground it was refused, for somebody had been there: it doesn't look there again. */
-        private final List<BuildGround.Taken> spoilt = new ArrayList<>();
+        /** Ground it was refused, for somebody had been there or something of the world's stands there: it doesn't look there again. */
+        final List<BuildGround.Taken> spoilt = new ArrayList<>();
         private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
-        private @Nullable BuildGround.Claim claim;
+        @Nullable BuildGround.Claim claim;
         private @Nullable HeldChunks ground;
         long start, struck;
         /** How long it is in the sky. */
@@ -130,7 +132,7 @@ public final class BuildFalls {
         private final List<Sent> dark = new ArrayList<>();
         private @Nullable CompletableFuture<Void> lit;
         /** Since when it has waited for that, or for its claim. */
-        private long waited;
+        long waited;
         /** What stands of it, once set down, and which of that are chests and the like. */
         final List<BlockPos> set = new ArrayList<>();
         final Set<BlockPos> stores = new HashSet<>();
@@ -306,6 +308,9 @@ public final class BuildFalls {
             if (!late && !f.claim.done()) return;
             BlockPos at = f.claim.at;
             boolean free = !late && f.claim.free();
+            // (The most level ground there is, is often a town's: it chose the same again and again, until it had no tries left. What stands there is
+            // remembered, and what it took to find that out doesn't count: there is one place less to be refused each time.)
+            if (!late && !free) { f.spoilt.addAll(f.claim.stand()); f.tries = f.before; }
             f.claim.let();
             f.claim = null;
             if (!free || !free(f, at)) return;
@@ -320,9 +325,13 @@ public final class BuildFalls {
             // (Those still falling have no other place yet than where they will be.)
             if (NewWorld.WORLD.equals(f.level.dimension())) for (BlockPos p : LandingAhead.taken(f.level)) taken.add(new BuildGround.Taken(p.getX(), p.getZ(), f.nobody() - f.round() - BuildGround.BESIDE));
             for (Fall o : FALLS) if (o != f && o.level == f.level && o.spot() != null) taken.add(new BuildGround.Taken(o.spot().x, o.spot().z, o.round()));
+            // (Nothing in the land shows where these are to stand.)
+            for (AABB b : Dungeons.places(f.level)) taken.add(BuildGround.Taken.of(BoundingBox.fromCorners(BlockPos.containing(b.getMinPosition()), BlockPos.containing(b.getMaxPosition()))));
+            if (CrashSite.ground(f.level) instanceof BoundingBox b) taken.add(BuildGround.Taken.of(b));
             Vec3 from = f.owner.position();
             int near = f.near, far = f.far, across = f.copy.across(), round = f.round(), tries = f.tries;
             long seed = f.level.random.nextLong();
+            f.before = tries;
             FirstTown.Stands town = FirstTown.stands(f.level);
             PlayerHomes.Near homes = PlayerHomes.round(f.level, new BoundingBox(f.owner.blockPosition()).inflatedBy(far + round + BuildGround.FURTHER), PlayerHomes.BESIDE);
             f.looking = CompletableFuture.supplyAsync(() -> BuildGround.find(f.level, from, near, far, across, round, taken, town, homes, seed, tries), BuildWork.AWAY);
@@ -331,7 +340,9 @@ public final class BuildFalls {
         BuildGround.Found found = f.looking.join();
         f.looking = null;
         if (found == null) {
-            HeroesEvolved.LOGGER.warn("Found nowhere for a build {} blocks wide to come down near {}; it will try again", f.copy.across(), f.owner.getGameProfile().getName());
+            HeroesEvolved.LOGGER.warn("Found nowhere for a build {} blocks wide to come down near {}{}", f.copy.across(), f.owner.getGameProfile().getName(), f.build == null ? "" : "; it will try again");
+            // (One the console dropped comes once, or not at all.)
+            if (f.build == null) say(f.owner, Component.translatable("newworld.heroesevolved.build.nowhere"));
             WHEN.put(f.owner.getUUID(), f.level.getServer().overworld().getGameTime() + NEXT);
             f.stage = Stage.DONE;
             return;

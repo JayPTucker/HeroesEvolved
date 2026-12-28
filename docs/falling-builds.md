@@ -37,7 +37,8 @@ Your build in the old world is **not touched**. What falls is a copy.
 - **A great one comes down further off,** so that nobody is under any part of it: a
   town 144 blocks wide at least 160 blocks away, one 512 wide at least 420, and more if there is no good ground nearer. It
   keeps its whole width clear of every player, the first town and the ring round it where everyone lands, Noonday, the relay
-  masts and every other build that falls.
+  masts, the Halcyon Drift, the lighthouse and every other build that falls.
+- **If there is no open ground for it round you,** it stays up and looks again 45 seconds later, round wherever you are then.
 - **Whoever comes to the new world later** doesn't land on a build that has already come down there.
 - It comes **once**. If you have more than one, the next follows 45 seconds later or more.
 - Leave before it comes and it waits for you.
@@ -118,7 +119,7 @@ Everything is under `/heroesevolved builds` (permission level 2), and the admin 
 | `builds refresh [name]` | Copies one or all of them again now |
 | `builds remove <name>` | Forgets it and its copies (never what stands in the world) |
 | `builds space [player]` | Shows them the space scene with the builds in it |
-| `builds drop <name> [player]` | A test: brings it down near them now, in whatever world they are in. **It leaves a real crater and a real wreck**, and doesn't count as having come down |
+| `builds drop <name> [player]` | A test: brings it down near them now, in whatever world they are in. **It leaves a real crater and a real wreck**, and doesn't count as having come down. It looks for ground only once: if there is none, they are told so and nothing falls |
 | `builds again <name>` | One that has come down may come again |
 
 - **There is no largest box.** Mark the whole base ([how big](#how-big)).
