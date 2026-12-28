@@ -38,7 +38,7 @@ public final class KeeperRig {
     private KeeperRig() {}
 
     /** A point of his (ahead, up, to his right, in blocks) in his own pixels. */
-    public static Vec3 own(double ahead, double up, double right) { return new Vec3(-right * 16, up * 16, ahead * 16); }
+    static Vec3 own(double ahead, double up, double right) { return new Vec3(-right * 16, up * 16, ahead * 16); }
     private static Vec3 own(double[] p, int from) { return own(p[from], p[from + 1], p[from + 2]); }
 
     /** Every bone of him in {@code pose}. {@code clock} is his own ticks, for the hem of his coat. */

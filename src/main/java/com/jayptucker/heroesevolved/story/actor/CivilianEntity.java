@@ -35,15 +35,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CivilianEntity extends PathfinderMob {
     /** How many skins there are: {@code tools/generate-townspeople.py} draws them. */
-    public static final int LOOKS = 55;
+    public static final int LOOKS = 54;
     /** The everyday looks a crowd picks from (0 to CROWD - 1); the ones after are people of their own. */
     public static final int CROWD = 48;
     /** The Asylum's people (Trello #257, {@code asylum/Asylum}): Hiro, the guide in white and the guide in black. */
     public static final int HIRO = 48, GUIDE_LIGHT = 49, GUIDE_DARK = 50;
     /** The first of Noonday's three survey men ({@code reborn/ColdRoom}): Ned, Arlo and Wendell. */
     public static final int SURVEY = 51;
-    /** Hugh's daughter, off the 9:14 ({@code dungeon/TunnelGeometry.ABOARD}). */
-    public static final int NELL = 54;
     /** How big a child is drawn. */
     public static final float CHILD = 0.62F;
 

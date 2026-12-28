@@ -65,7 +65,6 @@ public final class PaintedBossBar {
             case DIRECTOR -> DirectorBossBar.STYLE;
             case GUYNORMAN -> GuynormanBossBar.STYLE;
             case KEEPER -> KeeperBossBar.STYLE;
-            case SIGNALMAN -> SignalmanBossBar.STYLE;
         };
     }
 

@@ -127,7 +127,3 @@ and its plan's `<power>.plan.json` says so with `"list": "old-powers.js"`. Its t
 `keeper.html` is the lighthouse with no sea and its keeper. `keeper-model.js` is the lamp room, his body, his lamp and its light: `beam` and `halo` stop at whatever stands in them, so
 every shadow on the floor is a real one, and `seen` is the same question the fight will ask. A post between the camera and the middle is cut off low (`pillars`). Its last scene moves its own
 camera (`view`), cut like the film it is. The page also loads `guynorman-model.js` and `guynorman.js`, for their helpers (`GUY`).
-
-`signalman.html` is the train that never arrived ([docs/the-nine-fourteen.md](../../docs/the-nine-fourteen.md)): the Red Signal Lamp's tunnel and its boss. `signalman-model.js` is the tunnel, the
-train three ways (`stopped` in the middle of its crash, `real`, and `ghost`, the light of it), and him, whose lamp colours itself by where his arm is (`shows`). The whole hall turns red through
-the kit's `slow`, and anything drawn with an alpha under 1 keeps its own colour. An arm that points at the camera can't be read, so he is turned (`FACE`) and the cameras stand over the players' shoulders.

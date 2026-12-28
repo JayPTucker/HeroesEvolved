@@ -69,7 +69,7 @@ public final class KeeperPose {
     /** How he gets to a key from the one before. */
     public enum Ease {
         LINE, SOFT, OUT, HIT;
-        public double of(double k) {
+        double of(double k) {
             return switch (this) { case LINE -> k; case SOFT -> k * k * (3 - 2 * k); case OUT -> 1 - Math.pow(1 - k, 3); case HIT -> k * k * k * k; };
         }
     }
