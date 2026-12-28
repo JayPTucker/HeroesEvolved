@@ -185,7 +185,7 @@ public final class KineticPoses {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(side * yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        if (roll != 0) stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     private static float smooth(float value) {

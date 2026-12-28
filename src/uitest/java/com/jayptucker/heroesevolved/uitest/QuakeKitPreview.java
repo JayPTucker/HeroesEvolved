@@ -197,7 +197,9 @@ public final class QuakeKitPreview {
             case 616 -> onServer(mc, p -> QuakeService.stopQuakeBlast(p, false));
             case 640 -> { camera(mc, CameraType.THIRD_PERSON_FRONT); onServer(mc, p -> { place(p, 2140, 0, 0, 70); QuakeService.startQuakeBlast(p, 5); }); }
             case 652 -> pending = "e2-flight.png";
-            case 660 -> onServer(mc, p -> QuakeService.stopQuakeBlast(p, false));
+            case 654 -> camera(mc, CameraType.FIRST_PERSON);
+            case 658 -> pending = "e2-flight-firstperson.png";
+            case 662 -> onServer(mc, p -> QuakeService.stopQuakeBlast(p, false));
             // ---------------- Earthquake and the early aftershock ----------------
             case 700 -> { camera(mc, CameraType.THIRD_PERSON_FRONT); onServer(mc, p -> { place(p, 2160, 0, 0, 10); QuakeService.startEarthquake(p, 5); }); }
             case 712 -> pending = "f1-earthquake-rumble.png";

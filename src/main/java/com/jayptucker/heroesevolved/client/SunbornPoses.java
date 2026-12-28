@@ -176,10 +176,10 @@ public final class SunbornPoses {
                     : FirstHand.LOW;
             case SUN_FAN -> {
                 float chop = age < 9 ? Mth.abs(Mth.sin(age * 1.96F)) : 0;
-                yield main ? FirstHand.AHEAD.by(-.02, .02 * chop, 0).turned(5 * chop, 0) : FirstHand.AHEAD.by(-.1, -.02 + .1 * chop, .06).turned(-16 * chop, 22);
+                yield main ? FirstHand.AHEAD.by(-.02, .02 * chop, 0).turned(5 * chop, 0) : FirstHand.AHEAD.by(-.1, -.02 + .1 * chop, .06).turned(-16 * chop, 10);
             }
             case SUN_HOLSTER -> FirstHand.HIP.by(.04, -.08 + .05 * Math.sin(age * 1.7) * (1 - Beats.between(age, 8, 16)), .02).turned(30 * (1 - Beats.between(age, 8, 18)), 0);
-            case SUN_AIM -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.06, .03, .02), move(age, 0, 6, Ease.SMOOTH)) : FirstHand.AHEAD.by(-.1, -.1, .1).turned(10, 24);
+            case SUN_AIM -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.06, .03, .02), move(age, 0, 6, Ease.SMOOTH)) : FirstHand.AHEAD.by(-.1, -.1, .1).turned(6, 12);
             case SUN_GATHER -> main ? FirstHand.AHEAD.by(.02, -.02, .2 * Beats.between(age, 0, SunbornGeometry.HEAVY_FULL)) : FirstHand.AHEAD.by(.04, -.1, .06).turned(6, 14);
             case SUN_BLAST -> FirstHand.AHEAD.by(-.03, 0, .22).to(FirstHand.AHEAD.by(-.03, 0, -.06), move(age, -.8F, SunbornMotion.DRAWN, Ease.SNAP)).to(FirstHand.KICKED, Beats.jolt(age, SunbornMotion.DRAWN, 7));
             case SUN_BLAST_HOLD -> FirstHand.AHEAD.by(-.03 + .004 * Math.sin(time * 2.7), 0, 0);

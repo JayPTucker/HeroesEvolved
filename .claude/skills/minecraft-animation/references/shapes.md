@@ -99,20 +99,20 @@ gesture is a hand going from one to another (`to`), nudged with `by(out, up, bac
 
 | Spot | Where | Numbers |
 | --- | --- | --- |
-| `AHEAD` | a palm or fist out ahead, just off the crosshair | `.3, -.38, -.52, -91, 9, -65` |
-| `KICKED` | the same, drawn back and kicked up by its own shot | `.31, -.29, -.32, -67, 9, -65` |
-| `HIP` | levelled beside the hip | `.44, -.56, -.3, -84, 4, -40` |
-| `OPEN` | both palms up in front, a little apart | `.46, -.32, -.46, -99, -12, 22` |
-| `CHEST` | drawn in to the chest | `.3, -.52, -.3, -80, 32, -30` |
+| `AHEAD` | a palm or fist out ahead, just off the crosshair | `.37, -.44, -.44, -79, 13, 0` |
+| `KICKED` | the same, drawn back and kicked up by its own shot | `.38, -.43, -.33, -68, 13, 0` |
+| `HIP` | levelled beside the hip | `.46, -.58, -.3, -78, 8, 0` |
+| `OPEN` | both palms up in front, a little apart | `.47, -.42, -.42, -81, 9, 0` |
+| `CHEST` | drawn in to the chest | `.3, -.52, -.3, -81, 3, 0` |
 | `LOW` | low at the edge, waiting | `.6, -.64, -.4, -50, -25, 0` |
 | `RAISED` | overhead and still seen, the forearm up the side of the view | `.5, -.3, -.38, -38, -4, 0` |
 | `UP` | out past the top corner | `.8, .02, -.4, -165, 0, 0` |
 | `WIDE` | flung wide out of the view | `.84, -.66, -.4, -35, -42, 0` |
 | `GONE` | out under the bottom edge | `.6, -1.05, -.4, -62, 0, 0` |
 
-- Check a new spot with `py -3 tools/first-person-aim.py --file poses.txt` before photographing. The spots above were
-  photographed and judged as they are, so use them unchanged: the tool prints `AHEAD` as about 56° sideways because of its
-  roll, and its 20° guide is for a spot made from nothing ([rig.md](rig.md), "First-person hands").
+- Check a new spot with `py -3 tools/first-person-aim.py --file poses.txt` before photographing: within about 20° of
+  straight ahead, and not `LOOSE`. Pitch and yaw aim the arm; `roll` only turns the hand about the arm's length
+  ([rig.md](rig.md), "First-person hands").
 - **A sliver of arm at the edge of a photograph is a bug:** push it fully out, or bring it fully in. A hand rising from
   low in the view to `UP` leaves a speck in the bottom corner: send it out by `GONE` instead. Coming from below to `WIDE`,
   keep the height and change only the spread.

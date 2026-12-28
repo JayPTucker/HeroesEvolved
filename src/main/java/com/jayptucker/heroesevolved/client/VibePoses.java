@@ -193,7 +193,7 @@ public final class VibePoses {
     /** Flat on the floor at the bottom of the view, and down between the feet. */
     private static final FirstHand FLOOR = new FirstHand(.34F, -.72F, -.5F, -52, 14, 0), CRACK = new FirstHand(.13F, -.7F, -.46F, -58, 18, 0);
     /** Backs of both hands together in one gap, and drawn apart to the edges of the view. */
-    private static final FirstHand GAP = new FirstHand(.13F, -.34F, -.5F, -84, 20, 30), APART = new FirstHand(.62F, -.34F, -.46F, -80, -22, 30);
+    private static final FirstHand GAP = new FirstHand(.32F, -.36F, -.48F, -82, 12, 0), APART = new FirstHand(.62F, -.34F, -.46F, -81, -8, 0);
     /** By the ear: only the forearm is in the corner of the view. */
     private static final FirstHand EAR = new FirstHand(.62F, -.3F, -.2F, -22, 18, 0);
 
@@ -207,7 +207,7 @@ public final class VibePoses {
         double hum = .004 * Math.sin(time * 2.9);
         return switch (pose) {
             case VIBE_SLAM -> FirstHand.OPEN.to(FLOOR.by(0, .012 * shiver(age, DRIVEN), 0), move(age, -.8F, DRIVEN, Ease.SNAP)).to(FirstHand.WIDE.by(-.12, .22, 0), move(age, 4, 8, Ease.SNAP)).to(FirstHand.LOW, move(age, 11, 16, Ease.SMOOTH));
-            case VIBE_SHOULDER -> main ? FirstHand.LOW.to(new FirstHand(.3F, -.5F, -.36F, -78, 62, -20).by(0, .014 * shiver(age, ARRIVED), 0), move(age, -.8F, ARRIVED, Ease.SNAP)).to(FirstHand.LOW, move(age, 5, 12, Ease.SMOOTH))
+            case VIBE_SHOULDER -> main ? FirstHand.LOW.to(new FirstHand(.3F, -.5F, -.36F, -79, 42, 0).by(0, .014 * shiver(age, ARRIVED), 0), move(age, -.8F, ARRIVED, Ease.SNAP)).to(FirstHand.LOW, move(age, 5, 12, Ease.SMOOTH))
                     : FirstHand.LOW.to(FirstHand.GONE, move(age, -.8F, ARRIVED, Ease.SNAP)).to(FirstHand.LOW, move(age, 6, 12, Ease.SMOOTH));
             case VIBE_WIDE -> CRACK.to(new FirstHand(.72F, -.56F, -.5F, -66, -34, 0).by(0, .012 * shiver(age, SWEPT), 0), move(age, GATHER_LOW, SWEPT, Ease.SNAP)).to(FirstHand.LOW, move(age, 10, 17, Ease.SMOOTH));
             case VIBE_POINT -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(.04, -.02, .16), move(age, -.8F, 1, Ease.SNAP)).to(FirstHand.AHEAD.by(-.03, .02 + .014 * shiver(age, LAID + .5F), -.08), move(age, LAID - .6F, LAID + .5F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 7, 13, Ease.SMOOTH))
@@ -232,15 +232,15 @@ public final class VibePoses {
                     : FirstHand.LOW.to(FirstHand.AHEAD.by(.06, .03, -.06), move(age, -.6F, 2.5F, Ease.SNAP) * (1 - move(age, 6, 12, Ease.SMOOTH)));
             case VIBE_LAND -> main ? FirstHand.LOW.to(FirstHand.GONE, move(age, -.6F, 1, Ease.SNAP)).to(FirstHand.LOW, move(age, 5, 11, Ease.SMOOTH))
                     : FirstHand.LOW.to(FLOOR.by(.1, .04, .04), move(age, -.6F, CAME_DOWN, Ease.SNAP) * (1 - move(age, 3.5F, 10, Ease.SMOOTH)));
-            case VIBE_KNOCK -> main ? FirstHand.HIP.to(new FirstHand(.24F, -.3F, -.4F, -72, 14, -30).by(-.02 * rap(age), .02 * rap(age), -.12 * rap(age)), move(age, -.6F, 1, Ease.SNAP)).to(FirstHand.LOW, move(age, 7.5F, 12, Ease.SMOOTH))
+            case VIBE_KNOCK -> main ? FirstHand.HIP.to(new FirstHand(.3F, -.34F, -.4F, -75, 10, 0).by(-.02 * rap(age), .02 * rap(age), -.12 * rap(age)), move(age, -.6F, 1, Ease.SNAP)).to(FirstHand.LOW, move(age, 7.5F, 12, Ease.SMOOTH))
                     : FirstHand.LOW.to(FirstHand.OPEN.by(.12, -.08, 0), move(age, -.6F, 1.4F, Ease.SNAP) * (1 - move(age, 7.5F, 12, Ease.SMOOTH)));
             case VIBE_REACH -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.04 + .02 * Math.sin(age * 1.9), .02 + .012 * Math.cos(age * 2.3), -.2), move(age, -.6F, 2, Ease.DRIVE)).to(FirstHand.HIP.by(0, .06, .06), move(age, 7, 9, Ease.SNAP)).to(FirstHand.LOW, move(age, 10, 14, Ease.SMOOTH))
                     : FirstHand.LOW.to(FirstHand.OPEN.by(.14, .02, -.02), move(age, -.6F, 1.6F, Ease.SNAP) * (1 - move(age, 7, 9, Ease.SNAP)));
             case VIBE_DIVE -> main ? FirstHand.LOW.to(FirstHand.AHEAD.by(-.04 + hum, -.06, -.06), move(age, 0, 4, Ease.DRIVE)) : FirstHand.LOW.to(FirstHand.GONE, move(age, 0, 4, Ease.DRIVE));
 
             case VIBE_LISTEN -> main ? FirstHand.LOW.to(EAR, move(age, 0, 5, Ease.SMOOTH)) : FirstHand.LOW.to(FLOOR.by(.22, -.02 + .012 * Math.max(0, Beats.wave(age, 20, 1)), 0), move(age, 0, 5, Ease.SMOOTH));
-            case VIBE_WIND -> main ? FirstHand.LOW.to(new FirstHand(Mth.lerp(move(age, 2, 16, Ease.SMOOTH), .02F, .5F), -.3F, -.56F, -88, 4, 24).by(0, .014 * Beats.wave(age, 4.5F, 1), 0), move(age, -.4F, 4, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 16, 22, Ease.SMOOTH)) : FirstHand.LOW;
-            case VIBE_BRUSH -> main ? FirstHand.LOW.to(new FirstHand(.78F, -.5F, -.46F, -64, -34, 20).by(0, .012 * Beats.wave(age, 5, 1), 0), move(age, 0, 3, Ease.SMOOTH)) : FirstHand.LOW;
+            case VIBE_WIND -> main ? FirstHand.LOW.to(new FirstHand(Mth.lerp(move(age, 2, 16, Ease.SMOOTH), .02F, .5F), -.3F, -.56F, -88, 28, 0).by(0, .014 * Beats.wave(age, 4.5F, 1), 0), move(age, -.4F, 4, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 16, 22, Ease.SMOOTH)) : FirstHand.LOW;
+            case VIBE_BRUSH -> main ? FirstHand.LOW.to(new FirstHand(.78F, -.5F, -.46F, -66, -12, 0).by(0, .012 * Beats.wave(age, 5, 1), 0), move(age, 0, 3, Ease.SMOOTH)) : FirstHand.LOW;
             case VIBE_HANG -> main ? FirstHand.HIP.to(FirstHand.AHEAD.by(-.02, .06 + .012 * shiver(age, ARRIVED), -.02).turned(6, 0), move(age, -.8F, ARRIVED, Ease.SNAP)).to(FirstHand.LOW, move(age, 9, 16, Ease.SMOOTH)) : FirstHand.LOW.to(FirstHand.GONE, move(age, -.8F, 2, Ease.SNAP)).to(FirstHand.LOW, move(age, 9, 16, Ease.SMOOTH));
             case VIBE_DEAF -> FirstHand.OPEN.to(EAR.by(0, .04, 0), move(age, -.6F, 3, Ease.SNAP)).to(FirstHand.LOW, main ? move(age, 14, 20, Ease.SMOOTH) : move(age, 11, 16, Ease.SMOOTH));
             default -> FirstHand.LOW;

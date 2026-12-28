@@ -66,11 +66,11 @@ public final class HeavyweightPoses {
         score(HEAVY_GENTLE, 0).arms(0, both(-.4, 0, .3), null).arms(5, both(.35, 0, .3), Ease.SMOOTH).arms(9, both(.3, 0, .3), Ease.SMOOTH).arms(14, both(-1.1, .1, .5), Ease.SMOOTH).arms(18, both(-1.45, .25, .35), Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(5, GONE, GONE, Ease.SMOOTH).hands(9, GONE, GONE, null).hands(14, WIDE.by(-.08, .1, 0), WIDE.by(-.08, .1, 0), Ease.SMOOTH).hands(18, LOW, LOW, Ease.SMOOTH);
         score(HEAVY_ARMLOCK, .6).arms(0, arms(-1.5, 0, 0, -.4, 0, .3), null).arms(2, arms(-1.55, .1, 0, -1.3, .1, 0), Ease.SNAP).arms(5, arms(-1.0, .7, .05, -1.25, .75, 0), Ease.DRIVE).arms(18, arms(-.95, .65, .08, -1.15, .7, 0), Ease.SMOOTH)
-                .hands(0, OPEN, LOW, null).hands(2, AHEAD, AHEAD.by(.05, -.05, .05), Ease.SNAP).hands(5, CHEST.by(-.02, .06, -.08), AHEAD.by(-.12, -.04, .04).turned(0, 14), Ease.DRIVE);
+                .hands(0, OPEN, LOW, null).hands(2, AHEAD, AHEAD.by(.05, -.05, .05), Ease.SNAP).hands(5, CHEST.by(-.02, .06, -.08), AHEAD.by(-.12, -.04, .04), Ease.DRIVE);
         score(HEAVY_SLAB, 0).arms(0, both(-1.0, 0, .35), null).arms(3, both(-.85, -.05, .42), Ease.SNAP).arms(6, both(-.95, 0, .4), Ease.DRIVE).arms(8, both(-.9, 0, .4), Ease.SMOOTH).arms(12, both(-2.9, .05, .22), Ease.DRIVE)
                 .hands(0, DOWN.by(.12, .04, 0), DOWN.by(.12, .04, 0), null).hands(3, DOWN.by(.16, -.02, 0), DOWN.by(.16, -.02, 0), Ease.SNAP).hands(8, DOWN.by(.14, .05, .05), DOWN.by(.14, .05, .05), Ease.SMOOTH).hands(12, UPHOLD, UPHOLD, Ease.DRIVE);
         score(HEAVY_TWO, 0).arms(0, both(-1.3, -.3, .2), null).arms(4, both(-1.45, -1.15, .15), Ease.SMOOTH).arms(6, both(-1.5, .42, 0), Ease.DRIVE).arms(9, both(-1.45, .38, 0), Ease.SMOOTH).arms(18, PROPPED_BOTH, Ease.SMOOTH)
-                .hands(0, OPEN, OPEN, null).hands(4, WIDE.by(-.12, .18, 0), WIDE.by(-.12, .18, 0), Ease.SMOOTH).hands(6, AHEAD.by(-.16, .02, 0).turned(0, 16), AHEAD.by(-.16, .02, 0).turned(0, 16), Ease.DRIVE).hands(18, PROP, PROP, Ease.SMOOTH);
+                .hands(0, OPEN, OPEN, null).hands(4, WIDE.by(-.12, .18, 0), WIDE.by(-.12, .18, 0), Ease.SMOOTH).hands(6, FirstHand.TOGETHER, FirstHand.TOGETHER, Ease.DRIVE).hands(18, PROP, PROP, Ease.SMOOTH);
         score(HEAVY_SET, 0).arms(0, both(-2.2, .15, .15), null).arms(6, both(-.95, .18, .08), Ease.SMOOTH).arms(9, both(-.9, .1, .16), Ease.SMOOTH).arms(18, LOOSE_ARMS, Ease.SMOOTH)
                 .hands(0, OPEN, OPEN, null).hands(6, DOWN, DOWN, Ease.SMOOTH).hands(9, DOWN.by(.06, 0, 0), DOWN.by(.06, 0, 0), Ease.SMOOTH).hands(18, LOW, LOW, Ease.SMOOTH);
 
@@ -128,7 +128,7 @@ public final class HeavyweightPoses {
 
         // Grappler.
         score(HEAVY_FOREARM, .5).arms(0, arms(-1.0, .9, .1, -.6, .2, .2), null).arms(1.5, arms(-1.5, .75, 0, .5, 0, .3), Ease.DRIVE).arms(3, arms(-1.45, .7, 0, .5, 0, .3), Ease.SMOOTH).arms(10, LOOSE_ARMS, Ease.SMOOTH)
-                .hands(0, CHEST, LOW, null).hands(1.5, AHEAD.by(-.14, .03, -.02).turned(-6, 40), GONE, Ease.DRIVE).hands(3.5, AHEAD.by(-.14, .02, 0).turned(-6, 38), GONE, Ease.SMOOTH).hands(10, LOW, LOW, Ease.SMOOTH);
+                .hands(0, CHEST, LOW, null).hands(1.5, AHEAD.by(-.14, .03, -.02).turned(-6, 14), GONE, Ease.DRIVE).hands(3.5, AHEAD.by(-.14, .02, 0).turned(-6, 12), GONE, Ease.SMOOTH).hands(10, LOW, LOW, Ease.SMOOTH);
         score(HEAVY_RIBS, 0).arms(0, arms(.6, 0, .3, -.9, .9, 0), null).arms(2, arms(.8, 0, .4, -1.3, 1.1, 0), Ease.DRIVE).arms(11, LOOSE_ARMS, Ease.SMOOTH)
                 .hands(0, GONE, CHEST.by(0, -.1, 0), null).hands(2, GONE, CHEST.by(-.14, .12, -.12).turned(0, 34), Ease.DRIVE).hands(11, LOW, LOW, Ease.SMOOTH);
         score(HEAVY_OVER, 0).arms(0, both(-1.2, .6, .1), null).arms(2, both(-1.3, .7, 0), Ease.SNAP).arms(7, both(-2.7, .4, 0), Ease.DRIVE).arms(10, both(-2.9, .3, .1), Ease.SMOOTH).arms(18, LOOSE_ARMS, Ease.SMOOTH)
@@ -157,7 +157,7 @@ public final class HeavyweightPoses {
                 .hands(0, DOWN, DOWN, null).hands(RUG_PULLS - 3, DOWN.by(0, -.04, 0), DOWN.by(0, -.04, 0), Ease.SMOOTH).hands(RUG_PULLS, CHEST.by(.02, .04, .02), CHEST.by(.02, .04, .02), Ease.DRIVE).hands(RUG_WHIPS - 4, FirstHand.UP.by(-.12, 0, 0), FirstHand.UP.by(-.12, 0, 0), Ease.SMOOTH)
                 .hands(RUG_WHIPS, DOWN.by(-.02, .02, -.1), DOWN.by(-.02, .02, -.1), Ease.DRIVE).hands(RUG_WHIPS + 10, DOWN, DOWN, Ease.SMOOTH).hands(RUG_TICKS + 2, LOW, LOW, Ease.SMOOTH);
         score(HEAVY_CLAP, .8).arms(0, both(-1.45, -1.1, .1), null).arms(2.5, both(-1.5, .4, 0), Ease.DRIVE).arms(6, both(-1.45, .3, 0), Ease.SMOOTH).arms(14, LOOSE_ARMS, Ease.SMOOTH)
-                .hands(0, WIDE.by(-.12, .22, 0), WIDE.by(-.12, .22, 0), null).hands(2.5, AHEAD.by(-.17, .03, -.02).turned(0, 14), AHEAD.by(-.17, .03, -.02).turned(0, 14), Ease.DRIVE).hands(6, AHEAD.by(-.15, 0, 0).turned(0, 12), AHEAD.by(-.15, 0, 0).turned(0, 12), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);
+                .hands(0, WIDE.by(-.12, .22, 0), WIDE.by(-.12, .22, 0), null).hands(2.5, FirstHand.TOGETHER, FirstHand.TOGETHER, Ease.DRIVE).hands(6, FirstHand.TOGETHER.by(0, -.03, .02), FirstHand.TOGETHER.by(0, -.03, .02), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);
         score(HEAVY_HOUSE, 0).arms(0, both(-3.05, .02, .3), null).hands(0, UPHOLD.by(.04, .02, 0), UPHOLD.by(.04, .02, 0), null);
         score(HEAVY_RIDE, 0).arms(0, arms(-.7, .1, .1, -2.0, 0, .7), null).hands(0, DOWN.by(.04, .06, .06), WIDE.by(-.08, .14, 0), null);
 
@@ -181,7 +181,7 @@ public final class HeavyweightPoses {
                 .hands(0, DOWN.by(.12, .04, 0), DOWN.by(.12, .04, 0), null).hands(8, DOWN.by(.16, .02, 0), DOWN.by(.16, .02, 0), Ease.SMOOTH).hands(SKY_LIFTS, UPHOLD, UPHOLD, Ease.DRIVE).hands(SKY_TICKS + 4, UPHOLD, UPHOLD, null).hands(SKY_TICKS + 10, FirstHand.UP, FirstHand.UP, Ease.SMOOTH)
                 .hands(SKY_TICKS + 14, AHEAD.by(0, .02, -.1), AHEAD.by(0, .02, -.1), Ease.DRIVE).hands(SKY_TICKS + 24, LOW, LOW, Ease.SMOOTH);
         score(HEAVY_ULT_HANDS, 0).arms(0, both(-1.2, -.5, .2), null).arms(HANDS_CLAP - 3, both(-1.9, -1.2, .2), Ease.SMOOTH).arms(HANDS_CLAP, both(-1.55, .4, 0), Ease.DRIVE).arms(HANDS_CLAP + 4, both(-1.5, .36, 0), Ease.SMOOTH).arms(34, both(-1.5, -1.0, .1), Ease.SMOOTH)
-                .hands(0, OPEN, OPEN, null).hands(HANDS_CLAP - 3, WIDE.by(-.12, .24, 0), WIDE.by(-.12, .24, 0), Ease.SMOOTH).hands(HANDS_CLAP, AHEAD.by(-.17, .03, -.02).turned(0, 14), AHEAD.by(-.17, .03, -.02).turned(0, 14), Ease.DRIVE).hands(HANDS_CLAP + 4, AHEAD.by(-.16, .02, 0).turned(0, 14), AHEAD.by(-.16, .02, 0).turned(0, 14), Ease.SMOOTH).hands(34, WIDE.by(-.1, .16, 0), WIDE.by(-.1, .16, 0), Ease.SMOOTH);
+                .hands(0, OPEN, OPEN, null).hands(HANDS_CLAP - 3, WIDE.by(-.12, .24, 0), WIDE.by(-.12, .24, 0), Ease.SMOOTH).hands(HANDS_CLAP, FirstHand.TOGETHER, FirstHand.TOGETHER, Ease.DRIVE).hands(HANDS_CLAP + 4, FirstHand.TOGETHER.by(0, -.02, .02), FirstHand.TOGETHER.by(0, -.02, .02), Ease.SMOOTH).hands(34, WIDE.by(-.1, .16, 0), WIDE.by(-.1, .16, 0), Ease.SMOOTH);
         score(HEAVY_AWAKEN, 0).arms(0, both(-1.3, .2, .2), null).arms(5, both(-2.9, 0, .25), Ease.SNAP).arms(10, both(-2.4, .2, .35), Ease.DRIVE).arms(24, both(-2.35, .2, .38), Ease.SMOOTH).arms(AWAKENED + 2, both(-3.1, 0, .15), Ease.DRIVE).arms(AWAKENED + 12, both(-3.0, 0, .2), Ease.SMOOTH).arms(AWAKENED + 28, LOOSE_ARMS, Ease.SMOOTH)
                 .hands(0, OPEN, OPEN, null).hands(5, RAISED, RAISED, Ease.SNAP).hands(10, RAISED.by(.02, -.16, .06), RAISED.by(.02, -.16, .06), Ease.DRIVE).hands(24, RAISED.by(.03, -.18, .07), RAISED.by(.03, -.18, .07), Ease.SMOOTH).hands(AWAKENED + 2, UPHOLD.by(0, .06, -.04), UPHOLD.by(0, .06, -.04), Ease.DRIVE).hands(AWAKENED + 28, LOW, LOW, Ease.SMOOTH);
     }

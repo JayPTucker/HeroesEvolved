@@ -57,7 +57,8 @@ final class MotionLint {
         StringBuilder csv = new StringBuilder("pose,age,held,fold,turn,tilt,planted,"
                 + "rhx,rhy,rhz,lhx,lhy,lhz,rsx,rsy,rsz,lsx,lsy,lsz,"
                 + "bx,by,bz,bxr,byr,bzr,hx,hy,hz,ground,"
-                + "fr_vis,fr_minx,fr_maxx,fr_miny,fr_maxy,fr_cover,fl_vis,fl_minx,fl_maxx,fl_miny,fl_maxy,fl_cover,cover\n");
+                + "fr_vis,fr_minx,fr_maxx,fr_miny,fr_maxy,fr_cover,fl_vis,fl_minx,fl_maxx,fl_miny,fl_maxy,fl_cover,"
+                + "fr_dx,fr_dy,fr_dz,fr_fx,fr_fy,fr_cap,fl_dx,fl_dy,fl_dz,fl_fx,fl_fy,fl_cap,cover\n");
         for (ArmPose pose : poses) {
             ClientArmPoseState.clear();
             HandMotion.clear();
@@ -81,6 +82,7 @@ final class MotionLint {
                 boolean[] both = new boolean[GW * GH];
                 csv.append(first(HumanoidArm.RIGHT, pose, age, false, both)).append(',')
                         .append(first(HumanoidArm.LEFT, pose, age, one, both)).append(',');
+                csv.append(aim(HumanoidArm.RIGHT, pose, age, false)).append(',').append(aim(HumanoidArm.LEFT, pose, age, one)).append(',');
                 int n = 0;
                 for (boolean b : both) if (b) n++;
                 csv.append(String.format(Locale.ROOT, "%.3f", n / (float) both.length)).append('\n');
@@ -189,5 +191,33 @@ final class MotionLint {
         }
         if (seen == 0) return String.format(Locale.ROOT, "0,0,0,0,0,%.3f", covered);
         return String.format(Locale.ROOT, "%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", seen / (float) all, minx, maxx, miny, maxy, covered);
+    }
+
+    /** A 16 by 9 window, for the shoulder's end of an arm: a wide screen shows more of the sides than the 1100 by 800 one. */
+    private static final float WIDE = 16F / 9;
+
+    /**
+     * Which way one first-person arm points (camera space: +x right, +y up, -z ahead), where its fist is on screen (9
+     * when it is beside or behind the camera), and how much of its cut-off shoulder end shows (0 to 1, in a 16 by 9
+     * window): an arm whose shoulder end is in view is a loose block in the air, not an arm held out.
+     */
+    private static String aim(HumanoidArm arm, ArmPose pose, float age, boolean hidden) {
+        if (hidden) return "0,0,0,9,9,0";
+        PoseStack stack = new PoseStack();
+        FirstPersonArmGeometry.pose(stack, arm, pose, 50, age);
+        Matrix4f m = stack.last().pose();
+        Vector3f d = m.transformDirection(new Vector3f(0, 1, 0)).normalize();
+        float x0 = arm == HumanoidArm.RIGHT ? -3 : -1;
+        Vector3f fist = m.transformPosition(new Vector3f((x0 + 2) / 16F, 10 / 16F, 0));
+        boolean ahead = fist.z < -.05F;
+        // The end is seen only from behind it: the way it faces (back along the arm) has to be toward the eye.
+        Vector3f end = m.transformPosition(new Vector3f((x0 + 2) / 16F, -2 / 16F, 0));
+        int shown = 0;
+        if (end.dot(d) > 0) for (int i = 0; i <= 8; i++) for (int k = 0; k <= 8; k++) {
+            Vector3f p = m.transformPosition(new Vector3f((x0 + i / 2F) / 16F, -2 / 16F, (-2 + k / 2F) / 16F));
+            if (p.z < -.05F && Math.abs(p.x) < -p.z * TAN * WIDE && Math.abs(p.y) < -p.z * TAN) shown++;
+        }
+        return String.format(Locale.ROOT, "%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", d.x, d.y, d.z,
+                ahead ? fist.x / (-fist.z * TAN * ASPECT) : 9, ahead ? fist.y / (-fist.z * TAN) : 9, shown / 81F);
     }
 }

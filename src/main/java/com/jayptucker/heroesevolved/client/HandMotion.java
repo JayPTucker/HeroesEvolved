@@ -23,6 +23,8 @@ public final class HandMotion {
     private static final int AWAY = 120;
     /** Both hands' passes come in one frame; longer than this and the main hand's wasn't drawn at all. */
     private static final int FRAME = 50;
+    /** A fist not drawn for this long isn't on screen (the view turned round, the screen hidden): several slow frames. */
+    private static final int STALE = 400;
 
     /** What to draw this frame: the gesture, its age, and how far it has dropped away (0 to 1). */
     public record Shown(ArmPose pose, float age, float lowered) {}
@@ -31,6 +33,9 @@ public final class HandMotion {
         final Blend blend = new Blend();
         final Vector3f at = new Vector3f(), atLeft = new Vector3f();
         final Quaternionf turn = new Quaternionf(), turnLeft = new Quaternionf();
+        /** The front of the fist as it was last drawn, in the hands' own view (70 degrees high, -z ahead), and when. */
+        final Vector3f fist = new Vector3f();
+        long fistAt = -1000;
     }
 
     private static Hand right = new Hand(), left = new Hand();
@@ -126,7 +131,19 @@ public final class HandMotion {
         hand.at.set(at);
         hand.turn.set(turn);
         // Slow to leave, then quick: the end of the gesture is still seen.
-        stack.translate(at.x, at.y - .8F * frame.lowered() * frame.lowered(), at.z);
+        float down = .8F * frame.lowered() * frame.lowered();
+        stack.translate(at.x, at.y - down, at.z);
         stack.mulPose(turn);
+        turn.transform(hand.fist.set(arm == HumanoidArm.RIGHT ? -1 / 16F : 1 / 16F, 11 / 16F, 0)).add(at.x, at.y - down, at.z);
+        hand.fistAt = System.currentTimeMillis();
+    }
+
+    /**
+     * Where a gesture's hand was drawn in your own view a frame ago, so what leaves it can start there: in the hands' own
+     * view, which is always 70 degrees high ({@code ConjureArt.view} puts it in the world). Null when no gesture has it up.
+     */
+    public static Vector3f fist(HumanoidArm arm) {
+        Hand hand = arm == HumanoidArm.RIGHT ? right : left;
+        return System.currentTimeMillis() - hand.fistAt > STALE || hand.fist.z > -.15F ? null : hand.fist;
     }
 }
