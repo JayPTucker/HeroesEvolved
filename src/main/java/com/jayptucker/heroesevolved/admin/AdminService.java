@@ -456,6 +456,7 @@ public final class AdminService {
             }
             case RESET_COOLDOWNS -> {
                 CooldownService.clearAll(target);
+                com.jayptucker.heroesevolved.relic.RelicMoves.rested(target);
                 PlayerPowerSyncService.sync(target);
                 yield "Reset all of " + name + "'s cooldowns.";
             }

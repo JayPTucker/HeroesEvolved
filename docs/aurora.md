@@ -41,6 +41,7 @@ go out, leaving plain grey pins.
 - You start with room for **8**; it grows to **20** by Level 30.
 - They refill slowly anywhere (drawn from the iron in the ground), and fast when you pull iron: tearing a plate off an
   armoured foe, ripping raw iron out of ore, catching thrown iron.
+- The **Ship's Compass**, held or worn, makes room for 4 more ([relics.md](relics.md#the-ships-compass)).
 - Moves that throw iron spend Lodes. Thrown Lodes **fly home** after they hit, so a miss is not a loss, and the return
   can hit too.
 - **Overcharge:** pulling in iron while your orbit is full fills a glow ring. Full, it lets you start a

@@ -74,6 +74,12 @@ public final class ClientKeyEvents {
                 PacketDistributor.sendToServer(com.jayptucker.heroesevolved.network.TotalityPayload.INSTANCE);
         }
 
+        while (ModKeyMappings.RELIC.consumeClick()) {
+            // Only with one in a hand or on; the server says why it won't.
+            if (minecraft.player != null && minecraft.screen == null && !com.jayptucker.heroesevolved.relic.RelicMoves.at(minecraft.player, move -> false).isEmpty())
+                PacketDistributor.sendToServer(com.jayptucker.heroesevolved.network.RelicMovePayload.INSTANCE);
+        }
+
         while (ModKeyMappings.OPEN_ADMIN.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null
                     && minecraft.player.hasPermissions(2)) {

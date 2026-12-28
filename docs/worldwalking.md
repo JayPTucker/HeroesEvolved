@@ -110,7 +110,7 @@ more tricks and a shorter, weaker sword; every shard home means a full edge. You
 looking at the HUD (a small ring of shards sits in the top-left row with the other powers' rings, for certainty).
 
 **Overuse cracks the shards.** A shard sent out again before it has rested cracks, one shard at a time, violet light
-in the steel. Sheathing through a foe mends a crack; so does keeping them home. When every shard is cracked, the next
+in the steel. Sheathing through a foe mends a crack; so does keeping them home, twice as fast while you carry Hiro's hilt. When every shard is cracked, the next
 cut **breaks you**: the shards burst out and stick in the ground round you, you lose 2 hearts, and you can't cut until
 you walk over them or they crawl home (10 seconds). There is no other gauge.
 

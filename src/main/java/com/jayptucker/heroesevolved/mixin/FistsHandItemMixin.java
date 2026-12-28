@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * In third person, a fighter's fists are bare while they are up: a block or a photo is not drawn in a punching hand. And
  * the blade of Sylar's last cut is drawn running him through, not lying across the fist (client/hole/LastCutClient). And
  * Hiro's sword is drawn by client/SwordBackLayer while it is swung, drawn or put away. And a Worldwalker's hand is its
- * shards' while it cuts (client/ShardBlade).
+ * shards' while it cuts (client/ShardBlade), and what holds up a relic holds nothing else (client/RelicLayer).
  */
 @Mixin(ItemInHandLayer.class)
 public abstract class FistsHandItemMixin {
@@ -26,6 +26,7 @@ public abstract class FistsHandItemMixin {
                                       PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo callback) {
         if (ClientFists.hides(entity, stack) || com.jayptucker.heroesevolved.client.hole.LastCutClient.hides(entity, stack)
                 || com.jayptucker.heroesevolved.client.KatanaClient.takes(entity, stack, arm)
+                || com.jayptucker.heroesevolved.client.RelicLayer.takes(entity)
                 || com.jayptucker.heroesevolved.client.ShardBlade.takes(entity, stack, arm)) callback.cancel();
     }
 }

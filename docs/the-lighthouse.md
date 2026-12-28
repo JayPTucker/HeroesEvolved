@@ -97,8 +97,11 @@ Everybody who fought gets Mastery and a piece of fallen light. The lens comes ou
 
 ## The Lighthouse Lens
 
-- **If your power is Sunborn,** it adds 100 to your maximum stamina while you hold it, and it is **a second bar of Daylight**. The sun fills it while you carry it, once your
-  own is full; in your hand it pours back as you spend. Its tooltip says how much is in it.
-- **For anyone,** held, it lights the dark where you look.
+- **If your power is Sunborn,** it is **a second bar of Daylight**. The sun fills it while you carry it, once your
+  own is full; in your hand or worn it pours back as you spend. Its tooltip says how much is in it.
+- **For anyone,** held or worn, it lights the dark where you look.
+- **For anyone else,** the relic key sends its beam once round you: foes go blind and the undead burn.
+
+Use it to put it on: it sits on a strap across your chest.
 
 Like every relic it can't be lost ([relics.md](relics.md)).

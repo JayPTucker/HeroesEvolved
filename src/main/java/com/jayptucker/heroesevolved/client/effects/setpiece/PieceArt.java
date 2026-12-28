@@ -256,6 +256,7 @@ final class PieceArt {
             case TOTALITY, TOTALITY_ENDS -> TotalityArt.draw(c, a, t);
             case RINGFIRE, RINGFIRE_ENDS -> TotalityArt.ringOfFire(c, a, t);
             case RINGLIT -> RinglightArt.draw(c, a, t);
+            case RELIC_APART, RELIC_THROUGH, RELIC_NEEDLE, RELIC_LENS -> RelicArt.draw(c, a, t);
             case FLASK -> FlaskArt.draw(c, a, t);
             case SKY_BUBBLE, SKY_HOLDS, PAD_THROW -> SkyArt.draw(c, a, t);
             case LAST_LIGHT -> LastLightArt.draw(c, a, t);

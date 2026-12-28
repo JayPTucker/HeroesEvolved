@@ -200,6 +200,30 @@ public final class HudGauges {
                 : com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.on(com.jayptucker.heroesevolved.styles.Piece.TOTALITY, player.getId()) ? "TOTALITY" : "CORONA", color));
     }
 
+    /**
+     * The relic a player's key is for ({@code relic/RelicMoves}): the key itself while it answers, the time left while it rests or while
+     * Hiro's hilt holds them apart. Whoever has the power it belongs to has no use for the key, and no ring.
+     */
+    public static void relic(List<Gauge> gauges) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        var stack = com.jayptucker.heroesevolved.network.ClientRelicsWorn.forKey(player);
+        var move = com.jayptucker.heroesevolved.relic.RelicMoves.Move.of(stack);
+        if (move == null) return;
+        int color = switch (move) { case HILT -> VIOLET; case COMPASS -> 0xFFD8A552; case LENS -> 0xFFFFE7A8; };
+        String name = move.id.toUpperCase(java.util.Locale.ROOT);
+        var apart = com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.RELIC_APART, player.getId());
+        var through = com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.RELIC_THROUGH, player.getId());
+        if (apart != null && (through == null || through.start() < apart.start())) {
+            float left = com.jayptucker.heroesevolved.relic.RelicGeometry.APART_LASTS - apart.age(1);
+            if (left > 0) { gauges.add(Gauge.ring(left / com.jayptucker.heroesevolved.relic.RelicGeometry.APART_LASTS, PALE).middle(Integer.toString((int) (left + 19) / 20)).label("APART", VIOLET)); return; }
+        }
+        long rests = com.jayptucker.heroesevolved.relic.RelicMoves.left(stack, player.level());
+        String key = com.jayptucker.heroesevolved.input.ModKeyMappings.RELIC.getTranslatedKeyMessage().getString();
+        gauges.add(rests > 0 ? Gauge.ring(1 - rests / (float) move.every, 0xFF8A8078).middle(rests >= 1200 ? clock(rests) : (rests + 19) / 20 + "s").label(name)
+                : Gauge.ring(1, color).middle(key.length() <= 3 ? key : "OK").label(name, color));
+    }
+
     // ------------------------------------------------------------------
     // Drawing
     // ------------------------------------------------------------------
