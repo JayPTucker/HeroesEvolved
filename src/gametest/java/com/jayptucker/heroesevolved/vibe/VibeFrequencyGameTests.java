@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.network.BreachActorsPayload;
 import com.jayptucker.heroesevolved.network.BreachViewPayload;
 import com.jayptucker.heroesevolved.network.FrequencyChoicePayload;
@@ -667,14 +668,23 @@ public final class VibeFrequencyGameTests {
 
     @GameTest(template = "rewind_empty", batch = "vibe.frequency")
     public static void aSnapshotSurvivesThePacketWhole(GameTestHelper h) {
-        h.setBlock(new BlockPos(4, 2, 4), Blocks.OAK_LOG);
-        h.setBlock(new BlockPos(4, 3, 4), Blocks.GLOWSTONE);
-        Vec3 center = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
-        BreachSnapshot sent = BreachSnapshot.capture(h.getLevel(), center);
+        // Bare land of its own, far from the plots: the view reaches 30 blocks, and what the tests round this one had built
+        // was in it, so how much there was to pack depended on who ran beside it.
+        ServerLevel level = h.getLevel();
+        BlockPos ground = new BlockPos(-46_000, h.absolutePos(BlockPos.ZERO).getY(), 46_000);
+        LoadedGround.hold(h, BlockPos.betweenClosedStream(-2, 0, -2, 2, 0, 2)
+                .map(chunk -> ground.offset(chunk.getX() * 16, 0, chunk.getZ() * 16)).toArray(BlockPos[]::new));
+        BlockPos log = ground.offset(-1, 1, -1);
+        level.setBlockAndUpdate(log, Blocks.OAK_LOG.defaultBlockState());
+        level.setBlockAndUpdate(log.above(), Blocks.GLOWSTONE.defaultBlockState());
+        LoadedGround.lit(h, log);
+        Vec3 center = Vec3.atBottomCenterOf(ground.above());
+        h.assertTrue(BreachSnapshot.ready(level, center), "All of the far side is loaded");
+        BreachSnapshot sent = BreachSnapshot.capture(level, center);
         // Grass and leaves are coloured by the client from the biome: this server, like a dedicated one, has no colour
         // maps, and the colours it once worked out itself drew the far side's grass black.
-        int here = h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
-                .getId(h.getLevel().getBiome(BlockPos.containing(center)).value());
+        int here = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getId(level.getBiome(BlockPos.containing(center)).value());
         h.assertTrue(here >= 0 && sent.biome() == here, "The snapshot names the far side's biome: " + sent.biome() + ", there " + here);
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         sent.write(buf);
@@ -684,7 +694,7 @@ public final class VibeFrequencyGameTests {
                 && Arrays.equals(read.light(), sent.light()) && read.sky() == sent.sky() && read.biome() == sent.biome()
                 && read.water() == sent.water() && buf.readableBytes() == 0,
                 "Every block, light value, colour and the biome arrive as they were sent");
-        h.assertTrue(read.state(h.absolutePos(new BlockPos(4, 2, 4))).is(Blocks.OAK_LOG), "A block reads back at its world position");
+        h.assertTrue(read.state(log).is(Blocks.OAK_LOG), "A block reads back at its world position");
         h.assertTrue(bytes < 64_000, "Run-length packing keeps a flat arena small: " + bytes + " bytes");
         h.succeed();
     }
