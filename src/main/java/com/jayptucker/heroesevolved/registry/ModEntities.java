@@ -230,6 +230,11 @@ public final class ModEntities {
             ENTITY_TYPES.register("lighthouse_keeper", id -> EntityType.Builder.<com.jayptucker.heroesevolved.keeper.KeeperEntity>of(
                     com.jayptucker.heroesevolved.keeper.KeeperEntity::new, MobCategory.MISC)
                     .sized(1.2F, 3.6F).eyeHeight(3.2F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(1).build(id.toString()));
+    /** The Signalman of the 9:14 (signal/SignalFight). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.signal.SignalmanEntity>> SIGNALMAN =
+            ENTITY_TYPES.register("signalman", id -> EntityType.Builder.<com.jayptucker.heroesevolved.signal.SignalmanEntity>of(
+                    com.jayptucker.heroesevolved.signal.SignalmanEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 3.6F).eyeHeight(3.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(1).build(id.toString()));
 
     /** The Bureau of Meridian Survey's guards at Noonday, in the new world (outpost/MeridianGuard). Saved; summonable. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.outpost.MeridianGuard>> MERIDIAN_GUARD =
@@ -303,6 +308,7 @@ public final class ModEntities {
         event.put(NOON_MIRROR.get(), com.jayptucker.heroesevolved.turning.NoonMirror.createAttributes().build());
         event.put(GUYNORMAN.get(), com.jayptucker.heroesevolved.guynorman.GuyEntity.createAttributes().build());
         event.put(LIGHTHOUSE_KEEPER.get(), com.jayptucker.heroesevolved.keeper.KeeperEntity.createAttributes().build());
+        event.put(SIGNALMAN.get(), com.jayptucker.heroesevolved.signal.SignalmanEntity.createAttributes().build());
         event.put(GUYNORMAN_PIECE.get(), com.jayptucker.heroesevolved.guynorman.GuyPiece.createAttributes().build());
         event.put(MERIDIAN_GUARD.get(), com.jayptucker.heroesevolved.outpost.MeridianGuard.createAttributes().build());
         event.put(COMPANION.get(), com.jayptucker.heroesevolved.story.companion.CompanionEntity.createAttributes().build());
