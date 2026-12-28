@@ -911,6 +911,7 @@
   "relic.heroesevolved.taken_off": "You take off: %s.",
   "relic.heroesevolved.wear": "Use it to put it on. One at a time.",
   "relic.heroesevolved.worn": "You have it on. Use it to take it off.",
+  "relic.heroesevolved.belt": "It is in your belt while you carry it.",
   "relic.heroesevolved.none": "You have no relic in your hand or on.",
   "relic.heroesevolved.own": "%s already answers your own power. It needs no key.",
   "relic.heroesevolved.rests": "%s is resting. Ready in %s seconds.",

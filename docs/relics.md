@@ -12,8 +12,8 @@ come out, no second one ever will. None can be crafted.
 
 ## Worn, and the relic key
 
-The new world's relics (Hiro's hilt, the Ship's Compass and the Lighthouse Lens) go on the body. **Use one** (right-click) to put it on, and again
-to take it off. It stays in your pack, does everything it does in your hand with both hands free, and everybody sees it:
+The new world's relics (Hiro's hilt, the Ship's Compass and the Lighthouse Lens) go on the body. The hilt goes there by itself. **Use** either of the
+others (right-click) to put it on, and again to take it off. It stays in your pack, does everything it does in your hand with both hands free, and everybody sees it:
 
 | Relic | Where it hangs |
 | --- | --- |
@@ -21,11 +21,12 @@ to take it off. It stays in your pack, does everything it does in your hand with
 | **The Ship's Compass** | On a cord from your belt, at the hip. It swings as you walk |
 | **The Lighthouse Lens** | In the middle of a strap across your chest. The more daylight is in it, the brighter it shines |
 
-**One at a time:** putting one on takes the last one off, so a group shares its relics out. A Worldwalker's hilt is the exception. It is in their
-belt whenever they carry it, and takes no other relic's place. Drop a relic, or give it to somebody, and it is off.
+**One at a time:** putting one on takes the last one off, so a group shares its relics out. The hilt is the exception. As Hiro's sword was on the
+back of whoever had it, the hilt is in the belt of whoever carries it, with nothing to press, and takes no other relic's place. Drop a relic, or give it to somebody, and it is off.
 
 **Each one belongs to a power.** Whoever has that power gets what it does all the time and needs no key. For **anybody else** it does something
-when they press the **relic key** (**I**, in Controls), with the relic worn or in a hand:
+when they press the **relic key** (**I**, in Controls), with the relic worn or in a hand (the key is for what is in your hand first, then
+for the relic you put on, then for the hilt):
 
 | Relic | Its own power gets | Anybody else presses the key for | It rests for |
 | --- | --- | --- | --- |

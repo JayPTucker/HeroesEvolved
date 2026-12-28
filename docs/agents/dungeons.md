@@ -156,7 +156,7 @@ don't have that power, maybe they can toggle the relic"; "Make sure the relics a
 | What | Where |
 | --- | --- |
 | Which relic is on somebody | `RelicsWorn.on(player, item)`: in either hand, or put on. **The one question**, on both sides, for everything a relic does |
-| Putting one on | `RelicItem` (its use) and `RelicsWorn.toggle`: `worn_by` in the stack's custom data, so it means nothing in another pack. One at a time; a Worldwalker's hilt is outside that |
+| Putting one on | `RelicItem` (its use) and `RelicsWorn.toggle`: `worn_by` in the stack's custom data, so it means nothing in another pack. One at a time; the hilt is outside that: `RelicsWorn.hilt` has it in the belt of whoever carries it |
 | What everybody sees | `RelicsWornPayload` when it changes, `client/RelicLayer`. Each is its own item's model at a smaller scale; only the leather is a texture (`tools/generate-relic-straps.py`) |
 | The key | `ModKeyMappings.RELIC` (I), `RelicMovePayload`, `relic/RelicMoves`: which one it is for, whose it is, how long it rests (`rests_until` on the stack, so handing it round gets nobody a second use) |
 | The three moves | `ComeApart`, `FollowTheNeedle`, `OnceRound`, each a `RelicMoves.Use` (a `Casts.Cast`, so what quiets a power ends it), on `RelicGeometry`'s numbers |
@@ -168,7 +168,9 @@ two lines, its rows in relics.md, and a line of Peter's. Its model is boxes from
 use: `tools/relics-preview.init.gradle`.
 
 What failed on the way:
-
+- **What is held counts as on the body, so letting go of it flashed on the back.** The hilt was in the belt of a Worldwalker only, but the server also said "on" for anybody with it in
+  a hand: their own screen drew it in the belt the moment another slot was picked, until the server's next look (5 ticks). What a screen is told (`RelicsWorn.seen`) may never
+  turn on whether it is in the hand; the layer leaves out what is held by itself.
 - **A thing worn on the body is seen from every side.** The hilt first hung at the hip and went through the thigh as they walked; the compass still does unless it is pushed out by as far as the
   thigh comes forward (`RelicLayer.compass`).
 - **In first person a hand hides what it holds.** Drawn in the arm's own space, the compass showed its edge. `firstPersonArm` finds where the hand is and draws the relic in the view's
