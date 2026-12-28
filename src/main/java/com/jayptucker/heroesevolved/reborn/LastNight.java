@@ -726,7 +726,7 @@ public final class LastNight {
             Reborn.credit(p, Deed.HELD);
             if (role != 0) Worn.out(p, Worn.LASTS);
         }
-        for (ServerPlayer p : n.everyone.values()) if (!p.hasDisconnected() && !all.contains(p)) Reborn.credit(p, Deed.HELD);
+        Reborn.credit(server, n.everyone.values(), Deed.HELD);
         Reborn.go(server, Beat.WORN);
         FlareWatch.follow(server);
         com.jayptucker.heroesevolved.turning.Turning.sync(server);

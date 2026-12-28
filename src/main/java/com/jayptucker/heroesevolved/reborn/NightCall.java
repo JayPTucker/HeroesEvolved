@@ -442,7 +442,8 @@ public final class NightCall {
         server.forceTimeSynchronization();
         // (Whoever helped and had gone home again by six was there too.)
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (there.contains(p.getUUID())) Reborn.credit(p, Deed.SIX);
-        for (ServerPlayer p : all) if (!p.hasDisconnected()) { Reborn.credit(p, Deed.SIX); tells(p, saved, hurt, missing); }
+        Reborn.credit(server, all, Deed.SIX);
+        for (ServerPlayer p : all) if (!p.hasDisconnected()) tells(p, saved, hurt, missing);
         Reborn.go(server, Beat.TAKEN);
         if (missing != null && !missing.hasDisconnected()) Undercroft.takes(missing);
     }

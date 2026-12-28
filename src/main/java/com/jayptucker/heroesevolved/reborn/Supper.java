@@ -395,7 +395,7 @@ public final class Supper {
     private static void played(MinecraftServer server) {
         Scene s = scene;
         if (s != null && Reborn.at(server, Beat.HOME)) {
-            for (ServerPlayer p : s.everyone) if (!p.hasDisconnected()) Reborn.credit(p, Deed.SUPPER);
+            Reborn.credit(server, s.everyone, Deed.SUPPER);
             Reborn.go(server, Beat.QUIET);
         }
         over();

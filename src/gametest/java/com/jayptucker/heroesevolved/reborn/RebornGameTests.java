@@ -208,4 +208,27 @@ public final class RebornGameTests {
         }
         h.succeed();
     }
+
+    /** Whoever's game dropped out of a film was in it all the same: it counts, and the Journal has it once they are back. */
+    @GameTest(template = "rewind_empty", batch = "reborn.story.dropped", timeoutTicks = 40)
+    public static void whoeverDroppedOutOfItWasThereToo(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerPlayer stays = hero(h), gone = hero(h);
+        RebornData data = RebornData.get(server);
+        CompoundTag before = data.save(new CompoundTag(), server.registryAccess());
+        try {
+            data.restart();
+            Objectives.reset(stays);
+            gone.disconnect();
+            gone.discard();
+            Reborn.credit(server, List.of(stays, gone), Deed.KITE);
+            h.assertTrue(data.did(Deed.KITE, stays.getUUID()) && Objectives.progress(stays).done().contains(Deed.KITE.objective), "Whoever saw it out has it in the Journal at once");
+            h.assertTrue(data.did(Deed.KITE, gone.getUUID()) && data.owed.getOrDefault(gone.getUUID(), 0) == Deed.KITE.mastery, "and whoever dropped out is owed it: " + data.owed);
+        } finally {
+            RebornData old = RebornData.load(before, server.registryAccess());
+            data.restart();
+            data.beat = old.beat; data.off = old.off; data.owed.clear(); data.without.clear();
+        }
+        h.succeed();
+    }
 }
