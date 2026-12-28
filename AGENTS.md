@@ -157,14 +157,14 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 - **Build:** `./gradlew build`.
 - **Game tests:** `py -3 tools/test.py <Class | Class.method | package | --failed | --changed | --all>` prints only the verdict.
   **While you work add `--stay`:** the server stays up and takes your changes (4 to 12 s). `--changed`: what your change can
-  touch. GitHub runs everything, for pull requests and `main` only. More: [testing.md](docs/agents/testing.md).
+  touch. GitHub runs everything for pull requests and `main`. More: [testing.md](docs/agents/testing.md).
 - **Checks:** `py -3 tools/checks.py`: blueprints, skill content and `configured-text.py --check` (no text types out a number a server can change; GitHub runs these three), `balance.py`,
   `pose-audit.py` and `clock-check.py --check`; `--build` adds the build.
-- **Previews:** `py -3 tools/preview.py <name> [-P...]`, with `--stay` while you work (a third of the time); pictures land in
-  `build/<name>-preview/screenshots/`. Rules and the list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
+- **Previews:** `py -3 tools/preview.py <name> [-P...]`, with `--stay` while you work (3x faster); pictures land in
+  `build/<name>-preview/screenshots/`. Rules, list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
 - **A running game:** `py -3 tools/live.py` starts a server and games, swaps code in, runs Java inside, finds hangs
   (previews.md, "Looking into a running game"). Try it before a log line.
-- **On a cloud machine** plain `./gradlew` compiles, and Python is `python3`. **On this Windows machine** it is `py -3` (or `python`), `JAVA_HOME` is already a Java 21 JDK, and
+- **In the cloud** plain `./gradlew` compiles and Python is `python3`. **On this Windows machine** it is `py -3` (or `python`), `JAVA_HOME` is already a Java 21 JDK, and
   `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them (a shell heredoc
   has turned Python's `\n` escapes into real newlines). Git stores LF (`core.autocrlf`), so a
   file saved with LF commits unchanged: never write scripts to restore CRLF. Blender 5.0 is in
