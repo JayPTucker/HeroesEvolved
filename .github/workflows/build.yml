@@ -36,11 +36,12 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
-      - name: Validate blueprints, skill content and configured numbers in text
+      - name: Validate blueprints, skill content, configured numbers in text and the overlays' order
         run: |
           python3 tools/blueprint.py validate src/main/resources/data/heroesevolved/blueprints/*.blueprint
           python3 tools/verify-skill-content.py
           python3 tools/configured-text.py --check
+          python3 tools/overlay-order.py --check
 
       # So that the downloads and compiled classes kept from main's run hold what the test machines need too.
       - name: Compile the gameplay tests

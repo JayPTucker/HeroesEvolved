@@ -1157,6 +1157,11 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
 - **A film's bars are drawn at HIGH priority, under the box of what is said** (`RenderGuiEvent.Post`: `MomentFilm.bars`,
   `LastCutFilm.bars`). `DialogueScreen.drawPassing` is at the ordinary one, and two handlers at the same priority run in whatever
   order the classes were found: at the black hole the lower bar covered every line but the name over it.
+  **A dev run can't show it: the packed jar finds the classes in the opposite order.** The Dragon's greeting shipped with its bars over
+  the box while every film of it looked right (December 28, 2026: only the name was left, and with ImmediatelyFast, which draws letters
+  last, dark ink on the black bar). So nothing but the box may listen to `RenderGuiEvent.Post` at the ordinary priority: HIGH goes
+  under it, LOW over it. `tools/overlay-order.py --check` fails otherwise, here and on GitHub. To see a scene in the jar's order, run its
+  preview with `-Dheroes.preview.reversed=true` (`uitest/ReversedListeners`).
 - **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
   to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
   class the server reads too, so the server's lines and the client's cuts agree.
