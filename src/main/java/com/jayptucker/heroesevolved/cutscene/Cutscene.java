@@ -23,6 +23,8 @@ public enum Cutscene {
     PLUNGE("plunge", "Dragged into the End portal", "something under it hauls everyone in, and they fall through space", "the portal only opens, and they step in"),
     GREETING("greeting", "The Dragon speaks", "spat out over the island, and what it says before the fight", "the fight begins as they come down"),
     CAST_OFF("castoff", "Thrown off the End", "everyone is out of lives: the Dragon lands before them on their knees and beats them off the island", "they are home at once"),
+    REVEAL("reveal", "\"You should have seen your faces.\"", "the Dragon falls, it laughs, and Sylar stands up out of it and tells everyone who he is, with the fight on hold for all of them",
+            "the same in your own eyes, and still nobody fights until he is done"),
     CHAPTER_THREE("chapterthree", "Chapter Three: \"103 Years Ago...\"", "the volume's title on the street and the chapter's before the held blast, as they land in the stopped second (once for each player)",
             "they land, and the moment runs on at once"),
     CHAPTER_FOUR("chapterfour", "Chapter Four: \"Fight or Flight\"", "the volume's title on the Ossuary's floor, Claire in her cage, and the chapter's before the Wither (only with her in the fight, once for each player)",

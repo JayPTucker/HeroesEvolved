@@ -127,6 +127,17 @@ final class FreeEnergy {
         return age >= FREE_TICKS;
     }
 
+    /** While he says his last words: their suits are as empty when he is done as when he began, and for as long into his fight. */
+    void keeps() { for (UUID id : drained) e.suits.keep(id, SuitDrain.HOLDS); }
+
+    /** All of it in one tick, for a party that has seen enough: their suits are empty, and he has it. */
+    void atOnce() {
+        if (age >= FREE_BURST) return;
+        for (ServerPlayer p : wearers()) if (e.suits.drawOut(p, 0, SuitDrain.HOLDS)) drained.add(p.getUUID());
+        age = FREE_BURST;
+        if (!drained.isEmpty() && e.sylar != null) e.sylar.supercharged(true);
+    }
+
     private void say(String line) {
         for (ServerPlayer p : e.audience()) Speech.say(p, e.sylar, SylarVoice.NAME, SylarVoice.VOICE, Component.translatable("endgame.heroesevolved.free." + line), false, ARENA_RADIUS * 2);
     }

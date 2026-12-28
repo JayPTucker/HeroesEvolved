@@ -335,10 +335,12 @@ public final class InheritancePreview {
 
     /** What a suit in a mod like Mekanism would answer with: the iron chestplate worn here holds this much. */
     private static int charge;
+    /** One of them, full. */
+    static ItemStack charged() { charge = 100_000; return new ItemStack(Items.IRON_CHESTPLATE); }
     /** What each of them has left, once anything has been taken out of it. */
     private static final java.util.Map<ItemStack, Integer> CELLS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
     @SubscribeEvent public static void suit(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
-        if (!Boolean.getBoolean("heroes.preview.inherit") && !Boolean.getBoolean("heroes.preview.seal")) return;
+        if (!Boolean.getBoolean("heroes.preview.inherit") && !Boolean.getBoolean("heroes.preview.seal") && !Boolean.getBoolean("heroes.preview.charged")) return;
         event.registerItem(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.ITEM, (stack, none) -> new net.neoforged.neoforge.energy.EnergyStorage(100_000, 100_000, 100_000, CELLS.getOrDefault(stack, charge)) {
             @Override public int extractEnergy(int most, boolean pretend) { int took = super.extractEnergy(most, pretend); if (!pretend) CELLS.put(stack, energy); return took; }
         }, Items.IRON_CHESTPLATE);

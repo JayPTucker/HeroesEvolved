@@ -99,7 +99,7 @@ public final class VibeBands extends RenderLayer<AbstractClientPlayer, PlayerMod
         VertexConsumer solid = buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE));
         ring(solid, at, p, out, .36F, 0, hot ? 122 : 10, hot ? 58 : 28, hot ? 16 : 78, .55F * alpha, true);
         ring(solid, at, p, out, .2F, .012F, r, g, b, .95F * alpha, true);
-        VertexConsumer light = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer light = buffers.getBuffer(com.jayptucker.heroesevolved.client.effects.EffectShaders.lightning());
         ring(light, at, p, out, .75F, .02F, hot ? 255 : 58, hot ? 140 : 114, hot ? 50 : 255, .32F * alpha, false);
         ring(light, at, p, out, .16F, .03F, 242, 255, 255, .6F * alpha, false);
     }

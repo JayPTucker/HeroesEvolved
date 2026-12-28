@@ -373,8 +373,35 @@ until it falls.
 | **The fall** (0 s) | At zero health there is no vanilla death and no light show. The Dragon crashes onto the island and lies still. The victory chord starts, then breaks off |
 | **The laugh** (about 3 s) | One line in the dialogue box, in italics: *The Dragon begins laughing... almost... human-like.* (the one line of narration that goes in the box, not chat), and a low laugh from its head |
 | **The change** (8.5 s) | Shapeshifting's change, scaled up and in its own hide: black scales close over the coiled body from the head down, everything that burns in it showing between them. The wings draw in, the neck shortens and the bulk pulls inward. The island lights up under it; the light in its cracks lifts off its back in nine ropes, winds round the shrinking shell and is drawn into his chest, the ground going dark from the edge in as it goes. When the shell opens, Sylar stands where it lay, with that light beating slowly in his chest until he starts to fight |
-| **The reveal** (from about 15 s; the change and the reveal take about 47 s in all) | His lines in the dialogue box, each given its time to be read: he killed the Dragon long ago, on this island, and has worn its shape since; the Eclipse light he was said to feed it went into him; you took off his mask. He has watched all of you for years, and tells each of you how often you caught him at it. *"You've had your powers for a few short years. I learned to go back. I've had centuries to perfect mine."* Last time he took you on one by one: *"I won't make the same mistake again."* Then the Inheritance begins |
-| **Free energy** (after the reveal, about 10 s; only if somebody is wearing armor with a charge in it) | *"I can hear the power in your armor. I'm going to drain it all."* A thin blue ring runs out from him over the ground, and every charged suit it crosses lights up. He puts a hand out, and a bolt of lightning stands between it and each of those suits at once until all of them are empty. He folds over what he has, and it bursts out of him. *"You idiots. You came all this way to bring me free energy."* Then the Inheritance begins, and he is supercharged (below) |
+| **The reveal** (from about 15 s; the change and the reveal take about 47 s in all) | His lines in the dialogue box, each given its time to be read: he killed the Dragon long ago, on this island, and has worn its shape since; the Eclipse light he was said to feed it went into him; you took off his mask. He has watched all of you for years, and tells each of you how often you caught him at it. *"You've had your powers for a few short years. I learned to go back. I've had centuries to perfect mine."* Last time he took you on one by one: *"I won't make the same mistake again."* |
+| **Free energy** (after the reveal, about 11 s; only if somebody is wearing armor with a charge in it) | *"I can hear the power in your armor. I'm going to drain it all."* A thin blue ring runs out from him over the ground, and every charged suit it crosses lights up. He puts a hand out, and a bolt of lightning stands between it and each of those suits at once until all of them are empty. He folds over what he has, and it bursts out of him. *"You idiots. You came all this way to bring me free energy."* When the Inheritance begins he is supercharged (below) |
+| **His last words** (3 to 15 s) | What he has made of the power he studied last, if he studied one; what he thinks of Peter being alive, if you brought him home; and *"That was only a shape. Now, show me what you can do."* Only then does the Inheritance begin |
+
+### The reveal is a cutscene
+
+From the Dragon's last hit until his last word is out, all of it is one cutscene for everybody there. The screen goes to a letterbox, and
+**nobody fights**: nobody can move, cast or be hurt, nothing goes for him, and **Peter and Claire stand and hear him out** like everyone else.
+The fight begins when he has finished speaking, with him about ten blocks off.
+
+| Shot | What it shows |
+| --- | --- |
+| The fall | From low behind all of you, standing in a line, Peter at one end and Claire at the other: the Dragon comes down out of the sky and hits the island in front of you |
+| It's over | The two sizes of you, from the side. You look at each other |
+| The laugh | Your faces come round to it; then its own, close, laughing |
+| The change | From among you, as it folds up and the shell shuts round it; the shell shrinks to a man's size and opens |
+| *"You should have seen your faces."* | He has one last piece of the Dragon on his own face. And here are yours, one after another |
+| The mask | He walks up, takes it off, looks at it, and lets it go to dust out of his hand |
+| *"I fed it to me."* | From down at his feet, with the black sun and its ring of fire behind his head, and its light going into his chest |
+| *"I've been watching you."* | He walks along the line of you, past every face, and every head goes with him |
+| What he watched of you | Out of **your own eyes**: on every player's screen he has stopped in front of them, and says what he saw of them |
+| *"Centuries."* | He walks off with his back to you. There is a second of him. There are four, eight, and then the island is full of him |
+| *"One by one."* | All of him look round. They are standing in a ring round you; and then there is one |
+| His last words | Him, or Peter if it is Peter he is talking about; and then the first picture again, with him where the Dragon was |
+
+Hold **Sneak** to skip it. It ends early when everyone in it has skipped it, and he fights at once, with whatever was in your suits. It plays the first
+time he reveals himself. A party that comes back to him after a wipe hears one line, and what he says about a suit they charged again, and he fights
+when he has said it. The console can show it to anyone (*"You should have seen your faces."*, on the line *Sylar reveals himself*) and can switch it off: he says the same things then, where the Dragon fell, and still nobody fights
+until he has said them.
 
 The free energy beat hurts nobody. It takes the charge out of anything worn that stores RF (Forge Energy), any mod's: armor, a
 jetpack, a charged bauble. Someone flying on it comes down unhurt. A party with no charge on them never sees it, and one that
@@ -860,12 +887,12 @@ tower crystals with the linked pillars, their domes, their Sealbound and Spire S
 The Unmaking with each of their answers, feints and every windup's floor, strength scaling and armour-piercing blows; every
 move of Sylar's with its answers, his guard, his echo, his undo, the Catch with arrows and TaCZ bullets, the Siphon, the ribs,
 the ghost Dragon; four players at once, with nobody left alone, powered armor drained by both of them, his copies and the charge
-he takes at the reveal (`EndPartyGameTests`); what six fighters meet, One Finger, The Hunger and the shackles (`EndCrowdGameTests`); the admin controls, stopped and slowed time, what may heal the Dragon, dying in either fight, checkpoint
+he takes at the reveal (`EndPartyGameTests`); the reveal as a cutscene, with Peter and Claire hearing him out (`RevealGameTests`); what six fighters meet, One Finger, The Hunger and the shackles (`EndCrowdGameTests`); the admin controls, stopped and slowed time, what may heal the Dragon, dying in either fight, checkpoint
 recovery, preserved player blocks, vanilla progression and reward duplication; and the portal's pull, the landing and the Dragon's
 words, with someone leaving at every step. Four previews photograph them:
 `tools/plunge-preview.init.gradle` (the portal opened by two powers, to the first moments of the fight),
 `tools/seal-preview.init.gradle` (every Dragon move, the fall and the change), `tools/inheritance-preview.init.gradle` (every
-Sylar move) and `tools/endgame-preview.init.gradle` (the whole encounter into the ending).
+Sylar move), `tools/reveal-film.init.gradle` (his reveal, tick by tick or as a video) and `tools/endgame-preview.init.gradle` (the whole encounter into the ending).
 
 Visual references for the ruins include Mojang's [End city overview](https://www.minecraft.net/en-us/article/end-city)
 and the builder's [Epic World: The End](https://www.planetminecraft.com/project/epic-world-the-end-minecraft-1-9x-1-12x/).

@@ -77,10 +77,15 @@ public final class FastMesh {
         }
         if (buffer == null) buffer = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
         buffer.bind();
-        buffer.upload(new MeshData(vertices.build(), new MeshData.DrawState(DefaultVertexFormat.POSITION_COLOR, firstVertex[n], firstCorner[n],
-                VertexFormat.Mode.TRIANGLES, VertexFormat.IndexType.INT)));
+        MeshData mesh = new MeshData(vertices.build(), new MeshData.DrawState(DefaultVertexFormat.POSITION_COLOR, firstVertex[n], firstCorner[n],
+                VertexFormat.Mode.TRIANGLES, VertexFormat.IndexType.INT));
+        if (EffectShaders.asks(mesh)) EffectShaders.whole(mesh, false, this::send);
+        else send(mesh);
+        VertexBuffer.unbind();
+    }
+    private void send(MeshData mesh) {
+        buffer.upload(mesh);
         buffer.uploadIndexBuffer(corners.build());
         buffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-        VertexBuffer.unbind();
     }
 }

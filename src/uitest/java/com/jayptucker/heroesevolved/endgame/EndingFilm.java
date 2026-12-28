@@ -165,10 +165,10 @@ public final class EndingFilm {
         PreviewQuiet.report("ENDING_WORN " + worn + ": " + on.length);
     }
 
-    static void dressed() { FRIENDS.forEach(EndingFilm::dressed); }
+    static void dressed() { FRIENDS.forEach(EndingFilm::shown); }
 
     /** What they wear and hold, shown to this game: it wasn't told of them yet as they were given it, and they never tick to say it again. */
-    private static void dressed(ServerPlayer q) {
+    static void shown(ServerPlayer q) {
         List<com.mojang.datafixers.util.Pair<EquipmentSlot, ItemStack>> on = new ArrayList<>();
         for (EquipmentSlot slot : EquipmentSlot.values()) on.add(com.mojang.datafixers.util.Pair.of(slot, q.getItemBySlot(slot).copy()));
         q.serverLevel().getChunkSource().broadcast(q, new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(q.getId(), on));

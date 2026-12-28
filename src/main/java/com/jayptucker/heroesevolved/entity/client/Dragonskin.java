@@ -7,6 +7,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import com.jayptucker.heroesevolved.client.effects.Likeness;
 import com.jayptucker.heroesevolved.client.effects.setpiece.DragonWing;
+import com.jayptucker.heroesevolved.client.hole.RevealFilm;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.EndClientState;
 import com.jayptucker.heroesevolved.endgame.InheritanceGeometry;
@@ -103,7 +104,11 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
     @Override public void render(PoseStack poses, MultiBufferSource buffers, int light, SylarEntity body, float swing, float amount, float partial, float age, float yaw, float pitch) {
         boolean echo = body.again();
         var view = EndClientState.view();
-        if (body.inheritance() && view.stage() == EndBattle.CHANGE && SwordMotion.swing(body.swing()) != Swing.NONE) { bare(poses, body, partial); return; }
+        if (body.inheritance() && view.stage() == EndBattle.CHANGE && SwordMotion.swing(body.swing()) != Swing.NONE) {
+            bare(poses, body, partial);
+            mask(poses, buffers, light, body, partial);
+            return;
+        }
         if (!body.inheritance() || !echo && view.stage() != EndBattle.SYLAR && view.stage() != EndBattle.VICTORY) return;
         // His last hit: all of it burns off him as the film of it begins (endgame/LastCut).
         float gone = !echo && view.stage() == EndBattle.VICTORY ? Mth.clamp(EndClientState.age(partial) / 9, 0, 1) : 0;
@@ -189,6 +194,67 @@ public final class Dragonskin extends RenderLayer<SylarEntity, PlayerModel<Sylar
         Worn w = WORN.computeIfAbsent(body.getId(), id -> new Worn());
         w.trail.clear();
         w.trail.add(new Frame(body.tickCount + partial, at, body.getPosition(partial)));
+    }
+
+    /**
+     * In the film of his reveal (client/hole/RevealFilm) the last of the Dragon is still on his face: its brow, its snout and its
+     * horns, with its eyes burning in it and his own mouth under it. He takes it off in his right hand, and it comes apart there.
+     */
+    private void mask(PoseStack poses, MultiBufferSource buffers, int light, SylarEntity body, float partial) {
+        float held = RevealFilm.mask(body, partial);
+        if (held <= 0) return;
+        poses.pushPose();
+        if (held <= 1) getParentModel().head.translateAndRotate(poses);
+        else {
+            // From his face into his hand, as the hand comes away: between the two for the first of it.
+            // (Held up on his palm with its face half to him and half to whoever is before him, whichever way his arm turns.)
+            org.joml.Matrix4f him = new org.joml.Matrix4f(poses.last().pose()), face = part(poses, getParentModel().head);
+            Vector3f palm = him.invert(new org.joml.Matrix4f()).transformPosition(part(poses, getParentModel().rightArm).transformPosition(new Vector3f(-1 / 16F, 11.5F / 16, 0)));
+            org.joml.Matrix4f hand = him.translate(palm).rotateY(.55F).rotateX(-.12F).translate(0, 5 / 16F, 2.5F / 16);
+            float k = RevealFilm.handed(partial);
+            Vector3f at = face.getTranslation(new Vector3f()).lerp(hand.getTranslation(new Vector3f()), k);
+            org.joml.Quaternionf turn = face.getNormalizedRotation(new org.joml.Quaternionf()).slerp(hand.getNormalizedRotation(new org.joml.Quaternionf()), k);
+            Vector3f size = face.getScale(new Vector3f());
+            org.joml.Matrix4f now = new org.joml.Matrix4f().translate(at).rotate(turn).scale(size);
+            poses.last().pose().set(now);
+            poses.last().normal().set(new org.joml.Matrix3f().rotation(turn));
+        }
+        float dust = Math.max(0, held - 2), lit = held <= 1 ? .75F + .25F * Mth.sin((body.tickCount + partial) * .21F) : Math.max(0, .5F - dust * 1.4F);
+        for (int pass = 0; pass < (lit > .02F ? 2 : 1); pass++) {
+            boolean glow = pass == 1;
+            int s = (int) (255 * lit * .7F);
+            Pen pen = new Pen(poses, buffers.getBuffer(glow ? RenderType.eyes(LIGHT) : RenderType.entityCutoutNoCull(HIDE)), glow ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
+                    glow ? 0xFF000000 | s << 16 | s << 8 | s : -1, glow, null, Vec3.ZERO);
+            // The brow, ridge over ridge; the snout, down to where his own mouth is; a cheek to each side; the horns.
+            if (whole(0, dust)) pen.hide(v(0, -8.3F, -3), v(0, -5.3F, -5.1F), 8.4F, 2.4F, 7.6F, 1.8F, 5);
+            if (whole(1, dust)) pen.hide(v(0, -5.4F, -4.4F), v(0, -2.9F, -8.2F), 5, 3, 3.2F, 2, 9);
+            if (whole(2, dust)) pen.bone(v(0, -8.2F, -3.6F), v(0, -5.1F, -6.6F), 1.6F, 1.8F, .5F, .6F);
+            for (int side = -1; side <= 1; side += 2) {
+                int i = side + 4;
+                if (whole(i, dust)) pen.hide(v(side * 2.9F, -5.2F, -4.5F), v(side * 3.4F, -2.3F, -4.7F), 2.6F, 1.1F, 1.3F, .7F, 14);
+                if (whole(i + 1, dust)) pen.hide(v(side * 4.4F, -6.8F, -4), v(side * 4.7F, -3.2F, -.6F), .9F, 3.4F, .7F, 1.6F, 2);
+                if (whole(i + 4, dust)) {
+                    pen.bone(v(side * 3, -8, -3.4F), v(side * 4.6F, -10.6F, -1.6F), 2, 2.1F, 1.4F, 1.5F, 0, .5F);
+                    if (whole(i + 7, dust)) pen.bone(v(side * 4.6F, -10.6F, -1.6F), v(side * 4.9F, -13.4F, 2.2F), 1.4F, 1.5F, .15F, .15F, .5F, 1);
+                }
+                if (whole(i + 9, dust)) pen.bone(v(side * 4.6F, -4.2F, -3.4F), v(side * 6.6F, -4.9F, .6F), 1.2F, 1.4F, .15F, .15F);
+            }
+        }
+        // Its eyes, narrow, where his are; out as it leaves him.
+        if (held <= 1) {
+            Pen pen = new Pen(poses, buffers.getBuffer(RenderType.eyes(LIGHT)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1, true, null, Vec3.ZERO);
+            for (int side = -1; side <= 1; side += 2) pen.spot(side * 2.2F, -4.5F, -5.14F, 1.15F, .42F);
+        }
+        poses.popPose();
+    }
+    /** Whether the {@code i}th piece of it is still there, {@code dust} of the way to none. */
+    private static boolean whole(int i, float dust) { return dust <= 0 || Mth.frac(Mth.sin(i * 12.9898F + 3) * 4375.85F) > dust * 1.15F; }
+    private static org.joml.Matrix4f part(PoseStack poses, ModelPart part) {
+        poses.pushPose();
+        part.translateAndRotate(poses);
+        org.joml.Matrix4f at = new org.joml.Matrix4f(poses.last().pose());
+        poses.popPose();
+        return at;
     }
 
     private static float toward(float v, float to, float by) { return v < to ? Math.min(to, v + by) : Math.max(to, v - by); }
