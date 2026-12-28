@@ -58,6 +58,8 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case LILY -> "lily";
                 case LILY_BARE -> "lily_bare";
                 case PETER_OLD -> "peter_old";
+                case HUGH -> "civilian/civilian_06";
+                case NELL -> "civilian/civilian_" + com.jayptucker.heroesevolved.story.actor.CivilianEntity.NELL;
             } + ".png");
     }
 
@@ -83,6 +85,17 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StoryActorEntity actor, float limbSwing,
                                          float limbAmount, float partial, float age, float yaw, float pitch) {
                 com.jayptucker.heroesevolved.render.TornPowerLayer.light(getParentModel(), pose, buffers, actor, partial, age);
+            }
+        });
+        // Hugh's cap, wherever it is on him.
+        addLayer(new RenderLayer<>(this) {
+            @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StoryActorEntity actor, float limbSwing,
+                                         float limbAmount, float partial, float age, float yaw, float pitch) {
+                if (actor.role() != Role.HUGH || actor.cap == StoryActorEntity.Cap.OFF || actor.isInvisible()) return;
+                pose.pushPose();
+                if (actor.cap == StoryActorEntity.Cap.ON) { getParentModel().head.translateAndRotate(pose); HughsCap.worn(pose, buffers, light); }
+                else { getParentModel().rightArm.translateAndRotate(pose); HughsCap.held(pose, buffers, light); }
+                pose.popPose();
             }
         });
         // Where the right hand and the belly were drawn, for a scene that has to fit something to them.
@@ -138,6 +151,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
             @Override public void setupAnim(StoryActorEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
                 rightFold = leftFold = 0;
+                // (A child's head is big for the rest of her: as she was drawn at the window, entity/client/TrainRiders.)
+                float big = entity.role() == Role.NELL ? 1.18F : 1;
+                head.xScale = head.yScale = head.zScale = hat.xScale = hat.yScale = hat.zScale = big;
                 // Out of a hole in the sky, as the players fell (client/effects/setpiece/SkyRiftArt).
                 var falls = com.jayptucker.heroesevolved.client.effects.setpiece.SkyRiftArt.stance(entity);
                 if (falls != null) { com.jayptucker.heroesevolved.render.FreefallPoseRenderer.limbs(this, falls); jacket.copyFrom(body); return; }

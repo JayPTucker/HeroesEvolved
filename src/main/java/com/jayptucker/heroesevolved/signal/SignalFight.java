@@ -15,6 +15,7 @@ import com.jayptucker.heroesevolved.dungeon.TunnelGeometry;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.reborn.NineFifteen;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
@@ -132,6 +133,8 @@ public final class SignalFight extends Fought {
     private Vec3 mark = Vec3.ZERO;
     private double swept;
     private @Nullable Rescue rescue;
+    /** Who has beaten him, once it is over but for the film of it. */
+    private @Nullable List<ServerPlayer> beat;
 
     private SignalFight(Run run, SignalmanEntity him) {
         super(run, IN_THE_HALL);
@@ -204,7 +207,8 @@ public final class SignalFight extends Fought {
     // ------------------------------------------------------------------
 
     /** He goes only by his own ending: gone any other way, nobody has beaten him, and nothing that follows from it would ever happen. */
-    @Override public boolean lost() { return !over && him.isRemoved() || super.lost(); }
+    @Override public boolean elsewhere() { return beat != null; }
+    @Override public boolean lost() { return !over && beat == null && him.isRemoved() || super.lost(); }
 
     @Override public boolean tick() {
         if (over) return true;
@@ -213,11 +217,19 @@ public final class SignalFight extends Fought {
         clock++;
         ticks++;
         List<ServerPlayer> in = fighters();
-        if (clock % 10 == 0) bars(in);
+        if (clock % 10 == 0 && beat == null) bars(in);
         if (rescue != null) {
-            if (!rescue.tick()) return false;
+            if (beat == null) {
+                if (!rescue.tick()) return false;
+                // All of it has gone by him; and what is left to see is outside.
+                beat = winners();
+                bar.removeAllPlayers();
+                him.setInvisible(true);
+                NineFifteen.begin(run, beat);
+            }
+            if (!NineFifteen.tick()) return false;
             over = true;
-            Tunnel.beaten(run, winners());
+            Tunnel.beaten(run, beat);
             return true;
         }
         if (clock % 20 == 0) size();
@@ -981,6 +993,7 @@ public final class SignalFight extends Fought {
         ProjectileTimeService.releaseInactive();
         tellHung();
         if (rescue != null) rescue.stop();
+        if (beat != null && !over) NineFifteen.stop();
         if (!him.isRemoved()) him.discard();
         if (!over) Tunnel.train(run, TrainPayload.FIRST);
     }

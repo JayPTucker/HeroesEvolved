@@ -51,7 +51,9 @@ public final class TunnelPreview {
     private static final String TAG = "TUNNEL_PREVIEW";
     private static final Dungeon PLAN = Dungeons.byName(Tunnel.NAME);
     private static final boolean TOWN = false;
-    private record Step(int after, boolean sees, Runnable run) {}
+    private record Step(int after, boolean sees, Runnable run, java.util.function.BooleanSupplier ready) {
+        Step(int after, boolean sees, Runnable run) { this(after, sees, run, () -> true); }
+    }
     private static final ArrayDeque<Step> STEPS = new ArrayDeque<>();
     private static boolean started, planned;
     private static int ticks, age, wait, late, photos;
@@ -104,6 +106,8 @@ public final class TunnelPreview {
         scene("fight", TunnelPreview::fight);
         scene("parts", TunnelPreview::parts);
         scene("rescue", TunnelPreview::rescue);
+        scene("film", TunnelPreview::film);
+        scene("after", TunnelPreview::after);
         then(10, () -> {
             PreviewQuiet.report(TAG + " photographed " + photos);
             PreviewQuiet.quit();
@@ -328,6 +332,28 @@ public final class TunnelPreview {
         shot(10, "n6-the-way-past", 157, FEET + 1.7, MZ + 6, 143, FEET + 1.4, MZ + 6);
     }
 
+    /** "Nine-fifteen", as it plays: a picture at each of its ticks that matters. */
+    private static final int[] BEATS = {30, 66, 72, 80, 92, 100, 114, 126, 144, 158, 172, 186, 200, 214, 230, 246, 256, 270, 282, 296, 304, 314, 326, 336, 348, 362, 390, 415, 430, 444, 460};
+    private static void film() {
+        mode(GameType.SURVIVAL);
+        put(0, 27.5, FEET, MZ, -90);
+        then(100, () -> TempestCamera.fix(null, null));
+        server(0, p -> { com.jayptucker.heroesevolved.reborn.NineFifteen.begin(run, java.util.List.of(p)); filmed = true; });
+        for (int t : BEATS) STEPS.add(new Step(0, false, () -> pending = "q%03d.png".formatted(t), () -> com.jayptucker.heroesevolved.client.reborn.NineFifteenFilm.t(0) >= t || wait > 160));
+        STEPS.add(new Step(1, false, () -> {}, () -> !com.jayptucker.heroesevolved.client.reborn.NineFifteenFilm.playing() || wait > 200));
+    }
+    private static volatile boolean filmed;
+    @SubscribeEvent public static void films(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) { if (on() && filmed && com.jayptucker.heroesevolved.reborn.NineFifteen.tick()) filmed = false; }
+    /** What lies in the mouth of it from then on. */
+    private static void after() {
+        mode(GameType.SPECTATOR);
+        put(20, 20, FEET + 3, MZ, -90);
+        server(0, p -> Tunnel.train(run, new TrainPayload(TrainPayload.Hang.ARRIVED, 0, 0, ~0)));
+        shot(100, "r0-the-mouth", 22, FEET + 2, MZ - 1, 34, FEET + 2.2, MZ - 2);
+        shot(6, "r1-his-arm", 29.6, FEET + 2, MZ - 3, 34.2, FEET + 1.3, MZ - 4.4);
+        shot(6, "r2-from-inside", 40, FEET + 2, MZ + 1, 33.5, FEET + 1.6, MZ - 2);
+    }
+
     /** The 9:14 as this client would be told of it, {@code age} ticks into what it does. */
     private static void passes(boolean hall, PassingPayload.Phase phase, int lines, int lit, int age, boolean red) {
         then(0, () -> { PassingPayload.show(new PassingPayload(hall, phase, lines, lit, SINGS, age, red), Minecraft.getInstance().level.getGameTime()); });
@@ -409,7 +435,7 @@ public final class TunnelPreview {
         wait++;
         if (!STEPS.isEmpty() && wait >= STEPS.peek().after() && STEPS.peek().sees() && late < 120 && !mc.levelRenderer.hasRenderedAllSections()) { late++; return; }
         late = 0;
-        while (!STEPS.isEmpty() && wait >= STEPS.peek().after()) {
+        while (!STEPS.isEmpty() && wait >= STEPS.peek().after() && STEPS.peek().ready().getAsBoolean()) {
             Step step = STEPS.poll();
             wait = 0;
             PreviewQuiet.guard("step", step.run());

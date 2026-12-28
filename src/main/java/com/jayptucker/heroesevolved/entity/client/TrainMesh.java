@@ -1,11 +1,14 @@
 package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.reborn.NineFifteenFilm;
 import com.jayptucker.heroesevolved.dungeon.Sealed;
 import com.jayptucker.heroesevolved.dungeon.TrainPayload;
 import com.jayptucker.heroesevolved.dungeon.Tunnel;
 import com.jayptucker.heroesevolved.dungeon.TunnelGeometry;
 import com.jayptucker.heroesevolved.dungeon.TunnelGeometry.Car;
+import com.jayptucker.heroesevolved.guynorman.GuyRig;
+import com.jayptucker.heroesevolved.reborn.NineFifteenGeometry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -23,6 +26,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix3d;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -155,10 +159,24 @@ public final class TrainMesh {
         if (cx > LINE_END - 8) wreck(level, event, pose, out, camera, corner);
         buffers.endBatch(RenderType.entityCutoutNoCull(SHEET));
         for (float[] s : SUNG) s[3] = 0;
+        if (cx < MOUTH + 34) { remains(level, pose, buffers, camera, corner, event.getPartialTick().getGameTimeDeltaPartialTick(false)); buffers.endBatch(); }
         if (cx > LINE_END && TrainPayload.now().hang() == TrainPayload.Hang.HELD) {
             for (int i = 1; i < CARS.size(); i++) TrainRiders.aboard(event.getPoseStack(), buffers, camera, level, car(level, corner, i, event.getPartialTick().getGameTimeDeltaPartialTick(false)), i, TrainPayload.now().off(), true);
             buffers.endBatch();
         }
+    }
+
+    /** What is left of him: his arm, in what came out of the mouth with it, down at clear ({@code reborn/NineFifteen}). */
+    private static void remains(ClientLevel level, PoseStack.Pose pose, MultiBufferSource buffers, Vec3 camera, Vec3 corner, float partial) {
+        float t = NineFifteenFilm.t(partial);
+        if (t >= 0 ? t < NineFifteenGeometry.BOOM + 20 : TrainPayload.now().hang() != TrainPayload.Hang.ARRIVED) return;
+        double[] pin = NineFifteenGeometry.PIN;
+        Vec3 at = NineFifteenGeometry.at(corner, pin[0], pin[1], pin[2]);
+        double down = t >= 0 ? NineFifteenGeometry.drops(t) : NineFifteenGeometry.CLEAR;
+        // (It hangs from its pin along its own -y, which goes across the way in, to the south, and down; and its face is to whoever comes from outside.)
+        double up = Math.cos(down), over = Math.sin(down);
+        Matrix3d turn = new Matrix3d().rotateY(.14).mul(new Matrix3d(0, up, over, 0, over, -up, -1, 0, 0));
+        SignalMesh.alone(pose, buffers, "board", new GuyRig.Placed(turn, at.subtract(camera).scale(16)), 1, 1, 1, 1, LevelRenderer.getLightColor(level, BlockPos.containing(at.add(-1.2, .3, .6))));
     }
 
     private static void rails(ClientLevel level, RenderLevelStageEvent event, PoseStack.Pose pose, VertexConsumer out, Vec3 camera, Vec3 corner, double cx) {

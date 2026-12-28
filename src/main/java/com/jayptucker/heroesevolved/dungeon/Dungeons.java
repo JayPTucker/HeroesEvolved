@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.reborn.Morning;
+import com.jayptucker.heroesevolved.reborn.NineFifteen;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.village.PlayerHomes;
@@ -155,6 +156,7 @@ public final class Dungeons {
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
         for (Run run : RUNS.values()) run.end();
         Morning.stop();
+        NineFifteen.stop();
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
         RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear(); FOUND.clear();

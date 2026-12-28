@@ -1939,6 +1939,14 @@
       }
     ]
   },
+  "and_a_second": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/and_a_second",
+        "stream": true
+      }
+    ]
+  },
   "two_hundred_and_eleven": {
     "sounds": [
       {

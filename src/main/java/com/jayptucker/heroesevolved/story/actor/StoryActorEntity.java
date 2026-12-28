@@ -58,7 +58,9 @@ public final class StoryActorEntity extends PathfinderMob {
         /** Claire as the hole lets go of her, forty-one years late: soot, a torn sleeve, and a hand that won't stop bleeding (reborn/ClaireBack). */
         CLAIRE_FALLEN("Claire", ChatFormatting.GOLD),
         /** Her after supper in the barn (reborn/Mending): washed, the sleeve pushed up, and the first scar she has had. */
-        CLAIRE_MENDED("Claire", ChatFormatting.GOLD);
+        CLAIRE_MENDED("Claire", ChatFormatting.GOLD),
+        /** Hugh, off the railway, one of the lighthouse's nine; and his girl, who was on the 9:14 (reborn/NineFifteen). */
+        HUGH("Hugh", ChatFormatting.BLUE), NELL("Nell", ChatFormatting.YELLOW);
 
         public final String display;
         public final ChatFormatting color;
@@ -167,7 +169,14 @@ public final class StoryActorEntity extends PathfinderMob {
          * Supper in Peter's barn (reborn/Mending): FLOOR is sat on it, hands in the lap; TENDS the same with both of them out before
          * her on something; BETWEEN has an arm out to somebody on either side; CURLED is asleep in an armchair with the head gone to one side.
          */
-        FLOOR, TENDS, BETWEEN, CURLED
+        FLOOR, TENDS, BETWEEN, CURLED,
+        /**
+         * Outside the tunnel (reborn/NineFifteen). WAITS is somebody with one hand in the other, who has stood there a long time; UNCAPS gets his cap off,
+         * and has it in both hands before him; ANSWERS puts the other hand up to somebody who waves. LOW is on one knee with both arms out for
+         * somebody small, and HOLDS_HER is her in them. HAND_UP is a child's arm straight up, in the middle of a wave; WAVES_ON is the rest of that wave, and
+         * the hand coming down; ROUND_HIM is hers round his neck.
+         */
+        WAITS, UNCAPS, ANSWERS, LOW, HOLDS_HER, HAND_UP, WAVES_ON, ROUND_HIM
     }
 
     private Vec3 walkTarget;
@@ -267,6 +276,9 @@ public final class StoryActorEntity extends PathfinderMob {
     public Pose shownPose = Pose.IDLE, previousPose = Pose.IDLE;
     /** Only drawn, in a film: a hand has hold of the right arm, and the film draws that arm itself. */
     public boolean armHeld;
+    /** Only drawn, of Hugh's cap: on his head, in his hand, or somewhere else ({@code entity/client/HughsCap}). */
+    public enum Cap { ON, IN_HAND, OFF }
+    public Cap cap = Cap.ON;
     public float poseSince = -1000, previousAge;
 
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
@@ -376,8 +388,9 @@ public final class StoryActorEntity extends PathfinderMob {
     public Component speakerName() { return Component.literal(displayName()).withStyle(role().color); }
 
     /** The pitch of the box's typing blips for this role, in hundredths (as each scene's own conversations use). */
-    public int voice() {
-        return switch (role()) {
+    public int voice() { return voice(role()); }
+    public static int voice(Role role) {
+        return switch (role) {
             case NOAH -> 80;
             case CLAIRE, CLAIRE_REFUGE, CLAIRE_FALLEN, CLAIRE_MENDED -> 112;
             case PETER, PETER_WORN, PETER_BANDAGED, PETER_MENDING -> 95;
@@ -387,7 +400,8 @@ public final class StoryActorEntity extends PathfinderMob {
             case THERESA -> 108;
             case TRAVELER -> 100;
             case LILY, LILY_BARE -> 118;
-            case PETER_OLD -> 88;
+            case PETER_OLD, HUGH -> 88;
+            case NELL -> 138;
         };
     }
 

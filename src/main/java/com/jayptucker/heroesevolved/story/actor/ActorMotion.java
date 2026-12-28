@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.motion.BodyPose;
+import com.jayptucker.heroesevolved.reborn.NineFifteenGeometry;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.time.wayback.WakeGeometry;
 
@@ -835,12 +836,43 @@ public final class ActorMotion {
         TRACKS.put(Pose.CURLED, new Track(seated().arms(-.72F, -.46F, .06F, -.8F, .52F, -.04F).body(BodyPose.torso(9, 0, 9)).head(24, 14)));
     }
 
+    static {
+        // Hugh and Nell, outside the tunnel (reborn/NineFifteen) -------------------------------------------------------------------------------
+
+        // One hand in the other before him, his weight on one leg, and a stoop he has had since the railway.
+        TRACKS.put(Pose.WAITS, new Track(shape().arms(-.62F, -.52F, .02F, -.56F, .56F, -.02F).body(BodyPose.torso(6, 0, 1).stand(.8, -.4, .8, .8)).head(2, 0)));
+        // The hand goes up to the peak of it, has it, and brings it down to the other one; and his chin follows it.
+        Shape held = shape().arms(-.8F, -.5F, .02F, -.76F, .54F, -.02F).body(BodyPose.torso(9, 0, 0).stand(.6, -.3, .6, .6)).head(17, 0);
+        TRACKS.put(Pose.UNCAPS, new Track(shape().arms(-.62F, -.52F, .02F, -.56F, .56F, -.02F).body(BodyPose.torso(4, 0, 0).stand(.8, -.4, .8, .8)).head(2, 0))
+                .to(9, shape().arms(-2.72F, -.36F, .1F, -.3F, .3F, -.04F).body(BodyPose.torso(1, -5, 0).stand(.8, -.4, .8, .8)).head(12, 0), Ease.SMOOTH)
+                .to(13, shape().arms(-2.78F, -.3F, .06F, -.32F, .32F, -.04F).body(BodyPose.torso(1, -5, 0).stand(.8, -.4, .8, .8)).head(8, 0), Ease.SMOOTH)
+                .to(27, held, Ease.SMOOTH));
+        // His left hand, as high as hers is; and the cap down by his leg.
+        TRACKS.put(Pose.ANSWERS, new Track(held)
+                .to(12, shape().arms(-.16F, 0, .1F, -2.5F, .12F, .24F).body(BodyPose.torso(3, 4, 2).stand(.6, -.3, .6, .6)).head(6, 0), Ease.SMOOTH));
+        // Down to where she is, with both arms out.
+        TRACKS.put(Pose.LOW, new Track(shape().arms(-1.3F, .34F, .1F, -1.3F, -.34F, -.1F).legs(KNEE_FRONT, .1F, KNEE_BACK, -.07F).knees(FOLD_FRONT, FOLD_BACK)
+                .body(BodyPose.torso(10, 0, 0)).head(2, 0).drop(KNEE_DROP)));
+        TRACKS.put(Pose.HOLDS_HER, new Track(shape().arms(-1.3F, .34F, .1F, -1.3F, -.34F, -.1F).legs(KNEE_FRONT, .1F, KNEE_BACK, -.07F).knees(FOLD_FRONT, FOLD_BACK)
+                .body(BodyPose.torso(10, 0, 0)).head(2, 0).drop(KNEE_DROP))
+                .to(8, shape().arms(-1.18F, -.6F, .04F, -1.42F, .66F, -.04F).legs(KNEE_FRONT, .1F, KNEE_BACK, -.07F).knees(FOLD_FRONT, FOLD_BACK)
+                        .body(BodyPose.torso(17, 3, 2)).head(16, 24).drop(KNEE_DROP), Ease.SMOOTH));
+        // Hers: straight up beside her head, as it was at the window; and what is left of the wave.
+        Shape up = shape().arms(-2.95F, 0, -.3F, .04F, 0, -.08F).body(BodyPose.torso(-2, 0, -2)).head(-6, 0);
+        TRACKS.put(Pose.HAND_UP, new Track(up));
+        TRACKS.put(Pose.WAVES_ON, new Track(up).to(NineFifteenGeometry.DOWN - NineFifteenGeometry.WAVES, up.copy(), Ease.SMOOTH)
+                .to(NineFifteenGeometry.DOWN - NineFifteenGeometry.WAVES + 11, shape().arms(-.1F, 0, .1F, .04F, 0, -.08F).body(BodyPose.torso(1, 0, 0)).head(-4, 0), Ease.SMOOTH));
+        TRACKS.put(Pose.ROUND_HIM, new Track(shape().arms(-2.0F, .2F, .1F, -2.0F, -.2F, -.1F).legs(.1F, .03F, -.05F, -.03F).body(BodyPose.torso(8, 0, 0)).head(-10, 0))
+                .to(6, shape().arms(-2.2F, -.5F, .06F, -2.0F, .56F, -.06F).legs(.24F, .03F, .1F, -.03F).body(BodyPose.torso(13, -3, -2)).head(2, 28), Ease.SMOOTH));
+    }
+
     /** How long it takes to come into each pose from the one before, in ticks: quick for a blow, slow for a fall. */
     public static float blendTicks(Pose pose) {
         return switch (pose) {
             case STRIKE, BOLT, HIT, THROW -> 1.5F;
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
-            case PINNED, DEAD, CRATER, CRY, LIMP, DEFY, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES -> 8;
+            case PINNED, DEAD, CRATER, CRY, LIMP, DEFY, WEEPS, EMBRACE, IN_ARMS, GIVES, TAKES, WAITS, ANSWERS, HOLDS_HER, ROUND_HIM -> 8;
+            case LOW -> 14;
             case STAB, IMPALED, BLOWN, GASPS -> 1.5F;
             case CLENCH, UNSTEADY -> 2;
             case IDLE, CARRIED -> 6;
@@ -888,7 +920,12 @@ public final class ActorMotion {
                 float sob = Math.max(0, wave(age, 14, 1));
                 s.add(RIGHT_ARM, wave(age, 2.9F, .05)).add(LEFT_ARM, -wave(age, 2.9F, .05)).add(BODY, sob * .07F).add(HEAD, sob * .08F);
             }
-            case HAND_ON_GLASS, AT_WINDOW, SEALED, KNEEL, WATCH -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
+            case WAVES_ON -> {
+                // Slowly, from the shoulder, as somebody waves who was told to keep on until they couldn't be seen.
+                float on = Beats.settled(age, 6) * (1 - Beats.move(age, NineFifteenGeometry.DOWN - NineFifteenGeometry.WAVES - 4, NineFifteenGeometry.DOWN - NineFifteenGeometry.WAVES, Ease.SMOOTH));
+                s.add(RIGHT_ARM + 2, on * wave(age, 13, .36)).add(BODY + 2, on * (float) Math.toRadians(wave(age, 13, 2.2))).add(HEAD + 1, on * wave(age, 26, .05));
+            }
+            case HAND_ON_GLASS, AT_WINDOW, SEALED, KNEEL, WATCH, WAITS, UNCAPS, ANSWERS, LOW, HOLDS_HER, ROUND_HIM -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
             case GLOW -> {
                 float hard = wave(age, 2.99F, .15);
                 s.add(RIGHT_ARM, hard).add(LEFT_ARM, -hard).add(BODY, hard * .2F).add(HEAD, hard * .3F);
