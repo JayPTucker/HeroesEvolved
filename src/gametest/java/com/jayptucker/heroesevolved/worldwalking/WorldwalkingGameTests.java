@@ -575,11 +575,13 @@ public final class WorldwalkingGameTests {
         NewHero hero = hero(h, 12), aurora = new NewHero(h, NewPowers.AURORA, 12, true);
         aurora.p.setPos(aurora.at(5, 2, 1));
         hero.p.setPos(hero.at(9, 2, 1));
+        hero.ally(aurora);
         Seams.Seam seam = Seams.open(hero.p, aurora.at(5, 3.5, 10), new Vec3(0, 1, 0), THROWN_LENGTH, WIDEST, false, SHARDS.send(hero.p), SEAM_TICKS);
         double was = seam.at().distanceTo(aurora.p.position());
         hero.after(OPENS + 2, () -> { aurora.look(seam.at()); hero.ok(aurora.press("aurora_pull") == AbilityUseResult.SUCCESS, "Pull"); aurora.release("aurora_pull"); });
         hero.finish(40, () -> {
             double now = seam.at().distanceTo(aurora.p.position());
+            hero.bothTold(aurora, "bring_it_here");
             aurora.clean();
             hero.ok(now < was - 3, "The seam came to her: " + was + " to " + now);
         });
@@ -599,6 +601,7 @@ public final class WorldwalkingGameTests {
         hero.after(OPENS + 2, () -> { sun.look(in.at()); hero.ok(sun.press("sunborn_sunshot") == AbilityUseResult.SUCCESS, "Sunshot"); sun.release("sunborn_sunshot"); });
         hero.finish(30, () -> {
             float l = hurt(left), r = hurt(right);
+            hero.bothTold(sun, "in_every_window");
             sun.clean();
             hero.ok(l > 0 && r > 0, "One shot, out of both: " + l + ", " + r);
         });

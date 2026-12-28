@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
-import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
@@ -27,9 +26,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -45,7 +41,6 @@ import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.*;
  * a bridge, a platform, a ramp, a boulder. It is what really lies there (turf, dirt, stone), never anything that holds
  * items, it drops nothing, and it sinks back. Each block is drawn on its way until the tick the server sets it down.
  */
-@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BorrowedGround {
     private BorrowedGround() {}
 
@@ -87,16 +82,12 @@ public final class BorrowedGround {
 
     // ---- Coming up and going back
 
-    private static final Set<Placed> UP = new HashSet<>();
-    private record Placed(ServerLevel level, BlockPos pos) {}
 
     /** A stand of borrowed ground: each block set down on its own tick, all taken back together. */
     static final class Stand extends Casts.Cast {
         private record Part(BlockPos pos, BlockState state, Vec3 from, int at) {}
         private final List<Part> parts = new ArrayList<>();
         private final List<Part> up = new ArrayList<>(), down = new ArrayList<>();
-        /** The turf it stood on, which goes to dirt under a solid block: put back with everything else. */
-        private final java.util.Map<BlockPos, BlockState> turf = new java.util.HashMap<>();
         private final int ticks;
         private int last;
         /** It gives way to whoever called it: a ramp mustn't catch the runner that it is throwing. */
@@ -121,11 +112,7 @@ public final class BorrowedGround {
                     if (e instanceof ServerPlayer sp) StyleHits.blink(sp, up); else e.teleportTo(up.x, up.y, up.z);
                     if (e instanceof LivingEntity t && Casts.foe(p, t)) Casts.move(t, new Vec3(0, .55, 0));
                 }
-                if (TemporaryBlocks.place(level, part.pos, part.state, ticks + 60, p)) {
-                    up.add(part); UP.add(new Placed(level, part.pos));
-                    BlockState under = level.getBlockState(part.pos.below());
-                    if (under.getBlock() instanceof net.minecraft.world.level.block.SpreadingSnowyDirtBlock) turf.putIfAbsent(part.pos.below(), under);
-                }
+                if (TemporaryBlocks.place(level, part.pos, part.state, ticks + 60, p)) up.add(part);
             }
             if (age <= last && age % 2 == 1) sound(p, Vec3.atCenterOf(parts.getFirst().pos), SoundEvents.ROOTED_DIRT_PLACE, 1, .7F);
             return age < ticks && !(age > last && up.isEmpty());
@@ -133,19 +120,12 @@ public final class BorrowedGround {
         private static Vec3 over(Entity e, BlockPos pos) { return new Vec3(e.getX(), pos.getY() + 1.02, e.getZ()); }
         @Override protected void end() {
             for (Part part : up) {
-                UP.remove(new Placed(level, part.pos));
                 if (level.isLoaded(part.pos) && TemporaryBlocks.isTemporary(level, part.pos)) show(p, Piece.WW_SINK, Vec3.atCenterOf(part.pos), part.from, 10, null, Block.getId(part.state));
                 TemporaryBlocks.restore(level, part.pos, null);
             }
-            turf.forEach((at, was) -> {
-                if (level.isLoaded(at) && level.getBlockState(at).is(Blocks.DIRT) && !level.getBlockState(at.above()).isSolidRender(level, at.above())) level.setBlockAndUpdate(at, was);
-            });
             if (!up.isEmpty()) sound(p, Vec3.atCenterOf(up.getFirst().pos), SoundEvents.ROOTED_DIRT_BREAK, 1, .6F);
         }
     }
-
-    /** Borrowed: nothing is kept of it. */
-    @SubscribeEvent public static void drops(BlockDropsEvent event) { if (!UP.isEmpty() && UP.contains(new Placed(event.getLevel(), event.getPos()))) event.setCanceled(true); }
 
     // ---- The wall, or held, the bridge
 
@@ -343,6 +323,4 @@ public final class BorrowedGround {
             return age < TICKS;
         }
     }
-
-    static void clear() { UP.clear(); }
 }

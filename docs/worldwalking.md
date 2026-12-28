@@ -339,17 +339,18 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Worldwalking's element is the between. Reactions happen on their own. All of them work now.
+The first time each one happens, a gold line in chat tells you both what it is.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | The shards are iron to her: her field can pull one along, seam and all |
-| Sunborn (light) | A beam into one seam comes out of every other at once, split between them |
-| Redshift (speed) | A friend at a run goes through any of your open seams, keeps their speed and is flung out. Their light follows them through |
-| Heavyweight (strength) | A foe thrown into a seam comes out twice as hard |
-| Mirage (illusion) | Seams show what is real: a lie seen through one isn't there |
-| Entropy (decay) | An exiled foe comes back aged, its armour rusted |
-| Overgrowth (growth) | Vines grown into a seam come out of every other |
-| Shade (shadow) | The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
+| Aurora (iron) | **Bring It Here.** The shards are iron to her: her field can pull one along, seam and all |
+| Sunborn (light) | **In Every Window.** A beam into one seam comes out of every other at once, split between them |
+| Redshift (speed) | **Right Through.** A friend at a run goes through any of your open seams, keeps their speed and is flung out. Their light follows them through |
+| Heavyweight (strength) | **Twice as Hard.** A foe thrown into a seam comes out twice as hard |
+| Mirage (illusion) | **Not There.** Seams show what is real: a lie seen through one isn't there |
+| Entropy (decay) | **Years Go By.** An exiled foe comes back aged, its armour rusted |
+| Overgrowth (growth) | **Through the Cracks.** Vines grown into a seam come out of every other |
+| Shade (shadow) | **Evening Light.** The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
 | Duplication (copies) | **Hold My Place.** One of them close beside you is taken along into the old land unasked, and while another stays out here to hold on to, the walk doesn't end for either of you |
 
 ## The world feeds it (never switches it off)

@@ -98,5 +98,5 @@ public final class LongExposure extends Signatures.Run {
         }
     }
     private void done() { flag(player, EXPOSED, false); flag(player, UNSEEN, false); }
-    @Override protected void cancel() { done(); for (Shot s : shots) if (s.foe.isAlive()) Captives.free(s.foe); }
+    @Override protected void cancel() { done(); for (Shot s : shots) if (s.foe.isAlive()) Captives.free(s.foe, player); }
 }

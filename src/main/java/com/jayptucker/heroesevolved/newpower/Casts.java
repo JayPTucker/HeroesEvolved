@@ -159,7 +159,8 @@ public final class Casts {
 
         static void add(ServerPlayer p, LivingEntity t, double damage) { ALL.removeIf(h -> h.body == t); ALL.add(new Hurled(p, t, damage)); }
 
-        static void tickAll() { ALL.removeIf(h -> !h.tick()); }
+        /** Walked as a copy: a body thrown into another can set off a move that throws somebody else, or throws this one again. */
+        static void tickAll() { for (Hurled h : List.copyOf(ALL)) if (ALL.contains(h) && !h.tick()) ALL.remove(h); }
 
         boolean tick() {
             if (!body.isAlive() || body.isRemoved() || Reserve.now(owner) > until || body.level() != owner.level()) return false;

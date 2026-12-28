@@ -611,6 +611,7 @@ public final class RedshiftGameTests {
         for (int i = 1; i < 12; i++) aurora.after(i, () -> fast[0] = Math.max(fast[0], runner.p.getDeltaMovement().y));
         aurora.finish(12, () -> {
             boolean out = Run.out(runner.p) > 0;
+            aurora.bothTold(runner, "express_line");
             runner.clean();
             aurora.ok(out && fast[0] > .3, "Up and off the end, with an image left behind: " + fast[0]);
         });
@@ -635,6 +636,7 @@ public final class RedshiftGameTests {
         });
         hero.finish(40, () -> {
             float hit = hurt(foe);
+            hero.bothTold(sun, "carried_away");
             sun.clean();
             hero.ok(hit > 0, "Carried round to them");
         });
@@ -661,6 +663,7 @@ public final class RedshiftGameTests {
             Road road = Run.road(runner.p);
             boolean cut = road != null && road.points.stream().anyMatch(Road.Point::gap);
             double now = left[0] == null ? 0 : left[0].horizontalDistance();
+            walker.bothTold(runner, "right_through");
             runner.clean();
             walker.ok(left[0] != null, "Out of the other one");
             walker.ok(cut, "Their road goes in at one and out at the other");

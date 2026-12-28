@@ -67,7 +67,7 @@ public final class FourSeasons extends Signatures.Run {
             sound(p, at, SoundEvents.GLASS_BREAK, .7F, .6F);
             shake(p, at, 20, .5F, 9);
             for (LivingEntity t : inside()) {
-                Captives.free(t);
+                Captives.free(t, p);
                 OvergrowthService.strike(p, t, damage(p, 7), Casts.centre(t).add(0, 2, 0), 1.6);
                 Casts.move(t, t.position().subtract(at).multiply(1, 0, 1).normalize().scale(.3).add(0, -.7, 0));
             }

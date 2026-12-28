@@ -177,11 +177,11 @@ public final class ShadeUltimates {
         }
         /** Until something touches them. */
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
-            if (asleep.remove(victim.getUUID())) { Captives.free(victim); Marks.ASLEEP.off(victim); }
+            if (asleep.remove(victim.getUUID())) { Captives.free(victim, player); Marks.ASLEEP.off(victim); }
         }
         @Override protected void tidy(boolean broken) {
             if (patch != null) Dusk.lift(level, patch);
-            for (UUID id : asleep) if (level.getEntity(id) instanceof LivingEntity t) { Captives.free(t); Marks.ASLEEP.off(t); }
+            for (UUID id : asleep) if (level.getEntity(id) instanceof LivingEntity t) { Captives.free(t, player); Marks.ASLEEP.off(t); }
         }
     }
 }

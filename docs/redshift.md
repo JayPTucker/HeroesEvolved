@@ -305,18 +305,19 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Redshift's element is speed. Reactions happen on their own. All of these work now.
+The first time each one happens, a gold line in chat tells you both what it is.
 The ones between the five from Redshift to Entropy are described in full in
 [new-power-reactions.md](new-power-reactions.md), with what they do as enemies.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | A Rail Line stays up 3 seconds longer with you near. Run into it and it takes you along and launches you off its far end |
-| Sunborn (light) | A Sunshot fired into your wake is carried along it, strikes whoever is on it, and leaves the end of it a third harder |
-| Worldwalking (the between) | Run through a friend's seam (they need two open) and you keep your speed and are flung out of the one they'd come out of. Your road goes through with you, so your light comes out of the seam too |
+| Aurora (iron) | **Express Line.** A Rail Line stays up 3 seconds longer with you near. Run into it and it takes you along and launches you off its far end |
+| Sunborn (light) | **Carried Away.** A Sunshot fired into your wake is carried along it, strikes whoever is on it, and leaves the end of it a third harder |
+| Worldwalking (the between) | **Right Through.** Run through a friend's seam (they need two open) and you keep your speed and are flung out of the one they'd come out of. Your road goes through with you, so your light comes out of the seam too |
 | Heavyweight (strength) | **Wait for It.** A Heavyweight carried down your open road weighs nothing on it. A second after they stop their weight comes after them, one slab at a time, through whoever is on the road |
 | Shade (shadow) | **Hold That Pose.** Shade strikes at one of your late images, and the touch runs down the whole road: every image's shadow hits whoever stands beside it |
 | Duplication (copies) | **Fashionably Late.** One of them who stands on your road has late light of its own. For 3 seconds, what is aimed at it lands on that |
-| Mirage (illusion) | A false wolf set on your road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
+| Mirage (illusion) | **Run With It.** A false wolf set on your road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives |
 | Overgrowth (growth) | **Before You Know It.** Sprouts you run close by grow on, but foes go on seeing two seed leaves until your light comes home |
 | Entropy (decay) | **Stripped.** A handprint on your back is on every late image. Each one that goes through a foe on its way home takes a piece of what they wear |
 

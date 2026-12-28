@@ -352,8 +352,9 @@ public final class Load {
             if (!WorldMutationPolicy.canEdit(p, level, at)) return false;
             if (!loose(h, true)) return false;
             Stored.down(level, h.stored, at);
-        } else if (Ground.copied(level, at) || !p.mayBuild()) {
-            // Nothing real is built in a story's place: it stands there as cover for a while.
+        } else if (Ground.copied(level, at) || !p.mayBuild() || h.hole == null) {
+            // Nothing real is built in a story's place, or with a block nobody took up (a piece of the ground under a
+            // boss, {@link TakeHold#rug}): it stands there as cover for a while. Kept, it would be a second one.
             if (!loose(h, true)) return false;
             if (h.hole != null) h.hole.close(GROUND_BACK);
             com.jayptucker.heroesevolved.cryo.TemporaryBlocks.place(level, at, state, GROUND_BACK, p);
@@ -407,7 +408,7 @@ public final class Load {
     private static void gone(Held h) {
         State s = STATES.get(h.owner.getUUID());
         if (s == null || !s.held.remove(h)) return;
-        if (h.body != null) { BY_BODY.remove(h.body.getUUID()); if (h.living() != null) Captives.free(h.living()); if (h.body.getVehicle() == h.heft) h.body.stopRiding(); }
+        if (h.body != null) { BY_BODY.remove(h.body.getUUID()); if (h.living() != null) Captives.free(h.living(), h.owner); if (h.body.getVehicle() == h.heft) h.body.stopRiding(); }
         else spill(h, h.owner.position());
         h.heft.loosen(); h.heft.stopRiding(); h.heft.discard();
         if (h.body instanceof ServerPlayer && h.kind == Kind.FOE) FREE.put(h.body.getUUID(), h.owner.serverLevel().getGameTime() + PLAYER_FREE);
