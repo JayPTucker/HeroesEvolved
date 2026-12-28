@@ -244,6 +244,19 @@ public final class OreGearGameTests {
             h.assertTrue(station.getItem(0).is(OreItems.DAYGLASS_SHARD.get()) && station.getItem(0).getCount() == 2 && station.getItem(1).getCount() == 2, "One becomes two: " + station.getItem(0) + ", " + station.getItem(1));
             h.assertTrue(station.getItem(SynthesisStationBlockEntity.INGREDIENT).isEmpty(), "One bottle of saline for all three");
             h.assertTrue(corona - CoronaCellItem.charge(station.getItem(SynthesisStationBlockEntity.CELL)) == 5, "And one brew's Corona");
+
+            // An ore slipped in beside a syringe that is nearly full waits as long as any other, and so does the syringe.
+            station.clearContent();
+            station.stock();
+            station.setItem(0, new ItemStack(ModItems.EMPTY_SYRINGE.get()));
+            station.setItem(SynthesisStationBlockEntity.INGREDIENT, saline.copy());
+            for (int i = 0; i < Brews.BREWING - 10; i++) tick(level, at, station);
+            station.setItem(1, new ItemStack(OreItems.DAYGLASS_SHARD.get()));
+            for (int i = 0; i < 100; i++) tick(level, at, station);
+            h.assertTrue(station.brewing() && station.getItem(1).getCount() == 1 && station.brewed() < .1F, "Not in the syringe's last half second: " + station.getItem(1) + ", " + station.brewed());
+            station.setItem(1, ItemStack.EMPTY);
+            for (int i = 0; i < 5; i++) tick(level, at, station);
+            h.assertTrue(station.getItem(0).is(OreGear.SALINE_SYRINGE.get()), "Taken out again, the syringe is full: " + station.getItem(0));
         } finally { level.removeBlock(at, false); }
         h.succeed();
     }

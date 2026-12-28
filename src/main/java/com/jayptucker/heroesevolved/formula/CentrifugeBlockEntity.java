@@ -176,7 +176,12 @@ public final class CentrifugeBlockEntity extends BaseContainerBlockEntity implem
     private @Nullable Spin spin(Level level) {
         ItemStack in = items.get(INPUT);
         if (in.isEmpty()) return null;
-        if (!ItemStack.isSameItemSameComponents(in, sought)) { sought = in.copy(); found = spin(level, in); }
+        if (!ItemStack.isSameItemSameComponents(in, sought)) {
+            // (Something else put in its place is a spin of its own, to be paid for and waited for: not the end of the last one's.)
+            if (!sought.isEmpty()) progress = charge = 0;
+            sought = in.copy();
+            found = spin(level, in);
+        }
         return found;
     }
 
