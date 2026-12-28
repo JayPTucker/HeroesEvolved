@@ -24,6 +24,8 @@ record TitleScene(int width, int height, float age, float motion, int menuTop, f
                   float day, float covered, float crown, TitleView view) {
     /** The moon is over the sun. */
     static final float TOTALITY = 3.3F;
+    /** How much daylight the sun gives when it comes out from behind the moon on a flight. */
+    private static final float DAWN = 0.80F;
     /** The camera is where it stays, and the sun is in the name. */
     private static final float SETTLED = 6.2F, DOCKED = 5.6F;
     /** Which way round the Earth is when the camera settles: with mountains before the sun as it came up. */
@@ -77,7 +79,8 @@ record TitleScene(int width, int height, float age, float motion, int menuTop, f
 
     /** Where its light comes from, as the camera sees it, and how much daylight there is. */
     float[] sun() {
-        return new float[]{view.light(), view.lightUp(), 0.62F, day};
+        float out = TitleCamera.swing().out();
+        return new float[]{view.light(), view.lightUp(), 0.62F, Math.max(day, DAWN * out * out)};
     }
 
     /** How far round the aurora has caught, how strong it is, its clock and the clouds'. */

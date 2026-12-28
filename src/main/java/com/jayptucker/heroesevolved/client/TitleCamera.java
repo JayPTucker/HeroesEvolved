@@ -18,7 +18,16 @@ final class TitleCamera {
      * next it would go through mountains, and from the ice to the title through the Earth's edge; at 2 it still would.
      */
     private static final float LEAP = 2.7F;
-    private static final int TURN = 0, TILT = 1, UP = 5, NAME = 13;
+    /**
+     * The covered sun goes over the name and the words of a menu, not through them: pushed up as the camera leaves (screen heights a second,
+     * a second; the push dies away at {@code LIFT_FADE}), and across it is there first, so that it comes down into the name from above.
+     */
+    private static final float LIFT = 14, LIFT_FADE = 8, ACROSS_QUICK = 4.4F;
+    /** How quickly the moon lags and catches up again. */
+    private static final float SLIP_QUICK = 9;
+    /** It still turns a little as it arrives. */
+    private static final float ROLL_QUICK = 2.7F;
+    private static final int TURN = 0, TILT = 1, UP = 5, SUN_X = 8, SUN_Y = 9, NAME = 13;
     /** After so long unseen, in seconds, the menus open where they look, with no flight there. */
     private static final float STALE = 1;
 
@@ -26,6 +35,8 @@ final class TitleCamera {
     private static float[] last, seen;
     private static long drawn;
     private static float turned, tilted;
+    /** What is left of the push up, and of the quarter turn that the moon makes on its way; how far the sun is out from behind it. */
+    private static float lift, roll, rolling, slipX, slipY;
 
     private static TitlePlace place = TitlePlace.HOME, from = TitlePlace.HOME;
     private static float step;
@@ -73,6 +84,37 @@ final class TitleCamera {
         return tilted;
     }
 
+    /**
+     * The moon on a flight. It is nearer than the sun behind it, so as the camera moves they part: the moon goes ahead, and the sun comes out
+     * on the side it goes away from. {@code turn} is what is left of its quarter turn, about its upright, {@code lean} how far it leans back or
+     * forth; {@code x, y} which way the sun is out and by how much, up to 1.
+     */
+    record Swing(float turn, float lean, float x, float y) {
+        float out() {
+            return Mth.sqrt(x * x + y * y);
+        }
+    }
+
+    static Swing swing() {
+        return new Swing(roll, Mth.clamp(speed[SUN_Y] * 0.22F, -0.45F, 0.45F), slipX, slipY);
+    }
+
+    private static void swing(float passed) {
+        int steps = Math.max(1, Mth.ceil(passed * 240));
+        float each = passed / steps;
+        for (int i = 0; i < steps; i++) {
+            speed[SUN_Y] -= lift * each;
+            left[SUN_Y] -= lift * each * each / 2;
+            lift *= (float) Math.exp(-LIFT_FADE * each);
+            float push = rolling + ROLL_QUICK * roll, fade = (float) Math.exp(-ROLL_QUICK * each);
+            roll = (roll + push * each) * fade;
+            rolling = (rolling - ROLL_QUICK * push * each) * fade;
+            float x = -speed[SUN_X], y = -speed[SUN_Y], fast = Mth.sqrt(x * x + y * y), much = 1 / (fast + 0.45F), near = 1 - (float) Math.exp(-SLIP_QUICK * each);
+            slipX += (x * much - slipX) * near;
+            slipY += (y * much - slipY) * near;
+        }
+    }
+
     private static TitleView follow(TitleView aim, boolean other, boolean cut, long now) {
         boolean moved = place != from;
         from = place;
@@ -83,16 +125,24 @@ final class TitleCamera {
             java.util.Arrays.fill(left, 0);
             java.util.Arrays.fill(speed, 0);
             seen = null;
+            lift = roll = rolling = slipX = slipY = 0;
         } else {
+            if (other && moved) {
+                // (No higher than leaves all of it in the picture.)
+                lift = LIFT * Mth.clamp((Math.min(last[SUN_Y] + left[SUN_Y], goal[SUN_Y]) - 0.07F) / 0.18F, 0.35F, 1);
+                // (A block looks the same a quarter turn on, so it can begin with one still to go.)
+                roll -= (goal[SUN_X] < last[SUN_X] + left[SUN_X] ? -1 : 1) * Mth.HALF_PI;
+            }
             for (int i = 0; i < left.length; i++) {
                 if (other) left[i] += last[i] - goal[i];
                 if (i == TURN) left[i] = Mth.positiveModulo(left[i] + Mth.PI, Mth.TWO_PI) - Mth.PI;
                 if (other && i == UP && moved) speed[i] += LEAP;
-                float quick = i == NAME ? NAME_QUICK : QUICK;
+                float quick = i == NAME ? NAME_QUICK : i == SUN_X ? ACROSS_QUICK : QUICK;
                 float push = speed[i] + quick * left[i], fade = (float) Math.exp(-quick * passed);
                 left[i] = (left[i] + push * passed) * fade;
                 speed[i] = (speed[i] - quick * push * passed) * fade;
             }
+            swing(passed);
         }
         boolean still = place == TitlePlace.HOME && !other && last != null;
         float turning = still ? goal[TURN] - last[TURN] : 0, tilting = still ? goal[TILT] - last[TILT] : 0;

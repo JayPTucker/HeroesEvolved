@@ -53,6 +53,12 @@ the sun is back in the name as it arrives.
   so every flight between places gets a push upwards (`LEAP`). After moving a place, film the tour and look for a flight through
   land.
 - **Sizes die away as logarithms, the turn the shorter way round,** or a flight from near to far does all its climbing at the end.
+- **The eclipse flies as what it is, a block in front of a sun.** Slid across the picture it was a black sticker going through the name and the
+  words (Jay: "Make the eclipse look a bit better when moving around"). Now (`TitleCamera.Swing`, drawn by `TitleEclipse.block` and `sun`):
+  the moon makes a quarter turn on its way, which leaves a block looking as it did, so it can start and stop anywhere; it is nearer than the
+  sun, so it runs ahead and the sun comes out on the side it leaves, lights the moon's sides and a little of the land (`TitleScene.DAWN`),
+  and flares up once more as the moon shuts on it. It goes over the top (`LIFT`) and is across before it is down, so it drops into the name from above. All of it
+  comes from the speed of what is left of the flight, so at rest, and through the whole intro, there is none of it.
 - **From close by a block gets a face:** its 16 by 16 grain, turf on earth, houses with lit windows, warm light round them
   (`matter`, `speck` and `window` in the shader). It fades in only where a block is more than about 20 pixels wide, so the title
   itself has none of it. Clouds fade right before the eye.

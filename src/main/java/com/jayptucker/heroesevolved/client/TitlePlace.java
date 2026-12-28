@@ -26,7 +26,7 @@ enum TitlePlace {
     /** Everybody else's: a coast of towns, past the edge of the world, with the aurora's hem over it. */
     PLAYERS(3.50F, 0.35F, 1.20F, 0.90F, -0.35F, 0.85F, 0.95F, 0.60F, 0.62F, 0.19F, 0.036F),
     /** The options: the bare range in the snow. */
-    OPTIONS(0.0F, 0.20F, 0.60F, 0.95F, 0.45F, 1.10F, 0.30F, 0.62F, 0.50F, 0.20F, 0.044F),
+    OPTIONS(0.0F, 0.20F, 0.60F, 0.95F, 0.45F, 1.10F, 0.30F, 0.62F, 0.56F, 0.20F, 0.044F),
     /** The options for whoever sees or hears less: out on the ice, where nothing much is. */
     ICE(2.40F, 0.08F, 0.50F, 1.0F, -0.45F, 1.03F, 0.05F, 0.66F, -0.50F, 0.22F, 0.044F),
     /** The mods, and the languages of the world: all of it from above, inside its crown of light. */
@@ -64,6 +64,9 @@ enum TitlePlace {
      */
     TitleView view(float step, float room, float since, float motion) {
         float turn = view.turn() + 0.26F * step, tilt = view.tilt(), away = view.away() * (1 + 0.10F * Math.abs(step));
+        float sunX = view.sunX() * room, sunY = view.sunY();
+        // (From aside the sun is further out, never further in, where the words are.)
+        sunX += Math.signum(sunX) * 0.08F * Math.abs(step);
         // It never stands quite still.
         switch (this) {
             case CROWN -> turn += (since * 0.02F * motion) % Mth.TWO_PI;
@@ -72,11 +75,15 @@ enum TitlePlace {
                 away *= 0.42F + 0.58F * (float) Math.exp(-since * 0.35F * motion);
             }
             default -> {
-                turn += 0.05F * Mth.sin((since * 0.11F) % Mth.TWO_PI) * motion;
-                tilt += 0.012F * Mth.sin((since * 0.083F) % Mth.TWO_PI) * motion;
+                float aside = 0.05F * Mth.sin((since * 0.11F) % Mth.TWO_PI) * motion, down = 0.012F * Mth.sin((since * 0.083F) % Mth.TWO_PI) * motion;
+                turn += aside;
+                tilt += down;
+                // The sky goes by with it.
+                sunX -= aside;
+                sunY -= down;
             }
         }
         return new TitleView(turn, tilt, away, view.sees() / room, view.x(), view.y(), view.z(), view.middle(),
-                view.sunX() * room, view.sunY(), view.sunSize(), view.light(), view.lightUp(), 0, view.dusk());
+                sunX, sunY, view.sunSize(), view.light(), view.lightUp(), 0, view.dusk());
     }
 }
