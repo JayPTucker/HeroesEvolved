@@ -77,7 +77,7 @@ The sky is wrong from [the day the sun is struck](the-new-world.md#the-day-the-s
 | --- | --- |
 | **By night** | Auroras, where there were never any |
 | **By day** | The sun hangs struck, a corner of it blown out and the wave of light spreading from it. Cracks spread from the hole across its whole face as the countdown runs |
-| **The radio** | Bursts of static, which the news calls harmless |
+| **The radio** | The news says the sets crackle at noon, and calls it harmless. The radio you carry stays quiet: it only crackles when somebody calls you |
 | **Anything electric** | Machines that run on power, Create's gears, redstone and lamps falter now and then: a flicker, a dip, or a few seconds of nothing. They wake up as they were, and nothing is drained or broken. The nearer the flare, the more often |
 
 If the countdown runs out, the flare **hits**: the sun swells, the open burns by day, and the land dries, scorches and boils

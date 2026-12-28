@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.admin.AdminJump;
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.worldwalking.Bearer;
@@ -31,6 +32,7 @@ import java.util.UUID;
  * Getting everyone to a scene of Volume Two, Chapter One (docs/volume-two-chapter-one.md, "Everyone has to be there"): a
  * scene that is ready asks {@link #here} each second until it says yes. Whoever the story waits for ({@link Reborn#cast}) and
  * is somewhere else in the new world gets one question in the box, "be there?", and <b>nobody is moved without saying yes</b>.
+ * They aren't asked again about the same scene until {@link #due}, however often they come and go: the Journal and the tracker say where to be.
  * Somebody who is away altogether holds the scene up, as the Journal says, until an admin takes them off the list.
  *
  * <p><b>A scene that takes particular powers ({@link Team.Quest}) waits only for the people who have them</b> (decided,
@@ -38,8 +40,6 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Gathering {
-    /** How long after a "not yet" (or a question nobody could answer) somebody is asked again, in ticks. */
-    static final int AGAIN = 20 * 60;
     /** Somebody this near is on their way in: they are asked only if they still aren't there after {@link #WALK_IN} ticks. */
     private static final double NEARLY = 48;
     private static final int WALK_IN = 20 * 15;
@@ -53,7 +53,9 @@ public final class Gathering {
     /** A yes is good for this long: whoever is taken there is still expecting it. */
     private static final int GOOD = 20 * 15;
 
-    private static final Map<UUID, Long> ASKED = new HashMap<>(), COMING = new HashMap<>();
+    /** When each was last asked to the scene that asks now (never forgotten because they looked in on it), and when they said yes. */
+    static final Map<UUID, Long> ASKED = new HashMap<>();
+    private static final Map<UUID, Long> COMING = new HashMap<>();
     private static final Set<UUID> LATER = new HashSet<>();
     /** The questions still open. */
     private static final Map<UUID, Dialogue.Talk> OPEN = new HashMap<>();
@@ -64,6 +66,13 @@ public final class Gathering {
     private static String scene = "";
 
     private Gathering() {}
+
+    /** Whether the story may call somebody again now whom it last called at {@code last} (server ticks; null for never): the server sets how long that is. */
+    static boolean due(@Nullable Long last, long now) {
+        if (last == null) return true;
+        int minutes = HeroesEvolvedConfig.COMMON.newWorldStoryCallMinutes.get();
+        return minutes > 0 && now - last >= minutes * 60L * 20;
+    }
 
     /**
      * Whether everyone the story waits for is within {@code reach} of {@code at}. Asks those who aren't {@code question}, in
@@ -81,14 +90,15 @@ public final class Gathering {
         boolean all = true, coming = false;
         for (UUID who : Reborn.cast(server).keySet()) {
             ServerPlayer p = Bearer.online(server, who);
-            if (p != null && near(p, world, at, reach)) { ASKED.remove(who); COMING.remove(who); NEAR.remove(who); LATER.remove(who); shut(who); continue; }
+            if (p != null && near(p, world, at, reach)) { COMING.remove(who); NEAR.remove(who); LATER.remove(who); shut(who); continue; }
             all = false;
-            if (p == null || !p.isAlive() || p.isSpectator() || p.level() != world || CutsceneGuard.watching(p)) { COMING.remove(who); continue; }
+            if (p == null || !p.isAlive() || p.isSpectator() || p.level() != world || CutsceneGuard.watching(p)) { missed(who); continue; }
             if (!LATER.contains(who)) coming = true;
             long now = server.getTickCount();
-            Long yes = COMING.remove(who);
-            if (yes != null && now - yes < GOOD) { bring(p, world, at, reach, spots); continue; }
-            if (Dialogue.of(p) != null || now - ASKED.getOrDefault(who, -100_000L) < AGAIN || p.tickCount - p.getLastHurtByMobTimestamp() < FIGHTING && p.getLastHurtByMob() != null) continue;
+            Long yes = COMING.get(who);
+            if (yes != null && now - yes < GOOD) { COMING.remove(who); bring(p, world, at, reach, spots); continue; }
+            missed(who);
+            if (Dialogue.of(p) != null || !due(ASKED.get(who), now) || p.tickCount - p.getLastHurtByMobTimestamp() < FIGHTING && p.getLastHurtByMob() != null) continue;
             if (p.position().distanceToSqr(at) > NEARLY * NEARLY) NEAR.remove(who);
             else if (now - NEAR.computeIfAbsent(who, k -> now) < WALK_IN) continue;
             ASKED.put(who, now);
@@ -112,6 +122,8 @@ public final class Gathering {
         if (ready < 0) ready = now;
         return all || !coming || now - ready > GRACE;
     }
+    /** A yes nobody could act on in time doesn't count as an answer: they are asked again as soon as they can come. */
+    private static void missed(UUID who) { if (COMING.remove(who) != null) ASKED.remove(who); }
     private static void shut(UUID who) { Dialogue.Talk open = OPEN.remove(who); if (open != null) Dialogue.end(open); }
     /** Nobody is being asked to anything any more, and a question still open is taken back. */
     static void stop() { List.copyOf(OPEN.keySet()).forEach(Gathering::shut); clear(); }
