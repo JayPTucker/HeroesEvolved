@@ -5,11 +5,9 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.ComboStyle.Move;
 import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
 import com.jayptucker.heroesevolved.compat.ragdoll.RagdollLink;
-import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.cryo.CryoStyle;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.invisibility.ForceStyle;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.newpower.NewHero;
@@ -18,7 +16,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroCombat;
 import com.jayptucker.heroesevolved.regeneration.RegenStyle;
 import com.jayptucker.heroesevolved.speed.SpeedStyle;
-import com.jayptucker.heroesevolved.telekinesis.KineticStyle;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -225,42 +222,11 @@ public final class FightingStylesGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "rewind_empty", batch = "styles.kinetic_moves", timeoutTicks = 60)
-    public static void aSwatBatsOneFoeIntoAnotherAndALiftSlams(GameTestHelper h) {
-        ServerPlayer p = fighter(h, ModAbilities.TELEKINESIS_ID, 2);
-        // The lead swat bats toward the player's left (+x here): the second foe stands just that side, a little farther
-        // off so the swat picks the first.
-        LivingEntity swatted = foe(h, p, 5, 0), beside = foe(h, p, 5.4, 1.0);
-        aim(p, swatted);
-        float other = beside.getHealth();
-        guarded(p, () -> {
-            swatted.setDeltaMovement(Vec3.ZERO);
-            KineticStyle.STYLE.strike(p);
-            h.assertTrue(Math.abs(swatted.getDeltaMovement().x) > .5, "The swat bats the foe sideways, " + swatted.getDeltaMovement());
-        });
-        later(h, p, 2, () -> {
-            h.assertTrue(beside.getHealth() < other, "Whoever it is batted into is hurt too");
-            KineticStyle.STYLE.fighter(p).step = 2;
-            KineticStyle.STYLE.fighter(p).readyAt = -1000;
-            KineticStyle.STYLE.fighter(p).lastStrike = p.getServer().overworld().getGameTime();
-            aim(p, beside);
-            KineticStyle.STYLE.strike(p);
-            h.assertTrue(KineticStyle.STYLE.lifting() == 1, "The finisher lifts the foe");
-        });
-        later(h, p, 2 + KineticStyle.LIFT_HANG + 2, () -> {
-            h.assertTrue(KineticStyle.STYLE.lifting() == 0, "And slams them down");
-            forget(p);
-            swatted.discard();
-            beside.discard();
-            h.succeed();
-        });
-    }
-
     @GameTest(template = "rewind_empty", batch = "styles.low_moves")
     public static void everyLowMoveReachesAllRound(GameTestHelper h) {
-        // Superspeed's goes along the ground, not round: SpeedReworkGameTests has it.
+        // Superspeed's and Telekinesis's go along the ground, not round: SpeedReworkGameTests and KineticSkillsGameTests have them.
         ResourceLocation[] powers = {ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
-                ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID};
+                ModAbilities.INVISIBILITY_ID};
         for (ResourceLocation power : powers) {
             ServerPlayer p = fighter(h, power, 2);
             LivingEntity beside = foe(h, p, .3, 2.2);

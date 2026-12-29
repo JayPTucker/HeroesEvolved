@@ -234,7 +234,7 @@ public final class PeterMoves {
 
     /** The gesture a player of that power makes for the nearest of their own moves, for each gifted move. */
     static final Map<String, ArmPose> GESTURES = Map.ofEntries(
-            Map.entry("tk_throw", ArmPose.KINETIC_FLING), Map.entry("tk_pin", ArmPose.KINETIC_PIN), Map.entry("tk_storm", ArmPose.KINETIC_STORM),
+            Map.entry("tk_throw", ArmPose.FAR_THROW), Map.entry("tk_pin", ArmPose.FAR_PALM), Map.entry("tk_storm", ArmPose.FAR_WEIGHTLESS),
             Map.entry("chain_lightning", ArmPose.ELECTRO_CAST), Map.entry("thunderstrike", ArmPose.ELECTRO_CALL), Map.entry("storm_surge", ArmPose.ELECTRO_COIL),
             Map.entry("ice_lance", ArmPose.CRYO_LANCE), Map.entry("cold_snap", ArmPose.CRYO_GROUND), Map.entry("blizzard", ArmPose.CRYO_WHITEOUT),
             Map.entry("fire_stream", ArmPose.PYRO_INHALE), Map.entry("fire_bolt", ArmPose.FIRE_PALM), Map.entry("firestorm", ArmPose.FIRE_SUN),

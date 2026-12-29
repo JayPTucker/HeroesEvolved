@@ -82,7 +82,6 @@ public final class UnlockOrderGameTests {
 
     private static void gone(ServerPlayer... players) {
         for (ServerPlayer p : players) {
-            SkillActionService.forget(p);
             if (p.level().getPlayerByUUID(p.getUUID()) != null) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
             else p.discard();
         }

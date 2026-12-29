@@ -448,11 +448,6 @@ final class CryoArt {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Puppeteer (Telekinesis): the unseen hand, seen
-    // ------------------------------------------------------------------
-
-
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
 
     // ------------------------------------------------------------------ frost primitives (one shape language)

@@ -81,7 +81,7 @@ public final class MeteorGrips {
         m.grips.add(p);
         StaminaDrain.start(p, DRAIN, PowerBalance.drain("telekinesis_grip", DRAIN_FALLBACK) * MeteorGeometry.gripCost(m.great, m.mass()),
                 false, () -> let(p, true));
-        ArmPosePayload.show(p, ArmPose.KINETIC_HOLD, POSE_EVERY + 6);
+        ArmPosePayload.show(p, ArmPose.FAR_BOTH, POSE_EVERY + 6);
         Vec3 sky = m.sky();
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BREEZE_CHARGE, SoundSource.PLAYERS, 1.0F, 0.5F);
         m.level.playSound(null, sky.x, sky.y, sky.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.WEATHER, m.great ? 4 : 2, 0.5F);
@@ -96,7 +96,7 @@ public final class MeteorGrips {
         if (m == null) return false;
         Vec3 aim = aim(p, m);
         if (aim != null) steer(m, aim, MeteorGeometry.fling(m.great));
-        ArmPosePayload.show(p, ArmPose.KINETIC_FLING, 12);
+        ArmPosePayload.show(p, ArmPose.FAR_HEAVE, 15);
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.5F);
         Vec3 sky = m.sky();
         m.level.playSound(null, sky.x, sky.y, sky.z, SoundEvents.BREEZE_SHOOT, SoundSource.WEATHER, m.great ? 4 : 2, 0.4F);
@@ -120,7 +120,7 @@ public final class MeteorGrips {
             if (!holds(p, m)) { let(p, true); continue; }
             Vec3 aim = aim(p, m);
             if (aim != null) steer(m, aim, MeteorGeometry.steer(m.great));
-            if (now % POSE_EVERY == 0) ArmPosePayload.show(p, ArmPose.KINETIC_HOLD, POSE_EVERY + 6);
+            if (now % POSE_EVERY == 0) ArmPosePayload.show(p, ArmPose.FAR_BOTH, POSE_EVERY + 6);
         }
     }
 

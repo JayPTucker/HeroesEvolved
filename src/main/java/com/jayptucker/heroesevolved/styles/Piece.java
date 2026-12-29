@@ -12,8 +12,6 @@ public enum Piece {
     // Cryokinesis
     // Electrokinesis
     // Flight
-    // Telekinesis's first class pieces, retired for KINETIC_CLENCH, KINETIC_WARD and KINETIC_GATHER (kept: ordinals)
-    IMPLOSION(44), DEBRIS_HALO(160), GATHERING_HAND(34),
     // Telepathy
     // Regeneration
     // Sonic Resonance
@@ -300,7 +298,7 @@ public enum Piece {
     // after) and a Bounce's trampoline pane (origin the feet, target a block back). Ice Skater: a skate's ice strip,
     // lingering (origin and target its ends).
     STYLE_LENS_JAB(9), STYLE_SHARDS(10), STYLE_FORCE_BURST(14), STYLE_FIELD_SLAM(16), STYLE_LENS_SLIDE(12), STYLE_BOUNCE(14),
-    STYLE_ICE_STRIP(60), STYLE_TK_PALM(11), STYLE_TK_GRASP(36),
+    STYLE_ICE_STRIP(60),
     // A meltdown (MeltdownField): a shock wave rolling out (scale its radius; the target's height above the origin its
     // strength), the near-field's lethal edge on the ground (re-sent, bound to whoever is melting down; scale its
     // radius), cubes peeling off a burning body (bound to it; scale how badly), and a body burning away to cubes when
@@ -443,38 +441,20 @@ public enum Piece {
     // crystal); the Seal shattering off its chest (scale 1 a phase, 2 a backfire, 3 the star cracking); a fighter a power
     // carried out of The Unmaking (bound to them; seed the role).
     END_SEAL_WARNING(130), END_SEAL_KEY(18), END_SEAL_CRACK(16), END_SEAL_SHATTER(46), END_SEAL_SPARED(22),
-    // Telekinesis, the far hand (telekinesis/, drawn by KineticArt; numbers in KineticGeometry). A hand of bent air does
-    // at a distance what the caster's hand does. The seed carries the caster's entity id wherever the drawing starts
-    // from their visible hand (-1 for none, then it starts at the origin).
-    // SEND: a ripple leaving the hand for a far point (origin a fallback hand, target the point). SHOVE: a palm driven
-    // along the cone (origin the hand, target the reach's end, scale the reach). GRIP: the hand round a held body (bound;
-    // re-sent while held). THROW: the hand flung open (origin the body, target along the throw; bound to what flew).
-    // IMPACT: a body striking something (origin the contact, target contact + the struck face's normal, scale its size;
-    // a big scale is a ring burst on that plane). CATCH: the cupped hand (bound to the caster, re-sent). SHOT: rings round
-    // a caught shot (bound to it, re-sent). RETURN: a shot sent back (origin the shot, target along its way). PLUCK: a
-    // pinch taking a weapon home (origin where it was, bound to the item). FLING: a flung weapon turning (bound to it).
-    KINETIC_SEND(8), KINETIC_SHOVE(16), KINETIC_GRIP(14), KINETIC_THROW(16), KINETIC_IMPACT(14), KINETIC_CATCH(14),
-    KINETIC_SHOT(14), KINETIC_RETURN(10), KINETIC_PLUCK(20), KINETIC_FLING(12),
-    // STORM: two hands sweeping foes in and lifting them (origin the centre, scale the radius; the gather and lift).
-    // SLAM: both hands driven down (origin the centre, scale the radius). PIN: a palm pressing a body into what it met
-    // (bound; origin the contact, target contact + the face's normal; re-sent while pinned). BECKON: a small hand working a
-    // control or carrying an item home (origin the spot; bound to an item if it carries one; scale 1 a press, 2 a pull).
-    // ROUND_UP: two hands cupping foes together (origin the centre, scale the radius; re-sent). POP: a palm popping a
-    // juggled foe up (bound; scale 2 a spike down). STEP: the caster's own far hand throwing them (bound to them, target
-    // along the vault). LEVITATE: hands cradling a floating caster (bound, re-sent). CUSHION: a palm under a falling
-    // friend (bound). SKYFALL: the haul, the hang, the drop (bound to the hauled body; origin the drop point, scale the
-    // radius). CLENCH, WARD, GATHER: the class abilities (a fist closing on a point; two hands circling the caster; a
-    // hand scooping a friend home). BRACE: two hands holding a blast back.
-    KINETIC_STORM(65), KINETIC_SLAM(22), KINETIC_PIN(14), KINETIC_BECKON(18), KINETIC_ROUND_UP(14), KINETIC_POP(12),
-    KINETIC_STEP(14), KINETIC_LEVITATE(14), KINETIC_CUSHION(18), KINETIC_SKYFALL(56), KINETIC_CLENCH(44),
-    KINETIC_WARD(160), KINETIC_GATHER(34),
-    // Telekinesis's actives added December 2026 (telekinesis/Flick, KnockHeads, HandOverHand). FLICK: a ripple to the foe
-    // and a cocked fingertip that snaps open on it (origin the hand, target the struck point, bound to the foe; scale the
-    // ticks the flick takes, KineticGeometry.flickTravel, +10 for a head flick). KNOCK: one body's half of Knock Heads, two
-    // sent (bound to the body; origin the hand, target where the two meet; scale 1 driven, 2 a boss held as the anvil).
-    // HAUL: the far hand gripping a block face or a foe with a rope of bent air to the caster (origin the grip, target
-    // grip + the face's normal; bound to the foe, else to the caster; re-sent while held; scale 2 the let-go).
-    KINETIC_FLICK(18), KINETIC_KNOCK(17), KINETIC_HAUL(14),
+    // Telekinesis, the far hand (telekinesis/, drawn by KineticArt; numbers in KineticGeometry). What the hands are holding is FarHandsPayload's; these are
+    // what one does once. The seed is the caster's id. SEND: the force leaving their own hand (origin that, target where it's going). SHOVE: the palm driven
+    // along the aim. THROW: the hand that lets go (origin where, target along it, scale the size; bound to what's thrown). IMPACT: something striking
+    // something (origin the contact, target contact + the struck face's normal, scale its size). SHOT: a finger and thumb round a caught shot (bound,
+    // re-sent). RETURN: one sent back (origin the shot, target along its way). PIN: a palm on a body (bound; target along the press; re-sent). ROUND_UP:
+    // two hands cupping foes together (origin the centre, scale the radius; re-sent). POP: a palm under somebody, or (2) over them (bound). STEP: their own
+    // hand throwing them (bound; target along it). LEVITATE: a palm under both feet (bound, re-sent). CUSHION: one under somebody falling (bound). SKYFALL:
+    // the haul, the hang and the drop (bound to the body; origin the drop point, scale the radius). GATHER: a hand taking a friend home (bound).
+    KINETIC_SEND(8), KINETIC_SHOVE(16), KINETIC_THROW(16), KINETIC_IMPACT(14), KINETIC_SHOT(14), KINETIC_RETURN(10), KINETIC_PIN(14),
+    KINETIC_ROUND_UP(14), KINETIC_POP(12), KINETIC_STEP(14), KINETIC_LEVITATE(14), KINETIC_CUSHION(18), KINETIC_SKYFALL(56), KINETIC_GATHER(34),
+    // FLICK: one finger against a thumb, and off (origin the hand, target the struck point; scale the ticks it takes to get there). HAUL: the hand on a wall
+    // or a foe, and the rope from it to theirs (origin the grip, target grip + the face's normal; bound to the foe, else to the caster; re-sent; scale 2 the
+    // let-go).
+    KINETIC_FLICK(18), KINETIC_HAUL(14),
     // Cryokinesis in one art class (CryoArt). FX: what the older short CRYO_* effects draw now, started on the client
     // (client/effects/CryoEffects) with the effect's ordinal in the seed's high bits. ZERO: Absolute Zero round its caster
     // (bound to them, scale the radius): the cold gathering for the channel, then the freezing wave. EMBER: one foe's
@@ -1355,7 +1335,37 @@ public enum Piece {
     MATTER_HAMMER(14), MATTER_SAW(12), MATTER_SPANNER(16), MATTER_CREEPER(12), MATTER_SLIDING_DOOR(22), MATTER_JACK(26),
     // STUCK: a thrown blade, in whoever it hit (bound, the way it was going), till it comes to bits.
     // WAKE: the first thing they ever make (bound): five pieces in their hands that won't hold, and won't, and then do.
-    MATTER_STUCK(22), MATTER_WAKE(76);
+    MATTER_STUCK(22), MATTER_WAKE(76),
+
+    // Telekinesis made again (telekinesis/KineticGeometry; drawn by KineticArt). The hands by their shoulders, and whatever's in them, are ClientFarHands's;
+    // these are what a hand does once. WRIST: round somebody's wrist and gone (bound, scale their height). FINGER: one finger (origin where, target whoever's
+    // doing it; scale 1 a press, 2 beckoning something home, 3 a tap on the shoulder). SLAP: the flat of one, going that way (scale its size).
+    KINETIC_WRIST(14), KINETIC_FINGER(16), KINETIC_SLAP(12),
+    // LEAN: two flat hands on somebody, held there (bound to the leaner, scale how far off, re-sent every 6). PLOUGH: the same, along the ground in front of them (bound, once a slide).
+    KINETIC_LEAN(12), KINETIC_PLOUGH(18),
+    // CLAP: two of them, shut on it (target along the way they came from; scale their size, and 8 for each step up in who's between them). THUNDER: the
+    // biggest, and the ring off it. SWEEP: two along the ground from both sides (bound). STRIP: a blade taken off somebody and gone home (bound to them).
+    KINETIC_CLAP(18), KINETIC_THUNDER(30), KINETIC_SWEEP(18), KINETIC_STRIP(16),
+    // JUGGLE: the two of them going round under what's up there (origin the middle, bound to the juggler, re-sent). ROW: a line of them stood up (scale how many).
+    KINETIC_JUGGLE(16), KINETIC_ROW(34),
+    // SEDAN: a hand under each side of a boat (bound to it, scale 1 it's flying, 0 it's sat on the water; re-sent). HANDS_UP: a hand round each of somebody's wrists, and up (bound, scale seconds).
+    KINETIC_SEDAN(16), KINETIC_HANDS_UP(80),
+    // WEIGHTLESS: where nothing weighs anything (scale its radius, re-sent each second). CATCH_ME: a friend, from here to there (bound to them, scale how many ticks it takes).
+    KINETIC_WEIGHTLESS(26), KINETIC_CATCH_ME(40),
+    // Two of them together. SNOWBALL: it, rolling (bound to whoever was in it first, target its way, scale how wide; re-sent every 4); BURST: and that's the end of it.
+    // HAMMER: a friend swung round by the ankles (bound to them, scale how many turns).
+    KINETIC_SNOWBALL(8), KINETIC_BURST(26), KINETIC_HAMMER(30),
+    // Hidden ones. SHADOWS: a rabbit on a wall. SLING: two hands and what's between them (scale how far it's pulled; over 2, let go). NET: string between
+    // two hands (scale 2 if it's flat; re-sent). HIGH_FIVE; GOOD_DOG, a pat; TUG, one end of it (scale who's winning, re-sent every 6).
+    KINETIC_SHADOWS(16), KINETIC_SLING(14), KINETIC_NET(16), KINETIC_HIGH_FIVE(20), KINETIC_GOOD_DOG(40), KINETIC_TUG(12),
+    // Hands in Pockets. FOREHEAD: a flick of one finger on it (bound). FEET: out from under them. SCRUFF: they pick themselves up by the collar (bound).
+    // ARMS_LENGTH: a palm on somebody's forehead for as long as it takes (bound, scale seconds).
+    KINETIC_FOREHEAD(16), KINETIC_FEET(14), KINETIC_SCRUFF(16), KINETIC_ARMS_LENGTH(60),
+    // EIGHT: all of them opening (bound). LIMP: and then none of them (bound, scale seconds).
+    KINETIC_EIGHT(26), KINETIC_LIMP(40),
+    // WAKE: the first time. Bound to whoever it's happening to: two hands push themselves up out of the ground beside them. Bound to anything else: one of
+    // those round it, holding it up (scale tens of ticks).
+    KINETIC_WAKE(96);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

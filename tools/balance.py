@@ -174,13 +174,14 @@ act("invisibility_unseen_strike", "invisibility", 2, "quick", "Force Push: a pan
 act("invisibility_shroud", "invisibility", 3, "heavy", "Bubble: 4 s (a player 2, a boss 1), then closed on them (6 + 2/tier)", ctrl=4, dmg=6, util=2)
 act("invisibility_ghost_protocol", "invisibility", 4, "ultimate", "Force Nova: every pane they have goes off, 8 + 1.6/tier each, half as much again unseen", dmg=14, n=3, ult=True)
 # --- Telekinesis
-act("telekinesis_push", "telekinesis", 1, "basic", "Shove: a palm along the cone (2 + tier/4)", dmg=2.25, ctrl=1)
-act("telekinesis_grip", "telekinesis", 2, "skill",
-    "hold (swing it through foes), then a throw; a meteor held pays this table drain times MeteorGeometry.gripCost: a falling star 3 a second, "
-    "a great meteor 2.4 to 6 by the rock left (December 2026)", ctrl=4, dmg=6, drain=6)
-act("telekinesis_bullet_stop", "telekinesis", 3, "heavy", "catches every shot, then turns them", util=22)
-act("telekinesis_disarm", "telekinesis", 4, "skill", "plucks a weapon away; a free second press flings it back", util=16)
-act("telekinesis_storm", "telekinesis", 5, "ultimate", "lifts and slams everyone round you", dmg=10, n=4, ctrl=3, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/telekinesis.md): two hands, and they can use what they hold. What holds it back
+# is that there are only two of them. A foe in one is loose after 5 s, and what one swings is real and wears out. The grip's drain is a
+# meteor's, times MeteorGeometry.gripCost: a falling star 3 a second, a great meteor 2.4 to 6 by the rock left. Using what's held is 3 a second.
+act("telekinesis_grip", "telekinesis", 1, "quick", "Grip: a hand takes hold up to 32 blocks off, a foe for 5 s; held, it uses what it's got (3 a second)", ctrl=1.5, util=5, cd=1, drain=6)
+act("telekinesis_push", "telekinesis", 1, "basic", "Shove: what's held goes, a foe for 4+tier and as much to who it meets, a thing for 6+tier; or a palm, 2+tier/4; held, 5 a second", dmg=6)
+act("telekinesis_disarm", "telekinesis", 2, "quick", "Clap: both hands meet, 5+tier flat, or what's in one on what's in the other; held, a haul of twice the weight", dmg=7, ctrl=1, cd=2.5)
+act("telekinesis_bullet_stop", "telekinesis", 3, "quick", "Catch: six shots a hand stopped in the air, and sent back for 3+.7*tier; held, it stays up (3 a second)", util=16, cd=3)
+act("telekinesis_storm", "telekinesis", 4, "heavy", "Juggle: up to six things or foes go round, 2+.4*tier a round, thrown on for 4+.8*tier; held, 3 a second", dmg=5, n=3, ctrl=1.5, cd=6)
 # --- Hydrokinesis
 # Made again on the new powers' kit in December 2026 (docs/hydrokinesis.md): one body of water that is always somewhere. A send costs
 # what it does; the call home is where most of the hits are, so it costs as a skill that goes through two. A dog of it hits a third softer.
@@ -373,12 +374,12 @@ act("duplication_scatter", "duplication", 4, "heavy", "7 to everyone within 5 (h
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "cryokinesis", "phasing",
-                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
+                "regeneration", "invisibility", "vibe", "aurora", "sunborn", "worldwalking",
                 "redshift",
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy", "matter_assembly"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy", "matter_assembly", "telekinesis"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -523,21 +524,21 @@ reviewed("electrokinesis_opposites_attract", "electro/OppositesAttract#meet", "3
          0, 3 + 3, n=2, ctrl=1, util=3, note="The second charge is a free press; on a block, one foe is dragged and shocked. Both are on the line (the utility). A boss is shocked but never moved.")
 reviewed("electrokinesis_circuit_breaker", "electro/CircuitBreaker#trip", "4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II",
          0, 4 + 3, ctrl=.5, util=8, note="Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the rungs it brings home, are the utility.")
-reviewed("telekinesis_0_1", "telekinesis/TelekinesisSkillService#land", "Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held", 10, 6, ctrl=3,
-         note="A foe that meets no wall is held 1.5 s and takes nothing; at Rank III (Pinned Together) it carries two more foes along for the same blow.")
-reviewed("telekinesis_kinetic_volley", "telekinesis/TelekinesisSkillService#tickJuggle", "Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes", 12, 6,
-         factor=.85, n=3, ctrl=1.5, note="Each foe spends about two seconds in the air. At Rank III (Five at Once) it takes two more foes and a pop; Spike is a separate free slam.")
-reviewed("telekinesis_skyfall", "telekinesis/TelekinesisSkillService#tickSkyfall", "12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks",
-         0, 16, extra=2*8*.4, ctrl=2, note="Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area.")
-utility_reviews("telekinesis/TelekinesisSkillService", [("telekinesis_remote_hand", "Beckon works controls and fetches items"), ("telekinesis_1_1", "Round Up gathers and tosses, no direct damage"),
-    ("telekinesis_2_1", "Vector Step moves the caster"), ("telekinesis_force_bubble", "Levitate hovers the caster (and friends at Rank III, Raise the Party)")])
-# December 2026: the three actives that took the places of Pinned Together, Five at Once and Raise the Party (now Rank III rewards).
-reviewed("telekinesis_flick", "telekinesis/Flick#land", "5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling",
+# Telekinesis's, fitted to its rule in December 2026.
+reviewed("telekinesis_0_1", "telekinesis/KineticSkills#pin", "6 (+.5 a tier over 2) against the wall behind it, then 3 s held; two more at Rank III (Pinned Together)", 6, ctrl=3,
+         note="A foe that meets no wall is held 1.5 s and takes nothing. It takes one hand, and that hand's busy for all of it.")
+reviewed("telekinesis_skyfall", "telekinesis/KineticSkills#skyfall", "12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks; 8+tier if something was put under it",
+         0, 16, extra=2*8*.4, ctrl=2, note="Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area. What's put under it is the other hand's, and paid for by its Grip.")
+utility_reviews("telekinesis/KineticSkills", [("telekinesis_1_1", "Round Up gathers a knot for 5 s and tosses it, no direct damage"), ("telekinesis_2_1", "Vector Step moves the caster; again in the air for each hand that's free"),
+    ("telekinesis_pickpocket", "Pickpocket takes what's in both of one foe's hands; a player only drops their guard"), ("telekinesis_hold_that", "Hold That leaves a hand working by itself for 20 s"),
+    ("telekinesis_hands_up", "Hands Up: nobody within 10 can hit anything for 3 s; a player 2, a boss none"), ("telekinesis_up_you_get", "Up You Get lifts friends 6 blocks for 8 s, and lets them down softly"),
+    ("telekinesis_weightless", "Weightless: 5 s with nobody within 8 on the ground; friends steer, foes can't get anywhere")])
+reviewed("telekinesis_flick", "telekinesis/KineticSkills#flick", "5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling",
          0, 5 + 3, ctrl=.5, note="Lands when the ripple arrives (up to 6 ticks); the head flick needs the aim on the top quarter of the body.")
-reviewed("telekinesis_knock_heads", "telekinesis/KnockHeads#clash", "4+tier to each of two foes dashed together; both slowed and weakened 2 s",
-         0, 4 + 4, n=2, ctrl=1, note="Both are held about half a second on the way in; a wall between them saves them. A boss is the anvil, never moved.")
-reviewed("telekinesis_hand_over_hand", "telekinesis/HandOverHand#strike", "moves the caster up to 24 blocks; 2+tier to a foe hauled to",
-         0, 2 + 4, blocks=24, note="Mostly movement: a cling of 1 s on a wall and a free spring after it. The palm only lands when the haul ends at a foe.")
+reviewed("telekinesis_iron_rain", "telekinesis/KineticSkills#spike", "5+.7*tier to everybody within 16 who's off the ground, brought down at once", 0, 5 + .7 * 4, n=2, ctrl=.5,
+         note="Somebody has to have put them up there first, and that was paid for.")
+reviewed("telekinesis_catch_me", "telekinesis/KineticSkills#catchMe", "a friend thrown up to 32 blocks and caught; 4+tier/2 to whoever they land beside", 0, 4 + 2, blocks=32,
+         note="The friend goes, not the caster; nobody takes any harm from the fall. One bystander is the usual catch.")
 utility_reviews("telepathy/TelepathySkills", [("telepathy_0_1", "Drop It disarms for 4 s"), ("telepathy_persuasion", "2 s of talking, and one mind's on their side for 30 s"),
     ("telepathy_1_1", "Far Hearing relays voices"), ("telepathy_memory_walk", "replays a memory"), ("telepathy_hive_link", "links willing voices")])
 reviewed("telepathy_own_worst_enemy", "telepathy/OwnWorstEnemy#land", "three self-blows of 2+tier/2 within 3 s; on the last it goes blank",
@@ -922,7 +923,7 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
 STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/ElectroCombat", "hydrokinesis":"hydro/HydroCombat",
                "superspeed":"speed/SpeedStyle", "cryokinesis":"cryo/CryoStyle",
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle", "sonic_resonance":"sonic/SonicStyle", "telepathy":"telepathy/TelepathyStyle", "matter_assembly":"assembly/ToolboxStyle",
-               "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
+               "telekinesis":"telekinesis/PocketStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
                "shade":"shade/ShadowboxingStyle",
@@ -936,34 +937,30 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
     ("cryokinesis",2.4,1.1,6,1.9,2.8,.9),
     ("phasing",2.75,.85,6.5,1.2,2.8,1), ("regeneration",3.5,1,6,2,4,1.6),
-    ("telekinesis",2.3,.6,7.9,1.8,2.3,1.2),
     ("vibe",2.4,.75,5.5,2.5,3.5,1.2),
 ]:
     source = STYLE_FILES[power]
     factor = .85 if power == "superspeed" else 1
     # Puppeteer also inflicts .5x on the thrown body and .8x on a second body in a collision.
-    extra, old_extra = ((.6*.5 + .4*.6*.8), (1.5 + .4*2.3*.8)) if power == "telekinesis" else \
-                       ((.4*.4), (.4*1.3)) if power == "vibe" else (0, 0)
+    extra, old_extra = ((.4*.4), (.4*1.3)) if power == "vibe" else (0, 0)
     for hand in ("lead", "rear"):
         reviewed(f"style_{power}_{hand}", source, {
             "pyrokinesis":"2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark)",
             "hydrokinesis":"2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them",
             "superspeed":"the jabs, 3*(.3+.09*tier); the pass, .95+.22*tier, and it falls into the wake",
-            "telekinesis":"2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe",
             "vibe":"2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40%",
         }.get(power, f"unlock-tier hit {strike_old:g} -> {strike_new:g}; optional resource/counter multipliers retained"),
                  strike_old, strike_new, factor=factor, extra=extra,
                  old_extra=old_extra + (2*.6 if power == "pyrokinesis" else 0), cost=2)
     fin_cost = STYLE_OVERRIDES.get((power,"finisher"), 5)
-    fin_n = 1 if power in ("superspeed","cryokinesis","regeneration","telekinesis","vibe","hydrokinesis") else 3
+    fin_n = 1 if power in ("superspeed","cryokinesis","regeneration","vibe","hydrokinesis") else 3
     low_n = 1 if power == "regeneration" else 3
     reviewed(f"style_{power}_flourish", source, {
         "pyrokinesis":"3+tier + 4 s ignition -> .4+.2*tier + 2 s ignition, and opens whoever the cross left dark (a third of a burst: the three strikes pay for it)",
         "hydrokinesis":"5 daggers*(1.5+.3*tier) -> 2.4 to each it goes through on the way home, as it freezes",
-        "telekinesis":"lift 1.5+.2*tier + slam 4+tier -> .4+.1*tier + .8+.2*tier; hangs 9 ticks",
     }.get(power, f"unlock-tier finisher {fin_old:g} -> {fin_new:g}"), fin_old, fin_new,
-             n=fin_n, factor=.85 if power in ("hydrokinesis","telekinesis") else 1,
-             ctrl=.45 if power == "telekinesis" else .5 if power == "cryokinesis" else 0,
+             n=fin_n, factor=.85 if power == "hydrokinesis" else 1,
+             ctrl=.5 if power == "cryokinesis" else 0,
              util=2.5 if power == "superspeed" else 1 if power in ("electrokinesis","phasing","regeneration") else 0,
              extra=.6 if power == "pyrokinesis" else 0, old_extra=4*.6 if power == "pyrokinesis" else 0, cost=fin_cost)
     reviewed(f"style_{power}_low", source, f"unlock-tier low strike {low_old:g} -> {low_new:g}", low_old, low_new,
@@ -979,7 +976,6 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
             "cryokinesis":"dodges deal 0; the counter hangs the blow that missed, for the next strike to send home",
             "phasing":"slides deal 0; Neutral Jing pillar (PILLAR_DAMAGE+tier)*Root, then a 1.5x claw",
             "regeneration":"braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it",
-            "telekinesis":"dodges deal 0; counter holds attacker 30 ticks and loads a 2x swat",
             "vibe":"hop 0; Fold Back 3+.6*tier; counter from behind 1.5+.5*tier",
         }[power], cost=STYLE_OVERRIDES.get((power, "back_dodge" if move == "back_dodge" else "dodge"), 11 if move == "back_dodge" else 8),
                  note="Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack.")
@@ -1004,7 +1000,6 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
     ("superspeed", 6*1.2, 6*.24, .85, 0, 0, 0, 5),
     ("cryokinesis", 2.4*1.6*2, .9*1.3+3*.5, 1, 0, 0, .1, 4),
     ("phasing", 2+2.75*1.4*1.5, .7+.85*1.4*1.5, 1, 0, 0, 0, 3.5),
-    ("telekinesis", 4.6+1.5+.4*4.6*.8, 1.2+.6+.4*1.2*.8, 1, 0, 0, .1, 4),
     ("vibe", 5, 2, 1, 0, 0, 0, 3.6),
 ]:
     amended_review(f"style_{power}_counter", STYLE_FILES[power], {
@@ -1014,7 +1009,6 @@ for power, old, new, factor, extra, old_extra, ctrl, blocks in [
         "superspeed":"6*(.9+.3*tier) -> 6*(.18+.06*tier)",
         "cryokinesis":"loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them",
         "phasing":"pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional",
-        "telekinesis":"loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip",
         "vibe":"4+tier -> 1.5+.5*tier, from a tear behind the attacker",
     }[power], old, new, factor=factor, extra=extra, old_extra=old_extra, ctrl=ctrl, blocks=blocks,
          cost=STYLE_OVERRIDES.get((power,"dodge"),8),
@@ -1079,6 +1073,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Matter Assembly's, new with its rework. The saw goes across and comes back; the counter plays itself out, and it's the whole reward.
     ("matter_assembly", .93, 1.5, 1, 1.05, 3, 1.86, ("the hammer .8+.13*tier; or the saw, .4+.065*tier each way, to up to three", "a spanner round an ankle, and a turn, 1.3+.2*tier; it's on its back",
         "flat on their back on a board, 6 blocks, .9+.15*tier to whoever they go under, off its feet", "Jack-in-the-Box: a spring under it, and the big hammer 1.6+.26*tier as it comes down, thrown")),
+    # Telekinesis's, new with its rework. A slap turns it round; what's in a full hand does the slapping, for up to 2 more. The counter waits 1.5 s first.
+    ("telekinesis", .82, 1.5, 1, 1.3, 2, 1.5, ("a slap from the left, or from the right, .7+.12*tier", "one finger on the forehead 1.3+.2*tier; it's on its back",
+        "a hand along the ground 1.1+.2*tier, and there go their feet", "Arm's Length: it swings for a second and a half, and it can't reach, and then the flick")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1231,7 +1228,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy", "matter_assembly")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy", "matter_assembly", "telekinesis")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1361,7 +1358,6 @@ def normalize_skills(trees):
 USES = {
     "flight_0_2": ["~flight_0_1"],
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
-    "telekinesis_2_0": ["telekinesis_2_1"],
     "telepathy_1_2": ["~telepathy_1_1"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
@@ -1392,7 +1388,6 @@ SUPER_LEVEL = 15  # SuperMeter.UNLOCK
 # change the node, or add it here, with the move it waits for (nodes under a raised one follow it). The generated
 # doc lists them.
 OPENS_LATE = {
-    "telekinesis_2_0": (3, "Vector Step (3)"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),
     "amp_2_0": (3, "Shock Therapy (3)"),
 }

@@ -138,7 +138,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | --- | --- | --- | --- |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
-| Grounding (`telekinesis_2_0`) | telekinesis | 3 | Vector Step (3) |
 
 ## Damage that changed
 
@@ -166,12 +165,10 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
 - **electrokinesis_opposites_attract**: 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. Weighted damage at unlock: 0 -> 6; budget 6 from 24 stamina. Code: `electro/OppositesAttract#meet`.
 - **electrokinesis_circuit_breaker**: 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Weighted damage at unlock: 0 -> 7; budget 6.75 from 23 stamina. Code: `electro/CircuitBreaker#trip`.
-- **telekinesis_0_1**: Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. Weighted damage at unlock: 10 -> 6; budget 7 from 23 stamina. Code: `telekinesis/TelekinesisSkillService#land`.
-- **telekinesis_kinetic_volley**: Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Weighted damage at unlock: 10.2 -> 5.1; budget 4.42 from 24 stamina. Code: `telekinesis/TelekinesisSkillService#tickJuggle`.
-- **telekinesis_skyfall**: 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks. Weighted damage at unlock: 6.4 -> 22.4; budget 23 from 52 stamina. Code: `telekinesis/TelekinesisSkillService#tickSkyfall`.
-- **telekinesis_flick**: 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Weighted damage at unlock: 0 -> 8; budget 9.25 from 20 stamina. Code: `telekinesis/Flick#land`.
-- **telekinesis_knock_heads**: 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Weighted damage at unlock: 0 -> 8; budget 7.43 from 25 stamina. Code: `telekinesis/KnockHeads#clash`.
-- **telekinesis_hand_over_hand**: moves the caster up to 24 blocks; 2+tier to a foe hauled to. Weighted damage at unlock: 0 -> 6; budget 5.3 from 21 stamina. Code: `telekinesis/HandOverHand#strike`.
+- **telekinesis_skyfall**: 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks; 8+tier if something was put under it. Weighted damage at unlock: 6.4 -> 22.4; budget 23 from 52 stamina. Code: `telekinesis/KineticSkills#skyfall`.
+- **telekinesis_flick**: 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Weighted damage at unlock: 0 -> 8; budget 8.75 from 19 stamina. Code: `telekinesis/KineticSkills#flick`.
+- **telekinesis_iron_rain**: 5+.7*tier to everybody within 16 who's off the ground, brought down at once. Weighted damage at unlock: 0 -> 7.8; budget 6.39 from 20 stamina. Code: `telekinesis/KineticSkills#spike`.
+- **telekinesis_catch_me**: a friend thrown up to 32 blocks and caught; 4+tier/2 to whoever they land beside. Weighted damage at unlock: 0 -> 6; budget 4.9 from 23 stamina. Code: `telekinesis/KineticSkills#catchMe`.
 - **telepathy_own_worst_enemy**: three self-blows of 2+tier/2 within 3 s; on the last it goes blank. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `telepathy/OwnWorstEnemy#land`.
 - **time_manipulation_singularity**: 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Weighted damage at unlock: 36 -> 9.15; budget 10.5 from 51 stamina. Code: `time/SingularityService#pull,collapse`.
 - **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 10.5; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
@@ -307,10 +304,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_regeneration_rear**: unlock-tier hit 3.5 -> 1; optional resource/counter multipliers retained. Weighted damage at unlock: 3.5 -> 1; budget 1 from 2 stamina. Code: `regeneration/RegenStyle`.
 - **style_regeneration_flourish**: unlock-tier finisher 6 -> 2. Weighted damage at unlock: 6 -> 2; budget 2 from 5 stamina. Code: `regeneration/RegenStyle`.
 - **style_regeneration_low**: unlock-tier low strike 4 -> 1.6. Weighted damage at unlock: 4 -> 1.6; budget 2 from 5 stamina. Code: `regeneration/RegenStyle`.
-- **style_telekinesis_lead**: 2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe. Weighted damage at unlock: 4.54 -> 1.09; budget 1 from 2 stamina. Code: `telekinesis/KineticStyle`.
-- **style_telekinesis_rear**: 2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe. Weighted damage at unlock: 4.54 -> 1.09; budget 1 from 2 stamina. Code: `telekinesis/KineticStyle`.
-- **style_telekinesis_flourish**: lift 1.5+.2*tier + slam 4+tier -> .4+.1*tier + .8+.2*tier; hangs 9 ticks. Weighted damage at unlock: 6.71 -> 1.53; budget 1.82 from 5 stamina. Code: `telekinesis/KineticStyle`.
-- **style_telekinesis_low**: unlock-tier low strike 2.3 -> 1.2. Weighted damage at unlock: 2.3 -> 1.2; budget 1.39 from 5 stamina. Code: `telekinesis/KineticStyle`.
 - **style_vibe_lead**: 2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40%. Weighted damage at unlock: 2.92 -> 0.91; budget 1 from 2 stamina. Code: `vibe/VibeStyle`.
 - **style_vibe_rear**: 2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40%. Weighted damage at unlock: 2.92 -> 0.91; budget 1 from 2 stamina. Code: `vibe/VibeStyle`.
 - **style_vibe_flourish**: unlock-tier finisher 5.5 -> 2.5. Weighted damage at unlock: 5.5 -> 2.5; budget 2.5 from 5 stamina. Code: `vibe/VibeStyle`.
@@ -322,7 +315,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_superspeed_counter**: 6*(.9+.3*tier) -> 6*(.18+.06*tier). Weighted damage at unlock: 6.12 -> 1.22; budget 1.12 from 6 stamina. Code: `speed/SpeedStyle`.
 - **style_cryokinesis_counter**: loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them. Weighted damage at unlock: 7.68 -> 2.67; budget 2.15 from 8 stamina. Code: `cryo/CryoStyle`.
 - **style_phasing_counter**: pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional. Weighted damage at unlock: 7.77 -> 2.48; budget 2.39 from 8 stamina. Code: `phasing/EarthStyle`.
-- **style_telekinesis_counter**: loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip. Weighted damage at unlock: 7.57 -> 2.18; budget 2.15 from 8 stamina. Code: `telekinesis/KineticStyle`.
 - **style_vibe_counter**: 4+tier -> 1.5+.5*tier, from a tear behind the attacker. Weighted damage at unlock: 5 -> 2; budget 2.37 from 8 stamina. Code: `vibe/VibeStyle`.
 - **style_pyrokinesis_back_dodge**: flip 3+.6*tier -> 1+.3*tier; ignition 3 -> 1 s. Weighted damage at unlock: 6 -> 2.2; budget 2.65 from 11 stamina. Code: `pyro/PyroCombat`.
 - **style_hydrokinesis_back_dodge**: Geyser Vault 3+.6*tier -> 1.6 (times the Level's growth). Weighted damage at unlock: 4.2 -> 2; budget 1.9 from 11 stamina. Code: `hydro/HydroCombat`.
@@ -411,6 +403,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_matter_assembly_flourish**: a spanner round an ankle, and a turn, 1.3+.2*tier; it's on its back. Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `assembly/ToolboxStyle`.
 - **style_matter_assembly_low**: flat on their back on a board, 6 blocks, .9+.15*tier to whoever they go under, off its feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `assembly/ToolboxStyle`.
 - **style_matter_assembly_counter**: Jack-in-the-Box: a spring under it, and the big hammer 1.6+.26*tier as it comes down, thrown. Weighted damage at unlock: 0 -> 1.86; budget 2.12 from 8 stamina. Code: `assembly/ToolboxStyle`.
+- **style_telekinesis_lead**: a slap from the left, or from the right, .7+.12*tier. Weighted damage at unlock: 0 -> 0.82; budget 1 from 2 stamina. Code: `telekinesis/PocketStyle`.
+- **style_telekinesis_rear**: a slap from the left, or from the right, .7+.12*tier. Weighted damage at unlock: 0 -> 0.82; budget 1 from 2 stamina. Code: `telekinesis/PocketStyle`.
+- **style_telekinesis_flourish**: one finger on the forehead 1.3+.2*tier; it's on its back. Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `telekinesis/PocketStyle`.
+- **style_telekinesis_low**: a hand along the ground 1.1+.2*tier, and there go their feet. Weighted damage at unlock: 0 -> 1.3; budget 1.79 from 5 stamina. Code: `telekinesis/PocketStyle`.
+- **style_telekinesis_counter**: Arm's Length: it swings for a second and a half, and it can't reach, and then the flick. Weighted damage at unlock: 0 -> 1.5; budget 2.12 from 8 stamina. Code: `telekinesis/PocketStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -503,11 +500,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `telekinesis_push` | 1 | 8 | 0.75s | 12 / 1.5s, Level 1 | Shove: a palm along the cone (2 + tier/4) |
-| 2 | `telekinesis_grip` | 3 | 24 + 6/s | 7.25s | 30 / 10s, Level 3 | hold (swing it through foes), then a throw; a meteor held pays this table drain times MeteorGeometry.gripCost: a falling star 3 a second, a great meteor 2.4 to 6 by the rock left (December 2026) |
-| 3 | `telekinesis_bullet_stop` | 6 | 22 | 10s | 32 / 21s, Level 6 | catches every shot, then turns them |
-| 4 | `telekinesis_disarm` | 10 | 16 | 4.75s | 20 / 8s, Level 10 | plucks a weapon away; a free second press flings it back |
-| 5 | `telekinesis_storm` | 15 | 79 | 59s | 94 / 72s, Level 15 | lifts and slams everyone round you |
+| 1 | `telekinesis_grip` | 1 | 10 + 6/s | 1s | 30 / 10s, Level 3 | Grip: a hand takes hold up to 32 blocks off, a foe for 5 s; held, it uses what it's got (3 a second) |
+| 2 | `telekinesis_push` | 1 | 12 | 1s | 12 / 1.5s, Level 1 | Shove: what's held goes, a foe for 4+tier and as much to who it meets, a thing for 6+tier; or a palm, 2+tier/4; held, 5 a second |
+| 3 | `telekinesis_disarm` | 3 | 17 | 2.5s | 20 / 8s, Level 10 | Clap: both hands meet, 5+tier flat, or what's in one on what's in the other; held, a haul of twice the weight |
+| 4 | `telekinesis_bullet_stop` | 6 | 16 | 3s | 32 / 21s, Level 6 | Catch: six shots a hand stopped in the air, and sent back for 3+.7*tier; held, it stays up (3 a second) |
+| 5 | `telekinesis_storm` | 10 | 55 | 6s | 94 / 72s, Level 15 | Juggle: up to six things or foes go round, 2+.4*tier a round, thrown on for 4+.8*tier; held, 3 a second |
 
 ### Hydrokinesis
 
@@ -803,16 +800,18 @@ power's Offense Super deals less than its Signature or any of its skills.
 | electrokinesis | Thunderhead | super:offense | free | a full Super meter |
 | electrokinesis | Storm Shell | super:defense | free | a full Super meter |
 | electrokinesis | Restart | super:support | free | a full Super meter |
-| telekinesis | Pin | skill | 23 (was 24) | 5s |
-| telekinesis | Flick | skill | 20 (was 18) | 6s |
-| telekinesis | Beckon | skill | 14 (was 8) | 2.75s (was 2s) |
-| telekinesis | Round Up | skill | 26 (was 35) | 12s |
-| telekinesis | Juggle | skill | 24 | 6s |
-| telekinesis | Knock Heads | skill | 25 (was 26) | 10s |
+| telekinesis | Flick | skill | 19 (was 18) | 6s |
+| telekinesis | Round Up | skill | 32 (was 35) | 12s |
 | telekinesis | Skyfall | skill | 52 | 35s |
+| telekinesis | Spike | skill | 20 (was 19) | 8s |
+| telekinesis | Pin | skill | 23 (was 24) | 5s |
+| telekinesis | Pickpocket | skill | 20 (was 18) | 10s |
+| telekinesis | Hold That | skill | 14 (was 8) | 3s |
+| telekinesis | Hands Up | skill | 31 (was 34) | 24.75s (was 25s) |
 | telekinesis | Vector Step | skill | 21 (was 22) | 8s |
-| telekinesis | Levitate | skill | 18 (was 16) | 5s |
-| telekinesis | Hand over Hand | skill | 21 (was 20) | 7s |
+| telekinesis | Up You Get | skill | 27 (was 28) | 20s |
+| telekinesis | Catch Me | skill | 23 (was 22) | 8s |
+| telekinesis | Weightless | skill | 32 (was 38) | 25.5s (was 30s) |
 | telekinesis | Wrecking Hand | super:offense | free | a full Super meter |
 | telekinesis | Stop Everything | super:defense | free | a full Super meter |
 | telekinesis | Cradle | super:support | free | a full Super meter |
@@ -1108,7 +1107,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 335 tree actives, signatures and Ultimates, and 189 fighting-style moves across all 20 powers.
+Checked 337 tree actives, signatures and Ultimates, and 189 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1159,16 +1158,18 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `electrokinesis_jump_start` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jump Start raises a downed friend, a blown fuse or a dead machine (`electro/ElectroNodes`) |
 | `electrokinesis_opposites_attract` | 3 | 24 | 2 | 1 | 3 / 0 blocks | 6 / 6 | changed | 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. The second charge is a free press; on a block, one foe is dragged and shocked. Both are on the line (the utility). A boss is shocked but never moved. (`electro/OppositesAttract#meet`) |
 | `electrokinesis_circuit_breaker` | 3 | 23 | 1 | 0.5 | 8 / 0 blocks | 7 / 6.75 | changed | 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the rungs it brings home, are the utility. (`electro/CircuitBreaker#trip`) |
-| `telekinesis_0_1` | 2 | 23 | 1 | 3 | 0 / 0 blocks | 6 / 7 | changed | Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. A foe that meets no wall is held 1.5 s and takes nothing; at Rank III (Pinned Together) it carries two more foes along for the same blow. (`telekinesis/TelekinesisSkillService#land`) |
-| `telekinesis_kinetic_volley` | 3 | 24 | 3 | 1.5 | 0 / 0 blocks | 5.1 / 4.42 | changed | Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Each foe spends about two seconds in the air. At Rank III (Five at Once) it takes two more foes and a pop; Spike is a separate free slam. (`telekinesis/TelekinesisSkillService#tickJuggle`) |
-| `telekinesis_skyfall` | 4 | 52 | 1 | 2 | 0 / 0 blocks | 22.4 / 23 | changed | 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks. Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area. (`telekinesis/TelekinesisSkillService#tickSkyfall`) |
-| `telekinesis_remote_hand` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Beckon works controls and fetches items (`telekinesis/TelekinesisSkillService`) |
-| `telekinesis_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Round Up gathers and tosses, no direct damage (`telekinesis/TelekinesisSkillService`) |
-| `telekinesis_2_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vector Step moves the caster (`telekinesis/TelekinesisSkillService`) |
-| `telekinesis_force_bubble` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Levitate hovers the caster (and friends at Rank III, Raise the Party) (`telekinesis/TelekinesisSkillService`) |
-| `telekinesis_flick` | 3 | 20 | 1 | 0.5 | 0 / 0 blocks | 8 / 9.25 | changed | 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Lands when the ripple arrives (up to 6 ticks); the head flick needs the aim on the top quarter of the body. (`telekinesis/Flick#land`) |
-| `telekinesis_knock_heads` | 4 | 25 | 2 | 1 | 0 / 0 blocks | 8 / 7.43 | changed | 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Both are held about half a second on the way in; a wall between them saves them. A boss is the anvil, never moved. (`telekinesis/KnockHeads#clash`) |
-| `telekinesis_hand_over_hand` | 4 | 21 | 1 | 0 | 0 / 24 blocks | 6 / 5.3 | changed | moves the caster up to 24 blocks; 2+tier to a foe hauled to. Mostly movement: a cling of 1 s on a wall and a free spring after it. The palm only lands when the haul ends at a foe. (`telekinesis/HandOverHand#strike`) |
+| `telekinesis_0_1` | 2 | 23 | 1 | 3 | 0 / 0 blocks | 6 / 7 | within 30% | 6 (+.5 a tier over 2) against the wall behind it, then 3 s held; two more at Rank III (Pinned Together). A foe that meets no wall is held 1.5 s and takes nothing. It takes one hand, and that hand's busy for all of it. (`telekinesis/KineticSkills#pin`) |
+| `telekinesis_skyfall` | 4 | 52 | 1 | 2 | 0 / 0 blocks | 22.4 / 23 | changed | 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks; 8+tier if something was put under it. Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area. What's put under it is the other hand's, and paid for by its Grip. (`telekinesis/KineticSkills#skyfall`) |
+| `telekinesis_1_1` | 3 | 32 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Round Up gathers a knot for 5 s and tosses it, no direct damage (`telekinesis/KineticSkills`) |
+| `telekinesis_2_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vector Step moves the caster; again in the air for each hand that's free (`telekinesis/KineticSkills`) |
+| `telekinesis_pickpocket` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pickpocket takes what's in both of one foe's hands; a player only drops their guard (`telekinesis/KineticSkills`) |
+| `telekinesis_hold_that` | 4 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hold That leaves a hand working by itself for 20 s (`telekinesis/KineticSkills`) |
+| `telekinesis_hands_up` | 4 | 31 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hands Up: nobody within 10 can hit anything for 3 s; a player 2, a boss none (`telekinesis/KineticSkills`) |
+| `telekinesis_up_you_get` | 4 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Up You Get lifts friends 6 blocks for 8 s, and lets them down softly (`telekinesis/KineticSkills`) |
+| `telekinesis_weightless` | 4 | 32 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Weightless: 5 s with nobody within 8 on the ground; friends steer, foes can't get anywhere (`telekinesis/KineticSkills`) |
+| `telekinesis_flick` | 1 | 19 | 1 | 0.5 | 0 / 0 blocks | 8 / 8.75 | changed | 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Lands when the ripple arrives (up to 6 ticks); the head flick needs the aim on the top quarter of the body. (`telekinesis/KineticSkills#flick`) |
+| `telekinesis_iron_rain` | 4 | 20 | 2 | 0.5 | 0 / 0 blocks | 7.8 / 6.39 | changed | 5+.7*tier to everybody within 16 who's off the ground, brought down at once. Somebody has to have put them up there first, and that was paid for. (`telekinesis/KineticSkills#spike`) |
+| `telekinesis_catch_me` | 4 | 23 | 1 | 0 | 0 / 32 blocks | 6 / 4.9 | changed | a friend thrown up to 32 blocks and caught; 4+tier/2 to whoever they land beside. The friend goes, not the caster; nobody takes any harm from the fall. One bystander is the usual catch. (`telekinesis/KineticSkills#catchMe`) |
 | `telepathy_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Drop It disarms for 4 s (`telepathy/TelepathySkills`) |
 | `telepathy_persuasion` | 3 | 32 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: 2 s of talking, and one mind's on their side for 30 s (`telepathy/TelepathySkills`) |
 | `telepathy_1_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Far Hearing relays voices (`telepathy/TelepathySkills`) |
@@ -1496,12 +1497,6 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_regeneration_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
 | `style_regeneration_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
 | `style_regeneration_counter` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`regeneration/RegenStyle`) |
-| `style_telekinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.09 / 1 | changed | 2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe (`telekinesis/KineticStyle`) |
-| `style_telekinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.09 / 1 | changed | 2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe (`telekinesis/KineticStyle`) |
-| `style_telekinesis_flourish` | 2 | 5 | 1 | 0.45 | 0 / 0 blocks | 1.53 / 1.82 | changed | lift 1.5+.2*tier + slam 4+tier -> .4+.1*tier + .8+.2*tier; hangs 9 ticks (`telekinesis/KineticStyle`) |
-| `style_telekinesis_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.2 / 1.39 | changed | unlock-tier low strike 2.3 -> 1.2 (`telekinesis/KineticStyle`) |
-| `style_telekinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; counter holds attacker 30 ticks and loads a 2x swat. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`telekinesis/KineticStyle`) |
-| `style_telekinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | dodges deal 0; counter holds attacker 30 ticks and loads a 2x swat. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`telekinesis/KineticStyle`) |
 | `style_vibe_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.91 / 1 | changed | 2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40% (`vibe/VibeStyle`) |
 | `style_vibe_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.91 / 1 | changed | 2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40% (`vibe/VibeStyle`) |
 | `style_vibe_flourish` | 2 | 5 | 1 | 0 | 0 / 0 blocks | 2.5 / 2.5 | changed | unlock-tier finisher 5.5 -> 2.5 (`vibe/VibeStyle`) |
@@ -1515,7 +1510,6 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_superspeed_counter` | 2 | 6 | 1 | 0 | 0 / 5 blocks | 1.22 / 1.12 | changed | 6*(.9+.3*tier) -> 6*(.18+.06*tier). Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`speed/SpeedStyle`) |
 | `style_cryokinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.67 / 2.15 | changed | loaded edge (.9+.2*tier)*1.3, and it breaks the hanging blow: theirs, back at them. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`cryo/CryoStyle`) |
 | `style_phasing_counter` | 2 | 8 | 1 | 0 | 0 / 3.5 blocks | 2.48 / 2.39 | changed | pillar 1.5+.5*tier -> .5+.2*tier PLUS (.7+.15*tier)*1.4 gauntlet*1.5 loaded; Root is conditional. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`phasing/EarthStyle`) |
-| `style_telekinesis_counter` | 2 | 8 | 1 | 0.1 | 0 / 4 blocks | 2.18 / 2.15 | changed | loaded swat 2x base; body collision 1.5 -> .5x damage and a second foe .8x, weighted .4; swat ENDS the grip. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`telekinesis/KineticStyle`) |
 | `style_vibe_counter` | 2 | 8 | 1 | 0 | 0 / 3.6 blocks | 2 / 2.37 | changed | 4+tier -> 1.5+.5*tier, from a tear behind the attacker. Includes the paid dodge's travel. Full freeze/grip duration and immediate loaded release are alternatives, not additive control. Counter requires a successfully evaded blow. (`vibe/VibeStyle`) |
 | `style_pyrokinesis_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4.5 blocks | 2.2 / 2.65 | changed | flip 3+.6*tier -> 1+.3*tier; ignition 3 -> 1 s. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`pyro/PyroCombat`) |
 | `style_electrokinesis_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4.5 blocks | 3.15 / 2.65 | within 30% | Flashback 3+.6*tier after a delayed public static burst. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`electro/ElectroCombat`) |
@@ -1640,6 +1634,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_matter_assembly_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`assembly/ToolboxStyle`) |
 | `style_matter_assembly_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`assembly/ToolboxStyle`) |
 | `style_matter_assembly_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 1.86 / 2.12 | changed | Jack-in-the-Box: a spring under it, and the big hammer 1.6+.26*tier as it comes down, thrown. Earned by a blow slipped; its price is the dodge's. (`assembly/ToolboxStyle`) |
+| `style_telekinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.82 / 1 | changed | a slap from the left, or from the right, .7+.12*tier (`telekinesis/PocketStyle`) |
+| `style_telekinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.82 / 1 | changed | a slap from the left, or from the right, .7+.12*tier (`telekinesis/PocketStyle`) |
+| `style_telekinesis_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.5 / 2 | changed | one finger on the forehead 1.3+.2*tier; it's on its back (`telekinesis/PocketStyle`) |
+| `style_telekinesis_low` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.3 / 1.79 | changed | a hand along the ground 1.1+.2*tier, and there go their feet (`telekinesis/PocketStyle`) |
+| `style_telekinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telekinesis/PocketStyle`) |
+| `style_telekinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telekinesis/PocketStyle`) |
+| `style_telekinesis_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 1.5 / 2.12 | changed | Arm's Length: it swings for a second and a half, and it can't reach, and then the flick. Earned by a blow slipped; its price is the dodge's. (`telekinesis/PocketStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

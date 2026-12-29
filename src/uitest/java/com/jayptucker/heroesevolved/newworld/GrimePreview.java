@@ -173,7 +173,7 @@ public final class GrimePreview {
             case 347 -> server(p -> older(p, 12_000));
             case 357 -> capture = "8a-your-hand-by-noon.png";
             // Both hands in a power's gesture, then on Hiro's sword: each is drawn in a place of its own.
-            case 359 -> { server(p -> older(p, 0)); ClientArmPoseState.set(mc.player.getId(), ArmPose.KINETIC_PIN, 30); }
+            case 359 -> { server(p -> older(p, 0)); ClientArmPoseState.set(mc.player.getId(), ArmPose.FAR_PIN, 30); }
             case 369 -> capture = "8b-a-gesture.png";
             case 395 -> server(p -> p.getInventory().setItem(0, new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get())));
             case 425 -> capture = "8c-hiros-sword.png";

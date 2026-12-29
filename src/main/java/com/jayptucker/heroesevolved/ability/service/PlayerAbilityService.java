@@ -184,7 +184,6 @@ public final class PlayerAbilityService {
     ) {
         Ability ability = AbilityRegistry.ABILITIES.get(assignment.getKey());
 
-        com.jayptucker.heroesevolved.skills.SkillActionService.forget(player);
         com.jayptucker.heroesevolved.expansion.ExpansionSkills.forget(player);
         if (player.getServer() != null)
             PowerOwnershipSavedData.get(player.getServer()).unshare(assignment.getKey(), player.getUUID());

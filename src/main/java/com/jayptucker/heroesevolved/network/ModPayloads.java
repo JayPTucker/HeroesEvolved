@@ -225,6 +225,7 @@ public final class ModPayloads {
             .playToClient(PlantPayload.TYPE, PlantPayload.STREAM_CODEC, PlantPayload::handle)
             .playToClient(PanePayload.TYPE, PanePayload.STREAM_CODEC, PanePayload::handle)
             .playToClient(WorkPayload.TYPE, WorkPayload.STREAM_CODEC, WorkPayload::handle)
+            .playToClient(FarHandsPayload.TYPE, FarHandsPayload.STREAM_CODEC, FarHandsPayload::handle)
             .playToClient(NotePayload.TYPE, NotePayload.STREAM_CODEC, NotePayload::handle)
             .playToClient(WakePayload.TYPE, WakePayload.STREAM_CODEC, WakePayload::handle)
             .playToClient(SpeedTurnPayload.TYPE, SpeedTurnPayload.STREAM_CODEC, SpeedTurnPayload::handle)

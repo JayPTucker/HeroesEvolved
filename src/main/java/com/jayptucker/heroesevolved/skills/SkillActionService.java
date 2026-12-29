@@ -15,7 +15,6 @@ public final class SkillActionService {
         return Targeting.livingEntityInSight(player, 20, target -> hostile(player, target));
     }
     public static boolean canUse(AbilityUseContext c, int branch) {
-        if (c.abilityId().getPath().equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.canUse(c.player(), "telekinesis_" + branch + "_1");
         if (c.abilityId().getPath().equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.canUse(c.player(), "flight_" + branch + "_1");
         if (branch == 0 && !c.abilityId().getPath().equals("flight"))
             return aimed(c.player()) != null;
@@ -25,17 +24,8 @@ public final class SkillActionService {
         ServerPlayer p = c.player(); String power = c.abilityId().getPath();
         switch (power) {
             case "flight" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_" + branch + "_1"); }
-            case "telekinesis" -> {
-                return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_" + branch + "_1", c.modifierHeld());
-            }
             case "empathic_mimicry" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.skill(c, branch); }
             default -> { return false; }
         }
-    }
-    public static void forget(ServerPlayer player) {
-        com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.forget(player);
-    }
-    public static void clear() {
-        com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.clear();
     }
 }

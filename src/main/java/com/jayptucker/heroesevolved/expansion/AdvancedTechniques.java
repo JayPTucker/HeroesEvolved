@@ -125,10 +125,6 @@ public final class AdvancedTechniques {
         ServerLevel level = p.serverLevel();
         long now = now(p);
         switch (mechanic) {
-            // ---------------- Telekinesis ----------------
-            case "remote_hand" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_remote_hand", c.modifierHeld()); }
-            case "kinetic_volley" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_kinetic_volley", c.modifierHeld()); }
-            case "force_bubble" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_force_bubble", c.modifierHeld()); }
             // Telepathy's techniques (Persuasion, Memory Walk, Hive Link) live with the power: TelepathySkills.
             // ---------------- Superspeed ----------------
             // The tree actives of December 2026 live with the power.

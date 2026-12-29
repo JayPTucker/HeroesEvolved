@@ -71,7 +71,7 @@ public final class ClientReserves {
                     || pose.name().startsWith("VIBE_") || pose.name().startsWith("WATER_")
                     || pose.name().startsWith("TIME_") || pose.name().startsWith("KATANA_")
                     || pose.name().startsWith("CRYO_") || pose.name().startsWith("EARTH_") || pose.name().startsWith("DENSITY_")
-                    || pose.name().startsWith("BLUE_") || pose.name().startsWith("MIND_") || pose.name().startsWith("MATTER_") || pose.name().startsWith("TELE_") || pose.name().startsWith("FLIGHT_") || pose.name().startsWith("RAD_") || pose.name().startsWith("FORCE_") || pose.name().startsWith("REGEN_") || pose.name().startsWith("SHIFT_") || pose.name().startsWith("SONIC_") || pose.name().startsWith("SPEED_"));
+                    || pose.name().startsWith("BLUE_") || pose.name().startsWith("MIND_") || pose.name().startsWith("MATTER_") || pose.name().startsWith("FAR_") || pose.name().startsWith("TELE_") || pose.name().startsWith("FLIGHT_") || pose.name().startsWith("RAD_") || pose.name().startsWith("FORCE_") || pose.name().startsWith("REGEN_") || pose.name().startsWith("SHIFT_") || pose.name().startsWith("SONIC_") || pose.name().startsWith("SPEED_"));
             // A Sunborn lights up faster than a field gathers, and cools slowly: shot after shot is one glow, not a flicker.
             litBefore = lit; lit += ((busy ? 1 : 0) - lit) * (!power.equals("sunborn") ? .2F : busy ? .35F : .09F);
             burnBefore = burn; burn = Math.clamp(burn + (burning() ? .012F : -.05F), 0, 1);

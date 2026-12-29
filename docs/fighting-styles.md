@@ -355,18 +355,19 @@ again.
 | **Shield Slide** (dodge) | You slide off behind a pane, and it stays where you were. |
 | **Sore Hand** (counter) | Their fist meets something. Their next blow is half as hard, and your next one is harder. |
 
-## Puppeteer (Telekinesis)
+## Hands in Pockets (Telekinesis)
 
-A telekinetic never lays a hand on anyone.
+You keep your own hands in your pockets the whole time ([telekinesis.md](telekinesis.md)). If both of the others are full, whatever's in one of
+them does the slapping.
 
 | Move | What happens |
 | --- | --- |
-| **Swat** (lead, rear) | A flick of the hand and the foe in sight, out to 12 blocks, is batted sideways, left then right. Anyone they are batted into is hurt too. |
-| **Lift and Slam** (finisher) | The foe is lifted into the air and slammed down a moment later. |
-| **Repulse** (low) | Everyone within 4.5 blocks is pushed away. |
-| **Shove** (side) | You shove yourself sideways. |
-| **Float Back** (back) | You float up and back. |
-| **Grip** (counter) | The attacker hangs helpless in the air for a second and a half, and the next swat throws them twice as hard. |
+| **A Slap** (lead) | From the left (0.7 + 0.12 per level), and it turns round to see who that was. |
+| **Another** (rear) | From the right, before it's finished turning round. |
+| **The Flick** (finisher) | One finger, cocked against a thumb, on the forehead: 1.3 + 0.2 per level, and it's on its back. |
+| **Mind the Step** (low) | A hand goes along the ground (1.1 + 0.2 per level) and has its feet away. You step over it. |
+| **Scruff of the Neck** (dodge) | One of your own picks you up by the collar and puts you down a step to the side. |
+| **Arm's Length** (counter) | A palm on its forehead. It swings, and it swings, and it can't reach. Then the flick. |
 
 ## For developers
 

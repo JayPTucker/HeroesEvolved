@@ -30,7 +30,7 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class RankPerkGameTests {
     private static final String POWER = "telekinesis", REWARD = "telekinesis_0_2",
-            MOVE = "telekinesis_0_1", ABOVE = "telekinesis_0_0";
+            MOVE = "telekinesis_0_1", ABOVE = "telekinesis_retrieve";
 
     private static ServerPlayer traveller(GameTestHelper h, String... nodes) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "rank-rewards"));
@@ -75,14 +75,14 @@ public final class RankPerkGameTests {
         var p = traveller(h, ABOVE, MOVE, REWARD);
         var build = SkillTreeService.build(p, ModAbilities.TELEKINESIS_ID);
         h.assertTrue(!build.learned().contains(REWARD), "A save that bought Pinned Together no longer holds it as a node");
-        h.assertTrue(build.learned().containsAll(Set.of(ABOVE, MOVE)), "and keeps everything else it learned");
+        h.assertTrue(build.learned().isEmpty(), "and the tree was made again since, so all of it comes off and every point's back");
         h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.rank_perks")
     public static void theAdminRankCommandSetsAMovesRankAndShowsItsReward(GameTestHelper h) {
         var p = traveller(h, ABOVE, MOVE);
-        h.assertTrue(RankCommands.moves(p).contains(MOVE) && RankCommands.moves(p).contains("telekinesis_kinetic_volley"),
+        h.assertTrue(RankCommands.moves(p).contains(MOVE) && RankCommands.moves(p).contains("telekinesis_skyfall"),
                 "It offers the power's key moves and tree actives");
         h.assertTrue(RankCommands.set(p, MOVE, 3).contains("Pinned Together is earned"), "Rank 3 earns the reward at once");
         h.assertTrue(SkillTreeService.has(p, REWARD), "and the power's code sees it");

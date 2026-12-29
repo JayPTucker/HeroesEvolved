@@ -81,7 +81,7 @@ public final class PowerIntroService {
             // Flight and Superspeed charge fast: someone is going down, and their release is a rescue.
             Map.entry("flight", new Spec(com.jayptucker.heroesevolved.flight.FlightMotion.AWAKENED, 30, 0xF6F4EC, ArmPose.FLIGHT_AWAKEN, Kind.FLIGHT_AWAKEN_CHARGE, Kind.FLIGHT_AWAKEN_RELEASE)),
             Map.entry("electrokinesis", new Spec(com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED, 40, 0x60B5FF, ArmPose.ELECTRO_AWAKEN, Kind.ELECTRIC_AWAKEN_CHARGE, Kind.ELECTRIC_AWAKEN_RELEASE)),
-            Map.entry("telekinesis", new Spec(com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED, 50, 0xBC86F5, ArmPose.KINETIC_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("telekinesis", new Spec(com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED, 50, 0xBC86F5, ArmPose.KINETIC_AWAKEN, null, null)),
             // Telepathy shares the psychic visuals, tinted toward a softer violet.
             Map.entry("telepathy", new Spec(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED, 50, 0xA070FF, ArmPose.TELE_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
             Map.entry("cryokinesis", new Spec(com.jayptucker.heroesevolved.cryo.CryoMotion.AWAKENED, 50, 0xBFEFFF, ArmPose.CRYO_AWAKEN, Kind.CRYO_AWAKEN_CHARGE, Kind.CRYO_AWAKEN_RELEASE)),
@@ -292,6 +292,7 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
                         com.jayptucker.heroesevolved.styles.Piece.VIBE_AWAKEN, player.position(), ward.position(), 1, player);
             }
+            if (age == 1 && acts.equals("telekinesis")) com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(player.serverLevel(), player, player, 1);
             if (age == 1 && acts.equals("matter_assembly"))
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
                         com.jayptucker.heroesevolved.styles.Piece.MATTER_WAKE, player.position(), player.getEyePosition(), 1, player);
@@ -540,6 +541,7 @@ public final class PowerIntroService {
                         entity -> entity.isAlive() && (entity instanceof Mob || entity instanceof ItemEntity
                                 || entity instanceof net.minecraft.world.entity.item.PrimedTnt)
                                 && entity.distanceToSqr(player) <= KINETIC_REACH * KINETIC_REACH && !entity.isPassenger()));
+                for (Entity entity : session.lifted) com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(player.serverLevel(), player, entity, 28);
                 sound(player, SoundEvents.WIND_CHARGE_BURST.value(), 1.6F, 0.55F);
             }
             case "regeneration" -> {
@@ -756,8 +758,6 @@ public final class PowerIntroService {
                         Vec3 across = entity.position().subtract(session.releaseOrigin).cross(new Vec3(0, 1, 0)).normalize();
                         velocity(entity, across.scale(0.08).add(0, tick < 14 ? 0.13 : 0.03, 0));
                         entity.fallDistance = 0;
-                        if (tick % 8 == 0) AbilityEffects.send(player.serverLevel(), Kind.PSYCHIC_BIND,
-                                entity.position(), entity.position().add(0, 1, 0), Math.max(0.6, entity.getBbWidth()));
                     }
                     if (tick % 7 == 0) debris(player, tick * 0.8);
                 }
@@ -770,13 +770,12 @@ public final class PowerIntroService {
                         if (entity instanceof LivingEntity living && threats.contains(living)) {
                             velocity(entity, away.scale(1.9).add(0, 0.55, 0));
                             living.hurt(PowerDamage.of(player), 5);
+                            com.jayptucker.heroesevolved.telekinesis.KineticMoves.shoves(player.serverLevel(), player, living);
                         } else {
                             velocity(entity, away.scale(0.65).add(0, 0.15, 0));
                             if (entity instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100));
                         }
                     }
-                    AbilityEffects.send(player.serverLevel(), Kind.PSYCHIC_PUSH, session.releaseOrigin,
-                            session.releaseOrigin.add(0, 1, 0), KINETIC_REACH);
                 }
             }
             case "regeneration" -> {

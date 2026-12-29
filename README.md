@@ -88,7 +88,8 @@ See [Electrokinesis](docs/electrokinesis.md) for the rebuilt lightning kit: Char
 See [Telepathy](docs/telepathy.md): every mind has one thought in it, and you can take it out and put it in somebody else's. Read, take,
 give, link minds that hear each other from anywhere, and step into an empty one and walk it.
 
-See [Telekinesis](docs/telekinesis.md) for the rebuilt physical force kit and all eighteen skills: orbiting fragments, staggered volleys, Iron Rain, precise grips, projectile catches and aimed force fields.
+See [Telekinesis](docs/telekinesis.md): you've two more hands, and whatever one's holding, it can use. A sword fights beside you, a shield gets in
+the way, a bow wants your arrows, a torch goes on ahead, and a cow can be thrown at somebody.
 
 See [Pyrokinesis and Helixite](docs/pyrokinesis.md) for the fire power, its real-fire rules,
 reactions with Cryokinesis, Flight and Superspeed, and the new Helixite crystal ore. Pyrokinetics also

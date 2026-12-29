@@ -1,0 +1,98 @@
+{
+  "name": "Telekinesis",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Two more hands, and they can use whatever they hold.",
+  "search": "The design plan for a rework of Telekinesis, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, what a far hand can do with each thing, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Somebody looks at an axe on a stump, and a big see-through hand picks it up and chops a zombie with it. Then another hand picks up a shield, and an arrow hits that instead.",
+  "play": {
+    "id": "home",
+    "from": 50,
+    "still": 68
+  },
+  "colours": {
+    "main": "#e2a9ee",
+    "mark": "#f6ecd8",
+    "edge": "#5a3468",
+    "deep": "#140b18"
+  },
+  "sketch": {
+    "The idea: two more hands, and they can use whatever they hold": "home",
+    "Orchid, plum, bone": "uses",
+    "Eight Hands (the overcharge)": "over",
+    "A body that grows": "body",
+    "Movement and fighting: Hands in Pockets": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Grip": "grip",
+    "Shove": "shove",
+    "Clap": "clap",
+    "Catch": "catch",
+    "Juggle": "juggle"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-two-more-hands-and-they-can-use-whatever-they-hold"
+    ],
+    [
+      "Orchid, plum, bone",
+      "orchid-plum-bone"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-mind-your-hands"
+    ],
+    [
+      "Eight Hands",
+      "eight-hands-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-hands-in-pockets"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

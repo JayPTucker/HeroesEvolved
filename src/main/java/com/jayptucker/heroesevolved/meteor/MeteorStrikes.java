@@ -56,7 +56,7 @@ public final class MeteorStrikes {
         put("forge_cannon", "matter_assembly", Look.MATTER_LANCE, ArmPose.MATTER_CALL, ArmPose.MATTER_FLICK, "Grand Design: a shell is built in the air and fired into it");
         put("shadow_strike", "invisibility", Look.FORCE_LANCE, ArmPose.FORCE_BUILD, ArmPose.FORCE_PUSH, "Crush Box: a lance of force splits it");
         put("phase_eruption", "phasing", Look.ROCK_SPEAR, ArmPose.EARTH_LIFT, ArmPose.EARTH_HEAVE, "Earth's Embrace: a spear of stone is hurled into it");
-        put("implosion", "telekinesis", Look.KINETIC_HANDS, ArmPose.KINETIC_GATHER, ArmPose.KINETIC_CLENCH, "Wrecking Hand: two great hands crush it");
+        put("implosion", "telekinesis", Look.KINETIC_HANDS, ArmPose.FAR_WRECK_LIFT, ArmPose.FAR_WRECK_CRUSH, "Wrecking Hand: two great hands crush it");
         put("hour_hand", "time_manipulation", Look.CLOCK, ArmPose.TIME_WIND, ArmPose.TIME_CRUSH, "Ten Past Ten: a thousand years pass for it in a moment");
     }
 

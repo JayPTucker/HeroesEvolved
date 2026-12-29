@@ -228,10 +228,10 @@ public final class McaEffectsPreview {
 
             // Gripped from afar: aim at the human and take hold.
             case 450 -> look(mc, RIGHT, 4.5, 1.0);
-            case 460 -> onServer(mc, p -> check("the human can be gripped", TelekinesisService.grip(p, 5)));
+            case 460 -> onServer(mc, p -> check("the human can be gripped", TelekinesisService.grip(p)));
             case 500 -> {
                 shot("4-gripped");
-                onServer(mc, TelekinesisService::cancelGrip);
+                onServer(mc, TelekinesisService::stopAll);
             }
 
             // Carried in both arms, seen from the front.

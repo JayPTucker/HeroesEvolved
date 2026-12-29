@@ -119,8 +119,9 @@ final class WardRelease {
                 for (LivingEntity threat : threats) {
                     shove(threat, ward.position(), 1.2, 0.5);
                     threat.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80));
+                    com.jayptucker.heroesevolved.telekinesis.KineticMoves.shoves(level, owner, threat);
                 }
-                AbilityEffects.send(level, Kind.PSYCHIC_PUSH, ward.position(), ward.position().add(0, 1, 0), 9);
+                com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(level, owner, ward, 30);
             }
             case "regeneration" -> {
                 ward.setHealth(ward.getMaxHealth());
@@ -268,8 +269,6 @@ final class WardRelease {
                 }
                 push(ward, offset.normalize().scale(Math.min(1.4, offset.length() * 0.35)).add(0, tick < 6 ? 0.25 : 0.04, 0));
                 ward.resetFallDistance();
-                if (tick % 6 == 0) AbilityEffects.send(level, Kind.PSYCHIC_BIND, ward.position(), ward.position().add(0, 1, 0),
-                        Math.max(0.6, ward.getBbWidth()));
             }
             case "matter_assembly" -> {
                 // Walls rise after the shove, so nothing is caught inside them: a course at a time.

@@ -357,7 +357,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
     `elapsed += pace`, so a slowed one is drawn where it is.
   - **The far hand is a held thing** (`MeteorGrips`): a map of `ServerPlayer` to meteor, ticked from the meteor's own
     tick, paid with `StaminaDrain` (the Grip's table drain times `gripCost`, never `tryConsume`), dropped by `holds()`
-    (out of reach, can't act, power lost). `TelekinesisAbility.GripAction` asks `MeteorGrips` first in `canUse`,
+    (out of reach, can't act, power lost). Grip (`telekinesis/KineticMoves`) asks `MeteorGrips` first in `canUse`,
     `activate` (fling if holding) and `deactivate` (Shift lets go). Steering moves `land` toward the aim a step a tick,
     clamped to `steerMost` from `aimed` (where it was first going), and looks the ground up again only when the spot
     crosses a block. A great one steered 16+ blocks takes a ticket on its new spot (`landKey`), as a falling star

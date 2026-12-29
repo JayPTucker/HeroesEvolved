@@ -91,10 +91,12 @@ final class PieceArt {
                     NAV_NORTH, NAV_THREAD, NAV_PHASE, NAV_DEATH, COIL_HIT -> FreighterArt.draw(c, a, t);
             case LAMP_SPOT, LAMP_HAND -> LighthouseArt.draw(c, a, t);
             case KEEPER_BURN -> KeeperArt.draw(c, a, t);
-            case KINETIC_SEND, KINETIC_SHOVE, KINETIC_GRIP, KINETIC_THROW, KINETIC_IMPACT, KINETIC_CATCH, KINETIC_SHOT,
-                    KINETIC_RETURN, KINETIC_PLUCK, KINETIC_FLING, KINETIC_STORM, KINETIC_SLAM, KINETIC_PIN, KINETIC_BECKON,
-                    KINETIC_ROUND_UP, KINETIC_POP, KINETIC_STEP, KINETIC_LEVITATE, KINETIC_CUSHION, KINETIC_SKYFALL,
-                    KINETIC_CLENCH, KINETIC_WARD, KINETIC_GATHER, KINETIC_FLICK, KINETIC_KNOCK, KINETIC_HAUL -> KineticArt.draw(c, a, t);
+            case KINETIC_SEND, KINETIC_SHOVE, KINETIC_THROW, KINETIC_IMPACT, KINETIC_SHOT, KINETIC_RETURN, KINETIC_PIN, KINETIC_ROUND_UP, KINETIC_POP,
+                    KINETIC_STEP, KINETIC_LEVITATE, KINETIC_CUSHION, KINETIC_SKYFALL, KINETIC_GATHER, KINETIC_FLICK, KINETIC_HAUL, KINETIC_WRIST,
+                    KINETIC_FINGER, KINETIC_SLAP, KINETIC_LEAN, KINETIC_PLOUGH, KINETIC_CLAP, KINETIC_THUNDER, KINETIC_SWEEP, KINETIC_STRIP,
+                    KINETIC_JUGGLE, KINETIC_ROW, KINETIC_SEDAN, KINETIC_HANDS_UP, KINETIC_WEIGHTLESS, KINETIC_CATCH_ME, KINETIC_SNOWBALL,
+                    KINETIC_BURST, KINETIC_HAMMER, KINETIC_SHADOWS, KINETIC_SLING, KINETIC_NET, KINETIC_HIGH_FIVE, KINETIC_GOOD_DOG, KINETIC_TUG,
+                    KINETIC_FOREHEAD, KINETIC_FEET, KINETIC_SCRUFF, KINETIC_ARMS_LENGTH, KINETIC_EIGHT, KINETIC_LIMP, KINETIC_WAKE -> KineticArt.draw(c, a, t);
             case WITHER_FORM, WITHER_BREACH, WITHER_AURA, WITHER_WARNING, WITHER_PULSE, WITHER_IMPACT,
                     WITHER_NOVA, WITHER_BACKFIRE, WITHER_PHASE, WITHER_DEATH, WITHER_CANCEL,
                     WITHER_FIRE, WITHER_WAKE, WITHER_ARC, WITHER_HEAD_WARN, WITHER_MUZZLE,
@@ -282,7 +284,6 @@ final class PieceArt {
                     HYDRO_SKIP -> HydroArt.draw(c, a, t);
             case STYLE_LENS_JAB, STYLE_SHARDS, STYLE_FORCE_BURST, STYLE_FIELD_SLAM, STYLE_LENS_SLIDE,
                     STYLE_BOUNCE -> StyleArt.draw(c, a, t);
-            case STYLE_TK_PALM, STYLE_TK_GRASP -> KineticArt.draw(c, a, t);
             // The class Ultimates, each in its power's own art class. The engine's own pieces draw nothing.
             case ULT_HIDE, ULT_SHOW, ULT_CUT, CAST_OVER -> { }
             case RAD_PULSE -> RadiationArt.pulse(c, a, t);
@@ -331,11 +332,11 @@ final class PieceArt {
             case TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
             case TELE_ULT_POP -> TelepathyArt.pop(c, a, t);
             case TELE_ULT_LINK -> TelepathyArt.link(c, a, t);
-            case KINETIC_ULT_WRECK -> KineticArt.wreck(c, a, t);
-            case KINETIC_ULT_STOP -> KineticArt.stop(c, a, t);
-            case KINETIC_ULT_HELD -> KineticArt.held(c, a, t);
-            case KINETIC_ULT_CRADLE -> KineticArt.cradle(c, a, t);
-            case KINETIC_SWAT_ULT -> KineticArt.cradleSwat(c, a, t);
+            case KINETIC_ULT_WRECK -> KineticUltArt.wreck(c, a, t);
+            case KINETIC_ULT_STOP -> KineticUltArt.stop(c, a, t);
+            case KINETIC_ULT_HELD -> KineticUltArt.held(c, a, t);
+            case KINETIC_ULT_CRADLE -> KineticUltArt.cradle(c, a, t);
+            case KINETIC_SWAT_ULT -> KineticUltArt.cradleSwat(c, a, t);
             case TIME_ULT_STOPPED -> TimeArt.tenPastTen(c, a, t);
             case TIME_ULT_MARK -> TimeArt.markUlt(c, a, t);
             case TIME_ULT_REWIND -> TimeArt.rewindUlt(c, a, t);
@@ -385,7 +386,7 @@ final class PieceArt {
             case COMBO_WATER_CHAIN -> ElectroArt.waterChain(c, a, t);
             case COMBO_THERMAL_FROST -> CryoArt.thermalFrost(c, a, t);
             case COMBO_THERMAL_FIRE -> PyroArt.thermalFire(c, a, t);
-            case COMBO_COMET_LIFT -> KineticArt.cometLift(c, a, t);
+            case COMBO_COMET_LIFT -> KineticUltArt.comet(c, a, t);
             case COMBO_COMET_FIRE -> PyroArt.cometFire(c, a, t);
             case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES, COMBO_FALL_BODY, COMBO_DOORS_SELVES, COMBO_WHIRL_BODY, COMBO_EARTHFALL_BODY -> { }
             case COMBO_ICEAGE_CLOCK -> TimeArt.iceAgeClock(c, a, t);

@@ -399,7 +399,7 @@ public final class SetPieceClient {
                 && !EntropyBody.live()
                 && !DupBody.live()
                 && !MirageBody.live()
-                && !AssemblyWorks.live()
+                && !AssemblyWorks.live() && !FarHandsArt.live()
                 && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !BeatArt.live()
                 && !GirdersArt.live()
@@ -580,6 +580,7 @@ public final class SetPieceClient {
             PitArt.drawLive(c);
             StillArt.drawLive(c);
             AssemblyWorks.drawLive(c);
+            FarHandsArt.draw(c);
             ComboArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);

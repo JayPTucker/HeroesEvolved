@@ -131,7 +131,7 @@ public final class Statues {
     private static final Map<String, ArmPose> GESTURES = Map.ofEntries(
             Map.entry("flight", ArmPose.FLIGHT_CALL),
             Map.entry("cryokinesis", ArmPose.CRYO_WHITEOUT), Map.entry("electrokinesis", ArmPose.ELECTRO_RELEASE),
-            Map.entry("telekinesis", ArmPose.KINETIC_SLAM), Map.entry("telepathy", ArmPose.TELE_PUPPET),
+            Map.entry("telekinesis", ArmPose.FAR_SKYFALL), Map.entry("telepathy", ArmPose.TELE_PUPPET),
             Map.entry("regeneration", ArmPose.REGEN_PAYBACK), Map.entry("time_manipulation", ArmPose.TIME_CRUSH),
             Map.entry("radiation", ArmPose.RAD_CUP), Map.entry("sonic_resonance", ArmPose.SONIC_SING),
             Map.entry("superspeed", ArmPose.SPEED_LUNGE), Map.entry("pyrokinesis", ArmPose.FIRE_RISE),

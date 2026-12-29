@@ -138,9 +138,9 @@ def audit():
         if name in info:
             info[name].update(arms=True, legs=True, first=True)
 
-    # Heavyweight's, Mirage's, Flight's, Induced Radioactivity's, Invisibility's, Regeneration's, Shapeshifting's, Sonic Resonance's, Superspeed's, Telepathy's and Matter Assembly's are scores: poses on a timeline, each begun with score(GESTURE, ...) or act(GESTURE, ...).
-    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java"):
-        for name in re.findall(r"(?:\bscore\(|\bact\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC|SPEED|TELE|MIND|MATTER)_[A-Z_]+)", code(JAVA / "client" / poser)):
+    # Heavyweight's, Mirage's, Flight's, Induced Radioactivity's, Invisibility's, Regeneration's, Shapeshifting's, Sonic Resonance's, Superspeed's, Telepathy's, Matter Assembly's and Telekinesis's are scores: poses on a timeline, each begun with score(GESTURE, ...) or act(GESTURE, ...).
+    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "KineticPoses.java"):
+        for name in re.findall(r"(?:\bscore\(|\bact\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC|SPEED|TELE|MIND|MATTER|FAR)_[A-Z_]+)", code(JAVA / "client" / poser)):
             info[name].update(arms=True, legs=True)
     # Telepathy's leans are one score, three times over.
     for name in names:

@@ -328,7 +328,6 @@ public final class AbsorptionService {
         if (target instanceof ServerPlayer victim) {
             VICTIMS.put(victim.getUUID(), victim);
             MimicryService.forget(victim);
-            com.jayptucker.heroesevolved.skills.SkillActionService.forget(victim);
             PlayerPowerSyncService.sync(victim);
             victim.sendSystemMessage(Component.translatable("absorption.heroesevolved.taken_from_you", owner.getDisplayName(),
                     MimicryService.name(power)).withStyle(ChatFormatting.DARK_RED));

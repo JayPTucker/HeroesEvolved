@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.phasing.QuakeMotion;
-import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
@@ -87,8 +86,6 @@ public final class FirstPersonArmGeometry {
 
     private static void gesture(PoseStack stack, HumanoidArm arm, ArmPose pose, float time, float poseAge) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        // Telekinesis's sidestep throws the shared arms; only the body is hers.
-        if (pose == ArmPose.KINETIC_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         // Cryokinesis's jab and cross throw the shared arms; only the body is hers.
         if (pose == ArmPose.CRYO_JAB) pose = ArmPose.STYLE_JAB;
         if (pose == ArmPose.CRYO_CROSS) pose = ArmPose.STYLE_CROSS;
@@ -329,16 +326,11 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case STYLE_JAB, STYLE_CROSS, VIBE_GROUND, STYLE_SIDESTEP, KINETIC_BACKSTEP,
-                    CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT -> true;
+            case STYLE_JAB, STYLE_CROSS, VIBE_GROUND, STYLE_SIDESTEP, CRYO_SPIN -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
             fighting(stack, side, player == null || arm == player.getMainArm(), pose, poseAge);
-            return;
-        }
-        if (pose == ArmPose.KINETIC_GATHER || pose == ArmPose.KINETIC_HOLD || pose == ArmPose.KINETIC_RELEASE) {
-            kinetic(stack, side, pose, time, poseAge);
             return;
         }
         if (pose == ArmPose.WIND_ARMS) {
@@ -1283,24 +1275,10 @@ public final class FirstPersonArmGeometry {
                 float on = Beats.move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP) * (1 - Beats.move(age, 10, 14, Ease.SMOOTH));
                 height = Mth.lerp(on, -.4F, -1.05F); pitch = Mth.lerp(on, -82, -65);
             }
-            case STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN -> {
+            case STYLE_SIDESTEP, CRYO_SPIN -> {
                 float out = smooth(age / 1.2F) * (1 - smooth((age - 4) / 5F));
                 spread = .43F + .25F * out; height = -.4F - .06F * out; pitch = -82 + 25 * out;
                 yaw = side * (5 - 30 * out); roll = side * (4 + 22 * out);
-            }
-            case KINETIC_SWAT, KINETIC_SWAT_OFF -> {
-                boolean striking = main == (pose == ArmPose.KINETIC_SWAT);
-                if (striking) {
-                    float flick = smooth(age / 1.2F), recover = smooth((age - 5) / 3F), k = flick * (1 - recover);
-                    spread = .5F - .45F * k; height = -.38F + .04F * k; depth = -.3F;
-                    yaw = side * (-15 + 55 * k); roll = side * (10 - 60 * k); pitch = -82;
-                } else { spread = .47F; height = -.48F; pitch = -74; }
-            }
-            case KINETIC_LIFT -> {
-                if (main) {
-                    float lift = smooth(age / 3F) * (1 - smooth((age - 9) / 2F));
-                    spread = .38F; height = -.45F + .25F * lift; depth = -.32F; pitch = -82 + 45 * lift; roll = side * (4 - 50 * lift);
-                } else { spread = .47F; height = -.48F; pitch = -74; }
             }
             default -> { }
         }
@@ -1315,26 +1293,5 @@ public final class FirstPersonArmGeometry {
     private static float smooth(float value) {
         float t = Math.clamp(value, 0, 1);
         return t * t * (3 - 2 * t);
-    }
-
-    private static void kinetic(PoseStack stack, float side, ArmPose pose, float time, float age) {
-        float pull = .5F + .5F * (float) Math.sin(age * .38F + (side > 0 ? 0 : Math.PI));
-        float thrust = Beats.move(age, -.8F, KineticMotion.ARRIVED, Ease.SNAP) * (1 - Beats.move(age, 4, 10, Ease.SMOOTH));
-        float tension = (float) Math.sin(time * 2.3F) * .004F;
-        float spread = pose == ArmPose.KINETIC_GATHER ? .48F + pull * .035F : .48F;
-        float depth = switch (pose) {
-            case KINETIC_GATHER -> -.25F - pull * .08F;
-            case KINETIC_RELEASE -> -.24F - thrust * .18F;
-            default -> -.25F;
-        };
-        float pitch = switch (pose) {
-            case KINETIC_GATHER -> -70 - pull * 18;
-            case KINETIC_RELEASE -> -72 - thrust * 18;
-            default -> -82;
-        };
-        stack.translate(side * spread, -.42F + tension, depth);
-        stack.mulPose(Axis.YP.rotationDegrees(side * (pose == ArmPose.KINETIC_GATHER ? 6 + pull * 8 : 8)));
-        stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        FirstHand.roll(stack, side * (pose == ArmPose.KINETIC_GATHER ? 8 : 4), pitch);
     }
 }

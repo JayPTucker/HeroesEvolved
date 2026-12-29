@@ -55,6 +55,12 @@ public final class CryoGameTests {
                 com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(id).unlock(id));
     }
 
+    private static void kinetic(ServerPlayer player) {
+        var id = com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEKINESIS_ID;
+        player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
+                com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(id).unlock(id));
+    }
+
     private static <T extends LivingEntity> T target(GameTestHelper helper, EntityType<T> type, Vec3 pos) {
         T mob = type.create(helper.getLevel());
         mob.setPos(pos);
@@ -251,9 +257,17 @@ public final class CryoGameTests {
             cow.setPos(player.position().add(0, 0, 12));
             cow.setDeltaMovement(Vec3.ZERO);
             aim(player, cow);
-            TelekinesisService.push(player, 1);
-            // The shove lands as the drawn palm reaches the cow, a few ticks out.
-            for (int i = 0; i <= com.jayptucker.heroesevolved.telekinesis.KineticGeometry.SHOVE_TRAVEL; i++) TelekinesisService.tick(player.getServer());
+            kinetic(player);
+            helper.assertTrue(com.jayptucker.heroesevolved.telekinesis.KineticMoves.press(player, com.jayptucker.heroesevolved.telekinesis.KineticMoves.Move.SHOVE,
+                    com.jayptucker.heroesevolved.newpower.Press.TAP), "An open palm");
+            } catch (RuntimeException e) {
+                remove(player, cow);
+                for (var chunk : forced) helper.getLevel().setChunkForced(chunk.x, chunk.z, false);
+                throw e;
+            }
+        // The shove lands as the drawn palm reaches the cow, a few ticks out.
+        }).thenExecuteAfter(com.jayptucker.heroesevolved.telekinesis.KineticGeometry.SHOVE_TRAVEL + 1, () -> {
+            try {
             helper.assertTrue(cow.getDeltaMovement().length() > 0.5, "Telekinetic Push must reach twelve blocks (old range eight)");
             cow.setHealth(cow.getMaxHealth());
             cow.invulnerableTime = 0;
@@ -284,10 +298,11 @@ public final class CryoGameTests {
         Cow cow = target(helper, EntityType.COW, player.position().add(0, 0, 28));
         cow.setNoAi(true);
         aim(player, cow);
-        helper.assertTrue(TelekinesisService.grip(player, 1), "Grip must acquire a target twenty-eight blocks away");
+        kinetic(player);
+        helper.assertTrue(TelekinesisService.grip(player), "Grip must acquire a target twenty-eight blocks away");
         helper.runAfterDelay(3, () -> {
             try {
-                helper.assertTrue(TelekinesisService.isGripping(player), "Newly reachable targets must survive the former twenty-four-block maintenance cap");
+                helper.assertTrue(TelekinesisService.isHeld(cow), "Newly reachable targets must survive the former twenty-four-block maintenance cap");
                 helper.succeed();
             } finally { remove(player, cow); }
         });

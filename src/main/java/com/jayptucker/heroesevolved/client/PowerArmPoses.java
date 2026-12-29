@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.phasing.QuakeMotion;
-import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
@@ -521,9 +520,6 @@ public final class PowerArmPoses {
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
                     density(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
-            case KINETIC_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case FLIGHT_COIL -> {
                 float gather = move(ClientArmPoseState.ageTicks(id), 0, FlightMotion.COILED, Ease.SMOOTH);
                 float reach = -1.17F + .49F * gather;
@@ -795,8 +791,7 @@ public final class PowerArmPoses {
                     firebend(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case STYLE_JAB, STYLE_CROSS, VIBE_GROUND, STYLE_SIDESTEP, KINETIC_BACKSTEP,
-                    CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
+            case STYLE_JAB, STYLE_CROSS, VIBE_GROUND, STYLE_SIDESTEP, CRYO_SPIN ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
@@ -811,27 +806,9 @@ public final class PowerArmPoses {
                 set(model.rightArm, aimX + Mth.sin(spin) * r, aimY - .06F + Mth.cos(spin) * r, 0);
                 set(model.leftArm, aimX + Mth.sin(-spin) * r, aimY + .06F + Mth.cos(-spin) * -r, 0);
             }
-            case KINETIC_GATHER -> {
-                float pull = .5F + .5F * Mth.sin(ClientArmPoseState.ageTicks(entity.getId()) * .38F);
-                set(model.rightArm, -1.32F + pull * .42F, aimY * .35F - .22F, .32F);
-                set(model.leftArm, -1.32F + (1 - pull) * .42F, aimY * .35F + .22F, -.32F);
-            }
-            case KINETIC_HOLD -> {
-                float tension = Mth.sin(ageInTicks * 2.3F) * .014F;
-                ModelPart brace = rightHanded ? model.leftArm : model.rightArm;
-                set(main, aimX + .16F + tension, aimY + inward * .12F, -inward * .12F);
-                set(brace, -.92F - tension, aimY * .35F - inward * .25F, inward * .4F);
-            }
             case EARTH_SINK -> {
                 set(model.rightArm, -.25F, 0, .55F);
                 set(model.leftArm, -.25F, 0, -.55F);
-            }
-            case KINETIC_RELEASE -> {
-                float releaseAge = ClientArmPoseState.ageTicks(entity.getId());
-                float thrust = move(releaseAge, -.8F, KineticMotion.ARRIVED, Ease.SNAP) * (1 - move(releaseAge, 4, 10, Ease.SMOOTH));
-                ModelPart brace = rightHanded ? model.leftArm : model.rightArm;
-                set(main, aimX + .18F - thrust * .3F, aimY + inward * .06F, -inward * .08F);
-                set(brace, aimX + .75F - thrust * .32F, aimY - inward * .3F, inward * .28F);
             }
         }
 
@@ -1376,35 +1353,11 @@ public final class PowerArmPoses {
                 set(lead, -.2F * on, 0, inward * .25F * on);
                 set(rear, .15F * on, 0, -inward * .25F * on);
             }
-            case KINETIC_BACKSTEP -> {
-                float on = smooth(age / 1.2F) * (1 - smooth((age - 5) / 5F));
-                set(main, -1.2F * on, inward * .1F, -inward * .3F * on);
-                set(off, -1.2F * on, -inward * .1F, inward * .3F * on);
-                set(lead, -.55F * on, 0, inward * .05F);
-                set(rear, -.2F * on, 0, -inward * .05F);
-            }
             case CRYO_SPIN -> {
                 float out = smooth(age / 2F) * (1 - smooth((age - 9) / 4F));
                 set(main, -.3F * out, 0, -inward * 1.45F * out);
                 set(off, -.3F * out, 0, inward * 1.45F * out);
                 stance(lead, rear, inward, .2F * out, 0, 0);
-            }
-            case KINETIC_SWAT, KINETIC_SWAT_OFF -> {
-                // A hand flicked across the body: nothing is touched, the foe is batted all the same.
-                boolean useMain = pose == ArmPose.KINETIC_SWAT;
-                ModelPart arm = useMain ? main : off;
-                float s = useMain ? inward : -inward;
-                float flick = smooth(age / 1.2F), recover = smooth((age - 5) / 3F);
-                set(arm, Mth.lerp(recover, aimX + .2F, -.8F), Mth.lerp(flick, -s * .7F, s * .75F) * (1 - recover), -s * .2F);
-                set(useMain ? off : main, -.9F, s * .3F, s * .15F);
-                stance(lead, rear, inward, .2F, 0, 0);
-            }
-            case KINETIC_LIFT -> {
-                // A palm turned up and raised: something unseen goes up with it, and is held.
-                float lift = smooth(age / 3F), slam = smooth((age - 9) / 2F);
-                set(main, Mth.lerp(slam, Mth.lerp(lift, -.9F, -2.55F), -.6F), inward * .2F, -inward * .15F);
-                set(off, -1.0F, -inward * .25F, inward * .1F);
-                stance(lead, rear, inward, .25F, 0, 0);
             }
             default -> { }
         }

@@ -84,7 +84,7 @@ public final class Comet implements PowerCombos.Combo {
         ServerPlayer tk = run.first, pyro = run.second;
         Vec3 landing = run.held ? landing(run) : run.anchor;
         run.state = landing;
-        ArmPosePayload.show(tk, ArmPose.KINETIC_SKYFALL, THROW);
+        ArmPosePayload.show(tk, ArmPose.FAR_SKYFALL, THROW);
         float scale = run.height() + (run.held ? 0 : UNHELD);
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_COMET_LIFT, run.anchor, landing, scale, tk, foe);
@@ -127,7 +127,7 @@ public final class Comet implements PowerCombos.Combo {
         }
         if (age > IGNITE && age < THROW && age % 4 == 0) PowerCombos.sound(run.level(), run.foe(), SoundEvents.FIRE_AMBIENT, 1.2F, .9F);
         if (age == THROW) {
-            ArmPosePayload.show(run.first, ArmPose.KINETIC_SLAM, 14);
+            ArmPosePayload.show(run.first, ArmPose.FAR_SPIKE, 14);
             PowerCombos.sound(run.level(), run.foe(), SoundEvents.BLAZE_SHOOT, 1.3F, .6F);
         }
         if (age == LIFTED) PowerCombos.shudder(run.target);

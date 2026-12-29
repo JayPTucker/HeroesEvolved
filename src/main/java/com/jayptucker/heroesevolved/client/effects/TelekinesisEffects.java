@@ -10,15 +10,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The older short Telekinesis effects ({@code TK_*}), which gifted mobs still send, drawn in the far hand's language: each
  * one starts the matching {@code KineticArt} piece here on the client, so a telekinetic mob's throw, pin and storm look
- * like the player's. The player's own kit sends those pieces directly.
+ * like the player's. The player's own kit sends those pieces directly, and what its hands are holding goes in {@code FarHandsPayload}.
  */
 final class TelekinesisEffects {
     private TelekinesisEffects() {}
 
     static boolean play(ClientLevel level, Kind kind, Vec3 origin, Vec3 target, float size, boolean detail) {
         switch (kind) {
-            case TK_GATHER -> SetPieceClient.play(Piece.KINETIC_BECKON, origin, target, 2, -1, -1);
-            case TK_ORBIT -> SetPieceClient.play(Piece.KINETIC_SHOT, target, target.add(0, 1, 0), 1, -1, -1);
+            case TK_GATHER, TK_ORBIT -> SetPieceClient.play(Piece.KINETIC_POP, origin, target, 1, -1, -1);
             case TK_LAUNCH -> SetPieceClient.play(Piece.KINETIC_THROW, origin, target, Mth.clamp(size, .5F, 2.5F), -1, -1);
             case TK_IMPACT -> SetPieceClient.play(Piece.KINETIC_IMPACT, origin, target, Mth.clamp(size, .5F, 6), -1, -1);
             case TK_GRIP -> {

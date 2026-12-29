@@ -210,8 +210,6 @@ public final class AssemblyMotion {
         body(MATTER_STRIDE, Beats.from(EASY).to(3, BodyPose.torso(3, 0, 0).stand(.4, -2, .4, 2).head(5, .1), Ease.SMOOTH));
         // Into the hand, and in to the chest.
         body(MATTER_CALL, Beats.from(BodyPose.torso(8, 26, 4).hips(.2, 1).stand(1.1, -5, 1.3, 4).head(-3, .1).aim(1, 0)).to(2.5F, BodyPose.torso(-6, 2, -2).hips(-.2, -1.1).stand(1.2, -4.6, 1.5, 3).head(3, .1), Ease.SNAP).to(8, EASY, Ease.SMOOTH));
-        // Rounding something up (Matter Assembly's old crowd gather; nobody of theirs shows it now).
-        body(KINETIC_GATHER, Beats.from(EASY).to(4, BodyPose.torso(10, 0, 0).hips(0, -.5).stand(2, -2.5, 2, 2.5).head(-6, 0), Ease.SMOOTH));
         // The first time: lower and lower over a shape the hands are round and can't hold yet. Up with it. And then, for the first time, a look.
         body(MATTER_AWAKEN, Beats.from(BodyPose.torso(4, 0, 0).stand(1.5, -1.5, 1.5, 1.5).head(2, 0)).to(AWAKENED * .7F, BodyPose.torso(34, 0, 0).hips(0, -1.5).stand(2.8, -2.6, 2.8, 2.8).head(-14, 0), Ease.SMOOTH).hold(AWAKENED)
                 .to(AWAKE_RISEN, BodyPose.torso(-9, 0, 0).hips(0, .3).stand(2, -2, 2, 2).head(-14, 0), Ease.SMOOTH).to(AWAKE_CHECKED, LOOK, Ease.SMOOTH));
@@ -254,7 +252,6 @@ public final class AssemblyMotion {
             case MATTER_SHELL -> at.sway(0, Beats.wave(age - 4, 6, 30) * Beats.between(age, 4, 6) * (1 - Beats.between(age, 16, 18)), Beats.wave(age - 4, 6, 7) * Beats.between(age, 4, 6) * (1 - Beats.between(age, 16, 18)), 0, 0);
             case MATTER_ROOF -> { double k = posts(age); yield at.sway(6 * Math.abs(k), 26 * k, 8 * k, 1.2 * k, 0); }
             case MATTER_STRIDE -> at.sway(0, 0, Beats.wave(age, 25, 5), Beats.wave(age, 25, .6), 0);
-            case KINETIC_GATHER -> at.sway(0, Beats.wave(age, 16.5F, 10) * Beats.settled(age, 0), 0, 0, 0);
             case MATTER_AWAKEN -> {
                 if (age >= AWAKENED) yield at;
                 // Judging it: their head goes over one way and then the other, and their weight goes with it.

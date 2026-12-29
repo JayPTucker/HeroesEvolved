@@ -337,7 +337,7 @@ final class AmpTuned {
             Vec3 d = foe.position().subtract(p.position()).multiply(1, 0, 1);
             if (d.lengthSqr() > .5 && d.normalize().dot(look) < .3) continue;
             foe.addEffect(new MobEffectInstance(MobEffects.LEVITATION, Amplification.OVERCHARGE_TICKS, 0));
-            SetPiecePayload.send(p.serverLevel(), Piece.STYLE_TK_GRASP, foe.position(), foe.position(), Amplification.OVERCHARGE_TICKS, foe);
+            SetPiecePayload.send(p.serverLevel(), Piece.KINETIC_POP, foe.position(), foe.position().add(0, 1, 0), 1, foe);
         }
     }
 

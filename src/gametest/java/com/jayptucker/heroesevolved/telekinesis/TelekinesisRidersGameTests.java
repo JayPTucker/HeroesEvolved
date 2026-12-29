@@ -52,15 +52,15 @@ public final class TelekinesisRidersGameTests {
         var mount = mob(h, EntityType.CHICKEN, 2);
         rider.startRiding(mount, true);
         h.assertTrue(rider.isPassenger(), "Fixture: a chicken jockey");
-        h.assertTrue(TelekinesisService.eligibleTarget(p, rider) && TelekinesisService.hostile(p, rider), "The far hand takes a rider");
-        h.assertTrue(TelekinesisService.eligibleTarget(p, mount), "and a mount");
+        h.assertTrue(FarHands.takeable(p, rider) && Allies.foe(p, rider), "The far hand takes a rider");
+        h.assertTrue(FarHands.takeable(p, mount), "and a mount");
         TelekinesisService.setVelocity(rider, new Vec3(0, .4, 0));
         h.assertTrue(!rider.isPassenger() && rider.getDeltaMovement().y > .3, "Moving the rider pulls it off its mount");
 
         ArmorStand stand = EntityType.ARMOR_STAND.create(h.getLevel());
         stand.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(7, 2, 6))));
         h.getLevel().addFreshEntity(stand);
-        h.assertTrue(!Allies.foe(p, stand), "An armour stand is never a foe");
+        h.assertTrue(!Allies.foe(p, stand) && !FarHands.takeable(p, stand), "An armour stand is never a foe");
         h.assertTrue(Allies.foe(p, mount), "A plain creature is");
         h.succeed();
     }

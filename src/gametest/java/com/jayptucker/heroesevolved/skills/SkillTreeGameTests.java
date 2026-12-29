@@ -18,7 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.*;
@@ -39,7 +38,6 @@ public final class SkillTreeGameTests {
         PlayerProgressionService.setLevel(p, level); return p;
     }
     private static void cleanup(ServerPlayer p) {
-        SkillActionService.forget(p);
         SonicService.forget(p);
         com.jayptucker.heroesevolved.speed.SpeedService.forget(p);
         com.jayptucker.heroesevolved.time.SpaceTimeService.forget(p);
@@ -223,28 +221,5 @@ public final class SkillTreeGameTests {
             } finally { cleanup(p); }
         }
         h.succeed();
-    }
-    @GameTest(template="rewind_empty", batch="skills.gravity")
-    public static void gravityWellPullsMobsAndExpiresWithItsOwner(GameTestHelper h) {
-        var p = player(h, "telekinesis", 5); var victim = target(h, p);
-        victim.setPos(p.position().add(0, 0, 3));
-        p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(id("telekinesis").toString(),
-                new SkillTreeData.Build(5, Set.of("telekinesis_1_1"), Map.of(), 0)));
-        // Anchor at an actual surface beside the caster, rather than implicitly at their feet.
-        BlockPos anchor = p.blockPosition().below();
-        var previous = h.getLevel().getBlockState(anchor);
-        h.getLevel().setBlock(anchor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
-        p.setXRot(90);
-        SkillActionService.activate(new AbilityUseContext(p, id("telekinesis"), 5, false), 1);
-        h.runAfterDelay(6, () -> {
-            try {
-                h.assertTrue(victim.getDeltaMovement().z < 0, "The gravity well must pull a mob toward its anchor over time");
-                SkillActionService.forget(p);
-                victim.setDeltaMovement(Vec3.ZERO);
-                com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.tick(h.getLevel().getServer());
-                h.assertTrue(victim.getDeltaMovement().lengthSqr() == 0, "Removed field must stop altering its targets");
-                h.succeed();
-            } finally { h.getLevel().setBlock(anchor, previous, 3); victim.discard(); cleanup(p); }
-        });
     }
 }

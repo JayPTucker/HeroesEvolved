@@ -19,12 +19,6 @@ public enum ArmPose {
      *  rising with it and checking it (it was the shared TWO_HANDS). */
     MATTER_AWAKEN,
     /** Both arms driven down toward the ground. */
-    /** Alternating hands draw loose matter into a telekinetic orbit. */
-    KINETIC_GATHER,
-    /** One palm steadies a held object while the other braces its weight. */
-    KINETIC_HOLD,
-    /** A sharp open-handed release of stored force. */
-    KINETIC_RELEASE,
     /** Arms held out and down at the sides as the body sinks into the ground. */
     EARTH_SINK,
     /** A gathered elbow, snapping wrist and drawn-back recovery. */
@@ -184,12 +178,9 @@ public enum ArmPose {
      *  too fast to follow (flurry); a lead hook round the side; a rear haymaker swung from behind the shoulder; a rising
      *  uppercut; both palms driven out (double palm); a palm
      *  pressed to the floor from a crouch (ground); a low slide on one hip, the lead arm reaching ahead (slide); a quick
-     *  step sideways, guard up (sidestep); a hop backward, arms forward for balance (backstep); arms out through a full
-     *  turn (spin); the head driven forward (headbutt); shoulder down, charging (tackle); forearms crossed, braced to
-     *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
-     *  raised to lift something unseen (lift). */
+     *  step sideways, guard up (sidestep); arms out through a full turn (spin). */
     STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, 
-    VIBE_GROUND, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
+    VIBE_GROUND, STYLE_SIDESTEP, CRYO_SPIN,
     /** A palm of fire thrust out (Thermal Shock, the fire half): dropped into a low horse stance, the rear palm thrust
      *  out at the foe, the lead fist drawn back to the hip. */
     FIRE_PALM,
@@ -239,14 +230,6 @@ public enum ArmPose {
      *  rise. Stride: arms out, palms down, balancing on air. Call: an open hand drawn back to the chest, calling the
      *  Matter home. */
     MATTER_FORM, MATTER_FLICK, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL,
-    /** Telekinesis, the far hand (client/KineticPoses). Pin: the palm driven straight out and held there, trembling.
-     *  Catch: both hands raised forward, cupped, held. Pluck: two fingers pinched at the target, then yanked back to the
-     *  shoulder. Fling: an overhand whip along the aim. Storm: both arms raised, palms up, shaking under the weight
-     *  (held). Slam: both fists pulled down hard from overhead. Levitate: arms out low, palms down (held). Skyfall: one arm
-     *  thrust straight up, the hand open and straining (held). Beckon: a palm turned up, fingers curling in. Juggle: a palm
-     *  flicked up from the hip. */
-    KINETIC_PIN, KINETIC_CATCH, KINETIC_PLUCK, KINETIC_FLING, KINETIC_STORM, KINETIC_SLAM, KINETIC_LEVITATE,
-    KINETIC_SKYFALL, KINETIC_BECKON, KINETIC_JUGGLE,
     /** Induced Radioactivity (client/RadiationPoses). Cup: both palms round a core at the chest, trembling. Palms: both
      *  thrust along the aim, heels together. Flare: arms flung wide and up as the core lets go. Grip: a fist at a foe's
      *  collar, the other drawn back. Raise: the core lifted overhead. Point: two fingers flicked at the target. */
@@ -260,8 +243,6 @@ public enum ArmPose {
      *  both hands reach out and draw in to the chest (Absorb Pain). Sense: a hand on the heart, the other open low at the
      *  side, still, listening (Sense Powers). */
     MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
-    /** Telekinesis (client/KineticPoses): a hand held out at a foe closes on it, and it crumples (Crush). */
-    KINETIC_CLENCH,
     /** Superspeed (speed/SpeedMotion). Cross: the other fist driven through after the lunge, everything behind it.
      *  Awaken: a sprinter's set, perfectly still, then already gone. (Her flurry and slide sit with the style poses.) */
     SPEED_AWAKEN,
@@ -282,9 +263,8 @@ public enum ArmPose {
     /** Regeneration (regeneration/RegenMotion): her fighting style's blows (a hook, a haymaker, a headbutt, a shoulder
      *  charge and the guard she takes blows in), and her awakening: dying over the wound, then standing through it. */
     REGEN_HOOK, REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD, REGEN_AWAKEN,
-    /** Telekinesis (telekinesis/KineticMotion): the shared hammer and sidestep with her own body, and her awakening:
-     *  one hand up as things round her begin to rise, then both thrown wide as everything lifts. */
-    KINETIC_SIDESTEP, KINETIC_AWAKEN,
+    /** Telekinesis's awakening (telekinesis/KineticMotion): one hand up as things round them begin to rise, then both thrown wide as everything lifts. */
+    KINETIC_AWAKEN,
     /** Cryokinesis (cryo/CryoMotion): the shared jab and cross with her own body, both palms pressed to the ice, and her
      *  awakening: hunched and hugging herself as the cold climbs, then thrown open as the dome breaks out. */
     CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_AWAKEN,
@@ -752,5 +732,40 @@ public enum ArmPose {
     MATTER_HAMMER, MATTER_SAW, MATTER_SPANNER, MATTER_CREEPER, MATTER_SLIDING_DOOR, MATTER_JACK, MATTER_NOTHING,
     /** The supers: FRAMES, a foe framed between both hands; HOISTS, a hammer hauled up on a rope; BRINGS_DOWN, all of it; SHELL, panel by
      *  panel round them; ROOF, both arms up, and wide. CART, up on one with both hands on the front board (held). */
-    MATTER_FRAMES, MATTER_HOISTS, MATTER_BRINGS_DOWN, MATTER_SHELL, MATTER_ROOF, MATTER_CART
+    MATTER_FRAMES, MATTER_HOISTS, MATTER_BRINGS_DOWN, MATTER_SHELL, MATTER_ROOF, MATTER_CART,
+
+    /**
+     * Telekinesis (telekinesis/KineticMotion): somebody whose hands don't have to go anywhere, because two others do. They're small, from the
+     * wrist, and the body's easy; it's only when there's weight on the end of it that the back and the feet join in.
+     * NOTHING, both palms out and empty; TAKE, fingers shut on something a long way off; BOTH, two hands for something big; USE, a turn of the wrist
+     * for whatever it's holding; OFFER, handed to a friend; PUT, set down; ARM, an elbow laid on the air (a hand for somebody to hang on
+     * to); PASSING, hooked out of the way at a run.
+     */
+    FAR_NOTHING, FAR_TAKE, FAR_BOTH, FAR_USE, FAR_OFFER, FAR_PUT, FAR_ARM, FAR_PASSING,
+    /** THROW, underarm and gone; HEAVE, both of them, from the hips; PALM, one flat push; LEAN, all their weight on somebody who isn't there (held);
+     *  PLOUGH, shoulder down behind two flat hands (held); SLAP_ASIDE, the back of one; FINGER, one of them crooked; CLUB, somebody swung like a bat. */
+    FAR_THROW, FAR_HEAVE, FAR_PALM, FAR_LEAN, FAR_PLOUGH, FAR_SLAP_ASIDE, FAR_FINGER, FAR_CLUB,
+    /** Clap: OPEN, arms wide; CLAP, shut; ENCORE, and again; OVERHEAD, up there; SWEEP, along the ground; PULL, hand over hand; BLADE, on the flat of it. */
+    FAR_CLAP_OPEN, FAR_CLAP, FAR_ENCORE, FAR_OVERHEAD, FAR_SWEEP, FAR_PULL, FAR_BLADE,
+    /** Catch: CATCH, one hand up (held); CATCH_RUN, and going (held); SEND, all of it back; SEND_BACK, one of them; DROP, let fall. */
+    FAR_CATCH, FAR_CATCH_RUN, FAR_SEND, FAR_SEND_BACK, FAR_DROP,
+    /** JUGGLE, both hands going round each other (held); ALL_OF_IT, everything up there, thrown; ROW, they've stood them in a line. */
+    FAR_JUGGLE, FAR_ALL_OF_IT, FAR_ROW,
+    /** Getting about: JUMP, off their own palm; STEP, shoved out of the way by it; LEVITATE, sat up there with a knee over the other (held); HAUL, a rope that
+     *  isn't there (held); HANG, by one hand (held); SIT, in a chair that isn't there (held). */
+    FAR_JUMP, FAR_STEP, FAR_LEVITATE, FAR_HAUL, FAR_HANG, FAR_SIT,
+    /** Skills: ONE_FINGER, a flick; PIN, a thumb on somebody (held); ROUND_UP, arms round nobody (held); SPIKE, over the top; SKYFALL, right up and
+     *  then down; PICKPOCKET, two fingers behind their back; LEAVE, hold that; LEND, here, have it; HANDS_UP_ALL, stick them up; HANDS_UP, theirs (held). */
+    FAR_ONE_FINGER, FAR_PIN, FAR_ROUND_UP, FAR_SPIKE, FAR_SKYFALL, FAR_PICKPOCKET, FAR_LEAVE, FAR_LEND, FAR_HANDS_UP_ALL, FAR_HANDS_UP,
+    /** UP_YOU_GET, both palms lifted; CATCH_ME, a friend lobbed; THROWN, what they look like (held); WEIGHTLESS, everything up (held). */
+    FAR_UP_YOU_GET, FAR_CATCH_ME, FAR_THROWN, FAR_WEIGHTLESS,
+    /** Hidden ones: SWING, round and round; RABBIT, a shadow on a wall; STRETCH, a slingshot pulled back (held); HIGH_FIVE. */
+    FAR_SWING, FAR_RABBIT, FAR_STRETCH, FAR_HIGH_FIVE,
+    /** Hands in Pockets, and neither of them comes out: SLAP and SLAP_TWO, a nod one way and the other; FLICK, the chin; FEET, one kicked out;
+     *  SCRUFF, picked up by their own collar; ARMS_LENGTH, looking the other way (held). */
+    FAR_SLAP, FAR_SLAP_TWO, FAR_FLICK, FAR_FEET, FAR_SCRUFF, FAR_ARMS_LENGTH,
+    /** EIGHT, both arms let hang and all the others open (held); LIMP, and then they won't come (held). */
+    FAR_EIGHT, FAR_LIMP,
+    /** The supers: WRECK_LIFT, WRECK_TEAR, WRECK_ACROSS and WRECK_BACK, WRECK_CRUSH, WRECK_DOWN; STOP, one hand up and everything's stopped; CRADLE, both round them. */
+    FAR_WRECK_LIFT, FAR_WRECK_TEAR, FAR_WRECK_ACROSS, FAR_WRECK_BACK, FAR_WRECK_CRUSH, FAR_WRECK_DOWN, FAR_STOP, FAR_CRADLE
 }
