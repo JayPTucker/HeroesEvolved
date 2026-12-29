@@ -208,6 +208,8 @@ public final class SpeedUltimates {
         public static final float DAMAGE = 2;
 
         private final List<Illusion> illusions = new ArrayList<>();
+        /** Whoever has turned on an illusion: they're the illusions' until they go home. */
+        private final java.util.Set<java.util.UUID> drawn = new java.util.HashSet<>();
 
         /** One illusion: its body, the enemy it fights, the side it comes at it from, and how many blows it has left. */
         private final class Illusion {
@@ -248,7 +250,7 @@ public final class SpeedUltimates {
             if (age == SPLIT) split();
             if (age > SPLIT && age < HOME) {
                 for (Illusion illusion : illusions) if (illusion.standing()) fight(illusion, age);
-                if (age % 10 == 0) draw();
+                if (age % 5 == 0) draw();
             }
             if (age == HOME) home();
         }
@@ -424,8 +426,9 @@ public final class SpeedUltimates {
             List<Illusion> up = illusions.stream().filter(Illusion::standing).toList();
             if (up.isEmpty()) return;
             List<LivingEntity> friends = friends(RANGE + 4);
+            // One that was drawn and has lost sight of its illusion (its own goals let go of it) is drawn again.
             for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RANGE),
-                    m -> m.isAlive() && m.getTarget() != null && friends.contains(m.getTarget()))) {
+                    m -> m.isAlive() && (m.getTarget() == null ? drawn.contains(m.getUUID()) : friends.contains(m.getTarget())))) {
                 Illusion near = up.stream().min(java.util.Comparator.comparingDouble(i -> i.body.distanceToSqr(mob))).orElseThrow();
                 turn(mob, near.body);
             }
@@ -433,6 +436,7 @@ public final class SpeedUltimates {
 
         private void turn(Mob mob, ShapeDecoy body) {
             if (Signatures.boss(mob)) return;
+            drawn.add(mob.getUUID());
             mob.setTarget(body);
             if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED))
                 mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, body);

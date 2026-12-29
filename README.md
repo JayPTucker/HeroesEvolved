@@ -82,6 +82,8 @@ the way you turned it. Breath, walls, roads and snow to catch things in, and Scu
 
 See [Regeneration](docs/regeneration.md): what breaks you grows back ready for it, part by part, and then you hit them with it. A killing blow only puts you down, and limbs grow back from the bone out.
 
+See [Shapeshifting](docs/shapeshifting.md): you never have to change all of you. An iron golem's arm, a goat's legs, a turtle's back, a wolf's head, from any creature you've met, or all of it at once, as before.
+
 See [Induced Radioactivity](docs/induced-radioactivity.md): it won't stop building, and you can only choose who gets it. Every move lets some out,
 and whoever it lands on passes their dose to the next. Meltdown, Reactor and Fallout branches, and a fighting style that leaves its print.
 
