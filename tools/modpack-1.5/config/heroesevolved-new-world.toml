@@ -4,7 +4,7 @@
 [exclusions]
 	# Mods the new world, its Nether and its End are made without, so they can be deleted later and leave no holes there.
 	# This has to be set before anyone crosses.
-	excludedMods = ["allthemodium", "allthewizardgear", "alltheores", "geore", "oreberriesreplanted", "xycraft_core", "xycraft_world", "xycraft_machines", "hostilenetworks", "potionsmaster", "cataclysm", "cataclysm_delicacies", "souls_like_bosses", "block_factorys_bosses", "bosseschaos", "regions_unexplored", "handson_fishing", "lootr", "dysoncubeproject", "bhc", "allthecompressed", "occultism"]
+	excludedMods = ["allthemodium", "allthewizardgear", "alltheores", "geore", "oreberriesreplanted", "xycraft_core", "xycraft_world", "xycraft_machines", "hostilenetworks", "potionsmaster", "cataclysm", "cataclysm_delicacies", "souls_like_bosses", "block_factorys_bosses", "bosseschaos", "regions_unexplored", "handson_fishing", "lootr", "dysoncubeproject", "bhc", "allthecompressed", "occultism", "artifacts"]
 
 [oldWorld]
 	# Terralith changes the new world only. The old world goes on making the land it always made.
