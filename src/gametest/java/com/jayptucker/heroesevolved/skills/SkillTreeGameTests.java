@@ -174,17 +174,15 @@ public final class SkillTreeGameTests {
         } finally { victim.discard(); cleanup(p); }
     }
     @GameTest(template="rewind_empty", batch="skills.bonuses")
-    public static void skillBonusesApplyToCostsCooldownsAndAttacks(GameTestHelper h) {
-        // Superspeed keeps the generic stat nodes; Electrokinesis, Sonic and others traded theirs for interactions.
+    public static void noTreeTakesAShareOffEverything(GameTestHelper h) {
+        // Every node is something that happens now: none of them is so much off a cost, or so much on a blow.
         var p = player(h, "superspeed", 5); var victim = target(h, p);
         try {
             ClassTestSupport.chooseClass(h, p);
-            for (int branch : new int[]{0,1}) for (int tier = 0; tier < 3; tier++) h.assertTrue(SkillTreeService.purchase(p, "superspeed_" + branch + "_" + tier), "Build must fit in the points a Level 15 power has");
-            h.assertTrue(SkillTreeService.activationCost(p, id("superspeed"), 40) == 30, "Control mastery should reduce activation stamina by 25%");
+            for (String node : List.of("superspeed_0_0", "superspeed_1_0", "superspeed_2_0")) h.assertTrue(SkillTreeService.purchase(p, node), "The first of each branch can be learned: " + node);
+            h.assertTrue(SkillTreeService.activationCost(p, id("superspeed"), 40) == 40, "A move costs what it costs");
             float before = victim.getHealth(); victim.hurt(p.damageSources().playerAttack(p), 4);
-            h.assertTrue(before - victim.getHealth() >= 4.9F, "Force mastery should increase outgoing attack damage by 25%");
-            h.assertTrue(SkillCatalog.available("superspeed", SkillTreeService.build(p, id("superspeed")))
-                    == com.jayptucker.heroesevolved.progression.PowerLevels.points(15) - 10, "Specializing in two branches spends ten points");
+            h.assertTrue(before - victim.getHealth() <= 4.01F, "A punch is a punch");
             h.succeed();
         } finally { victim.discard(); cleanup(p); }
     }
@@ -194,8 +192,8 @@ public final class SkillTreeGameTests {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
             // Space-Time's open at different Levels, and each is pressed in SpaceTimeActivesGameTests and SpaceTimeTreeGameTests.
-            // Sonic Resonance's are in SonicTreeGameTests and SonicActivesGameTests.
-            if (Set.of("sonic_resonance", "regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
+            // Sonic Resonance's are in SonicTreeGameTests and SonicActivesGameTests, and Superspeed's in SpeedReworkGameTests and SpeedActivesGameTests.
+            if (Set.of("superspeed", "sonic_resonance", "regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {

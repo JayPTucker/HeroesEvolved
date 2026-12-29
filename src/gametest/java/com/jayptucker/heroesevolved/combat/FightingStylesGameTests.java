@@ -258,7 +258,8 @@ public final class FightingStylesGameTests {
 
     @GameTest(template = "rewind_empty", batch = "styles.low_moves")
     public static void everyLowMoveReachesAllRound(GameTestHelper h) {
-        ResourceLocation[] powers = {ModAbilities.SUPERSPEED_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
+        // Superspeed's goes along the ground, not round: SpeedReworkGameTests has it.
+        ResourceLocation[] powers = {ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
                 ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID};
         for (ResourceLocation power : powers) {
             ServerPlayer p = fighter(h, power, 2);

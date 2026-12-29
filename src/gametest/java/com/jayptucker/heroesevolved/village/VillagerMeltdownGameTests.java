@@ -573,25 +573,17 @@ public final class VillagerMeltdownGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "village.meltdown.tier2")
-    public static void belowTierThreeTheCycloneKeyIsLocked(GameTestHelper helper) {
+    public static void belowTierFourTheCycloneKeyIsLocked(GameTestHelper helper) {
         Villager him = villager(helper, 545, 0);
-        ServerPlayer p = runner(helper, him, 2, 4);
+        ServerPlayer p = runner(helper, him, 3, 4);
         try {
             VillagerMeltdown.start(him, 600);
             var result = cyclone(p);
             helper.assertTrue(result == com.jayptucker.heroesevolved.ability.AbilityUseResult.ACTION_LOCKED && !SpeedContainment.running(p),
-                    "A tier-2 speedster can't run rings round him yet, suit or not: " + result);
+                    "A tier-3 speedster can't run rings round him yet, suit or not: " + result);
             helper.assertTrue(VillagerMeltdown.critical(him), "And he is still going to blow");
             helper.succeed();
         } finally { cleanup(p, him); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 300, batch = "village.meltdown.tier3")
-    public static void aSuitedTierThreeSpeedsterHoldsHimIn(GameTestHelper helper) {
-        run(helper, 635, 3, 4, false, 0, (p, him) -> holding(helper, p, him), (p, him) -> {
-            helper.assertTrue(!VillagerMeltdown.critical(him) && him.isAlive(), "The first tier with the Cyclone key, in the suit: he's cool and alive");
-            helper.assertTrue(p.isAlive() && !SpeedContainment.burningAway(p), "And the runner comes out of it (health " + p.getHealth() + ")");
-        });
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 300, batch = "village.meltdown.tier4")
