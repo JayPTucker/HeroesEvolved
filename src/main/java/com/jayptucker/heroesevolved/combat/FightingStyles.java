@@ -86,7 +86,7 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.pyro.PyroCombat.STYLE,
             com.jayptucker.heroesevolved.electro.ElectroCombat.STYLE,
             com.jayptucker.heroesevolved.hydro.HydroCombat.STYLE,
-            com.jayptucker.heroesevolved.speed.SpeedStyle.STYLE, com.jayptucker.heroesevolved.telepathy.TelepathyStyle.STYLE,
+            com.jayptucker.heroesevolved.speed.SpeedStyle.STYLE, com.jayptucker.heroesevolved.telepathy.TelepathyStyle.STYLE, com.jayptucker.heroesevolved.assembly.ToolboxStyle.STYLE,
             com.jayptucker.heroesevolved.cryo.CryoStyle.STYLE,
             com.jayptucker.heroesevolved.phasing.EarthStyle.STYLE,
             com.jayptucker.heroesevolved.regeneration.RegenStyle.STYLE,

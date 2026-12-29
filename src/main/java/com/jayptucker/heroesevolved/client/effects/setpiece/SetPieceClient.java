@@ -399,6 +399,7 @@ public final class SetPieceClient {
                 && !EntropyBody.live()
                 && !DupBody.live()
                 && !MirageBody.live()
+                && !AssemblyWorks.live()
                 && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !BeatArt.live()
                 && !GirdersArt.live()
@@ -453,6 +454,7 @@ public final class SetPieceClient {
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 pass(c, Canvas.Pass.GLOW);
                 NoteArt.ores(c);
+                AssemblyActs.through(c);
             }
         } finally {
             com.jayptucker.heroesevolved.client.effects.EffectShaders.light(false);
@@ -577,7 +579,7 @@ public final class SetPieceClient {
             WaterArt.drawLive(c);
             PitArt.drawLive(c);
             StillArt.drawLive(c);
-            AssemblyArt.drawLive(c);
+            AssemblyWorks.drawLive(c);
             ComboArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);

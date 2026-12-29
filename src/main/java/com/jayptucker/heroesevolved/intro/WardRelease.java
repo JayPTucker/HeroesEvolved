@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.intro;
 
 import com.jayptucker.heroesevolved.cryo.CryoService;
-import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.PrivateGlow;
 import com.jayptucker.heroesevolved.entity.QuakeDebrisEntity;
@@ -273,19 +272,10 @@ final class WardRelease {
                         Math.max(0.6, ward.getBbWidth()));
             }
             case "matter_assembly" -> {
-                // Walls rise after the shove, so nothing is caught inside them.
-                if (tick != 3) return;
-                BlockPos center = ward.blockPosition();
-                for (int dx = -2; dx <= 2; dx++) {
-                    for (int dz = -2; dz <= 2; dz++) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) != 2) continue;
-                        for (int dy = 0; dy <= 2; dy++) {
-                            TemporaryBlocks.place(level, center.offset(dx, dy, dz),
-                                    Blocks.WAXED_COPPER_GRATE.defaultBlockState(), 20 * 8, owner);
-                        }
-                    }
-                }
-                sound(level, ward, SoundEvents.COPPER_PLACE, 1.4F, 0.7F);
+                // Walls rise after the shove, so nothing is caught inside them: a course at a time.
+                if (tick != 3 && tick != 6 && tick != 9) return;
+                com.jayptucker.heroesevolved.assembly.MatterAssemblyService.room(owner, ward.blockPosition(), tick / 3 - 1);
+                sound(level, ward, SoundEvents.COPPER_PLACE, 1.4F, 0.6F + tick * .03F);
             }
             default -> { }
         }

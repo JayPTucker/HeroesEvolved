@@ -15,7 +15,7 @@ import java.util.Collection;
 
 /**
  * Matter Assembly's admin controls (the Commands tab finds them under {@code /heroesevolved}):
- * {@code matter status [targets]} reports each assembler's Matter, panels, pads and standing cells;
+ * {@code matter status [targets]} reports each assembler's Matter, what they've got out and their standing cells;
  * {@code matter fill [targets]} fills their Matter; {@code matter set <amount> [targets]} sets it;
  * {@code matter clear [targets]} takes every construct apart (its Matter comes home).
  */
@@ -34,7 +34,7 @@ public final class AssemblyCommands {
                                 .executes(c -> set(c.getSource(), java.util.List.of(c.getSource().getPlayerOrException()), -1))
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> set(c.getSource(), EntityArgument.getPlayers(c, "targets"), -1))))
-                        .then(Commands.literal("set").then(Commands.argument("amount", IntegerArgumentType.integer(0, Matter.TIER_FIVE_CAPACITY))
+                        .then(Commands.literal("set").then(Commands.argument("amount", IntegerArgumentType.integer(0, 40))
                                 .executes(c -> set(c.getSource(), java.util.List.of(c.getSource().getPlayerOrException()), IntegerArgumentType.getInteger(c, "amount")))
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> set(c.getSource(), EntityArgument.getPlayers(c, "targets"), IntegerArgumentType.getInteger(c, "amount"))))))
@@ -52,7 +52,7 @@ public final class AssemblyCommands {
                 continue;
             }
             source.sendSuccess(() -> Component.literal(p.getGameProfile().getName() + ": " + Matter.of(p) + "/" + Matter.capacity(p)
-                    + " Matter, " + MatterAssemblyService.panels(p) + " panels, " + MatterAssemblyService.pads(p) + " pads, "
+                    + " Matter, " + AssemblyAdmin.out(p) + ", "
                     + MatterAssemblyService.cells(p).size() + " standing cells."), false);
             shown++;
         }
@@ -67,7 +67,7 @@ public final class AssemblyCommands {
                 continue;
             }
             Matter.fill(p);
-            if (amount >= 0) { while (Matter.of(p) > amount) Matter.take(p); Matter.sync(p, true); }
+            if (amount >= 0) { Matter.take(p, Math.max(0, Matter.of(p) - amount)); Matter.sync(p, true); }
             changed++;
         }
         int done = changed;

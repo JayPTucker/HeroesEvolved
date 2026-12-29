@@ -264,8 +264,8 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 `tools/shaders.init.gradle` runs any preview with Iris, Sodium and a pack, in a folder of its own beside the preview's
 (`build/<preview>-shaders`), so the two runs make before-and-after pairs:
 
-    ./gradlew runClient --init-script tools/assembly-preview.init.gradle
-    ./gradlew runClient --init-script tools/assembly-preview.init.gradle --init-script tools/shaders.init.gradle
+    ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora
+    ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora --init-script tools/shaders.init.gradle
 
 - Iris and Sodium come from Modrinth's maven into Gradle's cache and are copied into the run's `mods` folder (Sodium's
   real mod is a nested jar that a dev classpath never unpacks). `-PirisVersion`/`-PsodiumVersion` take Modrinth version

@@ -29,8 +29,8 @@ import java.util.UUID;
  * The power isn't finished when the intro's burst is over. For about four seconds after a fight awakening it keeps
  * fighting through its owner, who only watches: the body turns to each attacker in turn and the power's own moves come
  * out at them. A power with a fighting style lunges in and throws its real combo (firebending's jabs and kicks, a
- * boxer's sparks, waterbending's whips); the rest fire their own kit, one move per attacker (Matter
- * Assembly's lances and a cage). Then it lets go, and the owner has their body back.
+ * boxer's sparks, waterbending's whips); the rest fire their own kit, one move per attacker (what
+ * a telepath takes out of one of them, and gives to the next). Then it lets go, and the owner has their body back.
  */
 public final class Surge {
     /** Powers that fight through a fighting style. Ranged styles strike from further off. */
@@ -42,12 +42,12 @@ public final class Surge {
             "overgrowth",
             "shapeshifting",
             "sonic_resonance",
+            "matter_assembly",
             "mirage");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
             // What one of them was about to do, taken out, and given to the next.
-            "telepathy", List.of(AbilitySlot.SECONDARY, AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.QUINARY),
-            "matter_assembly", List.of(AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.QUATERNARY));
+            "telepathy", List.of(AbilitySlot.SECONDARY, AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.QUINARY));
 
     private static final int STYLE_TICKS = 80, KIT_STEP = 14, SWITCH_EVERY = 3;
     private static final double SEEK = 24;

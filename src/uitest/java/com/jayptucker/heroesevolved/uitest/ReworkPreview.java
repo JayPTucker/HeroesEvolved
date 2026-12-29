@@ -87,8 +87,6 @@ public final class ReworkPreview {
         mc.setCameraEntity(e != null ? e : mc.player);
     }
 
-    private static AbilityUseContext matter(ServerPlayer p) { return new AbilityUseContext(p, ModAbilities.MATTER_ASSEMBLY_ID, 5, false); }
-
     private static void shot(String name) { pending = "rework-" + name + ".png"; }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
@@ -152,42 +150,7 @@ public final class ReworkPreview {
             case 434 -> look(mc, true);
             case 440 -> shot("2d-standing-alone");
             case 470 -> { look(mc, false); onServer(mc, p -> clearMobs()); }
-            // Matter Assembly: Foldwall, a cage, the Sentinel Engine, and Skywalk over thin air.
-            case 480 -> onServer(mc, p -> {
-                power(p, ModAbilities.MATTER_ASSEMBLY_ID, 5);
-                p.teleportTo(p.serverLevel(), 400.5, -60, 520.5, 0, 10);
-                spawn(p, EntityType.PILLAGER, 400.5, 532.5, false);
-                stand(p, new Vec3(392.5, -56, 512.5), -40, 18);
-            });
-            case 486 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); onServer(mc, p -> MatterAssemblyService.activate(matter(p), "barricade")); }
-            case 490 -> look(mc, true);
-            case 494 -> shot("3-foldwall-rising");
-            case 506 -> shot("3b-foldwall");
-            case 510 -> onServer(mc, p -> { p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, MOBS.getFirst().position().add(0, 1, 0));
-                MatterAssemblyService.dismantle(p); });
-            case 514 -> onServer(mc, p -> MatterAssemblyService.activate(matter(p), "cage"));
-            case 526 -> shot("3c-cage");
-            case 540 -> onServer(mc, p -> {
-                MatterAssemblyService.dismantle(p);
-                clearMobs();
-                for (double[] at : new double[][] {{410, 534}, {390, 536}, {402, 540}}) spawn(p, EntityType.PILLAGER, at[0], at[1], false);
-                MatterAssemblyService.activate(matter(p), "cathedral");
-            });
-            case 552 -> shot("3d-sentinels");
-            case 570 -> shot("3e-sentinels-firing");
-            case 580 -> { look(mc, false); mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }
-            case 584 -> shot("3f-sentinels-behind");
-            case 600 -> onServer(mc, p -> {
-                MatterAssemblyService.dismantle(p);
-                clearMobs();
-                p.teleportTo(p.serverLevel(), 440.5, -52, 520.5, 0, 30);
-                stand(p, new Vec3(448.5, -50, 516.5), 60, 20);
-                MatterAssemblyService.activate(matter(p), "causeway");
-            });
-            case 604 -> mc.options.keyUp.setDown(true);
-            case 618 -> { look(mc, true); shot("3g-skywalk"); }
-            case 626 -> { mc.options.keyUp.setDown(false); shot("3h-skywalk"); }
-            case 640 -> PreviewQuiet.quit();
+            case 480 -> PreviewQuiet.quit();
             default -> { }
         }
     }

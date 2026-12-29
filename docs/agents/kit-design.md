@@ -365,6 +365,10 @@ the code patterns behind it, 2.0's first.
 | A variant without a new piece | a flag added to the piece's `scale` (clamped 0.05 to 64 on the client) | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held effect | short pieces re-sent with fades | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held piece that stops the moment it ends | `SetPieceClient.superseded` | [powers/invisibility.md](powers/invisibility.md) |
+| A held piece that goes out for a frame between two sendings | give it longer than the gap, and a check for a newer one (`AssemblyBuilds.newer`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| Something you see before it's there, with its name | one question both the ghost and the server ask (`assembly/Fit`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| Things that fly to the body, in your own eyes | shrink them near the camera (`AssemblyActs.packet`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| A power's live things that are only there while something else is | its `live()` in `SetPieceClient`'s quick way out, beside `drawLive` | [powers/matter-assembly.md](powers/matter-assembly.md) |
 | A held piece that's sent again and mustn't open again | `SetPieceClient.goesOn` (send it well before the last one ends) | [powers/telepathy.md](powers/telepathy.md) |
 | An effect that lasts as long as a state | live drawing from a client mirror, no packet per frame | [new-powers.md](new-powers.md) (`ClientReserves`) |
 | Effects from the visible hand | a reach from `motion/BodyAnchors`' shoulder, in geometry shared by server and art | [animation-guide.md](../animation-guide.md), "Anchoring to the body" |

@@ -210,8 +210,8 @@ final class PieceArt {
             case DENSITY_ARMOR_BURST -> DensityArt.mountainBurst(c, a, t);
             case MIMIC_CHORUS -> MimicArt.chorus(c, a, t);
             case MIMIC_VOICE -> MimicArt.voice(c, a, t);
-            case MATTER_BALLISTA -> AssemblyArt.ballista(c, a, t);
-            case MATTER_TURRET -> AssemblyArt.turret(c, a, t);
+            case MATTER_BALLISTA -> AssemblyBuilds.ballista(c, a, t);
+            case MATTER_TURRET -> AssemblyBuilds.turret(c, a, t);
             case HYDRO_LEVIATHAN_RISE, HYDRO_LEVIATHAN_STRIKE, HYDRO_LEVIATHAN_DIVE -> HydroArt.leviathan(c, a, t);
             case AMP_OVERDRIVE -> AmpArt.overdrive(c, a, t);
             case AMP_DISCHARGE -> AmpArt.discharge(c, a, t);
@@ -237,20 +237,19 @@ final class PieceArt {
                     FORCE_BLINDFOLD, FORCE_BLIND_STEP, FORCE_SKIP, FORCE_SKIP_HOME, FORCE_MINE, FORCE_MINE_FUSE -> ForceArt.draw(c, a, t);
             case OVERRUN_DEPART -> SpeedArt.depart(c, a, t);
             case OVERRUN_ARRIVE -> SpeedArt.arrive(c, a, t);
-            case MATTER_RISE -> AssemblyArt.rise(c, a, t);
-            case MATTER_PANEL -> AssemblyArt.panel(c, a, t);
+            case MATTER_RISE -> AssemblyBuilds.rise(c, a, t);
             case MATTER_PLATE -> AssemblyArt.plate(c, a, t);
-            case MATTER_PAD -> AssemblyArt.pad(c, a, t, false);
-            case MATTER_PAD_PLACE -> AssemblyArt.pad(c, a, t, true);
             case MATTER_LAUNCH -> AssemblyArt.launch(c, a, t);
             case MATTER_KALEIDO -> AssemblyArt.kaleido(c, a, t);
-            case MATTER_SHARD -> AssemblyArt.shard(c, a, t);
+            case MATTER_SHARD -> AssemblyActs.blade(c, a, t);
             case MATTER_BOUNCE -> AssemblyArt.bounce(c, a, t);
+            case MATTER_FLIES, MATTER_GATHERS, MATTER_LEADS, MATTER_CONE, MATTER_KNOWS, MATTER_LINE, MATTER_WOUND, MATTER_PARRY, MATTER_BOUNCED, MATTER_SWING, MATTER_TOPPLE, MATTER_WHEELS,
+                    MATTER_RUNS_ON, MATTER_LOADED, MATTER_SUIT_UP, MATTER_SUIT_DOWN, MATTER_FIST, MATTER_STAMP, MATTER_HAMMER, MATTER_SAW, MATTER_SPANNER, MATTER_CREEPER, MATTER_SLIDING_DOOR,
+                    MATTER_JACK, MATTER_STUCK, MATTER_WAKE -> AssemblyActs.draw(c, a, t);
             case MATTER_RETURN -> AssemblyArt.returning(c, a, t);
-            case MATTER_SPAN -> AssemblyArt.span(c, a, t);
-            case MATTER_DISC -> AssemblyArt.disc(c, a, t);
-            case MATTER_BRACE -> AssemblyArt.brace(c, a, t);
-            case SENTINEL -> AssemblyArt.sentinel(c, a, t);
+            case MATTER_SPAN -> AssemblyBuilds.span(c, a, t);
+            case MATTER_DISC -> AssemblyActs.disc(c, a, t);
+            case MATTER_BRACE -> AssemblyBuilds.brace(c, a, t);
             case STORY_BOLT, STORY_GRIP -> StoryArt.draw(c, a, t);
             case SYLAR_ROOM, SYLAR_LOCK, SYLAR_HURL_MARK, SYLAR_IMPACT, SYLAR_REEL_MARK, SYLAR_REEL, SYLAR_LATTICE_MARK,
                     SYLAR_LATTICE, SYLAR_ICE_MARK, SYLAR_ICE, SYLAR_FAULT_MARK, SYLAR_FAULT, SYLAR_RING_MARK, SYLAR_RING,
@@ -304,9 +303,9 @@ final class PieceArt {
             case EARTH_ULT_CHIP -> EarthArt.chip(c, a, t);
             case SHIFT_ULT_APEX -> ShapeArt.apex(c, a, t);
             case SHIFT_ULT_FORTRESS -> ShapeArt.fortress(c, a, t);
-            case MATTER_ULT_DESIGN -> AssemblyArt.design(c, a, t);
-            case MATTER_ULT_CITADEL -> AssemblyArt.citadelUlt(c, a, t);
-            case MATTER_ULT_HOSPITAL -> AssemblyArt.hospital(c, a, t);
+            case MATTER_ULT_DESIGN -> AssemblyBuilds.design(c, a, t);
+            case MATTER_ULT_CITADEL -> AssemblyBuilds.citadel(c, a, t);
+            case MATTER_ULT_HOSPITAL -> AssemblyBuilds.hospital(c, a, t);
             case VIBE_ULT_DROP -> VibeArt.drop(c, a, t);
             case VIBE_ULT_GHOST -> VibeArt.between(c, a, t);
             case VIBE_ULT_PASS -> VibeArt.pass(c, a, t);

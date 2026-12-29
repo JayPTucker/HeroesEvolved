@@ -290,15 +290,15 @@ public final class AbilitySlotHudOverlay {
     }
 
     /**
-     * Matter Assembly's Matter: the pieces carried (it orbits the body too), filling toward the pool's size. Shown while the
+     * Matter Assembly's Matter: the chips carried (they go round the body too), filling toward the pool's size. Shown while the
      * server keeps a pool for the player (an assembler, or an empath's borrowed session).
      */
     private static void matter(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !holds(Resource.MATTER)) return;
-        var pool = com.jayptucker.heroesevolved.client.ClientMatterState.get(mc.player.getId());
+        var pool = com.jayptucker.heroesevolved.client.ClientReserves.get(mc.player.getId(), "matter_assembly");
         if (pool == null || pool.capacity <= 0) return;
-        int matter = Math.round(pool.matter), capacity = Math.round(pool.capacity);
+        int matter = (int) Math.floor(pool.amount + .01), capacity = Math.round(pool.capacity);
         boolean full = matter >= capacity;
         int color = full ? 0xFFF4E6B0 : matter == 0 ? 0xFF8A7F6A : 0xFFE0B64A;
         gauges.add(HudGauges.Gauge.ring(pool.shown / pool.capacity, color).middle(Integer.toString(matter))

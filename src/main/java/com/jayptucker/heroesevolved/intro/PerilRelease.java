@@ -192,8 +192,7 @@ public final class PerilRelease {
             case "matter_assembly" -> {
                 // A platform assembles under their feet.
                 BlockPos under = saved.blockPosition().below();
-                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                    TemporaryBlocks.place(level, under.offset(dx, 0, dz), Blocks.WAXED_COPPER_GRATE.defaultBlockState(), 20 * 12, owner);
+                com.jayptucker.heroesevolved.assembly.MatterAssemblyService.landing(owner, under);
                 Danger.push(saved, Vec3.ZERO);
                 AbilityEffects.send(level, Kind.MATTER_WEAVE, Vec3.atCenterOf(under), saved.position(), 2);
                 sound(level, saved, SoundEvents.COPPER_PLACE, 1.4F, 0.8F);

@@ -216,7 +216,7 @@ Level 20 needs the Mastery **and** a feat:
 | Geokinesis | Move 2,000 blocks of earth ([what counts](geokinesis.md)) |
 | Hydrokinesis | Hit 60 enemies with your water on its way home |
 | Induced Radioactivity | Cancel your own Nuclear Detonation 3 times at Critical Core |
-| Matter Assembly | Strike enemies 40 times with assembled Shards (hits from Round Trip and Felled Span count too) |
+| Matter Assembly | Strike enemies 40 times with your blades, or with what you have built (every machine counts, and so do Round Trip and Felled Span) |
 | Power Absorption | Draw 15 powers out of people and creatures |
 | Power Amplification | Supercharge allies 60 times |
 | Regeneration | Get back up 5 times after being put down |

@@ -67,7 +67,8 @@ public final class Gestures {
             ArmPose.FORCE_CURL, ArmPose.FORCE_WEAVE, ArmPose.FORCE_RIDE,
             ArmPose.REGEN_KNITTING, ArmPose.REGEN_LIMP, ArmPose.REGEN_CATCH, ArmPose.REGEN_CHARGE, ArmPose.REGEN_STAND, ArmPose.REGEN_SLAP,
             ArmPose.SHIFT_CAT, ArmPose.SHIFT_GALLOP, ArmPose.SHIFT_TUCK, ArmPose.SHIFT_ROLL, ArmPose.SHIFT_BALL, ArmPose.SHIFT_BRISTLE, ArmPose.SHIFT_DIVE, ArmPose.SHIFT_RAM,
-            ArmPose.MIND_DEEP, ArmPose.MIND_OFFER, ArmPose.MIND_ARMS_LENGTH, ArmPose.TELE_PUPPET);
+            ArmPose.MIND_DEEP, ArmPose.MIND_OFFER, ArmPose.MIND_ARMS_LENGTH, ArmPose.TELE_PUPPET,
+            ArmPose.MATTER_MEASURE, ArmPose.MATTER_POINTS, ArmPose.MATTER_LINE, ArmPose.MATTER_DRAWN, ArmPose.MATTER_WIND, ArmPose.MATTER_RIDE, ArmPose.MATTER_CART, ArmPose.MATTER_SKATES, ArmPose.MATTER_BIG_WALK);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -171,8 +172,15 @@ public final class Gestures {
                     SHIFT_FIT, SHIFT_CLUB, SHIFT_CLUB_LEFT, SHIFT_CLAW, SHIFT_CLAW_LEFT, SHIFT_TENTACLE, SHIFT_TENTACLE_LEFT, SHIFT_REEL, SHIFT_BACKHAND, SHIFT_CLEVER, SHIFT_THROW, SHIFT_LEAP, SHIFT_LAND, SHIFT_CAT, SHIFT_GALLOP, SHIFT_KICK, SHIFT_FLAP, SHIFT_TUCK, SHIFT_ROLL,
                     SHIFT_BALL, SHIFT_BRISTLE, SHIFT_BITE, SHIFT_BUTT, SHIFT_SHRIEK, SHIFT_DIVE, SHIFT_RAM, SHIFT_CALL, SHIFT_LEND, SHIFT_MENAGERIE, SHIFT_APEX, SHIFT_PAW, SHIFT_RAKE, SHIFT_HOOF, SHIFT_TAIL, SHIFT_BEAR, SHIFT_SMALL, SHIFT_SMALL_LEFT, SHIFT_SMALL_RIGHT ->
                     com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);
-            case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, KINETIC_GATHER,
-                    MATTER_AWAKEN -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
+            case KINETIC_GATHER, MATTER_AWAKEN, MATTER_FORM, MATTER_FLICK, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_MEASURE, MATTER_POINTS,
+                    MATTER_LINE, MATTER_SEEN, MATTER_LOOK_THERE, MATTER_TURN, MATTER_PLATE, MATTER_LAY, MATTER_PUT, MATTER_SET, MATTER_LOCK,
+                    MATTER_HANG, MATTER_UNDERFOOT, MATTER_STEP, MATTER_SLAM, MATTER_UNDER, MATTER_SHOULDER, MATTER_DISC, MATTER_LONG, MATTER_THREE,
+                    MATTER_PARRY, MATTER_FAN, MATTER_BIG_DISC, MATTER_DRAWN, MATTER_LET_GO, MATTER_BOWL, MATTER_TOES, MATTER_WIND, MATTER_BOUNCED,
+                    MATTER_BOUND, MATTER_SHOVE, MATTER_RAISES, MATTER_UNFOLDS, MATTER_BALLISTA, MATTER_RIDE, MATTER_CART, MATTER_SKATES, MATTER_ROLLS_IN,
+                    MATTER_HANDS_OVER, MATTER_POCKET, MATTER_DRAWINGS, MATTER_HUT, MATTER_CRADLE, MATTER_DOORWAY, MATTER_PLATES_ON, MATTER_KALEIDO,
+                    MATTER_GATHERS, MATTER_FIST_RIGHT, MATTER_FIST_LEFT, MATTER_BIG_LEAP, MATTER_BIG_CHARGE, MATTER_BIG_VOLLEY, MATTER_BIG_WALK,
+                    MATTER_FALLS_APART, MATTER_HAMMER, MATTER_SAW, MATTER_SPANNER, MATTER_CREEPER, MATTER_SLIDING_DOOR, MATTER_JACK, MATTER_NOTHING,
+                    MATTER_FRAMES, MATTER_HOISTS, MATTER_BRINGS_DOWN, MATTER_SHELL, MATTER_ROOF -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
             case END_SPENT, END_SPENT_UP, END_HUNG -> com.jayptucker.heroesevolved.endgame.SpentMotion.body(pose, age);
@@ -257,7 +265,7 @@ public final class Gestures {
         if (pose == null || carrying(body)) return BodyPose.NONE;
         BodyPose own = body(pose, age);
         // One that goes to the world's left or right, for somebody whose main hand's the other one.
-        if (TeleMotion.sided(pose) && body.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) own = own.mirrored();
+        if ((TeleMotion.sided(pose) || com.jayptucker.heroesevolved.assembly.AssemblyMotion.sided(pose)) && body.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) own = own.mirrored();
         return body.isCrouching() ? own.crouched() : own;
     }
 

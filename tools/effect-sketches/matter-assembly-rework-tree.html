@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matter Assembly rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Matter Assembly, a power in a Minecraft mod: a drawing pinned out on a workbench seen from above, a cog for every skill, and a big one in the middle that sets them all off">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0b08;--panel:#1b140e;--line:#4a3823;--ink:#f8f1e6;--dim:#c9b79f;--hi:#ffd58a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0c0906}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#140f0a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffe3ad}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2b2015;border:1px solid #6b5232;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Matter Assembly's skill tree</h1>
+<p>The same compass in the power's own art: a drawing pinned out on a bench, seen from above, with a cog on it for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to turn the big cog. It goes along every branch, one thing after another, and back again. <a href="matter-assembly-rework.html">Matter Assembly's effect sketches</a> · <a href="matter-assembly-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Matter Assembly's skill tree drawn as a machine on a workbench seen from above, where each skill learned is a cog that locks into its branch and turns with the rest"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Set it off</button></div>
+<div id="count"></div>
+<h2>Matter Assembly's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Set it off. It goes from the big cog to the first thing you've learned, and that sets off the next, right to the end and back.</li>
+<li><b>Thin lines</b> mean you haven't got it yet. That's how you'd see it in the game, too, before you let go of the key.</li>
+<li><b>In the middle</b> are your five pieces. They come at Levels 1, 1, 3, 6 and 10.</li>
+<li><b>Amber, resin and spark</b> mean what they mean in a fight: a piece, where two have locked, and the moment something goes off.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a cog</span>
+<b>Active</b><span>one with a ring round it</span>
+<b>Signature</b><span>a very big one, with a bow on it</span>
+<b>Evolution</b><span>one with a flat side ("or"): you only get one of the two</span>
+<b>Capstone</b><span>a big one, turning three small ones</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'refuge', name: 'Refuge', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'architecture', name: 'Architecture', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'ballistics', name: 'Ballistics', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('ballistics', 1, 'Scattershot', 'Active', 'You have this now. Five blades in a fan. Every one of them bounces'),
+    N('ballistics', 3, 'Round Trip', 'Active', 'You have this now. A big disc, out and back. It knocks any machine it passes, and sets it off'),
+    N('ballistics', 6, 'Unstable Lattice', 'Passive', 'You have this now. Take a machine apart, and its pieces go home the long way, through whoever\'s nearest'),
+    N('ballistics', 10, 'Bank Shot', 'Evolution', 'Blade evolves: four bounces, not two, and each one\'s a third harder than the last', 'blade'),
+    N('ballistics', 10, 'Splinter Storm', 'Evolution', 'Blade evolves: where it hits, it breaks in two, and they go for two different foes', 'blade'),
+    N('ballistics', 10, 'Overwound', 'Evolution', 'Spring evolves: twice as high. Everything hits them half as hard again, the whole time they\'re up there', 'spring'),
+    N('ballistics', 10, 'Second Bounce', 'Evolution', 'Spring evolves: there\'s another one waiting where they come down. And another', 'spring'),
+    N('ballistics', 10, 'Ballista', 'Signature', 'You have this one now, and it stays: nine parts, and then a bolt a second, for 6 seconds. What\'s new is that you can put a piece against it, and every bolt\'s got that in it.'),
+    N('ballistics', 14, 'Keyhole', 'Evolution', 'Eye evolves: anything of yours with an eye in it sees through walls, up to 16 blocks', 'eye'),
+    N('ballistics', 14, 'Long Look', 'Evolution', 'Eye evolves: anything of yours with an eye in it sees twice as far, and its first hit on anybody counts double', 'eye'),
+    N('ballistics', 14, 'Kaleidoscope', 'Active', 'You have this now. A ring of mirrors snaps shut round one foe. Throw a blade in, and it rattles about before it lands'),
+    N('ballistics', 18, 'One Thing Leads to Another', 'Capstone', 'When a machine goes off, so does whichever machine\'s nearest to it, and then the one nearest to that'),
+    N('architecture', 1, 'Load-Bearing', 'Passive', 'You have this now. You can fall any distance onto something you\'ve built'),
+    N('architecture', 3, 'Switchback', 'Active', 'You have this now. A staircase, with a turn in it, and a rail'),
+    N('architecture', 6, 'Felled Span', 'Active', 'You have this now. A wall goes up, and comes down on them, and then it\'s a bridge. It\'s all plates, so anything you put on it locks'),
+    N('architecture', 10, 'Hinge', 'Evolution', 'Plate evolves: a plate has a hinge down one side. Press again, and it swings, and slaps whoever\'s behind it 6 blocks off', 'plate'),
+    N('architecture', 10, 'Trellis', 'Evolution', 'Plate evolves: a plate you leave alone grows another beside it every 2 seconds, up to five', 'plate'),
+    N('architecture', 10, 'Drawbridge', 'Active', 'You have this now. Twenty blocks, across anything. Press again and it folds away with whoever\'s on it'),
+    N('architecture', 14, 'Living Blueprint', 'Passive', 'You have this now. Knock a piece out of any machine, and it\'s back in 4 seconds, as long as you\'re within 16 blocks'),
+    N('architecture', 14, 'Flat Pack', 'Active', 'Fold a whole machine up small. It\'s in your pocket. Put it down again anywhere, or give it to a friend'),
+    N('architecture', 18, 'From the Drawings', 'Capstone', 'Look at anything you\'ve built, up to six pieces, and remember it. Now it goes up all at once, in one press'),
+    N('refuge', 1, 'Pressure Valve', 'Passive', 'You have this now. Hit you while you\'re beside something you\'ve built, and it throws them off'),
+    N('refuge', 3, 'Folded Shelter', 'Active', 'You have this now. A hut, three by three, with a roof on. The door\'s behind you'),
+    N('refuge', 6, 'Breakaway', 'Active', 'You have this now. Four plates, folded onto a friend. Each one takes half a blow, and bursts at whoever threw it'),
+    N('refuge', 10, 'Secret Threshold', 'Active', 'You have this now. A door, in anything you\'ve built. It opens for your side, and it looks like a wall to theirs'),
+    N('refuge', 10, 'Rescue Cradle', 'Active', 'You have this now. A floor, under somebody who\'s falling. There\'s a spring in it, so back up they come'),
+    N('refuge', 14, 'Up the Wall', 'Evolution', 'Wheel evolves: anything of yours with a wheel on it can go up walls, and along ceilings', 'wheel'),
+    N('refuge', 14, 'Tow Bar', 'Evolution', 'Wheel evolves: anything of yours with a wheel on it can pull four others behind it, friends or carts or cows', 'wheel'),
+    N('refuge', 14, 'Anyone Can Work It', 'Passive', 'A friend can set off any machine of yours by hitting it, and it\'ll do what it does the way they\'re facing'),
+    N('refuge', 18, 'Second Foundation', 'Capstone', 'You have this now. Once a minute, a blow that\'d kill you doesn\'t. There\'s a shelter round you, and you\'ve one heart'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Matter Assembly</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Plate and Blade at 1, Spring at 3, Wheel at 6, Eye at 10. So does Skywalk.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // amber is a piece, resin is where two have locked, spark is the moment they do: the colours of the power itself
+  const PI = Math.PI, WHITE = [255, 255, 255], AMB = [242, 166, 58], HONEY = [255, 213, 138], SPARK = [255, 244, 214], RES = [90, 52, 20], DARK = [38, 24, 14], NIGHT = [15, 11, 8], IDLE = [150, 122, 88];
+  const SIZE = { Passive: 14, Active: 14.5, Evolution: 14.5, Signature: 21, Capstone: 17 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  const k01 = x => Math.max(0, Math.min(1, x)), arcL = (x, y, r, a, b, m = 12, k = 1) => Array.from({ length: m + 1 }, (_, i) => { const g = a + (b - a) * i / m; return [x + Math.cos(g) * r, y + Math.sin(g) * r * k]; }), rot = (P, a, o = [0, 0]) => P.map(([x, y]) => { const u = x - o[0], v = y - o[1]; return [o[0] + u * Math.cos(a) - v * Math.sin(a), o[1] + u * Math.sin(a) + v * Math.cos(a)]; }), box = (x, y, w, h) => [[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h], [x - w, y - h]], zig = (x, y0, y1, w, n) => Array.from({ length: n + 1 }, (_, i) => [x + (i % 2 ? w : -w), y0 + (y1 - y0) * i / n]), ring = (x, y, r) => arcL(x, y, r, 0, TAU, 14), dart = (a, x, y, l) => rot([[x - l, y], [x + l, y]], a, [x, y]);
+  // each does what it does when k goes to 1
+  const PIC = {
+    fan: k => [-0.7, -0.35, 0, 0.35, 0.7].map(a => { const r = 0.2 + 0.18 * k; return [[[-0.45 + r * Math.cos(a), r * Math.sin(a)], [-0.45 + (r + 0.6) * Math.cos(a), (r + 0.6) * Math.sin(a)]], 0.09]; }),
+    disc: k => [0, 1, 2].map(i => [rot([[-0.5, 0], [0.5, 0]], i * PI / 3 + k * 3), 0.12]),
+    apart: k => [[box(-0.24 - 0.2 * k, 0.24, 0.18, 0.18), 0.09], [box(0.26 + 0.2 * k, 0.2 + 0.1 * k, 0.16, 0.16), 0.09], [box(0.02, -0.28 - 0.2 * k, 0.2, 0.16), 0.09]],
+    bounce: k => [[[[-0.58, -0.4], [-0.2, 0.36], [0.16, -0.36], [0.52, 0.3 + 0.2 * k]], 0.1], [[[-0.42, 0.44], [0.02, 0.44]], 0.07], [[[-0.06, -0.46], [0.4, -0.46]], 0.07]],
+    split: k => [[[[-0.6, 0], [0, 0]], 0.12], [[[0, 0], [0.5, 0.24 + 0.2 * k]], 0.09], [[[0, 0], [0.5, -0.24 - 0.2 * k]], 0.09]],
+    coil: k => [[zig(0, -0.5, 0.06 + 0.4 * k, 0.28, 7), 0.1], [[[-0.4, 0.18 + 0.4 * k], [0.4, 0.18 + 0.4 * k]], 0.12]],
+    twice: k => [[arcL(-0.32, -0.3, 0.28, 0, PI, 8, 1.6 + 0.5 * k), 0.08], [arcL(0.3, -0.3, 0.28, 0, PI, 8, 1.1 + 0.5 * k), 0.08], [[[-0.6, -0.42], [0.62, -0.42]], 0.1]],
+    bow: k => [[arcL(-0.18, 0, 0.56, -1.2, 1.2, 12), 0.12], [[[0.02, 0.52], [-0.4 + 0.4 * k, 0], [0.02, -0.52]], 0.05], [[[-0.4 + 0.6 * k, 0], [0.5 + 0.6 * k, 0]], 0.1]],
+    key: k => [[ring(0, 0.18, 0.2), 0.12], [[[-0.1, 0], [-0.2, -0.48], [0.2, -0.48], [0.1, 0]], 0.1]],
+    far: k => [[box(-0.1, 0, 0.4, 0.13), 0.1], [box(0.4 + 0.1 * k, 0, 0.12, 0.2), 0.1], [[[-0.2, -0.16], [-0.36, -0.56]], 0.07], [[[0.05, -0.16], [0.22, -0.56]], 0.07]],
+    hex: k => [[Array.from({ length: 7 }, (_, i) => [0.52 * Math.cos(i * PI / 3), 0.52 * Math.sin(i * PI / 3)]), 0.1], [rot([[-0.36, -0.2], [0.3, 0.1], [-0.1, 0.32], [0.1, -0.3]], k * 2.2), 0.06]],
+    fall: k => [0, 1, 2].map(i => { const a = -k01(k * 2.2 - i * 0.5) * 0.95 - 0.12, x = -0.42 + i * 0.4; return [rot([[x, -0.42], [x, 0.4]], a, [x, -0.42]), 0.14]; }),
+    beam: k => [[[[-0.52, 0.2 - 0.16 * k], [0.52, 0.2 - 0.16 * k]], 0.15], [[[-0.38, 0.1 - 0.14 * k], [-0.38, -0.45]], 0.1], [[[0.38, 0.1 - 0.14 * k], [0.38, -0.45]], 0.1]],
+    steps: k => [[[[-0.55, -0.42], [-0.25, -0.42], [-0.25, -0.12], [0.05, -0.12], [0.05, 0.18], [0.35, 0.18], [0.35, 0.48], [0.6, 0.48]].map(([x, y]) => [x, y + 0.06 * k]), 0.12]],
+    fell: k => [[rot([[-0.4, -0.38], [-0.4, 0.62]], -0.25 - 1.2 * k, [-0.4, -0.38]), 0.15], [[[-0.6, -0.42], [0.62, -0.42]], 0.06]],
+    door: k => [[[[-0.4, -0.5], [-0.4, 0.5]], 0.13], [[[-0.34, 0.42], [0.42 - 0.5 * k, 0.42 + 0.12 * k], [0.42 - 0.5 * k, -0.42 - 0.12 * k], [-0.34, -0.42], [-0.34, 0.42]], 0.09]],
+    grow: k => [[box(-0.36, 0, 0.15, 0.34), 0.09], [box(0, 0, 0.15, 0.34), 0.09], [box(0.36, 0, 0.15, 0.34 * (0.4 + 0.6 * k)), 0.06]],
+    span: k => [[rot([[-0.55, -0.1], [0, -0.1]], 0.55 - 0.55 * k, [-0.55, -0.1]), 0.13], [rot([[0.55, -0.1], [0, -0.1]], -0.55 + 0.55 * k, [0.55, -0.1]), 0.13], [[[-0.55, -0.1], [-0.55, -0.5]], 0.1], [[[0.55, -0.1], [0.55, -0.5]], 0.1]],
+    mend: k => [[arcL(0, 0, 0.44, 0.7, TAU - 0.2 + 0.5 * k, 16), 0.11], [[[0.18, 0.18], [0.36, 0.34], [0.56, 0.16]], 0.1]],
+    fold: k => [[box(0, 0, 0.44 - 0.2 * k, 0.44 - 0.2 * k), 0.1], [[[-0.44 + 0.2 * k, 0], [0.44 - 0.2 * k, 0]], 0.07], [[[0, -0.44 + 0.2 * k], [0, 0.44 - 0.2 * k]], 0.07]],
+    draw: k => [[box(0, 0, 0.54, 0.4), 0.07], [[[-0.36, -0.2], [-0.12, 0.2], [0.12, -0.2]], 0.08], [[[0.22, -0.2], [0.22, 0.2 * (0.3 + 0.7 * k)]], 0.08]],
+    burst: k => [[[[-0.42, -0.5], [-0.42, 0.5]], 0.14], ...[-0.3, 0, 0.3].map(y => [[[-0.2 + 0.18 * k, y], [0.28 + 0.24 * k, y * 1.5]], 0.09])],
+    hut: k => [[[[-0.42, -0.45], [-0.42, 0.08], [0, 0.48 + 0.08 * k], [0.42, 0.08], [0.42, -0.45], [-0.42, -0.45]], 0.11], [[[0, -0.42], [0, -0.12]], 0.16]],
+    shield: k => [0, 1, 2, 3].map(i => [rot([[0.42 + 0.14 * k, -0.28], [0.42 + 0.14 * k, 0.28]], i * PI / 2), 0.12]).concat([[ring(0, 0, 0.13), 0.12]]),
+    secret: k => [[box(0, 0, 0.5, 0.46), 0.08], [box(0.02, -0.08, 0.2 - 0.12 * k, 0.36), 0.09]],
+    cradle: k => [[arcL(0, 0.2 - 0.2 * k, 0.5, PI + 0.3, TAU - 0.3, 10), 0.12], [ring(0, 0.22 + 0.24 * k, 0.12), 0.14]],
+    climb: k => [[[[0.44, -0.55], [0.44, 0.55]], 0.14], [ring(0.1, -0.2 + 0.4 * k, 0.26), 0.1]],
+    tow: k => [[ring(-0.4, 0, 0.19), 0.1], [ring(0.4 + 0.08 * k, 0, 0.19), 0.1], [[[-0.2, 0], [0.2 + 0.08 * k, 0]], 0.08]],
+    hand: k => [[[[0, 0.52], [0, 0.02 - 0.1 * k]], 0.13], [box(0, -0.3, 0.42, 0.1), 0.1], [[[-0.2, 0.2 - 0.1 * k], [0, 0 - 0.1 * k], [0.2, 0.2 - 0.1 * k]], 0.1]],
+    heart: k => [[Array.from({ length: 21 }, (_, i) => { const a = i / 20 * TAU, s = 0.031 * (1 + 0.15 * k); return [16 * Math.sin(a) ** 3 * s, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s]; }), 0.12]],
+  };
+  const DOES = { 'Scattershot': 'fan', 'Round Trip': 'disc', 'Unstable Lattice': 'apart', 'Bank Shot': 'bounce', 'Splinter Storm': 'split', 'Overwound': 'coil', 'Second Bounce': 'twice', 'Ballista': 'bow', 'Keyhole': 'key', 'Long Look': 'far', 'Kaleidoscope': 'hex', 'One Thing Leads to Another': 'fall', 'Load-Bearing': 'beam', 'Switchback': 'steps', 'Felled Span': 'fell', 'Hinge': 'door', 'Trellis': 'grow', 'Drawbridge': 'span', 'Living Blueprint': 'mend', 'Flat Pack': 'fold', 'From the Drawings': 'draw', 'Pressure Valve': 'burst', 'Folded Shelter': 'hut', 'Breakaway': 'shield', 'Secret Threshold': 'secret', 'Rescue Cradle': 'cradle', 'Up the Wall': 'climb', 'Tow Bar': 'tow', 'Anyone Can Work It': 'hand', 'Second Foundation': 'heart' };
+
+  // ---- set it off. You turn the big cog, and it goes along every branch, one thing after another, and back
+  let struck = -99; const OUT = 2.6, DONE = 6.2;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nothing on the bench yet.'; show(picked); return; } struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const goes = n => 0.35 + OUT * n.r / R + (n.of > 1 ? 0.1 : 0), back = n => DONE - 0.7 - 1.7 * n.r / R;
+  /** How far this one's gone off, and how long since it was set going. */
+  function off(n) { const e = now - struck; if (reduce || e < 0 || e > DONE) return [0, 99]; const f = s => e < s ? 0 : e < s + 0.12 ? (e - s) / 0.12 : 1 - smooth(s + 0.35, s + 1, e), a = goes(n), b = back(n); return [Math.max(f(a), 0.7 * f(b)), e < a ? 99 : e < b ? e - a : e - b]; }
+  /** How far everything's turned: always a little, and a lot while it's going. */
+  function turned(t) { if (reduce) return 0.2; const e = now - struck; if (e < 0 || e > DONE) return t * 0.12; return t * 0.12 + 5 * smooth(0, 1.4, e) + 4 * smooth(1, DONE, e); }
+
+  // ---- your bench, from above, with the drawing pinned out on it. Drawn once
+  let GROUND = null;
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H); struck = -99;
+    const pw = Math.max(46, R * 0.2); for (let y = 0, j = 0; y < H; y += pw, j++) { g.fillStyle = css(mix([44, 29, 18], [58, 38, 23], hash(j, 1)), 0.9); g.fillRect(0, y, W, pw - 1.5); for (let i = 0; i < 9; i++) { g.strokeStyle = css([24, 15, 9], 0.35); g.lineWidth = 1; const y0 = y + pw * (0.1 + 0.8 * hash(i, j + 5)), a = 3 * hash(i, j + 9); g.beginPath(); for (let x = 0; x <= W; x += 30) g[x ? 'lineTo' : 'moveTo'](x, y0 + a * Math.sin(x * 0.008 + i)); g.stroke(); } }
+    const m = Math.min(W, H) * 0.035; g.save(); g.translate(cx, cy); g.rotate(-0.006); g.translate(-cx, -cy); g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(m + 5, m + 7, W - 2 * m, H - 2 * m); g.fillStyle = css([30, 20, 13]); g.fillRect(m, m, W - 2 * m, H - 2 * m);
+    const q = R * 0.075; g.lineWidth = 1; for (let i = -40; i < 41; i++) { g.strokeStyle = css(HONEY, i % 5 ? 0.035 : 0.075); g.beginPath(); g.moveTo(cx + i * q, m); g.lineTo(cx + i * q, H - m); g.moveTo(m, cy + i * q); g.lineTo(W - m, cy + i * q); g.stroke(); }
+    g.strokeStyle = css(HONEY, 0.32); g.lineWidth = 1.4; g.strokeRect(m + 9, m + 9, W - 2 * m - 18, H - 2 * m - 18); for (const r of [0.28, 0.52, 0.76, 1]) { g.setLineDash([7, 6]); g.strokeStyle = css(HONEY, 0.1); g.beginPath(); g.arc(cx, cy, R * r, 0, TAU); g.stroke(); } g.setLineDash([]); g.restore();
+    for (const [x, y] of [[m + 4, m + 4], [W - m - 4, m + 4], [m + 4, H - m - 4], [W - m - 4, H - m - 4]]) { g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.arc(x + 2, y + 3, 7, 0, TAU); g.fill(); g.fillStyle = css(AMB); g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); g.fillStyle = css(HONEY); g.beginPath(); g.arc(x - 1.5, y - 1.5, 2.4, 0, TAU); g.fill(); }
+    const V = g.createRadialGradient(cx, cy, R * 0.5, cx, cy, Math.max(W, H) * 0.72); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.82)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+
+  /** What each branch runs along: a rack with teeth, a girder, or a chain. */
+  function trail(b, t) {
+    const far = topAt[b.id] ?? 0, r0 = R * 0.15, end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)), a = turned(t) * R * 0.012; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+    const line = (P, col, al, w) => { ctx.strokeStyle = css(col, al); ctx.lineWidth = w; ctx.beginPath(); P.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...on(b, ...p))); ctx.stroke(); };
+    const run = (to, real) => {
+      if (to < r0 + 4) return; const c1 = real ? AMB : IDLE, al = real ? 0.95 : 0.4, w = real ? 2.6 : 1.1;
+      if (b.id === 'ballistics') { const g = R * 0.03, h = R * 0.012, P = [], s = real ? a % g : 0; for (let r = r0 + s - g; r < to; r += g) for (const [d, o] of [[0, -h], [g * 0.28, h], [g * 0.5, h], [g * 0.78, -h]]) if (r + d >= r0 && r + d <= to) P.push([r + d, o]); if (P.length > 1) line(P, c1, al, w); line([[r0, h * 2], [to, h * 2]], real ? HONEY : IDLE, al * 0.8, w * 0.7); }
+      else if (b.id === 'architecture') { const g = R * 0.045, h = R * 0.017, P = []; for (let i = 0, r = r0; r <= to; r += g / 2, i++) P.push([r, i % 2 ? h : -h]); line([[r0, -h], [to, -h]], real ? HONEY : IDLE, al, w); line([[r0, h], [to, h]], real ? HONEY : IDLE, al, w); line(P, c1, al * 0.9, w * 0.7); if (real) for (const p of P) { const q = on(b, ...p); ctx.fillStyle = css(RES); ctx.beginPath(); ctx.arc(q[0], q[1], R * 0.0055, 0, TAU); ctx.fill(); } }
+      else { const g = R * 0.034, s = real ? a % (g * 2) : 0; let i = 0; for (let r = r0 + s - g * 2; r < to - g * 0.4; r += g, i++) { if (r < r0) continue; const p = on(b, r + g / 2, 0); ctx.save(); ctx.translate(...p); ctx.rotate(b.ang); ctx.strokeStyle = css(i % 2 ? c1 : real ? HONEY : IDLE, al); ctx.lineWidth = w * 0.9; ctx.beginPath(); ctx.ellipse(0, 0, g * 0.66, i % 2 ? R * 0.004 : R * 0.013, 0, 0, TAU); ctx.stroke(); ctx.restore(); } }
+    };
+    run(end, 0); run(far, 1);
+    // what's running along it
+    const e = now - struck; if (!reduce && e > 0 && e < DONE) for (const r of [(e - 0.35) / OUT * R, (DONE - 0.7 - e) / 1.7 * R * (e > DONE - 2.6 ? 1 : 99)]) if (r > r0 && r < far) { const p = on(b, r, 0), g = ctx.createRadialGradient(...p, 0, ...p, R * 0.06); g.addColorStop(0, css(SPARK, 0.95)); g.addColorStop(0.3, css(HONEY, 0.5)); g.addColorStop(1, css(AMB, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(...p, R * 0.06, 0, TAU); ctx.fill(); }
+  }
+  /** The bar that ties a node to its branch, with a pin where it locks. */
+  function spur(n, z) { const A = on(BR[n.b], n.r, 0), L = lit(n); ctx.lineCap = 'round'; ctx.strokeStyle = css(IDLE, 0.45); ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(n.x, n.y); ctx.stroke(); ctx.setLineDash([]); if (L > 0.01) { const B = [A[0] + (n.x - A[0]) * L, A[1] + (n.y - A[1]) * L]; ctx.strokeStyle = css(AMB, 0.95); ctx.lineWidth = 4.5 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.strokeStyle = css(HONEY, 0.95); ctx.lineWidth = 1.4 * z; ctx.stroke(); pinAt(...A, 4.6 * z); } }
+  const pinAt = (x, y, s) => { ctx.fillStyle = css(RES); ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill(); ctx.fillStyle = css(HONEY); ctx.beginPath(); ctx.arc(x, y, s * 0.5, 0, TAU); ctx.fill(); };
+  function picture(k, x, y, s, c, a, go) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [P, w] of PIC[k](go)) { ctx.strokeStyle = css(c, a); ctx.lineWidth = Math.max(0.8, w * s * 1.2); ctx.beginPath(); P.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](x + q[0] * s, y - q[1] * s)); ctx.stroke(); } }
+  /** The outline of a cog: m teeth, turned by a. cut: a direction it's flat on. */
+  function cog(x, y, s, m, a, cut) { ctx.beginPath(); const N0 = m * 8; let first = 1; for (let i = 0; i <= N0; i++) { const g = i / N0 * TAU, q = (i % 8), r = s * (q < 1 || q > 6 ? 0.9 : q === 1 || q === 6 ? 0.95 : 1.13); let px = Math.cos(g + a) * r, py = Math.sin(g + a) * r; if (cut != null) { const d = px * Math.cos(cut) + py * Math.sin(cut), l = s * 0.72; if (d > l) { px -= (d - l) * Math.cos(cut); py -= (d - l) * Math.sin(cut); } } ctx[first ? 'moveTo' : 'lineTo'](x + px, y + py); first = 0; } ctx.closePath(); }
+  /** The big cog, and the pieces you've got keys for by now. */
+  function middle(t) {
+    const r = R * 0.1, a = turned(t), e = now - struck, b = !reduce && e > 0 && e < DONE ? smooth(0, 0.2, e) * (1 - smooth(1.2, 2.4, e)) : 0, G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.4); G.addColorStop(0, css(mix(AMB, SPARK, b), 0.3 + 0.35 * b)); G.addColorStop(1, css(AMB, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 2.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; cog(cx + 3, cy + 5, r * 1.2, 16, a); ctx.fill(); ctx.fillStyle = css(AMB); cog(cx, cy, r * 1.2, 16, a); ctx.fill(); ctx.strokeStyle = css(HONEY); ctx.lineWidth = 1.6; ctx.stroke(); ctx.fillStyle = css(DARK); ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, 0, TAU); ctx.fill();
+    const KEYS = [[1, k => [[box(0, 0, 0.42, 0.42), 0.13], [[[0, -0.4], [0, 0.4]], 0.08], [[[-0.4, 0], [0.4, 0]], 0.08]]], [1, k => [[[[-0.5, -0.3], [0.5, 0.3]], 0.2], [[[-0.45, -0.02], [-0.22, -0.36]], 0.12]]], [3, k => [[zig(0, -0.5, 0.5, 0.3, 7), 0.13]]], [6, k => [[ring(0, 0, 0.46), 0.15], ...[0, 1, 2].map(i => [rot([[-0.4, 0], [0.4, 0]], i * PI / 3 + a), 0.08])]], [10, k => [[arcL(0, -0.24, 0.6, 0.62, PI - 0.62, 10), 0.11], [arcL(0, 0.24, 0.6, PI + 0.62, TAU - 0.62, 10), 0.11], [ring(0, 0, 0.12), 0.2]]]];
+    KEYS.forEach(([L, f], i) => { const g = -PI / 2 + i / 5 * TAU, x = cx + Math.cos(g) * r * 0.58, y = cy + Math.sin(g) * r * 0.58, s = r * 0.25, got = lv >= L; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [P, w] of f(0)) { ctx.strokeStyle = css(got ? HONEY : IDLE, got ? 1 : 0.4); ctx.lineWidth = w * s * (got ? 1.2 : 0.6); ctx.beginPath(); P.forEach((q, j) => ctx[j ? 'lineTo' : 'moveTo'](x + q[0] * s, y - q[1] * s)); ctx.stroke(); } }); pinAt(cx, cy, r * 0.17);
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const b of BRS) trail(b, t); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    middle(t); for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+  }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, big = n.kind === 'Signature' || n.kind === 'Capstone', [go, since] = L > 0.5 ? off(n) : [0, 99], s0 = sizeOf(n), x = n.x, y = n.y, got = L > 0.02, s = s0 * (got ? (L < 1 ? 0.4 + 0.6 * k01(L * 1.6) + 0.18 * Math.sin(k01(L) * PI) : 1) + 0.14 * go : 1), C = mix(AMB, SPARK, 0.65 * go);
+    const o = n.kind === 'Evolution' ? NODES.find(m => m.fork === n.fork && m !== n) : null, cut = o ? Math.atan2(o.y - n.y, o.x - n.x) : null, m = big ? 14 : 10, a = got ? turned(t) * (1.2 * R * 0.1 / s0) * (NODES.indexOf(n) % 2 ? 1 : -1) * 0.5 : 0.1;
+    if (hover === n || got) { const q = s * (hover === n ? 3.4 : 2.1 + go), g = ctx.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, css(mix(AMB, SPARK, go), hover === n ? 0.42 : (0.24 + 0.4 * go) * L)); g.addColorStop(1, css(AMB, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, q, 0, TAU); ctx.fill(); }
+    // the last of a branch turns three little ones; the signature has arms
+    if (n.kind === 'Capstone') for (let i = 0; i < 3; i++) { const g = i / 3 * TAU + 0.5, r = s * 1.52, X = x + Math.cos(g) * r, Y = y + Math.sin(g) * r; cog(X, Y, s * 0.36, 7, -a * 2.6); ctx.fillStyle = css(got ? AMB : DARK, got ? 1 : 0.9); ctx.fill(); ctx.strokeStyle = css(got ? HONEY : IDLE, far ? 0.5 : 0.9); ctx.lineWidth = 1.1; ctx.stroke(); if (got) pinAt(X, Y, s * 0.13); }
+    if (n.kind === 'Signature') { ctx.lineCap = 'round'; for (const q of [1, -1]) { ctx.strokeStyle = css(got ? AMB : IDLE, got ? 1 : 0.6); ctx.lineWidth = got ? s * 0.2 : 1.3; ctx.beginPath(); ctx.moveTo(x + q * s * 0.9, y - s * 0.55); ctx.quadraticCurveTo(x + q * s * 1.75, y - s * 0.7, x + q * s * (2.05 - 0.2 * go), y + s * (0.15 + 0.4 * go)); ctx.stroke(); } ctx.strokeStyle = css(got ? SPARK : IDLE, got ? 0.95 : 0.5); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x - s * (2.05 - 0.2 * go), y + s * (0.15 + 0.4 * go)); ctx.lineTo(x, y + s * (1.65 - 0.4 * go)); ctx.lineTo(x + s * (2.05 - 0.2 * go), y + s * (0.15 + 0.4 * go)); ctx.stroke(); }
+    if (got) { ctx.fillStyle = 'rgba(0,0,0,0.4)'; cog(x + 2, y + 3.5, s, m, a, cut); ctx.fill(); ctx.fillStyle = css(C); cog(x, y, s, m, a, cut); ctx.fill(); ctx.strokeStyle = css(HONEY); ctx.lineWidth = 1.4; ctx.stroke(); ctx.fillStyle = css(mix(DARK, RES, 0.35 + 0.5 * go)); ctx.beginPath(); if (cut == null) ctx.arc(x, y, s * 0.77, 0, TAU); else { ctx.arc(x, y, s * 0.77, cut + 0.62, cut - 0.62 + TAU); ctx.closePath(); } ctx.fill(); picture(DOES[n.name] || 'fold', x, y, s * 0.72, mix(HONEY, WHITE, 0.25 + 0.5 * go), 1, go); }
+    else { ctx.fillStyle = css(DARK, 0.96); cog(x, y, s, m, a, cut); ctx.fill(); ctx.setLineDash([s * 0.26, s * 0.18]); ctx.strokeStyle = css(IDLE, far ? 0.5 : 0.95); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); picture(DOES[n.name] || 'fold', x, y, s * 0.72, IDLE, far ? 0.4 : 0.75, 0); }
+    if (n.kind === 'Active') { ctx.strokeStyle = css(got ? HONEY : IDLE, got ? 0.95 : 0.55); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, s * 1.32, 0, TAU); ctx.stroke(); }
+    // the moment it goes: lines flying off it
+    if (since < 0.5) { const k = since / 0.5; ctx.strokeStyle = css(SPARK, 1 - k); ctx.lineWidth = 2 * z; for (let i = 0; i < 9; i++) { const g = i / 9 * TAU + 0.3, r = s * (1.4 + 1.1 * k); ctx.beginPath(); ctx.moveTo(x + Math.cos(g) * r, y + Math.sin(g) * r); ctx.lineTo(x + Math.cos(g) * (r + s * 0.55 * (1 - k)), y + Math.sin(g) * (r + s * 0.55 * (1 - k))); ctx.stroke(); } }
+    // you could have this one now: it's in thin lines, waiting
+    if (open) { const u = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3 + x * 0.01); ctx.strokeStyle = css(HONEY, 0.35 + 0.6 * u); ctx.lineWidth = 1.7 * z; const r = s * (1.42 + 0.1 * u); for (let i = 0; i < 4; i++) { const g = i * PI / 2 + PI / 4; ctx.beginPath(); ctx.arc(x, y, r, g - 0.32, g + 0.32); ctx.stroke(); } }
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(15,11,8,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(15,11,8,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Kaleidoscope': 'up', 'Keyhole': 'down', 'Long Look': 'down', 'Overwound': 'down', 'Tow Bar': 'down', 'Secret Threshold': 'up', 'Rescue Cradle': 'down', 'Up the Wall': 'up', 'Anyone Can Work It': 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#f8f1e6' : !why(n) ? '#ffe2ae' : lv < n.lv ? 'rgba(182,162,134,0.95)' : 'rgba(226,212,190,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(182,162,134,0.95)' : '#ffffff'), dim: 'rgba(226,212,190,0.98)', steps: 'rgba(226,212,190,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Scattershot', 'Round Trip', 'Load-Bearing', 'Felled Span', 'Pressure Valve', 'Breakaway', 'Rescue Cradle', 'Bank Shot', 'Hinge', 'Ballista']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -67,10 +67,7 @@ public final class SkillCatalog {
             if (power.equals("telepathy")) return com.jayptucker.heroesevolved.telepathy.TelepathySkills.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.action(this);
             if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
-            if (power.equals("matter_assembly")) return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
-                    .canUse(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.canUse(c, mechanic.isEmpty() ? id : mechanic))
-                    .activate(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.activate(c, mechanic.isEmpty() ? id : mechanic))
-                    .followUp(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.followUp(c, mechanic.isEmpty() ? id : mechanic)).build();
+            if (power.equals("matter_assembly")) return com.jayptucker.heroesevolved.assembly.AssemblySkills.action(this);
             return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                     .canUse(c -> mechanic.isEmpty() ? SkillActionService.canUse(c, branch)
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.canUse(c, mechanic))

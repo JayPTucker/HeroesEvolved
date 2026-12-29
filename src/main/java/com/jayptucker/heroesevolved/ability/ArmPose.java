@@ -238,7 +238,7 @@ public enum ArmPose {
      *  both palms pressed down at the ground, then flicked up. Raise: both arms swept up from low to high as the turrets
      *  rise. Stride: arms out, palms down, balancing on air. Call: an open hand drawn back to the chest, calling the
      *  Matter home. */
-    MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL,
+    MATTER_FORM, MATTER_FLICK, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL,
     /** Telekinesis, the far hand (client/KineticPoses). Pin: the palm driven straight out and held there, trembling.
      *  Catch: both hands raised forward, cupped, held. Pluck: two fingers pinched at the target, then yanked back to the
      *  shoulder. Fling: an overhand whip along the aim. Storm: both arms raised, palms up, shaking under the weight
@@ -722,5 +722,35 @@ public enum ArmPose {
      *  finger. */
     MIND_STEP_IN, MIND_ARMS_LENGTH, MIND_STRING_BLOW, MIND_WINGS, MIND_ON_YOU_GO, MIND_LET_GO, MIND_ONE_SECOND, MIND_EVERYONE,
     /** Two Fingers: TAP, on the forehead; PALM, flat on the temple; WRIST, theirs turned over; WORD, leaning right in. */
-    MIND_TAP, MIND_PALM, MIND_WRIST, MIND_WORD
+    MIND_TAP, MIND_PALM, MIND_WRIST, MIND_WORD,
+    /** Matter Assembly remade (assembly/AssemblyMotion, client/AssemblyPoses). The measure: MEASURE, one eye shut and a thumb up at
+     *  arm's length (held); POINTS, the thumb turned to a finger, going along (held); LINE, a line paced out for a friend (held);
+     *  SEEN, it's seen that blow; LOOK_THERE, two fingers from the eye to over there; TURN, a plate walked round by its edge. */
+    MATTER_MEASURE, MATTER_POINTS, MATTER_LINE, MATTER_SEEN, MATTER_LOOK_THERE, MATTER_TURN,
+    /** The fit: PLATE, two hands under it and up; LAY, laid flat; PUT, small, and down; SET, right by the feet, and patted; LOCK, brought
+     *  in and pushed home with a hip; HANG, hung on nothing at eye height; UNDERFOOT, pushed down under both feet; STEP, laid in front
+     *  and stepped up on; SLAM, across, with a shoulder behind it; UNDER, slid along the floor under them; SHOULDER, sat on one. */
+    MATTER_PLATE, MATTER_LAY, MATTER_PUT, MATTER_SET, MATTER_LOCK, MATTER_HANG, MATTER_UNDERFOOT, MATTER_STEP, MATTER_SLAM, MATTER_UNDER, MATTER_SHOULDER,
+    /** The throw: DISC, off the back hand; LONG, a spear with all of them behind it; THREE, dealt straight down; PARRY, it was in the way
+     *  of their hand; FAN, five off a spread hand; BIG_DISC, all the way round and let go; DRAWN, back over the shoulder (held); LET_GO,
+     *  the hand opens; BOWL, along the ground from a knee; TOES, rolled off the instep. */
+    MATTER_DISC, MATTER_LONG, MATTER_THREE, MATTER_PARRY, MATTER_FAN, MATTER_BIG_DISC, MATTER_DRAWN, MATTER_LET_GO, MATTER_BOWL, MATTER_TOES,
+    /** The wind: WIND, one arm round like a handle (held); BOUNCED, up off it with the knees in; BOUND, one stride off a spring; SHOVE,
+     *  both palms and a step; RAISES, hauled up hand over hand; UNFOLDS, a folded thing shaken open; BALLISTA, stood up and cranked. */
+    MATTER_WIND, MATTER_BOUNCED, MATTER_BOUND, MATTER_SHOVE, MATTER_RAISES, MATTER_UNFOLDS, MATTER_BALLISTA,
+    /** On wheels: RIDE, one foot on and leaning (held); SKATES, one under each foot (held); ROLLS_IN, down out of the air and rolling. */
+    MATTER_RIDE, MATTER_SKATES, MATTER_ROLLS_IN,
+    /** What's for other people: HANDS_OVER, given with both hands; POCKET, folded and patted into a pocket; DRAWINGS, a sheet held up and
+     *  looked over; HUT, two walls and then the roof; CRADLE, held low, and up; DOORWAY, a frame drawn with a finger, and pushed; PLATES_ON,
+     *  slapped on somebody's back; KALEIDO, both hands turned about each other. */
+    MATTER_HANDS_OVER, MATTER_POCKET, MATTER_DRAWINGS, MATTER_HUT, MATTER_CRADLE, MATTER_DOORWAY, MATTER_PLATES_ON, MATTER_KALEIDO,
+    /** The Big Machine: GATHERS, arms out and it all comes; FIST_RIGHT and FIST_LEFT, from the elbow; BIG_LEAP and BIG_CHARGE, all of it;
+     *  BIG_VOLLEY, both arms straight; BIG_WALK, one leg and then the other (held); FALLS_APART, looking at their own hands. */
+    MATTER_GATHERS, MATTER_FIST_RIGHT, MATTER_FIST_LEFT, MATTER_BIG_LEAP, MATTER_BIG_CHARGE, MATTER_BIG_VOLLEY, MATTER_BIG_WALK, MATTER_FALLS_APART,
+    /** Toolbox: HAMMER, short and from the elbow; SAW, across and back; SPANNER, round an ankle and turned; CREEPER, flat on
+     *  a board with wheels; SLIDING_DOOR, shoved a step; JACK, a heel on it, and the big hammer up; NOTHING, both pockets turned out. */
+    MATTER_HAMMER, MATTER_SAW, MATTER_SPANNER, MATTER_CREEPER, MATTER_SLIDING_DOOR, MATTER_JACK, MATTER_NOTHING,
+    /** The supers: FRAMES, a foe framed between both hands; HOISTS, a hammer hauled up on a rope; BRINGS_DOWN, all of it; SHELL, panel by
+     *  panel round them; ROOF, both arms up, and wide. CART, up on one with both hands on the front board (held). */
+    MATTER_FRAMES, MATTER_HOISTS, MATTER_BRINGS_DOWN, MATTER_SHELL, MATTER_ROOF, MATTER_CART
 }

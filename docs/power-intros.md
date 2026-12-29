@@ -75,7 +75,7 @@ After the power's own release, the danger itself is answered (`intro/PerilReleas
 | Danger | How it ends |
 | --- | --- |
 | A blast | Telekinesis throws creepers and TNT at the sky. Cryokinesis locks creepers in ice with their fuse run back and snuffs TNT. Sonic Resonance screams them too far away to matter. Geokinesis slams a shell of rock up round them to take the blast. Superspeed and Flight carry the ward out and let it go off behind them. Every other power runs the creepers' fuses back and shoves TNT clear with time added. |
-| A fall | Telekinesis holds them and lets them down slowly. Cryokinesis lays powder snow where they were going to land, Hydrokinesis a pool, Matter Assembly a copper platform under their feet. Flight swoops in and carries them. |
+| A fall | Telekinesis holds them and lets them down slowly. Cryokinesis lays powder snow where they were going to land, Hydrokinesis a pool, Matter Assembly a floor of plates under their feet. Flight swoops in and carries them. |
 | Fire | Cryokinesis and Hydrokinesis turn the lava within four blocks to obsidian (cobblestone where it flowed), put out the fire, and stand the ward on top. Pyrokinesis gives a minute of fire immunity ("it does not burn you") and lifts them out of lava; Regeneration gives ten seconds of it. |
 | Drowning | Hydrokinesis gives water breathing and Dolphin's Grace and carries them up; Regeneration a breath and ten seconds of water breathing. |
 
@@ -103,10 +103,9 @@ in turn, the edges of sight pulse red, and the power's own moves come out.
 - **Powers with a fighting style** (Pyrokinesis, Electrokinesis, Hydrokinesis,
   Cryokinesis, Geokinesis, Invisibility, Telekinesis) lunge across to the nearest
   attacker within 24 blocks and throw that style's real combo at them (whatever is in your hand), three strikes, then turn
-  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer, a Changeling's paw, claw and hoof, a singer's clap, stamp and shout.
+  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer, a Changeling's paw, claw and hoof, a singer's clap, stamp and shout, a builder's hammer, saw and spanner.
 - **The rest fire their own kit**, one move at each attacker in turn: Telepathy takes what one
-  of them's thinking and gives it to the next, twice over, and Matter Assembly three Shard Lances and
-  a Cage.
+  of them's thinking and gives it to the next, twice over.
 - Stamina is topped up while it lasts, and nothing is paid or put on cooldown. When it lets go,
   an action-bar line says so and control comes back. Superspeed, Flight and Vibe (whose releases
   carry the ward out), Regeneration (whose Reckless Brawler pays in blood, right after the heal), Radiation, Empathic Mimicry and Space-Time have no surge.
@@ -198,7 +197,7 @@ across to an ally ward (`intro/WardRelease`):
 | Power Absorption | A thread is torn from each of their attackers into the owner's heart (4, weakened and slowed for four seconds); the owner heals 2 for each (8 at most). |
 | Telekinesis | Their attackers are flung away and the ward is lifted out and brought to the owner. |
 | Regeneration | The ward is healed in full and cleansed. |
-| Matter Assembly | Attackers are shoved back, then a copper lattice rises round the ward for eight seconds. |
+| Matter Assembly | Attackers are shoved back, then plates go up round the ward, a course at a time, for eight seconds. |
 | Time Manipulation | Time stops round the ward first (above); they are shielded through the stop and the whole vision, and on a completed return they get the second wind again and the monsters round them fall a heartbeat behind. |
 
 ## The new world's powers
@@ -241,7 +240,7 @@ All of them answer a lost fight and a blast only: none can do anything about a f
 | Telekinesis | Two seconds of inward motes and a concentrating violet field. | Mobs, loose items and primed TNT within twenty blocks float up, then everything is pushed outward: threats are hurled hard (5 damage), everything else is set aside with a brief slow fall. |
 | Regeneration | Two and a half seconds of wounds healing amid red-to-gold particles. | Full health, harmful-status removal, extinguished fire, and a healing bloom reaching non-hostile living entities within eight blocks. |
 | Time Manipulation | In a danger awakening, eight seconds of stopped time first (above). Then a vision of Odessa on the Last Day, played in two acts. The owner is shielded while the city is prepared. | The Last Day's ending held still: walk up to Sylar (the world blurs from ten blocks) and press the Combo key to grab his sword; time spins back to Ted's side, where you send Peter for the man under the rubble, reach for Ted and are burned back, and his wave throws you off your feet; a few blocks before the blast reaches you time stops, everything (you and your friends as ghosts) runs back to the beginning, Sylar's hand on Ted, and Sylar throws you out. See `time-manipulation-intro.md`. On a completed return home the owner gets the second wind, and nearby monsters lose their target and are left a heartbeat behind (heavily slowed and weakened for five seconds). |
-| Matter Assembly | Amber construction lines and fragments assemble around the owner's hands. | A recoil pulse shoves threats back, then a copper lattice rises round the owner for eight seconds. Matter is filled. Paid construction starts with the actual ability keys. |
+| Matter Assembly | Pieces come out of nothing and into the owner's hands. They nearly fit, twice, and the third time they lock, all of them at once, over their head. | A recoil pulse shoves threats back, then a room of plates goes up round the owner for eight seconds. Matter is filled. Paid construction starts with the actual ability keys. |
 | Hydrokinesis | A second and a half of a whirlpool opening at the feet (only with water within 48 blocks). | Three columns of water spiral up round them and break outward as one wave to ten blocks: everything it reaches is thrown back and soaked, and anything under the kill line drowns. |
 | Vibe | A little over a second of two breaches tearing open either side of them. | A breach opens flat in the ground under them; they drop through it and out of another overhead, at the first safe spot 16 to 28 blocks away from the threats, which lose them. |
 | Shapeshifting | A little over a second of the skin refusing to sit still (alone only). | They ripple into the nearest threat's shape; every threat loses them and turns on the nearest of its own kind for five seconds, or stands confused if it has none. |

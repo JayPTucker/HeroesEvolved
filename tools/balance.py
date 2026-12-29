@@ -158,11 +158,14 @@ act("vibe_read", "vibe", 2, "skill", "replays a scene's fights; held, every beat
 act("vibe_breach_guard", "vibe", 3, "skill", "a round door that swallows shots and gives them back; held, as wide as a doorway (6 a second)", util=22, drain=6)
 act("vibe_frequency_lock", "vibe", 4, "heavy", "Rift Fall: everyone in the ring drops out of a sky breach, 6 + 2/tier. Warned for a second, so they can walk out of it", fixed=42, cd=17)
 # --- Matter Assembly
-act("matter_assembly_barricade", "matter_assembly", 1, "basic", "a 3x2 crystal panel, floor or mirror (6 Matter)", util=8, cd=1.5)
-act("matter_assembly_shard_lance", "matter_assembly", 1, "basic", "a shard up to 64 blocks; ricochets twice off your own matter", dmg=6)
-act("matter_assembly_causeway", "matter_assembly", 2, "skill", "8 s of walking on air", util=20)
-act("matter_assembly_cage", "matter_assembly", 3, "skill", "a Launch Pad for 20 s: throws friends, launches foes (4 Matter)", ctrl=3, util=10)
-act("matter_assembly_cathedral", "matter_assembly", 5, "ultimate", "three turrets for 20 s", util=55, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/matter-assembly.md): five pieces, and two that touch are a machine. What holds it
+# back is Matter (4 a piece, a pool of 24 to 40 that a broken piece takes for good) and three machines at once, so the stamina is what one
+# piece by itself is worth. What a machine does (AssemblyGeometry.chop, snap, saw, fling, thrown, runDown) is paid for by both its pieces.
+act("matter_assembly_barricade", "matter_assembly", 1, "basic", "Plate: a wall, a floor or a step, 4 Matter and up", fixed=8, cd=.75)
+act("matter_assembly_shard_lance", "matter_assembly", 1, "basic", "Blade: 4.5+1.1*tier thrown up to 64 blocks, a quarter harder for each of two bounces off their own; or one set, 4 Matter", dmg=5.6)
+act("matter_assembly_cage", "matter_assembly", 2, "quick", "Spring: friends along, foes up for 1.5 s, 4 Matter; held, up to three times as far", ctrl=1.5, util=7)
+act("matter_assembly_causeway", "matter_assembly", 3, "quick", "Wheel: 4+tier to whoever it rolls over; held, a ride (.6 a second)", dmg=7, util=4, drain=.6)
+act("matter_assembly_cathedral", "matter_assembly", 4, "quick", "Eye: sees within 16 for them and their friends, 4 Matter; held, points out whatever's within 32", fixed=20, cd=3)
 # --- Invisibility
 # Made again on the new powers' kit in December 2026 (docs/invisibility.md): whatever they make has to be found before it can break.
 act("invisibility_fade", "invisibility", 1, "basic", "Fade: a second standing still, 2 walking, 4 running, and 1 for each friend", fixed=6, cd=.5, drain=2)
@@ -375,7 +378,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy", "matter_assembly"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -631,15 +634,17 @@ utility_reviews("phasing/GeoNodes", [("phasing_swallow", "Swallow takes the next
 reviewed("empathic_mimicry_0_1", "mimicry/MimicSkills#borrowedStrike", "6+tier; one Borrowed Strike, plus the channelled power's touch (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider", 8, util=2)
 utility_reviews("mimicry/MimicSkills", [("empathic_mimicry_sense_powers", "detects powers"), ("empathic_mimicry_1_1", "Empathic Surge: Strength for friends within 8"),
     ("empathic_mimicry_overcharge", "strengthens a copied move, which still pays its own stamina"), ("empathic_mimicry_2_1", "Calm lifts harmful effects within 6"), ("empathic_mimicry_absorb_pain", "takes an ally's pain")])
-reviewed("matter_assembly_scattershot", "assembly/MatterAssemblyService#activate,firePaid,tickShard", "five projectiles of 5+.5*tier; simultaneous equal hits respect invulnerability", 6, n=3, factor=.75,
-         note="tickShard does NOT reset invulnerability: ordinary close overlap deals 6, not 30, to one body. Five rays can hit different bodies. Ricochet and airborne bonuses are conditional rewards for setup.")
-utility_reviews("assembly/MatterAssemblyService", [("matter_assembly_faultline", "Kaleidoscope: a mirror ring that holds a foe; its damage is the Shards you fire in, each paid separately (a caught Shard rattles three bounces, x2.05 with Bank Shot)"),
+reviewed("matter_assembly_scattershot", "assembly/AssemblySkills#scatter; Shards", "five projectiles of 5+.5*tier; simultaneous equal hits respect invulnerability", 6, n=3, factor=.75,
+         note="A shard does NOT reset invulnerability: ordinary close overlap deals 6, not 30, to one body. Five rays can hit different bodies. Ricochet and airborne bonuses are conditional rewards for setup.")
+utility_reviews("assembly/MatterAssemblyService", [("matter_assembly_faultline", "Kaleidoscope: a mirror ring that holds a foe; its damage is the blades thrown in, each paid separately (a caught one rattles three bounces)"),
+    ("matter_assembly_threshold", "a door only their own side can use"), ("matter_assembly_flat_pack", "carries a machine, already paid for"),
+    ("matter_assembly_from_the_drawings", "puts up to six pieces up at once, each of them paid for in Matter"),
     ("matter_assembly_switchback", "builds a route"), ("matter_assembly_drawbridge", "raises a bridge"),
     ("matter_assembly_shelter", "builds shelter"), ("matter_assembly_cradle", "rescues and supports a friend")])
-# Matter Assembly's actives of December 2026 (in the slots of Buttressed Corners, Recall Angle and Clean Exit).
+# Matter Assembly's older actives, fitted to its rule in December 2026.
 reviewed("matter_assembly_felled_span", "assembly/FelledSpan#strike", "4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall",
-         0, 7, n=3, factor=.75, util=4, note="The fallen wall lies 10 s as a bridge; it spends a Matter a cell, and cells it can't lay fly home.")
-reviewed("matter_assembly_round_trip", "assembly/RoundTrip#cut", "3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw",
+         0, 7, n=3, factor=.75, util=4, note="The fallen wall lies 10 s as a bridge, longer once a piece locks to it; it spends a Matter a cell, and cells it can't lay fly home.")
+reviewed("matter_assembly_round_trip", "assembly/RoundTrip#cut", "3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a spring threw, with Overwound",
          0, 9, n=3, factor=.75, note="Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home.")
 reviewed("matter_assembly_breakaway", "assembly/Breakaway#struck", "2+tier/2 at the striker within 6 as a plate bursts; up to four plates",
          0, 3.5, util=16, note="Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first.")
@@ -916,7 +921,7 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
 # A dodge's price covers motion/evasion plus its conditional counter; a free loaded strike belongs to that dodge.
 STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/ElectroCombat", "hydrokinesis":"hydro/HydroCombat",
                "superspeed":"speed/SpeedStyle", "cryokinesis":"cryo/CryoStyle",
-               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle", "sonic_resonance":"sonic/SonicStyle", "telepathy":"telepathy/TelepathyStyle",
+               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle", "sonic_resonance":"sonic/SonicStyle", "telepathy":"telepathy/TelepathyStyle", "matter_assembly":"assembly/ToolboxStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
@@ -1071,6 +1076,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Telepathy's, new with its rework. The first two also tell them what it's thinking, and turn its head; the wrist turns its own blow on it.
     ("telepathy", .93, 1.95, 1, 1.05, 3, .93 * 2, ("two fingers on the forehead .8+.13*tier, and it's read; or a flat palm for the same, and it loses its place", "its own hand, .85+.2*tier and .3 of what it hits for (an average 3)",
         "a word in its ear .85+.2*tier, and it looks behind it", "What Was I Doing: it stops for a second, they have the thought behind the blow, and the next one lands at 2x")),
+    # Matter Assembly's, new with its rework. The saw goes across and comes back; the counter plays itself out, and it's the whole reward.
+    ("matter_assembly", .93, 1.5, 1, 1.05, 3, 1.86, ("the hammer .8+.13*tier; or the saw, .4+.065*tier each way, to up to three", "a spanner round an ankle, and a turn, 1.3+.2*tier; it's on its back",
+        "flat on their back on a board, 6 blocks, .9+.15*tier to whoever they go under, off its feet", "Jack-in-the-Box: a spring under it, and the big hammer 1.6+.26*tier as it comes down, thrown")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1223,7 +1231,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy", "matter_assembly")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1354,7 +1362,6 @@ USES = {
     "flight_0_2": ["~flight_0_1"],
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telekinesis_2_0": ["telekinesis_2_1"],
-    "matter_assembly_rails": ["~matter_assembly_switchback"],
     "telepathy_1_2": ["~telepathy_1_1"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.

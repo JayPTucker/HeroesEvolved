@@ -60,10 +60,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `heroes.preview.charge`, `-Ptag=<name>` for before/after sets): the field and arcs from the side, the front and two
   poses, first person and cupped palms at 20, 55 and 100 Charge with husks present, at dusk, then the HUD meter empty,
   filling, charged, full, spent and refused (in the ring row at the top left). Add the shaders script for the pack's look.
-- **Matter Assembly** (`tools/assembly-preview.init.gradle`, `uitest/AssemblyPreview`, flag `heroes.preview.assembly`):
-  25 shots of the whole kit from side cameras, with checks. It paid for four lessons that apply to any preview:
-  `TempestCamera.fix` for a side view (third-person back hides whatever the player aims at behind the head); a
-  **Peaceful** world deletes the zombies and pillagers a shot needs (use EASY, mob spawning off); `hideGui` also hides
+- **Four lessons that apply to any preview:** `TempestCamera.fix` for a side view (third-person back hides whatever the player aims at
+  behind the head); a **Peaceful** world deletes the zombies and pillagers a shot needs (use EASY, mob spawning off); `hideGui` also hides
   the first-person hands (cancel `RenderGuiEvent.Pre` instead); zombies burn at noon (use a husk), and the first frames
   after loading can show an unrendered sky.
 - **The End's two fights, a move at a time (December 22, 2026):** `tools/seal-preview.init.gradle` (the Dragon: every move, a
@@ -573,7 +571,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, every awakening photographed on its own beats (charge, release, then each power's moments: rocks, shell, crater, breach, wave, chain, an empath's copy), checking the view is outside the owner. Heavyweight, Shade, Overgrowth, Entropy and Mirage are strips, a frame every four ticks: a fight, an archer, a creeper, a pet in danger, a ravager (Heavyweight) and the dawn with nobody there | `-Ponly=cryokinesis,quake`, `-Pdanger=fight,dawn`, `-Pevery=2`, `-Ptag=<name>`, `-Psound`, `-Pphotos` |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `lightning-preview.init.gradle` | Electrokinesis's lightning style. Its moves are in `new-powers-preview.init.gradle -Ppower=electrokinesis` (below "Running one") | |
-| `rework-preview.init.gradle` | Tempest, a standing tornado, Matter Assembly | |
+| `rework-preview.init.gradle` | Tempest, a standing tornado | |
 | `flight-speed-preview.init.gradle` | Flight at speed from the side: the barrier breaking (`boom-1` to `boom-10`), the top cruise with its contrails and vapor cone, the wheel spammed at the top, a banked turn, first-person wind lines, a Skyburst release, a slow cruise under the barrier and dusk | `FLIGHT_SPEED_PREVIEW ... PASS/FAIL`: one boom through the scroll spam and the Skyburst, the top cruise really flown faster than 2.7 (the old top flew 2.2), none at the slow cruise; `speed` lines log the real speed, step and how far ahead the world has loaded |
 | `flight-carry-preview.init.gradle` | Villagers and pigs carried through hover, acceleration, horizontal cruise, turns, first person, Skyburst and braking | Checks horizontal cruise and retained carry links; 16 photographs |
 | `mimicry-preview.init.gradle` | attunement, touch, switching, the memory wheel, then each of the empath's own skills from the side (Borrowed Strike also in first person) | prints `MIMIC_SKILL PASS/FAIL` |

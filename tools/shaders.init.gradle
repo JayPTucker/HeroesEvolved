@@ -3,7 +3,7 @@
 //
 // Give it after a preview's own init script, so it can move that preview's game folder:
 //
-//     ./gradlew runClient --init-script tools/assembly-preview.init.gradle --init-script tools/shaders.init.gradle
+//     ./gradlew runClient --init-script tools/new-powers-preview.init.gradle --init-script tools/shaders.init.gradle
 //
 // The photographs then land in build/<preview folder>-shaders/screenshots, beside the same preview's own folder, so the
 // two runs make before-and-after pairs. Alone it runs the plain dev client in build/shaders-client.

@@ -93,7 +93,7 @@ public final class PowerIntroService {
             Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
             Map.entry("phasing", new Spec(com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED, 40, 0x5FA36A, ArmPose.EARTH_AWAKEN, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
             Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
-            Map.entry("matter_assembly", new Spec(com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED, 40, 0xE7B771, ArmPose.MATTER_AWAKEN, Kind.MATTER_WEAVE, Kind.MATTER_SHIELD)),
+            Map.entry("matter_assembly", new Spec(com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED, 40, 0xE7B771, ArmPose.MATTER_AWAKEN, Kind.MATTER_WEAVE, null)),
             Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED, 25, 0x8FCFC6, ArmPose.SHIFT_AWAKEN, null, null)),
             Map.entry("hydrokinesis", new Spec(com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED, 30, 0x3CC2D6, ArmPose.WATER_AWAKEN, null, null)),
@@ -292,7 +292,10 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
                         com.jayptucker.heroesevolved.styles.Piece.VIBE_AWAKEN, player.position(), ward.position(), 1, player);
             }
-            if (spec.charge != null && age % 4 == 0) {
+            if (age == 1 && acts.equals("matter_assembly"))
+                com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
+                        com.jayptucker.heroesevolved.styles.Piece.MATTER_WAKE, player.position(), player.getEyePosition(), 1, player);
+            else if (spec.charge != null && age % 4 == 0 && !acts.equals("matter_assembly")) {
                 AbilityEffects.send(player.serverLevel(), spec.charge, player.position(), player.getEyePosition(),
                         age / (double) spec.chargeTicks);
             }

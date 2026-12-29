@@ -15,7 +15,6 @@ public final class SkillActionService {
         return Targeting.livingEntityInSight(player, 20, target -> hostile(player, target));
     }
     public static boolean canUse(AbilityUseContext c, int branch) {
-        if (c.abilityId().getPath().equals("matter_assembly")) return com.jayptucker.heroesevolved.assembly.MatterAssemblyService.canUse(c, "matter_assembly_" + branch + "_1");
         if (c.abilityId().getPath().equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.canUse(c.player(), "telekinesis_" + branch + "_1");
         if (c.abilityId().getPath().equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.canUse(c.player(), "flight_" + branch + "_1");
         if (branch == 0 && !c.abilityId().getPath().equals("flight"))
@@ -25,7 +24,6 @@ public final class SkillActionService {
     public static boolean activate(AbilityUseContext c, int branch) {
         ServerPlayer p = c.player(); String power = c.abilityId().getPath();
         switch (power) {
-            case "matter_assembly" -> { return com.jayptucker.heroesevolved.assembly.MatterAssemblyService.activate(c, "matter_assembly_" + branch + "_1"); }
             case "flight" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_" + branch + "_1"); }
             case "telekinesis" -> {
                 return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_" + branch + "_1", c.modifierHeld());

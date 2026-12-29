@@ -49,7 +49,9 @@ public final class AssemblyUltimates {
         public static final int CAGE_PLAN = 2, BAR = 12, BARS = 12, HAMMER_PLAN = 34, PART = 40, PARTS = 6, SHEEN = 58,
                 SWING = 62, IMPACT = 68, HOME = 72, TICKS = 120;
         public static final double HAMMER_HEIGHT = 5.5;
-        private int spent;
+        /** How many more pieces of it there can be, and what each is worth. */
+        public static final int MORE = 6;
+        private int spent, more;
 
         public GrandDesign(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "forge_cannon", foe); }
 
@@ -67,8 +69,16 @@ public final class AssemblyUltimates {
         @Override protected void open() {
             face(foeCentre());
             cue();
-            pose(ArmPose.MATTER_FORM, BAR + BARS * 2);
-            piece(Piece.MATTER_ULT_DESIGN, origin, base, foe.getBbHeight());
+            pose(ArmPose.MATTER_FRAMES, BAR + BARS * 2);
+            // Everything they've got out goes into it.
+            for (Work w : Works.of(player)) {
+                if (w.level != player.level() || w.folded || !w.cells.isEmpty() || more + w.bits.size() > MORE) continue;
+                more += w.bits.size(); spent += w.paid; w.paid = 0;
+                AssemblyMoves.show(player, Piece.MATTER_GATHERS, w.middle(), base.add(0, HAMMER_HEIGHT, 0), w.bits.size(), null);
+                Works.apart(w, false, false);
+            }
+            // The foe's height, and eight for every piece that has gone into it.
+            piece(Piece.MATTER_ULT_DESIGN, origin, base, Math.min(7.9F, foe.getBbHeight()) + more * 8);
             sound(foeCentre(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, .8F);
             double d = Math.sqrt(base.subtract(origin).horizontalDistanceSqr());
             cinema(cam()
@@ -92,16 +102,16 @@ public final class AssemblyUltimates {
                 sound(foeCentre(), SoundEvents.AMETHYST_CLUSTER_PLACE, .9F, .8F + i * .05F);
             }
             if (age == bar(BARS - 1) + 1) { PowerCombos.flinch(foe); hit(foe, 2); }
-            if (age == HAMMER_PLAN) { pose(ArmPose.MATTER_RAISE, SWING - HAMMER_PLAN); sound(base.add(0, HAMMER_HEIGHT, 0), SoundEvents.BEACON_ACTIVATE, 1, 1.4F); }
+            if (age == HAMMER_PLAN) { pose(ArmPose.MATTER_HOISTS, SWING - HAMMER_PLAN); sound(base.add(0, HAMMER_HEIGHT, 0), SoundEvents.BEACON_ACTIVATE, 1, 1.4F); }
             for (int i = 0; i < PARTS; i++) if (age == part(i)) {
                 build();
                 sound(base.add(0, HAMMER_HEIGHT, 0), SoundEvents.AMETHYST_BLOCK_PLACE, 1.4F, .5F + i * .1F);
             }
             if (age == SHEEN) sound(base.add(0, HAMMER_HEIGHT, 0), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 1.2F);
-            if (age == SWING) { pose(ArmPose.MATTER_FLICK, 10); sound(base, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.2F, .5F); }
+            if (age == SWING) { pose(ArmPose.MATTER_BRINGS_DOWN, 12); sound(base, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.2F, .5F); }
             if (age == IMPACT) {
-                hit(foe, 18);
-                for (LivingEntity t : others(base, 6)) { hit(t, 6); shove(t, base, 1.1, .4); }
+                hit(foe, 18 + more);
+                for (LivingEntity t : others(base, 6 + more * .25)) { hit(t, 6); shove(t, base, 1.1, .4); }
                 sound(base, SoundEvents.AMETHYST_CLUSTER_BREAK, 2, .5F);
                 sound(base, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.1F);
                 shake(base, 24, .55F, 10);
@@ -129,9 +139,22 @@ public final class AssemblyUltimates {
     public static final class Citadel extends Run {
         public static final int TICKS = 240, INTRO = 22, FIRST = 6, EVERY = 3, PANELS = 12;
         public static final double RADIUS = 2.2;
-        private int spent, built;
+        private int spent, built, off;
+        private static final java.util.Map<ServerPlayer, Citadel> UP = new java.util.WeakHashMap<>();
 
         public Citadel(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "bulwark_lattice", null); }
+
+        /** One off the inside, to use somewhere else: a plate that costs nothing. False if there's no shell, or it has only the half of it left. */
+        static boolean takesOne(ServerPlayer p) {
+            Citadel c = UP.get(p);
+            if (c == null || c.built < PANELS || c.off >= PANELS / 2) return false;
+            c.off++;
+            c.piece(Piece.MATTER_ULT_CITADEL, p.position(), p.position(), c.size(), p, Math.max(1, c.shown));
+            return true;
+        }
+        private int shown;
+        /** Its radius, and eight for every panel that's been taken off it. */
+        private float size() { return (float) RADIUS + off * 8; }
 
         @Override protected int length() { return TICKS; }
 
@@ -143,7 +166,8 @@ public final class AssemblyUltimates {
 
         @Override protected void open() {
             cue();
-            pose(ArmPose.MATTER_FORM, INTRO);
+            pose(ArmPose.MATTER_SHELL, INTRO);
+            UP.put(player, this);
             heroShot(INTRO, .8);
             piece(Piece.MATTER_ULT_CITADEL, player.position(), player.position(), (float) RADIUS, player, 0);
         }
@@ -154,7 +178,7 @@ public final class AssemblyUltimates {
                 built++;
                 sound(player.position(), SoundEvents.AMETHYST_BLOCK_PLACE, 1.2F, .7F + i * .04F);
             }
-            if (age % 20 == 0 && age < TICKS) piece(Piece.MATTER_ULT_CITADEL, player.position(), player.position(), (float) RADIUS, player, age / 20);
+            if (age % 20 == 0 && age < TICKS) piece(Piece.MATTER_ULT_CITADEL, player.position(), player.position(), size(), player, shown = age / 20);
             Vec3 body = player.getBoundingBox().getCenter();
             for (Projectile shot : shots(body, RADIUS + 1.2)) {
                 Vec3 d = shot.position().subtract(player.position());
@@ -163,7 +187,7 @@ public final class AssemblyUltimates {
                 int lower = Math.floorMod((int) Math.round(a / (Math.PI / 3)), 6);
                 int upper = 6 + Math.floorMod((int) Math.round((a - Math.PI / 6) / (Math.PI / 3)), 6);
                 int side = d.y > 1.2 ? upper : lower;
-                if (side >= built) continue;
+                if (side >= built || side >= PANELS - off) continue;
                 piece(Piece.MATTER_BOUNCE, shot.position(), body, 1, null, 0);
                 shot.discard();
                 sound(shot.position(), SoundEvents.AMETHYST_BLOCK_HIT, .9F, 1.4F);
@@ -172,11 +196,12 @@ public final class AssemblyUltimates {
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
             if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-            event.setAmount(event.getAmount() * (1 - .5F * built / PANELS));
+            event.setAmount(event.getAmount() * (1 - .5F * (built - off * .5F) / PANELS));
         }
 
         @Override protected void tidy(boolean broken) {
-            piece(Piece.MATTER_ULT_CITADEL, player.position(), player.position(), (float) RADIUS, player, -1);
+            UP.remove(player);
+            piece(Piece.MATTER_ULT_CITADEL, player.position(), player.position(), size(), player, -1);
             if (spent > 0) Matter.returned(player, player.position().add(0, 1, 0), spent);
             spent = 0;
         }
@@ -209,7 +234,7 @@ public final class AssemblyUltimates {
         @Override protected void open() {
             centre = player.position();
             cue();
-            pose(ArmPose.MATTER_RAISE, INTRO);
+            pose(ArmPose.MATTER_ROOF, INTRO);
             heroShot(INTRO, 2);
             piece(Piece.MATTER_ULT_HOSPITAL, centre, centre, (float) RADIUS, player, 0);
         }
@@ -227,6 +252,12 @@ public final class AssemblyUltimates {
                         StyleOps.effect(f, MobEffects.ABSORPTION, TICKS, 1);
                     }
                 }
+            }
+            // The floor's on springs: a foe who steps in goes straight out again.
+            if (age >= pillar(PILLARS - 1) && age % 5 == 0) for (LivingEntity t : com.jayptucker.heroesevolved.combat.StyleHits.foes(player, centre, RADIUS)) {
+                if (!Throws.may(player, t) || Math.abs(t.getY() - centre.y) > 1.5) continue;
+                Vec3 out = t.position().subtract(centre).multiply(1, 0, 1);
+                Throws.along(player, t, out.lengthSqr() < .01 ? player.getLookAngle() : out, 7, 1.6);
             }
             if (age >= roof(PANELS - 1)) for (Projectile shot : shots(centre.add(0, HEIGHT, 0), RADIUS + 1)) {
                 if (shot.position().y < centre.y + HEIGHT - .6 || shot.getDeltaMovement().y > 0) continue;

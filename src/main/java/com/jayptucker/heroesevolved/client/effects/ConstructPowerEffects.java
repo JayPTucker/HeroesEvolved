@@ -39,7 +39,7 @@ final class ConstructPowerEffects {
             case MATTER_SHIELD -> {
                 Vec3 facing = target.subtract(origin);
                 Vec3 ahead = facing.lengthSqr() < 1e-4 ? origin.add(0, 0, 1) : origin.add(facing.normalize());
-                SetPieceClient.play(Piece.MATTER_PANEL, ahead.subtract(0, 1, 0), ahead.add(facing).subtract(0, 1, 0), 0, -1, seed);
+                SetPieceClient.play(Piece.MATTER_SLIDING_DOOR, ahead.subtract(0, 1, 0), ahead.add(facing).subtract(0, 1, 0), 1, -1, seed);
                 SetPieceClient.play(Piece.MATTER_BOUNCE, ahead, ahead.add(facing), Mth.clamp(scale, 1, 4), -1, seed + 1);
             }
             default -> { }

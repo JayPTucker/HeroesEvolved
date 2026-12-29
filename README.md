@@ -43,10 +43,8 @@ Machines can fight back: an RF-powered [Ability Dampener](docs/ability-dampener.
 works, and the Nullifier, a TaCZ pistol charged with RF instead of loaded with ammo, fires rounds that switch a power
 off for a few seconds.
 
-See
-[Matter Assembly](docs/matter-assembly.md) for paid temporary walls, bridges, cages,
-ricocheting Shards, rescue floors and Cathedral Engine. Both have five core actions,
-six optional techniques, a first-awakening sequence and their own Evolved trial.
+See [Matter Assembly](docs/matter-assembly.md): five pieces, and if you put one down touching another they lock and become a machine. A
+plate's a wall. A plate and a spring throw people over a house. Ten machines, a lift, bridges, and a suit made of everything you've got out.
 
 See [the skill guide](docs/skill-trees.md) for the original optional skills,
 point costs, prerequisites and loadout controls.

@@ -283,7 +283,7 @@ What each power does to it (the fight, the glints, the Guide and the tests all r
 | Invisibility | Force fields send skulls back; breaks hearts (good) | Bubbles hold the brood | Its shield holds the discharge |
 | Empathic Mimicry | Turns a heart's hunger back on it (aimed) | Turns a feeding heart's hunger back (aimed) | Turns a feeding heart's hunger back (aimed); and whatever its channelled power answers |
 | Shapeshifting | A form's body tears hearts out (blows) | Breaks a feeding heart (blows); walks among the brood (good) | A tall or flying form reaches the star (blows) |
-| Matter Assembly | Foldwall stops skulls; Skywalk to the hearts (good) | Sentinel Engine turns on the brood | Its shield holds the discharge; Skywalk to the star (good) |
+| Matter Assembly | A Plate or a Shutter stops skulls; Skywalk to the hearts (good) | Throwers and a Ballista turn on the brood | Its shield holds the discharge; Skywalk to the star (good) |
 | Vibe | Desyncs hearts (aimed) | Desyncs a feeding heart (aimed) | Hops out of the discharge through a breach |
 | Power Amplification | Overloads hearts (aimed) | Overloads a feeding heart (aimed); lifts the Mark (aimed, good) | Overloads a feeding heart (aimed) |
 

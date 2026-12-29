@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
 import com.jayptucker.heroesevolved.pyro.PyroMotion;
-import com.jayptucker.heroesevolved.assembly.AssemblyMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
@@ -204,6 +203,10 @@ public final class FirstPersonArmGeometry {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (AssemblyPoses.owns(pose)) {
+            AssemblyPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (TelepathyPoses.owns(pose)) {
             TelepathyPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -264,8 +267,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_AWAKEN,
-                    MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OPEN,
+            case MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OPEN,
                     MIMIC_ALL, MIMIC_AWAKEN, QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL,
                     QUAKE_BRACE, QUAKE_ROOT -> true;
             default -> false;
@@ -655,47 +657,6 @@ public final class FirstPersonArmGeometry {
         boolean main = player == null || arm == player.getMainArm();
         float spread = .4F, height = -.42F, depth = -.4F, pitch = -90, yaw = 0, roll = 0;
         switch (pose) {
-            case MATTER_FORM -> {
-                // Both hands up at the edges of the view, framing the shape, then pushed out and apart.
-                float open = Beats.move(age, AssemblyMotion.FRAMED + 1, AssemblyMotion.FORMED, Ease.SMOOTH);
-                spread = .42F + .14F * open; height = -.3F; depth = -.45F - .12F * open; pitch = -95; yaw = -side * (10 + 14 * open); roll = side * 20;
-            }
-            case MATTER_FLICK -> {
-                // The main hand snaps forward to the centre; the other stays low.
-                float snap = Beats.move(age, 0, AssemblyMotion.FLICKED, Ease.SNAP), settle = Beats.move(age, AssemblyMotion.FLICK_SETTLING, AssemblyMotion.FLICK_SETTLED, Ease.SMOOTH);
-                if (main) { spread = .3F - .06F * snap; height = -.34F; depth = -.3F - .28F * snap + .1F * settle; pitch = -88; yaw = 6; }
-                else { spread = .55F; height = -.66F; pitch = -45; }
-            }
-            case MATTER_PLANT -> {
-                // Both palms pressed down at the bottom of the view, then flicked up.
-                float press = Beats.move(age, 0, AssemblyMotion.PRESSED, Ease.SMOOTH), flick = Beats.move(age, AssemblyMotion.LOCKING, AssemblyMotion.LOCKED, Ease.SNAP);
-                spread = .36F; height = -.45F - .2F * press + .25F * flick; depth = -.42F; pitch = -60 + 40 * press - 70 * flick;
-            }
-            case MATTER_RAISE -> {
-                // Both hands rising from the bottom of the view to the top.
-                float lift = Beats.move(age, 0, AssemblyMotion.RISEN, Ease.SMOOTH);
-                spread = .4F; height = -.7F + .75F * lift; depth = -.4F; pitch = -60 - 60 * lift;
-            }
-            case MATTER_STRIDE -> {
-                // Hands out low at both edges, palms down.
-                spread = .62F; height = -.55F; depth = -.38F; pitch = -70; roll = side * 35;
-            }
-            case MATTER_CALL -> {
-                // The open hand drawn back from the centre toward the chest.
-                float pull = Beats.move(age, 0, AssemblyMotion.CALLED, Ease.SMOOTH);
-                if (main) { spread = .28F + .1F * pull; height = -.36F - .1F * pull; depth = -.55F + .25F * pull; pitch = -92 + 25 * pull; }
-                else { spread = .55F; height = -.65F; pitch = -50; }
-            }
-            case MATTER_AWAKEN -> {
-                // Both hands low at the bottom of the view, framing; raised and pushed apart with the shape; then the
-                // other hand drops while the main one stays out, checking it.
-                float frame = Beats.move(age, 0, 8, Ease.SMOOTH), rise = Beats.move(age, AssemblyMotion.AWAKENED, AssemblyMotion.AWAKE_RISEN, Ease.SMOOTH);
-                float check = Beats.move(age, AssemblyMotion.AWAKE_RISEN, AssemblyMotion.AWAKE_CHECKED, Ease.SMOOTH);
-                float shake = Mth.sin(age * 2.2F) * .006F * Beats.between(age, 10, AssemblyMotion.AWAKENED);
-                spread = Mth.lerp(rise, .34F, .5F) + shake; height = Mth.lerp(rise, Mth.lerp(frame, -.6F, -.5F), -.3F) + shake; depth = -.42F;
-                pitch = Mth.lerp(rise, -70, -95); yaw = -side * 10 * rise; roll = side * 20;
-                if (!main) { height = Mth.lerp(check, height, -.66F); pitch = Mth.lerp(check, pitch, -45); }
-            }
             case MIMIC_TOUCH -> {
                 // The palm pressed forward, flat, into the person in front of you.
                 float reach = Beats.move(age, 0, MimicMotion.REACHED, Ease.SMOOTH);

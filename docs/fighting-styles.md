@@ -1,6 +1,6 @@
 # Fighting styles
 
-Twenty-two powers fight hand to hand on the same controls.
+Twenty-three powers fight hand to hand on the same controls.
 
 - **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy,
   Duplication and Mirage, first on this page.
@@ -327,6 +327,19 @@ There isn't a punch in it. Every blow's a small one, in exactly the right place 
 | **A Word** (low) | A word in its ear (0.85 + 0.2 per level), and it looks behind it. There's nobody there. Up to three at once. |
 | **Already Moved** (dodge) | A few inches, before it's swung, looking at where its fist is going to be. |
 | **What Was I Doing** (counter) | It stops, halfway through. You're holding what it was thinking. |
+
+## Toolbox (Matter Assembly)
+
+Whatever tool the job wants. It's made as you swing, and it's gone after ([matter-assembly.md](matter-assembly.md)).
+
+| Move | What happens |
+| --- | --- |
+| **The Hammer** (lead) | Short, from the elbow (0.8 + 0.13 per level). |
+| **The Saw** (rear) | Across, and back the other way: 0.4 + 0.065 per level each time, to up to three. |
+| **The Spanner** (finisher) | Round an ankle, and a turn: 1.3 + 0.2 per level, and it's on its back. |
+| **Under the Car** (low) | Flat on your back on a board with wheels, and out the other side, 6 blocks on: 0.9 + 0.15 per level to whoever you go under. |
+| **Sliding Door** (dodge) | A plate opens beside you and shoves you a step. It's there for a second, and they usually hit it. |
+| **Jack-in-the-Box** (counter) | There's a spring under them. They go up, and the big hammer's waiting when they come down: 1.6 + 0.26 per level. |
 
 ## Force Palm (Invisibility)
 

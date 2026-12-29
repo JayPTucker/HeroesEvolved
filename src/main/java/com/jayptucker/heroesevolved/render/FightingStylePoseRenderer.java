@@ -80,6 +80,8 @@ public final class FightingStylePoseRenderer {
         float twist = 0, pitch = 0, roll = 0, drop = 0, back = 0, axis = body;
         // A speedster leans, lies over and turns side on from the feet (speed/SpeedMotion).
         float[] speed = posed ? SpeedMotion.whole(pose, age, handed) : null;
+        // Under the car on a board, or stood on a wheel (assembly/AssemblyMotion).
+        if (posed && speed == null) speed = com.jayptucker.heroesevolved.assembly.AssemblyMotion.whole(pose, age, handed);
         if (speed != null) { twist = speed[0]; pitch = speed[1]; roll = speed[2]; drop = speed[3]; }
         else if (posed) switch (pose) {
             // Fire: the punches' turn, the kick's lean and Dragon Coil's turn are on the rig (pyro/PyroMotion); only the
@@ -146,14 +148,13 @@ public final class FightingStylePoseRenderer {
             // Taken off their feet by it, they turn over once in its grip.
             case WATER_FLUNG -> { pitch = 360 * smooth(age / 13F); roll = 20 * Mth.sin(Mth.PI * Mth.clamp(age / 16F, 0, 1)); }
             case WATER_LEAP -> pitch = 16 * Mth.sin(Mth.PI * Mth.clamp(age / 14F, 0, 1));
-            // The shared styles: the shoulders turn into every blow, the haymaker and hook twist the hips, the hammer and
+            // The shared styles: the shoulders turn into every blow, the haymaker and hook twist the hips, the
             // headbutt pitch forward into the target, the slide drops onto a hip leaning back, the spin turns once, the
             // tackle drives the shoulder down, and a side step leans along its line.
             case STYLE_JAB, STYLE_CROSS -> {
                 float punch = smooth(age / 1.4F) * (1 - smooth((age - 4) / 4F));
                 twist = (pose == ArmPose.STYLE_CROSS ? 12 : -9) * handed * punch;
             }
-            // The hammer (Matter Assembly's finisher) arches and folds on the rig: assembly/AssemblyMotion.
             case STYLE_SIDESTEP -> {
                 Vec3 travel = FlightVisualGeometry.travel(player);
                 double yaw = Math.toRadians(body);

@@ -27,7 +27,7 @@ public enum Piece {
     // Superspeed's own: the wind a sudden stop throws ahead, and outrunning the last minute (leaving, arriving)
     SPEED_GUST(34), OVERRUN_DEPART(44), OVERRUN_ARRIVE(110),
     // Matter Assembly: matter torn up out of the ground into a construct; a sentinel turret's crystal head
-    MATTER_RISE(30), SENTINEL(400),
+    MATTER_RISE(30),
     // Wind Arms: a funnel of wind off each circling hand, re-sent while held
     SPEED_ARMS(12),
     FLIGHT_RELEASE(24), FLIGHT_IMPACT(26), FLIGHT_RESCUE(24), FLIGHT_SHELTER(10),
@@ -427,7 +427,7 @@ public enum Piece {
     // to the builder); a Skywalk plate; a Launch Pad held (re-sent) and placed; a throw off a pad (bound to who flew);
     // a Kaleidoscope's mirrors; one step of a Shard in flight (scale its brightness); a ricochet (target the face's
     // normal); Matter flying home (scale how many, bound to the owner).
-    MATTER_PANEL(22), MATTER_PLATE(14), MATTER_PAD(12), MATTER_PAD_PLACE(18), MATTER_LAUNCH(16), MATTER_KALEIDO(140),
+    MATTER_PLATE(14), MATTER_LAUNCH(16), MATTER_KALEIDO(140),
     MATTER_SHARD(4), MATTER_BOUNCE(10), MATTER_RETURN(24),
     // Matter Assembly's actives added December 2026 (assembly/FelledSpan, RoundTrip, Breakaway; beats in AssemblyGeometry).
     // SPAN: Felled Span's wall from blueprint to landing (origin its base cell's foot, target a step along the way it
@@ -515,7 +515,7 @@ public enum Piece {
     EARTH_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
     RAD_STAR_CHARGE(32), RAD_STAR(3), RAD_STAR_BLAST(34), SONIC_STANDING(22), SONIC_STANDING_BREAK(26),
     SPEED_ROUND(10), SPEED_ROUND_HIT(8), FORCE_BASTION(22), FORCE_BASTION_BURST(24), DENSITY_ARMOR(28), DENSITY_ARMOR_BURST(26),
-    MIMIC_CHORUS(22), MIMIC_VOICE(12), MATTER_BALLISTA(22), MATTER_TURRET(20),
+    MIMIC_CHORUS(22), MIMIC_VOICE(12), MATTER_BALLISTA(26), MATTER_TURRET(26),
     HYDRO_LEVIATHAN_RISE(12), HYDRO_LEVIATHAN_STRIKE(18), HYDRO_LEVIATHAN_DIVE(12), AMP_OVERDRIVE(22), AMP_DISCHARGE(12),
     // The class Ultimates (combat/Ultimates). ULT_HIDE: the body it is bound to is not drawn (re-sent every 8 ticks while
     // hidden); ULT_SHOW ends that at once. ULT_CUT: an Ultimate cut short; every Ultimate piece bound to the same body
@@ -1335,7 +1335,27 @@ public enum Piece {
     MIND_TAP(12), MIND_PALM(14), MIND_WRIST(12), MIND_WORD(22), MIND_LEAN(12), MIND_COUNTER(20), MIND_STRING(6), MIND_LOST_YOU(28),
     // INTO: the way from one head to another while somebody's going along it (scale how far they've got, 0 to 1), or, at 2, while what the
     // other sees comes back (bound to the other; re-sent every 4). JOINED: two of them, and each has what the other was thinking.
-    MIND_INTO(8), MIND_JOINED(46);
+    MIND_INTO(8), MIND_JOINED(46),
+    // Matter Assembly remade (client/effects/setpiece/AssemblyArt). FLIES: a folded piece from a hand (origin) to where it opens (target),
+    // scale one and which of the five. GATHERS: scale of them out of a machine (origin) and to a body or a place (target). LEADS: one
+    // machine set another off, a spark along the ground between them. CONE: what a pointing eye sees (origin the eye, target its far end; bound; re-sent
+    // every 6). KNOWS: an eye open over somebody whose blow's been seen. LINE: where a spring will land them, dashed. WOUND: a turn's been put on it.
+    MATTER_FLIES(18), MATTER_GATHERS(22), MATTER_LEADS(12), MATTER_CONE(8), MATTER_KNOWS(14), MATTER_LINE(4), MATTER_WOUND(16),
+    // MARK and DOOR are sent only to those who'd know: whoever an eye sees (scale their height), and a way through (scale its height).
+    MATTER_MARK(14), MATTER_DOOR(26),
+    // PARRY: a blade came round and was in the way of a hand. BOUNCED: a spring under somebody (scale how hard). SWING: a hinged plate
+    // (origin the hinge's foot, target the way it goes, scale how wide, minus if it's shutting). TOPPLE: a plate falling flat on the next.
+    // WHEELS: under the feet of somebody riding (bound, re-sent every 6; scale 1 one under each foot, 2 one). RUNS_ON: a bolt's wheel, off along the ground.
+    MATTER_PARRY(12), MATTER_BOUNCED(16), MATTER_SWING(12), MATTER_TOPPLE(18), MATTER_WHEELS(12), MATTER_RUNS_ON(16),
+    // LOADED: a piece going into a ballista (scale one and which). SUIT_UP and SUIT_DOWN: the Big Machine (bound, scale how many pieces are in
+    // it): it's worn for as long as ClientReserves says it is. FIST: one of its (scale the pieces, minus for the left). STAMP: both its feet (scale its reach).
+    MATTER_LOADED(20), MATTER_SUIT_UP(24), MATTER_SUIT_DOWN(40), MATTER_FIST(14), MATTER_STAMP(26),
+    // Toolbox (bound to the fighter, target the foe or a point ahead): HAMMER, SAW (across, and back), SPANNER, CREEPER, the
+    // board under them, SLIDING_DOOR, the plate that opened beside them (origin its foot, target the way it shoved), JACK, a spring under the foe and the big hammer.
+    MATTER_HAMMER(14), MATTER_SAW(12), MATTER_SPANNER(16), MATTER_CREEPER(12), MATTER_SLIDING_DOOR(22), MATTER_JACK(26),
+    // STUCK: a thrown blade, in whoever it hit (bound, the way it was going), till it comes to bits.
+    // WAKE: the first thing they ever make (bound): five pieces in their hands that won't hold, and won't, and then do.
+    MATTER_STUCK(22), MATTER_WAKE(76);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

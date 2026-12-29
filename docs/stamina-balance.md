@@ -199,7 +199,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **phasing_epicenter**: 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; then a star of trenches. Weighted damage at unlock: 0 -> 10; budget 10.3 from 52 stamina. Code: `phasing/Epicenter#heave`.
 - **phasing_earthquake**: six waves of 2.5 within 16, one a second; every hole a block wider each time, then all shut. Weighted damage at unlock: 0 -> 7.5; budget 5.77 from 32 stamina. Code: `phasing/GeoNodes#earthquake`.
 - **matter_assembly_felled_span**: 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. Weighted damage at unlock: 0 -> 5.25; budget 5.56 from 24 stamina. Code: `assembly/FelledSpan#strike`.
-- **matter_assembly_round_trip**: 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Weighted damage at unlock: 0 -> 6.75; budget 6.39 from 23 stamina. Code: `assembly/RoundTrip#cut`.
+- **matter_assembly_round_trip**: 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a spring threw, with Overwound. Weighted damage at unlock: 0 -> 6.75; budget 5.83 from 21 stamina. Code: `assembly/RoundTrip#cut`.
 - **matter_assembly_breakaway**: 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Weighted damage at unlock: 0 -> 3.5; budget 3.5 from 23 stamina. Code: `assembly/Breakaway#struck`.
 - **vibe_prism_lock**: 4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened. Weighted damage at unlock: 4.8 -> 7.88; budget 7.11 from 31 stamina. Code: `vibe/VibeService#ringLock`.
 - **vibe_rift_beast**: 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Weighted damage at unlock: 125 -> 21.1; budget 21 from 52 stamina. Code: `vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`.
@@ -406,6 +406,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_telepathy_flourish**: its own hand, .85+.2*tier and .3 of what it hits for (an average 3). Weighted damage at unlock: 0 -> 1.95; budget 2 from 5 stamina. Code: `telepathy/TelepathyStyle`.
 - **style_telepathy_low**: a word in its ear .85+.2*tier, and it looks behind it. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `telepathy/TelepathyStyle`.
 - **style_telepathy_counter**: What Was I Doing: it stops for a second, they have the thought behind the blow, and the next one lands at 2x. Weighted damage at unlock: 0 -> 1.86; budget 1.67 from 8 stamina. Code: `telepathy/TelepathyStyle`.
+- **style_matter_assembly_lead**: the hammer .8+.13*tier; or the saw, .4+.065*tier each way, to up to three. Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `assembly/ToolboxStyle`.
+- **style_matter_assembly_rear**: the hammer .8+.13*tier; or the saw, .4+.065*tier each way, to up to three. Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `assembly/ToolboxStyle`.
+- **style_matter_assembly_flourish**: a spanner round an ankle, and a turn, 1.3+.2*tier; it's on its back. Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `assembly/ToolboxStyle`.
+- **style_matter_assembly_low**: flat on their back on a board, 6 blocks, .9+.15*tier to whoever they go under, off its feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `assembly/ToolboxStyle`.
+- **style_matter_assembly_counter**: Jack-in-the-Box: a spring under it, and the big hammer 1.6+.26*tier as it comes down, thrown. Weighted damage at unlock: 0 -> 1.86; budget 2.12 from 8 stamina. Code: `assembly/ToolboxStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -478,11 +483,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `matter_assembly_barricade` | 1 | 8 | 1.5s | 12 / 3s, Level 1 | a 3x2 crystal panel, floor or mirror (6 Matter) |
-| 2 | `matter_assembly_shard_lance` | 1 | 12 | 1s | 14 / 1.5s, Level 1 | a shard up to 64 blocks; ricochets twice off your own matter |
-| 3 | `matter_assembly_causeway` | 3 | 20 | 6s | 22 / 8s, Level 3 | 8 s of walking on air |
-| 4 | `matter_assembly_cage` | 6 | 19 | 5.75s | 30 / 11s, Level 6 | a Launch Pad for 20 s: throws friends, launches foes (4 Matter) |
-| 5 | `matter_assembly_cathedral` | 15 | 70 | 52s | 70 / 50s, Level 15 | three turrets for 20 s |
+| 1 | `matter_assembly_barricade` | 1 | 8 | 0.75s | 12 / 3s, Level 1 | Plate: a wall, a floor or a step, 4 Matter and up |
+| 2 | `matter_assembly_shard_lance` | 1 | 11 | 1s | 14 / 1.5s, Level 1 | Blade: 4.5+1.1*tier thrown up to 64 blocks, a quarter harder for each of two bounces off their own; or one set, 4 Matter |
+| 3 | `matter_assembly_cage` | 3 | 14 | 2s | 30 / 11s, Level 6 | Spring: friends along, foes up for 1.5 s, 4 Matter; held, up to three times as far |
+| 4 | `matter_assembly_causeway` | 6 | 18 + 0.6/s | 2.75s | 22 / 8s, Level 3 | Wheel: 4+tier to whoever it rolls over; held, a ride (.6 a second) |
+| 5 | `matter_assembly_cathedral` | 10 | 20 | 3s | 70 / 50s, Level 15 | Eye: sees within 16 for them and their friends, 4 Matter; held, points out whatever's within 32 |
 
 ### Invisibility
 
@@ -929,12 +934,15 @@ power's Offense Super deals less than its Signature or any of its skills.
 | matter_assembly | Switchback | skill | 20 | 6s |
 | matter_assembly | Felled Span | skill | 24 | 10s |
 | matter_assembly | Drawbridge | skill | 20 (was 18) | 4s (was 3s) |
+| matter_assembly | Flat Pack | skill | 14 (was 10) | 3s |
+| matter_assembly | From the Drawings | skill | 24 | 10s |
 | matter_assembly | Scattershot | skill | 21 (was 22) | 5s |
-| matter_assembly | Round Trip | skill | 23 (was 22) | 7s |
-| matter_assembly | Kaleidoscope | skill | 27 (was 28) | 9s |
+| matter_assembly | Round Trip | skill | 21 (was 22) | 7s |
 | matter_assembly | Ballista | skill | 52 | 35s |
+| matter_assembly | Kaleidoscope | skill | 27 (was 28) | 9s |
 | matter_assembly | Folded Shelter | skill | 21 (was 22) | 8s |
 | matter_assembly | Breakaway | skill | 23 (was 22) | 15s |
+| matter_assembly | Secret Threshold | skill | 16 (was 12) | 3.25s (was 3s) |
 | matter_assembly | Rescue Cradle | skill | 20 (was 18) | 6s |
 | matter_assembly | Grand Design | super:offense | free | a full Super meter |
 | matter_assembly | Shell of Twelve | super:defense | free | a full Super meter |
@@ -1100,7 +1108,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 332 tree actives, signatures and Ultimates, and 182 fighting-style moves across all 20 powers.
+Checked 335 tree actives, signatures and Ultimates, and 189 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1236,14 +1244,17 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `empathic_mimicry_overcharge` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: strengthens a copied move, which still pays its own stamina (`mimicry/MimicSkills`) |
 | `empathic_mimicry_2_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Calm lifts harmful effects within 6 (`mimicry/MimicSkills`) |
 | `empathic_mimicry_absorb_pain` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: takes an ally's pain (`mimicry/MimicSkills`) |
-| `matter_assembly_scattershot` | 2 | 21 | 3 | 0 | 0 / 0 blocks | 4.5 / 5.83 | within 30% | five projectiles of 5+.5*tier; simultaneous equal hits respect invulnerability. tickShard does NOT reset invulnerability: ordinary close overlap deals 6, not 30, to one body. Five rays can hit different bodies. Ricochet and airborne bonuses are conditional rewards for setup. (`assembly/MatterAssemblyService#activate,firePaid,tickShard`) |
-| `matter_assembly_faultline` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kaleidoscope: a mirror ring that holds a foe; its damage is the Shards you fire in, each paid separately (a caught Shard rattles three bounces, x2.05 with Bank Shot) (`assembly/MatterAssemblyService`) |
+| `matter_assembly_scattershot` | 1 | 21 | 3 | 0 | 0 / 0 blocks | 4.5 / 5.83 | within 30% | five projectiles of 5+.5*tier; simultaneous equal hits respect invulnerability. A shard does NOT reset invulnerability: ordinary close overlap deals 6, not 30, to one body. Five rays can hit different bodies. Ricochet and airborne bonuses are conditional rewards for setup. (`assembly/AssemblySkills#scatter; Shards`) |
+| `matter_assembly_faultline` | 4 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kaleidoscope: a mirror ring that holds a foe; its damage is the blades thrown in, each paid separately (a caught one rattles three bounces) (`assembly/MatterAssemblyService`) |
+| `matter_assembly_threshold` | 4 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: a door only their own side can use (`assembly/MatterAssemblyService`) |
+| `matter_assembly_flat_pack` | 4 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: carries a machine, already paid for (`assembly/MatterAssemblyService`) |
+| `matter_assembly_from_the_drawings` | 5 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: puts up to six pieces up at once, each of them paid for in Matter (`assembly/MatterAssemblyService`) |
 | `matter_assembly_switchback` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: builds a route (`assembly/MatterAssemblyService`) |
-| `matter_assembly_drawbridge` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: raises a bridge (`assembly/MatterAssemblyService`) |
+| `matter_assembly_drawbridge` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: raises a bridge (`assembly/MatterAssemblyService`) |
 | `matter_assembly_shelter` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: builds shelter (`assembly/MatterAssemblyService`) |
-| `matter_assembly_cradle` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rescues and supports a friend (`assembly/MatterAssemblyService`) |
-| `matter_assembly_felled_span` | 3 | 24 | 3 | 0 | 4 / 0 blocks | 5.25 / 5.56 | changed | 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. The fallen wall lies 10 s as a bridge; it spends a Matter a cell, and cells it can't lay fly home. (`assembly/FelledSpan#strike`) |
-| `matter_assembly_round_trip` | 3 | 23 | 3 | 0 | 0 / 0 blocks | 6.75 / 6.39 | changed | 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home. (`assembly/RoundTrip#cut`) |
+| `matter_assembly_cradle` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rescues and supports a friend (`assembly/MatterAssemblyService`) |
+| `matter_assembly_felled_span` | 3 | 24 | 3 | 0 | 4 / 0 blocks | 5.25 / 5.56 | changed | 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. The fallen wall lies 10 s as a bridge, longer once a piece locks to it; it spends a Matter a cell, and cells it can't lay fly home. (`assembly/FelledSpan#strike`) |
+| `matter_assembly_round_trip` | 2 | 21 | 3 | 0 | 0 / 0 blocks | 6.75 / 5.83 | changed | 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a spring threw, with Overwound. Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home. (`assembly/RoundTrip#cut`) |
 | `matter_assembly_breakaway` | 3 | 23 | 1 | 0 | 16 / 0 blocks | 3.5 / 3.5 | changed | 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first. (`assembly/Breakaway#struck`) |
 | `vibe_prism_lock` | 4 | 31 | 3 | 1 | 0 / 0 blocks | 7.88 / 7.11 | changed | 4+tier -> three rings of 1.5+.5*tier, each in time; whoever stays for the third is opened. Three warned rings 20 ticks apart, so few foes stay for all of them; opening is the reward for holding them there. (`vibe/VibeService#ringLock`) |
 | `vibe_rift_beast` | 4 | 52 | 1 | 0 | 10 / 0 blocks | 21.1 / 21 | changed | 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands. The 2.5 it lands beside a blow in time is paid by that blow. (`vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`) |
@@ -1622,6 +1633,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_telepathy_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telepathy/TelepathyStyle`) |
 | `style_telepathy_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telepathy/TelepathyStyle`) |
 | `style_telepathy_counter` | 2 | 8 | 1 | 0.3 | 0 / 5 blocks | 1.86 / 1.67 | changed | What Was I Doing: it stops for a second, they have the thought behind the blow, and the next one lands at 2x. Earned by a blow slipped; its price is the dodge's. (`telepathy/TelepathyStyle`) |
+| `style_matter_assembly_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | the hammer .8+.13*tier; or the saw, .4+.065*tier each way, to up to three (`assembly/ToolboxStyle`) |
+| `style_matter_assembly_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | the hammer .8+.13*tier; or the saw, .4+.065*tier each way, to up to three (`assembly/ToolboxStyle`) |
+| `style_matter_assembly_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.5 / 2 | changed | a spanner round an ankle, and a turn, 1.3+.2*tier; it's on its back (`assembly/ToolboxStyle`) |
+| `style_matter_assembly_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | flat on their back on a board, 6 blocks, .9+.15*tier to whoever they go under, off its feet (`assembly/ToolboxStyle`) |
+| `style_matter_assembly_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`assembly/ToolboxStyle`) |
+| `style_matter_assembly_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`assembly/ToolboxStyle`) |
+| `style_matter_assembly_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 1.86 / 2.12 | changed | Jack-in-the-Box: a spring under it, and the big hammer 1.6+.26*tier as it comes down, thrown. Earned by a blow slipped; its price is the dodge's. (`assembly/ToolboxStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |
