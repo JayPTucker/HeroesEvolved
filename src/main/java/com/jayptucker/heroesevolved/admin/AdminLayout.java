@@ -287,9 +287,11 @@ public final class AdminLayout {
                             just("lighthouse", "", "", RebornAdmin.ROW, 30), some("lighthouse_rooms", "Its rooms", "dungeon", 12, 13, 15)).at(
                             begins("At its door", "They are at the end of the jetty, by day, and whoever has Sunborn is under the floor."),
                             stop("keeper", "Its keeper", "The three rooms are won, and all of them are in the hall. He is at the top of the stairs.")),
-                    line("counted", 19, "The nine come home", "They have walked back to town, and Peter counts them in outside his shop.", List.of(film(Cutscene.COUNTED)), just("counted", "", "", RebornAdmin.ROW, 30)).at(
+                    line("counted", 19, "The nine come home", "They have walked back to town, and Peter counts them in outside his shop.", List.of(film(Cutscene.COUNTED), film(Cutscene.NINE_FIFTEEN)), just("counted", "", "", RebornAdmin.ROW, 30),
+                            just("hugh", "Hugh and his lamp", "One of the nine is out by the bell from now on, with a lamp to be seen to. The tunnel he means takes whoever has Redshift, and the Red Signal Lamp is theirs at the end of it. It holds nothing else up.", RebornAdmin.ROW, 35), some("tunnel_rooms", "The tunnel's rooms", "dungeon", 18, 19)).at(
                             begins("At Peter's door", "They are outside Peter's shop on that morning, where it begins."),
-                            stop("page", "The second page", "The nine are home, and Peter has the back of Guynorman's drawing on his counter.")),
+                            stop("page", "The second page", "The nine are home, and Peter has the back of Guynorman's drawing on his counter."),
+                            stop("tunnel", "Hugh's tunnel", "The nine are home, Hugh has said where he dropped his lamp, and they are at the mouth of the tunnel with him, by day.")),
                     line("masts", 20, "The three masts", "Guynorman's second page, and the masts it takes: each wants Forge Energy first, and then powers.", List.of(), some("masts", "", "turning", 0, 1, 8, 2, 3)).at(
                             begins("A mast", "They stand at the nearest relay mast, and know what it is for.")),
                     line("kite", 21, "He comes for the light", "The third light goes up, and Guynorman winds it in: he thinks Lily is on the end of it. He is made to let go three times.", List.of(film(Cutscene.KITE), film(Cutscene.GOES)),
@@ -339,7 +341,7 @@ public final class AdminLayout {
                     some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"), row("unbound", "sylarunbound"))),
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
-            new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_lighthouse", "The lighthouse and its keeper", "dungeon", 10, 11, 12, 13, 14, 15), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
+            new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_lighthouse", "The lighthouse and its keeper", "dungeon", 10, 11, 12, 13, 14, 15), some("fight_tunnel", "The 9:14 and the Signalman", "dungeon", 16, 17, 18, 19, 20), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
                     row("fight_guynorman", "guynorman"),
                     just("fight_yard", "The Director, in the story", "In Chapter One he comes out by himself once those the quest needs stand in Noonday's yard. Go to line 9 of the story, then to Noonday. This puts him out of the way, and nobody is given his Glass.", RebornAdmin.ROW, 20),
                     just("fight_run", "The run up the tower", "The last fight of Chapter One, up Noonday's tower to the iron door. Go to it from line 11 of the story; this moves it on once they are there.", RebornAdmin.ROW, 21))),
@@ -576,6 +578,7 @@ public final class AdminLayout {
             case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";
             case "reborn 2" -> "Chapter One goes back to its start for everyone: nobody has been met, and nothing has been done.";
             case "dungeon 4" -> "The freighter's blocks can be broken from now on, and its place and its wins are forgotten.";
+            case "dungeon 20" -> "The tunnel's blocks can be broken from now on, and its place and its wins are forgotten.";
             case "dungeon 14" -> "The lighthouse's blocks can be broken from now on, and its place and its wins are forgotten.";
             default -> null;
         };

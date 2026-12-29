@@ -1939,6 +1939,14 @@
       }
     ]
   },
+  "and_a_second": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/and_a_second",
+        "stream": true
+      }
+    ]
+  },
   "two_hundred_and_eleven": {
     "sounds": [
       {
@@ -1983,6 +1991,14 @@
     "sounds": [
       {
         "name": "heroesevolved:music/nine_evenings",
+        "stream": true
+      }
+    ]
+  },
+  "nine_fifteen": {
+    "sounds": [
+      {
+        "name": "heroesevolved:music/nine_fifteen",
         "stream": true
       }
     ]

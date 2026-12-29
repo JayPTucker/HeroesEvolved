@@ -5,6 +5,9 @@ import com.jayptucker.heroesevolved.guynorman.GuyScore;
 import com.jayptucker.heroesevolved.keeper.KeeperAct;
 import com.jayptucker.heroesevolved.keeper.KeeperGeometry;
 import com.jayptucker.heroesevolved.keeper.KeeperScore;
+import com.jayptucker.heroesevolved.signal.SignalAct;
+import com.jayptucker.heroesevolved.signal.SignalGeometry;
+import com.jayptucker.heroesevolved.signal.SignalScore;
 import com.jayptucker.heroesevolved.sounds.FightScore;
 import com.jayptucker.heroesevolved.sounds.FilmMarks;
 import com.jayptucker.heroesevolved.turning.DirectorEntity;
@@ -22,10 +25,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The music of Volume Two's three bosses keeps to their fights ({@link FightScore}): every part comes in on its blow, goes round for as long as the fight takes, and nothing of it is ever silent. */
+/** The music of Volume Two's bosses keeps to their fights ({@link FightScore}): every part comes in on its blow, goes round for as long as the fight takes, and nothing of it is ever silent. */
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class FightScoreGameTests {
-    private static final Map<String, FightScore> ALL = Map.of("everything_twice", GuyScore.SCORE, "one_slice_at_a_time", KeeperScore.SCORE, "two_hundred_and_eleven", DirectorScore.SCORE);
+    private static final Map<String, FightScore> ALL = Map.of("everything_twice", GuyScore.SCORE, "one_slice_at_a_time", KeeperScore.SCORE, "two_hundred_and_eleven", DirectorScore.SCORE, "and_a_second", SignalScore.SCORE);
 
     /** A fight as slow as one likes, heard as {@code client/sound/FilmScore} plays it: the parts change on a bar, a round is crossed over once in its own length, and only where the same bars are on both sides. */
     @GameTest(template = "rewind_empty") public static void everyPartGoesRoundUntilTheNextBegins(GameTestHelper h) {
@@ -96,6 +99,9 @@ public final class FightScoreGameTests {
         h.assertTrue(DirectorScore.SCORE.parts().length == NoonGeometry.LIT.length, "The Director has " + NoonGeometry.LIT.length + " phases");
         h.assertTrue(NoonMoves.Move.NOON.windup == 2 * 12 * DirectorScore.STEP, "Noon isn't twice round the clock");
         h.assertTrue(DirectorScore.part(DirectorEntity.STANDING, 1) == 1 && DirectorScore.part(DirectorEntity.CALLING, 2) == 2 && DirectorScore.part(DirectorEntity.KNEELING, 3) == FightScore.DOWN, "The Director's phases aren't the music's");
+        h.assertTrue(SignalScore.BAR == 2 * SignalGeometry.TAP_ENDS, "A bar isn't two blows of the Signalman's hammer");
+        h.assertTrue(SignalScore.part(SignalAct.WALK, 1) == 1 && SignalScore.part(SignalAct.TAKES, 1) == 2 && SignalScore.part(SignalAct.CRACKS, 2) == 3 && SignalScore.part(SignalAct.KNEELS, 3) == SignalScore.SCORE.parts().length
+                && SignalScore.part(SignalAct.LETS_GO, 3) == FightScore.DOWN, "The Signalman's parts aren't the music's");
         h.succeed();
     }
 

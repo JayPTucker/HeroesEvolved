@@ -232,6 +232,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.LighthouseLensItem> LIGHTHOUSE_LENS = ITEMS.register("lighthouse_lens",
             com.jayptucker.heroesevolved.item.LighthouseLensItem::new);
 
+    /** What Hugh ran down the line with, and what held the 9:14: Redshift's relic, one in a world (dungeon/Tunnel). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.RedSignalLampItem> RED_SIGNAL_LAMP = ITEMS.register("red_signal_lamp",
+            com.jayptucker.heroesevolved.item.RedSignalLampItem::new);
+
     /** The other half of what Guynorman sewed into the lining of Lily's bag (reborn/TrackerItem): its needle finds the bag. */
     public static final DeferredItem<com.jayptucker.heroesevolved.reborn.TrackerItem> LILYS_TRACKER = ITEMS.register("lilys_tracker",
             com.jayptucker.heroesevolved.reborn.TrackerItem::new);
@@ -317,6 +321,7 @@ public final class ModItems {
                         output.accept(HAITIAN_NECKLACE.get());
                         output.accept(SHIPS_COMPASS.get());
                         output.accept(LIGHTHOUSE_LENS.get());
+                        output.accept(RED_SIGNAL_LAMP.get());
                         output.accept(LILYS_TRACKER.get());
                         output.accept(FALLEN_LIGHT.get());
                         output.accept(DRIFT_BUTTON.get());

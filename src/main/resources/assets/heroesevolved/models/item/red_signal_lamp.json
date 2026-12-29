@@ -1,0 +1,6 @@
+{
+ "parent": "heroesevolved:item/red_signal_lamp_0",
+ "overrides": [
+  {"predicate": {"heroesevolved:held": 1}, "model": "heroesevolved:item/red_signal_lamp_1"}
+ ]
+}

@@ -176,7 +176,7 @@ public final class Gestures {
                     WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
                     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT,
                     WW_CAGE, WW_SELF, WW_DOORS, WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN, WW_KEY, WW_KEY_HELD, WW_KEY_PULL -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.body(pose, age);
-            case RELIC_HILT, RELIC_NEEDLE, RELIC_LENS -> com.jayptucker.heroesevolved.relic.RelicMotion.body(pose, age);
+            case RELIC_HILT, RELIC_NEEDLE, RELIC_LENS, RELIC_LAMP -> com.jayptucker.heroesevolved.relic.RelicMotion.body(pose, age);
             case RS_FLYBY, RS_ELBOW, RS_UNDER, RS_OVER, RS_LINE, RS_SWING_RIGHT, RS_SWING_LEFT, RS_SWEEP, RS_FLING_RIGHT, RS_FLING_LEFT, RS_BRACE,
                     RS_STOP, RS_LEAN, RS_HANG, RS_MEET, RS_HOLD, RS_RESUME, RS_WAKE, RS_OPEN, RS_CURL, RS_LUNGE, RS_PUSH, RS_LET_GO, RS_THROW,
                     RS_CARRY, RS_SLAM, RS_STAND, RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE,

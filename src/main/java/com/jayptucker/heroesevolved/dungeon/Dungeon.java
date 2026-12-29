@@ -40,6 +40,8 @@ public abstract class Dungeon {
         boolean tick();
         /** What it made has gone some way that is nobody's doing (its chunk was let go, a command took it): it can't be won any more, and starts again. */
         default boolean lost() { return false; }
+        /** Whoever won it is somewhere else for the end of it (a film outside): an empty room doesn't start it again. */
+        default boolean elsewhere() { return false; }
         /** Everyone fell or left, or the room is won: what it made is taken away. */
         void stop();
         /** One line for the admin console. */

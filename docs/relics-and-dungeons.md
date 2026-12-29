@@ -28,7 +28,7 @@ round it warped. That thing is the relic, and the place is its dungeon.
 | Aurora | **Ship's Compass** | A freighter lying on dry land, its magnets turning the ceiling into the floor | Room for four more Lodes, and thrown ones fly home twice as fast | Its needle finds your nearest teammate. **Follow the needle:** it pulls you to them | **Built** |
 | Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the dark where you look. **Flash:** its beam goes once round you, blinding foes and burning the undead | **Built** |
 | Worldwalking | **Hiro's hilt** (they already carry it) | None: they carry it, and Peter teaches them what it opens | It opens the door of Peter's shop from anywhere, and from Level 20 the pieces of the blade hang over it. Cracked shards mend twice as fast while they carry it. The sword is never whole again | **Come apart:** the next blow goes through you | **Built** ([worldwalking.md](worldwalking.md#the-shop-door)) |
-| Redshift | **Red Signal Lamp** | A railway tunnel with a train still running in it | Run a quarter faster, and stop for three seconds without losing speed | **Red light:** foes and shots near you crawl for a few seconds | **Next:** in Chapter Two, after the lighthouse (the user, December 28, 2026) |
+| Redshift | **Red Signal Lamp** | A railway tunnel with a train that has been about to arrive for years | Run a quarter faster, and stop for three seconds without losing speed | A small red light to see by. **Red light:** foes and shots near you crawl for a few seconds | **Built** ([the-nine-fourteen.md](the-nine-fourteen.md)) |
 | Heavyweight | **Wrecker's Chain** | A quarry with its crusher running | Grabs foes one size bigger | Hauls heavy things | Planned |
 | Shade | **Dark Lantern** | A mine where light wakes what sleeps in it | Casts a shadow to step into, even at noon | Hides you while it is shut | Planned |
 | Duplication | **Cracked Hand Mirror** | A hall of mirrors, where you fight yourself | One more copy | Shows who is a copy or a disguise | Planned |
@@ -141,6 +141,11 @@ Noonday, and 64 from any player's [home](village-growth.md#nothing-is-built-at-y
 A tower with a jetty that leads out over grass, and a lamp that goes round the wrong way. Whoever has Sunborn is under its floor, and the others are over it: each mirror
 they turn sends the lamp's light down, until the two halves meet. Its blind keeper sees only what the light touches. All of it is in [the-lighthouse.md](the-lighthouse.md).
 
+### The train that never arrived: built
+
+A railway tunnel whose roof came down with the 9:14 on its way, and a red lamp that hasn't let it land since. On red nothing arrives; on clear all of it does. You walk the line from hole to hole while the light of the train goes by,
+past the crash itself, held in the air with seven people in the windows, to the Endborn who has the lamp now. All of it is in [the-nine-fourteen.md](the-nine-fourteen.md).
+
 ### The throne room
 
 Up the stair, over the Crew Deck: the hall you saw as you landed ([the new world](the-new-world.md)), from a runner's end of it. The doors they ran in by are barred now, there
@@ -211,7 +216,7 @@ Dayglass takes the place of the meteor showers, as what the sky brings.
 
 ## Admin controls
 
-`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the admin menu's Fights page (New world), under **The Navigator and the ship** and **The lighthouse and its keeper**. `<name>` is `freighter` or `lighthouse`:
+`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the admin menu's Fights page (New world), under **The Navigator and the ship**, **The lighthouse and its keeper** and **The 9:14 and the Signalman**. `<name>` is `freighter`, `lighthouse` or `tunnel`:
 
 | Command | What it does |
 | --- | --- |

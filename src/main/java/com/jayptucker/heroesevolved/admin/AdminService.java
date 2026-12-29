@@ -589,7 +589,8 @@ public final class AdminService {
                 boolean necklace = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.HAITIAN_NECKLACE);
                 boolean compass = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.SHIPS_COMPASS);
                 boolean lens = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.LIGHTHOUSE_LENS);
-                yield sword || necklace || compass || lens ? "Hiro's sword, the Haitian's necklace, the Ship's Compass and the Lighthouse Lens can be found again (any already out are still out there)."
+                boolean lamp = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.RED_SIGNAL_LAMP);
+                yield sword || necklace || compass || lens || lamp ? "Hiro's sword, the Haitian's necklace, the Ship's Compass, the Lighthouse Lens and the Red Signal Lamp can be found again (any already out are still out there)."
                         : "No relic had come out yet.";
             }
             case OPEN, REFRESH, CANCEL_PENDING -> "";

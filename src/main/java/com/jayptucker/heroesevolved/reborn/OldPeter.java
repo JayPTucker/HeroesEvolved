@@ -437,6 +437,7 @@ public final class OldPeter {
             then.say("No. And don't you tell him. What did you say about the, about that?");
             then.ask("What did he ask you?", null, Dialogue.option("We said it was a sword fight.", a -> a.say("...A sword fight? Good. Stick to it. It's even true. That's the best kind.")));
         });
+        RedLamp.peters(server, p, options, asked, back);
         topic(options, asked, back, "Is Sylar dead?", then -> then.say("I never saw him come out. I look at people's hands. He never could leave a watch alone."));
         if (him.isPassenger() && Reborn.beat(server).before(Beat.HOME)) topic(options, asked, back, "What are you looking for?", then -> {
             then.say("A light coming down. I've sat here most nights since I bought the bench. Two hundred and six shooting stars, and one goose.");

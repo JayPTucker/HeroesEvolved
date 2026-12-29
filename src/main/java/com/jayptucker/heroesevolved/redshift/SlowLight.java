@@ -39,11 +39,11 @@ import static com.jayptucker.heroesevolved.redshift.RedshiftService.*;
  * all one owner's, told to clients only when the road has grown past the last. Friends keep their own time, a boss is
  * never slower than half, and blocks (water, machines, crops) are left alone, for the red passes over them too quickly.
  */
-public final class SlowLight extends Casts.Cast {
+public final class SlowLight extends Casts.Cast implements RedLight {
     public static final String DRAIN = "redshift_slow_light";
     /** How often its rate may change, so the creatures' clock doesn't stutter. */
     private static final int HOLDS = 10;
-    private static final List<SlowLight> LIVE = new ArrayList<>();
+    private static final List<RedLight> LIVE = new ArrayList<>();
 
     private List<Vec3> centres = List.of();
     private int interval = 2, ending = -1;
@@ -82,7 +82,7 @@ public final class SlowLight extends Casts.Cast {
         settle(p);
     }
 
-    static SlowLight holding(ServerPlayer p) { for (SlowLight s : LIVE) if (s.p == p && !s.over()) return s; return null; }
+    static SlowLight holding(ServerPlayer p) { for (RedLight r : LIVE) if (r instanceof SlowLight s && s.p == p && !s.over()) return s; return null; }
     static boolean held(ServerPlayer p) { SlowLight s = holding(p); return s != null && s.ending < 0; }
     /** Ends it at once, with its closing sound: an operator, or whoever holds the key. */
     public static boolean end(ServerPlayer p) { SlowLight s = holding(p); if (s == null) return false; s.release(); return true; }
@@ -152,20 +152,29 @@ public final class SlowLight extends Casts.Cast {
     }
     static void clear() { LIVE.clear(); }
 
+    @Override public ServerPlayer owner() { return p; }
+    @Override public ServerLevel where() { return level; }
+    @Override public List<Vec3> centres() { return centres; }
+    @Override public double reach() { return SLOW; }
+    @Override public int slows() { return interval; }
+    /** {@code red} is lit; and is out, and everything in it goes on. */
+    public static void lit(RedLight red) { LIVE.add(red); settle(red.owner()); }
+    public static void out(RedLight red) { if (LIVE.remove(red)) settle(red.owner()); }
+
     // ---- What the shared rules of slowed time ask (the same questions Superspeed's Perception answers)
 
     public static boolean any() { return !LIVE.isEmpty(); }
     public static boolean holds(ServerPlayer p) { return holding(p) != null; }
-    public static ServerPlayer owner(UUID id) { for (SlowLight s : LIVE) if (s.p.getUUID().equals(id)) return s.p; return null; }
+    public static ServerPlayer owner(UUID id) { for (RedLight s : LIVE) if (s.owner().getUUID().equals(id)) return s.owner(); return null; }
 
     public static void describe(List<TimeFlow.Field> into) {
-        for (SlowLight s : LIVE) if (!s.over()) for (Vec3 c : s.centres)
-            into.add(new TimeFlow.Field(s.p.getUUID(), s.p.getId(), s.level.dimension(), c, SLOW, s.interval, TimeFlow.LIGHT));
+        for (RedLight s : LIVE) if (!s.over()) for (Vec3 c : s.centres())
+            into.add(new TimeFlow.Field(s.owner().getUUID(), s.owner().getId(), s.where().dimension(), c, s.reach(), s.slows(), TimeFlow.LIGHT));
     }
 
-    private boolean reaches(Level level, Vec3 at) {
-        if (over() || level != this.level) return false;
-        for (Vec3 c : centres) if (TimeFlow.within(c, SLOW, at.x, at.z)) return true;
+    private static boolean reaches(RedLight s, Level level, Vec3 at) {
+        if (s.over() || level != s.where()) return false;
+        for (Vec3 c : s.centres()) if (TimeFlow.within(c, s.reach(), at.x, at.z)) return true;
         return false;
     }
     /** The runner, their friends and what is theirs keep their own time in it. */
@@ -178,8 +187,8 @@ public final class SlowLight extends Casts.Cast {
     /** How slow {@code e} (never a player or a shot) runs here: 1, or one tick in this many. */
     public static int interval(Entity e) {
         int slow = 1;
-        for (SlowLight s : LIVE) if (s.reaches(e.level(), e.position()) && !spares(s.p, e)
-                && !com.jayptucker.heroesevolved.time.OwnClock.loose(e, s, s.p.getUUID())) slow = Math.max(slow, s.interval);
+        for (RedLight s : LIVE) if (reaches(s, e.level(), e.position()) && !spares(s.owner(), e)
+                && !com.jayptucker.heroesevolved.time.OwnClock.loose(e, s, s.owner().getUUID())) slow = Math.max(slow, s.slows());
         return slow > 2 && e instanceof LivingEntity body && Casts.boss(body) ? 2 : slow;
     }
     public static boolean skips(Entity e) {
@@ -189,18 +198,18 @@ public final class SlowLight extends Casts.Cast {
     }
     public static int playerInterval(ServerPlayer target) {
         int slow = 1;
-        for (SlowLight s : LIVE) if (s.reaches(target.level(), target.position()) && !spares(s.p, target)) slow = Math.max(slow, s.interval);
+        for (RedLight s : LIVE) if (reaches(s, target.level(), target.position()) && !spares(s.owner(), target)) slow = Math.max(slow, s.slows());
         return slow;
     }
-    private boolean takes(Projectile shot, Vec3 to) {
-        if (over() || shot.level() != level) return false;
-        for (Vec3 c : centres) if (TimeFlow.crosses(level.dimension(), c, SLOW, level, shot.position(), to)) return true;
+    private static boolean takes(RedLight s, Projectile shot, Vec3 to) {
+        if (s.over() || shot.level() != s.where()) return false;
+        for (Vec3 c : s.centres()) if (TimeFlow.crosses(s.where().dimension(), c, s.reach(), s.where(), shot.position(), to)) return true;
         return false;
     }
     /** Once fired, even the runner's own rounds go through the slowed place. */
     public static int shotInterval(Projectile shot, Vec3 to) {
         int slow = 0;
-        for (SlowLight s : LIVE) if (s.takes(shot, to)) slow = Math.max(slow, s.interval);
+        for (RedLight s : LIVE) if (takes(s, shot, to)) slow = Math.max(slow, s.slows());
         return slow;
     }
     static boolean over(Projectile shot) { return shotInterval(shot, shot.position().add(shot.getDeltaMovement())) > 1; }

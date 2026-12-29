@@ -23,11 +23,11 @@ import static net.minecraft.util.Mth.*;
  * What a relic does in hands that aren't its own ({@code relic/RelicMoves}), on {@link com.jayptucker.heroesevolved.relic.RelicGeometry}'s clock.
  * Each is the thing itself, writ large, and nothing of the power it belongs to but its colour: the hilt breaks them as its blade was broken, a
  * hair at a time; the compass's own card turns under their feet, and its needle goes on ahead of them, a cord to it from the hand; the lens
- * throws the beam it was cut to throw, once round.
+ * throws the beam it was cut to throw, once round; the lamp throws its cage, eight bars of dark in red light, out over the ground.
  */
 final class RelicArt {
     private static final float[] BRASS = rgb(0xD8A552), NORTH = rgb(0xD8402F), NORTH_DARK = rgb(0x8E241B), SOUTH = rgb(0xE8E4D8), SOUTH_DARK = rgb(0x9A968C),
-            CORD = rgb(0x5B3A22), SEA = rgb(0x7FE3C4), LIGHT = rgb(0xFFF0CC), WARM = rgb(0xFFC77E);
+            CORD = rgb(0x5B3A22), SEA = rgb(0x7FE3C4), LIGHT = rgb(0xFFF0CC), WARM = rgb(0xFFC77E), RED = rgb(0xFF3418), HOT = rgb(0xFFB08A), CLEAR = rgb(0x1FE0CC);
 
     private RelicArt() {}
 
@@ -39,6 +39,7 @@ final class RelicArt {
             case RELIC_THROUGH -> through(c, a, body, t);
             case RELIC_NEEDLE -> needle(c, a, body, t);
             case RELIC_LENS -> round(c, a, body, t);
+            case RELIC_LAMP -> red(c, a, body, t);
             default -> { }
         }
     }
@@ -246,5 +247,62 @@ final class RelicArt {
     private static Vec3 lamp(Canvas c, Active a, LivingEntity body) {
         BodyTrace.Limbs limbs = ConjureArt.self(body) ? null : BodyTrace.of(body);
         return limbs == null ? a.at(c).add(0, LAMP_HIGH, 0) : limbs.hand[0].add(limbs.hand[1]).scale(.5).add(0, .16, 0);
+    }
+
+    // ---- The Red Signal Lamp
+
+    /**
+     * A rap, and it burns up: red goes out from it over the ground as far as it holds, and between the wires of its cage it throws eight long rays that swing as it does.
+     * The light over everything is {@code client/effects/RedshiftView}'s. As it lets go, the edge goes to clear and comes in again.
+     */
+    private static void red(Canvas c, Active a, LivingEntity body, float t) {
+        if (c.solid()) return;
+        Vec3 lamp = hung(c, a, body), at = SunbornArt.ground(c, a.at(c).add(0, .6, 0)).add(0, .05, 0);
+        boolean own = ConjureArt.self(body);
+        float calm = VisualComfort.reduceFlashing() ? .5F : 1, e = t - RED_TAPPED, shuts = smooth(RED_TICKS - RED_CLOSES, RED_TICKS - 1, t);
+        if (e < 0) { if (c.glow()) c.glow(lamp, .3F, RED, .5F * easeIn(t / RED_TAPPED)); return; }
+        float up = easeOut(e / 5) * (1 - shuts), wide = (float) (a.scale() * easeOut(unit(e / 9)) * (1 - easeIn(shuts)));
+        float[] col = shuts > 0 ? CLEAR : RED;
+        if (c.glow()) {
+            if (!own) { c.glow(lamp, .5F + .3F * up, RED, .75F * up); c.glow(lamp, .2F, HOT, .8F * up); }
+            c.glow(lamp, 2.2F, RED, .55F * calm * Math.max(0, 1 - e / 8));
+        }
+        // The edge: a bright one going out, a thin one that stands, a clear one coming home.
+        if (wide > .4F) {
+            float edge = Math.max(1 - unit(e / 16), shuts > 0 ? .9F * (1 - shuts * .4F) : .28F);
+            c.ring(at, UP, wide, .1F + .3F * edge, 0, TWO_PI, col, (c.soft() ? .8F : .5F) * edge);
+            if (e < 14) c.ring(at, UP, wide * .72F, .5F, 0, TWO_PI, RED, .4F * (1 - e / 14));
+        }
+        if (!c.soft()) return;
+        Radiance.lamp(c, lamp, 4.2F, RED, 2.2F * up, true, .3F, 0);
+        double swing = clock(c) * .11, yaw = -yaw(c, body) * DEG_TO_RAD;
+        float far = Math.min(wide, 6.5F);
+        for (int i = 0; i < 8; i++) {
+            double q = yaw + i * TWO_PI / 8 + .16 * Math.sin(swing) + .2, on = .78 + .22 * Math.sin(swing * 1.7 + i * 2.1);
+            Vec3 way = new Vec3(Math.cos(q), 0, Math.sin(q)), from = at.add(way.scale(.5)), to = at.add(way.scale(far));
+            if (far > 1) fan(c, from, to, way, (float) (.42 * up * on));
+        }
+    }
+    /** Light between two wires, lying on the ground: narrow at the lamp, wide where it gives out. */
+    private static void fan(Canvas c, Vec3 from, Vec3 to, Vec3 way, float k) {
+        Vec3 side = new Vec3(-way.z, 0, way.x);
+        double far = to.subtract(from).length();
+        int n = 6;
+        for (int i = 0; i < n; i++) {
+            float q0 = i / (float) n, q1 = (i + 1) / (float) n;
+            Vec3 p0 = SunbornArt.ground(c, from.lerp(to, q0).add(0, .9, 0)).add(0, .04, 0), p1 = SunbornArt.ground(c, from.lerp(to, q1).add(0, .9, 0)).add(0, .04, 0);
+            if (Math.abs(p1.y - p0.y) > 1.2) return;
+            double w0 = .06 + .26 * far * q0 * .5, w1 = .06 + .26 * far * q1 * .5;
+            float a0 = k * (1 - q0) * (1 - q0), a1 = k * (1 - q1) * (1 - q1);
+            Vec3 l0 = p0.add(side.scale(w0)), l1 = p1.add(side.scale(w1)), r0 = p0.subtract(side.scale(w0)), r1 = p1.subtract(side.scale(w1));
+            c.tri(l0, l1, r1, RED, a0, a1, a1);
+            c.tri(l0, r1, r0, RED, a0, a1, a0);
+        }
+    }
+    /** Where the lamp hangs on them, as {@code client/RelicLayer} has it: behind the hip on the other hand's side. */
+    private static Vec3 hung(Canvas c, Active a, LivingEntity body) {
+        double q = yaw(c, body) * DEG_TO_RAD, side = body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1, tall = body.getBbHeight() / 1.8;
+        Vec3 ahead = new Vec3(-Math.sin(q), 0, Math.cos(q)), left = new Vec3(ahead.z, 0, -ahead.x);
+        return a.at(c).add(left.scale(.22 * side * tall)).add(ahead.scale(-.27 * tall)).add(0, .6 * tall, 0);
     }
 }

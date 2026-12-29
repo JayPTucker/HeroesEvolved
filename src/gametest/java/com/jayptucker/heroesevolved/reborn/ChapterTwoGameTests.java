@@ -54,7 +54,7 @@ public final class ChapterTwoGameTests {
 
     private ChapterTwoGameTests() {}
 
-    private static void said(GameTestHelper h, String l) {
+    static void said(GameTestHelper h, String l) {
         h.assertTrue(!l.isBlank() && !l.contains("heroesevolved.") && l.length() <= LONGEST, "(" + l.length() + "): " + l);
         for (String no : NEVER) h.assertTrue(!l.toLowerCase(Locale.ROOT).contains(no), "Not here: " + l);
     }

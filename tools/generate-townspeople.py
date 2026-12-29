@@ -1325,9 +1325,20 @@ def director():
     return s
 
 
+def nell():
+    """Hugh's daughter, seven, in the dress she had on for going to meet him (dungeon/TunnelGeometry.ABOARD)."""
+    p, s = Person(85, SKIN['fair'], HAIR['brown'], EYES['green'], True, False, 'wide grin'), Skin(False)
+    bare_arms(s, p)
+    bare(True)(s, p, 'red')
+    dress('yellow')(s, p)
+    STYLES['ponytail'](s, p)
+    return s
+
+
 PEOPLE = {
     **{f'civilian/civilian_{number:02d}': draw for number, draw in TOWN.items()},
     **{f'civilian/civilian_{51 + which}': lambda which=which: surveyor(which) for which in range(3)},
+    'civilian/civilian_54': nell,
     'officer/officer_0': lambda: officer(0, 'fair', 'brown', 'short', 'dark', 'thick'),
     'officer/officer_1': lambda: officer(1, 'tawny', 'black', 'bun', 'green', 'wide broad'),
     'officer/officer_2': lambda: officer(2, 'umber', 'black', 'buzz', 'brown', 'broad', 'moustache'),

@@ -37,6 +37,7 @@ import java.util.function.Supplier;
  *     the world drops it: his quiet was the necklace's.</li>
  *     <li>{@link Relic#SHIPS_COMPASS}: held by the Navigator, the freighter's keeper (dungeon/Freighter).</li>
  *     <li>{@link Relic#LIGHTHOUSE_LENS}: held by the keeper of the lighthouse with no sea (dungeon/Lighthouse).</li>
+ *     <li>{@link Relic#RED_SIGNAL_LAMP}: Hugh gives it to whoever has Redshift once the 9:14 has arrived; with no story it is on the ground there (dungeon/Tunnel).</li>
  *     <li>{@link Relic#HIRO_SWORD}: the first duel against Sylar won in the world; he leaves it in the ground.</li>
  * </ul>
  */
@@ -48,7 +49,8 @@ public final class Relics extends SavedData {
         HIRO_SWORD("hiro_sword", ModItems.HIRO_SWORD::get),
         HAITIAN_NECKLACE("haitian_necklace", ModItems.HAITIAN_NECKLACE::get),
         SHIPS_COMPASS("ships_compass", ModItems.SHIPS_COMPASS::get),
-        LIGHTHOUSE_LENS("lighthouse_lens", ModItems.LIGHTHOUSE_LENS::get);
+        LIGHTHOUSE_LENS("lighthouse_lens", ModItems.LIGHTHOUSE_LENS::get),
+        RED_SIGNAL_LAMP("red_signal_lamp", ModItems.RED_SIGNAL_LAMP::get);
 
         public final String id;
         private final Supplier<? extends Item> item;

@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 /**
  * The relic key ({@code ModKeyMappings.RELIC}): what a relic does for whoever hasn't got the power it belongs to (the user, December 28, 2026:
  * "players who don't have that power, maybe they can toggle the relic"). Its own power gets something else, and always
- * ({@code Lodes.capacity}, {@code LighthouseLensItem}, {@code Shards.income}), and no key.
+ * ({@code Lodes.capacity}, {@code LighthouseLensItem}, {@code Shards.income}, {@code redshift/Run}), and no key.
  *
  * <p>It rests for so long after each use, and it is the relic that rests, not whoever used it: handing it round doesn't get another out of it. That
  * is written on the stack, so the client reads it off its own pack ({@code gui/HudGauges}).
@@ -37,7 +37,8 @@ public final class RelicMoves {
     public enum Move {
         HILT("hilt", ModItems.HIRO_SWORD_SHARDS::get, NewPowers.WORLDWALKING, RelicGeometry.APART_EVERY),
         COMPASS("compass", ModItems.SHIPS_COMPASS::get, NewPowers.AURORA, RelicGeometry.NEEDLE_EVERY),
-        LENS("lens", ModItems.LIGHTHOUSE_LENS::get, NewPowers.SUNBORN, RelicGeometry.LAMP_EVERY);
+        LENS("lens", ModItems.LIGHTHOUSE_LENS::get, NewPowers.SUNBORN, RelicGeometry.LAMP_EVERY),
+        LAMP("lamp", ModItems.RED_SIGNAL_LAMP::get, NewPowers.REDSHIFT, RelicGeometry.RED_EVERY);
 
         public final String id;
         private final Supplier<? extends Item> item;
@@ -54,6 +55,7 @@ public final class RelicMoves {
                 case HILT -> Component.translatable("item.heroesevolved.hiro_sword_shards.use", key, RelicGeometry.APART_LASTS / 20, every / 1200);
                 case COMPASS -> Component.translatable("item.heroesevolved.ships_compass.use", key, (int) RelicGeometry.NEEDLE_REACH, every / 1200);
                 case LENS -> Component.translatable("item.heroesevolved.lighthouse_lens.use", key, (int) RelicGeometry.LAMP_REACH, RelicGeometry.LAMP_BLIND / 20, every / 20);
+                case LAMP -> Component.translatable("item.heroesevolved.red_signal_lamp.use", key, (int) RelicGeometry.RED_REACH, RelicGeometry.RED_LASTS / 20, every / 20);
             };
         }
 
@@ -118,6 +120,7 @@ public final class RelicMoves {
             case HILT -> new ComeApart(p);
             case COMPASS -> FollowTheNeedle.toward(p);
             case LENS -> new OnceRound(p);
+            case LAMP -> new OnRed(p);
         };
         if (use == null) return;
         rest(stack, p.level(), move.every);

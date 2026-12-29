@@ -891,6 +891,7 @@ public final class AdminJump {
                 to.add(day(j));
                 to.add(stand(j, "Outside Peter's shop", () -> Stages.shop(world(j), j.who())));
                 if (!stop.isEmpty()) to.add(new Step("The nine are home", 20, () -> Stages.counted(server)));
+                if (stop.equals("tunnel")) to.add(stand(j, "To Hugh's tunnel", () -> Stages.tunnel(world(j), j.who())));
             }
             case "masts" -> to.add(stand(j, "To the nearest mast", () -> TurningCommands.foot(j.who())));
             case "kite" -> {

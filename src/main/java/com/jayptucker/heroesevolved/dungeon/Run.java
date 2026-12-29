@@ -125,7 +125,7 @@ public final class Run {
         for (ServerPlayer p : here) fought.add(p.getUUID());
         if (!here.isEmpty()) empty = 0;
         // While a death in here can still be undone, nobody has left yet.
-        else if (!FixedInTime.anyReturning(fought) && ++empty >= EMPTY_TICKS) { startAgain(); return; }
+        else if (fight != null && !fight.elsewhere() && !FixedInTime.anyReturning(fought) && ++empty >= EMPTY_TICKS) { startAgain(); return; }
         if (fight.lost()) startAgain();
         else if (fight.tick()) won();
     }

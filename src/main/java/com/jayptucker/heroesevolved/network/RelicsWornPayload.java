@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Which relics a player has on their body ({@code item/RelicsWorn}'s bits), and how much daylight shows in the Lighthouse Lens (0 to 3). Drawn by {@code client/RelicLayer}. */
+/** Which relics a player has on their body ({@code item/RelicsWorn}'s bits), and how much daylight shows in the Lighthouse Lens (0 to 3; and {@code LAMP_UP}, the Red Signal Lamp burning all the way up). Drawn by {@code client/RelicLayer}. */
 public record RelicsWornPayload(int entity, int what, int light) implements CustomPacketPayload {
     public static final Type<RelicsWornPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "relics_worn"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RelicsWornPayload> STREAM_CODEC = StreamCodec.composite(

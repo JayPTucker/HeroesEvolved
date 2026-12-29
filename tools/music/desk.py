@@ -123,9 +123,10 @@ class Score:
     def calling(self):
         """0 to 1: how much the voice is singing, at every sample."""
         from scipy.ndimage import gaussian_filter1d, maximum_filter1d
-        if "voice" not in self.desk:                                           # (nobody sings in this one at all)
+        x = self.load("voice")
+        if np.ndim(x) == 0:                                                    # (nobody sings in this one, or his recordings aren't here)
             return np.zeros(self.frames)
-        x = self.load("voice").mean(axis=1)
+        x = x.mean(axis=1)
         hop = 441
         level = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1))
         if not (level > 1e-5).any():                                           # (nobody sings near in this one)
@@ -211,7 +212,8 @@ class Score:
         os.makedirs(self.parts, exist_ok=True)
         os.makedirs(PREVIEW, exist_ok=True)
         only = next((a.split(",") for a in sys.argv[sys.argv.index("--only") + 1:][:1]), None) if "--only" in sys.argv else None
-        with ProcessPoolExecutor(6) as pool:
+        # (Each holds a few whole tracks at once: a long piece on a machine with little memory wants MUSIC_JOBS=2.)
+        with ProcessPoolExecutor(int(os.environ.get("MUSIC_JOBS", 6))) as pool:
             if "--mix" not in sys.argv:
                 print("; ".join(pool.map(self.play, only or self.played)), flush=True)
             x = self.mix(pool, finish)

@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.sounds;
 /**
  * How the recording a boss is fought to is laid out ({@code tools/music/fight.py} makes them so; {@code client/sound/BossMusic} plays them): a stretch for each part of the fight, which begins on a great
  * blow, has bars of its own before it comes to those that go round, and goes round until the next part begins; and after the last of them how it ends. Everything is in seconds into the recording.
- * {@code guynorman/GuyScore}, {@code keeper/KeeperScore} and {@code turning/DirectorScore} are the three there are.
+ * {@code guynorman/GuyScore}, {@code keeper/KeeperScore}, {@code turning/DirectorScore} and {@code signal/SignalScore} are those there are.
  *
  * @param change a part comes in on the next of these after it has begun in the fight: a bar, or a beat where a bar is long
  * @param down   he is down: the last blow, and what rings after it, to {@code end}

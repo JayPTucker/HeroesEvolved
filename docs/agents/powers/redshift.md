@@ -76,6 +76,11 @@ guests, bosses never go past 2, and `TimeBlocks` is skipped, because a field tha
 pieces. It shows and ends in the admin console's "Time fields" row like any other. Everyone inside or near it sees the
 place red (`RedshiftView`), so nobody wonders why they are slow; `TimeVeil`'s own tint is left out, or things would be tinted twice.
 
+**Red light is one thing whoever holds it** (`RedLight`: whose, where, circles, reach, one tick in how many, over yet). `SlowLight` is a runner's; `relic/OnRed` is the Red Signal Lamp's, round whoever holds it up; `SlowLight.at` and its rules (friends, bosses,
+what is spared) answer for both. The Signalman's red hall isn't one: nothing is slow in it, things only don't arrive (`SignalFight.holds`); it is drawn by the same view (`TunnelRed`).
+
+**The lamp in a run** (`item/RedSignalLampItem`): `Run` multiplies its top speed by `FASTER` while the runner has it (asked every five ticks), and standing still keeps their speed for `KEEPS` ticks, once until they have run again.
+
 ## The look
 
 1. **Teal is coming, ember red is leaving, magenta is here.** No other colours but the runner's own.

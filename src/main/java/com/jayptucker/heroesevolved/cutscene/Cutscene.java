@@ -44,6 +44,7 @@ public enum Cutscene {
     SIX("six", "\"She'll be home.\"", "the bell has struck six: Guynorman goes home for his supper, and the lamps come on again with one of them missing", "he is gone and it is dawn, at once"),
     MORNING("morning", "It's morning", "the lamp is out, and the lighthouse's keeper finds the glass by feel and sits down at it", "he is gone, and what he kept is on the floor, at once"),
     COUNTED("counted", "The nine of them", "outside Peter's shop in the morning, the nine from under the lighthouse are counted in, one drawing at a time", "they are all home, at once"),
+    NINE_FIFTEEN("ninefifteen", "Nine-fifteen", "outside the tunnel, Hugh hears the 9:14 arrive, and who was on it comes out of the dust", "it has arrived and they are all out, at once"),
     KITE("kite", "\"Come down, love.\"", "the third mast's light goes up, and Guynorman winds it in like the string of a kite, with nobody on the end of it", "he is at the mast already, and fights for its light"),
     GOES("goes", "\"You're over there.\"", "he has let go of the light, and he sees where it comes down", "he is gone after it, at once"),
     PULLS("pulls", "\"Up you get. Home.\"", "midnight at Noonday: Guynorman is asleep on the tower with his arm round Lily's light, and he wakes and pulls", "he is in the yard already, and the shield is waiting for them"),

@@ -214,7 +214,7 @@ It stands on dry land, miles from any water, with its lamp lit. The Endborn find
 | One | Ship's Compass | Aurora | Aboard the freighter | Built |
 | Two | Lighthouse Lens | Sunborn | Top of the lighthouse | Built |
 | Two | Hiro's hilt | Worldwalking | They carry it, and Peter teaches the door early on | Built |
-| Two | Red Signal Lamp | Redshift | Hugh, one of the nine people from the lighthouse, says where he dropped it. The user moved it here from Chapter Three, December 28, 2026 | Not built |
+| Two | Red Signal Lamp | Redshift | Hugh, one of the nine people from the lighthouse, says where he dropped it. The user moved it here from Chapter Three, December 28, 2026. [The train that never arrived](the-nine-fourteen.md) | Built |
 
 The other six belong to powers your group may not have, so they stay out of the main story. If somebody in the group has that power, a person you've rescued tells them where theirs is.
 
